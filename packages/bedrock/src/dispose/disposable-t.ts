@@ -173,7 +173,7 @@ export class RefCountedDisposable<T extends IDisposable> implements IDisposable 
 
   release() {
     if (--this._counter === 0) {
-      this._value!.dispose();
+      this._value?.dispose();
       this._value = undefined;
       MARK_AS_DISPOSED(this);
     }

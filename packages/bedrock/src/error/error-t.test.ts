@@ -72,7 +72,7 @@ describe('LvError', () => {
     if (err1) {
       // Can directly convert destructured value to LvErrorOr<string> for easy propagation
       // eslint-disable-next-line no-unused-vars
-      const err2: LvErrorOr<string> = err1;
+      const _err2: LvErrorOr<string> = err1;
     }
     const [err2, value2] = makeOkWith(1).pair();
     if (!err2) {

@@ -11,6 +11,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "storybook": "storybook dev --host 127.0.0.1 --port 6006 --no-open --disable-telemetry",
     "build:storybook": "storybook build --output-dir out/storybook --disable-telemetry"
   },
@@ -30,6 +31,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "happy-dom": "21.0.4",
     "react-dom": "catalog:",
     "storybook": "10.6.7",
     "typescript": "catalog:",

@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+message ClientFrame {
+  oneof kind {
+    Subscribe subscribe = 1;
+    Unsubscribe unsubscribe = 2;
+    Resume resume = 3;
+    Ack ack = 4;
+    NativeResult native_result = 5;
+  }
+}
+
+message ServerFrame {
+  uint64 seq = 1;
+  oneof kind {
+    Event event = 2;
+    Heartbeat heartbeat = 3;
+    ResyncRequired resync_required = 4;
+    StreamError error = 5;
+    NativeRequest native_request = 6;
+  }
+}
+
+message Subscribe { repeated string topics = 1; }
+message Unsubscribe { repeated string topics = 1; }
+message Resume { uint64 after_seq = 1; }
+message Ack { uint64 seq = 1; }
+message Event { string topic = 1; }
+message Heartbeat {}
+message ResyncRequired {}
+message StreamError { string message = 1; }
+
+message NativeRequest {
+  string request_id = 1;
+  oneof operation {
+    ShowNotification show_notification = 2;
+    SetBadge set_badge = 3;
+    SetTray set_tray = 4;
+  }
+}
+
+message ShowNotification {
+  string title = 1;
+  string body = 2;
+  string destination = 3;
+}
+
+message SetBadge { uint32 count = 1; }
+
+message SetTray {
+  bool visible = 1;
+  string tooltip = 2;
+}
+
+message NativeResult {
+  string request_id = 1;
+  bool success = 2;
+  string error = 3;
+}

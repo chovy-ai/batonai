@@ -1,3 +1,4 @@
+import { requireNonNil } from '../assert';
 /* eslint-disable max-nested-callbacks */
 
 import type { ICancellationToken } from '../async';
@@ -12,20 +13,14 @@ describe('cancel promise', () => {
 
   // promise可以正常resolve
   it('promise resolve', async () => {
-    let res: LvErrorOr<boolean> | undefined;
-    makeCancelablePromise(
+    const pending = makeCancelablePromise(
       (_token: ICancellationToken) =>
         new Promise<boolean>((resolve) => {
           setTimeout(() => resolve(true), 400);
         }),
-    ).then((result) => {
-      res = result;
-    });
+    );
     vi.advanceTimersByTime(500);
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(res).not.toBeUndefined();
-    expect(res!.ok).toBeTruthy();
+    expect((await pending).ok).toBeTruthy();
   });
 
   // promise可以正常reject
@@ -33,7 +28,7 @@ describe('cancel promise', () => {
     let res: LvErrorOr<boolean> | undefined;
     makeCancelablePromise(
       (_token: ICancellationToken) =>
-        new Promise<boolean>((resolve, reject) => {
+        new Promise<boolean>((_resolve, reject) => {
           setTimeout(() => reject(), 400);
         }),
     )
@@ -48,8 +43,8 @@ describe('cancel promise', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(res).not.toBeUndefined();
-    expect(res!.ok).toBeFalsy();
-    expect(res!.code).toBe(-1);
+    expect(requireNonNil(res).ok).toBeFalsy();
+    expect(requireNonNil(res).code).toBe(-1);
   });
 
   // promise可以取消
@@ -61,7 +56,7 @@ describe('cancel promise', () => {
           setTimeout(() => resolve(true), 400);
         }),
     );
-    p.then((result) => {
+    const completion = p.then((result) => {
       res = result;
     });
     vi.advanceTimersByTime(200);
@@ -73,7 +68,7 @@ describe('cancel promise', () => {
 
     // 不用等到resolve，res已经回来了
     vi.advanceTimersByTime(50);
-    await Promise.resolve();
+    await completion;
     expect(res).not.toBeUndefined();
 
     // 哪怕等到resolve回来，结果也不会错误
@@ -81,8 +76,8 @@ describe('cancel promise', () => {
     await Promise.resolve();
     await Promise.resolve();
     await Promise.resolve();
-    expect(res!.ok).toBeFalsy();
-    expect(res!.code).toBe(GenericError.Cancelled);
+    expect(requireNonNil(res).ok).toBeFalsy();
+    expect(requireNonNil(res).code).toBe(GenericError.Cancelled);
   });
 });
 
@@ -94,34 +89,34 @@ describe('parallel promise', () => {
   // 所有的promise都可以正常成功执行
   it('all promise success', async () => {
     let t = 0;
-    const p1 = new Promise<number>((resolve, reject) => {
+    const p1 = new Promise<number>((resolve, _reject) => {
       resolve(1);
     }).then((value) => {
       t += value;
     });
     const p2 = makeCancelablePromise(() =>
-      new Promise<number>((resolve, reject) => {
+      new Promise<number>((resolve, _reject) => {
         setTimeout(() => resolve(2), 500);
       }).then((value) => {
         t += value;
       }),
     );
 
-    parallelPromise([p1, p2]);
+    const pending = parallelPromise([p1, p2]);
     vi.advanceTimersByTime(500);
-    await Promise.resolve();
+    await pending;
     expect(t).toBe(3);
   });
 
   // 单个promise reject，错误可以抛出，其他promise正常执行
   it('one promise reject, anthor run', async () => {
     let t = 0;
-    const p1 = new Promise<number>((resolve, reject) => {
+    const p1 = new Promise<number>((_resolve, reject) => {
       reject(new Error('test error.'));
     }).then((value) => {
       t += value;
     });
-    const p2 = new Promise<number>((resolve, reject) => {
+    const p2 = new Promise<number>((resolve, _reject) => {
       setTimeout(() => resolve(2), 500);
     }).then((value) => {
       t += value;
@@ -130,8 +125,8 @@ describe('parallel promise', () => {
     try {
       await parallelPromise([p1, p2]);
       expect(true).toBe(false);
-    } catch (err: any) {
-      expect(err.message).toBe('test error.');
+    } catch (err: unknown) {
+      expect(err).toHaveProperty('message', 'test error.');
     } finally {
       // 虽然p1失败了，但是p2还是正常执行了
       vi.advanceTimersByTime(500);
@@ -143,13 +138,13 @@ describe('parallel promise', () => {
   // 单个promise reject，错误可以抛出，其他cancelablePromise尽量取消
   it('one promise reject, anthor cancel', async () => {
     let t = 0;
-    const p1 = new Promise<number>((resolve, reject) => {
+    const p1 = new Promise<number>((_resolve, reject) => {
       reject(new Error('p1 error.'));
     }).then((value) => {
       t += value;
     });
     const p2 = makeCancelablePromise(() =>
-      new Promise<number>((resolve, reject) => {
+      new Promise<number>((resolve, _reject) => {
         setTimeout(() => resolve(2), 500);
       }).then((value) => {
         t += value;
@@ -159,8 +154,8 @@ describe('parallel promise', () => {
     try {
       await parallelPromise([p1, p2]);
       expect(true).toBe(false);
-    } catch (err: any) {
-      expect(err.message).toBe('p1 error.');
+    } catch (err: unknown) {
+      expect(err).toHaveProperty('message', 'p1 error.');
     } finally {
       expect(t).toBe(0);
     }
@@ -173,7 +168,7 @@ describe('parallel promise', () => {
       resolve(makeError(-1, 'p1 error.'));
     });
     const p2 = makeCancelablePromise(() =>
-      new Promise<number>((resolve, reject) => {
+      new Promise<number>((resolve, _reject) => {
         setTimeout(() => resolve(2), 500);
       }).then((value) => {
         t += value;

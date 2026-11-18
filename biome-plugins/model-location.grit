@@ -1,0 +1,6 @@
+language js(typescript)
+
+`$name($args)` where {
+  $name <: r"^(?:runInAction|makeAutoObservable|reaction)$",
+  register_diagnostic(span=$name, message="[TS-MDL-03] Call MobX state helpers inside the owning module's impl directory.")
+}

@@ -1,16 +1,27 @@
-import { IDaemonClient, IDesktopBridge } from '@batonai/core';
+import { type DesktopBridgeApi, IDesktopBridgeService } from '@batonai/core';
 import { expect, it } from 'vitest';
-import { createRendererServices } from './services';
+import { createRendererServices, rendererServiceIds } from './services';
 
-it('creates every renderer service from the bridge contract', () => {
-  const bridge: IDesktopBridge = {
-    _serviceBrand: undefined,
-    getDaemonConfig: async () => ({ baseUrl: 'http://127.0.0.1:1', token: 'test' }),
+it('creates every renderer service and forwards calls to the preload API', async () => {
+  const config = {
+    baseUrl: 'https://127.0.0.1:1',
+    wsUrl: 'wss://127.0.0.1:1/stream',
+    token: 'test',
   };
-  const container = createRendererServices(bridge);
-  container.invokeFunction((a) => {
-    expect(a.get(IDesktopBridge)).toBe(bridge);
-    expect(a.get(IDaemonClient)).toBeDefined();
-  });
-  container.dispose();
+  const api: DesktopBridgeApi = {
+    getDaemonConfig: async () => config,
+    onNativeNavigation: () => () => {},
+  };
+  const container = createRendererServices(api);
+  try {
+    const bridge = container.invokeFunction((accessor) => {
+      for (const id of rendererServiceIds) {
+        expect(accessor.get<(typeof id)['type']>(id)).toBeDefined();
+      }
+      return accessor.get(IDesktopBridgeService);
+    });
+    await expect(bridge.getDaemonConfig()).resolves.toEqual(config);
+  } finally {
+    container.dispose();
+  }
 });

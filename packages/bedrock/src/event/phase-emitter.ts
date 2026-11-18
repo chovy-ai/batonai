@@ -19,7 +19,7 @@ function defaultCheck<T>(_before: T, _after: T) {
  * 1. 增加了callback前第一个参数，可以明确listener对应的phase
  * 2. 会进行状态补发
  */
-export type WhenPhaseEvent<T> = (phase: T, listener: () => any) => IDisposable;
+export type WhenPhaseEvent<T> = (phase: T, listener: () => unknown) => IDisposable;
 
 /**
  * PhaseEvent相比较Event有如下特点
@@ -131,10 +131,8 @@ export class PhaseEmitter<T, K extends T = T> {
   }
 
   get event(): Event<[T]> {
-    if (!this._globalEmitter) {
-      this._globalEmitter = new Emitter<T[]>();
-    }
-    return this._globalEmitter!.event;
+    this._globalEmitter ??= new Emitter<[T]>();
+    return this._globalEmitter.event;
   }
 
   get whenPhase(): WhenPhaseEvent<T> {
@@ -142,14 +140,11 @@ export class PhaseEmitter<T, K extends T = T> {
       return this._phaseEvent;
     }
 
-    this._phaseEvent = (phase: T, listener: () => any) => {
+    this._phaseEvent = (phase: T, listener: () => unknown) => {
       if (this._currentPhase === phase) {
         return this._shortcutEvent(this._currentPhase)(listener);
       }
-      if (!this._phaseEmitterMap.has(phase as K)) {
-        this._setPhaseEmitter(phase as K);
-      }
-      return this._phaseEmitterMap.get(phase as K)!.fn(listener);
+      return this._getOrCreatePhaseEmitter(phase as K).fn(listener);
     };
 
     return this._phaseEvent;
@@ -160,10 +155,7 @@ export class PhaseEmitter<T, K extends T = T> {
       return this._shortcutEvent(phase);
     }
 
-    if (!this._phaseEmitterMap.has(phase)) {
-      this._setPhaseEmitter(phase);
-    }
-    return this._phaseEmitterMap.get(phase)!.fn;
+    return this._getOrCreatePhaseEmitter(phase).fn;
   }
 
   dispose(): void {
@@ -192,16 +184,22 @@ export class PhaseEmitter<T, K extends T = T> {
     this.setPhase(phase);
   }
 
-  private _setPhaseEmitter(phase: K) {
+  private _getOrCreatePhaseEmitter(phase: K): IPhaseEmitter {
+    const registered = this._phaseEmitterMap.get(phase);
+    if (registered) {
+      return registered;
+    }
     const emitter = new Emitter<[]>(this._options);
-    this._phaseEmitterMap.set(phase, {
+    const entry: IPhaseEmitter = {
       emitter,
-      fn: (listener: () => any) => {
+      fn: (listener: () => unknown) => {
         if (this._currentPhase === phase) {
           return this._shortcutEvent(this._currentPhase)(listener);
         }
         return emitter.event(listener);
       },
-    });
+    };
+    this._phaseEmitterMap.set(phase, entry);
+    return entry;
   }
 }

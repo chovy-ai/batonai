@@ -2,7 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
 export default defineConfig(({ command }) => ({
-  main: { build: { externalizeDeps: { exclude: ['@batonai/bedrock'] } } },
+  main: { build: { externalizeDeps: { exclude: ['@batonai/bedrock', '@batonai/proto'] } } },
   preload: { build: { rollupOptions: { output: { format: 'cjs', entryFileNames: 'index.cjs' } } } },
   renderer: {
     plugins: [
@@ -21,6 +21,6 @@ export default defineConfig(({ command }) => ({
       },
     ],
     html: command === 'serve' ? { cspNonce: 'batonai-dev' } : {},
-    server: { host: '127.0.0.1' },
+    server: { host: '127.0.0.1', strictPort: Boolean(process.env.BATONAI_DAEMON_URL) },
   },
 }));

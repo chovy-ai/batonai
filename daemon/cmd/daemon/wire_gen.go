@@ -11,7 +11,11 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/config"
 	"github.com/chovy-ai/batonai/daemon/internal/httpserver"
 	"github.com/chovy-ai/batonai/daemon/internal/info/infoimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/rpc"
+	"github.com/chovy-ai/batonai/daemon/internal/stream/streamimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/ticket/ticketimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/tlscert/tlscertimpl"
 	"github.com/chovy-ai/batonai/shared/logging"
 )
 
@@ -20,11 +24,16 @@ import (
 //go:generate go tool wire gen -generate_command="go tool wire"
 func initApp(cfg config.Values) (*application, func(), error) {
 	service := infoimpl.New()
-	handler := rpc.New(service)
+	ticketimplService := ticketimpl.New()
+	handler := rpc.New(service, ticketimplService)
 	middleware := authimpl.New(cfg)
-	server := httpserver.New(cfg, handler, middleware)
+	hub := streamimpl.New()
 	logger := logging.New(cfg)
-	mainApplication := newApplication(server, logger)
+	requester := nativeimpl.New(hub, logger)
+	streamHandler := rpc.NewStream(cfg, middleware, ticketimplService, hub, requester)
+	server := httpserver.New(cfg, handler, streamHandler, middleware)
+	store := tlscertimpl.New(cfg)
+	mainApplication := newApplication(server, logger, store, streamHandler)
 	return mainApplication, func() {
 	}, nil
 }

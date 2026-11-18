@@ -1,3 +1,4 @@
+import { requireNonNil } from '../assert';
 import { LRUCache } from './lru';
 
 class Foo {
@@ -20,7 +21,7 @@ describe('LRUCache', () => {
   it('should return the value when getting an existing key', () => {
     const result = cache.get('2');
     expect(result).not.toBeUndefined();
-    expect(result!.value).toBe('banana');
+    expect(requireNonNil(result).value).toBe('banana');
   });
 
   it('should return undefined when getting a non-existing key', () => {
@@ -32,14 +33,14 @@ describe('LRUCache', () => {
     cache.put('2', new Foo('grapefruit'));
     const result = cache.get('2');
     expect(result).not.toBeUndefined();
-    expect(result!.value).toBe('grapefruit');
+    expect(requireNonNil(result).value).toBe('grapefruit');
   });
 
   it('should add the key-value pair to the cache when putting a new key', () => {
     cache.put('4', new Foo('kiwi'));
     const result = cache.get('4');
     expect(result).not.toBeUndefined();
-    expect(result!.value).toBe('kiwi');
+    expect(requireNonNil(result).value).toBe('kiwi');
   });
 
   it('should remove the least recently used item when the cache is full and a new item is added', () => {
@@ -51,6 +52,6 @@ describe('LRUCache', () => {
     const result2 = cache.get('2');
     expect(result1).toBeUndefined();
     expect(result2).not.toBeUndefined();
-    expect(result2!.value).toBe('banana');
+    expect(requireNonNil(result2).value).toBe('banana');
   });
 });

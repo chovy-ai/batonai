@@ -40,3 +40,9 @@ export function assertNotNil<T>(val: T, reason?: string): asserts val is NonNull
     abort(reason ?? '#val is nil');
   }
 }
+
+/** Returns a value and fails immediately when the caller's presence invariant is broken. */
+export function requireNonNil<T>(value: T, reason?: string): NonNullable<T> {
+  assertNotNil(value, reason);
+  return value;
+}

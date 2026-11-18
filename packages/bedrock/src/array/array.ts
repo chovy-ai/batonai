@@ -7,7 +7,7 @@
  */
 export function trimStart<T>(arr: T[], condition: (element: T) => boolean): T[] {
   let index = 0;
-  while (index < arr.length && condition(arr[index]!)) {
+  while (index < arr.length && condition(arr[index] as T)) {
     index++;
   }
   return arr.slice(index);
@@ -18,7 +18,7 @@ export function trimStart<T>(arr: T[], condition: (element: T) => boolean): T[] 
  */
 export function trimEnd<T>(arr: T[], condition: (element: T) => boolean): T[] {
   let index = arr.length - 1;
-  while (index >= 0 && condition(arr[index]!)) {
+  while (index >= 0 && condition(arr[index] as T)) {
     index--;
   }
   return arr.slice(0, index + 1);

@@ -1,0 +1,240 @@
+// Package streamimpl manages live stream delivery and replay.
+package streamimpl
+
+import (
+	"sync"
+	"time"
+
+	"github.com/goforj/wire"
+
+	"github.com/chovy-ai/batonai/daemon/internal/stream"
+)
+
+const (
+	maxHistory = 10_000
+	maxAge     = 5 * time.Minute
+	maxQueue   = 1024
+)
+
+type entry struct {
+	frame stream.Frame
+	at    time.Time
+}
+
+type history struct {
+	seq     uint64
+	entries []entry
+}
+
+func (h *history) prune(now time.Time) {
+	for len(h.entries) > 0 && (len(h.entries) > maxHistory || !h.entries[0].at.Add(maxAge).After(now)) {
+		h.entries = h.entries[1:]
+	}
+	if len(h.entries) == 0 {
+		h.entries = nil
+	}
+}
+
+// Hub serializes subscriptions, replay history, and live publication.
+type Hub struct {
+	mu        sync.Mutex
+	clients   map[*client]struct{}
+	histories [2]history
+	main      *client
+	closed    bool
+	now       func() time.Time
+}
+
+var _ stream.Hub = (*Hub)(nil)
+
+// New creates an empty hub without background work.
+func New() *Hub { return &Hub{clients: make(map[*client]struct{}), now: time.Now} }
+
+// ProviderSet binds the streaming contract.
+var ProviderSet = wire.NewSet(New, wire.Bind(new(stream.Hub), new(*Hub)))
+
+// Connect registers a client and replaces any previous dedicated main connection.
+func (h *Hub) Connect(audience stream.Audience) (stream.Client, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.closed {
+		return nil, stream.ErrClosed
+	}
+	c := &client{
+		hub: h, audience: audience, topics: make(map[string]bool),
+		queue: make(chan stream.Delivery, maxQueue), done: make(chan struct{}),
+	}
+	if audience == stream.Main {
+		if h.main != nil {
+			h.main.close(4000)
+		}
+		h.main = c
+	}
+	h.clients[c] = struct{}{}
+	return c, nil
+}
+
+// Publish advances renderer history and queues a topic event.
+func (h *Hub) Publish(event stream.Event) error {
+	return h.publish(stream.Renderer, stream.Frame{Event: &event})
+}
+
+// PublishNative advances dedicated main-process history and queues an operation.
+func (h *Hub) PublishNative(request stream.NativeRequest) error {
+	// Keep history independent of the caller's operation values.
+	if request.Notification != nil {
+		body := *request.Notification
+		request.Notification = &body
+	}
+	if request.Badge != nil {
+		badge := *request.Badge
+		request.Badge = &badge
+	}
+	if request.Tray != nil {
+		tray := *request.Tray
+		request.Tray = &tray
+	}
+	return h.publish(stream.Main, stream.Frame{Native: &request})
+}
+
+// Close prevents new work and requests graceful disconnection of each client.
+func (h *Hub) Close() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.closed = true
+	for c := range h.clients {
+		c.close(1001)
+	}
+}
+
+func (h *Hub) publish(audience stream.Audience, frame stream.Frame) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.closed {
+		return stream.ErrClosed
+	}
+	now := h.now()
+	state := &h.histories[audience]
+	state.seq++
+	frame.Seq = state.seq
+	state.entries = append(state.entries, entry{frame: frame, at: now})
+	state.prune(now)
+	live := stream.Delivery{frame}
+	for c := range h.clients {
+		if c.audience == audience && c.ready && matches(c.topics, frame) {
+			c.enqueue(live)
+		}
+	}
+	return nil
+}
+
+type client struct {
+	hub      *Hub
+	audience stream.Audience
+	topics   map[string]bool
+	queue    chan stream.Delivery
+	done     chan struct{}
+	code     int
+	ready    bool
+	acked    uint64
+}
+
+var _ stream.Client = (*client)(nil)
+
+func (c *client) Subscribe(topics []string) {
+	c.hub.mu.Lock()
+	defer c.hub.mu.Unlock()
+	for _, topic := range topics {
+		if topic != "" {
+			c.topics[topic] = true
+		}
+	}
+}
+
+func (c *client) Unsubscribe(topics []string) {
+	c.hub.mu.Lock()
+	defer c.hub.mu.Unlock()
+	for _, topic := range topics {
+		delete(c.topics, topic)
+	}
+}
+
+func matches(topics map[string]bool, frame stream.Frame) bool {
+	return frame.Event == nil || topics[frame.Event.Topic]
+}
+
+func (c *client) Resume(after uint64) {
+	h := c.hub
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if c.ready || c.code != 0 {
+		return
+	}
+	state := &h.histories[c.audience]
+	state.prune(h.now())
+	oldest := state.seq
+	if len(state.entries) > 0 {
+		oldest = state.entries[0].frame.Seq - 1
+	}
+	if after < oldest || after > state.seq {
+		c.enqueue(stream.Delivery{{Seq: state.seq, Resync: true}})
+		return
+	}
+	var replay stream.Delivery
+	for _, entry := range state.entries {
+		if entry.frame.Seq > after && matches(c.topics, entry.frame) {
+			replay = append(replay, entry.frame)
+		}
+	}
+	if len(replay) > 0 {
+		c.enqueue(replay)
+	}
+	c.ready = true
+}
+
+func (c *client) Ack(seq uint64) {
+	c.hub.mu.Lock()
+	defer c.hub.mu.Unlock()
+	if seq > c.acked && seq <= c.hub.histories[c.audience].seq {
+		c.acked = seq
+	}
+}
+
+func (c *client) ReportError(message string) {
+	c.hub.mu.Lock()
+	defer c.hub.mu.Unlock()
+	c.enqueue(stream.Delivery{{Error: message}})
+}
+
+func (c *client) Deliveries() <-chan stream.Delivery { return c.queue }
+func (c *client) Done() <-chan struct{}              { return c.done }
+func (c *client) CloseCode() int                     { return c.code }
+func (c *client) Close() {
+	c.hub.mu.Lock()
+	defer c.hub.mu.Unlock()
+	c.close(1000)
+}
+
+// enqueue and close require the hub lock.
+func (c *client) enqueue(delivery stream.Delivery) {
+	if c.code != 0 {
+		return
+	}
+	select {
+	case c.queue <- delivery:
+	default:
+		c.close(stream.BackpressureCode)
+	}
+}
+
+func (c *client) close(code int) {
+	if c.code != 0 {
+		return
+	}
+	c.code = code
+	delete(c.hub.clients, c)
+	if c.hub.main == c {
+		c.hub.main = nil
+	}
+	close(c.done)
+}

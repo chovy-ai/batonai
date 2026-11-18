@@ -13,6 +13,12 @@
 - bedrock 已按本方案迁移为 `static deps` 与类型化注册表，保留原有基础模块和测试。
 - Electron 开发模式、生产 `app://` 页面与 DMG 内的应用均已实测接通 daemon。
 - 第一版范围仍以第 11 节为准，尚未实现业务智能体系统。
+- **渲染进程与 daemon 的通信**使用 HTTPS（长期证书和指纹锁定）、Connect 和 WebSocket，见第 4、5 节。
+- **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见第 10 节阶段 8。
+- **第三方检查规则已启用**（7.9）。Go 跨包返回错误使用 `%w` 包装，测试默认并行。TS 使用 Biome，`LINT-01` 约束抑制范围和理由。阶段 9 记录了验证结果。
+- **前端分层已于 2026-11-18 确定**（7.10）：`packages/core` 拆成 infra（与业务无关的基建，不用 MobX）、data-service（一个包，和外部交换业务数据的唯一出入口，无状态）、features（每个业务模块一个包，含业务逻辑、MobX model 和视图，对外只暴露一个服务）。总原则是 UI 与逻辑分离、逻辑先行；渲染进程按阶段启动，启动工作写成 job（7.11）。**代码还没有迁移**，迁移步骤见第 10 节阶段 10。
+- **前端分层已于 2026-11-18 确定**（7.10）：`packages/core` 拆成 infra（与业务无关的基建，不用 MobX）、data-service（一个包，和外部交换业务数据的唯一出入口，无状态）、features（每个业务模块一个包，含业务逻辑、MobX model 和视图，对外只暴露一个服务）。**代码还没有迁移**，迁移步骤见第 10 节阶段 10。
+- **React 组件规范已于 2026-11-18 确定**（7.12）：组件里只有界面交互状态，业务状态和逻辑在服务；业务组件就近 `useService`、不定义 React context；ui 组件用 `memo`，可以自定义 context；props 用 `usePersistCallback`、`useMemo` 保持稳定；`useEffect` 只做界面相关的事；`.tsx` 不超过 200 行；样式用 CSS Modules。`usePersistCallback` 已实现，其余落地步骤见第 10 节阶段 11。
 
 ## 1. 技术选型
 
@@ -27,20 +33,24 @@
 | 代码生成                   | buf 1.75（npm 开发依赖）；Go 插件用 `go tool` 锁在 `shared/go.mod`                     |
 | Go 依赖注入                | goforj/wire v1.3.1（google/wire 的维护分支，编译前生成代码，见第 7 节）                |
 | TS 依赖注入                | `@batonai/bedrock` 的 di 模块（复制自 tutti-lab/web-package，VS Code 风格，见第 7 节） |
+| 渲染层状态管理             | MobX 6 + mobx-react-lite，只用于 `packages/features/*` 和渲染进程（见 7.7、7.10）      |
 | TypeScript                 | 7.x                                                                                    |
-| 代码检查与格式化           | TS：Biome；Go：golangci-lint（含 depguard）                                            |
+| 代码检查与格式化           | TS：Biome（含 GritQL 插件）；Go：golangci-lint（含 depguard）；提交前由 lefthook 执行  |
 
 ### 1.1 版本清单（2026-11-18 时的最新稳定版）
 
-| 类别       | 包                                                                                   | 版本                             |
-| ---------- | ------------------------------------------------------------------------------------ | -------------------------------- |
-| 桌面端     | electron / electron-vite / vite / electron-builder                                   | 45.3.3 / 6.0.0 / 8.3.8 / 26.18.0 |
-| React      | react / react-dom / @vitejs/plugin-react                                             | 19.3.1 / 19.3.1 / 6.3.0          |
-| 工具       | turbo / typescript / @biomejs/biome / vitest                                         | 2.11.11 / 7.0.2 / 2.6.8 / 5.1.0  |
-| 接口（TS） | @connectrpc/connect、connect-web / @bufbuild/protobuf、protoc-gen-es / @bufbuild/buf | 2.3.0 / 2.17.0 / 1.75.0          |
-| 接口（Go） | connectrpc.com/connect / google.golang.org/protobuf / connectrpc.com/cors            | v1.21.1 / v1.36.12 / v0.1.0      |
-| Go 工具    | github.com/goforj/wire / go.uber.org/mock（mockgen）/ golangci-lint                  | v1.3.1 / v0.6.0 / v2.15.0        |
-| 运行环境   | Go / Node / pnpm                                                                     | 1.27.4 / ≥ 22.12（本机 24）/ 10  |
+| 类别                | 包                                                                                                                      | 版本                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 桌面端              | electron / electron-vite / vite / electron-builder                                                                      | 45.3.3 / 6.0.0 / 8.3.8 / 26.18.0 |
+| React               | react / react-dom / @vitejs/plugin-react                                                                                | 19.3.1 / 19.3.1 / 6.3.0          |
+| 工具                | turbo / typescript / @biomejs/biome / vitest                                                                            | 2.11.11 / 7.0.2 / 2.6.8 / 5.1.0  |
+| 接口（TS）          | @connectrpc/connect、connect-web / @bufbuild/protobuf、protoc-gen-es / @bufbuild/buf                                    | 2.3.0 / 2.17.0 / 1.75.0          |
+| 接口（Go）          | connectrpc.com/connect / google.golang.org/protobuf / connectrpc.com/cors                                               | v1.21.1 / v1.36.12 / v0.1.0      |
+| Go 工具             | github.com/goforj/wire / go.uber.org/mock（mockgen）/ golangci-lint                                                     | v1.3.1 / v0.6.0 / v2.15.0        |
+| WebSocket（Go）     | github.com/gorilla/websocket（Go 生态星数最高的 WebSocket 库，24.9k★）                                                  | v1.5.3                           |
+| WebSocket（主进程） | ws（Node 生态最常用的 WebSocket 库，22.8k★；Electron 45.3.3 内置 Node 24.22.3，自带的 WebSocket 不方便自定义 TLS 校验） | 8.23.0                           |
+| 状态管理与钩子      | mobx / mobx-react-lite / lefthook                                                                                       | 6.16.1 / 4.1.1 / 2.2.2           |
+| 运行环境            | Go / Node / pnpm                                                                                                        | 1.27.4 / ≥ 22.12（本机 24）/ 10  |
 
 **说明**
 
@@ -60,8 +70,10 @@ batonai/
 ├── packages/
 │   ├── bedrock/                  # @batonai/bedrock：依赖注入、事件、dispose、调度器等基础库（见 7.4）
 │   ├── proto/                    # @batonai/proto：生成的 TS 代码，提交到仓库
-│   ├── core/                     # @batonai/core：服务契约与实现（如 IDaemonClient）、业务逻辑
-│   ├── ui/                       # @batonai/ui：共享 React 组件
+│   ├── infra/                    # @batonai/infra：与业务无关的基建（daemon 连接、推送、平台契约），见 7.10
+│   ├── data-service/             # @batonai/data-service：和外部交换业务数据的唯一出入口，按领域分 XxxDataService
+│   ├── features/<名字>/          # @batonai/feature-<名字>：业务模块，业务逻辑 + model + 视图，每个模块一个包
+│   ├── ui/                       # @batonai/ui：纯展示的共享 React 组件
 │   └── tsconfig/                 # @batonai/tsconfig：base / react / node 三份配置
 ├── proto/                        # .proto 源文件 + buf.yaml / buf.gen.yaml
 │   └── batonai/{daemon,server}/v1/
@@ -78,7 +90,7 @@ batonai/
 ├── go.work
 ├── Makefile                      # Go 这边的统一入口
 ├── package.json                  # JS 这边的统一入口
-├── pnpm-workspace.yaml           # 只包含 apps/* 和 packages/*
+├── pnpm-workspace.yaml           # 包含 apps/*、packages/* 和 packages/features/*
 └── turbo.json
 ```
 
@@ -93,10 +105,11 @@ Go：
   shared ← server          server 和 daemon 互相不能 import，
   shared ← daemon          它们之间只通过 proto 定义的 Connect 接口通信
 
-TS：
-  bedrock ← core ← apps/desktop
-  bedrock ← ui   ← apps/desktop     ui 不依赖 core 的实现，只通过 useService 拿接口
-  proto   ← core
+TS（2026-11-18 修订，见 7.10；箭头指向使用方）：
+  bedrock → infra → data-service → features/* → apps/*
+  proto   → data-service（infra 只用连接层的消息）
+  ui      → features/*、apps/*      ui 是纯展示组件，不用服务
+  features 之间只依赖对外服务的契约，不能有环，视图不能跨 feature 引用
 ```
 
 **跨进程的契约**
@@ -118,7 +131,7 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
 ```
 
 - `pnpm gen:proto`：先 lint，再生成代码。
-- `pnpm breaking:proto`：与 git 中上一版对比，检查不兼容变更。daemon 和 server 会各自升级，旧版 daemon 连新版 server 的情况一定会出现，所以这个检查必须保留。
+- `pnpm breaking:proto`：与 git 中上一版对比，检查不兼容变更。**只对 `batonai/server/v1` 严格检查**：daemon 和 server 会各自升级，旧版 daemon 连新版 server 的情况一定会出现。`batonai/daemon/v1` 不做严格检查：daemon 和 Electron 打在同一个安装包里，版本必然一致，可以自由修改（2026-11-18 确认）。
 - 生成代码提交进仓库，不跑代码生成也能编译。
 - 渲染进程**只连 daemon**，不直连 server。
 
@@ -131,29 +144,217 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
 
 - 包名：`batonai.daemon.v1`、`batonai.server.v1`。
 - 第一版示例接口：`batonai.daemon.v1.DaemonService/GetInfo`（返回版本、进程号、启动时间，用来验证整条链路）、`batonai.server.v1.ServerService/GetInfo`。
+- WebSocket 的消息不走 Connect，但同样定义在 proto 里（`proto/batonai/daemon/v1/stream.proto` 的 `ClientFrame`、`ServerFrame`），Go 和 TS 共享类型，见 4.4。
+- 换取 WebSocket 票据的接口：`DaemonService/IssueStreamTicket`，见 4.4。
 
 **为什么选 Protobuf + Connect（而不是 OpenAPI）**
 
 - 一份 `.proto` 同时生成 Go 和 TS，三端类型严格一致；字段编号让新旧版本兼容的规则很清楚。
-- daemon 和 server 之间（Go 对 Go）用二进制编码更快，还能用双向流（长连接收任务、回传实时日志）。
+- daemon 和 server 之间（Go 对 Go）用二进制编码更快。（推送和流式内容走 WebSocket，见 9.4。）
 - 前端和 daemon 之间性能差别不大；同一个接口同时支持 JSON 和二进制，开发时可以用 JSON 调试。
 
-## 4. Electron 与 daemon 的生命周期
+## 4. Electron 与 daemon：生命周期和通信
+
+> 2026-11-18 修订。现有代码尚未按本节实现，迁移任务见第 10 节阶段 7。
+
+### 4.1 进程之间的通道
+
+| 通道              | 方式                                                | 内容                                                                                                                                                            |
+| ----------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 主进程 → daemon   | 子进程的 stdin、stdout、信号                        | 管理进程：启动、读取就绪信息、监控意外退出、退出时关闭                                                                                                          |
+| daemon → 主进程   | **WebSocket**（`wss://`，主进程作为客户端连接）     | **原生能力请求**：daemon 让主进程发系统通知、设置 Dock 角标、更新托盘状态等（见 4.7）。主进程只订阅这类请求并回报执行结果，**不调用 Connect，也不获取业务数据** |
+| 主进程 → 渲染进程 | 窗口、`app://` 协议、证书校验函数、IPC              | 打开窗口；只放行 daemon 证书；把 daemon 的地址和 token 交给渲染进程                                                                                             |
+| 渲染进程 → daemon | **HTTPS**：Connect（HTTP/2）+ WebSocket（`wss://`） | 业务通道：获取数据、命令、流式内容和推送                                                                                                                        |
+| 渲染进程 → 主进程 | `IDesktopBridge`（IPC）                             | 用户在界面上触发的原生能力（选文件、打开文件夹等，见 4.7）                                                                                                      |
+
+### 4.2 启动流程
+
+**程序入口是 Electron 主进程**（应用身份、签名、自动更新、单实例都依赖这一点），但**daemon 要最先启动**（2026-11-18 确认）：
+
+- 第 1、2 步在主进程一启动就执行，**不等 `app.whenReady()`**。单实例锁、`app.getPath()` 在 ready 之前就能用。
+- daemon 启动和 Electron 自身初始化**同时进行**，总耗时取两者中较慢的那个，而不是两者相加。
+- 第 5 步（证书校验函数需要 session）和第 7 步（创建窗口）要等 `app.whenReady()`；窗口只在 **Electron 已 ready 且 daemon 已就绪** 两个条件都满足后才创建。
+- 就绪等待的 10 秒超时从拉起 daemon 时开始计时。
 
 1. 主进程申请单实例锁，生成 32 字节随机 token。
-2. 启动 daemon（开发：`bin/daemon`；打包后：`Resources/bin/daemon`），参数 `--listen 127.0.0.1:0 --allowed-origin <页面来源>`，token 通过环境变量 `BATONAI_DAEMON_TOKEN` 传入。
-3. daemon 就绪后往 stdout 输出一行 `{"event":"ready","port":N,"version":"..."}`。主进程最多等 10 秒，超时则弹窗报错并退出。
-4. 主进程创建窗口；渲染进程通过 `ipcRenderer.invoke('daemon:get-config')` 获取地址和 token（主进程校验请求来源）。不用 `additionalArguments`，避免 token 出现在进程命令行中。
-5. 渲染进程用 `@batonai/core` 创建 Connect 客户端，自动带 `Authorization: Bearer <token>`。
-6. 退出：正常退出时主进程关闭 daemon 的 stdin，再发 SIGTERM（Windows 直接结束进程），最多等 5 秒；主进程崩溃时 daemon 读到 stdin EOF 后自行优雅退出。
+2. 启动 daemon（开发：`bin/daemon`；打包后：`Resources/bin/daemon`），参数为 `--listen 127.0.0.1:0 --allowed-origin <页面来源> --tls-dir <证书目录>`，token 通过环境变量 `BATONAI_DAEMON_TOKEN` 传入。
+3. daemon 加载或生成长期证书（见 4.5），开始监听后往 stdout 输出一行：`{"event":"ready","port":N,"version":"...","pid":N,"certSha256":"...","certPem":"..."}`。`certPem` 是证书本身（公开信息，不含私钥），给主进程的 Node 端 TLS 客户端用。主进程最多等 10 秒，超时就弹窗报错并退出。
+4. 主进程检查 daemon 版本与 app 版本是否一致：生产环境不一致就报错退出，开发时只打警告。
+5. 主进程用 `session.setCertificateVerifyProc` 设置证书校验：只放行 daemon 的证书（见 4.5）。
+6. 主进程用 `ws` 库连接 `wss://127.0.0.1:N/stream`，订阅原生能力请求（见 4.4、4.7）。连接失败不阻塞窗口打开，后台按重连策略继续尝试。
+7. 主进程创建窗口。渲染进程通过 `ipcRenderer.invoke('daemon:get-config')` 获取 `{ baseUrl: "https://127.0.0.1:N", wsUrl: "wss://127.0.0.1:N/stream", token }`，主进程会校验请求来源。不用 `additionalArguments`，避免 token 出现在进程命令行中。
+8. 渲染进程用 `@batonai/core` 创建 Connect 客户端（自动带 `Authorization: Bearer <token>`），再换票据，建立 WebSocket（见 4.4）。
+
+### 4.3 Connect 和 WebSocket 的分工
+
+| 用途               | 走哪条           | 说明                                                                                                        |
+| ------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| 获取数据           | Connect 普通调用 | 例如 `GetSession`、`ListTasks`                                                                              |
+| 命令               | Connect 普通调用 | 例如 `SendMessage`、`CreateTask`、`CancelTask`。**命令只负责受理**，立即返回 ID；有标准错误码，方便处理失败 |
+| 流式内容、主动推送 | WebSocket        | 智能体逐字输出、任务进度、状态变化等。命令的结果都从这里推回来                                              |
+
+- 每个窗口**只开一条 WebSocket**，所有推送都走这一条，靠帧的类型区分。主进程另外有自己的一条 WebSocket，只接收原生能力请求。
+- 渲染进程通过 WebSocket 发出的帧，只用于订阅、取消订阅、确认收到和续传，**不用来发命令**。
+- 关闭 WebSocket 或关闭窗口**不会取消任务**；取消任务必须显式调用 `CancelTask`。
+- Connect 在渲染进程里只用普通调用，不用 Connect 的服务端推流。
+
+### 4.4 WebSocket 设计
+
+**鉴权：两类客户端**
+
+`/stream` 有两类客户端，daemon 按握手请求区分，规则互斥：
+
+| 客户端                 | 怎么识别                              | 鉴权                                                                                            | 能收到什么       |
+| ---------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------- |
+| 渲染进程（浏览器）     | 握手**带 `Origin`**（浏览器一定会带） | `Origin` 必须在白名单里，并带一次性票据                                                         | 业务事件         |
+| 主进程（Node 的 `ws`） | 握手**不带 `Origin`**                 | 必须带 `Authorization: Bearer <token>`（Node 客户端可以设置请求头，token 本来就是主进程生成的） | 只有原生能力请求 |
+
+- 带了 `Origin` 却用 Bearer token，或者没带 `Origin` 却用票据，一律拒绝。
+- 同一时间只允许一条主进程连接；新的主进程连接建立时，旧的那条被关闭。
+
+**渲染进程的一次性票据**
+
+浏览器的 `WebSocket` 不能设置 `Authorization` 请求头，所以：
+
+1. 渲染进程调用 `DaemonService/IssueStreamTicket`（带 token），拿到票据。
+2. 连接 `wss://127.0.0.1:N/stream?ticket=<票据>`。
+3. daemon 校验票据：32 字节随机数，**30 秒内有效，只能用一次**，用过或过期立即作废。票据即使出现在日志里也没有价值。
+4. 每次重连都重新换一张票据。
+
+**消息格式**（`proto/batonai/daemon/v1/stream.proto`）
+
+```proto
+message ClientFrame {           // 渲染进程 → daemon
+  oneof kind {
+    Subscribe subscribe = 1;    // 订阅某些主题（会话、任务等）
+    Unsubscribe unsubscribe = 2;
+    Resume resume = 3;          // 断线重连后，从 after_seq 之后续传
+    Ack ack = 4;
+    NativeResult native_result = 5;   // 只有主进程发：原生能力请求的执行结果
+  }
+}
+
+message ServerFrame {           // daemon → 渲染进程 / 主进程
+  uint64 seq = 1;               // 递增序号，用于续传
+  oneof kind {
+    Event event = 2;            // 业务事件（逐字输出、任务进度……），只发给渲染进程
+    Heartbeat heartbeat = 3;
+    ResyncRequired resync_required = 4;
+    StreamError error = 5;
+    NativeRequest native_request = 6; // 原生能力请求，只发给主进程（见 4.7）
+  }
+}
+```
+
+具体的业务事件随业务模块逐步加入 `Event`；原生能力随需要逐步加入 `NativeRequest`。
+
+**断线续传**
+
+- daemon 保留最近一批事件（最近 1 万条，或最近 5 分钟，以先到为准）。
+- 重连后渲染进程发送 `Resume(after_seq = 上次收到的序号)`，daemon 补发漏掉的事件。
+- 漏掉的事件已经被清掉时，daemon 发送 `ResyncRequired`：渲染进程先用 Connect 重新获取当前状态，再继续订阅。
+- 会触发重连的情况：开发时页面热更新、页面刷新、电脑休眠后唤醒、连接被断开。
+- 重连间隔：0.5 秒起，每次翻倍，最多 10 秒，加随机抖动。
+
+**心跳**
+
+- daemon 每 15 秒发一次 WebSocket ping，并设置读超时：30 秒内没收到 pong 就断开。
+- 浏览器的 JS 看不到 ping/pong，所以 daemon 同时每 15 秒发一个 `Heartbeat` 帧。渲染进程 30 秒内没收到任何帧，就主动重连。
+
+**背压和合并**
+
+- 每个连接的发送队列最多 1024 帧。队列满了，daemon 用关闭码 `4008` 断开连接；渲染进程重连后通过 `Resume` 或重新同步恢复。一个慢窗口不会拖慢整个 daemon。
+- 智能体逐字输出这类高频事件随业务模块引入，届时 daemon 每 30–50 毫秒合并一次再发送。
+
+**Go 端实现要点（gorilla/websocket v1.5.3）**
+
+- `Upgrader.CheckOrigin` 必须自定义为白名单（只放行 `--allowed-origin`）。gorilla 默认要求 `Origin` 和 `Host` 相同，会把 `app://batonai` 和 Vite 地址都拒掉。
+- 每个连接用一个 goroutine 负责写（gorilla 不允许并发写），每次写设置 10 秒的写超时；用 `SetReadLimit` 限制单帧大小（1 MiB）。
+- gorilla 不支持 `context`，连接关闭用读写超时和 `Close` 处理。
+- WebSocket 走单独的 HTTP/1.1 连接（TLS 协商 `http/1.1`），Connect 走 HTTP/2。Go 的 TLS 服务端默认同时支持两者。
+
+### 4.5 HTTPS 与长期证书
+
+**为什么用 HTTPS**：Chromium 只在 HTTPS 上使用 HTTP/2。用 HTTPS 后，Connect 的普通调用并发不受 HTTP/1.1 每个地址 6 个连接的限制，本机流量也是加密的。
+
+**证书**（2026-11-18 确认使用长期证书）
+
+| 项目         | 规定                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| 存储位置     | 主进程通过 `--tls-dir` 传入：正式版 `userData/daemon-tls/`，开发版 `userData/daemon-tls-dev/`，两者分开 |
+| 文件权限     | 目录 0700，私钥文件 0600；Windows 上设置为只有当前用户能访问。写入时先写临时文件再改名，避免写一半      |
+| 证书内容     | ECDSA P-256；**只作服务端证书**（不是 CA，不能签发其他证书）；只对 IP `127.0.0.1` 有效                  |
+| 有效期       | 生效时间往前推 1 天（防止时钟偏差），有效期 10 年                                                       |
+| 自动重新生成 | 文件缺失、损坏、私钥和证书不匹配、参数不符合上一行要求、剩余有效期不足 30 天时                          |
+| 指纹传递     | daemon 每次启动都在就绪信息里输出 `certSha256`，主进程**只信任这次握手拿到的指纹**，不自己读证书文件    |
+| 系统信任     | **绝不加入系统的证书信任列表**                                                                          |
+
+**主进程的证书校验函数**
+
+- 请求的主机是 `127.0.0.1`、证书指纹与握手拿到的一致：返回 `0`（放行）。
+- **其他所有请求返回 `-3`**，交回 Chromium 的默认校验。不能一律放行，否则 app 访问其他网站时会失去证书保护。
+- 只比对指纹，**不看有效期**，所以就算证书过期或用户改了系统时间，也不影响连接。
+
+**主进程 WebSocket 客户端的证书校验**（Node 的 TLS，`setCertificateVerifyProc` 管不到）
+
+- `ws` 的 TLS 选项使用握手拿到的 `certPem` 作为唯一的 `ca`。先确认 PEM 指纹与 `certSha256` 一致，再用 `allowPartialTrustChain: true` 让 Electron 内置 Node 信任这个非 CA 证书，并在 `checkServerIdentity` 中校验主机名和指纹。
+- 证书校验发生在 TLS 握手阶段，**早于发送 HTTP 请求**，所以 token 不会发给冒充者。不能用“先关闭校验、连上后再比对指纹”的做法，那样 token 已经发出去了。
+- 这条路**会检查有效期**（Node 的限制）。靠证书参数兜底：有效期 10 年、剩余不足 30 天就重新生成、生效时间往前推 1 天。只有用户把系统时间往回调超过 1 天才会连不上，表现为连接失败并记日志，不会造成安全问题。
+
+**风险说明**：私钥长期存放在磁盘上，同一用户下的其他程序能读到。但冒充 daemon 还需要占住它的端口，并且每个请求还要带每次启动都会变的 token；TLS 用的是临时密钥交换，私钥泄露也解不开以前的通信。
+
+### 4.6 编码
+
+- **开发时用 JSON，生产用二进制**（2026-11-18 确认），Connect 和 WebSocket 都一样。
+- Connect：渲染进程按构建模式设置 `useBinaryFormat`。daemon 两种格式都接受。
+- WebSocket：用子协议协商，`batonai.v1.proto`（二进制帧）或 `batonai.v1.json`（文本帧，内容是 protobuf 的 JSON 格式）。daemon 两种都支持。
+
+### 4.7 原生能力分工
+
+“原生能力”指只有 Electron 主进程才能调用的系统功能，比如系统通知、Dock 角标、托盘图标、文件选择框。
+
+**daemon 发起的原生能力，由 daemon 通过 WebSocket 直接请求主进程**（2026-11-18 确认），不经过渲染进程转发。这样即使没有窗口，也能正常发通知、更新角标。
+
+| 场景                                       | 做法                                                                                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| daemon 发起：系统通知（如“任务完成”）      | daemon 发 `NativeRequest.show_notification`，主进程用 Electron 的 `Notification` 发送。用户点击通知时，主进程显示并聚焦窗口，再通过 IPC 让渲染进程跳转到通知里指定的位置 |
+| daemon 发起：Dock 角标、托盘状态           | daemon 发 `NativeRequest.set_badge` 等，主进程调用 `app.setBadgeCount` 等接口                                                                                            |
+| 用户在界面上操作触发（选文件、打开文件夹） | 渲染进程直接调用 `IDesktopBridge`，不经过 daemon                                                                                                                         |
+| 系统休眠和唤醒                             | daemon 自己检测（时钟跳变、连接断开后重试）；真的需要主进程通知时，复用 stdin 管道发一行 JSON（如 `{"event":"resume"}`）                                                 |
+
+**约定**
+
+- 每个 `NativeRequest` 带 `request_id`；主进程执行后回一个 `NativeResult`（成功，或带错误原因）。daemon 不阻塞等待结果，只用来记录日志和重试。
+- 主进程只执行 `NativeRequest` 里定义好的操作，**不执行任意命令**。新增原生能力必须先在 proto 里加类型。
+- 主进程连接断开期间产生的请求，重连后按序号续传（和渲染进程相同的机制）。过期没有意义的请求（比如很久以前的通知），daemon 在续传时可以丢弃。
+- 依赖方向：daemon 通过推送“请求”主进程做事，主进程只回报结果，不反过来调用 daemon 的业务接口。
+
+### 4.8 窗口和退出
+
+**关闭窗口 ≠ 退出 app**（2026-11-18 确认）：
+
+- 点窗口的关闭按钮时**只隐藏窗口**。渲染进程继续运行，WebSocket 保持连接。通知和角标由主进程负责（见 4.7），和窗口是否存在无关。
+- macOS：点 Dock 图标时重新显示窗口。
+- **只有明确退出才退出**：`Cmd+Q`、菜单里的“退出 BatonAI”（以后支持 Windows、Linux 时加托盘菜单的“退出”）。
+- 实现：在 `before-quit` 里设置“正在退出”的标志；窗口的 `close` 事件在没有这个标志时调用 `preventDefault()` 并隐藏窗口。
+- 第一版只打 macOS 安装包。以后支持 Windows、Linux 时**必须同时加托盘图标**，否则窗口隐藏后用户找不回来。
+
+**退出流程**
+
+1. 明确退出时，主进程销毁窗口，然后关闭 daemon 的 stdin，再发 SIGTERM（Windows 直接结束进程），最多等 5 秒。
+2. 主进程崩溃时，daemon 读到 stdin EOF，自己优雅退出。
+3. daemon 运行中意外退出：第一版弹窗提示，给出日志路径，然后退出 app（自动重启策略见第 13 节）。
 
 ## 5. 本机安全
 
-- daemon 只监听 `127.0.0.1`。
-- 每个业务请求都校验 token，使用固定耗时比较；浏览器预检不带 token，但仍严格校验 Host、来源、请求方法和请求头。
-- 校验 Host 头必须是 `127.0.0.1:<端口>` 或 `localhost:<端口>`，防 DNS 重绑定。
+- daemon 只监听 `127.0.0.1`。`--listen` 不是回环地址时拒绝启动。
+- **HTTPS**：长期证书 + 指纹锁定，主进程只放行这一张证书（见 4.5）。
+- **Connect 请求**：每个请求都校验 token，用固定耗时比较；浏览器预检不带 token，但仍严格校验 Host、来源、请求方法和请求头。
+- **WebSocket**：渲染进程用一次性票据 + `Origin` 白名单；主进程不带 `Origin`，必须带 Bearer token（见 4.4）。**WebSocket 不受 CORS 保护**，所以 daemon 必须在握手时自己检查 `Origin`，防止跨站 WebSocket 劫持。
+- 主进程只执行 proto 里定义好的原生能力请求，不执行任意命令（见 4.7）。
+- 所有请求（包括 WebSocket 握手）都校验 Host 头必须是 `127.0.0.1:<端口>` 或 `localhost:<端口>`，防 DNS 重绑定。
 - CORS 只放行启动参数传入的来源（开发：Vite 地址；生产：`app://batonai`）。
-- 页面 CSP 只允许连接 `'self'` 和 `http://127.0.0.1:*`。
+- 页面 CSP：`connect-src 'self' https://127.0.0.1:* wss://127.0.0.1:*`。
 - 渲染进程开启沙箱和上下文隔离，关闭 Node 集成。
 
 ## 6. 开发与构建命令
@@ -268,50 +469,55 @@ var ProviderSet = wire.NewSet(New, wire.Bind(new(session.Service), new(*Service)
 | 主进程   | 只用不含 React 的 `di` 入口。服务包括 `IDaemonProcessService`（启动 daemon、握手、退出）、`IWindowService`、`IProtocolService`、`ILifecycleService`；退出时用 bedrock 的 dispose 统一释放 |
 | preload  | 不用依赖注入，只用 `contextBridge` 暴露几个函数                                                                                                                                           |
 
-服务放置：跨平台的服务（契约和实现）放 `packages/core`，以后 Web 端可以直接复用或替换实现；只属于桌面端的服务放 `apps/desktop/src/{main,renderer}/services/`。测试时用 `ServiceCollection` 注册假实现替换真实服务。
+服务放置：跨平台的服务（契约和实现）放 `packages/core`，以后 Web 端可以直接复用或替换实现；只属于桌面端的服务放 `apps/desktop/src/{main,renderer}/services/`。2026-11-18 修订：跨平台的服务按 7.10 放进 infra、data-service 或 features。测试时用 `ServiceCollection` 注册假实现替换真实服务。
 
-**目录约定**
+**目录约定**（2026-11-18 修订，完整规则见 7.6）
 
 ```
 packages/core/src/daemon-client/
-├── daemon-client.interface.ts   # 契约：IDaemonClient 标识 + 接口 + 相关类型
-├── daemon-client.ts             # 实现：class DaemonClient implements IDaemonClient
-└── index.ts                     # 只导出契约
-packages/core/src/register.ts    # registerCoreServices(registry)：唯一碰实现的导出
+├── daemon-client.interface.ts          # 契约：IDaemonClientService 标识 + 接口 + 相关类型
+├── index.ts                            # 只导出契约
+└── impl/
+    └── daemon-client-service.ts        # 实现：class DaemonClientService extends Disposable implements IDaemonClientService
+packages/core/src/register.ts           # registerCoreServices(registry)：唯一碰实现的导出
 apps/desktop/src/{main,renderer}/services.ts   # 各进程的组装入口
 ```
 
 ```ts
 // daemon-client.interface.ts（契约）
-export interface IDaemonClient extends BrandedService {
-  getInfo(): Promise<GetInfoResponse>;
+export interface IDaemonClientService extends BrandedService {
+  getInfo(): Promise<DaemonInfo>;
 }
-export const IDaemonClient = createServiceId<IDaemonClient>()('daemonClient');
+export const IDaemonClientService = createServiceId<IDaemonClientService>()('daemonClientService');
 
-// daemon-client.ts（实现）
-export class DaemonClient implements IDaemonClient {
+// impl/daemon-client-service.ts（实现）
+export class DaemonClientService extends Disposable implements IDaemonClientService {
   declare readonly _serviceBrand: undefined;
-  static readonly deps = [ILogger, IDesktopBridge] as const; // 依赖清单，固定写在类的第一行
+  static readonly deps = [ILoggerService, IDesktopBridgeService] as const; // 依赖清单，固定写在类的第一行
   constructor(
-    private readonly logger: ILogger, // 普通构造函数，只依赖接口
-    private readonly bridge: IDesktopBridge,
-  ) {}
+    private readonly logger: ILoggerService, // 普通构造函数，只依赖接口
+    private readonly bridge: IDesktopBridgeService,
+  ) {
+    super();
+  }
 }
 
-// packages/core/src/register.ts：在参数类型里声明“需要外部先提供 desktopBridge”
+// packages/core/src/register.ts：在参数类型里声明“需要外部先提供 desktopBridgeService”
 export const registerCoreServices = defineModule(
-  (r: ServiceRegistry<'instantiation' | 'desktopBridge'>) =>
-    r.register(ILogger, Logger).register(IDaemonClient, DaemonClient),
+  (r: ServiceRegistry<'instantiation' | 'desktopBridgeService'>) =>
+    r.register(ILoggerService, LoggerService).register(IDaemonClientService, DaemonClientService),
 );
 
 // apps/desktop/src/renderer/services.ts（组装入口）
-const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBridge, Bridge));
+const registry = registerCoreServices(
+  new ServiceRegistry().register(IDesktopBridgeService, DesktopBridgeService),
+);
 ```
 
 - 构造函数的参数**只能是接口**。
-- 服务标识和接口同名（`IXxx`），名字字符串用接口名去掉 `I` 后的小驼峰形式；接口继承 `BrandedService`，防止普通对象被当成服务注入；实现类用 `declare readonly _serviceBrand: undefined`。
+- 服务标识和接口同名（`IXxxService`），名字字符串用接口名去掉 `I` 后的小驼峰形式（`'xxxService'`）；接口继承 `BrandedService`，防止普通对象被当成服务注入；实现类用 `declare readonly _serviceBrand: undefined`。
 - 父子容器：`container.childRegistry()` 注册子容器的服务，再 `container.createChild(registry)`。
-- React：`<InstantiationContext>` 包住根组件，组件里用 `useService(IXxx)`。
+- React：`<InstantiationContext>` 包住根组件，组件里用 `useService(IXxxService)`；读 model 的组件用 `observer` 包住（见 7.7）。
 - `package.json` 的 `exports` 只暴露契约入口和 `registerXxx` 注册函数。
 
 **容器的语义（和 VS Code 一致）**：服务在**注册它的那个容器**里创建。注册在父容器的服务，即使从子容器获取，用的也是父容器的依赖；子容器覆盖的依赖只对注册在子容器（或其后代）里的服务生效。所以按窗口、按会话区分的服务要注册在对应的子容器里。
@@ -382,6 +588,751 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 - TS 通过同一脚本使用 TS 7 词法扫描器读取 import、export-from、动态 import 和 require，按契约文件位置验证实现边界；包间入口继续由 `exports` 限制。模块自身、测试及 `register.ts` / `services.ts` 组合根可以引用相应实现，契约 barrel 不导出实现。
 - Biome 的 `noRestrictedImports` 支持字符串模式，但不按文件系统解析模块归属，不能自动关联任意契约与实现。采用阶段 0 约定的小脚本方案，并接入 `pnpm lint`。
 - `pnpm test:boundaries` 写入临时违规样例，确认 `make lint` / `pnpm lint` 确实拒绝，再删除样例。运行结果见实施记录。
+- 2026-11-18 修订：TS 的边界规则改为按 `impl/` 目录判断，并新增目录、命名、服务写法、MobX 等约定检查；`test:boundaries` 改为固定的样例目录。详见 7.8，Go 部分不变。
+
+### 7.6 TS：服务、Manager 与 Model 的约定（2026-11-18 确认）
+
+**模块结构**
+
+```
+packages/core/src/daemon-stream/
+├── daemon-stream.interface.ts        # 契约：IDaemonStreamService、IDaemonStreamModel、相关类型、服务标识
+├── index.ts                          # 只导出契约（只有包才需要；apps 里的模块没有 index.ts）
+└── impl/
+    ├── daemon-stream-service.ts      # class DaemonStreamService extends Disposable implements IDaemonStreamService
+    ├── daemon-stream-model.ts        # class DaemonStreamModel implements IDaemonStreamModel
+    ├── connection-manager.ts         # class ConnectionManager extends Disposable
+    ├── subscription-manager.ts       # class SubscriptionManager extends Disposable
+    └── daemon-stream-service.test.ts
+```
+
+- 每个模块一个目录。**顶层只放 `<模块>.interface.ts` 和 `index.ts`**；service、model、manager、纯函数和测试都放在 `impl/` 里。
+- **一个 service 一个目录**（全仓库适用，2026-11-18 补充）：service 和它的 model、manager、mapper 放在同一个目录的 `impl/` 里；一个包里有几个 service 就有几个目录。manager 按归属放：只有哪个 service 创建它，就放在哪个 service 的目录里。
+- 契约由另一个包实现时（如 infra 定义的 `IDaemonEndpointService` 由桌面端提供），实现方的模块目录里只有 `impl/`，不再重复写契约。
+- 2026-11-18 修订：`packages/core` 拆分为 infra、data-service、features（7.10）。本节示例里的 `packages/core/src/daemon-stream` 迁移到 `packages/infra/src/daemon-stream`，迁移后不再有 model（infra 不用 MobX，见 7.10）。
+- 主进程的服务同样每个一个目录：`apps/desktop/src/main/services/<模块>/{<模块>.interface.ts, impl/}`。
+
+**命名**
+
+| 对象             | 文件                                                                               | 名字                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 服务契约         | `<模块>.interface.ts`                                                              | `IXxxService`，标识字符串 `'xxxService'`                                |
+| model 契约       | 同上（和服务契约放在一起）                                                         | `IXxxModel`                                                             |
+| 服务实现         | `impl/<模块>-service.ts`                                                           | `XxxService`                                                            |
+| model 实现       | `impl/<名字>-model.ts`                                                             | `XxxModel`                                                              |
+| manager          | `impl/<名字>-manager.ts`                                                           | `XxxManager`                                                            |
+| 数据服务（7.10） | 契约 `<模块>.interface.ts`，实现 `impl/<模块>-service.ts`，模块目录以 `-data` 结尾 | `IXxxDataService`，标识字符串 `'xxxDataService'`；实现 `XxxDataService` |
+| 数据转换（7.10） | `impl/<名字>-mapper.ts`                                                            | 纯函数                                                                  |
+| 测试             | `<被测文件名>.test.ts(x)`                                                          | —                                                                       |
+| 其他（纯函数）   | `impl/<名字>.ts`                                                                   | —                                                                       |
+
+- 文件名一律中划线（kebab-case）。**除 `.interface.ts`、`.test.ts(x)` 和 Storybook 的 `.stories.tsx` 外不允许其他点号后缀**（不写 `.service.ts`、`.model.ts`、`.manager.ts`）。
+- 2026-11-18 补充（7.12）：组件的样式文件 `<组件文件名>.module.css` 是唯一新增的点号后缀，只用于 CSS 文件。
+- 豁免：`packages/bedrock`（复制来的基础库，有 `index.common.ts`、`context.web.tsx` 等）、`packages/proto`（生成的 `*_pb.ts`）、工具规定的文件名（`env.d.ts`、`*.config.ts`）。
+
+**服务**
+
+- 服务**一律是 class**，`extends Disposable implements IXxxService`。不允许用对象字面量实现服务；**只有测试里的假实现可以用对象字面量**。
+- 服务持有的子对象（manager、`reaction` 的返回值、Emitter、定时器包装等）都用 `this._register(...)` 交给 `Disposable` 统一释放。只有需要特定释放逻辑（如先关闭 socket 再清队列）时才重写 `dispose()`，并且必须调用 `super.dispose()`。
+- 生产代码不用 `registerInstance`。原来用对象注册的两处改为 class：
+  - `IDesktopEnvironmentService`：`class DesktopEnvironmentService`，在构造函数里从 `app` 计算路径，主进程入口不再手写对象。
+  - `IDesktopBridgeService`：`contextBridge` 传对象时**会丢掉原型**，class 的方法过不去。所以 preload 只暴露一个普通函数对象（类型 `DesktopBridgeApi`，它是 IPC 通道，不是服务）；渲染进程用 `class DesktopBridgeService` 包装 `window.desktopBridge` 并正常注册。
+
+**Manager**
+
+- 什么时候拆：
+  - **按功能拆**：一个服务内部有几块相对独立的逻辑（如连接管理和订阅管理），各拆成一个 manager。
+  - **多实例**：服务需要管理一组同类对象（如多个会话），用 `XxxManager` 负责这组对象的创建、查找和释放，对象本身也用 `createInstance` 创建。
+  - 一两百行以内、逻辑单一的服务不用拆。
+- Manager 是 `impl/` 内部的 class，`extends Disposable`，写 `static readonly deps`；**由服务通过 `IInstantiationService.createInstance` 创建，不注册到容器，不从模块导出**。
+
+```ts
+export class DaemonStreamService extends Disposable implements IDaemonStreamService {
+  declare readonly _serviceBrand: undefined;
+  static readonly deps = [IInstantiationService] as const;
+  private readonly _model = new DaemonStreamModel();
+  readonly model: IDaemonStreamModel = this._model;
+  private readonly subscriptions: SubscriptionManager;
+  private readonly connection: ConnectionManager;
+  constructor(binary: boolean, instantiation: IInstantiationService) {
+    super();
+    this.subscriptions = this._register(instantiation.createInstance(SubscriptionManager));
+    this.connection = this._register(
+      instantiation.createInstance(ConnectionManager, binary, this._model, this.subscriptions),
+    );
+  }
+}
+```
+
+- 两条风险和对策：
+  - bedrock **不会自动释放** `createInstance` 创建的对象，所以创建结果必须交给 `_register`（由 lint 检查，见 7.8）。
+  - `createInstance` 的依赖编译时检查不出来（见 7.4“编译时仍然发现不了的情况”）。按功能拆的 manager **在服务构造函数里创建**，这样“所有服务都能创建”的组装测试会顺带检查 manager 的依赖；运行中按需创建的实例（多实例的情况）要有单元测试覆盖创建过程。
+
+**Model（贫血模型）**
+
+- 契约里声明只读接口 `IXxxModel`（所有属性 `readonly`），**class 放在 `impl/`**。契约不依赖 MobX。
+- `class XxxModel implements IXxxModel`：只有字段和 getter，构造函数里调用 `makeAutoObservable(this)`。**getter 会自动成为 computed**；getter 必须是纯计算，不能有副作用。不允许普通方法、setter 和 action。
+- 服务通过契约只暴露 `readonly model: IXxxModel`；修改只发生在本模块的 service 或 manager 里，并且包在 `runInAction` 里。
+
+```ts
+// daemon-stream.interface.ts
+export interface IDaemonStreamModel {
+  readonly status: DaemonStreamStatus;
+  readonly connected: boolean;
+}
+
+// impl/daemon-stream-model.ts
+export class DaemonStreamModel implements IDaemonStreamModel {
+  status: DaemonStreamStatus = 'connecting';
+  get connected(): boolean {
+    return this.status === 'connected';
+  }
+  constructor() {
+    makeAutoObservable(this);
+  }
+}
+```
+
+**状态和事件分开**：持续存在、界面要显示的状态放进 model，不再提供 `onXxxChanged` 之类的事件（`IDaemonStream` 的 `status` + `onStatus` 改为 `model.status`）；服务之间需要监听状态变化时用 `reaction`，返回值交给 `_register`。一次性的事件（主题推送、resync 请求）继续用 bedrock 的 `Emitter`。
+
+2026-11-18 修订：这条只适用于 features 和渲染进程。infra 不用 MobX，状态对外用“读值 + 事件”（7.10）；`IDaemonStreamService` 迁到 infra 后由 `model.status` 改为 `status` + `onDidChangeStatus`，feature 用事件更新自己的 model。
+
+### 7.7 渲染层状态管理：MobX（2026-11-18 确认）
+
+- 范围：**只用于 `packages/core` 和渲染进程**。主进程、preload、bedrock 不引入 MobX，主进程的状态通知继续用 `Emitter`。
+- 2026-11-18 修订（7.10）：范围改为 **`packages/features/*` 和渲染进程**。infra、data-service、ui 都不引入 MobX。下面提到的 `packages/core` 都改读为 features；`IDaemonInfoService` 拆成 data-service 的 `IDaemonInfoDataService`（只取数据）和 `@batonai/feature-daemon-status` 的 `IDaemonStatusService`（连接状态、信息和错误的 model，加上视图）。
+- 不用装饰器：用 `makeAutoObservable`，与 7.4 去掉 `experimentalDecorators` 的决定一致；贫血 model 不会被继承，正好满足 `makeAutoObservable` 的限制。
+- 渲染进程入口在创建服务之前调用 `configure({ enforceActions: 'always' })`：在 action 之外修改 observable 会发出警告。
+- React：组件用 `useService` 取服务，读 `service.model`；读 model 的组件用 `mobx-react-lite` 的 `observer` 包住。组件里不保存从 model 复制出来的状态。
+- 现有 `App` 组件里的 `info`、`error` 和加载逻辑移到新的 `IDaemonInfoService`（`packages/core`，带 `IDaemonInfoModel`）：它在连接成功和 resync 时刷新数据，组件只负责渲染。
+- 测试：`packages/core` 和桌面端 vitest 的 setup 文件同样设置 `enforceActions: 'always'`，并且**把 `[MobX]` 开头的警告变成测试失败**，用来发现在 action 之外修改 model 的代码。
+
+### 7.8 约定的检查与 AI 引导（2026-11-18 确认）
+
+分三层：先让 AI 一开始就写对（引导），写错了一定被拦住（检查），报错本身告诉 AI 怎么改（反馈）。
+
+#### 引导
+
+1. **AGENTS.md 只写硬规则**，约 10 行，见 8.1；理由和示例都在本节和 7.6、7.7，AGENTS.md 只给链接。
+2. **标准示例模块**：改造后的 `packages/core/src/daemon-stream` 同时包含 service、model、manager，AGENTS.md 直接指向它，要求“照它写”。阶段 10 之后改为三个示例：infra 的 `packages/infra/src/daemon-stream`（service + manager）、data-service 的 `packages/data-service/src/daemon-info-data`（DataService + mapper）、feature 的 `packages/features/daemon-status`（service + model + views）。
+3. **脚手架 `pnpm new:service`**：
+
+   ```
+   pnpm new:service <core|main|renderer> <模块名> [--model] [--manager a,b] [--dry-run]
+   ```
+
+   - 生成契约、core 的 `index.ts`、`impl/` 下的 service 和测试骨架。`--manager` 可用于各层，`--model` 用于 core 和 renderer。
+   - 在 `register.ts` / `services.ts` 的标记注释（`// new:service:register`、`// new:service:ids`）处插入注册语句和组装测试的服务列表，然后执行 `make gen-index` 和 Biome 格式化。
+   - 契约的注释里写入占位符 `TODO(new:service)`，lint 要求必须替换成真实说明（输入输出、错误、并发、副作用）。
+   - 模块名不是中划线或目录已存在时直接报错退出。
+   - `pnpm test:scaffold` 在临时目录生成 core、main、renderer 服务，填好契约说明后执行 lint、类型检查和测试。
+   - 阶段 10 修订：层次参数改为 `<infra|data-service|feature:<包名>|main|renderer>`，`--model` 只用于 feature 和 renderer，`data-service` 额外生成 `impl/<名字>-mapper.ts` 和测试；新增 `pnpm new:feature <名字>`，生成 feature 包（`package.json` 的三个入口、`tsconfig`、对外服务目录、`views/`、`register.ts`），并在 `pnpm-workspace.yaml` 已包含的 `packages/features/*` 下创建。
+4. **模块索引自动生成**：`gen-index` 改为在各 `impl/*-service.ts` 里查找 `implements IXxxService` 来确定实现路径，去掉现在给 preload 和 `services.ts` 写死的例外；`--check` 发现索引过期时 lint 失败。
+
+不加子目录 AGENTS.md，也不加只对某一个 AI 工具生效的 skill 或 hook。规则只维护一份，脚手架和 lint 对所有 AI 工具都有效。
+
+#### 检查
+
+单个文件内的写法交给 **Biome GritQL 插件**（`biome-plugins/*.grit`，在 `biome.json` 的 `plugins` 里用 `includes` 限定路径）；路径、目录和跨文件关系交给**架构脚本**（拆成 `scripts/arch/<规则>.mjs`，入口仍接在 `pnpm lint` 里）；静态检查做不到的部分交给**测试**。
+
+| 编号       | 规则                                                                                                                                                                                                                                                                                                                                  | 工具                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| TS-SVC-01  | 非测试文件不能用对象字面量实现服务：`const x: IXxxService = {…}`、`{…} satisfies IXxxService`、`{…} as IXxxService`                                                                                                                                                                                                                   | GritQL                                                            |
+| TS-SVC-02  | `impl/*-service.ts` 导出的类以 `Service` 结尾、`extends Disposable`、`implements IXxxService`，第一个成员是 `static readonly deps`                                                                                                                                                                                                    | GritQL                                                            |
+| TS-SVC-03  | 非测试文件不能 `new XxxService(…)` / `new XxxManager(…)`，要用容器或 `createInstance`                                                                                                                                                                                                                                                 | GritQL                                                            |
+| TS-SVC-04  | 生产代码不能调用 `registerInstance`                                                                                                                                                                                                                                                                                                   | GritQL                                                            |
+| TS-SVC-05  | 重写了 `dispose()` 的服务或 manager 必须调用 `super.dispose()`                                                                                                                                                                                                                                                                        | GritQL                                                            |
+| TS-MGR-01  | `impl/*-manager.ts` 的类以 `Manager` 结尾、`extends Disposable`、有 `static readonly deps`；`createInstance(...)` 的结果必须交给 `this._register(...)`                                                                                                                                                                                | GritQL                                                            |
+| TS-MDL-01  | `impl/*-model.ts` 的类以 `Model` 结尾、`implements IXxxModel`、构造函数调用 `makeAutoObservable(this)`；除构造函数和 getter 外没有其他成员方法，也没有 setter                                                                                                                                                                         | GritQL                                                            |
+| TS-MDL-02  | `*.interface.ts` 里 `IXxxModel` 的属性都是 `readonly`                                                                                                                                                                                                                                                                                 | GritQL                                                            |
+| TS-MDL-03  | `runInAction`、`makeAutoObservable`、`reaction` 只出现在 `impl/` 里                                                                                                                                                                                                                                                                   | GritQL                                                            |
+| TS-MOBX-01 | `apps/desktop/src/{main,preload}/**`、`packages/bedrock/**`、`**/*.interface.ts` 不能引入 `mobx`、`mobx-react-lite`；`mobx-react-lite` 只能在渲染进程和 `packages/ui` 的组件里用。阶段 10 修订：MobX 只能在 `packages/features/*` 和渲染进程里用，`mobx-react-lite` 只能在 features 的 `views/` 和渲染进程里用（见 7.10 TS-LAYER-04） | Biome `noRestrictedImports`（overrides 按路径配置）               |
+| TS-DIR-01  | `/impl/` 只能被本模块、`register.ts`、`services.ts` 引用（替代现在按同名文件配对的规则）                                                                                                                                                                                                                                              | 架构脚本                                                          |
+| TS-DIR-02  | 模块顶层只允许 `*.interface.ts` 和 `index.ts`；`*-service.ts`、`*-model.ts`、`*-manager.ts` 只能在 `impl/` 里                                                                                                                                                                                                                         | 架构脚本                                                          |
+| TS-DIR-03  | 每个 `IXxxService` 契约在某个 `impl/*-service.ts` 里有且只有一个生产实现                                                                                                                                                                                                                                                              | 架构脚本                                                          |
+| TS-NAME-01 | 文件名中划线；点号后缀只允许 `.interface`、`.test`；豁免范围见 7.6                                                                                                                                                                                                                                                                    | Biome `useFilenamingConvention`（大小写）+ 架构脚本（后缀白名单） |
+| TS-NAME-02 | 服务接口以 `Service` 结尾，`createServiceId` 的字符串与接口名一致；模块目录名是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonStreamService` → `daemon-stream/`）；model 接口以 `Model` 结尾                                                                                                                                     | 架构脚本                                                          |
+| TS-DOC-01  | 服务契约接口必须有文档注释，且不能残留 `TODO(new:service)`                                                                                                                                                                                                                                                                            | 架构脚本                                                          |
+| TS-DI-01   | 组合根注册的每个服务标识都出现在组装测试的服务列表里                                                                                                                                                                                                                                                                                  | 架构脚本                                                          |
+
+**测试兜底**
+
+- MobX 警告即失败（7.7），发现在 action 之外修改 model。
+- 测试工具函数 `expectAnemicModel(model)`：检查 model 原型上的每个 getter 都是 computed（`isComputedProp`），且没有其他方法。脚手架生成的测试默认调用它。
+- “所有服务都能创建”的组装测试，顺带覆盖构造函数里创建的 manager 的依赖。
+
+**只能靠代码评审的**：读 model 的组件有没有包 `observer`；状态有没有被错写成事件。这两条写进 AGENTS.md 的规则里。
+
+- 2026-11-18 修订（7.12）：“读 model 的组件有没有包 `observer`”改由 TS-CMP-01 检查，只剩“状态有没有被错写成事件”靠评审。
+
+**提交前钩子**：用 lefthook。根目录 `package.json` 的 `prepare` 脚本执行 `lefthook install`（不依赖依赖包的 postinstall，pnpm 10 默认不执行它们）。`pre-commit` 按暂存文件的类型执行：TS、JSON、`.grit`、`.mjs` 有改动时跑 `pnpm lint`，Go 有改动时跑 `make lint`。AGENTS.md 规定不允许用 `--no-verify` 跳过。
+
+**检查本身的测试**：`test:boundaries` 不再往仓库里写临时违规文件，改为固定的样例目录 `scripts/arch/fixtures/<规则编号>/{bad,good}/`：对这些目录分别运行 Biome（指定 `--config-path`）和架构脚本，`bad` 必须报出对应编号，`good` 必须没有任何报错。新增或修改规则时必须同时补正反两面的样例。
+
+#### 反馈
+
+所有报错（GritQL 插件的 message 和架构脚本的输出）使用统一格式，直接写出改法：
+
+```
+[TS-SVC-02] packages/core/src/daemon-stream/impl/daemon-stream-service.ts:12
+DaemonStreamService 没有 implements IDaemonStreamService。
+修复：在类声明后加 implements <契约接口>。见 docs/architecture.md 7.6“服务”。
+```
+
+### 7.9 第三方检查规则（2026-11-18 确认）
+
+7.8 的 GritQL 插件和架构脚本只检查本项目自己的约定，通用的写法交给 golangci-lint 和 Biome 自带的规则。本节记录生效的规则、阈值和例外。实施验证见第 10 节阶段 9。
+
+#### 参考来源
+
+| 语言 | 参考                                                                                                                      | 用法                                                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Go   | [Uber Go Style Guide](https://github.com/uber-go/guide)、[Google Go Style Guide](https://google.github.io/styleguide/go/) | 有对应检查器的条目就开检查器；检查不了但重要的写进 AGENTS.md，其余不管       |
+| Go   | maratori 的 golangci-lint “golden config”                                                                                 | 作为检查器清单的基础，按下面的原则删减                                       |
+| TS   | typescript-eslint 的 `strict-type-checked`、Google TypeScript Style Guide（gts）                                          | Biome 规则文档标注了对应的 ESLint / typescript-eslint 规则，按清单逐条找对应 |
+
+不参考 Airbnb 规范：它以 JS 为主，并且和 ESLint 绑定。
+
+#### 原则：对 AI 友好
+
+1. **告警会让检查失败**。新增规则设为 error，Biome 推荐集中的 warning 同样阻断检查。
+2. **一次报出全部问题**。去掉 Biome 默认 20 条、golangci-lint 默认每个检查器 50 条和同类 3 条的上限，避免 AI “修一批、跑一次”地反复循环。
+3. **先自动修复，再检查**。优先选带自动修复的规则；约定先跑 `make fmt` / `pnpm format`，再跑 lint。
+4. **抑制必须写明规则和原因**，不允许整文件抑制（见下方“抑制”）。
+5. **误报多的不开**。误报会让 AI 为了通过检查把代码改得别扭；复杂度阈值偏宽松也是这个原因。
+6. **能检查的不写文档**。AGENTS.md 只写 lint 做不到的几条，不贴整本规范。
+
+#### Go（`.golangci.yml`）
+
+在现有的 `standard`、`errorlint`、`revive` 之上增加：
+
+| 类别          | 检查器                                                                                      | 说明                                                   |
+| ------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 错误          | `errorlint`（已有）、`wrapcheck`、`nilerr`、`nilnil`、`errname`、`errchkjson`               | `wrapcheck` 见下                                       |
+| 上下文和 HTTP | `noctx`、`contextcheck`、`bodyclose`                                                        |                                                        |
+| 正确性        | `exhaustive`、`forcetypeassert`、`makezero`、`durationcheck`、`recvcheck`、`gochecknoinits` |                                                        |
+| 安全          | `gosec`                                                                                     | 排除项在配置里逐条写明原因                             |
+| 本项目相关    | `sloglint`、`protogetter`                                                                   | `sloglint` 禁止全局 logger，每条日志使用同一种参数形式 |
+| 新写法        | `modernize`、`usestdlibvars`、`perfsprint`、`usetesting`、`thelper`                         | 大多可自动修复                                         |
+| 综合          | `gocritic`（只开 `diagnostic`、`performance` 两类标签）、`revive`（见下）                   |                                                        |
+| 结构          | `gocognit` 20、`nestif` 5、`funlen` 80 行 / 50 条语句、`funcorder`、`godot`                 | 测试文件不查 `funlen`                                  |
+| 测试          | `paralleltest`、`tparallel`                                                                 | 见下                                                   |
+| 禁用写法      | `forbidigo`                                                                                 | 见下                                                   |
+| 抑制          | `nolintlint`                                                                                | `require-specific`、`require-explanation`              |
+
+输出设置：`issues.max-issues-per-linter: 0`、`issues.max-same-issues: 0`。生成代码继续按 `exclusions.generated: strict` 排除。
+
+**`revive`**：配置里列出的规则才会启用，所以要完整列出：`exported`（已有）、`package-comments`、`var-naming`、`receiver-naming`、`error-strings`、`error-naming`、`errorf`、`context-as-argument`、`context-keys-type`、`early-return`、`indent-error-flow`、`superfluous-else`、`if-return`、`unused-parameter`、`unexported-return`、`redefines-builtin-id`、`use-any`。
+
+**`wrapcheck`：别的包返回的错误必须包装**
+
+- 返回来自其他包的错误时（标准库、第三方库、本项目的契约接口方法都算），先用 `fmt.Errorf("<正在做的事>: %w", err)` 包一层。同一个包内部传递的错误不检查。
+- 包装文字写正在做的事，小写开头，不写 “failed to”、“error”（Uber 规范），例如 `fmt.Errorf("load tls cert: %w", err)`。这一条检查不了，写进 AGENTS.md。
+- RPC 层通过 `connect.NewError` 包装错误。`extra-ignore-sigs` 将该函数加入例外，并保留检查器的默认签名列表。
+- 测试文件不查。
+
+**`paralleltest` + `tparallel`：测试强制并行**
+
+- 顶层测试和每个子测试都要调用 `t.Parallel()`（`paralleltest` 的 `ignore-missing-subtests` 保持 `false`）。
+- `paralleltest` 能自动识别使用 `t.Setenv` 或 `t.Chdir` 的测试。这类测试遵循 Go 的串行约束。
+- 共享全局状态或固定端口的测试要改成可以并行，不能用豁免绕过。
+
+**`forbidigo`**
+
+| 禁止                                            | 范围        | 改用                                                     |
+| ----------------------------------------------- | ----------- | -------------------------------------------------------- |
+| `fmt.Print*`、内置 `print` / `println`、`log.*` | `cmd/` 以外 | 通过依赖注入拿到的 `*slog.Logger`                        |
+| `os.Exit`                                       | `cmd/` 以外 | 返回错误，由 `main` 决定退出码                           |
+| `context.Background()`、`context.TODO()`        | `cmd/` 以外 | 调用方传入的 `ctx`；测试用 `t.Context()`                 |
+| `time.Sleep`                                    | 测试文件    | 等待 channel 或条件；需要时间推进的用 `testing/synctest` |
+
+**不开的检查器**
+
+| 检查器                                           | 原因                                                    |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `ireturn`                                        | wire 的 provider 返回契约接口，与“只依赖接口”的设计冲突 |
+| `gochecknoglobals`                               | wire 的 `ProviderSet` 本身就是全局变量                  |
+| `wsl`、`varnamelen`、`exhaustruct`、`mnd`、`lll` | 误报多；行宽交给格式化工具                              |
+| `depguard`                                       | 模块边界由架构脚本检查（见 7.5）                        |
+
+#### TS（`biome.json`）
+
+**只用 Biome**，不加 oxlint 或 typescript-eslint。在 `recommended` 之外：
+
+| 类别                | 规则                                                                                     | 说明                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 逃生口              | `noExplicitAny`、`noNonNullAssertion`、`noTsIgnore`、`useImportType`                     | 显式配置为 error                                                                         |
+| 结构                | `noExcessiveCognitiveComplexity`（20）、`noParameterAssign`、`useBlockStatements`        |                                                                                          |
+| 导出和依赖          | `noDefaultExport`、`noImportCycles`                                                      | 要求默认导出的构建工具配置文件（`*.config.ts` 等）用 `overrides` 豁免                    |
+| 输出                | `noConsole`                                                                              | `scripts/` 与 Bedrock 的 console 日志适配器豁免                                          |
+| 命名                | `useNamingConvention`                                                                    | 与 7.6 对齐。对象键兼容 Electron 导出名、环境变量与 `_serviceBrand`，bedrock、proto 豁免 |
+| 类型推断（nursery） | `noFloatingPromises`、`noMisusedPromises`、`useExhaustiveSwitchCases`、`useExplicitType` | Biome 类型推断有漏报。`useExplicitType` 通过文件范围覆盖接口、包入口与注册入口           |
+
+- `pnpm lint` 和 `pnpm format` 均传入 `--max-diagnostics=none --error-on-warnings`。命令输出所有诊断，并在有 warning 时返回失败。
+- `useExplicitType` 在 2.6.8 不能按导出修饰符筛选。配置覆盖 `*.interface.ts`、包的 `index.ts` / `register.ts` 和 Bedrock 的平台入口。覆盖文件中的内部声明也会受规则约束。
+- nursery 规则可能在 Biome 升级时改名、改行为或移出 nursery。版本已锁定为 2.6.8，升级 Biome 时要检查这几条。
+- **升级条件**：一旦出现 Promise 相关规则漏掉的真实 bug，就引入 oxlint 的类型检查模式，只跑需要类型信息的规则（floating / misused promise、await-thenable、no-unsafe-* 等），引入前先验证它对 TS 7 的支持。不考虑 typescript-eslint：它依赖 TS 的 JS API，和 TS 7 能否兼容存疑，而且慢。
+
+#### 抑制
+
+| 场景  | 允许的写法                                        | 不允许                                                     |
+| ----- | ------------------------------------------------- | ---------------------------------------------------------- |
+| Go    | `//nolint:<检查器> // <原因>`，写在出问题的那一行 | 不写检查器、不写原因、整文件抑制                           |
+| Biome | `// biome-ignore lint/<组>/<规则>: <原因>`        | `biome-ignore-all`、`biome-ignore-start` / `-end`          |
+| TS    | `// @ts-expect-error <原因>`                      | `@ts-ignore`、`@ts-nocheck`、不写原因的 `@ts-expect-error` |
+
+前两种的格式由 `nolintlint` 和 Biome 自身检查；整文件和区域抑制、`@ts-nocheck`、`@ts-expect-error` 是否写了原因，由架构脚本的 **LINT-01** 检查（报错格式同 7.8）。
+
+#### AGENTS.md 增加的内容
+
+只加 lint 做不到的几条：
+
+- 先跑 `make fmt` / `pnpm format`，再跑 lint。
+- lint 报错先看规则说明（`pnpm biome explain <规则>`，或 golangci-lint 文档中对应检查器的页面），按规则改代码；不靠加抑制、调阈值或改 lint 配置来通过检查，确实需要时先征得用户同意。
+- 抑制必须写明具体规则和原因。
+- Go 包装错误时写正在做的事，小写开头，不写 “failed to”。
+
+### 7.10 前端分层：infra、data-service、features（2026-11-18 确认）
+
+`packages/core` 只说明了“渲染层服务放这里”，没有说明什么不该放，什么都能往里放。现在拆成三层，各自回答一个问题：**infra** 管与业务无关的基建，**data-service** 管和外部交换业务数据，**features** 管业务逻辑和界面。`packages/core` 迁移完成后删除，迁移步骤见第 10 节阶段 10。
+
+#### 总原则：UI 与逻辑分离，逻辑先行
+
+- **逻辑独立运行，UI 只反映状态**。启动、连接、加载数据、订阅推送都由服务和启动 job 完成（7.11），不依赖 React 是否挂载；不挂载任何视图，整个应用也能按阶段启动起来，测试可以只断言 model。
+- **视图只做两件事**：读 model 渲染；把用户操作交给服务的方法。视图不用 `useEffect` 启动业务逻辑（发请求、建连接、订阅数据）；只有纯界面的事（焦点、滚动、动画、测量）可以留在组件里。
+- **服务的构造函数不发起 IO**：不发请求、不开连接、不启动定时器，只建立内部结构。IO 由启动 job 在对应阶段触发，或者由用户操作触发。这样“服务什么时候被创建”和“什么时候开始干活”分开，启动顺序只看 job。
+- 以上两条硬规则只能靠 AGENTS.md 和评审保证，写进 AGENTS.md。
+
+#### 分层和依赖方向
+
+箭头指向使用方，只能从左往右依赖：
+
+```
+bedrock ─→ infra ─→ data-service ─→ features/* ─→ apps/*
+                         ↑ proto          ↑ ui
+```
+
+| 层           | 位置 / 包名                                                                 | 放什么                                                                                                                                              | 可以依赖                                                                           | 不允许                                                                                                                       |
+| ------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| infra        | `packages/infra`，`@batonai/infra`                                          | 与业务无关的基建：daemon 连接配置、Connect 通道、WebSocket 推送和续传；以后的 IndexedDB 连接、HTTP 客户端、日志、平台环境等                         | bedrock、Connect 和 protobuf 运行时、proto 中**连接层**的消息（换票据、stream 帧） | React、MobX、任何业务接口和业务名词                                                                                          |
+| data-service | `packages/data-service`，`@batonai/data-service`（**一个包**）              | 和外部数据源（daemon RPC 与推送、IndexedDB、HTTP 等）交换业务数据的**唯一出入口**；每个领域一个 `IXxxDataService`；proto 到领域类型的转换；领域类型 | bedrock、infra、proto                                                              | React、MobX、**任何状态**（缓存、请求去重也不做）                                                                            |
+| features     | `packages/features/<名字>`，`@batonai/feature-<名字>`（**每个模块一个包**） | 一个业务模块的业务逻辑、MobX model 和视图，领域内闭环，不绑定 Web 或桌面端                                                                          | bedrock、infra、data-service、ui、其他 feature 的**对外服务契约**、MobX、React     | proto、Connect、`fetch` / `WebSocket` / `indexedDB` / `localStorage` 等全局 API、Electron、apps、其他 feature 的视图、子容器 |
+| ui           | `packages/ui`，`@batonai/ui`                                                | 纯展示组件和设计系统，数据只通过 props 传入                                                                                                         | bedrock、React                                                                     | 服务、`useService`、MobX、infra、data-service、features                                                                      |
+| apps         | `apps/desktop`（以后 `apps/web`）                                           | 组装容器、路由和导航、页面布局、平台契约的实现                                                                                                      | 全部                                                                               | 业务逻辑                                                                                                                     |
+
+**infra 和 data-service 的分界看是不是业务数据**，不看用了什么技术：infra 提供通用能力，不知道任何业务接口；data-service 是具体的业务数据。以后 infra 如果提供通用存储（如基于 IndexedDB 的键值存储），业务数据仍然必须通过 data-service 读写。这一条检查拦不住，写进 AGENTS.md，靠引导和评审保证。
+
+#### infra
+
+- **不用 MobX**：状态对外用“读值 + 事件”，例如 `IDaemonStreamService` 的 `status` 加 `onDidChangeStatus`（bedrock 的 `Emitter`）。7.6 的“状态放 model，不提供 `onXxxChanged`”只适用于 features 和渲染进程；feature 需要时自己把 infra 的事件转成 model。
+- **平台差异 = infra 的契约 + 宿主的实现**。例如 `IDaemonEndpointService`（取 `baseUrl`、`wsUrl`、`token`）的契约在 infra，桌面端用 preload 的 bridge 实现，以后 Web 端另外实现。只属于桌面端的契约（`IDesktopBridgeService`、通知点击后的跳转）放回 `apps/desktop`。
+- Connect 通道是通用的：infra 提供“用某个 proto service 定义创建带鉴权和编码设置的客户端”的能力，不为任何业务接口写方法。
+
+#### data-service
+
+按领域拆服务，每个服务一个目录（7.6），服务之间可以互相依赖契约：
+
+```
+packages/data-service/src/
+├── index.ts                              导出全部 DataService 契约和领域类型
+├── register.ts                           configureDataServices()
+├── daemon-info-data/
+│   ├── daemon-info-data.interface.ts     IDaemonInfoDataService + 领域类型 DaemonInfo
+│   └── impl/
+│       ├── daemon-info-data-service.ts   deps: [IDaemonTransportService]
+│       ├── daemon-info-mapper.ts         proto → 领域类型，纯函数
+│       └── daemon-info-mapper.test.ts
+└── conversation-data/                    以后的业务领域，结构相同
+```
+
+| 规则             | 说明                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 无状态           | 除了构造函数注入的依赖，没有任何实例字段；不缓存、不去重。需要缓存或去重时由 feature 的 service 或 manager 负责                      |
+| 契约只有领域类型 | 契约里不出现 proto 类型；proto 的引用只在 `impl/` 里                                                                                 |
+| 双向转换         | RPC 的请求和响应、推送事件的内容都在 `impl/*-mapper.ts` 里转换；Connect 的错误码转换成契约里定义的领域错误                           |
+| 领域类型的归属   | 领域类型定义在 data-service 的契约里，feature 直接使用，不再定义一份自己的类型再转换一次；界面需要的派生状态放在 feature 的 model 里 |
+| 全部对外         | data-service 是给全局复用的，所有 DataService 都从 `index.ts` 导出                                                                   |
+| 测试             | mapper 写纯函数的单元测试；DataService 的测试替换 infra 的服务                                                                       |
+
+#### features
+
+一个业务模块是一个包。包里可以有多个 service，每个 service 一个目录，它的 model 和 manager 放在自己目录的 `impl/` 里（7.6）：
+
+```
+packages/features/conversation/          @batonai/feature-conversation
+├── package.json      exports: "." → src/index.ts；"./views" → src/views/index.ts；"./register" → src/register.ts
+└── src/
+    ├── index.ts                         只导出对外服务的契约
+    ├── register.ts                      注册包里的全部 service
+    ├── conversation/                    对外服务：目录名和包名相同
+    │   ├── conversation.interface.ts    IConversationService、IConversationModel
+    │   └── impl/
+    │       ├── conversation-service.ts  deps: [IConversationDataService, ISessionService, …]
+    │       ├── conversation-model.ts
+    │       ├── message-manager.ts       只有 ConversationService 创建它，放在这里
+    │       └── *.test.ts
+    ├── session/                         内部服务：注册到容器，但不从 index.ts 导出
+    │   ├── session.interface.ts
+    │   └── impl/ …
+    └── views/
+        ├── index.ts                     导出给 app 使用的入口组件
+        └── conversation-panel.tsx
+```
+
+| 规则         | 说明                                                                                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 一个对外服务 | 每个 feature 对外只暴露一个 service，它的能力就是这个模块的全部对外能力。对外服务的目录名和包名相同（`@batonai/feature-conversation` → `conversation/` → `IConversationService`）          |
+| 容器         | 默认不用子容器：包里的 service 都注册到 app 的根容器；内部 service 的契约不从 `index.ts` 导出，其他包拿不到它的标识，也就用不了它。大 feature 可以由对外服务在内部启动一个子容器（见下）   |
+| 三个入口     | `.` 只有对外服务的契约，任何包都可以引用；`./views` 和 `./register` 只有 apps 能引用                                                                                                       |
+| feature 之间 | service 可以依赖其他 feature 的对外契约，依赖写进 `package.json`，包之间不能有环；**视图不能跨 feature 引用**，确实通用的组件放到 `ui`，只用 props 传数据                                  |
+| 视图         | 只引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；不引用 `impl/`、内部服务、data-service、infra。视图需要的东西对外服务没有提供，就补全对外服务的能力 |
+| 数据和状态   | 业务数据只能通过 `IXxxDataService` 获取和写入；model 是界面状态的唯一来源，缓存和去重也放在这里                                                                                            |
+| 测试         | service 的测试替换 `IXxxDataService`                                                                                                                                                       |
+
+#### 大 feature 的子容器（2026-11-18 补充）
+
+feature 变大时，可以由**对外服务在内部启动一个子容器**，把内部服务注册在子容器里。什么时候用不定硬性标准，由写代码的人判断，常见的情况是内部服务多、想和根容器隔离，或者需要在 feature 范围内覆盖根容器的某个服务。不管用不用子容器，**对外都只有一个大的对外服务**，由它规定这个 feature 暴露的全部能力。
+
+```
+根容器
+├── infra、data-service、其他 feature 的对外服务
+└── IConversationService（对外服务，注册在根容器）
+        └── 构造函数里创建子容器，交给 _register
+            ├── ISessionService
+            ├── IMessageService
+            └── ……内部服务只注册在子容器里
+```
+
+```
+packages/features/conversation/src/
+├── conversation/                       对外服务
+│   ├── conversation.interface.ts
+│   └── impl/
+│       ├── conversation-service.ts     创建子容器，调用内部服务，汇总 model
+│       └── conversation-container.ts   子容器的注册表、服务标识列表和 job 列表
+├── session/                            内部服务（注册在子容器）
+│   ├── session.interface.ts
+│   └── impl/ session-service.ts、session-job.ts
+└── message/ …
+```
+
+| 规则     | 说明                                                                                                                                                                                                                                                        |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 创建     | 对外服务在构造函数里用 `instantiation.createChild(registry)` 创建子容器并交给 `_register`。创建容器不算 IO，不违反“构造函数不发起 IO”                                                                                                                       |
+| 可见范围 | 子容器能拿到根容器的全部服务（infra、data-service、其他 feature 的对外服务）；根容器和其他包看不到子容器里的服务                                                                                                                                            |
+| 依赖方向 | 对外服务调用内部服务；**内部服务不能依赖本 feature 的对外服务**，否则会循环。内部服务要通知对外服务时，用事件或 `reaction`                                                                                                                                  |
+| 视图     | 不变：视图只用本包的对外服务，照常从根容器 `useService`，子容器对视图不可见；对外服务负责汇总视图需要的 model                                                                                                                                               |
+| 启动 job | 按 service 拆：对外服务创建子容器后，为每个内部服务的 job 调用 `lifecycle.addJob(child.createInstance(XxxJob))`，运行中加入的 job 补跑已经过去的阶段（7.11）                                                                                                |
+| 生命周期 | 子容器跟着对外服务释放；启动重试时根容器释放，子容器一起释放                                                                                                                                                                                                |
+| 注册表   | 服务注入的 `IInstantiationService` 是运行时版本，它的 `childRegistry()` 只返回只读的来源，不能注册服务。子容器的注册表由 `conversation-container.ts` 新建，并在类型参数里声明需要父容器提供的服务（写法同包的 `register.ts` 里的 `RequiredServices`，见下） |
+| 类型检查 | 子容器内部的依赖在编译时检查：缺依赖、重复注册都会报错。“父容器真的提供了声明的服务”在编译时检查不了，由组装测试补上：创建对外服务后，逐个创建它子容器里的服务和 job                                                                                        |
+
+```ts
+// conversation/impl/conversation-container.ts
+type ParentServices = 'instantiation' | 'lifecycleService' | 'conversationDataService';
+
+export const createConversationRegistry = () =>
+  new ServiceRegistry<ParentServices>()
+    .register(ISessionService, SessionService)
+    .register(IMessageService, MessageService);
+
+export const conversationChildServiceIds = [ISessionService, IMessageService] as const;
+export const conversationChildJobs = [SessionJob, MessageJob] as const;
+
+// conversation/impl/conversation-service.ts 的构造函数
+const child = this._register(instantiation.createChild(createConversationRegistry()));
+for (const Job of conversationChildJobs) {
+  this._register(lifecycle.addJob(child.createInstance(Job)));
+}
+```
+
+按实例创建多个子容器（例如每打开一个会话创建一个、关闭时释放）的结构相同，改由 manager 创建，等需要时再细化。
+
+#### apps
+
+- 路由、导航和页面布局都归 app。feature 只导出视图组件，由 app 决定挂在哪里。
+- 渲染进程按层次链式注册，app 自己只注册平台契约的实现：
+
+```ts
+const registry = new ServiceRegistry()
+  .registerWithArgs(IDesktopBridgeService, DesktopBridgeService, [api])
+  .register(IDaemonEndpointService, DaemonEndpointService);   // infra 契约的桌面端实现
+const withInfra = configureInfraServices(useBinaryFormat)(registry);
+const withData = configureDataServices(withInfra);
+return new InstantiationService(configureDaemonStatusFeature(withData));
+```
+
+- 每个层的注册入口都导出服务标识列表，app 的组装测试逐个创建全部服务（TS-DI-01）。
+
+#### 检查
+
+在 7.8 的检查之外新增以下规则，报错格式和样例目录同 7.8：
+
+| 编号        | 规则                                                                                                                                           | 工具                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                        | 架构脚本                                            |
+| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                      | Biome `noRestrictedImports`（overrides 按路径配置） |
+| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                   | Biome `noRestrictedGlobals`（overrides 按路径配置） |
+| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                              | Biome `noRestrictedImports`                         |
+| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                           | 架构脚本                                            |
+| TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约                                                               | 架构脚本                                            |
+| TS-FEAT-03  | `views/` 只能引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
+| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                     | 架构脚本                                            |
+| TS-DS-01    | `impl/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                            | GritQL                                              |
+| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）  | 架构脚本（扩展 TS-NAME-02）                         |
+
+**只能靠引导和评审的**：业务数据不能经过 infra 的通用能力绕开 data-service。
+
+### 7.11 渲染进程的启动流程：Lifecycle + Job（2026-11-18 确认）
+
+按 7.10 的“逻辑先行”，启动完全由逻辑驱动：服务按阶段启动，界面只按启动状态渲染。机制建立在 bedrock 的 `launch` 模块（`JobScheduler`、`AbstractJob`）上：job 登记到某个阶段，到了这个阶段才通过容器创建（可以用 `static deps` 注入服务）；每个阶段先同步调用全部 job 的 `_executePhase(phase)`，再等待 job 登记的异步工作（barrier）全部完成，才推进到下一个阶段。主进程不在本节范围内。
+
+#### 阶段
+
+阶段定义在 infra，与平台无关。下面四个是**基础阶段，不是固定的**：需要时可以新增。阶段用留有间隔的数字表示，新阶段可以插在已有阶段之间，新增时同步更新本表。
+
+| 阶段         | 值  | 逻辑里程碑                                       | 例子                                      |
+| ------------ | --- | ------------------------------------------------ | ----------------------------------------- |
+| `Starting`   | 100 | 必要的本地状态已恢复                             | 读取设置、主题                            |
+| `Ready`      | 200 | 需要启动的服务都已初始化，连接开始建立           | daemon stream 开始连接；各 feature 初始化 |
+| `Restored`   | 300 | 首屏需要的数据已加载                             | 最近的会话列表                            |
+| `Eventually` | 400 | 空闲时（bedrock 的 scheduler）执行，没有人等待它 | 预加载、预热、清理                        |
+
+- 不同 feature 之间的先后**只靠阶段保证**；同一阶段内的 job 并发执行，不能互相等待，也不能假设先后。
+- 一个 feature 内部的先后由它自己的 job 在 `_executePhase` 里编排。
+
+#### infra：`ILifecycleService` 和 `LifecycleJob`
+
+```ts
+// packages/infra/src/lifecycle/lifecycle.interface.ts
+export const LifecyclePhase = {
+  Starting: 100,
+  Ready: 200,
+  Restored: 300,
+  Eventually: 400,
+} as const;
+export type LifecyclePhase = (typeof LifecyclePhase)[keyof typeof LifecyclePhase];
+
+export type LifecycleState =
+  | { readonly status: 'starting'; readonly phase: LifecyclePhase | undefined } // phase：已完成的最后一个阶段
+  | { readonly status: 'running'; readonly phase: LifecyclePhase }
+  | {
+      readonly status: 'failed';
+      readonly phase: LifecyclePhase;
+      readonly job: string;
+      readonly error: Error;
+    };
+
+/** 按阶段创建并执行启动 job；失败时停止推进并记录在 state 里，不抛出。 */
+export interface ILifecycleService extends BrandedService {
+  readonly state: LifecycleState;
+  readonly onDidChangeState: Event<LifecycleState>; // infra 不用 MobX，用“读值 + 事件”
+  when(phase: LifecyclePhase): Promise<void>;
+  registerJobs(jobs: readonly JobContribution[]): void; // 静态登记，只能在 boot() 之前调用
+  addJob(job: LifecycleJob): IDisposable; // 运行中加入，补跑已经过去的阶段
+  boot(): Promise<void>; // 依次推进全部阶段，只由 app 调用一次
+  readonly cost: StartupCost; // 每个 job 在每个阶段的耗时
+}
+```
+
+- `LifecycleService` 持有一个 `JobScheduler`（`createInstance` 创建后交给 `_register`），负责推进阶段、记录失败、统计耗时和释放全部 job。`Starting` 完成后 `status` 变为 `running`，之后的阶段继续在后台推进。
+- `LifecycleJob` 是 infra 提供的基类：继承 `AbstractJob<LifecyclePhase>`（改造后是 `Disposable`），增加 `protected waitFor(phase, promise)`，把 Promise 包装成 barrier。
+
+#### 登记 job
+
+job 是启动编排，**本身不写业务逻辑**，只在对应阶段调用服务或 manager 的方法。按归属放在所属 service 或 manager 的目录里。
+
+| 归属    | 登记方式                                                                                                                                | 文件                                    |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| service | 包的 `register.ts` 导出 job 列表 `xxxJobs`（`[阶段, Job 类]`），app 在 `boot()` 之前统一 `registerJobs`；到了登记的阶段才创建           | `<service>/impl/<名字>-job.ts`          |
+| manager | manager 不在容器里，创建时机由服务决定，所以在构造函数里 `this._register(lifecycle.addJob(instantiation.createInstance(XxxJob, this)))` | 和 manager 同目录，`impl/<名字>-job.ts` |
+
+- **运行中加入的 job 会补跑已经过去的阶段**：按阶段顺序立刻执行并等待，失败同样进入失败状态。manager 什么时候被创建都不会漏掉启动工作。
+- 粒度：没有子容器的 feature，服务和其中的 manager 都可以有自己的 job；大 feature 使用子容器时，按 service 拆 job，由对外服务创建子容器后 `addJob`（见 7.10“大 feature 的子容器”）。
+- infra 和 app 自己也可以有 job，例如 infra 的 `DaemonStreamJob` 在 `Ready` 阶段调用 `stream.start()`（原来写在 `App` 的 `useEffect` 里）。
+
+```ts
+// packages/features/conversation/src/conversation/impl/conversation-job.ts
+export class ConversationJob extends LifecycleJob {
+  static readonly deps = [IConversationService, ISessionService] as const;
+  protected _name = 'conversation';
+  constructor(
+    private readonly conversation: IConversationService,
+    private readonly session: ISessionService,
+  ) {
+    super();
+  }
+  protected _executePhase(phase: LifecyclePhase): void {
+    switch (phase) {
+      case LifecyclePhase.Ready:
+        // feature 内部的先后在这里编排：先恢复会话，再加载列表
+        this.waitFor(
+          phase,
+          this.session.restore().then(() => this.conversation.loadRecent()),
+        );
+        break;
+      case LifecyclePhase.Eventually:
+        this.conversation.prefetchDrafts();
+        break;
+      default:
+        // 其他阶段没有工作；useExhaustiveSwitchCases 要求处理全部阶段
+        break;
+    }
+  }
+}
+
+// packages/features/conversation/src/register.ts
+export const conversationJobs = [[LifecyclePhase.Ready, ConversationJob]] as const;
+```
+
+#### 失败和重试
+
+- 任何阶段里 job 的 `_executePhase` 抛错或 barrier 失败，`state` 变为 `failed`（记录阶段、job 名和错误），停止推进后面的阶段。
+- **只有无法恢复的错误才让 job 失败**。能自己恢复的错误（如 daemon 暂时断开）写进 feature 的 model，由界面显示，不让 job 失败。
+- 界面显示错误页（job 名、错误信息、日志位置）和“重试”按钮。**重试就是重新启动**：释放整个服务容器，重新创建容器，从第一个阶段重新开始。不只重跑失败的阶段，因为服务可能停在一半的状态。整个过程在逻辑层完成，界面从错误页切回启动画面，不刷新窗口。
+
+#### app 的启动机制
+
+容器会因为重试被替换，所以由容器之外的 `AppStartup`（`apps/desktop/src/renderer/startup/`，app 的逻辑，不注册到容器）持有它：
+
+```ts
+// apps/desktop/src/renderer/src.tsx
+configure({ enforceActions: 'always' });
+const startup = new AppStartup(() => createRendererServices(window.desktopBridge));
+startup.start();                                         // 创建容器 → registerJobs(rendererJobs) → boot()
+createRoot(element).render(<AppShell startup={startup} />);
+```
+
+- `AppStartup` 的 model 有当前容器和启动状态（由 `onDidChangeState` 更新）；`restart()` 释放旧容器，按同样步骤重新开始。
+- `AppShell` 只按 model 渲染：`starting` 显示启动画面；`failed` 显示错误页，重试按钮调用 `startup.restart()`；`running` 用当前容器渲染 `<InstantiationContext>` 和页面。各 feature 的内容是否加载完成，由各自的 model 显示，`AppShell` 不等 `Ready` 之后的阶段。
+- `services.ts` 在服务列表旁边导出 `rendererJobs`（infra、各 feature 和 app 自己的 job）。组装测试除了逐个创建服务，也逐个创建静态登记的 job。
+- 系统通知点击后的跳转改为 app 自己的 job 在 `Ready` 阶段订阅；统一的路由跳转服务以后再定（第 13 节）。
+- 开发模式下，`Restored` 完成后打印各 job 在各阶段的耗时。
+
+#### bedrock 要改的地方
+
+| 文件               | 改动                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `abstract-job.ts`  | 继承 `Disposable`                                                                                                                                   |
+| `job-scheduler.ts` | 继承 `Disposable`，释放时释放全部 job；`registerJob` 登记已经过去的阶段时报错；`addJob` 在运行中加入时补跑已经过去的阶段；barrier 失败时带上 job 名 |
+| `cost-recorder.ts` | 改用 `performance.now()`                                                                                                                            |
+
+#### 检查
+
+| 编号      | 规则                                                                                               | 工具             |
+| --------- | -------------------------------------------------------------------------------------------------- | ---------------- |
+| TS-JOB-01 | `impl/*-job.ts` 的类以 `Job` 结尾、`extends LifecycleJob`，第一个成员是 `static readonly deps`     | GritQL           |
+| TS-DI-01  | 扩展：组装测试也逐个创建 `rendererJobs` 里的 job                                                   | 测试             |
+| —         | 每个 feature 有一个**无界面启动测试**：用假的 DataService 组装容器，`boot()` 之后断言 model 的状态 | 测试             |
+| —         | 服务的构造函数不发起 IO；视图不用 `useEffect` 启动业务逻辑                                         | AGENTS.md 和评审 |
+
+### 7.12 React 组件（2026-11-18 确认）
+
+7.10 规定了组件放在哪一层和“UI 与逻辑分离、逻辑先行”的总原则，7.11 规定了启动工作由 job 完成。本节在此基础上规定组件内部怎么写：状态和逻辑放在哪里、数据怎么拿、怎样拆分、怎样避免多余的渲染。落地步骤见第 10 节阶段 11。
+
+#### 两类组件
+
+|               | 业务组件                                                                   | ui 组件                                |
+| ------------- | -------------------------------------------------------------------------- | -------------------------------------- |
+| 位置          | `packages/features/<名字>/src/views/`；apps 渲染进程的外壳组件按同样的规则 | `packages/ui/src/`                     |
+| 拿数据        | 用 `useService` 取本包的对外服务，读它的 `model`                           | 只通过 props 和自己定义的 context      |
+| 包装          | `observer`（自带 memo）                                                    | `memo`                                 |
+| React context | **不允许定义**                                                             | 可以定义，只放界面相关的内容（见下文） |
+| MobX          | 只用 `mobx-react-lite` 的 `observer`                                       | 不用                                   |
+
+- 例外：app 的 `AppShell`（7.11）在服务容器之外，容器还没建好或会因重试被替换，所以它通过 props 拿 `AppStartup`、读 `startup.model`，同样用 `observer` 包住。容器建好后，页面里的组件照常 `useService`。
+
+#### 状态和逻辑
+
+- 组件里**只有界面交互状态**（`useState`、`useReducer`）：输入框草稿、展开和折叠、悬停、是否处于编辑模式等。
+- **业务状态放在服务的 model 里，业务逻辑放在 service 或 manager 里**，组件只调用它们的方法。组件需要的能力服务没有提供时，补全服务（7.10），不在组件里拼。
+- 不把 model 的值复制进 state（7.7）。
+- 共享的界面交互状态往上放：只在相邻几个组件之间共享的，提到最近的共同父组件；需要跨好几层的，放进本功能某个服务的 model。业务组件之间不用 React context 共享状态。
+
+#### 拿数据：在用到的地方 `useService`
+
+- 哪个组件用到数据，就在哪个组件里 `useService` 取服务、读 model。**不从上层透传服务、model 或业务数据。**
+- 父组件给子组件传 id 等基本类型的值，子组件自己用 id 去服务里查。例如列表只传 `conversationId`，列表项自己读这条会话的字段。
+- 这样父组件不读子组件要用的字段，字段变化时只有读它的那个 `observer` 组件重新渲染。
+- 还需要透传的只剩界面交互状态和回调。
+- 视图只能从根容器拿本包的对外服务。大 feature 子容器里的内部服务对视图不可见（7.10），视图需要的数据由对外服务汇总进它的 model。
+
+#### 拆分
+
+- 一个 `.tsx` 文件只导出一个组件，**不超过 200 行**，超过就拆。
+- 按“读哪部分数据”拆：读不同 model 字段的部分各自成为一个 `observer` 子组件，数据变化时只重新渲染用到它的部分。
+
+#### 传给子组件的 props 保持稳定
+
+- 传给自定义组件（大写开头）的**函数用 `usePersistCallback` 包住，对象和数组用 `useMemo` 包住**，不在 JSX 里直接写箭头函数、对象或数组字面量。传给原生 DOM 元素（如 `<div onClick={...}>`）的不要求，那里缓存没有收益。JSX 元素（包括 `children`）不在此列。
+- **回调统一用 `usePersistCallback`，不用 `useCallback`**：只有一种写法，也不用维护依赖数组。
+- 子组件是 memo 时，稳定的 props 才有用：业务组件的 `observer` 自带 memo，ui 组件一律用 `memo` 包住。
+- `usePersistCallback`（`@batonai/ui`）返回引用永远不变的函数，调用时执行最近一次提交的渲染里传入的回调。写法参考 ahooks 的 `useMemoizedFn`，改为在 `useInsertionEffect` 里更新回调：未提交的渲染不会污染它，子组件的 `useLayoutEffect` 里也能拿到最新的回调。只能在事件处理和 effect 里调用，不能在渲染过程中调用。
+- **不开 React Compiler**：它按引用是否相同判断要不要重新计算，而 MobX 的 model 是原地修改的同一个对象。`observer` 触发了重新渲染，Compiler 仍然使用旧的缓存，界面会显示旧数据。
+
+#### `useEffect`
+
+- 只用于界面相关的操作：聚焦、滚动、测量尺寸、监听 DOM 和 window 事件、接入第三方 DOM 库。
+- 自动运行的行为不放在组件里：启动时要做的（建连接、加载首屏数据、订阅推送）写成启动 job（7.11）；其余由用户操作调用服务的方法触发。订阅服务的事件后 `setState`、把 model 同步进 state 也不允许，状态应该在 model 里。
+
+#### ui 组件的 context
+
+- 只放界面相关的内容：主题、尺寸、禁用状态，以及组合组件内部共享的状态（如 `Tabs` 和 `Tab`、`Select` 和 `Option`）。不放业务数据和服务对象。
+- Provider 的 value 用 `useMemo` 包住，否则 Provider 每次渲染都会让所有使用方重新渲染。
+- 写在组件目录的 `<组件>-context.tsx` 里，导出 `XxxProvider` 和读取用的 `useXxx`，不导出 context 对象本身。
+
+#### 样式：CSS Modules
+
+- 组件的样式写在同目录、同名的 `<组件文件名>.module.css` 里，只被这个组件文件引用：`import styles from './conversation-item.module.css'`。
+- 类名用 camelCase，直接用 `styles.itemTitle` 访问。
+- 全局样式（重置、字体、主题变量）只在 app 入口引入一次，组件的样式里不写全局选择器。
+- `.module.css` 是文件名规则（7.6）新增的唯一一个点号后缀，只用于 CSS 文件。
+
+#### 目录和命名
+
+```
+packages/features/conversation/src/views/
+├── index.ts                        导出给 app 使用的入口组件
+├── conversation-panel.tsx          export const ConversationPanel = observer(function ConversationPanel(…) {…})
+├── conversation-panel.module.css
+├── conversation-item.tsx
+├── conversation-item.module.css
+├── use-auto-scroll.ts              界面相关的自定义 hook
+└── conversation-panel.test.tsx
+
+packages/ui/src/
+├── index.ts
+├── hooks/use-persist-callback.ts
+└── tabs/
+    ├── tabs.tsx                    export const Tabs = memo(function Tabs(…) {…})
+    ├── tabs.module.css
+    ├── tabs-context.tsx            TabsProvider、useTabs
+    └── tabs.test.tsx
+```
+
+- 文件名用中划线，组件名是对应的 PascalCase；只用具名导出；props 的类型写成 `interface XxxProps`。
+- 组件写成具名函数再传给 `observer` 或 `memo`，这样 React DevTools 和报错栈里能看到组件名。
+- 自定义 hook 的文件名是 `use-<名字>.ts`，只做界面相关的事（DOM、ref、组合多个 `useService`），不放业务逻辑。
+- `views/` 下组件较多时，可以按界面区域建子目录。
+- `views/` 内部的相对引用（其他组件、hook、同名的 `.module.css`）不受 TS-FEAT-03 白名单的限制；白名单只管从 `views/` 外部引用的模块。
+
+#### 检查
+
+在 7.8、7.10 的检查之外新增以下规则，报错格式和样例目录同 7.8：
+
+| 编号      | 规则                                                                                                                                      | 工具                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| TS-CMP-01 | 业务组件和 apps 渲染进程的组件里，调用了 `useService` 或访问了 `.model` 的组件函数，必须作为参数传给 `observer(...)`                      | GritQL                      |
+| TS-CMP-02 | 传给大写开头的 JSX 组件的 prop 不能是箭头函数、`function` 表达式、对象字面量或数组字面量                                                  | GritQL                      |
+| TS-CMP-03 | `createContext` 只能在 `packages/ui` 里调用                                                                                               | GritQL                      |
+| TS-CMP-04 | `packages/ui` 不能使用 `useService`（不引用 `@batonai/bedrock/di/react`）                                                                 | Biome `noRestrictedImports` |
+| TS-CMP-05 | `packages/ui` 导出的大写开头的组件必须是 `memo(...)` 的结果；`XxxProvider` 除外（它的 `children` 每次都是新的，`memo` 没有效果）          | GritQL                      |
+| TS-CMP-06 | `.tsx` 文件不超过 200 行，只导出一个组件                                                                                                  | 架构脚本                    |
+| TS-CMP-07 | 不能从 `react` 引入 `useCallback`，改用 `usePersistCallback`                                                                              | Biome `noRestrictedImports` |
+| TS-CSS-01 | 组件目录里的 CSS 文件只能是 `<名字>.module.css`，并且只被同目录的 `<名字>.tsx` 引用；全局样式只在 app 入口                                | 架构脚本                    |
+| —         | `useExhaustiveDependencies`、`useHookAtTopLevel` 显式设为 error；`usePersistCallback` 通过 `hooks` 选项声明为返回稳定值，不用写进依赖数组 | Biome                       |
+
+**只能靠引导和评审的**：组件里有没有写业务逻辑；`useEffect` 是不是只做界面相关的事；组件是不是按读的数据来拆；传给子组件的 prop 是不是每次渲染都生成新对象（TS-CMP-02 只拦字面量，拦不住 `list.filter(...)`、`{ ...a }` 这类写法）。
 
 ## 8. 面向 AI 的代码导航
 
@@ -396,7 +1347,9 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
    2. 读契约文件，了解能力，大多数情况到这一步就够了；
    3. 需要修改或调试实现时，才进入实现目录；
    4. 想看全局怎么组装：`cmd/*/wire_gen.go`（TS 看各进程的 `services.ts` 和各包的 `register.ts`）。
-4. 模块索引表：
+4. TS 服务约定及参考实现见 [AGENTS.md](../AGENTS.md) 和第 7.6–7.8 节；前端分层见 7.10，启动流程见 7.11，React 组件见 7.12。
+
+5. 模块索引表：
 
 ```markdown
 ## 模块索引
@@ -424,6 +1377,7 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 | 谁在用这个模块  | grep 契约包的 import 路径，结果全是消费方                               |
 | 全局怎么组装    | 读 `cmd/*/wire_gen.go`                                                  |
 | TS 服务能做什么 | 读 `*.interface.ts`                                                     |
+| TS 实现在哪     | 同一模块的 `impl/<模块>-service.ts`，或 grep `implements IXxxService`   |
 | TS 服务依赖什么 | 读实现类的第一行 `static readonly deps = [...]`，不用读构造函数和方法体 |
 | TS 服务在哪组装 | 各包的 `register.ts`、各进程的 `services.ts`                            |
 
@@ -488,45 +1442,58 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 
 **`.golangci.yml`（v2 格式）**
 
-- 检查器：默认的 `standard` 一组（errcheck、govet、ineffassign、staticcheck、unused），另外开启：
-  - `depguard`：模块边界（见 7.5）；
-  - `errorlint`：错误要用 `errors.Is` / `errors.As` 判断；
-  - `revive` 的 `exported` 规则：导出的标识必须有注释，保证契约包注释完整。
-- 格式化：gofumpt + goimports，本项目的 import 单独分一组（前缀 `github.com/chovy-ai/batonai`）。
-- 排除：`shared/gen/`、`wire_gen.go`、`<module>test/` 里生成的 mock。
+- 检查器使用 `standard` 和 7.9 列出的规则。架构脚本检查 Go import 边界和文件级抑制。
+- 格式化使用 gofumpt 和 goimports，`github.com/chovy-ai/batonai` 的 import 单独分组。
+- 生成代码按 `strict` 模式排除。其余例外和诊断上限见 7.9。
 
 ### 9.3 daemon 的设计
 
 **命令行接口**
 
-| 项目     | 规定                                                                                                                                                |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 参数     | `--listen`（默认 `127.0.0.1:0`）、`--allowed-origin`（可以写多个）、`--log-level`（默认 `info`）、`--exit-on-stdin-eof`（默认 `true`）、`--version` |
-| 环境变量 | `BATONAI_DAEMON_TOKEN`：必填，为空时直接退出                                                                                                        |
-| stdout   | **只输出握手信息**，每条一行 JSON。第一版只有一条：`{"event":"ready","port":N,"version":"...","pid":N}`                                             |
-| stderr   | 日志，用 `log/slog` 输出 JSON。主进程把它写入 `app.getPath('logs')/daemon.log`                                                                      |
-| 退出码   | `0` 正常退出；`1` 运行时错误；`2` 配置错误（比如缺 token、参数不对）                                                                                |
-| 退出流程 | 收到 stdin EOF、SIGTERM 或 SIGINT 后，调用 `http.Server.Shutdown`（最多等 3 秒），再执行 wire 合并的清理函数，最后退出                              |
+| 项目     | 规定                                                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 参数     | `--listen`（默认 `127.0.0.1:0`）、`--allowed-origin`（可以写多个）、`--tls-dir`（证书目录，必填，见 4.5）、`--log-level`（默认 `info`）、`--exit-on-stdin-eof`（默认 `true`）、`--version` |
+| 环境变量 | `BATONAI_DAEMON_TOKEN`：必填，为空时直接退出                                                                                                                                               |
+| stdout   | **只输出握手信息**，每条一行 JSON。第一版只有一条：`{"event":"ready","port":N,"version":"...","pid":N,"certSha256":"...","certPem":"..."}`                                                 |
+| stdin    | 读到 EOF 就退出。预留：以后需要时，主进程可以发一行 JSON 通知（见 4.7）                                                                                                                    |
+| stderr   | 日志，用 `log/slog` 输出 JSON。主进程把它写入 `app.getPath('logs')/daemon.log`                                                                                                             |
+| 退出码   | `0` 正常退出；`1` 运行时错误；`2` 配置错误（比如缺 token、参数不对）                                                                                                                       |
+| 退出流程 | 收到 stdin EOF、SIGTERM 或 SIGINT 后，调用 `http.Server.Shutdown`（最多等 3 秒），再执行 wire 合并的清理函数，最后退出                                                                     |
 
 `--listen` 如果不是回环地址，daemon 拒绝启动，退出码为 2。这样从配置上就杜绝了对外暴露端口。
 
 **第一版的模块**（`daemon/internal/`）
 
-| 模块         | 是否拆分契约和实现    | 职责                                                                  |
-| ------------ | --------------------- | --------------------------------------------------------------------- |
-| `config`     | 不拆                  | 解析参数和环境变量，得到 `Config`                                     |
-| `auth`       | 拆：`auth.Middleware` | 校验 token（固定耗时比较）和 Host 头，以 HTTP 中间件的形式提供        |
-| `info`       | 拆：`info.Service`    | 返回版本、进程号、启动时间                                            |
-| `rpc`        | 不拆                  | Connect 处理层：实现 `DaemonService`，在 proto 类型和领域类型之间转换 |
-| `httpserver` | 不拆                  | 组装路由、CORS、中间件，构造 `http.Server`，**不在构造时监听端口**    |
+| 模块         | 是否拆分契约和实现     | 职责                                                                                                                     |
+| ------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `config`     | 不拆                   | 解析参数和环境变量，得到 `Config`                                                                                        |
+| `auth`       | 拆：`auth.Middleware`  | 校验 token（固定耗时比较）和 Host 头，以 HTTP 中间件的形式提供                                                           |
+| `info`       | 拆：`info.Service`     | 返回版本、进程号、启动时间                                                                                               |
+| `tlscert`    | 拆：`tlscert.Store`    | 加载或生成长期证书，计算指纹（见 4.5）                                                                                   |
+| `ticket`     | 拆：`ticket.Service`   | 签发和核销 WebSocket 一次性票据（见 4.4）                                                                                |
+| `stream`     | 拆：`stream.Hub`       | WebSocket 连接管理：区分渲染进程和主进程连接、订阅、序号、续传缓冲、心跳、背压、合并；业务模块通过 `stream.Hub` 发布事件 |
+| `native`     | 拆：`native.Requester` | 业务模块请求原生能力（发通知、设角标）的接口，内部通过 `stream.Hub` 发给主进程连接，并记录执行结果                       |
+| `rpc`        | 不拆                   | Connect 处理层：实现 `DaemonService`，在 proto 类型和领域类型之间转换                                                    |
+| `httpserver` | 不拆                   | 组装路由（Connect 路径和 `/stream`）、CORS、中间件、TLS 配置，构造 `http.Server`，**不在构造时监听端口**                 |
 
-`cmd/daemon/main.go` 的流程：解析配置 → 调用 wire 生成的 `initApp` → 监听端口 → 输出就绪信息 → 等待退出信号 → 关闭服务 → 执行清理。
+**`http.Server` 设置**：`ReadHeaderTimeout` 5 秒、`IdleTimeout` 60 秒、`WriteTimeout` 为 0（不设）。设了 `WriteTimeout` 会把长连接掐断；普通调用的超时由 Connect 的截止时间控制。TLS 同时协商 `h2` 和 `http/1.1`。
+
+`cmd/daemon/main.go` 的流程：解析配置 → 调用 wire 生成的 `initApp` → 加载证书 → 监听端口 → 输出就绪信息 → 等待退出信号 → 关闭服务（先关闭所有 WebSocket，再 `Shutdown`）→ 执行清理。
 
 ### 9.4 server 的设计（第一版）
 
 - 结构和 daemon 相同：模块有 `config`、`info`、`rpc`（实现 `ServerService`）、`httpserver`。
 - 参数：`--listen`，默认 `:8080`。
 - 第一版只实现 `GetInfo`，不连数据库，没有账号体系。
+
+**daemon 与 server 的通信（已定方向，第一期不实现）**（2026-11-18）
+
+- **第一期不做经过 server 的调度**。`server/` 目录和现有骨架（`GetInfo`）保留，daemon 第一期不连接 server。
+- 走公网，用 **HTTPS + WebSocket**：HTTPS 负责请求和响应，WebSocket（`wss://`）负责推送和流式内容，与渲染进程 ↔ daemon 的分工一致（见 4.3）。HTTPS 部分**用 Connect**（接口定义在 `proto/batonai/server/v1/`，每个接口就是一个 HTTPS POST 请求），WebSocket 帧同样用 proto 定义。
+- server 使用**正规证书**，daemon 按标准方式校验，不做指纹锁定。
+- 鉴权由以后单独提供的 **account 服务**负责，**第一期不做**。daemon 是 Go 程序，WebSocket 握手可以直接带 `Authorization` 请求头，不需要一次性票据。
+- 可靠性设计（断线重连、心跳、消息编号与确认、离线暂存、幂等重试）**第一期不做**，实现 daemon ↔ server 通信时再设计。
+- 实现时还要处理（备忘）：系统代理（Go 读不到 macOS 系统代理设置，需要主进程解析后传给 daemon）；daemon 与 server 版本不一致时的握手和升级提示；server 多实例时的消息中转；大文件不走 WebSocket。
 
 **shared 第一版的内容**：`gen/`（生成的 proto 代码）、`buildinfo`（版本号）、`logging`（slog 的初始化，提供 `ProviderSet`）。
 
@@ -544,11 +1511,12 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 **`biome.json`**
 
 - 格式化：缩进 2 个空格，行宽 100，单引号，总是加分号，尾随逗号全部加上（和 bedrock 现有的风格一致）。
-- 代码检查：开启推荐规则；模块边界由 7.5 中已验证的架构脚本检查。
+- 代码检查使用推荐集和 7.9 的显式规则。`pnpm lint` 输出全部诊断，warning 会让命令失败。
+- 2026-11-18 修订后新增（见 7.8）：`plugins` 引入 `biome-plugins/*.grit`，每个插件用 `includes` 限定路径，服务用法检查允许测试替身；`useFilenamingConvention` 设为 kebab-case；`overrides` 按路径配置 `noRestrictedImports`，限制 MobX 的使用范围。豁免目录（bedrock、proto）不启用这些规则。
 - 排除：`packages/proto/src/`（生成的代码）、`out/`、`release/`。
 - 不需要开启参数装饰器相关的开关，因为 bedrock 已经改成 `static deps`。
 
-**测试**：每个包用自己的 `vitest run`，由 Turbo 统一调度。bedrock 的类型测试通过 `tsc --noEmit` 执行，包含在 `typecheck` 任务里。
+**测试**：每个包用自己的 `vitest run`，由 Turbo 统一调度。bedrock 的类型测试通过 `tsc --noEmit` 执行，包含在 `typecheck` 任务里。`packages/core` 和桌面端的 vitest 配置加 setup 文件：设置 MobX `enforceActions: 'always'`，并把 `[MobX]` 警告变成测试失败（见 7.7）。
 
 ### 9.6 桌面端的设计
 
@@ -573,21 +1541,59 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 
 **IPC 和 `IDesktopBridge`**
 
-- 第一版只有一个 IPC 通道 `daemon:get-config`，返回 `{ baseUrl, token }`。
+- 第一版只有一个 IPC 通道 `daemon:get-config`，返回 `{ baseUrl, wsUrl, token }`（见 4.2）。
 - 主进程检查 `event.senderFrame.url` 的来源：开发时必须是 Vite 地址，生产时必须是 `app://batonai`。来源不对就拒绝。
-- `IDesktopBridge` 的第一版接口只有 `getDaemonConfig(): Promise<DaemonConfig>`。以后新增能力都加在这个接口上，不直接暴露 `ipcRenderer`。
+- `IDesktopBridgeService` 提供 `getDaemonConfig(): Promise<DaemonConfig>` 和 `onNativeNavigation(listener): () => void`。后者只传递系统通知点击提供的内部目的地，渲染进程通过窗口内的 hash 处理导航。
+- 2026-11-18 修订：preload 只暴露普通函数对象 `DesktopBridgeApi`（`contextBridge` 会丢掉 class 的原型）；渲染进程的 `DesktopBridgeService` 包装它，见 7.6。
 
-**主进程的服务**（`src/main/services/`）
+**渲染进程的服务**（`packages/core` 与桌面渲染进程）
 
-| 服务                    | 职责                                                          |
-| ----------------------- | ------------------------------------------------------------- |
-| `ILifecycleService`     | 单实例锁，以及启动、退出各阶段的事件                          |
-| `IDaemonProcessService` | 启动 daemon、握手、转存日志、退出时关闭；监控 daemon 意外退出 |
-| `IProtocolService`      | 注册 `app://` 协议                                            |
-| `IWindowService`        | 创建主窗口、应用安全设置                                      |
-| `IIpcService`           | 注册 IPC 处理函数，校验来源                                   |
+| 服务                    | 职责                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `IDaemonClientService`  | Connect 客户端：带 token，按构建模式选择 JSON 或二进制                                                                   |
+| `IDaemonStreamService`  | WebSocket 客户端：换票据、连接、订阅、按序号续传、重连、心跳超时检测；连接状态放在 `model`，对外提供按主题订阅的事件接口 |
+| `IDaemonInfoService`    | 连接成功和 resync 时刷新 `GetInfo`，结果和错误放在 `model`（阶段 8 新增，替代 `App` 组件里的状态）                       |
+| `IDesktopBridgeService` | 契约在 `packages/core`，实现 `DesktopBridgeService` 在渲染进程，包装 preload 暴露的 `DesktopBridgeApi`                   |
+
+阶段 10 之后（7.10）：
+
+| 层           | 服务                                                       | 职责                                                                                                                                                       |
+| ------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| infra        | `IDaemonEndpointService`                                   | 取 daemon 的 `baseUrl`、`wsUrl`、`token`。契约在 infra，桌面端实现 `DaemonEndpointService`（依赖 `IDesktopBridgeService`）                                 |
+| infra        | `IDaemonTransportService`                                  | 通用的 Connect 通道：用 proto service 定义创建客户端，带 token，按构建模式选择 JSON 或二进制；换 WebSocket 票据。不含业务方法（原 `IDaemonClientService`） |
+| infra        | `IDaemonStreamService`                                     | WebSocket 推送，职责同上；连接状态改为 `status` + `onDidChangeStatus`                                                                                      |
+| data-service | `IDaemonInfoDataService`                                   | 调用 `GetInfo`，转换成领域类型 `DaemonInfo`（原 `IDaemonClientService.getInfo`）                                                                           |
+| feature      | `IDaemonStatusService`（`@batonai/feature-daemon-status`） | 连接状态、daemon 信息和错误放在 `model`；连接成功和 resync 时刷新（原 `IDaemonInfoService`）；视图 `DaemonStatusPanel`                                     |
+| apps/desktop | `IDesktopBridgeService`                                    | 契约从 `packages/core` 移到 `apps/desktop/src/renderer/desktop-bridge/`，实现不变；通知点击后的跳转由 app 处理                                             |
+
+**主进程的服务**（`src/main/services/<模块>/`）
+
+| 服务                         | 职责                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `IDesktopEnvironmentService` | 只读的路径和来源配置，在构造函数里从 `app` 计算（阶段 8 前是入口里手写的对象 `IDesktopEnvironment`）                    |
+| `ILifecycleService`          | 单实例锁，以及启动、退出各阶段的事件                                                                                    |
+| `IDaemonProcessService`      | 启动 daemon（传入 `--tls-dir`）、握手（端口、版本、证书指纹）、检查版本一致、转存日志、退出时关闭；监控 daemon 意外退出 |
+| `ICertificateService`        | 用 `setCertificateVerifyProc` 只放行 daemon 证书，其他请求交回默认校验；为主进程的 `ws` 客户端提供 TLS 选项（见 4.5）   |
+| `IDaemonChannelService`      | 用 `ws` 连接 daemon 的 `/stream`（Bearer token），接收原生能力请求，重连、续传、回报结果（见 4.4、4.7）                 |
+| `INativeService`             | 执行原生能力：系统通知、Dock 角标、托盘状态等；通知被点击时显示窗口并通知渲染进程跳转                                   |
+| `IProtocolService`           | 注册 `app://` 协议                                                                                                      |
+| `IWindowService`             | 创建主窗口、应用安全设置；关闭按钮只隐藏窗口，点 Dock 图标重新显示（见 4.8）                                            |
+| `IIpcService`                | 注册 IPC 处理函数，校验来源                                                                                             |
 
 **daemon 运行中意外退出**：第一版弹窗提示，给出日志路径，然后退出 app。自动重启策略以后再定，已列入第 13 节。
+
+**开发时连接单独启动的 daemon（attach 模式，2026-11-18 确认）**
+
+用途：在调试器里断点调试 daemon；只改 Go 代码时只重启 daemon，Electron 窗口不用重启（WebSocket 自动重连、续传）；日志直接打在终端里。
+
+| 项目          | 规定                                                                                                                                                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 启动 daemon   | `pnpm dev:daemon`：固定端口（如 `127.0.0.1:7777`）、固定开发 token、`--tls-dir` 指向开发证书目录、`--allowed-origin` 为 Vite 地址、`--exit-on-stdin-eof=false`。也可以在 IDE 的调试器里用同样的参数启动                                                                        |
+| 启动 Electron | `pnpm dev:attach`：设置 `BATONAI_DAEMON_URL`、`BATONAI_DAEMON_TOKEN`、`BATONAI_DAEMON_TLS_DIR` 后运行 `pnpm dev`                                                                                                                                                               |
+| 主进程的行为  | 检测到这三个变量时：不拉起 daemon；从 `BATONAI_DAEMON_TLS_DIR` 读取证书、算出指纹，用于证书校验函数和主进程的 `ws` 客户端；调用 `GetInfo` 确认 daemon 可用并检查版本（只打警告）；daemon 断开时**不退出 app**，界面显示“daemon 已断开”并等待重连；退出 app 时**不关闭** daemon |
+| 正式版        | `app.isPackaged` 为真时**完全忽略**这些变量，避免被利用来连接伪造的 daemon                                                                                                                                                                                                     |
+
+**CSP**：`connect-src 'self' https://127.0.0.1:* wss://127.0.0.1:*`（见第 5 节）。
 
 **`electron-builder.yml`**
 
@@ -673,6 +1679,233 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 6. 用 `lsof -iTCP -sTCP:LISTEN` 检查，daemon 只监听 `127.0.0.1`。
 7. 阶段 0 的验证结果已经写回本文档。
 
+### 阶段 7：通信方案迁移（2026-11-18 修订后新增）
+
+阶段 1–6 已按修订前的方案完成。本阶段把渲染进程与 daemon 的通信迁移到第 4、5 节的新方案。
+
+**先做验证 V6**（可以先在临时目录写一次性原型，不通过就回来讨论，不直接改项目代码）：
+
+| 编号 | 验证内容                          | 通过标准                                                                                                                                 |
+| ---- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| V6.1 | 渲染进程的 Connect 请求走 HTTP/2  | `performance.getEntriesByType('resource')` 里的 `nextHopProtocol` 为 `h2`；开发（`http://localhost` 页面）和生产（`app://`）都要测       |
+| V6.2 | 并发不受 6 个连接的限制           | 同时发起 20 个慢的普通调用，全部并发执行，没有排队                                                                                       |
+| V6.3 | 证书校验函数对 WebSocket 同样生效 | `wss://` 能连上；换一张证书冒充 daemon 时，Connect 和 WebSocket 都被拒绝                                                                 |
+| V6.4 | 只比对指纹，不看有效期            | 用一张已过期的证书启动 daemon，渲染进程仍能连接                                                                                          |
+| V6.5 | 指纹格式                          | 确认 Electron `certificate.fingerprint` 的格式（预期为 `sha256/<base64>`），daemon 输出相同格式                                          |
+| V6.6 | 不影响其他网站                    | 证书校验函数设置后，访问一个证书无效的外部网站仍然被拒绝                                                                                 |
+| V6.7 | 主进程 `ws` 客户端的证书锁定      | 用 `ca` + `checkServerIdentity` 能连上 daemon；换一张证书冒充时，在发送 token **之前**就断开（用抓包或冒充方服务端的日志确认没收到请求） |
+| V6.8 | 主进程发通知不依赖窗口            | 隐藏窗口后，daemon 发出 `show_notification`，系统通知照常出现；点击通知能恢复窗口                                                        |
+
+**迁移内容**
+
+| 部分                                         | 现状（修订前的实现）                                 | 要改成                                                                                                                                                                                              |
+| -------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| proto                                        | 只有 `daemon.proto` 的 `GetInfo`                     | 新增 `IssueStreamTicket`、`stream.proto`（`ClientFrame`、`ServerFrame`）                                                                                                                            |
+| `scripts/proto-breaking.mjs`                 | 对整个 `proto/` 做严格检查                           | 只对 `batonai/server/v1` 严格检查                                                                                                                                                                   |
+| daemon                                       | 明文 HTTP；`auth` 只校验 Bearer token                | 新增 `tlscert`、`ticket`、`stream`、`native` 模块；HTTPS；`/stream` 区分两类客户端（渲染进程用票据 + `Origin` 白名单，主进程用 Bearer token）；就绪信息加 `certSha256`、`certPem`；新增 `--tls-dir` |
+| 主进程                                       | 无证书校验；不连 daemon；关闭窗口即关闭              | 新增 `ICertificateService`、`IDaemonChannelService`、`INativeService`；用 `ws` 连 daemon 接收原生能力请求；传 `--tls-dir`；检查版本一致；关闭按钮只隐藏窗口，明确退出才退出                         |
+| `packages/core`                              | `IDaemonClient` 固定用二进制                         | 按构建模式选择 JSON 或二进制；新增 `IDaemonStream`                                                                                                                                                  |
+| CSP                                          | `connect-src 'self' http://127.0.0.1:*`              | `connect-src 'self' https://127.0.0.1:* wss://127.0.0.1:*`                                                                                                                                          |
+| 开发 attach 模式                             | 无                                                   | 按 9.6 新增 `pnpm dev:daemon`、`pnpm dev:attach` 和主进程的 attach 分支                                                                                                                             |
+| 启动顺序（`apps/desktop/src/main/index.ts`） | 在 `app.whenReady()` 之后才启动 daemon，两者先后进行 | 拿到单实例锁后立即拉起 daemon，与 Electron 初始化同时进行；两者都完成后再创建窗口（见 4.2）                                                                                                         |
+
+**检查**
+
+- V6.1–V6.7 在迁移前通过并记录在第 12 节。V6.8 的原生请求链路随本阶段实现，真实通知展示和点击恢复窗口留到有签名的构建验收。
+- Go 测试覆盖：证书生成、复用、损坏后重新生成、文件权限；票据过期、重复使用、伪造；WebSocket 的 `Origin` 不在白名单、Host 头不对；带 `Origin` 却用 Bearer token、不带 `Origin` 却用票据都被拒绝；第二条主进程连接替换第一条；原生能力请求只发给主进程连接；续传、`ResyncRequired`、发送队列满后断开。
+- `pnpm dev` 能显示 daemon 信息，并能收到 WebSocket 推送（第一版可以用 daemon 的定时心跳或一个示例事件演示）。
+- 关闭窗口后 daemon 仍在运行；点 Dock 图标能恢复窗口；`Cmd+Q` 后 daemon 在 5 秒内退出。
+- 原有的第一版验收标准仍然全部通过。
+
+### 阶段 8：TS 服务约定改造（2026-11-18 新增）
+
+本阶段把现有 TS 代码迁移到 7.6–7.8 的约定。8.1 记录设计，8.2–8.7 在同一 worktree 中实施，规则和对应代码一起更新。验证命令见下方「检查」。
+
+**验证 V7**
+
+| 编号 | 验证内容                                                                                                                    | 通过标准 / 状态                                                                                                |
+| ---- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| V7.1 | Biome 2.6.8 的 GritQL 插件能否按路径生效，能否识别对象字面量服务、缺少 `implements` 的类                                    | **已初步通过**（2026-11-18）：`includes` 能限定路径并排除测试文件；两条示例规则只对违规写法报错                |
+| V7.2 | `useFilenamingConvention` 的 `match` 能否表达“只允许 `.interface`、`.test` 后缀”                                            | **不通过**（2026-11-18）：几种写法都会误报“扩展名不是 kebab-case”。改为 Biome 只查大小写、架构脚本查后缀白名单 |
+| V7.3 | GritQL 能否表达：区分 getter 与普通方法、`dispose()` 里是否调用 `super.dispose()`、`createInstance` 是否被 `_register` 包住 | 固定 `bad` / `good` 样例通过，三项均由 GritQL 检查                                                             |
+| V7.4 | 在 `useDefineForClassFields: false`、TS 7 下，`makeAutoObservable` 把字段变成 observable、getter 变成 computed              | `daemon-stream-service.test.ts` 验证字段为 observable、getter 为 computed                                      |
+| V7.5 | vitest setup 能把 `[MobX]` 警告变成测试失败                                                                                 | `pnpm test:scaffold` 验证故意在 action 外修改 model 的样例测试失败                                             |
+| V7.6 | lefthook 在 pnpm 10 下通过根 `prepare` 脚本安装                                                                             | 临时 Git 仓库中由 `pnpm install` 安装 hook，三个违规提交均被拒绝                                               |
+| V7.7 | 加上全部插件后的 lint 耗时                                                                                                  | 本机 `pnpm lint` 约 1 秒，hook 按暂存文件类型触发全量检查                                                      |
+
+**步骤**
+
+| 步骤 | 内容                                                                                                                                                                                                                         | 同时启用的检查                                      |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 8.1  | 本文档修订（7.6–7.8 等）                                                                                                                                                                                                     | —                                                   |
+| 8.2  | 检查的基础设施：架构脚本拆成 `scripts/arch/`，现有规则迁移过去并保持行为不变；`test:boundaries` 改为样例目录；建立 `biome-plugins/`；统一报错格式；接入 lefthook                                                             | 现有规则；pre-commit                                |
+| 8.3  | 目录和命名：实现移进 `impl/`，接口和类加 `Service` 后缀，文件改名，更新 `register.ts`、`services.ts`、组装测试和 `gen-index`；行为不变                                                                                       | TS-DIR-01/02/03、TS-NAME-01/02、TS-DOC-01、TS-DI-01 |
+| 8.4  | 对象改 class，服务继承 `Disposable`：`DesktopEnvironmentService`；preload 改为 `DesktopBridgeApi` + 渲染进程的 `DesktopBridgeService`；去掉生产代码里的 `registerInstance`                                                   | TS-SVC-01/02/04/05                                  |
+| 8.5  | 拆 manager：`daemon-stream`（connection、subscription）、`daemon-process`（child-process、attach，握手解析改为纯函数）、`daemon-channel`（connection）；可选：在 `packages/core` 抽出 stream 和 channel 共用的退避与续传游标 | TS-SVC-03、TS-MGR-01                                |
+| 8.6  | 接入 MobX：安装依赖；渲染进程入口和测试 setup 设置 `enforceActions`；`IDaemonStreamModel` 替代 `status` + `onStatus`；新增 `IDaemonInfoService` + `IDaemonInfoModel`；`App` 改为 `observer`；`expectAnemicModel` 测试工具    | TS-MDL-01/02/03、TS-MOBX-01；MobX 警告即失败        |
+| 8.7  | 脚手架 `pnpm new:service`（放在最后，模板按最终写法生成）；AGENTS.md 加上“新增服务先运行脚手架”                                                                                                                              | 脚手架生成结果通过全部检查的测试                    |
+
+**现有服务改造清单**
+
+共 12 个服务（`packages/core` 3 个，主进程 9 个），另新增 1 个。下表的路径省略公共前缀：core 为 `packages/core/src/`，主进程为 `apps/desktop/src/main/services/`，渲染进程为 `apps/desktop/src/renderer/`。所有服务都改为 `extends Disposable`；“释放”一列说明是否需要重写 `dispose()`（重写时必须调用 `super.dispose()`）。现有测试随被测文件移进 `impl/` 并按新文件名改名，测试里的对象字面量假实现保留。
+
+_packages/core_
+
+| 现在                                                           | 改造后                                                                                                                                                                                                                                                                                                              | 拆分 / model                                                                                                                                                                                                                                                                                                                                                                         | 释放                                                                                               | 步骤          |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ------------- |
+| `IDaemonClient` / `DaemonClient`（`daemon-client.ts`）         | `IDaemonClientService` / `daemon-client/impl/daemon-client-service.ts`                                                                                                                                                                                                                                              | 不拆，没有 model                                                                                                                                                                                                                                                                                                                                                                     | 不用重写                                                                                           | 8.3、8.4      |
+| `IDaemonStream` / `DaemonStream`（`daemon-stream.ts`，177 行） | `IDaemonStreamService` / `daemon-stream/impl/daemon-stream-service.ts`；`deps` 改为 `[IInstantiationService]`；契约去掉 `status`、`onStatus`，增加 `readonly model: IDaemonStreamModel`；作为 7.8 的标准示例模块                                                                                                    | `connection-manager.ts`（deps：`IDesktopBridgeService`、`IDaemonClientService`；换票据、建 socket、心跳、退避重连、resume/ack 的序号，写 model 的 `status`）；`subscription-manager.ts`（按主题引用计数、事件分发、resync 刷新函数，通过 Emitter 通知主题增减，由 connection 发送 subscribe/unsubscribe 帧，避免互相依赖）；`daemon-stream-model.ts`（`status`、getter `connected`） | 服务不用重写；connection 重写（关 socket、清定时器）                                               | 8.3、8.5、8.6 |
+| `IDesktopBridge`（实现是 `preload/index.ts` 里的对象）         | `IDesktopBridgeService`；契约文件里增加 preload 暴露的普通函数类型 `DesktopBridgeApi`；实现 `DesktopBridgeService` 放在渲染进程 `desktop-bridge/impl/desktop-bridge-service.ts`，用 `registerWithArgs` 传入 `window.desktopBridge`（测试传假对象）；`createRendererServices(api)` 的参数随之改为 `DesktopBridgeApi` | 不拆；preload 里暂存通知跳转目的地的逻辑保持不变                                                                                                                                                                                                                                                                                                                                     | 不用重写                                                                                           | 8.3、8.4      |
+| —（新增）                                                      | `IDaemonInfoService` / `daemon-info/impl/daemon-info-service.ts`；deps：`IDaemonClientService`、`IDaemonStreamService`                                                                                                                                                                                              | `daemon-info-model.ts`（`info`、`error`）；用 `reaction` 监听 `stream.model.status` 变为 connected 时刷新，并通过 `onResync` 刷新；`App` 组件里的 `useState` 和加载逻辑删除，改为 `observer` 读 model                                                                                                                                                                                | 不用重写；`reaction` 和 `onResync` 的返回值 `_register`，请求用 AbortController 包装后 `_register` | 8.6           |
+
+_主进程_
+
+| 现在                                                                      | 改造后                                                                                                                                                                                                                                       | 拆分                                                                                                                                                                                                                          | 释放                                                                                                       | 步骤     |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
+| `IDesktopEnvironment`（`main/index.ts` 里手写的对象，`registerInstance`） | `IDesktopEnvironmentService` / `desktop-environment/impl/desktop-environment-service.ts`；构造函数从 `app` 计算路径和来源；主进程入口的目录（`import.meta.url`）作为静态参数用 `registerWithArgs` 传入，`createMainServices(entryDirectory)` | 不拆                                                                                                                                                                                                                          | 不用重写                                                                                                   | 8.3、8.4 |
+| `ICertificateService`（`certificate.ts`）                                 | `certificate/impl/certificate-service.ts`                                                                                                                                                                                                    | 不拆                                                                                                                                                                                                                          | 重写：撤销 `setCertificateVerifyProc`                                                                      | 8.3、8.4 |
+| `IDaemonProcessService`（`daemon-process.ts`，284 行）                    | `daemon-process/impl/daemon-process-service.ts`；服务只保留：选择 attach 还是拉起、就绪状态、版本检查、`getConfig`/`getCertificate`、`onUnexpectedExit`（主进程继续用 Emitter）                                                              | `child-process-manager.ts`（拉起子进程、转存日志、10 秒就绪超时、意外退出、SIGTERM 后 5 秒 SIGKILL）；`attach-manager.ts`（读证书、带证书锁定调用 GetInfo）；`handshake.ts` 纯函数（`attachedURL`、`connection`、就绪行解析） | 服务不用重写（Emitter 和 manager 都 `_register`）；child-process 重写（关闭 stdin、日志）                  | 8.3、8.5 |
+| `IDaemonChannelService`（`daemon-channel.ts`，162 行）                    | `daemon-channel/impl/daemon-channel-service.ts`；服务只保留帧处理：执行 `NativeRequest`，回报 `nativeResult` 和 `ack`                                                                                                                        | `connection-manager.ts`（`ws` 连接、TLS 选项、心跳、退避重连、按顺序处理消息、resume 序号）。可选：与 `daemon-stream` 的退避计算抽成共用的纯函数                                                                              | 服务不用重写；connection 重写（terminate socket、清定时器）                                                | 8.3、8.5 |
+| `IIpcService`（`ipc.ts`）                                                 | `ipc/impl/ipc-service.ts`；`isTrustedFrame` 移到 `ipc/impl/trusted-frame.ts`                                                                                                                                                                 | 不拆                                                                                                                                                                                                                          | 重写：`removeHandler('daemon:get-config')`                                                                 | 8.3、8.4 |
+| `ILifecycleService`（`lifecycle.ts`）                                     | `lifecycle/impl/lifecycle-service.ts`                                                                                                                                                                                                        | 不拆；`isQuitting` 仍是普通字段                                                                                                                                                                                               | 不用重写：`app.on(...)` 的监听改用 `makeSafeDisposable(() => app.off(...))` 并 `_register`（现在不会移除） | 8.3、8.4 |
+| `INativeService`（`native.ts`）                                           | `native/impl/native-service.ts`                                                                                                                                                                                                              | 不拆                                                                                                                                                                                                                          | 重写：关闭通知、销毁托盘                                                                                   | 8.3、8.4 |
+| `IProtocolService`（`protocol.ts`）                                       | `protocol/impl/protocol-service.ts`；`resolveAsset` 移到 `protocol/impl/resolve-asset.ts`                                                                                                                                                    | 不拆                                                                                                                                                                                                                          | 不用重写；`protocol.handle` 的撤销（`protocol.unhandle('app')`）用 `makeSafeDisposable` 登记（现在没有）   | 8.3、8.4 |
+| `IWindowService`（`window.ts`）                                           | `window/impl/window-service.ts`                                                                                                                                                                                                              | 不拆                                                                                                                                                                                                                          | 不用重写；显式退出仍由 `destroy()` 负责                                                                    | 8.3、8.4 |
+
+_其他随之修改的文件_
+
+| 文件                                                             | 修改                                                                                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/core/src/register.ts`、`index.ts`                      | 新的标识和路径；注册 `IDaemonInfoService`；`defineModule` 的外部依赖改为 `desktopBridgeService`                                      |
+| `apps/desktop/src/main/services.ts`、`main/index.ts`             | 新的路径；`IDesktopEnvironmentService` 改为 `registerWithArgs`；入口不再手写环境对象，`getService` 改用新标识；`mainServiceIds` 同步 |
+| `apps/desktop/src/renderer/services.ts`、`src.tsx`               | 注册 `DesktopBridgeService`；入口设置 MobX `configure`；`App` 改为 `observer`                                                        |
+| `apps/desktop/src/preload/index.ts`                              | 只暴露 `DesktopBridgeApi`，不再带 `_serviceBrand`                                                                                    |
+| 组装测试（`main/services.test.ts`、`renderer/services.test.ts`） | 覆盖全部服务（含新增的 `IDaemonInfoService`）；渲染进程测试传入假的 `DesktopBridgeApi`                                               |
+| `scripts/gen-index.mjs`、AGENTS.md 模块索引                      | 按 `impl/*-service.ts` 生成，去掉写死的例外                                                                                          |
+
+**检查**
+
+- `scripts/arch/fixtures/` 里每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
+- 隔离 Git 仓库中，pre-commit 拒绝了对象字面量服务、违规文件后缀以及主进程引入 MobX，分别报告 `TS-SVC-01`、`TS-NAME-01`、`TS-MOBX-01`。
+- `pnpm new:service core demo --model --manager a` 生成的模块不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`（契约注释的 `TODO(new:service)` 除外，它必须报 TS-DOC-01）。
+- `pnpm --filter @batonai/desktop build` 通过。测试覆盖连接状态、重连续传、信息刷新和资源释放。Electron 窗口和 DMG 交互仍需人工验收。
+- `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
+
+### 阶段 9：第三方检查规则（已实施）
+
+本阶段把 7.9 的配置落地，在阶段 8 完成后的代码上进行。配置修改和现有违规的修复放在**同一个 `codex/` 分支和 PR** 里，保证 lint 不会处于失败状态。lefthook 已在阶段 8 接入，本阶段不需要改动。
+
+**验证记录**
+
+| 编号 | 结果                                                                                                                                                                         |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V8.1 | golangci-lint v2.15.0 通过配置校验。基线共 77 条诊断，daemon 72 条，server 5 条，shared 0 条。                                                                               |
+| V8.2 | 样例中的 `t.Setenv`、`t.Chdir` 都被 `paralleltest` 自动识别。普通非并行测试被拦截。                                                                                          |
+| V8.3 | 直接返回契约方法的错误被 `wrapcheck` 拒绝，带 `%w` 的包装和 `connect.NewError` 通过。                                                                                        |
+| V8.4 | Biome 候选配置初次报告 946 个 error 和 35 个 warning。Promise 诊断中包含 70 处 Bedrock 调用，主要在故意交叠锁请求的测试中。迁移后 `pnpm lint` 本机实测约 2.4 秒。            |
+| V8.5 | `useExplicitType` 的选项不支持只筛选导出声明，改用 7.9 列出的入口文件范围。对象属性命名覆盖 Electron 和 Node 的外部键。Bedrock 的显式 `any`、非空断言与 Promise 检查已启用。 |
+| V8.6 | Go 样例的 55 条重复诊断全部输出。Biome 样例输出全部 25 条 warning，`--error-on-warnings` 使其退出码为 1。                                                                    |
+
+Go 基线按检查器统计为 `wrapcheck` 20、`paralleltest` 11、`gosec` 7、`perfsprint` 7、`protogetter` 7、`noctx` 6、`gocognit` 5、`revive` 4、`funcorder` 3、`usestdlibvars` 2，其余 `bodyclose`、`errchkjson`、`forcetypeassert`、`gocritic`、`modernize` 各 1 条。
+
+Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通过 DI 标识取得的运行时契约只承诺已擦除具体注册集合的能力，依赖顺序检查仍由带类型的注册入口完成。
+
+本阶段新增 3 处行级 Biome 抑制。Bedrock 的 `di/service-registry.ts` 保留可选构造参数，`async/cancellation.ts` 保留静态工厂的类身份，Core 的 `test-support/setup.ts` 保留 Vitest 替换前的告警出口。Go 没有新增行级抑制。`.golangci.yml` 中的 3 条 `gosec` 例外按规则编号、路径和代码位置限定，覆盖本地集成测试启动的子进程、TLS 目录权限和固定文件名的读取。
+
+**步骤**
+
+| 步骤 | 内容                                                                                                 |
+| ---- | ---------------------------------------------------------------------------------------------------- |
+| 9.1  | 本文档修订（7.9、本阶段）                                                                            |
+| 9.2  | Go：按 7.9 改 `.golangci.yml`；先 `make fmt` 自动修复，再手工修复剩余违规；现有测试改为并行          |
+| 9.3  | TS：按 7.9 改 `biome.json` 和 `pnpm lint` 的参数；先 `pnpm format`，再手工修复剩余违规               |
+| 9.4  | `scripts/arch/` 增加 LINT-01（抑制写法），在 `scripts/arch/fixtures/LINT-01/` 补 `bad` / `good` 样例 |
+| 9.5  | AGENTS.md 增加 7.9 列出的几条；同步 9.2、9.5 节对 `.golangci.yml` 和 `biome.json` 的说明             |
+
+**检查**
+
+- `make check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries` 全部通过。
+- 故意写以下违规，各自被 lint 拒绝，报错里有检查器或规则名：契约接口返回的错误没有包装、测试没有调用 `t.Parallel()`、`internal/` 里调用 `context.Background()`、没写原因的 `//nolint`、Promise 没有 `await`、`biome-ignore-all`。
+- 新增的每条抑制都写了具体规则和原因；实施记录里列出抑制的数量和位置。
+
+### 阶段 10：前端分层改造（2026-11-18 新增）
+
+本阶段把 `packages/core` 按 7.10 拆成 infra、data-service、features，行为不变。阶段 9 已经实施，迁移后的代码同样要通过它的检查。规则和对应代码在同一个 `codex/` 分支里一起更新，保证每一步 lint 都通过。
+
+**步骤**
+
+| 步骤 | 内容                                                                                                                                                                                                                                                                                                                                                                                                  | 同时启用的检查                   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 10.1 | 本文档修订（7.10、7.11，及 2、2.1、7.6–7.8、9.6 的修订说明）                                                                                                                                                                                                                                                                                                                                          | —                                |
+| 10.2 | 包骨架：新建 `packages/infra`、`packages/data-service`；`pnpm-workspace.yaml` 加入 `packages/features/*`；各包的 `package.json`、`tsconfig`、vitest 配置；Turbo 任务覆盖新包                                                                                                                                                                                                                          | —                                |
+| 10.3 | infra：迁入 `daemon-stream`（去掉 MobX，改为 `status` + `onDidChangeStatus`）；`daemon-client` 改为通用的 `daemon-transport`（只留创建客户端和换票据）；新增 `daemon-endpoint` 契约；`IDesktopBridgeService` 契约移到 `apps/desktop`，桌面端新增 `DaemonEndpointService`                                                                                                                              | TS-LAYER-02、TS-LAYER-04         |
+| 10.4 | data-service：新增 `daemon-info-data`（`IDaemonInfoDataService` + mapper + 测试），`GetInfo` 的调用和转换从 `daemon-client` 移过来                                                                                                                                                                                                                                                                    | TS-DS-01、TS-NAME-03             |
+| 10.5 | features：新建 `@batonai/feature-daemon-status`，`daemon-info` 的 service 和 model 迁入并改名为 `IDaemonStatusService`；`App` 里的连接状态界面移到 `views/daemon-status-panel.tsx`；视图里不再有 `useEffect` 启动的逻辑                                                                                                                                                                               | TS-FEAT-01/02/03/04、TS-LAYER-03 |
+| 10.6 | 启动流程（7.11）：bedrock 的 `AbstractJob`、`JobScheduler` 改为 `Disposable`，支持运行中加入时补跑；infra 新增 `lifecycle`（`ILifecycleService`、`LifecycleJob`、基础阶段）；`stream.start()` 移到 infra 的 `DaemonStreamJob`；`DaemonStatusService` 构造函数里的 `reaction` 和刷新移到 `DaemonStatusJob`；通知跳转移到 app 的 job；渲染进程新增 `AppStartup` 和 `AppShell`（启动画面、错误页和重试） | TS-JOB-01；无界面启动测试        |
+| 10.7 | 组装：渲染进程 `services.ts` 按层链式注册，组装测试覆盖全部服务和静态登记的 job；删除 `packages/core`；`packages/ui` 去掉 `useService` 的转导出，改为纯展示组件；`test-support` 的 MobX 部分移到 features 使用                                                                                                                                                                                        | TS-LAYER-01、TS-DI-01            |
+| 10.8 | 引导：`new:service` 的层次参数和 `new:feature` 脚手架；`gen-index` 扫描新路径；AGENTS.md 改写分层规则（见下）                                                                                                                                                                                                                                                                                         | 脚手架生成结果通过全部检查的测试 |
+
+**现有模块的去向**
+
+| 现在（`packages/core/src/`）  | 改造后                                                                                                                                                                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `desktop-bridge/`（只有契约） | `apps/desktop/src/renderer/desktop-bridge/desktop-bridge.interface.ts`，preload 用 `import type` 引用 `DesktopBridgeApi`；infra 新增 `daemon-endpoint/daemon-endpoint.interface.ts`，桌面端实现 `daemon-endpoint/impl/daemon-endpoint-service.ts` |
+| `daemon-client/`              | `packages/infra/src/daemon-transport/`：`IDaemonTransportService`（创建客户端、换票据），deps 改为 `IDaemonEndpointService`；`getInfo` 移到 data-service                                                                                          |
+| `daemon-stream/`              | `packages/infra/src/daemon-stream/`：去掉 `daemon-stream-model.ts`，connection manager 通过 Emitter 通知状态变化；deps 改为 `IDaemonEndpointService`、`IDaemonTransportService`                                                                   |
+| —（新增）                     | `packages/data-service/src/daemon-info-data/`：`IDaemonInfoDataService`，`impl/daemon-info-data-service.ts`、`impl/daemon-info-mapper.ts`（`pid`、`startedAt` 的校验和转换）                                                                      |
+| `daemon-info/`                | `packages/features/daemon-status/src/daemon-status/`：`IDaemonStatusService`，deps 改为 `IDaemonInfoDataService`、`IDaemonStreamService`；model 增加连接状态（由 `onDidChangeStatus` 更新）                                                       |
+| `register.ts`、`index.ts`     | 每层各自的 `register.ts`、`index.ts`；feature 另有 `views/index.ts`                                                                                                                                                                               |
+| `test-support/`               | `expectAnemicModel` 和 MobX 警告的 setup 给 features 和渲染进程使用；infra、data-service 的 setup 不设置 MobX                                                                                                                                     |
+
+**AGENTS.md 的分层规则**（替换现有 TS 部分中与 core 相关的几条）
+
+- 前端分 infra / data-service / features / ui / apps 五层，只能按 7.10 的方向依赖。
+- 业务数据的读写一律通过 `IXxxDataService`；data-service 不持有状态；infra 不知道业务接口。
+- feature 对外只暴露一个服务；视图只用本包的对外服务；feature 之间不引用视图，通用组件放 `ui`。
+- UI 与逻辑分离、逻辑先行：服务的构造函数不发起 IO；视图只读 model、把用户操作交给服务，不用 `useEffect` 启动业务逻辑；启动工作写成 job，按阶段登记（7.11）。
+- 新建业务模块先跑 `pnpm new:feature`，新增服务先跑 `pnpm new:service`；参考三个示例模块（7.8）。
+
+**检查**
+
+- `scripts/arch/fixtures/` 里 7.10 新增的每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
+- 故意写以下违规，各自被 lint 拒绝：feature 引入 `@batonai/proto`、feature 里调用 `fetch`、一个 feature 的视图引用另一个 feature 的 `./views`、两个 feature 互相依赖、DataService 增加一个缓存字段、infra 引入 `mobx`。
+- `pnpm new:feature demo` 和 `pnpm new:service data-service demo` 生成的代码不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`（契约注释的 `TODO(new:service)` 除外）。
+- 开发模式下窗口显示连接中、已连接（版本、进程号、启动时间）、断开后自动重连，行为与改造前一致；让一个 `Ready` 阶段的 job 故意失败，显示错误页，点重试后容器重建并重新启动；`pnpm --filter @batonai/desktop build` 通过。
+- `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
+
+### 阶段 11：React 组件规范（2026-11-18 新增）
+
+本阶段按 7.12 落地组件规范。规则和对应代码在同一个 `codex/` 分支里一起更新，保证每一步 lint 都通过。
+
+**和阶段 10 并行**：两者都从合入 7.10、7.11 之后的 main 开始。11.1–11.4 不依赖阶段 10，可以同时进行：检查规则的正反样例自带目录结构，不需要真实的 features 代码。11.5、11.6 要等阶段 10 合入后再做，因为它们处理的 `DaemonStatusPanel`（10.5）、`AppShell`（10.6）和 `new:feature` 脚手架（10.8）都由阶段 10 产生。组件里启动逻辑的搬迁（`stream.start()`、通知跳转）已由 10.6 改成 job，本阶段不再处理。两边都会改 `packages/ui`、`biome.json`、`scripts/arch/` 和 `pnpm-lock.yaml`，后合入的一方负责解决冲突；`pnpm-lock.yaml` 冲突时重新运行 `pnpm install` 生成。
+
+**步骤**
+
+| 步骤 | 内容                                                                                                                                                                                                                                             | 同时启用的检查                   |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| 11.1 | 本文档修订（7.12，7.6 的文件名补充）                                                                                                                                                                                                             | —                                |
+| 11.2 | `packages/ui` 新增 `usePersistCallback` 和单元测试；ui 的 vitest 改用 happy-dom，setup 设置 `IS_REACT_ACT_ENVIRONMENT`（**已在 `codex/react-component-conventions` 分支完成**）                                                                  | —                                |
+| 11.3 | CSS Modules：ui 和 features 的 tsconfig 加入 `*.module.css` 的类型声明；确认 Vite 构建和 Vitest 下 CSS Modules 都可用；文件名检查放开 `.module.css`；features 的组件测试（`*.test.tsx`）和 ui 一样使用 happy-dom                                 | TS-CSS-01                        |
+| 11.4 | 检查：新增 7.12 的 GritQL 插件和架构脚本规则，`biome.json` 显式开启 `useExhaustiveDependencies`、`useHookAtTopLevel`，并把 `usePersistCallback` 声明为返回稳定值；TS-FEAT-03 的检查放过 `views/` 内部的相对引用；每条规则补 `bad` 和 `good` 样例 | TS-CMP-01–07                     |
+| 11.5 | 现有组件按规则整理：阶段 10 之后的 `DaemonStatusPanel`、`AppShell`（启动画面、错误页）改用 CSS Modules，按 7.12 拆分、包 `observer` 和保持 props 稳定                                                                                            | 全部 7.12 检查                   |
+| 11.6 | 引导：`new:feature` 生成的视图骨架符合 7.12（`observer`、同名 `.module.css`）；AGENTS.md 增加组件规则（见下）                                                                                                                                    | 脚手架生成结果通过全部检查的测试 |
+
+**AGENTS.md 增加的组件规则**
+
+- 组件里只有界面交互状态；业务状态和业务逻辑放在 service 或 manager 里，组件只调用它们的方法。
+- 业务组件在用到数据的地方 `useService`，不透传服务、model 和业务数据；业务组件不定义 React context。
+- 读 model 的组件用 `observer` 包住，ui 组件用 `memo` 包住；传给组件的函数用 `usePersistCallback`（不用 `useCallback`），对象和数组用 `useMemo`。
+- `useEffect` 只做界面相关的事（启动工作写成 job，见阶段 10 的分层规则和 7.11）。
+- `.tsx` 不超过 200 行，样式写在同名的 `.module.css` 里。详见 7.12。
+
+**检查**
+
+- `scripts/arch/fixtures/` 里 7.12 新增的每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
+- 故意写以下违规，各自被 lint 拒绝：读了 model 但没有 `observer` 的业务组件、给自定义组件传内联箭头函数、在 feature 里调用 `createContext`、ui 组件里 `useService`、没有 `memo` 的 ui 组件、引入 `useCallback`、超过 200 行的 `.tsx`、被别的组件引用的 `.module.css`。
+- `pnpm new:feature demo` 生成的视图不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`。
+- 开发模式和 `pnpm --filter @batonai/desktop build` 的产物里，组件样式正常生效；窗口行为与改造前一致。
+- `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
+
 ## 11. 第一版范围
 
 **包含**
@@ -684,7 +1917,8 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 **不包含（以后再加）**
 
 - `apps/web`
-- daemon 连接 server 的实际逻辑（只有 proto 定义和 server 示例接口）
+- daemon 连接 server 的实际逻辑，以及经过 server 的调度（只保留 `server/` 骨架、proto 定义和示例接口，方向见 9.4）
+- account 服务和鉴权
 - 数据库、自动更新、代码签名、CI、跨平台交叉编译
 
 ## 12. 验证结论
@@ -695,32 +1929,89 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 - V2/V3：采用预定的架构检查脚本兼容方案，违规导入验证通过。
 - V4：TS 7.0.2 对 Electron main / preload / renderer 的三份配置检查通过，无需退回 TS 6。
 - V5：200 服务链式注册检查通过，约 0.27–0.77 秒（含 pnpm 启动）。
+- V6.1–V6.2：macOS arm64、Electron 45.3.3 临时原型通过。开发页（`http://127.0.0.1` 和 `http://localhost`）和 `app://batonai` 页的 Connect 请求均记录到 `nextHopProtocol = h2`，服务端确认同一批 20 个调用同时在处理。
+- V6.3–V6.5：两种页面均能通过锁定的证书建立 HTTPS 和 WebSocket 连接，替换证书后两种连接均被拒绝。指纹匹配的过期证书仍可连接，Electron 返回的指纹与证书 DER 的 `sha256/<base64>` 一致。
+- V6.6：保留 Chromium 默认校验后，`expired.badssl.com` 仍以 `ERR_CERT_DATE_INVALID` 拒绝连接。
+- V6.7：Electron 内置 Node 使用 BoringSSL，单独传 `ca: certPem` 时，`CA:FALSE` 的自签服务端证书在 `checkServerIdentity` 之前以 `UNABLE_TO_VERIFY_LEAF_SIGNATURE` 被拒绝。原型加 `allowPartialTrustChain: true` 后，仍开启 TLS 校验且只信任握手提供的证书，能连接并通过指纹检查。替换证书的服务端收到 0 个 HTTP 请求，Bearer token 未发出。
+- V6.8：当前开发版和临时 ad-hoc 签名副本在隐藏窗口后均收到 `UNErrorDomain` 错误 1（系统未授权通知），未验证通知展示和点击恢复。Electron 42 起 macOS 通知改用 `UNNotification`，需要满足应用签名和系统授权条件。第一版打包目前配置 `identity: null`。[Electron 变更记录](https://www.electronjs.org/docs/latest/breaking-changes#behavior-changed-macos-notifications-now-use-unnotification-api) [Apple 通知错误说明](https://developer.apple.com/documentation/usernotifications/unerror/code/notificationsnotallowed)
+
+阶段 8 的校验结果见阶段 8 验证表。
+
+阶段 7 实际应用验证也已通过。使用 `pnpm dev:daemon` 和 `pnpm dev:attach` 收到渲染 WebSocket 心跳。重启 daemon 时证书复用，同一个窗口从断开状态自动连接到新 PID，退出 Electron 后独立 daemon 仍在运行。macOS arm64 打包版使用包内 daemon，忽略 attach 环境变量，渲染页 `app://batonai` 的 Connect 请求走 `h2`。受管模式关闭窗口后 daemon 继续运行，应用激活时窗口恢复，明确退出后 daemon 在 5 秒内停止。
 
 ## 13. 待讨论
 
-1. daemon 和 server 怎么通信：长连接双向流还是轮询、断线重连、daemon 如何向 server 证明身份。
-2. 账号和登录：用户在哪里登录，凭证是否由 daemon 保存。
+1. daemon 和 server 通信的细节（已定 HTTPS + WebSocket，HTTPS 部分用 Connect，见 9.4）：可靠性设计、系统代理等，第一期不实现，实现时再讨论。
+2. 账号和登录：由以后单独的 account 服务负责，第一期不做。待定：用户在哪里登录、凭证是否由 daemon 保存、存在系统钥匙串还是文件里。
 3. 数据存储：server 用什么数据库，daemon 是否需要本地存储（如 SQLite）。
 4. 核心业务模型：对话、任务、主智能体、子智能体分别跑在 daemon 本地还是 server 上。
 5. 工程配套：CI、版本号管理、自动更新、代码签名。
 6. Web 端框架（Vite + React SPA 还是 Next.js 等）。
 7. daemon 运行中意外退出时，是否自动重启、最多重启几次（第一版是弹窗后退出 app）。
+8. 统一的路由跳转服务：feature 怎么请求跳转、路由状态放在哪一层（7.11 之前，系统通知的跳转由 app 的 job 处理）。
 
 ## 14. 决策记录
 
-| 日期       | 决策                                                                                  | 主要理由                                                                                                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-18 | 名字定为 BatonAI                                                                      | 指挥棒：一个主智能体指挥其余智能体；避开与 npm `superagent` 重名                                                                                                                                               |
-| 2026-11-18 | Electron 构建用 electron-vite 6 + Vite 8（Rolldown），打包用 electron-builder         | 调研约 45 个高星 Electron 项目：新项目基本都转向 Vite，多数已升到 Vite 8；Rsbuild、Farm 在 Electron 领域几乎没人用；electron-builder 用得最多                                                                  |
-| 2026-11-18 | JS 用 pnpm workspace + Turborepo，只管 `apps/`、`packages/`                           | 以后加 Web 端和共享包方便                                                                                                                                                                                      |
-| 2026-11-18 | daemon 用 Go；server、daemon、shared 是三个独立 Go module，用 go.work 关联，Go 1.27.4 | daemon 和 server 解耦，又能共享代码                                                                                                                                                                            |
-| 2026-11-18 | Go 目录不放任何 JS/TS 文件，Go 侧用 Makefile                                          | 两种语言的工具链互不掺和                                                                                                                                                                                       |
-| 2026-11-18 | 接口用 Protobuf + Connect                                                             | 三端类型一致、Go 之间性能更好、支持双向流、兼容性检查清楚                                                                                                                                                      |
-| 2026-11-18 | 主进程先拉起 daemon，等就绪再开窗口；daemon 跟着 app 一起退出                         | 窗口打开时 daemon 一定可用；生命周期简单                                                                                                                                                                       |
-| 2026-11-18 | 渲染进程只连 daemon，暂不直连 server                                                  | 先保持单一连接                                                                                                                                                                                                 |
-| 2026-11-18 | TypeScript 7；Biome + golangci-lint                                                   | 用最新版；Biome 不依赖 TS 内部 API                                                                                                                                                                             |
-| 2026-11-18 | Go 依赖注入用 goforj/wire                                                             | google/wire 已归档；goforj/wire 兼容原版、在维护、支持 go.work                                                                                                                                                 |
-| 2026-11-18 | TS 依赖注入用 bedrock（复制自 tutti-lab/web-package）                                 | VS Code 风格，支持父子容器；已实测可在 TS 7、Vite 8、Vitest 5 下工作                                                                                                                                           |
-| 2026-11-18 | Go 和 TS 的模块之间都只依赖接口，实现只在组合根组装                                   | 边界清晰、方便测试和替换；AI 只读契约就能了解模块                                                                                                                                                              |
-| 2026-11-18 | 7.4 节列出的 bedrock 改造全部要做；goforj/wire 的泛型支持在搭建时验证                 | 用户确认                                                                                                                                                                                                       |
-| 2026-11-18 | bedrock 的依赖声明从参数装饰器改为 `static deps`，注册表带类型                        | 参数装饰器发现不了依赖类型写错、缺依赖、重复注册；改造后这些都能在编译时发现，也不再需要旧式装饰器。成熟开源库里，InversifyJS 类型不严格，brandi 父子容器里的单例行为取决于调用顺序，所以保留 bedrock 自己改造 |
+| 日期       | 决策                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 主要理由                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-18 | 名字定为 BatonAI                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 指挥棒：一个主智能体指挥其余智能体；避开与 npm `superagent` 重名                                                                                                                                               |
+| 2026-11-18 | Electron 构建用 electron-vite 6 + Vite 8（Rolldown），打包用 electron-builder                                                                                                                                                                                                                                                                                                                                                                                                                    | 调研约 45 个高星 Electron 项目：新项目基本都转向 Vite，多数已升到 Vite 8；Rsbuild、Farm 在 Electron 领域几乎没人用；electron-builder 用得最多                                                                  |
+| 2026-11-18 | JS 用 pnpm workspace + Turborepo，只管 `apps/`、`packages/`                                                                                                                                                                                                                                                                                                                                                                                                                                      | 以后加 Web 端和共享包方便                                                                                                                                                                                      |
+| 2026-11-18 | daemon 用 Go；server、daemon、shared 是三个独立 Go module，用 go.work 关联，Go 1.27.4                                                                                                                                                                                                                                                                                                                                                                                                            | daemon 和 server 解耦，又能共享代码                                                                                                                                                                            |
+| 2026-11-18 | Go 目录不放任何 JS/TS 文件，Go 侧用 Makefile                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 两种语言的工具链互不掺和                                                                                                                                                                                       |
+| 2026-11-18 | 接口用 Protobuf + Connect                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 三端类型一致、Go 之间性能更好、支持双向流、兼容性检查清楚                                                                                                                                                      |
+| 2026-11-18 | 主进程先拉起 daemon，等就绪再开窗口；daemon 跟着 app 一起退出                                                                                                                                                                                                                                                                                                                                                                                                                                    | 窗口打开时 daemon 一定可用；生命周期简单                                                                                                                                                                       |
+| 2026-11-18 | 渲染进程只连 daemon，暂不直连 server                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 先保持单一连接                                                                                                                                                                                                 |
+| 2026-11-18 | TypeScript 7；Biome + golangci-lint                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 用最新版；Biome 不依赖 TS 内部 API                                                                                                                                                                             |
+| 2026-11-18 | Go 依赖注入用 goforj/wire                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | google/wire 已归档；goforj/wire 兼容原版、在维护、支持 go.work                                                                                                                                                 |
+| 2026-11-18 | TS 依赖注入用 bedrock（复制自 tutti-lab/web-package）                                                                                                                                                                                                                                                                                                                                                                                                                                            | VS Code 风格，支持父子容器；已实测可在 TS 7、Vite 8、Vitest 5 下工作                                                                                                                                           |
+| 2026-11-18 | Go 和 TS 的模块之间都只依赖接口，实现只在组合根组装                                                                                                                                                                                                                                                                                                                                                                                                                                              | 边界清晰、方便测试和替换；AI 只读契约就能了解模块                                                                                                                                                              |
+| 2026-11-18 | 7.4 节列出的 bedrock 改造全部要做；goforj/wire 的泛型支持在搭建时验证                                                                                                                                                                                                                                                                                                                                                                                                                            | 用户确认                                                                                                                                                                                                       |
+| 2026-11-18 | 主进程不调用 daemon 的业务接口；渲染进程是唯一的业务客户端                                                                                                                                                                                                                                                                                                                                                                                                                                       | 主进程只负责拉起 daemon、打开窗口和原生能力，保持简单                                                                                                                                                          |
+| 2026-11-18 | daemon 发起的原生能力（通知、角标、托盘）由 daemon 通过 WebSocket 直接请求主进程                                                                                                                                                                                                                                                                                                                                                                                                                 | 不依赖窗口和渲染进程，窗口隐藏时也能发通知；主进程用 `ws` 连接、Bearer token 鉴权、证书锁定，只执行 proto 里定义的操作                                                                                         |
+| 2026-11-18 | 渲染进程与 daemon 之间用 HTTPS，长期证书 + 主进程指纹锁定                                                                                                                                                                                                                                                                                                                                                                                                                                        | HTTP/2 让普通调用不受 6 个连接的限制，本机流量加密；只比对指纹，证书过期不影响使用                                                                                                                             |
+| 2026-11-18 | Connect 只做获取数据和命令；WebSocket 负责流式内容和主动推送，每个窗口一条                                                                                                                                                                                                                                                                                                                                                                                                                       | 浏览器上的 Connect 没有双向流；推送集中在一条连接上，续传和顺序更简单                                                                                                                                          |
+| 2026-11-18 | WebSocket 用一次性票据鉴权；Go 端用 gorilla/websocket                                                                                                                                                                                                                                                                                                                                                                                                                                            | 浏览器 WebSocket 不能带请求头；gorilla 是 Go 生态星数最高的 WebSocket 库                                                                                                                                       |
+| 2026-11-18 | WebSocket 消息用 proto 定义；心跳、背压、续传按 4.4                                                                                                                                                                                                                                                                                                                                                                                                                                              | Go 和 TS 共享类型                                                                                                                                                                                              |
+| 2026-11-18 | daemon ↔ server 的 HTTPS 接口用 Connect（proto 定义）                                                                                                                                                                                                                                                                                                                                                                                                                                            | 三端类型一致、`buf breaking` 自动检查兼容性，和现有 server 骨架一致；以后要对外开放时再加 REST 层或生成 OpenAPI 文档                                                                                           |
+| 2026-11-18 | daemon ↔ server 走公网 HTTPS + WebSocket，server 用正规证书；鉴权以后由 account 服务提供；第一期不做经过 server 的调度和可靠性设计，保留 `server/` 目录                                                                                                                                                                                                                                                                                                                                          | 先把本机链路做扎实，server 侧等账号和业务模型定下来再做                                                                                                                                                        |
+| 2026-11-18 | 程序入口保持 Electron 主进程；主进程一启动就拉起 daemon，不等 `app.whenReady()`                                                                                                                                                                                                                                                                                                                                                                                                                  | Go 当入口会和 macOS 应用身份、签名、自动更新、单实例等机制冲突且没有收益；提前拉起让 daemon 与 Electron 初始化并行                                                                                             |
+| 2026-11-18 | 开发时支持 attach 模式：单独启动 daemon，Electron 直接连接；正式版忽略                                                                                                                                                                                                                                                                                                                                                                                                                           | 方便断点调试 daemon，只改 Go 代码时不用重启 Electron                                                                                                                                                           |
+| 2026-11-18 | 编码：开发时 JSON，生产二进制                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 开发方便调试，生产更省                                                                                                                                                                                         |
+| 2026-11-18 | 关闭窗口只隐藏，明确退出才退出 app                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 后台任务继续运行，推送仍然能收到                                                                                                                                                                               |
+| 2026-11-18 | `daemon/v1` 不做严格的兼容性检查，只对 `server/v1` 严格检查                                                                                                                                                                                                                                                                                                                                                                                                                                      | daemon 和 Electron 在同一个安装包里，版本必然一致                                                                                                                                                              |
+| 2026-11-18 | TS 服务一律是 class，`extends Disposable implements IXxxService`；接口和类都以 `Service` 结尾；只有测试的假实现可以用对象字面量                                                                                                                                                                                                                                                                                                                                                                  | 写法统一，释放逻辑统一由 `Disposable` 负责；用户确认                                                                                                                                                           |
+| 2026-11-18 | 模块顶层只放 `<模块>.interface.ts`（和包的 `index.ts`），实现、model、manager 放 `impl/`；文件名一律中划线，只允许 `.interface`、`.test` 两种点号后缀                                                                                                                                                                                                                                                                                                                                            | 和 Go 的 `*impl` 规则对应，边界只看目录就能判断；用户确认                                                                                                                                                      |
+| 2026-11-18 | 服务内部按功能或多实例拆 manager；manager 写 `static deps`，由服务用 `createInstance` 创建并 `_register`，不注册到容器                                                                                                                                                                                                                                                                                                                                                                           | 大服务可以拆小，同时保留依赖注入；用户确认                                                                                                                                                                     |
+| 2026-11-18 | 渲染层状态用 MobX：契约写只读的 `IXxxModel`，`impl/` 里的贫血 class 只有字段和 getter（自动成为 computed），只在本模块的 `runInAction` 里修改；只用于 `packages/core` 和渲染进程                                                                                                                                                                                                                                                                                                                 | 状态和展示分离，契约不依赖 MobX；主进程没有界面，继续用 Emitter；用户确认                                                                                                                                      |
+| 2026-11-18 | 状态放 model，不再提供 `onXxxChanged` 事件；一次性事件继续用 Emitter                                                                                                                                                                                                                                                                                                                                                                                                                             | 状态只有一份来源；用户确认                                                                                                                                                                                     |
+| 2026-11-18 | 约定由三层保证：AGENTS.md 规则 + 示例模块 + `pnpm new:service` 脚手架；Biome GritQL 插件查单个文件内的写法，架构脚本查路径和跨文件关系，测试兜底（MobX 警告即失败）；lefthook 在提交前执行                                                                                                                                                                                                                                                                                                       | 规则只维护一份，对所有 AI 工具都有效；报错直接给出修复方法；用户确认                                                                                                                                           |
+| 2026-11-18 | bedrock 的依赖声明从参数装饰器改为 `static deps`，注册表带类型                                                                                                                                                                                                                                                                                                                                                                                                                                   | 参数装饰器发现不了依赖类型写错、缺依赖、重复注册；改造后这些都能在编译时发现，也不再需要旧式装饰器。成熟开源库里，InversifyJS 类型不严格，brandi 父子容器里的单例行为取决于调用顺序，所以保留 bedrock 自己改造 |
+| 2026-11-18 | 第三方检查规则参考 Uber / Google Go 规范、maratori 的 golangci-lint golden config、typescript-eslint `strict-type-checked`；按对 AI 友好的原则挑选：只有 error、不限报错数量、先自动修复、抑制写明规则和原因                                                                                                                                                                                                                                                                                     | AI 会忽略警告；报错被截断会让 AI 反复多跑几轮                                                                                                                                                                  |
+| 2026-11-18 | TS 只用 Biome（含 nursery 的类型推断规则），暂不加 oxlint 或 typescript-eslint；出现 Promise 规则漏掉的真实 bug 时再引入 oxlint 的类型检查模式                                                                                                                                                                                                                                                                                                                                                   | 一个工具最简单；typescript-eslint 和 TS 7 能否兼容存疑                                                                                                                                                         |
+| 2026-11-18 | 复杂度阈值偏宽松：`gocognit` 20、`nestif` 5、`funlen` 80 行 / 50 条语句，Biome 认知复杂度 20                                                                                                                                                                                                                                                                                                                                                                                                     | 防止 AI 为了通过检查拆出别扭的代码                                                                                                                                                                             |
+| 2026-11-18 | Go 返回别的包（标准库、第三方、契约接口）的错误时，必须用 `%w` 包装并写明正在做的事（`wrapcheck`）                                                                                                                                                                                                                                                                                                                                                                                               | 用户确认方案 A：错误带上下文，规则机械、容易执行；只管本项目的包需要长期维护排除名单                                                                                                                           |
+| 2026-11-18 | Go 测试强制 `t.Parallel()`（`paralleltest` + `tparallel`）                                                                                                                                                                                                                                                                                                                                                                                                                                       | 用户确认：尽早暴露并发问题                                                                                                                                                                                     |
+| 2026-11-18 | `packages/core` 拆成 infra、data-service、features 三层（7.10）；依赖方向 bedrock → infra → data-service → features → apps，ui 只给 features 和 apps 用                                                                                                                                                                                                                                                                                                                                          | core 只说明了放什么，没说明不放什么，任何东西都能往里放；拆开后每层只回答一个问题；用户确认                                                                                                                    |
+| 2026-11-18 | infra 只放与业务无关的基建，不用 MobX 和 React，状态对外用“读值 + 事件”                                                                                                                                                                                                                                                                                                                                                                                                                          | 基建不应依赖界面状态方案；用户确认                                                                                                                                                                             |
+| 2026-11-18 | data-service 是一个包，每个领域一个 `IXxxDataService`；和外部数据源（RPC、推送、IndexedDB、HTTP）交换业务数据都必须经过它；proto 转换和领域类型放在这里；不持有任何状态；DataService 之间可以互相依赖                                                                                                                                                                                                                                                                                            | 数据访问能全局复用，测试和自动化时整体替换；以后 Web 端换数据来源只换这一层；没有状态就不会出现两份数据；用户确认（替代此前讨论的“repository 放在 feature 内”）                                                |
+| 2026-11-18 | 业务模块每个一个包（`@batonai/feature-<名字>`），包含业务逻辑、MobX model 和视图，不绑定 Web 或桌面端；对外只暴露一个服务（目录名和包名相同）；包里的服务都注册到根容器，不用子容器                                                                                                                                                                                                                                                                                                              | 依赖写在 `package.json` 里，边界最硬；对外一个服务，能力集中、好找；子容器带来的兄弟容器互相看不见等问题暂不需要；用户确认                                                                                     |
+| 2026-11-18 | feature 的服务之间只依赖对方的对外契约，不能有环；视图不能跨 feature 引用，通用的组件放到 `ui`                                                                                                                                                                                                                                                                                                                                                                                                   | 避免模块之间的界面耦合；用户确认                                                                                                                                                                               |
+| 2026-11-18 | 一个 service 一个目录，它的 model、manager、mapper 放在里面，manager 按归属放（全仓库适用）                                                                                                                                                                                                                                                                                                                                                                                                      | 按归属组织，一个目录就是一个服务的全部；用户确认                                                                                                                                                               |
+| 2026-11-18 | 路由、导航和页面布局归 app；Web 端的数据来源暂不决定                                                                                                                                                                                                                                                                                                                                                                                                                                             | 平台差异留在宿主；用户确认                                                                                                                                                                                     |
+| 2026-11-18 | 7.10 和阶段 10 的细节：infra 新增 `IDaemonEndpointService`，由桌面端用 bridge 实现，`IDesktopBridgeService` 的契约移回 `apps/desktop`；`daemon-client` 拆成 infra 的 `IDaemonTransportService` 和 data-service 的 `IDaemonInfoDataService`；feature 包有 `.`、`./views`、`./register` 三个入口，后两个只给 apps；视图只用本包的对外服务；`ui` 不用服务和 MobX；daemon-info 改为 `@batonai/feature-daemon-status`，作为 feature 的示例；DataService 的目录以 `-data` 结尾；先做阶段 10 再做阶段 9 | 平台差异留在宿主；视图边界可以机械检查；沿用现有的命名检查；阶段 9 修违规时不用改两遍；用户确认                                                                                                                |
+| 2026-11-18 | 前端总原则：UI 与逻辑分离，逻辑先行。服务的构造函数不发起 IO；视图只读 model、把用户操作交给服务，不用 `useEffect` 启动业务逻辑                                                                                                                                                                                                                                                                                                                                                                  | 逻辑不依赖界面，可以不挂载界面完整启动和测试；用户确认                                                                                                                                                         |
+| 2026-11-18 | 渲染进程的启动用 bedrock 的 `JobScheduler` + infra 的 `ILifecycleService`：基础阶段 `Starting`、`Ready`、`Restored`、`Eventually`，需要时可以新增；跨 feature 的先后只靠阶段                                                                                                                                                                                                                                                                                                                     | 启动顺序集中、可度量（每个 job 的耗时）；用户确认                                                                                                                                                              |
+| 2026-11-18 | 启动失败显示错误页，重试就是释放容器后重新启动；只有无法恢复的错误让 job 失败                                                                                                                                                                                                                                                                                                                                                                                                                    | 服务可能停在一半的状态，整体重启最干净；用户确认                                                                                                                                                               |
+| 2026-11-18 | service 的 job 在 `register.ts` 静态登记；manager 在构造函数里 `addJob`，运行中加入的 job 补跑已经过去的阶段；以后大 feature 有子容器时按 service 拆 job                                                                                                                                                                                                                                                                                                                                         | manager 的创建时机由服务决定，补跑保证不漏；用户确认                                                                                                                                                           |
+| 2026-11-18 | 7.11 的细节：`Starting` 完成后启动状态变为“运行中”，只有 `Starting` 挡住页面显示，之后的加载状态由各 feature 的 model 显示；路由服务定下来之前，系统通知的跳转由 app 自己的 job 在 `Ready` 阶段订阅；开发模式下 `Restored` 完成后打印各 job 的耗时                                                                                                                                                                                                                                               | 首屏不被后面的阶段拖住；跳转逻辑先离开组件；方便发现拖慢启动的 job；用户确认                                                                                                                                   |
+| 2026-11-18 | 大 feature 可以由对外服务在内部启动一个子容器，内部服务注册在子容器里；什么时候用不定硬性标准；对外仍然只有一个对外服务规定全部能力；内部服务不能依赖对外服务；子容器的注册表在类型参数里声明需要父容器提供的服务，内部依赖编译时检查，父容器是否提供由组装测试逐个创建子容器的服务和 job 来兜底                                                                                                                                                                                                 | 大模块内部隔离，又不改变“一个对外服务”的边界；不需要根容器的转发机制；用户确认                                                                                                                                 |
+| 2026-11-18 | 组件里只有界面交互状态；业务状态放在服务的 model 里，业务逻辑放在 service 或 manager 里，组件只调用方法（7.12）                                                                                                                                                                                                                                                                                                                                                                                  | 状态和逻辑只有一份来源，组件只负责展示；用户确认                                                                                                                                                               |
+| 2026-11-18 | 业务组件在用到数据的地方 `useService`，父组件只传 id，不透传服务、model 和业务数据                                                                                                                                                                                                                                                                                                                                                                                                               | 父组件不读子组件的字段，变化时只重新渲染读它的组件；用户确认                                                                                                                                                   |
+| 2026-11-18 | 业务组件不允许定义 React context；ui 组件不用 `useService`，可以自定义只放界面内容的 context                                                                                                                                                                                                                                                                                                                                                                                                     | 业务组件之间共享状态只走服务，规则简单、可以机械检查；用户确认                                                                                                                                                 |
+| 2026-11-18 | 组件按读的数据拆分，`.tsx` 不超过 200 行；传给自定义组件的函数用 `usePersistCallback`、对象和数组用 `useMemo`，ui 组件用 `memo`；不开 React Compiler                                                                                                                                                                                                                                                                                                                                             | 减少多余的渲染；React Compiler 和 MobX 原地修改的 model 一起用会显示旧数据；用户确认                                                                                                                           |
+| 2026-11-18 | `usePersistCallback` 放在 `packages/ui`，参考 ahooks `useMemoizedFn`，在 `useInsertionEffect` 里更新回调                                                                                                                                                                                                                                                                                                                                                                                         | 不在渲染过程中写 ref；子组件的 layout effect 里也能拿到最新回调；用户确认放在 ui                                                                                                                               |
+| 2026-11-18 | `useEffect` 只用于界面相关的操作，自动运行的行为放进服务                                                                                                                                                                                                                                                                                                                                                                                                                                         | 组件不承担启动和数据加载；用户确认                                                                                                                                                                             |
+| 2026-11-18 | 样式用 CSS Modules，文件名 `<组件文件名>.module.css`；7.12 的规则都做成 lint（阶段 11）                                                                                                                                                                                                                                                                                                                                                                                                          | 样式和组件一一对应；规则靠检查而不是靠记忆；用户确认                                                                                                                                                           |
+| 2026-11-18 | 回调统一用 `usePersistCallback`，禁止从 react 引入 `useCallback`（TS-CMP-07）                                                                                                                                                                                                                                                                                                                                                                                                                    | 只有一种写法，不用维护依赖数组；用户确认                                                                                                                                                                       |
+| 2026-11-18 | 阶段 11 的 11.1–11.4 与阶段 10 并行，11.5、11.6 等阶段 10 合入后再做；组件规范从 7.11 改为 7.12（7.11 是启动流程），组件里启动逻辑的搬迁交给阶段 10.6 的 job                                                                                                                                                                                                                                                                                                                                     | 两个会话可以同时推进；用户确认先出方案                                                                                                                                                                         |

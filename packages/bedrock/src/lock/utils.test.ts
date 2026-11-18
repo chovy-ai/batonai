@@ -1,3 +1,4 @@
+import { requireNonNil } from '../assert';
 import { SharedMutex } from './shared-mutex';
 import { transferLock, transferSharedLock, tryTransferLock } from './utils';
 
@@ -47,12 +48,10 @@ describe('transferLock', () => {
   it('repeatedly lock', async () => {
     const mutex = new SharedMutex();
     await transferLock(mutex, 10);
-    transferLock(mutex).then(() => {
-      // ...
-    });
+    const transferred = transferLock(mutex);
     expect(isMutexReleased(mutex)).toBeFalsy();
     vi.advanceTimersByTime(15);
-    await Promise.resolve();
+    await transferred;
     expect(isMutexReleased(mutex)).toBeFalsy();
   });
 });
@@ -68,7 +67,7 @@ describe('tryTransferLock', () => {
     const unlockable = tryTransferLock(mutex);
     expect(unlockable).not.toBeUndefined();
     expect(isMutexReleased(mutex)).toBeFalsy();
-    unlockable!.unlock();
+    requireNonNil(unlockable).unlock();
     expect(isMutexReleased(mutex)).toBeTruthy();
   });
 
@@ -91,8 +90,8 @@ describe('tryTransferLock', () => {
     await Promise.resolve();
     expect(isMutexReleased(mutex)).toBeTruthy();
     expect(() => {
-      unlockable!.unlock();
-      unlockable!.dispose();
+      requireNonNil(unlockable).unlock();
+      requireNonNil(unlockable).dispose();
     }).not.toThrowError();
   });
 
@@ -150,10 +149,7 @@ describe('transferSharedLock', () => {
   it('repeatedly lock', async () => {
     const mutex = new SharedMutex();
     await transferSharedLock(mutex, 10);
-    transferSharedLock(mutex, 20).then(() => {
-      // ...
-    });
-    await Promise.resolve();
+    await transferSharedLock(mutex, 20);
     expect(isMutexReleased(mutex)).toBeFalsy();
     vi.advanceTimersByTime(15);
     await Promise.resolve();

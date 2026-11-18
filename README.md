@@ -1,6 +1,6 @@
 # BatonAI
 
-Electron + Go 的项目骨架：桌面主进程启动本地 daemon，渲染进程通过 Protobuf / Connect 直接调用 daemon；独立 Go server 提供示例接口。
+Electron 主进程启动本地 Go daemon。渲染进程通过 HTTPS Connect 获取数据，通过 WebSocket 接收推送。独立 Go server 保留示例接口。
 
 ## 启动
 
@@ -34,7 +34,7 @@ pnpm typecheck
 pnpm test
 pnpm test:boundaries        # 故意违规的 Go / TS import 必须被拒绝
 pnpm gen:proto
-pnpm breaking:proto        # 默认与 HEAD 中的 proto 比较
+pnpm breaking:proto        # 默认与 HEAD 中的 server/v1 proto 比较
 pnpm build
 pnpm --filter @batonai/desktop dist
 ```
@@ -51,7 +51,19 @@ make run-server
 
 server 默认监听 `:8080`，第一版不提供账号或数据库能力。
 
-单独调试 daemon 时，通过环境变量 `BATONAI_DAEMON_TOKEN` 提供临时凭证，使用 `bin/daemon --exit-on-stdin-eof=false` 保持运行；只允许监听 `127.0.0.1`。默认开启 stdin EOF 退出，适合由桌面进程管理。日志输出到 stderr，stdout 只输出 ready JSON。桌面端的 daemon 日志位于 Electron 的应用日志目录下 `daemon.log`。
+在两个终端中分别运行以下命令，可以独立重启 daemon。启动时会用到 daemon 端口 `7777` 和 Vite 端口 `5173`。
+
+```sh
+# 终端 1
+pnpm dev:daemon
+
+# 终端 2
+pnpm dev:attach
+```
+
+默认使用 `~/.batonai-dev/tls` 保存开发证书。Go 代码改动后，在终端 1 重启 daemon，Electron 会自动重连。退出 attach 模式的 Electron 后，终端 1 的 daemon 会继续运行。
+
+在调试器里手动启动时，通过 `BATONAI_DAEMON_TOKEN` 设置与 attach 端相同的 token，传入 `--listen 127.0.0.1:7777 --allowed-origin http://127.0.0.1:5173 --tls-dir <证书目录> --exit-on-stdin-eof=false`。日志写到 stderr，stdout 只输出 ready JSON。由 Electron 管理的 daemon 日志位于 Electron 应用日志目录下的 `daemon.log`。
 
 ## 代码入口
 

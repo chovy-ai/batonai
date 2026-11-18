@@ -44,7 +44,10 @@ export class AsyncTask extends Disposable implements IAsyncTask {
 
     try {
       this._isExec = true;
-      await this._callback!(this._cancellationToken ?? CancellationToken.None);
+      if (!this._callback) {
+        throw new Error('task has no callback');
+      }
+      await this._callback(this._cancellationToken ?? CancellationToken.None);
       this._onSuccess.fire();
     } catch (err) {
       /** handler error */

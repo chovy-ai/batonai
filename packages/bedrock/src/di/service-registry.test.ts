@@ -1,3 +1,4 @@
+import { requireNonNil } from '../assert';
 import { createServiceId } from './base';
 import { SyncDescriptor } from './descriptor';
 import { ServiceOwnership } from './service-ownership-collection';
@@ -40,47 +41,74 @@ describe('registry', () => {
 
     expect(serviceRegistry.registry.length).toBe(3);
 
-    expect(serviceRegistry.registry[0]![0]).toBe(IFoo);
-    expect(serviceRegistry.registry[0]![1] instanceof SyncDescriptor).toBeTruthy();
-    expect((serviceRegistry.registry[0]![1] as SyncDescriptor<typeof Foo>).ctor).toBe(Foo);
+    expect(requireNonNil(serviceRegistry.registry[0])[0]).toBe(IFoo);
+    expect(requireNonNil(serviceRegistry.registry[0])[1] instanceof SyncDescriptor).toBeTruthy();
+    expect((requireNonNil(serviceRegistry.registry[0])[1] as SyncDescriptor<typeof Foo>).ctor).toBe(
+      Foo,
+    );
     expect(
-      (serviceRegistry.registry[0]![1] as SyncDescriptor<typeof Foo>).staticArguments.length,
+      (requireNonNil(serviceRegistry.registry[0])[1] as SyncDescriptor<typeof Foo>).staticArguments
+        .length,
     ).toBe(0);
     expect(
-      (serviceRegistry.registry[0]![1] as SyncDescriptor<typeof Foo>).supportsDelayedInstantiation,
+      (requireNonNil(serviceRegistry.registry[0])[1] as SyncDescriptor<typeof Foo>)
+        .supportsDelayedInstantiation,
     ).toBe(false);
 
-    expect(serviceRegistry.registry[1]![0]).toBe(IBar);
-    expect(serviceRegistry.registry[1]![1] instanceof SyncDescriptor).toBeTruthy();
+    expect(requireNonNil(serviceRegistry.registry[1])[0]).toBe(IBar);
+    expect(requireNonNil(serviceRegistry.registry[1])[1] instanceof SyncDescriptor).toBeTruthy();
     expect(
-      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>).ctor,
+      (
+        requireNonNil(serviceRegistry.registry[1])[1] as SyncDescriptor<
+          typeof Bar,
+          [number, string]
+        >
+      ).ctor,
     ).toBe(Bar);
     expect(
-      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>)
-        .staticArguments.length,
+      (
+        requireNonNil(serviceRegistry.registry[1])[1] as SyncDescriptor<
+          typeof Bar,
+          [number, string]
+        >
+      ).staticArguments.length,
     ).toBe(2);
     expect(
-      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>)
-        .staticArguments[0],
+      (
+        requireNonNil(serviceRegistry.registry[1])[1] as SyncDescriptor<
+          typeof Bar,
+          [number, string]
+        >
+      ).staticArguments[0],
     ).toBe(100);
     expect(
-      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>)
-        .staticArguments[1],
+      (
+        requireNonNil(serviceRegistry.registry[1])[1] as SyncDescriptor<
+          typeof Bar,
+          [number, string]
+        >
+      ).staticArguments[1],
     ).toBe('Hello');
     expect(
-      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>)
-        .supportsDelayedInstantiation,
+      (
+        requireNonNil(serviceRegistry.registry[1])[1] as SyncDescriptor<
+          typeof Bar,
+          [number, string]
+        >
+      ).supportsDelayedInstantiation,
     ).toBe(true);
 
-    expect(serviceRegistry.registry[2]![0]).toBe(ITest);
-    expect(serviceRegistry.registry[2]![1] instanceof Test).toBeTruthy();
-    expect(serviceRegistry.makeCollection().ownerships!.get(ITest)).toBe(ServiceOwnership.Owned);
+    expect(requireNonNil(serviceRegistry.registry[2])[0]).toBe(ITest);
+    expect(requireNonNil(serviceRegistry.registry[2])[1] instanceof Test).toBeTruthy();
+    expect(requireNonNil(serviceRegistry.makeCollection().ownerships).get(ITest)).toBe(
+      ServiceOwnership.Owned,
+    );
 
     serviceRegistry.registerInstance(IReferenceTest, new ReferenceTest(), {
       ownership: ServiceOwnership.Reference,
     });
-    expect(serviceRegistry.registry[3]![0]).toBe(IReferenceTest);
-    expect(serviceRegistry.makeCollection().ownerships!.get(IReferenceTest)).toBe(
+    expect(requireNonNil(serviceRegistry.registry[3])[0]).toBe(IReferenceTest);
+    expect(requireNonNil(serviceRegistry.makeCollection().ownerships).get(IReferenceTest)).toBe(
       ServiceOwnership.Reference,
     );
   });

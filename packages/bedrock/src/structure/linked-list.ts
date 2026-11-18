@@ -40,15 +40,13 @@ export class LinkedList<T> {
   public unshift(value: T): LinkedList<T> {
     const node = new ListNode(value);
 
-    if (this.isEmpty()) {
-      this._head = node;
-      this._tail = node;
+    if (this._head) {
+      node.next = this._head;
+      this._head.prev = node;
     } else {
-      const oldHead = this._head;
-      this._head = node;
-      node.next = oldHead;
-      oldHead!.prev = node;
+      this._tail = node;
     }
+    this._head = node;
 
     this._count++;
     return this;
@@ -57,37 +55,33 @@ export class LinkedList<T> {
   public push(value: T): LinkedList<T> {
     const node = new ListNode(value);
 
-    if (this.isEmpty()) {
-      this._head = node;
-      this._tail = node;
+    if (this._tail) {
+      node.prev = this._tail;
+      this._tail.next = node;
     } else {
-      const oldTail = this._tail;
-      this._tail = node;
-      node.prev = oldTail;
-      oldTail!.next = node;
+      this._head = node;
     }
+    this._tail = node;
 
     this._count++;
     return this;
   }
 
   public shift(): T | null {
-    if (this.isEmpty()) {
+    const node = this._head;
+    if (!node) {
       return null;
     }
-
-    const node = this._head!;
     const value = node.value;
     this._remove(node);
     return value;
   }
 
   public pop(): T | null {
-    if (this.isEmpty()) {
+    const node = this._tail;
+    if (!node) {
       return null;
     }
-
-    const node = this._tail!;
     const value = node.value;
     this._remove(node);
     return value;

@@ -116,10 +116,14 @@ function MetricField({
           onChange={(event) => {
             const input = event.currentTarget;
             setDraft(input.value);
-            if (input.value && input.validity.valid) onChange(input.valueAsNumber);
+            if (input.value && input.validity.valid) {
+              onChange(input.valueAsNumber);
+            }
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur();
+            if (event.key === 'Enter' || event.key === 'Escape') {
+              event.currentTarget.blur();
+            }
           }}
         />
         <span aria-hidden="true">px</span>

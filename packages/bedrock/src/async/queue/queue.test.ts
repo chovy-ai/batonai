@@ -33,7 +33,7 @@ describe('AsyncQueue', () => {
     const [fn1, defer1, mockFn1] = getTask();
     queue.addTask(fn1);
 
-    const [fn2, defer2, mockFn2] = getTask();
+    const [fn2, _defer2, mockFn2] = getTask();
     queue.addTask(fn2);
 
     expect(mockFn1).toBeCalled();
@@ -53,10 +53,10 @@ describe('AsyncQueue', () => {
     const [fn1, defer1, mockFn1] = getTask();
     queue.addTask(fn1);
 
-    const [fn2, defer2, mockFn2] = getTask();
+    const [fn2, _defer2, mockFn2] = getTask();
     queue.addTask(fn2);
 
-    const [fn3, defer3, mockFn3] = getTask();
+    const [fn3, _defer3, mockFn3] = getTask();
     queue.addTask(fn3);
 
     expect(mockFn1).toBeCalled();

@@ -23,26 +23,30 @@ function makeDefaultTracker() {
   const __is_disposable_tracked__ = '__is_disposable_tracked__';
   // eslint-disable-next-line @typescript-eslint/naming-convention
   const __is_leak_marked__ = '__is_leak_marked__';
+  type TrackedDisposable = IDisposable & {
+    [__is_disposable_tracked__]?: boolean;
+    [__is_leak_marked__]?: boolean;
+  };
   return new (class implements IDisposableTracker {
     trackDisposable(x: IDisposable): void {
-      const stack = new Error('Potentially leaked disposable').stack!;
+      const stack = new Error('Potentially leaked disposable').stack ?? '';
       setTimeout(() => {
         if (stack.match(ignorePattern)) {
           return;
         }
-        if ((x as any)[__is_leak_marked__]) {
+        if ((x as TrackedDisposable)[__is_leak_marked__]) {
           return;
         }
-        if (!(x as any)[__is_disposable_tracked__]) {
+        if (!(x as TrackedDisposable)[__is_disposable_tracked__]) {
           Logger.log(stack);
         }
       }, 3000);
     }
 
-    setParent(child: IDisposable, parent: IDisposable | null): void {
+    setParent(child: IDisposable, _parent: IDisposable | null): void {
       if (child && child !== EmptyDispose) {
         try {
-          (child as any)[__is_disposable_tracked__] = true;
+          (child as TrackedDisposable)[__is_disposable_tracked__] = true;
         } catch {
           // noop
         }
@@ -52,7 +56,7 @@ function makeDefaultTracker() {
     markAsDisposed(disposable: IDisposable): void {
       if (disposable && disposable !== EmptyDispose) {
         try {
-          (disposable as any)[__is_disposable_tracked__] = true;
+          (disposable as TrackedDisposable)[__is_disposable_tracked__] = true;
         } catch {
           // noop
         }
@@ -62,7 +66,7 @@ function makeDefaultTracker() {
     markAsLeaked(disposable: IDisposable): void {
       if (disposable && disposable !== EmptyDispose) {
         try {
-          (disposable as any)[__is_leak_marked__] = true;
+          (disposable as TrackedDisposable)[__is_leak_marked__] = true;
         } catch {
           // noop
         }

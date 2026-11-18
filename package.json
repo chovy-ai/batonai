@@ -14,13 +14,18 @@
     "build": "node scripts/run-turbo.mjs build",
     "build:daemon": "make build-daemon",
     "typecheck": "turbo run typecheck",
-    "lint": "biome check . && node scripts/arch-check.mjs && turbo run lint",
+    "lint": "biome check . --max-diagnostics=none --error-on-warnings && node scripts/arch-check.mjs && node scripts/gen-index.mjs --check && turbo run lint",
     "test": "turbo run test",
-    "format": "biome check --write .",
+    "format": "biome check --write . --max-diagnostics=none --error-on-warnings",
     "gen:proto": "cd proto && buf lint && buf generate",
     "breaking:proto": "node scripts/proto-breaking.mjs",
     "test:boundaries": "node scripts/arch-check-test.mjs",
-    "benchmark:di": "node scripts/di-benchmark.mjs"
+    "benchmark:di": "node scripts/di-benchmark.mjs",
+    "dev:daemon": "node scripts/dev-daemon.mjs daemon",
+    "dev:attach": "node scripts/dev-daemon.mjs attach",
+    "prepare": "lefthook install",
+    "new:service": "node scripts/new-service.mjs",
+    "test:scaffold": "node scripts/new-service-test.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
@@ -29,6 +34,7 @@
     "@types/node": "catalog:",
     "turbo": "2.11.11",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "lefthook": "2.2.2"
   }
 }

@@ -11,6 +11,7 @@ import (
 )
 
 func TestAuthentication(t *testing.T) {
+	t.Parallel()
 	middleware := New(&config.Config{TokenValue: "test-secret"})
 	handler := middleware.Wrap(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
 	for _, test := range []struct {
@@ -26,7 +27,8 @@ func TestAuthentication(t *testing.T) {
 		{"port mismatch", "127.0.0.1:9001", "Bearer test-secret", 403},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			r := httptest.NewRequest(http.MethodPost, "http://127.0.0.1:9000/rpc", nil)
+			t.Parallel()
+			r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "http://127.0.0.1:9000/rpc", nil)
 			r.Host = test.host
 			r.Header.Set("Authorization", test.token)
 			r = r.WithContext(context.WithValue(r.Context(), http.LocalAddrContextKey, &net.TCPAddr{IP: net.ParseIP("127.0.0.1"), Port: 9000}))

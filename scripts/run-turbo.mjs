@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 function revision(args, fallback) {
   try {
@@ -10,14 +11,19 @@ function revision(args, fallback) {
     return fallback;
   }
 }
+const { version } = JSON.parse(
+  readFileSync(new URL('../apps/desktop/package.json', import.meta.url), 'utf8'),
+);
 const env = {
   ...process.env,
-  VERSION: process.env.VERSION ?? revision(['describe', '--tags', '--always', '--dirty'], 'dev'),
+  VERSION: process.env.VERSION ?? version,
   COMMIT: process.env.COMMIT ?? revision(['rev-parse', '--short', 'HEAD'], 'unknown'),
 };
 const result = spawnSync('pnpm', ['exec', 'turbo', 'run', ...process.argv.slice(2)], {
   env,
   stdio: 'inherit',
 });
-if (result.error) throw result.error;
+if (result.error) {
+  throw result.error;
+}
 process.exitCode = result.status ?? 1;

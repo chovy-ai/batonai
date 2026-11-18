@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+const cwd = mkdtempSync(join(tmpdir(), 'batonai-scaffold-'));
+const run = (command, args, options = {}) =>
+  execFileSync(command, args, { cwd, encoding: 'utf8', stdio: 'pipe', ...options });
+
+try {
+  const files = execFileSync(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    {
+      encoding: 'utf8',
+    },
+  );
+  for (const file of new Set(files.split('\0').filter(Boolean))) {
+    if (!existsSync(file)) {
+      continue;
+    }
+    const target = join(cwd, file);
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(file, target);
+  }
+  run('pnpm', ['install', '--offline', '--frozen-lockfile', '--ignore-scripts']);
+
+  const flags = [
+    'core',
+    'sample-status',
+    '--model',
+    '--manager',
+    'sample-connection,sample-subscription',
+  ];
+  const directory = 'packages/core/src/sample-status';
+  const registration = join(cwd, 'packages/core/src/register.ts');
+  const before = readFileSync(registration, 'utf8');
+  const dryRun = run('pnpm', ['new:service', ...flags, '--dry-run']);
+  assert.match(dryRun, /sample-status-model\.ts/);
+  assert.ok(!existsSync(join(cwd, directory)));
+  assert.equal(readFileSync(registration, 'utf8'), before);
+  run('pnpm', ['new:service', ...flags]);
+  run('pnpm', ['new:service', 'main', 'sample-clock', '--manager', 'sample-tick']);
+  run('pnpm', ['new:service', 'renderer', 'sample-view', '--model']);
+  const duplicate = spawnSync('pnpm', ['new:service', ...flags], { cwd, encoding: 'utf8' });
+  assert.notEqual(duplicate.status, 0);
+  assert.match(duplicate.stderr, /Module already exists/);
+
+  const contracts = [
+    `${directory}/sample-status.interface.ts`,
+    'apps/desktop/src/main/services/sample-clock/sample-clock.interface.ts',
+    'apps/desktop/src/renderer/sample-view/sample-view.interface.ts',
+  ];
+  const unfinished = spawnSync('node', ['scripts/arch-check.mjs'], { cwd, encoding: 'utf8' });
+  assert.notEqual(unfinished.status, 0);
+  assert.match(unfinished.stderr, /TS-DOC-01/);
+  for (const file of contracts) {
+    const contract = join(cwd, file);
+    writeFileSync(
+      contract,
+      readFileSync(contract, 'utf8').replace(
+        'TODO(new:service) Describe inputs, outputs, errors, concurrency and side effects.',
+        'Provides the scaffold test fixture for the composition root.',
+      ),
+    );
+  }
+  run('make', ['gen-index']);
+  run('pnpm', ['lint']);
+  run('pnpm', ['typecheck']);
+  run('pnpm', ['test', '--filter=@batonai/core', '--filter=@batonai/desktop']);
+  const violation = 'packages/core/src/sample-status/impl/strict-mode.test.ts';
+  writeFileSync(
+    join(cwd, violation),
+    `import { it } from 'vitest';
+import { SampleStatusModel } from './sample-status-model';
+
+it('reports actions outside the owner', () => {
+  const model = new SampleStatusModel();
+  model.ready = true;
+});
+`,
+  );
+  const strict = spawnSync(
+    'pnpm',
+    ['--filter=@batonai/core', 'exec', 'vitest', 'run', 'strict-mode.test.ts'],
+    {
+      cwd,
+      encoding: 'utf8',
+    },
+  );
+  assert.notEqual(strict.status, 0);
+  assert.match(strict.stdout + strict.stderr, /MobX strict-mode warnings/);
+  console.log('Scaffold output passes lint, typecheck and tests in core, main and renderer.');
+} catch (error) {
+  if (error.stdout) {
+    console.error(error.stdout);
+  }
+  if (error.stderr) {
+    console.error(error.stderr);
+  }
+  throw error;
+} finally {
+  rmSync(cwd, { recursive: true, force: true });
+}

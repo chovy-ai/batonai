@@ -1,3 +1,4 @@
+import { requireNonNil } from '../../assert';
 import { Actuator } from './actuator';
 import { getScheduler } from './scheduler';
 import { Task } from './task';
@@ -41,7 +42,7 @@ describe('Callback Arguments', () => {
     currentTime = getCurrentTime();
     expect(actuator.workLoop(true, currentTime, currentTime + 16)).toBeFalsy();
     expect(fn).toBeCalled();
-    expect(fn.mock.calls[0]![1]).toBeTruthy();
-    expect(fn.mock.calls[0]![2]).toBe(16);
+    expect(requireNonNil(fn.mock.calls[0])[1]).toBeTruthy();
+    expect(requireNonNil(fn.mock.calls[0])[2]).toBe(16);
   });
 });

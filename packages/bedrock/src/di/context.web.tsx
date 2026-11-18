@@ -13,12 +13,8 @@ const Context = createContext<IInstantiationService | null>(null);
 /**
  * 组件支持依赖注入上下文
  */
-export const InstantiationContext = (props: IProps) => {
-  return createElement(
-    Context.Provider,
-    { value: props.instantiationService },
-    props.children,
-  ) as ReactElement<any, any>;
+export const InstantiationContext = (props: IProps): ReactElement => {
+  return createElement(Context.Provider, { value: props.instantiationService }, props.children);
 };
 
 /**

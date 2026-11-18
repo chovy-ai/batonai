@@ -2,6 +2,7 @@
 package config
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -38,16 +39,16 @@ func Parse(args []string, token string) (*Config, error) {
 	flags.BoolVar(&c.ShowVersion, "version", false, "print build version")
 	level := flags.String("log-level", "info", "log level")
 	if err := flags.Parse(args); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse flags: %w", err)
 	}
 	if flags.NArg() != 0 {
-		return nil, fmt.Errorf("unexpected positional arguments")
+		return nil, errors.New("unexpected positional arguments")
 	}
 	if c.ShowVersion {
 		return c, nil
 	}
 	if err := c.Level.UnmarshalText([]byte(*level)); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("parse log level: %w", err)
 	}
 	host, port, err := net.SplitHostPort(c.Address)
 	if err != nil {
@@ -55,7 +56,7 @@ func Parse(args []string, token string) (*Config, error) {
 	}
 	number, err := strconv.Atoi(port)
 	if err != nil || number < 0 || number > 65535 {
-		return nil, fmt.Errorf("invalid listen port")
+		return nil, errors.New("invalid listen port")
 	}
 	_ = host
 	_ = token

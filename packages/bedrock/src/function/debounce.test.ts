@@ -247,7 +247,7 @@ describe('Debounce', () => {
   });
 
   test('should invoke the trailing call with the correct arguments and this binding', async () => {
-    let actual: any;
+    let actual: unknown[] | undefined;
     let callCount = 0;
     const object = {};
 

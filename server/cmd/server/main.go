@@ -42,7 +42,7 @@ func run() int {
 		return 1
 	}
 	defer cleanup()
-	listener, err := net.Listen("tcp", cfg.ListenAddress())
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", cfg.ListenAddress())
 	if err != nil {
 		app.logger.Error("listen failed", "error", err)
 		return 1

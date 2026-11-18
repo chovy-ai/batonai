@@ -1,5 +1,5 @@
 import type { ServiceIdentifier } from './base';
-import type { SyncDescriptor } from './descriptor';
+import type { ServiceDescriptor } from './descriptor';
 import type { ServiceOwnershipCollection } from './service-ownership-collection';
 //
 // 服务的集合
@@ -7,12 +7,12 @@ import type { ServiceOwnershipCollection } from './service-ownership-collection'
 // value 服务的描述符或者是实例
 //
 export type IServiceCollection = {
-  entries?: [ServiceIdentifier<any>, any][];
+  entries?: [ServiceIdentifier<unknown>, unknown][];
   ownership?: ServiceOwnershipCollection;
 };
 
 export class ServiceCollection {
-  private readonly _entries = new Map<ServiceIdentifier<any>, any>();
+  private readonly _entries = new Map<ServiceIdentifier<unknown>, unknown>();
   private readonly _ownership: ServiceOwnershipCollection | undefined;
 
   static readonly deps = [] as const;
@@ -33,18 +33,16 @@ export class ServiceCollection {
     return this._ownership?.entries;
   }
 
-  set<T>(
-    id: ServiceIdentifier<T>,
-    instanceOrDescriptor: T | SyncDescriptor<new (...args: any[]) => T, any>,
-  ) {
+  set<T>(id: ServiceIdentifier<T>, instanceOrDescriptor: T | ServiceDescriptor<T>) {
     this._entries.set(id, instanceOrDescriptor);
   }
 
-  has(id: ServiceIdentifier<any>): boolean {
+  has(id: ServiceIdentifier<unknown>): boolean {
     return this._entries.has(id);
   }
 
-  get<T>(id: ServiceIdentifier<T>): T | SyncDescriptor<new (...args: any[]) => T, any> {
-    return this._entries.get(id);
+  get<T>(id: ServiceIdentifier<T>): T | ServiceDescriptor<T> | undefined {
+    // set pairs each identifier with its contract or a descriptor producing that contract.
+    return this._entries.get(id) as T | ServiceDescriptor<T> | undefined;
   }
 }

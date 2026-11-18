@@ -64,7 +64,7 @@ describe('sprintf', () => {
 
   // 匹配对象，序列化错误
   it('case14', () => {
-    const a: { [key: string]: any } = {};
+    const a: { [key: string]: unknown } = {};
     a.a = a;
     expect(sprintf('tutti %v yyds!!', a)).toBe('[invalid formatted message]tutti %v yyds!!');
   });

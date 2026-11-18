@@ -3,7 +3,7 @@ import { IdleCallbackExecutor } from './idle-callback-executor';
 import { PostMessageExecutor } from './post-message-executor';
 
 declare const global: {
-  window?: any;
+  window?: unknown;
 };
 
 export function makeExecutor(): IExecutor {
@@ -11,7 +11,7 @@ export function makeExecutor(): IExecutor {
     if (global.window) {
       return new PostMessageExecutor();
     }
-  } catch (e) {
+  } catch (_e) {
     // ...
   }
   return new IdleCallbackExecutor();

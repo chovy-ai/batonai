@@ -1,7 +1,7 @@
-import type { DaemonInfo, IDaemonClient } from '@batonai/core';
+import { IDaemonInfoService, IDaemonStreamService } from '@batonai/core';
+import { useService } from '@batonai/ui';
 import {
   Badge,
-  Button,
   Card,
   CardAction,
   CardContent,
@@ -9,40 +9,13 @@ import {
   CardTitle,
   Spinner,
 } from '@batonai/ui/components';
-import { RefreshCw } from '@batonai/ui/icons';
-import { useEffect, useState } from 'react';
+import { observer } from 'mobx-react-lite';
 
-type Connection =
-  | { status: 'loading' }
-  | { status: 'ready'; info: DaemonInfo }
-  | { status: 'error'; message: string };
-
-export function DaemonStatus({ daemon }: { daemon: IDaemonClient }) {
-  const [connection, setConnection] = useState<Connection>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void daemon.getInfo(controller.signal).then(
-      (info) => {
-        if (!controller.signal.aborted) setConnection({ status: 'ready', info });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted) {
-          setConnection({
-            status: 'error',
-            message: error instanceof Error ? error.message : String(error),
-          });
-        }
-      },
-    );
-    return () => controller.abort();
-  }, [daemon, attempt]);
-
-  function retry() {
-    setConnection({ status: 'loading' });
-    setAttempt((value) => value + 1);
-  }
+/** Shows the local service connection. The stream reconnects on its own, so there is no manual retry. */
+export const DaemonStatus = observer(function DaemonStatus() {
+  const { status } = useService(IDaemonStreamService).model;
+  const { info, error } = useService(IDaemonInfoService).model;
+  const reconnecting = status === 'disconnected';
 
   return (
     <section aria-labelledby="daemon-title">
@@ -52,45 +25,44 @@ export function DaemonStatus({ daemon }: { daemon: IDaemonClient }) {
             <h2 id="daemon-title">本地服务</h2>
           </CardTitle>
           <CardAction role="status">
-            {connection.status !== 'loading' && (
-              <Badge variant={connection.status === 'ready' ? 'success' : 'destructive'}>
-                {connection.status === 'ready' ? '已连接' : '连接失败'}
+            {!reconnecting && (info || error) && (
+              <Badge variant={info && !error ? 'success' : 'destructive'}>
+                {info && !error ? '已连接' : '连接失败'}
               </Badge>
             )}
           </CardAction>
         </CardHeader>
         <CardContent>
-          {connection.status === 'loading' ? (
+          {reconnecting ? (
             <p className="flex items-center gap-2 text-muted-foreground" role="status">
               <Spinner />
-              正在连接本地 daemon…
+              正在重新连接…
             </p>
-          ) : connection.status === 'error' ? (
-            <div className="space-y-3">
-              <p className="break-words text-sm text-destructive" role="alert">
-                {connection.message}
-              </p>
-              <Button type="button" variant="outline" size="sm" onClick={retry}>
-                <RefreshCw aria-hidden="true" />
-                重试
-              </Button>
-            </div>
-          ) : (
+          ) : error ? (
+            <p className="break-words text-sm text-destructive" role="alert">
+              无法连接本地服务：{error}
+            </p>
+          ) : info ? (
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
               <dt className="text-muted-foreground">版本</dt>
-              <dd className="break-words">{connection.info.version}</dd>
+              <dd className="break-words">{info.version}</dd>
               <dt className="text-muted-foreground">进程号</dt>
-              <dd>{connection.info.pid}</dd>
+              <dd>{info.pid}</dd>
               <dt className="text-muted-foreground">启动时间</dt>
               <dd>
-                <time dateTime={connection.info.startedAt.toISOString()}>
-                  {connection.info.startedAt.toLocaleString()}
+                <time dateTime={info.startedAt.toISOString()}>
+                  {info.startedAt.toLocaleString()}
                 </time>
               </dd>
             </dl>
+          ) : (
+            <p className="flex items-center gap-2 text-muted-foreground" role="status">
+              <Spinner />
+              连接中…
+            </p>
           )}
         </CardContent>
       </Card>
     </section>
   );
-}
+});

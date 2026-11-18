@@ -6,7 +6,7 @@ vi.spyOn(global, 'setTimeout');
 vi.spyOn(global, 'clearTimeout');
 
 function mockFetchData(token: ICancellationToken, mockTime: number) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, _reject) => {
     setTimeout(() => {
       resolve(true);
     }, 4000);

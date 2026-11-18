@@ -9,7 +9,7 @@ describe('LvErrorOr', () => {
     try {
       // @ts-expect-error Cannot use err without checking error state
       expect(err.ok).toBe(true);
-    } catch (error) {
+    } catch (_error) {
       // err is undefined, ignore
     }
 

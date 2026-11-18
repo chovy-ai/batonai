@@ -34,10 +34,12 @@ export class LRUCache<T, K = string> {
       this._cache.delete(key);
     } else if (this._cache.size >= this._capacity) {
       // 如果已达到容量上限，则删除最久未使用的键值对
-      const oldestKey = this._cache.keys().next().value as K;
-      const oldestVal = this._onEvicted ? this._cache.get(oldestKey)! : null;
-      this._cache.delete(oldestKey);
-      this._onEvicted?.fire(oldestKey, oldestVal!);
+      const oldest = this._cache.entries().next();
+      if (!oldest.done) {
+        const [oldestKey, oldestValue] = oldest.value;
+        this._cache.delete(oldestKey);
+        this._onEvicted?.fire(oldestKey, oldestValue);
+      }
     }
     this._cache.set(key, value);
   }

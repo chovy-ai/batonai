@@ -2,12 +2,46 @@
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "plugins": [
     {
-      "path": "./scripts/use-shared-controls.grit",
+      "path": "./biome-plugins/service-usage.grit",
       "includes": [
-        "apps/*/src/renderer/**/*.tsx",
-        "apps/*/src/renderer/**/*.jsx",
-        "apps/web/src/**/*.tsx",
-        "apps/web/src/**/*.jsx"
+        "**/apps/**",
+        "**/packages/core/**",
+        "**/packages/ui/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/disposal.grit",
+      "includes": ["**/impl/*-service.ts", "**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/model-shape.grit",
+      "includes": ["**/impl/*-model.ts"]
+    },
+    {
+      "path": "./biome-plugins/model-contract.grit",
+      "includes": ["**/*.interface.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/model-location.grit",
+      "includes": ["**/apps/**", "**/packages/core/**", "**/packages/ui/**", "!**/impl/**"]
+    },
+    {
+      "path": "./biome-plugins/service-shape.grit",
+      "includes": ["**/impl/*-service.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/manager-shape.grit",
+      "includes": ["**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/shared-controls.grit",
+      "includes": [
+        "**/apps/*/src/renderer/**/*.tsx",
+        "**/apps/*/src/renderer/**/*.jsx",
+        "**/apps/web/src/**/*.tsx",
+        "**/apps/web/src/**/*.jsx"
       ]
     }
   ],
@@ -19,7 +53,8 @@
       "!packages/proto/src",
       "!**/node_modules",
       "!.tools",
-      "!**/.turbo"
+      "!**/.turbo",
+      "!scripts/arch/fixtures"
     ]
   },
   "formatter": {
@@ -41,7 +76,48 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 20
+          }
+        }
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useExhaustiveSwitchCases": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "error",
+        "noParameterAssign": "error",
+        "useBlockStatements": "error",
+        "noDefaultExport": "error",
+        "useImportType": "error",
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "strictCase": false,
+            "conventions": [
+              {
+                "selector": {
+                  "kind": "objectLiteralProperty"
+                },
+                "match": "_?(.+)",
+                "formats": ["camelCase", "PascalCase", "CONSTANT_CASE"]
+              }
+            ]
+          }
+        }
+      },
+      "suspicious": {
+        "noConsole": "error",
+        "noExplicitAny": "error",
+        "noImportCycles": "error",
+        "noTsIgnore": "error"
+      }
     }
   },
   "assist": {
@@ -50,5 +126,160 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/apps/**/*.ts",
+        "**/apps/**/*.tsx",
+        "**/packages/core/**/*.ts",
+        "**/packages/ui/**/*.ts",
+        "**/packages/ui/**/*.tsx",
+        "!**/env.d.ts",
+        "!**/*.config.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": {
+              "level": "error",
+              "options": {
+                "filenameCases": ["kebab-case"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/apps/**",
+        "**/packages/**",
+        "!**/apps/desktop/src/renderer/**/*.tsx",
+        "!**/packages/ui/**/*.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx-react-lite": "[TS-MOBX-01] Keep MobX in core implementations and renderer code."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/apps/desktop/src/main/**",
+        "**/apps/desktop/src/preload/**",
+        "**/packages/bedrock/**",
+        "**/packages/proto/**",
+        "**/*.interface.ts",
+        "**/packages/ui/**/*.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx": "[TS-MOBX-01] Keep MobX in core implementations and renderer code.",
+                  "mobx-react-lite": "[TS-MOBX-01] Keep MobX in core implementations and renderer code."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/packages/ui/**/*.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx": "[TS-MOBX-01] Keep MobX state in core implementations and renderer code."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["scripts/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/bedrock/**", "packages/proto/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.interface.ts",
+        "packages/*/src/**/index.ts",
+        "packages/*/src/register.ts",
+        "packages/bedrock/src/**/index.*.ts",
+        "packages/bedrock/src/di/context.web.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "useExplicitType": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/bedrock/src/_internal/logger.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.stories.tsx", "**/.storybook/main.ts", "**/.storybook/preview.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
 }

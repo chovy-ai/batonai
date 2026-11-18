@@ -1,10 +1,12 @@
-export interface IExecutedCallback {
-  /**
-   * hasTimeRemaining 该回调执行时还有没有剩余时间片
-   * currentTime 执行该回调时时间
-   */
-  (hasTimeRemaining: boolean, currentTime: number, deadline: number): boolean;
-}
+/**
+ * hasTimeRemaining 该回调执行时还有没有剩余时间片
+ * currentTime 执行该回调时时间
+ */
+export type IExecutedCallback = (
+  hasTimeRemaining: boolean,
+  currentTime: number,
+  deadline: number,
+) => boolean;
 
 export interface IExecutor {
   /**

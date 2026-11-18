@@ -86,12 +86,12 @@ export function makeCancelablePromise<T>(
     // biome-ignore lint/suspicious/noThenProperty: This cancelable promise intentionally implements the PromiseLike contract.
     then<TResult1 = T, TResult2 = never>(
       resolve?: ((value: LvErrorOr<T>) => TResult1 | Promise<TResult1>) | undefined | null,
-      reject?: ((reason: any) => TResult2 | Promise<TResult2>) | undefined | null,
+      reject?: ((reason: unknown) => TResult2 | Promise<TResult2>) | undefined | null,
     ): Promise<TResult1 | TResult2> {
       return promise.then(resolve, reject);
     }
     catch<TResult = never>(
-      reject?: ((reason: any) => TResult | Promise<TResult>) | undefined | null,
+      reject?: ((reason: unknown) => TResult | Promise<TResult>) | undefined | null,
     ): Promise<T | TResult> {
       return this.then(undefined, reject);
     }
@@ -110,7 +110,7 @@ export function makeCancelablePromise<T>(
  * 注意：某一个promise失败时，会尽可能尝试调用其他promise的cancel，但不保证一定有效
  * （有可能promiseA已经成功，但是primiseB在之后失败了）
  */
-export function parallelPromise(promiseList: Promise<any>[]): Promise<LvErrorRef> {
+export function parallelPromise(promiseList: Promise<unknown>[]): Promise<LvErrorRef> {
   if (promiseList.length === 0) {
     return Promise.resolve(makeOk());
   }
@@ -119,7 +119,7 @@ export function parallelPromise(promiseList: Promise<any>[]): Promise<LvErrorRef
   const finish = () => {
     todo = -1;
     for (const promise of promiseList) {
-      (promise as Partial<CancelablePromise<any>>).cancel?.();
+      (promise as Partial<CancelablePromise<unknown>>).cancel?.();
     }
   };
 

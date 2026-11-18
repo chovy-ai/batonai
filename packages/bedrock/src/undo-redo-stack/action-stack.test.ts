@@ -82,45 +82,45 @@ describe('BaseActionUndoRedoStack', () => {
     stack.pushElement(elem1);
     expect(fn).toBeCalledTimes(1);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'].length).toBe(1);
+    expect(Reflect.get(stack, '_past').length).toBe(1);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_future'].length).toBe(0);
+    expect(Reflect.get(stack, '_future').length).toBe(0);
 
     const elem2 = new Data(vi.fn(), vi.fn());
     stack.pushElement(elem2);
     expect(fn).toBeCalledTimes(2);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'].length).toBe(2);
+    expect(Reflect.get(stack, '_past').length).toBe(2);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_future'].length).toBe(0);
+    expect(Reflect.get(stack, '_future').length).toBe(0);
 
     stack.undo();
     expect(fn).toBeCalledTimes(3);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'].length).toBe(1);
+    expect(Reflect.get(stack, '_past').length).toBe(1);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_future'].length).toBe(1);
+    expect(Reflect.get(stack, '_future').length).toBe(1);
 
     const elem3 = new Data(vi.fn(), vi.fn());
     stack.pushElement(elem3);
     expect(fn).toBeCalledTimes(4);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'].length).toBe(2);
+    expect(Reflect.get(stack, '_past').length).toBe(2);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_future'].length).toBe(0);
+    expect(Reflect.get(stack, '_future').length).toBe(0);
 
     const elem4 = new Data(vi.fn(), vi.fn());
     stack.pushElement(elem4);
     expect(fn).toBeCalledTimes(5);
     // 命中了最大限制，长度还是2个
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'].length).toBe(2);
+    expect(Reflect.get(stack, '_past').length).toBe(2);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'][1]).toBe(elem4);
+    expect(Reflect.get(stack, '_past')[1]).toBe(elem4);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'][0]).toBe(elem3);
+    expect(Reflect.get(stack, '_past')[0]).toBe(elem3);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_future'].length).toBe(0);
+    expect(Reflect.get(stack, '_future').length).toBe(0);
   });
 
   // 没有数据时候undo
@@ -146,9 +146,9 @@ describe('BaseActionUndoRedoStack', () => {
     expect(undoFn).toBeCalledTimes(1);
     expect(redoFn).toBeCalledTimes(0);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'].length).toBe(0);
+    expect(Reflect.get(stack, '_past').length).toBe(0);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_future'].length).toBe(1);
+    expect(Reflect.get(stack, '_future').length).toBe(1);
   });
 
   // 没有数据时候redo
@@ -179,9 +179,9 @@ describe('BaseActionUndoRedoStack', () => {
     expect(undoFn).toBeCalledTimes(1);
     expect(redoFn).toBeCalledTimes(1);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_past'].length).toBe(1);
+    expect(Reflect.get(stack, '_past').length).toBe(1);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_future'].length).toBe(0);
+    expect(Reflect.get(stack, '_future').length).toBe(0);
   });
 
   it('clear', () => {
@@ -322,9 +322,9 @@ describe('DerivedUndoRedoStack', () => {
     stack.pushElement(elem);
     stack.pushElement(elem);
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_isOverflow'](elem)).toBeFalsy();
+    expect(Reflect.get(stack, '_isOverflow').call(stack, elem)).toBeFalsy();
     stack.undo();
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(stack['_isOverflow'](elem)).toBeTruthy();
+    expect(Reflect.get(stack, '_isOverflow').call(stack, elem)).toBeTruthy();
   });
 });

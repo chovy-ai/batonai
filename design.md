@@ -384,16 +384,16 @@ Storybook 的工作台布局、示例呈现顺序和改版顺序见 [Storybook �
 
 ## 规则如何执行
 
-| 规则                                                             | 执行方式                                      |
-| ---------------------------------------------------------------- | --------------------------------------------- |
-| 应用中不直接写 `button`、`input`、`textarea`、`select`、`dialog` | Biome 插件 `scripts/use-shared-controls.grit` |
-| 不写裸色值，不在应用中定义共享 token                             | `pnpm lint` 中的 `scripts/arch-check.mjs`     |
-| UI 依赖只放在 `packages/ui`，应用只从公开入口引入                | `pnpm lint` 中的 `scripts/arch-check.mjs`     |
-| 共享控件的尺寸只用命名档位，不通过 `className`、`style` 覆盖     | 组件类型                                      |
-| 圆角只用共享档位，不写固定数值                                   | `pnpm lint` 中的 `scripts/arch-check.mjs`     |
-| 状态文字、颜色和图标在全站一致                                   | 共享状态组件，加入前人工检查                  |
-| 页面模式、容器选型、文案和术语                                   | Storybook 场景和人工检查                      |
-| 卡片不嵌套、阴影只用于浮层                                       | 人工检查                                      |
+| 规则                                                             | 执行方式                                                      |
+| ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| 应用中不直接写 `button`、`input`、`textarea`、`select`、`dialog` | Biome 插件 `biome-plugins/shared-controls.grit`（UI-CTRL-01） |
+| 不写裸色值，不在应用中定义共享 token                             | `scripts/arch/ui-boundaries.mjs`（UI-COLOR-01、UI-TOKEN-01）  |
+| UI 依赖只放在 `packages/ui`，应用只从公开入口引入                | `scripts/arch/ui-boundaries.mjs`（UI-DEP-01、UI-IMPORT-01）   |
+| 共享控件的尺寸只用命名档位，不通过 `className`、`style` 覆盖     | 组件类型                                                      |
+| 圆角只用共享档位，不写固定数值                                   | `scripts/arch/ui-boundaries.mjs`（UI-RADIUS-01）              |
+| 状态文字、颜色和图标在全站一致                                   | 共享状态组件，加入前人工检查                                  |
+| 页面模式、容器选型、文案和术语                                   | Storybook 场景和人工检查                                      |
+| 卡片不嵌套、阴影只用于浮层                                       | 人工检查                                                      |
 
 标为人工检查的规则，在交付前按「验收」逐项核对。同一类偏差反复出现时，优先改成共享组件、类型或 lint 来保证。
 

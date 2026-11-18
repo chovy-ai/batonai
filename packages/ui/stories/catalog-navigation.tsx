@@ -68,7 +68,9 @@ function StoryLink({
           return;
         }
         event.preventDefault();
-        if (id === activeId) return;
+        if (id === activeId) {
+          return;
+        }
 
         if (standalone) {
           window.history.pushState(null, '', event.currentTarget.href);
@@ -99,10 +101,14 @@ export function CatalogNavigation({
     () => typeof window === 'undefined' || window.matchMedia('(min-width: 720px)').matches,
   );
   useEffect(() => {
-    if (!standalone) return;
+    if (!standalone) {
+      return;
+    }
     const restoreStory = () => {
       const storyId = new URLSearchParams(window.location.search).get('id');
-      if (storyId && storyId !== activeId) selectPreviewStory(storyId);
+      if (storyId && storyId !== activeId) {
+        selectPreviewStory(storyId);
+      }
     };
     window.addEventListener('popstate', restoreStory);
     return () => window.removeEventListener('popstate', restoreStory);
