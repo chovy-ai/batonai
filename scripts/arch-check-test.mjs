@@ -40,11 +40,11 @@ const badCaseCounts = {
   'TS-MOBX-01': 4,
   'TS-SVC-01': 3,
   'TS-SVC-03': 2,
-  'UI-COLOR-01': 3,
+  'UI-COLOR-01': 4,
   'UI-CTRL-01': 5,
   'UI-DEP-01': 2,
   'UI-IMPORT-01': 3,
-  'UI-RADIUS-01': 5,
+  'UI-RADIUS-01': 6,
   'UI-TOKEN-01': 2,
 };
 
