@@ -59,5 +59,11 @@
       ]
     }
   },
-  "globalPassThroughEnv": ["PROTO_BASE", "ELECTRON_RENDERER_URL"]
+  "globalPassThroughEnv": [
+    "PROTO_BASE",
+    "ELECTRON_RENDERER_URL",
+    "BATONAI_DAEMON_URL",
+    "BATONAI_DAEMON_TOKEN",
+    "BATONAI_DAEMON_TLS_DIR"
+  ]
 }

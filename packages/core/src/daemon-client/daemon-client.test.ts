@@ -26,7 +26,12 @@ it('calls the generated Connect endpoint with bearer authentication and adapts t
     registerCoreServices(
       new ServiceRegistry().registerInstance(IDesktopBridge, {
         _serviceBrand: undefined,
-        getDaemonConfig: async () => ({ baseUrl: 'http://127.0.0.1:9000', token: 'test-token' }),
+        getDaemonConfig: async () => ({
+          baseUrl: 'http://127.0.0.1:9000',
+          wsUrl: 'wss://127.0.0.1:9000/stream',
+          token: 'test-token',
+        }),
+        onNativeNavigation: () => () => {},
       }),
     ),
   );

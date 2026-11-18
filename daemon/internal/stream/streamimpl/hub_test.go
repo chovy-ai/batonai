@@ -1,0 +1,110 @@
+package streamimpl
+
+import (
+	"testing"
+	"time"
+
+	"github.com/chovy-ai/batonai/daemon/internal/stream"
+)
+
+func connect(t *testing.T, hub *Hub, audience stream.Audience) stream.Client {
+	t.Helper()
+	client, err := hub.Connect(audience)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return client
+}
+
+func delivery(t *testing.T, client stream.Client) stream.Delivery {
+	t.Helper()
+	select {
+	case frames := <-client.Deliveries():
+		return frames
+	default:
+		t.Fatal("expected a stream delivery")
+		return nil
+	}
+}
+
+func TestReplayFilteringResyncAndAudience(t *testing.T) {
+	hub := New()
+	now := time.Now()
+	hub.now = func() time.Time { return now }
+	renderer := connect(t, hub, stream.Renderer)
+	renderer.Subscribe([]string{"task"})
+	renderer.Resume(0)
+	main := connect(t, hub, stream.Main)
+	main.Resume(0)
+	publish := func(topic string) {
+		t.Helper()
+		if err := hub.Publish(stream.Event{Topic: topic}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	publish("ignored")
+	publish("task")
+	if err := hub.PublishNative(stream.NativeRequest{ID: "badge", Badge: &stream.Badge{Count: 1}}); err != nil {
+		t.Fatal(err)
+	}
+	if got := delivery(t, main); len(got) != 1 || got[0].Native == nil || got[0].Native.ID != "badge" {
+		t.Fatalf("native request missing: %+v", got)
+	}
+	if got := delivery(t, renderer); len(got) != 1 || got[0].Event == nil || got[0].Seq != 2 {
+		t.Fatalf("wrong renderer delivery: %+v", got)
+	}
+	if len(renderer.Deliveries()) != 0 || len(main.Deliveries()) != 0 {
+		t.Fatal("unexpected extra message or crossed audiences")
+	}
+	renderer.Close()
+	renderer = connect(t, hub, stream.Renderer)
+	renderer.Subscribe([]string{"task"})
+	renderer.Resume(1)
+	if got := delivery(t, renderer); len(got) != 1 || got[0].Seq != 2 {
+		t.Fatalf("wrong replay: %+v", got)
+	}
+	_ = connect(t, hub, stream.Main)
+	select {
+	case <-main.Done():
+	default:
+		t.Fatal("old main connection was retained")
+	}
+	now = now.Add(maxAge)
+	stale := connect(t, hub, stream.Renderer)
+	stale.Subscribe([]string{"task"})
+	stale.Resume(1)
+	if got := delivery(t, stale); len(got) != 1 || !got[0].Resync || got[0].Seq != 2 {
+		t.Fatalf("wanted resync: %+v", got)
+	}
+	stale.Resume(2)
+	publish("task")
+	if got := delivery(t, stale); got[0].Seq != 3 {
+		t.Fatalf("did not resume after resync: %+v", got)
+	}
+}
+
+func TestSlowConsumerIsDisconnected(t *testing.T) {
+	hub := New()
+	renderer := connect(t, hub, stream.Renderer)
+	renderer.Subscribe([]string{"task"})
+	renderer.Resume(0)
+	for range maxQueue + 1 {
+		if err := hub.Publish(stream.Event{Topic: "task"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	select {
+	case <-renderer.Done():
+		if renderer.CloseCode() != stream.BackpressureCode {
+			t.Fatalf("wrong close code: %d", renderer.CloseCode())
+		}
+	default:
+		t.Fatal("slow renderer still subscribed")
+	}
+	reconnected := connect(t, hub, stream.Renderer)
+	reconnected.Subscribe([]string{"task"})
+	reconnected.Resume(0)
+	if got := delivery(t, reconnected); len(got) != maxQueue+1 || got[0].Seq != 1 {
+		t.Fatalf("wrong replay backlog: %d", len(got))
+	}
+}

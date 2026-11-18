@@ -7,6 +7,7 @@ require (
 	connectrpc.com/cors v0.1.0
 	github.com/chovy-ai/batonai/shared v0.0.0
 	github.com/goforj/wire v1.3.1
+	github.com/gorilla/websocket v1.5.3
 	go.uber.org/mock v0.6.0
 	google.golang.org/protobuf v1.36.12
 )

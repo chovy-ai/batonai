@@ -15,12 +15,12 @@
     "@batonai/bedrock": "workspace:*",
     "@batonai/proto": "workspace:*",
     "@connectrpc/connect": "catalog:",
-    "@connectrpc/connect-web": "catalog:"
+    "@connectrpc/connect-web": "catalog:",
+    "@bufbuild/protobuf": "catalog:"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "@bufbuild/protobuf": "catalog:"
+    "vitest": "catalog:"
   }
 }

@@ -35,12 +35,17 @@ const (
 const (
 	// DaemonServiceGetInfoProcedure is the fully-qualified name of the DaemonService's GetInfo RPC.
 	DaemonServiceGetInfoProcedure = "/batonai.daemon.v1.DaemonService/GetInfo"
+	// DaemonServiceIssueStreamTicketProcedure is the fully-qualified name of the DaemonService's
+	// IssueStreamTicket RPC.
+	DaemonServiceIssueStreamTicketProcedure = "/batonai.daemon.v1.DaemonService/IssueStreamTicket"
 )
 
 // DaemonServiceClient is a client for the batonai.daemon.v1.DaemonService service.
 type DaemonServiceClient interface {
 	// GetInfo returns the running process version and start time.
 	GetInfo(context.Context, *connect.Request[v1.GetInfoRequest]) (*connect.Response[v1.GetInfoResponse], error)
+	// IssueStreamTicket returns a credential for one renderer WebSocket handshake.
+	IssueStreamTicket(context.Context, *connect.Request[v1.IssueStreamTicketRequest]) (*connect.Response[v1.IssueStreamTicketResponse], error)
 }
 
 // NewDaemonServiceClient constructs a client for the batonai.daemon.v1.DaemonService service. By
@@ -60,12 +65,19 @@ func NewDaemonServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(daemonServiceMethods.ByName("GetInfo")),
 			connect.WithClientOptions(opts...),
 		),
+		issueStreamTicket: connect.NewClient[v1.IssueStreamTicketRequest, v1.IssueStreamTicketResponse](
+			httpClient,
+			baseURL+DaemonServiceIssueStreamTicketProcedure,
+			connect.WithSchema(daemonServiceMethods.ByName("IssueStreamTicket")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // daemonServiceClient implements DaemonServiceClient.
 type daemonServiceClient struct {
-	getInfo *connect.Client[v1.GetInfoRequest, v1.GetInfoResponse]
+	getInfo           *connect.Client[v1.GetInfoRequest, v1.GetInfoResponse]
+	issueStreamTicket *connect.Client[v1.IssueStreamTicketRequest, v1.IssueStreamTicketResponse]
 }
 
 // GetInfo calls batonai.daemon.v1.DaemonService.GetInfo.
@@ -73,10 +85,17 @@ func (c *daemonServiceClient) GetInfo(ctx context.Context, req *connect.Request[
 	return c.getInfo.CallUnary(ctx, req)
 }
 
+// IssueStreamTicket calls batonai.daemon.v1.DaemonService.IssueStreamTicket.
+func (c *daemonServiceClient) IssueStreamTicket(ctx context.Context, req *connect.Request[v1.IssueStreamTicketRequest]) (*connect.Response[v1.IssueStreamTicketResponse], error) {
+	return c.issueStreamTicket.CallUnary(ctx, req)
+}
+
 // DaemonServiceHandler is an implementation of the batonai.daemon.v1.DaemonService service.
 type DaemonServiceHandler interface {
 	// GetInfo returns the running process version and start time.
 	GetInfo(context.Context, *connect.Request[v1.GetInfoRequest]) (*connect.Response[v1.GetInfoResponse], error)
+	// IssueStreamTicket returns a credential for one renderer WebSocket handshake.
+	IssueStreamTicket(context.Context, *connect.Request[v1.IssueStreamTicketRequest]) (*connect.Response[v1.IssueStreamTicketResponse], error)
 }
 
 // NewDaemonServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -92,10 +111,18 @@ func NewDaemonServiceHandler(svc DaemonServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(daemonServiceMethods.ByName("GetInfo")),
 		connect.WithHandlerOptions(opts...),
 	)
+	daemonServiceIssueStreamTicketHandler := connect.NewUnaryHandler(
+		DaemonServiceIssueStreamTicketProcedure,
+		svc.IssueStreamTicket,
+		connect.WithSchema(daemonServiceMethods.ByName("IssueStreamTicket")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/batonai.daemon.v1.DaemonService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case DaemonServiceGetInfoProcedure:
 			daemonServiceGetInfoHandler.ServeHTTP(w, r)
+		case DaemonServiceIssueStreamTicketProcedure:
+			daemonServiceIssueStreamTicketHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -107,4 +134,8 @@ type UnimplementedDaemonServiceHandler struct{}
 
 func (UnimplementedDaemonServiceHandler) GetInfo(context.Context, *connect.Request[v1.GetInfoRequest]) (*connect.Response[v1.GetInfoResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DaemonService.GetInfo is not implemented"))
+}
+
+func (UnimplementedDaemonServiceHandler) IssueStreamTicket(context.Context, *connect.Request[v1.IssueStreamTicketRequest]) (*connect.Response[v1.IssueStreamTicketResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.DaemonService.IssueStreamTicket is not implemented"))
 }

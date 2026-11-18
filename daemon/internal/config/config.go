@@ -16,6 +16,7 @@ type Values interface {
 	ListenAddress() string
 	LogLevel() slog.Level
 	Token() string
+	TLSDirectory() string
 	AllowedOrigins() []string
 	ExitOnStdinEOF() bool
 }
@@ -26,6 +27,7 @@ type Config struct {
 	Level       slog.Level
 	ShowVersion bool
 	TokenValue  string
+	TLSDir      string
 	Origins     []string
 	ExitOnEOF   bool
 }
@@ -39,6 +41,9 @@ func (c *Config) LogLevel() slog.Level { return c.Level }
 // Token returns the ephemeral parent-provided credential.
 func (c *Config) Token() string { return c.TokenValue }
 
+// TLSDirectory returns the directory reserved for the server certificate.
+func (c *Config) TLSDirectory() string { return c.TLSDir }
+
 // AllowedOrigins returns a copy of the permitted browser origins.
 func (c *Config) AllowedOrigins() []string { return append([]string(nil), c.Origins...) }
 
@@ -50,7 +55,8 @@ func Parse(args []string, token string) (*Config, error) {
 	c := &Config{}
 	flags := flag.NewFlagSet("daemon", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	flags.StringVar(&c.Address, "listen", "127.0.0.1:0", "HTTP listen address")
+	flags.StringVar(&c.Address, "listen", "127.0.0.1:0", "HTTPS listen address")
+	flags.StringVar(&c.TLSDir, "tls-dir", "", "directory for the loopback TLS identity")
 	flags.BoolVar(&c.ShowVersion, "version", false, "print build version")
 	level := flags.String("log-level", "info", "log level")
 	flags.BoolVar(&c.ExitOnEOF, "exit-on-stdin-eof", true, "exit when parent stdin closes")
@@ -87,6 +93,9 @@ func Parse(args []string, token string) (*Config, error) {
 	}
 	if token == "" {
 		return nil, fmt.Errorf("BATONAI_DAEMON_TOKEN is required")
+	}
+	if c.TLSDir == "" {
+		return nil, fmt.Errorf("--tls-dir is required")
 	}
 	c.TokenValue = token
 	return c, nil

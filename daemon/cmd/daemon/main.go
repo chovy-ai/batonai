@@ -1,8 +1,9 @@
-// Command daemon runs the BatonAI daemon HTTP service.
+// Command daemon runs the BatonAI daemon HTTPS and WebSocket services.
 package main
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,16 +17,20 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/config"
+	"github.com/chovy-ai/batonai/daemon/internal/stream"
+	"github.com/chovy-ai/batonai/daemon/internal/tlscert"
 	"github.com/chovy-ai/batonai/shared/buildinfo"
 )
 
 type application struct {
-	server *http.Server
-	logger *slog.Logger
+	server  *http.Server
+	logger  *slog.Logger
+	certs   tlscert.Store
+	streams stream.Handler
 }
 
-func newApplication(server *http.Server, logger *slog.Logger) *application {
-	return &application{server: server, logger: logger}
+func newApplication(server *http.Server, logger *slog.Logger, certs tlscert.Store, streams stream.Handler) *application {
+	return &application{server: server, logger: logger, certs: certs, streams: streams}
 }
 func main() { os.Exit(run()) }
 func run() int {
@@ -44,6 +49,12 @@ func run() int {
 		return 1
 	}
 	defer cleanup()
+	identity, err := app.certs.Load()
+	if err != nil {
+		app.logger.Error("load TLS identity failed", "error", err)
+		return 1
+	}
+	app.server.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{identity.Certificate}}
 	listener, err := net.Listen("tcp", cfg.ListenAddress())
 	if err != nil {
 		app.logger.Error("listen failed", "error", err)
@@ -55,17 +66,19 @@ func run() int {
 		go func() { _, _ = io.Copy(io.Discard, os.Stdin); stop() }()
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(struct {
-		Event   string `json:"event"`
-		Port    int    `json:"port"`
-		Version string `json:"version"`
-		PID     int    `json:"pid"`
-	}{"ready", listener.Addr().(*net.TCPAddr).Port, buildinfo.Version, os.Getpid()}); err != nil {
+		Event      string `json:"event"`
+		Port       int    `json:"port"`
+		Version    string `json:"version"`
+		PID        int    `json:"pid"`
+		CertSHA256 string `json:"certSha256"`
+		CertPEM    string `json:"certPem"`
+	}{"ready", listener.Addr().(*net.TCPAddr).Port, buildinfo.Version, os.Getpid(), identity.Fingerprint, identity.PEM}); err != nil {
 		_ = listener.Close()
 		app.logger.Error("ready handshake failed", "error", err)
 		return 1
 	}
 	result := make(chan error, 1)
-	go func() { result <- app.server.Serve(listener) }()
+	go func() { result <- app.server.ServeTLS(listener, "", "") }()
 	exitCode := 0
 	select {
 	case <-ctx.Done():
@@ -77,6 +90,10 @@ func run() int {
 	}
 	shutdown, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
+	if err := app.streams.Shutdown(shutdown); err != nil {
+		app.logger.Error("stream shutdown failed", "error", err)
+		exitCode = 1
+	}
 	if err := app.server.Shutdown(shutdown); err != nil {
 		app.logger.Error("shutdown failed", "error", err)
 		_ = app.server.Close()

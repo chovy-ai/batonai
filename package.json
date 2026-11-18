@@ -18,7 +18,9 @@
     "gen:proto": "cd proto && buf lint && buf generate",
     "breaking:proto": "node scripts/proto-breaking.mjs",
     "test:boundaries": "node scripts/arch-check-test.mjs",
-    "benchmark:di": "node scripts/di-benchmark.mjs"
+    "benchmark:di": "node scripts/di-benchmark.mjs",
+    "dev:daemon": "node scripts/dev-daemon.mjs daemon",
+    "dev:attach": "node scripts/dev-daemon.mjs attach"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

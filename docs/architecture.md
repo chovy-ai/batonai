@@ -13,6 +13,7 @@
 - bedrock 已按本方案迁移为 `static deps` 与类型化注册表，保留原有基础模块和测试。
 - Electron 开发模式、生产 `app://` 页面与 DMG 内的应用均已实测接通 daemon。
 - 第一版范围仍以第 11 节为准，尚未实现业务智能体系统。
+- **渲染进程与 daemon 的通信方案已于 2026-11-18 修订**（第 4、5 节）：改为 HTTPS（长期证书 + 指纹锁定）、Connect 负责获取数据、WebSocket 负责流式内容和推送。**现有代码仍是修订前的实现**（明文 HTTP + Bearer token，只有 Connect），迁移任务见第 10 节阶段 7。
 
 ## 1. 技术选型
 
@@ -32,15 +33,17 @@
 
 ### 1.1 版本清单（2026-11-18 时的最新稳定版）
 
-| 类别       | 包                                                                                   | 版本                             |
-| ---------- | ------------------------------------------------------------------------------------ | -------------------------------- |
-| 桌面端     | electron / electron-vite / vite / electron-builder                                   | 45.3.3 / 6.0.0 / 8.3.8 / 26.18.0 |
-| React      | react / react-dom / @vitejs/plugin-react                                             | 19.3.1 / 19.3.1 / 6.3.0          |
-| 工具       | turbo / typescript / @biomejs/biome / vitest                                         | 2.11.11 / 7.0.2 / 2.6.8 / 5.1.0  |
-| 接口（TS） | @connectrpc/connect、connect-web / @bufbuild/protobuf、protoc-gen-es / @bufbuild/buf | 2.3.0 / 2.17.0 / 1.75.0          |
-| 接口（Go） | connectrpc.com/connect / google.golang.org/protobuf / connectrpc.com/cors            | v1.21.1 / v1.36.12 / v0.1.0      |
-| Go 工具    | github.com/goforj/wire / go.uber.org/mock（mockgen）/ golangci-lint                  | v1.3.1 / v0.6.0 / v2.15.0        |
-| 运行环境   | Go / Node / pnpm                                                                     | 1.27.4 / ≥ 22.12（本机 24）/ 10  |
+| 类别                | 包                                                                                                                      | 版本                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 桌面端              | electron / electron-vite / vite / electron-builder                                                                      | 45.3.3 / 6.0.0 / 8.3.8 / 26.18.0 |
+| React               | react / react-dom / @vitejs/plugin-react                                                                                | 19.3.1 / 19.3.1 / 6.3.0          |
+| 工具                | turbo / typescript / @biomejs/biome / vitest                                                                            | 2.11.11 / 7.0.2 / 2.6.8 / 5.1.0  |
+| 接口（TS）          | @connectrpc/connect、connect-web / @bufbuild/protobuf、protoc-gen-es / @bufbuild/buf                                    | 2.3.0 / 2.17.0 / 1.75.0          |
+| 接口（Go）          | connectrpc.com/connect / google.golang.org/protobuf / connectrpc.com/cors                                               | v1.21.1 / v1.36.12 / v0.1.0      |
+| Go 工具             | github.com/goforj/wire / go.uber.org/mock（mockgen）/ golangci-lint                                                     | v1.3.1 / v0.6.0 / v2.15.0        |
+| WebSocket（Go）     | github.com/gorilla/websocket（Go 生态星数最高的 WebSocket 库，24.9k★）                                                  | v1.5.3                           |
+| WebSocket（主进程） | ws（Node 生态最常用的 WebSocket 库，22.8k★；Electron 45.3.3 内置 Node 24.22.3，自带的 WebSocket 不方便自定义 TLS 校验） | 8.23.0                           |
+| 运行环境            | Go / Node / pnpm                                                                                                        | 1.27.4 / ≥ 22.12（本机 24）/ 10  |
 
 **说明**
 
@@ -118,7 +121,7 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
 ```
 
 - `pnpm gen:proto`：先 lint，再生成代码。
-- `pnpm breaking:proto`：与 git 中上一版对比，检查不兼容变更。daemon 和 server 会各自升级，旧版 daemon 连新版 server 的情况一定会出现，所以这个检查必须保留。
+- `pnpm breaking:proto`：与 git 中上一版对比，检查不兼容变更。**只对 `batonai/server/v1` 严格检查**：daemon 和 server 会各自升级，旧版 daemon 连新版 server 的情况一定会出现。`batonai/daemon/v1` 不做严格检查：daemon 和 Electron 打在同一个安装包里，版本必然一致，可以自由修改（2026-11-18 确认）。
 - 生成代码提交进仓库，不跑代码生成也能编译。
 - 渲染进程**只连 daemon**，不直连 server。
 
@@ -131,29 +134,217 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
 
 - 包名：`batonai.daemon.v1`、`batonai.server.v1`。
 - 第一版示例接口：`batonai.daemon.v1.DaemonService/GetInfo`（返回版本、进程号、启动时间，用来验证整条链路）、`batonai.server.v1.ServerService/GetInfo`。
+- WebSocket 的消息不走 Connect，但同样定义在 proto 里（`proto/batonai/daemon/v1/stream.proto` 的 `ClientFrame`、`ServerFrame`），Go 和 TS 共享类型，见 4.4。
+- 换取 WebSocket 票据的接口：`DaemonService/IssueStreamTicket`，见 4.4。
 
 **为什么选 Protobuf + Connect（而不是 OpenAPI）**
 
 - 一份 `.proto` 同时生成 Go 和 TS，三端类型严格一致；字段编号让新旧版本兼容的规则很清楚。
-- daemon 和 server 之间（Go 对 Go）用二进制编码更快，还能用双向流（长连接收任务、回传实时日志）。
+- daemon 和 server 之间（Go 对 Go）用二进制编码更快。（推送和流式内容走 WebSocket，见 9.4。）
 - 前端和 daemon 之间性能差别不大；同一个接口同时支持 JSON 和二进制，开发时可以用 JSON 调试。
 
-## 4. Electron 与 daemon 的生命周期
+## 4. Electron 与 daemon：生命周期和通信
+
+> 2026-11-18 修订。现有代码尚未按本节实现，迁移任务见第 10 节阶段 7。
+
+### 4.1 进程之间的通道
+
+| 通道              | 方式                                                | 内容                                                                                                                                                            |
+| ----------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 主进程 → daemon   | 子进程的 stdin、stdout、信号                        | 管理进程：启动、读取就绪信息、监控意外退出、退出时关闭                                                                                                          |
+| daemon → 主进程   | **WebSocket**（`wss://`，主进程作为客户端连接）     | **原生能力请求**：daemon 让主进程发系统通知、设置 Dock 角标、更新托盘状态等（见 4.7）。主进程只订阅这类请求并回报执行结果，**不调用 Connect，也不获取业务数据** |
+| 主进程 → 渲染进程 | 窗口、`app://` 协议、证书校验函数、IPC              | 打开窗口；只放行 daemon 证书；把 daemon 的地址和 token 交给渲染进程                                                                                             |
+| 渲染进程 → daemon | **HTTPS**：Connect（HTTP/2）+ WebSocket（`wss://`） | 业务通道：获取数据、命令、流式内容和推送                                                                                                                        |
+| 渲染进程 → 主进程 | `IDesktopBridge`（IPC）                             | 用户在界面上触发的原生能力（选文件、打开文件夹等，见 4.7）                                                                                                      |
+
+### 4.2 启动流程
+
+**程序入口是 Electron 主进程**（应用身份、签名、自动更新、单实例都依赖这一点），但**daemon 要最先启动**（2026-11-18 确认）：
+
+- 第 1、2 步在主进程一启动就执行，**不等 `app.whenReady()`**。单实例锁、`app.getPath()` 在 ready 之前就能用。
+- daemon 启动和 Electron 自身初始化**同时进行**，总耗时取两者中较慢的那个，而不是两者相加。
+- 第 5 步（证书校验函数需要 session）和第 7 步（创建窗口）要等 `app.whenReady()`；窗口只在 **Electron 已 ready 且 daemon 已就绪** 两个条件都满足后才创建。
+- 就绪等待的 10 秒超时从拉起 daemon 时开始计时。
 
 1. 主进程申请单实例锁，生成 32 字节随机 token。
-2. 启动 daemon（开发：`bin/daemon`；打包后：`Resources/bin/daemon`），参数 `--listen 127.0.0.1:0 --allowed-origin <页面来源>`，token 通过环境变量 `BATONAI_DAEMON_TOKEN` 传入。
-3. daemon 就绪后往 stdout 输出一行 `{"event":"ready","port":N,"version":"..."}`。主进程最多等 10 秒，超时则弹窗报错并退出。
-4. 主进程创建窗口；渲染进程通过 `ipcRenderer.invoke('daemon:get-config')` 获取地址和 token（主进程校验请求来源）。不用 `additionalArguments`，避免 token 出现在进程命令行中。
-5. 渲染进程用 `@batonai/core` 创建 Connect 客户端，自动带 `Authorization: Bearer <token>`。
-6. 退出：正常退出时主进程关闭 daemon 的 stdin，再发 SIGTERM（Windows 直接结束进程），最多等 5 秒；主进程崩溃时 daemon 读到 stdin EOF 后自行优雅退出。
+2. 启动 daemon（开发：`bin/daemon`；打包后：`Resources/bin/daemon`），参数为 `--listen 127.0.0.1:0 --allowed-origin <页面来源> --tls-dir <证书目录>`，token 通过环境变量 `BATONAI_DAEMON_TOKEN` 传入。
+3. daemon 加载或生成长期证书（见 4.5），开始监听后往 stdout 输出一行：`{"event":"ready","port":N,"version":"...","pid":N,"certSha256":"...","certPem":"..."}`。`certPem` 是证书本身（公开信息，不含私钥），给主进程的 Node 端 TLS 客户端用。主进程最多等 10 秒，超时就弹窗报错并退出。
+4. 主进程检查 daemon 版本与 app 版本是否一致：生产环境不一致就报错退出，开发时只打警告。
+5. 主进程用 `session.setCertificateVerifyProc` 设置证书校验：只放行 daemon 的证书（见 4.5）。
+6. 主进程用 `ws` 库连接 `wss://127.0.0.1:N/stream`，订阅原生能力请求（见 4.4、4.7）。连接失败不阻塞窗口打开，后台按重连策略继续尝试。
+7. 主进程创建窗口。渲染进程通过 `ipcRenderer.invoke('daemon:get-config')` 获取 `{ baseUrl: "https://127.0.0.1:N", wsUrl: "wss://127.0.0.1:N/stream", token }`，主进程会校验请求来源。不用 `additionalArguments`，避免 token 出现在进程命令行中。
+8. 渲染进程用 `@batonai/core` 创建 Connect 客户端（自动带 `Authorization: Bearer <token>`），再换票据，建立 WebSocket（见 4.4）。
+
+### 4.3 Connect 和 WebSocket 的分工
+
+| 用途               | 走哪条           | 说明                                                                                                        |
+| ------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| 获取数据           | Connect 普通调用 | 例如 `GetSession`、`ListTasks`                                                                              |
+| 命令               | Connect 普通调用 | 例如 `SendMessage`、`CreateTask`、`CancelTask`。**命令只负责受理**，立即返回 ID；有标准错误码，方便处理失败 |
+| 流式内容、主动推送 | WebSocket        | 智能体逐字输出、任务进度、状态变化等。命令的结果都从这里推回来                                              |
+
+- 每个窗口**只开一条 WebSocket**，所有推送都走这一条，靠帧的类型区分。主进程另外有自己的一条 WebSocket，只接收原生能力请求。
+- 渲染进程通过 WebSocket 发出的帧，只用于订阅、取消订阅、确认收到和续传，**不用来发命令**。
+- 关闭 WebSocket 或关闭窗口**不会取消任务**；取消任务必须显式调用 `CancelTask`。
+- Connect 在渲染进程里只用普通调用，不用 Connect 的服务端推流。
+
+### 4.4 WebSocket 设计
+
+**鉴权：两类客户端**
+
+`/stream` 有两类客户端，daemon 按握手请求区分，规则互斥：
+
+| 客户端                 | 怎么识别                              | 鉴权                                                                                            | 能收到什么       |
+| ---------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------- |
+| 渲染进程（浏览器）     | 握手**带 `Origin`**（浏览器一定会带） | `Origin` 必须在白名单里，并带一次性票据                                                         | 业务事件         |
+| 主进程（Node 的 `ws`） | 握手**不带 `Origin`**                 | 必须带 `Authorization: Bearer <token>`（Node 客户端可以设置请求头，token 本来就是主进程生成的） | 只有原生能力请求 |
+
+- 带了 `Origin` 却用 Bearer token，或者没带 `Origin` 却用票据，一律拒绝。
+- 同一时间只允许一条主进程连接；新的主进程连接建立时，旧的那条被关闭。
+
+**渲染进程的一次性票据**
+
+浏览器的 `WebSocket` 不能设置 `Authorization` 请求头，所以：
+
+1. 渲染进程调用 `DaemonService/IssueStreamTicket`（带 token），拿到票据。
+2. 连接 `wss://127.0.0.1:N/stream?ticket=<票据>`。
+3. daemon 校验票据：32 字节随机数，**30 秒内有效，只能用一次**，用过或过期立即作废。票据即使出现在日志里也没有价值。
+4. 每次重连都重新换一张票据。
+
+**消息格式**（`proto/batonai/daemon/v1/stream.proto`）
+
+```proto
+message ClientFrame {           // 渲染进程 → daemon
+  oneof kind {
+    Subscribe subscribe = 1;    // 订阅某些主题（会话、任务等）
+    Unsubscribe unsubscribe = 2;
+    Resume resume = 3;          // 断线重连后，从 after_seq 之后续传
+    Ack ack = 4;
+    NativeResult native_result = 5;   // 只有主进程发：原生能力请求的执行结果
+  }
+}
+
+message ServerFrame {           // daemon → 渲染进程 / 主进程
+  uint64 seq = 1;               // 递增序号，用于续传
+  oneof kind {
+    Event event = 2;            // 业务事件（逐字输出、任务进度……），只发给渲染进程
+    Heartbeat heartbeat = 3;
+    ResyncRequired resync_required = 4;
+    StreamError error = 5;
+    NativeRequest native_request = 6; // 原生能力请求，只发给主进程（见 4.7）
+  }
+}
+```
+
+具体的业务事件随业务模块逐步加入 `Event`；原生能力随需要逐步加入 `NativeRequest`。
+
+**断线续传**
+
+- daemon 保留最近一批事件（最近 1 万条，或最近 5 分钟，以先到为准）。
+- 重连后渲染进程发送 `Resume(after_seq = 上次收到的序号)`，daemon 补发漏掉的事件。
+- 漏掉的事件已经被清掉时，daemon 发送 `ResyncRequired`：渲染进程先用 Connect 重新获取当前状态，再继续订阅。
+- 会触发重连的情况：开发时页面热更新、页面刷新、电脑休眠后唤醒、连接被断开。
+- 重连间隔：0.5 秒起，每次翻倍，最多 10 秒，加随机抖动。
+
+**心跳**
+
+- daemon 每 15 秒发一次 WebSocket ping，并设置读超时：30 秒内没收到 pong 就断开。
+- 浏览器的 JS 看不到 ping/pong，所以 daemon 同时每 15 秒发一个 `Heartbeat` 帧。渲染进程 30 秒内没收到任何帧，就主动重连。
+
+**背压和合并**
+
+- 每个连接的发送队列最多 1024 帧。队列满了，daemon 用关闭码 `4008` 断开连接；渲染进程重连后通过 `Resume` 或重新同步恢复。一个慢窗口不会拖慢整个 daemon。
+- 智能体逐字输出这类高频事件随业务模块引入，届时 daemon 每 30–50 毫秒合并一次再发送。
+
+**Go 端实现要点（gorilla/websocket v1.5.3）**
+
+- `Upgrader.CheckOrigin` 必须自定义为白名单（只放行 `--allowed-origin`）。gorilla 默认要求 `Origin` 和 `Host` 相同，会把 `app://batonai` 和 Vite 地址都拒掉。
+- 每个连接用一个 goroutine 负责写（gorilla 不允许并发写），每次写设置 10 秒的写超时；用 `SetReadLimit` 限制单帧大小（1 MiB）。
+- gorilla 不支持 `context`，连接关闭用读写超时和 `Close` 处理。
+- WebSocket 走单独的 HTTP/1.1 连接（TLS 协商 `http/1.1`），Connect 走 HTTP/2。Go 的 TLS 服务端默认同时支持两者。
+
+### 4.5 HTTPS 与长期证书
+
+**为什么用 HTTPS**：Chromium 只在 HTTPS 上使用 HTTP/2。用 HTTPS 后，Connect 的普通调用并发不受 HTTP/1.1 每个地址 6 个连接的限制，本机流量也是加密的。
+
+**证书**（2026-11-18 确认使用长期证书）
+
+| 项目         | 规定                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| 存储位置     | 主进程通过 `--tls-dir` 传入：正式版 `userData/daemon-tls/`，开发版 `userData/daemon-tls-dev/`，两者分开 |
+| 文件权限     | 目录 0700，私钥文件 0600；Windows 上设置为只有当前用户能访问。写入时先写临时文件再改名，避免写一半      |
+| 证书内容     | ECDSA P-256；**只作服务端证书**（不是 CA，不能签发其他证书）；只对 IP `127.0.0.1` 有效                  |
+| 有效期       | 生效时间往前推 1 天（防止时钟偏差），有效期 10 年                                                       |
+| 自动重新生成 | 文件缺失、损坏、私钥和证书不匹配、参数不符合上一行要求、剩余有效期不足 30 天时                          |
+| 指纹传递     | daemon 每次启动都在就绪信息里输出 `certSha256`，主进程**只信任这次握手拿到的指纹**，不自己读证书文件    |
+| 系统信任     | **绝不加入系统的证书信任列表**                                                                          |
+
+**主进程的证书校验函数**
+
+- 请求的主机是 `127.0.0.1`、证书指纹与握手拿到的一致：返回 `0`（放行）。
+- **其他所有请求返回 `-3`**，交回 Chromium 的默认校验。不能一律放行，否则 app 访问其他网站时会失去证书保护。
+- 只比对指纹，**不看有效期**，所以就算证书过期或用户改了系统时间，也不影响连接。
+
+**主进程 WebSocket 客户端的证书校验**（Node 的 TLS，`setCertificateVerifyProc` 管不到）
+
+- `ws` 的 TLS 选项使用握手拿到的 `certPem` 作为唯一的 `ca`。先确认 PEM 指纹与 `certSha256` 一致，再用 `allowPartialTrustChain: true` 让 Electron 内置 Node 信任这个非 CA 证书，并在 `checkServerIdentity` 中校验主机名和指纹。
+- 证书校验发生在 TLS 握手阶段，**早于发送 HTTP 请求**，所以 token 不会发给冒充者。不能用“先关闭校验、连上后再比对指纹”的做法，那样 token 已经发出去了。
+- 这条路**会检查有效期**（Node 的限制）。靠证书参数兜底：有效期 10 年、剩余不足 30 天就重新生成、生效时间往前推 1 天。只有用户把系统时间往回调超过 1 天才会连不上，表现为连接失败并记日志，不会造成安全问题。
+
+**风险说明**：私钥长期存放在磁盘上，同一用户下的其他程序能读到。但冒充 daemon 还需要占住它的端口，并且每个请求还要带每次启动都会变的 token；TLS 用的是临时密钥交换，私钥泄露也解不开以前的通信。
+
+### 4.6 编码
+
+- **开发时用 JSON，生产用二进制**（2026-11-18 确认），Connect 和 WebSocket 都一样。
+- Connect：渲染进程按构建模式设置 `useBinaryFormat`。daemon 两种格式都接受。
+- WebSocket：用子协议协商，`batonai.v1.proto`（二进制帧）或 `batonai.v1.json`（文本帧，内容是 protobuf 的 JSON 格式）。daemon 两种都支持。
+
+### 4.7 原生能力分工
+
+“原生能力”指只有 Electron 主进程才能调用的系统功能，比如系统通知、Dock 角标、托盘图标、文件选择框。
+
+**daemon 发起的原生能力，由 daemon 通过 WebSocket 直接请求主进程**（2026-11-18 确认），不经过渲染进程转发。这样即使没有窗口，也能正常发通知、更新角标。
+
+| 场景                                       | 做法                                                                                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| daemon 发起：系统通知（如“任务完成”）      | daemon 发 `NativeRequest.show_notification`，主进程用 Electron 的 `Notification` 发送。用户点击通知时，主进程显示并聚焦窗口，再通过 IPC 让渲染进程跳转到通知里指定的位置 |
+| daemon 发起：Dock 角标、托盘状态           | daemon 发 `NativeRequest.set_badge` 等，主进程调用 `app.setBadgeCount` 等接口                                                                                            |
+| 用户在界面上操作触发（选文件、打开文件夹） | 渲染进程直接调用 `IDesktopBridge`，不经过 daemon                                                                                                                         |
+| 系统休眠和唤醒                             | daemon 自己检测（时钟跳变、连接断开后重试）；真的需要主进程通知时，复用 stdin 管道发一行 JSON（如 `{"event":"resume"}`）                                                 |
+
+**约定**
+
+- 每个 `NativeRequest` 带 `request_id`；主进程执行后回一个 `NativeResult`（成功，或带错误原因）。daemon 不阻塞等待结果，只用来记录日志和重试。
+- 主进程只执行 `NativeRequest` 里定义好的操作，**不执行任意命令**。新增原生能力必须先在 proto 里加类型。
+- 主进程连接断开期间产生的请求，重连后按序号续传（和渲染进程相同的机制）。过期没有意义的请求（比如很久以前的通知），daemon 在续传时可以丢弃。
+- 依赖方向：daemon 通过推送“请求”主进程做事，主进程只回报结果，不反过来调用 daemon 的业务接口。
+
+### 4.8 窗口和退出
+
+**关闭窗口 ≠ 退出 app**（2026-11-18 确认）：
+
+- 点窗口的关闭按钮时**只隐藏窗口**。渲染进程继续运行，WebSocket 保持连接。通知和角标由主进程负责（见 4.7），和窗口是否存在无关。
+- macOS：点 Dock 图标时重新显示窗口。
+- **只有明确退出才退出**：`Cmd+Q`、菜单里的“退出 BatonAI”（以后支持 Windows、Linux 时加托盘菜单的“退出”）。
+- 实现：在 `before-quit` 里设置“正在退出”的标志；窗口的 `close` 事件在没有这个标志时调用 `preventDefault()` 并隐藏窗口。
+- 第一版只打 macOS 安装包。以后支持 Windows、Linux 时**必须同时加托盘图标**，否则窗口隐藏后用户找不回来。
+
+**退出流程**
+
+1. 明确退出时，主进程销毁窗口，然后关闭 daemon 的 stdin，再发 SIGTERM（Windows 直接结束进程），最多等 5 秒。
+2. 主进程崩溃时，daemon 读到 stdin EOF，自己优雅退出。
+3. daemon 运行中意外退出：第一版弹窗提示，给出日志路径，然后退出 app（自动重启策略见第 13 节）。
 
 ## 5. 本机安全
 
-- daemon 只监听 `127.0.0.1`。
-- 每个业务请求都校验 token，使用固定耗时比较；浏览器预检不带 token，但仍严格校验 Host、来源、请求方法和请求头。
-- 校验 Host 头必须是 `127.0.0.1:<端口>` 或 `localhost:<端口>`，防 DNS 重绑定。
+- daemon 只监听 `127.0.0.1`。`--listen` 不是回环地址时拒绝启动。
+- **HTTPS**：长期证书 + 指纹锁定，主进程只放行这一张证书（见 4.5）。
+- **Connect 请求**：每个请求都校验 token，用固定耗时比较；浏览器预检不带 token，但仍严格校验 Host、来源、请求方法和请求头。
+- **WebSocket**：渲染进程用一次性票据 + `Origin` 白名单；主进程不带 `Origin`，必须带 Bearer token（见 4.4）。**WebSocket 不受 CORS 保护**，所以 daemon 必须在握手时自己检查 `Origin`，防止跨站 WebSocket 劫持。
+- 主进程只执行 proto 里定义好的原生能力请求，不执行任意命令（见 4.7）。
+- 所有请求（包括 WebSocket 握手）都校验 Host 头必须是 `127.0.0.1:<端口>` 或 `localhost:<端口>`，防 DNS 重绑定。
 - CORS 只放行启动参数传入的来源（开发：Vite 地址；生产：`app://batonai`）。
-- 页面 CSP 只允许连接 `'self'` 和 `http://127.0.0.1:*`。
+- 页面 CSP：`connect-src 'self' https://127.0.0.1:* wss://127.0.0.1:*`。
 - 渲染进程开启沙箱和上下文隔离，关闭 Node 集成。
 
 ## 6. 开发与构建命令
@@ -499,34 +690,50 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 
 **命令行接口**
 
-| 项目     | 规定                                                                                                                                                |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 参数     | `--listen`（默认 `127.0.0.1:0`）、`--allowed-origin`（可以写多个）、`--log-level`（默认 `info`）、`--exit-on-stdin-eof`（默认 `true`）、`--version` |
-| 环境变量 | `BATONAI_DAEMON_TOKEN`：必填，为空时直接退出                                                                                                        |
-| stdout   | **只输出握手信息**，每条一行 JSON。第一版只有一条：`{"event":"ready","port":N,"version":"...","pid":N}`                                             |
-| stderr   | 日志，用 `log/slog` 输出 JSON。主进程把它写入 `app.getPath('logs')/daemon.log`                                                                      |
-| 退出码   | `0` 正常退出；`1` 运行时错误；`2` 配置错误（比如缺 token、参数不对）                                                                                |
-| 退出流程 | 收到 stdin EOF、SIGTERM 或 SIGINT 后，调用 `http.Server.Shutdown`（最多等 3 秒），再执行 wire 合并的清理函数，最后退出                              |
+| 项目     | 规定                                                                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 参数     | `--listen`（默认 `127.0.0.1:0`）、`--allowed-origin`（可以写多个）、`--tls-dir`（证书目录，必填，见 4.5）、`--log-level`（默认 `info`）、`--exit-on-stdin-eof`（默认 `true`）、`--version` |
+| 环境变量 | `BATONAI_DAEMON_TOKEN`：必填，为空时直接退出                                                                                                                                               |
+| stdout   | **只输出握手信息**，每条一行 JSON。第一版只有一条：`{"event":"ready","port":N,"version":"...","pid":N,"certSha256":"...","certPem":"..."}`                                                 |
+| stdin    | 读到 EOF 就退出。预留：以后需要时，主进程可以发一行 JSON 通知（见 4.7）                                                                                                                    |
+| stderr   | 日志，用 `log/slog` 输出 JSON。主进程把它写入 `app.getPath('logs')/daemon.log`                                                                                                             |
+| 退出码   | `0` 正常退出；`1` 运行时错误；`2` 配置错误（比如缺 token、参数不对）                                                                                                                       |
+| 退出流程 | 收到 stdin EOF、SIGTERM 或 SIGINT 后，调用 `http.Server.Shutdown`（最多等 3 秒），再执行 wire 合并的清理函数，最后退出                                                                     |
 
 `--listen` 如果不是回环地址，daemon 拒绝启动，退出码为 2。这样从配置上就杜绝了对外暴露端口。
 
 **第一版的模块**（`daemon/internal/`）
 
-| 模块         | 是否拆分契约和实现    | 职责                                                                  |
-| ------------ | --------------------- | --------------------------------------------------------------------- |
-| `config`     | 不拆                  | 解析参数和环境变量，得到 `Config`                                     |
-| `auth`       | 拆：`auth.Middleware` | 校验 token（固定耗时比较）和 Host 头，以 HTTP 中间件的形式提供        |
-| `info`       | 拆：`info.Service`    | 返回版本、进程号、启动时间                                            |
-| `rpc`        | 不拆                  | Connect 处理层：实现 `DaemonService`，在 proto 类型和领域类型之间转换 |
-| `httpserver` | 不拆                  | 组装路由、CORS、中间件，构造 `http.Server`，**不在构造时监听端口**    |
+| 模块         | 是否拆分契约和实现     | 职责                                                                                                                     |
+| ------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `config`     | 不拆                   | 解析参数和环境变量，得到 `Config`                                                                                        |
+| `auth`       | 拆：`auth.Middleware`  | 校验 token（固定耗时比较）和 Host 头，以 HTTP 中间件的形式提供                                                           |
+| `info`       | 拆：`info.Service`     | 返回版本、进程号、启动时间                                                                                               |
+| `tlscert`    | 拆：`tlscert.Store`    | 加载或生成长期证书，计算指纹（见 4.5）                                                                                   |
+| `ticket`     | 拆：`ticket.Service`   | 签发和核销 WebSocket 一次性票据（见 4.4）                                                                                |
+| `stream`     | 拆：`stream.Hub`       | WebSocket 连接管理：区分渲染进程和主进程连接、订阅、序号、续传缓冲、心跳、背压、合并；业务模块通过 `stream.Hub` 发布事件 |
+| `native`     | 拆：`native.Requester` | 业务模块请求原生能力（发通知、设角标）的接口，内部通过 `stream.Hub` 发给主进程连接，并记录执行结果                       |
+| `rpc`        | 不拆                   | Connect 处理层：实现 `DaemonService`，在 proto 类型和领域类型之间转换                                                    |
+| `httpserver` | 不拆                   | 组装路由（Connect 路径和 `/stream`）、CORS、中间件、TLS 配置，构造 `http.Server`，**不在构造时监听端口**                 |
 
-`cmd/daemon/main.go` 的流程：解析配置 → 调用 wire 生成的 `initApp` → 监听端口 → 输出就绪信息 → 等待退出信号 → 关闭服务 → 执行清理。
+**`http.Server` 设置**：`ReadHeaderTimeout` 5 秒、`IdleTimeout` 60 秒、`WriteTimeout` 为 0（不设）。设了 `WriteTimeout` 会把长连接掐断；普通调用的超时由 Connect 的截止时间控制。TLS 同时协商 `h2` 和 `http/1.1`。
+
+`cmd/daemon/main.go` 的流程：解析配置 → 调用 wire 生成的 `initApp` → 加载证书 → 监听端口 → 输出就绪信息 → 等待退出信号 → 关闭服务（先关闭所有 WebSocket，再 `Shutdown`）→ 执行清理。
 
 ### 9.4 server 的设计（第一版）
 
 - 结构和 daemon 相同：模块有 `config`、`info`、`rpc`（实现 `ServerService`）、`httpserver`。
 - 参数：`--listen`，默认 `:8080`。
 - 第一版只实现 `GetInfo`，不连数据库，没有账号体系。
+
+**daemon 与 server 的通信（已定方向，第一期不实现）**（2026-11-18）
+
+- **第一期不做经过 server 的调度**。`server/` 目录和现有骨架（`GetInfo`）保留，daemon 第一期不连接 server。
+- 走公网，用 **HTTPS + WebSocket**：HTTPS 负责请求和响应，WebSocket（`wss://`）负责推送和流式内容，与渲染进程 ↔ daemon 的分工一致（见 4.3）。HTTPS 部分**用 Connect**（接口定义在 `proto/batonai/server/v1/`，每个接口就是一个 HTTPS POST 请求），WebSocket 帧同样用 proto 定义。
+- server 使用**正规证书**，daemon 按标准方式校验，不做指纹锁定。
+- 鉴权由以后单独提供的 **account 服务**负责，**第一期不做**。daemon 是 Go 程序，WebSocket 握手可以直接带 `Authorization` 请求头，不需要一次性票据。
+- 可靠性设计（断线重连、心跳、消息编号与确认、离线暂存、幂等重试）**第一期不做**，实现 daemon ↔ server 通信时再设计。
+- 实现时还要处理（备忘）：系统代理（Go 读不到 macOS 系统代理设置，需要主进程解析后传给 daemon）；daemon 与 server 版本不一致时的握手和升级提示；server 多实例时的消息中转；大文件不走 WebSocket。
 
 **shared 第一版的内容**：`gen/`（生成的 proto 代码）、`buildinfo`（版本号）、`logging`（slog 的初始化，提供 `ProviderSet`）。
 
@@ -573,21 +780,44 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 
 **IPC 和 `IDesktopBridge`**
 
-- 第一版只有一个 IPC 通道 `daemon:get-config`，返回 `{ baseUrl, token }`。
+- 第一版只有一个 IPC 通道 `daemon:get-config`，返回 `{ baseUrl, wsUrl, token }`（见 4.2）。
 - 主进程检查 `event.senderFrame.url` 的来源：开发时必须是 Vite 地址，生产时必须是 `app://batonai`。来源不对就拒绝。
-- `IDesktopBridge` 的第一版接口只有 `getDaemonConfig(): Promise<DaemonConfig>`。以后新增能力都加在这个接口上，不直接暴露 `ipcRenderer`。
+- `IDesktopBridge` 提供 `getDaemonConfig(): Promise<DaemonConfig>` 和 `onNativeNavigation(listener): () => void`。后者只传递系统通知点击提供的内部目的地，渲染进程通过窗口内的 hash 处理导航。
+
+**渲染进程的服务**（`packages/core`）
+
+| 服务            | 职责                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------- |
+| `IDaemonClient` | Connect 客户端：带 token，按构建模式选择 JSON 或二进制                                             |
+| `IDaemonStream` | WebSocket 客户端：换票据、连接、订阅、按序号续传、重连、心跳超时检测；对外提供按主题订阅的事件接口 |
 
 **主进程的服务**（`src/main/services/`）
 
-| 服务                    | 职责                                                          |
-| ----------------------- | ------------------------------------------------------------- |
-| `ILifecycleService`     | 单实例锁，以及启动、退出各阶段的事件                          |
-| `IDaemonProcessService` | 启动 daemon、握手、转存日志、退出时关闭；监控 daemon 意外退出 |
-| `IProtocolService`      | 注册 `app://` 协议                                            |
-| `IWindowService`        | 创建主窗口、应用安全设置                                      |
-| `IIpcService`           | 注册 IPC 处理函数，校验来源                                   |
+| 服务                    | 职责                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `ILifecycleService`     | 单实例锁，以及启动、退出各阶段的事件                                                                                    |
+| `IDaemonProcessService` | 启动 daemon（传入 `--tls-dir`）、握手（端口、版本、证书指纹）、检查版本一致、转存日志、退出时关闭；监控 daemon 意外退出 |
+| `ICertificateService`   | 用 `setCertificateVerifyProc` 只放行 daemon 证书，其他请求交回默认校验；为主进程的 `ws` 客户端提供 TLS 选项（见 4.5）   |
+| `IDaemonChannelService` | 用 `ws` 连接 daemon 的 `/stream`（Bearer token），接收原生能力请求，重连、续传、回报结果（见 4.4、4.7）                 |
+| `INativeService`        | 执行原生能力：系统通知、Dock 角标、托盘状态等；通知被点击时显示窗口并通知渲染进程跳转                                   |
+| `IProtocolService`      | 注册 `app://` 协议                                                                                                      |
+| `IWindowService`        | 创建主窗口、应用安全设置；关闭按钮只隐藏窗口，点 Dock 图标重新显示（见 4.8）                                            |
+| `IIpcService`           | 注册 IPC 处理函数，校验来源                                                                                             |
 
 **daemon 运行中意外退出**：第一版弹窗提示，给出日志路径，然后退出 app。自动重启策略以后再定，已列入第 13 节。
+
+**开发时连接单独启动的 daemon（attach 模式，2026-11-18 确认）**
+
+用途：在调试器里断点调试 daemon；只改 Go 代码时只重启 daemon，Electron 窗口不用重启（WebSocket 自动重连、续传）；日志直接打在终端里。
+
+| 项目          | 规定                                                                                                                                                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 启动 daemon   | `pnpm dev:daemon`：固定端口（如 `127.0.0.1:7777`）、固定开发 token、`--tls-dir` 指向开发证书目录、`--allowed-origin` 为 Vite 地址、`--exit-on-stdin-eof=false`。也可以在 IDE 的调试器里用同样的参数启动                                                                        |
+| 启动 Electron | `pnpm dev:attach`：设置 `BATONAI_DAEMON_URL`、`BATONAI_DAEMON_TOKEN`、`BATONAI_DAEMON_TLS_DIR` 后运行 `pnpm dev`                                                                                                                                                               |
+| 主进程的行为  | 检测到这三个变量时：不拉起 daemon；从 `BATONAI_DAEMON_TLS_DIR` 读取证书、算出指纹，用于证书校验函数和主进程的 `ws` 客户端；调用 `GetInfo` 确认 daemon 可用并检查版本（只打警告）；daemon 断开时**不退出 app**，界面显示“daemon 已断开”并等待重连；退出 app 时**不关闭** daemon |
+| 正式版        | `app.isPackaged` 为真时**完全忽略**这些变量，避免被利用来连接伪造的 daemon                                                                                                                                                                                                     |
+
+**CSP**：`connect-src 'self' https://127.0.0.1:* wss://127.0.0.1:*`（见第 5 节）。
 
 **`electron-builder.yml`**
 
@@ -673,6 +903,44 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 6. 用 `lsof -iTCP -sTCP:LISTEN` 检查，daemon 只监听 `127.0.0.1`。
 7. 阶段 0 的验证结果已经写回本文档。
 
+### 阶段 7：通信方案迁移（2026-11-18 修订后新增）
+
+阶段 1–6 已按修订前的方案完成。本阶段把渲染进程与 daemon 的通信迁移到第 4、5 节的新方案。
+
+**先做验证 V6**（可以先在临时目录写一次性原型，不通过就回来讨论，不直接改项目代码）：
+
+| 编号 | 验证内容                          | 通过标准                                                                                                                                 |
+| ---- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| V6.1 | 渲染进程的 Connect 请求走 HTTP/2  | `performance.getEntriesByType('resource')` 里的 `nextHopProtocol` 为 `h2`；开发（`http://localhost` 页面）和生产（`app://`）都要测       |
+| V6.2 | 并发不受 6 个连接的限制           | 同时发起 20 个慢的普通调用，全部并发执行，没有排队                                                                                       |
+| V6.3 | 证书校验函数对 WebSocket 同样生效 | `wss://` 能连上；换一张证书冒充 daemon 时，Connect 和 WebSocket 都被拒绝                                                                 |
+| V6.4 | 只比对指纹，不看有效期            | 用一张已过期的证书启动 daemon，渲染进程仍能连接                                                                                          |
+| V6.5 | 指纹格式                          | 确认 Electron `certificate.fingerprint` 的格式（预期为 `sha256/<base64>`），daemon 输出相同格式                                          |
+| V6.6 | 不影响其他网站                    | 证书校验函数设置后，访问一个证书无效的外部网站仍然被拒绝                                                                                 |
+| V6.7 | 主进程 `ws` 客户端的证书锁定      | 用 `ca` + `checkServerIdentity` 能连上 daemon；换一张证书冒充时，在发送 token **之前**就断开（用抓包或冒充方服务端的日志确认没收到请求） |
+| V6.8 | 主进程发通知不依赖窗口            | 隐藏窗口后，daemon 发出 `show_notification`，系统通知照常出现；点击通知能恢复窗口                                                        |
+
+**迁移内容**
+
+| 部分                                         | 现状（修订前的实现）                                 | 要改成                                                                                                                                                                                              |
+| -------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| proto                                        | 只有 `daemon.proto` 的 `GetInfo`                     | 新增 `IssueStreamTicket`、`stream.proto`（`ClientFrame`、`ServerFrame`）                                                                                                                            |
+| `scripts/proto-breaking.mjs`                 | 对整个 `proto/` 做严格检查                           | 只对 `batonai/server/v1` 严格检查                                                                                                                                                                   |
+| daemon                                       | 明文 HTTP；`auth` 只校验 Bearer token                | 新增 `tlscert`、`ticket`、`stream`、`native` 模块；HTTPS；`/stream` 区分两类客户端（渲染进程用票据 + `Origin` 白名单，主进程用 Bearer token）；就绪信息加 `certSha256`、`certPem`；新增 `--tls-dir` |
+| 主进程                                       | 无证书校验；不连 daemon；关闭窗口即关闭              | 新增 `ICertificateService`、`IDaemonChannelService`、`INativeService`；用 `ws` 连 daemon 接收原生能力请求；传 `--tls-dir`；检查版本一致；关闭按钮只隐藏窗口，明确退出才退出                         |
+| `packages/core`                              | `IDaemonClient` 固定用二进制                         | 按构建模式选择 JSON 或二进制；新增 `IDaemonStream`                                                                                                                                                  |
+| CSP                                          | `connect-src 'self' http://127.0.0.1:*`              | `connect-src 'self' https://127.0.0.1:* wss://127.0.0.1:*`                                                                                                                                          |
+| 开发 attach 模式                             | 无                                                   | 按 9.6 新增 `pnpm dev:daemon`、`pnpm dev:attach` 和主进程的 attach 分支                                                                                                                             |
+| 启动顺序（`apps/desktop/src/main/index.ts`） | 在 `app.whenReady()` 之后才启动 daemon，两者先后进行 | 拿到单实例锁后立即拉起 daemon，与 Electron 初始化同时进行；两者都完成后再创建窗口（见 4.2）                                                                                                         |
+
+**检查**
+
+- V6.1–V6.7 在迁移前通过并记录在第 12 节。V6.8 的原生请求链路随本阶段实现，真实通知展示和点击恢复窗口留到有签名的构建验收。
+- Go 测试覆盖：证书生成、复用、损坏后重新生成、文件权限；票据过期、重复使用、伪造；WebSocket 的 `Origin` 不在白名单、Host 头不对；带 `Origin` 却用 Bearer token、不带 `Origin` 却用票据都被拒绝；第二条主进程连接替换第一条；原生能力请求只发给主进程连接；续传、`ResyncRequired`、发送队列满后断开。
+- `pnpm dev` 能显示 daemon 信息，并能收到 WebSocket 推送（第一版可以用 daemon 的定时心跳或一个示例事件演示）。
+- 关闭窗口后 daemon 仍在运行；点 Dock 图标能恢复窗口；`Cmd+Q` 后 daemon 在 5 秒内退出。
+- 原有的第一版验收标准仍然全部通过。
+
 ## 11. 第一版范围
 
 **包含**
@@ -684,7 +952,8 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 **不包含（以后再加）**
 
 - `apps/web`
-- daemon 连接 server 的实际逻辑（只有 proto 定义和 server 示例接口）
+- daemon 连接 server 的实际逻辑，以及经过 server 的调度（只保留 `server/` 骨架、proto 定义和示例接口，方向见 9.4）
+- account 服务和鉴权
 - 数据库、自动更新、代码签名、CI、跨平台交叉编译
 
 ## 12. 验证结论
@@ -695,11 +964,18 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 - V2/V3：采用预定的架构检查脚本兼容方案，违规导入验证通过。
 - V4：TS 7.0.2 对 Electron main / preload / renderer 的三份配置检查通过，无需退回 TS 6。
 - V5：200 服务链式注册检查通过，约 0.27–0.77 秒（含 pnpm 启动）。
+- V6.1–V6.2：macOS arm64、Electron 45.3.3 临时原型通过。开发页（`http://127.0.0.1` 和 `http://localhost`）和 `app://batonai` 页的 Connect 请求均记录到 `nextHopProtocol = h2`，服务端确认同一批 20 个调用同时在处理。
+- V6.3–V6.5：两种页面均能通过锁定的证书建立 HTTPS 和 WebSocket 连接，替换证书后两种连接均被拒绝。指纹匹配的过期证书仍可连接，Electron 返回的指纹与证书 DER 的 `sha256/<base64>` 一致。
+- V6.6：保留 Chromium 默认校验后，`expired.badssl.com` 仍以 `ERR_CERT_DATE_INVALID` 拒绝连接。
+- V6.7：Electron 内置 Node 使用 BoringSSL，单独传 `ca: certPem` 时，`CA:FALSE` 的自签服务端证书在 `checkServerIdentity` 之前以 `UNABLE_TO_VERIFY_LEAF_SIGNATURE` 被拒绝。原型加 `allowPartialTrustChain: true` 后，仍开启 TLS 校验且只信任握手提供的证书，能连接并通过指纹检查。替换证书的服务端收到 0 个 HTTP 请求，Bearer token 未发出。
+- V6.8：当前开发版和临时 ad-hoc 签名副本在隐藏窗口后均收到 `UNErrorDomain` 错误 1（系统未授权通知），未验证通知展示和点击恢复。Electron 42 起 macOS 通知改用 `UNNotification`，需要满足应用签名和系统授权条件。第一版打包目前配置 `identity: null`。[Electron 变更记录](https://www.electronjs.org/docs/latest/breaking-changes#behavior-changed-macos-notifications-now-use-unnotification-api) [Apple 通知错误说明](https://developer.apple.com/documentation/usernotifications/unerror/code/notificationsnotallowed)
+
+阶段 7 实际应用验证也已通过。使用 `pnpm dev:daemon` 和 `pnpm dev:attach` 收到渲染 WebSocket 心跳。重启 daemon 时证书复用，同一个窗口从断开状态自动连接到新 PID，退出 Electron 后独立 daemon 仍在运行。macOS arm64 打包版使用包内 daemon，忽略 attach 环境变量，渲染页 `app://batonai` 的 Connect 请求走 `h2`。受管模式关闭窗口后 daemon 继续运行，应用激活时窗口恢复，明确退出后 daemon 在 5 秒内停止。
 
 ## 13. 待讨论
 
-1. daemon 和 server 怎么通信：长连接双向流还是轮询、断线重连、daemon 如何向 server 证明身份。
-2. 账号和登录：用户在哪里登录，凭证是否由 daemon 保存。
+1. daemon 和 server 通信的细节（已定 HTTPS + WebSocket，HTTPS 部分用 Connect，见 9.4）：可靠性设计、系统代理等，第一期不实现，实现时再讨论。
+2. 账号和登录：由以后单独的 account 服务负责，第一期不做。待定：用户在哪里登录、凭证是否由 daemon 保存、存在系统钥匙串还是文件里。
 3. 数据存储：server 用什么数据库，daemon 是否需要本地存储（如 SQLite）。
 4. 核心业务模型：对话、任务、主智能体、子智能体分别跑在 daemon 本地还是 server 上。
 5. 工程配套：CI、版本号管理、自动更新、代码签名。
@@ -708,19 +984,32 @@ const registry = registerCoreServices(new ServiceRegistry().register(IDesktopBri
 
 ## 14. 决策记录
 
-| 日期       | 决策                                                                                  | 主要理由                                                                                                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-18 | 名字定为 BatonAI                                                                      | 指挥棒：一个主智能体指挥其余智能体；避开与 npm `superagent` 重名                                                                                                                                               |
-| 2026-11-18 | Electron 构建用 electron-vite 6 + Vite 8（Rolldown），打包用 electron-builder         | 调研约 45 个高星 Electron 项目：新项目基本都转向 Vite，多数已升到 Vite 8；Rsbuild、Farm 在 Electron 领域几乎没人用；electron-builder 用得最多                                                                  |
-| 2026-11-18 | JS 用 pnpm workspace + Turborepo，只管 `apps/`、`packages/`                           | 以后加 Web 端和共享包方便                                                                                                                                                                                      |
-| 2026-11-18 | daemon 用 Go；server、daemon、shared 是三个独立 Go module，用 go.work 关联，Go 1.27.4 | daemon 和 server 解耦，又能共享代码                                                                                                                                                                            |
-| 2026-11-18 | Go 目录不放任何 JS/TS 文件，Go 侧用 Makefile                                          | 两种语言的工具链互不掺和                                                                                                                                                                                       |
-| 2026-11-18 | 接口用 Protobuf + Connect                                                             | 三端类型一致、Go 之间性能更好、支持双向流、兼容性检查清楚                                                                                                                                                      |
-| 2026-11-18 | 主进程先拉起 daemon，等就绪再开窗口；daemon 跟着 app 一起退出                         | 窗口打开时 daemon 一定可用；生命周期简单                                                                                                                                                                       |
-| 2026-11-18 | 渲染进程只连 daemon，暂不直连 server                                                  | 先保持单一连接                                                                                                                                                                                                 |
-| 2026-11-18 | TypeScript 7；Biome + golangci-lint                                                   | 用最新版；Biome 不依赖 TS 内部 API                                                                                                                                                                             |
-| 2026-11-18 | Go 依赖注入用 goforj/wire                                                             | google/wire 已归档；goforj/wire 兼容原版、在维护、支持 go.work                                                                                                                                                 |
-| 2026-11-18 | TS 依赖注入用 bedrock（复制自 tutti-lab/web-package）                                 | VS Code 风格，支持父子容器；已实测可在 TS 7、Vite 8、Vitest 5 下工作                                                                                                                                           |
-| 2026-11-18 | Go 和 TS 的模块之间都只依赖接口，实现只在组合根组装                                   | 边界清晰、方便测试和替换；AI 只读契约就能了解模块                                                                                                                                                              |
-| 2026-11-18 | 7.4 节列出的 bedrock 改造全部要做；goforj/wire 的泛型支持在搭建时验证                 | 用户确认                                                                                                                                                                                                       |
-| 2026-11-18 | bedrock 的依赖声明从参数装饰器改为 `static deps`，注册表带类型                        | 参数装饰器发现不了依赖类型写错、缺依赖、重复注册；改造后这些都能在编译时发现，也不再需要旧式装饰器。成熟开源库里，InversifyJS 类型不严格，brandi 父子容器里的单例行为取决于调用顺序，所以保留 bedrock 自己改造 |
+| 日期       | 决策                                                                                                                                                    | 主要理由                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-18 | 名字定为 BatonAI                                                                                                                                        | 指挥棒：一个主智能体指挥其余智能体；避开与 npm `superagent` 重名                                                                                                                                               |
+| 2026-11-18 | Electron 构建用 electron-vite 6 + Vite 8（Rolldown），打包用 electron-builder                                                                           | 调研约 45 个高星 Electron 项目：新项目基本都转向 Vite，多数已升到 Vite 8；Rsbuild、Farm 在 Electron 领域几乎没人用；electron-builder 用得最多                                                                  |
+| 2026-11-18 | JS 用 pnpm workspace + Turborepo，只管 `apps/`、`packages/`                                                                                             | 以后加 Web 端和共享包方便                                                                                                                                                                                      |
+| 2026-11-18 | daemon 用 Go；server、daemon、shared 是三个独立 Go module，用 go.work 关联，Go 1.27.4                                                                   | daemon 和 server 解耦，又能共享代码                                                                                                                                                                            |
+| 2026-11-18 | Go 目录不放任何 JS/TS 文件，Go 侧用 Makefile                                                                                                            | 两种语言的工具链互不掺和                                                                                                                                                                                       |
+| 2026-11-18 | 接口用 Protobuf + Connect                                                                                                                               | 三端类型一致、Go 之间性能更好、支持双向流、兼容性检查清楚                                                                                                                                                      |
+| 2026-11-18 | 主进程先拉起 daemon，等就绪再开窗口；daemon 跟着 app 一起退出                                                                                           | 窗口打开时 daemon 一定可用；生命周期简单                                                                                                                                                                       |
+| 2026-11-18 | 渲染进程只连 daemon，暂不直连 server                                                                                                                    | 先保持单一连接                                                                                                                                                                                                 |
+| 2026-11-18 | TypeScript 7；Biome + golangci-lint                                                                                                                     | 用最新版；Biome 不依赖 TS 内部 API                                                                                                                                                                             |
+| 2026-11-18 | Go 依赖注入用 goforj/wire                                                                                                                               | google/wire 已归档；goforj/wire 兼容原版、在维护、支持 go.work                                                                                                                                                 |
+| 2026-11-18 | TS 依赖注入用 bedrock（复制自 tutti-lab/web-package）                                                                                                   | VS Code 风格，支持父子容器；已实测可在 TS 7、Vite 8、Vitest 5 下工作                                                                                                                                           |
+| 2026-11-18 | Go 和 TS 的模块之间都只依赖接口，实现只在组合根组装                                                                                                     | 边界清晰、方便测试和替换；AI 只读契约就能了解模块                                                                                                                                                              |
+| 2026-11-18 | 7.4 节列出的 bedrock 改造全部要做；goforj/wire 的泛型支持在搭建时验证                                                                                   | 用户确认                                                                                                                                                                                                       |
+| 2026-11-18 | 主进程不调用 daemon 的业务接口；渲染进程是唯一的业务客户端                                                                                              | 主进程只负责拉起 daemon、打开窗口和原生能力，保持简单                                                                                                                                                          |
+| 2026-11-18 | daemon 发起的原生能力（通知、角标、托盘）由 daemon 通过 WebSocket 直接请求主进程                                                                        | 不依赖窗口和渲染进程，窗口隐藏时也能发通知；主进程用 `ws` 连接、Bearer token 鉴权、证书锁定，只执行 proto 里定义的操作                                                                                         |
+| 2026-11-18 | 渲染进程与 daemon 之间用 HTTPS，长期证书 + 主进程指纹锁定                                                                                               | HTTP/2 让普通调用不受 6 个连接的限制，本机流量加密；只比对指纹，证书过期不影响使用                                                                                                                             |
+| 2026-11-18 | Connect 只做获取数据和命令；WebSocket 负责流式内容和主动推送，每个窗口一条                                                                              | 浏览器上的 Connect 没有双向流；推送集中在一条连接上，续传和顺序更简单                                                                                                                                          |
+| 2026-11-18 | WebSocket 用一次性票据鉴权；Go 端用 gorilla/websocket                                                                                                   | 浏览器 WebSocket 不能带请求头；gorilla 是 Go 生态星数最高的 WebSocket 库                                                                                                                                       |
+| 2026-11-18 | WebSocket 消息用 proto 定义；心跳、背压、续传按 4.4                                                                                                     | Go 和 TS 共享类型                                                                                                                                                                                              |
+| 2026-11-18 | daemon ↔ server 的 HTTPS 接口用 Connect（proto 定义）                                                                                                   | 三端类型一致、`buf breaking` 自动检查兼容性，和现有 server 骨架一致；以后要对外开放时再加 REST 层或生成 OpenAPI 文档                                                                                           |
+| 2026-11-18 | daemon ↔ server 走公网 HTTPS + WebSocket，server 用正规证书；鉴权以后由 account 服务提供；第一期不做经过 server 的调度和可靠性设计，保留 `server/` 目录 | 先把本机链路做扎实，server 侧等账号和业务模型定下来再做                                                                                                                                                        |
+| 2026-11-18 | 程序入口保持 Electron 主进程；主进程一启动就拉起 daemon，不等 `app.whenReady()`                                                                         | Go 当入口会和 macOS 应用身份、签名、自动更新、单实例等机制冲突且没有收益；提前拉起让 daemon 与 Electron 初始化并行                                                                                             |
+| 2026-11-18 | 开发时支持 attach 模式：单独启动 daemon，Electron 直接连接；正式版忽略                                                                                  | 方便断点调试 daemon，只改 Go 代码时不用重启 Electron                                                                                                                                                           |
+| 2026-11-18 | 编码：开发时 JSON，生产二进制                                                                                                                           | 开发方便调试，生产更省                                                                                                                                                                                         |
+| 2026-11-18 | 关闭窗口只隐藏，明确退出才退出 app                                                                                                                      | 后台任务继续运行，推送仍然能收到                                                                                                                                                                               |
+| 2026-11-18 | `daemon/v1` 不做严格的兼容性检查，只对 `server/v1` 严格检查                                                                                             | daemon 和 Electron 在同一个安装包里，版本必然一致                                                                                                                                                              |
+| 2026-11-18 | bedrock 的依赖声明从参数装饰器改为 `static deps`，注册表带类型                                                                                          | 参数装饰器发现不了依赖类型写错、缺依赖、重复注册；改造后这些都能在编译时发现，也不再需要旧式装饰器。成熟开源库里，InversifyJS 类型不严格，brandi 父子容器里的单例行为取决于调用顺序，所以保留 bedrock 自己改造 |

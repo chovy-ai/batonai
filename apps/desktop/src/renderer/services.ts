@@ -1,8 +1,13 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { IDesktopBridge } from '@batonai/core';
-import { registerCoreServices } from '@batonai/core/register';
-export function createRendererServices(bridge: IDesktopBridge) {
+import { configureCoreServices } from '@batonai/core/register';
+export function createRendererServices(
+  bridge: IDesktopBridge,
+  useBinaryFormat = !import.meta.env.DEV,
+) {
   return new InstantiationService(
-    registerCoreServices(new ServiceRegistry().registerInstance(IDesktopBridge, bridge)),
+    configureCoreServices(useBinaryFormat)(
+      new ServiceRegistry().registerInstance(IDesktopBridge, bridge),
+    ),
   );
 }

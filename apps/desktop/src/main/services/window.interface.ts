@@ -5,5 +5,9 @@ export interface IWindowService extends BrandedService {
   create(): Promise<void>;
   /** Restores and focuses an existing window; does nothing before creation. */
   focus(): void;
+  /** Shows the window and passes an internal destination to the renderer. */
+  openDestination(destination: string): void;
+  /** Destroys the window for an explicit app quit. */
+  destroy(): void;
 }
 export const IWindowService = createServiceId<IWindowService>()('windowService');
