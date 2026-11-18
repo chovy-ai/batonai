@@ -1,0 +1,10 @@
+{
+  "name": "@batonai/ui",
+  "exports": {
+    "./components": "./src/components.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "lucide-react": "1.75.0"
+  }
+}

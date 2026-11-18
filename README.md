@@ -13,6 +13,18 @@ pnpm dev
 
 窗口显示 daemon 的版本、进程号和启动时间。首次运行会下载 Go 依赖和 Electron（dev 入口会先完成 Electron 官方二进制初始化）；生成代码已经提交，无需先安装全局代码生成工具。
 
+## UI 基础
+
+改动 UI 或 Storybook 前查阅 [BatonAI UI 设计规范](design.md)，用文档中的布局、组件状态和验收规则指导实现。
+
+`packages/ui` 提供 `@batonai/ui/components`、`@batonai/ui/icons` 和 `@batonai/ui/styles.css`。基础组件采用 shadcn/ui 的模式并在仓库内维护，通用图标来自 Lucide。亮暗主题在共享样式中定义同一组语义变量。Vite 负责生成 Tailwind CSS，桌面端按系统明暗设置选择主题。
+
+设计 token 使用 `--baton-*` 命名，集中在 [tokens.css](packages/ui/src/tokens.css)。[styles.css](packages/ui/src/styles.css) 的 `@theme` 将这些值映射到 `bg-primary` 等组件使用的工具类。
+
+在仓库根目录运行 `pnpm storybook`，打开 <http://127.0.0.1:6006> 浏览基础组件、主题变量和图标。用顶部工具栏切换亮暗主题。`pnpm build:storybook` 将静态预览输出到 `packages/ui/out/storybook/`。
+
+新页面放在 `apps/desktop/src/renderer`。页面从共享入口导入已使用的基础组件，涉及 daemon 的请求和状态留在桌面端。可以参考 `daemon-status.tsx` 的加载、成功和连接失败状态。
+
 ## 验证与打包
 
 ```sh

@@ -1,5 +1,50 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "plugins": [
+    {
+      "path": "./biome-plugins/service-usage.grit",
+      "includes": [
+        "**/apps/**",
+        "**/packages/core/**",
+        "**/packages/ui/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/disposal.grit",
+      "includes": ["**/impl/*-service.ts", "**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/model-shape.grit",
+      "includes": ["**/impl/*-model.ts"]
+    },
+    {
+      "path": "./biome-plugins/model-contract.grit",
+      "includes": ["**/*.interface.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/model-location.grit",
+      "includes": ["**/apps/**", "**/packages/core/**", "**/packages/ui/**", "!**/impl/**"]
+    },
+    {
+      "path": "./biome-plugins/service-shape.grit",
+      "includes": ["**/impl/*-service.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/manager-shape.grit",
+      "includes": ["**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/shared-controls.grit",
+      "includes": [
+        "**/apps/*/src/renderer/**/*.tsx",
+        "**/apps/*/src/renderer/**/*.jsx",
+        "**/apps/web/src/**/*.tsx",
+        "**/apps/web/src/**/*.jsx"
+      ]
+    }
+  ],
   "files": {
     "includes": [
       "**",
@@ -15,6 +60,11 @@
   "formatter": {
     "indentStyle": "space",
     "lineWidth": 100
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   },
   "javascript": {
     "formatter": {
@@ -77,42 +127,6 @@
       }
     }
   },
-  "plugins": [
-    {
-      "path": "./biome-plugins/service-usage.grit",
-      "includes": [
-        "**/apps/**",
-        "**/packages/core/**",
-        "**/packages/ui/**",
-        "!**/*.test.ts",
-        "!**/*.test.tsx"
-      ]
-    },
-    {
-      "path": "./biome-plugins/disposal.grit",
-      "includes": ["**/impl/*-service.ts", "**/impl/*-manager.ts", "!**/packages/bedrock/**"]
-    },
-    {
-      "path": "./biome-plugins/model-shape.grit",
-      "includes": ["**/impl/*-model.ts"]
-    },
-    {
-      "path": "./biome-plugins/model-contract.grit",
-      "includes": ["**/*.interface.ts", "!**/packages/bedrock/**"]
-    },
-    {
-      "path": "./biome-plugins/model-location.grit",
-      "includes": ["**/apps/**", "**/packages/core/**", "**/packages/ui/**", "!**/impl/**"]
-    },
-    {
-      "path": "./biome-plugins/service-shape.grit",
-      "includes": ["**/impl/*-service.ts", "!**/packages/bedrock/**"]
-    },
-    {
-      "path": "./biome-plugins/manager-shape.grit",
-      "includes": ["**/impl/*-manager.ts", "!**/packages/bedrock/**"]
-    }
-  ],
   "overrides": [
     {
       "includes": [
@@ -253,6 +267,16 @@
         "rules": {
           "suspicious": {
             "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.stories.tsx", "**/.storybook/main.ts", "**/.storybook/preview.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
           }
         }
       }

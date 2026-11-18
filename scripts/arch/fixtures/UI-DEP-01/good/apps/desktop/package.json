@@ -1,0 +1,6 @@
+{
+  "name": "@batonai/desktop",
+  "dependencies": {
+    "@batonai/ui": "workspace:*"
+  }
+}

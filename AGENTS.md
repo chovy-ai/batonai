@@ -4,10 +4,12 @@
 
 - 分支统一用 `codex/<summary>`。
 - Go：`server`、`daemon`、`shared` 独立 module；Go 目录保持纯 Go。业务契约放 `internal/<module>/<module>.go`，实现放 `<module>impl/`；跨模块只依赖契约。实现只由组合根或其自身引用。契约不引用 proto 类型，转换在 RPC 层。
-- TS 服务使用 `XxxService extends Disposable implements IXxxService`。模块顶层放 `xxx.interface.ts` 和契约 barrel，实现放 `impl/`。TS 文件使用中划线命名，保留 `.interface.ts` 和 `.test.ts(x)` 后缀。
+- TS 服务使用 `XxxService extends Disposable implements IXxxService`。模块顶层放 `xxx.interface.ts` 和契约 barrel，实现放 `impl/`。TS 文件使用中划线命名，保留 `.interface.ts`、`.test.ts(x)` 和 Storybook 的 `.stories.tsx` 后缀。
 - 新增服务先跑 `pnpm new:service`。参考 `packages/core/src/daemon-stream/` 和 [架构文档 §7.6–7.8](docs/architecture.md)。包只导出契约和注册入口。服务构造函数依赖接口，`static readonly deps` 与构造参数顺序一致，静态参数在前。组合根链式注册或接住返回值。
 - 复杂或多实例服务用 `createInstance` 创建 manager，并用 `_register` 管理资源。重写 `dispose()` 时调用 `super.dispose()`。
 - Core 和 renderer 用 MobX 管持久状态。契约公开只读 `IXxxModel`，实现用 `makeAutoObservable`，纯 getter 作为 computed。服务和 manager 在 `runInAction` 中改状态，一次性事件用 Emitter。React 用 `observer` 和 `useService` 读取 model。
+- **UI 设计** 新增或修改页面时，先查 [共享组合](design.md#共享组合)，场景匹配时复用已导出的组合并检查验收项。改动布局、文案、反馈、共享组件或 Storybook 前，读 [design.md](design.md) 的对应章节。
+- **UI 实现** 应用从 `@batonai/ui/components`、`@batonai/ui/icons` 和 `@batonai/ui/styles.css` 使用共享控件、图标和主题。缺少基础控件或适用的尺寸档位时，先在 `packages/ui` 补齐公共实现和 Storybook 示例。底层 UI 依赖集中在 `packages/ui`。修改 UI 边界规则后运行 `pnpm test:boundaries`。
 - 服务在注册它的容器创建；子容器覆盖只影响子容器服务。新增服务更新组装测试，逐个创建服务。
 - 排查问题：先读代码和测试，记录数据/状态流及可验证假设，定位首个错误状态；证据充分后说明根因、范围、修改计划，再做最小修复。完成后报告验证结果和未覆盖风险。
 - 格式化先跑 `make fmt` 或 `pnpm format`，再运行 lint。

@@ -7,6 +7,7 @@ import { checkGoImport } from './arch/go-imports.mjs';
 import { checkLintSuppressions } from './arch/lint-suppressions.mjs';
 import { checkTypeScript } from './arch/ts-conventions.mjs';
 import { domainFiles } from './arch/typescript-files.mjs';
+import { checkUi } from './arch/ui-boundaries.mjs';
 
 const cwd = process.cwd();
 const fixtures = resolve('scripts/arch/fixtures');
@@ -32,6 +33,12 @@ const badCaseCounts = {
   'TS-MOBX-01': 4,
   'TS-SVC-01': 3,
   'TS-SVC-03': 2,
+  'UI-COLOR-01': 3,
+  'UI-CTRL-01': 5,
+  'UI-DEP-01': 2,
+  'UI-IMPORT-01': 3,
+  'UI-RADIUS-01': 5,
+  'UI-TOKEN-01': 2,
 };
 
 function diagnostics(fixture, rule, side) {
@@ -45,6 +52,9 @@ function diagnostics(fixture, rule, side) {
     return messages;
   }
   checkTypeScript(domainFiles(), record);
+  if (rule.startsWith('UI-')) {
+    checkUi(record);
+  }
   const run = spawnSync(
     biome,
     ['lint', '--colors=off', '--max-diagnostics=none', '--config-path', configPath, '.'],
@@ -55,7 +65,7 @@ function diagnostics(fixture, rule, side) {
   );
   assert.ifError(run.error);
   const output = run.stdout + run.stderr;
-  const rules = [...output.matchAll(/\[(TS-[A-Z]+-\d+)\]/g)].map((match) => match[1]);
+  const rules = [...output.matchAll(/\[((?:TS|UI)-[A-Z]+-\d+)\]/g)].map((match) => match[1]);
   assert.ok(run.status === 0 || rules.length > 0, output);
   return [...messages, ...rules];
 }

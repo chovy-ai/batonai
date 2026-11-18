@@ -1,0 +1,7 @@
+{
+  "name": "@batonai/desktop",
+  "dependencies": {
+    "lucide-react": "1.75.0",
+    "@nextop-os/ui-system": "0.0.32"
+  }
+}

@@ -9,6 +9,8 @@
   },
   "scripts": {
     "dev": "node scripts/run-turbo.mjs dev --filter=@batonai/desktop",
+    "storybook": "pnpm --filter @batonai/ui storybook",
+    "build:storybook": "pnpm --filter @batonai/ui build:storybook",
     "build": "node scripts/run-turbo.mjs build",
     "build:daemon": "make build-daemon",
     "typecheck": "turbo run typecheck",

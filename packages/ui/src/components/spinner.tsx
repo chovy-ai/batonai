@@ -1,0 +1,28 @@
+import { LoaderCircle } from 'lucide-react';
+import type { ComponentProps } from 'react';
+import type { WithoutStyleOverrides } from '../lib/component-props';
+
+const sizes = { sm: 12, default: 16, lg: 20 } as const;
+
+type SpinnerProps = Omit<
+  WithoutStyleOverrides<ComponentProps<typeof LoaderCircle>>,
+  'size' | 'width' | 'height'
+> & {
+  size?: keyof typeof sizes;
+  width?: never;
+  height?: never;
+};
+
+export function Spinner({ size = 'default', 'aria-label': label, ...props }: SpinnerProps) {
+  return (
+    <LoaderCircle
+      {...props}
+      data-slot="spinner"
+      className="shrink-0 motion-safe:animate-spin"
+      size={sizes[size]}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={!label}
+    />
+  );
+}

@@ -1,0 +1,41 @@
+.sb-bar[data-testid="sb-preview-toolbar"] {
+  background: var(--baton-surface-panel);
+  box-shadow: 0 1px 0 var(--baton-border-subtle);
+}
+
+[data-testid="sb-preview-toolbar"] button {
+  border-radius: var(--baton-radius-base);
+  color: var(--baton-text-muted);
+  font-family: var(--baton-font-sans);
+  font-size: var(--baton-type-label);
+  line-height: var(--baton-leading-caption);
+}
+
+[data-testid="sb-preview-toolbar"] button:hover {
+  background: var(--baton-surface-muted);
+  color: var(--baton-text-default);
+}
+
+/* The toolbar renders its menus in a portal outside the bar. */
+div:has(> [role="listbox"]) {
+  background: var(--baton-surface-panel);
+  color: var(--baton-text-panel);
+}
+
+[role="listbox"] [role="option"]:hover {
+  background: var(--baton-surface-muted);
+  color: var(--baton-text-panel);
+}
+
+[data-testid="sb-preview-toolbar"]
+  button:is([aria-label^="theme "], [aria-expanded="true"], [aria-checked="true"]),
+[role="listbox"] [role="option"][aria-selected="true"] {
+  background: var(--baton-selection-fill);
+  color: var(--baton-accent-ink);
+}
+
+[data-testid="sb-preview-toolbar"] button:focus-visible,
+[role="listbox"] [role="option"]:focus-visible {
+  outline: 2px solid var(--baton-focus-ring);
+  outline-offset: 1px;
+}

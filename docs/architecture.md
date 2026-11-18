@@ -626,7 +626,7 @@ packages/core/src/daemon-stream/
 | 测试             | `<被测文件名>.test.ts(x)`                                                          | —                                                                       |
 | 其他（纯函数）   | `impl/<名字>.ts`                                                                   | —                                                                       |
 
-- 文件名一律中划线（kebab-case）。**除 `.interface.ts`、`.test.ts(x)` 外不允许其他点号后缀**（不写 `.service.ts`、`.model.ts`、`.manager.ts`）。
+- 文件名一律中划线（kebab-case）。**除 `.interface.ts`、`.test.ts(x)` 和 Storybook 的 `.stories.tsx` 外不允许其他点号后缀**（不写 `.service.ts`、`.model.ts`、`.manager.ts`）。
 - 2026-11-18 补充（7.12）：组件的样式文件 `<组件文件名>.module.css` 是唯一新增的点号后缀，只用于 CSS 文件。
 - 豁免：`packages/bedrock`（复制来的基础库，有 `index.common.ts`、`context.web.tsx` 等）、`packages/proto`（生成的 `*_pb.ts`）、工具规定的文件名（`env.d.ts`、`*.config.ts`）。
 

@@ -34,7 +34,7 @@
 
 迁移还适配了严格数组索引检查、Vitest Mock 类型、Node 环境中可选 console profiling 和 scheduler 的最小结构类型。类型检查保留 strict 与 noUncheckedIndexedAccess。泛型 JobScheduler 的测试显式实例化类型参数。
 
-这里迁移的是基础库和 React DI context，没有迁移源项目的页面、按钮、样式或图标。GetInfo 页面是新建的验证页；未安装 `@nextop-os/ui-system`，也未引入它的 styles.css。后续根据模块迁移方案迁移业务 UI 时，仍须遵循用户指定的 UI System 约束。
+这里迁移的是基础库和 React DI context，没有迁移源项目的页面、按钮、样式或图标。GetInfo 页面是新建的验证页，初始化当时尚未接入共享 UI 组件或样式。
 
 ## 保持的协议
 
