@@ -1,19 +1,56 @@
+/* The toolbar is part of the canvas frame around the inset content page. */
 .sb-bar[data-testid="sb-preview-toolbar"] {
-  background: var(--baton-surface-panel);
-  box-shadow: 0 1px 0 var(--baton-border-subtle);
+  background: var(--baton-surface-canvas);
+  box-shadow: none;
 }
 
-[data-testid="sb-preview-toolbar"] button {
-  border-radius: var(--baton-radius-base);
+/*
+ * Toolbar buttons follow the shared ghost Button at 28px (design.md「圆角与阴影」):
+ * 6px radius, fill change on hover, 1px press offset and a 2px focus ring.
+ * Debug tools stay muted; the theme entry keeps full-contrast text so it stays
+ * visible without using the brand color, which is reserved for active states.
+ * The `.sb-bar` prefix outranks Storybook's own `.sb-bar` button rules.
+ */
+.sb-bar[data-testid="sb-preview-toolbar"] button {
+  border-radius: var(--baton-radius-md);
   color: var(--baton-text-muted);
   font-family: var(--baton-font-sans);
   font-size: var(--baton-type-label);
   line-height: var(--baton-leading-caption);
 }
 
-[data-testid="sb-preview-toolbar"] button:hover {
-  background: var(--baton-surface-muted);
+/* Storybook marks toolbars with a selected global as active; that tint is dropped. */
+.sb-bar[data-testid="sb-preview-toolbar"] button[aria-label^="theme "] {
+  background: transparent;
   color: var(--baton-text-default);
+}
+
+/* surface-muted is nearly identical to the canvas, so hover uses the secondary fill. */
+.sb-bar[data-testid="sb-preview-toolbar"] button:is(:hover, :active) {
+  background: var(--baton-secondary-fill);
+  color: var(--baton-text-default);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sb-bar[data-testid="sb-preview-toolbar"] button:active:not(:disabled) {
+    translate: 0 1px;
+  }
+}
+
+/* Open menus and enabled tools are active states, so they use the selection colors. */
+.sb-bar[data-testid="sb-preview-toolbar"] button:is([aria-expanded="true"], [aria-checked="true"]) {
+  background: var(--baton-selection-fill);
+  color: var(--baton-accent-ink);
+}
+
+.sb-bar[data-testid="sb-preview-toolbar"]
+  button:is([aria-expanded="true"], [aria-checked="true"]):hover {
+  background: var(--baton-selection-hover-fill);
+}
+
+.sb-bar[data-testid="sb-preview-toolbar"] button:focus-visible {
+  outline: 2px solid var(--baton-focus-ring);
+  outline-offset: 2px;
 }
 
 /* The toolbar renders its menus in a portal outside the bar. */
@@ -22,20 +59,25 @@ div:has(> [role="listbox"]) {
   color: var(--baton-text-panel);
 }
 
+[role="listbox"] [role="option"] {
+  border-radius: var(--baton-radius-md);
+}
+
 [role="listbox"] [role="option"]:hover {
   background: var(--baton-surface-muted);
   color: var(--baton-text-panel);
 }
 
-[data-testid="sb-preview-toolbar"]
-  button:is([aria-label^="theme "], [aria-expanded="true"], [aria-checked="true"]),
 [role="listbox"] [role="option"][aria-selected="true"] {
   background: var(--baton-selection-fill);
   color: var(--baton-accent-ink);
 }
 
-[data-testid="sb-preview-toolbar"] button:focus-visible,
+[role="listbox"] [role="option"][aria-selected="true"]:hover {
+  background: var(--baton-selection-hover-fill);
+}
+
 [role="listbox"] [role="option"]:focus-visible {
   outline: 2px solid var(--baton-focus-ring);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }

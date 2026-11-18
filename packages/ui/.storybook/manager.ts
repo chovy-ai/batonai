@@ -1,7 +1,7 @@
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
 import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming';
-import { applyTheme, getThemeMode, systemAppearance } from './theme';
+import { applyTheme, getThemeMode, SET_THEME_EVENT, systemAppearance } from './theme';
 import '../src/tokens.css';
 import './manager.css';
 
@@ -39,14 +39,14 @@ function managerTheme(base: 'light' | 'dark') {
     colorSecondary: token('accent'),
     appBg: canvas,
     appContentBg: panel,
-    appHoverBg: token('surface-muted'),
+    appHoverBg: token('secondary-fill'),
     appPreviewBg: canvas,
     appBorderColor: border,
     appBorderRadius: radius,
     textColor: text,
     textInverseColor: token('action-text'),
     textMutedColor: muted,
-    barBg: panel,
+    barBg: canvas,
     barTextColor: muted,
     barHoverColor: accentInk,
     barSelectedColor: accentInk,
@@ -90,5 +90,10 @@ function onGlobals({ globals }: { globals: { theme?: unknown } }) {
 addons.register('batonai/theme', (api) => {
   api.on(SET_GLOBALS, onGlobals);
   api.on(GLOBALS_UPDATED, onGlobals);
+  // The catalog sidebar's theme switch runs in the preview; updating the global here keeps
+  // the toolbar, the URL and the preview in sync.
+  api.on(SET_THEME_EVENT, ({ theme }: { theme?: unknown }) => {
+    api.updateGlobals({ theme: getThemeMode(theme) });
+  });
 });
 systemAppearance.addEventListener('change', syncTheme);
