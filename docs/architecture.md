@@ -17,7 +17,7 @@
 - **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见第 10 节阶段 8。
 - **第三方检查规则已启用**（7.9）。Go 跨包返回错误使用 `%w` 包装，测试默认并行。TS 使用 Biome，`LINT-01` 约束抑制范围和理由。阶段 9 记录了验证结果。
 - **前端分层与渲染进程启动已实施**（7.10、7.11）。`infra` 提供连接和启动机制，`data-service` 交换外部业务数据，`features` 组织状态和视图。桌面端使用现有 daemon 状态页验证分层和无界面启动。
-- **React 组件规范已实施**（7.12）。组件规则由 Biome 和架构检查执行，脚手架生成 `observer` 视图。样式用 Tailwind 和 `@batonai/ui` 的共享组件（2026-11-18 修订，与 `design.md` 一致）。
+- **React 组件规范已实施**（7.12）。组件规则由 Biome 和架构检查执行，脚手架生成 `observer` 视图。样式用 Tailwind 和 `@batonai/ui` 的共享组件（2026-11-18 修订，与 `design.md` 一致）。只有 ui 组件写单测（2026-11-19 修订）。
 
 ## 1. 技术选型
 
@@ -1239,6 +1239,7 @@ createRoot(element).render(<AppShell startup={startup} />);
 | 包装          | `observer`（自带 memo）                                                    | `memo`                                 |
 | React context | **不允许定义**                                                             | 可以定义，只放界面相关的内容（见下文） |
 | MobX          | 只用 `mobx-react-lite` 的 `observer`                                       | 不用                                   |
+| 单测          | 不写（2026-11-19 修订）；逻辑由服务、model 的测试和无界面启动测试覆盖      | 写 `<组件>.test.tsx`                   |
 
 - 例外：app 的 `AppShell`（7.11）在服务容器之外，容器还没建好或会因重试被替换，所以它通过 props 拿 `AppStartup`、读 `startup.model`，同样用 `observer` 包住。容器建好后，页面里的组件照常 `useService`。
 
@@ -1297,8 +1298,7 @@ packages/features/conversation/src/views/
 ├── index.ts                        导出给 app 使用的入口组件
 ├── conversation-panel.tsx          export const ConversationPanel = observer(function ConversationPanel(…) {…})
 ├── conversation-item.tsx
-├── use-auto-scroll.ts              界面相关的自定义 hook
-└── conversation-panel.test.tsx
+└── use-auto-scroll.ts              界面相关的自定义 hook
 
 packages/ui/src/
 ├── index.ts
@@ -1877,7 +1877,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
 | 11.1 | 本文档修订（7.12，7.6 的文件名补充）                                                                                                                                                                                                             | —                                |
 | 11.2 | `packages/ui` 新增 `usePersistCallback` 和单元测试；ui 的 vitest 改用 happy-dom，setup 设置 `IS_REACT_ACT_ENVIRONMENT`（**已在 `codex/react-component-conventions` 分支完成**）                                                                  | —                                |
-| 11.3 | 样式：~~CSS Modules~~ 2026-11-18 修订为 Tailwind（见 7.12）；`styles.css` 的 `@source` 覆盖 feature 视图；features 的组件测试（`*.test.tsx`）和 ui 一样使用 happy-dom                                                                            | TS-CSS-01                        |
+| 11.3 | 样式：~~CSS Modules~~ 2026-11-18 修订为 Tailwind（见 7.12）；`styles.css` 的 `@source` 覆盖 feature 视图；features 不写组件测试（2026-11-19 修订）                                                                                               | TS-CSS-01                        |
 | 11.4 | 检查：新增 7.12 的 GritQL 插件和架构脚本规则，`biome.json` 显式开启 `useExhaustiveDependencies`、`useHookAtTopLevel`，并把 `usePersistCallback` 声明为返回稳定值；TS-FEAT-03 的检查放过 `views/` 内部的相对引用；每条规则补 `bad` 和 `good` 样例 | TS-CMP-01–07                     |
 | 11.5 | 现有组件按规则整理：阶段 10 之后的 `DaemonStatusPanel`、`AppShell`（启动画面、错误页）改用 Tailwind 和共享组件，按 7.12 拆分、包 `observer` 和保持 props 稳定                                                                                    | 全部 7.12 检查                   |
 | 11.6 | 引导：`new:feature` 生成的视图骨架符合 7.12（`observer`、Tailwind 类名）；AGENTS.md 增加组件规则（见下）                                                                                                                                         | 脚手架生成结果通过全部检查的测试 |
@@ -1889,6 +1889,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 读 model 的组件用 `observer` 包住，ui 组件用 `memo` 包住；传给组件的函数用 `usePersistCallback`（不用 `useCallback`），对象和数组用 `useMemo`。
 - `useEffect` 只做界面相关的事（启动工作写成 job，见阶段 10 的分层规则和 7.11）。
 - `.tsx` 不超过 200 行；样式用 Tailwind 类名和 `@batonai/ui` 的共享组件。详见 7.12。
+- 只有 `packages/ui` 的组件写单测；业务组件和 apps 渲染进程的组件不写，它们的逻辑在服务和 model 的测试里覆盖。
 
 **检查**
 
