@@ -28,9 +28,9 @@ export function makeProxy<T>(valueWrapper: IdleValue<T>, ctor: any) {
       return true;
     },
   }) as T;
-    wrapper.__originClass__ = ctor;
+  wrapper.__originClass__ = ctor;
   listenOnce(valueWrapper.onExecutor)(() => {
-        wrapper.__origin__ = valueWrapper.value;
+    wrapper.__origin__ = valueWrapper.value;
   });
   return result as T;
 }

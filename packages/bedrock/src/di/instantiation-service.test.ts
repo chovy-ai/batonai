@@ -296,6 +296,7 @@ describe('createInstance success3', () => {
     }
     const IBar = createServiceId<Bar>()('bar');
     const descriptor = new SyncDescriptor(Bar, [100]);
+    // @ts-expect-error Deliberately register an incomplete descriptor to exercise the low-level createInstance path.
     serviceRegistry.register(IBar, descriptor);
 
     const instantiationService = new InstantiationService(serviceRegistry.makeCollection());

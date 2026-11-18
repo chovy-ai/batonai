@@ -1,3 +1,7 @@
+const profilingConsole = console as Console & {
+  profile?: (...args: unknown[]) => void;
+  profileEnd?: (...args: unknown[]) => void;
+};
 /* eslint-disable no-console */
 
 export const Logger = {
@@ -47,13 +51,13 @@ export const Logger = {
     }
   },
   profile(label?: string): void {
-    if (typeof console.profile === 'function') {
-      console.profile(label);
+    if (typeof profilingConsole.profile === 'function') {
+      profilingConsole.profile(label);
     }
   },
   profileEnd(label?: string): void {
-    if (typeof console.profileEnd === 'function') {
-      console.profileEnd(label);
+    if (typeof profilingConsole.profileEnd === 'function') {
+      profilingConsole.profileEnd(label);
     }
   },
 };

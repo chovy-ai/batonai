@@ -35,8 +35,8 @@ class IdleServiceLoader<T extends BrandedService> implements ILazyServiceLoader<
 export function makeLazyServiceIdleLoad<T extends BrandedService>(
   ctor: new (..._args: any[]) => ILazyServiceLoader<T>,
   staticArguments: any[] = [],
-): SyncDescriptor<new (...args: any[]) => ILazyServiceLoader<T>> {
-  return new SyncDescriptor<new (...args: any[]) => ILazyServiceLoader<T>>(IdleServiceLoader, [
+): SyncDescriptor<new (...args: any[]) => ILazyServiceLoader<T>, any> {
+  return new SyncDescriptor<new (...args: any[]) => ILazyServiceLoader<T>, any>(IdleServiceLoader, [
     ctor,
     staticArguments,
   ]);

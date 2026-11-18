@@ -3,6 +3,11 @@ import { getCurrentTime } from '../core/utils';
 import { AbstractExecutor } from './abstract-executor';
 import type { IExecutedCallback } from './executor.interface';
 
+// Local structural contract keeps the scheduler usable without DOM type libraries.
+interface IdleDeadline {
+  readonly didTimeout: boolean;
+  timeRemaining(): number;
+}
 declare function requestIdleCallback(
   callback: (args: IdleDeadline) => void,
   options?: { timeout: number },

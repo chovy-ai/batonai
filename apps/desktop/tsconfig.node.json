@@ -1,0 +1,4 @@
+{
+  "extends": "@batonai/tsconfig/node.json",
+  "include": ["src/main", "electron.vite.config.ts", "vitest.config.ts"]
+}

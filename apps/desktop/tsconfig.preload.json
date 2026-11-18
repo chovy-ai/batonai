@@ -1,0 +1,4 @@
+{
+  "extends": "@batonai/tsconfig/node.json",
+  "include": ["src/preload"]
+}

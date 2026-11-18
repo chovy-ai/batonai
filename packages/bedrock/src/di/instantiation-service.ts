@@ -10,7 +10,7 @@ import type {
   ValidateConstructor,
 } from './base';
 import { getServiceDependencies } from './base';
-import type { SyncDescriptor0 } from './descriptor';
+import type { RemainingArguments, SyncDescriptor0 } from './descriptor';
 import { SyncDescriptor } from './descriptor';
 import { IdleValue } from './idle-value';
 import type { GetLeadingNonServiceArgs } from './instantiation-service.interface';
@@ -182,11 +182,11 @@ export class InstantiationService<Have extends string = 'instantiation'>
     ctor: Ctor & ValidateConstructor<Ctor>,
     ...args: ConstructorArguments<Ctor>
   ): R;
-  createInstance<T, Ctor extends new (...args: any[]) => any, R extends InstanceType<Ctor>>(
-    descriptor: SyncDescriptor<new (...args: any[]) => T>,
-    ...args: ConstructorArguments<Ctor>
-  ): R;
-  createInstance(ctorOrDescriptor: any | SyncDescriptor<any>, ...rest: any[]): any {
+  createInstance<C extends new (...args: any[]) => any, S extends any[]>(
+    descriptor: SyncDescriptor<C, S>,
+    ...args: RemainingArguments<C, S>
+  ): InstanceType<C>;
+  createInstance(ctorOrDescriptor: any | SyncDescriptor<any, any>, ...rest: any[]): any {
     let _trace: Trace, result: any;
     if (ctorOrDescriptor instanceof SyncDescriptor) {
       _trace = Trace.traceCreation(this._enableTracing, ctorOrDescriptor.ctor);
@@ -277,7 +277,7 @@ export class InstantiationService<Have extends string = 'instantiation'>
   // 获取服务实例或者描述符
   private _getServiceInstanceOrDescriptor<T>(
     id: ServiceIdentifier<T>,
-  ): T | SyncDescriptor<new (...args: any[]) => T> {
+  ): T | SyncDescriptor<new (...args: any[]) => T, any> {
     const instanceOrDesc = this._services.get(id);
     if (!instanceOrDesc && this._parent) {
       return this._parent._getServiceInstanceOrDescriptor(id);
@@ -305,7 +305,7 @@ export class InstantiationService<Have extends string = 'instantiation'>
   // 安全的创建并且记录在缓存中
   private _safeCreateAndCacheServiceInstance<T>(
     id: ServiceIdentifier<T>,
-    desc: SyncDescriptor<new (...args: any[]) => T>,
+    desc: SyncDescriptor<new (...args: any[]) => T, any>,
     _trace: Trace,
   ): T {
     if (this._activeInstantiations.has(id)) {
@@ -323,12 +323,12 @@ export class InstantiationService<Have extends string = 'instantiation'>
   // 核心方法，服务创建的最基础流程
   private _createAndCacheServiceInstance<T>(
     id: ServiceIdentifier<T>,
-    desc: SyncDescriptor<new (...args: any[]) => T>,
+    desc: SyncDescriptor<new (...args: any[]) => T, any>,
     _trace: Trace,
   ): T {
     type Triple = {
       id: ServiceIdentifier<any>;
-      desc: SyncDescriptor<any>;
+      desc: SyncDescriptor<any, any>;
       _trace: Trace;
     };
     // 记录一个临时依赖图

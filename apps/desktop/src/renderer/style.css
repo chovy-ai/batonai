@@ -1,0 +1,31 @@
+html {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 720px;
+  margin: 10vh auto;
+  padding: 32px;
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.4;
+}
+section {
+  margin-top: 32px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  padding: 24px;
+}
+dl {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 12px;
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

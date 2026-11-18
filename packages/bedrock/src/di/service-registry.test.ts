@@ -52,18 +52,24 @@ describe('registry', () => {
 
     expect(serviceRegistry.registry[1]![0]).toBe(IBar);
     expect(serviceRegistry.registry[1]![1] instanceof SyncDescriptor).toBeTruthy();
-    expect((serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar>).ctor).toBe(Bar);
     expect(
-      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar>).staticArguments.length,
+      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>).ctor,
+    ).toBe(Bar);
+    expect(
+      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>)
+        .staticArguments.length,
     ).toBe(2);
-    expect((serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar>).staticArguments[0]).toBe(
-      100,
-    );
-    expect((serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar>).staticArguments[1]).toBe(
-      'Hello',
-    );
     expect(
-      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar>).supportsDelayedInstantiation,
+      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>)
+        .staticArguments[0],
+    ).toBe(100);
+    expect(
+      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>)
+        .staticArguments[1],
+    ).toBe('Hello');
+    expect(
+      (serviceRegistry.registry[1]![1] as SyncDescriptor<typeof Bar, [number, string]>)
+        .supportsDelayedInstantiation,
     ).toBe(true);
 
     expect(serviceRegistry.registry[2]![0]).toBe(ITest);

@@ -1,0 +1,4 @@
+{
+  "extends": "@batonai/tsconfig/react.json",
+  "include": ["src/renderer"]
+}

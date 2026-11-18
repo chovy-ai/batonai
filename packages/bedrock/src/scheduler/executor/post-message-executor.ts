@@ -2,6 +2,14 @@ import { getCurrentTime } from '../core/utils';
 import { AbstractExecutor } from './abstract-executor';
 import type { IExecutedCallback } from './executor.interface';
 
+// Both browser and Node MessageChannel expose this runtime surface.
+declare const MessageChannel: {
+  new (): {
+    port1: { onmessage: (() => void) | null };
+    port2: { postMessage(value: unknown): void };
+  };
+};
+
 export class PostMessageExecutor extends AbstractExecutor {
   private _scheduledCallback?: IExecutedCallback;
   private _isMessageLoopRunning: boolean = false;

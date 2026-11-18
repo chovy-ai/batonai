@@ -27,8 +27,10 @@ type Fresh<Own extends string, Name extends string> = Name extends Own
 /** Register in dependency order; retain each call's returned type. */
 export class ServiceRegistry<Have extends string = 'instantiation', Own extends string = never> {
   declare readonly availableServices: Have;
-  protected readonly _registry: [ServiceIdentifier<any>, SyncDescriptor<any> | BrandedService][] =
-    [];
+  protected readonly _registry: [
+    ServiceIdentifier<any>,
+    SyncDescriptor<any, any> | BrandedService,
+  ][] = [];
   protected readonly _serviceOwnership = new ServiceOwnershipCollection();
   private readonly _ids = new Set<string>();
   constructor(_config: { checkDuplicate?: boolean } = {}) {}
@@ -37,23 +39,38 @@ export class ServiceRegistry<Have extends string = 'instantiation', Own extends 
   }
   register<T extends BrandedService, const Name extends string, C extends AnyConstructor>(
     id: ServiceIdentifier<T, Name> & Fresh<Own, Name>,
-    ctor: C & (new (...args: any[]) => NoInfer<T>) & Ready<Have, C>,
+    ctor: C &
+      (new (
+        ...args: any[]
+      ) => NoInfer<T>) &
+      Ready<Have, C> &
+      (ConstructorArguments<C> extends []
+        ? unknown
+        : { readonly 需要静态参数: ConstructorArguments<C> }),
     delayed?: boolean | InstantiationType,
   ): ServiceRegistry<Have | Name, Own | Name>;
-  register<T extends BrandedService, const Name extends string, C extends AnyConstructor>(
+  register<
+    T extends BrandedService,
+    const Name extends string,
+    C extends AnyConstructor,
+    S extends any[],
+  >(
     id: ServiceIdentifier<T, Name> & Fresh<Own, Name>,
-    descriptor: SyncDescriptor<C, any> &
+    descriptor: SyncDescriptor<C, S> &
+      (S extends ConstructorArguments<C> ? unknown : { readonly 静态参数不完整: S }) &
       Ready<Have, C> &
       (InstanceType<C> extends NoInfer<T> ? unknown : { readonly 实现与服务不匹配: T }),
   ): ServiceRegistry<Have | Name, Own | Name>;
   register(
     id: ServiceIdentifier<any>,
-    value: AnyConstructor | SyncDescriptor<any>,
+    value: AnyConstructor | SyncDescriptor<any, any>,
     delayed = false,
   ): any {
     this.add(
       id,
-      value instanceof SyncDescriptor ? value : new SyncDescriptor(value, [], Boolean(delayed)),
+      value instanceof SyncDescriptor
+        ? value
+        : new SyncDescriptor(value, [] as any, Boolean(delayed)),
     );
     return this;
   }
@@ -63,7 +80,7 @@ export class ServiceRegistry<Have extends string = 'instantiation', Own extends 
     args: ConstructorArguments<C>,
     delayed = false,
   ): ServiceRegistry<Have | Name, Own | Name> {
-    this.add(id, new SyncDescriptor(ctor, args, delayed));
+    this.add(id, new SyncDescriptor(ctor, args as any, delayed));
     return this as ServiceRegistry<Have | Name, Own | Name>;
   }
   registerInstance<T extends BrandedService, const Name extends string>(
@@ -75,7 +92,7 @@ export class ServiceRegistry<Have extends string = 'instantiation', Own extends 
     this._serviceOwnership.set(id, options?.ownership ?? ServiceOwnership.Owned);
     return this as ServiceRegistry<Have | Name, Own | Name>;
   }
-  private add(id: ServiceIdentifier<any>, value: SyncDescriptor<any> | BrandedService) {
+  private add(id: ServiceIdentifier<any>, value: SyncDescriptor<any, any> | BrandedService) {
     if (this._ids.has(id.name)) throw new Error(`service: ${id} duplicate register.`);
     this._ids.add(id.name);
     this._registry.push([id, value]);
@@ -90,6 +107,7 @@ export function defineModule<Required extends string, Provided extends string, O
 ) {
   return <Have extends string, Own extends string>(
     registry: ServiceRegistry<Have, Own> &
+      ([Extract<O, Own>] extends [never] ? unknown : { readonly 重复注册模块: Extract<O, Own> }) &
       ([Exclude<Required, Have>] extends [never]
         ? unknown
         : { readonly 缺少模块依赖: Exclude<Required, Have> }),

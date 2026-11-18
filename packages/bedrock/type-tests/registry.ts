@@ -94,3 +94,15 @@ const withArgs = new ServiceRegistry()
 // @ts-expect-error registerWithArgs validates static arguments.
 new ServiceRegistry().register(ILog, Logger).registerWithArgs(IClock, NamedTimer, [1]);
 void withArgs;
+// @ts-expect-error Singleton registration needs its non-service static arguments.
+new ServiceRegistry().register(ILog, Logger).register(IClock, NamedTimer);
+// @ts-expect-error A descriptor's static arguments must match the constructor.
+new SyncDescriptor(NamedTimer, [42]);
+const partial = new SyncDescriptor(NamedTimer);
+root.createInstance(partial, 'named');
+// @ts-expect-error A partial descriptor still needs the correct remaining arguments.
+root.createInstance(partial, 42);
+// @ts-expect-error Incomplete descriptors cannot be registered as singletons.
+new ServiceRegistry().register(ILog, Logger).register(IClock, partial);
+// @ts-expect-error Calling a registration module twice duplicates its provided services.
+moduleRegistration(moduleRegistration(new ServiceRegistry().register(ILog, Logger)));

@@ -35,7 +35,7 @@ export class ServiceCollection {
 
   set<T>(
     id: ServiceIdentifier<T>,
-    instanceOrDescriptor: T | SyncDescriptor<new (...args: any[]) => T>,
+    instanceOrDescriptor: T | SyncDescriptor<new (...args: any[]) => T, any>,
   ) {
     this._entries.set(id, instanceOrDescriptor);
   }
@@ -44,7 +44,7 @@ export class ServiceCollection {
     return this._entries.has(id);
   }
 
-  get<T>(id: ServiceIdentifier<T>): T | SyncDescriptor<new (...args: any[]) => T> {
+  get<T>(id: ServiceIdentifier<T>): T | SyncDescriptor<new (...args: any[]) => T, any> {
     return this._entries.get(id);
   }
 }

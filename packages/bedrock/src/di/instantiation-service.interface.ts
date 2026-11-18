@@ -5,7 +5,7 @@ import type {
   ValidateConstructor,
 } from './base';
 import { createServiceId } from './base';
-import type { SyncDescriptor0 } from './descriptor';
+import type { RemainingArguments, SyncDescriptor, SyncDescriptor0 } from './descriptor';
 import type { ServiceCollection } from './service-collection';
 import type { ServiceRegistry } from './service-registry';
 
@@ -22,6 +22,10 @@ export interface IInstantiationService<Have extends string = any> {
    * Synchronously creates an instance that is denoted by the descriptor
    */
   createInstance: {
+    <C extends new (...args: any[]) => any, S extends any[]>(
+      descriptor: SyncDescriptor<C, S>,
+      ...args: RemainingArguments<C, S>
+    ): InstanceType<C>;
     <T>(descriptor: SyncDescriptor0<T>): T;
     <Ctor extends new (...args: any[]) => any, R extends InstanceType<Ctor>>(
       ctor: Ctor & ValidateConstructor<Ctor>,
