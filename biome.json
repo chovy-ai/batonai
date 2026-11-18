@@ -8,7 +8,8 @@
       "!packages/proto/src",
       "!**/node_modules",
       "!.tools",
-      "!**/.turbo"
+      "!**/.turbo",
+      "!scripts/arch/fixtures"
     ]
   },
   "formatter": {
@@ -34,5 +35,130 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "plugins": [
+    {
+      "path": "./biome-plugins/service-usage.grit",
+      "includes": [
+        "**/apps/**",
+        "**/packages/core/**",
+        "**/packages/ui/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/disposal.grit",
+      "includes": ["**/impl/*-service.ts", "**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/model-shape.grit",
+      "includes": ["**/impl/*-model.ts"]
+    },
+    {
+      "path": "./biome-plugins/model-contract.grit",
+      "includes": ["**/*.interface.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/model-location.grit",
+      "includes": ["**/apps/**", "**/packages/core/**", "**/packages/ui/**", "!**/impl/**"]
+    },
+    {
+      "path": "./biome-plugins/service-shape.grit",
+      "includes": ["**/impl/*-service.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/manager-shape.grit",
+      "includes": ["**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    }
+  ],
+  "overrides": [
+    {
+      "includes": [
+        "**/apps/**/*.ts",
+        "**/apps/**/*.tsx",
+        "**/packages/core/**/*.ts",
+        "**/packages/ui/**/*.ts",
+        "**/packages/ui/**/*.tsx",
+        "!**/env.d.ts",
+        "!**/*.config.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": {
+              "level": "error",
+              "options": {
+                "filenameCases": ["kebab-case"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/apps/**",
+        "**/packages/**",
+        "!**/apps/desktop/src/renderer/**/*.tsx",
+        "!**/packages/ui/**/*.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx-react-lite": "[TS-MOBX-01] Keep MobX in core implementations and renderer code."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/apps/desktop/src/main/**",
+        "**/apps/desktop/src/preload/**",
+        "**/packages/bedrock/**",
+        "**/packages/proto/**",
+        "**/*.interface.ts",
+        "**/packages/ui/**/*.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx": "[TS-MOBX-01] Keep MobX in core implementations and renderer code.",
+                  "mobx-react-lite": "[TS-MOBX-01] Keep MobX in core implementations and renderer code."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/packages/ui/**/*.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx": "[TS-MOBX-01] Keep MobX state in core implementations and renderer code."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

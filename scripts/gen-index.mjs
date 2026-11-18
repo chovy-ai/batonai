@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { domainFiles, serviceInventory } from './arch/typescript-files.mjs';
 
 function contracts(dir) {
   if (!existsSync(dir)) return [];
@@ -25,32 +26,11 @@ for (const module of ['daemon', 'server']) {
     rows.push(`| ${module}/${match[1]} | ${file} | ${dir}/${match[1]}impl/ | ${match[2]} |`);
   }
 }
-function typescriptContracts(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = `${dir}/${entry.name}`;
-    if (entry.isDirectory())
-      return ['node_modules', 'out', 'release'].includes(entry.name)
-        ? []
-        : typescriptContracts(path);
-    return path.endsWith('.interface.ts') ? [path] : [];
-  });
-}
-for (const contract of [
-  ...typescriptContracts('packages/core/src'),
-  ...typescriptContracts('apps/desktop/src/main'),
-]) {
-  const text = readFileSync(contract, 'utf8');
-  const name = text.match(/export interface (I\w+) extends BrandedService/)[1];
-  const description =
-    text.match(/\/\*\* ([^*]+) \*\/\s*export interface I\w+ extends BrandedService/)?.[1] ?? name;
-  const implementation = contract.replace('.interface.ts', '.ts');
-  const target = existsSync(implementation)
-    ? implementation
-    : contract.includes('core/')
-      ? 'apps/desktop/src/preload/index.ts'
-      : 'apps/desktop/src/main/services.ts';
-  rows.push(`| ${name} | ${contract} | ${target} | ${description} |`);
+const { contracts: services, implementations } = serviceInventory(domainFiles());
+for (const { file, name, description } of services) {
+  const target = implementations.find((implementation) => implementation.name === name)?.file;
+  if (!target) throw new Error(`Missing implementation for ${name}`);
+  rows.push(`| ${name} | ${file} | ${target} | ${description ?? name} |`);
 }
 const file = 'AGENTS.md';
 const start = '<!-- module-index:start -->';

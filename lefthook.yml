@@ -1,0 +1,8 @@
+pre-commit:
+  commands:
+    typescript:
+      glob: "*.{ts,tsx,json,grit,mjs}"
+      run: pnpm lint
+    go:
+      glob: "*.go"
+      run: make lint

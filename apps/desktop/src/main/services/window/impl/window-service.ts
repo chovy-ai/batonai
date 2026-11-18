@@ -1,0 +1,70 @@
+import { Disposable } from '@batonai/bedrock/dispose';
+import { BrowserWindow, shell } from 'electron';
+import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
+import type { IWindowService } from '../window.interface';
+
+export class WindowService extends Disposable implements IWindowService {
+  static readonly deps = [IDesktopEnvironmentService] as const;
+  declare readonly _serviceBrand: undefined;
+  private window?: BrowserWindow;
+  private loaded = false;
+  private pendingDestination?: string;
+  private quitting = false;
+  constructor(private readonly environment: IDesktopEnvironmentService) {
+    super();
+  }
+  async create(): Promise<void> {
+    const window = new BrowserWindow({
+      width: 960,
+      height: 680,
+      show: false,
+      title: 'BatonAI',
+      webPreferences: {
+        preload: this.environment.preloadPath,
+        contextIsolation: true,
+        sandbox: true,
+        nodeIntegration: false,
+        webSecurity: true,
+      },
+    });
+    this.window = window;
+    window.on('close', (event) => {
+      if (this.quitting) return;
+      event.preventDefault();
+      window.hide();
+    });
+    window.webContents.on('will-navigate', (event) => {
+      event.preventDefault();
+    });
+    window.webContents.setWindowOpenHandler(({ url }) => {
+      if (/^https?:\/\//.test(url)) void shell.openExternal(url);
+      return { action: 'deny' };
+    });
+    await window.loadURL(this.environment.rendererUrl);
+    this.loaded = true;
+    window.show();
+    if (this.pendingDestination) {
+      this.openDestination(this.pendingDestination);
+      this.pendingDestination = undefined;
+    }
+  }
+  focus(): void {
+    if (this.window?.isMinimized()) this.window.restore();
+    this.window?.show();
+    this.window?.focus();
+  }
+  openDestination(destination: string): void {
+    if (!this.loaded || !this.window) {
+      this.pendingDestination = destination;
+      return;
+    }
+    this.focus();
+    this.window.webContents.send('native:navigate', destination);
+  }
+  destroy(): void {
+    this.quitting = true;
+    this.window?.destroy();
+    this.window = undefined;
+    this.loaded = false;
+  }
+}

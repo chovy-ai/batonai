@@ -13,8 +13,8 @@
 - bedrock 已按本方案迁移为 `static deps` 与类型化注册表，保留原有基础模块和测试。
 - Electron 开发模式、生产 `app://` 页面与 DMG 内的应用均已实测接通 daemon。
 - 第一版范围仍以第 11 节为准，尚未实现业务智能体系统。
-- **渲染进程与 daemon 的通信方案已于 2026-11-18 修订**（第 4、5 节）：改为 HTTPS（长期证书 + 指纹锁定）、Connect 负责获取数据、WebSocket 负责流式内容和推送。**现有代码仍是修订前的实现**（明文 HTTP + Bearer token，只有 Connect），迁移任务见第 10 节阶段 7。
-- **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。**现有代码仍是修订前的结构**，迁移任务见第 10 节阶段 8。
+- **渲染进程与 daemon 的通信**使用 HTTPS（长期证书和指纹锁定）、Connect 和 WebSocket，见第 4、5 节。
+- **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见第 10 节阶段 8。
 - **第三方检查规则已于 2026-11-18 确定**（7.9）：参考 Uber / Google 的 Go 规范和 typescript-eslint 的严格规则集，挑选对 AI 友好的规则；TS 只用 Biome；Go 要求包装别的包返回的错误、测试强制并行。**现有配置还没有改**，落地任务见第 10 节阶段 9。
 
 ## 1. 技术选型
@@ -36,18 +36,18 @@
 
 ### 1.1 版本清单（2026-11-18 时的最新稳定版）
 
-| 类别                | 包                                                                                                                      | 版本                              |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| 桌面端              | electron / electron-vite / vite / electron-builder                                                                      | 45.3.3 / 6.0.0 / 8.3.8 / 26.18.0  |
-| React               | react / react-dom / @vitejs/plugin-react                                                                                | 19.3.1 / 19.3.1 / 6.3.0           |
-| 工具                | turbo / typescript / @biomejs/biome / vitest                                                                            | 2.11.11 / 7.0.2 / 2.6.8 / 5.1.0   |
-| 接口（TS）          | @connectrpc/connect、connect-web / @bufbuild/protobuf、protoc-gen-es / @bufbuild/buf                                    | 2.3.0 / 2.17.0 / 1.75.0           |
-| 接口（Go）          | connectrpc.com/connect / google.golang.org/protobuf / connectrpc.com/cors                                               | v1.21.1 / v1.36.12 / v0.1.0       |
-| Go 工具             | github.com/goforj/wire / go.uber.org/mock（mockgen）/ golangci-lint                                                     | v1.3.1 / v0.6.0 / v2.15.0         |
-| WebSocket（Go）     | github.com/gorilla/websocket（Go 生态星数最高的 WebSocket 库，24.9k★）                                                  | v1.5.3                            |
-| WebSocket（主进程） | ws（Node 生态最常用的 WebSocket 库，22.8k★；Electron 45.3.3 内置 Node 24.22.3，自带的 WebSocket 不方便自定义 TLS 校验） | 8.23.0                            |
-| 状态管理与钩子      | mobx / mobx-react-lite / lefthook                                                                                       | 阶段 8 实施时锁定当时的最新稳定版 |
-| 运行环境            | Go / Node / pnpm                                                                                                        | 1.27.4 / ≥ 22.12（本机 24）/ 10   |
+| 类别                | 包                                                                                                                      | 版本                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 桌面端              | electron / electron-vite / vite / electron-builder                                                                      | 45.3.3 / 6.0.0 / 8.3.8 / 26.18.0 |
+| React               | react / react-dom / @vitejs/plugin-react                                                                                | 19.3.1 / 19.3.1 / 6.3.0          |
+| 工具                | turbo / typescript / @biomejs/biome / vitest                                                                            | 2.11.11 / 7.0.2 / 2.6.8 / 5.1.0  |
+| 接口（TS）          | @connectrpc/connect、connect-web / @bufbuild/protobuf、protoc-gen-es / @bufbuild/buf                                    | 2.3.0 / 2.17.0 / 1.75.0          |
+| 接口（Go）          | connectrpc.com/connect / google.golang.org/protobuf / connectrpc.com/cors                                               | v1.21.1 / v1.36.12 / v0.1.0      |
+| Go 工具             | github.com/goforj/wire / go.uber.org/mock（mockgen）/ golangci-lint                                                     | v1.3.1 / v0.6.0 / v2.15.0        |
+| WebSocket（Go）     | github.com/gorilla/websocket（Go 生态星数最高的 WebSocket 库，24.9k★）                                                  | v1.5.3                           |
+| WebSocket（主进程） | ws（Node 生态最常用的 WebSocket 库，22.8k★；Electron 45.3.3 内置 Node 24.22.3，自带的 WebSocket 不方便自定义 TLS 校验） | 8.23.0                           |
+| 状态管理与钩子      | mobx / mobx-react-lite / lefthook                                                                                       | 6.16.1 / 4.1.1 / 2.2.2           |
+| 运行环境            | Go / Node / pnpm                                                                                                        | 1.27.4 / ≥ 22.12（本机 24）/ 10  |
 
 **说明**
 
@@ -707,11 +707,11 @@ export class DaemonStreamModel implements IDaemonStreamModel {
    pnpm new:service <core|main|renderer> <模块名> [--model] [--manager a,b] [--dry-run]
    ```
 
-   - 生成契约（含 `IXxxModel`）、`index.ts`（仅 core）、`impl/` 下的 service、model、manager 和测试骨架。
+   - 生成契约、core 的 `index.ts`、`impl/` 下的 service 和测试骨架。`--manager` 可用于各层，`--model` 用于 core 和 renderer。
    - 在 `register.ts` / `services.ts` 的标记注释（`// new:service:register`、`// new:service:ids`）处插入注册语句和组装测试的服务列表，然后执行 `make gen-index` 和 Biome 格式化。
    - 契约的注释里写入占位符 `TODO(new:service)`，lint 要求必须替换成真实说明（输入输出、错误、并发、副作用）。
    - 模块名不是中划线或目录已存在时直接报错退出。
-   - 脚手架本身有测试：在临时目录生成一个带 model 和 manager 的模块，必须通过全部检查。
+   - `pnpm test:scaffold` 在临时目录生成 core、main、renderer 服务，填好契约说明后执行 lint、类型检查和测试。
 4. **模块索引自动生成**：`gen-index` 改为在各 `impl/*-service.ts` 里查找 `implements IXxxService` 来确定实现路径，去掉现在给 preload 和 `services.ts` 写死的例外；`--check` 发现索引过期时 lint 失败。
 
 不加子目录 AGENTS.md，也不加只对某一个 AI 工具生效的 skill 或 hook。规则只维护一份，脚手架和 lint 对所有 AI 工具都有效。
@@ -851,7 +851,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 | 命名             | `useNamingConvention`                                                                | 与 7.6 对齐；bedrock、proto 豁免（同 7.8）                                               |
 | 类型推断（nursery） | `noFloatingPromises`、`noMisusedPromises`、`useExhaustiveSwitchCases`、`useExplicitType` | 依赖 Biome 自己的类型推断，有漏报；`useExplicitType` 尽量只约束导出的 API，范围在 V8.5 确定 |
 
-- `pnpm lint` 里的 `biome check` 加上 `--max-diagnostics=none --error-on-warnings`。后者兜底：推荐集里默认是 warning 的规则也会让检查失败。
+- `pnpm lint` 里的 `biome check` 把现在的 `--diagnostic-level=error` 换成 `--max-diagnostics=none --error-on-warnings`。`--diagnostic-level=error` 会把 warning 直接隐藏，推荐集里默认是 warning 的规则因此不会让检查失败；`--error-on-warnings` 让它们照常显示并导致失败。
 - nursery 规则可能在 Biome 升级时改名、改行为或移出 nursery。版本已锁定为 2.6.8，升级 Biome 时要检查这几条。
 - **升级条件**：一旦出现 Promise 相关规则漏掉的真实 bug，就引入 oxlint 的类型检查模式，只跑需要类型信息的规则（floating / misused promise、await-thenable、no-unsafe-* 等），引入前先验证它对 TS 7 的支持。不考虑 typescript-eslint：它依赖 TS 的 JS API，和 TS 7 能否兼容存疑，而且慢。
 
@@ -887,21 +887,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
    2. 读契约文件，了解能力，大多数情况到这一步就够了；
    3. 需要修改或调试实现时，才进入实现目录；
    4. 想看全局怎么组装：`cmd/*/wire_gen.go`（TS 看各进程的 `services.ts` 和各包的 `register.ts`）。
-4. TS 服务约定（7.6–7.8 的精简版，阶段 8 中随对应检查一起写入）：
-
-```markdown
-## TS 服务约定（违规由 pnpm lint 拦截，报错里有规则编号和修复方法，详见 docs/architecture.md 7.6–7.8）
-
-- 新增服务先运行 `pnpm new:service <core|main|renderer> <模块名> [--model] [--manager a,b]`，再填实现；照 packages/core/src/daemon-stream 写。
-- 服务都是 class：`XxxService extends Disposable implements IXxxService`；不用对象字面量（测试的假实现除外）；子对象用 `_register` 释放。
-- 模块顶层只放 `<模块>.interface.ts` 和 `index.ts`；service、model、manager 都放 `impl/`。
-- manager 用 `createInstance` 在服务构造函数里创建并 `_register`，不注册到容器。
-- model：契约写只读的 `IXxxModel`，`impl/` 里的 class 只有字段和 getter，用 `makeAutoObservable`；只在本模块的 `runInAction` 里修改。
-- 状态放 model，不写 `onXxxChanged` 事件；读 model 的组件用 `observer` 包住。
-- MobX 只用在渲染进程和 `packages/core`。
-- 文件名用中划线，只允许 `.interface.ts`、`.test.ts` 两种后缀。
-- 不要用 `git commit --no-verify` 跳过提交前检查。
-```
+4. TS 服务约定及参考实现见 [AGENTS.md](../AGENTS.md) 和第 7.6–7.8 节。
 
 5. 模块索引表：
 
@@ -1070,7 +1056,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 
 - 格式化：缩进 2 个空格，行宽 100，单引号，总是加分号，尾随逗号全部加上（和 bedrock 现有的风格一致）。
 - 代码检查：开启推荐规则；模块边界由 7.5 中已验证的架构脚本检查。
-- 2026-11-18 修订后新增（见 7.8）：`plugins` 引入 `biome-plugins/*.grit`，每个插件用 `includes` 限定路径并排除 `**/*.test.ts(x)`；`useFilenamingConvention` 设为 kebab-case；`overrides` 按路径配置 `noRestrictedImports`，限制 MobX 的使用范围。豁免目录（bedrock、proto）不启用这些规则。
+- 2026-11-18 修订后新增（见 7.8）：`plugins` 引入 `biome-plugins/*.grit`，每个插件用 `includes` 限定路径，服务用法检查允许测试替身；`useFilenamingConvention` 设为 kebab-case；`overrides` 按路径配置 `noRestrictedImports`，限制 MobX 的使用范围。豁免目录（bedrock、proto）不启用这些规则。
 - 排除：`packages/proto/src/`（生成的代码）、`out/`、`release/`。
 - 2026-11-18 确定在推荐集之外加开的规则和 `biome check` 的参数，见 7.9，落地见阶段 9。
 - 不需要开启参数装饰器相关的开关，因为 bedrock 已经改成 `static deps`。
@@ -1105,7 +1091,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 - `IDesktopBridgeService` 提供 `getDaemonConfig(): Promise<DaemonConfig>` 和 `onNativeNavigation(listener): () => void`。后者只传递系统通知点击提供的内部目的地，渲染进程通过窗口内的 hash 处理导航。
 - 2026-11-18 修订：preload 只暴露普通函数对象 `DesktopBridgeApi`（`contextBridge` 会丢掉 class 的原型）；渲染进程的 `DesktopBridgeService` 包装它，见 7.6。
 
-**渲染进程的服务**（`packages/core`；名字为 2026-11-18 修订后的目标，阶段 8 完成前代码里仍是 `IDaemonClient`、`IDaemonStream`、`IDesktopBridge`）
+**渲染进程的服务**（`packages/core` 与桌面渲染进程）
 
 | 服务                    | 职责                                                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -1267,19 +1253,19 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 
 ### 阶段 8：TS 服务约定改造（2026-11-18 新增）
 
-本阶段把现有 TS 代码迁移到 7.6–7.8 的约定。**每一步单独一个 `codex/` 分支和 PR，规则和满足它的代码在同一步里一起上**，避免 lint 长时间处于失败状态。每一步都要跑 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`，并同步更新 AGENTS.md 的规则和模块索引。
+本阶段把现有 TS 代码迁移到 7.6–7.8 的约定。8.1 记录设计，8.2–8.7 在同一 worktree 中实施，规则和对应代码一起更新。验证命令见下方「检查」。
 
-**先做验证 V7**（在仓库外的临时目录写一次性原型，不通过就回来讨论）：
+**验证 V7**
 
 | 编号 | 验证内容                                                                                                                    | 通过标准 / 状态                                                                                                |
 | ---- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | V7.1 | Biome 2.6.8 的 GritQL 插件能否按路径生效，能否识别对象字面量服务、缺少 `implements` 的类                                    | **已初步通过**（2026-11-18）：`includes` 能限定路径并排除测试文件；两条示例规则只对违规写法报错                |
 | V7.2 | `useFilenamingConvention` 的 `match` 能否表达“只允许 `.interface`、`.test` 后缀”                                            | **不通过**（2026-11-18）：几种写法都会误报“扩展名不是 kebab-case”。改为 Biome 只查大小写、架构脚本查后缀白名单 |
-| V7.3 | GritQL 能否表达：区分 getter 与普通方法、`dispose()` 里是否调用 `super.dispose()`、`createInstance` 是否被 `_register` 包住 | 每条规则的 `bad` / `good` 样例结果正确；表达不了的改由架构脚本检查                                             |
-| V7.4 | 在 `useDefineForClassFields: false`、TS 7 下，`makeAutoObservable` 把字段变成 observable、getter 变成 computed              | `isObservableProp`、`isComputedProp` 返回 true；`enforceActions: 'always'` 下在 action 之外修改会出现警告      |
-| V7.5 | vitest setup 能把 `[MobX]` 警告变成测试失败                                                                                 | 故意在 action 之外修改 model 的样例测试失败                                                                    |
-| V7.6 | lefthook 在 pnpm 10 下通过根 `prepare` 脚本安装                                                                             | 全新克隆后 `pnpm install`，提交一个违规文件会被拒绝                                                            |
-| V7.7 | 加上全部插件后的 lint 耗时                                                                                                  | 记录 `pnpm lint` 耗时，作为 pre-commit 是否需要只检查暂存文件的依据                                            |
+| V7.3 | GritQL 能否表达：区分 getter 与普通方法、`dispose()` 里是否调用 `super.dispose()`、`createInstance` 是否被 `_register` 包住 | 固定 `bad` / `good` 样例通过，三项均由 GritQL 检查                                                             |
+| V7.4 | 在 `useDefineForClassFields: false`、TS 7 下，`makeAutoObservable` 把字段变成 observable、getter 变成 computed              | `daemon-stream-service.test.ts` 验证字段为 observable、getter 为 computed                                      |
+| V7.5 | vitest setup 能把 `[MobX]` 警告变成测试失败                                                                                 | `pnpm test:scaffold` 验证故意在 action 外修改 model 的样例测试失败                                             |
+| V7.6 | lefthook 在 pnpm 10 下通过根 `prepare` 脚本安装                                                                             | 临时 Git 仓库中由 `pnpm install` 安装 hook，三个违规提交均被拒绝                                               |
+| V7.7 | 加上全部插件后的 lint 耗时                                                                                                  | 本机 `pnpm lint` 约 1 秒，hook 按暂存文件类型触发全量检查                                                      |
 
 **步骤**
 
@@ -1295,7 +1281,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 
 **现有服务改造清单**
 
-共 12 个服务（`packages/core` 3 个，主进程 9 个），另新增 1 个。下表的路径省略公共前缀：core 为 `packages/core/src/`，主进程为 `apps/desktop/src/main/services/`，渲染进程为 `apps/desktop/src/renderer/services/`。所有服务都改为 `extends Disposable`；“释放”一列说明是否需要重写 `dispose()`（重写时必须调用 `super.dispose()`）。现有测试随被测文件移进 `impl/` 并按新文件名改名，测试里的对象字面量假实现保留。
+共 12 个服务（`packages/core` 3 个，主进程 9 个），另新增 1 个。下表的路径省略公共前缀：core 为 `packages/core/src/`，主进程为 `apps/desktop/src/main/services/`，渲染进程为 `apps/desktop/src/renderer/`。所有服务都改为 `extends Disposable`；“释放”一列说明是否需要重写 `dispose()`（重写时必须调用 `super.dispose()`）。现有测试随被测文件移进 `impl/` 并按新文件名改名，测试里的对象字面量假实现保留。
 
 _packages/core_
 
@@ -1334,14 +1320,14 @@ _其他随之修改的文件_
 **检查**
 
 - `scripts/arch/fixtures/` 里每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
-- 在仓库里故意写一个对象字面量服务、一个 `foo.service.ts` 文件、一个在主进程引入 `mobx` 的文件，`git commit` 都被 pre-commit 拒绝，报错里有规则编号和修复方法。
+- 隔离 Git 仓库中，pre-commit 拒绝了对象字面量服务、违规文件后缀以及主进程引入 MobX，分别报告 `TS-SVC-01`、`TS-NAME-01`、`TS-MOBX-01`。
 - `pnpm new:service core demo --model --manager a` 生成的模块不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`（契约注释的 `TODO(new:service)` 除外，它必须报 TS-DOC-01）。
-- `pnpm dev` 的界面行为与改造前一致：显示 daemon 信息，断开后显示重连中，重连后自动刷新。
-- 原有的第一版验收标准和阶段 7 的检查仍然全部通过。
+- `pnpm --filter @batonai/desktop build` 通过。测试覆盖连接状态、重连续传、信息刷新和资源释放。Electron 窗口和 DMG 交互仍需人工验收。
+- `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
 
 ### 阶段 9：第三方检查规则（2026-11-18 新增）
 
-本阶段把 7.9 的配置落地。它和阶段 8 互不依赖；建议在 8.3 之前做，这样后面改造的代码直接按新规则写。配置修改和现有违规的修复放在**同一个 `codex/` 分支和 PR** 里，保证 lint 不会处于失败状态。lefthook 如果在 8.2 还没接入，就由本阶段接入，方式同 7.8。
+本阶段把 7.9 的配置落地，在阶段 8 完成后的代码上进行。配置修改和现有违规的修复放在**同一个 `codex/` 分支和 PR** 里，保证 lint 不会处于失败状态。lefthook 已在阶段 8 接入，本阶段不需要改动。
 
 **先做验证 V8**（不通过就回来讨论）：
 
@@ -1361,7 +1347,7 @@ _其他随之修改的文件_
 | 9.1  | 本文档修订（7.9、本阶段）                                                                                                                                     |
 | 9.2  | Go：按 7.9 改 `.golangci.yml`；先 `make fmt` 自动修复，再手工修复剩余违规；现有测试改为并行                                                                 |
 | 9.3  | TS：按 7.9 改 `biome.json` 和 `pnpm lint` 的参数；先 `pnpm format`，再手工修复剩余违规                                                                        |
-| 9.4  | 架构脚本增加 LINT-01（抑制写法），补 `bad` / `good` 样例；接入 lefthook（如 8.2 未做）                                                                        |
+| 9.4  | `scripts/arch/` 增加 LINT-01（抑制写法），在 `scripts/arch/fixtures/LINT-01/` 补 `bad` / `good` 样例                                                                        |
 | 9.5  | AGENTS.md 增加 7.9 列出的几条；同步 9.2、9.5 节对 `.golangci.yml` 和 `biome.json` 的说明                                                                      |
 
 **检查**
@@ -1399,7 +1385,7 @@ _其他随之修改的文件_
 - V6.7：Electron 内置 Node 使用 BoringSSL，单独传 `ca: certPem` 时，`CA:FALSE` 的自签服务端证书在 `checkServerIdentity` 之前以 `UNABLE_TO_VERIFY_LEAF_SIGNATURE` 被拒绝。原型加 `allowPartialTrustChain: true` 后，仍开启 TLS 校验且只信任握手提供的证书，能连接并通过指纹检查。替换证书的服务端收到 0 个 HTTP 请求，Bearer token 未发出。
 - V6.8：当前开发版和临时 ad-hoc 签名副本在隐藏窗口后均收到 `UNErrorDomain` 错误 1（系统未授权通知），未验证通知展示和点击恢复。Electron 42 起 macOS 通知改用 `UNNotification`，需要满足应用签名和系统授权条件。第一版打包目前配置 `identity: null`。[Electron 变更记录](https://www.electronjs.org/docs/latest/breaking-changes#behavior-changed-macos-notifications-now-use-unnotification-api) [Apple 通知错误说明](https://developer.apple.com/documentation/usernotifications/unerror/code/notificationsnotallowed)
 
-阶段 8 的 V7.1–V7.2 已在仓库外的临时目录用 Biome 2.6.8 初步验证（2026-11-18），结论见阶段 8 的验证表；其余 V7 项在阶段 8 开始前完成。
+阶段 8 的校验结果见阶段 8 验证表。
 
 阶段 7 实际应用验证也已通过。使用 `pnpm dev:daemon` 和 `pnpm dev:attach` 收到渲染 WebSocket 心跳。重启 daemon 时证书复用，同一个窗口从断开状态自动连接到新 PID，退出 Electron 后独立 daemon 仍在运行。macOS arm64 打包版使用包内 daemon，忽略 attach 环境变量，渲染页 `app://batonai` 的 Connect 请求走 `h2`。受管模式关闭窗口后 daemon 继续运行，应用激活时窗口恢复，明确退出后 daemon 在 5 秒内停止。
 

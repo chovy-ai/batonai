@@ -1,0 +1,86 @@
+import { readFile } from 'node:fs/promises';
+import { request } from 'node:https';
+import { join } from 'node:path';
+import { Disposable } from '@batonai/bedrock/dispose';
+import type { DaemonConfig } from '@batonai/core';
+import {
+  type DaemonCertificate,
+  ICertificateService,
+} from '../../certificate/certificate.interface';
+import { attachedURL, connection, type ReadyDaemon } from './handshake';
+
+export class AttachManager extends Disposable {
+  static readonly deps = [ICertificateService] as const;
+
+  constructor(private readonly certificates: ICertificateService) {
+    super();
+  }
+
+  async attach(
+    url: string,
+    token: string,
+    dir: string,
+    signal: AbortSignal,
+  ): Promise<ReadyDaemon & { version: string }> {
+    const config = connection(attachedURL(url), token);
+    const certPem = await readFile(join(dir, 'cert.pem'), { encoding: 'utf8', signal });
+    const certificate = { certPem, certSha256: this.certificates.fingerprint(certPem) };
+    const version = await this.getAttachedVersion(config, certificate, signal);
+    signal.throwIfAborted();
+    return { config, certificate, version };
+  }
+
+  private getAttachedVersion(
+    config: DaemonConfig,
+    certificate: DaemonCertificate,
+    signal: AbortSignal,
+  ): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const req = request(
+        `${config.baseUrl}/batonai.daemon.v1.DaemonService/GetInfo`,
+        {
+          ...this.certificates.tlsOptions(certificate),
+          method: 'POST',
+          signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
+          headers: {
+            Authorization: `Bearer ${config.token}`,
+            'Content-Type': 'application/json',
+            'Connect-Protocol-Version': '1',
+          },
+        },
+        (response) => {
+          if (response.statusCode !== 200) {
+            response.resume();
+            reject(new Error(`Attached daemon GetInfo returned HTTP ${response.statusCode}`));
+            return;
+          }
+          response.setEncoding('utf8');
+          let body = '';
+          response.on('data', (chunk: string) => {
+            body += chunk;
+            if (body.length > 65_536)
+              req.destroy(new Error('Attached daemon response is too large'));
+          });
+          response.once('error', reject);
+          response.once('end', () => {
+            try {
+              const info: unknown = JSON.parse(body);
+              if (
+                typeof info !== 'object' ||
+                !info ||
+                !('version' in info) ||
+                typeof info.version !== 'string'
+              )
+                throw new Error('Invalid metadata from attached daemon');
+              resolve(info.version);
+            } catch (error) {
+              reject(error);
+            }
+          });
+        },
+      );
+      req.once('error', reject);
+      req.end('{}');
+    });
+  }
+}

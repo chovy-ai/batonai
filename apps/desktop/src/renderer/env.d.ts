@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
-import type { IDesktopBridge } from '@batonai/core';
+import type { DesktopBridgeApi } from '@batonai/core';
 
 declare global {
   interface Window {
-    readonly desktopBridge: IDesktopBridge;
+    readonly desktopBridge: DesktopBridgeApi;
   }
 }

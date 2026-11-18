@@ -1,0 +1,22 @@
+language js(typescript)
+
+or {
+  JsClassDeclaration(id=$name, implements_clause=$contract) where {
+    or { $name <: not r"^\w+Model$", $contract <: not r"^implements\s+I\w+Model$" },
+    register_diagnostic(span=$name, message="[TS-MDL-01] Name the class XxxModel and implement IXxxModel.")
+  },
+  JsClassDeclaration(id=$name, members=$members) where {
+    $members <: not contains JsConstructorClassMember(),
+    register_diagnostic(span=$name, message="[TS-MDL-01] Call makeAutoObservable(this) in the model constructor.")
+  },
+  JsMethodClassMember(name=$name) where {
+    register_diagnostic(span=$name, message="[TS-MDL-01] Keep model classes limited to observable fields and pure getters.")
+  },
+  JsSetterClassMember(name=$name) where {
+    register_diagnostic(span=$name, message="[TS-MDL-01] Keep model classes limited to observable fields and pure getters.")
+  },
+  JsConstructorClassMember(body=$body) where {
+    $body <: not contains `makeAutoObservable(this)`,
+    register_diagnostic(span=$body, message="[TS-MDL-01] Call makeAutoObservable(this) in the model constructor.")
+  }
+}
