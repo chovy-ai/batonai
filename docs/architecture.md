@@ -15,6 +15,7 @@
 - 第一版范围仍以第 11 节为准，尚未实现业务智能体系统。
 - **渲染进程与 daemon 的通信**使用 HTTPS（长期证书和指纹锁定）、Connect 和 WebSocket，见第 4、5 节。
 - **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见第 10 节阶段 8。
+- **第三方检查规则已于 2026-11-18 确定**（7.9）：参考 Uber / Google 的 Go 规范和 typescript-eslint 的严格规则集，挑选对 AI 友好的规则；TS 只用 Biome；Go 要求包装别的包返回的错误、测试强制并行。**现有配置还没有改**，落地任务见第 10 节阶段 9。
 
 ## 1. 技术选型
 
@@ -761,6 +762,118 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 修复：在类声明后加 implements <契约接口>。见 docs/architecture.md 7.6“服务”。
 ```
 
+### 7.9 第三方检查规则（2026-11-18 确认）
+
+7.8 的 GritQL 插件和架构脚本只检查本项目自己的约定，通用的写法交给 golangci-lint 和 Biome 自带的规则。本节记录开了哪些规则、阈值和例外。**现有配置还没有改**，落地步骤见第 10 节阶段 9。
+
+#### 参考来源
+
+| 语言 | 参考                                                                                                     | 用法                                                                         |
+| ---- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Go   | [Uber Go Style Guide](https://github.com/uber-go/guide)、[Google Go Style Guide](https://google.github.io/styleguide/go/) | 有对应检查器的条目就开检查器；检查不了但重要的写进 AGENTS.md，其余不管       |
+| Go   | maratori 的 golangci-lint “golden config”                                                                | 作为检查器清单的基础，按下面的原则删减                                       |
+| TS   | typescript-eslint 的 `strict-type-checked`、Google TypeScript Style Guide（gts）                         | Biome 规则文档标注了对应的 ESLint / typescript-eslint 规则，按清单逐条找对应 |
+
+不参考 Airbnb 规范：它以 JS 为主，并且和 ESLint 绑定。
+
+#### 原则：对 AI 友好
+
+1. **只有 error，没有 warning**。AI 基本会忽略警告；一条规则要么是 error，要么关掉。
+2. **一次报出全部问题**。去掉 Biome 默认 20 条、golangci-lint 默认每个检查器 50 条和同类 3 条的上限，避免 AI “修一批、跑一次”地反复循环。
+3. **先自动修复，再检查**。优先选带自动修复的规则；约定先跑 `make fmt` / `pnpm format`，再跑 lint。
+4. **抑制必须写明规则和原因**，不允许整文件抑制（见下方“抑制”）。
+5. **误报多的不开**。误报会让 AI 为了通过检查把代码改得别扭；复杂度阈值偏宽松也是这个原因。
+6. **能检查的不写文档**。AGENTS.md 只写 lint 做不到的几条，不贴整本规范。
+
+#### Go（`.golangci.yml`）
+
+在现有的 `standard`、`errorlint`、`revive` 之上增加：
+
+| 类别          | 检查器                                                                            | 说明                                                       |
+| ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 错误          | `errorlint`（已有）、`wrapcheck`、`nilerr`、`nilnil`、`errname`、`errchkjson`     | `wrapcheck` 见下                                           |
+| 上下文和 HTTP | `noctx`、`contextcheck`、`bodyclose`                                              |                                                            |
+| 正确性        | `exhaustive`、`forcetypeassert`、`makezero`、`durationcheck`、`recvcheck`、`gochecknoinits` |                                                  |
+| 安全          | `gosec`                                                                           | 排除项在配置里逐条写明原因                                 |
+| 本项目相关    | `sloglint`、`protogetter`                                                         | `sloglint` 禁止全局 logger，参数写法统一（选项按现有代码定） |
+| 新写法        | `modernize`、`usestdlibvars`、`perfsprint`、`usetesting`、`thelper`               | 大多可自动修复                                             |
+| 综合          | `gocritic`（只开 `diagnostic`、`performance` 两类标签）、`revive`（见下）         |                                                            |
+| 结构          | `gocognit` 20、`nestif` 5、`funlen` 80 行 / 50 条语句、`funcorder`、`godot`       | 测试文件不查 `funlen`                                      |
+| 测试          | `paralleltest`、`tparallel`                                                       | 见下                                                       |
+| 禁用写法      | `forbidigo`                                                                       | 见下                                                       |
+| 抑制          | `nolintlint`                                                                      | `require-specific`、`require-explanation`                  |
+
+输出设置：`issues.max-issues-per-linter: 0`、`issues.max-same-issues: 0`。生成代码继续按 `exclusions.generated: strict` 排除。
+
+**`revive`**：配置里列出的规则才会启用，所以要完整列出：`exported`（已有）、`package-comments`、`var-naming`、`receiver-naming`、`error-strings`、`error-naming`、`errorf`、`context-as-argument`、`context-keys-type`、`early-return`、`indent-error-flow`、`superfluous-else`、`if-return`、`unused-parameter`、`unexported-return`、`redefines-builtin-id`、`use-any`。
+
+**`wrapcheck`：别的包返回的错误必须包装**
+
+- 返回来自其他包的错误时（标准库、第三方库、本项目的契约接口方法都算），先用 `fmt.Errorf("<正在做的事>: %w", err)` 包一层。同一个包内部传递的错误不检查。
+- 包装文字写正在做的事，小写开头，不写 “failed to”、“error”（Uber 规范），例如 `fmt.Errorf("load tls cert: %w", err)`。这一条检查不了，写进 AGENTS.md。
+- `ignore-sigs` 在默认列表的基础上增加 `connect.NewError(`：RPC 层把错误转换成 Connect 错误，本身就是包装。配置了 `ignore-sigs` 会覆盖默认值，所以默认的几项（`.Errorf(`、`errors.New(`、`errors.Unwrap(`、`errors.Join(` 等）要一起写上。
+- 测试文件不查。
+
+**`paralleltest` + `tparallel`：测试强制并行**
+
+- 顶层测试和每个子测试都要调用 `t.Parallel()`（`paralleltest` 的 `ignore-missing-subtests` 保持 `false`）。
+- 按 Go 的规定不能并行的测试（用了 `t.Setenv`、`t.Chdir`）：如果 `paralleltest` 不能自动识别（V8.2），用 `//nolint:paralleltest // uses t.Setenv` 豁免。
+- 共享全局状态或固定端口的测试要改成可以并行，不能用豁免绕过。
+
+**`forbidigo`**
+
+| 禁止                                           | 范围        | 改用                                              |
+| ---------------------------------------------- | ----------- | ------------------------------------------------- |
+| `fmt.Print*`、内置 `print` / `println`、`log.*` | `cmd/` 以外 | 通过依赖注入拿到的 `*slog.Logger`                 |
+| `os.Exit`                                      | `cmd/` 以外 | 返回错误，由 `main` 决定退出码                    |
+| `context.Background()`、`context.TODO()`       | `cmd/` 以外 | 调用方传入的 `ctx`；测试用 `t.Context()`          |
+| `time.Sleep`                                   | 测试文件    | 等待 channel 或条件；需要时间推进的用 `testing/synctest` |
+
+**不开的检查器**
+
+| 检查器                                       | 原因                                                    |
+| -------------------------------------------- | ------------------------------------------------------- |
+| `ireturn`                                    | wire 的 provider 返回契约接口，与“只依赖接口”的设计冲突 |
+| `gochecknoglobals`                           | wire 的 `ProviderSet` 本身就是全局变量                  |
+| `wsl`、`varnamelen`、`exhaustruct`、`mnd`、`lll` | 误报多；行宽交给格式化工具                           |
+| `depguard`                                   | 模块边界由架构脚本检查（见 7.5）                        |
+
+#### TS（`biome.json`）
+
+**只用 Biome**，不加 oxlint 或 typescript-eslint。在 `recommended` 之外：
+
+| 类别             | 规则                                                                                 | 说明                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| 逃生口           | `noExplicitAny`、`noNonNullAssertion`、`noTsIgnore`、`useImportType`                 | 推荐集已包含，确认级别为 error                                                           |
+| 结构             | `noExcessiveCognitiveComplexity`（20）、`noParameterAssign`、`useBlockStatements`    |                                                                                          |
+| 导出和依赖       | `noDefaultExport`、`noImportCycles`                                                  | 要求默认导出的构建工具配置文件（`*.config.ts` 等）用 `overrides` 豁免                    |
+| 输出             | `noConsole`                                                                          | `scripts/` 豁免                                                                          |
+| 命名             | `useNamingConvention`                                                                | 与 7.6 对齐；bedrock、proto 豁免（同 7.8）                                               |
+| 类型推断（nursery） | `noFloatingPromises`、`noMisusedPromises`、`useExhaustiveSwitchCases`、`useExplicitType` | 依赖 Biome 自己的类型推断，有漏报；`useExplicitType` 尽量只约束导出的 API，范围在 V8.5 确定 |
+
+- `pnpm lint` 里的 `biome check` 把现在的 `--diagnostic-level=error` 换成 `--max-diagnostics=none --error-on-warnings`。`--diagnostic-level=error` 会把 warning 直接隐藏，推荐集里默认是 warning 的规则因此不会让检查失败；`--error-on-warnings` 让它们照常显示并导致失败。
+- nursery 规则可能在 Biome 升级时改名、改行为或移出 nursery。版本已锁定为 2.6.8，升级 Biome 时要检查这几条。
+- **升级条件**：一旦出现 Promise 相关规则漏掉的真实 bug，就引入 oxlint 的类型检查模式，只跑需要类型信息的规则（floating / misused promise、await-thenable、no-unsafe-* 等），引入前先验证它对 TS 7 的支持。不考虑 typescript-eslint：它依赖 TS 的 JS API，和 TS 7 能否兼容存疑，而且慢。
+
+#### 抑制
+
+| 场景  | 允许的写法                                         | 不允许                                             |
+| ----- | -------------------------------------------------- | -------------------------------------------------- |
+| Go    | `//nolint:<检查器> // <原因>`，写在出问题的那一行  | 不写检查器、不写原因、整文件抑制                   |
+| Biome | `// biome-ignore lint/<组>/<规则>: <原因>`         | `biome-ignore-all`、`biome-ignore-start` / `-end`  |
+| TS    | `// @ts-expect-error <原因>`                       | `@ts-ignore`、`@ts-nocheck`、不写原因的 `@ts-expect-error` |
+
+前两种的格式由 `nolintlint` 和 Biome 自身检查；整文件和区域抑制、`@ts-nocheck`、`@ts-expect-error` 是否写了原因，由架构脚本的 **LINT-01** 检查（报错格式同 7.8）。
+
+#### AGENTS.md 增加的内容
+
+只加 lint 做不到的几条：
+
+- 先跑 `make fmt` / `pnpm format`，再跑 lint。
+- lint 报错先看规则说明（`pnpm biome explain <规则>`，或 golangci-lint 文档中对应检查器的页面），按规则改代码；不靠加抑制、调阈值或改 lint 配置来通过检查，确实需要时先征得用户同意。
+- 抑制必须写明具体规则和原因。
+- Go 包装错误时写正在做的事，小写开头，不写 “failed to”。
+
 ## 8. 面向 AI 的代码导航
 
 ### 8.1 AGENTS.md
@@ -875,6 +988,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
   - `revive` 的 `exported` 规则：导出的标识必须有注释，保证契约包注释完整。
 - 格式化：gofumpt + goimports，本项目的 import 单独分一组（前缀 `github.com/chovy-ai/batonai`）。
 - 排除：`shared/gen/`、`wire_gen.go`、`<module>test/` 里生成的 mock。
+- 2026-11-18 确定新增一批检查器、阈值和输出设置，见 7.9，落地见阶段 9。
 
 ### 9.3 daemon 的设计
 
@@ -944,6 +1058,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 - 代码检查：开启推荐规则；模块边界由 7.5 中已验证的架构脚本检查。
 - 2026-11-18 修订后新增（见 7.8）：`plugins` 引入 `biome-plugins/*.grit`，每个插件用 `includes` 限定路径，服务用法检查允许测试替身；`useFilenamingConvention` 设为 kebab-case；`overrides` 按路径配置 `noRestrictedImports`，限制 MobX 的使用范围。豁免目录（bedrock、proto）不启用这些规则。
 - 排除：`packages/proto/src/`（生成的代码）、`out/`、`release/`。
+- 2026-11-18 确定在推荐集之外加开的规则和 `biome check` 的参数，见 7.9，落地见阶段 9。
 - 不需要开启参数装饰器相关的开关，因为 bedrock 已经改成 `static deps`。
 
 **测试**：每个包用自己的 `vitest run`，由 Turbo 统一调度。bedrock 的类型测试通过 `tsc --noEmit` 执行，包含在 `typecheck` 任务里。`packages/core` 和桌面端的 vitest 配置加 setup 文件：设置 MobX `enforceActions: 'always'`，并把 `[MobX]` 警告变成测试失败（见 7.7）。
@@ -1210,6 +1325,37 @@ _其他随之修改的文件_
 - `pnpm --filter @batonai/desktop build` 通过。测试覆盖连接状态、重连续传、信息刷新和资源释放。Electron 窗口和 DMG 交互仍需人工验收。
 - `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
 
+### 阶段 9：第三方检查规则（2026-11-18 新增）
+
+本阶段把 7.9 的配置落地，在阶段 8 完成后的代码上进行。配置修改和现有违规的修复放在**同一个 `codex/` 分支和 PR** 里，保证 lint 不会处于失败状态。lefthook 已在阶段 8 接入，本阶段不需要改动。
+
+**先做验证 V8**（不通过就回来讨论）：
+
+| 编号 | 验证内容                                                                                              | 通过标准                                                                       |
+| ---- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| V8.1 | golangci-lint v2.15.0 接受 7.9 的配置；统计现有代码在每个检查器上的违规数量                           | `golangci-lint config verify` 通过；违规数量记录到实施记录，作为工作量依据     |
+| V8.2 | `paralleltest` 能否自动识别用了 `t.Setenv` / `t.Chdir` 的测试                                         | 记录结论；不能识别就按 7.9 用 `nolint` 豁免                                    |
+| V8.3 | `wrapcheck` 对契约接口方法返回的错误报错；`ignore-sigs` 加入 `connect.NewError(` 后 RPC 层不再报错   | 正反两个样例的结果都正确                                                       |
+| V8.4 | Biome 的 nursery 类型规则在现有代码上的误报情况，以及打开后 `pnpm lint` 的耗时                        | 没有无法修正的误报；耗时记录到实施记录                                         |
+| V8.5 | `useExplicitType` 能否只约束导出的 API；`useNamingConvention` 与 7.6 的命名、Electron 和 Node 的 API 是否冲突 | 确定两条规则的选项和 `overrides`                                       |
+| V8.6 | `--max-diagnostics=none`、`--error-on-warnings`，以及 golangci-lint 的两个上限设置确实生效          | 构造超过默认上限的违规样例，全部被报出；只有 warning 时检查失败                |
+
+**步骤**
+
+| 步骤 | 内容                                                                                                                                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 9.1  | 本文档修订（7.9、本阶段）                                                                                                                                     |
+| 9.2  | Go：按 7.9 改 `.golangci.yml`；先 `make fmt` 自动修复，再手工修复剩余违规；现有测试改为并行                                                                 |
+| 9.3  | TS：按 7.9 改 `biome.json` 和 `pnpm lint` 的参数；先 `pnpm format`，再手工修复剩余违规                                                                        |
+| 9.4  | `scripts/arch/` 增加 LINT-01（抑制写法），在 `scripts/arch/fixtures/LINT-01/` 补 `bad` / `good` 样例                                                                        |
+| 9.5  | AGENTS.md 增加 7.9 列出的几条；同步 9.2、9.5 节对 `.golangci.yml` 和 `biome.json` 的说明                                                                      |
+
+**检查**
+
+- `make check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries` 全部通过。
+- 故意写以下违规，各自被 lint 拒绝，报错里有检查器或规则名：契约接口返回的错误没有包装、测试没有调用 `t.Parallel()`、`internal/` 里调用 `context.Background()`、没写原因的 `//nolint`、Promise 没有 `await`、`biome-ignore-all`。
+- 新增的每条抑制都写了具体规则和原因；实施记录里列出抑制的数量和位置。
+
 ## 11. 第一版范围
 
 **包含**
@@ -1290,3 +1436,8 @@ _其他随之修改的文件_
 | 2026-11-18 | 状态放 model，不再提供 `onXxxChanged` 事件；一次性事件继续用 Emitter                                                                                                                       | 状态只有一份来源；用户确认                                                                                                                                                                                     |
 | 2026-11-18 | 约定由三层保证：AGENTS.md 规则 + 示例模块 + `pnpm new:service` 脚手架；Biome GritQL 插件查单个文件内的写法，架构脚本查路径和跨文件关系，测试兜底（MobX 警告即失败）；lefthook 在提交前执行 | 规则只维护一份，对所有 AI 工具都有效；报错直接给出修复方法；用户确认                                                                                                                                           |
 | 2026-11-18 | bedrock 的依赖声明从参数装饰器改为 `static deps`，注册表带类型                                                                                                                             | 参数装饰器发现不了依赖类型写错、缺依赖、重复注册；改造后这些都能在编译时发现，也不再需要旧式装饰器。成熟开源库里，InversifyJS 类型不严格，brandi 父子容器里的单例行为取决于调用顺序，所以保留 bedrock 自己改造 |
+| 2026-11-18 | 第三方检查规则参考 Uber / Google Go 规范、maratori 的 golangci-lint golden config、typescript-eslint `strict-type-checked`；按对 AI 友好的原则挑选：只有 error、不限报错数量、先自动修复、抑制写明规则和原因 | AI 会忽略警告；报错被截断会让 AI 反复多跑几轮 |
+| 2026-11-18 | TS 只用 Biome（含 nursery 的类型推断规则），暂不加 oxlint 或 typescript-eslint；出现 Promise 规则漏掉的真实 bug 时再引入 oxlint 的类型检查模式 | 一个工具最简单；typescript-eslint 和 TS 7 能否兼容存疑 |
+| 2026-11-18 | 复杂度阈值偏宽松：`gocognit` 20、`nestif` 5、`funlen` 80 行 / 50 条语句，Biome 认知复杂度 20 | 防止 AI 为了通过检查拆出别扭的代码 |
+| 2026-11-18 | Go 返回别的包（标准库、第三方、契约接口）的错误时，必须用 `%w` 包装并写明正在做的事（`wrapcheck`） | 用户确认方案 A：错误带上下文，规则机械、容易执行；只管本项目的包需要长期维护排除名单 |
+| 2026-11-18 | Go 测试强制 `t.Parallel()`（`paralleltest` + `tparallel`） | 用户确认：尽早暴露并发问题 |
