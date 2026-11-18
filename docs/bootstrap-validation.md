@@ -88,6 +88,7 @@ Go 测试包含缺失/错误 token、错误 Host 和端口、拒绝来源/方法
 ## 兼容处理与未覆盖范围
 
 - 为了三个 Go module 分别运行 tidy 和独立构建，在 daemon/server 的 go.mod 中加入 shared 的本地 replace，工作区内仍使用同一份 shared 源码。
+- Electron 45 已移除 npm postinstall 下载，electron-vite 6 却仍直接读取 path.txt。干净工作区实际复现 Electron uninstall 后，dev / preview 脚本先 require 官方 electron 包，触发它的首次下载，再运行 electron-vite。
 - TS 7 不再提供旧 Compiler API；边界脚本使用它提供的词法扫描接口。注册类型测试继续使用 TS 7，没有降级。
 - 架构检查脚本是方案预定的兼容路线，未假称 depguard/Biome 原生表达了所有边界；未来引入路径别名时应扩展解析与反例。
 - Turbo 缓存显式包含依赖源码、公共配置与锁文件；构建入口先计算 VERSION / COMMIT，让缓存随源代码修订变化。

@@ -7,12 +7,12 @@
   "type": "module",
   "main": "./out/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "node -e \"require('electron')\" && electron-vite dev",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.preload.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "dist": "pnpm -w build && electron-builder --mac --arm64",
-    "preview": "electron-vite preview"
+    "preview": "node -e \"require('electron')\" && electron-vite preview"
   },
   "dependencies": {
     "@batonai/bedrock": "workspace:*",
