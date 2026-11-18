@@ -1,0 +1,109 @@
+:root {
+  color-scheme: light;
+  --baton-font-sans: system-ui, sans-serif;
+  --baton-font-mono: ui-monospace, monospace;
+  --baton-type-micro: 11px;
+  --baton-leading-micro: 15px;
+  --baton-type-caption: 12px;
+  --baton-leading-caption: 16px;
+  --baton-type-label: 13px;
+  --baton-leading-label: 18px;
+  --baton-type-body: 14px;
+  --baton-leading-body: 20px;
+  --baton-type-section: 16px;
+  --baton-leading-section: 24px;
+  --baton-type-title: 18px;
+  --baton-leading-title: 28px;
+  --baton-type-heading: 20px;
+  --baton-leading-heading: 28px;
+  --baton-type-display: 24px;
+  --baton-leading-display: 32px;
+  --baton-space-unit: 4px;
+  --baton-radius-base: 8px;
+  --baton-radius-xs: calc(var(--baton-radius-base) * 0.375);
+  --baton-radius-sm: calc(var(--baton-radius-base) * 0.5);
+  --baton-radius-md: calc(var(--baton-radius-base) * 0.75);
+  --baton-radius-lg: var(--baton-radius-base);
+  --baton-radius-xl: calc(var(--baton-radius-base) * 1.5);
+  --baton-radius-full: 9999px;
+  --baton-page-header-height: 48px;
+  --baton-page-padding-x: 16px;
+  --baton-reading-width: 760px;
+  --baton-row-height: 36px;
+  --baton-duration-overlay: 100ms;
+  --baton-duration-panel: 220ms;
+  --baton-ease-overlay: ease;
+  --baton-ease-panel: cubic-bezier(0.22, 1, 0.36, 1);
+  --baton-control-height-xs: 24px;
+  --baton-control-height-sm: 28px;
+  --baton-control-height-md: 32px;
+  --baton-control-height-lg: 36px;
+  --baton-control-padding-compact: 8px;
+  --baton-control-padding-standard: 10px;
+  --baton-control-padding-wide: 14px;
+  --baton-control-icon-gap: 6px;
+  --baton-control-icon-gap-compact: 4px;
+  --baton-surface-canvas: #f4f4f5;
+  --baton-text-default: #18181b;
+  --baton-surface-panel: #fdfdfd;
+  --baton-text-panel: var(--baton-text-default);
+  --baton-action-fill: #18181b;
+  --baton-action-text: #fafafa;
+  --baton-action-hover-fill: color-mix(in oklab, var(--baton-action-fill) 90%, transparent);
+  --baton-accent: #0070e3;
+  --baton-accent-ink: #155dcc;
+  --baton-accent-hover-fill: color-mix(in srgb, var(--baton-accent) 94%, var(--baton-action-fill));
+  --baton-accent-pressed-fill: color-mix(
+    in srgb,
+    var(--baton-accent) 90%,
+    var(--baton-action-fill)
+  );
+  --baton-selection-fill: color-mix(in srgb, var(--baton-accent) 8%, var(--baton-surface-panel));
+  --baton-selection-hover-fill: color-mix(in oklab, var(--baton-accent) 12%, transparent);
+  --baton-selection-pressed-fill: color-mix(in oklab, var(--baton-accent) 16%, transparent);
+  --baton-secondary-fill: #edeef0;
+  --baton-secondary-text: var(--baton-text-default);
+  --baton-secondary-hover-fill: color-mix(
+    in srgb,
+    var(--baton-secondary-fill) 94%,
+    var(--baton-text-default)
+  );
+  --baton-surface-muted: #f1f1f2;
+  --baton-text-muted: #606068;
+  --baton-border-subtle: #e1e1e4;
+  --baton-focus-ring: var(--baton-accent);
+  --baton-success-fill: #eaf3ed;
+  --baton-success-text: #28613e;
+  --baton-danger: #e7000b;
+  --baton-danger-text: #a92c38;
+  --baton-danger-on-solid: #fff;
+  --baton-danger-fill: #faedef;
+  --baton-danger-hover-fill: color-mix(in srgb, var(--baton-danger-fill) 90%, var(--baton-danger));
+  --baton-shadow-panel: 0 1px 1px rgb(0 0 0 / 3%);
+  --baton-shadow-menu: 0 8px 24px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 5%);
+  --baton-shadow-floating: 0 16px 40px rgb(0 0 0 / 14%), 0 3px 10px rgb(0 0 0 / 8%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --baton-surface-canvas: #18181a;
+  --baton-text-default: #f2f2f3;
+  --baton-surface-panel: #202022;
+  --baton-action-fill: #f2f2f3;
+  --baton-action-text: #18181b;
+  --baton-accent: #8dbbff;
+  --baton-accent-ink: var(--baton-accent);
+  --baton-secondary-fill: #303033;
+  --baton-surface-muted: #29292c;
+  --baton-text-muted: #a8a8af;
+  --baton-border-subtle: #363638;
+  --baton-success-fill: #22352a;
+  --baton-success-text: #9bd7ae;
+  --baton-danger: #ff9ca4;
+  --baton-danger-text: var(--baton-danger);
+  --baton-danger-on-solid: #2b1015;
+  --baton-danger-fill: #41262b;
+  --baton-shadow-panel: 0 1px 1px rgb(0 0 0 / 15%);
+  --baton-shadow-menu: 0 8px 24px rgb(0 0 0 / 40%), 0 2px 6px rgb(0 0 0 / 30%);
+  --baton-shadow-floating: 0 16px 40px rgb(0 0 0 / 55%), 0 3px 10px rgb(0 0 0 / 35%);
+}

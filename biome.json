@@ -1,5 +1,16 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "plugins": [
+    {
+      "path": "./scripts/use-shared-controls.grit",
+      "includes": [
+        "apps/*/src/renderer/**/*.tsx",
+        "apps/*/src/renderer/**/*.jsx",
+        "apps/web/src/**/*.tsx",
+        "apps/web/src/**/*.jsx"
+      ]
+    }
+  ],
   "files": {
     "includes": [
       "**",
@@ -14,6 +25,11 @@
   "formatter": {
     "indentStyle": "space",
     "lineWidth": 100
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   },
   "javascript": {
     "formatter": {

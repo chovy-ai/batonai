@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@source "./components";
+
+@theme inline {
+  --color-*: initial;
+  --spacing: var(--baton-space-unit);
+  --font-sans: var(--baton-font-sans);
+  --font-mono: var(--baton-font-mono);
+  --radius-*: initial;
+  --radius-xs: var(--baton-radius-xs);
+  --radius-sm: var(--baton-radius-sm);
+  --radius-md: var(--baton-radius-md);
+  --radius-lg: var(--baton-radius-lg);
+  --radius-xl: var(--baton-radius-xl);
+  --shadow-*: initial;
+  --shadow-card: var(--baton-shadow-panel);
+  --shadow-menu: var(--baton-shadow-menu);
+  --shadow-floating: var(--baton-shadow-floating);
+  --text-micro: var(--baton-type-micro);
+  --text-micro--line-height: var(--baton-leading-micro);
+  --text-caption: var(--baton-type-caption);
+  --text-caption--line-height: var(--baton-leading-caption);
+  --text-label: var(--baton-type-label);
+  --text-label--line-height: var(--baton-leading-label);
+  --text-body: var(--baton-type-body);
+  --text-body--line-height: var(--baton-leading-body);
+  --text-section: var(--baton-type-section);
+  --text-section--line-height: var(--baton-leading-section);
+  --text-title: var(--baton-type-title);
+  --text-title--line-height: var(--baton-leading-title);
+  --text-heading: var(--baton-type-heading);
+  --text-heading--line-height: var(--baton-leading-heading);
+  --text-display: var(--baton-type-display);
+  --text-display--line-height: var(--baton-leading-display);
+  --ease-overlay: var(--baton-ease-overlay);
+  --ease-panel: var(--baton-ease-panel);
+  --color-background: var(--baton-surface-canvas);
+  --color-foreground: var(--baton-text-default);
+  --color-card: var(--baton-surface-panel);
+  --color-card-foreground: var(--baton-text-panel);
+  --color-primary: var(--baton-action-fill);
+  --color-primary-foreground: var(--baton-action-text);
+  --color-primary-hover: var(--baton-action-hover-fill);
+  --color-brand: var(--baton-accent);
+  --color-brand-hover: var(--baton-accent-hover-fill);
+  --color-brand-pressed: var(--baton-accent-pressed-fill);
+  --color-brand-ink: var(--baton-accent-ink);
+  --color-brand-muted: var(--baton-selection-fill);
+  --color-brand-muted-hover: var(--baton-selection-hover-fill);
+  --color-brand-muted-pressed: var(--baton-selection-pressed-fill);
+  --color-secondary: var(--baton-secondary-fill);
+  --color-secondary-foreground: var(--baton-secondary-text);
+  --color-secondary-hover: var(--baton-secondary-hover-fill);
+  --color-muted: var(--baton-surface-muted);
+  --color-muted-foreground: var(--baton-text-muted);
+  --color-border: var(--baton-border-subtle);
+  --color-ring: var(--baton-focus-ring);
+  --color-success: var(--baton-success-fill);
+  --color-success-foreground: var(--baton-success-text);
+  --color-danger: var(--baton-danger);
+  --color-destructive: var(--baton-danger-text);
+  --color-destructive-foreground: var(--baton-danger-on-solid);
+  --color-destructive-muted: var(--baton-danger-fill);
+  --color-destructive-hover: var(--baton-danger-hover-fill);
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-background font-sans text-foreground;
+    font-size: var(--baton-type-body);
+    line-height: var(--baton-leading-body);
+  }
+}
