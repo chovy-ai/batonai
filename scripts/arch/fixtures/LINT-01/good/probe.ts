@@ -6,3 +6,7 @@ const literal = `text ${probe}
   // biome-ignore-all lint: This is template text.
 `;
 export { literal };
+const hexColor = /#(?:[\da-f]{3}){1,2}/i;
+const trailingHash = /issue#/;
+const ratio = probe / 2 / 1;
+export { hexColor, ratio, trailingHash };

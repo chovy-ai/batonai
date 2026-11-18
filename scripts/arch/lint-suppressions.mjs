@@ -50,27 +50,85 @@ function checkGoHeader(source, report) {
   }
 }
 
+// Tokens after which `/` is division. Anywhere else it starts a regular expression.
+const expressionEnds = new Set([
+  SyntaxKind.Identifier,
+  SyntaxKind.PrivateIdentifier,
+  SyntaxKind.NumericLiteral,
+  SyntaxKind.BigIntLiteral,
+  SyntaxKind.StringLiteral,
+  SyntaxKind.NoSubstitutionTemplateLiteral,
+  SyntaxKind.TemplateTail,
+  SyntaxKind.RegularExpressionLiteral,
+  SyntaxKind.CloseParenToken,
+  SyntaxKind.CloseBracketToken,
+  SyntaxKind.CloseBraceToken,
+  SyntaxKind.PlusPlusToken,
+  SyntaxKind.MinusMinusToken,
+  SyntaxKind.ThisKeyword,
+  SyntaxKind.SuperKeyword,
+  SyntaxKind.TrueKeyword,
+  SyntaxKind.FalseKeyword,
+  SyntaxKind.NullKeyword,
+]);
+const trivia = new Set([
+  SyntaxKind.WhitespaceTrivia,
+  SyntaxKind.NewLineTrivia,
+  SyntaxKind.SingleLineCommentTrivia,
+  SyntaxKind.MultiLineCommentTrivia,
+  SyntaxKind.ShebangTrivia,
+  SyntaxKind.ConflictMarkerTrivia,
+]);
+
 function checkScriptComments(source, report) {
   const scanner = createScanner(false, undefined, source);
   const templateBraces = [];
+  let previous;
   for (let kind = scanner.scan(); kind !== SyntaxKind.EndOfFile; kind = scanner.scan()) {
+    kind = settleToken(scanner, kind, previous);
+    if (kind === undefined) {
+      continue;
+    }
+    if (!trivia.has(kind)) {
+      previous = kind;
+    }
     if (kind === SyntaxKind.TemplateHead) {
       templateBraces.push(0);
     } else if (templateBraces.length) {
       trackTemplate(scanner, kind, templateBraces);
     }
     if (kind === SyntaxKind.SingleLineCommentTrivia || kind === SyntaxKind.MultiLineCommentTrivia) {
-      const offset = scanner.getTokenStart();
-      let lineOffset = offset + 2;
-      const comment = scanner.getTokenText().slice(2).replace(/\*\/$/, '');
-      for (const line of comment.split('\n')) {
-        const message = suppressionError(line.trim().replace(/^\*\s*/, ''));
-        if (message) {
-          report(lineOffset, message);
-        }
-        lineOffset += line.length + 1;
-      }
+      checkComment(scanner, report);
     }
+  }
+}
+
+// Returns the token kind to inspect, or undefined after stepping over an empty token.
+function settleToken(scanner, kind, previous) {
+  if (
+    (kind === SyntaxKind.SlashToken || kind === SyntaxKind.SlashEqualsToken) &&
+    !expressionEnds.has(previous)
+  ) {
+    // Scan the whole regular expression so its contents are not read as code or comments.
+    return scanner.reScanSlashToken();
+  }
+  if (scanner.getTokenEnd() === scanner.getTokenStart()) {
+    // The scanner can return an empty token, such as `#` without a name; step over it.
+    scanner.resetTokenState(scanner.getTokenStart() + 1);
+    return;
+  }
+  return kind;
+}
+
+function checkComment(scanner, report) {
+  let lineOffset = scanner.getTokenStart() + 2;
+  const comment = scanner.getTokenText().slice(2).replace(/\*\/$/, '');
+  for (const line of comment.split('\n')) {
+    const message = suppressionError(line.trim().replace(/^\*\s*/, ''));
+    if (message) {
+      report(lineOffset, message);
+    }
+    lineOffset += line.length + 1;
   }
 }
 
