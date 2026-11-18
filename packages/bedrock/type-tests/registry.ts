@@ -106,3 +106,16 @@ root.createInstance(partial, 42);
 new ServiceRegistry().register(ILog, Logger).register(IClock, partial);
 // @ts-expect-error Calling a registration module twice duplicates its provided services.
 moduleRegistration(moduleRegistration(new ServiceRegistry().register(ILog, Logger)));
+
+class WidenedTimer implements Clock {
+  declare readonly _serviceBrand: undefined;
+  static readonly deps = [ILog];
+  constructor(readonly logger: Log) {}
+  now() {
+    return 4;
+  }
+}
+const readyForWidened = new ServiceRegistry().register(ILog, Logger);
+const argumentsForWidened: [Log] = [{ _serviceBrand: undefined, log() {} }];
+// @ts-expect-error Dependencies must retain their tuple shape, including registerWithArgs.
+readyForWidened.registerWithArgs(IClock, WidenedTimer, argumentsForWidened);

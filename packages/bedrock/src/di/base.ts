@@ -35,8 +35,12 @@ export type ConstructorArguments<C extends AnyConstructor> = StaticArguments<
   ConstructorParameters<C>,
   Dependencies<C>
 >;
-export type ValidateConstructor<C extends AnyConstructor> =
-  [...ConstructorArguments<C>, ...DependencyTypes<Dependencies<C>>] extends ConstructorParameters<C>
+export type ValidateConstructor<C extends AnyConstructor> = number extends Dependencies<C>['length']
+  ? { readonly 依赖必须使用元组: 'Use static readonly deps = [...] as const' }
+  : [
+        ...ConstructorArguments<C>,
+        ...DependencyTypes<Dependencies<C>>,
+      ] extends ConstructorParameters<C>
     ? unknown
     : ConstructorParameters<C> extends [
           ...ConstructorArguments<C>,
