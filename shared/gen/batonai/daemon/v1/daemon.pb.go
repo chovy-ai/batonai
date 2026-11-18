@@ -118,6 +118,86 @@ func (x *GetInfoResponse) GetStartedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+type IssueStreamTicketRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IssueStreamTicketRequest) Reset() {
+	*x = IssueStreamTicketRequest{}
+	mi := &file_batonai_daemon_v1_daemon_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueStreamTicketRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueStreamTicketRequest) ProtoMessage() {}
+
+func (x *IssueStreamTicketRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_daemon_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueStreamTicketRequest.ProtoReflect.Descriptor instead.
+func (*IssueStreamTicketRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_daemon_proto_rawDescGZIP(), []int{2}
+}
+
+type IssueStreamTicketResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ticket        string                 `protobuf:"bytes,1,opt,name=ticket,proto3" json:"ticket,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IssueStreamTicketResponse) Reset() {
+	*x = IssueStreamTicketResponse{}
+	mi := &file_batonai_daemon_v1_daemon_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueStreamTicketResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueStreamTicketResponse) ProtoMessage() {}
+
+func (x *IssueStreamTicketResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_daemon_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueStreamTicketResponse.ProtoReflect.Descriptor instead.
+func (*IssueStreamTicketResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_daemon_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *IssueStreamTicketResponse) GetTicket() string {
+	if x != nil {
+		return x.Ticket
+	}
+	return ""
+}
+
 var File_batonai_daemon_v1_daemon_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_daemon_proto_rawDesc = "" +
@@ -128,9 +208,13 @@ const file_batonai_daemon_v1_daemon_proto_rawDesc = "" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x10\n" +
 	"\x03pid\x18\x02 \x01(\x03R\x03pid\x129\n" +
 	"\n" +
-	"started_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt2a\n" +
+	"started_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\"\x1a\n" +
+	"\x18IssueStreamTicketRequest\"3\n" +
+	"\x19IssueStreamTicketResponse\x12\x16\n" +
+	"\x06ticket\x18\x01 \x01(\tR\x06ticket2\xd1\x01\n" +
 	"\rDaemonService\x12P\n" +
-	"\aGetInfo\x12!.batonai.daemon.v1.GetInfoRequest\x1a\".batonai.daemon.v1.GetInfoResponseBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
+	"\aGetInfo\x12!.batonai.daemon.v1.GetInfoRequest\x1a\".batonai.daemon.v1.GetInfoResponse\x12n\n" +
+	"\x11IssueStreamTicket\x12+.batonai.daemon.v1.IssueStreamTicketRequest\x1a,.batonai.daemon.v1.IssueStreamTicketResponseBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
 
 var (
 	file_batonai_daemon_v1_daemon_proto_rawDescOnce sync.Once
@@ -144,18 +228,22 @@ func file_batonai_daemon_v1_daemon_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_daemon_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_daemon_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_batonai_daemon_v1_daemon_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_batonai_daemon_v1_daemon_proto_goTypes = []any{
-	(*GetInfoRequest)(nil),        // 0: batonai.daemon.v1.GetInfoRequest
-	(*GetInfoResponse)(nil),       // 1: batonai.daemon.v1.GetInfoResponse
-	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
+	(*GetInfoRequest)(nil),            // 0: batonai.daemon.v1.GetInfoRequest
+	(*GetInfoResponse)(nil),           // 1: batonai.daemon.v1.GetInfoResponse
+	(*IssueStreamTicketRequest)(nil),  // 2: batonai.daemon.v1.IssueStreamTicketRequest
+	(*IssueStreamTicketResponse)(nil), // 3: batonai.daemon.v1.IssueStreamTicketResponse
+	(*timestamppb.Timestamp)(nil),     // 4: google.protobuf.Timestamp
 }
 var file_batonai_daemon_v1_daemon_proto_depIdxs = []int32{
-	2, // 0: batonai.daemon.v1.GetInfoResponse.started_at:type_name -> google.protobuf.Timestamp
+	4, // 0: batonai.daemon.v1.GetInfoResponse.started_at:type_name -> google.protobuf.Timestamp
 	0, // 1: batonai.daemon.v1.DaemonService.GetInfo:input_type -> batonai.daemon.v1.GetInfoRequest
-	1, // 2: batonai.daemon.v1.DaemonService.GetInfo:output_type -> batonai.daemon.v1.GetInfoResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
+	2, // 2: batonai.daemon.v1.DaemonService.IssueStreamTicket:input_type -> batonai.daemon.v1.IssueStreamTicketRequest
+	1, // 3: batonai.daemon.v1.DaemonService.GetInfo:output_type -> batonai.daemon.v1.GetInfoResponse
+	3, // 4: batonai.daemon.v1.DaemonService.IssueStreamTicket:output_type -> batonai.daemon.v1.IssueStreamTicketResponse
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
@@ -172,7 +260,7 @@ func file_batonai_daemon_v1_daemon_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_daemon_proto_rawDesc), len(file_batonai_daemon_v1_daemon_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

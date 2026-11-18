@@ -8,5 +8,8 @@ export interface IDesktopEnvironment extends BrandedService {
   readonly rendererUrl: string;
   readonly allowedOrigin: string;
   readonly development: boolean;
+  readonly packaged: boolean;
+  readonly appVersion: string;
+  readonly tlsDir: string;
 }
 export const IDesktopEnvironment = createServiceId<IDesktopEnvironment>()('desktopEnvironment');

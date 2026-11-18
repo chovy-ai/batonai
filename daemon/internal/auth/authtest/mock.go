@@ -40,6 +40,20 @@ func (m *MockMiddleware) EXPECT() *MockMiddlewareMockRecorder {
 	return m.recorder
 }
 
+// Authorized mocks base method.
+func (m *MockMiddleware) Authorized(arg0 *http.Request) bool {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Authorized", arg0)
+	ret0, _ := ret[0].(bool)
+	return ret0
+}
+
+// Authorized indicates an expected call of Authorized.
+func (mr *MockMiddlewareMockRecorder) Authorized(arg0 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Authorized", reflect.TypeOf((*MockMiddleware)(nil).Authorized), arg0)
+}
+
 // Wrap mocks base method.
 func (m *MockMiddleware) Wrap(arg0 http.Handler) http.Handler {
 	m.ctrl.T.Helper()
@@ -52,4 +66,18 @@ func (m *MockMiddleware) Wrap(arg0 http.Handler) http.Handler {
 func (mr *MockMiddlewareMockRecorder) Wrap(arg0 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Wrap", reflect.TypeOf((*MockMiddleware)(nil).Wrap), arg0)
+}
+
+// WrapHost mocks base method.
+func (m *MockMiddleware) WrapHost(arg0 http.Handler) http.Handler {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "WrapHost", arg0)
+	ret0, _ := ret[0].(http.Handler)
+	return ret0
+}
+
+// WrapHost indicates an expected call of WrapHost.
+func (mr *MockMiddlewareMockRecorder) WrapHost(arg0 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WrapHost", reflect.TypeOf((*MockMiddleware)(nil).WrapHost), arg0)
 }

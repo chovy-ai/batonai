@@ -9,7 +9,8 @@ func TestParse(t *testing.T) {
 		token     string
 		wantError bool
 	}{
-		{"default", nil, "secret", false},
+		{"default", []string{"--tls-dir", "tls"}, "secret", false},
+		{"missing TLS directory", nil, "secret", true},
 		{"missing token", nil, "", true},
 		{"public bind", []string{"--listen", "0.0.0.0:9000"}, "secret", true},
 		{"ipv6", []string{"--listen", "[::1]:9000"}, "secret", true},
@@ -19,7 +20,7 @@ func TestParse(t *testing.T) {
 		{"bad origin", []string{"--allowed-origin", "https://example.org/path"}, "secret", true},
 		{"bad level", []string{"--log-level", "wrong"}, "secret", true},
 		{"version", []string{"--version"}, "", false},
-		{"origins", []string{"--allowed-origin", "app://batonai", "--allowed-origin", "http://127.0.0.1:5173"}, "secret", false},
+		{"origins", []string{"--tls-dir", "tls", "--allowed-origin", "app://batonai", "--allowed-origin", "http://127.0.0.1:5173"}, "secret", false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			_, err := Parse(test.args, test.token)

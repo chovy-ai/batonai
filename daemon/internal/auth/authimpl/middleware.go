@@ -24,8 +24,8 @@ func New(cfg config.Values) *Middleware {
 	return &Middleware{tokenHash: sha256.Sum256([]byte(cfg.Token()))}
 }
 
-// Wrap enforces the local transport boundary.
-func (m *Middleware) Wrap(next http.Handler) http.Handler {
+// WrapHost rejects requests addressed to a different host or port.
+func (m *Middleware) WrapHost(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, port, err := net.SplitHostPort(r.Host)
 		local, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
@@ -37,19 +37,35 @@ func (m *Middleware) Wrap(next http.Handler) http.Handler {
 			http.Error(w, "forbidden host", http.StatusForbidden)
 			return
 		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// Authorized checks the sole bearer credential against the configured token.
+func (m *Middleware) Authorized(r *http.Request) bool {
+	values := r.Header.Values("Authorization")
+	if len(values) != 1 {
+		return false
+	}
+	value, ok := strings.CutPrefix(values[0], "Bearer ")
+	candidate := sha256.Sum256([]byte(value))
+	return ok && subtle.ConstantTimeCompare(m.tokenHash[:], candidate[:]) == 1
+}
+
+// Wrap protects the RPC routes while allowing host-checked browser preflight.
+func (m *Middleware) Wrap(next http.Handler) http.Handler {
+	return m.WrapHost(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Browser preflight cannot carry credentials; CORS authorizes its origin and headers.
 		if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
 			next.ServeHTTP(w, r)
 			return
 		}
-		header := r.Header.Get("Authorization")
-		candidate := sha256.Sum256([]byte(strings.TrimPrefix(header, "Bearer ")))
-		if !strings.HasPrefix(header, "Bearer ") || subtle.ConstantTimeCompare(m.tokenHash[:], candidate[:]) != 1 {
+		if !m.Authorized(r) {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
 		next.ServeHTTP(w, r)
-	})
+	}))
 }
 
 // ProviderSet binds the middleware contract.

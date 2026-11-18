@@ -10,17 +10,24 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/auth"
 	"github.com/chovy-ai/batonai/daemon/internal/config"
+	"github.com/chovy-ai/batonai/daemon/internal/stream"
 	"github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1/daemonv1connect"
 )
 
 // New assembles the HTTP transport; listening belongs to main.
-func New(cfg config.Values, handler daemonv1connect.DaemonServiceHandler, auth auth.Middleware) *http.Server {
+func New(cfg config.Values, handler daemonv1connect.DaemonServiceHandler, socket stream.Handler, auth auth.Middleware) *http.Server {
 	mux := http.NewServeMux()
 	path, rpcHandler := daemonv1connect.NewDaemonServiceHandler(handler)
 	mux.Handle(path, rpcHandler)
-	var transport http.Handler = mux
-	transport = withCORS(cfg.AllowedOrigins(), transport)
-	transport = auth.Wrap(transport)
+	connectHandler := auth.Wrap(withCORS(cfg.AllowedOrigins(), mux))
+	streamHandler := auth.WrapHost(socket)
+	transport := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/stream" {
+			streamHandler.ServeHTTP(w, r)
+			return
+		}
+		connectHandler.ServeHTTP(w, r)
+	})
 	return &http.Server{Addr: cfg.ListenAddress(), Handler: transport, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 }
 
@@ -40,6 +47,7 @@ func withCORS(origins []string, next http.Handler) http.Handler {
 		}
 		if origin != "" {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Timing-Allow-Origin", origin)
 			w.Header().Set("Access-Control-Expose-Headers", strings.Join(cors.ExposedHeaders(), ", "))
 		}
 		if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {

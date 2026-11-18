@@ -7,14 +7,17 @@ import type { DaemonInfo, IDaemonClient } from './daemon-client.interface';
 export class DaemonClient implements IDaemonClient {
   declare readonly _serviceBrand: undefined;
   static readonly deps = [IDesktopBridge] as const;
-  constructor(private readonly bridge: IDesktopBridge) {}
-  async getInfo(signal?: AbortSignal): Promise<DaemonInfo> {
+  constructor(
+    private readonly useBinaryFormat: boolean,
+    private readonly bridge: IDesktopBridge,
+  ) {}
+  private async client() {
     const config = await this.bridge.getDaemonConfig();
-    const client = createClient(
+    return createClient(
       DaemonService,
       createConnectTransport({
         baseUrl: config.baseUrl,
-        useBinaryFormat: true,
+        useBinaryFormat: this.useBinaryFormat,
         interceptors: [
           (next) => (request) => {
             request.header.set('Authorization', `Bearer ${config.token}`);
@@ -23,6 +26,15 @@ export class DaemonClient implements IDaemonClient {
         ],
       }),
     );
+  }
+  async issueStreamTicket(signal?: AbortSignal): Promise<string> {
+    const client = await this.client();
+    const result = await client.issueStreamTicket({}, { signal, timeoutMs: 5000 });
+    if (!result.ticket) throw new Error('Daemon did not issue a stream ticket');
+    return result.ticket;
+  }
+  async getInfo(signal?: AbortSignal): Promise<DaemonInfo> {
+    const client = await this.client();
     const info = await client.getInfo({}, { signal, timeoutMs: 5000 });
     if (!info.startedAt || info.pid > BigInt(Number.MAX_SAFE_INTEGER))
       throw new Error('Invalid daemon process information');

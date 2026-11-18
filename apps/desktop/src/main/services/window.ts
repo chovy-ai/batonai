@@ -6,6 +6,9 @@ export class WindowService implements IWindowService {
   declare readonly _serviceBrand: undefined;
   static readonly deps = [IDesktopEnvironment] as const;
   private window?: BrowserWindow;
+  private loaded = false;
+  private pendingDestination?: string;
+  private quitting = false;
   constructor(private readonly environment: IDesktopEnvironment) {}
   async create(): Promise<void> {
     const window = new BrowserWindow({
@@ -22,6 +25,11 @@ export class WindowService implements IWindowService {
       },
     });
     this.window = window;
+    window.on('close', (event) => {
+      if (this.quitting) return;
+      event.preventDefault();
+      window.hide();
+    });
     window.webContents.on('will-navigate', (event) => {
       event.preventDefault();
     });
@@ -30,10 +38,30 @@ export class WindowService implements IWindowService {
       return { action: 'deny' };
     });
     await window.loadURL(this.environment.rendererUrl);
+    this.loaded = true;
     window.show();
+    if (this.pendingDestination) {
+      this.openDestination(this.pendingDestination);
+      this.pendingDestination = undefined;
+    }
   }
   focus(): void {
     if (this.window?.isMinimized()) this.window.restore();
+    this.window?.show();
     this.window?.focus();
+  }
+  openDestination(destination: string): void {
+    if (!this.loaded || !this.window) {
+      this.pendingDestination = destination;
+      return;
+    }
+    this.focus();
+    this.window.webContents.send('native:navigate', destination);
+  }
+  destroy(): void {
+    this.quitting = true;
+    this.window?.destroy();
+    this.window = undefined;
+    this.loaded = false;
   }
 }
