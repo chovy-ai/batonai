@@ -13,7 +13,7 @@ export enum ContextType {
 }
 
 export class Context {
-  private readonly _store = new Map<string, any>();
+  private readonly _store = new Map<string, unknown>();
 
   constructor(public readonly type: ContextType = ContextType.Task) {}
 

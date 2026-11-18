@@ -4,17 +4,28 @@ import { isDisposable, SET_PARENT_OF_DISPOSABLE } from '../dispose';
 import { Emitter, type Event } from '../event';
 import { Graph } from '../structure/graph';
 import type {
+  AnyConstructor,
   ConstructorArguments,
   ServiceIdentifier,
   ServicesAccessor,
   ValidateConstructor,
 } from './base';
 import { getServiceDependencies } from './base';
-import type { RemainingArguments, SyncDescriptor0 } from './descriptor';
-import { SyncDescriptor } from './descriptor';
+import {
+  isServiceDescriptor,
+  type RemainingArguments,
+  type ServiceDescriptor,
+  SyncDescriptor,
+  type SyncDescriptor0,
+} from './descriptor';
 import { IdleValue } from './idle-value';
-import type { GetLeadingNonServiceArgs } from './instantiation-service.interface';
-import { IInstantiationService } from './instantiation-service.interface';
+import {
+  type ChildServices,
+  IInstantiationService,
+  type RegisteredServices,
+  type RegistrySource,
+  type TypedInstantiationService,
+} from './instantiation-service.interface';
 import { makeProxy } from './proxy-builder';
 import { ServiceCollection } from './service-collection';
 import { ServiceOwnership } from './service-ownership-collection';
@@ -22,14 +33,15 @@ import { ServiceRegistry } from './service-registry';
 import { Trace } from './trace';
 
 // 依赖图
-type DepGraph = Graph<string, any>;
+type DepGraph = Graph<string, string>;
+type DependencyNode = { id: ServiceIdentifier<unknown>; desc: ServiceDescriptor; _trace: Trace };
 
 // TRACING
 const _enableAllTracing = false;
 // || "TRUE" // DO NOT CHECK IN!
 class CyclicDependencyError extends Error {
   static readonly deps = [] as const;
-  constructor(graph: DepGraph) {
+  constructor(graph: Pick<DepGraph, 'findCycleSlow' | 'toString'>) {
     super('cyclic dependency between services');
     this.message =
       graph.findCycleSlow() ?? `UNABLE to detect cycle, dumping graph: \n${graph.toString()}`;
@@ -70,7 +82,7 @@ export function getService<T>(
 }
 
 export class InstantiationService<Have extends string = 'instantiation'>
-  implements IInstantiationService<Have>
+  implements TypedInstantiationService<Have>
 {
   readonly _serviceBrand: undefined;
   // 全局依赖图，开启tracing才会生成，整个instantiationSerive父子链上只会有一个globalGraph
@@ -78,26 +90,29 @@ export class InstantiationService<Have extends string = 'instantiation'>
   // 该instantiationService所包含的服务集合
   private readonly _services: ServiceCollection;
   // 父instantiationService
-  private readonly _parent?: InstantiationService<any>;
+  private readonly _parent?: InstantiationService<string>;
   private readonly _childs = new Set<IInstantiationService>();
   // 是否开启tracing
   private readonly _enableTracing: boolean;
   // 隐式依赖
   private _globalGraphImplicitDependency?: string;
   // 记录当前正在创建的服务，防止循环依赖
-  private readonly _activeInstantiations = new Set<ServiceIdentifier<any>>();
+  private readonly _activeInstantiations = new Set<ServiceIdentifier<unknown>>();
 
   private _emitter: Emitter<[ErrorDataType]> | null = null;
 
   static readonly deps = [] as const;
   constructor(
-    services: ServiceCollection | ServiceRegistry<Have, any> = new ServiceCollection(),
-    parent?: InstantiationService<any>,
+    services: ServiceCollection | RegistrySource<Have> = new ServiceCollection(),
+    parent?: IInstantiationService,
     enableTracing: boolean = _enableAllTracing,
   ) {
-    this._services = services instanceof ServiceRegistry ? services.makeCollection() : services;
+    this._services = services instanceof ServiceCollection ? services : services.makeCollection();
     this._services.set(IInstantiationService, this);
 
+    if (parent !== undefined && !(parent instanceof InstantiationService)) {
+      throw new TypeError('Parent must be an InstantiationService');
+    }
     this._parent = parent;
     if (this._parent) {
       // 建立父子关系
@@ -106,7 +121,7 @@ export class InstantiationService<Have extends string = 'instantiation'>
 
     this._enableTracing = enableTracing;
     if (enableTracing) {
-      this._globalGraph = parent?._globalGraph ?? new Graph((e) => e);
+      this._globalGraph = this._parent?._globalGraph ?? new Graph<string, string>((id) => id);
     }
   }
 
@@ -127,13 +142,11 @@ export class InstantiationService<Have extends string = 'instantiation'>
   }
 
   // 创建子instantiationService
-  createChild<Child extends string>(
-    services: ServiceRegistry<Child, any>,
-  ): IInstantiationService<Have | Child>;
-  createChild(services: ServiceCollection): IInstantiationService<Have>;
-  createChild(services: ServiceCollection | ServiceRegistry<any, any>): IInstantiationService<any> {
-    return new InstantiationService(
-      services instanceof ServiceRegistry ? services.makeCollection() : services,
+  createChild<Source extends ChildServices>(
+    services: Source,
+  ): TypedInstantiationService<Have | RegisteredServices<Source>> {
+    return new InstantiationService<Have | RegisteredServices<Source>>(
+      services instanceof ServiceCollection ? services : services.makeCollection(),
       this,
       this._enableTracing,
     );
@@ -141,7 +154,7 @@ export class InstantiationService<Have extends string = 'instantiation'>
 
   // 提供通过instantiationService直接获取到内部服务的能力
   // 返回servicesAccessor这一视图类，并不暴露instantiationService内部接口
-  invokeFunction<R, TS extends any[] = []>(
+  invokeFunction<R, TS extends unknown[] = []>(
     fn: (accessor: ServicesAccessor, ...args: TS) => R,
     ...args: TS
   ): R {
@@ -178,16 +191,19 @@ export class InstantiationService<Have extends string = 'instantiation'>
   // 通过描述符创建一个实例
   createInstance<T>(descriptor: SyncDescriptor0<T>): T;
   // 通过构造函数直接创建一个实例
-  createInstance<Ctor extends new (...args: any[]) => any, R extends InstanceType<Ctor>>(
+  createInstance<Ctor extends new (...args: never[]) => unknown, R extends InstanceType<Ctor>>(
     ctor: Ctor & ValidateConstructor<Ctor>,
     ...args: ConstructorArguments<Ctor>
   ): R;
-  createInstance<C extends new (...args: any[]) => any, S extends any[]>(
+  createInstance<C extends new (...args: never[]) => unknown, S extends unknown[]>(
     descriptor: SyncDescriptor<C, S>,
     ...args: RemainingArguments<C, S>
   ): InstanceType<C>;
-  createInstance(ctorOrDescriptor: any | SyncDescriptor<any, any>, ...rest: any[]): any {
-    let _trace: Trace, result: any;
+  createInstance(
+    ctorOrDescriptor: AnyConstructor | ServiceDescriptor | SyncDescriptor0<unknown>,
+    ...rest: unknown[]
+  ): unknown {
+    let _trace: Trace, result: unknown;
     if (ctorOrDescriptor instanceof SyncDescriptor) {
       _trace = Trace.traceCreation(this._enableTracing, ctorOrDescriptor.ctor);
       result = this._createInstance(
@@ -196,8 +212,10 @@ export class InstantiationService<Have extends string = 'instantiation'>
         _trace,
       );
     } else {
-      _trace = Trace.traceCreation(this._enableTracing, ctorOrDescriptor);
-      result = this._createInstance(ctorOrDescriptor, rest, _trace);
+      const ctor =
+        typeof ctorOrDescriptor === 'function' ? ctorOrDescriptor : ctorOrDescriptor.ctor;
+      _trace = Trace.traceCreation(this._enableTracing, ctor);
+      result = this._createInstance(ctor, rest, _trace);
     }
     _trace.stop();
     return result;
@@ -220,7 +238,12 @@ export class InstantiationService<Have extends string = 'instantiation'>
       if (instanceOrDescriptor === this) {
         continue;
       }
-      if (instanceOrDescriptor.__origin__ === this) {
+      if (
+        typeof instanceOrDescriptor === 'object' &&
+        instanceOrDescriptor !== null &&
+        '__origin__' in instanceOrDescriptor &&
+        instanceOrDescriptor.__origin__ === this
+      ) {
         continue;
       }
       if (isDisposable(instanceOrDescriptor)) {
@@ -231,7 +254,6 @@ export class InstantiationService<Have extends string = 'instantiation'>
           case ServiceOwnership.Reference:
             // skip dispose..
             break;
-          case ServiceOwnership.Owned:
           default:
             instanceOrDescriptor.dispose();
             break;
@@ -241,10 +263,10 @@ export class InstantiationService<Have extends string = 'instantiation'>
   }
 
   // 创建实例
-  private _createInstance<T>(ctor: any, args: any[] = [], _trace: Trace): T {
+  private _createInstance<T>(ctor: AnyConstructor<T>, args: unknown[] = [], _trace: Trace): T {
     // 获取服务构造中的依赖情况，按参数顺序排列
     const serviceDependencies = getServiceDependencies(ctor).sort((a, b) => a.index - b.index);
-    const serviceArgs: any[] = [];
+    const serviceArgs: unknown[] = [];
     // 先构造依赖的服务
     for (const dependency of serviceDependencies) {
       const service = this._getOrCreateServiceInstance(dependency.id, _trace);
@@ -260,7 +282,7 @@ export class InstantiationService<Have extends string = 'instantiation'>
     }
 
     // 通过createInstance明确指定的服务一定是立刻创建
-    return Reflect.construct<any, T>(ctor, args.concat(serviceArgs));
+    return Reflect.construct(ctor, args.concat(serviceArgs)) as T;
   }
 
   // 保存服务实例
@@ -277,7 +299,7 @@ export class InstantiationService<Have extends string = 'instantiation'>
   // 获取服务实例或者描述符
   private _getServiceInstanceOrDescriptor<T>(
     id: ServiceIdentifier<T>,
-  ): T | SyncDescriptor<new (...args: any[]) => T, any> {
+  ): T | ServiceDescriptor<T> | undefined {
     const instanceOrDesc = this._services.get(id);
     if (!instanceOrDesc && this._parent) {
       return this._parent._getServiceInstanceOrDescriptor(id);
@@ -287,14 +309,15 @@ export class InstantiationService<Have extends string = 'instantiation'>
   }
 
   // 获取服务实例，没有的话就创建
-  private _getOrCreateServiceInstance<T>(id: ServiceIdentifier<T>, _trace: Trace): T {
+  private _getOrCreateServiceInstance<T>(id: ServiceIdentifier<T>, _trace: Trace): T | undefined {
     if (this._globalGraph && this._globalGraphImplicitDependency) {
       this._globalGraph.insertEdge(this._globalGraphImplicitDependency, String(id));
     }
-    if (!this._services.has(id) && this._parent)
+    if (!this._services.has(id) && this._parent) {
       return this._parent._getOrCreateServiceInstance(id, _trace);
+    }
     const thing = this._getServiceInstanceOrDescriptor(id);
-    if (thing instanceof SyncDescriptor) {
+    if (isServiceDescriptor(thing)) {
       return this._safeCreateAndCacheServiceInstance(id, thing, _trace.branch(id, true));
     } else {
       _trace.branch(id, false);
@@ -305,7 +328,7 @@ export class InstantiationService<Have extends string = 'instantiation'>
   // 安全的创建并且记录在缓存中
   private _safeCreateAndCacheServiceInstance<T>(
     id: ServiceIdentifier<T>,
-    desc: SyncDescriptor<new (...args: any[]) => T, any>,
+    desc: ServiceDescriptor<T>,
     _trace: Trace,
   ): T {
     if (this._activeInstantiations.has(id)) {
@@ -323,22 +346,21 @@ export class InstantiationService<Have extends string = 'instantiation'>
   // 核心方法，服务创建的最基础流程
   private _createAndCacheServiceInstance<T>(
     id: ServiceIdentifier<T>,
-    desc: SyncDescriptor<new (...args: any[]) => T, any>,
+    desc: ServiceDescriptor<T>,
     _trace: Trace,
   ): T {
-    type Triple = {
-      id: ServiceIdentifier<any>;
-      desc: SyncDescriptor<any, any>;
-      _trace: Trace;
-    };
-    // 记录一个临时依赖图
-    const graph = new Graph<string, Triple>((data) => data.id.toString());
+    const graph = this._buildDependencyGraph({ id, desc, _trace });
+    this._instantiateGraph(graph);
+    return this._getServiceInstanceOrDescriptor(id) as T;
+  }
 
+  private _buildDependencyGraph(initial: DependencyNode): Graph<string, DependencyNode> {
+    const graph = new Graph<string, DependencyNode>((data) => data.id.toString());
+    const id = initial.id;
     let cycleCount = 0;
     // dfs
-    const stack = [{ id, desc, _trace }];
-    while (stack.length) {
-      const item = stack.pop()!;
+    const stack = [initial];
+    for (let item = stack.pop(); item; item = stack.pop()) {
       graph.lookupOrInsertNode(item);
 
       // a weak but working heuristic for cycle checks
@@ -375,7 +397,11 @@ export class InstantiationService<Have extends string = 'instantiation'>
       }
     }
 
-    // 将临时依赖图（只有描述符）初始化成服务实例
+    return graph;
+  }
+
+  // 将临时依赖图（只有描述符）初始化成服务实例
+  private _instantiateGraph(graph: Graph<string, DependencyNode>): void {
     while (true) {
       // 找到图的根节点集合
       const leafs = graph.leafs();
@@ -405,15 +431,13 @@ export class InstantiationService<Have extends string = 'instantiation'>
         graph.removeNode(data);
       }
     }
-    // 一定返回的是实例
-    return this._getServiceInstanceOrDescriptor(id) as T;
   }
 
   // 创建服务实例（会判断在哪层instantiation中判断）
   private _createServiceInstanceWithOwner<T>(
     id: ServiceIdentifier<T>,
-    ctor: any,
-    args: any[] = [],
+    ctor: AnyConstructor<T>,
+    args: unknown[] = [],
     supportsDelayedInstantiation: boolean,
     _trace: Trace,
   ): T {
@@ -436,9 +460,9 @@ export class InstantiationService<Have extends string = 'instantiation'>
 
   // 准备创建服务实例
   private _createServiceInstance<T>(
-    id: ServiceIdentifier<T>,
-    ctor: any,
-    args: any[] = [],
+    _id: ServiceIdentifier<T>,
+    ctor: AnyConstructor<T>,
+    args: unknown[] = [],
     supportsDelayedInstantiation: boolean,
     _trace: Trace,
   ): T {
@@ -454,7 +478,7 @@ export class InstantiationService<Have extends string = 'instantiation'>
   }
 
   // 创建服务
-  private _createService<T>(ctor: any, args: any[] = [], _trace: Trace): T {
+  private _createService<T>(ctor: AnyConstructor<T>, args: unknown[] = [], _trace: Trace): T {
     // 通过createInstance明确指定的服务一定是立刻创建
     const service = this._createInstance<T>(ctor, args, _trace);
     if (isDisposable(service)) {
@@ -464,10 +488,14 @@ export class InstantiationService<Have extends string = 'instantiation'>
   }
 
   // 处理错误
-  private _handleError(errorData: ErrorDataType) {
+  private _handleError(errorData: ErrorDataType): never {
     // 错误统一上报到顶层容器
     // eslint-disable-next-line @typescript-eslint/no-this-alias
-    let topInstantiationService: InstantiationService<any> = this;
+    let topInstantiationService = this._parent;
+    if (!topInstantiationService) {
+      this._emitter?.fire(errorData);
+      throw new Error(errorData.message);
+    }
     while (topInstantiationService._parent) {
       topInstantiationService = topInstantiationService._parent;
     }

@@ -46,8 +46,9 @@ export class CertificateService extends Disposable implements ICertificateServic
       cert.ca ||
       cert.checkIP('127.0.0.1') !== '127.0.0.1' ||
       fingerprintOf(cert.raw) !== certSha256
-    )
+    ) {
       throw new Error('Invalid daemon certificate');
+    }
   }
 
   override dispose(): void {

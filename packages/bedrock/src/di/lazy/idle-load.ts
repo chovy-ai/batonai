@@ -1,5 +1,5 @@
 import { schedulerCallback } from '../../scheduler';
-import type { BrandedService } from '../base';
+import type { AnyConstructor, BrandedService } from '../base';
 import { SyncDescriptor } from '../descriptor';
 import { IInstantiationService } from '../instantiation-service.interface';
 import type { ILazyServiceLoader, LazyServiceLoader } from './lazy-service';
@@ -11,11 +11,16 @@ class IdleServiceLoader<T extends BrandedService> implements ILazyServiceLoader<
 
   static readonly deps = [IInstantiationService] as const;
   constructor(
-    originService: new (...args: any[]) => LazyServiceLoader<T>,
-    staticArguments: any[],
+    originService: AnyConstructor<LazyServiceLoader<T>>,
+    staticArguments: unknown[],
     protected readonly _instantiationService: IInstantiationService,
   ) {
-    this._service = this._instantiationService.createInstance(originService, ...staticArguments);
+    this._service = this._instantiationService.createInstance(
+      originService as new (
+        ...args: unknown[]
+      ) => LazyServiceLoader<T>,
+      ...staticArguments,
+    );
     schedulerCallback(() => this._service.preload());
   }
 
@@ -33,11 +38,8 @@ class IdleServiceLoader<T extends BrandedService> implements ILazyServiceLoader<
 }
 
 export function makeLazyServiceIdleLoad<T extends BrandedService>(
-  ctor: new (..._args: any[]) => ILazyServiceLoader<T>,
-  staticArguments: any[] = [],
-): SyncDescriptor<new (...args: any[]) => ILazyServiceLoader<T>, any> {
-  return new SyncDescriptor<new (...args: any[]) => ILazyServiceLoader<T>, any>(IdleServiceLoader, [
-    ctor,
-    staticArguments,
-  ]);
+  ctor: AnyConstructor<LazyServiceLoader<T>>,
+  staticArguments: unknown[] = [],
+): SyncDescriptor<typeof IdleServiceLoader<T>, [typeof ctor, unknown[]]> {
+  return new SyncDescriptor(IdleServiceLoader<T>, [ctor, staticArguments]);
 }

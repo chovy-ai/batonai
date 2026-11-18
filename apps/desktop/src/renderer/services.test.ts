@@ -15,8 +15,9 @@ it('creates every renderer service and forwards calls to the preload API', async
   const container = createRendererServices(api);
   try {
     const bridge = container.invokeFunction((accessor) => {
-      for (const id of rendererServiceIds)
+      for (const id of rendererServiceIds) {
         expect(accessor.get<(typeof id)['type']>(id)).toBeDefined();
+      }
       return accessor.get(IDesktopBridgeService);
     });
     await expect(bridge.getDaemonConfig()).resolves.toEqual(config);

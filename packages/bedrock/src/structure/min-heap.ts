@@ -7,8 +7,12 @@ export class MinHeap<T> {
       this._compare = compareFunction;
     } else {
       this._compare = (a, b) => {
-        if (a < b) return -1;
-        if (a > b) return 1;
+        if (a < b) {
+          return -1;
+        }
+        if (a > b) {
+          return 1;
+        }
         return 0;
       };
     }
@@ -20,15 +24,19 @@ export class MinHeap<T> {
   }
 
   public peek(): T | null {
-    return this._heap.length > 0 ? this._heap[0]! : null;
+    return this._heap.length > 0 ? this._at(0) : null;
   }
 
   public remove(): T | null {
-    if (this._heap.length === 0) return null;
-    if (this._heap.length === 1) return this._heap.pop()!;
+    if (this._heap.length === 0) {
+      return null;
+    }
+    if (this._heap.length === 1) {
+      return this._heap.pop() as T;
+    }
 
-    const item = this._heap[0]!;
-    this._heap[0] = this._heap.pop()!;
+    const item = this._at(0);
+    this._heap[0] = this._heap.pop() as T;
     this._siftDown();
     return item;
   }
@@ -53,16 +61,18 @@ export class MinHeap<T> {
     return Math.floor((childIndex - 1) / 2);
   }
 
+  private _at(index: number): T {
+    // Sift and swap only select indices within the dense heap.
+    return this._heap[index] as T;
+  }
+
   private _swap(indexOne: number, indexTwo: number): void {
-    [this._heap[indexOne], this._heap[indexTwo]] = [this._heap[indexTwo]!, this._heap[indexOne]!];
+    [this._heap[indexOne], this._heap[indexTwo]] = [this._at(indexTwo), this._at(indexOne)];
   }
 
   private _siftUp(): void {
     let index = this._heap.length - 1;
-    while (
-      index > 0 &&
-      this._compare(this._heap[this._getParentIndex(index)]!, this._heap[index]!) > 0
-    ) {
+    while (index > 0 && this._compare(this._at(this._getParentIndex(index)), this._at(index)) > 0) {
       const parentIndex = this._getParentIndex(index);
       this._swap(index, parentIndex);
       index = parentIndex;
@@ -77,12 +87,12 @@ export class MinHeap<T> {
       const rightChildIndex = this._getRightChildIndex(index);
       if (
         rightChildIndex < this._heap.length &&
-        this._compare(this._heap[rightChildIndex]!, this._heap[smallerChildIndex]!) < 0
+        this._compare(this._at(rightChildIndex), this._at(smallerChildIndex)) < 0
       ) {
         smallerChildIndex = rightChildIndex;
       }
 
-      if (this._compare(this._heap[index]!, this._heap[smallerChildIndex]!) <= 0) {
+      if (this._compare(this._at(index), this._at(smallerChildIndex)) <= 0) {
         break;
       }
 

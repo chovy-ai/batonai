@@ -44,7 +44,8 @@ export class IdleValue<T> implements IDisposable {
       // eslint-disable-next-line @typescript-eslint/no-throw-literal
       throw this._error;
     }
-    return this._value!;
+    // A completed initializer may legitimately return undefined.
+    return this._value as T;
   }
 
   get isInitialized(): boolean {

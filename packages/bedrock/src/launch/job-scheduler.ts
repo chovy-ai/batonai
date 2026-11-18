@@ -5,11 +5,11 @@ import { CostRecorder } from './cost-recorder';
 
 class JobDescriptor<T, K extends T> {
   readonly ctor: new (
-    ...args: any[]
+    ...args: never[]
   ) => AbstractJob<T, K>;
-  readonly staticArguments: any[];
+  readonly staticArguments: unknown[];
 
-  constructor(ctor: new (...args: any[]) => AbstractJob<T, K>, args: any[]) {
+  constructor(ctor: new (...args: never[]) => AbstractJob<T, K>, args: unknown[]) {
     this.ctor = ctor;
     this.staticArguments = args;
   }
@@ -18,7 +18,7 @@ class JobDescriptor<T, K extends T> {
 export class JobScheduler<T, K extends T = T> {
   private readonly _jobPools: Map<string, AbstractJob<T, K>> = new Map();
   private readonly _costRecorder = new CostRecorder();
-  private readonly _unconstructedJobs: Map<K, JobDescriptor<AbstractJob<T, K>, any>[]> = new Map();
+  private readonly _unconstructedJobs: Map<K, JobDescriptor<T, K>[]> = new Map();
 
   static readonly deps = [IInstantiationService] as const;
   constructor(
@@ -36,16 +36,14 @@ export class JobScheduler<T, K extends T = T> {
    * @param ctor job构造函数
    * @param args job构造静态参数
    */
-  registerJob<Ctor extends new (...args: any[]) => AbstractJob<T, K>>(
+  registerJob<Ctor extends new (...args: never[]) => AbstractJob<T, K>>(
     phase: K,
     ctor: Ctor,
     ...args: GetLeadingNonServiceArgs<ConstructorParameters<Ctor>>
   ) {
-    if (!this._unconstructedJobs.has(phase)) {
-      this._unconstructedJobs.set(phase, [new JobDescriptor(ctor, args)]);
-    } else {
-      this._unconstructedJobs.get(phase)!.push(new JobDescriptor(ctor, args));
-    }
+    const jobs = this._unconstructedJobs.get(phase) ?? [];
+    jobs.push(new JobDescriptor(ctor, args));
+    this._unconstructedJobs.set(phase, jobs);
   }
 
   /**
@@ -64,7 +62,9 @@ export class JobScheduler<T, K extends T = T> {
   prepare(phase: K) {
     const descriptors = this._unconstructedJobs.get(phase) ?? [];
     for (const d of descriptors) {
-      this.addJob(this._instantiationService.createInstance(d.ctor, ...d.staticArguments));
+      // registerJob checked the static arguments before erasing the heterogeneous constructors.
+      const ctor = d.ctor as new (...args: unknown[]) => AbstractJob<T, K>;
+      this.addJob(this._instantiationService.createInstance(ctor, ...d.staticArguments));
     }
     let shouldWait = false;
     this._unconstructedJobs.delete(phase);

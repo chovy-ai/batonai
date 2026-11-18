@@ -53,7 +53,7 @@ class Job3 extends AbstractJob<Lifecycle> {
     this._fn();
   }
 
-  protected _executePhase(phase: Lifecycle) {
+  protected _executePhase(_phase: Lifecycle) {
     // donothing
   }
 }

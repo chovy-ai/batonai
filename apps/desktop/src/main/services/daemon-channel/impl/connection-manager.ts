@@ -1,3 +1,4 @@
+import { format } from 'node:util';
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
   ClientFrameSchema,
@@ -48,7 +49,9 @@ export class ConnectionManager extends Disposable {
   }
 
   start(): void {
-    if (this.active || this.disposed) return;
+    if (this.active || this.disposed) {
+      return;
+    }
     this.active = true;
     this.connect();
   }
@@ -75,26 +78,30 @@ export class ConnectionManager extends Disposable {
         this.resume(socket);
       });
       socket.on('message', (data, binary) => {
-        if (socket !== this.socket) return;
+        if (socket !== this.socket) {
+          return;
+        }
         this.armHeartbeat(socket);
         this.operations = this.operations
           .then(() => this.receive(socket, data, binary))
           .catch((error: unknown) => {
-            console.warn('Daemon native stream frame failed', error);
+            process.stderr.write(`${format('Daemon native stream frame failed', error)}\n`);
             socket.terminate();
           });
       });
       socket.on('error', (error) =>
-        console.warn('Daemon native stream disconnected', error.message),
+        process.stderr.write(`Daemon native stream disconnected ${error.message}\n`),
       );
       socket.once('close', () => {
-        if (socket !== this.socket) return;
+        if (socket !== this.socket) {
+          return;
+        }
         clearTimeout(this.heartbeat);
         this.socket = undefined;
         this.scheduleReconnect();
       });
     } catch (error) {
-      console.warn('Daemon native stream unavailable', error);
+      process.stderr.write(`${format('Daemon native stream unavailable', error)}\n`);
       this.scheduleReconnect();
     }
   }
@@ -104,7 +111,9 @@ export class ConnectionManager extends Disposable {
     data: WebSocket.RawData,
     binary: boolean,
   ): Promise<void> {
-    if (socket !== this.socket || this.disposed) return;
+    if (socket !== this.socket || this.disposed) {
+      return;
+    }
     const frame = binary
       ? fromBinary(ServerFrameSchema, new Uint8Array(data as ArrayBuffer))
       : fromJsonString(ServerFrameSchema, data.toString());
@@ -114,10 +123,14 @@ export class ConnectionManager extends Disposable {
       this.resume(socket);
       return;
     }
-    if (kind.case !== 'nativeRequest' || seq <= this.after) return;
+    if (kind.case !== 'nativeRequest' || seq <= this.after) {
+      return;
+    }
     this.after = seq;
     await this.handleNative(kind.value, seq, (kind) => {
-      if (socket === this.socket) this.send(socket, kind);
+      if (socket === this.socket) {
+        this.send(socket, kind);
+      }
     });
   }
 
@@ -126,7 +139,9 @@ export class ConnectionManager extends Disposable {
   }
 
   private send(socket: WebSocket, kind: MessageInitShape<typeof ClientFrameSchema>['kind']): void {
-    if (socket.readyState !== WebSocket.OPEN) return;
+    if (socket.readyState !== WebSocket.OPEN) {
+      return;
+    }
     const frame = create(ClientFrameSchema, { kind });
     socket.send(
       this.environment.development
@@ -141,7 +156,9 @@ export class ConnectionManager extends Disposable {
   }
 
   private scheduleReconnect(): void {
-    if (this.disposed) return;
+    if (this.disposed) {
+      return;
+    }
     const delay = Math.min(
       500 * 2 ** Math.min(this.failures++, 5) * (1 + Math.random() * 0.2),
       10_000,

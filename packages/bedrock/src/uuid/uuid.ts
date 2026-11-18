@@ -41,40 +41,15 @@ export const generateUuid = ((): (() => UuidString) => {
   }
 
   const data = new Uint8Array(16);
-  const hex: string[] = [];
-  for (let i = 0; i < 256; i++) {
-    hex.push(i.toString(16).padStart(2, '0'));
-  }
+  const hex = Array.from({ length: 256 }, (_, value) => value.toString(16).padStart(2, '0'));
 
   return (): UuidString => {
     getRandomValues(data);
+    data[6] = ((data[6] ?? 0) & 0x0f) | 0x40;
+    data[8] = ((data[8] ?? 0) & 0x3f) | 0x80;
 
-    data[6]! = (data[6]! & 0x0f) | 0x40;
-    data[8]! = (data[8]! & 0x3f) | 0x80;
-
-    let i = 0;
-    let result = '';
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += '-';
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += '-';
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += '-';
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += '-';
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    result += hex[data[i++]!];
-    return result as UuidString;
+    const bytes = Array.from(data, (value) => hex[value]).join('');
+    return `${bytes.slice(0, 8)}-${bytes.slice(8, 12)}-${bytes.slice(12, 16)}-${bytes.slice(16, 20)}-${bytes.slice(20)}`;
   };
 })();
 

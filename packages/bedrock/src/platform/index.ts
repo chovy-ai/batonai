@@ -33,17 +33,17 @@ if (typeof navigator === 'object') {
   _isWeb = true;
 }
 
-export const isWindows = _isWindows;
-export const isMac = _isMac;
-export const isLinux = _isLinux;
-export const isWeb = _isWeb;
-export const isIOS = _isIOS;
-export const isAndroid = _isAndroid;
-export const isIPad = _isIPad;
-export const isMobile = _isMobile;
-export const isChrome = _isChrome;
-export const isFirefox = _isFirefox;
-export const isSafari = _isSafari;
+export const isWindows: boolean = _isWindows;
+export const isMac: boolean = _isMac;
+export const isLinux: boolean = _isLinux;
+export const isWeb: boolean = _isWeb;
+export const isIOS: boolean = _isIOS;
+export const isAndroid: boolean = _isAndroid;
+export const isIPad: boolean = _isIPad;
+export const isMobile: boolean = _isMobile;
+export const isChrome: boolean = _isChrome;
+export const isFirefox: boolean = _isFirefox;
+export const isSafari: boolean = _isSafari;
 
 /**
  * 判断是否为 Arc 浏览器
@@ -51,9 +51,7 @@ export const isSafari = _isSafari;
  * https://stackoverflow.com/questions/76123232/can-javascript-detect-the-arc-browser
  */
 export function isArcBrowser(): boolean {
-  return getComputedStyle(document.documentElement).getPropertyValue('--arc-palette-title')
-    ? true
-    : false;
+  return !!getComputedStyle(document.documentElement).getPropertyValue('--arc-palette-title');
 }
 
 /** ace2.0 不再提供这个方法  用于判断是否为浏览器环境*/

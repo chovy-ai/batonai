@@ -38,8 +38,9 @@ export class DaemonProcessService extends Disposable implements IDaemonProcessSe
   }
 
   async start(): Promise<void> {
-    if (this.starting || this.startedChild || this.ready || this.startup.signal.aborted)
+    if (this.starting || this.startedChild || this.ready || this.startup.signal.aborted) {
       throw new Error('Daemon cannot start again');
+    }
     this.starting = true;
     try {
       if (!this.environment.packaged) {
@@ -49,8 +50,9 @@ export class DaemonProcessService extends Disposable implements IDaemonProcessSe
           BATONAI_DAEMON_TLS_DIR: dir,
         } = process.env;
         if (url || dir) {
-          if (!url || !token || !dir)
+          if (!url || !token || !dir) {
             throw new Error('Attach mode requires daemon URL, token and TLS directory');
+          }
           this.acceptReady(await this.attached.attach(url, token, dir, this.startup.signal));
           return;
         }
@@ -71,19 +73,25 @@ export class DaemonProcessService extends Disposable implements IDaemonProcessSe
     this.startup.signal.throwIfAborted();
     if (version !== this.environment.appVersion) {
       const message = `Daemon version ${version} differs from BatonAI ${this.environment.appVersion}`;
-      if (this.environment.packaged) throw new Error(message);
-      console.warn(message);
+      if (this.environment.packaged) {
+        throw new Error(message);
+      }
+      process.stderr.write(`${message}\n`);
     }
     this.ready = { config, certificate };
   }
 
   getConfig(): DaemonConfig {
-    if (!this.ready) throw new Error('Daemon is not ready');
+    if (!this.ready) {
+      throw new Error('Daemon is not ready');
+    }
     return { ...this.ready.config };
   }
 
   getCertificate(): DaemonCertificate {
-    if (!this.ready) throw new Error('Daemon is not ready');
+    if (!this.ready) {
+      throw new Error('Daemon is not ready');
+    }
     return { ...this.ready.certificate };
   }
 

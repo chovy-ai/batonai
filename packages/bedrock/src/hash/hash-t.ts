@@ -1,4 +1,4 @@
-function doHash(obj: any, hashVal: number): number {
+function doHash(obj: unknown, hashVal: number): number {
   switch (typeof obj) {
     case 'object':
       if (obj === null) {
@@ -25,27 +25,29 @@ export function numberHash(val: number, initialHashVal = 0): number {
   return ((initialHashVal << 5) - initialHashVal + val) | 0;
 }
 
-export function arrayHash(arr: any[], initialHashVal: number): number {
-  initialHashVal = numberHash(104579, initialHashVal);
-  return arr.reduce((hashVal, item) => doHash(item, hashVal), initialHashVal);
+export function arrayHash(arr: unknown[], initialHashVal: number): number {
+  return arr.reduce<number>(
+    (hashVal, item) => doHash(item, hashVal),
+    numberHash(104579, initialHashVal),
+  );
 }
 
 export function stringHash(s: string, hashVal = 0): number {
-  hashVal = numberHash(149417, hashVal);
+  let result = numberHash(149417, hashVal);
   for (let i = 0, { length } = s; i < length; i++) {
-    hashVal = numberHash(s.charCodeAt(i), hashVal);
+    result = numberHash(s.charCodeAt(i), result);
   }
-  return hashVal;
+  return result;
 }
 
-export function objectHash(obj: any, initialHashVal = 0): number {
-  initialHashVal = numberHash(181387, initialHashVal);
+export function objectHash(obj: object, initialHashVal = 0): number {
+  const entries = obj as Record<string, unknown>;
   return Object.keys(obj)
     .sort()
-    .reduce((hashVal, key) => {
-      hashVal = stringHash(key, hashVal);
-      return doHash(obj[key], hashVal);
-    }, initialHashVal);
+    .reduce(
+      (hashVal, key) => doHash(entries[key], stringHash(key, hashVal)),
+      numberHash(181387, initialHashVal),
+    );
 }
 
 export function booleanHash(b: boolean, initialHashVal: number): number {

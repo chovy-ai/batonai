@@ -37,7 +37,7 @@ export class StateUndoRedoStack<T> {
       return;
     }
     this._future.push(this._currentState);
-    this._currentState = this._past.pop()!;
+    this._currentState = this._past.pop() as T;
     this._onDidUndo.fire(this._currentState);
     this._onStackChange.fire();
   }
@@ -52,7 +52,7 @@ export class StateUndoRedoStack<T> {
       return;
     }
     this._past.push(this._currentState);
-    this._currentState = this._future.pop()!;
+    this._currentState = this._future.pop() as T;
     this._onDidRedo.fire(this._currentState);
     this._onStackChange.fire();
   }

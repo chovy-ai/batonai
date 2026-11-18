@@ -39,7 +39,7 @@ export class DisposableStore implements IDisposable {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const errors: any[] = [];
+    const errors: unknown[] = [];
     for (const disposable of this._toDispose) {
       try {
         disposable.dispose();

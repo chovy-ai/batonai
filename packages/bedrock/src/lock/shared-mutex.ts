@@ -94,7 +94,7 @@ export class SharedMutex {
       return false;
     }
     // 这里不需要await，一定可以上锁
-    this.lock();
+    this._writerEnterGate1(() => {});
     return true;
   }
 
@@ -136,7 +136,7 @@ export class SharedMutex {
       return false;
     }
     // 不需要await，一定可以上锁
-    this.lockShared();
+    this._readerEnterGate1(() => {});
     return true;
   }
 
@@ -170,8 +170,8 @@ export class SharedMutex {
 
     // 第二道门
     // 等待所有读者出去
-    if (this._readerCount > 0) {
-      listenOnce(this._reader!.onUnlocked)(() => {
+    if (this._reader && this._reader.counter > 0) {
+      listenOnce(this._reader.onUnlocked)(() => {
         this._writerEnterGate2(resolve);
       });
     } else {
@@ -228,8 +228,8 @@ export class SharedMutex {
     }
 
     // 写者优先，优先通知在第一道门前面的写者
-    if (this._waitingWriters.length > 0) {
-      const semaphore = this._waitingWriters.shift()!;
+    const semaphore = this._waitingWriters.shift();
+    if (semaphore) {
       semaphore.notify();
       return;
     }

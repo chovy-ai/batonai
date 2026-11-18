@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, vi } from 'vitest';
 
 configure({ enforceActions: 'always' });
 
+// biome-ignore lint/suspicious/noConsole: Preserve the original warning sink before Vitest spies on it.
 const warn = console.warn;
 const mobxWarnings: string[] = [];
 beforeEach(() => {

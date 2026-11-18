@@ -25,7 +25,9 @@ try {
     },
   );
   for (const file of new Set(files.split('\0').filter(Boolean))) {
-    if (!existsSync(file)) continue;
+    if (!existsSync(file)) {
+      continue;
+    }
     const target = join(cwd, file);
     mkdirSync(dirname(target), { recursive: true });
     copyFileSync(file, target);
@@ -99,8 +101,12 @@ it('reports actions outside the owner', () => {
   assert.match(strict.stdout + strict.stderr, /MobX strict-mode warnings/);
   console.log('Scaffold output passes lint, typecheck and tests in core, main and renderer.');
 } catch (error) {
-  if (error.stdout) console.error(error.stdout);
-  if (error.stderr) console.error(error.stderr);
+  if (error.stdout) {
+    console.error(error.stdout);
+  }
+  if (error.stderr) {
+    console.error(error.stderr);
+  }
   throw error;
 } finally {
   rmSync(cwd, { recursive: true, force: true });

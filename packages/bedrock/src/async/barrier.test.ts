@@ -53,7 +53,7 @@ describe('barrier', () => {
       vi.useFakeTimers();
       const barrier = makeBarrierByPromise(
         expect(
-          new Promise<void>((resolve, reject) => {
+          new Promise<void>((_resolve, reject) => {
             setTimeout(() => {
               reject(new Error('123'));
             }, 300);
@@ -64,7 +64,7 @@ describe('barrier', () => {
       // 涉及到promise，等待一次tick
       await Promise.resolve();
       expect(barrier.isOpen()).toBe(false);
-    } catch (error) {}
+    } catch (_error) {}
   });
 
   // reject，进行扭转
@@ -73,7 +73,7 @@ describe('barrier', () => {
       vi.useFakeTimers();
       const barrier = makeBarrierByPromise(
         expect(
-          new Promise<void>((resolve, reject) => {
+          new Promise<void>((_resolve, reject) => {
             setTimeout(() => {
               reject(new Error('123'));
             }, 300);
@@ -85,6 +85,6 @@ describe('barrier', () => {
       // 涉及到promise，等待一次tick
       await Promise.resolve();
       expect(barrier.isOpen()).toBe(true);
-    } catch (error) {}
+    } catch (_error) {}
   });
 });

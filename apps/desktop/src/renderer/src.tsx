@@ -48,11 +48,15 @@ const App = observer(function App() {
 configure({ enforceActions: 'always' });
 const services = createRendererServices(window.desktopBridge);
 const element = document.getElementById('root');
-if (!element) throw new Error('Missing application root');
+if (!element) {
+  throw new Error('Missing application root');
+}
 createRoot(element).render(
   <InstantiationContext instantiationService={services}>
     <App />
   </InstantiationContext>,
 );
 window.addEventListener('beforeunload', () => services.dispose(), { once: true });
-if (import.meta.hot) import.meta.hot.dispose(() => services.dispose());
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => services.dispose());
+}

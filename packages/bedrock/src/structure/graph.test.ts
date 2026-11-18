@@ -1,3 +1,4 @@
+import { requireNonNil } from '../assert';
 /* eslint-disable max-lines-per-function */
 import { Graph } from './graph';
 
@@ -165,17 +166,17 @@ describe('Graph', () => {
     graph.insertEdge(nodeC.data, nodeD.data);
 
     expect(graph.leafs().length).toBe(1);
-    expect(graph.leafs()[0]!.data).toBe(nodeD.data);
+    expect(requireNonNil(graph.leafs()[0]).data).toBe(nodeD.data);
 
     graph.removeNode(nodeA.data);
 
     expect(graph.leafs().length).toBe(1);
-    expect(graph.leafs()[0]!.data).toBe(nodeD.data);
+    expect(requireNonNil(graph.leafs()[0]).data).toBe(nodeD.data);
 
     graph.removeNode(nodeD.data);
 
     expect(graph.leafs().length).toBe(2);
-    expect(graph.leafs()[0]!.data).toBe(nodeB.data);
-    expect(graph.leafs()[1]!.data).toBe(nodeC.data);
+    expect(requireNonNil(graph.leafs()[0]).data).toBe(nodeB.data);
+    expect(requireNonNil(graph.leafs()[1]).data).toBe(nodeC.data);
   });
 });

@@ -1,3 +1,4 @@
+import { requireNonNil } from '../assert';
 import { createServiceId } from './base';
 import { SyncDescriptor } from './descriptor';
 import { getService, InstantiationService } from './instantiation-service';
@@ -183,7 +184,7 @@ describe('createInstance success1', () => {
       y = instantiationService.createInstance(Y);
     }).not.toThrow('Cannot register a disposable on itself.');
     expect(y).not.toBeUndefined();
-    expect(y!.name).toBe('Y');
+    expect(requireNonNil(y).name).toBe('Y');
   });
 });
 
@@ -204,8 +205,8 @@ describe('createInstance success2', () => {
       x = instantiationService.createInstance(X);
     }).not.toThrow('Cannot register a disposable on itself.');
     expect(x).not.toBeUndefined();
-    expect(x!.name).toBe('X');
-    expect(x!.y.name).toBe('Y');
+    expect(requireNonNil(x).name).toBe('X');
+    expect(requireNonNil(x).y.name).toBe('Y');
   });
 
   // 较为复杂的依赖情况
@@ -224,13 +225,13 @@ describe('createInstance success2', () => {
       a = instantiationService.createInstance(A);
     }).not.toThrowError();
     expect(a).not.toBeUndefined();
-    expect(a!.name).toBe('A');
-    expect(a!.b.name).toBe('B');
-    expect(a!.b.c.name).toBe('C');
-    expect(a!.b.c.x.name).toBe('X');
-    expect(a!.b.c.x.y.name).toBe('Y');
-    expect(a!.x.name).toBe('X');
-    expect(a!.x.y.name).toBe('Y');
+    expect(requireNonNil(a).name).toBe('A');
+    expect(requireNonNil(a).b.name).toBe('B');
+    expect(requireNonNil(a).b.c.name).toBe('C');
+    expect(requireNonNil(a).b.c.x.name).toBe('X');
+    expect(requireNonNil(a).b.c.x.y.name).toBe('Y');
+    expect(requireNonNil(a).x.name).toBe('X');
+    expect(requireNonNil(a).x.y.name).toBe('Y');
   });
 
   // 底层依赖了上层
@@ -261,8 +262,8 @@ describe('createInstance success2', () => {
       j = childInstantiationService.createInstance(J);
     }).not.toThrowError();
     expect(j).not.toBeUndefined();
-    expect(j!.name).toBe('J');
-    expect(j!.y.name).toBe('Y');
+    expect(requireNonNil(j).name).toBe('J');
+    expect(requireNonNil(j).y.name).toBe('Y');
   });
 });
 
@@ -305,9 +306,9 @@ describe('createInstance success3', () => {
       bar = instantiationService.createInstance(descriptor, '123');
     }).not.toThrow('Cannot register a disposable on itself.');
     expect(bar).not.toBeUndefined();
-    expect(bar!.foo.name).toBe('Foo');
-    expect(bar!.a1).toBe(100);
-    expect(bar!.a2).toBe('123');
+    expect(requireNonNil(bar).foo.name).toBe('Foo');
+    expect(requireNonNil(bar).a1).toBe(100);
+    expect(requireNonNil(bar).a2).toBe('123');
   });
 });
 

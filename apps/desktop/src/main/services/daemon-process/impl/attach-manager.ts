@@ -58,8 +58,9 @@ export class AttachManager extends Disposable {
           let body = '';
           response.on('data', (chunk: string) => {
             body += chunk;
-            if (body.length > 65_536)
+            if (body.length > 65_536) {
               req.destroy(new Error('Attached daemon response is too large'));
+            }
           });
           response.once('error', reject);
           response.once('end', () => {
@@ -70,8 +71,9 @@ export class AttachManager extends Disposable {
                 !info ||
                 !('version' in info) ||
                 typeof info.version !== 'string'
-              )
+              ) {
                 throw new Error('Invalid metadata from attached daemon');
+              }
               resolve(info.version);
             } catch (error) {
               reject(error);

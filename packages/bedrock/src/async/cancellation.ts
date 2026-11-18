@@ -19,8 +19,8 @@ export interface ICancellationToken {
   // 1. 只会触发一次
   // 2. 当监听的时候token已经cancelled，仍然会触发一次
   readonly onCancellationRequested: (
-    listener: () => any,
-    thisArgs?: any,
+    listener: () => unknown,
+    thisArgs?: unknown,
     disposables?: IDisposable[],
   ) => IDisposable;
 }
@@ -92,7 +92,7 @@ class MutableToken implements ICancellationToken, IDisposable {
 // 编译期提供的一些常量Token
 // 不可修改
 //
-// eslint-disable-next-line unicorn/no-static-only-class, @typescript-eslint/no-extraneous-class
+// biome-ignore lint/complexity/noStaticOnlyClass: Keep the exported class identity for the token factories.
 export class CancellationToken {
   static None = Object.freeze<ICancellationToken>({
     isCancellationRequested: false,

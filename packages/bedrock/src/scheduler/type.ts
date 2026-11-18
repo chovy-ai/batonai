@@ -22,14 +22,16 @@ export interface IConfig {
   enableInputPending?: boolean;
 }
 
-export interface IScheduledCallback {
-  /**
-   * @param chunkScheduler 分片调度器
-   * @param didUserCallbackTimeout 该callback执行时，是否已经超过了注册时设置的过期时间
-   * @param remainingTime 该callback执行时，当前调度loop中剩余的可用时间
-   */
-  (chunkScheduler: IChunkScheduler, didUserCallbackTimeout: boolean, remainingTime: number): void;
-}
+/**
+ * @param chunkScheduler 分片调度器
+ * @param didUserCallbackTimeout 该callback执行时，是否已经超过了注册时设置的过期时间
+ * @param remainingTime 该callback执行时，当前调度loop中剩余的可用时间
+ */
+export type IScheduledCallback = (
+  chunkScheduler: IChunkScheduler,
+  didUserCallbackTimeout: boolean,
+  remainingTime: number,
+) => void;
 
 /**
  * 分片调度器

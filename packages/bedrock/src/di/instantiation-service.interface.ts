@@ -9,25 +9,32 @@ import type { RemainingArguments, SyncDescriptor, SyncDescriptor0 } from './desc
 import type { ServiceCollection } from './service-collection';
 import type { ServiceRegistry } from './service-registry';
 
-export type GetLeadingNonServiceArgs<TArgs extends any[]> = TArgs extends []
+export type GetLeadingNonServiceArgs<TArgs extends unknown[]> = TArgs extends []
   ? []
   : TArgs extends [...infer TFirst, BrandedService]
     ? GetLeadingNonServiceArgs<TFirst>
     : TArgs;
 
-export interface IInstantiationService<Have extends string = any> {
+export type RegistrySource<Have extends string = string> = Pick<
+  ServiceRegistry<Have>,
+  'availableServices' | 'makeCollection'
+>;
+export type ChildServices = RegistrySource | ServiceCollection;
+export type RegisteredServices<Source> = Source extends RegistrySource<infer Have> ? Have : never;
+
+interface InstantiationOperations {
   readonly _serviceBrand: undefined;
 
   /**
    * Synchronously creates an instance that is denoted by the descriptor
    */
   createInstance: {
-    <C extends new (...args: any[]) => any, S extends any[]>(
+    <C extends new (...args: never[]) => unknown, S extends unknown[]>(
       descriptor: SyncDescriptor<C, S>,
       ...args: RemainingArguments<C, S>
     ): InstanceType<C>;
     <T>(descriptor: SyncDescriptor0<T>): T;
-    <Ctor extends new (...args: any[]) => any, R extends InstanceType<Ctor>>(
+    <Ctor extends new (...args: never[]) => unknown, R extends InstanceType<Ctor>>(
       ctor: Ctor & ValidateConstructor<Ctor>,
       ...args: ConstructorArguments<Ctor>
     ): R;
@@ -36,25 +43,32 @@ export interface IInstantiationService<Have extends string = any> {
   /**
    * Calls a function with a service accessor.
    */
-  invokeFunction: <R, TS extends any[] = []>(
+  invokeFunction: <R, TS extends unknown[] = []>(
     fn: (accessor: ServicesAccessor, ...args: TS) => R,
     ...args: TS
   ) => R;
 
-  /**
-   * Creates a child of this service which inherits all current services
-   * and adds/overwrites the given services.
-   */
-  childRegistry(): ServiceRegistry<Have>;
-  createChild<Child extends string>(
-    services: ServiceRegistry<Child, any>,
-  ): IInstantiationService<Have | Child>;
-  createChild(services: ServiceCollection): IInstantiationService<Have>;
-
-  /**
-   * 生命周期归属该DI上下文的服务进行销毁
-   */
+  /** Disposes services owned by this container. */
   dispose: () => void;
 }
+
+interface RuntimeInstantiationService extends InstantiationOperations {
+  childRegistry(): RegistrySource;
+  createChild<Source extends ChildServices>(services: Source): RuntimeInstantiationService;
+}
+
+/** A container with a statically known set of registered services. */
+export interface TypedInstantiationService<Have extends string> extends InstantiationOperations {
+  childRegistry(): ServiceRegistry<Have>;
+  createChild<Source extends ChildServices>(
+    services: Source,
+  ): TypedInstantiationService<Have | RegisteredServices<Source>>;
+}
+
+export type IInstantiationService<Have extends string | undefined = undefined> = [Have] extends [
+  string,
+]
+  ? TypedInstantiationService<Extract<Have, string>>
+  : RuntimeInstantiationService;
 
 export const IInstantiationService = createServiceId<IInstantiationService>()('instantiation');

@@ -7,7 +7,8 @@ import (
 )
 
 func TestCORS(t *testing.T) {
-	handler := withCORS([]string{"app://batonai"}, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) }))
+	t.Parallel()
+	handler := withCORS([]string{"app://batonai"}, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
 	for _, test := range []struct {
 		name, origin, method, requested, headers string
 		want                                     int
@@ -21,7 +22,8 @@ func TestCORS(t *testing.T) {
 		{"rejected method", "app://batonai", "OPTIONS", "DELETE", "authorization", 403},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			r := httptest.NewRequest(test.method, "http://127.0.0.1:9000/rpc", nil)
+			t.Parallel()
+			r := httptest.NewRequestWithContext(t.Context(), test.method, "http://127.0.0.1:9000/rpc", nil)
 			r.Header.Set("Origin", test.origin)
 			r.Header.Set("Access-Control-Request-Method", test.requested)
 			r.Header.Set("Access-Control-Request-Headers", test.headers)

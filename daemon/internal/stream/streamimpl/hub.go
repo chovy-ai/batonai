@@ -1,3 +1,4 @@
+// Package streamimpl manages live stream delivery and replay.
 package streamimpl
 
 import (
@@ -96,6 +97,16 @@ func (h *Hub) PublishNative(request stream.NativeRequest) error {
 	return h.publish(stream.Main, stream.Frame{Native: &request})
 }
 
+// Close prevents new work and requests graceful disconnection of each client.
+func (h *Hub) Close() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.closed = true
+	for c := range h.clients {
+		c.close(1001)
+	}
+}
+
 func (h *Hub) publish(audience stream.Audience, frame stream.Frame) error {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -115,16 +126,6 @@ func (h *Hub) publish(audience stream.Audience, frame stream.Frame) error {
 		}
 	}
 	return nil
-}
-
-// Close prevents new work and requests graceful disconnection of each client.
-func (h *Hub) Close() {
-	h.mu.Lock()
-	defer h.mu.Unlock()
-	h.closed = true
-	for c := range h.clients {
-		c.close(1001)
-	}
 }
 
 type client struct {
@@ -205,6 +206,15 @@ func (c *client) ReportError(message string) {
 	c.enqueue(stream.Delivery{{Error: message}})
 }
 
+func (c *client) Deliveries() <-chan stream.Delivery { return c.queue }
+func (c *client) Done() <-chan struct{}              { return c.done }
+func (c *client) CloseCode() int                     { return c.code }
+func (c *client) Close() {
+	c.hub.mu.Lock()
+	defer c.hub.mu.Unlock()
+	c.close(1000)
+}
+
 // enqueue and close require the hub lock.
 func (c *client) enqueue(delivery stream.Delivery) {
 	if c.code != 0 {
@@ -227,13 +237,4 @@ func (c *client) close(code int) {
 		c.hub.main = nil
 	}
 	close(c.done)
-}
-
-func (c *client) Deliveries() <-chan stream.Delivery { return c.queue }
-func (c *client) Done() <-chan struct{}              { return c.done }
-func (c *client) CloseCode() int                     { return c.code }
-func (c *client) Close() {
-	c.hub.mu.Lock()
-	defer c.hub.mu.Unlock()
-	c.close(1000)
 }

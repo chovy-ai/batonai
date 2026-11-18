@@ -16,15 +16,18 @@ export class NativeService extends Disposable implements INativeService {
   }
 
   async execute(request: NativeRequest): Promise<void> {
-    if (this.disposed || !request.requestId) throw new Error('Invalid native request');
+    if (this.disposed || !request.requestId) {
+      throw new Error('Invalid native request');
+    }
     const { operation } = request;
     switch (operation.case) {
       case 'showNotification':
         await this.showNotification(operation.value);
         return;
       case 'setBadge':
-        if (operation.value.count > 2_147_483_647 || !app.setBadgeCount(operation.value.count))
+        if (operation.value.count > 2_147_483_647 || !app.setBadgeCount(operation.value.count)) {
           throw new Error('Could not set app badge');
+        }
         return;
       case 'setTray':
         if (!operation.value.visible) {
@@ -34,7 +37,9 @@ export class NativeService extends Disposable implements INativeService {
         }
         if (!this.tray) {
           const icon = await app.getFileIcon(app.getPath('exe'));
-          if (this.disposed) return;
+          if (this.disposed) {
+            return;
+          }
           this.tray = new Tray(icon);
           this.tray.on('click', () => this.window.focus());
         }
@@ -46,15 +51,20 @@ export class NativeService extends Disposable implements INativeService {
   }
 
   private showNotification({ title, body, destination }: ShowNotification): Promise<void> {
-    if (!Notification.isSupported()) throw new Error('System notifications are unavailable');
+    if (!Notification.isSupported()) {
+      throw new Error('System notifications are unavailable');
+    }
     const notification = new Notification({ title, body });
     this.notifications.add(notification);
     const remove = () => this.notifications.delete(notification);
     notification.once('close', remove);
     notification.once('click', () => {
       remove();
-      if (destination) this.window.openDestination(destination);
-      else this.window.focus();
+      if (destination) {
+        this.window.openDestination(destination);
+      } else {
+        this.window.focus();
+      }
     });
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -77,7 +87,9 @@ export class NativeService extends Disposable implements INativeService {
 
   override dispose(): void {
     this.disposed = true;
-    for (const notification of this.notifications) notification.close();
+    for (const notification of this.notifications) {
+      notification.close();
+    }
     this.notifications.clear();
     this.tray?.destroy();
     this.tray = undefined;

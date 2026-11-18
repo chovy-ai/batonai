@@ -29,7 +29,9 @@ if (!lifecycle.acquire()) {
   });
   void Promise.all([daemon.start(), app.whenReady()])
     .then(async () => {
-      if (lifecycle.isQuitting) return;
+      if (lifecycle.isQuitting) {
+        return;
+      }
       getService(services, IProtocolService).install();
       getService(services, ICertificateService).install(daemon.getCertificate());
       getService(services, IDaemonChannelService).start();
@@ -37,7 +39,9 @@ if (!lifecycle.acquire()) {
       await getService(services, IWindowService).create();
     })
     .catch((error: unknown) => {
-      if (lifecycle.isQuitting) return;
+      if (lifecycle.isQuitting) {
+        return;
+      }
       dialog.showErrorBox(
         'BatonAI could not start',
         `${error instanceof Error ? error.message : String(error)}\nLogs: ${logPath}`,

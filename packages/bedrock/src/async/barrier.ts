@@ -40,7 +40,7 @@ export class Barrier {
   }
 }
 
-export function makeBarrierByPromise(promise: Promise<any>, openWhenReject: boolean = false) {
+export function makeBarrierByPromise(promise: Promise<unknown>, openWhenReject: boolean = false) {
   const barrier = new Barrier();
 
   promise

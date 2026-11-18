@@ -29,7 +29,9 @@ export class WindowService extends Disposable implements IWindowService {
     });
     this.window = window;
     window.on('close', (event) => {
-      if (this.quitting) return;
+      if (this.quitting) {
+        return;
+      }
       event.preventDefault();
       window.hide();
     });
@@ -37,7 +39,9 @@ export class WindowService extends Disposable implements IWindowService {
       event.preventDefault();
     });
     window.webContents.setWindowOpenHandler(({ url }) => {
-      if (/^https?:\/\//.test(url)) void shell.openExternal(url);
+      if (/^https?:\/\//.test(url)) {
+        void shell.openExternal(url);
+      }
       return { action: 'deny' };
     });
     await window.loadURL(this.environment.rendererUrl);
@@ -49,7 +53,9 @@ export class WindowService extends Disposable implements IWindowService {
     }
   }
   focus(): void {
-    if (this.window?.isMinimized()) this.window.restore();
+    if (this.window?.isMinimized()) {
+      this.window.restore();
+    }
     this.window?.show();
     this.window?.focus();
   }

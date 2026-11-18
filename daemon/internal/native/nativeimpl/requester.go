@@ -1,6 +1,8 @@
+// Package nativeimpl forwards native requests to the desktop client.
 package nativeimpl
 
 import (
+	"fmt"
 	"log/slog"
 
 	"github.com/goforj/wire"
@@ -36,7 +38,10 @@ func (r *Requester) Request(in stream.NativeRequest) error {
 	if in.ID == "" || count != 1 {
 		return native.ErrInvalidRequest
 	}
-	return r.hub.PublishNative(in)
+	if err := r.hub.PublishNative(in); err != nil {
+		return fmt.Errorf("publish native request: %w", err)
+	}
+	return nil
 }
 
 // RecordResult writes the asynchronous action outcome to the daemon log.

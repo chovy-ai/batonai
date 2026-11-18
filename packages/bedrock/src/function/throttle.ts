@@ -6,8 +6,8 @@ interface ThrottleSettings {
   trailing?: boolean | undefined;
 }
 
-export function throttle<T extends (...args: any[]) => any>(
-  func: T,
+export function throttle<Args extends unknown[], Result>(
+  func: (...args: Args) => Result,
   _wait?: number,
   _options?: ThrottleSettings,
 ) {

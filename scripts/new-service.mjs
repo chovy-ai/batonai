@@ -19,27 +19,34 @@ const pascal = (name) =>
 
 function options(args) {
   const [scope, name, ...flags] = args;
-  if (!Object.hasOwn(scopes, scope) || !kebabName.test(name ?? '')) throw new Error(usage);
+  if (!Object.hasOwn(scopes, scope) || !kebabName.test(name ?? '')) {
+    throw new Error(usage);
+  }
   let model = false;
   let dryRun = false;
   let managers = [];
   for (let i = 0; i < flags.length; i++) {
     switch (flags[i]) {
       case '--model':
-        if (scope === 'main') throw new Error('MobX models are available in core and renderer.');
+        if (scope === 'main') {
+          throw new Error('MobX models are available in core and renderer.');
+        }
         model = true;
         break;
       case '--dry-run':
         dryRun = true;
         break;
       case '--manager':
-        if (!flags[i + 1]) throw new Error('--manager requires a comma-separated list.');
+        if (!flags[i + 1]) {
+          throw new Error('--manager requires a comma-separated list.');
+        }
         managers = flags[++i].split(',');
         if (
           managers.some((manager) => !kebabName.test(manager)) ||
           new Set(managers).size !== managers.length
-        )
+        ) {
           throw new Error('Manager names must be distinct and kebab-case.');
+        }
         break;
       default:
         throw new Error(`Unknown option ${flags[i]}\n${usage}`);
@@ -111,7 +118,9 @@ ${model ? '    expectAnemicModel(service.model);\n' : ''}  } finally {
 });
 `,
   };
-  if (scope === 'core') files['index.ts'] = `export * from './${name}.interface';\n`;
+  if (scope === 'core') {
+    files['index.ts'] = `export * from './${name}.interface';\n`;
+  }
   if (model) {
     files[`impl/${name}-model.ts`] = `import { makeAutoObservable } from 'mobx';
 import type { I${modelClass} } from '${contractPath}';
@@ -138,7 +147,9 @@ export class ${managerClasses[index]} extends Disposable {
 
 function insertAfter(source, marker, line) {
   const pattern = new RegExp(`^([ \\t]*)// new:service:${marker}$`, 'gm');
-  if ([...source.matchAll(pattern)].length !== 1) throw new Error(`Expected one ${marker} marker.`);
+  if ([...source.matchAll(pattern)].length !== 1) {
+    throw new Error(`Expected one ${marker} marker.`);
+  }
   return source.replace(pattern, (comment, indent) => `${comment}\n${indent}${line}`);
 }
 
@@ -146,7 +157,9 @@ function generate(settings) {
   const { scope, name, dryRun } = settings;
   const [root, registration] = scopes[scope];
   const directory = `${root}/${name}`;
-  if (existsSync(directory)) throw new Error(`Module already exists: ${directory}`);
+  if (existsSync(directory)) {
+    throw new Error(`Module already exists: ${directory}`);
+  }
   const { service, contract, files } = template(settings, directory);
   if (serviceInventory(domainFiles()).contracts.some(({ name }) => name === contract)) {
     throw new Error(`Service contract already exists: ${contract}`);
@@ -178,15 +191,20 @@ function generate(settings) {
   mkdirSync(directory);
   try {
     mkdirSync(`${directory}/impl`);
-    for (const [file, content] of Object.entries(files))
+    for (const [file, content] of Object.entries(files)) {
       writeFileSync(`${directory}/${file}`, content);
-    for (const [file, content] of edits) writeFileSync(file, content);
+    }
+    for (const [file, content] of edits) {
+      writeFileSync(file, content);
+    }
     execFileSync('pnpm', ['exec', 'biome', 'check', '--write', ...created, ...edits.keys()], {
       stdio: 'inherit',
     });
     execFileSync('make', ['gen-index'], { stdio: 'inherit' });
   } catch (error) {
-    for (const [file, content] of originals) writeFileSync(file, content);
+    for (const [file, content] of originals) {
+      writeFileSync(file, content);
+    }
     rmSync(directory, { recursive: true, force: true });
     throw error;
   }
@@ -194,12 +212,16 @@ function generate(settings) {
 }
 
 function run(settings) {
-  if (settings.dryRun) return generate(settings);
+  if (settings.dryRun) {
+    return generate(settings);
+  }
   const lock = 'node_modules/.batonai-new-service';
   try {
     mkdirSync(lock);
   } catch (error) {
-    if (error.code === 'EEXIST') throw new Error('Another service scaffold is in progress.');
+    if (error.code === 'EEXIST') {
+      throw new Error('Another service scaffold is in progress.');
+    }
     throw error;
   }
   try {
@@ -210,8 +232,11 @@ function run(settings) {
 }
 
 try {
-  if (process.argv.includes('--help')) console.log(usage);
-  else run(options(process.argv.slice(2)));
+  if (process.argv.includes('--help')) {
+    console.log(usage);
+  } else {
+    run(options(process.argv.slice(2)));
+  }
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

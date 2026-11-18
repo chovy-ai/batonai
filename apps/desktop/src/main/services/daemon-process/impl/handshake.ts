@@ -16,8 +16,9 @@ export function attachedURL(value: string): string {
     !/^https:\/\/127\.0\.0\.1:\d+\/?$/.test(value) ||
     url.protocol !== 'https:' ||
     url.hostname !== '127.0.0.1'
-  )
+  ) {
     throw new Error('BATONAI_DAEMON_URL must be an HTTPS loopback address with a port');
+  }
   return url.origin;
 }
 
@@ -48,8 +49,9 @@ export function parseReady(
     !('certPem' in message) ||
     typeof message.certPem !== 'string' ||
     fingerprint(message.certPem) !== message.certSha256
-  )
+  ) {
     throw new Error('Invalid daemon ready handshake');
+  }
   return {
     version: message.version,
     config: connection(`https://127.0.0.1:${message.port}`, token),

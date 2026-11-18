@@ -24,7 +24,9 @@ export class DaemonInfoService extends Disposable implements IDaemonInfoService 
         reaction(
           () => stream.model.connected,
           (connected) => {
-            if (connected) void this.load();
+            if (connected) {
+              void this.load();
+            }
           },
           { fireImmediately: true },
         ),
@@ -40,14 +42,20 @@ export class DaemonInfoService extends Disposable implements IDaemonInfoService 
     const id = ++this.refreshId;
     try {
       const info = await this.daemon.getInfo(signal);
-      if (signal.aborted || id !== this.refreshId) return;
+      if (signal.aborted || id !== this.refreshId) {
+        return;
+      }
       runInAction(() => {
         this.state.info = info;
         this.state.error = undefined;
       });
     } catch (error) {
-      if (signal.aborted) return;
-      if (session) throw error;
+      if (signal.aborted) {
+        return;
+      }
+      if (session) {
+        throw error;
+      }
       if (id === this.refreshId) {
         runInAction(() => {
           this.state.error = error instanceof Error ? error.message : String(error);

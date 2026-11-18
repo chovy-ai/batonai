@@ -1,3 +1,4 @@
+import { requireNonNil } from '../assert';
 import type { Barrier } from '../async';
 
 export abstract class AbstractJob<T, K extends T = T> {
@@ -37,7 +38,7 @@ export abstract class AbstractJob<T, K extends T = T> {
     if (!this._store.has(phase)) {
       this._store.set(phase, []);
     }
-    const barriers = this._store.get(phase)!;
+    const barriers = requireNonNil(this._store.get(phase));
     barriers.push(barrier);
   }
 

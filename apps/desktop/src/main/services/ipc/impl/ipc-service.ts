@@ -22,8 +22,9 @@ export class IpcService extends Disposable implements IIpcService {
         !frame ||
         frame !== event.sender.mainFrame ||
         !isTrustedFrame(frame.url, this.environment.allowedOrigin)
-      )
+      ) {
         throw new Error('Untrusted IPC request');
+      }
       return this.daemon.getConfig();
     });
   }

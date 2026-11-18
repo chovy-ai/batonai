@@ -131,14 +131,14 @@ export class BaseActionUndoRedoStack<T extends IActionStackElement> {
    * 在undo时找出Past中的元素。子类可以重写
    */
   protected _popPastElements(): T[] {
-    return this._past.length ? [this._past.pop()!] : [];
+    return this._past.length ? this._past.splice(-1) : [];
   }
 
   /**
    * 在redo时找出Future中的元素。子类可以重写
    */
   protected _popFutureElements(): T[] {
-    return this._future.length ? [this._future.pop()!] : [];
+    return this._future.length ? this._future.splice(-1) : [];
   }
 
   /**

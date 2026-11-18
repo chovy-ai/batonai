@@ -15,7 +15,7 @@
 - 第一版范围仍以第 11 节为准，尚未实现业务智能体系统。
 - **渲染进程与 daemon 的通信**使用 HTTPS（长期证书和指纹锁定）、Connect 和 WebSocket，见第 4、5 节。
 - **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见第 10 节阶段 8。
-- **第三方检查规则已于 2026-11-18 确定**（7.9）：参考 Uber / Google 的 Go 规范和 typescript-eslint 的严格规则集，挑选对 AI 友好的规则；TS 只用 Biome；Go 要求包装别的包返回的错误、测试强制并行。**现有配置还没有改**，落地任务见第 10 节阶段 9。
+- **第三方检查规则已启用**（7.9）。Go 跨包返回错误使用 `%w` 包装，测试默认并行。TS 使用 Biome，`LINT-01` 约束抑制范围和理由。阶段 9 记录了验证结果。
 
 ## 1. 技术选型
 
@@ -764,21 +764,21 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 
 ### 7.9 第三方检查规则（2026-11-18 确认）
 
-7.8 的 GritQL 插件和架构脚本只检查本项目自己的约定，通用的写法交给 golangci-lint 和 Biome 自带的规则。本节记录开了哪些规则、阈值和例外。**现有配置还没有改**，落地步骤见第 10 节阶段 9。
+7.8 的 GritQL 插件和架构脚本只检查本项目自己的约定，通用的写法交给 golangci-lint 和 Biome 自带的规则。本节记录生效的规则、阈值和例外。实施验证见第 10 节阶段 9。
 
 #### 参考来源
 
-| 语言 | 参考                                                                                                     | 用法                                                                         |
-| ---- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 语言 | 参考                                                                                                                      | 用法                                                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Go   | [Uber Go Style Guide](https://github.com/uber-go/guide)、[Google Go Style Guide](https://google.github.io/styleguide/go/) | 有对应检查器的条目就开检查器；检查不了但重要的写进 AGENTS.md，其余不管       |
-| Go   | maratori 的 golangci-lint “golden config”                                                                | 作为检查器清单的基础，按下面的原则删减                                       |
-| TS   | typescript-eslint 的 `strict-type-checked`、Google TypeScript Style Guide（gts）                         | Biome 规则文档标注了对应的 ESLint / typescript-eslint 规则，按清单逐条找对应 |
+| Go   | maratori 的 golangci-lint “golden config”                                                                                 | 作为检查器清单的基础，按下面的原则删减                                       |
+| TS   | typescript-eslint 的 `strict-type-checked`、Google TypeScript Style Guide（gts）                                          | Biome 规则文档标注了对应的 ESLint / typescript-eslint 规则，按清单逐条找对应 |
 
 不参考 Airbnb 规范：它以 JS 为主，并且和 ESLint 绑定。
 
 #### 原则：对 AI 友好
 
-1. **只有 error，没有 warning**。AI 基本会忽略警告；一条规则要么是 error，要么关掉。
+1. **告警会让检查失败**。新增规则设为 error，Biome 推荐集中的 warning 同样阻断检查。
 2. **一次报出全部问题**。去掉 Biome 默认 20 条、golangci-lint 默认每个检查器 50 条和同类 3 条的上限，避免 AI “修一批、跑一次”地反复循环。
 3. **先自动修复，再检查**。优先选带自动修复的规则；约定先跑 `make fmt` / `pnpm format`，再跑 lint。
 4. **抑制必须写明规则和原因**，不允许整文件抑制（见下方“抑制”）。
@@ -789,19 +789,19 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 
 在现有的 `standard`、`errorlint`、`revive` 之上增加：
 
-| 类别          | 检查器                                                                            | 说明                                                       |
-| ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 错误          | `errorlint`（已有）、`wrapcheck`、`nilerr`、`nilnil`、`errname`、`errchkjson`     | `wrapcheck` 见下                                           |
-| 上下文和 HTTP | `noctx`、`contextcheck`、`bodyclose`                                              |                                                            |
-| 正确性        | `exhaustive`、`forcetypeassert`、`makezero`、`durationcheck`、`recvcheck`、`gochecknoinits` |                                                  |
-| 安全          | `gosec`                                                                           | 排除项在配置里逐条写明原因                                 |
-| 本项目相关    | `sloglint`、`protogetter`                                                         | `sloglint` 禁止全局 logger，参数写法统一（选项按现有代码定） |
-| 新写法        | `modernize`、`usestdlibvars`、`perfsprint`、`usetesting`、`thelper`               | 大多可自动修复                                             |
-| 综合          | `gocritic`（只开 `diagnostic`、`performance` 两类标签）、`revive`（见下）         |                                                            |
-| 结构          | `gocognit` 20、`nestif` 5、`funlen` 80 行 / 50 条语句、`funcorder`、`godot`       | 测试文件不查 `funlen`                                      |
-| 测试          | `paralleltest`、`tparallel`                                                       | 见下                                                       |
-| 禁用写法      | `forbidigo`                                                                       | 见下                                                       |
-| 抑制          | `nolintlint`                                                                      | `require-specific`、`require-explanation`                  |
+| 类别          | 检查器                                                                                      | 说明                                                   |
+| ------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 错误          | `errorlint`（已有）、`wrapcheck`、`nilerr`、`nilnil`、`errname`、`errchkjson`               | `wrapcheck` 见下                                       |
+| 上下文和 HTTP | `noctx`、`contextcheck`、`bodyclose`                                                        |                                                        |
+| 正确性        | `exhaustive`、`forcetypeassert`、`makezero`、`durationcheck`、`recvcheck`、`gochecknoinits` |                                                        |
+| 安全          | `gosec`                                                                                     | 排除项在配置里逐条写明原因                             |
+| 本项目相关    | `sloglint`、`protogetter`                                                                   | `sloglint` 禁止全局 logger，每条日志使用同一种参数形式 |
+| 新写法        | `modernize`、`usestdlibvars`、`perfsprint`、`usetesting`、`thelper`                         | 大多可自动修复                                         |
+| 综合          | `gocritic`（只开 `diagnostic`、`performance` 两类标签）、`revive`（见下）                   |                                                        |
+| 结构          | `gocognit` 20、`nestif` 5、`funlen` 80 行 / 50 条语句、`funcorder`、`godot`                 | 测试文件不查 `funlen`                                  |
+| 测试          | `paralleltest`、`tparallel`                                                                 | 见下                                                   |
+| 禁用写法      | `forbidigo`                                                                                 | 见下                                                   |
+| 抑制          | `nolintlint`                                                                                | `require-specific`、`require-explanation`              |
 
 输出设置：`issues.max-issues-per-linter: 0`、`issues.max-same-issues: 0`。生成代码继续按 `exclusions.generated: strict` 排除。
 
@@ -811,57 +811,58 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 
 - 返回来自其他包的错误时（标准库、第三方库、本项目的契约接口方法都算），先用 `fmt.Errorf("<正在做的事>: %w", err)` 包一层。同一个包内部传递的错误不检查。
 - 包装文字写正在做的事，小写开头，不写 “failed to”、“error”（Uber 规范），例如 `fmt.Errorf("load tls cert: %w", err)`。这一条检查不了，写进 AGENTS.md。
-- `ignore-sigs` 在默认列表的基础上增加 `connect.NewError(`：RPC 层把错误转换成 Connect 错误，本身就是包装。配置了 `ignore-sigs` 会覆盖默认值，所以默认的几项（`.Errorf(`、`errors.New(`、`errors.Unwrap(`、`errors.Join(` 等）要一起写上。
+- RPC 层通过 `connect.NewError` 包装错误。`extra-ignore-sigs` 将该函数加入例外，并保留检查器的默认签名列表。
 - 测试文件不查。
 
 **`paralleltest` + `tparallel`：测试强制并行**
 
 - 顶层测试和每个子测试都要调用 `t.Parallel()`（`paralleltest` 的 `ignore-missing-subtests` 保持 `false`）。
-- 按 Go 的规定不能并行的测试（用了 `t.Setenv`、`t.Chdir`）：如果 `paralleltest` 不能自动识别（V8.2），用 `//nolint:paralleltest // uses t.Setenv` 豁免。
+- `paralleltest` 能自动识别使用 `t.Setenv` 或 `t.Chdir` 的测试。这类测试遵循 Go 的串行约束。
 - 共享全局状态或固定端口的测试要改成可以并行，不能用豁免绕过。
 
 **`forbidigo`**
 
-| 禁止                                           | 范围        | 改用                                              |
-| ---------------------------------------------- | ----------- | ------------------------------------------------- |
-| `fmt.Print*`、内置 `print` / `println`、`log.*` | `cmd/` 以外 | 通过依赖注入拿到的 `*slog.Logger`                 |
-| `os.Exit`                                      | `cmd/` 以外 | 返回错误，由 `main` 决定退出码                    |
-| `context.Background()`、`context.TODO()`       | `cmd/` 以外 | 调用方传入的 `ctx`；测试用 `t.Context()`          |
-| `time.Sleep`                                   | 测试文件    | 等待 channel 或条件；需要时间推进的用 `testing/synctest` |
+| 禁止                                            | 范围        | 改用                                                     |
+| ----------------------------------------------- | ----------- | -------------------------------------------------------- |
+| `fmt.Print*`、内置 `print` / `println`、`log.*` | `cmd/` 以外 | 通过依赖注入拿到的 `*slog.Logger`                        |
+| `os.Exit`                                       | `cmd/` 以外 | 返回错误，由 `main` 决定退出码                           |
+| `context.Background()`、`context.TODO()`        | `cmd/` 以外 | 调用方传入的 `ctx`；测试用 `t.Context()`                 |
+| `time.Sleep`                                    | 测试文件    | 等待 channel 或条件；需要时间推进的用 `testing/synctest` |
 
 **不开的检查器**
 
-| 检查器                                       | 原因                                                    |
-| -------------------------------------------- | ------------------------------------------------------- |
-| `ireturn`                                    | wire 的 provider 返回契约接口，与“只依赖接口”的设计冲突 |
-| `gochecknoglobals`                           | wire 的 `ProviderSet` 本身就是全局变量                  |
-| `wsl`、`varnamelen`、`exhaustruct`、`mnd`、`lll` | 误报多；行宽交给格式化工具                           |
-| `depguard`                                   | 模块边界由架构脚本检查（见 7.5）                        |
+| 检查器                                           | 原因                                                    |
+| ------------------------------------------------ | ------------------------------------------------------- |
+| `ireturn`                                        | wire 的 provider 返回契约接口，与“只依赖接口”的设计冲突 |
+| `gochecknoglobals`                               | wire 的 `ProviderSet` 本身就是全局变量                  |
+| `wsl`、`varnamelen`、`exhaustruct`、`mnd`、`lll` | 误报多；行宽交给格式化工具                              |
+| `depguard`                                       | 模块边界由架构脚本检查（见 7.5）                        |
 
 #### TS（`biome.json`）
 
 **只用 Biome**，不加 oxlint 或 typescript-eslint。在 `recommended` 之外：
 
-| 类别             | 规则                                                                                 | 说明                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| 逃生口           | `noExplicitAny`、`noNonNullAssertion`、`noTsIgnore`、`useImportType`                 | 推荐集已包含，确认级别为 error                                                           |
-| 结构             | `noExcessiveCognitiveComplexity`（20）、`noParameterAssign`、`useBlockStatements`    |                                                                                          |
-| 导出和依赖       | `noDefaultExport`、`noImportCycles`                                                  | 要求默认导出的构建工具配置文件（`*.config.ts` 等）用 `overrides` 豁免                    |
-| 输出             | `noConsole`                                                                          | `scripts/` 豁免                                                                          |
-| 命名             | `useNamingConvention`                                                                | 与 7.6 对齐；bedrock、proto 豁免（同 7.8）                                               |
-| 类型推断（nursery） | `noFloatingPromises`、`noMisusedPromises`、`useExhaustiveSwitchCases`、`useExplicitType` | 依赖 Biome 自己的类型推断，有漏报；`useExplicitType` 尽量只约束导出的 API，范围在 V8.5 确定 |
+| 类别                | 规则                                                                                     | 说明                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 逃生口              | `noExplicitAny`、`noNonNullAssertion`、`noTsIgnore`、`useImportType`                     | 显式配置为 error                                                                         |
+| 结构                | `noExcessiveCognitiveComplexity`（20）、`noParameterAssign`、`useBlockStatements`        |                                                                                          |
+| 导出和依赖          | `noDefaultExport`、`noImportCycles`                                                      | 要求默认导出的构建工具配置文件（`*.config.ts` 等）用 `overrides` 豁免                    |
+| 输出                | `noConsole`                                                                              | `scripts/` 与 Bedrock 的 console 日志适配器豁免                                          |
+| 命名                | `useNamingConvention`                                                                    | 与 7.6 对齐。对象键兼容 Electron 导出名、环境变量与 `_serviceBrand`，bedrock、proto 豁免 |
+| 类型推断（nursery） | `noFloatingPromises`、`noMisusedPromises`、`useExhaustiveSwitchCases`、`useExplicitType` | Biome 类型推断有漏报。`useExplicitType` 通过文件范围覆盖接口、包入口与注册入口           |
 
-- `pnpm lint` 里的 `biome check` 把现在的 `--diagnostic-level=error` 换成 `--max-diagnostics=none --error-on-warnings`。`--diagnostic-level=error` 会把 warning 直接隐藏，推荐集里默认是 warning 的规则因此不会让检查失败；`--error-on-warnings` 让它们照常显示并导致失败。
+- `pnpm lint` 和 `pnpm format` 均传入 `--max-diagnostics=none --error-on-warnings`。命令输出所有诊断，并在有 warning 时返回失败。
+- `useExplicitType` 在 2.6.8 不能按导出修饰符筛选。配置覆盖 `*.interface.ts`、包的 `index.ts` / `register.ts` 和 Bedrock 的平台入口。覆盖文件中的内部声明也会受规则约束。
 - nursery 规则可能在 Biome 升级时改名、改行为或移出 nursery。版本已锁定为 2.6.8，升级 Biome 时要检查这几条。
 - **升级条件**：一旦出现 Promise 相关规则漏掉的真实 bug，就引入 oxlint 的类型检查模式，只跑需要类型信息的规则（floating / misused promise、await-thenable、no-unsafe-* 等），引入前先验证它对 TS 7 的支持。不考虑 typescript-eslint：它依赖 TS 的 JS API，和 TS 7 能否兼容存疑，而且慢。
 
 #### 抑制
 
-| 场景  | 允许的写法                                         | 不允许                                             |
-| ----- | -------------------------------------------------- | -------------------------------------------------- |
-| Go    | `//nolint:<检查器> // <原因>`，写在出问题的那一行  | 不写检查器、不写原因、整文件抑制                   |
-| Biome | `// biome-ignore lint/<组>/<规则>: <原因>`         | `biome-ignore-all`、`biome-ignore-start` / `-end`  |
-| TS    | `// @ts-expect-error <原因>`                       | `@ts-ignore`、`@ts-nocheck`、不写原因的 `@ts-expect-error` |
+| 场景  | 允许的写法                                        | 不允许                                                     |
+| ----- | ------------------------------------------------- | ---------------------------------------------------------- |
+| Go    | `//nolint:<检查器> // <原因>`，写在出问题的那一行 | 不写检查器、不写原因、整文件抑制                           |
+| Biome | `// biome-ignore lint/<组>/<规则>: <原因>`        | `biome-ignore-all`、`biome-ignore-start` / `-end`          |
+| TS    | `// @ts-expect-error <原因>`                      | `@ts-ignore`、`@ts-nocheck`、不写原因的 `@ts-expect-error` |
 
 前两种的格式由 `nolintlint` 和 Biome 自身检查；整文件和区域抑制、`@ts-nocheck`、`@ts-expect-error` 是否写了原因，由架构脚本的 **LINT-01** 检查（报错格式同 7.8）。
 
@@ -982,13 +983,9 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 
 **`.golangci.yml`（v2 格式）**
 
-- 检查器：默认的 `standard` 一组（errcheck、govet、ineffassign、staticcheck、unused），另外开启：
-  - `depguard`：模块边界（见 7.5）；
-  - `errorlint`：错误要用 `errors.Is` / `errors.As` 判断；
-  - `revive` 的 `exported` 规则：导出的标识必须有注释，保证契约包注释完整。
-- 格式化：gofumpt + goimports，本项目的 import 单独分一组（前缀 `github.com/chovy-ai/batonai`）。
-- 排除：`shared/gen/`、`wire_gen.go`、`<module>test/` 里生成的 mock。
-- 2026-11-18 确定新增一批检查器、阈值和输出设置，见 7.9，落地见阶段 9。
+- 检查器使用 `standard` 和 7.9 列出的规则。架构脚本检查 Go import 边界和文件级抑制。
+- 格式化使用 gofumpt 和 goimports，`github.com/chovy-ai/batonai` 的 import 单独分组。
+- 生成代码按 `strict` 模式排除。其余例外和诊断上限见 7.9。
 
 ### 9.3 daemon 的设计
 
@@ -1055,10 +1052,9 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 **`biome.json`**
 
 - 格式化：缩进 2 个空格，行宽 100，单引号，总是加分号，尾随逗号全部加上（和 bedrock 现有的风格一致）。
-- 代码检查：开启推荐规则；模块边界由 7.5 中已验证的架构脚本检查。
+- 代码检查使用推荐集和 7.9 的显式规则。`pnpm lint` 输出全部诊断，warning 会让命令失败。
 - 2026-11-18 修订后新增（见 7.8）：`plugins` 引入 `biome-plugins/*.grit`，每个插件用 `includes` 限定路径，服务用法检查允许测试替身；`useFilenamingConvention` 设为 kebab-case；`overrides` 按路径配置 `noRestrictedImports`，限制 MobX 的使用范围。豁免目录（bedrock、proto）不启用这些规则。
 - 排除：`packages/proto/src/`（生成的代码）、`out/`、`release/`。
-- 2026-11-18 确定在推荐集之外加开的规则和 `biome check` 的参数，见 7.9，落地见阶段 9。
 - 不需要开启参数装饰器相关的开关，因为 bedrock 已经改成 `static deps`。
 
 **测试**：每个包用自己的 `vitest run`，由 Turbo 统一调度。bedrock 的类型测试通过 `tsc --noEmit` 执行，包含在 `typecheck` 任务里。`packages/core` 和桌面端的 vitest 配置加 setup 文件：设置 MobX `enforceActions: 'always'`，并把 `[MobX]` 警告变成测试失败（见 7.7）。
@@ -1325,30 +1321,36 @@ _其他随之修改的文件_
 - `pnpm --filter @batonai/desktop build` 通过。测试覆盖连接状态、重连续传、信息刷新和资源释放。Electron 窗口和 DMG 交互仍需人工验收。
 - `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
 
-### 阶段 9：第三方检查规则（2026-11-18 新增）
+### 阶段 9：第三方检查规则（已实施）
 
 本阶段把 7.9 的配置落地，在阶段 8 完成后的代码上进行。配置修改和现有违规的修复放在**同一个 `codex/` 分支和 PR** 里，保证 lint 不会处于失败状态。lefthook 已在阶段 8 接入，本阶段不需要改动。
 
-**先做验证 V8**（不通过就回来讨论）：
+**验证记录**
 
-| 编号 | 验证内容                                                                                              | 通过标准                                                                       |
-| ---- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| V8.1 | golangci-lint v2.15.0 接受 7.9 的配置；统计现有代码在每个检查器上的违规数量                           | `golangci-lint config verify` 通过；违规数量记录到实施记录，作为工作量依据     |
-| V8.2 | `paralleltest` 能否自动识别用了 `t.Setenv` / `t.Chdir` 的测试                                         | 记录结论；不能识别就按 7.9 用 `nolint` 豁免                                    |
-| V8.3 | `wrapcheck` 对契约接口方法返回的错误报错；`ignore-sigs` 加入 `connect.NewError(` 后 RPC 层不再报错   | 正反两个样例的结果都正确                                                       |
-| V8.4 | Biome 的 nursery 类型规则在现有代码上的误报情况，以及打开后 `pnpm lint` 的耗时                        | 没有无法修正的误报；耗时记录到实施记录                                         |
-| V8.5 | `useExplicitType` 能否只约束导出的 API；`useNamingConvention` 与 7.6 的命名、Electron 和 Node 的 API 是否冲突 | 确定两条规则的选项和 `overrides`                                       |
-| V8.6 | `--max-diagnostics=none`、`--error-on-warnings`，以及 golangci-lint 的两个上限设置确实生效          | 构造超过默认上限的违规样例，全部被报出；只有 warning 时检查失败                |
+| 编号 | 结果                                                                                                                                                                         |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V8.1 | golangci-lint v2.15.0 通过配置校验。基线共 77 条诊断，daemon 72 条，server 5 条，shared 0 条。                                                                               |
+| V8.2 | 样例中的 `t.Setenv`、`t.Chdir` 都被 `paralleltest` 自动识别。普通非并行测试被拦截。                                                                                          |
+| V8.3 | 直接返回契约方法的错误被 `wrapcheck` 拒绝，带 `%w` 的包装和 `connect.NewError` 通过。                                                                                        |
+| V8.4 | Biome 候选配置初次报告 946 个 error 和 35 个 warning。Promise 诊断中包含 70 处 Bedrock 调用，主要在故意交叠锁请求的测试中。迁移后 `pnpm lint` 本机实测约 2.4 秒。            |
+| V8.5 | `useExplicitType` 的选项不支持只筛选导出声明，改用 7.9 列出的入口文件范围。对象属性命名覆盖 Electron 和 Node 的外部键。Bedrock 的显式 `any`、非空断言与 Promise 检查已启用。 |
+| V8.6 | Go 样例的 55 条重复诊断全部输出。Biome 样例输出全部 25 条 warning，`--error-on-warnings` 使其退出码为 1。                                                                    |
+
+Go 基线按检查器统计为 `wrapcheck` 20、`paralleltest` 11、`gosec` 7、`perfsprint` 7、`protogetter` 7、`noctx` 6、`gocognit` 5、`revive` 4、`funcorder` 3、`usestdlibvars` 2，其余 `bodyclose`、`errchkjson`、`forcetypeassert`、`gocritic`、`modernize` 各 1 条。
+
+Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通过 DI 标识取得的运行时契约只承诺已擦除具体注册集合的能力，依赖顺序检查仍由带类型的注册入口完成。
+
+本阶段新增 3 处行级 Biome 抑制。Bedrock 的 `di/service-registry.ts` 保留可选构造参数，`async/cancellation.ts` 保留静态工厂的类身份，Core 的 `test-support/setup.ts` 保留 Vitest 替换前的告警出口。Go 没有新增行级抑制。`.golangci.yml` 中的 3 条 `gosec` 例外按规则编号、路径和代码位置限定，覆盖本地集成测试启动的子进程、TLS 目录权限和固定文件名的读取。
 
 **步骤**
 
-| 步骤 | 内容                                                                                                                                                         |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 9.1  | 本文档修订（7.9、本阶段）                                                                                                                                     |
-| 9.2  | Go：按 7.9 改 `.golangci.yml`；先 `make fmt` 自动修复，再手工修复剩余违规；现有测试改为并行                                                                 |
-| 9.3  | TS：按 7.9 改 `biome.json` 和 `pnpm lint` 的参数；先 `pnpm format`，再手工修复剩余违规                                                                        |
-| 9.4  | `scripts/arch/` 增加 LINT-01（抑制写法），在 `scripts/arch/fixtures/LINT-01/` 补 `bad` / `good` 样例                                                                        |
-| 9.5  | AGENTS.md 增加 7.9 列出的几条；同步 9.2、9.5 节对 `.golangci.yml` 和 `biome.json` 的说明                                                                      |
+| 步骤 | 内容                                                                                                 |
+| ---- | ---------------------------------------------------------------------------------------------------- |
+| 9.1  | 本文档修订（7.9、本阶段）                                                                            |
+| 9.2  | Go：按 7.9 改 `.golangci.yml`；先 `make fmt` 自动修复，再手工修复剩余违规；现有测试改为并行          |
+| 9.3  | TS：按 7.9 改 `biome.json` 和 `pnpm lint` 的参数；先 `pnpm format`，再手工修复剩余违规               |
+| 9.4  | `scripts/arch/` 增加 LINT-01（抑制写法），在 `scripts/arch/fixtures/LINT-01/` 补 `bad` / `good` 样例 |
+| 9.5  | AGENTS.md 增加 7.9 列出的几条；同步 9.2、9.5 节对 `.golangci.yml` 和 `biome.json` 的说明             |
 
 **检查**
 
@@ -1401,43 +1403,43 @@ _其他随之修改的文件_
 
 ## 14. 决策记录
 
-| 日期       | 决策                                                                                                                                                                                       | 主要理由                                                                                                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-18 | 名字定为 BatonAI                                                                                                                                                                           | 指挥棒：一个主智能体指挥其余智能体；避开与 npm `superagent` 重名                                                                                                                                               |
-| 2026-11-18 | Electron 构建用 electron-vite 6 + Vite 8（Rolldown），打包用 electron-builder                                                                                                              | 调研约 45 个高星 Electron 项目：新项目基本都转向 Vite，多数已升到 Vite 8；Rsbuild、Farm 在 Electron 领域几乎没人用；electron-builder 用得最多                                                                  |
-| 2026-11-18 | JS 用 pnpm workspace + Turborepo，只管 `apps/`、`packages/`                                                                                                                                | 以后加 Web 端和共享包方便                                                                                                                                                                                      |
-| 2026-11-18 | daemon 用 Go；server、daemon、shared 是三个独立 Go module，用 go.work 关联，Go 1.27.4                                                                                                      | daemon 和 server 解耦，又能共享代码                                                                                                                                                                            |
-| 2026-11-18 | Go 目录不放任何 JS/TS 文件，Go 侧用 Makefile                                                                                                                                               | 两种语言的工具链互不掺和                                                                                                                                                                                       |
-| 2026-11-18 | 接口用 Protobuf + Connect                                                                                                                                                                  | 三端类型一致、Go 之间性能更好、支持双向流、兼容性检查清楚                                                                                                                                                      |
-| 2026-11-18 | 主进程先拉起 daemon，等就绪再开窗口；daemon 跟着 app 一起退出                                                                                                                              | 窗口打开时 daemon 一定可用；生命周期简单                                                                                                                                                                       |
-| 2026-11-18 | 渲染进程只连 daemon，暂不直连 server                                                                                                                                                       | 先保持单一连接                                                                                                                                                                                                 |
-| 2026-11-18 | TypeScript 7；Biome + golangci-lint                                                                                                                                                        | 用最新版；Biome 不依赖 TS 内部 API                                                                                                                                                                             |
-| 2026-11-18 | Go 依赖注入用 goforj/wire                                                                                                                                                                  | google/wire 已归档；goforj/wire 兼容原版、在维护、支持 go.work                                                                                                                                                 |
-| 2026-11-18 | TS 依赖注入用 bedrock（复制自 tutti-lab/web-package）                                                                                                                                      | VS Code 风格，支持父子容器；已实测可在 TS 7、Vite 8、Vitest 5 下工作                                                                                                                                           |
-| 2026-11-18 | Go 和 TS 的模块之间都只依赖接口，实现只在组合根组装                                                                                                                                        | 边界清晰、方便测试和替换；AI 只读契约就能了解模块                                                                                                                                                              |
-| 2026-11-18 | 7.4 节列出的 bedrock 改造全部要做；goforj/wire 的泛型支持在搭建时验证                                                                                                                      | 用户确认                                                                                                                                                                                                       |
-| 2026-11-18 | 主进程不调用 daemon 的业务接口；渲染进程是唯一的业务客户端                                                                                                                                 | 主进程只负责拉起 daemon、打开窗口和原生能力，保持简单                                                                                                                                                          |
-| 2026-11-18 | daemon 发起的原生能力（通知、角标、托盘）由 daemon 通过 WebSocket 直接请求主进程                                                                                                           | 不依赖窗口和渲染进程，窗口隐藏时也能发通知；主进程用 `ws` 连接、Bearer token 鉴权、证书锁定，只执行 proto 里定义的操作                                                                                         |
-| 2026-11-18 | 渲染进程与 daemon 之间用 HTTPS，长期证书 + 主进程指纹锁定                                                                                                                                  | HTTP/2 让普通调用不受 6 个连接的限制，本机流量加密；只比对指纹，证书过期不影响使用                                                                                                                             |
-| 2026-11-18 | Connect 只做获取数据和命令；WebSocket 负责流式内容和主动推送，每个窗口一条                                                                                                                 | 浏览器上的 Connect 没有双向流；推送集中在一条连接上，续传和顺序更简单                                                                                                                                          |
-| 2026-11-18 | WebSocket 用一次性票据鉴权；Go 端用 gorilla/websocket                                                                                                                                      | 浏览器 WebSocket 不能带请求头；gorilla 是 Go 生态星数最高的 WebSocket 库                                                                                                                                       |
-| 2026-11-18 | WebSocket 消息用 proto 定义；心跳、背压、续传按 4.4                                                                                                                                        | Go 和 TS 共享类型                                                                                                                                                                                              |
-| 2026-11-18 | daemon ↔ server 的 HTTPS 接口用 Connect（proto 定义）                                                                                                                                      | 三端类型一致、`buf breaking` 自动检查兼容性，和现有 server 骨架一致；以后要对外开放时再加 REST 层或生成 OpenAPI 文档                                                                                           |
-| 2026-11-18 | daemon ↔ server 走公网 HTTPS + WebSocket，server 用正规证书；鉴权以后由 account 服务提供；第一期不做经过 server 的调度和可靠性设计，保留 `server/` 目录                                    | 先把本机链路做扎实，server 侧等账号和业务模型定下来再做                                                                                                                                                        |
-| 2026-11-18 | 程序入口保持 Electron 主进程；主进程一启动就拉起 daemon，不等 `app.whenReady()`                                                                                                            | Go 当入口会和 macOS 应用身份、签名、自动更新、单实例等机制冲突且没有收益；提前拉起让 daemon 与 Electron 初始化并行                                                                                             |
-| 2026-11-18 | 开发时支持 attach 模式：单独启动 daemon，Electron 直接连接；正式版忽略                                                                                                                     | 方便断点调试 daemon，只改 Go 代码时不用重启 Electron                                                                                                                                                           |
-| 2026-11-18 | 编码：开发时 JSON，生产二进制                                                                                                                                                              | 开发方便调试，生产更省                                                                                                                                                                                         |
-| 2026-11-18 | 关闭窗口只隐藏，明确退出才退出 app                                                                                                                                                         | 后台任务继续运行，推送仍然能收到                                                                                                                                                                               |
-| 2026-11-18 | `daemon/v1` 不做严格的兼容性检查，只对 `server/v1` 严格检查                                                                                                                                | daemon 和 Electron 在同一个安装包里，版本必然一致                                                                                                                                                              |
-| 2026-11-18 | TS 服务一律是 class，`extends Disposable implements IXxxService`；接口和类都以 `Service` 结尾；只有测试的假实现可以用对象字面量                                                            | 写法统一，释放逻辑统一由 `Disposable` 负责；用户确认                                                                                                                                                           |
-| 2026-11-18 | 模块顶层只放 `<模块>.interface.ts`（和包的 `index.ts`），实现、model、manager 放 `impl/`；文件名一律中划线，只允许 `.interface`、`.test` 两种点号后缀                                      | 和 Go 的 `*impl` 规则对应，边界只看目录就能判断；用户确认                                                                                                                                                      |
-| 2026-11-18 | 服务内部按功能或多实例拆 manager；manager 写 `static deps`，由服务用 `createInstance` 创建并 `_register`，不注册到容器                                                                     | 大服务可以拆小，同时保留依赖注入；用户确认                                                                                                                                                                     |
-| 2026-11-18 | 渲染层状态用 MobX：契约写只读的 `IXxxModel`，`impl/` 里的贫血 class 只有字段和 getter（自动成为 computed），只在本模块的 `runInAction` 里修改；只用于 `packages/core` 和渲染进程           | 状态和展示分离，契约不依赖 MobX；主进程没有界面，继续用 Emitter；用户确认                                                                                                                                      |
-| 2026-11-18 | 状态放 model，不再提供 `onXxxChanged` 事件；一次性事件继续用 Emitter                                                                                                                       | 状态只有一份来源；用户确认                                                                                                                                                                                     |
-| 2026-11-18 | 约定由三层保证：AGENTS.md 规则 + 示例模块 + `pnpm new:service` 脚手架；Biome GritQL 插件查单个文件内的写法，架构脚本查路径和跨文件关系，测试兜底（MobX 警告即失败）；lefthook 在提交前执行 | 规则只维护一份，对所有 AI 工具都有效；报错直接给出修复方法；用户确认                                                                                                                                           |
-| 2026-11-18 | bedrock 的依赖声明从参数装饰器改为 `static deps`，注册表带类型                                                                                                                             | 参数装饰器发现不了依赖类型写错、缺依赖、重复注册；改造后这些都能在编译时发现，也不再需要旧式装饰器。成熟开源库里，InversifyJS 类型不严格，brandi 父子容器里的单例行为取决于调用顺序，所以保留 bedrock 自己改造 |
-| 2026-11-18 | 第三方检查规则参考 Uber / Google Go 规范、maratori 的 golangci-lint golden config、typescript-eslint `strict-type-checked`；按对 AI 友好的原则挑选：只有 error、不限报错数量、先自动修复、抑制写明规则和原因 | AI 会忽略警告；报错被截断会让 AI 反复多跑几轮 |
-| 2026-11-18 | TS 只用 Biome（含 nursery 的类型推断规则），暂不加 oxlint 或 typescript-eslint；出现 Promise 规则漏掉的真实 bug 时再引入 oxlint 的类型检查模式 | 一个工具最简单；typescript-eslint 和 TS 7 能否兼容存疑 |
-| 2026-11-18 | 复杂度阈值偏宽松：`gocognit` 20、`nestif` 5、`funlen` 80 行 / 50 条语句，Biome 认知复杂度 20 | 防止 AI 为了通过检查拆出别扭的代码 |
-| 2026-11-18 | Go 返回别的包（标准库、第三方、契约接口）的错误时，必须用 `%w` 包装并写明正在做的事（`wrapcheck`） | 用户确认方案 A：错误带上下文，规则机械、容易执行；只管本项目的包需要长期维护排除名单 |
-| 2026-11-18 | Go 测试强制 `t.Parallel()`（`paralleltest` + `tparallel`） | 用户确认：尽早暴露并发问题 |
+| 日期       | 决策                                                                                                                                                                                                         | 主要理由                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-18 | 名字定为 BatonAI                                                                                                                                                                                             | 指挥棒：一个主智能体指挥其余智能体；避开与 npm `superagent` 重名                                                                                                                                               |
+| 2026-11-18 | Electron 构建用 electron-vite 6 + Vite 8（Rolldown），打包用 electron-builder                                                                                                                                | 调研约 45 个高星 Electron 项目：新项目基本都转向 Vite，多数已升到 Vite 8；Rsbuild、Farm 在 Electron 领域几乎没人用；electron-builder 用得最多                                                                  |
+| 2026-11-18 | JS 用 pnpm workspace + Turborepo，只管 `apps/`、`packages/`                                                                                                                                                  | 以后加 Web 端和共享包方便                                                                                                                                                                                      |
+| 2026-11-18 | daemon 用 Go；server、daemon、shared 是三个独立 Go module，用 go.work 关联，Go 1.27.4                                                                                                                        | daemon 和 server 解耦，又能共享代码                                                                                                                                                                            |
+| 2026-11-18 | Go 目录不放任何 JS/TS 文件，Go 侧用 Makefile                                                                                                                                                                 | 两种语言的工具链互不掺和                                                                                                                                                                                       |
+| 2026-11-18 | 接口用 Protobuf + Connect                                                                                                                                                                                    | 三端类型一致、Go 之间性能更好、支持双向流、兼容性检查清楚                                                                                                                                                      |
+| 2026-11-18 | 主进程先拉起 daemon，等就绪再开窗口；daemon 跟着 app 一起退出                                                                                                                                                | 窗口打开时 daemon 一定可用；生命周期简单                                                                                                                                                                       |
+| 2026-11-18 | 渲染进程只连 daemon，暂不直连 server                                                                                                                                                                         | 先保持单一连接                                                                                                                                                                                                 |
+| 2026-11-18 | TypeScript 7；Biome + golangci-lint                                                                                                                                                                          | 用最新版；Biome 不依赖 TS 内部 API                                                                                                                                                                             |
+| 2026-11-18 | Go 依赖注入用 goforj/wire                                                                                                                                                                                    | google/wire 已归档；goforj/wire 兼容原版、在维护、支持 go.work                                                                                                                                                 |
+| 2026-11-18 | TS 依赖注入用 bedrock（复制自 tutti-lab/web-package）                                                                                                                                                        | VS Code 风格，支持父子容器；已实测可在 TS 7、Vite 8、Vitest 5 下工作                                                                                                                                           |
+| 2026-11-18 | Go 和 TS 的模块之间都只依赖接口，实现只在组合根组装                                                                                                                                                          | 边界清晰、方便测试和替换；AI 只读契约就能了解模块                                                                                                                                                              |
+| 2026-11-18 | 7.4 节列出的 bedrock 改造全部要做；goforj/wire 的泛型支持在搭建时验证                                                                                                                                        | 用户确认                                                                                                                                                                                                       |
+| 2026-11-18 | 主进程不调用 daemon 的业务接口；渲染进程是唯一的业务客户端                                                                                                                                                   | 主进程只负责拉起 daemon、打开窗口和原生能力，保持简单                                                                                                                                                          |
+| 2026-11-18 | daemon 发起的原生能力（通知、角标、托盘）由 daemon 通过 WebSocket 直接请求主进程                                                                                                                             | 不依赖窗口和渲染进程，窗口隐藏时也能发通知；主进程用 `ws` 连接、Bearer token 鉴权、证书锁定，只执行 proto 里定义的操作                                                                                         |
+| 2026-11-18 | 渲染进程与 daemon 之间用 HTTPS，长期证书 + 主进程指纹锁定                                                                                                                                                    | HTTP/2 让普通调用不受 6 个连接的限制，本机流量加密；只比对指纹，证书过期不影响使用                                                                                                                             |
+| 2026-11-18 | Connect 只做获取数据和命令；WebSocket 负责流式内容和主动推送，每个窗口一条                                                                                                                                   | 浏览器上的 Connect 没有双向流；推送集中在一条连接上，续传和顺序更简单                                                                                                                                          |
+| 2026-11-18 | WebSocket 用一次性票据鉴权；Go 端用 gorilla/websocket                                                                                                                                                        | 浏览器 WebSocket 不能带请求头；gorilla 是 Go 生态星数最高的 WebSocket 库                                                                                                                                       |
+| 2026-11-18 | WebSocket 消息用 proto 定义；心跳、背压、续传按 4.4                                                                                                                                                          | Go 和 TS 共享类型                                                                                                                                                                                              |
+| 2026-11-18 | daemon ↔ server 的 HTTPS 接口用 Connect（proto 定义）                                                                                                                                                        | 三端类型一致、`buf breaking` 自动检查兼容性，和现有 server 骨架一致；以后要对外开放时再加 REST 层或生成 OpenAPI 文档                                                                                           |
+| 2026-11-18 | daemon ↔ server 走公网 HTTPS + WebSocket，server 用正规证书；鉴权以后由 account 服务提供；第一期不做经过 server 的调度和可靠性设计，保留 `server/` 目录                                                      | 先把本机链路做扎实，server 侧等账号和业务模型定下来再做                                                                                                                                                        |
+| 2026-11-18 | 程序入口保持 Electron 主进程；主进程一启动就拉起 daemon，不等 `app.whenReady()`                                                                                                                              | Go 当入口会和 macOS 应用身份、签名、自动更新、单实例等机制冲突且没有收益；提前拉起让 daemon 与 Electron 初始化并行                                                                                             |
+| 2026-11-18 | 开发时支持 attach 模式：单独启动 daemon，Electron 直接连接；正式版忽略                                                                                                                                       | 方便断点调试 daemon，只改 Go 代码时不用重启 Electron                                                                                                                                                           |
+| 2026-11-18 | 编码：开发时 JSON，生产二进制                                                                                                                                                                                | 开发方便调试，生产更省                                                                                                                                                                                         |
+| 2026-11-18 | 关闭窗口只隐藏，明确退出才退出 app                                                                                                                                                                           | 后台任务继续运行，推送仍然能收到                                                                                                                                                                               |
+| 2026-11-18 | `daemon/v1` 不做严格的兼容性检查，只对 `server/v1` 严格检查                                                                                                                                                  | daemon 和 Electron 在同一个安装包里，版本必然一致                                                                                                                                                              |
+| 2026-11-18 | TS 服务一律是 class，`extends Disposable implements IXxxService`；接口和类都以 `Service` 结尾；只有测试的假实现可以用对象字面量                                                                              | 写法统一，释放逻辑统一由 `Disposable` 负责；用户确认                                                                                                                                                           |
+| 2026-11-18 | 模块顶层只放 `<模块>.interface.ts`（和包的 `index.ts`），实现、model、manager 放 `impl/`；文件名一律中划线，只允许 `.interface`、`.test` 两种点号后缀                                                        | 和 Go 的 `*impl` 规则对应，边界只看目录就能判断；用户确认                                                                                                                                                      |
+| 2026-11-18 | 服务内部按功能或多实例拆 manager；manager 写 `static deps`，由服务用 `createInstance` 创建并 `_register`，不注册到容器                                                                                       | 大服务可以拆小，同时保留依赖注入；用户确认                                                                                                                                                                     |
+| 2026-11-18 | 渲染层状态用 MobX：契约写只读的 `IXxxModel`，`impl/` 里的贫血 class 只有字段和 getter（自动成为 computed），只在本模块的 `runInAction` 里修改；只用于 `packages/core` 和渲染进程                             | 状态和展示分离，契约不依赖 MobX；主进程没有界面，继续用 Emitter；用户确认                                                                                                                                      |
+| 2026-11-18 | 状态放 model，不再提供 `onXxxChanged` 事件；一次性事件继续用 Emitter                                                                                                                                         | 状态只有一份来源；用户确认                                                                                                                                                                                     |
+| 2026-11-18 | 约定由三层保证：AGENTS.md 规则 + 示例模块 + `pnpm new:service` 脚手架；Biome GritQL 插件查单个文件内的写法，架构脚本查路径和跨文件关系，测试兜底（MobX 警告即失败）；lefthook 在提交前执行                   | 规则只维护一份，对所有 AI 工具都有效；报错直接给出修复方法；用户确认                                                                                                                                           |
+| 2026-11-18 | bedrock 的依赖声明从参数装饰器改为 `static deps`，注册表带类型                                                                                                                                               | 参数装饰器发现不了依赖类型写错、缺依赖、重复注册；改造后这些都能在编译时发现，也不再需要旧式装饰器。成熟开源库里，InversifyJS 类型不严格，brandi 父子容器里的单例行为取决于调用顺序，所以保留 bedrock 自己改造 |
+| 2026-11-18 | 第三方检查规则参考 Uber / Google Go 规范、maratori 的 golangci-lint golden config、typescript-eslint `strict-type-checked`；按对 AI 友好的原则挑选：只有 error、不限报错数量、先自动修复、抑制写明规则和原因 | AI 会忽略警告；报错被截断会让 AI 反复多跑几轮                                                                                                                                                                  |
+| 2026-11-18 | TS 只用 Biome（含 nursery 的类型推断规则），暂不加 oxlint 或 typescript-eslint；出现 Promise 规则漏掉的真实 bug 时再引入 oxlint 的类型检查模式                                                               | 一个工具最简单；typescript-eslint 和 TS 7 能否兼容存疑                                                                                                                                                         |
+| 2026-11-18 | 复杂度阈值偏宽松：`gocognit` 20、`nestif` 5、`funlen` 80 行 / 50 条语句，Biome 认知复杂度 20                                                                                                                 | 防止 AI 为了通过检查拆出别扭的代码                                                                                                                                                                             |
+| 2026-11-18 | Go 返回别的包（标准库、第三方、契约接口）的错误时，必须用 `%w` 包装并写明正在做的事（`wrapcheck`）                                                                                                           | 用户确认方案 A：错误带上下文，规则机械、容易执行；只管本项目的包需要长期维护排除名单                                                                                                                           |
+| 2026-11-18 | Go 测试强制 `t.Parallel()`（`paralleltest` + `tparallel`）                                                                                                                                                   | 用户确认：尽早暴露并发问题                                                                                                                                                                                     |

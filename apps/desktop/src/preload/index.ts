@@ -4,9 +4,14 @@ import { contextBridge, ipcRenderer } from 'electron';
 let navigationListener: ((destination: string) => void) | undefined;
 let pendingDestination: string | undefined;
 ipcRenderer.on('native:navigate', (_event, destination: unknown) => {
-  if (typeof destination !== 'string') return;
-  if (navigationListener) navigationListener(destination);
-  else pendingDestination = destination;
+  if (typeof destination !== 'string') {
+    return;
+  }
+  if (navigationListener) {
+    navigationListener(destination);
+  } else {
+    pendingDestination = destination;
+  }
 });
 
 const bridge: DesktopBridgeApi = {
@@ -19,7 +24,9 @@ const bridge: DesktopBridgeApi = {
       listener(destination);
     }
     return () => {
-      if (navigationListener === listener) navigationListener = undefined;
+      if (navigationListener === listener) {
+        navigationListener = undefined;
+      }
     };
   },
 };

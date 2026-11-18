@@ -22,22 +22,22 @@ export class Trace {
     }
   })();
 
-  static traceInvocation(_enableTracing: boolean, ctor: any): Trace {
+  static traceInvocation(_enableTracing: boolean, ctor: { name: string }): Trace {
     return !_enableTracing
       ? Trace._None
       : new Trace(
           TraceType.Invocation,
-          ctor.name || new Error().stack!.split('\n').slice(3, 4).join('\n'),
+          ctor.name || (new Error().stack ?? '').split('\n').slice(3, 4).join('\n'),
         );
   }
 
-  static traceCreation(_enableTracing: boolean, ctor: any): Trace {
+  static traceCreation(_enableTracing: boolean, ctor: { name: string }): Trace {
     return !_enableTracing ? Trace._None : new Trace(TraceType.Creation, ctor.name);
   }
 
   private static _totals = 0;
   private readonly _start: number = Date.now();
-  private readonly _dep: [ServiceIdentifier<any>, boolean, Trace?][] = [];
+  private readonly _dep: [ServiceIdentifier<unknown>, boolean, Trace?][] = [];
   private readonly _type: TraceType;
   private readonly _name: string | null;
 
@@ -47,7 +47,7 @@ export class Trace {
     this._name = name;
   }
 
-  branch(id: ServiceIdentifier<any>, first: boolean): Trace {
+  branch(id: ServiceIdentifier<unknown>, first: boolean): Trace {
     const child = new Trace(TraceType.Branch, id.toString());
     this._dep.push([id, first, child]);
     return child;

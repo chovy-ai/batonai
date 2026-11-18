@@ -1,10 +1,11 @@
+import { requireNonNil } from '../assert';
 import { LinkedList } from '../structure/linked-list';
 
 export class DisposableLinkedList<T> extends LinkedList<T> {
   unshiftAndGetDisposableNode(value: T): () => void {
     this.unshift(value);
 
-    const node = this._head!;
+    const node = requireNonNil(this._head);
     let hasRemoved = false;
     return (): void => {
       if (!hasRemoved) {
@@ -17,7 +18,7 @@ export class DisposableLinkedList<T> extends LinkedList<T> {
   pushAndGetDisposableNode(value: T): () => void {
     this.push(value);
 
-    const node = this._tail!;
+    const node = requireNonNil(this._tail);
     let hasRemoved = false;
     return (): void => {
       if (!hasRemoved) {

@@ -23,8 +23,11 @@ vi.mock('electron', async () => {
       }
 
       show() {
-        if (notifications.failure) this.emit('failed', {}, notifications.failure);
-        else this.emit('show');
+        if (notifications.failure) {
+          this.emit('failed', {}, notifications.failure);
+        } else {
+          this.emit('show');
+        }
       }
 
       close() {

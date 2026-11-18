@@ -28,19 +28,19 @@ describe('dispose store', () => {
     let count = 0;
     enableTrack(
       new (class implements IDisposableTracker {
-        trackDisposable(x: IDisposable): void {
+        trackDisposable(_x: IDisposable): void {
           count++;
         }
 
-        setParent(child: IDisposable, parent: IDisposable | null): void {
+        setParent(_child: IDisposable, _parent: IDisposable | null): void {
           count--;
         }
 
-        markAsDisposed(disposable: IDisposable): void {
+        markAsDisposed(_disposable: IDisposable): void {
           count--;
         }
         // eslint-disable-next-line @typescript-eslint/no-empty-function
-        markAsLeaked(disposable: IDisposable): void {}
+        markAsLeaked(_disposable: IDisposable): void {}
       })(),
     );
     new Foo(vi.fn());

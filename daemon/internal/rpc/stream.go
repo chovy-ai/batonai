@@ -3,6 +3,7 @@ package rpc
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"slices"
 	"sync"
@@ -108,7 +109,12 @@ func (h *StreamHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		c.Close()
 		return
 	}
-	conn.SetPongHandler(func(string) error { return conn.SetReadDeadline(time.Now().Add(readTimeout)) })
+	conn.SetPongHandler(func(string) error {
+		if err := conn.SetReadDeadline(time.Now().Add(readTimeout)); err != nil {
+			return fmt.Errorf("extend WebSocket read deadline: %w", err)
+		}
+		return nil
+	})
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -135,7 +141,7 @@ func (h *StreamHandler) Shutdown(ctx context.Context) error {
 	case <-drained:
 		return nil
 	case <-ctx.Done():
-		return ctx.Err()
+		return fmt.Errorf("drain WebSocket connections: %w", ctx.Err())
 	}
 }
 
@@ -158,33 +164,37 @@ func (h *StreamHandler) readFrames(conn *websocket.Conn, format int, audience st
 			c.ReportError("invalid stream frame")
 			continue
 		}
-		switch message := frame.Kind.(type) {
-		case *daemonv1.ClientFrame_Resume:
-			c.Resume(message.Resume.AfterSeq)
-		case *daemonv1.ClientFrame_Ack:
-			c.Ack(message.Ack.Seq)
-		case *daemonv1.ClientFrame_Subscribe:
-			if audience == stream.Renderer {
-				c.Subscribe(message.Subscribe.Topics)
-			} else {
-				c.ReportError("subscriptions require a renderer stream")
-			}
-		case *daemonv1.ClientFrame_Unsubscribe:
-			if audience == stream.Renderer {
-				c.Unsubscribe(message.Unsubscribe.Topics)
-			} else {
-				c.ReportError("subscriptions require a renderer stream")
-			}
-		case *daemonv1.ClientFrame_NativeResult:
-			if audience == stream.Main && message.NativeResult.RequestId != "" {
-				result := message.NativeResult
-				h.native.RecordResult(stream.NativeResult{ID: result.RequestId, Success: result.Success, Error: result.Error})
-			} else {
-				c.ReportError("invalid native result")
-			}
-		default:
-			c.ReportError("missing frame kind")
+		h.handleClientFrame(frame, audience, c)
+	}
+}
+
+func (h *StreamHandler) handleClientFrame(frame *daemonv1.ClientFrame, audience stream.Audience, c stream.Client) {
+	switch message := frame.GetKind().(type) {
+	case *daemonv1.ClientFrame_Resume:
+		c.Resume(message.Resume.GetAfterSeq())
+	case *daemonv1.ClientFrame_Ack:
+		c.Ack(message.Ack.GetSeq())
+	case *daemonv1.ClientFrame_Subscribe:
+		if audience == stream.Renderer {
+			c.Subscribe(message.Subscribe.GetTopics())
+		} else {
+			c.ReportError("subscriptions require a renderer stream")
 		}
+	case *daemonv1.ClientFrame_Unsubscribe:
+		if audience == stream.Renderer {
+			c.Unsubscribe(message.Unsubscribe.GetTopics())
+		} else {
+			c.ReportError("subscriptions require a renderer stream")
+		}
+	case *daemonv1.ClientFrame_NativeResult:
+		if audience == stream.Main && message.NativeResult.GetRequestId() != "" {
+			result := message.NativeResult
+			h.native.RecordResult(stream.NativeResult{ID: result.GetRequestId(), Success: result.GetSuccess(), Error: result.GetError()})
+		} else {
+			c.ReportError("invalid native result")
+		}
+	default:
+		c.ReportError("missing frame kind")
 	}
 }
 
@@ -224,7 +234,7 @@ func writeFrames(conn *websocket.Conn, format int, c stream.Client) {
 
 func writeHeartbeat(conn *websocket.Conn, format int) error {
 	if err := conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(writeTimeout)); err != nil {
-		return err
+		return fmt.Errorf("send WebSocket ping: %w", err)
 	}
 	return writeFrame(conn, format, &daemonv1.ServerFrame{Kind: &daemonv1.ServerFrame_Heartbeat{Heartbeat: &daemonv1.Heartbeat{}}})
 }
@@ -238,12 +248,15 @@ func writeFrame(conn *websocket.Conn, format int, frame *daemonv1.ServerFrame) e
 		data, err = proto.Marshal(frame)
 	}
 	if err != nil {
-		return err
+		return fmt.Errorf("encode stream frame: %w", err)
 	}
 	if err := conn.SetWriteDeadline(time.Now().Add(writeTimeout)); err != nil {
-		return err
+		return fmt.Errorf("set WebSocket write deadline: %w", err)
 	}
-	return conn.WriteMessage(format, data)
+	if err := conn.WriteMessage(format, data); err != nil {
+		return fmt.Errorf("send stream frame: %w", err)
+	}
+	return nil
 }
 
 func serverFrame(in stream.Frame) *daemonv1.ServerFrame {

@@ -43,7 +43,6 @@ class MockService3 {
   readonly _serviceBrand: undefined;
 
   static readonly deps = [] as const;
-  constructor(private readonly _fn: () => void) {}
 }
 const IMockService3 = createServiceId<MockService3>()('MockService3');
 
@@ -72,7 +71,7 @@ describe('ContainerService', () => {
     const registry = new ServiceRegistry<string>();
     registry.registerInstance(IMockService1, new MockService1(fn1));
     registry.registerInstance(IMockService2, new MockService2(fn2));
-    registry.registerInstance(IMockService3, new MockService3(fn3));
+    registry.registerInstance(IMockService3, new MockService3());
     const containerService = new ContainerService(registry.makeCollection());
     containerService.dispose();
 
@@ -93,13 +92,13 @@ describe('ContainerService', () => {
 
     const registry2 = new ServiceRegistry<string>();
     registry2.registerInstance(IMockService2, new MockService2(fn2));
-    registry2.registerInstance(IMockService3, new MockService3(fn3));
+    registry2.registerInstance(IMockService3, new MockService3());
     const childContainerService = new ContainerService(
       registry2.makeCollection(),
       containerService,
     );
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(containerService['_childs'].has(childContainerService)).toBeTruthy();
+    expect(Reflect.get(containerService, '_childs').has(childContainerService)).toBeTruthy();
 
     containerService.dispose();
 
@@ -107,7 +106,7 @@ describe('ContainerService', () => {
     expect(fn2).toBeCalled();
     expect(fn3).not.toBeCalled();
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(containerService['_childs'].has(childContainerService)).toBeFalsy();
+    expect(Reflect.get(containerService, '_childs').has(childContainerService)).toBeFalsy();
   });
 
   // 双层的dispose，只销毁下一层
@@ -122,13 +121,13 @@ describe('ContainerService', () => {
 
     const registry2 = new ServiceRegistry<string>();
     registry2.registerInstance(IMockService2, new MockService2(fn2));
-    registry2.registerInstance(IMockService3, new MockService3(fn3));
+    registry2.registerInstance(IMockService3, new MockService3());
     const childContainerService = new ContainerService(
       registry2.makeCollection(),
       containerService,
     );
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(containerService['_childs'].has(childContainerService)).toBeTruthy();
+    expect(Reflect.get(containerService, '_childs').has(childContainerService)).toBeTruthy();
 
     childContainerService.dispose();
 
@@ -136,7 +135,7 @@ describe('ContainerService', () => {
     expect(fn2).toBeCalled();
     expect(fn3).not.toBeCalled();
     // eslint-disable-next-line dot-notation, @typescript-eslint/dot-notation
-    expect(containerService['_childs'].has(childContainerService)).toBeFalsy();
+    expect(Reflect.get(containerService, '_childs').has(childContainerService)).toBeFalsy();
   });
 
   // parent是instantiationService，正常dispose
@@ -151,7 +150,7 @@ describe('ContainerService', () => {
 
     const registry2 = new ServiceRegistry<string>();
     registry2.registerInstance(IMockService2, new MockService2(fn2));
-    registry2.registerInstance(IMockService3, new MockService3(fn3));
+    registry2.registerInstance(IMockService3, new MockService3());
     const containerService = new ContainerService(registry2.makeCollection(), instantiationService);
 
     containerService.dispose();
