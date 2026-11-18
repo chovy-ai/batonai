@@ -1,10 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
+import { checkFrontendRules } from './frontend-rules.mjs';
 import { checkTypeScriptImports } from './ts-imports.mjs';
 import {
   isComposition,
+  isLayerRegistration,
   isTest,
   kebabCase,
+  matchingService,
   moduleName,
   serviceInventory,
   sourceLine,
@@ -21,6 +24,7 @@ export function checkTypeScript(files, reject) {
     checkSourceFile(file, modules, reject);
   }
   checkContractInventory(contracts, implementations, reject);
+  checkFrontendRules(files, reject);
 }
 
 function checkSourceFile(file, modules, reject) {
@@ -88,10 +92,24 @@ function checkContractInventory(contracts, implementations, reject) {
         'Align the service interface, DI identifier, module directory and contract filename.',
       );
     }
+    if (
+      file.startsWith('packages/data-service/src/') &&
+      (!name.endsWith('DataService') || !typeName || kebabCase(typeName) !== moduleName(file))
+    ) {
+      reject(
+        'TS-NAME-03',
+        file,
+        line,
+        'Name the data contract IXxxDataService and its folder xxx-data.',
+      );
+    }
     if (!description) {
       reject('TS-DOC-01', file, line, 'Document the service contract with a JSDoc comment.');
     }
-    if (implementations.filter((implementation) => implementation.name === name).length !== 1) {
+    if (
+      implementations.filter((implementation) => matchingService({ file, name }, implementation))
+        .length !== 1
+    ) {
       reject(
         'TS-DIR-03',
         file,
@@ -101,7 +119,7 @@ function checkContractInventory(contracts, implementations, reject) {
     }
   }
   for (const { file, name } of implementations) {
-    if (!contracts.some((contract) => contract.name === name)) {
+    if (!contracts.some((contract) => matchingService(contract, { file, name }))) {
       reject('TS-DIR-03', file, 1, `Declare the ${name} service contract.`);
     }
     if (basename(file) !== `${moduleName(dirname(file))}-service.ts`) {
@@ -111,9 +129,9 @@ function checkContractInventory(contracts, implementations, reject) {
 }
 
 function checkAssembly(file, source, reject) {
-  const list = /export const (?:core|main|renderer)ServiceIds\s*=\s*\[([^\]]*)\]/s.exec(source);
+  const list = /export const (\w+ServiceIds)\s*=\s*\[([^\]]*)\]/s.exec(source);
   const ids = new Set(
-    list?.[1]
+    list?.[2]
       .replace(/\/\/[^\n]*/g, '')
       .split(',')
       .map((id) => id.trim()),
@@ -124,21 +142,48 @@ function checkAssembly(file, source, reject) {
         'TS-DI-01',
         file,
         sourceLine(source, match.index),
-        `Add ${match[1]} to the assembly test's service ID list.`,
+        `Add ${match[1]} to the assembly test service ID list.`,
       );
     }
   }
-  const testPath =
-    file === 'packages/core/src/register.ts'
-      ? 'apps/desktop/src/renderer/services.test.ts'
-      : file.replace(/\.ts$/, '.test.ts');
-  const testedList =
-    file === 'apps/desktop/src/main/services.ts' ? 'mainServiceIds' : 'rendererServiceIds';
-  const iterates = new RegExp(`for\\s*\\(const\\s+\\w+\\s+of\\s+${testedList}\\s*\\)`);
-  if (!list || !existsSync(testPath) || !iterates.test(readFileSync(testPath, 'utf8'))) {
+  if (!list) {
+    reject('TS-DI-01', file, 1, 'Export the IDs registered by this composition root.');
+    return;
+  }
+  if (isLayerRegistration(file)) {
+    checkRendererContribution(file, source, list[1], reject);
+    return;
+  }
+  const testPath = file.replace(/\.ts$/, '.test.ts');
+  const test = existsSync(testPath) ? readFileSync(testPath, 'utf8') : '';
+  const iterates = new RegExp(`for\\s*\\(const\\s+\\w+\\s+of\\s+${list[1]}\\s*\\)`);
+  if (!iterates.test(test)) {
     reject('TS-DI-01', file, 1, 'Use the service ID list in the composition test.');
   }
-  if (file === 'apps/desktop/src/renderer/services.ts' && !ids.has('...coreServiceIds')) {
-    reject('TS-DI-01', file, 1, 'Include coreServiceIds in the renderer assembly test.');
+  if (
+    file.endsWith('/renderer/services.ts') &&
+    (!/of\s+rendererJobs\b/.test(test) || !/createInstance\(\s*\w+\s*\)/.test(test))
+  ) {
+    reject(
+      'TS-DI-01',
+      file,
+      1,
+      'Instantiate every rendererJobs contribution in the composition test.',
+    );
+  }
+}
+
+function checkRendererContribution(file, source, ids, reject) {
+  const appFile = 'apps/desktop/src/renderer/services.ts';
+  if (!existsSync(appFile)) {
+    return;
+  }
+  const appSource = readFileSync(appFile, 'utf8');
+  const jobs = /export const (\w+Jobs)\s*(?::[^=]+)?=\s*\[/.exec(source)?.[1];
+  const appIds = /export const rendererServiceIds\s*=\s*\[([^\]]*)\]/s.exec(appSource)?.[1] ?? '';
+  const appJobs =
+    /export const rendererJobs[^=]*=([\s\S]*?)(?:as const|;)/.exec(appSource)?.[1] ?? '';
+  if (!appIds.includes(`...${ids}`) || (jobs && !appJobs.includes(`...${jobs}`))) {
+    reject('TS-DI-01', file, 1, 'Include the package IDs and jobs in the renderer assembly lists.');
   }
 }

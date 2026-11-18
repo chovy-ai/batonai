@@ -1,4 +1,4 @@
-import type { DaemonConfig } from '@batonai/core';
+import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import type { DaemonCertificate } from '../../certificate/certificate.interface';
 
 export interface ReadyDaemon {

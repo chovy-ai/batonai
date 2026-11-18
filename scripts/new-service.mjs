@@ -1,35 +1,47 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, relative } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { domainFiles, serviceInventory } from './arch/typescript-files.mjs';
 
 const scopes = {
-  core: ['packages/core/src', 'packages/core/src/register.ts'],
+  infra: ['packages/infra/src', 'packages/infra/src/register.ts'],
+  'data-service': ['packages/data-service/src', 'packages/data-service/src/register.ts'],
   main: ['apps/desktop/src/main/services', 'apps/desktop/src/main/services.ts'],
   renderer: ['apps/desktop/src/renderer', 'apps/desktop/src/renderer/services.ts'],
 };
 const usage =
-  'pnpm new:service <core|main|renderer> <module-name> [--model] [--manager a,b] [--dry-run]';
-const kebabName = /^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$/;
-const pascal = (name) =>
+  'pnpm new:service <infra|data-service|feature:<name>|main|renderer> <module-name> [--model] [--manager a,b] [--dry-run]';
+export const kebabName = /^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$/;
+export const pascal = (name) =>
   name
     .split('-')
     .map((part) => part[0].toUpperCase() + part.slice(1))
     .join('');
 
-function options(args) {
-  const [scope, name, ...flags] = args;
-  if (!Object.hasOwn(scopes, scope) || !kebabName.test(name ?? '')) {
+function scopeOptions(args) {
+  const [scope, input, ...flags] = args;
+  const feature = scope?.startsWith('feature:') ? scope.slice('feature:'.length) : undefined;
+  if (
+    (!Object.hasOwn(scopes, scope) && !kebabName.test(feature ?? '')) ||
+    !kebabName.test(input ?? '')
+  ) {
     throw new Error(usage);
   }
+  const name = scope === 'data-service' && !input.endsWith('-data') ? `${input}-data` : input;
+  return { scope, feature, name, flags };
+}
+
+function options(args) {
+  const { scope, feature, name, flags } = scopeOptions(args);
   let model = false;
   let dryRun = false;
   let managers = [];
   for (let i = 0; i < flags.length; i++) {
     switch (flags[i]) {
       case '--model':
-        if (scope === 'main') {
-          throw new Error('MobX models are available in core and renderer.');
+        if (!feature && scope !== 'renderer') {
+          throw new Error('MobX models are available in features and renderer.');
         }
         model = true;
         break;
@@ -52,10 +64,10 @@ function options(args) {
         throw new Error(`Unknown option ${flags[i]}\n${usage}`);
     }
   }
-  return { scope, name, model, dryRun, managers };
+  return { scope, feature, name, model, dryRun, managers };
 }
 
-function template({ scope, name, model, managers }, directory) {
+export function serviceTemplate({ scope, name, model, managers }) {
   const title = pascal(name);
   const service = `${title}Service`;
   const contract = `I${service}`;
@@ -104,7 +116,6 @@ ${managerClasses.map((manager) => `    this._register(instantiation.createInstan
 import { expect, it } from 'vitest';
 import { ${contract} } from '${contractPath}';
 import { ${service} } from './${name}-service';
-${model ? `import { expectAnemicModel } from '${relative(`${directory}/impl`, 'packages/core/src/test-support/model-assertions')}';\n` : ''}
 it('creates and disposes the ${name} service', () => {
   const container = new InstantiationService(
     new ServiceRegistry().register(${contract}, ${service}),
@@ -112,14 +123,24 @@ it('creates and disposes the ${name} service', () => {
   try {
     const service = getService(container, ${contract});
     expect(service).toBeDefined();
-${model ? '    expectAnemicModel(service.model);\n' : ''}  } finally {
+${model ? '    expect(service.model.ready).toBe(false);\n' : ''}  } finally {
     container.dispose();
   }
 });
 `,
   };
-  if (scope === 'core') {
-    files['index.ts'] = `export * from './${name}.interface';\n`;
+  if (scope === 'data-service') {
+    files[`impl/${name}-mapper.ts`] = `export function map${title}<Value>(value: Value): Value {
+  return value;
+}
+`;
+    files[`impl/${name}-mapper.test.ts`] = `import { expect, it } from 'vitest';
+import { map${title} } from './${name}-mapper';
+
+it('maps the source value', () => {
+  expect(map${title}(42)).toBe(42);
+});
+`;
   }
   if (model) {
     files[`impl/${name}-model.ts`] = `import { makeAutoObservable } from 'mobx';
@@ -145,8 +166,8 @@ export class ${managerClasses[index]} extends Disposable {
   return { service, contract, files };
 }
 
-function insertAfter(source, marker, line) {
-  const pattern = new RegExp(`^([ \\t]*)// new:service:${marker}$`, 'gm');
+export function insertAfter(source, marker, line, command = 'service') {
+  const pattern = new RegExp(`^([ \\t]*)// new:${command}:${marker}$`, 'gm');
   if ([...source.matchAll(pattern)].length !== 1) {
     throw new Error(`Expected one ${marker} marker.`);
   }
@@ -154,17 +175,21 @@ function insertAfter(source, marker, line) {
 }
 
 function generate(settings) {
-  const { scope, name, dryRun } = settings;
-  const [root, registration] = scopes[scope];
+  const { scope, feature, name, dryRun } = settings;
+  const root = feature ? `packages/features/${feature}/src` : scopes[scope][0];
+  const registration = feature ? `${root}/register.ts` : scopes[scope][1];
+  if (!existsSync(registration)) {
+    throw new Error(`Unknown service scope: ${scope}`);
+  }
   const directory = `${root}/${name}`;
   if (existsSync(directory)) {
     throw new Error(`Module already exists: ${directory}`);
   }
-  const { service, contract, files } = template(settings, directory);
+  const { service, contract, files } = serviceTemplate(settings);
   if (serviceInventory(domainFiles()).contracts.some(({ name }) => name === contract)) {
     throw new Error(`Service contract already exists: ${contract}`);
   }
-  const contractImport = scope === 'core' ? '' : `/${name}.interface`;
+  const contractImport = `/${name}.interface`;
   const importPath = `./${relative(dirname(registration), directory)}`;
   let composition = readFileSync(registration, 'utf8');
   composition = insertAfter(composition, 'register', `.register(${contract}, ${service})`);
@@ -172,11 +197,15 @@ function generate(settings) {
   composition = `import { ${contract} } from '${importPath}${contractImport}';\nimport { ${service} } from '${importPath}/impl/${name}-service';\n${composition}`;
 
   const edits = new Map([[registration, composition]]);
-  if (scope === 'core') {
+  if (scope === 'infra' || scope === 'data-service') {
     const index = `${root}/index.ts`;
     edits.set(
       index,
-      insertAfter(readFileSync(index, 'utf8'), 'exports', `export * from './${name}';`),
+      insertAfter(
+        readFileSync(index, 'utf8'),
+        'exports',
+        `export * from './${name}/${name}.interface';`,
+      ),
     );
   }
   const created = Object.keys(files).map((file) => `${directory}/${file}`);
@@ -211,10 +240,7 @@ function generate(settings) {
   console.log(`Created ${directory}. Replace TODO(new:service) in the contract with its behavior.`);
 }
 
-function run(settings) {
-  if (settings.dryRun) {
-    return generate(settings);
-  }
+export function withScaffoldLock(action) {
   const lock = 'node_modules/.batonai-new-service';
   try {
     mkdirSync(lock);
@@ -225,19 +251,26 @@ function run(settings) {
     throw error;
   }
   try {
-    generate(settings);
+    return action();
   } finally {
     rmdirSync(lock);
   }
 }
 
-try {
-  if (process.argv.includes('--help')) {
-    console.log(usage);
-  } else {
-    run(options(process.argv.slice(2)));
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  try {
+    if (process.argv.includes('--help')) {
+      console.log(usage);
+    } else {
+      const settings = options(process.argv.slice(2));
+      if (settings.dryRun) {
+        generate(settings);
+      } else {
+        withScaffoldLock(() => generate(settings));
+      }
+    }
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
   }
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
 }

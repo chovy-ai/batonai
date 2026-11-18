@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { domainFiles, serviceInventory } from './arch/typescript-files.mjs';
+import { domainFiles, matchingService, serviceInventory } from './arch/typescript-files.mjs';
 
 function contracts(dir) {
   if (!existsSync(dir)) {
@@ -34,11 +34,17 @@ for (const module of ['daemon', 'server']) {
 }
 const { contracts: services, implementations } = serviceInventory(domainFiles());
 for (const { file, name, description } of services) {
-  const target = implementations.find((implementation) => implementation.name === name)?.file;
+  const target = implementations.find((implementation) =>
+    matchingService({ file, name }, implementation),
+  )?.file;
   if (!target) {
     throw new Error(`Missing implementation for ${name}`);
   }
-  rows.push(`| ${name} | ${file} | ${target} | ${description ?? name} |`);
+  const title =
+    services.filter((service) => service.name === name).length > 1
+      ? name + (file.includes('/src/main/') ? ' (main)' : ' (renderer)')
+      : name;
+  rows.push(`| ${title} | ${file} | ${target} | ${description ?? name} |`);
 }
 const file = 'AGENTS.md';
 const start = '<!-- module-index:start -->';

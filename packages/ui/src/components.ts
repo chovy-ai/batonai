@@ -1,5 +1,10 @@
 export { Badge } from './components/badge';
 export { Button } from './components/button';
-export { Card, CardAction, CardContent, CardHeader, CardTitle } from './components/card';
+export { Card } from './components/card';
+export { CardAction } from './components/card-action';
+export { CardContent } from './components/card-content';
+export { CardHeader } from './components/card-header';
+export { CardTitle } from './components/card-title';
+export { Input } from './components/input';
 export { Spinner } from './components/spinner';
-export { Input, Textarea } from './components/text-field';
+export { Textarea } from './components/textarea';

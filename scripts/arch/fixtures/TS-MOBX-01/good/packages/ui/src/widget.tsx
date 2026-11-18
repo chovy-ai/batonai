@@ -1,2 +1,1 @@
-import { observer } from 'mobx-react-lite';
-export { observer };
+export { memo } from 'react';

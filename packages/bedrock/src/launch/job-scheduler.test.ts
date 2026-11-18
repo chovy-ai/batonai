@@ -80,6 +80,27 @@ describe('jobscheduler', () => {
     expect(fn2).toBeCalledTimes(1);
   });
 
+  it('runs and removes jobs that share a name independently', async () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const instantiationService = new InstantiationService();
+    const jobScheduler = instantiationService.createInstance(JobScheduler<Lifecycle>, Lifecycle.A);
+    const firstJob = new Job1(first);
+    jobScheduler.addJob(firstJob);
+    const secondHandle = jobScheduler.addJob(new Job1(second));
+    expect(() => jobScheduler.addJob(firstJob)).toThrow('Job is already scheduled.');
+
+    jobScheduler.prepare(Lifecycle.A);
+    await jobScheduler.wait(Lifecycle.A);
+    secondHandle.dispose();
+    jobScheduler.prepare(Lifecycle.B);
+    await jobScheduler.wait(Lifecycle.B);
+
+    expect(first).toBeCalledTimes(2);
+    expect(second).toBeCalledTimes(1);
+    jobScheduler.dispose();
+  });
+
   it('registerJob', async () => {
     const fn1 = vi.fn();
     const fn2 = vi.fn();

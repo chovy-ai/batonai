@@ -1,20 +1,9 @@
 import { dirname, join, normalize } from 'node:path';
 import { createScanner, SyntaxKind } from 'typescript/unstable/ast';
-import { isComposition, sourceLine } from './typescript-files.mjs';
+import { isImplementationEntry, sourceLine } from './typescript-files.mjs';
 
 export function checkTypeScriptImports(file, source, reject) {
-  const tokens = scanTokens(source);
-  for (let i = 0; i < tokens.length; i++) {
-    const imported = importTarget(tokens, i);
-    if (
-      imported?.kind !== SyntaxKind.StringLiteral &&
-      imported?.kind !== SyntaxKind.NoSubstitutionTemplateLiteral
-    ) {
-      continue;
-    }
-    const name = imported.value;
-    const line = sourceLine(source, imported.offset);
-    const isExport = tokens[i].kind === SyntaxKind.ExportKeyword;
+  for (const { name, line, isExport } of moduleReferences(source)) {
     if (name.startsWith('@batonai/') && /\/(?:src|impl)\//.test(name)) {
       reject('TS-DIR-01', file, line, `Import the public package contract instead of ${name}.`);
       continue;
@@ -29,12 +18,32 @@ export function checkTypeScriptImports(file, source, reject) {
     }
     const root = implementation[1];
     if (
-      !isComposition(file) &&
+      !isImplementationEntry(file) &&
       (!file.startsWith(`${root}/impl/`) || (isExport && file.endsWith('/index.ts')))
     ) {
       reject('TS-DIR-01', file, line, `Import the module contract instead of ${name}.`);
     }
   }
+}
+
+export function moduleReferences(source) {
+  const tokens = scanTokens(source);
+  return tokens.flatMap((token, index) => {
+    const target = importTarget(tokens, index);
+    if (
+      target?.kind !== SyntaxKind.StringLiteral &&
+      target?.kind !== SyntaxKind.NoSubstitutionTemplateLiteral
+    ) {
+      return [];
+    }
+    return [
+      {
+        name: target.value,
+        line: sourceLine(source, target.offset),
+        isExport: token.kind === SyntaxKind.ExportKeyword,
+      },
+    ];
+  });
 }
 
 function scanTokens(source) {

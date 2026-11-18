@@ -59,10 +59,22 @@ export function kebabCase(name) {
 }
 
 export const isTest = (file) => /\.test\.tsx?$/.test(file);
+export const featureName = (file) => /^packages\/features\/([^/]+)\//.exec(file)?.[1];
+
+export const isLayerRegistration = (file) =>
+  /^packages\/(?:infra|data-service|features\/[^/]+)\/src\/register\.ts$/.test(file);
+
 export const isComposition = (file) =>
-  [
-    'apps/desktop/src/main/services.ts',
-    'apps/desktop/src/renderer/services.ts',
-    'packages/core/src/register.ts',
-  ].includes(file);
+  isLayerRegistration(file) || /^apps\/[^/]+\/src\/(?:main|renderer)\/services\.ts$/.test(file);
+
+export const isImplementationEntry = (file) =>
+  isComposition(file) || file === 'apps/desktop/src/renderer/startup/index.ts';
+
 export const moduleName = (file) => basename(dirname(file));
+
+export function matchingService(service, candidate) {
+  return (
+    service.name === candidate.name &&
+    service.file.includes('/src/main/') === candidate.file.includes('/src/main/')
+  );
+}

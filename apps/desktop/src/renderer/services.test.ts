@@ -1,8 +1,12 @@
-import { type DesktopBridgeApi, IDesktopBridgeService } from '@batonai/core';
+import { IDaemonEndpointService } from '@batonai/infra';
 import { expect, it } from 'vitest';
-import { createRendererServices, rendererServiceIds } from './services';
+import {
+  type DesktopBridgeApi,
+  IDesktopBridgeService,
+} from './desktop-bridge/desktop-bridge.interface';
+import { createRendererServices, rendererJobs, rendererServiceIds } from './services';
 
-it('creates every renderer service and forwards calls to the preload API', async () => {
+it('creates every renderer service and job and forwards calls to preload', async () => {
   const config = {
     baseUrl: 'https://127.0.0.1:1',
     wsUrl: 'wss://127.0.0.1:1/stream',
@@ -20,7 +24,14 @@ it('creates every renderer service and forwards calls to the preload API', async
       }
       return accessor.get(IDesktopBridgeService);
     });
+    for (const [, Job] of rendererJobs) {
+      const job = container.createInstance(Job);
+      expect(job.name).toBeTruthy();
+      job.dispose();
+    }
     await expect(bridge.getDaemonConfig()).resolves.toEqual(config);
+    const endpoint = container.invokeFunction((accessor) => accessor.get(IDaemonEndpointService));
+    await expect(endpoint.resolve()).resolves.toEqual(config);
   } finally {
     container.dispose();
   }

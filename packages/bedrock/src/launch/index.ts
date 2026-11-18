@@ -1,2 +1,3 @@
 export { AbstractJob } from './abstract-job';
-export { JobScheduler } from './job-scheduler';
+export { logStartupCost, logStartupFailure, type StartupCost } from './cost-recorder';
+export { JobFailure, JobScheduler } from './job-scheduler';

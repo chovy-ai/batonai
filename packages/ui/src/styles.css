@@ -2,6 +2,7 @@
 @import "./tokens.css";
 
 @source "./components";
+@source "../../features";
 
 @theme inline {
   --color-*: initial;

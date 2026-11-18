@@ -1,6 +1,6 @@
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, memo } from 'react';
 import { cn } from '../lib/cn';
 import type { WithoutStyleOverrides } from '../lib/component-props';
 
@@ -43,7 +43,13 @@ type ButtonProps = WithoutStyleOverrides<ComponentProps<'button'>> & {
   variant?: NonNullable<ButtonVariants['variant']>;
 };
 
-export function Button({ asChild, size, type, variant, ...props }: ButtonProps) {
+export const Button = memo(function Button({
+  asChild,
+  size,
+  type,
+  variant,
+  ...props
+}: ButtonProps) {
   const Element = asChild ? Slot : 'button';
   return (
     <Element
@@ -53,4 +59,4 @@ export function Button({ asChild, size, type, variant, ...props }: ButtonProps) 
       className={cn(buttonVariants({ variant, size }))}
     />
   );
-}
+});

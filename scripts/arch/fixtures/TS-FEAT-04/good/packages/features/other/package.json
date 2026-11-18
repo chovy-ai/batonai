@@ -1,0 +1,1 @@
+{"name": "@batonai/feature-other", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}, "dependencies": {}}

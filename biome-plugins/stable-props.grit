@@ -1,0 +1,16 @@
+language js(typescript)
+
+JsxAttribute(initializer=JsxAttributeInitializerClause(value=JsxExpressionAttributeValue(expression=$value))) as $attribute where {
+  $attribute <: within or {
+    JsxOpeningElement(name=$tag),
+    JsxSelfClosingElement(name=$tag)
+  },
+  $tag <: r"^[A-Z].*",
+  $value <: or {
+    JsArrowFunctionExpression(),
+    JsFunctionExpression(),
+    JsObjectExpression(),
+    JsArrayExpression()
+  },
+  register_diagnostic(span=$value, message="[TS-CMP-02] Memoize callback, object and array props for custom components.")
+}

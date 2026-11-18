@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, memo } from 'react';
 import { cn } from '../lib/cn';
 
 const badgeVariants = cva(
@@ -18,7 +18,7 @@ const badgeVariants = cva(
   },
 );
 
-export function Badge({
+export const Badge = memo(function Badge({
   className,
   variant,
   ...props
@@ -26,4 +26,4 @@ export function Badge({
   return (
     <span {...props} data-slot="badge" className={cn(badgeVariants({ variant }), className)} />
   );
-}
+});

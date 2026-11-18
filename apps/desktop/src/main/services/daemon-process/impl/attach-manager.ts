@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { request } from 'node:https';
 import { join } from 'node:path';
 import { Disposable } from '@batonai/bedrock/dispose';
-import type { DaemonConfig } from '@batonai/core';
+import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import {
   type DaemonCertificate,
   ICertificateService,

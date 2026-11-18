@@ -1,5 +1,5 @@
 import { LoaderCircle } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, memo } from 'react';
 import type { WithoutStyleOverrides } from '../lib/component-props';
 
 const sizes = { sm: 12, default: 16, lg: 20 } as const;
@@ -13,7 +13,11 @@ type SpinnerProps = Omit<
   height?: never;
 };
 
-export function Spinner({ size = 'default', 'aria-label': label, ...props }: SpinnerProps) {
+export const Spinner = memo(function Spinner({
+  size = 'default',
+  'aria-label': label,
+  ...props
+}: SpinnerProps) {
   return (
     <LoaderCircle
       {...props}
@@ -25,4 +29,4 @@ export function Spinner({ size = 'default', 'aria-label': label, ...props }: Spi
       aria-hidden={!label}
     />
   );
-}
+});
