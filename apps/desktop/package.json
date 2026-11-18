@@ -41,7 +41,6 @@
     "electron-vite": "6.0.0",
     "typescript": "catalog:",
     "vite": "8.3.8",
-    "vitest": "catalog:",
-    "happy-dom": "21.0.4"
+    "vitest": "catalog:"
   }
 }
