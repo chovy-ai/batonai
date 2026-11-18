@@ -1,3 +1,5 @@
-export * from './daemon-client/daemon-client.interface';
-export * from './daemon-stream/daemon-stream.interface';
-export * from './desktop-bridge/desktop-bridge.interface';
+export * from './daemon-client';
+export * from './daemon-info';
+export * from './daemon-stream';
+export * from './desktop-bridge';
+// new:service:exports

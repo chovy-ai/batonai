@@ -1,0 +1,4 @@
+{
+  "owner": "github.com/chovy-ai/batonai/daemon/cmd/daemon",
+  "imported": "github.com/chovy-ai/batonai/daemon/internal/info/infoimpl"
+}

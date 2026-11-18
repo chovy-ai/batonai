@@ -1,30 +1,75 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { checkGoImport } from './arch/go-imports.mjs';
+import { checkTypeScript } from './arch/ts-conventions.mjs';
+import { domainFiles } from './arch/typescript-files.mjs';
 
-const goDirectory = 'daemon/internal/archprobe';
-const tsFile = 'packages/core/src/archprobe.ts';
-assert(!existsSync(goDirectory) && !existsSync(tsFile), 'Probe paths must be unused');
+const cwd = process.cwd();
+const fixtures = resolve('scripts/arch/fixtures');
+const scratch = mkdtempSync(join(tmpdir(), 'batonai-boundaries-'));
+const configPath = join(scratch, 'biome.json');
+const config = JSON.parse(readFileSync('biome.json', 'utf8'));
+for (const plugin of config.plugins) plugin.path = resolve(plugin.path);
+writeFileSync(configPath, JSON.stringify(config));
+const biome = resolve('node_modules/.bin/biome');
+const badCaseCounts = {
+  'TS-DIR-01': 3,
+  'TS-MDL-01': 3,
+  'TS-MDL-03': 2,
+  'TS-MGR-01': 2,
+  'TS-MOBX-01': 4,
+  'TS-SVC-01': 3,
+  'TS-SVC-03': 2,
+};
+
+function diagnostics(fixture, rule, side) {
+  const root = join(scratch, rule, side);
+  cpSync(fixture, root, { recursive: true });
+  process.chdir(root);
+  const messages = [];
+  checkTypeScript(domainFiles(), (rule) => messages.push(rule));
+  const run = spawnSync(
+    biome,
+    ['lint', '--colors=off', '--max-diagnostics=none', '--config-path', configPath, '.'],
+    {
+      cwd: root,
+      encoding: 'utf8',
+    },
+  );
+  assert.ifError(run.error);
+  const output = run.stdout + run.stderr;
+  const rules = [...output.matchAll(/\[(TS-[A-Z]+-\d+)\]/g)].map((match) => match[1]);
+  assert.ok(run.status === 0 || rules.length > 0, output);
+  return [...messages, ...rules];
+}
+
 try {
-  mkdirSync(goDirectory);
-  writeFileSync(
-    `${goDirectory}/probe.go`,
-    'package archprobe\nimport "github.com/chovy-ai/batonai/daemon/internal/info/infoimpl"\nvar _ = infoimpl.New\n',
-  );
-  const go = spawnSync('make', ['lint'], { encoding: 'utf8' });
-  assert.notEqual(go.status, 0, 'make lint must reject a forbidden implementation import');
-  assert.match(go.stdout + go.stderr, /archprobe.*implementation import/);
-  console.log('V2: make lint rejects a forbidden Go implementation import.');
-  rmSync(goDirectory, { recursive: true });
-  writeFileSync(
-    tsFile,
-    "import { DaemonClient } from './daemon-client/daemon-client';\nexport type Probe = DaemonClient;\n",
-  );
-  const ts = spawnSync('pnpm', ['lint'], { encoding: 'utf8' });
-  assert.notEqual(ts.status, 0, 'pnpm lint must reject a forbidden implementation import');
-  assert.match(ts.stdout + ts.stderr, /archprobe.*cross-module implementation import/);
-  console.log('V3: pnpm lint rejects a forbidden TS implementation import.');
+  for (const rule of readdirSync(fixtures)) {
+    for (const side of ['good', 'bad']) {
+      const directory = join(fixtures, rule, side);
+      if (rule === 'GO-IMPORT') {
+        const { owner, imported } = JSON.parse(
+          readFileSync(join(directory, 'import.json'), 'utf8'),
+        );
+        assert.equal(checkGoImport(owner, imported), side === 'good', `${rule} ${side}`);
+        continue;
+      }
+      const rules = diagnostics(directory, rule, side);
+      if (side === 'good') assert.deepEqual(rules, [], `${rule} good fixture`);
+      else {
+        assert.equal(
+          rules.filter((reported) => reported === rule).length,
+          badCaseCounts[rule] ?? 1,
+          `${rule} bad fixture: ${rules.join(', ')}`,
+        );
+      }
+    }
+  }
+  console.log('Boundary rules accept good fixtures and report the expected rule on bad fixtures.');
 } finally {
-  rmSync(goDirectory, { recursive: true, force: true });
-  rmSync(tsFile, { force: true });
+  process.chdir(cwd);
+  rmSync(scratch, { recursive: true, force: true });
 }

@@ -6,9 +6,9 @@ export interface DaemonInfo {
   readonly startedAt: Date;
 }
 /** Calls the local daemon directly; failures propagate to the caller. */
-export interface IDaemonClient extends BrandedService {
+export interface IDaemonClientService extends BrandedService {
   getInfo(signal?: AbortSignal): Promise<DaemonInfo>;
   /** Obtains a fresh, single-use WebSocket credential. */
   issueStreamTicket(signal?: AbortSignal): Promise<string>;
 }
-export const IDaemonClient = createServiceId<IDaemonClient>()('daemonClient');
+export const IDaemonClientService = createServiceId<IDaemonClientService>()('daemonClientService');

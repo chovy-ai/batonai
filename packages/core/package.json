@@ -16,7 +16,8 @@
     "@batonai/proto": "workspace:*",
     "@connectrpc/connect": "catalog:",
     "@connectrpc/connect-web": "catalog:",
-    "@bufbuild/protobuf": "catalog:"
+    "@bufbuild/protobuf": "catalog:",
+    "mobx": "6.16.1"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",

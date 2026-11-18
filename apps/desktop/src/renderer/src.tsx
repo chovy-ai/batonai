@@ -1,48 +1,24 @@
-import { type DaemonInfo, IDaemonClient, IDaemonStream, IDesktopBridge } from '@batonai/core';
+import { IDaemonInfoService, IDaemonStreamService, IDesktopBridgeService } from '@batonai/core';
 import { InstantiationContext, useService } from '@batonai/ui';
-import { useEffect, useState } from 'react';
+import { configure } from 'mobx';
+import { observer } from 'mobx-react-lite';
+import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createRendererServices } from './services';
 import './style.css';
 
-function App() {
-  const daemon = useService(IDaemonClient);
-  const stream = useService(IDaemonStream);
-  const bridge = useService(IDesktopBridge);
-  const [status, setStatus] = useState(stream.status);
-  const [info, setInfo] = useState<DaemonInfo>();
-  const [error, setError] = useState<string>();
+const App = observer(function App() {
+  const stream = useService(IDaemonStreamService);
+  const bridge = useService(IDesktopBridgeService);
+  const { info, error } = useService(IDaemonInfoService).model;
+  const { status } = stream.model;
   useEffect(() => {
-    const controller = new AbortController();
-    const refresh = async (signal = controller.signal) => {
-      const info = await daemon.getInfo(AbortSignal.any([controller.signal, signal]));
-      if (!controller.signal.aborted) {
-        setInfo(info);
-        setError(undefined);
-      }
-    };
-    const loadInfo = () =>
-      void refresh().catch((error: unknown) => {
-        if (!controller.signal.aborted)
-          setError(error instanceof Error ? error.message : String(error));
-      });
-    const statuses = stream.onStatus((next) => {
-      setStatus(next);
-      if (next === 'connected') loadInfo();
-    });
-    const resync = stream.onResync(refresh);
     const unsubscribe = bridge.onNativeNavigation((destination) => {
       window.location.hash = destination;
     });
-    if (stream.status === 'connected') loadInfo();
     stream.start();
-    return () => {
-      controller.abort();
-      statuses.dispose();
-      resync.dispose();
-      unsubscribe();
-    };
-  }, [bridge, daemon, stream]);
+    return unsubscribe;
+  }, [bridge, stream]);
   return (
     <main>
       <p>BatonAI · 开发环境</p>
@@ -68,7 +44,8 @@ function App() {
       )}
     </main>
   );
-}
+});
+configure({ enforceActions: 'always' });
 const services = createRendererServices(window.desktopBridge);
 const element = document.getElementById('root');
 if (!element) throw new Error('Missing application root');

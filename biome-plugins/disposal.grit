@@ -1,0 +1,14 @@
+language js(typescript)
+
+or {
+  JsMethodClassMember(name=$name, body=$body) where {
+    $name <: `dispose`,
+    $body <: not contains `super.dispose()`,
+    register_diagnostic(span=$name, message="[TS-SVC-05] Call super.dispose() when overriding dispose.")
+  },
+  `$container.createInstance($name, $...)` as $call where {
+    $name <: r"^[A-Z]\w*Manager$",
+    $call <: not within `this._register($container.createInstance($name, $...))`,
+    register_diagnostic(span=$name, message="[TS-MGR-01] Register the manager lifetime with this._register.")
+  }
+}

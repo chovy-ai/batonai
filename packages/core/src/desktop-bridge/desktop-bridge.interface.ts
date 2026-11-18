@@ -5,10 +5,13 @@ export interface DaemonConfig {
   readonly wsUrl: string;
   readonly token: string;
 }
-/** The only renderer-to-main bridge; never exposes raw Electron IPC. */
-export interface IDesktopBridge extends BrandedService {
+/** Function-only API exposed from the isolated preload context. */
+export interface DesktopBridgeApi {
   getDaemonConfig(): Promise<DaemonConfig>;
   /** Receives a destination from a clicked native notification. Returns an unsubscribe function. */
   onNativeNavigation(listener: (destination: string) => void): () => void;
 }
-export const IDesktopBridge = createServiceId<IDesktopBridge>()('desktopBridge');
+/** Invokes allowlisted preload operations. IPC failures propagate to the caller. */
+export interface IDesktopBridgeService extends BrandedService, DesktopBridgeApi {}
+export const IDesktopBridgeService =
+  createServiceId<IDesktopBridgeService>()('desktopBridgeService');
