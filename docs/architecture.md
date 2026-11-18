@@ -17,6 +17,8 @@
 - **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见第 10 节阶段 8。
 - **第三方检查规则已启用**（7.9）。Go 跨包返回错误使用 `%w` 包装，测试默认并行。TS 使用 Biome，`LINT-01` 约束抑制范围和理由。阶段 9 记录了验证结果。
 - **前端分层已于 2026-11-18 确定**（7.10）：`packages/core` 拆成 infra（与业务无关的基建，不用 MobX）、data-service（一个包，和外部交换业务数据的唯一出入口，无状态）、features（每个业务模块一个包，含业务逻辑、MobX model 和视图，对外只暴露一个服务）。总原则是 UI 与逻辑分离、逻辑先行；渲染进程按阶段启动，启动工作写成 job（7.11）。**代码还没有迁移**，迁移步骤见第 10 节阶段 10。
+- **前端分层已于 2026-11-18 确定**（7.10）：`packages/core` 拆成 infra（与业务无关的基建，不用 MobX）、data-service（一个包，和外部交换业务数据的唯一出入口，无状态）、features（每个业务模块一个包，含业务逻辑、MobX model 和视图，对外只暴露一个服务）。**代码还没有迁移**，迁移步骤见第 10 节阶段 10。
+- **React 组件规范已于 2026-11-18 确定**（7.12）：组件里只有界面交互状态，业务状态和逻辑在服务；业务组件就近 `useService`、不定义 React context；ui 组件用 `memo`，可以自定义 context；props 用 `usePersistCallback`、`useMemo` 保持稳定；`useEffect` 只做界面相关的事；`.tsx` 不超过 200 行；样式用 CSS Modules。`usePersistCallback` 已实现，其余落地步骤见第 10 节阶段 11。
 
 ## 1. 技术选型
 
@@ -625,6 +627,7 @@ packages/core/src/daemon-stream/
 | 其他（纯函数）   | `impl/<名字>.ts`                                                                   | —                                                                       |
 
 - 文件名一律中划线（kebab-case）。**除 `.interface.ts`、`.test.ts(x)` 外不允许其他点号后缀**（不写 `.service.ts`、`.model.ts`、`.manager.ts`）。
+- 2026-11-18 补充（7.12）：组件的样式文件 `<组件文件名>.module.css` 是唯一新增的点号后缀，只用于 CSS 文件。
 - 豁免：`packages/bedrock`（复制来的基础库，有 `index.common.ts`、`context.web.tsx` 等）、`packages/proto`（生成的 `*_pb.ts`）、工具规定的文件名（`env.d.ts`、`*.config.ts`）。
 
 **服务**
@@ -759,6 +762,8 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 - “所有服务都能创建”的组装测试，顺带覆盖构造函数里创建的 manager 的依赖。
 
 **只能靠代码评审的**：读 model 的组件有没有包 `observer`；状态有没有被错写成事件。这两条写进 AGENTS.md 的规则里。
+
+- 2026-11-18 修订（7.12）：“读 model 的组件有没有包 `observer`”改由 TS-CMP-01 检查，只剩“状态有没有被错写成事件”靠评审。
 
 **提交前钩子**：用 lefthook。根目录 `package.json` 的 `prepare` 脚本执行 `lefthook install`（不依赖依赖包的 postinstall，pnpm 10 默认不执行它们）。`pre-commit` 按暂存文件的类型执行：TS、JSON、`.grit`、`.mjs` 有改动时跑 `pnpm lint`，Go 有改动时跑 `make lint`。AGENTS.md 规定不允许用 `--no-verify` 跳过。
 
@@ -974,15 +979,15 @@ packages/features/conversation/          @batonai/feature-conversation
         └── conversation-panel.tsx
 ```
 
-| 规则           | 说明                                                                                                                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 一个对外服务   | 每个 feature 对外只暴露一个 service，它的能力就是这个模块的全部对外能力。对外服务的目录名和包名相同（`@batonai/feature-conversation` → `conversation/` → `IConversationService`）              |
-| 容器           | 默认不用子容器：包里的 service 都注册到 app 的根容器；内部 service 的契约不从 `index.ts` 导出，其他包拿不到它的标识，也就用不了它。大 feature 可以由对外服务在内部启动一个子容器（见下）     |
-| 三个入口       | `.` 只有对外服务的契约，任何包都可以引用；`./views` 和 `./register` 只有 apps 能引用                                                                                                         |
-| feature 之间   | service 可以依赖其他 feature 的对外契约，依赖写进 `package.json`，包之间不能有环；**视图不能跨 feature 引用**，确实通用的组件放到 `ui`，只用 props 传数据                                    |
-| 视图           | 只引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；不引用 `impl/`、内部服务、data-service、infra。视图需要的东西对外服务没有提供，就补全对外服务的能力 |
-| 数据和状态     | 业务数据只能通过 `IXxxDataService` 获取和写入；model 是界面状态的唯一来源，缓存和去重也放在这里                                                                                             |
-| 测试           | service 的测试替换 `IXxxDataService`                                                                                                                                                         |
+| 规则         | 说明                                                                                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 一个对外服务 | 每个 feature 对外只暴露一个 service，它的能力就是这个模块的全部对外能力。对外服务的目录名和包名相同（`@batonai/feature-conversation` → `conversation/` → `IConversationService`）          |
+| 容器         | 默认不用子容器：包里的 service 都注册到 app 的根容器；内部 service 的契约不从 `index.ts` 导出，其他包拿不到它的标识，也就用不了它。大 feature 可以由对外服务在内部启动一个子容器（见下）   |
+| 三个入口     | `.` 只有对外服务的契约，任何包都可以引用；`./views` 和 `./register` 只有 apps 能引用                                                                                                       |
+| feature 之间 | service 可以依赖其他 feature 的对外契约，依赖写进 `package.json`，包之间不能有环；**视图不能跨 feature 引用**，确实通用的组件放到 `ui`，只用 props 传数据                                  |
+| 视图         | 只引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；不引用 `impl/`、内部服务、data-service、infra。视图需要的东西对外服务没有提供，就补全对外服务的能力 |
+| 数据和状态   | 业务数据只能通过 `IXxxDataService` 获取和写入；model 是界面状态的唯一来源，缓存和去重也放在这里                                                                                            |
+| 测试         | service 的测试替换 `IXxxDataService`                                                                                                                                                       |
 
 #### 大 feature 的子容器（2026-11-18 补充）
 
@@ -1011,16 +1016,16 @@ packages/features/conversation/src/
 └── message/ …
 ```
 
-| 规则       | 说明                                                                                                                                                                       |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 创建       | 对外服务在构造函数里用 `instantiation.createChild(registry)` 创建子容器并交给 `_register`。创建容器不算 IO，不违反“构造函数不发起 IO”                                     |
-| 可见范围   | 子容器能拿到根容器的全部服务（infra、data-service、其他 feature 的对外服务）；根容器和其他包看不到子容器里的服务                                                          |
-| 依赖方向   | 对外服务调用内部服务；**内部服务不能依赖本 feature 的对外服务**，否则会循环。内部服务要通知对外服务时，用事件或 `reaction`                                               |
-| 视图       | 不变：视图只用本包的对外服务，照常从根容器 `useService`，子容器对视图不可见；对外服务负责汇总视图需要的 model                                                             |
-| 启动 job   | 按 service 拆：对外服务创建子容器后，为每个内部服务的 job 调用 `lifecycle.addJob(child.createInstance(XxxJob))`，运行中加入的 job 补跑已经过去的阶段（7.11）              |
-| 生命周期   | 子容器跟着对外服务释放；启动重试时根容器释放，子容器一起释放                                                                                                              |
-| 注册表     | 服务注入的 `IInstantiationService` 是运行时版本，它的 `childRegistry()` 只返回只读的来源，不能注册服务。子容器的注册表由 `conversation-container.ts` 新建，并在类型参数里声明需要父容器提供的服务（写法同包的 `register.ts` 里的 `RequiredServices`，见下） |
-| 类型检查   | 子容器内部的依赖在编译时检查：缺依赖、重复注册都会报错。“父容器真的提供了声明的服务”在编译时检查不了，由组装测试补上：创建对外服务后，逐个创建它子容器里的服务和 job |
+| 规则     | 说明                                                                                                                                                                                                                                                        |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 创建     | 对外服务在构造函数里用 `instantiation.createChild(registry)` 创建子容器并交给 `_register`。创建容器不算 IO，不违反“构造函数不发起 IO”                                                                                                                       |
+| 可见范围 | 子容器能拿到根容器的全部服务（infra、data-service、其他 feature 的对外服务）；根容器和其他包看不到子容器里的服务                                                                                                                                            |
+| 依赖方向 | 对外服务调用内部服务；**内部服务不能依赖本 feature 的对外服务**，否则会循环。内部服务要通知对外服务时，用事件或 `reaction`                                                                                                                                  |
+| 视图     | 不变：视图只用本包的对外服务，照常从根容器 `useService`，子容器对视图不可见；对外服务负责汇总视图需要的 model                                                                                                                                               |
+| 启动 job | 按 service 拆：对外服务创建子容器后，为每个内部服务的 job 调用 `lifecycle.addJob(child.createInstance(XxxJob))`，运行中加入的 job 补跑已经过去的阶段（7.11）                                                                                                |
+| 生命周期 | 子容器跟着对外服务释放；启动重试时根容器释放，子容器一起释放                                                                                                                                                                                                |
+| 注册表   | 服务注入的 `IInstantiationService` 是运行时版本，它的 `childRegistry()` 只返回只读的来源，不能注册服务。子容器的注册表由 `conversation-container.ts` 新建，并在类型参数里声明需要父容器提供的服务（写法同包的 `register.ts` 里的 `RequiredServices`，见下） |
+| 类型检查 | 子容器内部的依赖在编译时检查：缺依赖、重复注册都会报错。“父容器真的提供了声明的服务”在编译时检查不了，由组装测试补上：创建对外服务后，逐个创建它子容器里的服务和 job                                                                                        |
 
 ```ts
 // conversation/impl/conversation-container.ts
@@ -1063,18 +1068,18 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 
 在 7.8 的检查之外新增以下规则，报错格式和样例目录同 7.8：
 
-| 编号        | 规则                                                                                                                                          | 工具                                                |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                       | 架构脚本                                            |
-| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                     | Biome `noRestrictedImports`（overrides 按路径配置） |
-| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                  | Biome `noRestrictedGlobals`（overrides 按路径配置） |
-| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                             | Biome `noRestrictedImports`                         |
-| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                          | 架构脚本                                            |
-| TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约                                                              | 架构脚本                                            |
-| TS-FEAT-03  | `views/` 只能引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React                                              | 架构脚本                                            |
-| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                    | 架构脚本                                            |
-| TS-DS-01    | `impl/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                           | GritQL                                              |
-| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`） | 架构脚本（扩展 TS-NAME-02）                         |
+| 编号        | 规则                                                                                                                                           | 工具                                                |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| TS-LAYER-01 | 包之间的依赖符合上面的方向：`package.json` 的依赖和实际的 import 都检查                                                                        | 架构脚本                                            |
+| TS-LAYER-02 | `@batonai/proto` 只能在 infra 和 data-service 里引用；`@connectrpc/*` 只能在 infra 里引用                                                      | Biome `noRestrictedImports`（overrides 按路径配置） |
+| TS-LAYER-03 | features 和 ui 不能使用 `fetch`、`XMLHttpRequest`、`WebSocket`、`EventSource`、`indexedDB`、`localStorage`、`sessionStorage`                   | Biome `noRestrictedGlobals`（overrides 按路径配置） |
+| TS-LAYER-04 | infra、data-service、ui 不能引入 `mobx`、`mobx-react-lite`；infra、data-service 不能引入 React（并入 TS-MOBX-01）                              | Biome `noRestrictedImports`                         |
+| TS-FEAT-01  | feature 包的 `exports` 只有 `.`、`./views`、`./register`；`./views` 和 `./register` 只能被 apps 引用                                           | 架构脚本                                            |
+| TS-FEAT-02  | feature 的 `index.ts` 只导出对外服务目录（目录名 = 包名去掉 `feature-`）里的契约                                                               | 架构脚本                                            |
+| TS-FEAT-03  | `views/` 只能引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；`views/` 内部的相对引用不受限制（7.12 补充） | 架构脚本                                            |
+| TS-FEAT-04  | feature 包之间的依赖没有环                                                                                                                     | 架构脚本                                            |
+| TS-DS-01    | `impl/*-data-service.ts` 的类除了构造函数参数属性，没有其他实例字段                                                                            | GritQL                                              |
+| TS-NAME-03  | DataService 接口以 `DataService` 结尾，模块目录是接口名去掉 `I` 和 `Service` 后的中划线形式（`IDaemonInfoDataService` → `daemon-info-data/`）  | 架构脚本（扩展 TS-NAME-02）                         |
 
 **只能靠引导和评审的**：业务数据不能经过 infra 的通用能力绕开 data-service。
 
@@ -1086,12 +1091,12 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 
 阶段定义在 infra，与平台无关。下面四个是**基础阶段，不是固定的**：需要时可以新增。阶段用留有间隔的数字表示，新阶段可以插在已有阶段之间，新增时同步更新本表。
 
-| 阶段         | 值  | 逻辑里程碑                                         | 例子                                       |
-| ------------ | --- | -------------------------------------------------- | ------------------------------------------ |
-| `Starting`   | 100 | 必要的本地状态已恢复                               | 读取设置、主题                             |
-| `Ready`      | 200 | 需要启动的服务都已初始化，连接开始建立             | daemon stream 开始连接；各 feature 初始化  |
-| `Restored`   | 300 | 首屏需要的数据已加载                               | 最近的会话列表                             |
-| `Eventually` | 400 | 空闲时（bedrock 的 scheduler）执行，没有人等待它   | 预加载、预热、清理                         |
+| 阶段         | 值  | 逻辑里程碑                                       | 例子                                      |
+| ------------ | --- | ------------------------------------------------ | ----------------------------------------- |
+| `Starting`   | 100 | 必要的本地状态已恢复                             | 读取设置、主题                            |
+| `Ready`      | 200 | 需要启动的服务都已初始化，连接开始建立           | daemon stream 开始连接；各 feature 初始化 |
+| `Restored`   | 300 | 首屏需要的数据已加载                             | 最近的会话列表                            |
+| `Eventually` | 400 | 空闲时（bedrock 的 scheduler）执行，没有人等待它 | 预加载、预热、清理                        |
 
 - 不同 feature 之间的先后**只靠阶段保证**；同一阶段内的 job 并发执行，不能互相等待，也不能假设先后。
 - 一个 feature 内部的先后由它自己的 job 在 `_executePhase` 里编排。
@@ -1100,23 +1105,33 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 
 ```ts
 // packages/infra/src/lifecycle/lifecycle.interface.ts
-export const LifecyclePhase = { Starting: 100, Ready: 200, Restored: 300, Eventually: 400 } as const;
+export const LifecyclePhase = {
+  Starting: 100,
+  Ready: 200,
+  Restored: 300,
+  Eventually: 400,
+} as const;
 export type LifecyclePhase = (typeof LifecyclePhase)[keyof typeof LifecyclePhase];
 
 export type LifecycleState =
-  | { readonly status: 'starting'; readonly phase: LifecyclePhase | undefined }   // phase：已完成的最后一个阶段
+  | { readonly status: 'starting'; readonly phase: LifecyclePhase | undefined } // phase：已完成的最后一个阶段
   | { readonly status: 'running'; readonly phase: LifecyclePhase }
-  | { readonly status: 'failed'; readonly phase: LifecyclePhase; readonly job: string; readonly error: Error };
+  | {
+      readonly status: 'failed';
+      readonly phase: LifecyclePhase;
+      readonly job: string;
+      readonly error: Error;
+    };
 
 /** 按阶段创建并执行启动 job；失败时停止推进并记录在 state 里，不抛出。 */
 export interface ILifecycleService extends BrandedService {
   readonly state: LifecycleState;
-  readonly onDidChangeState: Event<LifecycleState>;     // infra 不用 MobX，用“读值 + 事件”
+  readonly onDidChangeState: Event<LifecycleState>; // infra 不用 MobX，用“读值 + 事件”
   when(phase: LifecyclePhase): Promise<void>;
   registerJobs(jobs: readonly JobContribution[]): void; // 静态登记，只能在 boot() 之前调用
-  addJob(job: LifecycleJob): IDisposable;               // 运行中加入，补跑已经过去的阶段
-  boot(): Promise<void>;                                // 依次推进全部阶段，只由 app 调用一次
-  readonly cost: StartupCost;                           // 每个 job 在每个阶段的耗时
+  addJob(job: LifecycleJob): IDisposable; // 运行中加入，补跑已经过去的阶段
+  boot(): Promise<void>; // 依次推进全部阶段，只由 app 调用一次
+  readonly cost: StartupCost; // 每个 job 在每个阶段的耗时
 }
 ```
 
@@ -1127,10 +1142,10 @@ export interface ILifecycleService extends BrandedService {
 
 job 是启动编排，**本身不写业务逻辑**，只在对应阶段调用服务或 manager 的方法。按归属放在所属 service 或 manager 的目录里。
 
-| 归属    | 登记方式                                                                                                   | 文件                                    |
-| ------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| service | 包的 `register.ts` 导出 job 列表 `xxxJobs`（`[阶段, Job 类]`），app 在 `boot()` 之前统一 `registerJobs`；到了登记的阶段才创建 | `<service>/impl/<名字>-job.ts`           |
-| manager | manager 不在容器里，创建时机由服务决定，所以在构造函数里 `this._register(lifecycle.addJob(instantiation.createInstance(XxxJob, this)))` | 和 manager 同目录，`impl/<名字>-job.ts`  |
+| 归属    | 登记方式                                                                                                                                | 文件                                    |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| service | 包的 `register.ts` 导出 job 列表 `xxxJobs`（`[阶段, Job 类]`），app 在 `boot()` 之前统一 `registerJobs`；到了登记的阶段才创建           | `<service>/impl/<名字>-job.ts`          |
+| manager | manager 不在容器里，创建时机由服务决定，所以在构造函数里 `this._register(lifecycle.addJob(instantiation.createInstance(XxxJob, this)))` | 和 manager 同目录，`impl/<名字>-job.ts` |
 
 - **运行中加入的 job 会补跑已经过去的阶段**：按阶段顺序立刻执行并等待，失败同样进入失败状态。manager 什么时候被创建都不会漏掉启动工作。
 - 粒度：没有子容器的 feature，服务和其中的 manager 都可以有自己的 job；大 feature 使用子容器时，按 service 拆 job，由对外服务创建子容器后 `addJob`（见 7.10“大 feature 的子容器”）。
@@ -1151,7 +1166,10 @@ export class ConversationJob extends LifecycleJob {
     switch (phase) {
       case LifecyclePhase.Ready:
         // feature 内部的先后在这里编排：先恢复会话，再加载列表
-        this.waitFor(phase, this.session.restore().then(() => this.conversation.loadRecent()));
+        this.waitFor(
+          phase,
+          this.session.restore().then(() => this.conversation.loadRecent()),
+        );
         break;
       case LifecyclePhase.Eventually:
         this.conversation.prefetchDrafts();
@@ -1193,20 +1211,128 @@ createRoot(element).render(<AppShell startup={startup} />);
 
 #### bedrock 要改的地方
 
-| 文件               | 改动                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| `abstract-job.ts`  | 继承 `Disposable`                                                                                        |
+| 文件               | 改动                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `abstract-job.ts`  | 继承 `Disposable`                                                                                                                                   |
 | `job-scheduler.ts` | 继承 `Disposable`，释放时释放全部 job；`registerJob` 登记已经过去的阶段时报错；`addJob` 在运行中加入时补跑已经过去的阶段；barrier 失败时带上 job 名 |
-| `cost-recorder.ts` | 改用 `performance.now()`                                                                                 |
+| `cost-recorder.ts` | 改用 `performance.now()`                                                                                                                            |
 
 #### 检查
 
-| 编号      | 规则                                                                                                     | 工具     |
-| --------- | -------------------------------------------------------------------------------------------------------- | -------- |
-| TS-JOB-01 | `impl/*-job.ts` 的类以 `Job` 结尾、`extends LifecycleJob`，第一个成员是 `static readonly deps`            | GritQL   |
-| TS-DI-01  | 扩展：组装测试也逐个创建 `rendererJobs` 里的 job                                                         | 测试     |
-| —         | 每个 feature 有一个**无界面启动测试**：用假的 DataService 组装容器，`boot()` 之后断言 model 的状态       | 测试     |
-| —         | 服务的构造函数不发起 IO；视图不用 `useEffect` 启动业务逻辑                                                | AGENTS.md 和评审 |
+| 编号      | 规则                                                                                               | 工具             |
+| --------- | -------------------------------------------------------------------------------------------------- | ---------------- |
+| TS-JOB-01 | `impl/*-job.ts` 的类以 `Job` 结尾、`extends LifecycleJob`，第一个成员是 `static readonly deps`     | GritQL           |
+| TS-DI-01  | 扩展：组装测试也逐个创建 `rendererJobs` 里的 job                                                   | 测试             |
+| —         | 每个 feature 有一个**无界面启动测试**：用假的 DataService 组装容器，`boot()` 之后断言 model 的状态 | 测试             |
+| —         | 服务的构造函数不发起 IO；视图不用 `useEffect` 启动业务逻辑                                         | AGENTS.md 和评审 |
+
+### 7.12 React 组件（2026-11-18 确认）
+
+7.10 规定了组件放在哪一层和“UI 与逻辑分离、逻辑先行”的总原则，7.11 规定了启动工作由 job 完成。本节在此基础上规定组件内部怎么写：状态和逻辑放在哪里、数据怎么拿、怎样拆分、怎样避免多余的渲染。落地步骤见第 10 节阶段 11。
+
+#### 两类组件
+
+|               | 业务组件                                                                   | ui 组件                                |
+| ------------- | -------------------------------------------------------------------------- | -------------------------------------- |
+| 位置          | `packages/features/<名字>/src/views/`；apps 渲染进程的外壳组件按同样的规则 | `packages/ui/src/`                     |
+| 拿数据        | 用 `useService` 取本包的对外服务，读它的 `model`                           | 只通过 props 和自己定义的 context      |
+| 包装          | `observer`（自带 memo）                                                    | `memo`                                 |
+| React context | **不允许定义**                                                             | 可以定义，只放界面相关的内容（见下文） |
+| MobX          | 只用 `mobx-react-lite` 的 `observer`                                       | 不用                                   |
+
+- 例外：app 的 `AppShell`（7.11）在服务容器之外，容器还没建好或会因重试被替换，所以它通过 props 拿 `AppStartup`、读 `startup.model`，同样用 `observer` 包住。容器建好后，页面里的组件照常 `useService`。
+
+#### 状态和逻辑
+
+- 组件里**只有界面交互状态**（`useState`、`useReducer`）：输入框草稿、展开和折叠、悬停、是否处于编辑模式等。
+- **业务状态放在服务的 model 里，业务逻辑放在 service 或 manager 里**，组件只调用它们的方法。组件需要的能力服务没有提供时，补全服务（7.10），不在组件里拼。
+- 不把 model 的值复制进 state（7.7）。
+- 共享的界面交互状态往上放：只在相邻几个组件之间共享的，提到最近的共同父组件；需要跨好几层的，放进本功能某个服务的 model。业务组件之间不用 React context 共享状态。
+
+#### 拿数据：在用到的地方 `useService`
+
+- 哪个组件用到数据，就在哪个组件里 `useService` 取服务、读 model。**不从上层透传服务、model 或业务数据。**
+- 父组件给子组件传 id 等基本类型的值，子组件自己用 id 去服务里查。例如列表只传 `conversationId`，列表项自己读这条会话的字段。
+- 这样父组件不读子组件要用的字段，字段变化时只有读它的那个 `observer` 组件重新渲染。
+- 还需要透传的只剩界面交互状态和回调。
+- 视图只能从根容器拿本包的对外服务。大 feature 子容器里的内部服务对视图不可见（7.10），视图需要的数据由对外服务汇总进它的 model。
+
+#### 拆分
+
+- 一个 `.tsx` 文件只导出一个组件，**不超过 200 行**，超过就拆。
+- 按“读哪部分数据”拆：读不同 model 字段的部分各自成为一个 `observer` 子组件，数据变化时只重新渲染用到它的部分。
+
+#### 传给子组件的 props 保持稳定
+
+- 传给自定义组件（大写开头）的**函数用 `usePersistCallback` 包住，对象和数组用 `useMemo` 包住**，不在 JSX 里直接写箭头函数、对象或数组字面量。传给原生 DOM 元素（如 `<div onClick={...}>`）的不要求，那里缓存没有收益。JSX 元素（包括 `children`）不在此列。
+- **回调统一用 `usePersistCallback`，不用 `useCallback`**：只有一种写法，也不用维护依赖数组。
+- 子组件是 memo 时，稳定的 props 才有用：业务组件的 `observer` 自带 memo，ui 组件一律用 `memo` 包住。
+- `usePersistCallback`（`@batonai/ui`）返回引用永远不变的函数，调用时执行最近一次提交的渲染里传入的回调。写法参考 ahooks 的 `useMemoizedFn`，改为在 `useInsertionEffect` 里更新回调：未提交的渲染不会污染它，子组件的 `useLayoutEffect` 里也能拿到最新的回调。只能在事件处理和 effect 里调用，不能在渲染过程中调用。
+- **不开 React Compiler**：它按引用是否相同判断要不要重新计算，而 MobX 的 model 是原地修改的同一个对象。`observer` 触发了重新渲染，Compiler 仍然使用旧的缓存，界面会显示旧数据。
+
+#### `useEffect`
+
+- 只用于界面相关的操作：聚焦、滚动、测量尺寸、监听 DOM 和 window 事件、接入第三方 DOM 库。
+- 自动运行的行为不放在组件里：启动时要做的（建连接、加载首屏数据、订阅推送）写成启动 job（7.11）；其余由用户操作调用服务的方法触发。订阅服务的事件后 `setState`、把 model 同步进 state 也不允许，状态应该在 model 里。
+
+#### ui 组件的 context
+
+- 只放界面相关的内容：主题、尺寸、禁用状态，以及组合组件内部共享的状态（如 `Tabs` 和 `Tab`、`Select` 和 `Option`）。不放业务数据和服务对象。
+- Provider 的 value 用 `useMemo` 包住，否则 Provider 每次渲染都会让所有使用方重新渲染。
+- 写在组件目录的 `<组件>-context.tsx` 里，导出 `XxxProvider` 和读取用的 `useXxx`，不导出 context 对象本身。
+
+#### 样式：CSS Modules
+
+- 组件的样式写在同目录、同名的 `<组件文件名>.module.css` 里，只被这个组件文件引用：`import styles from './conversation-item.module.css'`。
+- 类名用 camelCase，直接用 `styles.itemTitle` 访问。
+- 全局样式（重置、字体、主题变量）只在 app 入口引入一次，组件的样式里不写全局选择器。
+- `.module.css` 是文件名规则（7.6）新增的唯一一个点号后缀，只用于 CSS 文件。
+
+#### 目录和命名
+
+```
+packages/features/conversation/src/views/
+├── index.ts                        导出给 app 使用的入口组件
+├── conversation-panel.tsx          export const ConversationPanel = observer(function ConversationPanel(…) {…})
+├── conversation-panel.module.css
+├── conversation-item.tsx
+├── conversation-item.module.css
+├── use-auto-scroll.ts              界面相关的自定义 hook
+└── conversation-panel.test.tsx
+
+packages/ui/src/
+├── index.ts
+├── hooks/use-persist-callback.ts
+└── tabs/
+    ├── tabs.tsx                    export const Tabs = memo(function Tabs(…) {…})
+    ├── tabs.module.css
+    ├── tabs-context.tsx            TabsProvider、useTabs
+    └── tabs.test.tsx
+```
+
+- 文件名用中划线，组件名是对应的 PascalCase；只用具名导出；props 的类型写成 `interface XxxProps`。
+- 组件写成具名函数再传给 `observer` 或 `memo`，这样 React DevTools 和报错栈里能看到组件名。
+- 自定义 hook 的文件名是 `use-<名字>.ts`，只做界面相关的事（DOM、ref、组合多个 `useService`），不放业务逻辑。
+- `views/` 下组件较多时，可以按界面区域建子目录。
+- `views/` 内部的相对引用（其他组件、hook、同名的 `.module.css`）不受 TS-FEAT-03 白名单的限制；白名单只管从 `views/` 外部引用的模块。
+
+#### 检查
+
+在 7.8、7.10 的检查之外新增以下规则，报错格式和样例目录同 7.8：
+
+| 编号      | 规则                                                                                                                                      | 工具                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| TS-CMP-01 | 业务组件和 apps 渲染进程的组件里，调用了 `useService` 或访问了 `.model` 的组件函数，必须作为参数传给 `observer(...)`                      | GritQL                      |
+| TS-CMP-02 | 传给大写开头的 JSX 组件的 prop 不能是箭头函数、`function` 表达式、对象字面量或数组字面量                                                  | GritQL                      |
+| TS-CMP-03 | `createContext` 只能在 `packages/ui` 里调用                                                                                               | GritQL                      |
+| TS-CMP-04 | `packages/ui` 不能使用 `useService`（不引用 `@batonai/bedrock/di/react`）                                                                 | Biome `noRestrictedImports` |
+| TS-CMP-05 | `packages/ui` 导出的大写开头的组件必须是 `memo(...)` 的结果；`XxxProvider` 除外（它的 `children` 每次都是新的，`memo` 没有效果）          | GritQL                      |
+| TS-CMP-06 | `.tsx` 文件不超过 200 行，只导出一个组件                                                                                                  | 架构脚本                    |
+| TS-CMP-07 | 不能从 `react` 引入 `useCallback`，改用 `usePersistCallback`                                                                              | Biome `noRestrictedImports` |
+| TS-CSS-01 | 组件目录里的 CSS 文件只能是 `<名字>.module.css`，并且只被同目录的 `<名字>.tsx` 引用；全局样式只在 app 入口                                | 架构脚本                    |
+| —         | `useExhaustiveDependencies`、`useHookAtTopLevel` 显式设为 error；`usePersistCallback` 通过 `hooks` 选项声明为返回稳定值，不用写进依赖数组 | Biome                       |
+
+**只能靠引导和评审的**：组件里有没有写业务逻辑；`useEffect` 是不是只做界面相关的事；组件是不是按读的数据来拆；传给子组件的 prop 是不是每次渲染都生成新对象（TS-CMP-02 只拦字面量，拦不住 `list.filter(...)`、`{ ...a }` 这类写法）。
 
 ## 8. 面向 AI 的代码导航
 
@@ -1221,7 +1347,7 @@ createRoot(element).render(<AppShell startup={startup} />);
    2. 读契约文件，了解能力，大多数情况到这一步就够了；
    3. 需要修改或调试实现时，才进入实现目录；
    4. 想看全局怎么组装：`cmd/*/wire_gen.go`（TS 看各进程的 `services.ts` 和各包的 `register.ts`）。
-4. TS 服务约定及参考实现见 [AGENTS.md](../AGENTS.md) 和第 7.6–7.8 节。
+4. TS 服务约定及参考实现见 [AGENTS.md](../AGENTS.md) 和第 7.6–7.8 节；前端分层见 7.10，启动流程见 7.11，React 组件见 7.12。
 
 5. 模块索引表：
 
@@ -1708,16 +1834,16 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **步骤**
 
-| 步骤 | 内容                                                                                                                                                                                                                                                                         | 同时启用的检查                         |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| 10.1 | 本文档修订（7.10、7.11，及 2、2.1、7.6–7.8、9.6 的修订说明）                                                                                                                                                                                                                       | —                                      |
-| 10.2 | 包骨架：新建 `packages/infra`、`packages/data-service`；`pnpm-workspace.yaml` 加入 `packages/features/*`；各包的 `package.json`、`tsconfig`、vitest 配置；Turbo 任务覆盖新包                                                                                                   | —                                      |
-| 10.3 | infra：迁入 `daemon-stream`（去掉 MobX，改为 `status` + `onDidChangeStatus`）；`daemon-client` 改为通用的 `daemon-transport`（只留创建客户端和换票据）；新增 `daemon-endpoint` 契约；`IDesktopBridgeService` 契约移到 `apps/desktop`，桌面端新增 `DaemonEndpointService` | TS-LAYER-02、TS-LAYER-04               |
-| 10.4 | data-service：新增 `daemon-info-data`（`IDaemonInfoDataService` + mapper + 测试），`GetInfo` 的调用和转换从 `daemon-client` 移过来                                                                                                                                            | TS-DS-01、TS-NAME-03                   |
-| 10.5 | features：新建 `@batonai/feature-daemon-status`，`daemon-info` 的 service 和 model 迁入并改名为 `IDaemonStatusService`；`App` 里的连接状态界面移到 `views/daemon-status-panel.tsx`；视图里不再有 `useEffect` 启动的逻辑                                                            | TS-FEAT-01/02/03/04、TS-LAYER-03       |
-| 10.6 | 启动流程（7.11）：bedrock 的 `AbstractJob`、`JobScheduler` 改为 `Disposable`，支持运行中加入时补跑；infra 新增 `lifecycle`（`ILifecycleService`、`LifecycleJob`、基础阶段）；`stream.start()` 移到 infra 的 `DaemonStreamJob`；`DaemonStatusService` 构造函数里的 `reaction` 和刷新移到 `DaemonStatusJob`；通知跳转移到 app 的 job；渲染进程新增 `AppStartup` 和 `AppShell`（启动画面、错误页和重试） | TS-JOB-01；无界面启动测试 |
-| 10.7 | 组装：渲染进程 `services.ts` 按层链式注册，组装测试覆盖全部服务和静态登记的 job；删除 `packages/core`；`packages/ui` 去掉 `useService` 的转导出，改为纯展示组件；`test-support` 的 MobX 部分移到 features 使用                                                                                 | TS-LAYER-01、TS-DI-01                  |
-| 10.8 | 引导：`new:service` 的层次参数和 `new:feature` 脚手架；`gen-index` 扫描新路径；AGENTS.md 改写分层规则（见下）                                                                                                                                                                 | 脚手架生成结果通过全部检查的测试       |
+| 步骤 | 内容                                                                                                                                                                                                                                                                                                                                                                                                  | 同时启用的检查                   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| 10.1 | 本文档修订（7.10、7.11，及 2、2.1、7.6–7.8、9.6 的修订说明）                                                                                                                                                                                                                                                                                                                                          | —                                |
+| 10.2 | 包骨架：新建 `packages/infra`、`packages/data-service`；`pnpm-workspace.yaml` 加入 `packages/features/*`；各包的 `package.json`、`tsconfig`、vitest 配置；Turbo 任务覆盖新包                                                                                                                                                                                                                          | —                                |
+| 10.3 | infra：迁入 `daemon-stream`（去掉 MobX，改为 `status` + `onDidChangeStatus`）；`daemon-client` 改为通用的 `daemon-transport`（只留创建客户端和换票据）；新增 `daemon-endpoint` 契约；`IDesktopBridgeService` 契约移到 `apps/desktop`，桌面端新增 `DaemonEndpointService`                                                                                                                              | TS-LAYER-02、TS-LAYER-04         |
+| 10.4 | data-service：新增 `daemon-info-data`（`IDaemonInfoDataService` + mapper + 测试），`GetInfo` 的调用和转换从 `daemon-client` 移过来                                                                                                                                                                                                                                                                    | TS-DS-01、TS-NAME-03             |
+| 10.5 | features：新建 `@batonai/feature-daemon-status`，`daemon-info` 的 service 和 model 迁入并改名为 `IDaemonStatusService`；`App` 里的连接状态界面移到 `views/daemon-status-panel.tsx`；视图里不再有 `useEffect` 启动的逻辑                                                                                                                                                                               | TS-FEAT-01/02/03/04、TS-LAYER-03 |
+| 10.6 | 启动流程（7.11）：bedrock 的 `AbstractJob`、`JobScheduler` 改为 `Disposable`，支持运行中加入时补跑；infra 新增 `lifecycle`（`ILifecycleService`、`LifecycleJob`、基础阶段）；`stream.start()` 移到 infra 的 `DaemonStreamJob`；`DaemonStatusService` 构造函数里的 `reaction` 和刷新移到 `DaemonStatusJob`；通知跳转移到 app 的 job；渲染进程新增 `AppStartup` 和 `AppShell`（启动画面、错误页和重试） | TS-JOB-01；无界面启动测试        |
+| 10.7 | 组装：渲染进程 `services.ts` 按层链式注册，组装测试覆盖全部服务和静态登记的 job；删除 `packages/core`；`packages/ui` 去掉 `useService` 的转导出，改为纯展示组件；`test-support` 的 MobX 部分移到 features 使用                                                                                                                                                                                        | TS-LAYER-01、TS-DI-01            |
+| 10.8 | 引导：`new:service` 的层次参数和 `new:feature` 脚手架；`gen-index` 扫描新路径；AGENTS.md 改写分层规则（见下）                                                                                                                                                                                                                                                                                         | 脚手架生成结果通过全部检查的测试 |
 
 **现有模块的去向**
 
@@ -1745,6 +1871,39 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 故意写以下违规，各自被 lint 拒绝：feature 引入 `@batonai/proto`、feature 里调用 `fetch`、一个 feature 的视图引用另一个 feature 的 `./views`、两个 feature 互相依赖、DataService 增加一个缓存字段、infra 引入 `mobx`。
 - `pnpm new:feature demo` 和 `pnpm new:service data-service demo` 生成的代码不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`（契约注释的 `TODO(new:service)` 除外）。
 - 开发模式下窗口显示连接中、已连接（版本、进程号、启动时间）、断开后自动重连，行为与改造前一致；让一个 `Ready` 阶段的 job 故意失败，显示错误页，点重试后容器重建并重新启动；`pnpm --filter @batonai/desktop build` 通过。
+- `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
+
+### 阶段 11：React 组件规范（2026-11-18 新增）
+
+本阶段按 7.12 落地组件规范。规则和对应代码在同一个 `codex/` 分支里一起更新，保证每一步 lint 都通过。
+
+**和阶段 10 并行**：两者都从合入 7.10、7.11 之后的 main 开始。11.1–11.4 不依赖阶段 10，可以同时进行：检查规则的正反样例自带目录结构，不需要真实的 features 代码。11.5、11.6 要等阶段 10 合入后再做，因为它们处理的 `DaemonStatusPanel`（10.5）、`AppShell`（10.6）和 `new:feature` 脚手架（10.8）都由阶段 10 产生。组件里启动逻辑的搬迁（`stream.start()`、通知跳转）已由 10.6 改成 job，本阶段不再处理。两边都会改 `packages/ui`、`biome.json`、`scripts/arch/` 和 `pnpm-lock.yaml`，后合入的一方负责解决冲突；`pnpm-lock.yaml` 冲突时重新运行 `pnpm install` 生成。
+
+**步骤**
+
+| 步骤 | 内容                                                                                                                                                                                                                                             | 同时启用的检查                   |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| 11.1 | 本文档修订（7.12，7.6 的文件名补充）                                                                                                                                                                                                             | —                                |
+| 11.2 | `packages/ui` 新增 `usePersistCallback` 和单元测试；ui 的 vitest 改用 happy-dom，setup 设置 `IS_REACT_ACT_ENVIRONMENT`（**已在 `codex/react-component-conventions` 分支完成**）                                                                  | —                                |
+| 11.3 | CSS Modules：ui 和 features 的 tsconfig 加入 `*.module.css` 的类型声明；确认 Vite 构建和 Vitest 下 CSS Modules 都可用；文件名检查放开 `.module.css`；features 的组件测试（`*.test.tsx`）和 ui 一样使用 happy-dom                                 | TS-CSS-01                        |
+| 11.4 | 检查：新增 7.12 的 GritQL 插件和架构脚本规则，`biome.json` 显式开启 `useExhaustiveDependencies`、`useHookAtTopLevel`，并把 `usePersistCallback` 声明为返回稳定值；TS-FEAT-03 的检查放过 `views/` 内部的相对引用；每条规则补 `bad` 和 `good` 样例 | TS-CMP-01–07                     |
+| 11.5 | 现有组件按规则整理：阶段 10 之后的 `DaemonStatusPanel`、`AppShell`（启动画面、错误页）改用 CSS Modules，按 7.12 拆分、包 `observer` 和保持 props 稳定                                                                                            | 全部 7.12 检查                   |
+| 11.6 | 引导：`new:feature` 生成的视图骨架符合 7.12（`observer`、同名 `.module.css`）；AGENTS.md 增加组件规则（见下）                                                                                                                                    | 脚手架生成结果通过全部检查的测试 |
+
+**AGENTS.md 增加的组件规则**
+
+- 组件里只有界面交互状态；业务状态和业务逻辑放在 service 或 manager 里，组件只调用它们的方法。
+- 业务组件在用到数据的地方 `useService`，不透传服务、model 和业务数据；业务组件不定义 React context。
+- 读 model 的组件用 `observer` 包住，ui 组件用 `memo` 包住；传给组件的函数用 `usePersistCallback`（不用 `useCallback`），对象和数组用 `useMemo`。
+- `useEffect` 只做界面相关的事（启动工作写成 job，见阶段 10 的分层规则和 7.11）。
+- `.tsx` 不超过 200 行，样式写在同名的 `.module.css` 里。详见 7.12。
+
+**检查**
+
+- `scripts/arch/fixtures/` 里 7.12 新增的每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
+- 故意写以下违规，各自被 lint 拒绝：读了 model 但没有 `observer` 的业务组件、给自定义组件传内联箭头函数、在 feature 里调用 `createContext`、ui 组件里 `useService`、没有 `memo` 的 ui 组件、引入 `useCallback`、超过 200 行的 `.tsx`、被别的组件引用的 `.module.css`。
+- `pnpm new:feature demo` 生成的视图不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`。
+- 开发模式和 `pnpm --filter @batonai/desktop build` 的产物里，组件样式正常生效；窗口行为与改造前一致。
 - `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
 
 ## 11. 第一版范围
@@ -1841,9 +2000,18 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-18 | 一个 service 一个目录，它的 model、manager、mapper 放在里面，manager 按归属放（全仓库适用）                                                                                                                                                                                                                                                                                                                                                                                                      | 按归属组织，一个目录就是一个服务的全部；用户确认                                                                                                                                                               |
 | 2026-11-18 | 路由、导航和页面布局归 app；Web 端的数据来源暂不决定                                                                                                                                                                                                                                                                                                                                                                                                                                             | 平台差异留在宿主；用户确认                                                                                                                                                                                     |
 | 2026-11-18 | 7.10 和阶段 10 的细节：infra 新增 `IDaemonEndpointService`，由桌面端用 bridge 实现，`IDesktopBridgeService` 的契约移回 `apps/desktop`；`daemon-client` 拆成 infra 的 `IDaemonTransportService` 和 data-service 的 `IDaemonInfoDataService`；feature 包有 `.`、`./views`、`./register` 三个入口，后两个只给 apps；视图只用本包的对外服务；`ui` 不用服务和 MobX；daemon-info 改为 `@batonai/feature-daemon-status`，作为 feature 的示例；DataService 的目录以 `-data` 结尾；先做阶段 10 再做阶段 9 | 平台差异留在宿主；视图边界可以机械检查；沿用现有的命名检查；阶段 9 修违规时不用改两遍；用户确认                                                                                                                |
-| 2026-11-18 | 前端总原则：UI 与逻辑分离，逻辑先行。服务的构造函数不发起 IO；视图只读 model、把用户操作交给服务，不用 `useEffect` 启动业务逻辑 | 逻辑不依赖界面，可以不挂载界面完整启动和测试；用户确认 |
-| 2026-11-18 | 渲染进程的启动用 bedrock 的 `JobScheduler` + infra 的 `ILifecycleService`：基础阶段 `Starting`、`Ready`、`Restored`、`Eventually`，需要时可以新增；跨 feature 的先后只靠阶段 | 启动顺序集中、可度量（每个 job 的耗时）；用户确认 |
-| 2026-11-18 | 启动失败显示错误页，重试就是释放容器后重新启动；只有无法恢复的错误让 job 失败 | 服务可能停在一半的状态，整体重启最干净；用户确认 |
-| 2026-11-18 | service 的 job 在 `register.ts` 静态登记；manager 在构造函数里 `addJob`，运行中加入的 job 补跑已经过去的阶段；以后大 feature 有子容器时按 service 拆 job | manager 的创建时机由服务决定，补跑保证不漏；用户确认 |
-| 2026-11-18 | 7.11 的细节：`Starting` 完成后启动状态变为“运行中”，只有 `Starting` 挡住页面显示，之后的加载状态由各 feature 的 model 显示；路由服务定下来之前，系统通知的跳转由 app 自己的 job 在 `Ready` 阶段订阅；开发模式下 `Restored` 完成后打印各 job 的耗时 | 首屏不被后面的阶段拖住；跳转逻辑先离开组件；方便发现拖慢启动的 job；用户确认 |
-| 2026-11-18 | 大 feature 可以由对外服务在内部启动一个子容器，内部服务注册在子容器里；什么时候用不定硬性标准；对外仍然只有一个对外服务规定全部能力；内部服务不能依赖对外服务；子容器的注册表在类型参数里声明需要父容器提供的服务，内部依赖编译时检查，父容器是否提供由组装测试逐个创建子容器的服务和 job 来兜底 | 大模块内部隔离，又不改变“一个对外服务”的边界；不需要根容器的转发机制；用户确认 |
+| 2026-11-18 | 前端总原则：UI 与逻辑分离，逻辑先行。服务的构造函数不发起 IO；视图只读 model、把用户操作交给服务，不用 `useEffect` 启动业务逻辑                                                                                                                                                                                                                                                                                                                                                                  | 逻辑不依赖界面，可以不挂载界面完整启动和测试；用户确认                                                                                                                                                         |
+| 2026-11-18 | 渲染进程的启动用 bedrock 的 `JobScheduler` + infra 的 `ILifecycleService`：基础阶段 `Starting`、`Ready`、`Restored`、`Eventually`，需要时可以新增；跨 feature 的先后只靠阶段                                                                                                                                                                                                                                                                                                                     | 启动顺序集中、可度量（每个 job 的耗时）；用户确认                                                                                                                                                              |
+| 2026-11-18 | 启动失败显示错误页，重试就是释放容器后重新启动；只有无法恢复的错误让 job 失败                                                                                                                                                                                                                                                                                                                                                                                                                    | 服务可能停在一半的状态，整体重启最干净；用户确认                                                                                                                                                               |
+| 2026-11-18 | service 的 job 在 `register.ts` 静态登记；manager 在构造函数里 `addJob`，运行中加入的 job 补跑已经过去的阶段；以后大 feature 有子容器时按 service 拆 job                                                                                                                                                                                                                                                                                                                                         | manager 的创建时机由服务决定，补跑保证不漏；用户确认                                                                                                                                                           |
+| 2026-11-18 | 7.11 的细节：`Starting` 完成后启动状态变为“运行中”，只有 `Starting` 挡住页面显示，之后的加载状态由各 feature 的 model 显示；路由服务定下来之前，系统通知的跳转由 app 自己的 job 在 `Ready` 阶段订阅；开发模式下 `Restored` 完成后打印各 job 的耗时                                                                                                                                                                                                                                               | 首屏不被后面的阶段拖住；跳转逻辑先离开组件；方便发现拖慢启动的 job；用户确认                                                                                                                                   |
+| 2026-11-18 | 大 feature 可以由对外服务在内部启动一个子容器，内部服务注册在子容器里；什么时候用不定硬性标准；对外仍然只有一个对外服务规定全部能力；内部服务不能依赖对外服务；子容器的注册表在类型参数里声明需要父容器提供的服务，内部依赖编译时检查，父容器是否提供由组装测试逐个创建子容器的服务和 job 来兜底                                                                                                                                                                                                 | 大模块内部隔离，又不改变“一个对外服务”的边界；不需要根容器的转发机制；用户确认                                                                                                                                 |
+| 2026-11-18 | 组件里只有界面交互状态；业务状态放在服务的 model 里，业务逻辑放在 service 或 manager 里，组件只调用方法（7.12）                                                                                                                                                                                                                                                                                                                                                                                  | 状态和逻辑只有一份来源，组件只负责展示；用户确认                                                                                                                                                               |
+| 2026-11-18 | 业务组件在用到数据的地方 `useService`，父组件只传 id，不透传服务、model 和业务数据                                                                                                                                                                                                                                                                                                                                                                                                               | 父组件不读子组件的字段，变化时只重新渲染读它的组件；用户确认                                                                                                                                                   |
+| 2026-11-18 | 业务组件不允许定义 React context；ui 组件不用 `useService`，可以自定义只放界面内容的 context                                                                                                                                                                                                                                                                                                                                                                                                     | 业务组件之间共享状态只走服务，规则简单、可以机械检查；用户确认                                                                                                                                                 |
+| 2026-11-18 | 组件按读的数据拆分，`.tsx` 不超过 200 行；传给自定义组件的函数用 `usePersistCallback`、对象和数组用 `useMemo`，ui 组件用 `memo`；不开 React Compiler                                                                                                                                                                                                                                                                                                                                             | 减少多余的渲染；React Compiler 和 MobX 原地修改的 model 一起用会显示旧数据；用户确认                                                                                                                           |
+| 2026-11-18 | `usePersistCallback` 放在 `packages/ui`，参考 ahooks `useMemoizedFn`，在 `useInsertionEffect` 里更新回调                                                                                                                                                                                                                                                                                                                                                                                         | 不在渲染过程中写 ref；子组件的 layout effect 里也能拿到最新回调；用户确认放在 ui                                                                                                                               |
+| 2026-11-18 | `useEffect` 只用于界面相关的操作，自动运行的行为放进服务                                                                                                                                                                                                                                                                                                                                                                                                                                         | 组件不承担启动和数据加载；用户确认                                                                                                                                                                             |
+| 2026-11-18 | 样式用 CSS Modules，文件名 `<组件文件名>.module.css`；7.12 的规则都做成 lint（阶段 11）                                                                                                                                                                                                                                                                                                                                                                                                          | 样式和组件一一对应；规则靠检查而不是靠记忆；用户确认                                                                                                                                                           |
+| 2026-11-18 | 回调统一用 `usePersistCallback`，禁止从 react 引入 `useCallback`（TS-CMP-07）                                                                                                                                                                                                                                                                                                                                                                                                                    | 只有一种写法，不用维护依赖数组；用户确认                                                                                                                                                                       |
+| 2026-11-18 | 阶段 11 的 11.1–11.4 与阶段 10 并行，11.5、11.6 等阶段 10 合入后再做；组件规范从 7.11 改为 7.12（7.11 是启动流程），组件里启动逻辑的搬迁交给阶段 10.6 的 job                                                                                                                                                                                                                                                                                                                                     | 两个会话可以同时推进；用户确认先出方案                                                                                                                                                                         |
