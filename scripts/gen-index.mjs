@@ -42,14 +42,15 @@ for (const contract of [
 ]) {
   const text = readFileSync(contract, 'utf8');
   const name = text.match(/export interface (I\w+) extends BrandedService/)[1];
-  const docs = [...text.matchAll(/\/\*\* ([^*]+) \*\//g)].map((match) => match[1]);
+  const description =
+    text.match(/\/\*\* ([^*]+) \*\/\s*export interface I\w+ extends BrandedService/)?.[1] ?? name;
   const implementation = contract.replace('.interface.ts', '.ts');
   const target = existsSync(implementation)
     ? implementation
     : contract.includes('core/')
       ? 'apps/desktop/src/preload/index.ts'
       : 'apps/desktop/src/main/services.ts';
-  rows.push(`| ${name} | ${contract} | ${target} | ${docs.at(-1) ?? name} |`);
+  rows.push(`| ${name} | ${contract} | ${target} | ${description} |`);
 }
 const file = 'AGENTS.md';
 const start = '<!-- module-index:start -->';

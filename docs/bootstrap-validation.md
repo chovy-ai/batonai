@@ -76,6 +76,7 @@
 | `pnpm gen:proto` + `make wire` | 重复运行后生成文件无 diff。                                                                                                                   |
 | `pnpm breaking:proto`          | 与 HEAD 中已提交的协议比较通过；可用 PROTO_BASE 指定分支/标签/提交。                                                                          |
 | `pnpm build`                   | main ESM、沙箱 preload CommonJS、renderer 和 daemon 编译成功。                                                                                |
+| 干净工作区                     | 从已提交版本建立独立工作区，`pnpm install --frozen-lockfile` 后直接运行 `pnpm dev` 成功，窗口显示真实 daemon 信息；已退出并清理临时工作区。   |
 | `pnpm dev`                     | 实际 Electron 窗口显示 daemon 版本、进程号、启动时间；Vite 实测地址为 127.0.0.1:5173。                                                        |
 | 生产页面                       | 实际窗口在 app://batonai/index.html 显示 GetInfo 结果。                                                                                       |
 | `kill -9` 主进程               | 对本次启动的 Electron 实测，daemon 约 21 ms 退出。                                                                                            |
