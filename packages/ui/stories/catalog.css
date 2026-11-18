@@ -1,25 +1,33 @@
 .catalog-shell {
   display: grid;
   grid-template-columns: 216px minmax(0, 1fr);
-  min-block-size: 100dvh;
+  block-size: 100dvh;
+  background: var(--baton-surface-canvas);
+  color: var(--baton-text-default);
 }
 
 .catalog-shell[data-navigation="closed"] {
   grid-template-columns: 49px minmax(0, 1fr);
 }
 
+/* The content is a rounded page inset in the canvas frame (design.md「页面结构」). */
 .catalog-content {
   min-inline-size: 0;
+  min-block-size: 0;
+  margin: 8px 8px 8px 0;
+  overflow: auto;
+  border: 1px solid var(--baton-border-subtle);
+  border-radius: var(--baton-radius-xl);
+  background: var(--baton-surface-panel);
+  box-shadow: var(--baton-shadow-panel);
+  color: var(--baton-text-panel);
 }
 
 .catalog-sidebar {
-  position: sticky;
-  inset-block-start: 0;
-  block-size: 100dvh;
+  display: flex;
+  min-block-size: 0;
+  flex-direction: column;
   overflow: auto;
-  border-inline-end: 1px solid var(--baton-border-subtle);
-  background: var(--baton-surface-panel);
-  color: var(--baton-text-panel);
 }
 
 .catalog-sidebar-header {
@@ -34,6 +42,11 @@
 .catalog-shell[data-navigation="closed"] .catalog-sidebar-header {
   justify-content: center;
   padding-inline: 4px;
+}
+
+/* The shared ghost hover (surface-muted) is nearly identical to the canvas. */
+.catalog-sidebar [data-slot="button"]:not([aria-pressed="true"]):hover {
+  background: var(--baton-secondary-fill);
 }
 
 .catalog-sidebar-header strong,
@@ -62,14 +75,14 @@
   min-block-size: var(--baton-control-height-md);
   align-items: center;
   gap: 9px;
-  border-radius: var(--baton-radius-base);
+  border-radius: var(--baton-radius-md);
   padding: 5px 8px;
   font-size: var(--baton-type-label);
 }
 
 .catalog-story-link:hover,
 .catalog-sidebar-section summary:hover {
-  background: var(--baton-surface-muted);
+  background: var(--baton-secondary-fill);
 }
 
 .catalog-story-link:focus-visible,
@@ -110,17 +123,85 @@
   padding-inline-start: 33px;
 }
 
+/* Collapsed navigation: one icon link per page so pages stay one click away. */
+.catalog-rail {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 3px 8px 14px;
+}
+
+.catalog-rail ul {
+  display: grid;
+  gap: 2px;
+  margin-block-start: 6px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--baton-border-subtle);
+}
+
+.catalog-rail .catalog-story-link {
+  inline-size: var(--baton-control-height-md);
+  justify-content: center;
+  padding: 0;
+}
+
+.catalog-sidebar-footer {
+  display: flex;
+  justify-content: center;
+  margin-block-start: auto;
+  padding: 10px 8px;
+}
+
+.catalog-theme-switch {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline-start: 8px;
+  color: var(--baton-text-muted);
+  font-size: var(--baton-type-label);
+}
+
+.catalog-theme-switch > div {
+  display: flex;
+  gap: 2px;
+}
+
 @media (max-width: 719px) {
   .catalog-shell,
   .catalog-shell[data-navigation="closed"] {
     grid-template-columns: minmax(0, 1fr);
+    block-size: auto;
+    min-block-size: 100dvh;
   }
 
   .catalog-sidebar {
-    position: static;
-    block-size: auto;
-    border-inline-end: 0;
     border-block-end: 1px solid var(--baton-border-subtle);
+  }
+
+  /* Narrow screens collapse to a single row with the expand and theme buttons. */
+  .catalog-shell[data-navigation="closed"] .catalog-sidebar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .catalog-rail {
+    display: none;
+  }
+
+  .catalog-shell[data-navigation="closed"] .catalog-sidebar-footer {
+    margin-block-start: 0;
+    padding-block: 4px;
+  }
+
+  .catalog-content {
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .catalog-shell .catalog-sidebar-header {
@@ -137,7 +218,7 @@
   display: grid;
   inline-size: 100%;
   gap: 22px;
-  padding: clamp(20px, 4vw, 52px) clamp(6px, 2.9vw, 44px) 46px;
+  padding: clamp(20px, 2.9vw, 28px) clamp(16px, 2.9vw, 28px) 40px;
 }
 
 .catalog-header {
@@ -374,6 +455,12 @@
   justify-items: center;
   padding: 20px 8px 14px;
   gap: 13px;
+}
+
+.catalog-icon code {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .catalog-icon svg {

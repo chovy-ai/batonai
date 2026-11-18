@@ -6,30 +6,48 @@ import {
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  RectangleHorizontal,
+  Shapes,
+  SwatchBook,
+  Type,
 } from '@batonai/ui/icons';
 import { type ReactNode, useEffect, useId, useState } from 'react';
 import { SELECT_STORY, SET_CURRENT_STORY } from 'storybook/internal/core-events';
 import { addons } from 'storybook/preview-api';
+import { CatalogThemeSwitch, CatalogThemeToggle } from './catalog-theme-switch';
 
-const overview = { id: 'components-primitives--overview', label: '总览' };
+// Item icons appear in the collapsed rail, so every entry needs a distinct one.
+const overview = { id: 'components-primitives--overview', label: '总览', icon: BookOpen };
 const sections = [
   {
     label: '基础规范',
     icon: Palette,
     items: [
-      { id: 'foundations-theme--tokens', label: '主题变量' },
-      { id: 'foundations-theme--visual-language', label: '文字与间距' },
-      { id: 'foundations-icons--catalog', label: '图标' },
+      { id: 'foundations-theme--tokens', label: '主题变量', icon: SwatchBook },
+      { id: 'foundations-theme--visual-language', label: '文字与间距', icon: Type },
+      { id: 'foundations-icons--catalog', label: '图标', icon: Shapes },
     ],
   },
   {
     label: '组件预览',
     icon: LayoutGrid,
-    items: [{ id: 'components-button--workbench', label: '按钮' }],
+    items: [{ id: 'components-button--workbench', label: '按钮', icon: RectangleHorizontal }],
   },
 ];
 
 const standalone = typeof window !== 'undefined' && window.parent === window;
+
+// Each story change remounts the decorator, so the sidebar state lives in storage
+// (design.md「状态记忆」: sidebar open state is remembered).
+const navigationKey = 'batonai-storybook:catalog-navigation';
+
+function readExpanded() {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+  const stored = window.localStorage.getItem(navigationKey);
+  return stored === null ? window.matchMedia('(min-width: 720px)').matches : stored === 'open';
+}
 
 function selectPreviewStory(storyId: string) {
   addons.getChannel().emit(SET_CURRENT_STORY, { storyId, viewMode: 'story' });
@@ -39,11 +57,14 @@ function StoryLink({
   id,
   activeId,
   globals,
+  label,
   children,
 }: {
   id: string;
   activeId: string;
   globals: string;
+  /** Accessible name and tooltip for icon-only links in the collapsed rail. */
+  label?: string;
   children: ReactNode;
 }) {
   const href = standalone
@@ -54,6 +75,8 @@ function StoryLink({
     <a
       className="catalog-story-link"
       href={href}
+      aria-label={label}
+      title={label}
       target={standalone ? undefined : '_top'}
       aria-current={activeId === id ? 'page' : undefined}
       onClick={(event) => {
@@ -97,9 +120,12 @@ export function CatalogNavigation({
 }) {
   const navId = useId();
   const globals = theme === 'system' ? '' : `&globals=theme:${theme}`;
-  const [expanded, setExpanded] = useState(
-    () => typeof window === 'undefined' || window.matchMedia('(min-width: 720px)').matches,
-  );
+  const [expanded, setExpanded] = useState(readExpanded);
+  const toggleExpanded = () => {
+    const next = !expanded;
+    window.localStorage.setItem(navigationKey, next ? 'open' : 'closed');
+    setExpanded(next);
+  };
   useEffect(() => {
     if (!standalone) {
       return;
@@ -130,7 +156,7 @@ export function CatalogNavigation({
             aria-expanded={expanded}
             aria-label={expanded ? '收起目录' : '展开目录'}
             aria-controls={navId}
-            onClick={() => setExpanded((value) => !value)}
+            onClick={toggleExpanded}
           >
             {expanded ? (
               <PanelLeftClose aria-hidden="true" />
@@ -139,6 +165,34 @@ export function CatalogNavigation({
             )}
           </Button>
         </header>
+        {!expanded && (
+          <nav className="catalog-rail" aria-label="设计目录">
+            <StoryLink
+              id={overview.id}
+              activeId={activeId}
+              globals={globals}
+              label={overview.label}
+            >
+              <overview.icon size={16} aria-hidden="true" />
+            </StoryLink>
+            {sections.map(({ label, items }) => (
+              <ul key={label} aria-label={label}>
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <StoryLink
+                      id={item.id}
+                      activeId={activeId}
+                      globals={globals}
+                      label={item.label}
+                    >
+                      <item.icon size={16} aria-hidden="true" />
+                    </StoryLink>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </nav>
+        )}
         <nav id={navId} hidden={!expanded} aria-label="设计目录">
           <StoryLink id={overview.id} activeId={activeId} globals={globals}>
             <BookOpen size={16} aria-hidden="true" />
@@ -163,6 +217,9 @@ export function CatalogNavigation({
             </details>
           ))}
         </nav>
+        <footer className="catalog-sidebar-footer">
+          {expanded ? <CatalogThemeSwitch theme={theme} /> : <CatalogThemeToggle theme={theme} />}
+        </footer>
       </aside>
       <div className="catalog-content">{children}</div>
     </div>

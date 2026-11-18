@@ -1,9 +1,7 @@
 .button-lab {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(244px, 24%);
-  block-size: 100dvh;
-  color: var(--baton-text-default);
-  background: var(--baton-surface-canvas);
+  block-size: 100%;
 }
 
 .button-lab[data-inspector="closed"] {
@@ -16,7 +14,7 @@
   flex-direction: column;
   gap: 22px;
   overflow: auto;
-  padding: clamp(18px, 2.5vw, 30px);
+  padding: clamp(20px, 2.9vw, 28px) clamp(16px, 2.9vw, 28px);
 }
 
 .button-lab-canvas > * {

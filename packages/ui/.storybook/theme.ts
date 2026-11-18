@@ -1,3 +1,6 @@
+/** Preview → manager request to change the theme global; handled in `manager.ts`. */
+export const SET_THEME_EVENT = 'batonai/set-theme';
+
 export const systemAppearance = window.matchMedia('(prefers-color-scheme: dark)');
 
 export function getThemeMode(value: unknown) {
