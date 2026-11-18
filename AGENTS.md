@@ -14,6 +14,7 @@
 - React 组件按[§7.12](docs/architecture.md#712-react-组件2026-11-18-确认)组织。组件里只有界面交互状态，业务状态和逻辑放在 service 或 manager，组件只调用它们的方法。业务组件用 `observer` 包住，在用到数据的地方 `useService`，不透传服务、model 和业务数据，不定义 React context；ui 组件用 `memo` 包住，从 props 和界面 context 取数据。`useEffect` 只做界面操作，不启动业务逻辑。传给自定义组件的回调用 `usePersistCallback`，对象和数组用 `useMemo`。每个组件文件只导出一个组件，最多 200 行。
 - **UI 设计** 新增或修改页面时，先查 [共享组合](design.md#共享组合)，场景匹配时复用已导出的组合并检查验收项。改动布局、文案、反馈、共享组件或 Storybook 前，读 [design.md](design.md) 的对应章节。
 - **UI 实现** 应用和 feature 视图从 `@batonai/ui/components`、`@batonai/ui/icons` 使用共享控件和图标，样式用 Tailwind 类名和语义 token，不写 CSS 文件；`@batonai/ui/styles.css` 只由 app 渲染进程入口引入一次。缺少基础控件或适用的尺寸档位时，先在 `packages/ui` 补齐公共实现和 Storybook 示例。底层 UI 依赖集中在 `packages/ui`。修改 UI 边界规则后运行 `pnpm test:boundaries`。
+- **组件测试** 只有 `packages/ui` 的组件写单测（`<组件>.test.tsx`）。业务组件和 apps 渲染进程的组件不写单测；逻辑放在服务和 model 里，由它们的测试和无界面启动测试覆盖。
 - 排查问题：先读代码和测试，记录数据/状态流及可验证假设，定位首个错误状态；证据充分后说明根因、范围、修改计划，再做最小修复。完成后报告验证结果和未覆盖风险。
 - 格式化先跑 `make fmt` 或 `pnpm format`，再运行 lint。
 - 处理 lint 报错先查 `pnpm biome explain <规则>` 或 golangci-lint 的检查器文档。需要调整规则、阈值或添加抑制时，先征得用户同意。
