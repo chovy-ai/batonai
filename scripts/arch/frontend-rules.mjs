@@ -13,31 +13,36 @@ const allowedDependencies = {
 const featureEntries = ['.', './register', './views'];
 const viewDependencies = new Set([
   '@batonai/ui',
+  '@batonai/ui/components',
+  '@batonai/ui/icons',
   '@batonai/bedrock/di/react',
   'mobx-react-lite',
   'react',
 ]);
+const uiStylesheet = '@batonai/ui/styles.css';
+const rendererEntry = /^apps\/[^/]+\/src\/(?:renderer\/)?(?:src|index|main)\.tsx$/;
 
 export function checkFrontendRules(files, reject) {
   const graph = new Map();
   const manifests = frontendManifests();
-  const styles = new Map();
+  const themeImports = [];
   for (const { root, kind, feature } of manifests) {
     const manifest = `${root}/package.json`;
     checkManifest(manifest, kind, feature, graph, reject);
-    for (const file of stylesheets(`${root}/src`)) {
-      styles.set(file, []);
-    }
+    checkStylesheets(root, kind, reject);
   }
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     inspectComponents(file, source, reject);
     for (const reference of moduleReferences(source)) {
-      inspectReference(file, reference, graph, styles, reject);
+      inspectReference(file, reference, graph, reject);
+      if (reference.name === uiStylesheet) {
+        themeImports.push({ file, line: reference.line });
+      }
     }
   }
   checkFeatureCycles(graph, reject);
-  checkStylesheets(styles, reject);
+  checkThemeImports(themeImports, reject);
 }
 
 function frontendManifests() {
@@ -141,6 +146,16 @@ function layer(file) {
   return /^packages\/([^/]+)\//.exec(file)?.[1];
 }
 
+/** Workspace package that owns a repository path, e.g. packages/ui or packages/features/x. */
+function packageRoot(path) {
+  return /^(?:packages\/features\/[^/]+|packages\/[^/]+|apps\/[^/]+)/.exec(path)?.[0];
+}
+
+function packageName(root) {
+  const manifest = `${root}/package.json`;
+  return existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).name : undefined;
+}
+
 function packageLayer(name) {
   if (name.startsWith('@batonai/feature-')) {
     return 'feature';
@@ -156,17 +171,15 @@ function checkDependency(owner, name, file, line, reject) {
   }
 }
 
-function inspectReference(file, { name, line, isExport }, graph, styles, reject) {
+function inspectReference(file, { name, line }, graph, reject) {
   const owner = layer(file);
   const feature = featureName(file);
   const target = name.startsWith('.') ? normalize(join(dirname(file), name)) : undefined;
+  const ownName = packageName(packageRoot(file));
   if (target) {
     checkRelativeDependency(file, target, owner, line, reject);
-    if (name.endsWith('.css')) {
-      const usage = styles.get(target) ?? [];
-      usage.push({ file, line, isExport });
-      styles.set(target, usage);
-    }
+  } else if (ownName && (name === ownName || name.startsWith(`${ownName}/`))) {
+    // A package may import its own public entry points, e.g. Storybook stories in packages/ui.
   } else {
     checkDependency(owner, name, file, line, reject);
     recordFeatureEdge(graph, feature, name, file, line);
@@ -187,8 +200,8 @@ function inspectReference(file, { name, line, isExport }, graph, styles, reject)
 }
 
 function checkRelativeDependency(file, target, owner, line, reject) {
-  const sourceRoot = file.split('/src/')[0];
-  const targetRoot = target.split('/src/')[0];
+  const sourceRoot = packageRoot(file);
+  const targetRoot = packageRoot(target);
   if (!layer(target) || sourceRoot === targetRoot || !owner) {
     return;
   }
@@ -264,16 +277,27 @@ function inspectComponents(file, source, reject) {
     !file.endsWith('.tsx') ||
     isTest(file) ||
     !(
-      file.startsWith('packages/ui/') ||
+      file.startsWith('packages/ui/src/') ||
       file.includes('/src/views/') ||
       /^apps\/[^/]+\/src\/renderer\//.test(file)
     )
   ) {
     return;
   }
-  const exports = source.match(/\bexport\s+(?:const|function|class)\s+[A-Z]\w*/g) ?? [];
+  const component = (name) => /^[A-Z]\w*$/.test(name) && !/^[A-Z][A-Z0-9_]*$/.test(name);
+  const exports = [...source.matchAll(/\bexport\s+(?:const|function|class)\s+(\w+)/g)]
+    .map((match) => match[1])
+    .filter(component);
   const reexports = [...source.matchAll(/\bexport\s*\{([^}]+)\}/g)].flatMap((match) =>
-    match[1].split(',').filter((name) => /^[A-Z]\w*/.test(name.trim())),
+    match[1]
+      .split(',')
+      .map((name) =>
+        name
+          .trim()
+          .split(/\s+as\s+/)
+          .pop(),
+      )
+      .filter(component),
   );
   if (source.trimEnd().split('\n').length > 200 || exports.length + reexports.length > 1) {
     reject(
@@ -292,52 +316,48 @@ function stylesheets(root) {
   return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
     const path = `${root}/${entry.name}`;
     if (entry.isDirectory()) {
-      return stylesheets(path);
+      return entry.name === 'node_modules' || entry.name === 'out' ? [] : stylesheets(path);
     }
     return entry.name.endsWith('.css') ? [path] : [];
   });
 }
 
-function checkStylesheets(styles, reject) {
-  for (const [file, uses] of styles) {
-    const style = readStyle(file);
-    if (file.endsWith('.module.css')) {
-      checkCssModule(file, uses, style, reject);
-    } else if (
-      uses.length !== 1 ||
-      !/^apps\/[^/]+\/src\/(?:renderer\/)?(?:src|index|main)\.tsx$/.test(uses[0].file)
-    ) {
-      reject('TS-CSS-01', file, 1, 'Import global CSS once from the app renderer entry.');
-    }
-    if (/@import\b/.test(style)) {
+/** Components are styled with Tailwind classes and shared components; the theme lives in packages/ui. */
+function checkStylesheets(root, kind, reject) {
+  for (const file of stylesheets(`${root}/src`)) {
+    if (kind === 'feature') {
       reject(
         'TS-CSS-01',
         file,
         1,
-        'Import styles at their TypeScript entry so stylesheet ownership can be checked.',
+        'Style feature views with Tailwind classes and @batonai/ui components instead of CSS files.',
+      );
+    } else if (file.endsWith('.module.css')) {
+      reject(
+        'TS-CSS-01',
+        file,
+        1,
+        'Use Tailwind classes and semantic tokens instead of CSS Modules.',
       );
     }
   }
 }
 
-function checkCssModule(file, uses, style, reject) {
-  const expected = file.replace(/\.module\.css$/, '.tsx');
-  if (
-    !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*\.module\.css$/.test(basename(file)) ||
-    uses.length !== 1 ||
-    uses[0].file !== expected ||
-    uses[0].isExport ||
-    /:global\b/.test(style)
-  ) {
-    reject(
-      'TS-CSS-01',
-      file,
-      1,
-      'Use local CSS Modules imported only by the same-named component.',
-    );
+function checkThemeImports(imports, reject) {
+  const perApp = new Map();
+  for (const { file, line } of imports) {
+    if (file.startsWith('packages/ui/')) {
+      continue;
+    }
+    if (!rendererEntry.test(file)) {
+      reject('TS-CSS-01', file, line, `Import ${uiStylesheet} once from the app renderer entry.`);
+      continue;
+    }
+    const app = packageRoot(file);
+    const count = (perApp.get(app) ?? 0) + 1;
+    perApp.set(app, count);
+    if (count > 1) {
+      reject('TS-CSS-01', file, line, `Import ${uiStylesheet} once from the app renderer entry.`);
+    }
   }
-}
-
-function readStyle(file) {
-  return existsSync(file) ? readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') : '';
 }

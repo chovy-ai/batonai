@@ -4,13 +4,16 @@
 
 - 分支统一用 `codex/<summary>`。
 - Go：`server`、`daemon`、`shared` 独立 module；Go 目录保持纯 Go。业务契约放 `internal/<module>/<module>.go`，实现放 `<module>impl/`；跨模块只依赖契约。实现只由组合根或其自身引用。契约不引用 proto 类型，转换在 RPC 层。
-- TS 服务使用 `XxxService extends Disposable implements IXxxService`。模块顶层放 `xxx.interface.ts` 和契约 barrel，实现放 `impl/`。TS 文件使用中划线命名，保留 `.interface.ts` 和 `.test.ts(x)` 后缀。
-- 新增 feature 先跑 \`pnpm new:feature\`，新增服务先跑 \`pnpm new:service\`。服务构造函数依赖接口，\`static readonly deps\` 与参数顺序一致，静态参数在前。组合根链式注册或接住返回值。
+- TS 服务使用 `XxxService extends Disposable implements IXxxService`。模块顶层放 `xxx.interface.ts` 和契约 barrel，实现放 `impl/`。TS 文件使用中划线命名，保留 `.interface.ts`、`.test.ts(x)` 和 Storybook 的 `.stories.tsx` 后缀。
+- 新增 feature 先跑 `pnpm new:feature`，新增服务先跑 `pnpm new:service`。照三个示例写：infra 的 `packages/infra/src/daemon-stream/`（service + manager）、data-service 的 `packages/data-service/src/daemon-info-data/`（DataService + mapper）、feature 的 `packages/features/daemon-status/`（service + model + views），约定见[架构文档 §7.6–7.8](docs/architecture.md)。服务构造函数依赖接口，`static readonly deps` 与参数顺序一致，静态参数在前。组合根链式注册或接住返回值。
 - 复杂或多实例服务用 `createInstance` 创建 manager，并用 `_register` 管理资源。重写 `dispose()` 时调用 `super.dispose()`。
-- 前端分层和依赖见[架构文档 §7.10](docs/architecture.md#710-前端分层infradata-servicefeatures2026-11-18-确认)。外部业务数据通过无状态 DataService 读写，infra 提供通道。feature 对外只暴露一个服务，视图只使用本包的对外服务。
-- 服务在注册它的容器创建。构造函数只建立内部结构，按[§7.11](docs/architecture.md#711-渲染进程的启动流程lifecycle--job2026-11-18-确认)用 job 编排启动 IO。组装测试逐个创建服务和静态登记的 job。
-- MobX 只用于 features 和渲染进程。服务公开只读 model，字段和纯 getter 用 \`makeAutoObservable\`，在所属服务或 manager 的 \`runInAction\` 中写入。
-- React 组件按[§7.12](docs/architecture.md#712-react-组件2026-11-18-确认)组织：业务组件用 \`observer\` 就近读取服务，ui 组件用 \`memo\` 从 props 和界面 context 取数据。组件只管理界面交互状态，\`useEffect\` 只做界面操作。自定义组件的回调用 \`usePersistCallback\`，对象和数组用 \`useMemo\`。每个组件文件最多 200 行，样式放同名 CSS Module。
+- 前端分 infra / data-service / features / ui / apps 五层，只能按[架构文档 §7.10](docs/architecture.md#710-前端分层infradata-servicefeatures2026-11-18-确认)的方向依赖。业务数据的读写一律通过无状态的 `IXxxDataService`，不能借 infra 的通用能力（连接、存储）绕开 data-service；infra 不知道任何业务接口。
+- feature 对外只暴露一个服务；视图只用本包的对外服务。feature 之间不引用视图，通用组件放 `ui`，只用 props 传数据。
+- UI 与逻辑分离、逻辑先行：服务的构造函数只建立内部结构，不发起 IO；启动工作写成 job，按[§7.11](docs/architecture.md#711-渲染进程的启动流程lifecycle--job2026-11-18-确认)的阶段登记。组装测试逐个创建服务和静态登记的 job。
+- MobX 只用于 features 和渲染进程。服务公开只读 model，字段和纯 getter 用 `makeAutoObservable`，在所属服务或 manager 的 `runInAction` 中写入；一次性事件用 Emitter。
+- React 组件按[§7.12](docs/architecture.md#712-react-组件2026-11-18-确认)组织。组件里只有界面交互状态，业务状态和逻辑放在 service 或 manager，组件只调用它们的方法。业务组件用 `observer` 包住，在用到数据的地方 `useService`，不透传服务、model 和业务数据，不定义 React context；ui 组件用 `memo` 包住，从 props 和界面 context 取数据。`useEffect` 只做界面操作，不启动业务逻辑。传给自定义组件的回调用 `usePersistCallback`，对象和数组用 `useMemo`。每个组件文件只导出一个组件，最多 200 行。
+- **UI 设计** 新增或修改页面时，先查 [共享组合](design.md#共享组合)，场景匹配时复用已导出的组合并检查验收项。改动布局、文案、反馈、共享组件或 Storybook 前，读 [design.md](design.md) 的对应章节。
+- **UI 实现** 应用和 feature 视图从 `@batonai/ui/components`、`@batonai/ui/icons` 使用共享控件和图标，样式用 Tailwind 类名和语义 token，不写 CSS 文件；`@batonai/ui/styles.css` 只由 app 渲染进程入口引入一次。缺少基础控件或适用的尺寸档位时，先在 `packages/ui` 补齐公共实现和 Storybook 示例。底层 UI 依赖集中在 `packages/ui`。修改 UI 边界规则后运行 `pnpm test:boundaries`。
 - 排查问题：先读代码和测试，记录数据/状态流及可验证假设，定位首个错误状态；证据充分后说明根因、范围、修改计划，再做最小修复。完成后报告验证结果和未覆盖风险。
 - 格式化先跑 `make fmt` 或 `pnpm format`，再运行 lint。
 - 处理 lint 报错先查 `pnpm biome explain <规则>` 或 golangci-lint 的检查器文档。需要调整规则、阈值或添加抑制时，先征得用户同意。

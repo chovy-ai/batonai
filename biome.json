@@ -1,5 +1,105 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "plugins": [
+    {
+      "path": "./biome-plugins/service-usage.grit",
+      "includes": [
+        "**/apps/**",
+        "**/packages/infra/**",
+        "**/packages/data-service/**",
+        "**/packages/features/**",
+        "**/packages/ui/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/disposal.grit",
+      "includes": ["**/impl/*-service.ts", "**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/model-shape.grit",
+      "includes": ["**/impl/*-model.ts"]
+    },
+    {
+      "path": "./biome-plugins/model-contract.grit",
+      "includes": ["**/*.interface.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/model-location.grit",
+      "includes": [
+        "**/apps/**",
+        "**/packages/infra/**",
+        "**/packages/data-service/**",
+        "**/packages/features/**",
+        "**/packages/ui/**",
+        "!**/impl/**"
+      ]
+    },
+    {
+      "path": "./biome-plugins/service-shape.grit",
+      "includes": ["**/impl/*-service.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/manager-shape.grit",
+      "includes": ["**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/job-shape.grit",
+      "includes": ["**/impl/*-job.ts"]
+    },
+    {
+      "path": "./biome-plugins/data-service-shape.grit",
+      "includes": ["**/packages/data-service/src/**/impl/*-data-service.ts"]
+    },
+    {
+      "path": "./biome-plugins/business-observer.grit",
+      "includes": [
+        "**/packages/features/*/src/views/**/*.tsx",
+        "**/apps/*/src/renderer/**/*.tsx",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/stable-props.grit",
+      "includes": [
+        "**/apps/**/*.tsx",
+        "**/packages/features/**/*.tsx",
+        "**/packages/ui/src/**/*.tsx",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/component-context.grit",
+      "includes": [
+        "**/apps/**/*.ts",
+        "**/apps/**/*.tsx",
+        "**/packages/features/**/*.ts",
+        "**/packages/features/**/*.tsx",
+        "**/packages/infra/**/*.ts",
+        "**/packages/infra/**/*.tsx",
+        "**/packages/data-service/**/*.ts",
+        "**/packages/data-service/**/*.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/ui-memo.grit",
+      "includes": ["**/packages/ui/src/**/*.tsx", "!**/*.test.tsx"]
+    },
+    {
+      "path": "./biome-plugins/shared-controls.grit",
+      "includes": [
+        "**/apps/*/src/renderer/**/*.tsx",
+        "**/apps/*/src/renderer/**/*.jsx",
+        "**/apps/web/src/**/*.tsx",
+        "**/apps/web/src/**/*.jsx",
+        "**/packages/features/*/src/views/**/*.tsx",
+        "!**/*.test.tsx"
+      ]
+    }
+  ],
   "files": {
     "includes": [
       "**",
@@ -15,6 +115,11 @@
   "formatter": {
     "indentStyle": "space",
     "lineWidth": 100
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
   },
   "javascript": {
     "formatter": {
@@ -91,95 +196,6 @@
       }
     }
   },
-  "plugins": [
-    {
-      "path": "./biome-plugins/service-usage.grit",
-      "includes": [
-        "**/apps/**",
-        "**/packages/infra/**",
-        "**/packages/data-service/**",
-        "**/packages/features/**",
-        "**/packages/ui/**",
-        "!**/*.test.ts",
-        "!**/*.test.tsx"
-      ]
-    },
-    {
-      "path": "./biome-plugins/disposal.grit",
-      "includes": ["**/impl/*-service.ts", "**/impl/*-manager.ts", "!**/packages/bedrock/**"]
-    },
-    {
-      "path": "./biome-plugins/model-shape.grit",
-      "includes": ["**/impl/*-model.ts"]
-    },
-    {
-      "path": "./biome-plugins/model-contract.grit",
-      "includes": ["**/*.interface.ts", "!**/packages/bedrock/**"]
-    },
-    {
-      "path": "./biome-plugins/model-location.grit",
-      "includes": [
-        "**/apps/**",
-        "**/packages/infra/**",
-        "**/packages/data-service/**",
-        "**/packages/features/**",
-        "**/packages/ui/**",
-        "!**/impl/**"
-      ]
-    },
-    {
-      "path": "./biome-plugins/service-shape.grit",
-      "includes": ["**/impl/*-service.ts", "!**/packages/bedrock/**"]
-    },
-    {
-      "path": "./biome-plugins/manager-shape.grit",
-      "includes": ["**/impl/*-manager.ts", "!**/packages/bedrock/**"]
-    },
-    {
-      "path": "./biome-plugins/job-shape.grit",
-      "includes": ["**/impl/*-job.ts"]
-    },
-    {
-      "path": "./biome-plugins/data-service-shape.grit",
-      "includes": ["**/packages/data-service/src/**/impl/*-data-service.ts"]
-    },
-    {
-      "path": "./biome-plugins/business-observer.grit",
-      "includes": [
-        "**/packages/features/*/src/views/**/*.tsx",
-        "**/apps/*/src/renderer/**/*.tsx",
-        "!**/*.test.tsx"
-      ]
-    },
-    {
-      "path": "./biome-plugins/stable-props.grit",
-      "includes": [
-        "**/apps/**/*.tsx",
-        "**/packages/features/**/*.tsx",
-        "**/packages/ui/**/*.tsx",
-        "!**/*.test.tsx"
-      ]
-    },
-    {
-      "path": "./biome-plugins/component-context.grit",
-      "includes": [
-        "**/apps/**/*.ts",
-        "**/apps/**/*.tsx",
-        "**/packages/features/**/*.ts",
-        "**/packages/features/**/*.tsx",
-        "**/packages/infra/**/*.ts",
-        "**/packages/infra/**/*.tsx",
-        "**/packages/data-service/**/*.ts",
-        "**/packages/data-service/**/*.tsx",
-        "!**/*.test.ts",
-        "!**/*.test.tsx"
-      ]
-    },
-    {
-      "path": "./biome-plugins/ui-memo.grit",
-      "includes": ["**/packages/ui/src/**/*.tsx", "!**/*.test.tsx"]
-    }
-  ],
   "overrides": [
     {
       "includes": [
@@ -536,6 +552,16 @@
         "rules": {
           "suspicious": {
             "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.stories.tsx", "**/.storybook/main.ts", "**/.storybook/preview.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
           }
         }
       }

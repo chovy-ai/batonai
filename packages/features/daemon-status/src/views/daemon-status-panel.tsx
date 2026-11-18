@@ -1,12 +1,25 @@
-import { useService } from '@batonai/bedrock/di/react';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { IDaemonStatusService } from '../daemon-status/daemon-status.interface';
-import { DaemonStatusDetails } from './daemon-status-details';
+import { DaemonStatusBadge } from './daemon-status-badge';
+import { DaemonStatusBody } from './daemon-status-body';
 
+/** Shows the local service connection. The stream reconnects on its own, so there is no manual retry. */
 export const DaemonStatusPanel = observer(function DaemonStatusPanel() {
-  const { status } = useService(IDaemonStatusService).model;
-  if (status === 'disconnected') {
-    return <p role="status">Daemon 已断开，正在重连…</p>;
-  }
-  return <DaemonStatusDetails />;
+  return (
+    <section aria-labelledby="daemon-title">
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2 id="daemon-title">本地服务</h2>
+          </CardTitle>
+          <CardAction role="status">
+            <DaemonStatusBadge />
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <DaemonStatusBody />
+        </CardContent>
+      </Card>
+    </section>
+  );
 });

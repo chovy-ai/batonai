@@ -26,3 +26,8 @@ export class CostRecorder {
 export function logStartupCost(cost: StartupCost): void {
   Logger.info('Renderer startup timings (ms)', cost);
 }
+
+/** Prints an unrecoverable startup failure with its job, phase and stack for diagnostics. */
+export function logStartupFailure(job: string, phase: unknown, error: Error): void {
+  Logger.error(`Renderer startup job "${job}" failed in phase ${String(phase)}`, error);
+}

@@ -1,1 +1,1 @@
-export function Probe() { return <><button onClick={() => {}} /><Widget value={props} /></>; }
+export function Probe() { return <><div onClick={() => {}} /><Widget value={props} /></>; }

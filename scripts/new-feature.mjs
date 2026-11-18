@@ -57,14 +57,12 @@ export const ${jobs}: readonly JobContribution[] = [];
     [`src/views/${name}-panel.tsx`]: `import { useService } from '@batonai/bedrock/di/react';
 import { observer } from 'mobx-react-lite';
 import { ${contract} } from '../${name}/${name}.interface';
-import styles from './${name}-panel.module.css';
 
 export const ${title}Panel = observer(function ${title}Panel() {
   const { ready } = useService(${contract}).model;
-  return <section className={styles.panel} aria-busy={!ready} />;
+  return <section className="min-w-0" aria-busy={!ready} />;
 });
 `,
-    [`src/views/${name}-panel.module.css`]: '.panel { min-width: 0; }\n',
   };
 }
 

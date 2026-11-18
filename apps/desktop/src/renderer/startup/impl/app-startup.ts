@@ -1,6 +1,6 @@
 import { getService, type IInstantiationService } from '@batonai/bedrock/di';
 import type { IDisposable } from '@batonai/bedrock/dispose';
-import { logStartupCost } from '@batonai/bedrock/launch';
+import { logStartupCost, logStartupFailure } from '@batonai/bedrock/launch';
 import {
   ILifecycleService,
   type JobContribution,
@@ -51,6 +51,9 @@ export class AppStartup implements IDisposable {
         runInAction(() => {
           this.current.state = state;
         });
+        if (state.status === 'failed') {
+          logStartupFailure(state.job, state.phase, state.error);
+        }
         if (
           this.reportCost &&
           state.status === 'running' &&
@@ -91,6 +94,7 @@ export class AppStartup implements IDisposable {
 
   private fail(cause: unknown): void {
     const error = cause instanceof Error ? cause : new Error(String(cause));
+    logStartupFailure('renderer-startup', LifecyclePhase.Starting, error);
     runInAction(() => {
       this.current.state = {
         status: 'failed',

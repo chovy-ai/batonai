@@ -36,7 +36,7 @@ function checkSourceFile(file, modules, reject) {
     owner.startsWith('apps/desktop/src/main/services/');
   checkTypeScriptImports(file, source, reject);
   if (
-    !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.interface\.ts|(?:\.test)?\.tsx?)$/.test(name) &&
+    !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.interface\.ts|(?:\.test|\.stories)?\.tsx?)$/.test(name) &&
     name !== 'env.d.ts' &&
     !name.endsWith('.config.ts')
   ) {
@@ -44,7 +44,7 @@ function checkSourceFile(file, modules, reject) {
       'TS-NAME-01',
       file,
       1,
-      'Use a kebab-case filename with an optional .interface or .test suffix.',
+      'Use a kebab-case filename with an optional .interface, .test or .stories suffix.',
     );
   }
   if (

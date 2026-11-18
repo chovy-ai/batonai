@@ -1,5 +1,5 @@
+import { Button } from '@batonai/ui/components';
 import { memo } from 'react';
-import styles from './startup-error.module.css';
 
 interface StartupErrorProps {
   readonly job: string;
@@ -13,14 +13,14 @@ export const StartupError = memo(function StartupError({
   onRetry,
 }: StartupErrorProps) {
   return (
-    <section className={styles.error} role="alert">
-      <h2>BatonAI 启动失败</h2>
-      <p>启动任务：{job}</p>
-      <p>{message}</p>
-      <p>日志位于应用日志目录下的 daemon.log。</p>
-      <button type="button" onClick={onRetry}>
-        重试
-      </button>
+    <section className="flex flex-col items-start gap-3 break-words" role="alert">
+      <h2 className="text-lg font-semibold">BatonAI 启动失败</h2>
+      <p className="text-sm">启动任务：{job}</p>
+      <p className="text-sm text-destructive">{message}</p>
+      <p className="text-sm text-muted-foreground">
+        错误详情和调用栈已输出到开发者工具的控制台（View › Toggle Developer Tools）。
+      </p>
+      <Button onClick={onRetry}>重试</Button>
     </section>
   );
 });

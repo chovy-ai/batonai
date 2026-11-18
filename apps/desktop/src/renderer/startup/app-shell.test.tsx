@@ -42,6 +42,7 @@ it('renders startup and named job failure and retries with a new container', asy
     [[LifecyclePhase.Ready, ProbeJob]],
     false,
   );
+  const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
   const element = document.createElement('div');
   document.body.append(element);
   const root = createRoot(element);
@@ -58,6 +59,10 @@ it('renders startup and named job failure and retries with a new container', asy
     });
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('probe');
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('Test startup failure');
+    expect(logged).toHaveBeenCalledWith(
+      expect.stringContaining('"probe" failed'),
+      expect.objectContaining({ message: 'Test startup failure' }),
+    );
 
     const failedContainer = startup.model.container;
     await act(async () => {
@@ -67,12 +72,13 @@ it('renders startup and named job failure and retries with a new container', asy
     expect(startup.model.container).not.toBe(failedContainer);
     expect(disposed).toHaveBeenCalledTimes(1);
     expect(element.querySelector('[role="alert"]')).toBeNull();
-    expect(element.querySelector('main')?.className).toBeTruthy();
-    expect(element.textContent).toContain('正在连接本地 daemon');
+    expect(element.querySelector('main')?.className).toContain('max-w-3xl');
+    expect(element.textContent).toContain('连接中');
   } finally {
     await act(() => root.unmount());
     startup.dispose();
     element.remove();
+    logged.mockRestore();
   }
   expect(disposed).toHaveBeenCalledTimes(2);
 });

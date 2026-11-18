@@ -44,7 +44,8 @@ try {
   const feature = 'packages/features/sample-status';
   const directory = `${feature}/src/sample-session`;
   const dryFeature = run('pnpm', ['new:feature', 'sample-status', '--dry-run']);
-  assert.match(dryFeature, /sample-status-panel\.module\.css/);
+  assert.match(dryFeature, /sample-status-panel\.tsx/);
+  assert.doesNotMatch(dryFeature, /\.css/);
   assert.ok(!existsSync(join(cwd, feature)));
   run('pnpm', ['new:feature', 'sample-status']);
   const registration = join(cwd, feature, 'src/register.ts');

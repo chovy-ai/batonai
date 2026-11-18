@@ -24,7 +24,8 @@ type JobEntry<T, K extends T> = {
 
 export class JobScheduler<T, K extends T = T> extends Disposable {
   static readonly deps = [IInstantiationService] as const;
-  private readonly jobs = new Map<string, JobEntry<T, K>>();
+  /** Keyed by instance so several managers can own jobs with the same name. */
+  private readonly jobs = new Map<AbstractJob<T, K>, JobEntry<T, K>>();
   private readonly registered = new Map<K, { name: string; create: () => AbstractJob<T, K> }[]>();
   private readonly completed: K[] = [];
   private readonly pending = new Set<Promise<void>>();
@@ -83,16 +84,16 @@ export class JobScheduler<T, K extends T = T> extends Disposable {
       this.track(replay);
     }
     return makeSafeDisposable(() => {
-      if (this.jobs.get(job.name) === entry) {
-        this.removeJob(job.name);
+      if (this.jobs.get(job) === entry) {
+        this.removeJob(job);
       }
     });
   }
 
-  removeJob(jobName: string): void {
-    const entry = this.jobs.get(jobName);
+  removeJob(job: AbstractJob<T, K>): void {
+    const entry = this.jobs.get(job);
     if (entry) {
-      this.jobs.delete(jobName);
+      this.jobs.delete(job);
       entry.removed.resolve();
       entry.job.dispose();
     }
@@ -150,15 +151,15 @@ export class JobScheduler<T, K extends T = T> extends Disposable {
 
   private own(job: AbstractJob<T, K>): JobEntry<T, K> {
     assert(!this.disposed, 'Job scheduler is disposed.');
-    assert(!this.jobs.has(job.name), 'Job with this name already exists.');
+    assert(!this.jobs.has(job), 'Job is already scheduled.');
     const entry = { job, removed: defer() };
-    this.jobs.set(job.name, entry);
+    this.jobs.set(job, entry);
     return entry;
   }
 
   private run(entry: JobEntry<T, K>, phase: K): Promise<void> | undefined {
     const { job, removed } = entry;
-    if (this.disposed || this.failure || this.jobs.get(job.name) !== entry) {
+    if (this.disposed || this.failure || this.jobs.get(job) !== entry) {
       return;
     }
     const start = this.costs.start();
@@ -167,12 +168,12 @@ export class JobScheduler<T, K extends T = T> extends Disposable {
       if (job.shouldWait(phase)) {
         const wait = job.wait(phase).then(
           () => {
-            if (this.jobs.get(job.name) === entry) {
+            if (this.jobs.get(job) === entry) {
               this.costs.record(job.name, String(phase), start);
             }
           },
           (error: unknown) => {
-            if (this.jobs.get(job.name) === entry) {
+            if (this.jobs.get(job) === entry) {
               this.fail(phase, job.name, error);
             }
           },
