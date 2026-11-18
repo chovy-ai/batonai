@@ -10,7 +10,10 @@ function reject(file, message) {
 }
 export function checkGoImport(owner, imported) {
   if (!imported.startsWith('github.com/chovy-ai/batonai/')) return true;
-  if (/(?:daemon.*server|server.*daemon)/.test(`${owner} ${imported}`)) return false;
+  const prefix = 'github.com/chovy-ai/batonai/';
+  const from = owner.slice(prefix.length).split('/')[0];
+  const to = imported.slice(prefix.length).split('/')[0];
+  if ((from === 'daemon' && to === 'server') || (from === 'server' && to === 'daemon') || (from === 'shared' && to !== 'shared')) return false;
   if (!/\/[^/]*impl(?:\/|$)/.test(imported)) return true;
   const implementation = imported.match(/^(.*\/[^/]*impl)(?:\/|$)/)[1];
   return (
@@ -52,19 +55,27 @@ for (const file of [...walk('apps'), ...walk('packages')]) {
     tokens.push({ kind, text: scanner.getTokenValue() || scanner.getTokenText() });
   }
   for (let i = 0; i < tokens.length; i++) {
-    if (![SyntaxKind.ImportKeyword, SyntaxKind.ExportKeyword].includes(tokens[i].kind) && tokens[i].text !== 'require') continue;
+    if (
+      ![SyntaxKind.ImportKeyword, SyntaxKind.ExportKeyword].includes(tokens[i].kind) &&
+      tokens[i].text !== 'require'
+    )
+      continue;
     for (let j = i + 1; j < tokens.length && tokens[j].kind !== SyntaxKind.SemicolonToken; j++) {
       if (tokens[j].kind !== SyntaxKind.StringLiteral) continue;
       const name = tokens[j].text;
-      if (name.startsWith('@batonai/') && name.includes('/src/')) reject(file, `private package import: ${name}`);
+      if (name.startsWith('@batonai/') && name.includes('/src/'))
+        reject(file, `private package import: ${name}`);
       if (!name.startsWith('.')) break;
       const path = resolve(dirname(file), name);
-      const target = [path, `${path}.ts`, `${path}.tsx`, `${path}/index.ts`].find(p => existsSync(p) && /\.tsx?$/.test(p));
+      const target = [path, `${path}.ts`, `${path}.tsx`, `${path}/index.ts`].find(
+        (p) => existsSync(p) && /\.tsx?$/.test(p),
+      );
       if (!target) break;
       const contract = target.replace(/\.tsx?$/, '.interface.ts');
       const ownModule = dirname(resolve(file)) === dirname(target);
       const composition = /\/(register|services)\.ts$/.test(resolve(file));
-      if (existsSync(contract) && !ownModule && !composition) reject(file, `cross-module implementation import: ${name}`);
+      if (existsSync(contract) && !ownModule && !composition)
+        reject(file, `cross-module implementation import: ${name}`);
       break;
     }
   }

@@ -16,9 +16,9 @@ lint-tool:
 	@mkdir -p .tools/bin
 	@if ! .tools/bin/golangci-lint version 2>/dev/null | grep -q 'version 2.15.0'; then GOBIN=$(CURDIR)/.tools/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(LINT_VERSION); fi
 lint: lint-tool arch-check index-check
-	@for m in shared daemon server; do (cd $$m && ../.tools/bin/golangci-lint run); done
+	@set -e; for m in shared daemon server; do (cd $$m && ../.tools/bin/golangci-lint run); done
 fmt: lint-tool
-	@for m in shared daemon server; do (cd $$m && ../.tools/bin/golangci-lint fmt); done
+	@set -e; for m in shared daemon server; do (cd $$m && ../.tools/bin/golangci-lint fmt); done
 wire:
 	go tool -C daemon wire gen -generate_command='go tool wire' ./cmd/daemon
 	go tool -C server wire gen -generate_command='go tool wire' ./cmd/server
@@ -27,7 +27,7 @@ wire-check:
 mock:
 	go generate ./daemon/internal/... ./server/internal/...
 tidy:
-	@for m in shared daemon server; do (cd $$m && go mod tidy); done
+	@set -e; for m in shared daemon server; do (cd $$m && go mod tidy); done
 gen-index:
 	node scripts/gen-index.mjs
 index-check:
