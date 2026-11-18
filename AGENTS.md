@@ -5,6 +5,8 @@
 - 分支统一用 `codex/<summary>`。
 - Go：`server`、`daemon`、`shared` 独立 module；Go 目录保持纯 Go。业务契约放 `internal/<module>/<module>.go`，实现放 `<module>impl/`；跨模块只依赖契约。实现只由组合根或其自身引用。契约不引用 proto 类型，转换在 RPC 层。
 - TS：包的 exports 只暴露契约与注册入口。跨模块只引用 `*.interface.ts` 或契约 barrel；服务构造函数只依赖接口。`static readonly deps = [...] as const` 与构造参数顺序一致；静态参数在前。链式注册或接住返回值，保留注册表类型。React 使用 `useService`。
+- **UI 设计** 新增或修改页面时，先查 [共享组合](design.md#共享组合)，场景匹配时复用已导出的组合并检查验收项。改动布局、文案、反馈、共享组件或 Storybook 前，读 [design.md](design.md) 的对应章节。
+- **UI 实现** 应用从 `@batonai/ui/components`、`@batonai/ui/icons` 和 `@batonai/ui/styles.css` 使用共享控件、图标和主题。缺少基础控件或适用的尺寸档位时，先在 `packages/ui` 补齐公共实现和 Storybook 示例。底层 UI 依赖集中在 `packages/ui`。修改 UI 边界规则后运行 `pnpm test:boundaries`。
 - 服务在注册它的容器创建；子容器覆盖只影响子容器服务。新增服务更新组装测试，逐个创建服务。
 - 排查问题：先读代码和测试，记录数据/状态流及可验证假设，定位首个错误状态；证据充分后说明根因、范围、修改计划，再做最小修复。完成后报告验证结果和未覆盖风险。
 - 修改 Go 后运行 `make check`；修改 TS 后运行 `pnpm lint`、`pnpm typecheck`、`pnpm test`。改 proto 后运行 `pnpm gen:proto` 和 `pnpm breaking:proto`。生成代码提交仓库。
