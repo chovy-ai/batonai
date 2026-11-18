@@ -1,1 +1,0 @@
-{"name": "@batonai/feature-probe", "exports": {".": "./src/index.ts", "./views": "./src/views/index.ts", "./register": "./src/register.ts"}}

@@ -1,1 +1,0 @@
-import { memo } from 'react';
