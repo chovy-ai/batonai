@@ -1,0 +1,10 @@
+{
+  "name": "@batonai/tsconfig",
+  "private": true,
+  "version": "0.1.0",
+  "exports": {
+    "./base.json": "./base.json",
+    "./react.json": "./react.json",
+    "./node.json": "./node.json"
+  }
+}

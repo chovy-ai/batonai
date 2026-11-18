@@ -1,0 +1,31 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "//#build:daemon": {
+      "inputs": [
+        "daemon/**/*.go",
+        "shared/**/*.go",
+        "daemon/go.mod",
+        "daemon/go.sum",
+        "shared/go.mod",
+        "shared/go.sum",
+        "go.work",
+        "Makefile"
+      ],
+      "outputs": ["bin/daemon*"],
+      "env": ["VERSION", "COMMIT"]
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["out/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "dependsOn": ["//#build:daemon"]
+    },
+    "typecheck": {},
+    "lint": {},
+    "test": {}
+  }
+}

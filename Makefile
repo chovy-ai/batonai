@@ -1,0 +1,37 @@
+GO_PREFIX := github.com/chovy-ai/batonai
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+LDFLAGS := -X $(GO_PREFIX)/shared/buildinfo.Version=$(VERSION) -X $(GO_PREFIX)/shared/buildinfo.Commit=$(COMMIT)
+LINT_VERSION := v2.15.0
+.PHONY: build build-daemon run-server test lint fmt wire wire-check mock tidy gen-index index-check arch-check check lint-tool
+build: build-daemon
+	go build -C server -ldflags '$(LDFLAGS)' -o ../bin/server ./cmd/server
+build-daemon:
+	go build -C daemon -ldflags '$(LDFLAGS)' -o ../bin/daemon ./cmd/daemon
+run-server: build
+	./bin/server
+test:
+	go test -race ./shared/... ./daemon/... ./server/...
+lint-tool:
+	@mkdir -p .tools/bin
+	@if ! .tools/bin/golangci-lint version 2>/dev/null | grep -q 'version 2.15.0'; then GOBIN=$(CURDIR)/.tools/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(LINT_VERSION); fi
+lint: lint-tool arch-check index-check
+	@for m in shared daemon server; do (cd $$m && ../.tools/bin/golangci-lint run); done
+fmt: lint-tool
+	@for m in shared daemon server; do (cd $$m && ../.tools/bin/golangci-lint fmt); done
+wire:
+	go tool -C daemon wire gen -generate_command='go tool wire' ./cmd/daemon
+	go tool -C server wire gen -generate_command='go tool wire' ./cmd/server
+wire-check:
+	node scripts/generated-check.mjs wire
+mock:
+	go generate ./daemon/internal/... ./server/internal/...
+tidy:
+	@for m in shared daemon server; do (cd $$m && go mod tidy); done
+gen-index:
+	node scripts/gen-index.mjs
+index-check:
+	node scripts/gen-index.mjs --check
+arch-check:
+	node scripts/arch-check.mjs
+check: wire-check lint test

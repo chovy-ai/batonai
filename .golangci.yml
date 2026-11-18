@@ -1,0 +1,17 @@
+version: "2"
+run:
+  timeout: 5m
+linters:
+  default: standard
+  enable: [errorlint, revive]
+  settings:
+    revive:
+      rules:
+        - name: exported
+  exclusions:
+    generated: strict
+formatters:
+  enable: [gofumpt, goimports]
+  settings:
+    goimports:
+      local-prefixes: [github.com/chovy-ai/batonai]
