@@ -766,7 +766,9 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 
 **提交前钩子**：用 lefthook。根目录 `package.json` 的 `prepare` 脚本执行 `lefthook install`（不依赖依赖包的 postinstall，pnpm 10 默认不执行它们）。`pre-commit` 按暂存文件的类型执行：TS、JSON、`.grit`、`.mjs` 有改动时跑 `pnpm lint`，Go 有改动时跑 `make lint`。AGENTS.md 规定不允许用 `--no-verify` 跳过。
 
-**检查本身的测试**：`test:boundaries` 不再往仓库里写临时违规文件，改为固定的样例目录 `scripts/arch/fixtures/<规则编号>/{bad,good}/`：对这些目录分别运行 Biome（指定 `--config-path`）和架构脚本，`bad` 必须报出对应编号，`good` 必须没有任何报错。新增或修改规则时必须同时补正反两面的样例。
+**检查本身的测试**：`test:boundaries` 不再往仓库里写临时违规文件，改为写在 `scripts/arch-check-test.mjs` 里的样例表：每个规则编号有 `good` 和 `bad` 两组“路径 → 文件内容”，测试时写到临时目录，再对两个目录分别运行 Biome（指定 `--config-path`）和架构脚本，`bad` 必须报出对应编号，`good` 必须没有任何报错。新增或修改规则时必须同时补正反两面的样例。
+
+- 2026-11-19 修订：样例从 `scripts/arch/fixtures/` 下的 158 个文件合并进 `scripts/arch-check-test.mjs` 的样例表，报出次数不是 1 的规则在表里写 `badCount`。检查方式不变。
 
 #### 反馈
 
@@ -1777,7 +1779,7 @@ _其他随之修改的文件_
 
 **检查**
 
-- `scripts/arch/fixtures/` 里每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
+- `scripts/arch-check-test.mjs` 的样例表里每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
 - 隔离 Git 仓库中，pre-commit 拒绝了对象字面量服务、违规文件后缀以及主进程引入 MobX，分别报告 `TS-SVC-01`、`TS-NAME-01`、`TS-MOBX-01`。
 - `pnpm new:service core demo --model --manager a` 生成的模块不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`（契约注释的 `TODO(new:service)` 除外，它必须报 TS-DOC-01）。
 - `pnpm --filter @batonai/desktop build` 通过。测试覆盖连接状态、重连续传、信息刷新和资源释放。Electron 窗口和 DMG 交互仍需人工验收。
@@ -1806,13 +1808,13 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **步骤**
 
-| 步骤 | 内容                                                                                                 |
-| ---- | ---------------------------------------------------------------------------------------------------- |
-| 9.1  | 本文档修订（7.9、本阶段）                                                                            |
-| 9.2  | Go：按 7.9 改 `.golangci.yml`；先 `make fmt` 自动修复，再手工修复剩余违规；现有测试改为并行          |
-| 9.3  | TS：按 7.9 改 `biome.json` 和 `pnpm lint` 的参数；先 `pnpm format`，再手工修复剩余违规               |
-| 9.4  | `scripts/arch/` 增加 LINT-01（抑制写法），在 `scripts/arch/fixtures/LINT-01/` 补 `bad` / `good` 样例 |
-| 9.5  | AGENTS.md 增加 7.9 列出的几条；同步 9.2、9.5 节对 `.golangci.yml` 和 `biome.json` 的说明             |
+| 步骤 | 内容                                                                                                         |
+| ---- | ------------------------------------------------------------------------------------------------------------ |
+| 9.1  | 本文档修订（7.9、本阶段）                                                                                    |
+| 9.2  | Go：按 7.9 改 `.golangci.yml`；先 `make fmt` 自动修复，再手工修复剩余违规；现有测试改为并行                  |
+| 9.3  | TS：按 7.9 改 `biome.json` 和 `pnpm lint` 的参数；先 `pnpm format`，再手工修复剩余违规                       |
+| 9.4  | `scripts/arch/` 增加 LINT-01（抑制写法），在 `scripts/arch-check-test.mjs` 补 LINT-01 的 `bad` / `good` 样例 |
+| 9.5  | AGENTS.md 增加 7.9 列出的几条；同步 9.2、9.5 节对 `.golangci.yml` 和 `biome.json` 的说明                     |
 
 **检查**
 
@@ -1859,7 +1861,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **检查**
 
-- `scripts/arch/fixtures/` 里 7.10 新增的每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
+- `scripts/arch-check-test.mjs` 的样例表里 7.10 新增的每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
 - 故意写以下违规，各自被 lint 拒绝：feature 引入 `@batonai/proto`、feature 里调用 `fetch`、一个 feature 的视图引用另一个 feature 的 `./views`、两个 feature 互相依赖、DataService 增加一个缓存字段、infra 引入 `mobx`。
 - `pnpm new:feature demo` 和 `pnpm new:service data-service demo` 生成的代码不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`（契约注释的 `TODO(new:service)` 除外）。
 - 开发模式下窗口显示连接中、已连接（版本、进程号、启动时间）、断开后自动重连，行为与改造前一致；让一个 `Ready` 阶段的 job 故意失败，显示错误页，点重试后容器重建并重新启动；`pnpm --filter @batonai/desktop build` 通过。
@@ -1893,7 +1895,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **检查**
 
-- `scripts/arch/fixtures/` 里 7.12 新增的每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
+- `scripts/arch-check-test.mjs` 的样例表里 7.12 新增的每个规则编号都有 `bad` 和 `good` 样例，`pnpm test:boundaries` 通过。
 - 故意写以下违规，各自被 lint 拒绝：读了 model 但没有 `observer` 的业务组件、给自定义组件传内联箭头函数、在 feature 里调用 `createContext`、ui 组件里 `useService`、没有 `memo` 的 ui 组件、引入 `useCallback`、超过 200 行的 `.tsx`、feature 里的 CSS 文件。
 - `pnpm new:feature demo` 生成的视图不用修改就能通过 `pnpm lint`、`pnpm typecheck`、`pnpm test`。
 - 开发模式和 `pnpm --filter @batonai/desktop build` 的产物里，组件样式正常生效；窗口行为与改造前一致。

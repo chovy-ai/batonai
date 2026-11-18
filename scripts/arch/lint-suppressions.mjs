@@ -12,7 +12,6 @@ const skippedDirectories = new Set([
   'out',
   'release',
   'packages/proto/src',
-  'scripts/arch/fixtures',
 ]);
 
 export function checkLintSuppressions(reject, directory = '.') {

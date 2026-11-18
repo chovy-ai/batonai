@@ -108,8 +108,7 @@
       "!packages/proto/src",
       "!**/node_modules",
       "!.tools",
-      "!**/.turbo",
-      "!scripts/arch/fixtures"
+      "!**/.turbo"
     ]
   },
   "formatter": {
