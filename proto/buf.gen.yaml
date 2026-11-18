@@ -1,0 +1,11 @@
+version: v2
+plugins:
+  - local: [go, tool, -C, ../shared, protoc-gen-go]
+    out: ../shared/gen
+    opt: paths=source_relative
+  - local: [go, tool, -C, ../shared, protoc-gen-connect-go]
+    out: ../shared/gen
+    opt: paths=source_relative
+  - local: protoc-gen-es
+    out: ../packages/proto/src
+    opt: target=ts

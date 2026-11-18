@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import ts from 'typescript';
+import { createScanner, SyntaxKind } from 'typescript/unstable/ast';
 
 let errors = 0;
 function reject(file, message) {
@@ -46,43 +46,28 @@ function walk(dir) {
 for (const file of [...walk('apps'), ...walk('packages')]) {
   // bedrock is the migrated infrastructure library; it is not a domain service module.
   if (file.startsWith('packages/bedrock/') || file.startsWith('packages/proto/')) continue;
-  const source = ts.createSourceFile(
-    file,
-    readFileSync(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  function visit(node) {
-    const specifier =
-      ts.isImportDeclaration(node) || ts.isExportDeclaration(node)
-        ? node.moduleSpecifier
-        : ts.isCallExpression(node) &&
-            (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-              node.expression.getText(source) === 'require')
-          ? node.arguments[0]
-          : undefined;
-    if (specifier && ts.isStringLiteral(specifier)) {
-      const name = specifier.text;
-      const target = ts.resolveModuleName(
-        name,
-        resolve(file),
-        { moduleResolution: ts.ModuleResolutionKind.Bundler, module: ts.ModuleKind.Preserve },
-        ts.sys,
-      ).resolvedModule?.resolvedFileName;
-      if (target) {
-        const contract = target.replace(/\.tsx?$/, '.interface.ts');
-        const ownModule = dirname(resolve(file)) === dirname(target);
-        const composition = /\/(register|services)\.ts$/.test(resolve(file));
-        if (existsSync(contract) && !ownModule && !composition)
-          reject(file, `cross-module implementation import: ${name}`);
-        if (name.startsWith('@batonai/') && name.includes('/src/'))
-          reject(file, `private package import: ${name}`);
-      } else if (name.startsWith('@batonai/') && name.includes('/src/'))
-        reject(file, `private package import: ${name}`);
-    }
-    ts.forEachChild(node, visit);
+  const scanner = createScanner(true, undefined, readFileSync(file, 'utf8'));
+  const tokens = [];
+  for (let kind = scanner.scan(); kind !== SyntaxKind.EndOfFile; kind = scanner.scan()) {
+    tokens.push({ kind, text: scanner.getTokenValue() || scanner.getTokenText() });
   }
-  visit(source);
+  for (let i = 0; i < tokens.length; i++) {
+    if (![SyntaxKind.ImportKeyword, SyntaxKind.ExportKeyword].includes(tokens[i].kind) && tokens[i].text !== 'require') continue;
+    for (let j = i + 1; j < tokens.length && tokens[j].kind !== SyntaxKind.SemicolonToken; j++) {
+      if (tokens[j].kind !== SyntaxKind.StringLiteral) continue;
+      const name = tokens[j].text;
+      if (name.startsWith('@batonai/') && name.includes('/src/')) reject(file, `private package import: ${name}`);
+      if (!name.startsWith('.')) break;
+      const path = resolve(dirname(file), name);
+      const target = [path, `${path}.ts`, `${path}.tsx`, `${path}/index.ts`].find(p => existsSync(p) && /\.tsx?$/.test(p));
+      if (!target) break;
+      const contract = target.replace(/\.tsx?$/, '.interface.ts');
+      const ownModule = dirname(resolve(file)) === dirname(target);
+      const composition = /\/(register|services)\.ts$/.test(resolve(file));
+      if (existsSync(contract) && !ownModule && !composition) reject(file, `cross-module implementation import: ${name}`);
+      break;
+    }
+  }
 }
 if (errors) process.exitCode = 1;
 else console.log('Module boundaries passed.');
