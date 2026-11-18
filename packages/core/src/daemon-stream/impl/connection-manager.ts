@@ -44,7 +44,9 @@ export class ConnectionManager extends Disposable {
   }
 
   start(): void {
-    if (this.active || this.disposed) return;
+    if (this.active || this.disposed) {
+      return;
+    }
     this.active = true;
     void this.connect();
   }
@@ -61,7 +63,9 @@ export class ConnectionManager extends Disposable {
     try {
       const config = await this.bridge.getDaemonConfig();
       const ticket = await this.daemon.issueStreamTicket(attempt.signal);
-      if (attempt.signal.aborted) return;
+      if (attempt.signal.aborted) {
+        return;
+      }
       const url = new URL(config.wsUrl);
       url.searchParams.set('ticket', ticket);
       const protocol = this.binary ? 'batonai.v1.proto' : 'batonai.v1.json';
@@ -72,12 +76,16 @@ export class ConnectionManager extends Disposable {
       socket.onopen = () => {
         this.failures = 0;
         const topics = this.subscriptions.topics();
-        if (topics.length > 0) this.send({ case: 'subscribe', value: { topics } });
+        if (topics.length > 0) {
+          this.send({ case: 'subscribe', value: { topics } });
+        }
         this.resume();
         this.setStatus('connected');
       };
       socket.onmessage = ({ data }) => {
-        if (socket !== this.socket) return;
+        if (socket !== this.socket) {
+          return;
+        }
         this.armHeartbeat(socket);
         void this.receive(socket, data, attempt.signal).catch(() => socket.close());
       };
@@ -89,7 +97,9 @@ export class ConnectionManager extends Disposable {
   }
 
   private async receive(socket: WebSocket, data: unknown, signal: AbortSignal): Promise<void> {
-    if (signal.aborted || socket !== this.socket) return;
+    if (signal.aborted || socket !== this.socket) {
+      return;
+    }
     const frame =
       typeof data === 'string'
         ? fromJsonString(ServerFrameSchema, data)
@@ -97,7 +107,9 @@ export class ConnectionManager extends Disposable {
     const { kind, seq } = frame;
     if (kind.case === 'resyncRequired') {
       await this.subscriptions.resync(signal);
-      if (signal.aborted || socket !== this.socket) return;
+      if (signal.aborted || socket !== this.socket) {
+        return;
+      }
       this.after = seq;
       this.resume();
     }
@@ -111,7 +123,9 @@ export class ConnectionManager extends Disposable {
 
   private send(kind: MessageInitShape<typeof ClientFrameSchema>['kind']): void {
     const socket = this.socket;
-    if (socket?.readyState !== WebSocket.OPEN) return;
+    if (socket?.readyState !== WebSocket.OPEN) {
+      return;
+    }
     const frame = create(ClientFrameSchema, { kind });
     socket.send(
       this.binary
@@ -130,7 +144,9 @@ export class ConnectionManager extends Disposable {
   }
 
   private reconnect(attempt: AbortController): void {
-    if (this.attempt !== attempt || attempt.signal.aborted) return;
+    if (this.attempt !== attempt || attempt.signal.aborted) {
+      return;
+    }
     attempt.abort();
     clearTimeout(this.heartbeat);
     this.socket = undefined;

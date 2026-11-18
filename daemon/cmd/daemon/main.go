@@ -55,7 +55,7 @@ func run() int {
 		return 1
 	}
 	app.server.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{identity.Certificate}}
-	listener, err := net.Listen("tcp", cfg.ListenAddress())
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", cfg.ListenAddress())
 	if err != nil {
 		app.logger.Error("listen failed", "error", err)
 		return 1
@@ -65,14 +65,7 @@ func run() int {
 	if cfg.ExitOnStdinEOF() {
 		go func() { _, _ = io.Copy(io.Discard, os.Stdin); stop() }()
 	}
-	if err := json.NewEncoder(os.Stdout).Encode(struct {
-		Event      string `json:"event"`
-		Port       int    `json:"port"`
-		Version    string `json:"version"`
-		PID        int    `json:"pid"`
-		CertSHA256 string `json:"certSha256"`
-		CertPEM    string `json:"certPem"`
-	}{"ready", listener.Addr().(*net.TCPAddr).Port, buildinfo.Version, os.Getpid(), identity.Fingerprint, identity.PEM}); err != nil {
+	if err := writeReady(listener, &identity); err != nil {
 		_ = listener.Close()
 		app.logger.Error("ready handshake failed", "error", err)
 		return 1
@@ -100,4 +93,23 @@ func run() int {
 		exitCode = 1
 	}
 	return exitCode
+}
+
+func writeReady(listener net.Listener, identity *tlscert.Identity) error {
+	address, ok := listener.Addr().(*net.TCPAddr)
+	if !ok {
+		return errors.New("daemon listener has no TCP address")
+	}
+	message := struct {
+		Event      string `json:"event"`
+		Port       int    `json:"port"`
+		Version    string `json:"version"`
+		PID        int    `json:"pid"`
+		CertSHA256 string `json:"certSha256"`
+		CertPEM    string `json:"certPem"`
+	}{"ready", address.Port, buildinfo.Version, os.Getpid(), identity.Fingerprint, identity.PEM}
+	if err := json.NewEncoder(os.Stdout).Encode(message); err != nil {
+		return fmt.Errorf("write ready handshake: %w", err)
+	}
+	return nil
 }

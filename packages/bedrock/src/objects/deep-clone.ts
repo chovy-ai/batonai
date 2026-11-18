@@ -5,9 +5,9 @@ export function deepClone<T>(obj: T): T {
   if (obj instanceof RegExp) {
     return obj;
   }
-  const result: any = Array.isArray(obj) ? [] : {};
+  const result = (Array.isArray(obj) ? [] : {}) as Record<string, unknown>;
   Object.entries(obj).forEach(([key, value]) => {
     result[key] = value && typeof value === 'object' ? deepClone(value) : value;
   });
-  return result;
+  return result as T;
 }

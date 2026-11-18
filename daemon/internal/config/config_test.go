@@ -3,6 +3,7 @@ package config
 import "testing"
 
 func TestParse(t *testing.T) {
+	t.Parallel()
 	for _, test := range []struct {
 		name      string
 		args      []string
@@ -23,6 +24,7 @@ func TestParse(t *testing.T) {
 		{"origins", []string{"--tls-dir", "tls", "--allowed-origin", "app://batonai", "--allowed-origin", "http://127.0.0.1:5173"}, "secret", false},
 	} {
 		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
 			_, err := Parse(test.args, test.token)
 			if (err != nil) != test.wantError {
 				t.Fatalf("Parse returned %v", err)

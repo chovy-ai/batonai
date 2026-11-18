@@ -10,6 +10,7 @@ import (
 )
 
 func TestStoreLoadsRotatesAndRestrictsIdentity(t *testing.T) {
+	t.Parallel()
 	dir := filepath.Join(t.TempDir(), "tls")
 	store := &Store{dir: dir}
 	first, err := store.Load()
@@ -29,17 +30,7 @@ func TestStoreLoadsRotatesAndRestrictsIdentity(t *testing.T) {
 		t.Fatal("attach certificate contains unexpected PEM data")
 	}
 	path := filepath.Join(dir, "identity.pem")
-	if runtime.GOOS != "windows" {
-		for file, mode := range map[string]os.FileMode{dir: 0o700, path: 0o600} {
-			stat, err := os.Stat(file)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if stat.Mode().Perm() != mode {
-				t.Fatalf("%s permissions %o; want %o", file, stat.Mode().Perm(), mode)
-			}
-		}
-	}
+	testIdentityPermissions(t, dir, path)
 	active := first.Fingerprint
 	other, err := generate(time.Now().UTC().Truncate(time.Second))
 	if err != nil {
@@ -63,5 +54,20 @@ func TestStoreLoadsRotatesAndRestrictsIdentity(t *testing.T) {
 			t.Fatalf("rotate after %s: %v", name, err)
 		}
 		active = next.Fingerprint
+	}
+}
+
+func testIdentityPermissions(t *testing.T, dir, path string) {
+	t.Helper()
+	if runtime.GOOS != "windows" {
+		for file, mode := range map[string]os.FileMode{dir: 0o700, path: 0o600} {
+			stat, err := os.Stat(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if stat.Mode().Perm() != mode {
+				t.Fatalf("%s permissions %o; want %o", file, stat.Mode().Perm(), mode)
+			}
+		}
 	}
 }

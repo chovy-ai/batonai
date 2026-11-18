@@ -33,14 +33,17 @@ export class DaemonClientService extends Disposable implements IDaemonClientServ
   async issueStreamTicket(signal?: AbortSignal): Promise<string> {
     const client = await this.client();
     const result = await client.issueStreamTicket({}, { signal, timeoutMs: 5000 });
-    if (!result.ticket) throw new Error('Daemon did not issue a stream ticket');
+    if (!result.ticket) {
+      throw new Error('Daemon did not issue a stream ticket');
+    }
     return result.ticket;
   }
   async getInfo(signal?: AbortSignal): Promise<DaemonInfo> {
     const client = await this.client();
     const info = await client.getInfo({}, { signal, timeoutMs: 5000 });
-    if (!info.startedAt || info.pid > BigInt(Number.MAX_SAFE_INTEGER))
+    if (!info.startedAt || info.pid > BigInt(Number.MAX_SAFE_INTEGER)) {
       throw new Error('Invalid daemon process information');
+    }
     return {
       version: info.version,
       pid: Number(info.pid),

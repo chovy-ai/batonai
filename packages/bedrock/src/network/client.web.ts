@@ -6,7 +6,7 @@ export function createClient(config?: NetworkRequestConfig): NetworkClientInstan
   return axios.create(config);
 }
 
-export class NetworkError<T = unknown, D = any> extends AxiosError<T, D> {
+export class NetworkError<T = unknown, D = unknown> extends AxiosError<T, D> {
   constructor(opts: NetworkErrorOptions<T, D>) {
     let message: string | undefined;
 

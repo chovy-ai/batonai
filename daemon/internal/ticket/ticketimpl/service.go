@@ -1,8 +1,10 @@
+// Package ticketimpl issues and consumes one-time stream credentials.
 package ticketimpl
 
 import (
 	"crypto/rand"
 	"encoding/base64"
+	"fmt"
 	"sync"
 	"time"
 
@@ -32,7 +34,7 @@ var ProviderSet = wire.NewSet(New, wire.Bind(new(ticket.Service), new(*Service))
 func (s *Service) Issue() (string, error) {
 	var bytes [32]byte
 	if _, err := rand.Read(bytes[:]); err != nil {
-		return "", err
+		return "", fmt.Errorf("generate stream credential: %w", err)
 	}
 	credential := base64.RawURLEncoding.EncodeToString(bytes[:])
 	s.mu.Lock()

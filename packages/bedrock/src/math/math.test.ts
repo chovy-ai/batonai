@@ -1,3 +1,4 @@
+import { requireNonNil } from '../assert';
 import { toFixedDecimal } from './math';
 
 describe('Math', () => {
@@ -31,10 +32,10 @@ describe('Math', () => {
       231.09, 231, 21.98, 67.47, 33.23, 12.98, 12.24, 896.02, 100000,
     ];
     for (let i = 0; i < arr.length; i++) {
-      expect(toFixedDecimal(arr[i]!, 2)).toEqual(res[i]!);
+      expect(toFixedDecimal(requireNonNil(arr[i]), 2)).toEqual(requireNonNil(res[i]));
     }
     for (let i = 0; i < arr.length; i++) {
-      expect(toFixedDecimal(-1 * arr[i]!, 2)).toEqual(-1 * res[i]!);
+      expect(toFixedDecimal(-1 * requireNonNil(arr[i]), 2)).toEqual(-1 * requireNonNil(res[i]));
     }
   });
 });

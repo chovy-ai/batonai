@@ -12,10 +12,10 @@ export enum ServiceOwnership {
 // value 服务的描述符或者是实例
 //
 export class ServiceOwnershipCollection {
-  private readonly _entries = new Map<ServiceIdentifier<any>, ServiceOwnership>();
+  private readonly _entries = new Map<ServiceIdentifier<unknown>, ServiceOwnership>();
 
   static readonly deps = [] as const;
-  constructor(...entries: [ServiceIdentifier<any>, ServiceOwnership][]) {
+  constructor(...entries: [ServiceIdentifier<unknown>, ServiceOwnership][]) {
     for (const [id, service] of entries) {
       this.set(id, service);
     }
@@ -25,15 +25,15 @@ export class ServiceOwnershipCollection {
     return this._entries;
   }
 
-  set(id: ServiceIdentifier<any>, ownership: ServiceOwnership) {
+  set(id: ServiceIdentifier<unknown>, ownership: ServiceOwnership) {
     this._entries.set(id, ownership);
   }
 
-  has(id: ServiceIdentifier<any>): boolean {
+  has(id: ServiceIdentifier<unknown>): boolean {
     return this._entries.has(id);
   }
 
-  get(id: ServiceIdentifier<any>): ServiceOwnership | undefined {
+  get(id: ServiceIdentifier<unknown>): ServiceOwnership | undefined {
     return this._entries.get(id);
   }
 }

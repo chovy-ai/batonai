@@ -15,7 +15,9 @@ vi.mock('electron', () => ({
 it('creates every main-process service without starting processes or opening windows', () => {
   const container = createMainServices('/unused/main');
   container.invokeFunction((accessor) => {
-    for (const id of mainServiceIds) expect(accessor.get<(typeof id)['type']>(id)).toBeDefined();
+    for (const id of mainServiceIds) {
+      expect(accessor.get<(typeof id)['type']>(id)).toBeDefined();
+    }
   });
   container.dispose();
 });

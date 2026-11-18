@@ -9,6 +9,7 @@ import (
 )
 
 func TestTicketExpiresAndHasOneWinner(t *testing.T) {
+	t.Parallel()
 	s := New()
 	now := time.Now()
 	s.now = func() time.Time { return now }

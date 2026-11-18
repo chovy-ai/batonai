@@ -30,7 +30,6 @@ export function getTimeout(priorityLevel: PriorityLevel = PriorityLevel.NormalPr
       return IDLE_PRIORITY_TIMEOUT;
     case PriorityLevel.LowPriority:
       return LOW_PRIORITY_TIMEOUT;
-    case PriorityLevel.NormalPriority:
     default:
       return NORMAL_PRIORITY_TIMEOUT;
   }

@@ -13,6 +13,7 @@ type RetryConfig = {
 };
 
 type CustomNetworkConfig = NetworkRequestConfig & {
+  agent?: unknown;
   [NAME_SPACE]?: RetryConfig;
 };
 
@@ -20,7 +21,7 @@ type RetryOptions = {
   retries?: number; // default retry times
   resetTimeout?: boolean; // if reset timeout between retries, default is true
   isRetry?: (error: NetworkError) => boolean;
-  retryDelay?: ((count: number) => number) | number;
+  retryDelay?: ((count: number, error: NetworkError) => number) | number;
 };
 
 function getCurrentState(config: CustomNetworkConfig): RetryConfig {
@@ -33,9 +34,9 @@ function getCurrentState(config: CustomNetworkConfig): RetryConfig {
   return currentState;
 }
 
-function fixConfig(networkClient: NetworkClientInstance, config: any) {
-  // @ts-expect-error type error
-  if (networkClient.defaults.agent === config.agent) {
+function fixConfig(networkClient: NetworkClientInstance, config: CustomNetworkConfig) {
+  const defaults = networkClient.defaults as typeof networkClient.defaults & { agent?: unknown };
+  if (defaults.agent === config.agent) {
     delete config.agent;
   }
   if (networkClient.defaults.httpAgent === config.httpAgent) {
@@ -58,11 +59,13 @@ export function addRetryPlugin(
   });
 
   networkClient.interceptors.response.use(undefined, (error) => {
-    const config = error?.config;
-    if (!config) {
+    if (typeof error !== 'object' || !error || !('config' in error) || !error.config) {
       return Promise.reject(error);
     }
 
+    // Response interceptors can receive a client error or a custom rejection carrying its config.
+    const networkError = error as NetworkError;
+    const config = error.config as CustomNetworkConfig;
     const {
       retries = 1,
       isRetry = () => true, // isNetworkOrIdempotentRequestError
@@ -73,11 +76,11 @@ export function addRetryPlugin(
     const state = getCurrentState(config);
 
     // canRetry & isRetry just need one
-    const needRetry = (isRetry(error) || state.canRetry) && state.retryCount < retries;
+    const needRetry = (isRetry(networkError) || state.canRetry) && state.retryCount < retries;
     if (needRetry) {
       state.retryCount += 1;
       const delay =
-        typeof retryDelay === 'number' ? retryDelay : retryDelay(state.retryCount, error);
+        typeof retryDelay === 'number' ? retryDelay : retryDelay(state.retryCount, networkError);
 
       // Axios fails merging this configuration to the default configuration because it has an issue
       // with circular structures: https://github.com/mzabriskie/axios/issues/370
@@ -89,7 +92,7 @@ export function addRetryPlugin(
         config.timeout = Math.max(config.timeout - lastRequestDuration - delay, 1);
       }
 
-      config.transformRequest = [(data: any) => data];
+      config.transformRequest = [(data: unknown) => data];
 
       return new Promise((resolve) => setTimeout(() => resolve(networkClient(config)), delay));
     }

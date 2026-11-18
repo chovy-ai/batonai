@@ -70,8 +70,11 @@ export class ChildProcessManager extends Disposable {
           };
           const fail = (error: Error) => {
             finish();
-            if (!ready) reject(error);
-            else if (!signal.aborted) this.exited.fire(error);
+            if (!ready) {
+              reject(error);
+            } else if (!signal.aborted) {
+              this.exited.fire(error);
+            }
           };
           const receive = (line: string) => {
             try {

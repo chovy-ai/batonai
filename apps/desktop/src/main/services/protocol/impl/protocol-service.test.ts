@@ -25,6 +25,7 @@ it('rejects encoded traversal, foreign origins and escaping symlinks', () => {
     'app://attacker/index.html',
     'app://batonai/link',
     'app://batonai/%00',
-  ])
+  ]) {
     expect(() => resolveAsset(join(directory, 'renderer'), address)).toThrow();
+  }
 });

@@ -4,19 +4,27 @@ import { DisposableLinkedList } from './disposable-linked-list';
 import { asyncUnexpectedError } from './error-handler';
 
 export interface EmitterOptions {
-  onAddListener?: (...args: any) => any;
-  onRemoveListener?: (...args: any) => any;
-  onListenerError?: (e: any) => void;
+  onAddListener?: (
+    emitter: object,
+    callback: (...args: never[]) => unknown,
+    thisArgs: unknown,
+  ) => unknown;
+  onRemoveListener?: (
+    emitter: object,
+    callback: (...args: never[]) => unknown,
+    thisArgs: unknown,
+  ) => unknown;
+  onListenerError?: (e: unknown) => void;
 }
 
 //
 // 事件监听中的回调实体
 //
-class Listener<TArgs extends any[]> {
+class Listener<TArgs extends unknown[]> {
   private readonly _callback: (...args: TArgs) => void;
-  private readonly _callbackThis: any | undefined;
+  private readonly _callbackThis: unknown | undefined;
 
-  constructor(callback: (...args: TArgs) => void, callbackThis: any | undefined) {
+  constructor(callback: (...args: TArgs) => void, callbackThis: unknown | undefined) {
     this._callback = callback;
     this._callbackThis = callbackThis;
   }
@@ -29,19 +37,13 @@ class Listener<TArgs extends any[]> {
 //
 // 存放在EventDeliveryQueue中的元素
 //
-class EventDeliveryQueueElement<TArgs extends any[]> {
-  readonly emitter: Emitter<TArgs>;
-  readonly listener: Listener<TArgs>;
-  readonly event: TArgs;
-  constructor(emitter: Emitter<TArgs>, listener: Listener<TArgs>, event: TArgs) {
-    this.emitter = emitter;
-    this.listener = listener;
-    this.event = event;
-  }
+interface EventDeliveryQueueElement {
+  readonly emitter: object;
+  readonly deliver: () => void;
 }
 
 export class EventDeliveryQueue {
-  protected _queue = new DisposableLinkedList<EventDeliveryQueueElement<any>>();
+  protected _queue = new DisposableLinkedList<EventDeliveryQueueElement>();
 
   constructor(private readonly _onListenerError: (e: unknown) => void = asyncUnexpectedError) {}
 
@@ -49,16 +51,16 @@ export class EventDeliveryQueue {
     return this._queue.size;
   }
 
-  push<TArgs extends any[]>(
+  push<TArgs extends unknown[]>(
     emitter: Emitter<TArgs>,
     listener: Listener<TArgs>,
     event: TArgs,
   ): void {
-    this._queue.push(new EventDeliveryQueueElement(emitter, listener, event));
+    this._queue.push({ emitter, deliver: () => listener.invoke(...event) });
   }
 
-  clear<TArgs extends any[]>(emitter: Emitter<TArgs>): void {
-    const newQueue = new DisposableLinkedList<EventDeliveryQueueElement<TArgs>>();
+  clear<TArgs extends unknown[]>(emitter: Emitter<TArgs>): void {
+    const newQueue = new DisposableLinkedList<EventDeliveryQueueElement>();
     for (const element of this._queue) {
       if (element.emitter !== emitter) {
         newQueue.push(element);
@@ -68,10 +70,9 @@ export class EventDeliveryQueue {
   }
 
   deliver(): void {
-    while (this._queue.size > 0) {
-      const element = this._queue.shift()!;
+    for (let element = this._queue.shift(); element; element = this._queue.shift()) {
       try {
-        element.listener.invoke(...element.event);
+        element.deliver();
       } catch (e) {
         this._onListenerError(e);
       }
@@ -79,9 +80,12 @@ export class EventDeliveryQueue {
   }
 }
 
-export type Event<T extends any[]> = (listener: (...args: T) => any, thisArgs?: any) => IDisposable;
+export type Event<T extends unknown[]> = (
+  listener: (...args: T) => unknown,
+  thisArgs?: unknown,
+) => IDisposable;
 
-export class Emitter<TArgs extends any[]> {
+export class Emitter<TArgs extends unknown[]> {
   protected _listeners?: DisposableLinkedList<Listener<TArgs>>;
   private readonly _options?: EmitterOptions;
   private _disposed = false;
@@ -97,7 +101,7 @@ export class Emitter<TArgs extends any[]> {
       return this._event;
     }
 
-    this._event = (callback: (...args: TArgs) => any, thisArgs?: any): IDisposable => {
+    this._event = (callback: (...args: TArgs) => unknown, thisArgs?: unknown): IDisposable => {
       const listener = new Listener(callback, thisArgs);
 
       if (!this._listeners) {
@@ -140,8 +144,8 @@ export class Emitter<TArgs extends any[]> {
       return;
     }
     // 绝大部分场景事件只会有一个监听器，针对性进行性能优化，没必要构造DeliveryQueue结构
-    if (this._listeners.size === 1) {
-      const listener = this._listeners.firstNode!;
+    const listener = this._listeners.firstNode;
+    if (this._listeners.size === 1 && listener) {
       try {
         listener.value.invoke(...event);
       } catch (e) {

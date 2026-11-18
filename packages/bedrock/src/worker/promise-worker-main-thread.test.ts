@@ -1,16 +1,16 @@
-import { assert } from '../assert';
+import { assert, requireNonNil } from '../assert';
 import { PromiseWorkerMainThread } from './promise-worker-main-thread';
 
 class MockWebWorker {
   public onmessage: ((e: MessageEvent) => void) | null = null;
-  public postMessage!: (message: any) => void;
+  public postMessage!: (message: unknown) => void;
 
-  constructor(postMessage: any) {
+  constructor(postMessage: (message: unknown) => void) {
     this.postMessage = postMessage;
   }
 
   triggerMessage(e: MessageEvent) {
-    this.onmessage!(e);
+    requireNonNil(this.onmessage)(e);
   }
 
   terminate() {
@@ -26,13 +26,13 @@ describe('promise-worker-main-thread', () => {
 
     const worker = new MockWebWorker(postMessageFn);
     worker.onmessage = fn1;
-    const mainThread = new PromiseWorkerMainThread(worker as any as Worker);
+    const mainThread = new PromiseWorkerMainThread(worker as unknown as Worker);
 
     const task = {};
     const defer = mainThread.sendTaskToWorker(task);
     expect(postMessageFn).toBeCalledWith(expect.objectContaining(task));
 
-    const [firstArg] = postMessageFn.mock.calls[0]!;
+    const [firstArg] = requireNonNil(postMessageFn.mock.calls[0]);
 
     const resp = {
       pid: firstArg.pid,
@@ -68,13 +68,13 @@ describe('promise-worker-main-thread', () => {
 
     const worker = new MockWebWorker(postMessageFn);
     worker.onmessage = fn1;
-    const mainThread = new PromiseWorkerMainThread(worker as any as Worker);
+    const mainThread = new PromiseWorkerMainThread(worker as unknown as Worker);
 
     const task = {};
     const defer = mainThread.sendTaskToWorker(task);
     expect(postMessageFn).toBeCalledWith(expect.objectContaining(task));
 
-    const [firstArg] = postMessageFn.mock.calls[0]!;
+    const [firstArg] = requireNonNil(postMessageFn.mock.calls[0]);
     const resp = {
       pid: firstArg.pid,
       code: -1,

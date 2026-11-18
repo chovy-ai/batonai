@@ -2,20 +2,19 @@ const profilingConsole = console as Console & {
   profile?: (...args: unknown[]) => void;
   profileEnd?: (...args: unknown[]) => void;
 };
-/* eslint-disable no-console */
 
 export const Logger = {
-  error(...data: any[]): void {
+  error(...data: unknown[]): void {
     if (typeof console.error === 'function') {
       console.error(...data);
     }
   },
-  info(...data: any[]): void {
+  info(...data: unknown[]): void {
     if (typeof console.info === 'function') {
       console.info(...data);
     }
   },
-  log(...data: any[]): void {
+  log(...data: unknown[]): void {
     if (typeof console.log === 'function') {
       console.log(...data);
     }
@@ -30,7 +29,7 @@ export const Logger = {
       console.timeEnd(label);
     }
   },
-  timeLog(label?: string, ...data: any[]): void {
+  timeLog(label?: string, ...data: unknown[]): void {
     if (typeof console.timeLog === 'function') {
       console.timeLog(label, ...data);
     }
@@ -40,12 +39,12 @@ export const Logger = {
       console.timeStamp(label);
     }
   },
-  trace(...data: any[]): void {
+  trace(...data: unknown[]): void {
     if (typeof console.trace === 'function') {
       console.trace(...data);
     }
   },
-  warn(...data: any[]): void {
+  warn(...data: unknown[]): void {
     if (typeof console.warn === 'function') {
       console.warn(...data);
     }

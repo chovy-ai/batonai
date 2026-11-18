@@ -8,10 +8,10 @@ interface DebounceSettingsLeading extends DebounceSettings {
   leading: true;
 }
 
-interface InvokeContext {
-  func: (...args: any[]) => any;
-  lastThis?: any;
-  lastArgs?: any[];
+interface InvokeContext<Args extends unknown[], Result> {
+  func: (...args: Args) => Result;
+  lastThis?: unknown;
+  lastArgs?: Args;
   lastCallTime: number;
   lastInvokeTime: number;
   wait: number;
@@ -21,12 +21,18 @@ interface InvokeContext {
 
   leading: boolean;
   trailing: boolean;
-  timerId?: any;
-  result: any;
+  timerId?: ReturnType<typeof setTimeout>;
+  result: Result | undefined;
 }
 
-function invokeFunc(context: InvokeContext, time: number) {
-  const args = context.lastArgs ?? [];
+function invokeFunc<Args extends unknown[], Result>(
+  context: InvokeContext<Args, Result>,
+  time: number,
+) {
+  const args = context.lastArgs;
+  if (!args) {
+    return context.result;
+  }
   const thisArg = context.lastThis;
   context.lastArgs = undefined;
   context.lastThis = undefined;
@@ -35,7 +41,7 @@ function invokeFunc(context: InvokeContext, time: number) {
   return context.result;
 }
 
-function leadingEdge(context: InvokeContext) {
+function leadingEdge<Args extends unknown[], Result>(context: InvokeContext<Args, Result>) {
   // Reset any `maxWait` timer.
   context.lastInvokeTime = context.lastCallTime;
   // Start the timer for the trailing edge.
@@ -46,7 +52,10 @@ function leadingEdge(context: InvokeContext) {
   return context.leading ? invokeFunc(context, context.lastCallTime) : context.result;
 }
 
-function remainingWait(context: InvokeContext, time: number) {
+function remainingWait<Args extends unknown[], Result>(
+  context: InvokeContext<Args, Result>,
+  time: number,
+) {
   const timeSinceLastCall = time - context.lastCallTime;
   const timeSinceLastInvoke = time - context.lastInvokeTime;
   const timeWaiting = context.wait - timeSinceLastCall;
@@ -56,7 +65,10 @@ function remainingWait(context: InvokeContext, time: number) {
     : timeWaiting;
 }
 
-function shouldInvoke(context: InvokeContext, time: number): boolean {
+function shouldInvoke<Args extends unknown[], Result>(
+  context: InvokeContext<Args, Result>,
+  time: number,
+): boolean {
   const timeSinceLastCall = time - context.lastCallTime;
   const timeSinceLastInvoke = time - context.lastInvokeTime;
 
@@ -68,7 +80,7 @@ function shouldInvoke(context: InvokeContext, time: number): boolean {
   );
 }
 
-function timerExpired(context: InvokeContext) {
+function timerExpired<Args extends unknown[], Result>(context: InvokeContext<Args, Result>) {
   const time = Date.now();
   if (shouldInvoke(context, time)) {
     return trailingEdge(context, time);
@@ -82,7 +94,10 @@ function timerExpired(context: InvokeContext) {
   );
 }
 
-function trailingEdge(context: InvokeContext, time: number) {
+function trailingEdge<Args extends unknown[], Result>(
+  context: InvokeContext<Args, Result>,
+  time: number,
+) {
   context.timerId = undefined;
 
   if (context.trailing && context.lastArgs) {
@@ -92,7 +107,7 @@ function trailingEdge(context: InvokeContext, time: number) {
   return context.result;
 }
 
-function cancel(context: InvokeContext) {
+function cancel<Args extends unknown[], Result>(context: InvokeContext<Args, Result>) {
   if (context.timerId !== undefined) {
     clearTimeout(context.timerId);
   }
@@ -103,23 +118,23 @@ function cancel(context: InvokeContext) {
   context.timerId = undefined;
 }
 
-function flush(context: InvokeContext) {
+function flush<Args extends unknown[], Result>(context: InvokeContext<Args, Result>) {
   return context.timerId === undefined ? context.result : trailingEdge(context, Date.now());
 }
 
-export function debounce<T extends (...args: any[]) => any>(
-  func: T,
+export function debounce<Args extends unknown[], Result>(
+  func: (...args: Args) => Result,
   _wait?: number,
   _options?: DebounceSettings | DebounceSettingsLeading,
 ): {
-  (...args: Parameters<T>): ReturnType<T> | undefined;
+  (...args: Args): Result | undefined;
   cancel: () => void;
-  flush: () => ReturnType<T> | undefined;
+  flush: () => Result | undefined;
 } {
   const wait = _wait ?? 0;
   const maxing = _options?.maxWait !== undefined;
 
-  const context: InvokeContext = {
+  const context: InvokeContext<Args, Result> = {
     func,
     wait,
     maxing,
@@ -131,7 +146,7 @@ export function debounce<T extends (...args: any[]) => any>(
     result: undefined,
   };
 
-  function debounced(this: unknown, ...args: any[]) {
+  function debounced(this: unknown, ...args: Args) {
     const time = Date.now();
     const isInvoking = shouldInvoke(context, time);
 

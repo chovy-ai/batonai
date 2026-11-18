@@ -3,7 +3,7 @@ import type { IExecutedCallback } from './executor.interface';
 
 class TestExecutor extends AbstractExecutor {
   // eslint-disable-next-line @typescript-eslint/no-empty-function
-  public requestHostCallback(fn: IExecutedCallback) {}
+  public requestHostCallback(_fn: IExecutedCallback) {}
 
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   public cancelHostCallback() {}

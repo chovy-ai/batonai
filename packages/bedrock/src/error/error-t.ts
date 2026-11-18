@@ -27,16 +27,9 @@ function findJsError(error: LvErrorRef | Error) {
 }
 
 export function makeOk<K>(): LvErrorOr<never, K> {
-  return {
-    ok: true,
-    value: null!,
-    pair() {
-      return [null, null!];
-    },
-    code: 0,
-    msg: '',
-    ...{ [errorRefSymbol]: true }, // 跳过类型检测
-  };
+  // A successful result without a payload has historically returned null.
+  // Keep the void result assignable to success types that supply a payload.
+  return makeOkWith<never, K>(null as never);
 }
 
 export function makeOkWith<T, K = unknown>(value: T): LvErrorOr<T, K> {

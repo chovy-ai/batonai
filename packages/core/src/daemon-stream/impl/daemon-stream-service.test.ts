@@ -91,7 +91,9 @@ it('tracks connection state, topics, replay and metadata for the renderer', asyn
     stream.start();
     await vi.advanceTimersByTimeAsync(0);
     const socket = Socket.instances[0];
-    if (!socket) throw new Error('Expected an initial connection');
+    if (!socket) {
+      throw new Error('Expected an initial connection');
+    }
     expect(socket.protocol).toBe('batonai.v1.json');
     expect(socket.url.searchParams.get('ticket')).toBe('ticket');
     socket.open();
@@ -121,7 +123,9 @@ it('tracks connection state, topics, replay and metadata for the renderer', asyn
     expect(stream.model.status).toBe('disconnected');
     await vi.advanceTimersByTimeAsync(1000);
     const reconnected = Socket.instances[1];
-    if (!reconnected) throw new Error('Expected a reconnection');
+    if (!reconnected) {
+      throw new Error('Expected a reconnection');
+    }
     reconnected.open();
     expect(reconnected.frames).toMatchObject([{ case: 'resume', value: { afterSeq: 7n } }]);
     expect(getInfo).toHaveBeenCalledTimes(3);

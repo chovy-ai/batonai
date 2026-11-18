@@ -46,14 +46,14 @@ export class Scheduler {
       if (global.navigator?.scheduling?.isInputPending !== undefined) {
         const { scheduling } = global.navigator;
         return (deadline: number) => {
-          if (this._enableInputPending && scheduling.isInputPending!()) {
+          if (this._enableInputPending && scheduling.isInputPending?.()) {
             // 当遇到inputPending时，认为需要释放时间片
             return true;
           }
           return getCurrentTime() >= deadline;
         };
       }
-    } catch (e) {
+    } catch (_e) {
       // ...
     }
     return (deadline: number) => {

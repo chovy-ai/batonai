@@ -12,8 +12,9 @@ const cache = new Map<string, ParseResult>();
 
 function parse(str: string) {
   const result: ParseResult = [];
-  if (cache.has(str)) {
-    return cache.get(str)!;
+  const cached = cache.get(str);
+  if (cached) {
+    return cached;
   }
   let sub = str;
   while (sub) {
@@ -32,9 +33,9 @@ function parse(str: string) {
 
     // 一定匹配到了占位符
     match = regex.placeholder.exec(sub);
-    if (match && match.length > 1) {
+    if (match?.[1]) {
       result.push({
-        placeholder: match[1]!,
+        placeholder: match[1],
       });
       sub = sub.substring(match[0].length);
     } else {
@@ -45,7 +46,7 @@ function parse(str: string) {
   return result;
 }
 
-function replace(parseResult: ParseResult, ...args: any[]) {
+function replace(parseResult: ParseResult, ...args: unknown[]) {
   let message = '';
   let index = 0;
   for (const t of parseResult) {
@@ -54,7 +55,7 @@ function replace(parseResult: ParseResult, ...args: any[]) {
       continue;
     }
 
-    if (args[index]! === undefined) {
+    if (args[index] === undefined) {
       message += 'undefined';
       continue;
     }
@@ -77,13 +78,13 @@ function replace(parseResult: ParseResult, ...args: any[]) {
     }
   }
   for (; index < args.length; index++) {
-    message += ` ${args[index]!}`;
+    message += ` ${args[index]}`;
   }
 
   return message;
 }
 
-export function sprintf(message: string, ...args: any[]) {
+export function sprintf(message: string, ...args: unknown[]) {
   if (!args.length) {
     return message;
   }
@@ -91,7 +92,7 @@ export function sprintf(message: string, ...args: any[]) {
     const parseResult = parse(message);
     const formatted = replace(parseResult, ...args);
     return formatted;
-  } catch (e) {
+  } catch (_e) {
     return `[invalid formatted message]${message}`;
   }
 }

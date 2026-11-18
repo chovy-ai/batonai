@@ -18,47 +18,56 @@ export function checkTypeScript(files, reject) {
   ]);
 
   for (const file of files) {
-    const source = readFileSync(file, 'utf8');
-    const name = basename(file);
-    const owner = dirname(file);
-    const underMainServices =
-      owner === 'apps/desktop/src/main/services' ||
-      owner.startsWith('apps/desktop/src/main/services/');
-    checkTypeScriptImports(file, source, reject);
-    if (
-      !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.interface\.ts|(?:\.test)?\.tsx?)$/.test(name) &&
-      name !== 'env.d.ts' &&
-      !name.endsWith('.config.ts')
-    ) {
-      reject(
-        'TS-NAME-01',
-        file,
-        1,
-        'Use a kebab-case filename with an optional .interface or .test suffix.',
-      );
-    }
-    if (
-      ((modules.has(owner) || underMainServices) &&
-        !owner.split('/').includes('impl') &&
-        !name.endsWith('.interface.ts') &&
-        name !== 'index.ts') ||
-      (/-(?:service|manager|model)\.tsx?$/.test(name) &&
-        !isComposition(file) &&
-        !file.includes('/impl/'))
-    ) {
-      reject(
-        'TS-DIR-02',
-        file,
-        1,
-        'Keep contracts and index.ts at the module root and move implementation files to impl/.',
-      );
-    }
-    if (!isTest(file) && source.includes('TODO(new:service)')) {
-      reject('TS-DOC-01', file, 1, 'Replace the scaffold placeholder with the contract behavior.');
-    }
-    if (isComposition(file)) checkAssembly(file, source, reject);
+    checkSourceFile(file, modules, reject);
   }
+  checkContractInventory(contracts, implementations, reject);
+}
 
+function checkSourceFile(file, modules, reject) {
+  const source = readFileSync(file, 'utf8');
+  const name = basename(file);
+  const owner = dirname(file);
+  const underMainServices =
+    owner === 'apps/desktop/src/main/services' ||
+    owner.startsWith('apps/desktop/src/main/services/');
+  checkTypeScriptImports(file, source, reject);
+  if (
+    !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.interface\.ts|(?:\.test)?\.tsx?)$/.test(name) &&
+    name !== 'env.d.ts' &&
+    !name.endsWith('.config.ts')
+  ) {
+    reject(
+      'TS-NAME-01',
+      file,
+      1,
+      'Use a kebab-case filename with an optional .interface or .test suffix.',
+    );
+  }
+  if (
+    ((modules.has(owner) || underMainServices) &&
+      !owner.split('/').includes('impl') &&
+      !name.endsWith('.interface.ts') &&
+      name !== 'index.ts') ||
+    (/-(?:service|manager|model)\.tsx?$/.test(name) &&
+      !isComposition(file) &&
+      !file.includes('/impl/'))
+  ) {
+    reject(
+      'TS-DIR-02',
+      file,
+      1,
+      'Keep contracts and index.ts at the module root and move implementation files to impl/.',
+    );
+  }
+  if (!isTest(file) && source.includes('TODO(new:service)')) {
+    reject('TS-DOC-01', file, 1, 'Replace the scaffold placeholder with the contract behavior.');
+  }
+  if (isComposition(file)) {
+    checkAssembly(file, source, reject);
+  }
+}
+
+function checkContractInventory(contracts, implementations, reject) {
   for (const { file, name, description, source, offset } of contracts) {
     const line = sourceLine(source, offset);
     const typeName = /^I([A-Z]\w*)Service$/.exec(name)?.[1];

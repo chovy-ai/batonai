@@ -6,8 +6,14 @@ import { DaemonInfoService } from './daemon-info/impl/daemon-info-service';
 import { IDaemonStreamService } from './daemon-stream';
 import { DaemonStreamService } from './daemon-stream/impl/daemon-stream-service';
 
-export const configureCoreServices = (useBinaryFormat: boolean) =>
-  defineModule((registry: ServiceRegistry<'instantiation' | 'desktopBridgeService'>) =>
+type RequiredServices = 'instantiation' | 'desktopBridgeService';
+type CoreServices = (typeof coreServiceIds)[number]['name'];
+type CoreRegistration = ReturnType<
+  typeof defineModule<RequiredServices, RequiredServices | CoreServices, CoreServices>
+>;
+
+export const configureCoreServices = (useBinaryFormat: boolean): CoreRegistration =>
+  defineModule((registry: ServiceRegistry<RequiredServices>) =>
     registry
       // new:service:register
       .registerWithArgs(IDaemonClientService, DaemonClientService, [useBinaryFormat])
@@ -22,4 +28,4 @@ export const coreServiceIds = [
   // new:service:ids
 ] as const;
 
-export const registerCoreServices = configureCoreServices(true);
+export const registerCoreServices: CoreRegistration = configureCoreServices(true);

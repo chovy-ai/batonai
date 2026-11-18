@@ -23,14 +23,18 @@ export class SubscriptionManager extends Disposable {
       this.topicChanged.fire(topic, true);
     }
     return makeSafeDisposable(() => {
-      if (!listeners.delete(listener) || listeners.size > 0) return;
+      if (!listeners.delete(listener) || listeners.size > 0) {
+        return;
+      }
       this.subscriptions.delete(topic);
       this.topicChanged.fire(topic, false);
     });
   }
 
   deliver(event: DaemonEvent): void {
-    for (const receive of this.subscriptions.get(event.topic) ?? []) receive(event);
+    for (const receive of this.subscriptions.get(event.topic) ?? []) {
+      receive(event);
+    }
   }
 
   onResync(refresh: (signal: AbortSignal) => Promise<void>) {

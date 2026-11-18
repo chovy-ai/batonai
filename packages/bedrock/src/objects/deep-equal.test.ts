@@ -54,7 +54,7 @@ describe('deep-equal', () => {
     expect(deepEqual({ a: { b: 1, c: 2 }, b: 3 }, { b: 3, a: { b: 9, c: 2 } })).toBeFalsy();
 
     // 判断一下循环引用
-    const a1: any = {};
+    const a1: { b?: unknown } = {};
     // b1存在循环引用
     const b1 = { a: a1, b: 1 };
     a1.b = b1;
@@ -64,7 +64,7 @@ describe('deep-equal', () => {
     expect(deepEqual(b1, b2)).toBeFalsy();
     expect(deepEqual(b2, b1)).toBeFalsy();
 
-    const a3: any = {};
+    const a3: { b?: unknown } = {};
     const b3 = { a: a3, b: 1 };
     a3.b = b3;
     expect(() => {

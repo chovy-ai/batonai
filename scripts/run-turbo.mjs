@@ -23,5 +23,7 @@ const result = spawnSync('pnpm', ['exec', 'turbo', 'run', ...process.argv.slice(
   env,
   stdio: 'inherit',
 });
-if (result.error) throw result.error;
+if (result.error) {
+  throw result.error;
+}
 process.exitCode = result.status ?? 1;

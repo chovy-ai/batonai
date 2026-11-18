@@ -2,7 +2,7 @@ import { SafeDisposable, TransferDisposable } from './disposable-t';
 import { EmptyDispose, type IDisposable } from './dispose-base';
 import { MARK_AS_LEAKED } from './tracker';
 
-export function makeSafeDisposable(fn: (...args: any) => any) {
+export function makeSafeDisposable(fn: () => unknown) {
   const disposable = new SafeDisposable({
     dispose: fn,
   });
@@ -19,10 +19,13 @@ export function ignoreDispose(x: IDisposable) {
 }
 
 // 判断一个thing是否是disposable
-export function isDisposable<E = any>(thing: E): thing is E & IDisposable {
+export function isDisposable<E = unknown>(thing: E): thing is E & IDisposable {
   return (
-    typeof (thing as IDisposable).dispose === 'function' &&
-    (thing as IDisposable).dispose.length === 0
+    thing != null &&
+    (typeof thing === 'object' || typeof thing === 'function') &&
+    'dispose' in thing &&
+    typeof thing.dispose === 'function' &&
+    thing.dispose.length === 0
   );
 }
 

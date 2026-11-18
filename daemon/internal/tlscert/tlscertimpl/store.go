@@ -1,6 +1,8 @@
+// Package tlscertimpl persists and rotates the daemon TLS identity.
 package tlscertimpl
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
@@ -46,29 +48,29 @@ func (s *Store) Load() (tlscert.Identity, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := os.MkdirAll(s.dir, 0o700); err != nil {
-		return tlscert.Identity{}, err
+		return tlscert.Identity{}, fmt.Errorf("create TLS directory: %w", err)
 	}
 	if err := os.Chmod(s.dir, 0o700); err != nil {
-		return tlscert.Identity{}, err
+		return tlscert.Identity{}, fmt.Errorf("restrict TLS directory: %w", err)
 	}
 	path := filepath.Join(s.dir, "identity.pem")
 	data, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return tlscert.Identity{}, err
+		return tlscert.Identity{}, fmt.Errorf("read TLS identity: %w", err)
 	}
 	now := time.Now().UTC().Truncate(time.Second)
 	pair, err := tls.X509KeyPair(data, data)
 	if stat, statErr := os.Stat(path); statErr == nil && stat.Mode().Perm()&0o077 != 0 {
 		err = errors.New("TLS private key is accessible to other users")
 	}
-	if err != nil || !valid(pair, now) {
+	if err != nil || !valid(&pair, now) {
 		data, err = generate(now)
 		if err != nil {
 			return tlscert.Identity{}, err
 		}
 		pair, err = tls.X509KeyPair(data, data)
 		if err != nil {
-			return tlscert.Identity{}, err
+			return tlscert.Identity{}, fmt.Errorf("parse generated TLS identity: %w", err)
 		}
 		if err := atomicWrite(path, data); err != nil {
 			return tlscert.Identity{}, err
@@ -76,7 +78,7 @@ func (s *Store) Load() (tlscert.Identity, error) {
 	}
 	public := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: pair.Certificate[0]})
 	certPath := filepath.Join(s.dir, "cert.pem")
-	if previous, _ := os.ReadFile(certPath); string(previous) != string(public) {
+	if previous, _ := os.ReadFile(certPath); !bytes.Equal(previous, public) {
 		if err := atomicWrite(certPath, public); err != nil {
 			return tlscert.Identity{}, err
 		}
@@ -85,7 +87,7 @@ func (s *Store) Load() (tlscert.Identity, error) {
 	return tlscert.Identity{Certificate: pair, PEM: string(public), Fingerprint: "sha256/" + base64.StdEncoding.EncodeToString(hash[:])}, nil
 }
 
-func valid(pair tls.Certificate, now time.Time) bool {
+func valid(pair *tls.Certificate, now time.Time) bool {
 	cert := pair.Leaf
 	key, ok := pair.PrivateKey.(*ecdsa.PrivateKey)
 	return cert != nil && ok && key.Curve == elliptic.P256() && len(pair.Certificate) == 1 &&
@@ -101,11 +103,11 @@ func valid(pair tls.Certificate, now time.Time) bool {
 func generate(now time.Time) ([]byte, error) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("generate TLS private key: %w", err)
 	}
 	serial, err := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 128))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("generate TLS certificate serial: %w", err)
 	}
 	serial.Add(serial, big.NewInt(1))
 	template := &x509.Certificate{
@@ -120,11 +122,11 @@ func generate(now time.Time) ([]byte, error) {
 	}
 	cert, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("create TLS certificate: %w", err)
 	}
 	private, err := x509.MarshalPKCS8PrivateKey(key)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("encode TLS private key: %w", err)
 	}
 	return append(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert}),
 		pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: private})...), nil
@@ -133,7 +135,7 @@ func generate(now time.Time) ([]byte, error) {
 func atomicWrite(path string, data []byte) error {
 	file, err := os.CreateTemp(filepath.Dir(path), ".tls-*")
 	if err != nil {
-		return err
+		return fmt.Errorf("create temporary TLS file: %w", err)
 	}
 	defer func() { _ = os.Remove(file.Name()) }()
 	_, writeErr := file.Write(data)

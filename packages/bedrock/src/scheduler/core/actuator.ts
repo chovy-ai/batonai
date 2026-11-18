@@ -1,3 +1,4 @@
+import { requireNonNil } from '../../assert';
 import { ChunkScheduler } from './chunk-scheduler';
 import type { Scheduler } from './scheduler';
 import type { TaskQueue } from './task-queue';
@@ -29,7 +30,7 @@ export class Actuator {
         // 任务取消了
         this._taskQueue.waitingTasks.remove();
       } else {
-        const callback = currentTask.getCallback()!;
+        const callback = requireNonNil(currentTask.getCallback());
         const didUserCallbackTimeout = currentTask.getExpirationTime() <= currentTime;
         const remainingTime = deadline - currentTime;
         currentTask.clearCallback();

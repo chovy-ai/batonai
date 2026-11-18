@@ -1,4 +1,5 @@
 import { checkGoModules } from './arch/go-imports.mjs';
+import { checkLintSuppressions } from './arch/lint-suppressions.mjs';
 import { checkTypeScript } from './arch/ts-conventions.mjs';
 import { domainFiles } from './arch/typescript-files.mjs';
 
@@ -9,6 +10,10 @@ function reject(rule, file, line, message) {
 }
 
 checkGoModules(reject);
+checkLintSuppressions(reject);
 checkTypeScript(domainFiles(), reject);
-if (errors) process.exitCode = 1;
-else console.log('Module boundaries passed.');
+if (errors) {
+  process.exitCode = 1;
+} else {
+  console.log('Module boundaries passed.');
+}

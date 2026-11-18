@@ -23,7 +23,9 @@ export class LifecycleService extends Disposable implements ILifecycleService {
     const focus = () => this.window.focus();
     const keepOpen = () => {};
     const beforeQuit = (event: Event) => {
-      if (this.quitting) return;
+      if (this.quitting) {
+        return;
+      }
       event.preventDefault();
       this.quitting = true;
       this.window.destroy();

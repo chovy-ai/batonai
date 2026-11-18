@@ -3,6 +3,7 @@ package httpserver
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -51,22 +52,8 @@ func withCORS(origins []string, next http.Handler) http.Handler {
 			w.Header().Set("Access-Control-Expose-Headers", strings.Join(cors.ExposedHeaders(), ", "))
 		}
 		if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
-			if origin == "" || (r.Header.Get("Access-Control-Request-Method") != "POST" && r.Header.Get("Access-Control-Request-Method") != "GET") {
-				http.Error(w, "forbidden preflight", http.StatusForbidden)
+			if !allowPreflight(w, origin, r.Header, headers) {
 				return
-			}
-			for _, value := range strings.Split(r.Header.Get("Access-Control-Request-Headers"), ",") {
-				found := strings.TrimSpace(value) == ""
-				for _, header := range headers {
-					if strings.EqualFold(strings.TrimSpace(value), header) {
-						found = true
-						break
-					}
-				}
-				if !found {
-					http.Error(w, "forbidden header", http.StatusForbidden)
-					return
-				}
 			}
 			w.Header().Add("Vary", "Access-Control-Request-Method")
 			w.Header().Add("Vary", "Access-Control-Request-Headers")
@@ -77,4 +64,20 @@ func withCORS(origins []string, next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func allowPreflight(w http.ResponseWriter, origin string, request http.Header, allowed []string) bool {
+	method := request.Get("Access-Control-Request-Method")
+	if origin == "" || (method != http.MethodPost && method != http.MethodGet) {
+		http.Error(w, "forbidden preflight", http.StatusForbidden)
+		return false
+	}
+	for value := range strings.SplitSeq(request.Get("Access-Control-Request-Headers"), ",") {
+		name := strings.TrimSpace(value)
+		if name != "" && !slices.ContainsFunc(allowed, func(header string) bool { return strings.EqualFold(name, header) }) {
+			http.Error(w, "forbidden header", http.StatusForbidden)
+			return false
+		}
+	}
+	return true
 }

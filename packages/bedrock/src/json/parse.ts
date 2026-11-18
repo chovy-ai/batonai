@@ -7,8 +7,8 @@ import { assert } from '../assert';
  */
 export function safeJsonParse(
   value: string,
-  fallback: Record<string, any> = {},
-): Record<string, any> {
+  fallback: Record<string, unknown> = {},
+): Record<string, unknown> {
   if (!value) {
     return fallback;
   }
@@ -16,7 +16,7 @@ export function safeJsonParse(
   try {
     assert(typeof value === 'string');
     return JSON.parse(value);
-  } catch (e) {
+  } catch (_e) {
     return fallback;
   }
 }

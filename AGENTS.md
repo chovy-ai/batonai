@@ -10,6 +10,10 @@
 - Core 和 renderer 用 MobX 管持久状态。契约公开只读 `IXxxModel`，实现用 `makeAutoObservable`，纯 getter 作为 computed。服务和 manager 在 `runInAction` 中改状态，一次性事件用 Emitter。React 用 `observer` 和 `useService` 读取 model。
 - 服务在注册它的容器创建；子容器覆盖只影响子容器服务。新增服务更新组装测试，逐个创建服务。
 - 排查问题：先读代码和测试，记录数据/状态流及可验证假设，定位首个错误状态；证据充分后说明根因、范围、修改计划，再做最小修复。完成后报告验证结果和未覆盖风险。
+- 格式化先跑 `make fmt` 或 `pnpm format`，再运行 lint。
+- 处理 lint 报错先查 `pnpm biome explain <规则>` 或 golangci-lint 的检查器文档。需要调整规则、阈值或添加抑制时，先征得用户同意。
+- 单处抑制写明规则和原因，范围见[架构文档 §7.9](docs/architecture.md#79-第三方检查规则2026-11-18-确认)。
+- Go 错误包装用 `fmt.Errorf("正在做的事: %w", err)`，说明以小写动词开头。
 - 修改 Go 后运行 `make check`；修改 TS 后运行 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`。提交时保留 lefthook 检查。改 proto 后运行 `pnpm gen:proto` 和 `pnpm breaking:proto`。生成代码提交仓库。
 - 模块注释写清输入输出、错误、并发与副作用；新增 Go 契约后运行 `make gen-index`。
 

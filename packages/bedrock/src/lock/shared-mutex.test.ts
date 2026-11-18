@@ -1,5 +1,7 @@
 import { SharedMutex } from './shared-mutex';
 
+// Queue lock attempts before advancing fake time so the tests exercise contention.
+
 class Foo {
   private readonly _mutex: SharedMutex = new SharedMutex();
   private _value = 0;
@@ -51,9 +53,9 @@ describe('SharedMutex used', () => {
   it('lock', async () => {
     const foo = new Foo();
 
-    foo.add(10);
-    foo.subtract(10);
-    foo.subtract(10);
+    void foo.add(10);
+    void foo.subtract(10);
+    void foo.subtract(10);
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -72,9 +74,9 @@ describe('SharedMutex used', () => {
   // 读锁共享
   it('sharedLock', async () => {
     const foo = new Foo();
-    foo.getValue(50);
-    foo.getValue(50);
-    foo.getValue(50);
+    void foo.getValue(50);
+    void foo.getValue(50);
+    void foo.getValue(50);
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -86,8 +88,8 @@ describe('SharedMutex used', () => {
   it('shared before, exclusive after1', async () => {
     const result: number[] = [];
     const foo = new Foo();
-    foo.getValue(50).then((v) => result.push(v));
-    foo.add(10);
+    void foo.getValue(50).then((v) => result.push(v));
+    void foo.add(10);
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -107,9 +109,9 @@ describe('SharedMutex used', () => {
   it('shared before, exclusive after2', async () => {
     const result: number[] = [];
     const foo = new Foo();
-    foo.getValue(50).then((v) => result.push(v));
-    foo.getValue(100).then((v) => result.push(v));
-    foo.add(10);
+    void foo.getValue(50).then((v) => result.push(v));
+    void foo.getValue(100).then((v) => result.push(v));
+    void foo.add(10);
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -136,9 +138,9 @@ describe('SharedMutex used', () => {
   it('shared before, exclusive after3', async () => {
     const result: number[] = [];
     const foo = new Foo();
-    foo.getValue(50).then((v) => result.push(v));
-    foo.add(10);
-    foo.add(20);
+    void foo.getValue(50).then((v) => result.push(v));
+    void foo.add(10);
+    void foo.add(20);
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -163,8 +165,8 @@ describe('SharedMutex used', () => {
   it('exclusive before, shared after1', async () => {
     const result: number[] = [];
     const foo = new Foo();
-    foo.add(10);
-    foo.getValue(50).then((v) => result.push(v));
+    void foo.add(10);
+    void foo.getValue(50).then((v) => result.push(v));
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -185,9 +187,9 @@ describe('SharedMutex used', () => {
   it('exclusive before, shared after2', async () => {
     const result: number[] = [];
     const foo = new Foo();
-    foo.add(10);
-    foo.add(15);
-    foo.getValue(50).then((v) => result.push(v));
+    void foo.add(10);
+    void foo.add(15);
+    void foo.getValue(50).then((v) => result.push(v));
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -214,9 +216,9 @@ describe('SharedMutex used', () => {
   it('exclusive before, shared after3', async () => {
     const result: number[] = [];
     const foo = new Foo();
-    foo.add(15);
-    foo.getValue(50).then((v) => result.push(v));
-    foo.getValue(50).then((v) => result.push(v));
+    void foo.add(15);
+    void foo.getValue(50).then((v) => result.push(v));
+    void foo.getValue(50).then((v) => result.push(v));
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -239,9 +241,9 @@ describe('SharedMutex used', () => {
   it('exclusive first1', async () => {
     const result: number[] = [];
     const foo = new Foo();
-    foo.add(15);
-    foo.getValue(50).then((v) => result.push(v));
-    foo.add(15);
+    void foo.add(15);
+    void foo.getValue(50).then((v) => result.push(v));
+    void foo.add(15);
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -269,10 +271,10 @@ describe('SharedMutex used', () => {
   it('exclusive first2', async () => {
     const result: number[] = [];
     const foo = new Foo();
-    foo.add(15);
-    foo.getValue(50).then((v) => result.push(v));
-    foo.add(15);
-    foo.getValue(50).then((v) => result.push(v));
+    void foo.add(15);
+    void foo.getValue(50).then((v) => result.push(v));
+    void foo.add(15);
+    void foo.getValue(50).then((v) => result.push(v));
     // 涉及到拿锁，是异步的，所以wait一下
     vi.advanceTimersByTime(1);
     await Promise.resolve();
@@ -303,8 +305,8 @@ describe('SharedMutex used', () => {
     const result: number[] = [];
     const foo = new Foo();
     // 第一轮的处理
-    foo.add(15);
-    foo.getValue(10).then((v) => result.push(v));
+    void foo.add(15);
+    void foo.getValue(10).then((v) => result.push(v));
 
     vi.advanceTimersByTime(50);
     await Promise.resolve();
@@ -316,8 +318,8 @@ describe('SharedMutex used', () => {
     expect(result.length).toBe(1);
 
     // 第二轮的处理
-    foo.add(15);
-    foo.getValue(10).then((v) => result.push(v));
+    void foo.add(15);
+    void foo.getValue(10).then((v) => result.push(v));
 
     vi.advanceTimersByTime(50);
     await Promise.resolve();
@@ -334,8 +336,8 @@ describe('SharedMutex used', () => {
     const result: number[] = [];
     const foo = new Foo();
     // 第一轮的处理
-    foo.getValue(10).then((v) => result.push(v));
-    foo.add(15);
+    void foo.getValue(10).then((v) => result.push(v));
+    void foo.add(15);
 
     vi.advanceTimersByTime(50);
     await Promise.resolve();
@@ -347,8 +349,8 @@ describe('SharedMutex used', () => {
     expect(result.length).toBe(1);
 
     // 第二轮的处理
-    foo.getValue(10).then((v) => result.push(v));
-    foo.add(15);
+    void foo.getValue(10).then((v) => result.push(v));
+    void foo.add(15);
 
     vi.advanceTimersByTime(50);
     await Promise.resolve();
@@ -363,23 +365,23 @@ describe('SharedMutex used', () => {
   // 极端场景没有报错
   it('assert success', () => {
     const sharedMutex = new SharedMutex();
-    sharedMutex.lock();
-    sharedMutex.lock();
+    void sharedMutex.lock();
+    void sharedMutex.lock();
     sharedMutex.unLock();
-    sharedMutex.lock();
+    void sharedMutex.lock();
 
     expect(true).toBe(true);
   });
 
   it('assert success2', () => {
     const sharedMutex = new SharedMutex();
-    sharedMutex.lockShared();
-    sharedMutex.lock();
+    void sharedMutex.lockShared();
+    void sharedMutex.lock();
     sharedMutex.unLockShared();
     sharedMutex.unLock();
     expect(true).toBe(true);
 
-    sharedMutex.lockShared();
+    void sharedMutex.lockShared();
     sharedMutex.unLockShared();
     expect(true).toBe(true);
   });
@@ -395,14 +397,14 @@ describe('SharedMutex self', () => {
   it('sync unlock1', async () => {
     const result: number[] = [];
     const sharedMutex = new SharedMutex();
-    sharedMutex.lock().then(() => {
+    void sharedMutex.lock().then(() => {
       result.push(0);
     });
-    sharedMutex.lock().then(() => {
+    void sharedMutex.lock().then(() => {
       result.push(1);
     });
     sharedMutex.unLock();
-    sharedMutex.lock().then(() => {
+    void sharedMutex.lock().then(() => {
       result.push(2);
     });
     // 涉及到拿锁，是异步的，所以wait一下
@@ -424,14 +426,14 @@ describe('SharedMutex self', () => {
   it('sync unlock2', async () => {
     const result: number[] = [];
     const sharedMutex = new SharedMutex();
-    sharedMutex.lock().then(() => {
+    void sharedMutex.lock().then(() => {
       result.push(0);
     });
-    sharedMutex.lockShared().then(() => {
+    void sharedMutex.lockShared().then(() => {
       result.push(1);
     });
     sharedMutex.unLock();
-    sharedMutex.lock().then(() => {
+    void sharedMutex.lock().then(() => {
       result.push(2);
     });
     // 涉及到拿锁，是异步的，所以wait一下
@@ -451,7 +453,7 @@ describe('SharedMutex self', () => {
   it('tryLock', async () => {
     const result: number[] = [];
     const sharedMutex = new SharedMutex();
-    sharedMutex.lock();
+    void sharedMutex.lock();
     // tryLock失败
     expect(sharedMutex.tryLock()).toBeFalsy();
     sharedMutex.unLock();
@@ -459,7 +461,7 @@ describe('SharedMutex self', () => {
     expect(sharedMutex.tryLock()).toBeTruthy();
     // 再次tryLock失败
     expect(sharedMutex.tryLock()).toBeFalsy();
-    sharedMutex.lock().then(() => {
+    void sharedMutex.lock().then(() => {
       result.push(0);
     });
     // 涉及到拿锁，是异步的，所以wait一下
@@ -478,7 +480,7 @@ describe('SharedMutex self', () => {
   it('tryLockShared', async () => {
     const result: number[] = [];
     const sharedMutex = new SharedMutex();
-    sharedMutex.lock();
+    void sharedMutex.lock();
     // tryLockShared失败
     expect(sharedMutex.tryLockShared()).toBeFalsy();
     sharedMutex.unLock();
@@ -488,10 +490,10 @@ describe('SharedMutex self', () => {
     expect(sharedMutex.tryLockShared()).toBeTruthy();
     // tryLock失败
     expect(sharedMutex.tryLock()).toBeFalsy();
-    sharedMutex.lockShared().then(() => {
+    void sharedMutex.lockShared().then(() => {
       result.push(0);
     });
-    sharedMutex.lock().then(() => {
+    void sharedMutex.lock().then(() => {
       result.push(1);
     });
     // 涉及到拿锁，是异步的，所以wait一下
@@ -515,18 +517,18 @@ describe('SharedMutex self', () => {
   // 连续两次 读-写-读 穿插场景
   it('real scene1', async () => {
     const sharedMutex = new SharedMutex();
-    sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
-    sharedMutex.lock().then(() => sharedMutex.unLock());
-    sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
-    sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
+    void sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
+    void sharedMutex.lock().then(() => sharedMutex.unLock());
+    void sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
+    void sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
     vi.advanceTimersByTime(1);
     await Promise.resolve();
     await Promise.resolve();
     await Promise.resolve();
-    sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
-    sharedMutex.lock().then(() => sharedMutex.unLock());
-    sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
-    sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
+    void sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
+    void sharedMutex.lock().then(() => sharedMutex.unLock());
+    void sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
+    void sharedMutex.lockShared().then(() => sharedMutex.unLockShared());
     vi.advanceTimersByTime(1);
     await Promise.resolve();
     await Promise.resolve();

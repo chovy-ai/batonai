@@ -21,22 +21,21 @@ class Foo extends Disposable {
 
 describe('dispose store', () => {
   it('log success', () => {
-    /* eslint-disable no-console */
-    console.log = vi.fn();
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const mockDispose = vi.fn();
     const foo1 = new Foo(mockDispose);
     // 默认log
     disposeWithLog(foo1);
-    /* eslint-disable no-console */
-    expect(console.log).toHaveBeenCalledTimes(1);
-    /* eslint-disable no-console */
-    expect(console.log).toHaveBeenLastCalledWith([
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenLastCalledWith([
       ['Foo', 'DisposableStore'],
       ['DisposableStore', 'Bar'],
       ['DisposableStore', 'SafeDisposable'],
       ['Bar', 'DisposableStore'],
       ['DisposableStore', 'SafeDisposable'],
     ]);
+
+    log.mockRestore();
 
     // 自定义log
     const foo2 = new Foo(mockDispose);

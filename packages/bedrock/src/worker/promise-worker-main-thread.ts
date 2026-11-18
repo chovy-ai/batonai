@@ -4,7 +4,6 @@
 
 import { assert } from '../assert';
 import { type LvErrorOr, makeError, makeOk, makeOkWith } from '../error';
-import type { Deferred } from '../promise';
 import { defer } from '../promise';
 import { uuid } from '../uuid';
 import type {
@@ -14,7 +13,8 @@ import type {
 } from './promise-worker.interface';
 
 export class PromiseWorkerMainThread {
-  private readonly _deferMap: Map<string, Deferred<any>> = new Map();
+  private readonly _deferMap: Map<string, (response: PromiseWorkerResponse<unknown>) => void> =
+    new Map();
 
   constructor(private readonly _worker: Worker) {
     const preMessageHandler = _worker.onmessage?.bind(_worker);
@@ -38,7 +38,14 @@ export class PromiseWorkerMainThread {
     const worker = this._worker;
     const id = uuid();
 
-    this._deferMap.set(id, taskDefer);
+    this._deferMap.set(id, ({ code, msg, data }) => {
+      if (code === 0) {
+        // The worker reply is correlated with the requested response type by its ID.
+        taskDefer.resolve(data ? makeOkWith(data as ResT) : makeOk());
+      } else {
+        taskDefer.resolve(makeError(code, msg ?? 'no message error.'));
+      }
+    });
     worker.postMessage({
       pid: id,
       ...req,
@@ -54,20 +61,10 @@ export class PromiseWorkerMainThread {
       return;
     }
 
-    const { pid, code, msg, data } = res;
-    const task = this._deferMap.get(pid) as Deferred<LvErrorOr<ResT>>;
-    assert(task, `task-${pid} is not defined`);
-
-    if (code === 0) {
-      if (!data) {
-        task.resolve(makeOk());
-      } else {
-        task.resolve(makeOkWith<ResT>(data));
-      }
-    } else {
-      task.resolve(makeError(code, msg ?? 'no message error.'));
-    }
-    this._deferMap.delete(pid);
+    const task = this._deferMap.get(res.pid);
+    assert(task, `task-${res.pid} is not defined`);
+    task(res);
+    this._deferMap.delete(res.pid);
   }
 
   private _check<ResT>(res?: PromiseWorkerResponse<ResT>): res is PromiseWorkerResponse<ResT> {

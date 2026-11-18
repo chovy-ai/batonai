@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync }
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { checkGoImport } from './arch/go-imports.mjs';
+import { checkLintSuppressions } from './arch/lint-suppressions.mjs';
 import { checkTypeScript } from './arch/ts-conventions.mjs';
 import { domainFiles } from './arch/typescript-files.mjs';
 
@@ -12,10 +13,18 @@ const fixtures = resolve('scripts/arch/fixtures');
 const scratch = mkdtempSync(join(tmpdir(), 'batonai-boundaries-'));
 const configPath = join(scratch, 'biome.json');
 const config = JSON.parse(readFileSync('biome.json', 'utf8'));
-for (const plugin of config.plugins) plugin.path = resolve(plugin.path);
+for (const plugin of config.plugins) {
+  plugin.path = resolve(plugin.path);
+}
+config.linter.rules = { preset: 'none' };
+for (const override of config.overrides) {
+  const { noRestrictedImports, useFilenamingConvention } = override.linter.rules.style ?? {};
+  override.linter.rules = { style: { noRestrictedImports, useFilenamingConvention } };
+}
 writeFileSync(configPath, JSON.stringify(config));
 const biome = resolve('node_modules/.bin/biome');
 const badCaseCounts = {
+  'LINT-01': 8,
   'TS-DIR-01': 3,
   'TS-MDL-01': 3,
   'TS-MDL-03': 2,
@@ -30,7 +39,12 @@ function diagnostics(fixture, rule, side) {
   cpSync(fixture, root, { recursive: true });
   process.chdir(root);
   const messages = [];
-  checkTypeScript(domainFiles(), (rule) => messages.push(rule));
+  const record = (rule) => messages.push(rule);
+  if (rule === 'LINT-01') {
+    checkLintSuppressions(record);
+    return messages;
+  }
+  checkTypeScript(domainFiles(), record);
   const run = spawnSync(
     biome,
     ['lint', '--colors=off', '--max-diagnostics=none', '--config-path', configPath, '.'],
@@ -58,8 +72,9 @@ try {
         continue;
       }
       const rules = diagnostics(directory, rule, side);
-      if (side === 'good') assert.deepEqual(rules, [], `${rule} good fixture`);
-      else {
+      if (side === 'good') {
+        assert.deepEqual(rules, [], `${rule} good fixture`);
+      } else {
         assert.equal(
           rules.filter((reported) => reported === rule).length,
           badCaseCounts[rule] ?? 1,

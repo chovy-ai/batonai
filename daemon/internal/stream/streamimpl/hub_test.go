@@ -28,6 +28,7 @@ func delivery(t *testing.T, client stream.Client) stream.Delivery {
 }
 
 func TestReplayFilteringResyncAndAudience(t *testing.T) {
+	t.Parallel()
 	hub := New()
 	now := time.Now()
 	hub.now = func() time.Time { return now }
@@ -84,6 +85,7 @@ func TestReplayFilteringResyncAndAudience(t *testing.T) {
 }
 
 func TestSlowConsumerIsDisconnected(t *testing.T) {
+	t.Parallel()
 	hub := New()
 	renderer := connect(t, hub, stream.Renderer)
 	renderer.Subscribe([]string{"task"})

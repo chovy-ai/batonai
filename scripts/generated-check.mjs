@@ -8,5 +8,6 @@ function snapshot(dir) {
 }
 const before = JSON.stringify(['daemon', 'server'].flatMap(snapshot));
 execFileSync('make', ['wire'], { stdio: 'inherit' });
-if (before !== JSON.stringify(['daemon', 'server'].flatMap(snapshot)))
+if (before !== JSON.stringify(['daemon', 'server'].flatMap(snapshot))) {
   throw new Error('Wire output was stale; review and commit generated files.');
+}

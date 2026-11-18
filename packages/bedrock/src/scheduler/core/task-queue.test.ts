@@ -1,3 +1,4 @@
+import { requireNonNil } from '../../assert';
 import { Task } from './task';
 import { TaskQueue } from './task-queue';
 
@@ -27,7 +28,7 @@ describe('TaskQueue', () => {
     taskQueue.advance(15);
 
     expect(taskQueue.waitingTasks.size()).toBe(1);
-    const task = taskQueue.waitingTasks.peek()!;
+    const task = requireNonNil(taskQueue.waitingTasks.peek());
     expect(task).not.toBeUndefined();
     expect(task.getCallback()).toBe(fn);
     expect(task.getExpirationTime()).toBe(30);
@@ -47,7 +48,7 @@ describe('TaskQueue', () => {
     taskQueue.advance(25);
 
     expect(taskQueue.waitingTasks.size()).toBe(2);
-    const task = taskQueue.waitingTasks.peek()!;
+    const task = requireNonNil(taskQueue.waitingTasks.peek());
     expect(task).not.toBeUndefined();
     expect(task.getCallback()).toBe(fn);
     expect(task.getExpirationTime()).toBe(30);
@@ -67,7 +68,7 @@ describe('TaskQueue', () => {
     taskQueue.advance(25);
 
     expect(taskQueue.waitingTasks.size()).toBe(2);
-    const task = taskQueue.waitingTasks.peek()!;
+    const task = requireNonNil(taskQueue.waitingTasks.peek());
     expect(task).not.toBeUndefined();
     expect(task.getCallback()).toBe(fn);
     expect(task.getExpirationTime()).toBe(40);

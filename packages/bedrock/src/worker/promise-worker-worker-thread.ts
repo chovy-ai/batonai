@@ -38,11 +38,11 @@ export abstract class PromiseWorkerWorkerThread {
       pid: req.pid,
       code: errCode,
       msg: message,
-    } as PromiseWorkerResponse<any>);
+    } as PromiseWorkerResponse<unknown>);
   }
 
   protected abstract _messageHandler(
-    req: PromiseWorkerRequest<any> | PromiseWorkerRawRequest,
+    req: PromiseWorkerRequest<unknown> | PromiseWorkerRawRequest,
   ): void;
 
   private _receiveMainThreadMsgHandler<ReqT>(req?: PromiseWorkerRequest<ReqT>) {

@@ -1,39 +1,37 @@
 /**
  * 安全的toFixed，不会出现小数精度的特殊情况
  */
-function safeToFixed(value: string, precision = 0) {
+function safeToFixed(value: string, digits = 0) {
+  const precision = digits || 0;
   let formattedValue = value;
-  if (!precision) {
-    precision = 0;
-  }
   if (formattedValue.indexOf('.') === -1) {
     formattedValue += '.';
   }
   formattedValue += '0'.repeat(precision + 1);
 
   const regex = new RegExp(`^(-|\\+)?(\\d+(\\.\\d{0,${precision + 1}})?)\\d*$`);
-  if (!regex.test(formattedValue)) {
+  const match = regex.exec(formattedValue);
+  if (!match) {
     return value;
   }
-  const match = regex.exec(formattedValue)!;
   let integerPart = `0${match[2]}`;
   const pm = match[1] ?? '';
-  const decimalPartLength = match[3]!.length;
+  const decimalPartLength = (match[3] ?? '').length;
   let shouldRoundUp = true;
 
   if (decimalPartLength === precision + 2) {
-    const decimalArray = integerPart.match(/\d/g)!;
+    const decimalArray = integerPart.match(/\d/g) ?? [];
 
-    if (parseInt(decimalArray[decimalArray.length - 1]!, 10) > 4) {
+    if (parseInt(decimalArray.at(-1) ?? '', 10) > 4) {
       for (let i = decimalArray.length - 2; i >= 0; i--) {
-        const temp = parseInt(decimalArray[i]!, 10) + 1;
+        const temp = parseInt(decimalArray[i] ?? '', 10) + 1;
 
         // eslint-disable-next-line max-depth
         if (temp === 10) {
-          decimalArray[i]! = '0';
+          decimalArray[i] = '0';
           shouldRoundUp = i !== 1;
         } else {
-          decimalArray[i]! = String(temp);
+          decimalArray[i] = String(temp);
           break;
         }
       }
