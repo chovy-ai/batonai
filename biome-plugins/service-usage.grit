@@ -1,0 +1,24 @@
+language js(typescript)
+
+or {
+  `const $name: $type = { $props }` where {
+    $type <: r"^I\w+Service$",
+    register_diagnostic(span=$name, message="[TS-SVC-01] Implement service contracts with a class.")
+  },
+  `{ $props } satisfies $type` where {
+    $type <: r"^I\w+Service$",
+    register_diagnostic(span=$type, message="[TS-SVC-01] Implement service contracts with a class.")
+  },
+  `{ $props } as $type` where {
+    $type <: r"^I\w+Service$",
+    register_diagnostic(span=$type, message="[TS-SVC-01] Implement service contracts with a class.")
+  },
+  `new $name($args)` where {
+    $name <: r"^[A-Z]\w*(?:Service|Manager)$",
+    $name <: not r"^InstantiationService$",
+    register_diagnostic(span=$name, message="[TS-SVC-03] Register services in the container and create managers with createInstance.")
+  },
+  `$container.registerInstance($args)` where {
+    register_diagnostic(span=$container, message="[TS-SVC-04] Register the service class with register or registerWithArgs.")
+  }
+}

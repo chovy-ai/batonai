@@ -1,0 +1,10 @@
+language js(typescript)
+
+JsClassDeclaration(id=$name, extends_clause=$base, members=$members) where {
+  or {
+    $name <: not r"^\w+Manager$",
+    $base <: not r"^extends\s+Disposable$",
+    $members <: not r"(?s).*\bstatic\s+readonly\s+deps\b.*"
+  },
+  register_diagnostic(span=$name, message="[TS-MGR-01] Name the class XxxManager, extend Disposable and declare static readonly deps.")
+}

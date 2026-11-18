@@ -1,0 +1,11 @@
+language js(typescript)
+
+JsClassDeclaration(id=$name, extends_clause=$base, implements_clause=$contract, members=$members) where {
+  or {
+    $name <: not r"^\w+Service$",
+    $base <: not r"^extends\s+Disposable$",
+    $contract <: not r"^implements\s+I\w+Service(?:\s*,.*)?$",
+    $members <: not r"(?s)^\s*static\s+readonly\s+deps\b.*"
+  },
+  register_diagnostic(span=$name, message="[TS-SVC-02] Name the class XxxService, extend Disposable, implement IXxxService and put static readonly deps first.")
+}

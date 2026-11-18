@@ -1,24 +1,26 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
-import { CertificateService } from './services/certificate';
-import { ICertificateService } from './services/certificate.interface';
-import { DaemonChannelService } from './services/daemon-channel';
-import { IDaemonChannelService } from './services/daemon-channel.interface';
-import { DaemonProcessService } from './services/daemon-process';
-import { IDaemonProcessService } from './services/daemon-process.interface';
-import { IDesktopEnvironment } from './services/environment.interface';
-import { IpcService } from './services/ipc';
-import { IIpcService } from './services/ipc.interface';
-import { LifecycleService } from './services/lifecycle';
-import { ILifecycleService } from './services/lifecycle.interface';
-import { NativeService } from './services/native';
-import { INativeService } from './services/native.interface';
-import { ProtocolService } from './services/protocol';
-import { IProtocolService } from './services/protocol.interface';
-import { WindowService } from './services/window';
-import { IWindowService } from './services/window.interface';
-export function createMainServices(environment: IDesktopEnvironment) {
+import { ICertificateService } from './services/certificate/certificate.interface';
+import { CertificateService } from './services/certificate/impl/certificate-service';
+import { IDaemonChannelService } from './services/daemon-channel/daemon-channel.interface';
+import { DaemonChannelService } from './services/daemon-channel/impl/daemon-channel-service';
+import { IDaemonProcessService } from './services/daemon-process/daemon-process.interface';
+import { DaemonProcessService } from './services/daemon-process/impl/daemon-process-service';
+import { IDesktopEnvironmentService } from './services/desktop-environment/desktop-environment.interface';
+import { DesktopEnvironmentService } from './services/desktop-environment/impl/desktop-environment-service';
+import { IpcService } from './services/ipc/impl/ipc-service';
+import { IIpcService } from './services/ipc/ipc.interface';
+import { LifecycleService } from './services/lifecycle/impl/lifecycle-service';
+import { ILifecycleService } from './services/lifecycle/lifecycle.interface';
+import { NativeService } from './services/native/impl/native-service';
+import { INativeService } from './services/native/native.interface';
+import { ProtocolService } from './services/protocol/impl/protocol-service';
+import { IProtocolService } from './services/protocol/protocol.interface';
+import { WindowService } from './services/window/impl/window-service';
+import { IWindowService } from './services/window/window.interface';
+export function createMainServices(entryDirectory: string) {
   const registry = new ServiceRegistry()
-    .registerInstance(IDesktopEnvironment, environment)
+    // new:service:register
+    .registerWithArgs(IDesktopEnvironmentService, DesktopEnvironmentService, [entryDirectory])
     .register(ICertificateService, CertificateService)
     .register(IDaemonProcessService, DaemonProcessService)
     .register(IProtocolService, ProtocolService)
@@ -30,7 +32,7 @@ export function createMainServices(environment: IDesktopEnvironment) {
   return new InstantiationService(registry);
 }
 export const mainServiceIds = [
-  IDesktopEnvironment,
+  IDesktopEnvironmentService,
   ICertificateService,
   IDaemonProcessService,
   IProtocolService,
@@ -39,4 +41,5 @@ export const mainServiceIds = [
   INativeService,
   IDaemonChannelService,
   ILifecycleService,
+  // new:service:ids
 ] as const;

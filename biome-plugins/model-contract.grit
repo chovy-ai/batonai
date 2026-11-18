@@ -1,0 +1,8 @@
+language js(typescript)
+
+TsPropertySignatureTypeMember(name=$name) as $property where {
+  $property <: within TsInterfaceDeclaration(id=$model),
+  $model <: r"^I\w+Model$",
+  $property <: not r"(?s)^\s*readonly\b.*",
+  register_diagnostic(span=$name, message="[TS-MDL-02] Declare model properties readonly.")
+}

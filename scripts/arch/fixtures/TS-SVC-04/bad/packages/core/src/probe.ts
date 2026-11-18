@@ -1,0 +1,1 @@
+registry.registerInstance(IProbeService, probe);

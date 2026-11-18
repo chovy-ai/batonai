@@ -1,0 +1,66 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
+
+export function typescriptFiles(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) {
+      return ['node_modules', 'out', 'release', '.turbo'].includes(entry.name)
+        ? []
+        : typescriptFiles(path);
+    }
+    return /\.tsx?$/.test(path) ? [path] : [];
+  });
+}
+
+export function domainFiles() {
+  return [
+    ...typescriptFiles('apps'),
+    ...typescriptFiles('packages').filter((file) => !/^packages\/(?:bedrock|proto)\//.test(file)),
+  ];
+}
+
+export function serviceInventory(files) {
+  const contracts = [];
+  const implementations = [];
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    if (file.endsWith('.interface.ts')) {
+      for (const match of source.matchAll(
+        /^(?:\/\*\*((?:[^*]|\*(?!\/))*)\*\/\s*)?export interface (\w+) extends BrandedService\b/gm,
+      )) {
+        const description = match[1]
+          ?.replace(/^\s*\*\s?/gm, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        contracts.push({ file, name: match[2], description, source, offset: match.index });
+      }
+    }
+    if (/\/impl\/[^/]+-service\.ts$/.test(file)) {
+      for (const match of source.matchAll(
+        /^export class \w+[^{}]*?\bimplements\s+(I\w+Service)\b/gm,
+      )) {
+        implementations.push({ file, name: match[1] });
+      }
+    }
+  }
+  return { contracts, implementations };
+}
+
+export function sourceLine(source, offset) {
+  return source.slice(0, offset).split('\n').length;
+}
+
+export function kebabCase(name) {
+  return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+}
+
+export const isTest = (file) => /\.test\.tsx?$/.test(file);
+export const isComposition = (file) =>
+  [
+    'apps/desktop/src/main/services.ts',
+    'apps/desktop/src/renderer/services.ts',
+    'packages/core/src/register.ts',
+  ].includes(file);
+export const moduleName = (file) => basename(dirname(file));

@@ -1,4 +1,4 @@
-import type { IDesktopBridge } from '@batonai/core';
+import type { DesktopBridgeApi } from '@batonai/core';
 import { contextBridge, ipcRenderer } from 'electron';
 
 let navigationListener: ((destination: string) => void) | undefined;
@@ -9,8 +9,7 @@ ipcRenderer.on('native:navigate', (_event, destination: unknown) => {
   else pendingDestination = destination;
 });
 
-const bridge: IDesktopBridge = {
-  _serviceBrand: undefined,
+const bridge: DesktopBridgeApi = {
   getDaemonConfig: () => ipcRenderer.invoke('daemon:get-config'),
   onNativeNavigation: (listener) => {
     navigationListener = listener;

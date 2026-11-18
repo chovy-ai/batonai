@@ -1,2 +1,8 @@
 import { defineConfig } from 'vitest/config';
-export default defineConfig({ test: { environment: 'node' } });
+
+export default defineConfig({
+  test: {
+    environment: 'node',
+    setupFiles: ['../../packages/core/src/test-support/setup.ts'],
+  },
+});
