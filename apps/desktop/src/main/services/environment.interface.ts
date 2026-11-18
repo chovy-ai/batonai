@@ -1,4 +1,5 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
+/** Read-only paths and origin policy assembled by the main entry point. Contains no secret. */
 export interface IDesktopEnvironment extends BrandedService {
   readonly daemonPath: string;
   readonly rendererRoot: string;

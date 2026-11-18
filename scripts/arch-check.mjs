@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { createScanner, SyntaxKind } from 'typescript/unstable/ast';
 
 let errors = 0;
@@ -13,7 +13,12 @@ export function checkGoImport(owner, imported) {
   const prefix = 'github.com/chovy-ai/batonai/';
   const from = owner.slice(prefix.length).split('/')[0];
   const to = imported.slice(prefix.length).split('/')[0];
-  if ((from === 'daemon' && to === 'server') || (from === 'server' && to === 'daemon') || (from === 'shared' && to !== 'shared')) return false;
+  if (
+    (from === 'daemon' && to === 'server') ||
+    (from === 'server' && to === 'daemon') ||
+    (from === 'shared' && to !== 'shared')
+  )
+    return false;
   if (!/\/[^/]*impl(?:\/|$)/.test(imported)) return true;
   const implementation = imported.match(/^(.*\/[^/]*impl)(?:\/|$)/)[1];
   return (
@@ -67,14 +72,25 @@ for (const file of [...walk('apps'), ...walk('packages')]) {
         reject(file, `private package import: ${name}`);
       if (!name.startsWith('.')) break;
       const path = resolve(dirname(file), name);
-      const target = [path, `${path}.ts`, `${path}.tsx`, `${path}/index.ts`].find(
+      const typedPath = path.replace(/\.(?:js|jsx)$/, '.ts');
+      const target = [typedPath, path, `${path}.ts`, `${path}.tsx`, `${path}/index.ts`].find(
         (p) => existsSync(p) && /\.tsx?$/.test(p),
       );
       if (!target) break;
       const contract = target.replace(/\.tsx?$/, '.interface.ts');
-      const ownModule = dirname(resolve(file)) === dirname(target);
+      const sameDirectory = dirname(resolve(file)) === dirname(target);
+      const ownModule =
+        sameDirectory &&
+        (!dirname(file).endsWith('/services') ||
+          basename(file).replace(/\.test\.tsx?$/, '.ts') === basename(target));
+      const contractExport =
+        tokens[i].kind === SyntaxKind.ExportKeyword && file.endsWith('/index.ts');
       const composition = /\/(register|services)\.ts$/.test(resolve(file));
-      if (existsSync(contract) && !ownModule && !composition)
+      if (
+        existsSync(contract) &&
+        (!ownModule || contractExport || file.endsWith('.interface.ts')) &&
+        !composition
+      )
         reject(file, `cross-module implementation import: ${name}`);
       break;
     }
