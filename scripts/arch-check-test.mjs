@@ -18,13 +18,19 @@ for (const plugin of config.plugins) {
 }
 config.linter.rules = { preset: 'none' };
 for (const override of config.overrides) {
-  const { noRestrictedImports, useFilenamingConvention } = override.linter.rules.style ?? {};
-  override.linter.rules = { style: { noRestrictedImports, useFilenamingConvention } };
+  const { noRestrictedImports, noRestrictedGlobals, useFilenamingConvention } =
+    override.linter.rules.style ?? {};
+  override.linter.rules = {
+    style: { noRestrictedImports, noRestrictedGlobals, useFilenamingConvention },
+  };
 }
 writeFileSync(configPath, JSON.stringify(config));
 const biome = resolve('node_modules/.bin/biome');
 const badCaseCounts = {
   'LINT-01': 8,
+  'TS-CMP-01': 2,
+  'TS-LAYER-02': 3,
+  'TS-DI-01': 2,
   'TS-DIR-01': 3,
   'TS-MDL-01': 3,
   'TS-MDL-03': 2,

@@ -1,0 +1,25 @@
+{
+  "name": "@batonai/data-service",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./register": "./src/register.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@batonai/bedrock": "workspace:*",
+    "@batonai/infra": "workspace:*",
+    "@batonai/proto": "workspace:*"
+  },
+  "devDependencies": {
+    "@batonai/tsconfig": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@bufbuild/protobuf": "catalog:"
+  }
+}

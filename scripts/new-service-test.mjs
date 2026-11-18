@@ -35,28 +35,38 @@ try {
   run('pnpm', ['install', '--offline', '--frozen-lockfile', '--ignore-scripts']);
 
   const flags = [
-    'core',
-    'sample-status',
+    'feature:sample-status',
+    'sample-session',
     '--model',
     '--manager',
     'sample-connection,sample-subscription',
   ];
-  const directory = 'packages/core/src/sample-status';
-  const registration = join(cwd, 'packages/core/src/register.ts');
+  const feature = 'packages/features/sample-status';
+  const directory = `${feature}/src/sample-session`;
+  const dryFeature = run('pnpm', ['new:feature', 'sample-status', '--dry-run']);
+  assert.match(dryFeature, /sample-status-panel\.module\.css/);
+  assert.ok(!existsSync(join(cwd, feature)));
+  run('pnpm', ['new:feature', 'sample-status']);
+  const registration = join(cwd, feature, 'src/register.ts');
   const before = readFileSync(registration, 'utf8');
   const dryRun = run('pnpm', ['new:service', ...flags, '--dry-run']);
-  assert.match(dryRun, /sample-status-model\.ts/);
+  assert.match(dryRun, /sample-session-model\.ts/);
   assert.ok(!existsSync(join(cwd, directory)));
   assert.equal(readFileSync(registration, 'utf8'), before);
   run('pnpm', ['new:service', ...flags]);
   run('pnpm', ['new:service', 'main', 'sample-clock', '--manager', 'sample-tick']);
   run('pnpm', ['new:service', 'renderer', 'sample-view', '--model']);
+  run('pnpm', ['new:service', 'infra', 'sample-transport']);
+  run('pnpm', ['new:service', 'data-service', 'sample-report', '--manager', 'sample-source']);
   const duplicate = spawnSync('pnpm', ['new:service', ...flags], { cwd, encoding: 'utf8' });
   assert.notEqual(duplicate.status, 0);
   assert.match(duplicate.stderr, /Module already exists/);
 
   const contracts = [
-    `${directory}/sample-status.interface.ts`,
+    `${directory}/sample-session.interface.ts`,
+    `${feature}/src/sample-status/sample-status.interface.ts`,
+    'packages/infra/src/sample-transport/sample-transport.interface.ts',
+    'packages/data-service/src/sample-report-data/sample-report-data.interface.ts',
     'apps/desktop/src/main/services/sample-clock/sample-clock.interface.ts',
     'apps/desktop/src/renderer/sample-view/sample-view.interface.ts',
   ];
@@ -76,8 +86,14 @@ try {
   run('make', ['gen-index']);
   run('pnpm', ['lint']);
   run('pnpm', ['typecheck']);
-  run('pnpm', ['test', '--filter=@batonai/core', '--filter=@batonai/desktop']);
-  const violation = 'packages/core/src/sample-status/impl/strict-mode.test.ts';
+  run('pnpm', [
+    'test',
+    '--filter=@batonai/feature-sample-status',
+    '--filter=@batonai/infra',
+    '--filter=@batonai/data-service',
+    '--filter=@batonai/desktop',
+  ]);
+  const violation = `${feature}/src/sample-status/impl/strict-mode.test.ts`;
   writeFileSync(
     join(cwd, violation),
     `import { it } from 'vitest';
@@ -91,7 +107,7 @@ it('reports actions outside the owner', () => {
   );
   const strict = spawnSync(
     'pnpm',
-    ['--filter=@batonai/core', 'exec', 'vitest', 'run', 'strict-mode.test.ts'],
+    ['--filter=@batonai/feature-sample-status', 'exec', 'vitest', 'run', 'strict-mode.test.ts'],
     {
       cwd,
       encoding: 'utf8',
@@ -99,7 +115,9 @@ it('reports actions outside the owner', () => {
   );
   assert.notEqual(strict.status, 0);
   assert.match(strict.stdout + strict.stderr, /MobX strict-mode warnings/);
-  console.log('Scaffold output passes lint, typecheck and tests in core, main and renderer.');
+  console.log(
+    'Scaffold output passes lint, typecheck and tests across frontend layers, main and renderer.',
+  );
 } catch (error) {
   if (error.stdout) {
     console.error(error.stdout);

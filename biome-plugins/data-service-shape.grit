@@ -1,0 +1,8 @@
+language js(typescript)
+
+JsPropertyClassMember(name=$name, modifiers=$modifiers) as $property where {
+  $modifiers <: not r"(?s).*\b(?:declare|static)\b.*",
+  $property <: within JsClassDeclaration(id=$class),
+  $class <: r"^\w+DataService$",
+  register_diagnostic(span=$name, message="[TS-DS-01] Keep DataService stateless. Only injected constructor properties may be instance fields.")
+}

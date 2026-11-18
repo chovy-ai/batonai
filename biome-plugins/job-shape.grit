@@ -1,0 +1,10 @@
+language js(typescript)
+
+JsClassDeclaration(id=$name, extends_clause=$base, members=$members) where {
+  or {
+    $name <: not r"^\w+Job$",
+    $base <: not r"^extends\s+LifecycleJob$",
+    $members <: not r"(?s)^\s*static\s+readonly\s+deps\b.*"
+  },
+  register_diagnostic(span=$name, message="[TS-JOB-01] Extend LifecycleJob, name the class XxxJob and put static readonly deps first.")
+}

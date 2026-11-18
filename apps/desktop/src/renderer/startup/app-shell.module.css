@@ -1,0 +1,10 @@
+.shell {
+  max-width: 720px;
+  margin: 10vh auto;
+  padding: 32px;
+}
+
+.title {
+  font-size: 2rem;
+  line-height: 1.4;
+}

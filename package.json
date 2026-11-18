@@ -23,7 +23,8 @@
     "dev:attach": "node scripts/dev-daemon.mjs attach",
     "prepare": "lefthook install",
     "new:service": "node scripts/new-service.mjs",
-    "test:scaffold": "node scripts/new-service-test.mjs"
+    "test:scaffold": "node scripts/new-service-test.mjs",
+    "new:feature": "node scripts/new-feature.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

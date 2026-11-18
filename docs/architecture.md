@@ -16,9 +16,8 @@
 - **渲染进程与 daemon 的通信**使用 HTTPS（长期证书和指纹锁定）、Connect 和 WebSocket，见第 4、5 节。
 - **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见第 10 节阶段 8。
 - **第三方检查规则已启用**（7.9）。Go 跨包返回错误使用 `%w` 包装，测试默认并行。TS 使用 Biome，`LINT-01` 约束抑制范围和理由。阶段 9 记录了验证结果。
-- **前端分层已于 2026-11-18 确定**（7.10）：`packages/core` 拆成 infra（与业务无关的基建，不用 MobX）、data-service（一个包，和外部交换业务数据的唯一出入口，无状态）、features（每个业务模块一个包，含业务逻辑、MobX model 和视图，对外只暴露一个服务）。总原则是 UI 与逻辑分离、逻辑先行；渲染进程按阶段启动，启动工作写成 job（7.11）。**代码还没有迁移**，迁移步骤见第 10 节阶段 10。
-- **前端分层已于 2026-11-18 确定**（7.10）：`packages/core` 拆成 infra（与业务无关的基建，不用 MobX）、data-service（一个包，和外部交换业务数据的唯一出入口，无状态）、features（每个业务模块一个包，含业务逻辑、MobX model 和视图，对外只暴露一个服务）。**代码还没有迁移**，迁移步骤见第 10 节阶段 10。
-- **React 组件规范已于 2026-11-18 确定**（7.12）：组件里只有界面交互状态，业务状态和逻辑在服务；业务组件就近 `useService`、不定义 React context；ui 组件用 `memo`，可以自定义 context；props 用 `usePersistCallback`、`useMemo` 保持稳定；`useEffect` 只做界面相关的事；`.tsx` 不超过 200 行；样式用 CSS Modules。`usePersistCallback` 已实现，其余落地步骤见第 10 节阶段 11。
+- **前端分层与渲染进程启动已实施**（7.10、7.11）。`infra` 提供连接和启动机制，`data-service` 交换外部业务数据，`features` 组织状态和视图。桌面端使用现有 daemon 状态页验证分层和无界面启动。
+- **React 组件规范已实施**（7.12）。组件规则由 Biome 和架构检查执行，脚手架生成 `observer` 视图和同名 CSS Module。
 
 ## 1. 技术选型
 
@@ -699,13 +698,12 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 
 ### 7.7 渲染层状态管理：MobX（2026-11-18 确认）
 
-- 范围：**只用于 `packages/core` 和渲染进程**。主进程、preload、bedrock 不引入 MobX，主进程的状态通知继续用 `Emitter`。
-- 2026-11-18 修订（7.10）：范围改为 **`packages/features/*` 和渲染进程**。infra、data-service、ui 都不引入 MobX。下面提到的 `packages/core` 都改读为 features；`IDaemonInfoService` 拆成 data-service 的 `IDaemonInfoDataService`（只取数据）和 `@batonai/feature-daemon-status` 的 `IDaemonStatusService`（连接状态、信息和错误的 model，加上视图）。
+- 范围：**只用于 `packages/features/*` 和渲染进程**。主进程、preload、bedrock 不引入 MobX，主进程的状态通知继续用 `Emitter`。
 - 不用装饰器：用 `makeAutoObservable`，与 7.4 去掉 `experimentalDecorators` 的决定一致；贫血 model 不会被继承，正好满足 `makeAutoObservable` 的限制。
 - 渲染进程入口在创建服务之前调用 `configure({ enforceActions: 'always' })`：在 action 之外修改 observable 会发出警告。
 - React：组件用 `useService` 取服务，读 `service.model`；读 model 的组件用 `mobx-react-lite` 的 `observer` 包住。组件里不保存从 model 复制出来的状态。
-- 现有 `App` 组件里的 `info`、`error` 和加载逻辑移到新的 `IDaemonInfoService`（`packages/core`，带 `IDaemonInfoModel`）：它在连接成功和 resync 时刷新数据，组件只负责渲染。
-- 测试：`packages/core` 和桌面端 vitest 的 setup 文件同样设置 `enforceActions: 'always'`，并且**把 `[MobX]` 开头的警告变成测试失败**，用来发现在 action 之外修改 model 的代码。
+- `IDaemonStatusService` 在连接成功和 resync 时通过 `IDaemonInfoDataService` 刷新数据，视图读取连接状态、信息和错误。
+- 测试：feature 包和桌面端 Vitest 的 setup 文件同样设置 `enforceActions: 'always'`，并且**把 `[MobX]` 开头的警告变成测试失败**，用来发现在 action 之外修改 model 的代码。
 
 ### 7.8 约定的检查与 AI 引导（2026-11-18 确认）
 
@@ -714,19 +712,20 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 #### 引导
 
 1. **AGENTS.md 只写硬规则**，约 10 行，见 8.1；理由和示例都在本节和 7.6、7.7，AGENTS.md 只给链接。
-2. **标准示例模块**：改造后的 `packages/core/src/daemon-stream` 同时包含 service、model、manager，AGENTS.md 直接指向它，要求“照它写”。阶段 10 之后改为三个示例：infra 的 `packages/infra/src/daemon-stream`（service + manager）、data-service 的 `packages/data-service/src/daemon-info-data`（DataService + mapper）、feature 的 `packages/features/daemon-status`（service + model + views）。
+2. **标准示例模块**：infra 的 `packages/infra/src/daemon-stream`（service + manager）、data-service 的 `packages/data-service/src/daemon-info-data`（DataService + mapper）、feature 的 `packages/features/daemon-status`（service + model + views）。
 3. **脚手架 `pnpm new:service`**：
 
    ```
-   pnpm new:service <core|main|renderer> <模块名> [--model] [--manager a,b] [--dry-run]
+   pnpm new:service <infra|data-service|feature:包名|main|renderer> <模块名> [--model] [--manager a,b] [--dry-run]
+   pnpm new:feature <名字> [--dry-run]
    ```
 
-   - 生成契约、core 的 `index.ts`、`impl/` 下的 service 和测试骨架。`--manager` 可用于各层，`--model` 用于 core 和 renderer。
+   - 生成契约、实现和测试。`--model` 用于 feature 和 renderer，data-service 额外生成 mapper 和测试。
    - 在 `register.ts` / `services.ts` 的标记注释（`// new:service:register`、`// new:service:ids`）处插入注册语句和组装测试的服务列表，然后执行 `make gen-index` 和 Biome 格式化。
    - 契约的注释里写入占位符 `TODO(new:service)`，lint 要求必须替换成真实说明（输入输出、错误、并发、副作用）。
    - 模块名不是中划线或目录已存在时直接报错退出。
-   - `pnpm test:scaffold` 在临时目录生成 core、main、renderer 服务，填好契约说明后执行 lint、类型检查和测试。
-   - 阶段 10 修订：层次参数改为 `<infra|data-service|feature:<包名>|main|renderer>`，`--model` 只用于 feature 和 renderer，`data-service` 额外生成 `impl/<名字>-mapper.ts` 和测试；新增 `pnpm new:feature <名字>`，生成 feature 包（`package.json` 的三个入口、`tsconfig`、对外服务目录、`views/`、`register.ts`），并在 `pnpm-workspace.yaml` 已包含的 `packages/features/*` 下创建。
+   - `pnpm test:scaffold` 在临时目录生成 feature 和各层服务，填好契约说明后执行 lint、类型检查和测试。
+   - `new:feature` 创建 workspace 包、对外服务、注册入口和 CSS Modules 视图，更新桌面端的组装和依赖。
 4. **模块索引自动生成**：`gen-index` 改为在各 `impl/*-service.ts` 里查找 `implements IXxxService` 来确定实现路径，去掉现在给 preload 和 `services.ts` 写死的例外；`--check` 发现索引过期时 lint 失败。
 
 不加子目录 AGENTS.md，也不加只对某一个 AI 工具生效的 skill 或 hook。规则只维护一份，脚手架和 lint 对所有 AI 工具都有效。
@@ -774,7 +773,7 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 所有报错（GritQL 插件的 message 和架构脚本的输出）使用统一格式，直接写出改法：
 
 ```
-[TS-SVC-02] packages/core/src/daemon-stream/impl/daemon-stream-service.ts:12
+[TS-SVC-02] packages/infra/src/daemon-stream/impl/daemon-stream-service.ts:12
 DaemonStreamService 没有 implements IDaemonStreamService。
 修复：在类声明后加 implements <契约接口>。见 docs/architecture.md 7.6“服务”。
 ```
@@ -912,13 +911,13 @@ bedrock ─→ infra ─→ data-service ─→ features/* ─→ apps/*
                          ↑ proto          ↑ ui
 ```
 
-| 层           | 位置 / 包名                                                                 | 放什么                                                                                                                                              | 可以依赖                                                                           | 不允许                                                                                                                       |
-| ------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| infra        | `packages/infra`，`@batonai/infra`                                          | 与业务无关的基建：daemon 连接配置、Connect 通道、WebSocket 推送和续传；以后的 IndexedDB 连接、HTTP 客户端、日志、平台环境等                         | bedrock、Connect 和 protobuf 运行时、proto 中**连接层**的消息（换票据、stream 帧） | React、MobX、任何业务接口和业务名词                                                                                          |
-| data-service | `packages/data-service`，`@batonai/data-service`（**一个包**）              | 和外部数据源（daemon RPC 与推送、IndexedDB、HTTP 等）交换业务数据的**唯一出入口**；每个领域一个 `IXxxDataService`；proto 到领域类型的转换；领域类型 | bedrock、infra、proto                                                              | React、MobX、**任何状态**（缓存、请求去重也不做）                                                                            |
-| features     | `packages/features/<名字>`，`@batonai/feature-<名字>`（**每个模块一个包**） | 一个业务模块的业务逻辑、MobX model 和视图，领域内闭环，不绑定 Web 或桌面端                                                                          | bedrock、infra、data-service、ui、其他 feature 的**对外服务契约**、MobX、React     | proto、Connect、`fetch` / `WebSocket` / `indexedDB` / `localStorage` 等全局 API、Electron、apps、其他 feature 的视图、子容器 |
-| ui           | `packages/ui`，`@batonai/ui`                                                | 纯展示组件和设计系统，数据只通过 props 传入                                                                                                         | bedrock、React                                                                     | 服务、`useService`、MobX、infra、data-service、features                                                                      |
-| apps         | `apps/desktop`（以后 `apps/web`）                                           | 组装容器、路由和导航、页面布局、平台契约的实现                                                                                                      | 全部                                                                               | 业务逻辑                                                                                                                     |
+| 层           | 位置 / 包名                                                                 | 放什么                                                                                                                                              | 可以依赖                                                                           | 不允许                                                                                                               |
+| ------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| infra        | `packages/infra`，`@batonai/infra`                                          | 与业务无关的基建：daemon 连接配置、Connect 通道、WebSocket 推送和续传；以后的 IndexedDB 连接、HTTP 客户端、日志、平台环境等                         | bedrock、Connect 和 protobuf 运行时、proto 中**连接层**的消息（换票据、stream 帧） | React、MobX、任何业务接口和业务名词                                                                                  |
+| data-service | `packages/data-service`，`@batonai/data-service`（**一个包**）              | 和外部数据源（daemon RPC 与推送、IndexedDB、HTTP 等）交换业务数据的**唯一出入口**；每个领域一个 `IXxxDataService`；proto 到领域类型的转换；领域类型 | bedrock、infra、proto                                                              | React、MobX、**任何状态**（缓存、请求去重也不做）                                                                    |
+| features     | `packages/features/<名字>`，`@batonai/feature-<名字>`（**每个模块一个包**） | 一个业务模块的业务逻辑、MobX model 和视图，领域内闭环，不绑定 Web 或桌面端                                                                          | bedrock、infra、data-service、ui、其他 feature 的**对外服务契约**、MobX、React     | proto、Connect、`fetch` / `WebSocket` / `indexedDB` / `localStorage` 等全局 API、Electron、apps、其他 feature 的视图 |
+| ui           | `packages/ui`，`@batonai/ui`                                                | 纯展示组件和设计系统，数据只通过 props 传入                                                                                                         | bedrock、React                                                                     | 服务、`useService`、MobX、infra、data-service、features                                                              |
+| apps         | `apps/desktop`（以后 `apps/web`）                                           | 组装容器、路由和导航、页面布局、平台契约的实现                                                                                                      | 全部                                                                               | 业务逻辑                                                                                                             |
 
 **infra 和 data-service 的分界看是不是业务数据**，不看用了什么技术：infra 提供通用能力，不知道任何业务接口；data-service 是具体的业务数据。以后 infra 如果提供通用存储（如基于 IndexedDB 的键值存储），业务数据仍然必须通过 data-service 读写。这一条检查拦不住，写进 AGENTS.md，靠引导和评审保证。
 
@@ -1126,7 +1125,7 @@ export type LifecycleState =
 /** 按阶段创建并执行启动 job；失败时停止推进并记录在 state 里，不抛出。 */
 export interface ILifecycleService extends BrandedService {
   readonly state: LifecycleState;
-  readonly onDidChangeState: Event<LifecycleState>; // infra 不用 MobX，用“读值 + 事件”
+  readonly onDidChangeState: Event<[LifecycleState]>; // infra 不用 MobX，用“读值 + 事件”
   when(phase: LifecyclePhase): Promise<void>;
   registerJobs(jobs: readonly JobContribution[]): void; // 静态登记，只能在 boot() 之前调用
   addJob(job: LifecycleJob): IDisposable; // 运行中加入，补跑已经过去的阶段
@@ -1198,7 +1197,7 @@ export const conversationJobs = [[LifecyclePhase.Ready, ConversationJob]] as con
 ```ts
 // apps/desktop/src/renderer/src.tsx
 configure({ enforceActions: 'always' });
-const startup = new AppStartup(() => createRendererServices(window.desktopBridge));
+const startup = new AppStartup(() => createRendererServices(window.desktopBridge), rendererJobs, import.meta.env.DEV);
 startup.start();                                         // 创建容器 → registerJobs(rendererJobs) → boot()
 createRoot(element).render(<AppShell startup={startup} />);
 ```
@@ -1516,7 +1515,7 @@ packages/ui/src/
 - 排除：`packages/proto/src/`（生成的代码）、`out/`、`release/`。
 - 不需要开启参数装饰器相关的开关，因为 bedrock 已经改成 `static deps`。
 
-**测试**：每个包用自己的 `vitest run`，由 Turbo 统一调度。bedrock 的类型测试通过 `tsc --noEmit` 执行，包含在 `typecheck` 任务里。`packages/core` 和桌面端的 vitest 配置加 setup 文件：设置 MobX `enforceActions: 'always'`，并把 `[MobX]` 警告变成测试失败（见 7.7）。
+**测试**：每个包用自己的 `vitest run`，由 Turbo 统一调度。bedrock 的类型测试通过 `tsc --noEmit` 执行，包含在 `typecheck` 任务里。feature 包和桌面端的 Vitest 配置加 setup 文件：设置 MobX `enforceActions: 'always'`，并把 `[MobX]` 警告变成测试失败（见 7.7）。
 
 ### 9.6 桌面端的设计
 
@@ -1546,22 +1545,14 @@ packages/ui/src/
 - `IDesktopBridgeService` 提供 `getDaemonConfig(): Promise<DaemonConfig>` 和 `onNativeNavigation(listener): () => void`。后者只传递系统通知点击提供的内部目的地，渲染进程通过窗口内的 hash 处理导航。
 - 2026-11-18 修订：preload 只暴露普通函数对象 `DesktopBridgeApi`（`contextBridge` 会丢掉 class 的原型）；渲染进程的 `DesktopBridgeService` 包装它，见 7.6。
 
-**渲染进程的服务**（`packages/core` 与桌面渲染进程）
-
-| 服务                    | 职责                                                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `IDaemonClientService`  | Connect 客户端：带 token，按构建模式选择 JSON 或二进制                                                                   |
-| `IDaemonStreamService`  | WebSocket 客户端：换票据、连接、订阅、按序号续传、重连、心跳超时检测；连接状态放在 `model`，对外提供按主题订阅的事件接口 |
-| `IDaemonInfoService`    | 连接成功和 resync 时刷新 `GetInfo`，结果和错误放在 `model`（阶段 8 新增，替代 `App` 组件里的状态）                       |
-| `IDesktopBridgeService` | 契约在 `packages/core`，实现 `DesktopBridgeService` 在渲染进程，包装 preload 暴露的 `DesktopBridgeApi`                   |
-
-阶段 10 之后（7.10）：
+**渲染进程的服务**
 
 | 层           | 服务                                                       | 职责                                                                                                                                                       |
 | ------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | infra        | `IDaemonEndpointService`                                   | 取 daemon 的 `baseUrl`、`wsUrl`、`token`。契约在 infra，桌面端实现 `DaemonEndpointService`（依赖 `IDesktopBridgeService`）                                 |
 | infra        | `IDaemonTransportService`                                  | 通用的 Connect 通道：用 proto service 定义创建客户端，带 token，按构建模式选择 JSON 或二进制；换 WebSocket 票据。不含业务方法（原 `IDaemonClientService`） |
-| infra        | `IDaemonStreamService`                                     | WebSocket 推送，职责同上；连接状态改为 `status` + `onDidChangeStatus`                                                                                      |
+| infra        | `IDaemonStreamService`                                     | WebSocket 换票、订阅、续传、心跳和重连，通过 `status` 与 `onDidChangeStatus` 提供连接状态                                                                  |
+| infra        | `ILifecycleService`                                        | 推进启动阶段，等待 job、记录错误和耗时                                                                                                                     |
 | data-service | `IDaemonInfoDataService`                                   | 调用 `GetInfo`，转换成领域类型 `DaemonInfo`（原 `IDaemonClientService.getInfo`）                                                                           |
 | feature      | `IDaemonStatusService`（`@batonai/feature-daemon-status`） | 连接状态、daemon 信息和错误放在 `model`；连接成功和 resync 时刷新（原 `IDaemonInfoService`）；视图 `DaemonStatusPanel`                                     |
 | apps/desktop | `IDesktopBridgeService`                                    | 契约从 `packages/core` 移到 `apps/desktop/src/renderer/desktop-bridge/`，实现不变；通知点击后的跳转由 app 处理                                             |
@@ -1828,9 +1819,9 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 故意写以下违规，各自被 lint 拒绝，报错里有检查器或规则名：契约接口返回的错误没有包装、测试没有调用 `t.Parallel()`、`internal/` 里调用 `context.Background()`、没写原因的 `//nolint`、Promise 没有 `await`、`biome-ignore-all`。
 - 新增的每条抑制都写了具体规则和原因；实施记录里列出抑制的数量和位置。
 
-### 阶段 10：前端分层改造（2026-11-18 新增）
+### 阶段 10：前端分层改造（已实施）
 
-本阶段把 `packages/core` 按 7.10 拆成 infra、data-service、features，行为不变。阶段 9 已经实施，迁移后的代码同样要通过它的检查。规则和对应代码在同一个 `codex/` 分支里一起更新，保证每一步 lint 都通过。
+按 7.10 将 `packages/core` 拆成 infra、data-service 和 features。阶段 9 的检查继续生效，daemon 状态页用于验证开发版和生产版的连接行为。
 
 **步骤**
 
@@ -1873,11 +1864,11 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 开发模式下窗口显示连接中、已连接（版本、进程号、启动时间）、断开后自动重连，行为与改造前一致；让一个 `Ready` 阶段的 job 故意失败，显示错误页，点重试后容器重建并重新启动；`pnpm --filter @batonai/desktop build` 通过。
 - `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
 
-### 阶段 11：React 组件规范（2026-11-18 新增）
+### 阶段 11：React 组件规范（已实施）
 
 本阶段按 7.12 落地组件规范。规则和对应代码在同一个 `codex/` 分支里一起更新，保证每一步 lint 都通过。
 
-**和阶段 10 并行**：两者都从合入 7.10、7.11 之后的 main 开始。11.1–11.4 不依赖阶段 10，可以同时进行：检查规则的正反样例自带目录结构，不需要真实的 features 代码。11.5、11.6 要等阶段 10 合入后再做，因为它们处理的 `DaemonStatusPanel`（10.5）、`AppShell`（10.6）和 `new:feature` 脚手架（10.8）都由阶段 10 产生。组件里启动逻辑的搬迁（`stream.start()`、通知跳转）已由 10.6 改成 job，本阶段不再处理。两边都会改 `packages/ui`、`biome.json`、`scripts/arch/` 和 `pnpm-lock.yaml`，后合入的一方负责解决冲突；`pnpm-lock.yaml` 冲突时重新运行 `pnpm install` 生成。
+**实施顺序**：两者都从合入 7.10、7.11 之后的 main 开始。11.1–11.4 不依赖阶段 10，可以同时进行：检查规则的正反样例自带目录结构，不需要真实的 features 代码。11.5、11.6 要等阶段 10 合入后再做，因为它们处理的 `DaemonStatusPanel`（10.5）、`AppShell`（10.6）和 `new:feature` 脚手架（10.8）都由阶段 10 产生。组件里启动逻辑的搬迁（`stream.start()`、通知跳转）已由 10.6 改成 job，本阶段不再处理。两边都会改 `packages/ui`、`biome.json`、`scripts/arch/` 和 `pnpm-lock.yaml`，后合入的一方负责解决冲突；`pnpm-lock.yaml` 冲突时重新运行 `pnpm install` 生成。
 
 **步骤**
 
@@ -1938,6 +1929,8 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 阶段 8 的校验结果见阶段 8 验证表。
 
 阶段 7 实际应用验证也已通过。使用 `pnpm dev:daemon` 和 `pnpm dev:attach` 收到渲染 WebSocket 心跳。重启 daemon 时证书复用，同一个窗口从断开状态自动连接到新 PID，退出 Electron 后独立 daemon 仍在运行。macOS arm64 打包版使用包内 daemon，忽略 attach 环境变量，渲染页 `app://batonai` 的 Connect 请求走 `h2`。受管模式关闭窗口后 daemon 继续运行，应用激活时窗口恢复，明确退出后 daemon 在 5 秒内停止。
+
+阶段 10–11 在 macOS arm64 运行 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`、`pnpm test:scaffold`、`make check` 和 `pnpm build`。测试覆盖启动 job 并行、动态 job 补跑及移除、失败归因、重试重建容器，以及 feature 无界面启动。实际 Electron 生产页面通过 HTTP/2 显示 daemon 信息，CSS Modules 样式生效。开发版连接独立 daemon 后，重启 daemon 可看到断开状态和重连后的新 PID。
 
 ## 13. 待讨论
 

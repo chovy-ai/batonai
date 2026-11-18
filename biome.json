@@ -67,6 +67,20 @@
         "noExplicitAny": "error",
         "noImportCycles": "error",
         "noTsIgnore": "error"
+      },
+      "correctness": {
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": {
+            "hooks": [
+              {
+                "name": "usePersistCallback",
+                "stableResult": true
+              }
+            ]
+          }
+        },
+        "useHookAtTopLevel": "error"
       }
     }
   },
@@ -82,7 +96,9 @@
       "path": "./biome-plugins/service-usage.grit",
       "includes": [
         "**/apps/**",
-        "**/packages/core/**",
+        "**/packages/infra/**",
+        "**/packages/data-service/**",
+        "**/packages/features/**",
         "**/packages/ui/**",
         "!**/*.test.ts",
         "!**/*.test.tsx"
@@ -102,7 +118,14 @@
     },
     {
       "path": "./biome-plugins/model-location.grit",
-      "includes": ["**/apps/**", "**/packages/core/**", "**/packages/ui/**", "!**/impl/**"]
+      "includes": [
+        "**/apps/**",
+        "**/packages/infra/**",
+        "**/packages/data-service/**",
+        "**/packages/features/**",
+        "**/packages/ui/**",
+        "!**/impl/**"
+      ]
     },
     {
       "path": "./biome-plugins/service-shape.grit",
@@ -111,6 +134,50 @@
     {
       "path": "./biome-plugins/manager-shape.grit",
       "includes": ["**/impl/*-manager.ts", "!**/packages/bedrock/**"]
+    },
+    {
+      "path": "./biome-plugins/job-shape.grit",
+      "includes": ["**/impl/*-job.ts"]
+    },
+    {
+      "path": "./biome-plugins/data-service-shape.grit",
+      "includes": ["**/packages/data-service/src/**/impl/*-data-service.ts"]
+    },
+    {
+      "path": "./biome-plugins/business-observer.grit",
+      "includes": [
+        "**/packages/features/*/src/views/**/*.tsx",
+        "**/apps/*/src/renderer/**/*.tsx",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/stable-props.grit",
+      "includes": [
+        "**/apps/**/*.tsx",
+        "**/packages/features/**/*.tsx",
+        "**/packages/ui/**/*.tsx",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/component-context.grit",
+      "includes": [
+        "**/apps/**/*.ts",
+        "**/apps/**/*.tsx",
+        "**/packages/features/**/*.ts",
+        "**/packages/features/**/*.tsx",
+        "**/packages/infra/**/*.ts",
+        "**/packages/infra/**/*.tsx",
+        "**/packages/data-service/**/*.ts",
+        "**/packages/data-service/**/*.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/ui-memo.grit",
+      "includes": ["**/packages/ui/src/**/*.tsx", "!**/*.test.tsx"]
     }
   ],
   "overrides": [
@@ -118,8 +185,13 @@
       "includes": [
         "**/apps/**/*.ts",
         "**/apps/**/*.tsx",
-        "**/packages/core/**/*.ts",
+        "**/packages/infra/**/*.ts",
+        "**/packages/data-service/**/*.ts",
+        "**/packages/features/**/*.ts",
         "**/packages/ui/**/*.ts",
+        "**/packages/infra/**/*.tsx",
+        "**/packages/data-service/**/*.tsx",
+        "**/packages/features/**/*.tsx",
         "**/packages/ui/**/*.tsx",
         "!**/env.d.ts",
         "!**/*.config.ts"
@@ -139,10 +211,16 @@
     },
     {
       "includes": [
-        "**/apps/**",
-        "**/packages/**",
-        "!**/apps/desktop/src/renderer/**/*.tsx",
-        "!**/packages/ui/**/*.tsx"
+        "**/apps/**/*.ts",
+        "**/apps/**/*.tsx",
+        "**/packages/infra/**/*.ts",
+        "**/packages/infra/**/*.tsx",
+        "**/packages/data-service/**/*.ts",
+        "**/packages/data-service/**/*.tsx",
+        "**/packages/features/**/*.ts",
+        "**/packages/features/**/*.tsx",
+        "**/packages/ui/**/*.ts",
+        "**/packages/ui/**/*.tsx"
       ],
       "linter": {
         "rules": {
@@ -151,8 +229,12 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "mobx-react-lite": "[TS-MOBX-01] Keep MobX in core implementations and renderer code."
-                }
+                  "react": {
+                    "importNames": ["useCallback"],
+                    "message": "[TS-CMP-07] Use usePersistCallback for callbacks."
+                  }
+                },
+                "patterns": []
               }
             }
           }
@@ -164,9 +246,7 @@
         "**/apps/desktop/src/main/**",
         "**/apps/desktop/src/preload/**",
         "**/packages/bedrock/**",
-        "**/packages/proto/**",
-        "**/*.interface.ts",
-        "**/packages/ui/**/*.ts"
+        "**/packages/proto/**"
       ],
       "linter": {
         "rules": {
@@ -175,8 +255,140 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "mobx": "[TS-MOBX-01] Keep MobX in core implementations and renderer code.",
-                  "mobx-react-lite": "[TS-MOBX-01] Keep MobX in core implementations and renderer code."
+                  "mobx": "[TS-MOBX-01] Keep MobX in feature implementations and renderer code.",
+                  "mobx-react-lite": "[TS-MOBX-01] Keep MobX in feature implementations and renderer code.",
+                  "react": {
+                    "importNames": ["useCallback"],
+                    "message": "[TS-CMP-07] Use usePersistCallback for callbacks."
+                  }
+                },
+                "patterns": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/apps/*/src/renderer/**", "**/packages/features/**", "**/packages/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": {
+                    "importNames": ["useCallback"],
+                    "message": "[TS-CMP-07] Use usePersistCallback for callbacks."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["@connectrpc/**"],
+                    "message": "[TS-LAYER-02] Use Connect through infra."
+                  },
+                  {
+                    "group": ["@batonai/proto", "@batonai/proto/**"],
+                    "message": "[TS-LAYER-02] Access protocol messages through the data-service layer."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/packages/features/**/*.ts", "**/apps/*/src/renderer/**/*.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": {
+                    "importNames": ["useCallback"],
+                    "message": "[TS-CMP-07] Use usePersistCallback for callbacks."
+                  },
+                  "mobx-react-lite": "[TS-MOBX-01] Use the React observer in presentation components."
+                },
+                "patterns": [
+                  {
+                    "group": ["@connectrpc/**"],
+                    "message": "[TS-LAYER-02] Use Connect through infra."
+                  },
+                  {
+                    "group": ["@batonai/proto", "@batonai/proto/**"],
+                    "message": "[TS-LAYER-02] Access protocol messages through the data-service layer."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/packages/features/**/*.interface.ts",
+        "**/apps/*/src/renderer/**/*.interface.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx": "[TS-MOBX-01] Keep MobX in feature implementations and renderer code.",
+                  "mobx-react-lite": "[TS-MOBX-01] Keep MobX in feature implementations and renderer code.",
+                  "react": {
+                    "importNames": ["useCallback"],
+                    "message": "[TS-CMP-07] Use usePersistCallback for callbacks."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["@connectrpc/**"],
+                    "message": "[TS-LAYER-02] Use Connect through infra."
+                  },
+                  {
+                    "group": ["@batonai/proto", "@batonai/proto/**"],
+                    "message": "[TS-LAYER-02] Access protocol messages through the data-service layer."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/packages/features/*/src/**/*.ts",
+        "**/packages/features/*/src/**/*.tsx",
+        "**/packages/ui/src/**/*.ts",
+        "**/packages/ui/src/**/*.tsx",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/test-support/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "[TS-LAYER-03] Use a DataService for external data exchange.",
+                  "XMLHttpRequest": "[TS-LAYER-03] Use a DataService for external data exchange.",
+                  "WebSocket": "[TS-LAYER-03] Use a DataService for external data exchange.",
+                  "EventSource": "[TS-LAYER-03] Use a DataService for external data exchange.",
+                  "indexedDB": "[TS-LAYER-03] Use a DataService for external data exchange.",
+                  "localStorage": "[TS-LAYER-03] Use a DataService for external data exchange.",
+                  "sessionStorage": "[TS-LAYER-03] Use a DataService for external data exchange."
                 }
               }
             }
@@ -185,7 +397,7 @@
       }
     },
     {
-      "includes": ["**/packages/ui/**/*.tsx"],
+      "includes": ["**/packages/infra/**", "**/packages/data-service/**"],
       "linter": {
         "rules": {
           "style": {
@@ -193,8 +405,77 @@
               "level": "error",
               "options": {
                 "paths": {
-                  "mobx": "[TS-MOBX-01] Keep MobX state in core implementations and renderer code."
-                }
+                  "mobx": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "mobx-react-lite": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "react": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "react-dom": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "react/jsx-runtime": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "react/jsx-dev-runtime": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "@batonai/bedrock/di/react": "[TS-LAYER-04] Keep React and MobX in the presentation layers."
+                },
+                "patterns": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/packages/data-service/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "mobx-react-lite": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "react": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "react-dom": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "react/jsx-runtime": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "react/jsx-dev-runtime": "[TS-LAYER-04] Keep React and MobX in the presentation layers.",
+                  "@batonai/bedrock/di/react": "[TS-LAYER-04] Keep React and MobX in the presentation layers."
+                },
+                "patterns": [
+                  {
+                    "group": ["@connectrpc/**"],
+                    "message": "[TS-LAYER-02] Use Connect through infra."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/packages/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "mobx": "[TS-MOBX-01] [TS-LAYER-04] Keep MobX out of shared UI.",
+                  "mobx-react-lite": "[TS-MOBX-01] [TS-LAYER-04] Keep MobX out of shared UI.",
+                  "@batonai/bedrock/di/react": "[TS-CMP-04] Share UI through props and UI context.",
+                  "react": {
+                    "importNames": ["useCallback"],
+                    "message": "[TS-CMP-07] Use usePersistCallback for callbacks."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["@connectrpc/**"],
+                    "message": "[TS-LAYER-02] Use Connect through infra."
+                  },
+                  {
+                    "group": ["@batonai/proto", "@batonai/proto/**"],
+                    "message": "[TS-LAYER-02] Access protocol messages through the data-service layer."
+                  }
+                ]
               }
             }
           }
@@ -237,7 +518,9 @@
         "packages/*/src/**/index.ts",
         "packages/*/src/register.ts",
         "packages/bedrock/src/**/index.*.ts",
-        "packages/bedrock/src/di/context.web.tsx"
+        "packages/bedrock/src/di/context.web.tsx",
+        "packages/features/*/src/**/index.ts",
+        "packages/features/*/src/register.ts"
       ],
       "linter": {
         "rules": {

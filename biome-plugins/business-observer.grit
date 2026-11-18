@@ -1,0 +1,15 @@
+language js(typescript)
+
+or {
+  JsFunctionDeclaration(id=$name, body=$body),
+  JsFunctionExpression(id=$name, body=$body),
+  JsVariableDeclarator(id=$name, initializer=JsInitializerClause(expression=JsArrowFunctionExpression(body=$body)))
+} as $component where {
+  $name <: r"^[A-Z]\w*$",
+  $body <: contains or {
+    `useService($args)`,
+    `$service.model`
+  },
+  $component <: not within `observer($component)`,
+  register_diagnostic(span=$name, message="[TS-CMP-01] Wrap components that read services or models in observer.")
+}

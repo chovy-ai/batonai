@@ -1,7 +1,7 @@
 import { IInstantiationService } from '@batonai/bedrock/di';
 import { Disposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
-import type { DaemonConfig } from '@batonai/core';
+import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import type { DaemonCertificate } from '../../certificate/certificate.interface';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
 import type { IDaemonProcessService } from '../daemon-process.interface';

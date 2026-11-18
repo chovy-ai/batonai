@@ -1,5 +1,5 @@
 import { Disposable } from '@batonai/bedrock/dispose';
-import type { DesktopBridgeApi, IDesktopBridgeService } from '@batonai/core';
+import type { DesktopBridgeApi, IDesktopBridgeService } from '../desktop-bridge.interface';
 
 export class DesktopBridgeService extends Disposable implements IDesktopBridgeService {
   static readonly deps = [] as const;

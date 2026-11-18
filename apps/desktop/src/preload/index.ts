@@ -1,5 +1,5 @@
-import type { DesktopBridgeApi } from '@batonai/core';
 import { contextBridge, ipcRenderer } from 'electron';
+import type { DesktopBridgeApi } from '../renderer/desktop-bridge/desktop-bridge.interface';
 
 let navigationListener: ((destination: string) => void) | undefined;
 let pendingDestination: string | undefined;

@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@batonai/bedrock": "workspace:*",
-    "@batonai/core": "workspace:*",
     "@batonai/proto": "workspace:*",
     "@batonai/ui": "workspace:*",
     "@bufbuild/protobuf": "catalog:",
@@ -24,7 +23,10 @@
     "react-dom": "catalog:",
     "ws": "^8.23.0",
     "mobx": "6.16.1",
-    "mobx-react-lite": "4.1.1"
+    "mobx-react-lite": "4.1.1",
+    "@batonai/infra": "workspace:*",
+    "@batonai/data-service": "workspace:*",
+    "@batonai/feature-daemon-status": "workspace:*"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",
@@ -38,6 +40,7 @@
     "electron-vite": "6.0.0",
     "typescript": "catalog:",
     "vite": "8.3.8",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "happy-dom": "21.0.4"
   }
 }
