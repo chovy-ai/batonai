@@ -1,0 +1,7 @@
+{
+  "extends": "@batonai/tsconfig/react.json",
+  "compilerOptions": {
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["src", "type-tests"]
+}

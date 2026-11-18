@@ -1,0 +1,70 @@
+{
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Tutti Lab",
+  "type": "module",
+  "peerDependencies": {
+    "axios": ">=1.5.0",
+    "lodash-es": "^4",
+    "react": ">=18.2.0"
+  },
+  "peerDependenciesMeta": {
+    "axios": {
+      "optional": true
+    },
+    "lodash-es": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "name": "@batonai/bedrock",
+  "private": true,
+  "exports": {
+    "./array": "./src/array/index.ts",
+    "./assert": "./src/assert/index.ts",
+    "./async": "./src/async/index.ts",
+    "./cache": "./src/cache/index.ts",
+    "./context": "./src/context/index.ts",
+    "./di": "./src/di/index.common.ts",
+    "./dispose": "./src/dispose/index.ts",
+    "./error": "./src/error/index.ts",
+    "./event": "./src/event/index.ts",
+    "./hash": "./src/hash/index.ts",
+    "./json": "./src/json/index.ts",
+    "./lock": "./src/lock/index.ts",
+    "./scheduler": "./src/scheduler/index.ts",
+    "./structure": "./src/structure/index.ts",
+    "./uuid": "./src/uuid/index.ts",
+    "./function": "./src/function/index.ts",
+    "./launch": "./src/launch/index.ts",
+    "./objects": "./src/objects/index.ts",
+    "./math": "./src/math/index.ts",
+    "./promise": "./src/promise/index.ts",
+    "./sprintf": "./src/sprintf/index.ts",
+    "./type": "./src/type/index.ts",
+    "./undo-redo-stack": "./src/undo-redo-stack/index.ts",
+    "./network": "./src/network/index.ts",
+    "./worker": "./src/worker/index.ts",
+    "./platform": "./src/platform/index.ts",
+    "./lodash-es": "./src/lodash-es/index.ts",
+    "./di/react": "./src/di/context.web.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@batonai/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/lodash-es": "^4.17.12",
+    "axios": "1.13.6",
+    "lodash-es": "^4.17.21",
+    "react": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
