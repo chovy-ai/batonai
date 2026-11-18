@@ -12,9 +12,9 @@ const uiPackageStyleSource = /^packages\/ui\/(?:src|stories|\.storybook)\//;
 const colorProperty =
   /^(?:color|background(?:-color|Color)?|(?:border|outline|accent|caret|text-decoration)(?:-color|Color)|fill|stroke)$/i;
 const colorLiteral =
-  /\x23(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})(?![\w-])|\b(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|color-mix)\(/i;
+  /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})(?![\w-])|\b(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|color-mix)\(/i;
 const defaultColorUtility =
-  /(?:^|[\s:])(?:bg|text|border|divide|outline|ring|ring-offset|fill|stroke|accent|caret|decoration|from|via|to|shadow)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+)(?=$|[\s/\x22\x27!])/;
+  /(?:^|[\s:])(?:bg|text|border|divide|outline|ring|ring-offset|fill|stroke|accent|caret|decoration|from|via|to|shadow)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+)(?=$|[\s/"'!])/;
 const namedColorException = /^(?:currentcolor|transparent|none|inherit|initial|unset|revert)$/i;
 const radiusProperty = /^(?:border(?:-[a-z]+)*-radius|border(?:[A-Z][a-z]+)*Radius)$/;
 const radiusTierValue = /^(?:0|var\(--baton-radius-[\w-]+\))$/;
@@ -145,9 +145,7 @@ function checkStylesheet(context, file) {
   const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, (comment) =>
     comment.replace(/[^\n]/g, ' '),
   );
-  for (const match of css.matchAll(
-    /@import\s+(?:url\(\s*)?(?:[\x22\x27]([^\x22\x27]+)[\x22\x27]|([^\s);]+))/gi,
-  )) {
+  for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^\s);]+))/gi)) {
     checkImport(context, file, sourceLine(css, match.index), match[1] ?? match[2]);
   }
   const { application, styled } = styleScope(file);
