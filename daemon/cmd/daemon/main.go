@@ -14,6 +14,7 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver"
@@ -34,38 +35,120 @@ func newApplication(lifecycle *bootstrap.Application, server httpserver.Server, 
 func main() { os.Exit(run()) }
 
 func run() int {
-	cfg, err := config.Parse(os.Args[1:], os.Getenv("BATONAI_DAEMON_TOKEN"))
+	flags, err := config.ParseFlags(os.Args[1:])
+	token := os.Getenv("BATONAI_DAEMON_TOKEN")
 	if err != nil {
-		return writeFatal(handshake.ConfigInvalid, err)
+		return startupFatal(handshake.ConfigInvalid, err)
 	}
-	if cfg.ShowVersion {
+	if flags.Version {
 		fmt.Println(buildinfo.Version)
 		return 0
 	}
-	app, cleanup, err := initApp(cfg)
+	if token == "" {
+		return startupFatal(handshake.ConfigInvalid, errors.New("BATONAI_DAEMON_TOKEN is required"))
+	}
+	paths, err := home.Resolve(os.Getenv("BATONAI_HOME"), buildinfo.Channel)
 	if err != nil {
+		return startupFatal(handshake.HomeUnavailable, err)
+	}
+	release, err := paths.Lock()
+	if err != nil {
+		if errors.Is(err, home.ErrLocked) {
+			return startupFatal(handshake.HomeLocked, err)
+		}
+		return startupFatal(handshake.HomeUnavailable, err)
+	}
+	var unfinished bool
+	defer func() {
+		if unfinished {
+			return
+		}
+		if err := release(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+	}()
+	data, err := readConfig(paths)
+	if err != nil {
+		return startupFatal(handshake.HomeUnavailable, err)
+	}
+	cfg, err := config.Resolve(flags, token, os.Getenv("BATONAI_DAEMON_LOG_LEVEL"), paths.TLS(), data)
+	if err != nil {
+		return startupFatal(handshake.ConfigInvalid, err)
+	}
+	logger, closeLog := configureLogging(paths, cfg)
+	defer func() {
+		if unfinished {
+			return
+		}
+		if err := closeLog(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+	}()
+	logStartup(logger, paths, cfg)
+	app, cleanup, err := initApp(cfg, logger)
+	if err != nil {
+		logger.Error("assemble daemon failed", "error", err)
 		return writeFatal(handshake.RuntimeUnrecoverable, err)
 	}
-	ctx, force, closeSignals := processContext(cfg.ExitOnStdinEOF(), app.logger)
+	code, incomplete := runApplication(app, cleanup, cfg.ExitOnStdinEOF())
+	unfinished = incomplete
+	return code
+}
+
+func runApplication(app *application, cleanup func(), exitOnEOF bool) (code int, unfinished bool) {
+	ctx, force, closeSignals := processContext(exitOnEOF, app.logger)
 	defer closeSignals()
-	err = app.bootstrap.Run(ctx, force, app.writeReady)
+	err := app.bootstrap.Run(ctx, force, app.writeReady)
 	var exit *lifecycle.ExitError
-	if !errors.As(err, &exit) {
-		cleanup()
-		if err != nil {
-			return writeFatal(handshake.RuntimeUnrecoverable, err)
-		}
-		return 0
+	cause := err
+	if errors.As(err, &exit) {
+		unfinished = len(exit.Unfinished) != 0 || exit.Forced
+		cause = exit.Cause
 	}
-	if len(exit.Unfinished) == 0 && !exit.Forced {
-		cleanup()
-	} else {
+	if unfinished {
 		app.logger.Error("lifecycle did not finish", "units", exit.Unfinished, "forced", exit.Forced)
+	} else {
+		cleanup()
 	}
-	if exit.Cause == nil {
-		return 0
+	if cause == nil {
+		return 0, unfinished
 	}
-	return writeFatal(exitReason(exit.Cause), exit.Cause)
+	app.logger.Error("daemon stopped with an error", "error", cause)
+	return writeFatal(exitReason(cause), cause), unfinished
+}
+
+func readConfig(paths home.Paths) ([]byte, error) {
+	root, err := os.OpenRoot(paths.Root)
+	if err != nil {
+		return nil, fmt.Errorf("open daemon home: %w", err)
+	}
+	data, readErr := root.ReadFile("daemon.json")
+	closeErr := root.Close()
+	if readErr != nil && !errors.Is(readErr, os.ErrNotExist) || closeErr != nil {
+		return nil, fmt.Errorf("read daemon settings: %w", errors.Join(readErr, closeErr))
+	}
+	return data, nil
+}
+
+func logStartup(logger *slog.Logger, paths home.Paths, cfg *config.Config) {
+	logger.Info("daemon starting", "home", paths.Root, "channel", buildinfo.Channel)
+	logger.Debug("resolved log level", "source", cfg.LevelSource)
+	for _, field := range cfg.UnknownFields {
+		logger.Warn("ignoring unknown daemon.json field", "field", field)
+	}
+	if cfg.Dev != nil && buildinfo.Channel == "release" {
+		logger.Warn("ignoring dev settings in a release build")
+	}
+	if local, err := paths.IsLocal(); err != nil {
+		logger.Warn("could not identify daemon filesystem", "error", err)
+	} else if !local {
+		logger.Warn("daemon home is on a nonlocal filesystem", "home", paths.Root)
+	}
+}
+
+func startupFatal(reason handshake.Reason, cause error) int {
+	fmt.Fprintln(os.Stderr, cause)
+	return writeFatal(reason, cause)
 }
 
 func processContext(exitOnEOF bool, logger *slog.Logger) (context.Context, <-chan struct{}, func()) {

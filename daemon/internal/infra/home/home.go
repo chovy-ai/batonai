@@ -1,0 +1,100 @@
+// Package home resolves daemon paths and locks each local data root independently.
+package home
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/gofrs/flock"
+	"golang.org/x/sys/unix"
+)
+
+// ErrLocked reports that another daemon already holds the live data directory lock.
+var ErrLocked = errors.New("daemon home is in use")
+
+// Paths identifies one daemon's private directory tree.
+type Paths struct{ Root string }
+
+// Resolve chooses an absolute root from an explicit override or the build channel.
+func Resolve(override, channel string) (Paths, error) {
+	if override != "" {
+		path, err := filepath.Abs(override)
+		if err != nil {
+			return Paths{}, fmt.Errorf("resolve daemon home: %w", err)
+		}
+		return Paths{Root: path}, nil
+	}
+	userHome, err := os.UserHomeDir()
+	if err != nil {
+		return Paths{}, fmt.Errorf("find user home: %w", err)
+	}
+	name := ".baton-dev"
+	if channel == "release" {
+		name = ".baton"
+	}
+	return Paths{Root: filepath.Join(userHome, name)}, nil
+}
+
+// Data returns the directory for SQLite files, backup files, and attachments.
+func (p Paths) Data() string { return filepath.Join(p.Root, "data") }
+
+// TLS returns the certificate directory.
+func (p Paths) TLS() string { return filepath.Join(p.Root, "tls") }
+
+// Logs returns the structured log directory.
+func (p Paths) Logs() string { return filepath.Join(p.Root, "logs") }
+
+// Run returns the private runtime directory.
+func (p Paths) Run() string { return filepath.Join(p.Root, "run") }
+
+// Lock initializes the private directories and holds an OS lock until release or process exit.
+func (p Paths) Lock() (release func() error, err error) {
+	if err := ensurePrivate(p.Root); err != nil {
+		return nil, err
+	}
+	lock := flock.New(filepath.Join(p.Root, "daemon.lock"), flock.SetPermissions(0o600))
+	locked, err := lock.TryLock()
+	if err != nil {
+		return nil, fmt.Errorf("lock daemon home: %w", err)
+	}
+	if !locked {
+		return nil, ErrLocked
+	}
+	dirs := []string{p.Data(), p.TLS(), p.Logs(), p.Run(), filepath.Join(p.Data(), "backups"), filepath.Join(p.Data(), "files")}
+	for _, dir := range dirs {
+		if err := ensurePrivate(dir); err != nil {
+			return nil, errors.Join(err, lock.Unlock())
+		}
+	}
+	return func() error {
+		if err := lock.Unlock(); err != nil {
+			return fmt.Errorf("unlock daemon home: %w", err)
+		}
+		return nil
+	}, nil
+}
+
+func ensurePrivate(path string) error {
+	if err := os.MkdirAll(path, 0o700); err != nil {
+		return fmt.Errorf("create daemon directory: %w", err)
+	}
+	info, err := os.Lstat(path)
+	if err != nil {
+		return fmt.Errorf("inspect daemon directory: %w", err)
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("daemon path %q is not a directory", path)
+	}
+	return nil
+}
+
+// IsLocal reports whether the home resides on an OS-reported local filesystem.
+func (p Paths) IsLocal() (bool, error) {
+	var stat unix.Statfs_t
+	if err := unix.Statfs(p.Root, &stat); err != nil {
+		return false, fmt.Errorf("inspect daemon filesystem: %w", err)
+	}
+	return stat.Flags&unix.MNT_LOCAL != 0, nil
+}

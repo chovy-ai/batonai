@@ -1,7 +1,5 @@
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { createWriteStream, mkdirSync, type WriteStream } from 'node:fs';
-import { dirname } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Disposable } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
@@ -19,7 +17,6 @@ import {
 export class ChildProcessManager extends Disposable {
   static readonly deps = [IDesktopEnvironmentService, ICertificateService] as const;
   private process?: ChildProcessWithoutNullStreams;
-  private log?: WriteStream;
   private shutdown?: Promise<void>;
   private readonly exited = this._register(new Emitter<[Error]>());
   readonly onUnexpectedExit = this.exited.event;
@@ -37,30 +34,20 @@ export class ChildProcessManager extends Disposable {
   ): Promise<void> {
     signal.throwIfAborted();
     const token = randomBytes(32).toString('hex');
-    mkdirSync(dirname(this.environment.logPath), { recursive: true });
-    const log = createWriteStream(this.environment.logPath, { flags: 'a', mode: 0o600 });
-    this.log = log;
-    log.on('error', () => this.process?.stdin.end());
+    const env: NodeJS.ProcessEnv = { ...process.env, BATONAI_DAEMON_TOKEN: token };
+    delete env.BATONAI_HOME;
     try {
       const child = spawn(
         this.environment.daemonPath,
-        [
-          '--listen',
-          '127.0.0.1:0',
-          '--allowed-origin',
-          this.environment.allowedOrigin,
-          '--tls-dir',
-          this.environment.tlsDir,
-        ],
+        ['--listen', '127.0.0.1:0', '--allowed-origin', this.environment.allowedOrigin],
         {
-          env: { ...process.env, BATONAI_DAEMON_TOKEN: token },
+          env,
           stdio: ['pipe', 'pipe', 'pipe'],
           windowsHide: true,
         },
       );
       this.process = child;
       child.stdin.on('error', () => {});
-      child.stderr.pipe(log);
       await this.waitReady(child, token, signal, onReady);
     } catch (error) {
       await this.stop();
@@ -75,6 +62,11 @@ export class ChildProcessManager extends Disposable {
     onReady: (ready: ReadyDaemon & { version: string }) => void,
   ): Promise<void> {
     const lines = createInterface({ input: child.stdout });
+    let stderr = '';
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk: string) => {
+      stderr = (stderr + chunk.replaceAll(token, '[redacted]')).slice(-8192);
+    });
     return new Promise((resolve, reject) => {
       let ready = false;
       let reported = false;
@@ -120,8 +112,14 @@ export class ChildProcessManager extends Disposable {
       // The close event follows stdout drainage. A fatal line can arrive after the exit event.
       child.once('close', (code, reason) => {
         lines.close();
-        this.log?.end();
-        fail(new DaemonExitError(code, reason, fatal));
+        fail(
+          new DaemonExitError(
+            code,
+            reason,
+            fatal,
+            ready ? '' : stderr.replaceAll(token, '[redacted]').trim(),
+          ),
+        );
       });
       if (signal.aborted) {
         abort();
@@ -151,12 +149,10 @@ export class ChildProcessManager extends Disposable {
       });
     }
     this.process = undefined;
-    this.log?.end();
   }
 
   override dispose(): void {
     this.process?.stdin.end();
-    this.log?.end();
     super.dispose();
   }
 }

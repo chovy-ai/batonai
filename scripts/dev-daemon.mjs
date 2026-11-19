@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
+const daemonHome = process.env.BATONAI_HOME || join(homedir(), '.baton-dev');
 const env = {
   ...process.env,
   BATONAI_DAEMON_TOKEN: process.env.BATONAI_DAEMON_TOKEN || 'batonai-local-development',
-  BATONAI_DAEMON_TLS_DIR:
-    process.env.BATONAI_DAEMON_TLS_DIR || join(homedir(), '.batonai-dev', 'tls'),
+  BATONAI_DAEMON_TLS_DIR: process.env.BATONAI_DAEMON_TLS_DIR || join(daemonHome, 'tls'),
 };
 const mode = process.argv[2];
 if (mode === 'attach') {
@@ -33,13 +33,11 @@ if (mode === 'attach') {
     [
       '--listen',
       '127.0.0.1:7777',
-      '--tls-dir',
-      env.BATONAI_DAEMON_TLS_DIR,
       '--allowed-origin',
       'http://127.0.0.1:5173',
       '--exit-on-stdin-eof=false',
     ],
-    { env, stdio: 'inherit' },
+    { env: { ...env, BATONAI_HOME: daemonHome }, stdio: 'inherit' },
   );
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => child.kill(signal));

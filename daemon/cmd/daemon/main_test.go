@@ -38,7 +38,7 @@ func TestDaemonLifecycle(t *testing.T) {
 		t.Parallel()
 		for _, args := range [][]string{{}, {"--listen", "0.0.0.0:9000"}} {
 			cmd := exec.CommandContext(t.Context(), binary, args...)
-			cmd.Env = []string{"PATH=" + os.Getenv("PATH")}
+			cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "BATONAI_HOME=" + t.TempDir()}
 			err := cmd.Run()
 			var exit *exec.ExitError
 			if !errors.As(err, &exit) || exit.ExitCode() != 2 {
@@ -48,8 +48,8 @@ func TestDaemonLifecycle(t *testing.T) {
 	})
 	t.Run("handshake RPC and stdin EOF", func(t *testing.T) {
 		t.Parallel()
-		cmd := exec.CommandContext(t.Context(), binary, "--tls-dir", t.TempDir(), "--allowed-origin", "app://batonai")
-		cmd.Env = append(os.Environ(), "BATONAI_DAEMON_TOKEN=lifecycle-test-token")
+		cmd := exec.CommandContext(t.Context(), binary, "--allowed-origin", "app://batonai")
+		cmd.Env = testProcessEnv(t.TempDir())
 		stdin, err := cmd.StdinPipe()
 		if err != nil {
 			t.Fatal(err)
@@ -73,12 +73,71 @@ func TestDaemonLifecycle(t *testing.T) {
 	})
 	t.Run("SIGTERM exits cleanly", func(t *testing.T) { t.Parallel(); testSignalExit(t, binary) })
 	t.Run("startup failure emits fatal", func(t *testing.T) { t.Parallel(); testFatalExit(t, binary) })
+	t.Run("homes isolate and lock daemon instances", func(t *testing.T) { t.Parallel(); testHomeIsolation(t, binary) })
+}
+
+func testProcessEnv(root string) []string {
+	return append(os.Environ(), "BATONAI_HOME="+root, "BATONAI_DAEMON_TOKEN=lifecycle-test-token")
+}
+
+func testHomeIsolation(t *testing.T, binary string) {
+	t.Helper()
+	first := filepath.Join(t.TempDir(), "Baton 文件")
+	second := filepath.Join(t.TempDir(), "other")
+	firstProcess, stopFirst := testStartAtHome(t, binary, first)
+	defer stopFirst()
+	secondProcess, stopSecond := testStartAtHome(t, binary, second)
+	defer stopSecond()
+	if firstProcess.Port == secondProcess.Port {
+		t.Fatalf("instances reused listening port %d", firstProcess.Port)
+	}
+	if firstProcess.CertSHA256 == secondProcess.CertSHA256 {
+		t.Fatal("instances reused TLS identity")
+	}
+	for _, root := range []string{first, second} {
+		path := filepath.Join(root, "logs", "daemon.jsonl")
+		if info, err := os.Stat(path); err != nil || info.Size() == 0 {
+			t.Fatalf("instance log missing at %q: %v", path, err)
+		}
+	}
+	cmd := exec.CommandContext(t.Context(), binary, "--exit-on-stdin-eof=false")
+	cmd.Env = testProcessEnv(first)
+	out, err := cmd.Output()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 2 {
+		t.Fatalf("locked home exit: %v", err)
+	}
+	var fatal handshake.Fatal
+	if err := json.Unmarshal(out, &fatal); err != nil || fatal.Reason != handshake.HomeLocked {
+		t.Fatalf("locked home fatal: %s, %v", out, err)
+	}
+}
+
+func testStartAtHome(t *testing.T, binary, root string) (handshake.Ready, func()) {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), binary, "--exit-on-stdin-eof=false")
+	cmd.Env = testProcessEnv(root)
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	return readHandshake(t, stdout, cmd.Process.Pid), func() {
+		if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
+			t.Error(err)
+		}
+		if err := cmd.Wait(); err != nil {
+			t.Error(err)
+		}
+	}
 }
 
 func testSignalExit(t *testing.T, binary string) {
 	t.Helper()
-	cmd := exec.CommandContext(t.Context(), binary, "--tls-dir", t.TempDir(), "--exit-on-stdin-eof=false")
-	cmd.Env = append(os.Environ(), "BATONAI_DAEMON_TOKEN=lifecycle-test-token")
+	cmd := exec.CommandContext(t.Context(), binary, "--exit-on-stdin-eof=false")
+	cmd.Env = testProcessEnv(t.TempDir())
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -98,12 +157,13 @@ func testSignalExit(t *testing.T, binary string) {
 
 func testFatalExit(t *testing.T, binary string) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "not-a-directory")
-	if err := os.WriteFile(path, nil, 0o600); err != nil {
+	root := t.TempDir()
+	path := filepath.Join(root, "tls", "identity.pem")
+	if err := os.MkdirAll(path, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.CommandContext(t.Context(), binary, "--tls-dir", path, "--exit-on-stdin-eof=false")
-	cmd.Env = append(os.Environ(), "BATONAI_DAEMON_TOKEN=lifecycle-test-token")
+	cmd := exec.CommandContext(t.Context(), binary, "--exit-on-stdin-eof=false")
+	cmd.Env = testProcessEnv(root)
 	out, err := cmd.Output()
 	var exit *exec.ExitError
 	if !errors.As(err, &exit) || exit.ExitCode() != 1 {

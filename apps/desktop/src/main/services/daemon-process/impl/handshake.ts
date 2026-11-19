@@ -38,11 +38,12 @@ export class DaemonExitError extends Error {
     readonly exitCode: number | null,
     signal: string | null,
     readonly fatal?: FatalDaemon,
+    stderr = '',
   ) {
     super(
       fatal
         ? `Daemon failed (${fatal.reason}): ${fatal.errmsg}`
-        : `Daemon exited (code=${exitCode}, signal=${signal})`,
+        : `Daemon exited (code=${exitCode}, signal=${signal})${stderr ? `\n${stderr}` : ''}`,
     );
   }
 }

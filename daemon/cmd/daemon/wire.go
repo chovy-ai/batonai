@@ -3,6 +3,8 @@
 package main
 
 import (
+	"log/slog"
+
 	"github.com/goforj/wire"
 
 	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
@@ -14,13 +16,11 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
-	"github.com/chovy-ai/batonai/shared/logging"
 )
 
 //go:generate go tool wire gen -generate_command="go tool wire"
-func initApp(cfg config.Values) (*application, func(), error) {
-	wire.Build(logging.ProviderSet, wire.Bind(new(logging.Config), new(config.Values)),
-		system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
+func initApp(cfg config.Values, logger *slog.Logger) (*application, func(), error) {
+	wire.Build(system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
 		ticketimpl.ProviderSet, httpserverimpl.ProviderSet, provideUnits, bootstrap.New, newApplication)
 	return nil, nil, nil
 }

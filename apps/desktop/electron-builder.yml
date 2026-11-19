@@ -7,7 +7,7 @@ files:
   - out/**
   - package.json
 extraResources:
-  - from: ../../bin/daemon
+  - from: ../../bin/daemon-release
     to: bin/daemon
 mac:
   identity: null

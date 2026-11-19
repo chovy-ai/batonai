@@ -16,17 +16,16 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
-	"github.com/chovy-ai/batonai/shared/logging"
+	"log/slog"
 )
 
 // Injectors from wire.go:
 
 //go:generate go tool wire gen -generate_command="go tool wire"
-func initApp(cfg config.Values) (*application, func(), error) {
+func initApp(cfg config.Values, logger *slog.Logger) (*application, func(), error) {
 	hub := streamimpl.New()
 	service := ticketimpl.New()
 	handler := system.New(service)
-	logger := logging.New(cfg)
 	requester := nativeimpl.New(hub, logger)
 	wsHandler := ws.New(cfg, service, hub, requester, logger)
 	routes := provideRoutes(handler, wsHandler)

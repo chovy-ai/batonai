@@ -7,7 +7,6 @@ import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-en
 
 const mocks = vi.hoisted(() => ({ spawn: vi.fn() }));
 vi.mock('node:child_process', () => ({ spawn: mocks.spawn }));
-vi.mock('node:fs', () => ({ mkdirSync: vi.fn(), createWriteStream: () => new PassThrough() }));
 
 import { IDaemonProcessService } from '../daemon-process.interface';
 import { DaemonProcessService } from './daemon-process-service';
@@ -17,13 +16,11 @@ const environment: IDesktopEnvironmentService = {
   daemonPath: '/test/daemon',
   rendererRoot: '/test/renderer',
   preloadPath: '/test/preload.cjs',
-  logPath: '/test/daemon.log',
   rendererUrl: 'app://batonai/index.html',
   allowedOrigin: 'app://batonai',
   development: false,
   packaged: false,
   appVersion: 'test',
-  tlsDir: '/test/tls',
 };
 const certificates: ICertificateService = {
   _serviceBrand: undefined,
@@ -77,18 +74,13 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 it('waits for a valid handshake and keeps credentials out of command-line arguments', async () => {
+  vi.stubEnv('BATONAI_HOME', '/isolated/override');
   const service = createService();
   expect(() => service.getConfig()).toThrow('not ready');
   const start = service.start();
   const [, args, options] = mocks.spawn.mock.calls[0] ?? [];
-  expect(args).toEqual([
-    '--listen',
-    '127.0.0.1:0',
-    '--allowed-origin',
-    'app://batonai',
-    '--tls-dir',
-    '/test/tls',
-  ]);
+  expect(args).toEqual(['--listen', '127.0.0.1:0', '--allowed-origin', 'app://batonai']);
+  expect(options.env.BATONAI_HOME).toBeUndefined();
   expect(options.env.BATONAI_DAEMON_TOKEN).toMatch(/^[a-f0-9]{64}$/);
   process.stdout.write(ready);
   await start;
