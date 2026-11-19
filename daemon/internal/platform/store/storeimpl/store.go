@@ -1,0 +1,147 @@
+// Package storeimpl owns the database pools, forward migrations and shutdown checkpoint.
+package storeimpl
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+
+	"github.com/goforj/wire"
+
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/migrate"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/sqlite"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/store"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/store/migrations"
+	"github.com/chovy-ai/batonai/shared/handshake"
+)
+
+// Location provides the directory for the database and migration backups.
+type Location interface{ Data() string }
+
+// Store owns the pools for one daemon home.
+type Store struct {
+	dir    string
+	clock  clock.Clock
+	logger *slog.Logger
+	write  *sql.DB
+	read   *sql.DB
+}
+
+var (
+	_ store.Store       = (*Store)(nil)
+	_ lifecycle.Starter = (*Store)(nil)
+	_ lifecycle.Stopper = (*Store)(nil)
+)
+
+// ProviderSet wires the store contracts to one pool owner.
+var ProviderSet = wire.NewSet(New, wire.Bind(new(store.Store), new(*Store)), wire.Bind(new(store.TxRunner), new(*Store)))
+
+// New assembles an unopened store and returns its resource cleanup.
+func New(location Location, clock clock.Clock, logger *slog.Logger) (*Store, func()) {
+	s := &Store{dir: location.Data(), clock: clock, logger: logger.With("module", "store")}
+	return s, s.close
+}
+
+// Starting opens the writer, upgrades the database and enables read-only access.
+func (s *Store) Starting(ctx context.Context) error {
+	path := filepath.Join(s.dir, store.Filename)
+	_, statErr := os.Stat(path)
+	if statErr != nil && !errors.Is(statErr, os.ErrNotExist) {
+		return fmt.Errorf("inspect database file: %w", statErr)
+	}
+	write, err := sqlite.Open(ctx, path, false)
+	if err != nil {
+		return databaseError(err)
+	}
+	if err := s.upgrade(ctx, write, statErr == nil); err != nil {
+		if closeErr := write.Close(); closeErr != nil {
+			s.logger.ErrorContext(ctx, "close failed database startup", "error", closeErr)
+		}
+		return err
+	}
+	read, err := sqlite.Open(ctx, path, true)
+	if err != nil {
+		return databaseError(errors.Join(err, write.Close()))
+	}
+	s.write, s.read = write, read
+	return nil
+}
+
+// Stopping checkpoints WAL once callers have stopped using the store.
+func (s *Store) Stopping(ctx context.Context, _ error) error {
+	var busy, total, done int
+	if err := s.write.QueryRowContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)").Scan(&busy, &total, &done); err != nil {
+		return fmt.Errorf("checkpoint daemon database: %w", err)
+	}
+	if busy != 0 {
+		return fmt.Errorf("database checkpoint busy: %d of %d pages written", done, total)
+	}
+	return nil
+}
+
+func (s *Store) upgrade(ctx context.Context, write *sql.DB, existing bool) error {
+	files, err := migrate.Read(migrations.Files)
+	if err != nil {
+		return &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: err}
+	}
+	current, err := migrate.Version(ctx, write)
+	if err != nil {
+		return databaseError(err)
+	}
+	if current > len(files) {
+		err := fmt.Errorf("database version %d exceeds build version %d: %w", current, len(files), migrate.ErrDatabaseNewer)
+		return &handshake.ProcessError{Reason: handshake.DBNewerThanApp, Err: err}
+	}
+	if existing && current < len(files) {
+		if err := s.backup(ctx, write, current); err != nil {
+			return &handshake.ProcessError{Reason: handshake.BackupFailed, Err: err}
+		}
+	}
+	if err := migrate.Apply(ctx, write, current, files); err != nil {
+		if sqlite.Corrupt(err) {
+			return databaseError(err)
+		}
+		return &handshake.ProcessError{Reason: handshake.MigrationFailed, Err: err}
+	}
+	return nil
+}
+
+func (s *Store) backup(ctx context.Context, write *sql.DB, current int) error {
+	dir := filepath.Join(s.dir, "backups")
+	name := fmt.Sprintf("before-%s-v%d.sqlite3", s.clock.Now().UTC().Format("20060102T150405.000000000"), current)
+	if err := sqlite.Backup(ctx, write, filepath.Join(dir, name)); err != nil {
+		return fmt.Errorf("back up database before migration: %w", err)
+	}
+	entries, err := filepath.Glob(filepath.Join(dir, "before-*-v*.sqlite3"))
+	if err != nil {
+		return fmt.Errorf("list migration backups: %w", err)
+	}
+	for _, old := range entries[:max(0, len(entries)-3)] {
+		if err := os.Remove(old); err != nil {
+			s.logger.WarnContext(ctx, "remove previous migration backup failed", "error", err)
+		}
+	}
+	return nil
+}
+
+func databaseError(err error) error {
+	if sqlite.Corrupt(err) {
+		return &handshake.ProcessError{Reason: handshake.DBCorrupted, Err: err}
+	}
+	return fmt.Errorf("prepare daemon database: %w", err)
+}
+
+func (s *Store) close() {
+	if s.write == nil {
+		return
+	}
+	if err := errors.Join(s.read.Close(), s.write.Close()); err != nil {
+		s.logger.Error("close daemon database failed", "error", err)
+	}
+}

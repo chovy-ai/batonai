@@ -12,7 +12,7 @@
         "go.work",
         "Makefile"
       ],
-      "outputs": ["bin/daemon*"],
+      "outputs": ["bin/daemon"],
       "env": ["VERSION", "COMMIT"]
     },
     "build": {
@@ -62,8 +62,7 @@
   "globalPassThroughEnv": [
     "PROTO_BASE",
     "ELECTRON_RENDERER_URL",
-    "BATONAI_DAEMON_URL",
-    "BATONAI_DAEMON_TOKEN",
-    "BATONAI_DAEMON_TLS_DIR"
+    "BATONAI_HOME",
+    "BATONAI_DAEMON_CONNECTION"
   ]
 }

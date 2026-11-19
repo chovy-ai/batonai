@@ -39,6 +39,9 @@ linters:
     - usetesting
     - wrapcheck
   settings:
+    errcheck:
+      check-blank: true
+      check-type-assertions: true
     forbidigo:
       analyze-types: true
       forbid:
@@ -48,6 +51,9 @@ linters:
           msg: Pass the caller context or use t.Context() in tests.
         - pattern: '^time\.Sleep$'
           msg: Wait for a signal or use testing/synctest in tests.
+        - pattern: '^exec\.'
+          pkg: "^os/exec$"
+          msg: Start child processes through platform/process; only infra/proc and platform/process use os/exec.
     funlen:
       lines: 80
       statements: 50
@@ -96,18 +102,33 @@ linters:
       - path-except: '_test\.go$'
         linters: [forbidigo]
         text: 'Wait for a signal or use testing/synctest in tests\.'
+      # Only daemon production code is restricted to infra/proc and platform/process (12.9).
+      # Paths are relative to this file. Devtools and server keep os/exec (D28); tests may build binaries.
+      - path-except: "^daemon/"
+        linters: [forbidigo]
+        text: "Start child processes through platform/process"
+      - path: '_test\.go$|^daemon/internal/(infra/proc|platform/process)/'
+        linters: [forbidigo]
+        text: "Start child processes through platform/process"
+      # Daemon and lab dependency-injection sets and sentinel errors are immutable by convention.
+      - linters: [gochecknoglobals]
+        text: "^(ProviderSet|Err[A-Z][[:alnum:]_]*) is a global variable$"
+      # Phase 12's stricter errcheck settings are scoped to daemon and devtools.
+      - path: '(^|/)server/cmd/server/main\.go$'
+        linters: [errcheck]
+        source: '^\s*_ = app\.server\.Close\(\)'
       # The lifecycle test only builds and runs the local daemon in its temp directory.
       - path: '(^|/)cmd/daemon/main_test\.go$'
         linters: [gosec]
         text: "^G204:"
         source: 'exec\.CommandContext\(t\.Context\(\), ("go", "build"|binary,)'
       # Directory traversal needs the owner execute bit. The directory remains owner-only.
-      - path: '(^|/)tlscertimpl/store\.go$'
+      - path: '(^|/)tlscert/store\.go$'
         linters: [gosec]
         text: "^G302:"
-        source: 'os\.Chmod\(s\.dir, 0o700\)'
+        source: 'os\.Chmod\(dir, 0o700\)'
       # Fixed filenames under the configured local TLS directory or the test's temp directory.
-      - path: '(^|/)tlscertimpl/store(_test)?\.go$'
+      - path: '(^|/)tlscert/store(_test)?\.go$'
         linters: [gosec]
         text: "^G304:"
         source: 'os\.ReadFile\((path|certPath|certFile)\)'

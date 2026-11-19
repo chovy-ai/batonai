@@ -6,7 +6,6 @@ import { createMainServices } from './services';
 import { ICertificateService } from './services/certificate/certificate.interface';
 import { IDaemonChannelService } from './services/daemon-channel/daemon-channel.interface';
 import { IDaemonProcessService } from './services/daemon-process/daemon-process.interface';
-import { IDesktopEnvironmentService } from './services/desktop-environment/desktop-environment.interface';
 import { IIpcService } from './services/ipc/ipc.interface';
 import { ILifecycleService } from './services/lifecycle/lifecycle.interface';
 import { IProtocolService } from './services/protocol/protocol.interface';
@@ -19,12 +18,11 @@ if (!lifecycle.acquire()) {
   services.dispose();
   app.quit();
 } else {
-  const { logPath } = getService(services, IDesktopEnvironmentService);
   const daemon = getService(services, IDaemonProcessService);
   lifecycle.install(() => services.dispose());
   getService(services, IProtocolService).registerScheme();
   daemon.onUnexpectedExit((error) => {
-    dialog.showErrorBox('BatonAI daemon stopped', `${error.message}\nLogs: ${logPath}`);
+    dialog.showErrorBox('BatonAI daemon stopped', error.message);
     app.quit();
   });
   void Promise.all([daemon.start(), app.whenReady()])
@@ -44,7 +42,7 @@ if (!lifecycle.acquire()) {
       }
       dialog.showErrorBox(
         'BatonAI could not start',
-        `${error instanceof Error ? error.message : String(error)}\nLogs: ${logPath}`,
+        error instanceof Error ? error.message : String(error),
       );
       app.quit();
     });

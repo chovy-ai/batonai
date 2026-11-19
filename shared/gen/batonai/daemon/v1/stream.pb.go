@@ -468,6 +468,7 @@ func (x *Ack) GetSeq() uint64 {
 type Event struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Topic         string                 `protobuf:"bytes,1,opt,name=topic,proto3" json:"topic,omitempty"`
+	Payload       []byte                 `protobuf:"bytes,2,opt,name=payload,proto3,oneof" json:"payload,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -507,6 +508,13 @@ func (x *Event) GetTopic() string {
 		return x.Topic
 	}
 	return ""
+}
+
+func (x *Event) GetPayload() []byte {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
 }
 
 type Heartbeat struct {
@@ -974,9 +982,12 @@ const file_batonai_daemon_v1_stream_proto_rawDesc = "" +
 	"\x06Resume\x12\x1b\n" +
 	"\tafter_seq\x18\x01 \x01(\x04R\bafterSeq\"\x17\n" +
 	"\x03Ack\x12\x10\n" +
-	"\x03seq\x18\x01 \x01(\x04R\x03seq\"\x1d\n" +
+	"\x03seq\x18\x01 \x01(\x04R\x03seq\"H\n" +
 	"\x05Event\x12\x14\n" +
-	"\x05topic\x18\x01 \x01(\tR\x05topic\"\v\n" +
+	"\x05topic\x18\x01 \x01(\tR\x05topic\x12\x1d\n" +
+	"\apayload\x18\x02 \x01(\fH\x00R\apayload\x88\x01\x01B\n" +
+	"\n" +
+	"\b_payload\"\v\n" +
 	"\tHeartbeat\"\x10\n" +
 	"\x0eResyncRequired\"'\n" +
 	"\vStreamError\x12\x18\n" +
@@ -1073,6 +1084,7 @@ func file_batonai_daemon_v1_stream_proto_init() {
 		(*ServerFrame_Error)(nil),
 		(*ServerFrame_NativeRequest)(nil),
 	}
+	file_batonai_daemon_v1_stream_proto_msgTypes[6].OneofWrappers = []any{}
 	file_batonai_daemon_v1_stream_proto_msgTypes[10].OneofWrappers = []any{
 		(*NativeRequest_ShowNotification)(nil),
 		(*NativeRequest_SetBadge)(nil),

@@ -1,4 +1,5 @@
 import { checkGoModules } from './arch/go-imports.mjs';
+import { checkGoMigrations } from './arch/go-migrations.mjs';
 import { checkLintSuppressions } from './arch/lint-suppressions.mjs';
 import { checkTypeScript } from './arch/ts-conventions.mjs';
 import { domainFiles } from './arch/typescript-files.mjs';
@@ -11,6 +12,7 @@ function reject(rule, file, line, message) {
 }
 
 checkGoModules(reject);
+checkGoMigrations(reject);
 checkLintSuppressions(reject);
 checkTypeScript(domainFiles(), reject);
 checkUi(reject);

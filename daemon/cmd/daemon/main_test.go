@@ -1,8 +1,8 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
@@ -11,18 +11,22 @@ import (
 	"encoding/pem"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"syscall"
 	"testing"
 	"time"
 
 	"github.com/gorilla/websocket"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/chovy-ai/batonai/devtools/launch"
 	daemonv1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
+	"github.com/chovy-ai/batonai/shared/handshake"
 )
 
 func TestDaemonLifecycle(t *testing.T) {
@@ -32,49 +36,143 @@ func TestDaemonLifecycle(t *testing.T) {
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v: %s", err, output)
 	}
+	// macOS scans a newly linked binary on its first execution, which can take seconds under load and
+	// would otherwise count against the subtests' startup and exit budgets.
+	if output, err := exec.CommandContext(t.Context(), binary, "--version").CombinedOutput(); err != nil {
+		t.Fatalf("warm up daemon binary: %v: %s", err, output)
+	}
 	t.Run("invalid config exits with code 2", func(t *testing.T) {
 		t.Parallel()
-		for _, args := range [][]string{{}, {"--listen", "0.0.0.0:9000"}} {
-			cmd := exec.CommandContext(t.Context(), binary, args...)
-			cmd.Env = []string{"PATH=" + os.Getenv("PATH")}
-			err := cmd.Run()
-			var exit *exec.ExitError
-			if !errors.As(err, &exit) || exit.ExitCode() != 2 {
-				t.Fatalf("exit: %v", err)
-			}
+		p := startDaemon(t, binary, fixtureHome(t), "--listen", "0.0.0.0:9000")
+		result := waitDaemon(t, p)
+		if result.Code != 2 || result.Fatal.Reason != handshake.ConfigInvalid {
+			t.Fatalf("bad invalid-config result: %+v", result)
 		}
 	})
 	t.Run("handshake RPC and stdin EOF", func(t *testing.T) {
 		t.Parallel()
-		cmd := exec.CommandContext(t.Context(), binary, "--tls-dir", t.TempDir(), "--allowed-origin", "app://batonai")
-		cmd.Env = append(os.Environ(), "BATONAI_DAEMON_TOKEN=lifecycle-test-token")
-		stdin, err := cmd.StdinPipe()
-		if err != nil {
-			t.Fatal(err)
-		}
-		stdout, err := cmd.StdoutPipe()
-		if err != nil {
-			t.Fatal(err)
-		}
-		var stderr bytes.Buffer
-		cmd.Stderr = &stderr
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
-		t.Cleanup(func() { _ = cmd.Process.Kill() })
-		handshake := readHandshake(t, stdout, cmd.Process.Pid)
+		p := startDaemon(t, binary, fixtureHome(t), "--allowed-origin", "app://batonai")
+		handshake := awaitDaemon(t, p)
 		transport := testTransport(t, handshake.CertPEM, handshake.CertSHA256)
 		client := &http.Client{Timeout: time.Second, Transport: transport}
 		testRPC(t, client, handshake.Port, handshake.Version, handshake.PID)
 		renderer := testStream(t, client, transport.TLSClientConfig, handshake.Port)
-		testDaemonShutdown(t, stdin, renderer, cmd, &stderr)
+		testDaemonShutdown(t, p, renderer)
 	})
+	t.Run("SIGTERM exits cleanly", func(t *testing.T) { t.Parallel(); testSignalExit(t, binary) })
+	t.Run("startup failure emits fatal", func(t *testing.T) { t.Parallel(); testFatalExit(t, binary) })
+	t.Run("homes isolate and lock daemon instances", func(t *testing.T) { t.Parallel(); testHomeIsolation(t, binary) })
 }
 
-func testDaemonShutdown(t *testing.T, stdin io.Closer, renderer *websocket.Conn, cmd *exec.Cmd, stderr *bytes.Buffer) {
+func fixtureHome(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	t.Cleanup(func() {
+		if t.Failed() {
+			target := filepath.Join(os.TempDir(), "baton-evidence-"+filepath.Base(filepath.Dir(dir))+"-"+filepath.Base(dir))
+			if err := os.Rename(dir, target); err != nil {
+				t.Error(err)
+				return
+			}
+			t.Logf("retained daemon evidence at %s", target)
+		}
+	})
+	return dir
+}
+
+func startDaemon(t *testing.T, binary, root string, args ...string) *launch.Process {
+	t.Helper()
+	args = append(args, "--log-level=info")
+	p, err := launch.Start(t.Context(), launch.Options{Binary: binary, Home: root, Token: "lifecycle-test-token", Args: args})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 2*time.Second)
+		defer cancel()
+		if err := p.Stop(ctx); err != nil {
+			t.Error(err)
+		}
+	})
+	return p
+}
+
+func awaitDaemon(t *testing.T, p *launch.Process) handshake.Ready {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	ready, err := p.Ready(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ready
+}
+
+func waitDaemon(t *testing.T, p *launch.Process) launch.Result {
+	t.Helper()
+	select {
+	case <-p.Done():
+		return p.Wait()
+	case <-time.After(5 * time.Second):
+		t.Fatal("daemon did not exit")
+		return launch.Result{}
+	}
+}
+
+func testHomeIsolation(t *testing.T, binary string) {
+	t.Helper()
+	first := filepath.Join(fixtureHome(t), "Baton 文件")
+	second := filepath.Join(fixtureHome(t), "other")
+	firstProcess := awaitDaemon(t, startDaemon(t, binary, first))
+	secondProcess := awaitDaemon(t, startDaemon(t, binary, second))
+	if firstProcess.Port == secondProcess.Port {
+		t.Fatalf("instances reused listening port %d", firstProcess.Port)
+	}
+	if firstProcess.CertSHA256 == secondProcess.CertSHA256 {
+		t.Fatal("instances reused TLS identity")
+	}
+	for _, root := range []string{first, second} {
+		path := filepath.Join(root, "logs", "daemon.jsonl")
+		if info, err := os.Stat(path); err != nil || info.Size() == 0 {
+			t.Fatalf("instance log missing at %q: %v", path, err)
+		}
+	}
+	result := waitDaemon(t, startDaemon(t, binary, first))
+	if result.Code != 2 || result.Fatal.Reason != handshake.HomeLocked {
+		t.Fatalf("bad locked-home result: %+v", result)
+	}
+}
+
+func testSignalExit(t *testing.T, binary string) {
+	t.Helper()
+	p := startDaemon(t, binary, fixtureHome(t))
+	awaitDaemon(t, p)
+	if err := p.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	if result := waitDaemon(t, p); result.Code != 0 || result.Err != nil {
+		t.Fatalf("SIGTERM exit: %+v", result)
+	}
+}
+
+func testFatalExit(t *testing.T, binary string) {
+	t.Helper()
+	root := fixtureHome(t)
+	path := filepath.Join(root, "tls", "identity.pem")
+	if err := os.MkdirAll(path, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	p := startDaemon(t, binary, root)
+	result := waitDaemon(t, p)
+	if result.Code != 1 || result.Fatal.Reason != handshake.TLSUnavailable || result.Fatal.ErrMsg == "" {
+		t.Fatalf("missing TLS startup failure: %+v", result)
+	}
+}
+
+func testDaemonShutdown(t *testing.T, p *launch.Process, renderer *websocket.Conn) {
 	t.Helper()
 	start := time.Now()
-	if err := stdin.Close(); err != nil {
+	if err := p.CloseInput(); err != nil {
 		t.Fatal(err)
 	}
 	if err := renderer.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
@@ -83,46 +181,19 @@ func testDaemonShutdown(t *testing.T, stdin io.Closer, renderer *websocket.Conn,
 	if _, _, err := renderer.ReadMessage(); !websocket.IsCloseError(err, websocket.CloseGoingAway) {
 		t.Fatalf("daemon must close upgraded sockets at shutdown: %v", err)
 	}
-	done := make(chan error, 1)
-	go func() { done <- cmd.Wait() }()
-	select {
-	case err := <-done:
-		if err != nil {
-			t.Fatalf("exit: %v %s", err, stderr.String())
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("stdin EOF shutdown exceeded 2 seconds")
+	if result := waitDaemon(t, p); result.Code != 0 || result.Err != nil {
+		t.Fatalf("unexpected EOF shutdown result: %+v", result)
 	}
-	t.Logf("stdin EOF shutdown: %s", time.Since(start))
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Fatalf("stdin EOF shutdown exceeded 2 seconds: %v", elapsed)
+	}
 }
 
-type testHandshake struct {
-	Event      string `json:"event"`
-	Port       int    `json:"port"`
-	Version    string `json:"version"`
-	PID        int    `json:"pid"`
-	CertSHA256 string `json:"certSha256"`
-	CertPEM    string `json:"certPem"`
-}
-
-func readHandshake(t *testing.T, stdout io.Reader, pid int) testHandshake {
+func testClose(t *testing.T, closer io.Closer) {
 	t.Helper()
-	ready := make(chan []byte, 1)
-	go func() { line, _ := bufio.NewReader(stdout).ReadBytes('\n'); ready <- line }()
-	var line []byte
-	select {
-	case line = <-ready:
-	case <-time.After(5 * time.Second):
-		t.Fatal("ready timeout")
+	if err := closer.Close(); err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, syscall.EPIPE) {
+		t.Error(err)
 	}
-	var handshake testHandshake
-	if err := json.Unmarshal(line, &handshake); err != nil {
-		t.Fatal(err)
-	}
-	if handshake.Event != "ready" || handshake.Port == 0 || handshake.PID != pid || handshake.Version == "" {
-		t.Fatalf("bad handshake: %s", line)
-	}
-	return handshake
 }
 
 func testTransport(t *testing.T, certPEM, fingerprint string) *http.Transport {
@@ -155,8 +226,10 @@ func testRPC(t *testing.T, client *http.Client, port int, version string, pid in
 		if err != nil {
 			t.Fatal(err)
 		}
-		body, _ := io.ReadAll(response.Body)
-		_ = response.Body.Close()
+		body, readErr := io.ReadAll(response.Body)
+		if err := errors.Join(readErr, response.Body.Close()); err != nil {
+			t.Fatal(err)
+		}
 		want := http.StatusUnauthorized
 		if token != "" {
 			want = http.StatusOK
@@ -194,7 +267,9 @@ func testStream(t *testing.T, client *http.Client, tlsConfig *tls.Config, port i
 	}
 	var ticket struct{ Ticket string }
 	err = json.NewDecoder(response.Body).Decode(&ticket)
-	_ = response.Body.Close()
+	if err := response.Body.Close(); err != nil {
+		t.Error(err)
+	}
 	if err != nil || response.StatusCode != http.StatusOK || ticket.Ticket == "" {
 		t.Fatalf("ticket request: HTTP %d, %v", response.StatusCode, err)
 	}
@@ -222,10 +297,12 @@ func testRejectedUpgrades(t *testing.T, jsonDialer *websocket.Dialer, withTicket
 	} {
 		conn, resp, err := jsonDialer.DialContext(t.Context(), test.address, test.headers)
 		if conn != nil {
-			_ = conn.Close()
+			testClose(t, conn)
 		}
 		if resp != nil {
-			_ = resp.Body.Close()
+			if err := resp.Body.Close(); err != nil {
+				t.Error(err)
+			}
 		}
 		if err == nil || resp == nil || resp.StatusCode != test.status {
 			t.Fatalf("invalid stream handshake status: %v: %v", resp, err)
@@ -242,10 +319,12 @@ func testRendererStream(t *testing.T, jsonDialer *websocket.Dialer, withTicket s
 	}
 	conn, resp, err := jsonDialer.DialContext(t.Context(), withTicket, origin)
 	if conn != nil {
-		_ = conn.Close()
+		testClose(t, conn)
 	}
 	if resp != nil {
-		_ = resp.Body.Close()
+		if err := resp.Body.Close(); err != nil {
+			t.Error(err)
+		}
 	}
 	if err == nil || resp == nil || resp.StatusCode != http.StatusUnauthorized {
 		t.Fatal("previously consumed credential accepted")
@@ -273,12 +352,14 @@ func dialStream(t *testing.T, dialer *websocket.Dialer, address string, headers 
 	t.Helper()
 	conn, response, err := dialer.DialContext(t.Context(), address, headers)
 	if response != nil {
-		_ = response.Body.Close()
+		if err := response.Body.Close(); err != nil {
+			t.Error(err)
+		}
 	}
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = conn.Close() })
+	t.Cleanup(func() { testClose(t, conn) })
 	if err := conn.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
 		t.Fatal(err)
 	}

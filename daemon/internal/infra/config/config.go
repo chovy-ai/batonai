@@ -1,0 +1,216 @@
+// Package config parses and validates daemon startup configuration.
+package config
+
+import (
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"net/url"
+	"slices"
+	"strconv"
+)
+
+// Values supplies the resolved daemon settings to composition providers.
+type Values interface {
+	ListenAddress() string
+	LogLevel() slog.Level
+	Token() string
+	TLSDirectory() string
+	AllowedOrigins() []string
+	ExitOnStdinEOF() bool
+	DevSettings() *Dev
+}
+
+// Flags holds settings provided on the command line.
+type Flags struct {
+	Version   bool
+	address   string
+	level     string
+	origins   []string
+	exitOnEOF bool
+}
+
+// Default log rotation: files of DefaultLogMaxSizeMB, DefaultLogMaxFiles files in total (decision D3).
+const (
+	DefaultLogMaxSizeMB = 10
+	DefaultLogMaxFiles  = 5
+)
+
+// Log configures size-based rotation of daemon logs. MaxFiles counts the active file.
+type Log struct {
+	MaxSizeMB int `json:"maxSizeMB"`
+	MaxFiles  int `json:"maxFiles"`
+}
+
+// Dev describes optional dev-only adapters.
+type Dev struct {
+	AgentProvider string `json:"agentProvider"`
+	Scenario      string `json:"scenario"`
+}
+
+type fileSettings struct {
+	LogLevel string `json:"logLevel"`
+	Log      Log    `json:"log"`
+	Dev      *Dev   `json:"dev"`
+}
+
+// Config holds validated startup settings.
+type Config struct {
+	flags         Flags
+	token         string
+	tls           string
+	level         slog.Level
+	LevelSource   string
+	Log           Log
+	Dev           *Dev
+	UnknownFields []string
+}
+
+// ListenAddress returns the configured bind address.
+func (c *Config) ListenAddress() string { return c.flags.address }
+
+// LogLevel returns the structured logging threshold.
+func (c *Config) LogLevel() slog.Level { return c.level }
+
+// Token returns the ephemeral parent-provided credential.
+func (c *Config) Token() string { return c.token }
+
+// TLSDirectory returns the directory reserved for the server certificate.
+func (c *Config) TLSDirectory() string { return c.tls }
+
+// AllowedOrigins returns a copy of the permitted browser origins.
+func (c *Config) AllowedOrigins() []string { return slices.Clone(c.flags.origins) }
+
+// ExitOnStdinEOF reports whether closing stdin requests shutdown.
+func (c *Config) ExitOnStdinEOF() bool { return c.flags.exitOnEOF }
+
+// DevSettings returns a copy of the optional development settings.
+func (c *Config) DevSettings() *Dev {
+	if c.Dev == nil {
+		return nil
+	}
+	out := *c.Dev
+	return &out
+}
+
+// ParseFlags validates the CLI syntax before any local files are accessed.
+func ParseFlags(args []string) (Flags, error) {
+	var values Flags
+	flags := flag.NewFlagSet("daemon", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.StringVar(&values.address, "listen", "127.0.0.1:0", "HTTPS listen address")
+	flags.BoolVar(&values.Version, "version", false, "print build version")
+	flags.StringVar(&values.level, "log-level", "", "log level override")
+	flags.BoolVar(&values.exitOnEOF, "exit-on-stdin-eof", true, "exit when parent stdin closes")
+	flags.Func("allowed-origin", "allowed browser origin (repeatable)", func(value string) error {
+		if !validOrigin(value) {
+			return errors.New("invalid allowed origin")
+		}
+		values.origins = append(values.origins, value)
+		return nil
+	})
+	if err := flags.Parse(args); err != nil {
+		return Flags{}, fmt.Errorf("parse flags: %w", err)
+	}
+	if flags.NArg() != 0 {
+		return Flags{}, errors.New("unexpected positional arguments")
+	}
+	if !values.Version {
+		host, port, err := net.SplitHostPort(values.address)
+		if err != nil {
+			return Flags{}, fmt.Errorf("parse listen address: %w", err)
+		}
+		number, err := strconv.Atoi(port)
+		if err != nil || number < 0 || number > 65535 {
+			return Flags{}, errors.New("invalid listen port")
+		}
+		if host != "127.0.0.1" {
+			return Flags{}, errors.New("daemon must listen on 127.0.0.1")
+		}
+	}
+	return values, nil
+}
+
+func validOrigin(value string) bool {
+	if value == "tool://batonlab" {
+		return true
+	}
+	parsed, err := url.Parse(value)
+	return err == nil && parsed.Host != "" &&
+		(parsed.Scheme == "http" || parsed.Scheme == "https" || parsed.Scheme == "app") &&
+		parsed.User == nil && parsed.Path == "" && parsed.RawQuery == "" && parsed.Fragment == ""
+}
+
+// Resolve combines flags, daemon.json, and defaults in that order.
+func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
+	if token == "" {
+		return nil, errors.New("BATONAI_DAEMON_TOKEN is required")
+	}
+	settings := fileSettings{LogLevel: "info", Log: Log{MaxSizeMB: DefaultLogMaxSizeMB, MaxFiles: DefaultLogMaxFiles}}
+	var fields map[string]json.RawMessage
+	if data != nil {
+		if err := json.Unmarshal(data, &fields); err != nil {
+			return nil, fmt.Errorf("read daemon.json object: %w", err)
+		}
+		if fields == nil {
+			return nil, errors.New("daemon.json must be a JSON object")
+		}
+		if err := json.Unmarshal(data, &settings); err != nil {
+			return nil, fmt.Errorf("decode daemon.json settings: %w", err)
+		}
+	}
+	if settings.Log.MaxSizeMB < 1 || settings.Log.MaxFiles < 1 {
+		return nil, errors.New("log.maxSizeMB and log.maxFiles must be positive")
+	}
+	level, source := settings.LogLevel, "default"
+	if _, ok := fields["logLevel"]; ok {
+		source = "daemon.json"
+	}
+	if flags.level != "" {
+		level, source = flags.level, "flag"
+	}
+	cfg := &Config{flags: flags, token: token, tls: tlsDir, LevelSource: source, Log: settings.Log, Dev: settings.Dev}
+	if err := cfg.level.UnmarshalText([]byte(level)); err != nil {
+		return nil, fmt.Errorf("parse log level: %w", err)
+	}
+	var err error
+	cfg.UnknownFields, err = unknownFields(fields)
+	if err != nil {
+		return nil, err
+	}
+	return cfg, nil
+}
+
+func unknownFields(fields map[string]json.RawMessage) ([]string, error) {
+	var unknown []string
+	for key, raw := range fields {
+		switch key {
+		case "logLevel":
+		case "log", "dev":
+			var children map[string]json.RawMessage
+			if err := json.Unmarshal(raw, &children); err != nil {
+				return nil, fmt.Errorf("decode daemon.json %s: %w", key, err)
+			}
+			for name := range children {
+				if !slices.Contains(configKeys(key), name) {
+					unknown = append(unknown, key+"."+name)
+				}
+			}
+		default:
+			unknown = append(unknown, key)
+		}
+	}
+	slices.Sort(unknown)
+	return unknown, nil
+}
+
+func configKeys(group string) []string {
+	if group == "log" {
+		return []string{"maxSizeMB", "maxFiles"}
+	}
+	return []string{"agentProvider", "scenario"}
+}

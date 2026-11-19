@@ -7,33 +7,43 @@
 package main
 
 import (
-	"github.com/chovy-ai/batonai/daemon/internal/auth/authimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/config"
-	"github.com/chovy-ai/batonai/daemon/internal/httpserver"
-	"github.com/chovy-ai/batonai/daemon/internal/info/infoimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/native/nativeimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/rpc"
-	"github.com/chovy-ai/batonai/daemon/internal/stream/streamimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/ticket/ticketimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/tlscert/tlscertimpl"
-	"github.com/chovy-ai/batonai/shared/logging"
+	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
+	"github.com/chovy-ai/batonai/daemon/internal/app/server"
+	"github.com/chovy-ai/batonai/daemon/internal/app/system"
+	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
+	"log/slog"
 )
 
 // Injectors from wire.go:
 
 //go:generate go tool wire gen -generate_command="go tool wire"
-func initApp(cfg config.Values) (*application, func(), error) {
-	service := infoimpl.New()
-	ticketimplService := ticketimpl.New()
-	handler := rpc.New(service, ticketimplService)
-	middleware := authimpl.New(cfg)
-	hub := streamimpl.New()
-	logger := logging.New(cfg)
+func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*application, func(), error) {
+	clock := provideClock()
+	store, cleanup := storeimpl.New(paths, clock, logger)
+	generator := provideIDs()
+	tracer := trace.New()
+	manager := processimpl.New(paths, generator, tracer, logger)
+	hub := streamimpl.New(clock)
+	service := ticketimpl.New(clock)
+	handler := system.New(service)
 	requester := nativeimpl.New(hub, logger)
-	streamHandler := rpc.NewStream(cfg, middleware, ticketimplService, hub, requester)
-	server := httpserver.New(cfg, handler, streamHandler, middleware)
-	store := tlscertimpl.New(cfg)
-	mainApplication := newApplication(server, logger, store, streamHandler)
+	wsHandler := ws.New(cfg, service, hub, requester, logger, tracer)
+	routes := provideRoutes(handler, wsHandler)
+	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
+	httpserverimplServer := httpserverimpl.New(cfg, httpHandler)
+	v := provideUnits(store, manager, hub, httpserverimplServer)
+	bootstrapApplication := bootstrap.New(v, clock, logger)
+	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, logger)
 	return mainApplication, func() {
+		cleanup()
 	}, nil
 }

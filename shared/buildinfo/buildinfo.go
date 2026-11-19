@@ -6,3 +6,6 @@ var Version = "dev"
 
 // Commit is the source revision.
 var Commit = "unknown"
+
+// Channel distinguishes developer builds from packaged releases.
+var Channel = "dev"

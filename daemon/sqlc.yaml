@@ -1,0 +1,10 @@
+version: "2"
+sql:
+  - engine: sqlite
+    schema: internal/platform/store/migrations
+    queries: internal/platform/store/example/queries.sql
+    gen:
+      go:
+        package: example
+        out: internal/platform/store/example
+        emit_interface: true

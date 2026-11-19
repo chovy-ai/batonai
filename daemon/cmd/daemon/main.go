@@ -3,113 +3,242 @@ package main
 
 import (
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
-	"net"
-	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/config"
-	"github.com/chovy-ai/batonai/daemon/internal/stream"
-	"github.com/chovy-ai/batonai/daemon/internal/tlscert"
+	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
 	"github.com/chovy-ai/batonai/shared/buildinfo"
+	"github.com/chovy-ai/batonai/shared/handshake"
 )
 
 type application struct {
-	server  *http.Server
-	logger  *slog.Logger
-	certs   tlscert.Store
-	streams stream.Handler
+	bootstrap *bootstrap.Application
+	server    httpserver.Server
+	logger    *slog.Logger
 }
 
-func newApplication(server *http.Server, logger *slog.Logger, certs tlscert.Store, streams stream.Handler) *application {
-	return &application{server: server, logger: logger, certs: certs, streams: streams}
+func newApplication(lifecycle *bootstrap.Application, server httpserver.Server, logger *slog.Logger) *application {
+	return &application{bootstrap: lifecycle, server: server, logger: logger.With("module", "daemon")}
 }
+
 func main() { os.Exit(run()) }
+
 func run() int {
-	cfg, err := config.Parse(os.Args[1:], os.Getenv("BATONAI_DAEMON_TOKEN"))
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 2
+	if len(os.Args) == 4 && os.Args[1] == processimpl.SupervisorCommand {
+		return runSupervisor(os.Args[2], os.Args[3])
 	}
-	if cfg.ShowVersion {
+	flags, err := config.ParseFlags(os.Args[1:])
+	token := os.Getenv("BATONAI_DAEMON_TOKEN")
+	if err != nil {
+		return startupFatal(handshake.ConfigInvalid, err)
+	}
+	if flags.Version {
 		fmt.Println(buildinfo.Version)
 		return 0
 	}
-	app, cleanup, err := initApp(cfg)
+	if token == "" {
+		return startupFatal(handshake.ConfigInvalid, errors.New("BATONAI_DAEMON_TOKEN is required"))
+	}
+	paths, err := home.Resolve(os.Getenv("BATONAI_HOME"), buildinfo.Channel)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
+		return startupFatal(handshake.HomeUnavailable, err)
 	}
-	defer cleanup()
-	identity, err := app.certs.Load()
+	release, err := paths.Lock()
 	if err != nil {
-		app.logger.Error("load TLS identity failed", "error", err)
-		return 1
-	}
-	app.server.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{identity.Certificate}}
-	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", cfg.ListenAddress())
-	if err != nil {
-		app.logger.Error("listen failed", "error", err)
-		return 1
-	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	if cfg.ExitOnStdinEOF() {
-		go func() { _, _ = io.Copy(io.Discard, os.Stdin); stop() }()
-	}
-	if err := writeReady(listener, &identity); err != nil {
-		_ = listener.Close()
-		app.logger.Error("ready handshake failed", "error", err)
-		return 1
-	}
-	result := make(chan error, 1)
-	go func() { result <- app.server.ServeTLS(listener, "", "") }()
-	exitCode := 0
-	select {
-	case <-ctx.Done():
-	case err := <-result:
-		if !errors.Is(err, http.ErrServerClosed) {
-			app.logger.Error("serve failed", "error", err)
-			exitCode = 1
+		if errors.Is(err, home.ErrLocked) {
+			return startupFatal(handshake.HomeLocked, err)
 		}
+		return startupFatal(handshake.HomeUnavailable, err)
 	}
-	shutdown, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	if err := app.streams.Shutdown(shutdown); err != nil {
-		app.logger.Error("stream shutdown failed", "error", err)
-		exitCode = 1
+	var unfinished bool
+	defer func() {
+		if unfinished {
+			return
+		}
+		if err := release(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+	}()
+	data, err := readConfig(paths)
+	if err != nil {
+		return startupFatal(handshake.HomeUnavailable, err)
 	}
-	if err := app.server.Shutdown(shutdown); err != nil {
-		app.logger.Error("shutdown failed", "error", err)
-		_ = app.server.Close()
-		exitCode = 1
+	cfg, err := config.Resolve(flags, token, paths.TLS(), data)
+	if err != nil {
+		return startupFatal(handshake.ConfigInvalid, err)
 	}
-	return exitCode
+	logger, closeLog := configureLogging(paths, cfg)
+	defer func() {
+		if unfinished {
+			return
+		}
+		if err := closeLog(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+	}()
+	logStartup(logger.With("module", "daemon"), paths, cfg)
+	app, cleanup, err := initApp(cfg, paths, logger)
+	if err != nil {
+		logger.With("module", "daemon").Error("assemble daemon failed", "error", err)
+		return writeFatal(handshake.RuntimeUnrecoverable, err)
+	}
+	code, incomplete := runApplication(app, cleanup, cfg.ExitOnStdinEOF())
+	unfinished = incomplete
+	return code
 }
 
-func writeReady(listener net.Listener, identity *tlscert.Identity) error {
-	address, ok := listener.Addr().(*net.TCPAddr)
-	if !ok {
-		return errors.New("daemon listener has no TCP address")
+// runSupervisor is the hidden child-process supervisor. It logs to <home>/logs/supervisor.jsonl and
+// ignores SIGPIPE so that replies written after the daemon died fail with EPIPE instead of killing
+// the supervisor before it has terminated the remaining process groups (architecture §9.3.9).
+func runSupervisor(runDir, logDir string) int {
+	signal.Ignore(syscall.SIGPIPE)
+	logger, closeLog := supervisorLogging(logDir)
+	defer func() {
+		if err := closeLog(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+	}()
+	if err := processimpl.Supervise(context.Background(), clock.System{}, runDir, os.Stdin, os.Stdout, logger); err != nil {
+		logger.Error("process supervisor failed", "error", err)
+		return 1
 	}
-	message := struct {
-		Event      string `json:"event"`
-		Port       int    `json:"port"`
-		Version    string `json:"version"`
-		PID        int    `json:"pid"`
-		CertSHA256 string `json:"certSha256"`
-		CertPEM    string `json:"certPem"`
-	}{"ready", address.Port, buildinfo.Version, os.Getpid(), identity.Fingerprint, identity.PEM}
+	return 0
+}
+
+func runApplication(app *application, cleanup func(), exitOnEOF bool) (code int, unfinished bool) {
+	ctx, force, closeSignals := processContext(exitOnEOF, app.logger)
+	defer closeSignals()
+	err := app.bootstrap.Run(ctx, force, app.writeReady)
+	var exit *lifecycle.ExitError
+	cause := err
+	if errors.As(err, &exit) {
+		unfinished = len(exit.Unfinished) != 0 || exit.Forced
+		cause = exit.Cause
+	}
+	if unfinished {
+		app.logger.Error("lifecycle did not finish", "units", exit.Unfinished, "forced", exit.Forced)
+	} else {
+		cleanup()
+	}
+	if cause == nil {
+		return 0, unfinished
+	}
+	app.logger.Error("daemon stopped with an error", "error", cause)
+	return writeFatal(exitReason(cause), cause), unfinished
+}
+
+func readConfig(paths home.Paths) ([]byte, error) {
+	root, err := os.OpenRoot(paths.Root)
+	if err != nil {
+		return nil, fmt.Errorf("open daemon home: %w", err)
+	}
+	data, readErr := root.ReadFile("daemon.json")
+	closeErr := root.Close()
+	if readErr != nil && !errors.Is(readErr, os.ErrNotExist) || closeErr != nil {
+		return nil, fmt.Errorf("read daemon settings: %w", errors.Join(readErr, closeErr))
+	}
+	return data, nil
+}
+
+func logStartup(logger *slog.Logger, paths home.Paths, cfg *config.Config) {
+	logger.Info("daemon starting", "home", paths.Root, "channel", buildinfo.Channel)
+	logger.Debug("resolved log level", "source", cfg.LevelSource)
+	for _, field := range cfg.UnknownFields {
+		logger.Warn("ignoring unknown daemon.json field", "field", field)
+	}
+	if cfg.Dev != nil && buildinfo.Channel == "release" {
+		logger.Warn("ignoring dev settings in a release build")
+	}
+	if local, err := paths.IsLocal(); err != nil {
+		logger.Warn("could not identify daemon filesystem", "error", err)
+	} else if !local {
+		logger.Warn("daemon home is on a nonlocal filesystem", "home", paths.Root)
+	}
+}
+
+func startupFatal(reason handshake.Reason, cause error) int {
+	fmt.Fprintln(os.Stderr, cause)
+	return writeFatal(reason, cause)
+}
+
+func processContext(exitOnEOF bool, logger *slog.Logger) (context.Context, <-chan struct{}, func()) {
+	ctx, cancel := context.WithCancel(context.Background())
+	signals := make(chan os.Signal, 2)
+	finished, force := make(chan struct{}), make(chan struct{})
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	onPanic := func(value any) {
+		logger.Error("shutdown watcher panicked", "error", value)
+		cancel()
+	}
+	safego.Go(func() {
+		select {
+		case <-signals:
+			cancel()
+		case <-finished:
+			return
+		}
+		select {
+		case <-signals:
+			close(force)
+		case <-finished:
+		}
+	}, onPanic)
+	if exitOnEOF {
+		safego.Go(func() {
+			if _, err := io.Copy(io.Discard, os.Stdin); err != nil {
+				logger.Warn("read daemon stdin failed", "error", err)
+			}
+			cancel()
+		}, onPanic)
+	}
+	return ctx, force, func() {
+		signal.Stop(signals)
+		close(finished)
+		cancel()
+	}
+}
+
+func (a *application) writeReady() error {
+	fingerprint, pem := a.server.Certificate()
+	message := handshake.Ready{
+		Event: "ready", Port: int(a.server.Addr().Port()), Version: buildinfo.Version,
+		PID: os.Getpid(), CertSHA256: fingerprint, CertPEM: pem,
+	}
 	if err := json.NewEncoder(os.Stdout).Encode(message); err != nil {
 		return fmt.Errorf("write ready handshake: %w", err)
 	}
 	return nil
+}
+
+func exitReason(cause error) handshake.Reason {
+	var failure *handshake.ProcessError
+	switch {
+	case errors.As(cause, &failure):
+		return failure.Reason
+	case errors.Is(cause, lifecycle.ErrStartupTimeout):
+		return handshake.StartupTimeout
+	default:
+		return handshake.RuntimeUnrecoverable
+	}
+}
+
+func writeFatal(reason handshake.Reason, cause error) int {
+	message := handshake.Fatal{Event: "fatal", Reason: reason, ErrMsg: cause.Error()}
+	if err := json.NewEncoder(os.Stdout).Encode(message); err != nil {
+		fmt.Fprintf(os.Stderr, "write fatal handshake: %v\n", err)
+	}
+	return reason.ExitCode()
 }

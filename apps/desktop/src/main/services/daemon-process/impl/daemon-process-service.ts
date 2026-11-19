@@ -44,16 +44,9 @@ export class DaemonProcessService extends Disposable implements IDaemonProcessSe
     this.starting = true;
     try {
       if (!this.environment.packaged) {
-        const {
-          BATONAI_DAEMON_URL: url,
-          BATONAI_DAEMON_TOKEN: token,
-          BATONAI_DAEMON_TLS_DIR: dir,
-        } = process.env;
-        if (url || dir) {
-          if (!url || !token || !dir) {
-            throw new Error('Attach mode requires daemon URL, token and TLS directory');
-          }
-          this.acceptReady(await this.attached.attach(url, token, dir, this.startup.signal));
+        const file = process.env.BATONAI_DAEMON_CONNECTION;
+        if (file) {
+          this.acceptReady(await this.attached.attach(file, this.startup.signal));
           return;
         }
       }
