@@ -11,26 +11,13 @@ const modes = [
   { mode: 'native', label: '系统默认', source: '原生滚动 · 按需显示' },
   { mode: 'scroll', label: '滚动时显示', source: 'ScrollArea · scroll' },
   { mode: 'auto', label: '溢出时显示', source: 'ScrollArea · auto' },
-  { mode: 'always', label: '常驻轨道', source: 'ScrollArea · always' },
+  { mode: 'always', label: '常显滑块', source: 'ScrollArea · always' },
 ] as const;
 
 const sizes = [
   { label: '内容未溢出', count: 2 },
   { label: '内容已溢出', count: 8 },
 ];
-
-const tracks = [
-  {
-    track: 'transparent',
-    label: '透明轨道',
-    hint: '适合侧栏、宽表格和浮层选项，让列表内容保持视觉优先。',
-  },
-  {
-    track: 'muted',
-    label: '有底色轨道',
-    hint: '适合需要频繁拖动滑块的固定日志窗或双向分栏，用底色标出可拖拽范围。',
-  },
-] as const;
 
 const directions = [
   { direction: 'vertical', label: '纵向', hint: '列表和日志超过面板高度。', count: 8 },
@@ -112,30 +99,10 @@ function ScrollbarsWorkbench() {
     <ComponentPreview title="滚动条" component="ScrollArea">
       <ComponentPreviewPanel title="状态预览" label="滚动条状态">
         <p className="px-4 pt-3 pb-2 text-caption text-muted-foreground">
-          默认静止时隐藏，滚动时显示半透明滑块。可以用滚轮，也可以聚焦样例后按方向键。
+          默认滚动时只显示半透明滑块。可以用滚轮、拖动滑块，或聚焦样例后按方向键。
         </p>
         <VisibilityMatrix />
       </ComponentPreviewPanel>
-
-      <section className="component-preview-group" aria-labelledby="scrollbar-tracks-heading">
-        <h2 id="scrollbar-tracks-heading">轨道样式</h2>
-        <p className="text-caption text-muted-foreground">
-          下面两个样例持续显示滑块，便于对照轨道。
-        </p>
-        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-          {tracks.map(({ track, label, hint }) => (
-            <article key={track} className="component-preview-frame component-preview-sample">
-              <h3>{label}</h3>
-              <p className="text-caption text-muted-foreground">{hint}</p>
-              <div className="h-32 overflow-hidden rounded-md border border-border">
-                <ScrollArea behavior="auto" track={track} label={`${label}滚动样例`}>
-                  <BuildSteps count={8} />
-                </ScrollArea>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
 
       <section className="component-preview-group" aria-labelledby="scrollbar-directions-heading">
         <h2 id="scrollbar-directions-heading">滚动方向</h2>

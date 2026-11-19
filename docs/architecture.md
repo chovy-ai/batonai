@@ -280,15 +280,15 @@ message ServerFrame {           // daemon → 渲染进程 / 主进程
 
 **证书**（2026-11-18 确认使用长期证书）
 
-| 项目         | 规定                                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------- |
+| 项目         | 规定                                                                                                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 存储位置     | 主进程通过 `--tls-dir` 传入：正式版 `userData/daemon-tls/`，开发版 `userData/daemon-tls-dev/`，两者分开。2026-11-19 修订（阶段 12.6 实施）：改为 daemon 自己的 `<home>/tls/`，去掉 `--tls-dir`（见 9.3.11） |
-| 文件权限     | 目录 0700，私钥文件 0600；Windows 上设置为只有当前用户能访问。写入时先写临时文件再改名，避免写一半      |
-| 证书内容     | ECDSA P-256；**只作服务端证书**（不是 CA，不能签发其他证书）；只对 IP `127.0.0.1` 有效                  |
-| 有效期       | 生效时间往前推 1 天（防止时钟偏差），有效期 10 年                                                       |
-| 自动重新生成 | 文件缺失、损坏、私钥和证书不匹配、参数不符合上一行要求、剩余有效期不足 30 天时                          |
-| 指纹传递     | daemon 每次启动都在就绪信息里输出 `certSha256`，主进程**只信任这次握手拿到的指纹**，不自己读证书文件    |
-| 系统信任     | **绝不加入系统的证书信任列表**                                                                          |
+| 文件权限     | 目录 0700，私钥文件 0600；Windows 上设置为只有当前用户能访问。写入时先写临时文件再改名，避免写一半                                                                                                          |
+| 证书内容     | ECDSA P-256；**只作服务端证书**（不是 CA，不能签发其他证书）；只对 IP `127.0.0.1` 有效                                                                                                                      |
+| 有效期       | 生效时间往前推 1 天（防止时钟偏差），有效期 10 年                                                                                                                                                           |
+| 自动重新生成 | 文件缺失、损坏、私钥和证书不匹配、参数不符合上一行要求、剩余有效期不足 30 天时                                                                                                                              |
+| 指纹传递     | daemon 每次启动都在就绪信息里输出 `certSha256`，主进程**只信任这次握手拿到的指纹**，不自己读证书文件                                                                                                        |
+| 系统信任     | **绝不加入系统的证书信任列表**                                                                                                                                                                              |
 
 **主进程的证书校验函数**
 
@@ -1479,12 +1479,12 @@ daemon/
     └── infra/<领域>/<包>/ 基础层：纯基础包
 ```
 
-| 层         | 负责                                                                                                                                                                                                                                          | 不负责                                         |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `app`      | 对接客户端（渲染进程、主进程）：Connect handler 和 WebSocket 适配，负责协议转换、输入校验、把错误映射为 Connect 错误码；组合编排：按顺序调用多个 biz 模块、开启跨模块事务；启动应用：注册路由、执行启动流程。被动执行                           | 业务规则；访问存储（事务边界接口除外）；常驻工作 |
-| `biz`      | 业务逻辑：产品自己的业务规则和数据。按领域拆分，每个模块自成闭环：本领域的规则和数据（通过 `platform/store` 读写），以及本模块内的事务；需要下游能力时调用 platform，并接收它回送的结果                                                         | 协议类型；调用其他 biz 模块；常驻工作            |
+| 层         | 负责                                                                                                                                                                                                                                                                                       | 不负责                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `app`      | 对接客户端（渲染进程、主进程）：Connect handler 和 WebSocket 适配，负责协议转换、输入校验、把错误映射为 Connect 错误码；组合编排：按顺序调用多个 biz 模块、开启跨模块事务；启动应用：注册路由、执行启动流程。被动执行                                                                      | 业务规则；访问存储（事务边界接口除外）；常驻工作 |
+| `biz`      | 业务逻辑：产品自己的业务规则和数据。按领域拆分，每个模块自成闭环：本领域的规则和数据（通过 `platform/store` 读写），以及本模块内的事务；需要下游能力时调用 platform，并接收它回送的结果                                                                                                    | 协议类型；调用其他 biz 模块；常驻工作            |
 | `platform` | 对接下游的能力，以及其他持有状态、资源或常驻工作的技术能力：存储（连接、事务、全局迁移、各业务模块的 SQL 和行结构）、子进程管理、agent provider（对接 Claude Code、Codex 这类外部 agent）、HTTP 监听和 `http.Server`、推送、票据、原生能力指令等；有生命周期。**只有 platform 有常驻能力** | 产品的业务规则                                   |
-| `infra`    | 纯基础包：被调用时才做事，不跨调用持有状态，没有生命周期，自己不运行。按领域分子目录，例如 `infra/store/sqlite`、`infra/store/migrate`、子进程工具函数、帧编解码、`safego`、生命周期编排器、配置解析、ID 生成器和时钟、trace 传递           | 状态、资源、常驻工作；业务                       |
+| `infra`    | 纯基础包：被调用时才做事，不跨调用持有状态，没有生命周期，自己不运行。按领域分子目录，例如 `infra/store/sqlite`、`infra/store/migrate`、子进程工具函数、帧编解码、`safego`、生命周期编排器、配置解析、ID 生成器和时钟、trace 传递                                                          | 状态、资源、常驻工作；业务                       |
 
 **模块归哪一层**，按顺序判断：
 
@@ -1637,23 +1637,23 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 
 迁移时接入 `scripts/arch/go-imports.mjs` 等架构脚本，每条规则配正反样例（编号暂定，尚未实现）：
 
-| 编号        | 规则                                                                                                                                                                       |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GO-LAYER-01 | `infra/**` 不能引用 `app/**`、`biz/**`、`platform/**`                                                                                                                      |
-| GO-LAYER-02 | `platform/**` 不能引用 `app/**`、`biz/**`                                                                                                                                  |
-| GO-LAYER-03 | `biz/**` 不能引用 `app/**`；`biz/<模块>` 之间不能互相引用，可以引用 `biz/common/**`                                                                                        |
+| 编号        | 规则                                                                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GO-LAYER-01 | `infra/**` 不能引用 `app/**`、`biz/**`、`platform/**`                                                                                                                     |
+| GO-LAYER-02 | `platform/**` 不能引用 `app/**`、`biz/**`                                                                                                                                 |
+| GO-LAYER-03 | `biz/**` 不能引用 `app/**`；`biz/<模块>` 之间不能互相引用，可以引用 `biz/common/**`                                                                                       |
 | GO-LAYER-04 | `app/**` 只能引用 `biz/**`、`infra/**` 和传输相关的 `platform/**`（票据、推送等），不能引用存储（事务边界契约除外）；`app/<x>` 之间不能互相引用，只能引用 `app/common/**` |
-| GO-LAYER-05 | 只有 `app/**` 可以引用 `shared/gen`                                                                                                                                        |
+| GO-LAYER-05 | 只有 `app/**` 可以引用 `shared/gen`                                                                                                                                       |
 | GO-LAYER-06 | 只有 `platform/**` 可以实现 `lifecycle.Runner`、使用 `go` 语句；豁免：`app/ws` 的连接读写循环（请求范围内）、`infra/lifecycle` 编排器和 `infra/safego`                    |
-| GO-MODEL-01 | biz 的契约包不能引用 `shared/gen`、数据库驱动和查询生成的代码                                                                                                              |
-| GO-MODEL-02 | 行结构和查询生成的代码只能放在 `platform/store/<模块>/` 下；biz 只能在 `<模块>impl/` 里引用，不能出现在 biz 的契约中；app 不能引用                                         |
-| GO-IMPORT   | （已有）`*impl` 只能被组合根或它自己引用                                                                                                                                   |
-| GO-DIR-01   | `internal/<层>/` 下的模块只能由契约文件、`<模块>impl/`、`<模块>test/` 组成（`app`、`infra` 除外；`platform/store` 下按业务模块划分的数据访问子目录放 SQL 和生成代码）      |
-| GO-DIR-02   | `<模块>test/` 只能被测试文件引用                                                                                                                                           |
-| GO-COMMON   | `common/**` 不能引用同层的普通模块                                                                                                                                         |
-| GO-MIGRATE  | 已提交的迁移文件不能修改                                                                                                                                                   |
-| GO-ERR      | `connect.NewError` 只能出现在 `app/common/errmap`；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14） |
-| GO-GLOBAL   | 启用 golangci-lint 的 `gochecknoglobals`，禁止包级可变变量；排除 `ProviderSet`、`Err` 前缀的哨兵错误和生成的代码 |
+| GO-MODEL-01 | biz 的契约包不能引用 `shared/gen`、数据库驱动和查询生成的代码                                                                                                             |
+| GO-MODEL-02 | 行结构和查询生成的代码只能放在 `platform/store/<模块>/` 下；biz 只能在 `<模块>impl/` 里引用，不能出现在 biz 的契约中；app 不能引用                                        |
+| GO-IMPORT   | （已有）`*impl` 只能被组合根或它自己引用                                                                                                                                  |
+| GO-DIR-01   | `internal/<层>/` 下的模块只能由契约文件、`<模块>impl/`、`<模块>test/` 组成（`app`、`infra` 除外；`platform/store` 下按业务模块划分的数据访问子目录放 SQL 和生成代码）     |
+| GO-DIR-02   | `<模块>test/` 只能被测试文件引用                                                                                                                                          |
+| GO-COMMON   | `common/**` 不能引用同层的普通模块                                                                                                                                        |
+| GO-MIGRATE  | 已提交的迁移文件不能修改                                                                                                                                                  |
+| GO-ERR      | `connect.NewError` 只能出现在 `app/common/errmap`；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14）                                 |
+| GO-GLOBAL   | 启用 golangci-lint 的 `gochecknoglobals`，禁止包级可变变量；排除 `ProviderSet`、`Err` 前缀的哨兵错误和生成的代码                                                          |
 | GO-TIME     | 业务代码不能直接调用 `time.Now()`、生成随机 ID（时钟和 ID 生成器注入使用）；具体范围实现时定                                                                              |
 
 只能靠评审的：app 里不出现针对业务数据的判断。
@@ -1696,51 +1696,51 @@ daemon 运行中可能遇到的情况，以及预期的行为。表中的 `reaso
 
 **启动阶段**
 
-| 情况 | 预期行为 |
-| ---- | -------- |
-| 端口监听失败（开发时指定的固定端口被占用） | fatal `listen_failed`，退出码 1 |
-| home 目录无法创建或写入（权限、磁盘满） | fatal `home_unavailable`，退出码 1 |
-| 另一个 daemon 已锁住数据目录 | fatal `home_locked`，退出码 2。文件锁由操作系统在进程结束时释放，崩溃后不会留下“死锁” |
-| home 在网络文件系统或同步盘上 | 不支持；文件锁和 SQLite 的 WAL 在这类文件系统上不可靠。启动时检测到时记 `Warn`，不阻止启动 |
-| `daemon.json` 格式错误或取值不合法 | fatal `config_invalid`，退出码 2；有未知字段时只记 `Warn`，便于新旧版本共存 |
-| 证书加载或生成失败 | fatal `tls_unavailable`，退出码 1 |
-| 迁移前备份失败（如磁盘满） | 不执行迁移，fatal `backup_failed`，退出码 1 |
-| 迁移失败 | 每个迁移在自己的事务里执行，失败即回滚；fatal `migration_failed`，退出码 3；`backups/` 里有迁移前的快照 |
-| 库的版本比代码新 | fatal `db_newer_than_app`，退出码 3 |
-| 打开数据库时报损坏（`SQLITE_CORRUPT`、`SQLITE_NOTADB`） | fatal `db_corrupted`，退出码 3。启动时不做全量完整性检查（太慢），只依据打开和迁移时的错误判断 |
-| Starting 超出内部预算（如迁移很慢） | 内部预算小于 30 秒的 ready 契约；超出时 fatal `startup_timeout`，退出码 1。迁移在事务里，被中断时回滚 |
-| 子进程的看护进程启动失败 | fatal `process_supervisor_unavailable`，退出码 1：无法保证子进程会被结束时，宁可不启动（2026-11-19 确认） |
-| 清理上次残留的子进程失败（如权限不足） | 记 `Warn`，继续启动 |
+| 情况                                                    | 预期行为                                                                                                  |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 端口监听失败（开发时指定的固定端口被占用）              | fatal `listen_failed`，退出码 1                                                                           |
+| home 目录无法创建或写入（权限、磁盘满）                 | fatal `home_unavailable`，退出码 1                                                                        |
+| 另一个 daemon 已锁住数据目录                            | fatal `home_locked`，退出码 2。文件锁由操作系统在进程结束时释放，崩溃后不会留下“死锁”                     |
+| home 在网络文件系统或同步盘上                           | 不支持；文件锁和 SQLite 的 WAL 在这类文件系统上不可靠。启动时检测到时记 `Warn`，不阻止启动                |
+| `daemon.json` 格式错误或取值不合法                      | fatal `config_invalid`，退出码 2；有未知字段时只记 `Warn`，便于新旧版本共存                               |
+| 证书加载或生成失败                                      | fatal `tls_unavailable`，退出码 1                                                                         |
+| 迁移前备份失败（如磁盘满）                              | 不执行迁移，fatal `backup_failed`，退出码 1                                                               |
+| 迁移失败                                                | 每个迁移在自己的事务里执行，失败即回滚；fatal `migration_failed`，退出码 3；`backups/` 里有迁移前的快照   |
+| 库的版本比代码新                                        | fatal `db_newer_than_app`，退出码 3                                                                       |
+| 打开数据库时报损坏（`SQLITE_CORRUPT`、`SQLITE_NOTADB`） | fatal `db_corrupted`，退出码 3。启动时不做全量完整性检查（太慢），只依据打开和迁移时的错误判断            |
+| Starting 超出内部预算（如迁移很慢）                     | 内部预算小于 30 秒的 ready 契约；超出时 fatal `startup_timeout`，退出码 1。迁移在事务里，被中断时回滚     |
+| 子进程的看护进程启动失败                                | fatal `process_supervisor_unavailable`，退出码 1：无法保证子进程会被结束时，宁可不启动（2026-11-19 确认） |
+| 清理上次残留的子进程失败（如权限不足）                  | 记 `Warn`，继续启动                                                                                       |
 
 **运行阶段**
 
-| 情况 | 预期行为 |
-| ---- | -------- |
-| 请求处理中 panic | 拦截器 recover，这次请求返回 `Internal`（带 trace ID），其他请求不受影响 |
-| Running 中 panic，或未被取消就返回 | 不可恢复：fatal `runtime_unrecoverable`，退出码 1 |
-| sink 回调 panic 或返回错误 | platform recover，按可恢复处理：这次执行标记为失败并记录原因，能力继续运行 |
-| sink 回调很慢 | 同一次执行的后续回调排队等待；超过阈值记 `Warn`。biz 的回调不能长时间阻塞，也不能在事务里调用外部能力 |
-| SQLite 写入繁忙（单写连接） | `busy_timeout` 内等待；超时返回错误，按错误传递规范返回给调用方（`Unavailable`） |
-| 运行中磁盘满 | 写入失败的请求返回错误；不退出。写日志失败时退回写 stderr |
-| 日志轮转失败 | 退回写 stderr，记一次错误，不退出 |
-| 系统时间跳变、睡眠唤醒 | 超时和租约用单调时钟计算（睡眠期间的行为见阶段 12 的 D26）；UUIDv7 生成器保证同一进程内单调递增；WebSocket 心跳超时后客户端重连并按序号续传 |
-| 推送队列积压 | 按现有设计以 4008 关闭连接，客户端重连并 resync |
-| 主进程的 WebSocket 断开 | 原生能力指令只发不等，断开期间的指令按现有续传规则处理；resync 时跳过的指令不补发（可以接受的丢失），记 `Info` |
-| 主进程被强杀 | daemon 读到 stdin EOF，正常退出 |
-| batonlab 崩溃（隔离实例） | 它持有的 stdin 被关闭，所管理的 daemon 正常退出；batonlab 重启后把这些实例标记为异常退出并保留目录 |
-| 运行中 `bin/daemon` 被重新编译覆盖 | 已运行的进程不受影响；看护进程只在启动时执行一次，不会执行到新版本（D25） |
-| 开发版和正式版同时运行 | 两者的根目录不同，互不影响 |
-| daemon 被强杀 | 没有 fatal 行；看护进程结束全部子进程；下次启动时清理残留，SQLite 在下次打开时自动恢复 WAL。主进程把它当作崩溃处理（第 13 节第 7 条） |
-| agent 的命令行工具自己另开会话（`setsid`），脱离了进程组 | 已知限制：macOS 上进程组管不到它；看护进程按记录的进程身份兜底清理，仍可能遗漏 |
+| 情况                                                     | 预期行为                                                                                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 请求处理中 panic                                         | 拦截器 recover，这次请求返回 `Internal`（带 trace ID），其他请求不受影响                                                                    |
+| Running 中 panic，或未被取消就返回                       | 不可恢复：fatal `runtime_unrecoverable`，退出码 1                                                                                           |
+| sink 回调 panic 或返回错误                               | platform recover，按可恢复处理：这次执行标记为失败并记录原因，能力继续运行                                                                  |
+| sink 回调很慢                                            | 同一次执行的后续回调排队等待；超过阈值记 `Warn`。biz 的回调不能长时间阻塞，也不能在事务里调用外部能力                                       |
+| SQLite 写入繁忙（单写连接）                              | `busy_timeout` 内等待；超时返回错误，按错误传递规范返回给调用方（`Unavailable`）                                                            |
+| 运行中磁盘满                                             | 写入失败的请求返回错误；不退出。写日志失败时退回写 stderr                                                                                   |
+| 日志轮转失败                                             | 退回写 stderr，记一次错误，不退出                                                                                                           |
+| 系统时间跳变、睡眠唤醒                                   | 超时和租约用单调时钟计算（睡眠期间的行为见阶段 12 的 D26）；UUIDv7 生成器保证同一进程内单调递增；WebSocket 心跳超时后客户端重连并按序号续传 |
+| 推送队列积压                                             | 按现有设计以 4008 关闭连接，客户端重连并 resync                                                                                             |
+| 主进程的 WebSocket 断开                                  | 原生能力指令只发不等，断开期间的指令按现有续传规则处理；resync 时跳过的指令不补发（可以接受的丢失），记 `Info`                              |
+| 主进程被强杀                                             | daemon 读到 stdin EOF，正常退出                                                                                                             |
+| batonlab 崩溃（隔离实例）                                | 它持有的 stdin 被关闭，所管理的 daemon 正常退出；batonlab 重启后把这些实例标记为异常退出并保留目录                                          |
+| 运行中 `bin/daemon` 被重新编译覆盖                       | 已运行的进程不受影响；看护进程只在启动时执行一次，不会执行到新版本（D25）                                                                   |
+| 开发版和正式版同时运行                                   | 两者的根目录不同，互不影响                                                                                                                  |
+| daemon 被强杀                                            | 没有 fatal 行；看护进程结束全部子进程；下次启动时清理残留，SQLite 在下次打开时自动恢复 WAL。主进程把它当作崩溃处理（第 13 节第 7 条）       |
+| agent 的命令行工具自己另开会话（`setsid`），脱离了进程组 | 已知限制：macOS 上进程组管不到它；看护进程按记录的进程身份兜底清理，仍可能遗漏                                                              |
 
 **退出阶段**
 
-| 情况 | 预期行为 |
-| ---- | -------- |
-| 退出时还有请求在处理 | `platform/httpserver` 最先停止：先拒绝新请求（503），再在预算内等待进行中的请求 |
-| 退出时还有事务在执行 | 存储最后停止；ctx 被取消的事务回滚 |
-| 退出超出总预算 | 打印未结束的单元，直接退出；未执行的 wire cleanup 由操作系统回收文件句柄，SQLite 下次打开时恢复 |
-| 退出时又收到一个信号 | 立即退出，退出码 1 |
+| 情况                 | 预期行为                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| 退出时还有请求在处理 | `platform/httpserver` 最先停止：先拒绝新请求（503），再在预算内等待进行中的请求                 |
+| 退出时还有事务在执行 | 存储最后停止；ctx 被取消的事务回滚                                                              |
+| 退出超出总预算       | 打印未结束的单元，直接退出；未执行的 wire cleanup 由操作系统回收文件句柄，SQLite 下次打开时恢复 |
+| 退出时又收到一个信号 | 立即退出，退出码 1                                                                              |
 
 #### 9.3.16 关键契约和协议（草案）
 
@@ -1782,19 +1782,19 @@ func Run(ctx context.Context, units []Unit, opts Options) error
 
 **infra 的其他基础包**
 
-| 包 | 内容 |
-| -- | ---- |
-| `infra/safego` | `Go(fn func(), onPanic func(recovered any))`：所有 goroutine 的唯一入口（编排器和 `app/ws` 的连接读写循环除外），panic 交给调用方处理 |
-| `infra/clock` | `Clock` 接口（`Now()`、`NewTimer` 等）、系统时钟、测试用的可控时钟 |
-| `infra/idgen` | `Generator` 接口（`New() uuid.UUID`）、UUIDv7 实现、测试用的固定序列 |
-| `infra/home` | 按 channel 和 `BATONAI_HOME` 解析根目录；子目录布局；目录权限；数据目录的文件锁（由 `cmd/daemon` 在 `initApp` 之前获取、退出时释放，不作为生命周期单元） |
-| `infra/config` | 解析命令行参数、环境变量和 `daemon.json`，合成只读的 `Values`；纯函数，读文件由 `cmd/daemon` 完成 |
-| `infra/trace` | OpenTelemetry 的初始化、`traceparent` 的读写、给子进程设置 `TRACEPARENT` 环境变量、slog 处理器（自动加 `trace_id`、`span_id`） |
-| `infra/tlscert` | 加载或生成长期证书、计算指纹（现有 `tlscert` 改为纯函数）；`platform/httpserver` 在 Starting 时调用 |
-| `infra/store/sqlite` | 用 modernc 打开数据库、设置 PRAGMA（WAL、`busy_timeout`、`foreign_keys=ON`、`synchronous=NORMAL`），区分写连接和只读连接 |
-| `infra/store/migrate` | 执行嵌入的迁移文件、记录版本、检测库的版本是否比代码新 |
-| `shared/handshake` | ready 和 fatal 两行 JSON 的结构，以及 `reason` 的取值；daemon 和 devtools 共用（devtools 是独立 module，只能引用 `shared`） |
-| `infra/proc` | 设置进程组、按进程组发信号、读取进程启动时间等工具函数（macOS） |
+| 包                    | 内容                                                                                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `infra/safego`        | `Go(fn func(), onPanic func(recovered any))`：所有 goroutine 的唯一入口（编排器和 `app/ws` 的连接读写循环除外），panic 交给调用方处理                    |
+| `infra/clock`         | `Clock` 接口（`Now()`、`NewTimer` 等）、系统时钟、测试用的可控时钟                                                                                       |
+| `infra/idgen`         | `Generator` 接口（`New() uuid.UUID`）、UUIDv7 实现、测试用的固定序列                                                                                     |
+| `infra/home`          | 按 channel 和 `BATONAI_HOME` 解析根目录；子目录布局；目录权限；数据目录的文件锁（由 `cmd/daemon` 在 `initApp` 之前获取、退出时释放，不作为生命周期单元） |
+| `infra/config`        | 解析命令行参数、环境变量和 `daemon.json`，合成只读的 `Values`；纯函数，读文件由 `cmd/daemon` 完成                                                        |
+| `infra/trace`         | OpenTelemetry 的初始化、`traceparent` 的读写、给子进程设置 `TRACEPARENT` 环境变量、slog 处理器（自动加 `trace_id`、`span_id`）                           |
+| `infra/tlscert`       | 加载或生成长期证书、计算指纹（现有 `tlscert` 改为纯函数）；`platform/httpserver` 在 Starting 时调用                                                      |
+| `infra/store/sqlite`  | 用 modernc 打开数据库、设置 PRAGMA（WAL、`busy_timeout`、`foreign_keys=ON`、`synchronous=NORMAL`），区分写连接和只读连接                                 |
+| `infra/store/migrate` | 执行嵌入的迁移文件、记录版本、检测库的版本是否比代码新                                                                                                   |
+| `shared/handshake`    | ready 和 fatal 两行 JSON 的结构，以及 `reason` 的取值；daemon 和 devtools 共用（devtools 是独立 module，只能引用 `shared`）                              |
+| `infra/proc`          | 设置进程组、按进程组发信号、读取进程启动时间等工具函数（macOS）                                                                                          |
 
 **platform/httpserver**
 
@@ -1933,20 +1933,20 @@ func provideUnits(
 - ready（已有）：`{"event":"ready","port":N,"version":"…","pid":N,"certSha256":"…","certPem":"…"}`。
 - fatal：`{"event":"fatal","reason":"…","errmsg":"…"}`，`reason` 的初始取值：
 
-  | reason | 含义 | 退出码 |
-  | ------ | ---- | ------ |
-  | `config_invalid` | 参数、环境变量或 `daemon.json` 不合法 | 2 |
-  | `home_locked` | 数据目录已被另一个 daemon 锁住 | 2 |
-  | `listen_failed` | 端口监听失败 | 1 |
+  | reason           | 含义                                  | 退出码 |
+  | ---------------- | ------------------------------------- | ------ |
+  | `config_invalid` | 参数、环境变量或 `daemon.json` 不合法 | 2      |
+  | `home_locked`    | 数据目录已被另一个 daemon 锁住        | 2      |
+  | `listen_failed`  | 端口监听失败                          | 1      |
 | `home_unavailable` | home 目录无法创建或写入 | 1 |
 | `tls_unavailable` | 证书无法加载或生成 | 1 |
 | `backup_failed` | 迁移前备份失败 | 1 |
 | `startup_timeout` | Starting 超出内部预算 | 1 |
 | `process_supervisor_unavailable` | 子进程的看护进程无法启动 | 1 |
-  | `db_newer_than_app` | 库的版本比代码新（应用降级） | 3 |
-  | `db_corrupted` | 数据库损坏 | 3 |
-  | `migration_failed` | 迁移执行失败（会重复失败，不要重启） | 3 |
-  | `runtime_unrecoverable` | 运行中出现不可恢复的错误 | 1 |
+| `db_newer_than_app` | 库的版本比代码新（应用降级） | 3 |
+| `db_corrupted` | 数据库损坏 | 3 |
+| `migration_failed` | 迁移执行失败（会重复失败，不要重启） | 3 |
+| `runtime_unrecoverable` | 运行中出现不可恢复的错误 | 1 |
 
 - 正常退出（stdin EOF、SIGTERM、`ErrStop`）不写 fatal，退出码 0；退出预算用完时记错误日志，仍以原本的退出码退出。
 
@@ -1966,10 +1966,10 @@ func provideUnits(
 
 **构建**
 
-| 命令 | channel | 构建标签 | 用途 |
-| ---- | ------- | -------- | ---- |
-| `make build-daemon`（`pnpm build:daemon`） | `dev` | `dev` | 开发、`dev:daemon`、测试 |
-| `make build-daemon-release` | `release` | 无 | 打包进安装包（`dist` 使用） |
+| 命令                                       | channel   | 构建标签 | 用途                        |
+| ------------------------------------------ | --------- | -------- | --------------------------- |
+| `make build-daemon`（`pnpm build:daemon`） | `dev`     | `dev`    | 开发、`dev:daemon`、测试    |
+| `make build-daemon-release`                | `release` | 无       | 打包进安装包（`dist` 使用） |
 
 **batonlab 接口（`proto/batonai/lab/v1/lab.proto`，示意）**
 
@@ -1993,14 +1993,14 @@ service LabService {
 
 **batonctl**
 
-| 命令 | 作用 |
-| ---- | ---- |
-| `up [--id] [--from] [--lease] [--port] [--home] [--electron-native]` | 创建实例并等待 ready，输出连接信息 |
-| `down <id> [--keep]`、`status [<id>]`、`renew <id>`、`gc` | 生命周期 |
-| `methods <id>`、`call <id> <Service/Method> --json …` | 列出接口（反射服务）、调用接口，直连 daemon |
-| `watch <id> <topic>…` | 用专用 Origin 和票据订阅推送，按行输出 |
-| `logs <id> [--trace] [--level] [--follow]`、`db <id> "select …"` | 经 batonlab 查日志、只读查库 |
-| `evidence <id> [ls|cat <文件>|save <目录>]`、`snapshot <id> <文件>` | 证据文件、快照 |
+| 命令                                                                 | 作用                                        |
+| -------------------------------------------------------------------- | ------------------------------------------- |
+| `up [--id] [--from] [--lease] [--port] [--home] [--electron-native]` | 创建实例并等待 ready，输出连接信息          |
+| `down <id> [--keep]`、`status [<id>]`、`renew <id>`、`gc`            | 生命周期                                    |
+| `methods <id>`、`call <id> <Service/Method> --json …`                | 列出接口（反射服务）、调用接口，直连 daemon |
+| `watch <id> <topic>…`                                                | 用专用 Origin 和票据订阅推送，按行输出      |
+| `logs <id> [--trace] [--level] [--follow]`、`db <id> "select …"`     | 经 batonlab 查日志、只读查库                |
+| `evidence <id> [ls                                                   | cat <文件>                                  | save <目录>]`、`snapshot <id> <文件>` | 证据文件、快照 |
 
 - 输出一律是 JSON（流式输出为 JSON Lines），错误写 stderr 并以 JSON 描述。
 - 退出码：`0` 成功；`1` 操作失败（含 daemon 返回错误、实例 fatal）；`2` 用法错误；`3` 连不上 batonlab 或实例不存在。
@@ -2016,19 +2016,19 @@ service LabService {
 
 讨论时读过源码的开源方案（2026-11-19，克隆在 `/tmp/oss-research/`，结论以本节为准）：
 
-| 方案 | 借鉴了什么 | 没有照搬什么 |
-| ---- | ---------- | ------------ |
-| Grafana（`400a350`） | `pkg/services/<x>` + `<x>impl/` 的契约和实现拆分；业务按功能平铺、基础设施单独成组；wire 没有多重绑定时，在组合根显式列出后台服务 | 中央的 `pkg/api`（正在拆散）；构造函数里执行迁移 |
-| go-kratos/kratos-layout（`59ad406`）、kratos（`dd0fb7d`） | biz 的命名；service（handler）和 biz 之间没有其他层；server 注册路由；DTO / DO / PO 各归一层 | data 层实现 biz 定义的接口（方向相反）；biz 引用 proto 的错误枚举 |
-| grafana/dskit（`a947466`） | Starting → Running → Stopping 状态机；失败的模块不调用自己的停止逻辑，已完成的按反序停止 | `StoppingFn` 不带 ctx；Running 返回 nil 视为正常结束；依赖很重 |
-| uber-go/fx（`d5da5b0`） | 启动失败只回滚已成功的部分；超时后不再等待卡住的组件 | 运行时反射组装（会替代 wire 和可阅读的 `wire_gen.go`）；没有 Running 阶段 |
-| oklog/run + Prometheus、Kubernetes apiserver | 任一组件退出就整体退出（fail-fast）；退出时先进入“正在停止”状态再关连接；资源在请求排空后释放；分阶段时限 | 没有超时（oklog/run）；用已取消的 ctx 调用 Shutdown（Prometheus） |
-| thejerf/suture | — | 在 daemon 内部监督重启；重启策略交给 Electron |
-| Tailscale（`87edd6b`） | 用监控进程托管子进程、管道断开时结束进程组（macOS 没有 Pdeathsig）；把“请 GUI 做事”表达成状态；慢消费者明确发信号 | — |
-| Moby（`a976289`）、Nomad | 每个领域一个路由包；退出超时后强制结束；以后支持 Windows 时可参考它们用 `KILL_ON_JOB_CLOSE` 的 Job Object 托管子进程 | pidfile 只判断 pid 是否存活（有 PID 复用风险） |
-| Syncthing、Centrifuge、Watermill | 事件层只认识通用信封和不透明载荷，类型化放在上层；带序号和 epoch 的续传 | — |
-| bytebase、opentdf | 一个领域一个 Connect service | — |
-| sqlite-vec Go 绑定（`b64d0e5`） | 确认只支持 cgo 和 ncruces，不支持 modernc | — |
+| 方案                                                      | 借鉴了什么                                                                                                                        | 没有照搬什么                                                              |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Grafana（`400a350`）                                      | `pkg/services/<x>` + `<x>impl/` 的契约和实现拆分；业务按功能平铺、基础设施单独成组；wire 没有多重绑定时，在组合根显式列出后台服务 | 中央的 `pkg/api`（正在拆散）；构造函数里执行迁移                          |
+| go-kratos/kratos-layout（`59ad406`）、kratos（`dd0fb7d`） | biz 的命名；service（handler）和 biz 之间没有其他层；server 注册路由；DTO / DO / PO 各归一层                                      | data 层实现 biz 定义的接口（方向相反）；biz 引用 proto 的错误枚举         |
+| grafana/dskit（`a947466`）                                | Starting → Running → Stopping 状态机；失败的模块不调用自己的停止逻辑，已完成的按反序停止                                          | `StoppingFn` 不带 ctx；Running 返回 nil 视为正常结束；依赖很重            |
+| uber-go/fx（`d5da5b0`）                                   | 启动失败只回滚已成功的部分；超时后不再等待卡住的组件                                                                              | 运行时反射组装（会替代 wire 和可阅读的 `wire_gen.go`）；没有 Running 阶段 |
+| oklog/run + Prometheus、Kubernetes apiserver              | 任一组件退出就整体退出（fail-fast）；退出时先进入“正在停止”状态再关连接；资源在请求排空后释放；分阶段时限                         | 没有超时（oklog/run）；用已取消的 ctx 调用 Shutdown（Prometheus）         |
+| thejerf/suture                                            | —                                                                                                                                 | 在 daemon 内部监督重启；重启策略交给 Electron                             |
+| Tailscale（`87edd6b`）                                    | 用监控进程托管子进程、管道断开时结束进程组（macOS 没有 Pdeathsig）；把“请 GUI 做事”表达成状态；慢消费者明确发信号                 | —                                                                         |
+| Moby（`a976289`）、Nomad                                  | 每个领域一个路由包；退出超时后强制结束；以后支持 Windows 时可参考它们用 `KILL_ON_JOB_CLOSE` 的 Job Object 托管子进程              | pidfile 只判断 pid 是否存活（有 PID 复用风险）                            |
+| Syncthing、Centrifuge、Watermill                          | 事件层只认识通用信封和不透明载荷，类型化放在上层；带序号和 epoch 的续传                                                           | —                                                                         |
+| bytebase、opentdf                                         | 一个领域一个 Connect service                                                                                                      | —                                                                         |
+| sqlite-vec Go 绑定（`b64d0e5`）                           | 确认只支持 cgo 和 ncruces，不支持 modernc                                                                                         | —                                                                         |
 
 #### 9.3.18 现有骨架（迁移前）
 
@@ -2036,30 +2036,30 @@ service LabService {
 
 **命令行接口**
 
-| 项目     | 现在                                                                                                                                                                                       | 迁移后                                                                                    |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| 参数     | `--listen`（默认 `127.0.0.1:0`）、`--allowed-origin`（可以写多个）、`--tls-dir`（证书目录，必填，见 4.5）、`--log-level`（默认 `info`）、`--exit-on-stdin-eof`（默认 `true`）、`--version` | 去掉 `--tls-dir`（改为 `<home>/tls`）；`--log-level` 可由 `daemon.json` 设置              |
-| 环境变量 | `BATONAI_DAEMON_TOKEN`：必填，为空时直接退出                                                                                                                                               | 不变；另外识别 `BATONAI_HOME`                                                             |
-| stdout   | **只输出握手信息**，每条一行 JSON。目前只有 `{"event":"ready","port":N,"version":"...","pid":N,"certSha256":"...","certPem":"..."}`                                                        | 增加非正常退出前的 `{"event":"fatal","reason":"...","errmsg":"..."}`                      |
-| stdin    | 读到 EOF 就退出。预留：以后需要时，主进程可以发一行 JSON 通知（见 4.7）                                                                                                                    | 不变                                                                                      |
-| stderr   | 日志，用 `log/slog` 输出 JSON，主进程把它写入 `app.getPath('logs')/daemon.log`                                                                                                             | daemon 自己写 `<home>/logs/`；stderr 只保留日志初始化之前的错误，主进程不再转存          |
-| 退出码   | `0` 正常退出；`1` 运行时错误；`2` 配置错误（比如缺 token、参数不对）                                                                                                                       | 增加 `3`：不要重启（原因见 fatal 行）                                                     |
-| 退出流程 | 收到 stdin EOF、SIGTERM 或 SIGINT 后，调用 `http.Server.Shutdown`（最多等 3 秒），再执行 wire 合并的清理函数，最后退出                                                                     | 按 9.3.8 的生命周期：反序 Stopping，总预算小于 10 秒，最后 wire cleanup                   |
+| 项目     | 现在                                                                                                                                                                                       | 迁移后                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| 参数     | `--listen`（默认 `127.0.0.1:0`）、`--allowed-origin`（可以写多个）、`--tls-dir`（证书目录，必填，见 4.5）、`--log-level`（默认 `info`）、`--exit-on-stdin-eof`（默认 `true`）、`--version` | 去掉 `--tls-dir`（改为 `<home>/tls`）；`--log-level` 可由 `daemon.json` 设置    |
+| 环境变量 | `BATONAI_DAEMON_TOKEN`：必填，为空时直接退出                                                                                                                                               | 不变；另外识别 `BATONAI_HOME`                                                   |
+| stdout   | **只输出握手信息**，每条一行 JSON。目前只有 `{"event":"ready","port":N,"version":"...","pid":N,"certSha256":"...","certPem":"..."}`                                                        | 增加非正常退出前的 `{"event":"fatal","reason":"...","errmsg":"..."}`            |
+| stdin    | 读到 EOF 就退出。预留：以后需要时，主进程可以发一行 JSON 通知（见 4.7）                                                                                                                    | 不变                                                                            |
+| stderr   | 日志，用 `log/slog` 输出 JSON，主进程把它写入 `app.getPath('logs')/daemon.log`                                                                                                             | daemon 自己写 `<home>/logs/`；stderr 只保留日志初始化之前的错误，主进程不再转存 |
+| 退出码   | `0` 正常退出；`1` 运行时错误；`2` 配置错误（比如缺 token、参数不对）                                                                                                                       | 增加 `3`：不要重启（原因见 fatal 行）                                           |
+| 退出流程 | 收到 stdin EOF、SIGTERM 或 SIGINT 后，调用 `http.Server.Shutdown`（最多等 3 秒），再执行 wire 合并的清理函数，最后退出                                                                     | 按 9.3.8 的生命周期：反序 Stopping，总预算小于 10 秒，最后 wire cleanup         |
 
 `--listen` 如果不是回环地址，daemon 拒绝启动，退出码为 2。这样从配置上就杜绝了对外暴露端口。
 
 **第一版的模块**（`daemon/internal/`，迁移去向见 9.3.2 和阶段 12）
 
-| 模块         | 是否拆分契约和实现     | 职责                                                                                                                     | 迁移到                                                                     |
-| ------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `config`     | 不拆                   | 解析参数和环境变量，得到 `Config`                                                                                        | `infra/config`                                                             |
-| `auth`       | 拆：`auth.Middleware`  | 校验 token（固定耗时比较）和 Host 头，以 HTTP 中间件的形式提供                                                           | `infra/`                                                                   |
-| `info`       | 拆：`info.Service`     | 返回版本、进程号、启动时间                                                                                               | `infra/`                                                                   |
-| `tlscert`    | 拆：`tlscert.Store`    | 加载或生成长期证书，计算指纹（见 4.5）                                                                                   | `infra/`                                                                   |
-| `ticket`     | 拆：`ticket.Service`   | 签发和核销 WebSocket 一次性票据（见 4.4）                                                                                | `platform/`                                                                |
-| `stream`     | 拆：`stream.Hub`       | WebSocket 连接管理：区分渲染进程和主进程连接、订阅、序号、续传缓冲、心跳、背压、合并；业务模块通过 `stream.Hub` 发布事件 | `platform/`，载荷改为不透明，native 的类型移出                             |
-| `native`     | 拆：`native.Requester` | 业务模块请求原生能力（发通知、设角标）的接口，内部通过 `stream.Hub` 发给主进程连接，并记录执行结果                       | `platform/`，拥有自己的请求类型                                            |
-| `rpc`        | 不拆                   | Connect 处理层：实现 `DaemonService`，在 proto 类型和领域类型之间转换                                                    | `handler.go` → `app/system/`；`stream.go` → `app/ws/`                      |
+| 模块         | 是否拆分契约和实现     | 职责                                                                                                                     | 迁移到                                                                            |
+| ------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| `config`     | 不拆                   | 解析参数和环境变量，得到 `Config`                                                                                        | `infra/config`                                                                    |
+| `auth`       | 拆：`auth.Middleware`  | 校验 token（固定耗时比较）和 Host 头，以 HTTP 中间件的形式提供                                                           | `infra/`                                                                          |
+| `info`       | 拆：`info.Service`     | 返回版本、进程号、启动时间                                                                                               | `infra/`                                                                          |
+| `tlscert`    | 拆：`tlscert.Store`    | 加载或生成长期证书，计算指纹（见 4.5）                                                                                   | `infra/`                                                                          |
+| `ticket`     | 拆：`ticket.Service`   | 签发和核销 WebSocket 一次性票据（见 4.4）                                                                                | `platform/`                                                                       |
+| `stream`     | 拆：`stream.Hub`       | WebSocket 连接管理：区分渲染进程和主进程连接、订阅、序号、续传缓冲、心跳、背压、合并；业务模块通过 `stream.Hub` 发布事件 | `platform/`，载荷改为不透明，native 的类型移出                                    |
+| `native`     | 拆：`native.Requester` | 业务模块请求原生能力（发通知、设角标）的接口，内部通过 `stream.Hub` 发给主进程连接，并记录执行结果                       | `platform/`，拥有自己的请求类型                                                   |
+| `rpc`        | 不拆                   | Connect 处理层：实现 `DaemonService`，在 proto 类型和领域类型之间转换                                                    | `handler.go` → `app/system/`；`stream.go` → `app/ws/`                             |
 | `httpserver` | 不拆                   | 组装路由（Connect 路径和 `/stream`）、CORS、中间件、TLS 配置，构造 `http.Server`，**不在构造时监听端口**                 | 路由、CORS、中间件 → `app/server/`；监听和 `http.Server` → `platform/httpserver/` |
 
 **`http.Server` 设置**：`ReadHeaderTimeout` 5 秒、`IdleTimeout` 60 秒、`WriteTimeout` 为 0（不设）。设了 `WriteTimeout` 会把长连接掐断；普通调用的超时由 Connect 的截止时间控制。TLS 同时协商 `h2` 和 `http/1.1`。迁移后不变。
@@ -2241,14 +2241,14 @@ service LabService {
 
 #### 架构上的支撑
 
-| 能力 | 依靠的设计 |
-| ---- | ---------- |
-| 多实例隔离 | `BATONAI_HOME`、端口 `:0`、数据目录锁、多实例约束、子进程只在本实例范围内（9.3.9、9.3.11） |
-| 启动和退出可判断 | ready / fatal 两行 JSON、固定的退出码、30 秒和 10 秒的时间契约（9.3.8） |
-| 下游可替换 | 只依赖接口，实现由组合根选择；不确定的输入只经过 platform（9.3.3、9.3.6） |
-| 结果可复现 | UUIDv7 生成器和时钟注入使用（9.3.12） |
-| 全链路追踪 | OpenTelemetry，日志自动带 trace（9.3.12） |
-| 测试代码不进正式版 | `dev` 构建标签、channel 在构建时决定（9.3.11） |
+| 能力               | 依靠的设计                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| 多实例隔离         | `BATONAI_HOME`、端口 `:0`、数据目录锁、多实例约束、子进程只在本实例范围内（9.3.9、9.3.11） |
+| 启动和退出可判断   | ready / fatal 两行 JSON、固定的退出码、30 秒和 10 秒的时间契约（9.3.8）                    |
+| 下游可替换         | 只依赖接口，实现由组合根选择；不确定的输入只经过 platform（9.3.3、9.3.6）                  |
+| 结果可复现         | UUIDv7 生成器和时钟注入使用（9.3.12）                                                      |
+| 全链路追踪         | OpenTelemetry，日志自动带 trace（9.3.12）                                                  |
+| 测试代码不进正式版 | `dev` 构建标签、channel 在构建时决定（9.3.11）                                             |
 
 #### 以后再定
 
@@ -2605,82 +2605,82 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **执行前已核实的事实**（2026-11-19 在 macOS arm64、Go 1.27.4 上用临时模块验证，版本为当时的最新版；执行时如果升级到新的主版本，要重新验证）
 
-| 项目 | 结论 |
-| ---- | ---- |
-| goforj/wire 的构建标签 | `wire gen` 支持 `-tags`，但只生成一份 `wire_gen.go`；按标签生成两份会让 `wire-check` 复杂化，所以仍按 D11：wire 图不区分构建标签 |
-| `github.com/google/uuid` v1.6.0 的 `NewV7` | 同一进程内单调递增：内部记录上一次的时间和序号，时间没有前进时序号加一（`version7.go` 的 `getV7Time`）。跨进程不保证单调 |
-| `github.com/gofrs/flock` v0.13.2 | macOS 上用 `flock`，由操作系统在进程结束时释放 |
+| 项目                                          | 结论                                                                                                                                                                                                                                            |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| goforj/wire 的构建标签                        | `wire gen` 支持 `-tags`，但只生成一份 `wire_gen.go`；按标签生成两份会让 `wire-check` 复杂化，所以仍按 D11：wire 图不区分构建标签                                                                                                                |
+| `github.com/google/uuid` v1.6.0 的 `NewV7`    | 同一进程内单调递增：内部记录上一次的时间和序号，时间没有前进时序号加一（`version7.go` 的 `getV7Time`）。跨进程不保证单调                                                                                                                        |
+| `github.com/gofrs/flock` v0.13.2              | macOS 上用 `flock`，由操作系统在进程结束时释放                                                                                                                                                                                                  |
 | `modernc.org/sqlite` v1.62.0（SQLite 3.54.1） | 写入进程没有关闭就退出、留下 `-wal` 和 `-shm` 后，`mode=ro` 的连接能打开并读到全部数据；写连接打开时，只读连接能同时读到最新提交的数据；只读连接上的写入被拒绝；`VACUUM INTO` 在读写连接和只读连接上都能执行（batonlab 可以用只读连接生成快照） |
-| `connectrpc.com/grpcreflect` v1.3.1 | 要求 `connectrpc.com/connect` ≥ v1.18.1，与仓库现用的 v1.21.1 兼容 |
-| `gopkg.in/natefinch/lumberjack.v2` v2.2.1 | 可用 |
+| `connectrpc.com/grpcreflect` v1.3.1           | 要求 `connectrpc.com/connect` ≥ v1.18.1，与仓库现用的 v1.21.1 兼容                                                                                                                                                                              |
+| `gopkg.in/natefinch/lumberjack.v2` v2.2.1     | 可用                                                                                                                                                                                                                                            |
 
 **决策点和默认值**（D1–D28 的取值 2026-11-19 已确认，先按此执行；D26 仍需执行时验证）
 
-| 编号 | 决策点 | 默认值 | 说明 |
-| ---- | ------ | ------ | ---- |
-| D1 | Starting 的内部预算 | 25 秒 | 小于 30 秒的 ready 契约 |
-| D2 | 退出总预算 | 8 秒 | 小于 10 秒的退出契约 |
-| D3 | 日志轮转 | 单文件 10 MB，保留 5 个 | 库：`gopkg.in/natefinch/lumberjack.v2`；不合适时自己写一个简单的按大小轮转 |
-| D4 | 迁移前的备份保留数量 | 最近 3 份 | |
-| D5 | 数据目录文件锁的实现 | `github.com/gofrs/flock` | 已核实 |
-| D6 | UUIDv7 生成器 | `github.com/google/uuid` 的 `NewV7` | 已核实：同一进程内单调递增 |
-| D7 | SQLite 驱动 | `modernc.org/sqlite` | 已核实读 WAL、只读连接和 `VACUUM INTO` 的行为（见上表）；与 Go 1.27 兼容 |
-| D8 | sqlc | 用 `tool` 指令锁版本，engine 为 `sqlite`，开启 `emit_interface` | 先验证生成的代码只依赖 `database/sql` 的接口，能接受 `store.DBTX` |
-| D9 | OpenTelemetry | `go.opentelemetry.io/otel` 的 API 和 SDK；第一期不配置导出器，只用于生成和传递 trace，日志里带 ID | |
-| D10 | Connect 反射服务 | `connectrpc.com/grpcreflect` | 只在 `dev` 构建标签下注册 |
-| D11 | dev 专用能力的接入方式 | 不在 wire 图里用构建标签区分；组合根调用一个函数（如 `devRoutes()`、`selectAgentProvider()`），该函数在 `//go:build dev` 的文件里有实际实现，在 `//go:build !dev` 的文件里返回空或正式实现 | 先验证 goforj/wire 对构建标签的支持；如果 wire 图本身需要按标签区分，停下来问 |
-| D12 | golangci-lint 覆盖两种构建 | lint 同时用默认构建和 `--build-tags dev` 各跑一次 | 改 Makefile 的 `lint` 目标 |
-| D13 | 支持的平台 | 只支持 macOS（2026-11-19 确认）；不要求 Windows、Linux 能编译，不写 Windows 相关代码 | 打包目前只有 `--mac --arm64` |
-| D14 | 子进程的看护进程 | 每个 daemon 一个看护进程，托管该 daemon 的全部子进程；通过 daemon 的隐藏子命令启动 | |
-| D15 | batonlab 的 socket 路径 | `~/.baton-dev/lab/lab.sock`；路径超过 100 字节时改用 `$TMPDIR/batonlab-<uid>.sock` | macOS 的 Unix socket 路径上限是 104 字节 |
-| D16 | 实例租约 | 默认 2 小时；`batonctl renew` 续租；常驻实例不设租约 | `batonctl` 是短命令，不能自动续租 |
-| D17 | 保留和清理的上限 | 保留超过 24 小时，或者超过 20 个实例、5 GB 时，从最旧的开始删 | |
-| D18 | lab.proto 的代码生成 | Go 代码生成到 `shared/gen`；不生成 TS | 需要调整 `buf.gen.yaml` 的范围 |
-| D19 | 正式版的错误信息 | 返回完整的错误链（不含密钥） | 见 9.3.14 |
-| D20 | 第二个退出信号的退出码 | 1 | |
-| D21 | 配置的优先级 | 命令行参数 > 环境变量 > `daemon.json` > 代码默认值 | 同一项在多处出现时按此顺序取值，并在 `Debug` 日志里记下来源 |
-| D22 | 没有通过 ldflags 写入 channel（如 `go build`、`go test` 直接编译） | 视为 `dev` | 版本号同样回退为 `dev`；正式版只能由 `build-daemon-release` 产出 |
-| D23 | `BATONAI_HOME` 的取值 | 转为绝对路径；不存在时以 0700 创建；存在但不是目录时 fatal `home_unavailable` | 路径里有空格或非 ASCII 字符也要能用，测试覆盖 |
-| D24 | 启动清单的默认顺序 | `store` → `process` → `ticket` → `stream` → `native` → biz、app 模块的 Starter → `httpserver` | 退出时反序；新模块按依赖插入，`httpserver` 永远在最后 |
-| D25 | 看护进程的启动时机 | `platform/process` 的 Starting 里启动一次，不按需启动 | 避免运行中 `bin/daemon` 被重新编译覆盖后，按路径重新执行到另一个版本 |
-| D26 | 租约的计时 | 用单调时钟 | 先验证 macOS 睡眠期间单调时钟是否前进；不前进时，睡眠期间租约暂停（可以接受），前进时睡眠超过租约会被回收（也可以接受），把结论写进 9.7 |
-| D27 | 渲染进程和 trace | 渲染进程不消费 trace，错误处理保持不变（2026-11-19 确认）；trace 只在 daemon 内部流通，接口层（`app/server`、`app/ws`）为每个请求和连接记录访问日志 | |
-| D28 | 架构检查的范围 | 新规则只作用于 `daemon/` 和 `devtools/`；`server/` 保持现有结构和规则 | 第一期不开发 server |
-| D29 | 禁止全局状态的检查 | 在 12.2 为 daemon 和 devtools 启用 `gochecknoglobals`，排除项见 GO-GLOBAL；现有代码被拦下的地方在 12.3 改掉 | 新增 lint 规则属于“调整规则”，本条已经由用户确认，执行时不需要再问 |
+| 编号 | 决策点                                                             | 默认值                                                                                                                                                                                     | 说明                                                                                                                                    |
+| ---- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| D1   | Starting 的内部预算                                                | 25 秒                                                                                                                                                                                      | 小于 30 秒的 ready 契约                                                                                                                 |
+| D2   | 退出总预算                                                         | 8 秒                                                                                                                                                                                       | 小于 10 秒的退出契约                                                                                                                    |
+| D3   | 日志轮转                                                           | 单文件 10 MB，保留 5 个                                                                                                                                                                    | 库：`gopkg.in/natefinch/lumberjack.v2`；不合适时自己写一个简单的按大小轮转                                                              |
+| D4   | 迁移前的备份保留数量                                               | 最近 3 份                                                                                                                                                                                  |                                                                                                                                         |
+| D5   | 数据目录文件锁的实现                                               | `github.com/gofrs/flock`                                                                                                                                                                   | 已核实                                                                                                                                  |
+| D6   | UUIDv7 生成器                                                      | `github.com/google/uuid` 的 `NewV7`                                                                                                                                                        | 已核实：同一进程内单调递增                                                                                                              |
+| D7   | SQLite 驱动                                                        | `modernc.org/sqlite`                                                                                                                                                                       | 已核实读 WAL、只读连接和 `VACUUM INTO` 的行为（见上表）；与 Go 1.27 兼容                                                                |
+| D8   | sqlc                                                               | 用 `tool` 指令锁版本，engine 为 `sqlite`，开启 `emit_interface`                                                                                                                            | 先验证生成的代码只依赖 `database/sql` 的接口，能接受 `store.DBTX`                                                                       |
+| D9   | OpenTelemetry                                                      | `go.opentelemetry.io/otel` 的 API 和 SDK；第一期不配置导出器，只用于生成和传递 trace，日志里带 ID                                                                                          |                                                                                                                                         |
+| D10  | Connect 反射服务                                                   | `connectrpc.com/grpcreflect`                                                                                                                                                               | 只在 `dev` 构建标签下注册                                                                                                               |
+| D11  | dev 专用能力的接入方式                                             | 不在 wire 图里用构建标签区分；组合根调用一个函数（如 `devRoutes()`、`selectAgentProvider()`），该函数在 `//go:build dev` 的文件里有实际实现，在 `//go:build !dev` 的文件里返回空或正式实现 | 先验证 goforj/wire 对构建标签的支持；如果 wire 图本身需要按标签区分，停下来问                                                           |
+| D12  | golangci-lint 覆盖两种构建                                         | lint 同时用默认构建和 `--build-tags dev` 各跑一次                                                                                                                                          | 改 Makefile 的 `lint` 目标                                                                                                              |
+| D13  | 支持的平台                                                         | 只支持 macOS（2026-11-19 确认）；不要求 Windows、Linux 能编译，不写 Windows 相关代码                                                                                                       | 打包目前只有 `--mac --arm64`                                                                                                            |
+| D14  | 子进程的看护进程                                                   | 每个 daemon 一个看护进程，托管该 daemon 的全部子进程；通过 daemon 的隐藏子命令启动                                                                                                         |                                                                                                                                         |
+| D15  | batonlab 的 socket 路径                                            | `~/.baton-dev/lab/lab.sock`；路径超过 100 字节时改用 `$TMPDIR/batonlab-<uid>.sock`                                                                                                         | macOS 的 Unix socket 路径上限是 104 字节                                                                                                |
+| D16  | 实例租约                                                           | 默认 2 小时；`batonctl renew` 续租；常驻实例不设租约                                                                                                                                       | `batonctl` 是短命令，不能自动续租                                                                                                       |
+| D17  | 保留和清理的上限                                                   | 保留超过 24 小时，或者超过 20 个实例、5 GB 时，从最旧的开始删                                                                                                                              |                                                                                                                                         |
+| D18  | lab.proto 的代码生成                                               | Go 代码生成到 `shared/gen`；不生成 TS                                                                                                                                                      | 需要调整 `buf.gen.yaml` 的范围                                                                                                          |
+| D19  | 正式版的错误信息                                                   | 返回完整的错误链（不含密钥）                                                                                                                                                               | 见 9.3.14                                                                                                                               |
+| D20  | 第二个退出信号的退出码                                             | 1                                                                                                                                                                                          |                                                                                                                                         |
+| D21  | 配置的优先级                                                       | 命令行参数 > 环境变量 > `daemon.json` > 代码默认值                                                                                                                                         | 同一项在多处出现时按此顺序取值，并在 `Debug` 日志里记下来源                                                                             |
+| D22  | 没有通过 ldflags 写入 channel（如 `go build`、`go test` 直接编译） | 视为 `dev`                                                                                                                                                                                 | 版本号同样回退为 `dev`；正式版只能由 `build-daemon-release` 产出                                                                        |
+| D23  | `BATONAI_HOME` 的取值                                              | 转为绝对路径；不存在时以 0700 创建；存在但不是目录时 fatal `home_unavailable`                                                                                                              | 路径里有空格或非 ASCII 字符也要能用，测试覆盖                                                                                           |
+| D24  | 启动清单的默认顺序                                                 | `store` → `process` → `ticket` → `stream` → `native` → biz、app 模块的 Starter → `httpserver`                                                                                              | 退出时反序；新模块按依赖插入，`httpserver` 永远在最后                                                                                   |
+| D25  | 看护进程的启动时机                                                 | `platform/process` 的 Starting 里启动一次，不按需启动                                                                                                                                      | 避免运行中 `bin/daemon` 被重新编译覆盖后，按路径重新执行到另一个版本                                                                    |
+| D26  | 租约的计时                                                         | 用单调时钟                                                                                                                                                                                 | 先验证 macOS 睡眠期间单调时钟是否前进；不前进时，睡眠期间租约暂停（可以接受），前进时睡眠超过租约会被回收（也可以接受），把结论写进 9.7 |
+| D27  | 渲染进程和 trace                                                   | 渲染进程不消费 trace，错误处理保持不变（2026-11-19 确认）；trace 只在 daemon 内部流通，接口层（`app/server`、`app/ws`）为每个请求和连接记录访问日志                                        |                                                                                                                                         |
+| D28  | 架构检查的范围                                                     | 新规则只作用于 `daemon/` 和 `devtools/`；`server/` 保持现有结构和规则                                                                                                                      | 第一期不开发 server                                                                                                                     |
+| D29  | 禁止全局状态的检查                                                 | 在 12.2 为 daemon 和 devtools 启用 `gochecknoglobals`，排除项见 GO-GLOBAL；现有代码被拦下的地方在 12.3 改掉                                                                                | 新增 lint 规则属于“调整规则”，本条已经由用户确认，执行时不需要再问                                                                      |
 
 **各步骤可能遇到的问题**
 
-| 步骤 | 可能的问题 | 处理 |
-| ---- | ---------- | ---- |
-| 12.2 | 现有 `go-imports.mjs` 用 `go list -json` 拼接输出，新增规则需要读取源文件（检查 `go` 语句、`connect.NewError`）；`go list` 不带构建标签时看不到 `dev` 文件 | 新规则用 `go/parser` 的方式由一个小 Go 程序或 `go list -json -tags dev` 输出文件列表再扫描；两种构建标签都要扫 |
-| 12.2 | `gen-index` 现在按文件名匹配契约，新路径多了一层 | 匹配 `internal/<层>/<模块>/<模块>.go`；`app`、`infra` 的包不进模块索引（它们没有契约），或者单独列一张“包索引”，按执行时的判断二选一并写进 PR |
-| 12.3 | infra 包改为纯包后，原来通过 wire 注入的接口（`auth.Middleware`、`info.Service`、`tlscert.Store`）在调用方要改成直接调用；对应的 mock 不再需要 | 删除 `authtest/`、`infotest/`；调用方的测试改用真实实现或简单的替身函数 |
-| 12.3 | 搬目录后 import 路径大量变化，`wire_gen.go` 需要重新生成 | `make wire`，再 `make wire-check` |
-| 12.4 | `Payload any` 失去编译期的类型检查，`app/ws` 可能漏掉某种载荷的转换 | `app/ws` 对未知类型返回错误并记 `Error` 日志；加一个测试：所有 `PublishTo` 发出的载荷类型都有对应的转换 |
-| 12.4 | `stream.proto` 增加字段需要同时更新 TS 生成代码，渲染进程的 daemon-stream 解析逻辑可能受影响 | `pnpm gen:proto`；确认渲染进程忽略未知或空的 `payload`；`pnpm breaking:proto` 通过（新增字段不算破坏性变更） |
-| 12.5 | `platform/stream` 的关闭（关 WebSocket）和 `platform/httpserver` 的 Shutdown 顺序：被接管（hijack）的 WebSocket 连接不受 `http.Server.Shutdown` 管理 | 启动清单里 stream 在 httpserver 之前，退出时 httpserver 先停止接收新请求，然后 stream 的 Stopping 主动关闭现有 WebSocket；用测试确认退出时没有遗留的连接处理 goroutine |
-| 12.5 | 编排器测试用 `testing/synctest` 时，bubble 里不能有真实的网络和文件 IO | 编排器的单元测试只用假的单元；真实的启停由 `TestDaemonLifecycle` 覆盖 |
-| 12.5 | 主进程等待 ready 的超时和退出超时散落在代码里 | 抽成一处常量，注释指向 9.3.8；主进程的测试覆盖 fatal 行解析和退出码 `3` |
-| 12.6 | `pnpm dist` 通过 `pnpm -w build` 构建，会经过 turbo 的 `//#build:daemon`（dev 构建），可能把正式包打成 dev 版 | `dist` 改为先 `make build-daemon-release` 再 `electron-builder`，并确认 turbo 的 dev 构建不会在之后覆盖 `bin/daemon`（必要时 release 构建输出到单独路径，`electron-builder.yml` 的 `extraResources` 指向它）；turbo 的 `env` 加上 channel |
-| 12.6 | `TestDaemonLifecycle` 和开发者本机都可能把数据写进真实的 `~/.baton-dev` | 所有测试都设置临时的 `BATONAI_HOME`；测试里没有设置时，daemon 的测试辅助函数直接失败 |
-| 12.6 | 已有开发者本机的 `~/.batonai-dev/tls` 和 `userData/daemon-tls*` | 不迁移，不删除（第一期不迁移旧数据）；PR 描述里提示可以手动删除 |
-| 12.7 | OpenTelemetry 的全局 TracerProvider 是全局状态 | 只在 `cmd/daemon` 里设置一次；模块通过 ctx 取得 span，不读取全局变量 |
-| 12.8 | modernc 的写连接和只读连接要分开配置；`database/sql` 的连接池可能复用连接导致 PRAGMA 不一致 | 写连接池 `SetMaxOpenConns(1)`；每个连接打开时（DSN 参数或连接钩子）设置 PRAGMA；只读池使用 `mode=ro` 和 `query_only` |
-| 12.8 | sqlc 不认识某些 SQLite 语法 | 这类查询在 `platform/store/<模块>/` 里手写，配测试 |
-| 12.8 | GO-MIGRATE 需要对比 git 历史，在浅克隆或没有 `main` 的环境里拿不到基准 | 对比 `git merge-base HEAD origin/main`；拿不到时检查失败并提示原因，不静默通过 |
-| 12.9 | macOS 上测试“daemon 被 SIGKILL 后子进程被结束”有时序问题 | 测试里轮询子进程是否存在（有上限的等待），不要用固定的 `sleep` |
-| 12.9 | 子进程 PID 复用导致误杀 | 清理前同时核对 PID、进程启动时间和可执行文件路径，任一不符就跳过并记 `Warn` |
-| 12.10 | 测试里用 `t.TempDir()` 作为 batonlab 的 socket 目录，macOS 的临时路径很长，超过 Unix socket 的上限 | 测试用 `os.MkdirTemp("", "bl")` 得到短路径，并在测试结束时删除 |
-| 12.10 | batonlab 和 `batonctl` 版本不一致（不同 worktree 编译出不同版本） | 每次调用先比对版本；不一致时 `batonctl` 报错并提示 `batonctl lab restart`；不自动重启正在管理实例的 batonlab |
-| 12.10 | 多个 worktree 同时想用常驻实例 `dev` | `dev` 这个 ID 只有一个；其他 worktree 用临时实例。`batonctl up --id dev` 遇到已存在时报错并说明是哪个 daemon 二进制在运行 |
-| 全程 | `main` 在迁移期间继续前进，其他会话也可能修改本文档（例如新增 7.x 节导致编号冲突） | 每一步开始前从最新的 `main` 切分支；合入前 rebase；本文档冲突时保留双方内容并重新编号，在 PR 里说明 |
-| 全程 | 仓库没有 CI，所有验证都在本机执行 | PR 描述里贴出每条验证命令的结果；不能执行的验证（如没有权限推送、打包）如实写明 |
-| 全程 | 测试或手动验证时误用真实数据目录 | 所有测试、`batonctl` 的临时实例都用临时 `BATONAI_HOME`；不要删除或改写 `~/.baton`、`~/.baton-dev` 里已有的内容 |
-| 全程 | `go test -race` 在 modernc 上明显变慢 | 给相关测试设置合理的 `-timeout`，不跳过 race 检测 |
-| 12.3 | `auth` 中间件改为纯包后，日志可能带上 `Authorization` 请求头 | 加测试：鉴权失败和成功时，日志里都没有 token |
-| 12.6 | attach 模式的环境变量改为 `BATONAI_DAEMON_CONNECTION` 后，`scripts/dev-daemon.mjs`、主进程的 attach 逻辑和测试要同时改 | 在同一个 PR 里改完，`pnpm dev:attach` 手动验证 |
-| 12.7 | 访问日志写得太多（如高频的推送确认）影响日志体积 | 访问日志只记 Connect 请求和 WebSocket 连接的建立、关闭；推送帧不逐条记录，需要时用 `Debug` 级别 |
-| 12.10 | 证书只是服务端证书、不是 CA，OpenSSL 系的工具（如 curl）可能不接受它作为根证书 | `batonctl` 用 Go 实现、按指纹校验；`connection.json` 同时给出 `certSha256`，文档注明 curl 需要 `--pinnedpubkey`（先验证可行） |
+| 步骤  | 可能的问题                                                                                                                                                 | 处理                                                                                                                                                                                                                                      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 12.2  | 现有 `go-imports.mjs` 用 `go list -json` 拼接输出，新增规则需要读取源文件（检查 `go` 语句、`connect.NewError`）；`go list` 不带构建标签时看不到 `dev` 文件 | 新规则用 `go/parser` 的方式由一个小 Go 程序或 `go list -json -tags dev` 输出文件列表再扫描；两种构建标签都要扫                                                                                                                            |
+| 12.2  | `gen-index` 现在按文件名匹配契约，新路径多了一层                                                                                                           | 匹配 `internal/<层>/<模块>/<模块>.go`；`app`、`infra` 的包不进模块索引（它们没有契约），或者单独列一张“包索引”，按执行时的判断二选一并写进 PR                                                                                             |
+| 12.3  | infra 包改为纯包后，原来通过 wire 注入的接口（`auth.Middleware`、`info.Service`、`tlscert.Store`）在调用方要改成直接调用；对应的 mock 不再需要             | 删除 `authtest/`、`infotest/`；调用方的测试改用真实实现或简单的替身函数                                                                                                                                                                   |
+| 12.3  | 搬目录后 import 路径大量变化，`wire_gen.go` 需要重新生成                                                                                                   | `make wire`，再 `make wire-check`                                                                                                                                                                                                         |
+| 12.4  | `Payload any` 失去编译期的类型检查，`app/ws` 可能漏掉某种载荷的转换                                                                                        | `app/ws` 对未知类型返回错误并记 `Error` 日志；加一个测试：所有 `PublishTo` 发出的载荷类型都有对应的转换                                                                                                                                   |
+| 12.4  | `stream.proto` 增加字段需要同时更新 TS 生成代码，渲染进程的 daemon-stream 解析逻辑可能受影响                                                               | `pnpm gen:proto`；确认渲染进程忽略未知或空的 `payload`；`pnpm breaking:proto` 通过（新增字段不算破坏性变更）                                                                                                                              |
+| 12.5  | `platform/stream` 的关闭（关 WebSocket）和 `platform/httpserver` 的 Shutdown 顺序：被接管（hijack）的 WebSocket 连接不受 `http.Server.Shutdown` 管理       | 启动清单里 stream 在 httpserver 之前，退出时 httpserver 先停止接收新请求，然后 stream 的 Stopping 主动关闭现有 WebSocket；用测试确认退出时没有遗留的连接处理 goroutine                                                                    |
+| 12.5  | 编排器测试用 `testing/synctest` 时，bubble 里不能有真实的网络和文件 IO                                                                                     | 编排器的单元测试只用假的单元；真实的启停由 `TestDaemonLifecycle` 覆盖                                                                                                                                                                     |
+| 12.5  | 主进程等待 ready 的超时和退出超时散落在代码里                                                                                                              | 抽成一处常量，注释指向 9.3.8；主进程的测试覆盖 fatal 行解析和退出码 `3`                                                                                                                                                                   |
+| 12.6  | `pnpm dist` 通过 `pnpm -w build` 构建，会经过 turbo 的 `//#build:daemon`（dev 构建），可能把正式包打成 dev 版                                              | `dist` 改为先 `make build-daemon-release` 再 `electron-builder`，并确认 turbo 的 dev 构建不会在之后覆盖 `bin/daemon`（必要时 release 构建输出到单独路径，`electron-builder.yml` 的 `extraResources` 指向它）；turbo 的 `env` 加上 channel |
+| 12.6  | `TestDaemonLifecycle` 和开发者本机都可能把数据写进真实的 `~/.baton-dev`                                                                                    | 所有测试都设置临时的 `BATONAI_HOME`；测试里没有设置时，daemon 的测试辅助函数直接失败                                                                                                                                                      |
+| 12.6  | 已有开发者本机的 `~/.batonai-dev/tls` 和 `userData/daemon-tls*`                                                                                            | 不迁移，不删除（第一期不迁移旧数据）；PR 描述里提示可以手动删除                                                                                                                                                                           |
+| 12.7  | OpenTelemetry 的全局 TracerProvider 是全局状态                                                                                                             | 只在 `cmd/daemon` 里设置一次；模块通过 ctx 取得 span，不读取全局变量                                                                                                                                                                      |
+| 12.8  | modernc 的写连接和只读连接要分开配置；`database/sql` 的连接池可能复用连接导致 PRAGMA 不一致                                                                | 写连接池 `SetMaxOpenConns(1)`；每个连接打开时（DSN 参数或连接钩子）设置 PRAGMA；只读池使用 `mode=ro` 和 `query_only`                                                                                                                      |
+| 12.8  | sqlc 不认识某些 SQLite 语法                                                                                                                                | 这类查询在 `platform/store/<模块>/` 里手写，配测试                                                                                                                                                                                        |
+| 12.8  | GO-MIGRATE 需要对比 git 历史，在浅克隆或没有 `main` 的环境里拿不到基准                                                                                     | 对比 `git merge-base HEAD origin/main`；拿不到时检查失败并提示原因，不静默通过                                                                                                                                                            |
+| 12.9  | macOS 上测试“daemon 被 SIGKILL 后子进程被结束”有时序问题                                                                                                   | 测试里轮询子进程是否存在（有上限的等待），不要用固定的 `sleep`                                                                                                                                                                            |
+| 12.9  | 子进程 PID 复用导致误杀                                                                                                                                    | 清理前同时核对 PID、进程启动时间和可执行文件路径，任一不符就跳过并记 `Warn`                                                                                                                                                               |
+| 12.10 | 测试里用 `t.TempDir()` 作为 batonlab 的 socket 目录，macOS 的临时路径很长，超过 Unix socket 的上限                                                         | 测试用 `os.MkdirTemp("", "bl")` 得到短路径，并在测试结束时删除                                                                                                                                                                            |
+| 12.10 | batonlab 和 `batonctl` 版本不一致（不同 worktree 编译出不同版本）                                                                                          | 每次调用先比对版本；不一致时 `batonctl` 报错并提示 `batonctl lab restart`；不自动重启正在管理实例的 batonlab                                                                                                                              |
+| 12.10 | 多个 worktree 同时想用常驻实例 `dev`                                                                                                                       | `dev` 这个 ID 只有一个；其他 worktree 用临时实例。`batonctl up --id dev` 遇到已存在时报错并说明是哪个 daemon 二进制在运行                                                                                                                 |
+| 全程  | `main` 在迁移期间继续前进，其他会话也可能修改本文档（例如新增 7.x 节导致编号冲突）                                                                         | 每一步开始前从最新的 `main` 切分支；合入前 rebase；本文档冲突时保留双方内容并重新编号，在 PR 里说明                                                                                                                                       |
+| 全程  | 仓库没有 CI，所有验证都在本机执行                                                                                                                          | PR 描述里贴出每条验证命令的结果；不能执行的验证（如没有权限推送、打包）如实写明                                                                                                                                                           |
+| 全程  | 测试或手动验证时误用真实数据目录                                                                                                                           | 所有测试、`batonctl` 的临时实例都用临时 `BATONAI_HOME`；不要删除或改写 `~/.baton`、`~/.baton-dev` 里已有的内容                                                                                                                            |
+| 全程  | `go test -race` 在 modernc 上明显变慢                                                                                                                      | 给相关测试设置合理的 `-timeout`，不跳过 race 检测                                                                                                                                                                                         |
+| 12.3  | `auth` 中间件改为纯包后，日志可能带上 `Authorization` 请求头                                                                                               | 加测试：鉴权失败和成功时，日志里都没有 token                                                                                                                                                                                              |
+| 12.6  | attach 模式的环境变量改为 `BATONAI_DAEMON_CONNECTION` 后，`scripts/dev-daemon.mjs`、主进程的 attach 逻辑和测试要同时改                                     | 在同一个 PR 里改完，`pnpm dev:attach` 手动验证                                                                                                                                                                                            |
+| 12.7  | 访问日志写得太多（如高频的推送确认）影响日志体积                                                                                                           | 访问日志只记 Connect 请求和 WebSocket 连接的建立、关闭；推送帧不逐条记录，需要时用 `Debug` 级别                                                                                                                                           |
+| 12.10 | 证书只是服务端证书、不是 CA，OpenSSL 系的工具（如 curl）可能不接受它作为根证书                                                                             | `batonctl` 用 Go 实现、按指纹校验；`connection.json` 同时给出 `certSha256`，文档注明 curl 需要 `--pinnedpubkey`（先验证可行）                                                                                                             |
 
 **12.1 文档**
 
@@ -2700,19 +2700,18 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 - 改动（只搬代码和改 import，不改行为）：
 
-  | 现在 | 迁移后 |
-  | ---- | ------ |
-  | `internal/config/` | `internal/infra/config/` |
-  | `internal/auth/`、`authimpl/`、`authtest/` | `internal/infra/auth/`（改为纯包：中间件构造函数，直接引用） |
-  | `internal/info/`、`infoimpl/`、`infotest/` | `internal/infra/info/`（纯包） |
-  | `internal/tlscert/`、`tlscertimpl/` | `internal/infra/tlscert/`（纯包） |
-  | `internal/ticket/`、`ticketimpl/` | `internal/platform/ticket/`、`ticketimpl/`，补 `tickettest/` |
-  | `internal/stream/`、`streamimpl/` | `internal/platform/stream/`、`streamimpl/`，补 `streamtest/` |
-  | `internal/native/`、`nativeimpl/` | `internal/platform/native/`、`nativeimpl/`，补 `nativetest/` |
-  | `internal/rpc/handler.go` | `internal/app/system/`（`GetInfo`、`IssueStreamTicket`） |
-  | `internal/rpc/stream.go` | `internal/app/ws/` |
-  | `internal/httpserver/server.go` | 路由、CORS、中间件 → `internal/app/server/`；`http.Server` 的构造暂时一起放在 `app/server`，12.5 再拆到 `platform/httpserver/` |
-
+  | 现在                                       | 迁移后                                                                                                                         |
+  | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+  | `internal/config/`                         | `internal/infra/config/`                                                                                                       |
+  | `internal/auth/`、`authimpl/`、`authtest/` | `internal/infra/auth/`（改为纯包：中间件构造函数，直接引用）                                                                   |
+  | `internal/info/`、`infoimpl/`、`infotest/` | `internal/infra/info/`（纯包）                                                                                                 |
+  | `internal/tlscert/`、`tlscertimpl/`        | `internal/infra/tlscert/`（纯包）                                                                                              |
+  | `internal/ticket/`、`ticketimpl/`          | `internal/platform/ticket/`、`ticketimpl/`，补 `tickettest/`                                                                   |
+  | `internal/stream/`、`streamimpl/`          | `internal/platform/stream/`、`streamimpl/`，补 `streamtest/`                                                                   |
+  | `internal/native/`、`nativeimpl/`          | `internal/platform/native/`、`nativeimpl/`，补 `nativetest/`                                                                   |
+  | `internal/rpc/handler.go`                  | `internal/app/system/`（`GetInfo`、`IssueStreamTicket`）                                                                       |
+  | `internal/rpc/stream.go`                   | `internal/app/ws/`                                                                                                             |
+  | `internal/httpserver/server.go`            | 路由、CORS、中间件 → `internal/app/server/`；`http.Server` 的构造暂时一起放在 `app/server`，12.5 再拆到 `platform/httpserver/` |
   - infra 的包改为纯包后，`ProviderSet` 和 `var _` 断言随之调整；`wire.go`、`wire_gen.go` 重新生成；AGENTS.md 的模块索引重新生成。
 - 验收：GO-LAYER、GO-DIR 对新路径全部生效且无报错；`TestDaemonLifecycle` 通过；Electron 连接行为不变。
 - 风险：`stream` 的契约里还有 `Handler` 和 native 类型，会触发 GO-LAYER 报错。处理：12.3 中给这两处加带理由的临时抑制（`LINT-01` 要求写明规则和原因），12.4 删除。
@@ -2923,44 +2922,44 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-18 | 阶段 11 的 11.1–11.4 与阶段 10 并行，11.5、11.6 等阶段 10 合入后再做；组件规范从 7.11 改为 7.12（7.11 是启动流程），组件里启动逻辑的搬迁交给阶段 10.6 的 job                                                                                                                                                                                                                                                                                                                                     | 两个会话可以同时推进；用户确认先出方案                                                                                                                                                                         |
 | 2026-11-18 | 样式由 CSS Modules 改为 Tailwind 和 `@batonai/ui` 共享组件，以 `design.md` 为准；TS-CSS-01 改为“feature 不写 CSS 文件、不用 `.module.css`、主题只由 app 入口引入一次”                                                                                                                                                                                                                                                                                                                            | `design.md` 和共享组件已在 main 上落地，两套样式规则互相拒绝；用户确认以 Tailwind 为准                                                                                                                         |
 | 2026-11-18 | `JobScheduler` 按 job 实例登记，job 名只用于失败归因和耗时统计                                                                                                                                                                                                                                                                                                                                                                                                                                   | 7.11 让 manager 在构造函数里 `addJob`；按名字去重时，同一个 manager 的第二个实例会因重名报错                                                                                                                   |
-| 2026-11-19 | 第一期只做 daemon，不开发 server。daemon 是本机后端，负责执行 agent 和保存本地数据；对渲染进程来说它就是服务端，按常规服务端架构设计 | daemon 是第一期的主体，按服务端设计可以直接沿用成熟的服务端做法；用户确认 |
-| 2026-11-19 | daemon 分为四层，目录按层分组：`api`（对接层）→ `app`（控制层，编排领域逻辑）→ `domain`（业务模块层，按领域闭环）→ `infra`（基础设施层）；依赖只能自上而下，见 9.3 | 层次体现在路径上，依赖规则可以按路径前缀检查；参考 Grafana 的 infra/services/api 分法和前端 7.10 的分层；用户确认 |
-| 2026-11-19 | api 一定经过 app，不直接调用 domain；domain 之间、app 模块之间禁止依赖；需要复用的逻辑抽到该层的 `common/<x>/` 子模块 | 编排逻辑只有一个落脚点，规则是纯路径判断，AI 不需要判断“算不算编排”；领域可以独立测试；用户确认 |
-| 2026-11-19 | daemon 各层、各模块之间只依赖接口，不依赖实现；模块目录固定为契约文件 + `<模块>impl/` + `<模块>test/`（api 除外）；AGENTS.md 写明找代码先找接口 | 读接口就能了解能力，减少阅读量；实现按固定规律一次找到；用户确认 |
-| 2026-11-19 | 生命周期契约 `Initializer`、`Runner` 和停止哨兵错误放在 `infra/lifecycle`，只由实现结构体实现，组合根登记；daemon 与主进程的时间契约为 ready ≤ 30 秒、退出 ≤ 10 秒 | 生命周期不能被业务代码触发；两个数字原来分散在两边代码里，改为一处定义；用户确认 |
-| 2026-11-19 | 生命周期改为 Starting → Running → Stopping 三个阶段（`Starter`、`Runner`、`Stopper`，替换上一条的 `Initializer`、`Runner`）；`Stopping` 接收退出原因；daemon 等所有模块的 Stopping 结束后才退出，退出不对外广播事件 | 与 dskit 的服务模型对齐；两阶段只覆盖开始和运行，缺少退出时的收尾；用户确认 |
-| 2026-11-19 | 依赖注入继续用 wire；生命周期不引入框架，自研一个很小的编排器，语义参照 dskit services（失败的模块不 Stopping，已完成的按反序 Stopping，退出顺序与启动相反），`Stopping` 额外带 ctx | 需求范围小且稳定；ready 握手、跨进程时间契约等框架本来也不覆盖；fx 会替代 wire，dskit 语义有出入且依赖重；用户确认 |
-| 2026-11-19 | 编排器实现放在 `infra/lifecycle/lifecycleimpl`，由 app 层在启动时执行；Running 在未被取消时返回（包括 nil）算异常 | 启动也是编排，由控制层执行；常驻工作不应该自己停掉；用户确认 |
-| 2026-11-19 | 退出设总预算，用完后打印未结束的模块并退出；可恢复错误由模块自己兜住，不可恢复错误往上抛并触发退出 | 卡住的模块不能拖到被 SIGKILL、不留日志；错误在能处理它的最小范围处理；用户确认 |
-| 2026-11-19 | daemon 改为五层：`api → app → biz → platform`，`infra` 为纯基础包。domain 改名为 biz（参考 kratos）；原 infra 中持有状态、资源或常驻工作的能力移到新增的 platform 层，只有 platform 有常驻能力 | `service` 在业界有多种含义，biz 只表示业务层；原 infra 混合了纯基础代码和有生命周期的能力，拆开后与前端 bedrock → infra 的结构对应；用户确认 |
-| 2026-11-19 | infra 是纯基础包，各层直接引用，不拆契约、不经过 wire；生命周期编排器因此放在 `infra/lifecycle`，不再拆 `lifecycleimpl`。app、biz、platform 的模块都可以定制自己的 `Starter`。新增退出码 `3`：数据损坏，不要重启 | infra 不持有状态、没有生命周期，用法和标准库一样；主进程需要区分可重启和不可重启的退出；用户确认 |
-| 2026-11-19 | app 为控制层：用例入口（多数方法转给一个 biz 模块）、跨 biz 模块的编排和事务、执行启动；controller 的角色由 api 承担。biz 为业务逻辑，自己开启单模块事务，并持有和 platform 的关系：句柄是 ID，结果由 platform 回调 biz 实现的 sink。platform 为对接下游的能力及其他有状态的技术能力 | 一次执行和它产生的数据属于同一个业务模块，由它负责才是闭环；biz 不能起 goroutine，所以结果靠回调送回；用户确认 |
-| 2026-11-19 | api 合并进 app，daemon 改为四层：`app → biz → platform → infra`。app 包括 `<用例>/` handler（相当于 kratos 的 service）、`server/` 路由注册、`ws/`、`bootstrap/`；业务编排下沉到 biz。HTTP 拆开：路由注册在 app 的启动过程里，监听端口和 `http.Server` 作为 `platform/httpserver`，放在启动清单最后一项 | app 里大多是透传，单独一层 api 只会让每个接口写两遍；与 kratos 的 service → biz 一致；HTTP 服务循环归 platform 后，“只有 platform 有常驻能力”不用为它开例外；用户确认 |
-| 2026-11-19 | 采用 DTO / DO / PO 各归一层：proto 只在 app，业务类型在 biz 契约，行结构只在拥有该表的 biz 模块 impl 内；platform 的中性类型在 biz 的 impl 里转换 | 三种数据变化的原因不同，proto 可以随意改，本地数据必须跨版本兼容；转换位置固定；对外暴露的内容可控；用户确认 |
-| 2026-11-19 | 跨 biz 模块的组合编排放在 app（替换上上条的“业务编排下沉到 biz”）：app 只能用存储的事务边界接口开启跨模块事务；异步结果需要牵动其他模块时，由 biz 定义事件接口、app 实现。ready 在所有 Running 启动后由 `cmd/daemon` 写出，端口由系统分配 | biz 模块之间互不依赖，组合只能在上一层；app 不写针对业务数据的判断；ready 时已经在提供服务；用户确认 |
-| 2026-11-19 | 各模块都可以实现 `Starter` 和 `Stopper`；退出只有全局总预算；platform 只用一次执行的 sink 回送结果，不做能力级别的注册订阅；依赖规则的检查确认要实现；`stream` 改为不透明载荷，native 的类型移出 `stream`；本地存储用 SQLite，表结构变更通过迁移完成 | 保持 Starter/Stopper 对称；按需再加机制，避免为没有的场景设计；platform 不认识业务；用户确认 |
-| 2026-11-19 | daemon 不使用“小模块可以不拆”的例外，biz 和 platform 一律拆分，拆不拆只按所在层决定；daemon 不阻塞等待客户端回复，需要用户回应的事建模为持久化的状态，由客户端 RPC 回应，native 指令只发不等 | 例外靠判断，容易偏离约定；需要回应的事本质是一条数据，持久化后不怕窗口关闭、多窗口、重连和重启；用户确认 |
-| 2026-11-19 | 本地存储：数据访问集中在 `platform/store`（连接、事务、全局迁移、各业务模块的 SQL 和行结构），infra 按领域分子目录（`infra/store/sqlite`、`infra/store/migrate`）；单写连接、多个读连接，事务放在 ctx 里，提交后才通知，事务内不调用外部能力；迁移全局管理，已提交的迁移不能修改并加检查；查询用 sqlc；需要向量检索；数据目录是 daemon 自己的配置，并加文件锁。替换此前“每个 biz 模块管自己的表和查询”的约定 | 迁移和数据访问集中管理更简单；platform 知道数据形态但不知道业务规则；用户确认 |
-| 2026-11-19 | SQLite 驱动用 `mattn/go-sqlite3` + sqlite-vec 的 cgo 绑定，daemon 改为 cgo 构建，各平台本机编译 | 需要向量检索，sqlite-vec 不支持 `modernc.org/sqlite`；cgo 绑定最成熟；用户确认 |
-| 2026-11-19 | biz 通过 `platform/store/<模块>/` 提供的 sqlc 查询接口和行结构读写数据，在 impl 里转换成业务类型；只向前迁移，迁移前先备份；应用降级时拒绝启动 | 保持 platform 不引用 biz；回退脚本很少被测试，在用户数据上执行风险大；用户确认 |
-| 2026-11-19 | 退出码固定为 0、1、2、3，只区分能否重启；退出原因通过 stdout 的 `{"event":"fatal","reason","errmsg"}` 告诉主进程。daemon 的本地文件放在 `~/.baton/`（含可选的全局配置文件 `daemon.json`、`data/`、`tls/`），不由主进程传路径；开发和生产在构建时通过 `buildinfo.Channel` 区分；`BATONAI_HOME` 只供测试和开发覆盖根目录 | 主进程需要按原因给出不同提示，又不想让退出码不断增加；开发版和正式版的数据必须隔离，构建时区分结果确定；用户确认 |
-| 2026-11-19 | 第一期不做向量索引 | 用户确认 |
-| 2026-11-19 | 开发版根目录为 `~/.baton-dev/`，正式版为 `~/.baton/` | 用户确认 |
-| 2026-11-19 | SQLite 驱动改用 `modernc.org/sqlite`（替换此前的 `mattn/go-sqlite3` + cgo）；`tls/` 挪到 `~/.baton/` 下，迁移时去掉 `--tls-dir`；配置分三处：代码默认值、`daemon.json`、命令行参数，用户在界面上改的设置是业务数据，存在 SQLite | 第一期不做向量索引，不再需要 cgo，构建最简单；用户确认 |
-| 2026-11-19 | ID 用 UUIDv7，生成器和时钟由 infra 提供并注入；trace 先覆盖 daemon 内部全链路，使用 OpenTelemetry 和 W3C `traceparent` | 按时间有序且无需配置；注入后测试和回放可以固定；OpenTelemetry 是事实标准，以后接 server 无需改动；用户确认 |
-| 2026-11-19 | 面向 agent 的验证能力以专门的命令行工具 `batonctl` 提供（隔离启动、列出接口、调用、订阅、查日志、只读查库、打包证据），MCP 以后再说 | 只有一个入口，自动读取连接信息，输出稳定的 JSON，任何能执行 shell 的 agent 都能用；用户确认 |
-| 2026-11-19 | 验证能力分三层：`batonctl`（客户端）→ batonlab 管理进程（每台机器一个，Connect + Unix socket / 命名管道，租约回收，持有 daemon 的 stdin，以主进程身份记录原生能力指令）→ Go 启动库；全部放在独立的 module `devtools/`，proto 在 `proto/batonai/lab/v1/`。dev 专用能力用构建标签控制 | 与产品主流程无关，独立 module 让编译器保证它只把 daemon 当黑盒；正式版不包含测试代码；用户确认 |
-| 2026-11-19 | 工具用专用 Origin 走渲染进程的票据链路订阅推送；daemon 自己写日志文件，主进程不再转存；支持只读查库和证据文件获取；`connection.json` 由管理进程写；正式版识别 `BATONAI_HOME`；支持从快照启动；`dev:daemon`、`dev:attach` 并入，去掉固定 token | 测试能力与线上链路对齐、daemon 无需新增客户端类型；日志不依赖启动方收集；用户确认 |
-| 2026-11-19 | 实例只用 ID 标识（默认 UUIDv7，可指定，如 `dev`）；保留策略：正常结束删除，非正常退出、fatal、`--keep`、租约到期保留，定期清理超过 24 小时或超出上限的目录，Go 测试失败时保留；上云和请求录制以后再定 | 用户确认 |
-| 2026-11-19 | daemon 退出或被强杀时，它启动的子进程都必须被结束：子进程只经 `infra/process` 启动，独立进程组（Windows 用 Job Object）+ 监控进程托管 + 启动时核对身份清理残留 | macOS 没有父进程死亡通知，只靠进程组时 daemon 被 SIGKILL 后无人清理；参照 Tailscale；用户确认 |
-| 2026-11-19 | infra 定义为技术能力及与外部系统的对接（存储、子进程、操作系统能力、agent provider 等），domain 定义为产品自己的业务规则和数据；只有 infra 有常驻能力，app 被动编排 | “是否包含业务概念”无法判断 agent provider 这类对接的归属；常驻能力归提供它的模块，app 只做编排；用户确认 |
-| 2026-11-19 | daemon 的讨论结果整理成目标架构：9.3 按定位、分层、模块规范、各层约定、数据形态、长时间执行、客户端回应、启动与退出、子进程、存储、目录和配置、ID 与 trace、依赖规则、设计参考、现有骨架重新组织；9.7 整理验证能力；第 10 节新增阶段 12（daemon 架构迁移，未实施） | 方案集中、可直接照着实施；用户要求沉淀 |
-| 2026-11-19 | 细化方案：9.3.16 补充关键契约和协议草案（lifecycle、store、stream、native、process、httpserver、fatal 的 reason、`daemon.json`、构建、batonlab 接口、batonctl 命令、主进程配套改动）；阶段 12 展开为 11 个步骤，含依赖关系、每步的改动和验收、文件去向、不在本阶段的内容 | 用户要求写迁移计划并细化方案；草案中的签名实现时可调整，职责和依赖方向以文档为准 |
-| 2026-11-19 | 错误传递规范：错误不能被吞掉或模糊化，要么用 `%w` 往上返回，要么明确处理（可恢复时记原因、转成业务状态或退出）；模块定义可识别的错误和 `reason`；`app/common/errmap` 统一映射 Connect 错误码，details 带 `reason` 和 `trace_id`；正式版也返回完整的错误链但不能含密钥；异步错误同样不能丢 | 方便 AI 和人凭一个报错或 trace ID 找到真正的原因；用户要求 |
-| 2026-11-19 | 确认：不迁移旧数据；stream 载荷用 `any`、由 `app/ws` 按连接协商的编码转换；auth、info、tlscert 改为纯包；fatal `reason` 和退出码的对应；batonctl 的退出码；12.3 允许带理由的临时抑制；12.8 用示例 biz 模块和示例表走通存储链路 | 用户确认 |
-| 2026-11-19 | 方案补充运行时的异常情况和处理（9.3.15），fatal 的 `reason` 增加 `listen_failed`、`home_unavailable`、`backup_failed`、`startup_timeout`、`process_supervisor_unavailable`；阶段 12 增加执行须知、20 个决策点及默认值、各步骤可能遇到的问题 | 方案将由其他模型执行，所有不确定点都要有默认处理或明确的停止条件；用户要求 |
-| 2026-11-19 | 阶段 12 补充：执行前已核实的事实（wire 的 `-tags`、UUIDv7 单调、flock 实现、modernc 读 WAL 和 `VACUUM INTO`、grpcreflect 兼容、lumberjack）；新增决策点 D21–D28（配置优先级、缺省 channel、`BATONAI_HOME` 取值、启动清单顺序、监控进程启动时机、租约计时、渲染进程展示错误、检查范围）；补充全程性问题和运行时情况 | 减少执行时的不确定性；能核实的先核实 |
-| 2026-11-19 | 第一期只支持 macOS，不写 Windows 相关代码；trace 只在 daemon 内部流通，渲染进程不消费，接口层为每个请求和连接记录访问日志；daemon 托管子进程的进程改称“看护进程”，与 devtools 的 batonlab 区分 | 用户确认；两个“监控/管理进程”名字相近容易混淆 |
-| 2026-11-19 | 看护进程启动失败时 daemon 拒绝启动；12.9 完整实现看护进程（不只做骨架），第一期没有 agent 执行时也随 daemon 启动 | 子进程会被结束是硬性保证，不能降级；用户确认 |
-| 2026-11-19 | 阶段 12 的决策点按表中默认值确定（包括退出预算 8 秒、租约 2 小时、保留上限 24 小时 / 20 个 / 5 GB），以后需要时再调整 | 用户确认 |
-| 2026-11-19 | Stopper 与 Starter 一样，各模块都可以实现（重申）；platform 回送结果用“发起调用时传入 sink”的方式，sink 按执行区分、不是全局唯一，platform 不用包级变量保存；进程内禁止全局唯一的可变状态，用 `gochecknoglobals` 检查 | 支持多次执行并行、多个 daemon 实例并行；用户确认 |
+| 2026-11-19 | 第一期只做 daemon，不开发 server。daemon 是本机后端，负责执行 agent 和保存本地数据；对渲染进程来说它就是服务端，按常规服务端架构设计                                                                                                                                                                                                                                                                                                                                                             | daemon 是第一期的主体，按服务端设计可以直接沿用成熟的服务端做法；用户确认                                                                                                                                      |
+| 2026-11-19 | daemon 分为四层，目录按层分组：`api`（对接层）→ `app`（控制层，编排领域逻辑）→ `domain`（业务模块层，按领域闭环）→ `infra`（基础设施层）；依赖只能自上而下，见 9.3                                                                                                                                                                                                                                                                                                                               | 层次体现在路径上，依赖规则可以按路径前缀检查；参考 Grafana 的 infra/services/api 分法和前端 7.10 的分层；用户确认                                                                                              |
+| 2026-11-19 | api 一定经过 app，不直接调用 domain；domain 之间、app 模块之间禁止依赖；需要复用的逻辑抽到该层的 `common/<x>/` 子模块                                                                                                                                                                                                                                                                                                                                                                            | 编排逻辑只有一个落脚点，规则是纯路径判断，AI 不需要判断“算不算编排”；领域可以独立测试；用户确认                                                                                                                |
+| 2026-11-19 | daemon 各层、各模块之间只依赖接口，不依赖实现；模块目录固定为契约文件 + `<模块>impl/` + `<模块>test/`（api 除外）；AGENTS.md 写明找代码先找接口                                                                                                                                                                                                                                                                                                                                                  | 读接口就能了解能力，减少阅读量；实现按固定规律一次找到；用户确认                                                                                                                                               |
+| 2026-11-19 | 生命周期契约 `Initializer`、`Runner` 和停止哨兵错误放在 `infra/lifecycle`，只由实现结构体实现，组合根登记；daemon 与主进程的时间契约为 ready ≤ 30 秒、退出 ≤ 10 秒                                                                                                                                                                                                                                                                                                                               | 生命周期不能被业务代码触发；两个数字原来分散在两边代码里，改为一处定义；用户确认                                                                                                                               |
+| 2026-11-19 | 生命周期改为 Starting → Running → Stopping 三个阶段（`Starter`、`Runner`、`Stopper`，替换上一条的 `Initializer`、`Runner`）；`Stopping` 接收退出原因；daemon 等所有模块的 Stopping 结束后才退出，退出不对外广播事件                                                                                                                                                                                                                                                                              | 与 dskit 的服务模型对齐；两阶段只覆盖开始和运行，缺少退出时的收尾；用户确认                                                                                                                                    |
+| 2026-11-19 | 依赖注入继续用 wire；生命周期不引入框架，自研一个很小的编排器，语义参照 dskit services（失败的模块不 Stopping，已完成的按反序 Stopping，退出顺序与启动相反），`Stopping` 额外带 ctx                                                                                                                                                                                                                                                                                                              | 需求范围小且稳定；ready 握手、跨进程时间契约等框架本来也不覆盖；fx 会替代 wire，dskit 语义有出入且依赖重；用户确认                                                                                             |
+| 2026-11-19 | 编排器实现放在 `infra/lifecycle/lifecycleimpl`，由 app 层在启动时执行；Running 在未被取消时返回（包括 nil）算异常                                                                                                                                                                                                                                                                                                                                                                                | 启动也是编排，由控制层执行；常驻工作不应该自己停掉；用户确认                                                                                                                                                   |
+| 2026-11-19 | 退出设总预算，用完后打印未结束的模块并退出；可恢复错误由模块自己兜住，不可恢复错误往上抛并触发退出                                                                                                                                                                                                                                                                                                                                                                                               | 卡住的模块不能拖到被 SIGKILL、不留日志；错误在能处理它的最小范围处理；用户确认                                                                                                                                 |
+| 2026-11-19 | daemon 改为五层：`api → app → biz → platform`，`infra` 为纯基础包。domain 改名为 biz（参考 kratos）；原 infra 中持有状态、资源或常驻工作的能力移到新增的 platform 层，只有 platform 有常驻能力                                                                                                                                                                                                                                                                                                   | `service` 在业界有多种含义，biz 只表示业务层；原 infra 混合了纯基础代码和有生命周期的能力，拆开后与前端 bedrock → infra 的结构对应；用户确认                                                                   |
+| 2026-11-19 | infra 是纯基础包，各层直接引用，不拆契约、不经过 wire；生命周期编排器因此放在 `infra/lifecycle`，不再拆 `lifecycleimpl`。app、biz、platform 的模块都可以定制自己的 `Starter`。新增退出码 `3`：数据损坏，不要重启                                                                                                                                                                                                                                                                                 | infra 不持有状态、没有生命周期，用法和标准库一样；主进程需要区分可重启和不可重启的退出；用户确认                                                                                                               |
+| 2026-11-19 | app 为控制层：用例入口（多数方法转给一个 biz 模块）、跨 biz 模块的编排和事务、执行启动；controller 的角色由 api 承担。biz 为业务逻辑，自己开启单模块事务，并持有和 platform 的关系：句柄是 ID，结果由 platform 回调 biz 实现的 sink。platform 为对接下游的能力及其他有状态的技术能力                                                                                                                                                                                                             | 一次执行和它产生的数据属于同一个业务模块，由它负责才是闭环；biz 不能起 goroutine，所以结果靠回调送回；用户确认                                                                                                 |
+| 2026-11-19 | api 合并进 app，daemon 改为四层：`app → biz → platform → infra`。app 包括 `<用例>/` handler（相当于 kratos 的 service）、`server/` 路由注册、`ws/`、`bootstrap/`；业务编排下沉到 biz。HTTP 拆开：路由注册在 app 的启动过程里，监听端口和 `http.Server` 作为 `platform/httpserver`，放在启动清单最后一项                                                                                                                                                                                          | app 里大多是透传，单独一层 api 只会让每个接口写两遍；与 kratos 的 service → biz 一致；HTTP 服务循环归 platform 后，“只有 platform 有常驻能力”不用为它开例外；用户确认                                          |
+| 2026-11-19 | 采用 DTO / DO / PO 各归一层：proto 只在 app，业务类型在 biz 契约，行结构只在拥有该表的 biz 模块 impl 内；platform 的中性类型在 biz 的 impl 里转换                                                                                                                                                                                                                                                                                                                                                | 三种数据变化的原因不同，proto 可以随意改，本地数据必须跨版本兼容；转换位置固定；对外暴露的内容可控；用户确认                                                                                                   |
+| 2026-11-19 | 跨 biz 模块的组合编排放在 app（替换上上条的“业务编排下沉到 biz”）：app 只能用存储的事务边界接口开启跨模块事务；异步结果需要牵动其他模块时，由 biz 定义事件接口、app 实现。ready 在所有 Running 启动后由 `cmd/daemon` 写出，端口由系统分配                                                                                                                                                                                                                                                        | biz 模块之间互不依赖，组合只能在上一层；app 不写针对业务数据的判断；ready 时已经在提供服务；用户确认                                                                                                           |
+| 2026-11-19 | 各模块都可以实现 `Starter` 和 `Stopper`；退出只有全局总预算；platform 只用一次执行的 sink 回送结果，不做能力级别的注册订阅；依赖规则的检查确认要实现；`stream` 改为不透明载荷，native 的类型移出 `stream`；本地存储用 SQLite，表结构变更通过迁移完成                                                                                                                                                                                                                                             | 保持 Starter/Stopper 对称；按需再加机制，避免为没有的场景设计；platform 不认识业务；用户确认                                                                                                                   |
+| 2026-11-19 | daemon 不使用“小模块可以不拆”的例外，biz 和 platform 一律拆分，拆不拆只按所在层决定；daemon 不阻塞等待客户端回复，需要用户回应的事建模为持久化的状态，由客户端 RPC 回应，native 指令只发不等                                                                                                                                                                                                                                                                                                     | 例外靠判断，容易偏离约定；需要回应的事本质是一条数据，持久化后不怕窗口关闭、多窗口、重连和重启；用户确认                                                                                                       |
+| 2026-11-19 | 本地存储：数据访问集中在 `platform/store`（连接、事务、全局迁移、各业务模块的 SQL 和行结构），infra 按领域分子目录（`infra/store/sqlite`、`infra/store/migrate`）；单写连接、多个读连接，事务放在 ctx 里，提交后才通知，事务内不调用外部能力；迁移全局管理，已提交的迁移不能修改并加检查；查询用 sqlc；需要向量检索；数据目录是 daemon 自己的配置，并加文件锁。替换此前“每个 biz 模块管自己的表和查询”的约定                                                                                     | 迁移和数据访问集中管理更简单；platform 知道数据形态但不知道业务规则；用户确认                                                                                                                                  |
+| 2026-11-19 | SQLite 驱动用 `mattn/go-sqlite3` + sqlite-vec 的 cgo 绑定，daemon 改为 cgo 构建，各平台本机编译                                                                                                                                                                                                                                                                                                                                                                                                  | 需要向量检索，sqlite-vec 不支持 `modernc.org/sqlite`；cgo 绑定最成熟；用户确认                                                                                                                                 |
+| 2026-11-19 | biz 通过 `platform/store/<模块>/` 提供的 sqlc 查询接口和行结构读写数据，在 impl 里转换成业务类型；只向前迁移，迁移前先备份；应用降级时拒绝启动                                                                                                                                                                                                                                                                                                                                                   | 保持 platform 不引用 biz；回退脚本很少被测试，在用户数据上执行风险大；用户确认                                                                                                                                 |
+| 2026-11-19 | 退出码固定为 0、1、2、3，只区分能否重启；退出原因通过 stdout 的 `{"event":"fatal","reason","errmsg"}` 告诉主进程。daemon 的本地文件放在 `~/.baton/`（含可选的全局配置文件 `daemon.json`、`data/`、`tls/`），不由主进程传路径；开发和生产在构建时通过 `buildinfo.Channel` 区分；`BATONAI_HOME` 只供测试和开发覆盖根目录                                                                                                                                                                           | 主进程需要按原因给出不同提示，又不想让退出码不断增加；开发版和正式版的数据必须隔离，构建时区分结果确定；用户确认                                                                                               |
+| 2026-11-19 | 第一期不做向量索引                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 用户确认                                                                                                                                                                                                       |
+| 2026-11-19 | 开发版根目录为 `~/.baton-dev/`，正式版为 `~/.baton/`                                                                                                                                                                                                                                                                                                                                                                                                                                             | 用户确认                                                                                                                                                                                                       |
+| 2026-11-19 | SQLite 驱动改用 `modernc.org/sqlite`（替换此前的 `mattn/go-sqlite3` + cgo）；`tls/` 挪到 `~/.baton/` 下，迁移时去掉 `--tls-dir`；配置分三处：代码默认值、`daemon.json`、命令行参数，用户在界面上改的设置是业务数据，存在 SQLite                                                                                                                                                                                                                                                                  | 第一期不做向量索引，不再需要 cgo，构建最简单；用户确认                                                                                                                                                         |
+| 2026-11-19 | ID 用 UUIDv7，生成器和时钟由 infra 提供并注入；trace 先覆盖 daemon 内部全链路，使用 OpenTelemetry 和 W3C `traceparent`                                                                                                                                                                                                                                                                                                                                                                           | 按时间有序且无需配置；注入后测试和回放可以固定；OpenTelemetry 是事实标准，以后接 server 无需改动；用户确认                                                                                                     |
+| 2026-11-19 | 面向 agent 的验证能力以专门的命令行工具 `batonctl` 提供（隔离启动、列出接口、调用、订阅、查日志、只读查库、打包证据），MCP 以后再说                                                                                                                                                                                                                                                                                                                                                              | 只有一个入口，自动读取连接信息，输出稳定的 JSON，任何能执行 shell 的 agent 都能用；用户确认                                                                                                                    |
+| 2026-11-19 | 验证能力分三层：`batonctl`（客户端）→ batonlab 管理进程（每台机器一个，Connect + Unix socket / 命名管道，租约回收，持有 daemon 的 stdin，以主进程身份记录原生能力指令）→ Go 启动库；全部放在独立的 module `devtools/`，proto 在 `proto/batonai/lab/v1/`。dev 专用能力用构建标签控制                                                                                                                                                                                                              | 与产品主流程无关，独立 module 让编译器保证它只把 daemon 当黑盒；正式版不包含测试代码；用户确认                                                                                                                 |
+| 2026-11-19 | 工具用专用 Origin 走渲染进程的票据链路订阅推送；daemon 自己写日志文件，主进程不再转存；支持只读查库和证据文件获取；`connection.json` 由管理进程写；正式版识别 `BATONAI_HOME`；支持从快照启动；`dev:daemon`、`dev:attach` 并入，去掉固定 token                                                                                                                                                                                                                                                    | 测试能力与线上链路对齐、daemon 无需新增客户端类型；日志不依赖启动方收集；用户确认                                                                                                                              |
+| 2026-11-19 | 实例只用 ID 标识（默认 UUIDv7，可指定，如 `dev`）；保留策略：正常结束删除，非正常退出、fatal、`--keep`、租约到期保留，定期清理超过 24 小时或超出上限的目录，Go 测试失败时保留；上云和请求录制以后再定                                                                                                                                                                                                                                                                                            | 用户确认                                                                                                                                                                                                       |
+| 2026-11-19 | daemon 退出或被强杀时，它启动的子进程都必须被结束：子进程只经 `infra/process` 启动，独立进程组（Windows 用 Job Object）+ 监控进程托管 + 启动时核对身份清理残留                                                                                                                                                                                                                                                                                                                                   | macOS 没有父进程死亡通知，只靠进程组时 daemon 被 SIGKILL 后无人清理；参照 Tailscale；用户确认                                                                                                                  |
+| 2026-11-19 | infra 定义为技术能力及与外部系统的对接（存储、子进程、操作系统能力、agent provider 等），domain 定义为产品自己的业务规则和数据；只有 infra 有常驻能力，app 被动编排                                                                                                                                                                                                                                                                                                                              | “是否包含业务概念”无法判断 agent provider 这类对接的归属；常驻能力归提供它的模块，app 只做编排；用户确认                                                                                                       |
+| 2026-11-19 | daemon 的讨论结果整理成目标架构：9.3 按定位、分层、模块规范、各层约定、数据形态、长时间执行、客户端回应、启动与退出、子进程、存储、目录和配置、ID 与 trace、依赖规则、设计参考、现有骨架重新组织；9.7 整理验证能力；第 10 节新增阶段 12（daemon 架构迁移，未实施）                                                                                                                                                                                                                               | 方案集中、可直接照着实施；用户要求沉淀                                                                                                                                                                         |
+| 2026-11-19 | 细化方案：9.3.16 补充关键契约和协议草案（lifecycle、store、stream、native、process、httpserver、fatal 的 reason、`daemon.json`、构建、batonlab 接口、batonctl 命令、主进程配套改动）；阶段 12 展开为 11 个步骤，含依赖关系、每步的改动和验收、文件去向、不在本阶段的内容                                                                                                                                                                                                                         | 用户要求写迁移计划并细化方案；草案中的签名实现时可调整，职责和依赖方向以文档为准                                                                                                                               |
+| 2026-11-19 | 错误传递规范：错误不能被吞掉或模糊化，要么用 `%w` 往上返回，要么明确处理（可恢复时记原因、转成业务状态或退出）；模块定义可识别的错误和 `reason`；`app/common/errmap` 统一映射 Connect 错误码，details 带 `reason` 和 `trace_id`；正式版也返回完整的错误链但不能含密钥；异步错误同样不能丢                                                                                                                                                                                                        | 方便 AI 和人凭一个报错或 trace ID 找到真正的原因；用户要求                                                                                                                                                     |
+| 2026-11-19 | 确认：不迁移旧数据；stream 载荷用 `any`、由 `app/ws` 按连接协商的编码转换；auth、info、tlscert 改为纯包；fatal `reason` 和退出码的对应；batonctl 的退出码；12.3 允许带理由的临时抑制；12.8 用示例 biz 模块和示例表走通存储链路                                                                                                                                                                                                                                                                   | 用户确认                                                                                                                                                                                                       |
+| 2026-11-19 | 方案补充运行时的异常情况和处理（9.3.15），fatal 的 `reason` 增加 `listen_failed`、`home_unavailable`、`backup_failed`、`startup_timeout`、`process_supervisor_unavailable`；阶段 12 增加执行须知、20 个决策点及默认值、各步骤可能遇到的问题                                                                                                                                                                                                                                                      | 方案将由其他模型执行，所有不确定点都要有默认处理或明确的停止条件；用户要求                                                                                                                                     |
+| 2026-11-19 | 阶段 12 补充：执行前已核实的事实（wire 的 `-tags`、UUIDv7 单调、flock 实现、modernc 读 WAL 和 `VACUUM INTO`、grpcreflect 兼容、lumberjack）；新增决策点 D21–D28（配置优先级、缺省 channel、`BATONAI_HOME` 取值、启动清单顺序、监控进程启动时机、租约计时、渲染进程展示错误、检查范围）；补充全程性问题和运行时情况                                                                                                                                                                               | 减少执行时的不确定性；能核实的先核实                                                                                                                                                                           |
+| 2026-11-19 | 第一期只支持 macOS，不写 Windows 相关代码；trace 只在 daemon 内部流通，渲染进程不消费，接口层为每个请求和连接记录访问日志；daemon 托管子进程的进程改称“看护进程”，与 devtools 的 batonlab 区分                                                                                                                                                                                                                                                                                                   | 用户确认；两个“监控/管理进程”名字相近容易混淆                                                                                                                                                                  |
+| 2026-11-19 | 看护进程启动失败时 daemon 拒绝启动；12.9 完整实现看护进程（不只做骨架），第一期没有 agent 执行时也随 daemon 启动                                                                                                                                                                                                                                                                                                                                                                                 | 子进程会被结束是硬性保证，不能降级；用户确认                                                                                                                                                                   |
+| 2026-11-19 | 阶段 12 的决策点按表中默认值确定（包括退出预算 8 秒、租约 2 小时、保留上限 24 小时 / 20 个 / 5 GB），以后需要时再调整                                                                                                                                                                                                                                                                                                                                                                            | 用户确认                                                                                                                                                                                                       |
+| 2026-11-19 | Stopper 与 Starter 一样，各模块都可以实现（重申）；platform 回送结果用“发起调用时传入 sink”的方式，sink 按执行区分、不是全局唯一，platform 不用包级变量保存；进程内禁止全局唯一的可变状态，用 `gochecknoglobals` 检查                                                                                                                                                                                                                                                                            | 支持多次执行并行、多个 daemon 实例并行；用户确认                                                                                                                                                               |

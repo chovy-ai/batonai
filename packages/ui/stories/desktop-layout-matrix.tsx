@@ -115,7 +115,7 @@ export function DesktopLayoutMatrix() {
         </MatrixRow>
         <MatrixRow label="双向滚动">
           <div className="h-24 w-full max-w-96 min-w-0 overflow-hidden rounded-md border border-border bg-card [contain:inline-size]">
-            <ScrollArea label="构建指标" direction="both" behavior="always" track="muted">
+            <ScrollArea label="构建指标" direction="both" behavior="always">
               <table className="min-w-108 border-collapse text-left text-caption">
                 <thead>
                   <tr>

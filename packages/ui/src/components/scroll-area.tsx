@@ -1,13 +1,11 @@
 import { ScrollArea as Primitive } from 'radix-ui';
 import { memo, type ReactNode } from 'react';
-import { cn } from '../lib/cn';
 
 interface ScrollAreaProps {
   children: ReactNode;
   label: string;
   direction?: 'vertical' | 'horizontal' | 'both';
   behavior?: 'scroll' | 'auto' | 'always';
-  track?: 'transparent' | 'muted';
 }
 
 const scrollbar =
@@ -19,11 +17,7 @@ export const ScrollArea = memo(function ScrollArea({
   label,
   direction = 'vertical',
   behavior = 'scroll',
-  track = 'transparent',
 }: ScrollAreaProps) {
-  const trackBackground = track === 'muted' ? 'bg-muted' : undefined;
-  const scrollbarStyle = cn(scrollbar, trackBackground);
-
   return (
     <Primitive.Root
       type={behavior}
@@ -39,16 +33,16 @@ export const ScrollArea = memo(function ScrollArea({
         {children}
       </Primitive.Viewport>
       {direction !== 'horizontal' && (
-        <Primitive.Scrollbar orientation="vertical" className={scrollbarStyle}>
+        <Primitive.Scrollbar orientation="vertical" className={scrollbar}>
           <Primitive.Thumb data-slot="scroll-area-thumb" className={thumb} />
         </Primitive.Scrollbar>
       )}
       {direction !== 'vertical' && (
-        <Primitive.Scrollbar orientation="horizontal" className={scrollbarStyle}>
+        <Primitive.Scrollbar orientation="horizontal" className={scrollbar}>
           <Primitive.Thumb data-slot="scroll-area-thumb" className={thumb} />
         </Primitive.Scrollbar>
       )}
-      <Primitive.Corner className={trackBackground} />
+      <Primitive.Corner />
     </Primitive.Root>
   );
 });
