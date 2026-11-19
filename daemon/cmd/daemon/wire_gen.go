@@ -7,15 +7,13 @@
 package main
 
 import (
-	"github.com/chovy-ai/batonai/daemon/internal/auth/authimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/config"
-	"github.com/chovy-ai/batonai/daemon/internal/httpserver"
-	"github.com/chovy-ai/batonai/daemon/internal/info/infoimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/native/nativeimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/rpc"
-	"github.com/chovy-ai/batonai/daemon/internal/stream/streamimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/ticket/ticketimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/tlscert/tlscertimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/app/server"
+	"github.com/chovy-ai/batonai/daemon/internal/app/system"
+	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
 	"github.com/chovy-ai/batonai/shared/logging"
 )
 
@@ -23,17 +21,14 @@ import (
 
 //go:generate go tool wire gen -generate_command="go tool wire"
 func initApp(cfg config.Values) (*application, func(), error) {
-	service := infoimpl.New()
-	ticketimplService := ticketimpl.New()
-	handler := rpc.New(service, ticketimplService)
-	middleware := authimpl.New(cfg)
+	service := ticketimpl.New()
+	handler := system.New(service)
 	hub := streamimpl.New()
 	logger := logging.New(cfg)
 	requester := nativeimpl.New(hub, logger)
-	streamHandler := rpc.NewStream(cfg, middleware, ticketimplService, hub, requester)
-	server := httpserver.New(cfg, handler, streamHandler, middleware)
-	store := tlscertimpl.New(cfg)
-	mainApplication := newApplication(server, logger, store, streamHandler)
+	wsHandler := ws.New(cfg, service, hub, requester)
+	httpServer := server.New(cfg, handler, wsHandler)
+	mainApplication := newApplication(httpServer, logger, wsHandler)
 	return mainApplication, func() {
 	}, nil
 }

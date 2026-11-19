@@ -16,21 +16,20 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/config"
-	"github.com/chovy-ai/batonai/daemon/internal/stream"
-	"github.com/chovy-ai/batonai/daemon/internal/tlscert"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/tlscert"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 	"github.com/chovy-ai/batonai/shared/buildinfo"
 )
 
 type application struct {
 	server  *http.Server
 	logger  *slog.Logger
-	certs   tlscert.Store
 	streams stream.Handler
 }
 
-func newApplication(server *http.Server, logger *slog.Logger, certs tlscert.Store, streams stream.Handler) *application {
-	return &application{server: server, logger: logger, certs: certs, streams: streams}
+func newApplication(server *http.Server, logger *slog.Logger, streams stream.Handler) *application {
+	return &application{server: server, logger: logger, streams: streams}
 }
 func main() { os.Exit(run()) }
 func run() int {
@@ -49,7 +48,7 @@ func run() int {
 		return 1
 	}
 	defer cleanup()
-	identity, err := app.certs.Load()
+	identity, err := tlscert.Load(cfg.TLSDirectory())
 	if err != nil {
 		app.logger.Error("load TLS identity failed", "error", err)
 		return 1

@@ -99,22 +99,18 @@ linters:
       # Daemon and lab dependency-injection sets and sentinel errors are immutable by convention.
       - linters: [gochecknoglobals]
         text: "^(ProviderSet|Err[A-Z][[:alnum:]_]*) is a global variable$"
-      # Phase 12.3 moves this set into its own package under the standard ProviderSet name.
-      - path: '(^|/)internal/rpc/stream\.go$'
-        linters: [gochecknoglobals]
-        text: "^StreamProviderSet is a global variable$"
       # The lifecycle test only builds and runs the local daemon in its temp directory.
       - path: '(^|/)cmd/daemon/main_test\.go$'
         linters: [gosec]
         text: "^G204:"
         source: 'exec\.CommandContext\(t\.Context\(\), ("go", "build"|binary,)'
       # Directory traversal needs the owner execute bit. The directory remains owner-only.
-      - path: '(^|/)tlscertimpl/store\.go$'
+      - path: '(^|/)tlscert/store\.go$'
         linters: [gosec]
         text: "^G302:"
-        source: 'os\.Chmod\(s\.dir, 0o700\)'
+        source: 'os\.Chmod\(dir, 0o700\)'
       # Fixed filenames under the configured local TLS directory or the test's temp directory.
-      - path: '(^|/)tlscertimpl/store(_test)?\.go$'
+      - path: '(^|/)tlscert/store(_test)?\.go$'
         linters: [gosec]
         text: "^G304:"
         source: 'os\.ReadFile\((path|certPath|certFile)\)'
