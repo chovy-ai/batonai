@@ -34,7 +34,13 @@ type Flags struct {
 	exitOnEOF bool
 }
 
-// Log configures size-based rotation of daemon logs.
+// Default log rotation: files of DefaultLogMaxSizeMB, DefaultLogMaxFiles files in total (decision D3).
+const (
+	DefaultLogMaxSizeMB = 10
+	DefaultLogMaxFiles  = 5
+)
+
+// Log configures size-based rotation of daemon logs. MaxFiles counts the active file.
 type Log struct {
 	MaxSizeMB int `json:"maxSizeMB"`
 	MaxFiles  int `json:"maxFiles"`
@@ -139,12 +145,12 @@ func validOrigin(value string) bool {
 		parsed.User == nil && parsed.Path == "" && parsed.RawQuery == "" && parsed.Fragment == ""
 }
 
-// Resolve combines flags, environment, daemon.json, and defaults in that order.
-func Resolve(flags Flags, token, envLevel, tlsDir string, data []byte) (*Config, error) {
+// Resolve combines flags, daemon.json, and defaults in that order.
+func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 	if token == "" {
 		return nil, errors.New("BATONAI_DAEMON_TOKEN is required")
 	}
-	settings := fileSettings{LogLevel: "info", Log: Log{MaxSizeMB: 10, MaxFiles: 5}}
+	settings := fileSettings{LogLevel: "info", Log: Log{MaxSizeMB: DefaultLogMaxSizeMB, MaxFiles: DefaultLogMaxFiles}}
 	var fields map[string]json.RawMessage
 	if data != nil {
 		if err := json.Unmarshal(data, &fields); err != nil {
@@ -163,9 +169,6 @@ func Resolve(flags Flags, token, envLevel, tlsDir string, data []byte) (*Config,
 	level, source := settings.LogLevel, "default"
 	if _, ok := fields["logLevel"]; ok {
 		source = "daemon.json"
-	}
-	if envLevel != "" {
-		level, source = envLevel, "environment"
 	}
 	if flags.level != "" {
 		level, source = flags.level, "flag"

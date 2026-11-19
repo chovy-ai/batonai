@@ -5,8 +5,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/app/system"
 	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
@@ -24,8 +22,6 @@ func provideRoutes(system *system.Handler, socket *ws.Handler) server.Routes {
 }
 
 func provideUnits(
-	cfg config.Values,
-	paths home.Paths,
 	storage *storeimpl.Store,
 	processes *processimpl.Manager,
 	hub *streamimpl.Hub,
@@ -38,7 +34,6 @@ func provideUnits(
 		{Name: "stream", Service: hub},
 		// new-module:units
 	}
-	units = append(units, devUnits(cfg, paths, hub)...)
 	return append(units, lifecycle.Unit{Name: "httpserver", Service: listener})
 }
 

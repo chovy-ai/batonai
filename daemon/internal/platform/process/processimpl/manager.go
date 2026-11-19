@@ -24,8 +24,11 @@ import (
 	"github.com/chovy-ai/batonai/shared/handshake"
 )
 
-// Location supplies the daemon's runtime directory.
-type Location interface{ Run() string }
+// Location supplies the daemon's runtime and log directories.
+type Location interface {
+	Run() string
+	Logs() string
+}
 
 type exitSink struct {
 	sink        process.Sink
@@ -173,7 +176,7 @@ func (m *Manager) launch(executable string) error {
 	if err != nil {
 		return errors.Join(err, readCmd.Close(), writeCmd.Close())
 	}
-	peer, startErr := proc.Start(executable, []string{SupervisorCommand, m.location.Run()}, proc.ChildEnv(os.Environ(), ""), "",
+	peer, startErr := proc.Start(executable, []string{SupervisorCommand, m.location.Run(), m.location.Logs()}, proc.ChildEnv(os.Environ(), ""), "",
 		[]*os.File{readCmd, writeReply, os.Stderr})
 	closeErr := errors.Join(readCmd.Close(), writeReply.Close())
 	if startErr != nil {

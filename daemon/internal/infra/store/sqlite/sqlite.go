@@ -11,6 +11,10 @@ import (
 	"modernc.org/sqlite"
 )
 
+// ErrBusy reports a write that could not acquire the database lock within busy_timeout.
+// Callers may retry; the daemon maps it to Connect Unavailable.
+var ErrBusy = errors.New("database busy")
+
 // Open verifies the database and returns a write pool with one connection or a read-only pool.
 func Open(ctx context.Context, path string, readOnly bool) (*sql.DB, error) {
 	dsn := url.URL{Scheme: "file", Path: path}
@@ -41,6 +45,12 @@ func Open(ctx context.Context, path string, readOnly bool) (*sql.DB, error) {
 func Corrupt(err error) bool {
 	sqlErr, ok := errors.AsType[*sqlite.Error](err)
 	return ok && (sqlErr.Code()&0xff == 11 || sqlErr.Code()&0xff == 26)
+}
+
+// Busy identifies a write that waited past busy_timeout for the database lock.
+func Busy(err error) bool {
+	sqlErr, ok := errors.AsType[*sqlite.Error](err)
+	return ok && (sqlErr.Code()&0xff == 5 || sqlErr.Code()&0xff == 6)
 }
 
 // Backup produces a standalone snapshot including committed WAL contents.

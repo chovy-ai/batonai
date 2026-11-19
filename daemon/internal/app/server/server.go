@@ -10,7 +10,6 @@ import (
 	"connectrpc.com/connect"
 	"connectrpc.com/cors"
 
-	"github.com/chovy-ai/batonai/daemon/internal/app/common/errmap"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/auth"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
@@ -25,12 +24,11 @@ type Route func(...connect.HandlerOption) (string, http.Handler)
 type Routes struct {
 	Connect []Route
 	Stream  http.Handler
-	Errors  []errmap.Match
 }
 
 // New assembles the HTTP transport without binding a listener.
 func New(cfg config.Values, routes Routes, clock clock.Clock, ids idgen.Generator, tracer trace.Tracer, logger *slog.Logger) http.Handler {
-	access := accessLog{clock: clock, ids: ids, tracer: tracer, logger: logger.With("module", "rpc"), token: cfg.Token(), matches: routes.Errors}
+	access := accessLog{clock: clock, ids: ids, tracer: tracer, logger: logger.With("module", "rpc"), token: cfg.Token()}
 	options := connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap))
 	mux := http.NewServeMux()
 	for _, route := range routes.Connect {

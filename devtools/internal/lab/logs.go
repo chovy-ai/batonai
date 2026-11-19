@@ -143,6 +143,7 @@ func (f logFilter) matches(data []byte) bool {
 		(f.level == "" || strings.EqualFold(line.Level, f.level)) && !line.When.Before(f.since)
 }
 
+// instanceLogs lists the daemon and process supervisor logs. Each log's rotated backups precede its active file.
 func instanceLogs(home string) ([]string, error) {
 	files, err := os.ReadDir(filepath.Join(home, "logs"))
 	if errors.Is(err, os.ErrNotExist) {
@@ -151,21 +152,23 @@ func instanceLogs(home string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("list instance logs: %w", err)
 	}
-	var rotated []string
-	var active bool
-	for _, file := range files {
-		name := file.Name()
-		if !file.Type().IsRegular() {
-			continue
+	var names []string
+	for _, base := range []string{"daemon", "supervisor"} {
+		var active bool
+		for _, file := range files {
+			name := file.Name()
+			if !file.Type().IsRegular() {
+				continue
+			}
+			if name == base+".jsonl" {
+				active = true
+			} else if strings.HasPrefix(name, base+"-") && strings.HasSuffix(name, ".jsonl") {
+				names = append(names, name)
+			}
 		}
-		if name == "daemon.jsonl" {
-			active = true
-		} else if strings.HasPrefix(name, "daemon-") && strings.HasSuffix(name, ".jsonl") {
-			rotated = append(rotated, name)
+		if active {
+			names = append(names, base+".jsonl")
 		}
 	}
-	if active {
-		rotated = append(rotated, "daemon.jsonl")
-	}
-	return rotated, nil
+	return names, nil
 }

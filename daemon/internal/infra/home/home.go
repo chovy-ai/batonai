@@ -17,8 +17,13 @@ var ErrLocked = errors.New("daemon home is in use")
 // Paths identifies one daemon's private directory tree.
 type Paths struct{ Root string }
 
-// Resolve chooses an absolute root from an explicit override or the build channel.
+// Resolve chooses an absolute root from an explicit override or the build channel: ~/.baton for
+// release builds and ~/.baton-dev otherwise (decision D22).
 func Resolve(override, channel string) (Paths, error) {
+	return resolve(override, channel, os.UserHomeDir)
+}
+
+func resolve(override, channel string, userHomeDir func() (string, error)) (Paths, error) {
 	if override != "" {
 		path, err := filepath.Abs(override)
 		if err != nil {
@@ -26,7 +31,7 @@ func Resolve(override, channel string) (Paths, error) {
 		}
 		return Paths{Root: path}, nil
 	}
-	userHome, err := os.UserHomeDir()
+	userHome, err := userHomeDir()
 	if err != nil {
 		return Paths{}, fmt.Errorf("find user home: %w", err)
 	}

@@ -17,12 +17,11 @@ import (
 )
 
 type accessLog struct {
-	clock   clock.Clock
-	ids     idgen.Generator
-	tracer  trace.Tracer
-	logger  *slog.Logger
-	token   string
-	matches []errmap.Match
+	clock  clock.Clock
+	ids    idgen.Generator
+	tracer trace.Tracer
+	logger *slog.Logger
+	token  string
 }
 
 func (a *accessLog) wrap(next connect.UnaryFunc) connect.UnaryFunc {
@@ -58,7 +57,7 @@ func (a *accessLog) record(ctx context.Context, method, requestID string, elapse
 	if a.token != "" {
 		message = strings.ReplaceAll(message, a.token, "[redacted]")
 	}
-	mapped, detailErr := errmap.Convert(ctx, err, message, a.matches)
+	mapped, detailErr := errmap.Convert(ctx, err, message)
 	attrs = append(attrs, "code", mapped.Code().String(), "error", message)
 	if panicErr, ok := errors.AsType[*safego.PanicError](err); ok {
 		attrs = append(attrs, "stack", string(panicErr.Stack))

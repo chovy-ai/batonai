@@ -17,6 +17,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/proc"
@@ -29,10 +30,11 @@ import (
 const processFixture = "__process-owner-fixture"
 
 func TestMain(m *testing.M) {
+	if len(os.Args) == 4 && os.Args[1] == processimpl.SupervisorCommand {
+		os.Exit(runSupervisor(os.Args[2], os.Args[3]))
+	}
 	if len(os.Args) == 3 {
 		switch os.Args[1] {
-		case processimpl.SupervisorCommand:
-			os.Exit(runSupervisor(os.Args[2]))
 		case processFixture:
 			if err := ownProcessFixture(os.Args[2]); err != nil {
 				slog.New(slog.NewTextHandler(os.Stderr, nil)).Error("prepare process fixture", "error", err)
@@ -69,12 +71,19 @@ func ownProcessFixture(root string) error {
 			logger.Error("fixture supervisor stopped", "error", err)
 		}
 	}, func(recovered any) { logger.Error("fixture supervisor panic", "error", recovered) })
-	spec := &process.Spec{
-		Path: "/bin/sh",
-		Args: []string{"-c", `/bin/sleep 60 & echo "$$ $!" > "$1"; wait`, "fixture", filepath.Join(root, "child.pids")},
-	}
-	if _, err := manager.Start(ctx, spec, ignoringSink{}); err != nil {
-		return err
+	// The first group exits on SIGTERM and reports its exit to the dead daemon; the second ignores
+	// SIGTERM and must still receive SIGKILL after the grace period.
+	for _, script := range []struct{ prefix, file string }{
+		{"", "child.pids"},
+		{`trap "" TERM; `, "stubborn.pids"},
+	} {
+		spec := &process.Spec{
+			Path: "/bin/sh",
+			Args: []string{"-c", script.prefix + `/bin/sleep 60 & echo "$$ $!" > "$1"; wait`, "fixture", filepath.Join(root, script.file)},
+		}
+		if _, err := manager.Start(ctx, spec, ignoringSink{}); err != nil {
+			return err
+		}
 	}
 	fmt.Println("ready")
 	_, err = bufio.NewReader(os.Stdin).ReadByte()
@@ -96,7 +105,7 @@ func TestSupervisorEndsChildGroupAfterOwnerSIGKILL(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { testClose(t, ownerInput); testClose(t, input) })
-	pids := waitForProcessFixture(t, root)
+	pids := append(waitForProcessFixture(t, root, "child.pids"), waitForProcessFixture(t, root, "stubborn.pids")...)
 	if err := owner.Kill(); err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +117,7 @@ func TestSupervisorEndsChildGroupAfterOwnerSIGKILL(t *testing.T) {
 	}
 }
 
-func waitForProcessFixture(t *testing.T, root string) []int {
+func waitForProcessFixture(t *testing.T, root, file string) []int {
 	t.Helper()
 	dir, err := os.OpenRoot(root)
 	if err != nil {
@@ -117,7 +126,7 @@ func waitForProcessFixture(t *testing.T, root string) []int {
 	defer testClose(t, dir)
 	var pids []int
 	waitForFixture(t, func() bool {
-		line, err := dir.ReadFile("child.pids")
+		line, err := dir.ReadFile(file)
 		if err != nil {
 			return false
 		}
@@ -203,7 +212,7 @@ func verifyPersistedIdentity(t *testing.T, mismatch bool) {
 	if err := root.WriteFile(filepath.Join("children", id.String()+".json"), data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := processimpl.Supervise(t.Context(), directory, strings.NewReader(""), os.Stdout, slog.New(slog.DiscardHandler)); err != nil {
+	if err := processimpl.Supervise(t.Context(), clock.System{}, directory, strings.NewReader(""), os.Stdout, slog.New(slog.DiscardHandler)); err != nil {
 		t.Fatal(err)
 	}
 	if mismatch {

@@ -13,12 +13,19 @@ import (
 )
 
 type sourceFile struct {
-	File       string `json:"file"`
-	Imports    []use  `json:"imports,omitempty"`
-	Selectors  []use  `json:"selectors,omitempty"`
-	Goroutines []int  `json:"goroutines,omitempty"`
-	Runners    []int  `json:"runners,omitempty"`
-	SQLC       bool   `json:"sqlc,omitempty"`
+	File       string   `json:"file"`
+	Imports    []use    `json:"imports,omitempty"`
+	Selectors  []use    `json:"selectors,omitempty"`
+	Goroutines []goStmt `json:"goroutines,omitempty"`
+	Runners    []int    `json:"runners,omitempty"`
+	SQLC       bool     `json:"sqlc,omitempty"`
+}
+
+// goStmt locates a go statement and its enclosing top-level function, written as
+// "Receiver.method" or "function"; Func is empty in a package-level initializer.
+type goStmt struct {
+	Line int    `json:"line"`
+	Func string `json:"func,omitempty"`
 }
 
 type use struct {
@@ -74,11 +81,16 @@ func scanSource(file string) (sourceFile, error) {
 		aliases[alias] = imported
 		result.Imports = append(result.Imports, use{Path: imported, Alias: alias, Line: positions.Position(spec.Pos()).Line})
 	}
+	// Top-level declarations do not nest, so the walk enters each one before its go statements.
+	enclosing := ""
 	ast.Inspect(syntax, func(node ast.Node) bool {
 		switch node := node.(type) {
+		case *ast.GenDecl:
+			enclosing = ""
 		case *ast.GoStmt:
-			result.Goroutines = append(result.Goroutines, positions.Position(node.Pos()).Line)
+			result.Goroutines = append(result.Goroutines, goStmt{Line: positions.Position(node.Pos()).Line, Func: enclosing})
 		case *ast.FuncDecl:
+			enclosing = funcName(node)
 			if isRunner(node, aliases) {
 				result.Runners = append(result.Runners, positions.Position(node.Pos()).Line)
 			}
@@ -95,6 +107,26 @@ func scanSource(file string) (sourceFile, error) {
 		return true
 	})
 	return result, nil
+}
+
+func funcName(fn *ast.FuncDecl) string {
+	if fn.Recv == nil || len(fn.Recv.List) == 0 {
+		return fn.Name.Name
+	}
+	receiver := fn.Recv.List[0].Type
+	if star, ok := receiver.(*ast.StarExpr); ok {
+		receiver = star.X
+	}
+	switch generic := receiver.(type) {
+	case *ast.IndexExpr:
+		receiver = generic.X
+	case *ast.IndexListExpr:
+		receiver = generic.X
+	}
+	if name, ok := receiver.(*ast.Ident); ok {
+		return name.Name + "." + fn.Name.Name
+	}
+	return fn.Name.Name
 }
 
 func selectorPath(expr *ast.SelectorExpr, aliases map[string]string) string {

@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/proc"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/process"
@@ -20,6 +21,7 @@ import (
 const grace = 750 * time.Millisecond
 
 type supervisor struct {
+	clock    clock.Clock
 	dir      *os.Root
 	out      *json.Encoder
 	logger   *slog.Logger
@@ -29,14 +31,14 @@ type supervisor struct {
 }
 
 // Supervise owns the child process groups until the daemon command pipe closes.
-func Supervise(ctx context.Context, directory string, input io.Reader, output io.Writer, logger *slog.Logger) (err error) {
+func Supervise(ctx context.Context, clk clock.Clock, directory string, input io.Reader, output io.Writer, logger *slog.Logger) (err error) {
 	encoder := json.NewEncoder(output)
 	root, err := os.OpenRoot(directory)
 	if err != nil {
 		return errors.Join(err, encoder.Encode(response{Error: err.Error()}))
 	}
 	defer func() { err = errors.Join(err, root.Close()) }()
-	s := &supervisor{dir: root, out: encoder, logger: logger, groups: make(map[string]proc.Identity)}
+	s := &supervisor{clock: clk, dir: root, out: encoder, logger: logger, groups: make(map[string]proc.Identity)}
 	if err := s.recoverGroups(ctx); err != nil {
 		return errors.Join(err, encoder.Encode(response{Error: err.Error()}))
 	}
@@ -161,8 +163,7 @@ func (s *supervisor) cleanGroup(ctx context.Context, id string, group proc.Ident
 
 func (s *supervisor) shutdown(ctx context.Context) {
 	if s.signalAll(ctx, syscall.SIGTERM) != 0 {
-		timer := time.NewTimer(grace)
-		<-timer.C
+		<-s.clock.NewTimer(grace).C()
 		s.signalAll(ctx, syscall.SIGKILL)
 	}
 	s.children.Wait()

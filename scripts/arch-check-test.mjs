@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +52,10 @@ function diagnostics(files, rule, side) {
     checkGoLayers(Object.keys(files), record, goScanner);
     return messages;
   }
+  if (Object.hasOwn(goModuleFixtures, rule)) {
+    checkGoModules(record);
+    return messages;
+  }
   if (rule === 'LINT-01') {
     checkLintSuppressions(record);
     return messages;
@@ -80,6 +84,7 @@ function run() {
     for (const [rule, { badCount = 1, ...sides }] of Object.entries({
       ...fixtures,
       ...goLayerFixtures,
+      ...goModuleFixtures,
     })) {
       for (const side of ['good', 'bad']) {
         assert.ok(sides[side], `${rule} has no ${side} fixture`);
@@ -101,7 +106,7 @@ function run() {
     }
     checkDevBuild();
     checkMigrationHistory();
-    checkGoGlobals();
+    checkGoLint();
     console.log(
       'Boundary rules accept good fixtures and report the expected rule on bad fixtures.',
     );
@@ -111,35 +116,48 @@ function run() {
   }
 }
 
-function checkGoGlobals() {
+// GO-ERR's errcheck settings, GO-GLOBAL and the daemon's os/exec restriction (12.9) are enforced by
+// golangci-lint. Both sides copy the repository's .golangci.yml to the scratch root and lint each
+// module the way `make lint` does. The good side must pass; on the bad side these linters must
+// report exactly the listed source lines.
+function checkGoLint() {
   const setup = spawnSync('make', ['lint-tool'], { cwd, encoding: 'utf8' });
   assert.equal(setup.status, 0, setup.stderr);
-  for (const [side, source] of Object.entries({
-    good: 'const value = 1',
-    bad: 'var value = 1',
-  })) {
-    const root = join(scratch, 'go-globals', side);
-    materialize(root, {
-      'go.mod': 'module example.invalid/fixture\ngo 1.27.4',
-      'fixture.go': `
-package fixture
-${source}
-func Value() int { return value }
-`,
-    });
-    const run = spawnSync(
-      join(cwd, '.tools/bin/golangci-lint'),
-      ['run', '--no-config', '--default', 'none', '--enable', 'gochecknoglobals'],
-      { cwd: root, encoding: 'utf8' },
-    );
-    assert.ifError(run.error);
-    const output = run.stdout + run.stderr;
-    if (side === 'good') {
-      assert.equal(run.status, 0, output);
-    } else {
-      assert.equal(run.status, 1, output);
-      assert.match(output, /value is a global variable \(gochecknoglobals\)/);
+  for (const [side, { files, expected = [] }] of Object.entries(goLintFixtures)) {
+    const root = join(scratch, 'go-lint', side);
+    materialize(root, files);
+    copyFileSync(join(cwd, '.golangci.yml'), join(root, '.golangci.yml'));
+    const reported = [];
+    for (const module of ['daemon', 'devtools']) {
+      if (!Object.keys(files).some((file) => file.startsWith(`${module}/`))) {
+        continue;
+      }
+      const run = spawnSync(
+        join(cwd, '.tools/bin/golangci-lint'),
+        // Several linters may flag one line (errcheck and forcetypeassert); report them all.
+        ['run', '--enable', 'gochecknoglobals', '--uniq-by-line=false'],
+        { cwd: join(root, module), encoding: 'utf8' },
+      );
+      assert.ifError(run.error);
+      const output = run.stdout + run.stderr;
+      assert.equal(run.status, side === 'good' ? 0 : 1, output);
+      for (const [, file, line, linter] of output.matchAll(
+        /^(\S+\.go):(\d+):\d+: .* \((\w+)\)$/gm,
+      )) {
+        if (['errcheck', 'forbidigo', 'gochecknoglobals'].includes(linter)) {
+          reported.push(`${file}:${line} ${linter}`);
+        }
+      }
     }
+    const want = expected.map(({ file, source, linter }) => {
+      const line = files[file]
+        .slice(1)
+        .split('\n')
+        .findIndex((text) => text.includes(source));
+      assert.notEqual(line, -1, `${file} has no line containing ${source}`);
+      return `${file}:${line + 1} ${linter}`;
+    });
+    assert.deepEqual(reported.sort(), want.sort(), `go-lint ${side} fixture`);
   }
 }
 
@@ -1033,6 +1051,180 @@ export const style = { borderRadius: '4px' };
 `,
       'apps/desktop/src/renderer/screen.ts': `export const override = { '--baton-control-height-md': '40px' };`,
     },
+  },
+};
+
+// Rules checked by checkGoModules over a scratch go.work, which `go list` resolves offline.
+const goWork = {
+  'go.work': '\ngo 1.27.4\n\nuse (\n\t./daemon\n\t./devtools\n)\n',
+  'daemon/go.mod': 'module github.com/chovy-ai/batonai/daemon\ngo 1.27.4',
+  'devtools/go.mod': 'module github.com/chovy-ai/batonai/devtools\ngo 1.27.4',
+  'devtools/launch/launch.go': 'package launch\nfunc Start() {}',
+};
+const goModuleFixtures = {
+  'GO-DEVTOOLS': {
+    good: {
+      ...goWork,
+      'daemon/cmd/daemon/main.go': 'package main\nfunc main() {}',
+      'daemon/cmd/daemon/main_test.go': `
+package main
+import "github.com/chovy-ai/batonai/devtools/launch"
+var start = launch.Start
+`,
+    },
+    bad: {
+      ...goWork,
+      'daemon/cmd/daemon/main.go': `
+package main
+import "github.com/chovy-ai/batonai/devtools/launch"
+func main() { launch.Start() }
+`,
+    },
+  },
+};
+
+// Each file is materialized like the fixture table. Daemon sources are prefixed with a newline.
+const goLintModule = (module) => ({
+  [`${module}/go.mod`]: `module github.com/chovy-ai/batonai/${module}\ngo 1.27.4`,
+});
+const goLintFixtures = {
+  good: {
+    files: {
+      ...goLintModule('daemon'),
+      ...goLintModule('devtools'),
+      'daemon/internal/infra/proc/proc.go': `
+// Package proc is a lint fixture that may use os/exec.
+package proc
+
+import (
+	"errors"
+	"os/exec"
+)
+
+// NotFound reports whether err means the executable is missing.
+func NotFound(err error) bool {
+	return errors.Is(err, exec.ErrNotFound)
+}
+`,
+      'daemon/internal/platform/process/processimpl/process.go': `
+// Package processimpl is a lint fixture that may use os/exec.
+package processimpl
+
+import (
+	"errors"
+	"os/exec"
+)
+
+// NotFound reports whether err means the executable is missing.
+func NotFound(err error) bool {
+	return errors.Is(err, exec.ErrNotFound)
+}
+`,
+      'daemon/internal/biz/example/example.go': `
+// Package example is a lint fixture for checked errors and allowed globals.
+package example
+
+import "errors"
+
+// ErrMissing reports a missing value.
+var ErrMissing = errors.New("missing")
+
+// ProviderSet lists the fixture's providers.
+var ProviderSet = []string{"example"}
+
+// Load returns the value as a number.
+func Load(value any) (int, error) {
+	if err := check(value); err != nil {
+		return 0, err
+	}
+	number, ok := value.(int)
+	if !ok {
+		return 0, ErrMissing
+	}
+	return number, nil
+}
+
+func check(value any) error {
+	if value == nil {
+		return ErrMissing
+	}
+	return nil
+}
+`,
+      'daemon/internal/biz/example/example_test.go': `
+package example_test
+
+import (
+	"errors"
+	"os/exec"
+	"testing"
+)
+
+func TestNotFound(t *testing.T) {
+	t.Parallel()
+	if !errors.Is(exec.ErrNotFound, exec.ErrNotFound) {
+		t.Fatal("exec.ErrNotFound does not match itself")
+	}
+}
+`,
+      'devtools/run/run.go': `
+// Package run is a lint fixture: devtools may use os/exec.
+package run
+
+import (
+	"errors"
+	"os/exec"
+)
+
+// NotFound reports whether err means the executable is missing.
+func NotFound(err error) bool {
+	return errors.Is(err, exec.ErrNotFound)
+}
+`,
+    },
+  },
+  bad: {
+    files: {
+      ...goLintModule('daemon'),
+      'daemon/internal/biz/example/exampleimpl/service.go': `
+// Package exampleimpl is a lint fixture for rejected daemon code.
+package exampleimpl
+
+import (
+	"errors"
+	"os/exec"
+)
+
+var counter = 0
+
+// NotFound uses os/exec outside platform/process.
+func NotFound(err error) bool {
+	counter++
+	return counter > 0 && errors.Is(err, exec.ErrNotFound)
+}
+
+// Discard drops an error.
+func Discard() {
+	_ = fail()
+}
+
+// Number asserts a type without checking it.
+func Number(value any) int {
+	number := value.(int)
+	return number
+}
+
+func fail() error {
+	return errors.New("fail")
+}
+`,
+    },
+    expected: [
+      { linter: 'gochecknoglobals', source: 'var counter = 0' },
+      { linter: 'forbidigo', source: 'exec.ErrNotFound' },
+      { linter: 'errcheck', source: '_ = fail()' },
+      { linter: 'errcheck', source: 'number := value.(int)' },
+    ].map((issue) => ({ ...issue, file: 'daemon/internal/biz/example/exampleimpl/service.go' })),
   },
 };
 

@@ -11,8 +11,6 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/goforj/wire"
-
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
 )
 
@@ -23,9 +21,6 @@ type Source interface{ Scenario() (home, file string) }
 type Scripted struct{ source Source }
 
 var _ agent.Provider = (*Scripted)(nil)
-
-// ProviderSet binds the scripted provider.
-var ProviderSet = wire.NewSet(New, wire.Bind(new(agent.Provider), new(*Scripted)))
 
 // New constructs a provider for a single scenario.
 func New(source Source) *Scripted { return &Scripted{source: source} }

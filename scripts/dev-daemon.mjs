@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: 'inherit', ...options });
@@ -15,6 +16,11 @@ function run(command, args, options = {}) {
 }
 
 const mode = process.argv[2];
+// `pnpm dev:daemon --port <port>` pins the persistent instance's listener; the default is a free port.
+const { values: options } = parseArgs({
+  args: process.argv.slice(3),
+  options: { port: { type: 'string' } },
+});
 const connection = process.env.BATONAI_DAEMON_CONNECTION;
 if (mode === 'attach' && connection) {
   run('pnpm', ['dev']);
@@ -22,11 +28,12 @@ if (mode === 'attach' && connection) {
   const { version } = JSON.parse(
     readFileSync(new URL('../apps/desktop/package.json', import.meta.url), 'utf8'),
   );
-  const configuredHome = process.env.BATONAI_HOME || join(homedir(), '.baton-dev');
   run('make', ['build-devtools', `VERSION=${version}`]);
   if (mode === 'daemon') {
     run('make', ['build-daemon', `VERSION=${version}`]);
-    run('./bin/batonctl', ['up', '--id', 'dev', '--home', configuredHome, '--electron-native'], {
+    const home = join(homedir(), '.baton-dev');
+    const port = options.port === undefined ? [] : ['--port', options.port];
+    run('./bin/batonctl', ['up', '--id', 'dev', '--home', home, ...port, '--electron-native'], {
       stdio: ['inherit', 'ignore', 'inherit'],
     });
   } else {

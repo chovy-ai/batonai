@@ -26,15 +26,11 @@ import (
 
 const databaseFile = "baton.sqlite3"
 
-func (s *Service) create(ctx context.Context, in *labv1.CreateInstanceRequest, id string, lease time.Duration) (*instance, error) {
-	home := in.GetHome()
-	permanent := home != ""
-	if !permanent {
-		home = filepath.Join(s.root, "instances", id)
-	}
-	home, err := filepath.Abs(home)
+func (s *Service) create(ctx context.Context, in *labv1.CreateInstanceRequest, id string, lease time.Duration, previous *instance) (*instance, error) {
+	permanent := id == PersistentID
+	home, owned, err := s.resolveHome(in.GetHome(), id, previous)
 	if err != nil {
-		return nil, fmt.Errorf("resolve instance home: %w", err)
+		return nil, err
 	}
 	binary, err := filepath.Abs(in.GetDaemonPath())
 	if err != nil {
@@ -45,11 +41,11 @@ func (s *Service) create(ctx context.Context, in *labv1.CreateInstanceRequest, i
 		return nil, err
 	}
 	for _, existing := range s.instances {
-		if existing.Home == home {
+		if existing.ID != id && existing.Home == home {
 			return nil, errors.New("instance home is already registered")
 		}
 	}
-	if err := s.prepareHome(home, in.GetSnapshot(), permanent); err != nil {
+	if err := s.prepareHome(home, in.GetSnapshot(), owned); err != nil {
 		return nil, err
 	}
 	args := []string{"--listen", "127.0.0.1:" + strconv.FormatUint(uint64(in.GetPort()), 10)}
@@ -60,22 +56,46 @@ func (s *Service) create(ctx context.Context, in *labv1.CreateInstanceRequest, i
 	}
 	child, err := launch.Start(ctx, launch.Options{Binary: binary, Home: home, Args: args})
 	if err != nil {
-		if !permanent {
+		if owned {
 			err = errors.Join(err, os.RemoveAll(home))
 		}
 		return nil, fmt.Errorf("start isolated daemon: %w", err)
 	}
 	now := time.Now()
 	state := record{
-		ID: id, Home: home, Daemon: binary, State: "starting", Permanent: permanent, Electron: in.GetElectronNative(),
+		ID: id, Home: home, Daemon: binary, State: "starting", Permanent: permanent, Owned: owned, Electron: in.GetElectronNative(),
 		Started: now, Channel: channel, Commit: commit,
 	}
 	value := &instance{record: state, process: child, ready: make(chan struct{}), done: make(chan struct{})}
 
 	if !permanent {
-		value.expires = now.Add(lease)
+		value.lease, value.expires = lease, now.Add(lease)
 	}
 	return value, nil
+}
+
+// resolveHome selects the instance home. Only the lab-generated home under instances/ is owned and may be deleted;
+// a caller-supplied home and the persistent instance's home are never removed.
+func (s *Service) resolveHome(requested, id string, previous *instance) (home string, owned bool, err error) {
+	switch {
+	case requested != "":
+		home = requested
+	case previous != nil && previous.Permanent:
+		home = previous.Home
+	case id == PersistentID:
+		dir, err := os.UserHomeDir()
+		if err != nil {
+			return "", false, fmt.Errorf("resolve persistent instance home: %w", err)
+		}
+		home = filepath.Join(dir, ".baton-dev")
+	default:
+		return filepath.Join(s.root, "instances", id), true, nil
+	}
+	home, err = filepath.Abs(home)
+	if err != nil {
+		return "", false, fmt.Errorf("resolve instance home: %w", err)
+	}
+	return home, false, nil
 }
 
 func describeBuild(binary string) (channel, commit string, err error) {
@@ -103,10 +123,10 @@ func describeBuild(binary string) (channel, commit string, err error) {
 	return channel, commit, nil
 }
 
-func (s *Service) prepareHome(home, snapshot string, permanent bool) error {
-	if permanent {
+func (s *Service) prepareHome(home, snapshot string, owned bool) error {
+	if !owned {
 		if err := os.MkdirAll(home, 0o700); err != nil {
-			return fmt.Errorf("create permanent instance home: %w", err)
+			return fmt.Errorf("create caller-supplied instance home: %w", err)
 		}
 	} else if err := os.Mkdir(home, 0o700); err != nil {
 		return fmt.Errorf("create isolated instance home: %w", err)
@@ -115,7 +135,7 @@ func (s *Service) prepareHome(home, snapshot string, permanent bool) error {
 		return nil
 	}
 	if err := installSnapshot(snapshot, home); err != nil {
-		if !permanent {
+		if owned {
 			err = errors.Join(err, os.RemoveAll(home))
 		}
 		return err
@@ -240,7 +260,7 @@ func (s *Service) recordNative(parent context.Context, done <-chan struct{}, hom
 			if err != nil {
 				return fmt.Errorf("encode native request evidence: %w", err)
 			}
-			return appendEvidence(home, "native.jsonl", append(data, '\n'))
+			return AppendEvidence(home, "native.jsonl", append(data, '\n'))
 		}
 		return nil
 	}); err != nil && ctx.Err() == nil {
@@ -361,8 +381,8 @@ func (s *Service) loadRecord(id string, data []byte) error {
 	if err := json.Unmarshal(data, &value); err != nil || value.ID != id || !filepath.IsAbs(value.Home) {
 		return errors.Join(errors.New("invalid instance registry record"), err)
 	}
-	if !value.Permanent && value.Home != filepath.Join(s.root, "instances", id) {
-		return errors.New("temporary instance outside lab home")
+	if value.Owned && value.Home != filepath.Join(s.root, "instances", id) {
+		return errors.New("lab-owned instance home outside lab home")
 	}
 	if value.State == "starting" || value.State == "running" {
 		value.State, value.Code, value.Finished = "failed", 1, time.Now()
@@ -379,7 +399,7 @@ func (s *Service) loadRecord(id string, data []byte) error {
 }
 
 func (s *Service) remove(value *instance) error {
-	if !value.Permanent && value.Home == filepath.Join(s.root, "instances", value.ID) {
+	if value.Owned && value.Home == filepath.Join(s.root, "instances", value.ID) {
 		if err := os.RemoveAll(value.Home); err != nil {
 			return fmt.Errorf("remove temporary instance: %w", err)
 		}

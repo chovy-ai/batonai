@@ -3,12 +3,14 @@
 找代码先找接口：先查下方模块索引，读契约（Go 的 `<module>.go`，TS 的 `*.interface.ts`）了解能力，大多数情况到这一步就够了；需要修改或调试时才进入实现目录（Go 的 `<module>impl/`，TS 的 `impl/`）。全局 Go 组装看 `cmd/*/wire_gen.go`，TS 看 `services.ts`、`register.ts`。新增能力先读 `docs/architecture.md` 中对应章节。
 
 - 分支统一用 `codex/<summary>`。
-- Go：`server`、`daemon`、`shared`、`devtools` 各为独立 module。server 的模块用 `internal/<module>/<module>.go` 存契约，`<module>impl/` 存实现。跨模块依赖契约，组合根登记实现。
-- **daemon 分层** 按[架构文档 §9.3](docs/architecture.md#93-daemon-的设计)依赖 `app → biz → platform → infra`。app 做协议转换、组合编排和启动，biz 管业务规则，platform 管有状态能力和常驻工作，infra 提供基础包。biz 模块之间和 app 包之间通过组合根或同层 `common` 协作。
-- **daemon 数据与执行** proto 类型放 app。存储行和 SQL 放 `platform/store/<module>`，由所属 biz impl 做转换。业务时钟和 ID 通过接口注入。异步工作经 `safego` 启动，子进程交给 `platform/process`。
-- **daemon 错误** 向上返回时用 `%w` 保留原因。当前层处理的失败写日志或业务状态。Connect 错误码由 `app/common/errmap` 生成，见[§9.3.14](docs/architecture.md#9314-错误传递规范2026-11-19-确认)。
-- **daemon 模块** 新增 biz 或 platform 模块用 `make new-module LAYER=<biz|platform> NAME=<名称>`。存储和提交后通知参考 `daemon/internal/biz/example`。
-- **daemon 验证** 构建用 `make build-daemon build-devtools`。按[§9.7](docs/architecture.md#97-面向-agent-的验证能力2026-11-19-确认)用 `bin/batonctl up` 创建隔离实例，随后 `call`、`watch`、`logs --trace`、`db`、`evidence` 和 `down`。
+- Go：`server`、`daemon`、`shared`、`devtools` 独立 module；Go 目录保持纯 Go。业务契约放 `internal/<module>/<module>.go`（daemon 为 `internal/<层>/<模块>/<模块>.go`），实现放 `<module>impl/`；跨层、跨模块只依赖契约，不依赖实现。实现只由组合根或其自身引用。契约不引用 proto 类型，转换在 RPC 层（daemon 的 app 层）。
+- **daemon 分层**：分 `app → biz → platform → infra` 四层，只能按[架构文档 §9.3.2](docs/architecture.md#932-分层)的方向依赖；biz 模块之间、app 的包之间不互相引用（共用代码放同层 `common/`）。
+- **daemon 职责**：app 只做协议转换和组合编排，不出现针对业务数据的判断；业务规则只在 biz；只有 platform 有常驻能力。
+- **daemon 数据**：proto 只在 app；行结构只在 `platform/store/<模块>/` 和使用它的 biz impl。
+- **daemon 执行**：不直接调用 `time.Now()`、不直接生成 ID（注入 `clock.Clock`、`idgen.Generator`）；goroutine 只经 `safego`；子进程只经 `platform/process`。
+- **daemon 错误**：错误不能吞掉也不能模糊化。往上返回时用 `%w` 补充上下文；明确处理的分支必须记下原因或写进状态；Connect 错误码只在 `app/common/errmap` 生成，见[§9.3.14](docs/architecture.md#9314-错误传递规范2026-11-19-确认)。
+- **daemon 模块**：新增 biz 或 platform 模块用 `make new-module LAYER=<biz|platform> NAME=<名称>`，照 `daemon/internal/biz/example`（存储和提交后通知）写。
+- **验证 daemon**：`make build-daemon build-devtools` 后，按[§9.7](docs/architecture.md#97-面向-agent-的验证能力2026-11-19-确认)用 `bin/batonctl up` 创建隔离实例，然后 `call` / `watch` → `logs --trace`、`db` → `evidence` → `down`。
 - TS 服务使用 `XxxService extends Disposable implements IXxxService`。模块顶层放 `xxx.interface.ts` 和契约 barrel，实现放 `impl/`。TS 文件使用中划线命名，保留 `.interface.ts`、`.test.ts(x)` 和 Storybook 的 `.stories.tsx` 后缀。
 - 新增 feature 先跑 `pnpm new:feature`，新增服务先跑 `pnpm new:service`。照三个示例写：infra 的 `packages/infra/src/daemon-stream/`（service + manager）、data-service 的 `packages/data-service/src/daemon-info-data/`（DataService + mapper）、feature 的 `packages/features/daemon-status/`（service + model + views），约定见[架构文档 §7.6–7.8](docs/architecture.md)。服务构造函数依赖接口，`static readonly deps` 与参数顺序一致，静态参数在前。组合根链式注册或接住返回值。
 - 复杂或多实例服务用 `createInstance` 创建 manager，并用 `_register` 管理资源。重写 `dispose()` 时调用 `super.dispose()`。
@@ -50,7 +52,7 @@
 | IProtocolService             | apps/desktop/src/main/services/protocol/protocol.interface.ts                       | apps/desktop/src/main/services/protocol/impl/protocol-service.ts                       | Serves renderer assets from the app://batonai origin without escaping their root.                                          |
 | IWindowService               | apps/desktop/src/main/services/window/window.interface.ts                           | apps/desktop/src/main/services/window/impl/window-service.ts                           | Creates and focuses the isolated desktop window.                                                                           |
 | daemon/biz/example           | daemon/internal/biz/example/example.go                                              | daemon/internal/biz/example/exampleimpl/                                               | defines a storage example with a commit-ordered change signal                                                              |
-| daemon/platform/agent        | daemon/internal/platform/agent/agent.go                                             | daemon/internal/platform/agent/agentimpl/                                              | defines the minimal development scenario provider contract                                                                 |
+| daemon/platform/agent        | daemon/internal/platform/agent/agent.go                                             | daemon/internal/platform/agent/agentimpl/                                              | defines the minimal agent provider contract                                                                                |
 | daemon/platform/httpserver   | daemon/internal/platform/httpserver/httpserver.go                                   | daemon/internal/platform/httpserver/httpserverimpl/                                    | defines the daemon's loopback HTTPS listener                                                                               |
 | daemon/platform/native       | daemon/internal/platform/native/native.go                                           | daemon/internal/platform/native/nativeimpl/                                            | lets daemon modules request typed operating-system actions from Electron                                                   |
 | daemon/platform/process      | daemon/internal/platform/process/process.go                                         | daemon/internal/platform/process/processimpl/                                          | provides daemon-owned execution and exit callbacks                                                                         |

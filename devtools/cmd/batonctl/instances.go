@@ -14,6 +14,7 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/chovy-ai/batonai/devtools/internal/daemonapi"
+	"github.com/chovy-ai/batonai/devtools/internal/lab"
 	labv1 "github.com/chovy-ai/batonai/shared/gen/batonai/lab/v1"
 	"github.com/chovy-ai/batonai/shared/handshake"
 )
@@ -48,13 +49,20 @@ func (c *cli) up(ctx context.Context, args []string) error {
 	if *port > 65535 || *lease < 0 || *lease%time.Second != 0 {
 		return &usageError{"use a valid port and a nonnegative whole-second lease"}
 	}
+	if *id == lab.PersistentID && *lease != 0 {
+		return &usageError{"the persistent instance " + lab.PersistentID + " has no lease"}
+	}
 	binary := os.Getenv("BATONAI_DAEMON_BINARY")
 	if binary == "" {
 		binary = filepath.Join(c.bin, "daemon")
 	}
-	created, err := c.rpc.CreateInstance(ctx, connect.NewRequest(&labv1.CreateInstanceRequest{
+	request := &labv1.CreateInstanceRequest{
 		Id: *id, DaemonPath: binary, Home: *home, Snapshot: *snapshot, Port: uint32(*port), LeaseSeconds: int64(*lease / time.Second), ElectronNative: *electron,
-	}))
+	}
+	if err := absolutePaths(request); err != nil {
+		return err
+	}
+	created, err := c.rpc.CreateInstance(ctx, connect.NewRequest(request))
 	if err != nil {
 		return fmt.Errorf("create lab instance: %w", err)
 	}
@@ -73,6 +81,21 @@ func (c *cli) up(ctx context.Context, args []string) error {
 		return &daemonapi.CallError{Code: "unavailable", Reason: result.GetFatalReason(), Message: message}
 	}
 	return c.json(instanceOutput(result))
+}
+
+// absolutePaths resolves caller paths against batonctl's working directory, not batonlab's.
+func absolutePaths(request *labv1.CreateInstanceRequest) error {
+	for _, path := range []*string{&request.DaemonPath, &request.Home, &request.Snapshot} {
+		if *path == "" {
+			continue
+		}
+		abs, err := filepath.Abs(*path)
+		if err != nil {
+			return fmt.Errorf("resolve local path %s: %w", *path, err)
+		}
+		*path = abs
+	}
+	return nil
 }
 
 func (c *cli) lookup(ctx context.Context, id string) (*labv1.Instance, error) {
@@ -133,18 +156,10 @@ func (c *cli) down(ctx context.Context, args []string) error {
 }
 
 func (c *cli) renew(ctx context.Context, args []string) error {
-	if len(args) == 0 {
-		return &usageError{"expected renew <id> [--lease <duration>]"}
+	if len(args) != 1 {
+		return &usageError{"expected renew <id>"}
 	}
-	flags := flagsFor("renew")
-	lease := flags.Duration("lease", 0, "new lease duration")
-	if err := parseFlags(flags, args[1:]); err != nil {
-		return err
-	}
-	if *lease < 0 || *lease%time.Second != 0 {
-		return &usageError{"lease must be a nonnegative whole-second duration"}
-	}
-	res, err := c.rpc.RenewLease(ctx, connect.NewRequest(&labv1.RenewLeaseRequest{Id: args[0], LeaseSeconds: int64(*lease / time.Second)}))
+	res, err := c.rpc.RenewLease(ctx, connect.NewRequest(&labv1.RenewLeaseRequest{Id: args[0]}))
 	if err != nil {
 		return fmt.Errorf("renew lab instance: %w", err)
 	}
@@ -162,29 +177,30 @@ func (c *cli) gc(ctx context.Context, args []string) error {
 	return c.json(map[string]any{"removed": res.Msg.GetRemoved()})
 }
 
-func (c *cli) daemonClient(ctx context.Context, id string) (*daemonapi.Client, error) {
+// daemonClient opens a pinned client and returns the instance home that holds its evidence directory.
+func (c *cli) daemonClient(ctx context.Context, id string) (*daemonapi.Client, string, error) {
 	value, err := c.lookup(ctx, id)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if len(value.GetConnectionJson()) == 0 {
-		return nil, errors.New("instance has no active daemon connection")
+		return nil, "", errors.New("instance has no active daemon connection")
 	}
 	var config daemonapi.Connection
 	if err := json.Unmarshal(value.GetConnectionJson(), &config); err != nil {
-		return nil, fmt.Errorf("decode lab connection: %w", err)
+		return nil, "", fmt.Errorf("decode lab connection: %w", err)
 	}
 	root, err := os.OpenRoot(config.Home)
 	if err != nil {
-		return nil, fmt.Errorf("open instance home: %w", err)
+		return nil, "", fmt.Errorf("open instance home: %w", err)
 	}
 	pem, readErr := root.ReadFile("tls/cert.pem")
 	if err := errors.Join(readErr, root.Close()); err != nil {
-		return nil, fmt.Errorf("read pinned daemon certificate: %w", err)
+		return nil, "", fmt.Errorf("read pinned daemon certificate: %w", err)
 	}
 	client, err := daemonapi.New(&config, string(pem))
 	if err != nil {
-		return nil, fmt.Errorf("open authenticated daemon client: %w", err)
+		return nil, "", fmt.Errorf("open authenticated daemon client: %w", err)
 	}
-	return client, nil
+	return client, config.Home, nil
 }

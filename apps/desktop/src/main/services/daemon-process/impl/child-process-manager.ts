@@ -7,6 +7,7 @@ import { ICertificateService } from '../../certificate/certificate.interface';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
 import {
   DaemonExitError,
+  daemonLogDirectory,
   EXIT_BUDGET_MS,
   parseFatal,
   parseReady,
@@ -118,6 +119,7 @@ export class ChildProcessManager extends Disposable {
             reason,
             fatal,
             ready ? '' : stderr.replaceAll(token, '[redacted]').trim(),
+            daemonLogDirectory(this.environment.packaged),
           ),
         );
       });

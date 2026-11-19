@@ -45,7 +45,7 @@ var query storage.Store
     bad: { 'daemon/internal/biz/example/exampleimpl/service.go': dependency('exampleimpl', dto) },
   },
   'GO-LAYER-06': {
-    badCount: 2,
+    badCount: 4,
     good: {
       'daemon/internal/platform/example/exampleimpl/service.go': `
 package exampleimpl
@@ -53,7 +53,11 @@ import "context"
 type Service struct{}
 func (*Service) Running(context.Context) error { return nil }
 `,
-      'daemon/internal/app/ws/ws.go': 'package ws\nfunc run() { go func() {}() }',
+      'daemon/internal/app/ws/handler.go': `
+package ws
+type Handler struct{}
+func (h *Handler) serveConnection() { go func() {}() }
+`,
       'daemon/internal/infra/lifecycle/lifecycle_test.go': `
 package lifecycle
 import "context"
@@ -73,6 +77,17 @@ import ctx "context"
 type Service struct{}
 func (*Service) Running(ctx.Context) error { return nil }
 func run() { go func() {}() }
+`,
+      'daemon/internal/app/ws/handler.go': `
+package ws
+type Handler struct{}
+func (h *Handler) serveConnection() { go func() {}() }
+func (h *Handler) ServeHTTP() { go h.serveConnection() }
+`,
+      'daemon/internal/app/ws/handler_test.go': `
+package ws_test
+type Handler struct{}
+func (h *Handler) serveConnection() { go func() {}() }
 `,
     },
   },
@@ -168,13 +183,6 @@ import t "time"
 import "github.com/google/uuid"
 func values() { t.Now(); uuid.NewV7() }
 `,
-    },
-  },
-  'GO-EXEC': {
-    good: { 'daemon/internal/infra/proc/proc.go': 'package proc\nimport _ "os/exec"' },
-    bad: {
-      'daemon/internal/biz/example/exampleimpl/service.go':
-        'package exampleimpl\nimport _ "os/exec"',
     },
   },
 };

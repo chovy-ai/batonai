@@ -15,7 +15,7 @@ export function checkGoMigrations(reject) {
       'GO-MIGRATE',
       directory,
       1,
-      'Fetch origin/main and its history before checking migrations.',
+      'Cannot find the merge base of HEAD and origin/main to compare committed migrations.\nFix: Fetch origin/main and its history before checking migrations. See docs/architecture.md §9.3.10.',
     );
     return;
   }
@@ -41,7 +41,7 @@ export function checkGoMigrations(reject) {
       'GO-MIGRATE',
       file,
       1,
-      'Restore the committed migration and add a new numbered migration. See docs/architecture.md §9.3.10.',
+      `${file} changes or deletes a committed migration.\nFix: Restore the committed migration and add a new numbered migration. See docs/architecture.md §9.3.10.`,
     );
   }
 }

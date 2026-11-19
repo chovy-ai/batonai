@@ -29,6 +29,8 @@ type Sink interface {
 }
 
 // Manager starts guarded process groups. Calls are concurrency-safe.
+//
+//go:generate go tool mockgen -destination=processtest/mock.go -package=processtest github.com/chovy-ai/batonai/daemon/internal/platform/process Manager,Sink
 type Manager interface {
 	Start(ctx context.Context, spec *Spec, sink Sink) (id string, err error)
 	Signal(ctx context.Context, id string, signal Signal) error

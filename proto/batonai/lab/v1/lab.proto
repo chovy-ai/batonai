@@ -47,10 +47,7 @@ message Instance {
 }
 message ListInstancesRequest {}
 message ListInstancesResponse { repeated Instance instances = 1; }
-message RenewLeaseRequest {
-  string id = 1;
-  int64 lease_seconds = 2;
-}
+message RenewLeaseRequest { string id = 1; }
 message RenewLeaseResponse { string expires_at = 1; }
 message StopInstanceRequest {
   string id = 1;

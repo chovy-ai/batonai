@@ -1,4 +1,10 @@
-// Package errmap is the daemon's error-to-Connect mapping boundary.
+// Package errmap is the daemon's only error-to-Connect mapping boundary (architecture §9.3.14).
+//
+// Modules define sentinel errors in their contracts; this package is the single table that turns
+// them into a Connect code and a stable reason. Categories follow §9.3.14: invalid argument →
+// InvalidArgument, not found → NotFound, disallowed state → FailedPrecondition, already exists →
+// AlreadyExists, temporarily unavailable downstream → Unavailable, timeout → DeadlineExceeded,
+// cancellation → Canceled, anything else → Internal. Add new module sentinels to rules.
 package errmap
 
 import (
@@ -9,19 +15,31 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/structpb"
 
+	"github.com/chovy-ai/batonai/daemon/internal/biz/example"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/sqlite"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 )
 
-// Match associates one module sentinel with a stable reason and protocol error code.
-type Match struct {
-	Err    error
-	Code   connect.Code
-	Reason string
+type rule struct {
+	err    error
+	code   connect.Code
+	reason string
 }
 
-// Convert maps the original error chain and redacted message to a Connect error.
-func Convert(ctx context.Context, err error, message string, matches []Match) (*connect.Error, error) {
-	code, reason := classify(err, matches)
+// rules is the single mapping table. Order matters: the first match wins.
+func rules() []rule {
+	return []rule{
+		{example.ErrNotFound, connect.CodeNotFound, "example_not_found"},
+		{sqlite.ErrBusy, connect.CodeUnavailable, "database_busy"},
+		{context.DeadlineExceeded, connect.CodeDeadlineExceeded, "request_deadline_exceeded"},
+		{context.Canceled, connect.CodeCanceled, "request_canceled"},
+	}
+}
+
+// Convert maps the original error chain and redacted message to a Connect error whose details
+// carry the reason and trace ID. The returned error reports a details-encoding failure only.
+func Convert(ctx context.Context, err error, message string) (*connect.Error, error) {
+	code, reason := classify(err)
 	id := trace.ID(ctx)
 	result := connect.NewError(code, errors.New(message))
 	result.Meta().Set(trace.Header, id)
@@ -38,18 +56,11 @@ func Convert(ctx context.Context, err error, message string, matches []Match) (*
 	return result, nil
 }
 
-func classify(err error, matches []Match) (connect.Code, string) {
-	for _, match := range matches {
-		if errors.Is(err, match.Err) {
-			return match.Code, match.Reason
+func classify(err error) (connect.Code, string) {
+	for _, r := range rules() {
+		if errors.Is(err, r.err) {
+			return r.code, r.reason
 		}
 	}
-	switch {
-	case errors.Is(err, context.Canceled):
-		return connect.CodeCanceled, "request_canceled"
-	case errors.Is(err, context.DeadlineExceeded):
-		return connect.CodeDeadlineExceeded, "request_deadline_exceeded"
-	default:
-		return connect.CodeInternal, "internal"
-	}
+	return connect.CodeInternal, "internal"
 }

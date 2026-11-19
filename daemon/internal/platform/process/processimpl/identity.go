@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/google/uuid"
 
@@ -67,8 +66,7 @@ func (s *supervisor) recoverGroups(ctx context.Context) error {
 	if len(residual) == 0 {
 		return nil
 	}
-	timer := time.NewTimer(grace)
-	<-timer.C
+	<-s.clock.NewTimer(grace).C()
 	for id, previous := range residual {
 		if current, err := proc.Inspect(previous.PID); err == nil && current == previous {
 			if err := proc.SignalGroup(current.Group, syscall.SIGKILL); err != nil {

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/sqlite"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store"
 )
 
@@ -25,10 +26,19 @@ func (s *Store) DB(ctx context.Context) store.DBTX {
 }
 
 // InTx joins writes on the same store. The outer owner commits and dispatches notifications.
-func (s *Store) InTx(ctx context.Context, fn func(context.Context) error) (err error) {
+// A lock wait beyond busy_timeout is returned wrapped with sqlite.ErrBusy.
+func (s *Store) InTx(ctx context.Context, fn func(context.Context) error) error {
 	if _, ok := ctx.Value(txKey{s}).(*writeTx); ok {
 		return fn(ctx)
 	}
+	err := s.runTx(ctx, fn)
+	if err != nil && sqlite.Busy(err) {
+		return fmt.Errorf("%w: %w", sqlite.ErrBusy, err)
+	}
+	return err
+}
+
+func (s *Store) runTx(ctx context.Context, fn func(context.Context) error) (err error) {
 	tx, err := s.write.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin daemon transaction: %w", err)

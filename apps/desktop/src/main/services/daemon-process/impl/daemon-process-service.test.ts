@@ -147,7 +147,9 @@ it('reports a non-restartable fatal reason received while stdout drains', async 
   const start = service.start();
   const result = expect(start).rejects.toMatchObject({
     exitCode: 3,
-    message: 'Daemon failed (db_newer_than_app): database version 2 is newer than 1',
+    message: expect.stringMatching(
+      /^The data was saved by a newer version of BatonAI\. Install the newer version to continue\.\n\nDaemon failed \(db_newer_than_app\): database version 2 is newer than 1\n\nLogs: .*\/\.baton-dev\/logs$/,
+    ),
   });
   process.exitCode = 3;
   process.emit('exit', 3, null);

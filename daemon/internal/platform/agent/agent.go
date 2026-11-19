@@ -1,6 +1,5 @@
-//go:build dev
-
-// Package agent defines the minimal development scenario provider contract.
+// Package agent defines the minimal agent provider contract. Only the dev-only scripted
+// implementation exists until real providers are designed with the business modules.
 package agent
 
 import (

@@ -31,8 +31,8 @@ func delivery(t *testing.T, client stream.Client) stream.Delivery {
 
 func TestReplayFilteringResyncAndAudience(t *testing.T) {
 	t.Parallel()
-	now := time.Now()
-	hub := New(clock.Func(func() time.Time { return now }))
+	now := clock.NewManual(time.Now())
+	hub := New(now)
 	renderer := connect(t, hub, stream.Renderer)
 	renderer.Subscribe([]string{"task"})
 	renderer.Resume(0)
@@ -71,7 +71,7 @@ func TestReplayFilteringResyncAndAudience(t *testing.T) {
 	default:
 		t.Fatal("old main connection was retained")
 	}
-	now = now.Add(maxAge)
+	now.Advance(maxAge)
 	stale := connect(t, hub, stream.Renderer)
 	stale.Subscribe([]string{"task"})
 	stale.Resume(1)

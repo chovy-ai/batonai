@@ -15,7 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/structpb"
 
-	"github.com/chovy-ai/batonai/daemon/internal/app/common/errmap"
+	"github.com/chovy-ai/batonai/daemon/internal/biz/example"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
@@ -23,7 +23,6 @@ import (
 
 func TestConnectTraceErrorsAndPanic(t *testing.T) {
 	t.Parallel()
-	notFound := errors.New("row missing")
 	const secret = "request-credential-for-test"
 	const procedure = "/fixture.Daemon/Check"
 	const traceID = "4bf92f3577b34da6a3ce929d0e0e4736"
@@ -36,7 +35,7 @@ func TestConnectTraceErrorsAndPanic(t *testing.T) {
 			return connect.NewResponse(&emptypb.Empty{}), nil
 		}},
 		{"not found", connect.CodeNotFound, func(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[emptypb.Empty], error) {
-			return nil, fmt.Errorf("read demo record with %s: %w", secret, notFound)
+			return nil, fmt.Errorf("read demo record with %s: row missing: %w", secret, example.ErrNotFound)
 		}},
 		{"panic", connect.CodeInternal, func(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[emptypb.Empty], error) {
 			panic("unexpected")
@@ -48,7 +47,6 @@ func TestConnectTraceErrorsAndPanic(t *testing.T) {
 			log := slog.New(trace.WithContext(slog.NewJSONHandler(&logs, nil)))
 			access := accessLog{
 				clock: clock.System{}, ids: idgen.UUIDv7{}, tracer: trace.New(), logger: log, token: secret,
-				matches: []errmap.Match{{Err: notFound, Code: connect.CodeNotFound, Reason: "demo_not_found"}},
 			}
 			handler := connect.NewUnaryHandler(procedure, tc.handle, connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap)))
 			server := httptest.NewServer(handler)
@@ -60,6 +58,9 @@ func TestConnectTraceErrorsAndPanic(t *testing.T) {
 			assertResponseTrace(t, res, err, tc.want, traceID)
 			if tc.want == connect.CodeNotFound {
 				assertErrorDetails(t, err, traceID, secret)
+			}
+			if tc.name == "panic" && !strings.Contains(err.Error(), "unexpected") {
+				t.Fatalf("panic value missing from error: %v", err)
 			}
 			if text := logs.String(); strings.Count(text, "\n") != 1 || !strings.Contains(text, traceID) ||
 				!strings.Contains(text, procedure) || strings.Contains(text, secret) || !strings.Contains(text, "request_id") {
@@ -95,7 +96,7 @@ func assertErrorDetails(t *testing.T, err error, id, secret string) {
 	}
 	value, detailErr := typed.Details()[0].Value()
 	detail, ok := value.(*structpb.Struct)
-	if detailErr != nil || !ok || detail.GetFields()["reason"].GetStringValue() != "demo_not_found" ||
+	if detailErr != nil || !ok || detail.GetFields()["reason"].GetStringValue() != "example_not_found" ||
 		detail.GetFields()["trace_id"].GetStringValue() != id {
 		t.Fatalf("unexpected details: %v, %v", value, detailErr)
 	}

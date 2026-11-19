@@ -14,6 +14,7 @@ run-server: build
 	./bin/server
 test:
 	go test -race ./shared/... ./daemon/... ./server/... ./devtools/...
+	go test -race -tags dev -run 'TestDevBuild' ./daemon/cmd/daemon
 lint-tool:
 	@mkdir -p .tools/bin
 	@if ! .tools/bin/golangci-lint version 2>/dev/null | grep -q 'version 2.15.0'; then GOBIN=$(CURDIR)/.tools/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(LINT_VERSION); fi

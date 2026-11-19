@@ -36,6 +36,11 @@ func TestDaemonLifecycle(t *testing.T) {
 	if output, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v: %s", err, output)
 	}
+	// macOS scans a newly linked binary on its first execution, which can take seconds under load and
+	// would otherwise count against the subtests' startup and exit budgets.
+	if output, err := exec.CommandContext(t.Context(), binary, "--version").CombinedOutput(); err != nil {
+		t.Fatalf("warm up daemon binary: %v: %s", err, output)
+	}
 	t.Run("invalid config exits with code 2", func(t *testing.T) {
 		t.Parallel()
 		p := startDaemon(t, binary, fixtureHome(t), "--listen", "0.0.0.0:9000")

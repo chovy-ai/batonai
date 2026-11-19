@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
 )
 
@@ -44,6 +45,7 @@ type Options struct {
 	StopBudget  time.Duration
 	OnReady     func() error
 	Force       <-chan struct{}
+	Clock       clock.Clock // measures StartBudget and StopBudget
 	Logger      *slog.Logger
 }
 
@@ -67,7 +69,7 @@ type runningUnit struct {
 
 // Run owns the startup and shutdown sequence. A unit that fails startup is responsible for its own partial cleanup.
 func Run(ctx context.Context, units []Unit, opts Options) error {
-	starting, cancelStart := context.WithTimeout(ctx, opts.StartBudget)
+	starting, cancelStart := withBudget(ctx, opts.Clock, opts.StartBudget)
 	started, pending, cause := startUnits(starting, units)
 	cancelStart()
 
@@ -118,8 +120,18 @@ func startUnits(ctx context.Context, units []Unit) ([]Unit, string, error) {
 	return units, "", startupError(ctx)
 }
 
+// withBudget cancels the returned context with cause context.DeadlineExceeded once budget elapses on clk.
+func withBudget(ctx context.Context, clk clock.Clock, budget time.Duration) (context.Context, func()) {
+	ctx, cancel := context.WithCancelCause(ctx)
+	timer := clk.AfterFunc(budget, func() { cancel(context.DeadlineExceeded) })
+	return ctx, func() {
+		timer.Stop()
+		cancel(context.Canceled)
+	}
+}
+
 func startupError(ctx context.Context) error {
-	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+	if ctx.Err() != nil && errors.Is(context.Cause(ctx), context.DeadlineExceeded) {
 		return ErrStartupTimeout
 	}
 	if ctx.Err() != nil {
@@ -156,7 +168,7 @@ func startRunners(ctx context.Context, units []Unit) ([]runningUnit, <-chan erro
 }
 
 func stopUnits(ctx context.Context, units []Unit, running []runningUnit, pending string, cause error, opts Options) error {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), opts.StopBudget)
+	ctx, cancel := withBudget(context.WithoutCancel(ctx), opts.Clock, opts.StopBudget)
 	defer cancel()
 	exit := &ExitError{Cause: cause}
 	if pending != "" {

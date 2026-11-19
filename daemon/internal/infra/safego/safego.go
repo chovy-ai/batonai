@@ -27,11 +27,12 @@ type PanicError struct {
 func (e *PanicError) Error() string { return e.Cause.Error() }
 func (e *PanicError) Unwrap() error { return e.Cause }
 
-// Recovered preserves the error panic value and captures the current goroutine stack.
+// Recovered preserves the panic value (wrapping an error, formatting any other value) and
+// captures the current goroutine stack.
 func Recovered(value any) *PanicError {
 	cause, ok := value.(error)
 	if !ok {
-		cause = fmt.Errorf("unexpected panic of type %T", value)
+		cause = fmt.Errorf("panic value %T: %v", value, value)
 	}
 	return &PanicError{Cause: fmt.Errorf("recover panic: %w", cause), Stack: debug.Stack()}
 }

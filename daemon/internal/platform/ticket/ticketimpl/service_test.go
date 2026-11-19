@@ -12,8 +12,8 @@ import (
 
 func TestTicketExpiresAndHasOneWinner(t *testing.T) {
 	t.Parallel()
-	now := time.Now()
-	s := New(clock.Func(func() time.Time { return now }))
+	now := clock.NewManual(time.Now())
+	s := New(now)
 	key, err := s.Issue()
 	if err != nil {
 		t.Fatal(err)
@@ -43,7 +43,7 @@ func TestTicketExpiresAndHasOneWinner(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	now = now.Add(lifetime)
+	now.Advance(lifetime)
 	if s.Consume(key) {
 		t.Fatal("expired ticket accepted")
 	}

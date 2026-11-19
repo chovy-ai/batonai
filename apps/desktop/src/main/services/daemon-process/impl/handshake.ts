@@ -1,3 +1,5 @@
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import type { DaemonCertificate } from '../../certificate/certificate.interface';
 
@@ -33,18 +35,54 @@ export function parseFatal(line: string): FatalDaemon | undefined {
   return { reason: message.reason, errmsg: message.errmsg };
 }
 
+// User-facing guidance for each fatal reason in architecture §9.3.16.
+const FATAL_HINTS: ReadonlyMap<string, string> = new Map([
+  [
+    'config_invalid',
+    'The daemon settings are invalid. Check daemon.json in the BatonAI data folder.',
+  ],
+  [
+    'home_locked',
+    'Another BatonAI daemon is using the data folder. Quit the other copy and try again.',
+  ],
+  [
+    'home_unavailable',
+    'The BatonAI data folder cannot be created or written. Check its permissions and free disk space.',
+  ],
+  ['listen_failed', 'The daemon could not open its local network port.'],
+  ['tls_unavailable', "The daemon's local certificate could not be loaded or created."],
+  ['backup_failed', 'The database could not be backed up before upgrading. Check free disk space.'],
+  ['startup_timeout', 'The daemon took too long to start.'],
+  [
+    'process_supervisor_unavailable',
+    'The daemon could not start the helper that manages its child processes.',
+  ],
+  [
+    'db_newer_than_app',
+    'The data was saved by a newer version of BatonAI. Install the newer version to continue.',
+  ],
+  ['db_corrupted', 'The BatonAI database is damaged. Backups are kept in data/backups.'],
+  ['migration_failed', 'Upgrading the database failed. Backups are kept in data/backups.'],
+  ['runtime_unrecoverable', 'The daemon stopped after an unrecoverable error.'],
+]);
+
+/** Daemon log directory for the channel this build launches: release when packaged (§9.3.11). */
+export function daemonLogDirectory(packaged: boolean): string {
+  return join(homedir(), packaged ? '.baton' : '.baton-dev', 'logs');
+}
+
 export class DaemonExitError extends Error {
   constructor(
     readonly exitCode: number | null,
     signal: string | null,
     readonly fatal?: FatalDaemon,
     stderr = '',
+    logDirectory?: string,
   ) {
-    super(
-      fatal
-        ? `Daemon failed (${fatal.reason}): ${fatal.errmsg}`
-        : `Daemon exited (code=${exitCode}, signal=${signal})${stderr ? `\n${stderr}` : ''}`,
-    );
+    const summary = fatal
+      ? `${FATAL_HINTS.get(fatal.reason) ?? 'The daemon failed.'}\n\nDaemon failed (${fatal.reason}): ${fatal.errmsg}`
+      : `Daemon exited (code=${exitCode}, signal=${signal})${stderr ? `\n${stderr}` : ''}`;
+    super(logDirectory ? `${summary}\n\nLogs: ${logDirectory}` : summary);
   }
 }
 

@@ -8,6 +8,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 )
 
 type fixture struct {
@@ -39,7 +41,7 @@ func (f fixture) Stopping(ctx context.Context, cause error) error {
 }
 
 func options() Options {
-	return Options{StartBudget: 25 * time.Second, StopBudget: 8 * time.Second, Logger: slog.New(slog.DiscardHandler)}
+	return Options{StartBudget: 25 * time.Second, StopBudget: 8 * time.Second, Clock: clock.System{}, Logger: slog.New(slog.DiscardHandler)}
 }
 
 func TestStartupFailureStopsCompletedUnitsInReverse(t *testing.T) {

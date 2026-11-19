@@ -57,7 +57,7 @@ func manifest(entry *record, files []string, out *connect.ServerStream[labv1.Rea
 	data, err := json.Marshal(map[string]any{
 		"id": entry.ID, "version": entry.Version, "channel": entry.Channel, "commit": entry.Commit,
 		"started_at": entry.Started, "finished_at": entry.Finished, "state": entry.State,
-		"exit_code": entry.Code, "fatal_reason": entry.Fatal.Reason, "files": files,
+		"exit_code": entry.Code, "fatal_reason": entry.Fatal.Reason, "fatal_message": entry.Fatal.ErrMsg, "files": files,
 	})
 	if err != nil {
 		return rpcError(connect.CodeInternal, err)
@@ -109,7 +109,7 @@ func evidenceFiles(home string) ([]string, error) {
 	for _, name := range logs {
 		files = append(files, "logs/"+name)
 	}
-	for _, name := range []string{"native.jsonl", "snapshot.sqlite3"} {
+	for _, name := range []string{CallEvidence, WatchEvidence, "native.jsonl", "snapshot.sqlite3"} {
 		info, err := os.Lstat(filepath.Join(home, "run", "evidence", name))
 		if err == nil && info.Mode().IsRegular() {
 			files = append(files, name)
@@ -121,7 +121,17 @@ func evidenceFiles(home string) ([]string, error) {
 	return files, nil
 }
 
-func appendEvidence(home, name string, data []byte) (err error) {
+// Evidence files written by batonctl into an instance's evidence directory.
+const (
+	// CallEvidence records each batonctl call with its request, response or error, and timestamps.
+	CallEvidence = "calls.jsonl"
+	// WatchEvidence records each pushed frame batonctl watch received.
+	WatchEvidence = "watch.jsonl"
+)
+
+// AppendEvidence appends data to an evidence file under <home>/run/evidence. Each write is one O_APPEND write,
+// so concurrent writers of whole JSON lines do not interleave on local file systems.
+func AppendEvidence(home, name string, data []byte) (err error) {
 	root, err := os.OpenRoot(filepath.Join(home, "run"))
 	if err != nil {
 		return fmt.Errorf("open evidence runtime directory: %w", err)
@@ -152,7 +162,7 @@ func makeFilter(req *labv1.TailLogsRequest) (logFilter, error) {
 	if field := req.GetSince(); field != "" {
 		start, err := time.Parse(time.RFC3339Nano, field)
 		if err != nil {
-			return filter, fmt.Errorf("parse --since as RFC3339: %w", err)
+			return filter, fmt.Errorf("parse since as RFC3339: %w", err)
 		}
 		filter.since = start
 	}

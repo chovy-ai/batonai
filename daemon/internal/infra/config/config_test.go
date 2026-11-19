@@ -30,7 +30,7 @@ func TestParse(t *testing.T) {
 			t.Parallel()
 			flags, err := ParseFlags(test.args)
 			if err == nil && !flags.Version {
-				_, err = Resolve(flags, test.token, "", "fixture/tls", nil)
+				_, err = Resolve(flags, test.token, "fixture/tls", nil)
 			}
 			if (err != nil) != test.wantError {
 				t.Fatalf("Parse returned %v", err)
@@ -45,15 +45,13 @@ func TestConfigurationPriorities(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		args   []string
-		env    string
 		data   []byte
 		level  slog.Level
 		source string
 	}{
-		{"defaults", nil, "", nil, slog.LevelInfo, "default"},
-		{"file", nil, "", input, slog.LevelDebug, "daemon.json"},
-		{"environment", nil, "warn", input, slog.LevelWarn, "environment"},
-		{"flag", []string{"--log-level=error"}, "warn", input, slog.LevelError, "flag"},
+		{"defaults", nil, nil, slog.LevelInfo, "default"},
+		{"file", nil, input, slog.LevelDebug, "daemon.json"},
+		{"flag", []string{"--log-level=error"}, input, slog.LevelError, "flag"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -61,7 +59,7 @@ func TestConfigurationPriorities(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			cfg, err := Resolve(flags, "test-token", tc.env, "fixture/tls", tc.data)
+			cfg, err := Resolve(flags, "test-token", "fixture/tls", tc.data)
 			if err != nil {
 				t.Fatal(err)
 			}

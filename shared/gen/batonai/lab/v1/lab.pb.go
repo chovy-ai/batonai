@@ -517,7 +517,6 @@ func (x *ListInstancesResponse) GetInstances() []*Instance {
 type RenewLeaseRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	LeaseSeconds  int64                  `protobuf:"varint,2,opt,name=lease_seconds,json=leaseSeconds,proto3" json:"lease_seconds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -557,13 +556,6 @@ func (x *RenewLeaseRequest) GetId() string {
 		return x.Id
 	}
 	return ""
-}
-
-func (x *RenewLeaseRequest) GetLeaseSeconds() int64 {
-	if x != nil {
-		return x.LeaseSeconds
-	}
-	return 0
 }
 
 type RenewLeaseResponse struct {
@@ -1390,10 +1382,9 @@ const file_batonai_lab_v1_lab_proto_rawDesc = "" +
 	"\x0fconnection_json\x18\b \x01(\fR\x0econnectionJson\"\x16\n" +
 	"\x14ListInstancesRequest\"O\n" +
 	"\x15ListInstancesResponse\x126\n" +
-	"\tinstances\x18\x01 \x03(\v2\x18.batonai.lab.v1.InstanceR\tinstances\"H\n" +
+	"\tinstances\x18\x01 \x03(\v2\x18.batonai.lab.v1.InstanceR\tinstances\"#\n" +
 	"\x11RenewLeaseRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
-	"\rlease_seconds\x18\x02 \x01(\x03R\fleaseSeconds\"3\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"3\n" +
 	"\x12RenewLeaseResponse\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x01 \x01(\tR\texpiresAt\"9\n" +

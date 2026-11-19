@@ -17,12 +17,15 @@ type DBTX interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }
 
-// TxRunner starts a write transaction or joins the caller's transaction.
+// TxRunner starts a write transaction or joins the caller's transaction. A write that waited past
+// busy_timeout returns an error wrapping sqlite.ErrBusy (infra/store/sqlite).
 type TxRunner interface {
 	InTx(ctx context.Context, fn func(context.Context) error) error
 }
 
 // Store supplies the caller's transaction or a read-only connection pool.
+//
+//go:generate go tool mockgen -destination=storetest/mock.go -package=storetest github.com/chovy-ai/batonai/daemon/internal/platform/store Store,TxRunner,DBTX
 type Store interface {
 	TxRunner
 	DB(context.Context) DBTX

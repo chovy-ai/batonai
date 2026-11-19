@@ -13,6 +13,7 @@ import (
 	"syscall"
 
 	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
@@ -36,8 +37,8 @@ func newApplication(lifecycle *bootstrap.Application, server httpserver.Server, 
 func main() { os.Exit(run()) }
 
 func run() int {
-	if len(os.Args) == 3 && os.Args[1] == processimpl.SupervisorCommand {
-		return runSupervisor(os.Args[2])
+	if len(os.Args) == 4 && os.Args[1] == processimpl.SupervisorCommand {
+		return runSupervisor(os.Args[2], os.Args[3])
 	}
 	flags, err := config.ParseFlags(os.Args[1:])
 	token := os.Getenv("BATONAI_DAEMON_TOKEN")
@@ -75,7 +76,7 @@ func run() int {
 	if err != nil {
 		return startupFatal(handshake.HomeUnavailable, err)
 	}
-	cfg, err := config.Resolve(flags, token, os.Getenv("BATONAI_DAEMON_LOG_LEVEL"), paths.TLS(), data)
+	cfg, err := config.Resolve(flags, token, paths.TLS(), data)
 	if err != nil {
 		return startupFatal(handshake.ConfigInvalid, err)
 	}
@@ -99,9 +100,18 @@ func run() int {
 	return code
 }
 
-func runSupervisor(dir string) int {
-	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil)).With("module", "supervisor")
-	if err := processimpl.Supervise(context.Background(), dir, os.Stdin, os.Stdout, logger); err != nil {
+// runSupervisor is the hidden child-process supervisor. It logs to <home>/logs/supervisor.jsonl and
+// ignores SIGPIPE so that replies written after the daemon died fail with EPIPE instead of killing
+// the supervisor before it has terminated the remaining process groups (architecture §9.3.9).
+func runSupervisor(runDir, logDir string) int {
+	signal.Ignore(syscall.SIGPIPE)
+	logger, closeLog := supervisorLogging(logDir)
+	defer func() {
+		if err := closeLog(); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+		}
+	}()
+	if err := processimpl.Supervise(context.Background(), clock.System{}, runDir, os.Stdin, os.Stdout, logger); err != nil {
 		logger.Error("process supervisor failed", "error", err)
 		return 1
 	}

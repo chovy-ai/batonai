@@ -24,26 +24,33 @@ import (
 
 const defaultLease = 2 * time.Hour
 
+// PersistentID names the only long-lived instance. It has no lease and is never collected;
+// its home defaults to ~/.baton-dev and is never deleted.
+const PersistentID = "dev"
+
 type record struct {
 	ID        string
 	Home      string
 	Daemon    string
 	State     string
 	Permanent bool
-	Electron  bool
-	Started   time.Time
-	Finished  time.Time
-	Version   string
-	Channel   string
-	Commit    string
-	Code      int32
-	Fatal     handshake.Fatal
+	// Owned marks a home generated under the lab's instances directory; only owned homes are deleted.
+	Owned    bool
+	Electron bool
+	Started  time.Time
+	Finished time.Time
+	Version  string
+	Channel  string
+	Commit   string
+	Code     int32
+	Fatal    handshake.Fatal
 }
 
 type instance struct {
 	record
 	process    *launch.Process
 	connection *daemonapi.Connection
+	lease      time.Duration
 	expires    time.Time
 	ready      chan struct{}
 	done       chan struct{}
@@ -77,16 +84,21 @@ func (s *Service) CreateInstance(ctx context.Context, req *connect.Request[labv1
 	if in.GetPort() > 65535 || in.GetDaemonPath() == "" {
 		return nil, rpcError(connect.CodeInvalidArgument, errors.New("invalid port or daemon binary"))
 	}
+	if id == PersistentID && in.GetLeaseSeconds() != 0 {
+		return nil, rpcError(connect.CodeInvalidArgument, errors.New("the persistent instance has no lease"))
+	}
 	lease, err := leaseDuration(in.GetLeaseSeconds())
 	if err != nil {
 		return nil, rpcError(connect.CodeInvalidArgument, err)
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if previous := s.instances[id]; previous != nil {
+	// A finished persistent record is replaced so that a failed or interrupted dev instance can be started again.
+	previous := s.instances[id]
+	if previous != nil && (id != PersistentID || previous.process != nil) {
 		return nil, rpcError(connect.CodeAlreadyExists, fmt.Errorf("instance %q already exists with daemon %s", id, previous.Daemon))
 	}
-	value, err := s.create(ctx, in, id, lease)
+	value, err := s.create(ctx, in, id, lease, previous)
 	if err != nil {
 		return nil, rpcError(connect.CodeFailedPrecondition, err)
 	}
@@ -139,12 +151,8 @@ func (s *Service) ListInstances(_ context.Context, _ *connect.Request[labv1.List
 	return connect.NewResponse(result), nil
 }
 
-// RenewLease updates an ephemeral instance's deadline using monotonic time.
+// RenewLease restarts an ephemeral instance's lease for its original duration using monotonic time.
 func (s *Service) RenewLease(_ context.Context, req *connect.Request[labv1.RenewLeaseRequest]) (*connect.Response[labv1.RenewLeaseResponse], error) {
-	lease, err := leaseDuration(req.Msg.GetLeaseSeconds())
-	if err != nil {
-		return nil, rpcError(connect.CodeInvalidArgument, err)
-	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	value, err := s.lookup(req.Msg.GetId())
@@ -154,7 +162,7 @@ func (s *Service) RenewLease(_ context.Context, req *connect.Request[labv1.Renew
 	if value.Permanent || value.process == nil || value.requested {
 		return nil, rpcError(connect.CodeFailedPrecondition, errors.New("instance has no renewable lease"))
 	}
-	value.expires = time.Now().Add(lease)
+	value.expires = time.Now().Add(value.lease)
 	if value.connection != nil {
 		value.connection.LeaseExpiresAt = &value.expires
 		if err := writeConnection(value); err != nil {
