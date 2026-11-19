@@ -20,7 +20,7 @@ type CalendarProps = DayPickerProps & {
 const navigationButton =
   'z-10 grid size-8 place-items-center rounded-md hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-disabled:opacity-40';
 const calendarStyles: Partial<ClassNames> = {
-  root: 'w-fit max-w-full overflow-x-auto text-label text-card-foreground',
+  root: 'baton-scrollbar w-fit max-w-full overflow-x-auto overscroll-x-contain text-label text-card-foreground',
   months: 'relative flex flex-wrap justify-center gap-4',
   month: 'w-fit',
   [UI.MonthCaption]: 'flex h-8 items-center justify-center font-medium',
@@ -34,10 +34,12 @@ const calendarStyles: Partial<ClassNames> = {
     'grid size-8 place-items-center rounded-md hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40',
   today: '[&>button]:font-semibold [&>button]:underline [&>button]:underline-offset-2',
   outside: 'text-muted-foreground',
-  selected: '[&>button]:bg-brand-muted [&>button]:font-semibold [&>button]:text-brand-ink',
-  [SelectionState.range_start]: 'bg-brand-muted rounded-s-md',
-  [SelectionState.range_middle]: 'bg-brand-muted [&>button]:rounded-none',
-  [SelectionState.range_end]: 'bg-brand-muted rounded-e-md',
+  hidden: 'invisible',
+  selected:
+    '[&>button]:bg-selection [&>button]:font-semibold [&>button]:text-card-foreground [&>button]:hover:bg-selection-hover',
+  [SelectionState.range_start]: 'bg-selection rounded-s-md',
+  [SelectionState.range_middle]: 'bg-selection [&>button]:rounded-none',
+  [SelectionState.range_end]: 'bg-selection rounded-e-md',
 };
 
 const chevrons = { left: ChevronLeft, right: ChevronRight, up: ChevronUp, down: ChevronDown };

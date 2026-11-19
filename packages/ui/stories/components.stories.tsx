@@ -32,7 +32,7 @@ function ButtonExample({ label, children }: { label: string; children: ReactNode
 function FieldExamples() {
   const id = useId();
   return (
-    <CatalogPanel title="输入控件" source="Input / Textarea">
+    <CatalogPanel title="输入控件">
       <div className="catalog-panel-body grid gap-x-4 gap-y-3 sm:grid-cols-2">
         <label htmlFor={`${id}-name`} className="grid content-start gap-1.5 text-xs font-medium">
           任务名称
@@ -69,7 +69,7 @@ function FieldExamples() {
 function ControlSizes() {
   const id = useId();
   return (
-    <CatalogPanel title="控件尺寸" source="Input / Spinner">
+    <CatalogPanel title="控件尺寸">
       <div className="catalog-panel-body grid gap-3 sm:grid-cols-3">
         {(['sm', 'default', 'lg'] as const).map((size) => (
           <div key={size} className="grid content-start gap-1.5">
@@ -87,8 +87,8 @@ function ControlSizes() {
 
 export const Overview: Story = {
   render: () => (
-    <CatalogPage title="基础组件" description="在同一画布比较常用控件的变体、禁用与错误状态。">
-      <CatalogPanel title="按钮" source="Button">
+    <CatalogPage title="基础组件">
+      <CatalogPanel title="按钮">
         <ul className="catalog-button-grid">
           <ButtonExample label="主要操作">
             <Button>
@@ -117,7 +117,7 @@ export const Overview: Story = {
       </CatalogPanel>
       <div className="catalog-panels">
         <FieldExamples />
-        <CatalogPanel title="反馈与容器" source="Badge / Spinner / Card">
+        <CatalogPanel title="反馈与容器">
           <div className="catalog-panel-body">
             <dl className="catalog-feedback">
               <div>

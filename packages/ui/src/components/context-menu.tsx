@@ -27,7 +27,7 @@ export const ContextMenu = memo(function ContextMenu({
           data-slot="context-menu"
           className={cn(
             floatingMenuStyle,
-            'max-h-(--radix-context-menu-content-available-height) min-w-40 overflow-y-auto',
+            'baton-scrollbar max-h-(--radix-context-menu-content-available-height) min-w-40 overflow-y-auto overscroll-contain',
           )}
         >
           <MenuItems primitive={Primitive} items={items} />

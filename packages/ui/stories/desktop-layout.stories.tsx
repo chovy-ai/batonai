@@ -1,187 +1,120 @@
-import {
-  Badge,
-  Breadcrumb,
-  Button,
-  Collapsible,
-  Field,
-  Resizable,
-  ResizableHandle,
-  ResizablePanel,
-  ScrollArea,
-  Select,
-  Separator,
-  Sheet,
-  Switch,
-} from '@batonai/ui/components';
-import { PanelRightOpen } from '@batonai/ui/icons';
+import { Button, Sheet, Spinner } from '@batonai/ui/components';
+import { PanelLeftOpen, PanelRightOpen } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { ComponentWorkbench, WorkbenchMatrix } from './component-workbench';
+import { ComponentWorkbench } from './component-workbench';
+import { DesktopLayoutMatrix } from './desktop-layout-matrix';
+import { DesktopLayoutScenario } from './desktop-layout-scenario';
 
 const meta = { title: 'Components/Desktop Layout', tags: ['catalog'] } satisfies Meta;
 export default meta;
 
-const sides = [
-  { value: 'right', label: '右侧' },
-  { value: 'left', label: '左侧' },
-];
-const steps = Array.from({ length: 14 }, (_, index) => `步骤 ${index + 1} · 检查工作区配置`);
-const breadcrumb = [
-  { href: '#layout-tasks', label: '任务' },
-  { href: '#layout-run', label: '运行' },
+const artifacts = ['desktop.dmg', 'desktop.zip', 'checksums.txt'];
+const logSteps = [
+  '读取构建配置',
+  '校验依赖版本',
+  '安装工作区依赖',
+  '生成接口类型',
+  '检查模块依赖',
+  '运行类型检查',
+  '执行单元测试',
+  '构建主进程',
+  '构建渲染进程',
+  '打包桌面应用',
+  '校验安装包',
+  '写入构建产物',
 ];
 
-function RunPane() {
-  return (
-    <div className="grid gap-3">
-      <Breadcrumb items={breadcrumb} current="检查构建" />
-      <Separator />
-      <Collapsible title="检查依赖" summary={<Badge variant="success">已完成</Badge>}>
-        <p>核对工作区的 8 个包，依赖版本一致。</p>
-      </Collapsible>
-      <Collapsible title="查看构建日志" summary={<Badge variant="secondary">待处理</Badge>}>
-        <div className="h-36">
-          <ScrollArea label="构建日志" behavior="always">
-            <ul className="grid gap-2 pr-4 text-caption text-muted-foreground">
-              {steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ul>
-          </ScrollArea>
-        </div>
-      </Collapsible>
-    </div>
-  );
-}
+function RunLogSheet() {
+  const [open, setOpen] = useState(false);
+  const [diagnostics, setDiagnostics] = useState<'idle' | 'generating' | 'ready'>('idle');
+  const busy = diagnostics === 'generating';
 
-function SplitScenario() {
+  const generateDiagnostics = async () => {
+    setDiagnostics('generating');
+    await new Promise((resolve) => window.setTimeout(resolve, 1800));
+    setDiagnostics('ready');
+  };
+
   return (
-    <div className="h-72 overflow-hidden rounded-lg border border-border bg-card">
-      <Resizable orientation="horizontal">
-        <ResizablePanel id="run-list" defaultSize="36%" minSize="24%" maxSize="70%">
-          <ScrollArea label="运行列表" behavior="always">
-            <div id="layout-tasks" className="min-w-0 p-3">
-              <h2 className="mb-2 text-label font-semibold">全部运行</h2>
-              <ul className="grid gap-1">
-                {steps.map((step) => (
-                  <li
-                    key={step}
-                    className="break-words border-b border-border py-1 text-caption text-muted-foreground"
-                  >
-                    {step}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </ScrollArea>
-        </ResizablePanel>
-        <ResizableHandle label="调整运行列表宽度" />
-        <ResizablePanel id="run-detail" minSize="30%">
-          <ScrollArea label="运行详情">
-            <div id="layout-run" className="min-w-0 p-3">
-              <RunPane />
-            </div>
-          </ScrollArea>
-        </ResizablePanel>
-      </Resizable>
-    </div>
+    <Sheet
+      open={open}
+      onOpenChange={setOpen}
+      busy={busy}
+      title="运行日志"
+      trigger={
+        <Button variant="outline">
+          <PanelRightOpen aria-hidden="true" />
+          查看运行日志
+        </Button>
+      }
+      footer={
+        <>
+          {diagnostics === 'ready' && <p role="status">诊断已生成</p>}
+          <Button
+            size="sm"
+            disabled={busy}
+            aria-busy={busy || undefined}
+            onClick={generateDiagnostics}
+          >
+            {busy ? (
+              <>
+                <Spinner />
+                生成中…
+              </>
+            ) : (
+              '生成诊断'
+            )}
+          </Button>
+        </>
+      }
+    >
+      <ol className="divide-y divide-border">
+        {logSteps.map((step, index) => (
+          <li key={step} className="flex items-baseline gap-3 py-2.5 text-label">
+            <time className="shrink-0 text-caption text-muted-foreground tabular-nums">
+              10:02:{String(index * 4).padStart(2, '0')}
+            </time>
+            {step}
+          </li>
+        ))}
+      </ol>
+    </Sheet>
   );
 }
 
 function DesktopLayoutWorkbench() {
-  const [side, setSide] = useState<'left' | 'right'>('right');
-  const [open, setOpen] = useState(false);
-  const [vertical, setVertical] = useState(false);
   const [revision, setRevision] = useState(0);
-  const reset = () => {
-    setSide('right');
-    setOpen(false);
-    setVertical(false);
-    setRevision((value) => value + 1);
-  };
 
   return (
     <ComponentWorkbench
       title="桌面布局"
-      description="打开侧边视图，展开运行区块，并通过鼠标或键盘调整分栏宽度。"
-      source="Sheet · Resizable · ScrollArea · Collapsible · Breadcrumb · Separator"
-      status={`${side === 'right' ? '右侧' : '左侧'}面板 · ${open ? '已打开' : '已收起'}`}
-      onReset={reset}
+      onReset={() => setRevision((value) => value + 1)}
       preview={
-        <Sheet
-          side={side}
-          open={open}
-          onOpenChange={setOpen}
-          title="运行详情"
-          description="检查构建结果与处理步骤。"
-          trigger={
-            <Button variant="outline">
-              <PanelRightOpen aria-hidden="true" />
-              打开侧边面板
-            </Button>
-          }
-        >
-          <RunPane />
-        </Sheet>
+        <div key={revision} className="flex flex-wrap gap-2">
+          <Sheet
+            side="left"
+            title="构建产物"
+            trigger={
+              <Button variant="outline">
+                <PanelLeftOpen aria-hidden="true" />
+                查看构建产物
+              </Button>
+            }
+          >
+            <ul className="divide-y divide-border">
+              {artifacts.map((artifact) => (
+                <li key={artifact} className="py-2 text-label">
+                  {artifact}
+                </li>
+              ))}
+            </ul>
+          </Sheet>
+          <RunLogSheet />
+        </div>
       }
-      inspector={
-        <>
-          <Field label="面板位置">
-            {(control) => (
-              <Select
-                {...control}
-                options={sides}
-                value={side}
-                onValueChange={(value) => setSide(value === 'left' ? 'left' : 'right')}
-              />
-            )}
-          </Field>
-          <Field label="上下分栏对照" layout="inline">
-            {(control) => <Switch {...control} checked={vertical} onCheckedChange={setVertical} />}
-          </Field>
-        </>
-      }
-      matrix={
-        <WorkbenchMatrix
-          examples={[
-            { label: '面包屑', sample: <Breadcrumb items={breadcrumb} current="构建详情" /> },
-            {
-              label: '可展开步骤',
-              sample: (
-                <Collapsible title="准备环境">
-                  <p>Node.js 和工作区依赖已就绪。</p>
-                </Collapsible>
-              ),
-            },
-            {
-              label: vertical ? '上下分栏' : '左右分栏',
-              sample: (
-                <div className="h-24 overflow-hidden rounded-md border border-border">
-                  <Resizable
-                    key={vertical ? 'vertical' : 'horizontal'}
-                    orientation={vertical ? 'vertical' : 'horizontal'}
-                  >
-                    <ResizablePanel defaultSize="50%" minSize="25%">
-                      <p className="p-2 text-caption">列表</p>
-                    </ResizablePanel>
-                    <ResizableHandle label="调整示例分栏" />
-                    <ResizablePanel minSize="25%">
-                      <p className="p-2 text-caption">详情</p>
-                    </ResizablePanel>
-                  </Resizable>
-                </div>
-              ),
-            },
-          ]}
-        />
-      }
-      scenario={<SplitScenario key={revision} />}
-      specification="Sheet 复用 Dialog 的焦点管理。ResizableHandle 支持拖拽和方向键，分栏尺寸按调用方提供的上下限约束。ScrollArea 中的内容可获得键盘焦点并独立滚动。"
-      code={`<Resizable orientation="horizontal">
-  <ResizablePanel defaultSize="36%" minSize="24%">{list}</ResizablePanel>
-  <ResizableHandle label="调整运行列表宽度" />
-  <ResizablePanel minSize="30%">{detail}</ResizablePanel>
-</Resizable>`}
+      matrix={<DesktopLayoutMatrix key={revision} />}
+      scenario={<DesktopLayoutScenario key={revision} />}
     />
   );
 }

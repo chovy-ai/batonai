@@ -35,7 +35,7 @@ export function CatalogThemeSwitch({ theme }: { theme: ThemeMode }) {
         {modes.map(({ value, label, icon: Icon }) => (
           <Button
             key={value}
-            variant={theme === value ? 'accent' : 'ghost'}
+            variant={theme === value ? 'selected' : 'ghost'}
             size="icon-sm"
             aria-label={label}
             aria-pressed={theme === value}

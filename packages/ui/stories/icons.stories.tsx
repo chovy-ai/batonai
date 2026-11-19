@@ -9,7 +9,19 @@ import { IconSizeExamples, IconStatusExamples, IconTaskExample } from './icon-ex
 const meta = { title: 'Foundations/Icons', tags: ['catalog'] } satisfies Meta;
 export default meta;
 
-const iconEntries = Object.entries(icons);
+const iconUsages: Partial<Record<string, string>> = {
+  AtSign: '提及（@）',
+  ClaudeLogo: 'Claude Code · 会话',
+  OpenAIBlossom: 'Codex · 会话',
+  SendMessage: '发送消息',
+  ShieldCheck: '访问权限 · 完全访问',
+  StopRun: '运行中 · 停止运行',
+};
+const iconEntries = Object.entries(icons).map(([name, Icon]) => ({
+  name,
+  Icon,
+  usage: iconUsages[name],
+}));
 
 function normalizeName(name: string) {
   return name.toLowerCase().replace(/[\s_-]+/g, '');
@@ -22,10 +34,13 @@ function IconIndex() {
     setQuery(event.currentTarget.value);
   });
   const term = normalizeName(query);
-  const matches = iconEntries.filter(([name]) => normalizeName(name).includes(term));
+  const matches = iconEntries.filter(
+    ({ name, usage }) =>
+      normalizeName(name).includes(term) || normalizeName(usage ?? '').includes(term),
+  );
 
   return (
-    <CatalogPanel title="图标目录" source="@batonai/ui/icons">
+    <CatalogPanel title="图标目录">
       <div className="catalog-panel-body grid gap-3">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <label htmlFor={inputId} className="grid w-full max-w-xs gap-1 text-sm">
@@ -33,7 +48,7 @@ function IconIndex() {
             <Input
               type="search"
               id={inputId}
-              placeholder="例如 CircleCheck"
+              placeholder="例如 CircleCheck 或发送消息"
               value={query}
               onChange={search}
             />
@@ -44,10 +59,13 @@ function IconIndex() {
         </div>
         {matches.length > 0 && (
           <ul aria-label="图标" className="catalog-icon-grid">
-            {matches.map(([name, Icon]) => (
+            {matches.map(({ name, Icon, usage }) => (
               <li key={name} className="catalog-icon">
-                <Icon aria-hidden="true" size={16} />
                 <code>{name}</code>
+                <div className="grid content-center justify-items-center gap-1">
+                  <Icon aria-hidden="true" size={28} />
+                  {usage && <span className="text-caption text-muted-foreground">{usage}</span>}
+                </div>
               </li>
             ))}
           </ul>
@@ -59,7 +77,7 @@ function IconIndex() {
 
 export const Catalog: StoryObj<typeof meta> = {
   render: () => (
-    <CatalogPage title="图标" description="预览图标在任务列表中的用法，或按导出名称查找。">
+    <CatalogPage title="图标">
       <IconTaskExample />
       <div className="catalog-panels">
         <IconSizeExamples />

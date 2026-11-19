@@ -6,12 +6,11 @@ import {
   Field,
   type MenuEntry,
   Popover,
-  Select,
   Switch,
   Tooltip,
   TooltipProvider,
 } from '@batonai/ui/components';
-import { Copy, MoreHorizontal, Plus, Settings } from '@batonai/ui/icons';
+import { Copy, MoreHorizontal, Settings } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ComponentWorkbench, WorkbenchMatrix } from './component-workbench';
@@ -19,12 +18,6 @@ import { CreateTask, waitForDemoRequest } from './create-task-demo';
 
 const meta = { title: 'Components/Overlays', tags: ['catalog'] } satisfies Meta;
 export default meta;
-
-const modes = [
-  { value: 'tooltip', label: '说明提示' },
-  { value: 'popover', label: '行内设置' },
-  { value: 'dialog', label: '创建弹窗' },
-] as const;
 
 function TaskActions({ onAction }: { onAction: (action: string) => void }) {
   const [pinned, setPinned] = useState(false);
@@ -97,13 +90,9 @@ function TaskActions({ onAction }: { onAction: (action: string) => void }) {
 }
 
 function OverlaysWorkbench() {
-  const [mode, setMode] = useState('tooltip');
-  const [fail, setFail] = useState(false);
   const [result, setResult] = useState('');
   const [revision, setRevision] = useState(0);
   const reset = () => {
-    setMode('tooltip');
-    setFail(false);
     setResult('');
     setRevision((value) => value + 1);
   };
@@ -113,53 +102,25 @@ function OverlaysWorkbench() {
     <TooltipProvider>
       <ComponentWorkbench
         title="浮层与菜单"
-        description="验证浮层打开方式、键盘操作、焦点回归和异步提交。"
-        source="Tooltip · Popover · Dialog · AlertDialog · Menu"
-        status={result || `当前样例 · ${modes.find((item) => item.value === mode)?.label}`}
+        status={result || '等待操作'}
         onReset={reset}
         preview={
           <div key={revision} className="flex flex-wrap gap-2">
-            {mode === 'tooltip' && (
-              <Tooltip content="新建任务">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="新建任务"
-                  onClick={() => setMode('dialog')}
-                >
-                  <Plus aria-hidden="true" />
+            <CreateTask onCreated={created} />
+            <Popover
+              label="显示设置"
+              trigger={
+                <Button variant="outline">
+                  <Settings aria-hidden="true" />
+                  显示设置
                 </Button>
-              </Tooltip>
-            )}
-            {mode === 'popover' && (
-              <Popover
-                label="显示设置"
-                trigger={
-                  <Button variant="outline">
-                    <Settings aria-hidden="true" />
-                    显示设置
-                  </Button>
-                }
-              >
-                <Field label="显示运行状态" layout="inline">
-                  {(control) => <Switch {...control} defaultChecked />}
-                </Field>
-              </Popover>
-            )}
-            {mode === 'dialog' && <CreateTask fail={fail} onCreated={created} />}
+              }
+            >
+              <Field label="显示运行状态" layout="inline">
+                {(control) => <Switch {...control} defaultChecked />}
+              </Field>
+            </Popover>
           </div>
-        }
-        inspector={
-          <>
-            <Field label="浮层">
-              {(control) => (
-                <Select {...control} options={modes} value={mode} onValueChange={setMode} />
-              )}
-            </Field>
-            <Field label="模拟请求失败" layout="inline">
-              {(control) => <Switch {...control} checked={fail} onCheckedChange={setFail} />}
-            </Field>
-          </>
         }
         matrix={
           <WorkbenchMatrix
@@ -187,17 +148,14 @@ function OverlaysWorkbench() {
                   </Popover>
                 ),
               },
-              { label: '提交失败后保留输入', sample: <CreateTask fail onCreated={created} /> },
+              {
+                label: '提交失败后保留输入',
+                sample: <CreateTask key={revision} fail onCreated={created} />,
+              },
             ]}
           />
         }
         scenario={<TaskActions key={revision} onAction={setResult} />}
-        specification="Popover 放置行内选择或显示设置，Dialog 承载轻量表单，AlertDialog 确认不可逆操作。菜单支持方向键、回车与 Esc，弹窗提交中保留现场。"
-        code={`<Popover label="显示设置" trigger={<Button variant="outline">显示</Button>}>
-  <Field label="显示运行状态" layout="inline">
-    {(control) => <Switch {...control} defaultChecked />}
-  </Field>
-</Popover>`}
       />
     </TooltipProvider>
   );

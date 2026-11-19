@@ -16,10 +16,9 @@ const buttonVariants = cva(
         outline: 'border border-border bg-card text-foreground hover:bg-muted',
         ghost: 'text-foreground hover:bg-muted',
         selected:
-          'border border-transparent bg-brand text-primary-foreground hover:bg-brand-hover active:bg-brand-pressed',
-        accent:
-          'bg-brand-muted text-brand-ink hover:bg-brand-muted-hover active:bg-brand-muted-pressed',
-        link: 'text-brand-ink underline-offset-4 hover:underline',
+          'border border-transparent bg-selection font-semibold text-foreground hover:bg-selection-hover active:bg-selection-pressed',
+        accent: 'bg-muted text-foreground hover:bg-secondary active:bg-secondary-hover',
+        link: 'text-link underline-offset-4 hover:underline',
       },
       size: {
         xs: 'h-[var(--baton-control-height-xs)] gap-[var(--baton-control-icon-gap-compact)] rounded-md px-[var(--baton-control-padding-compact)] text-[length:var(--baton-type-caption)] [&_svg]:size-3',

@@ -1,3 +1,4 @@
+import { registerScrollbarVisibility } from '@batonai/ui';
 import { configure } from 'mobx';
 import { createRoot } from 'react-dom/client';
 import { createRendererServices, rendererJobs } from './services';
@@ -18,6 +19,7 @@ const applyTheme = () => {
 };
 applyTheme();
 appearance.addEventListener('change', applyTheme);
+const disposeScrollbarVisibility = registerScrollbarVisibility(document);
 
 const startup = new AppStartup(
   () => createRendererServices(window.desktopBridge),
@@ -31,6 +33,7 @@ root.render(<AppShell startup={startup} />);
 function dispose() {
   window.removeEventListener('beforeunload', dispose);
   appearance.removeEventListener('change', applyTheme);
+  disposeScrollbarVisibility();
   root.unmount();
   startup.dispose();
 }

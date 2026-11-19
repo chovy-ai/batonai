@@ -34,7 +34,7 @@ export const Popover = memo(function Popover({
           data-slot="popover"
           className={cn(
             floatingMenuStyle,
-            'max-w-(--radix-popover-content-available-width) overflow-auto rounded-lg max-h-(--radix-popover-content-available-height)',
+            'baton-scrollbar max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-auto overscroll-contain rounded-lg',
             padding === 'none' ? 'p-0' : 'p-3',
           )}
         >

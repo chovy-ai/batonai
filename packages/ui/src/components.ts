@@ -1,6 +1,7 @@
 export { toast } from 'sonner';
 export { Alert } from './components/alert';
 export { AlertDialog } from './components/alert-dialog';
+export { AttentionDot } from './components/attention-dot';
 export { Avatar } from './components/avatar';
 export { Badge } from './components/badge';
 export { Breadcrumb } from './components/breadcrumb';
@@ -48,6 +49,7 @@ export { TableHead } from './components/table-head';
 export { TableRow } from './components/table-row';
 export { Tabs } from './components/tabs';
 export { Textarea } from './components/textarea';
+export { TimePicker } from './components/time-picker';
 export { Toaster } from './components/toaster';
 export { Tooltip } from './components/tooltip';
 export { TooltipProvider } from './components/tooltip-provider';

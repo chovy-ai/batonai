@@ -53,9 +53,9 @@ export const RadioGroup = memo(function RadioGroup({
                 value={option.value}
                 id={optionId}
                 disabled={option.disabled}
-                className="flex size-4 shrink-0 items-center justify-center rounded-full border border-border bg-card hover:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 data-[state=checked]:border-brand"
+                className="flex size-4 shrink-0 items-center justify-center rounded-full border border-border bg-card hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 data-[state=checked]:border-foreground"
               >
-                <Primitive.Indicator className="size-2 rounded-full bg-brand" />
+                <Primitive.Indicator className="size-2 rounded-full bg-foreground" />
               </Primitive.Item>
               <Label htmlFor={optionId}>{option.label}</Label>
             </div>

@@ -2,7 +2,44 @@
 @import "./tokens.css";
 
 @source "./components";
+@source "./icons";
 @source "../../features";
+
+@media (forced-colors: none) {
+  :root,
+  .baton-scrollbar {
+    scrollbar-color: transparent transparent;
+  }
+
+  :is(:root, .baton-scrollbar):is([data-scrollbar-active], [data-scrollbar-visibility="always"]) {
+    scrollbar-color: var(--baton-scrollbar-thumb) transparent;
+  }
+}
+
+/* Radix Select hides its viewport scrollbar with an unlayered attribute selector. */
+.baton-scrollbar,
+.baton-scrollbar[data-radix-select-viewport] {
+  scrollbar-width: thin;
+}
+
+.baton-scrollbar[data-radix-select-viewport]::-webkit-scrollbar {
+  display: block;
+}
+
+@media (forced-colors: active) {
+  :root {
+    scrollbar-color: auto;
+  }
+
+  .baton-scrollbar,
+  .baton-scrollbar[data-radix-select-viewport] {
+    scrollbar-width: auto;
+  }
+
+  [data-slot="scroll-area-thumb"] {
+    forced-color-adjust: none;
+  }
+}
 
 @theme inline {
   --color-*: initial;
@@ -44,13 +81,10 @@
   --color-primary: var(--baton-action-fill);
   --color-primary-foreground: var(--baton-action-text);
   --color-primary-hover: var(--baton-action-hover-fill);
-  --color-brand: var(--baton-accent);
-  --color-brand-hover: var(--baton-accent-hover-fill);
-  --color-brand-pressed: var(--baton-accent-pressed-fill);
-  --color-brand-ink: var(--baton-accent-ink);
-  --color-brand-muted: var(--baton-selection-fill);
-  --color-brand-muted-hover: var(--baton-selection-hover-fill);
-  --color-brand-muted-pressed: var(--baton-selection-pressed-fill);
+  --color-link: var(--baton-link);
+  --color-selection: var(--baton-selection-fill);
+  --color-selection-hover: var(--baton-selection-hover-fill);
+  --color-selection-pressed: var(--baton-selection-pressed-fill);
   --color-secondary: var(--baton-secondary-fill);
   --color-secondary-foreground: var(--baton-secondary-text);
   --color-secondary-hover: var(--baton-secondary-hover-fill);
@@ -86,8 +120,8 @@
   --success-bg: var(--baton-success-fill);
   --success-text: var(--baton-success-text);
   --success-border: var(--baton-border-subtle);
-  --info-bg: var(--baton-selection-fill);
-  --info-text: var(--baton-accent-ink);
+  --info-bg: var(--baton-secondary-fill);
+  --info-text: var(--baton-text-panel);
   --info-border: var(--baton-border-subtle);
   --warning-bg: var(--baton-warning-fill);
   --warning-text: var(--baton-warning-text);
@@ -112,5 +146,9 @@
     @apply min-h-dvh bg-background font-sans text-foreground;
     font-size: var(--baton-type-body);
     line-height: var(--baton-leading-body);
+  }
+
+  :where(button:enabled:not([aria-disabled="true"])) {
+    cursor: pointer;
   }
 }

@@ -27,7 +27,7 @@ export const DropdownMenu = memo(function DropdownMenu({
           data-slot="dropdown-menu"
           className={cn(
             floatingMenuStyle,
-            'max-h-(--radix-dropdown-menu-content-available-height) min-w-40 overflow-y-auto',
+            'baton-scrollbar max-h-(--radix-dropdown-menu-content-available-height) min-w-40 overflow-y-auto overscroll-contain',
           )}
         >
           <MenuItems primitive={Primitive} items={items} />

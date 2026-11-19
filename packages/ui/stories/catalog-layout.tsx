@@ -2,38 +2,35 @@ import type { ReactNode } from 'react';
 
 export function CatalogPage({
   title,
-  description,
+  actions,
+  className = '',
   children,
 }: {
   title: string;
-  description: string;
+  actions?: ReactNode;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <main className="catalog-page @container">
-      <header className="catalog-header">
+    <main className={`catalog-page @container ${className}`.trim()}>
+      <header
+        className={
+          actions ? 'catalog-header flex items-center justify-between gap-3' : 'catalog-header'
+        }
+      >
         <h1>{title}</h1>
-        <p>{description}</p>
+        {actions}
       </header>
       {children}
     </main>
   );
 }
 
-export function CatalogPanel({
-  title,
-  source,
-  children,
-}: {
-  title: string;
-  source: string;
-  children: ReactNode;
-}) {
+export function CatalogPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="catalog-panel" aria-label={title}>
       <header className="catalog-panel-header">
         <h2>{title}</h2>
-        <code>{source}</code>
       </header>
       {children}
     </section>
