@@ -30,7 +30,7 @@ function TaskActions({ onAction }: { onAction: (action: string) => void }) {
       id: 'copy',
       label: '复制链接',
       icon: <Copy size={14} aria-hidden="true" />,
-      shortcut: '⌘ C',
+      shortcut: ['Mod', 'C'],
       onSelect: () => onAction('已复制任务链接'),
     },
     { id: 'pin', type: 'checkbox', label: '置顶任务', checked: pinned, onCheckedChange: setPinned },

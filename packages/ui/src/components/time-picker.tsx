@@ -2,8 +2,9 @@ import { RadioGroup as Primitive } from 'radix-ui';
 import { type AriaAttributes, memo, useLayoutEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../hooks/use-persist-callback';
 import { Clock } from '../icons';
+import { cn } from '../lib/cn';
 import { Button } from './button';
-import { pickerTriggerStyle } from './field-style';
+import { type FieldSize, fieldSizeStyle, pickerTriggerStyle } from './field-style';
 import { Popover } from './popover';
 
 interface TimePickerProps
@@ -16,6 +17,7 @@ interface TimePickerProps
   /** A 24-hour time in HH:mm format. */
   value?: string;
   onValueChange: (time: string | undefined) => void;
+  size?: FieldSize;
   placeholder?: string;
   disabled?: boolean;
   clearable?: boolean;
@@ -79,6 +81,7 @@ export const TimePicker = memo(function TimePicker({
   label,
   value,
   onValueChange,
+  size = 'default',
   placeholder = '选择时间',
   disabled,
   clearable,
@@ -110,7 +113,7 @@ export const TimePicker = memo(function TimePicker({
           {...aria}
           disabled={disabled}
           data-slot="time-picker"
-          className={pickerTriggerStyle}
+          className={cn(pickerTriggerStyle, fieldSizeStyle[size])}
         >
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <Clock aria-hidden="true" />

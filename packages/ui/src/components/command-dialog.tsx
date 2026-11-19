@@ -19,7 +19,7 @@ export interface CommandDialogProps {
   placeholder?: string;
   emptyText?: string;
   selectedValue?: string;
-  search?: string;
+  searchValue?: string;
   onSearchChange?: (search: string) => void;
   shouldFilter?: boolean;
   loading?: boolean;
@@ -42,7 +42,7 @@ export const CommandDialog = memo(function CommandDialog({
   placeholder = '输入命令或搜索…',
   emptyText,
   selectedValue,
-  search,
+  searchValue,
   onSearchChange,
   shouldFilter,
   loading,
@@ -113,7 +113,7 @@ export const CommandDialog = memo(function CommandDialog({
             placeholder={placeholder}
             emptyText={emptyText}
             selectedValue={selectedValue}
-            search={search}
+            searchValue={searchValue}
             onSearchChange={onSearchChange}
             shouldFilter={shouldFilter}
             loading={loading}

@@ -1,8 +1,13 @@
 import { Alert, Button, EmptyState, SelectionBar, Skeleton, Tabs } from '@batonai/ui/components';
 import { useState } from 'react';
 import { CreateTask, waitForDemoRequest } from './create-task-demo';
-import { TaskListHeader } from './task-list-header';
-import { type Task, TaskListTable } from './task-list-table';
+import { TaskListHeader, type TaskScope } from './task-list-header';
+import {
+  type Task,
+  TaskListTable,
+  type TaskSortColumn,
+  type TaskSortState,
+} from './task-list-table';
 
 const initialTasks: readonly Task[] = [
   { id: 1, title: '检查构建结果', assignee: '林晓', done: false },
@@ -23,7 +28,9 @@ type Example = (typeof examples)[number]['value'];
 
 function TaskList({ example }: { example: Example }) {
   const [tasks, setTasks] = useState(example === 'empty' ? [] : initialTasks);
+  const [scope, setScope] = useState<TaskScope>('all');
   const [query, setQuery] = useState(example === 'no-results' ? '发布计划' : '');
+  const [sort, setSort] = useState<TaskSortState | undefined>(undefined);
   const [phase, setPhase] = useState<'loading' | 'error' | 'ready'>(
     example === 'loading' || example === 'error' ? example : 'ready',
   );
@@ -31,15 +38,59 @@ function TaskList({ example }: { example: Example }) {
   const [showAssignee, setShowAssignee] = useState(true);
   const [showAll, setShowAll] = useState(false);
   const search = query.trim();
-  const visibleTasks = search
-    ? tasks.filter((task) => task.title.includes(search))
-    : tasks.slice(0, showAll ? undefined : pageSize);
 
+  const scopedTasks = tasks.filter((task) => {
+    if (scope === 'mine') {
+      return task.assignee === '林晓';
+    }
+    if (scope === 'open') {
+      return !task.done;
+    }
+    return true;
+  });
+
+  const filteredTasks = search
+    ? scopedTasks.filter((task) => task.title.includes(search))
+    : scopedTasks;
+
+  const sortedTasks = sort
+    ? [...filteredTasks].sort((left, right) => {
+        const order =
+          sort.column === 'title'
+            ? left.title.localeCompare(right.title, 'zh-CN')
+            : Number(left.done) - Number(right.done);
+        return sort.direction === 'ascending' ? order : -order;
+      })
+    : filteredTasks;
+
+  const visibleTasks =
+    search || scope !== 'all' || showAll ? sortedTasks : sortedTasks.slice(0, pageSize);
+
+  const updateScope = (next: TaskScope) => {
+    setScope(next);
+    setSelected(new Set());
+  };
   const updateQuery = (next: string) => {
     setQuery(next);
     if (next.trim() !== search) {
       setSelected(new Set());
     }
+  };
+  const resetFilters = () => {
+    setScope('all');
+    setQuery('');
+    setSelected(new Set());
+  };
+  const toggleSort = (column: TaskSortColumn) => {
+    setSort((current) => {
+      if (!current || current.column !== column) {
+        return { column, direction: 'ascending' };
+      }
+      if (current.direction === 'ascending') {
+        return { column, direction: 'descending' };
+      }
+      return undefined;
+    });
   };
   const selectTasks = (ids: readonly number[], checked: boolean) => {
     setSelected((previous) =>
@@ -54,6 +105,7 @@ function TaskList({ example }: { example: Example }) {
       ...previous,
     ]);
     setSelected(new Set());
+    setScope('all');
     setQuery('');
   };
   const retry = async () => {
@@ -66,10 +118,13 @@ function TaskList({ example }: { example: Example }) {
     <div className="@container overflow-hidden rounded-lg border border-border">
       <TaskListHeader
         showControls={phase === 'ready' && tasks.length > 0}
+        scope={scope}
+        onScopeChange={updateScope}
         query={query}
         onQueryChange={updateQuery}
         showAssignee={showAssignee}
         onShowAssigneeChange={setShowAssignee}
+        onResetFilters={resetFilters}
         onCreated={createTask}
       />
       {phase === 'loading' && (
@@ -105,7 +160,7 @@ function TaskList({ example }: { example: Example }) {
               kind="no-results"
               title="没有匹配的任务"
               action={
-                <Button size="sm" variant="outline" onClick={() => updateQuery('')}>
+                <Button size="sm" variant="outline" onClick={resetFilters}>
                   清除筛选
                 </Button>
               }
@@ -115,6 +170,8 @@ function TaskList({ example }: { example: Example }) {
               tasks={visibleTasks}
               selected={selected}
               showAssignee={showAssignee}
+              sort={sort}
+              onSortChange={toggleSort}
               onSelectVisible={(checked) =>
                 selectTasks(
                   visibleTasks.map(({ id }) => id),
@@ -129,7 +186,7 @@ function TaskList({ example }: { example: Example }) {
               }
             />
           )}
-          {!search && !showAll && tasks.length > pageSize && (
+          {!search && scope === 'all' && !showAll && tasks.length > pageSize && (
             <div className="flex justify-center p-2">
               <Button size="sm" variant="ghost" onClick={() => setShowAll(true)}>
                 加载更多

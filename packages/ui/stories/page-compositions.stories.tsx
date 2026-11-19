@@ -49,7 +49,7 @@ function CommandPaletteControls({ onAction }: { onAction: (label: string) => voi
     <div className="flex flex-wrap items-center gap-2">
       <CommandDialog
         options={visibleOptions}
-        search={remoteMode ? query : undefined}
+        searchValue={remoteMode ? query : undefined}
         onSearchChange={remoteMode ? handleSearchChange : undefined}
         shouldFilter={!remoteMode}
         loading={remoteMode && loading}
@@ -63,7 +63,7 @@ function CommandPaletteControls({ onAction }: { onAction: (label: string) => voi
         trigger={
           <Button variant="outline" size="sm">
             <Search aria-hidden="true" />
-            打开命令面板 <Kbd>⌘ / Ctrl K</Kbd>
+            打开命令面板 <Kbd keys={['Mod', 'K']} />
           </Button>
         }
       />

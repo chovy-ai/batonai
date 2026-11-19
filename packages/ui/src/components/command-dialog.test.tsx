@@ -108,7 +108,7 @@ describe('CommandDialog', () => {
           options={[]}
           onSelect={vi.fn()}
           shouldFilter={false}
-          search="构建"
+          searchValue="构建"
           onSearchChange={vi.fn()}
           loading
           loadingText="正在搜索远程任务…"

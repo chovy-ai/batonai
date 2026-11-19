@@ -1,6 +1,5 @@
 import {
   Banner,
-  Breadcrumb,
   Button,
   Command,
   type CommandOption,
@@ -137,7 +136,9 @@ export function DetailAndSettingsDemo() {
             header={
               <>
                 <PageHeader
-                  breadcrumb={<Breadcrumb items={taskTrail} current="梳理共享页面骨架与组件边界" />}
+                  variant="detail"
+                  breadcrumbs={taskTrail}
+                  title="梳理共享页面骨架与组件边界"
                   actions={
                     <Tooltip content={inspectorActionLabel}>
                       <Button

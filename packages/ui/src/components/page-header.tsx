@@ -3,29 +3,54 @@ import { usePersistCallback } from '../hooks/use-persist-callback';
 import { PanelLeftOpen } from '../icons';
 import { cn } from '../lib/cn';
 import { useAppShellContext } from './app-shell-context';
+import { Breadcrumb, type BreadcrumbItem } from './breadcrumb';
 import { Button } from './button';
+import {
+  type PageHeaderScope,
+  type PageHeaderScopeOption,
+  PageHeaderScopeSwitcher,
+} from './page-header-scope';
 import { Tooltip } from './tooltip';
 
-export interface PageHeaderProps {
-  title?: string;
-  breadcrumb?: ReactNode;
-  icon?: ReactNode;
+export type { PageHeaderScope, PageHeaderScopeOption };
+
+interface PageHeaderBaseProps {
   leading?: ReactNode;
-  filters?: ReactNode;
   actions?: ReactNode;
+  /** Optional toolbar rendered below the main header row using matching padding and height tokens. */
+  toolbar?: ReactNode;
   /** Automatically display the sidebar toggle button when inside AppShell with sidebar hidden. Default true. */
   showSidebarTrigger?: boolean;
 }
 
-export const PageHeader = memo(function PageHeader({
-  title,
-  breadcrumb,
-  icon,
-  leading,
-  filters,
-  actions,
-  showSidebarTrigger = true,
-}: PageHeaderProps) {
+interface ListPageHeaderProps extends PageHeaderBaseProps {
+  variant?: 'list';
+  title: string;
+  icon?: ReactNode;
+  /** Turns the header title into a scope switcher dropdown while preserving the page h1 landmark. */
+  scope?: PageHeaderScope;
+  filters?: ReactNode;
+  breadcrumbs?: never;
+  breadcrumbLabel?: never;
+}
+
+interface DetailPageHeaderProps extends PageHeaderBaseProps {
+  variant: 'detail';
+  /** Parent breadcrumb trail; may be empty when no parent link is shown. */
+  breadcrumbs: readonly BreadcrumbItem[];
+  /** Current object title rendered as the active breadcrumb item (does not emit an h1). */
+  title: string;
+  /** Accessible label for the breadcrumb navigation landmark. */
+  breadcrumbLabel?: string;
+  icon?: never;
+  scope?: never;
+  filters?: never;
+}
+
+export type PageHeaderProps = ListPageHeaderProps | DetailPageHeaderProps;
+
+export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
+  const { actions, toolbar, leading, showSidebarTrigger = true } = props;
   const shell = useAppShellContext();
   const showTrigger = Boolean(shell && !shell.sidebarVisible && showSidebarTrigger);
   const isMacDrag = shell?.titleBarInset === 'mac';
@@ -36,7 +61,11 @@ export const PageHeader = memo(function PageHeader({
   });
 
   return (
-    <div data-slot="page-header" className="@container shrink-0">
+    <div
+      data-slot="page-header"
+      data-variant={props.variant ?? 'list'}
+      className="@container shrink-0"
+    >
       <header
         className={cn(
           'flex h-(--baton-page-header-height) items-center gap-3 border-b border-border bg-card px-(--baton-page-padding-x)',
@@ -44,41 +73,70 @@ export const PageHeader = memo(function PageHeader({
           needsInset && 'pl-(--baton-mac-traffic-light-width)',
         )}
       >
-        <div className="flex min-w-0 shrink-1 items-center gap-2">
-          {showTrigger && (
-            <Tooltip content={triggerLabel}>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={triggerLabel}
-                aria-expanded={shell?.sidebarOpen}
-                onClick={toggleSidebar}
-              >
-                <PanelLeftOpen aria-hidden="true" />
-              </Button>
-            </Tooltip>
-          )}
-          {leading}
-          {breadcrumb ? (
-            <div className="min-w-0">{breadcrumb}</div>
-          ) : (
-            <>
-              {icon && (
-                <span aria-hidden="true" className="shrink-0 [&>svg]:size-4">
-                  {icon}
-                </span>
-              )}
-              {title && <h1 className="truncate text-section font-medium">{title}</h1>}
-            </>
-          )}
-        </div>
-        {filters && !shell?.isCompact && (
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 @min-[36rem]:flex">
-            {filters}
+        {(showTrigger || leading) && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {showTrigger && (
+              <Tooltip content={triggerLabel}>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={triggerLabel}
+                  aria-expanded={shell?.sidebarOpen}
+                  onClick={toggleSidebar}
+                >
+                  <PanelLeftOpen aria-hidden="true" />
+                </Button>
+              </Tooltip>
+            )}
+            {leading}
           </div>
+        )}
+        {props.variant === 'detail' ? (
+          <div className="min-w-0 flex-1">
+            <Breadcrumb
+              items={props.breadcrumbs}
+              current={props.title}
+              label={props.breadcrumbLabel}
+              singleLine
+            />
+          </div>
+        ) : (
+          <>
+            <div className="flex min-w-0 shrink-1 items-center gap-2">
+              {props.scope ? (
+                <PageHeaderScopeSwitcher
+                  title={props.title}
+                  icon={props.icon}
+                  scope={props.scope}
+                />
+              ) : (
+                <>
+                  {props.icon && (
+                    <span aria-hidden="true" className="shrink-0 [&>svg]:size-4">
+                      {props.icon}
+                    </span>
+                  )}
+                  <h1 className="truncate text-section font-medium">{props.title}</h1>
+                </>
+              )}
+            </div>
+            {props.filters && !shell?.isCompact && (
+              <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 @min-[36rem]:flex">
+                {props.filters}
+              </div>
+            )}
+          </>
         )}
         {actions && <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>}
       </header>
+      {toolbar && (
+        <div
+          data-slot="page-header-toolbar"
+          className="flex min-h-(--baton-page-header-height) flex-wrap items-center gap-2 border-b border-border bg-card px-(--baton-page-padding-x) py-1.5"
+        >
+          {toolbar}
+        </div>
+      )}
     </div>
   );
 });
