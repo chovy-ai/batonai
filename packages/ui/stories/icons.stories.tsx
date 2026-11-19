@@ -1,47 +1,71 @@
-import { Button } from '@batonai/ui/components';
+import { usePersistCallback } from '@batonai/ui';
+import { Input } from '@batonai/ui/components';
 import * as icons from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { type ChangeEvent, useId, useState } from 'react';
 import { CatalogPage, CatalogPanel } from './catalog-layout';
+import { IconSizeExamples, IconStatusExamples, IconTaskExample } from './icon-examples';
 
 const meta = { title: 'Foundations/Icons', tags: ['catalog'] } satisfies Meta;
 export default meta;
 
-const examples = [
-  { size: 'icon-xs', context: '密集列表' },
-  { size: 'icon-sm', context: '紧凑工具栏' },
-  { size: 'icon', context: '常规操作' },
-] as const;
+const iconEntries = Object.entries(icons);
 
-export const Catalog: StoryObj<typeof meta> = {
-  render: () => (
-    <CatalogPage title="图标" description="从 @batonai/ui/icons 引用。下方名称与代码导出一致。">
-      <CatalogPanel title="图标按钮" source="Button / Lucide">
-        <div className="catalog-panel-body grid gap-3">
-          <ul className="flex flex-wrap gap-4">
-            {examples.map(({ size, context }) => (
-              <li key={size} className="flex items-center gap-2">
-                <Button variant="outline" size={size} aria-label={`${context}中的添加操作`}>
-                  <icons.Plus aria-hidden="true" />
-                </Button>
-                <span>
-                  {context} <code className="text-xs text-muted-foreground">{size}</code>
-                </span>
+function normalizeName(name: string) {
+  return name.toLowerCase().replace(/[\s_-]+/g, '');
+}
+
+function IconIndex() {
+  const inputId = useId();
+  const [query, setQuery] = useState('');
+  const search = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
+    setQuery(event.currentTarget.value);
+  });
+  const term = normalizeName(query);
+  const matches = iconEntries.filter(([name]) => normalizeName(name).includes(term));
+
+  return (
+    <CatalogPanel title="图标目录" source="@batonai/ui/icons">
+      <div className="catalog-panel-body grid gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <label htmlFor={inputId} className="grid w-full max-w-xs gap-1 text-sm">
+            搜索图标
+            <Input
+              type="search"
+              id={inputId}
+              placeholder="例如 CircleCheck"
+              value={query}
+              onChange={search}
+            />
+          </label>
+          <p role="status" className="text-xs text-muted-foreground">
+            {matches.length > 0 ? `${matches.length} 枚图标` : '没有匹配的图标'}
+          </p>
+        </div>
+        {matches.length > 0 && (
+          <ul aria-label="图标" className="catalog-icon-grid">
+            {matches.map(([name, Icon]) => (
+              <li key={name} className="catalog-icon">
+                <Icon aria-hidden="true" size={16} />
+                <code>{name}</code>
               </li>
             ))}
           </ul>
-          <p className="text-muted-foreground">
-            由控件尺寸决定图标大小。带文字的按钮隐藏装饰图标，纯图标按钮用 aria-label 描述动作。
-          </p>
-        </div>
-      </CatalogPanel>
-      <ul className="catalog-icon-grid">
-        {Object.entries(icons).map(([name, Icon]) => (
-          <li key={name} className="catalog-icon">
-            <Icon aria-hidden="true" size={20} />
-            <code>{name}</code>
-          </li>
-        ))}
-      </ul>
+        )}
+      </div>
+    </CatalogPanel>
+  );
+}
+
+export const Catalog: StoryObj<typeof meta> = {
+  render: () => (
+    <CatalogPage title="图标" description="预览图标在任务列表中的用法，或按导出名称查找。">
+      <IconTaskExample />
+      <div className="catalog-panels">
+        <IconSizeExamples />
+        <IconStatusExamples />
+      </div>
+      <IconIndex />
     </CatalogPage>
   ),
 };
