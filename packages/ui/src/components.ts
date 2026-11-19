@@ -18,26 +18,46 @@ export { Collapsible } from './components/collapsible';
 export { Combobox } from './components/combobox';
 export { Command, type CommandOption } from './components/command';
 export { ContextMenu } from './components/context-menu';
+export { CopyButton, type CopyButtonProps } from './components/copy-button';
 export { DatePicker } from './components/date-picker';
+export {
+  type DateRange,
+  DateRangePicker,
+  type DateRangePickerProps,
+  type DateRangePreset,
+} from './components/date-range-picker';
 export { Dialog } from './components/dialog';
 export { DropdownMenu } from './components/dropdown-menu';
+export {
+  Dropzone,
+  type DropzoneProps,
+  type FileRejection,
+  type FileRejectionReason,
+} from './components/dropzone';
+export { DurationText, type DurationTextProps } from './components/duration-text';
 export { Empty } from './components/empty';
 export { EmptyState } from './components/empty-state';
 export { Field } from './components/field';
+export { FilterChip, type FilterChipProps } from './components/filter-chip';
+export { FormattedNumber, type FormattedNumberProps } from './components/formatted-number';
 export { HoverCard } from './components/hover-card';
 export { Input } from './components/input';
 export { Kbd } from './components/kbd';
 export { Label } from './components/label';
 export type { MenuEntry } from './components/menu-items';
+export { MultiSelect, type MultiSelectProps } from './components/multi-select';
 export { PageHeader } from './components/page-header';
+export { PathText, type PathTextProps } from './components/path-text';
 export { Popover } from './components/popover';
 export { Progress } from './components/progress';
 export { RadioGroup } from './components/radio-group';
+export { RelativeTime, type RelativeTimeProps } from './components/relative-time';
 export { Resizable } from './components/resizable';
 export { ResizableHandle } from './components/resizable-handle';
 export { ResizablePanel } from './components/resizable-panel';
 export { type RunState, RunStatus } from './components/run-status';
 export { ScrollArea } from './components/scroll-area';
+export { SearchInput, type SearchInputProps } from './components/search-input';
 export { Select } from './components/select';
 export { Separator } from './components/separator';
 export { Sheet } from './components/sheet';
@@ -54,3 +74,4 @@ export { TimePicker } from './components/time-picker';
 export { Toaster } from './components/toaster';
 export { Tooltip } from './components/tooltip';
 export { TooltipProvider } from './components/tooltip-provider';
+export { TruncatedText, type TruncatedTextProps } from './components/truncated-text';

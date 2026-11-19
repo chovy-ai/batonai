@@ -63,6 +63,7 @@ export {
   Trash,
   TriangleAlert,
   Type,
+  Upload,
   User,
   Users,
   X,

@@ -1,7 +1,15 @@
-import { Calendar, DatePicker, Field, TimePicker } from '@batonai/ui/components';
+import {
+  Calendar,
+  DatePicker,
+  type DateRange,
+  DateRangePicker,
+  type DateRangePreset,
+  Field,
+  TimePicker,
+} from '@batonai/ui/components';
+import { formatDateRange } from '@batonai/ui/format';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import type { DateRange } from 'react-day-picker';
 import { ComponentWorkbench } from './component-workbench';
 import { DateAndTimeCalendars } from './date-and-time-calendars';
 import { DateAndTimeMatrix } from './date-and-time-matrix';
@@ -12,7 +20,12 @@ export default meta;
 const referenceDate = new Date(2026, 10, 19);
 const defaultDate = new Date(2026, 10, 24);
 const defaultTime = '09:30';
-const defaultReportRange = { from: new Date(2026, 10, 28), to: new Date(2026, 11, 2) };
+const defaultReportRange: DateRange = { from: new Date(2026, 10, 18), to: new Date(2026, 10, 20) };
+const rangePresets: readonly DateRangePreset[] = [
+  { label: '最近 7 天', range: { from: new Date(2026, 10, 13), to: new Date(2026, 10, 19) } },
+  { label: '本月', range: { from: new Date(2026, 10, 1), to: new Date(2026, 10, 30) } },
+  { label: '跨年区间', range: { from: new Date(2025, 11, 28), to: new Date(2026, 0, 3) } },
+];
 const unavailable = [
   { before: referenceDate, after: new Date(2026, 10, 30) },
   { dayOfWeek: [0, 6] },
@@ -85,43 +98,73 @@ function DateAndTimeScenarios() {
 function DateAndTimeWorkbench() {
   const [date, setDate] = useState<Date | undefined>(defaultDate);
   const [time, setTime] = useState<string | undefined>(defaultTime);
+  const [range, setRange] = useState<DateRange | undefined>(defaultReportRange);
   const [revision, setRevision] = useState(0);
   const reset = () => {
     setDate(defaultDate);
     setTime(defaultTime);
+    setRange(defaultReportRange);
     setRevision((previous) => previous + 1);
   };
 
   return (
     <ComponentWorkbench
       title="日期与时间"
-      status={`${date ? formatDate.format(date) : '未选日期'} · ${time || '未选时间'}`}
+      status={`${date ? formatDate.format(date) : '未选日期'} · ${time || '未选时间'} · ${range?.from ? formatDateRange(range, { now: referenceDate }) : '未选范围'}`}
       onReset={reset}
       preview={
-        <div key={revision} className="flex flex-wrap gap-4">
-          <Field label="日期" optional>
-            {(control) => (
-              <DatePicker
-                {...control}
-                label="选择日期"
-                value={date}
-                onValueChange={setDate}
-                defaultMonth={referenceDate}
-                clearable
-              />
-            )}
-          </Field>
-          <Field label="时间" optional>
-            {(control) => (
-              <TimePicker
-                {...control}
-                label="选择时间"
-                value={time}
-                onValueChange={setTime}
-                clearable
-              />
-            )}
-          </Field>
+        <div key={revision} className="grid gap-4">
+          <div className="flex flex-wrap gap-4">
+            <Field label="日期" optional>
+              {(control) => (
+                <DatePicker
+                  {...control}
+                  label="选择日期"
+                  value={date}
+                  onValueChange={setDate}
+                  defaultMonth={referenceDate}
+                  clearable
+                />
+              )}
+            </Field>
+            <Field label="时间" optional>
+              {(control) => (
+                <TimePicker
+                  {...control}
+                  label="选择时间"
+                  value={time}
+                  onValueChange={setTime}
+                  clearable
+                />
+              )}
+            </Field>
+            <Field label="日期范围" optional>
+              {(control) => (
+                <DateRangePicker
+                  {...control}
+                  label="选择日期范围"
+                  value={range}
+                  onValueChange={setRange}
+                  presets={rangePresets}
+                  defaultMonth={referenceDate}
+                  now={referenceDate}
+                  clearable
+                />
+              )}
+            </Field>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-caption text-muted-foreground">工具栏筛选形态：</span>
+            <DateRangePicker
+              variant="filter"
+              label="运行日期"
+              value={range}
+              onValueChange={setRange}
+              presets={rangePresets}
+              defaultMonth={referenceDate}
+              now={referenceDate}
+            />
+          </div>
         </div>
       }
       matrix={

@@ -2,9 +2,10 @@ import {
   Button,
   Checkbox,
   Field,
-  Input,
+  Kbd,
   PageHeader,
   Popover,
+  SearchInput,
   Tooltip,
 } from '@batonai/ui/components';
 import { ListChecks, Plus, Search, Settings } from '@batonai/ui/icons';
@@ -37,12 +38,16 @@ export function TaskListHeader({
   onCreated: (title: string) => void;
 }) {
   const search = (
-    <Input
-      aria-label="搜索任务"
-      placeholder="输入任务标题…"
-      value={query}
-      onChange={(event) => onQueryChange(event.currentTarget.value)}
-    />
+    <div className="w-full max-w-xs">
+      <SearchInput
+        aria-label="搜索任务"
+        placeholder="输入任务标题…"
+        size="sm"
+        shortcut
+        value={query}
+        onValueChange={onQueryChange}
+      />
+    </div>
   );
 
   return (
@@ -58,7 +63,13 @@ export function TaskListHeader({
                 align="end"
                 label="搜索任务"
                 trigger={
-                  <Tooltip content="搜索任务">
+                  <Tooltip
+                    content={
+                      <span className="inline-flex items-center gap-1.5">
+                        搜索任务 <Kbd>/</Kbd>
+                      </span>
+                    }
+                  >
                     <Button
                       size="icon-sm"
                       variant={query.trim() ? 'selected' : 'ghost'}
