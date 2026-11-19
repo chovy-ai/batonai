@@ -1,8 +1,8 @@
 import { type AriaAttributes, memo, useState } from 'react';
 import { usePersistCallback } from '../hooks/use-persist-callback';
 import { ChevronsUpDown } from '../icons';
-import { Button } from './button';
 import { Command, type CommandOption } from './command';
+import { pickerTriggerStyle } from './field-style';
 import { Popover } from './popover';
 
 interface ComboboxProps
@@ -46,10 +46,18 @@ export const Combobox = memo(function Combobox({
       onOpenChange={setOpen}
       padding="none"
       trigger={
-        <Button {...aria} variant="outline" disabled={disabled}>
-          <span className="max-w-48 truncate">{selected?.label ?? placeholder}</span>
+        <button
+          type="button"
+          {...aria}
+          disabled={disabled}
+          data-slot="combobox"
+          className={pickerTriggerStyle}
+        >
+          <span className={selected ? 'truncate' : 'truncate text-muted-foreground'}>
+            {selected?.label ?? placeholder}
+          </span>
           <ChevronsUpDown aria-hidden="true" />
-        </Button>
+        </button>
       }
     >
       <div className="w-64 max-w-(--radix-popover-content-available-width)">

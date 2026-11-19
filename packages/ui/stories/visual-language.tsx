@@ -1,22 +1,15 @@
-import { Badge, Button, Card, CardContent } from '@batonai/ui/components';
-import { Check } from '@batonai/ui/icons';
+import { Button, Card, CardContent, type RunState, RunStatus } from '@batonai/ui/components';
 import { useState } from 'react';
 import { CatalogPage, CatalogPanel } from './catalog-layout';
 import { usePreviewTokens } from './preview-tokens';
 
-const taskStates = {
-  complete: { name: '已完成', tone: 'success' },
-  active: { name: '进行中', tone: 'outline' },
-  queued: { name: '待处理', tone: 'secondary' },
-  blocked: { name: '需要处理', tone: 'destructive' },
-} as const;
-
-const tasks = [
-  { label: '核对主题与组件状态', owner: '界面检查', state: 'complete' },
-  { label: '验证本地服务连接', owner: '桌面联调', state: 'active' },
+const tasks: readonly { label: string; owner: string; state: RunState }[] = [
+  { label: '核对主题与组件状态', owner: '界面检查', state: 'completed' },
+  { label: '验证本地服务连接', owner: '桌面联调', state: 'running' },
   { label: '整理安装包验收记录', owner: '发布准备', state: 'queued' },
-  { label: '定位启动超时原因', owner: '连接诊断', state: 'blocked' },
-] as const;
+  { label: '确认预览环境发布', owner: '发布审批', state: 'waiting' },
+  { label: '定位启动超时原因', owner: '连接诊断', state: 'failed' },
+];
 
 function PalettePrinciples() {
   return (
@@ -48,15 +41,15 @@ function PalettePrinciples() {
 
 function TaskListSpecimen() {
   const [unfinishedOnly, setUnfinishedOnly] = useState(false);
-  const visible = unfinishedOnly ? tasks.filter(({ state }) => state !== 'complete') : tasks;
+  const visible = unfinishedOnly ? tasks.filter(({ state }) => state !== 'completed') : tasks;
 
   return (
     <CatalogPanel title="任务列表样例">
       <div className="catalog-language-list">
         <div className="catalog-language-list-toolbar">
           <div className="grid gap-1">
-            <h3 className="font-semibold">桌面端首轮验收</h3>
-            <p role="status" className="text-xs text-muted-foreground">
+            <h3 className="font-medium">桌面端首轮验收</h3>
+            <p role="status" className="text-caption text-muted-foreground">
               显示 {visible.length} / {tasks.length} 项
             </p>
           </div>
@@ -74,12 +67,9 @@ function TaskListSpecimen() {
             <li className="catalog-language-list-row" key={label}>
               <span className="grid min-w-0 gap-0.5">
                 <span className="font-medium">{label}</span>
-                <span className="text-xs text-muted-foreground">{owner}</span>
+                <span className="text-caption text-muted-foreground">{owner}</span>
               </span>
-              <Badge variant={taskStates[state].tone} className="shrink-0">
-                {state === 'complete' && <Check aria-hidden="true" size={12} />}
-                {taskStates[state].name}
-              </Badge>
+              <RunStatus state={state} />
             </li>
           ))}
         </ul>
@@ -159,7 +149,7 @@ export function VisualLanguagePreview() {
   const spacingLabel = (step: number) => (Number.isFinite(spacing) ? spacing * step : '—');
 
   return (
-    <CatalogPage title="BatonAI 视觉语言" className="mx-auto max-w-6xl">
+    <CatalogPage title="BatonAI 视觉语言">
       <PalettePrinciples />
       <TaskListSpecimen />
       <CatalogPanel title="文字层级">
@@ -219,7 +209,7 @@ export function VisualLanguagePreview() {
         <div className="catalog-panel-body">
           <dl className="grid gap-4 sm:grid-cols-3">
             <div className="grid content-start gap-2">
-              <dt className="font-semibold">紧凑控件</dt>
+              <dt className="font-medium">紧凑控件</dt>
               <dd className="text-muted-foreground">小按钮和紧凑图标按钮使用较小圆角。</dd>
               <dd>
                 <Button size="xs" variant="outline">
@@ -228,14 +218,14 @@ export function VisualLanguagePreview() {
               </dd>
             </div>
             <div className="grid content-start gap-2">
-              <dt className="font-semibold">常规控件</dt>
+              <dt className="font-medium">常规控件</dt>
               <dd className="text-muted-foreground">常规按钮、输入框和大号按钮使用基础圆角。</dd>
               <dd>
-                <Button>新建任务</Button>
+                <Button>创建任务</Button>
               </dd>
             </div>
             <div className="grid content-start gap-2">
-              <dt className="font-semibold">内容容器</dt>
+              <dt className="font-medium">内容容器</dt>
               <dd className="text-muted-foreground">
                 外层面板用较大的圆角，内层控件维持自己的尺寸。
               </dd>

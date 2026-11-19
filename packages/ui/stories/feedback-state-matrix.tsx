@@ -14,11 +14,12 @@ import { useState } from 'react';
 import { CatalogPanel } from './catalog-layout';
 
 const badges = [
-  { variant: 'default', text: '3 项待处理' },
-  { variant: 'secondary', text: '待运行' },
+  { variant: 'default', text: '3 个任务' },
+  { variant: 'secondary', text: '排队中' },
+  { variant: 'warning', text: '等待你处理' },
   { variant: 'success', text: '已完成' },
-  { variant: 'destructive', text: '运行失败' },
-  { variant: 'outline', text: '草稿' },
+  { variant: 'destructive', text: '失败' },
+  { variant: 'outline', text: '已停止' },
 ] as const;
 const spinnerSizes = [
   { size: 'sm', label: '紧凑' },

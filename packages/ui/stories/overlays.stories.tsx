@@ -10,7 +10,7 @@ import {
   Tooltip,
   TooltipProvider,
 } from '@batonai/ui/components';
-import { Copy, MoreHorizontal, Settings } from '@batonai/ui/icons';
+import { Copy, Ellipsis, Settings } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ComponentWorkbench, WorkbenchMatrix } from './component-workbench';
@@ -60,7 +60,7 @@ function TaskActions({ onAction }: { onAction: (action: string) => void }) {
             align="end"
             trigger={
               <Button size="icon" variant="ghost" disabled={deleted} aria-label="任务操作">
-                <MoreHorizontal aria-hidden="true" />
+                <Ellipsis aria-hidden="true" />
               </Button>
             }
           />
@@ -70,7 +70,7 @@ function TaskActions({ onAction }: { onAction: (action: string) => void }) {
             busy={busy}
             trigger={
               <Button size="sm" variant="destructive" disabled={deleted}>
-                删除
+                删除任务
               </Button>
             }
             title="删除任务"
@@ -86,6 +86,57 @@ function TaskActions({ onAction }: { onAction: (action: string) => void }) {
         右键点击任务名称，或打开「任务操作」查看同一组操作。
       </p>
     </div>
+  );
+}
+
+const dialogTurns = [
+  '确认桌面端构建目标与签名配置',
+  '排查本地服务断线后的重连延迟',
+  '对比亮暗主题下的对比度检查结果',
+  '补齐表单选择器的错误边框样式',
+  '更新工作区列表的悬停行操作',
+  '验证窄屏下页头筛选的收起行为',
+  '整理发布清单与安装包校验结果',
+  '汇总回归测试与未覆盖风险说明',
+];
+
+function TurnJumpPopover({ onJump }: { onJump: (turn: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState(2);
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      align="end"
+      label="对话回合定位"
+      padding="none"
+      trigger={<Button variant="outline">定位回合（第 {current + 1} 轮）</Button>}
+    >
+      <ul className="baton-scrollbar max-h-48 w-64 overflow-y-auto overscroll-contain p-1">
+        {dialogTurns.map((summary, index) => {
+          const active = index === current;
+          return (
+            <li key={summary}>
+              <Button
+                size="sm"
+                variant={active ? 'selected' : 'ghost'}
+                aria-current={active ? 'true' : undefined}
+                onClick={() => {
+                  setCurrent(index);
+                  setOpen(false);
+                  onJump(`已定位到第 ${index + 1} 轮「${summary}」`);
+                }}
+              >
+                <span className="max-w-52 truncate text-start">
+                  {index + 1}. {summary}
+                </span>
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </Popover>
   );
 }
 
@@ -141,15 +192,11 @@ function OverlaysWorkbench() {
                 ),
               },
               {
-                label: '左对齐浮层，Esc 关闭',
-                sample: (
-                  <Popover label="当前排序" trigger={<Button variant="outline">查看排序</Button>}>
-                    <p className="text-label">最近更新</p>
-                  </Popover>
-                ),
+                label: '长列表回合定位，选后关闭',
+                sample: <TurnJumpPopover key={revision} onJump={setResult} />,
               },
               {
-                label: '提交失败后保留输入',
+                label: '提交失败后保留输入，关闭校验草稿',
                 sample: <CreateTask key={revision} fail onCreated={created} />,
               },
             ]}

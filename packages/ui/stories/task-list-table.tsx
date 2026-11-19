@@ -1,18 +1,18 @@
 import {
   Avatar,
-  Badge,
   Button,
   Checkbox,
   ContextMenu,
   DropdownMenu,
   HoverCard,
   type MenuEntry,
+  RunStatus,
   Table,
   TableCell,
   TableHead,
   TableRow,
 } from '@batonai/ui/components';
-import { MoreHorizontal } from '@batonai/ui/icons';
+import { Ellipsis } from '@batonai/ui/icons';
 
 export interface Task {
   id: number;
@@ -62,6 +62,7 @@ export function TaskListTable({
       </thead>
       <tbody>
         {tasks.map(({ id, title, assignee, done }) => {
+          const isSelected = selected.has(id);
           const items: readonly MenuEntry[] = [
             {
               id: 'status',
@@ -71,13 +72,21 @@ export function TaskListTable({
           ];
           return (
             <ContextMenu key={id} items={items}>
-              <TableRow selected={selected.has(id)}>
+              <TableRow selected={isSelected}>
                 <TableCell>
-                  <Checkbox
-                    aria-label={`选择${title}`}
-                    checked={selected.has(id)}
-                    onCheckedChange={(checked) => onSelectTask(id, checked === true)}
-                  />
+                  <div
+                    className={
+                      isSelected
+                        ? undefined
+                        : 'pointer-fine:opacity-0 pointer-fine:[[data-slot=table-row]:hover_&]:opacity-100 pointer-fine:[[data-slot=table-row]:focus-within_&]:opacity-100'
+                    }
+                  >
+                    <Checkbox
+                      aria-label={`选择${title}`}
+                      checked={isSelected}
+                      onCheckedChange={(checked) => onSelectTask(id, checked === true)}
+                    />
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="w-full min-w-20 wrap-anywhere">{title}</div>
@@ -98,25 +107,28 @@ export function TaskListTable({
                         <p className="text-caption text-muted-foreground">工作区成员</p>
                       </HoverCard>
                     ) : (
-                      <span className="whitespace-nowrap text-muted-foreground">未分配</span>
+                      <span className="whitespace-nowrap text-muted-foreground">
+                        <span aria-hidden="true">—</span>
+                        <span className="sr-only">未分配</span>
+                      </span>
                     )}
                   </TableCell>
                 )}
                 <TableCell>
-                  <Badge variant={done ? 'success' : 'secondary'}>
-                    {done ? '已完成' : '待处理'}
-                  </Badge>
+                  <RunStatus state={done ? 'completed' : 'queued'} />
                 </TableCell>
                 <TableCell>
-                  <DropdownMenu
-                    items={items}
-                    align="end"
-                    trigger={
-                      <Button size="icon-sm" variant="ghost" aria-label={`${title}的操作`}>
-                        <MoreHorizontal aria-hidden="true" />
-                      </Button>
-                    }
-                  />
+                  <div className="pointer-fine:opacity-0 pointer-fine:[[data-slot=table-row]:hover_&]:opacity-100 pointer-fine:[[data-slot=table-row]:focus-within_&]:opacity-100">
+                    <DropdownMenu
+                      items={items}
+                      align="end"
+                      trigger={
+                        <Button size="icon-sm" variant="ghost" aria-label={`${title}的操作`}>
+                          <Ellipsis aria-hidden="true" />
+                        </Button>
+                      }
+                    />
+                  </div>
                 </TableCell>
               </TableRow>
             </ContextMenu>

@@ -41,7 +41,7 @@ function DateAndTimeScenarios() {
           )}
         </Field>
         <fieldset className="min-w-0">
-          <legend className="mb-2 text-label font-semibold">每日运行时段</legend>
+          <legend className="mb-2 text-label font-medium">每日运行时段</legend>
           <div className="flex flex-wrap gap-4">
             <Field label="开始时间">
               {(control) => (
@@ -67,7 +67,7 @@ function DateAndTimeScenarios() {
         </fieldset>
       </div>
       <section aria-label="跨月报表日期范围">
-        <h3 className="mb-2 text-label font-semibold">跨月报表日期范围</h3>
+        <h3 className="mb-2 text-label font-medium">跨月报表日期范围</h3>
         <Calendar
           mode="range"
           defaultMonth={referenceDate}

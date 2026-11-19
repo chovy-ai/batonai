@@ -137,28 +137,30 @@ function TaskList({ example }: { example: Example }) {
             </div>
           )}
           {selected.size > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card px-3 py-2">
-              <p role="status" className="text-caption text-muted-foreground">
-                已选 {selected.size} 项任务
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => setSelected(new Set())}>
-                  取消选择
-                </Button>
-                <Button
-                  size="sm"
-                  disabled={tasks.every((task) => task.done || !selected.has(task.id))}
-                  onClick={() => {
-                    setTasks((previous) =>
-                      previous.map((task) =>
-                        selected.has(task.id) && !task.done ? { ...task, done: true } : task,
-                      ),
-                    );
-                    setSelected(new Set());
-                  }}
-                >
-                  批量标记完成
-                </Button>
+            <div className="sticky bottom-3 z-10 px-3 pb-3">
+              <div className="mx-auto flex max-w-md flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-popover px-3 py-2 text-popover-foreground shadow-floating motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]">
+                <p role="status" className="text-caption text-muted-foreground">
+                  已选 {selected.size} 个任务
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setSelected(new Set())}>
+                    取消选择
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={tasks.every((task) => task.done || !selected.has(task.id))}
+                    onClick={() => {
+                      setTasks((previous) =>
+                        previous.map((task) =>
+                          selected.has(task.id) && !task.done ? { ...task, done: true } : task,
+                        ),
+                      );
+                      setSelected(new Set());
+                    }}
+                  >
+                    批量标记完成
+                  </Button>
+                </div>
               </div>
             </div>
           )}

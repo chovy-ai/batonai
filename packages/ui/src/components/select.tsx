@@ -63,7 +63,8 @@ export const Select = memo(function Select({
       <Primitive.Portal>
         <Primitive.Content
           position="popper"
-          sideOffset={4}
+          sideOffset={6}
+          collisionPadding={8}
           className={cn(
             floatingMenuStyle,
             'flex max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) max-w-(--radix-select-content-available-width) flex-col',

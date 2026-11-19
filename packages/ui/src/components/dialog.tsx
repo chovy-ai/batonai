@@ -24,8 +24,9 @@ export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>,
 
 const placements = {
   center: centeredModalStyle,
-  left: 'inset-y-0 left-0 w-full max-w-sm',
-  right: 'inset-y-0 right-0 w-full max-w-sm',
+  left: 'inset-y-0 left-0 w-full max-w-sm motion-safe:animate-[baton-sheet-in-left_var(--baton-duration-panel)_var(--baton-ease-panel)]',
+  right:
+    'inset-y-0 right-0 w-full max-w-sm motion-safe:animate-[baton-sheet-in-right_var(--baton-duration-panel)_var(--baton-ease-panel)]',
 };
 
 export const Dialog = memo(function Dialog({
@@ -65,7 +66,7 @@ export const Dialog = memo(function Dialog({
         >
           <header className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5 pr-14 pb-3">
             <div className="min-w-0">
-              <Primitive.Title className="text-heading font-semibold">{title}</Primitive.Title>
+              <Primitive.Title className="text-heading font-medium">{title}</Primitive.Title>
               {description && (
                 <Primitive.Description className="mt-1 text-label text-muted-foreground">
                   {description}

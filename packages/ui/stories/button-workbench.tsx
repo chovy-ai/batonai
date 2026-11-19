@@ -6,7 +6,7 @@ import { ComponentPreviewPanel } from './component-preview-panel';
 import { usePreviewTokens } from './preview-tokens';
 
 const variants = [
-  { id: 'default', title: '主要操作', action: '新建任务' },
+  { id: 'default', title: '主要操作', action: '创建任务' },
   { id: 'outline', title: '次要操作', action: '取消' },
   { id: 'secondary', title: '柔和操作', action: '保存草稿' },
   { id: 'ghost', title: '工具操作', action: '更多操作' },
@@ -61,7 +61,7 @@ function StateMatrix() {
                   aria-busy="true"
                 >
                   <Spinner />
-                  处理中
+                  处理中…
                 </Button>
               </td>
             </tr>
@@ -95,12 +95,12 @@ function SizeMatrix() {
                 <code>{values[token]?.replace(/px$/, ' px')}</code>
               </th>
               <td>
-                <Button size={size}>新建任务</Button>
+                <Button size={size}>创建任务</Button>
               </td>
               <td>
                 <Button size={size}>
                   <Plus aria-hidden="true" />
-                  添加任务
+                  创建任务
                 </Button>
               </td>
               <td>
@@ -110,7 +110,7 @@ function SizeMatrix() {
                 </Button>
               </td>
               <td>
-                <Button size={iconSize} aria-label={`${label} 尺寸添加任务`}>
+                <Button size={iconSize} aria-label={`${label} 尺寸创建任务`}>
                   <Plus aria-hidden="true" />
                 </Button>
               </td>

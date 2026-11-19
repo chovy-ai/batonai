@@ -13,7 +13,7 @@ import {
 import { Spinner } from './spinner';
 
 interface AlertDialogProps {
-  trigger: ReactElement;
+  trigger?: ReactElement;
   title: string;
   description: string;
   confirmLabel: string;
@@ -54,7 +54,7 @@ export const AlertDialog = memo(function AlertDialog({
 
   return (
     <Primitive.Root open={open} onOpenChange={changeOpen}>
-      <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>
+      {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
       <Primitive.Portal>
         <Primitive.Overlay className={modalBackdropStyle} />
         <Primitive.Content
@@ -63,7 +63,7 @@ export const AlertDialog = memo(function AlertDialog({
           className={cn(modalSurfaceStyle, centeredModalStyle)}
         >
           <header className="shrink-0 px-5 pt-5 pb-3">
-            <Primitive.Title className="text-heading font-semibold">{title}</Primitive.Title>
+            <Primitive.Title className="text-heading font-medium">{title}</Primitive.Title>
           </header>
           <div className={modalBodyStyle}>
             <Primitive.Description className="text-body text-muted-foreground">

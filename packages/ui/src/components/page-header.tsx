@@ -22,7 +22,7 @@ export const PageHeader = memo(function PageHeader({
               {icon}
             </span>
           )}
-          <h1 className="truncate text-section font-semibold">{title}</h1>
+          <h1 className="truncate text-section font-medium">{title}</h1>
         </div>
         {filters && (
           <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 @min-[36rem]:flex">

@@ -3,6 +3,7 @@ import { type AriaAttributes, memo, useLayoutEffect, useRef, useState } from 're
 import { usePersistCallback } from '../hooks/use-persist-callback';
 import { Clock } from '../icons';
 import { Button } from './button';
+import { pickerTriggerStyle } from './field-style';
 import { Popover } from './popover';
 
 interface TimePickerProps
@@ -104,10 +105,20 @@ export const TimePicker = memo(function TimePicker({
       onOpenChange={setOpen}
       padding="none"
       trigger={
-        <Button {...aria} variant="outline" disabled={disabled}>
-          <Clock aria-hidden="true" />
-          <span className="tabular-nums">{time || placeholder}</span>
-        </Button>
+        <button
+          type="button"
+          {...aria}
+          disabled={disabled}
+          data-slot="time-picker"
+          className={pickerTriggerStyle}
+        >
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <Clock aria-hidden="true" />
+            <span className={time ? 'truncate tabular-nums' : 'truncate text-muted-foreground'}>
+              {time || placeholder}
+            </span>
+          </span>
+        </button>
       }
     >
       <div className="py-3">

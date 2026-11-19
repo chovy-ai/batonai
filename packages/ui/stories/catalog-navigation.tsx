@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   ListChecks,
   LoaderCircle,
-  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightOpen,
@@ -27,7 +26,6 @@ import { CatalogThemeSwitch, CatalogThemeToggle } from './catalog-theme-switch';
 const overview = { id: 'components-primitives--overview', label: '总览', icon: BookOpen };
 const sections: readonly {
   label: string;
-  icon: typeof BookOpen;
   items: readonly {
     id: string;
     label: string;
@@ -37,7 +35,6 @@ const sections: readonly {
 }[] = [
   {
     label: '基础规范',
-    icon: Palette,
     items: [
       { id: 'foundations-theme--tokens', label: '主题变量', icon: SwatchBook },
       { id: 'foundations-theme--visual-language', label: '文字与间距', icon: Type },
@@ -46,7 +43,6 @@ const sections: readonly {
   },
   {
     label: '组件预览',
-    icon: LayoutGrid,
     items: [
       { id: 'components-button--workbench', label: '按钮', icon: RectangleHorizontal },
       { id: 'components-forms--workbench', label: '表单控件', icon: ListChecks },
@@ -229,10 +225,9 @@ export function CatalogNavigation({
             <BookOpen size={16} aria-hidden="true" />
             {overview.label}
           </StoryLink>
-          {sections.map(({ label, icon: Icon, items }) => (
+          {sections.map(({ label, items }) => (
             <details open key={label} className="catalog-sidebar-section">
               <summary>
-                <Icon size={16} aria-hidden="true" />
                 <span>{label}</span>
                 <ChevronDown size={13} aria-hidden="true" className="catalog-sidebar-chevron" />
               </summary>
@@ -245,6 +240,7 @@ export function CatalogNavigation({
                       globals={globals}
                       needsAttention={item.needsAttention}
                     >
+                      <item.icon size={16} aria-hidden="true" />
                       {item.label}
                     </StoryLink>
                   </li>

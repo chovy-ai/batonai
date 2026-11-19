@@ -21,6 +21,7 @@ export const HoverCard = memo(function HoverCard({ trigger, children, label }: H
           data-slot="hover-card"
           align="start"
           sideOffset={6}
+          collisionPadding={8}
           className={cn(
             floatingMenuStyle,
             'w-64 max-w-(--radix-hover-card-content-available-width) p-3',

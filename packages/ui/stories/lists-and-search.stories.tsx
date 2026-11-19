@@ -98,19 +98,42 @@ function ListsAndSearchWorkbench() {
               </div>
             </div>
             <div className="min-w-0">
-              <h3 className="mb-2 text-label font-medium">头像尺寸与回退</h3>
-              <div className="flex flex-wrap items-end gap-4">
-                <div className="grid justify-items-center gap-1">
-                  <Avatar name="林晓" size="sm" />
-                  <span className="text-caption text-muted-foreground">24 px</span>
+              <h3 className="mb-2 text-label font-medium">头像形状、尺寸与回退</h3>
+              <div className="grid gap-3">
+                <div className="flex flex-wrap items-end gap-4">
+                  <span className="w-10 text-caption text-muted-foreground">圆形</span>
+                  <div className="grid justify-items-center gap-1">
+                    <Avatar name="林晓" size="sm" />
+                    <span className="text-caption text-muted-foreground">24 px</span>
+                  </div>
+                  <div className="grid justify-items-center gap-1">
+                    <Avatar name="林晓" />
+                    <span className="text-caption text-muted-foreground">32 px</span>
+                  </div>
+                  <div className="grid justify-items-center gap-1">
+                    <Avatar name="林晓" size="lg" src="data:image/png;base64,invalid" />
+                    <span className="text-caption text-muted-foreground">40 px</span>
+                  </div>
                 </div>
-                <div className="grid justify-items-center gap-1">
-                  <Avatar name="林晓" />
-                  <span className="text-caption text-muted-foreground">32 px</span>
-                </div>
-                <div className="grid justify-items-center gap-1">
-                  <Avatar name="林晓" size="lg" src="data:image/png;base64,invalid" />
-                  <span className="text-caption text-muted-foreground">40 px</span>
+                <div className="flex flex-wrap items-end gap-4">
+                  <span className="w-10 text-caption text-muted-foreground">方形</span>
+                  <div className="grid justify-items-center gap-1">
+                    <Avatar name="构建服务" shape="square" size="sm" />
+                    <span className="text-caption text-muted-foreground">24 px</span>
+                  </div>
+                  <div className="grid justify-items-center gap-1">
+                    <Avatar name="构建服务" shape="square" />
+                    <span className="text-caption text-muted-foreground">32 px</span>
+                  </div>
+                  <div className="grid justify-items-center gap-1">
+                    <Avatar
+                      name="构建服务"
+                      shape="square"
+                      size="lg"
+                      src="data:image/png;base64,invalid"
+                    />
+                    <span className="text-caption text-muted-foreground">40 px</span>
+                  </div>
                 </div>
               </div>
             </div>

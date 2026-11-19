@@ -35,7 +35,7 @@ export const Empty = memo(function Empty({
         </span>
       )}
       <div className="min-w-0">
-        <p className="text-label font-semibold">{title}</p>
+        <p className="text-label font-medium">{title}</p>
         {description && <p className="mt-1 text-caption text-muted-foreground">{description}</p>}
       </div>
       {action}

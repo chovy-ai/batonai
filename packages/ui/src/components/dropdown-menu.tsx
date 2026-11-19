@@ -22,7 +22,7 @@ export const DropdownMenu = memo(function DropdownMenu({
       <Primitive.Portal>
         <Primitive.Content
           align={align}
-          sideOffset={4}
+          sideOffset={6}
           collisionPadding={8}
           data-slot="dropdown-menu"
           className={cn(

@@ -46,6 +46,7 @@
   --baton-surface-canvas: #f4f4f5;
   --baton-text-default: #18181b;
   --baton-surface-panel: #fdfdfd;
+  --baton-surface-elevated: var(--baton-surface-panel);
   --baton-text-panel: var(--baton-text-default);
   --baton-action-fill: #18181b;
   --baton-action-text: #fafafa;
@@ -91,6 +92,7 @@
   --baton-surface-canvas: #18181a;
   --baton-text-default: #f2f2f3;
   --baton-surface-panel: #202022;
+  --baton-surface-elevated: #28282b;
   --baton-action-fill: #f2f2f3;
   --baton-action-text: #18181b;
   --baton-link: #8dbbff;
