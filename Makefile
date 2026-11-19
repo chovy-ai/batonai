@@ -37,4 +37,10 @@ index-check:
 	node scripts/gen-index.mjs --check
 arch-check:
 	node scripts/arch-check.mjs
-check: wire-check lint test
+check: wire-check sqlc-check lint test
+
+.PHONY: sqlc sqlc-check
+sqlc:
+	go tool -C daemon sqlc generate
+sqlc-check:
+	node scripts/generated-check.mjs sqlc

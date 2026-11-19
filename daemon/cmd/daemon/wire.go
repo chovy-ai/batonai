@@ -12,16 +12,18 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/app/system"
 	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
 )
 
 //go:generate go tool wire gen -generate_command="go tool wire"
-func initApp(cfg config.Values, logger *slog.Logger) (*application, func(), error) {
-	wire.Build(provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
+func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*application, func(), error) {
+	wire.Build(wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
 		ticketimpl.ProviderSet, httpserverimpl.ProviderSet, provideUnits, bootstrap.New, newApplication)
 	return nil, nil, nil
 }

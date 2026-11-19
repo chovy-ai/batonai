@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { checkGoImport, checkGoModules } from './arch/go-imports.mjs';
 import { goLayerFixtures } from './arch/go-layer-fixtures.mjs';
 import { checkGoLayers } from './arch/go-layers.mjs';
+import { checkGoMigrations } from './arch/go-migrations.mjs';
 import { checkLintSuppressions } from './arch/lint-suppressions.mjs';
 import { checkTypeScript } from './arch/ts-conventions.mjs';
 import { domainFiles } from './arch/typescript-files.mjs';
@@ -99,6 +100,7 @@ function run() {
       assert.equal(checkGoImport(owner, imported), side === 'good', `GO-IMPORT ${side}`);
     }
     checkDevBuild();
+    checkMigrationHistory();
     console.log(
       'Boundary rules accept good fixtures and report the expected rule on bad fixtures.',
     );
@@ -106,6 +108,36 @@ function run() {
     process.chdir(cwd);
     rmSync(scratch, { recursive: true, force: true });
   }
+}
+
+function checkMigrationHistory() {
+  const root = join(scratch, 'migration-history');
+  const file = 'daemon/internal/platform/store/migrations/0001_fixture.sql';
+  materialize(root, { [file]: 'CREATE TABLE fixture (id INT);' });
+  const git = (...args) => {
+    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  git('init', '-q');
+  git('add', '.');
+  git(
+    '-c',
+    'user.name=Fixture',
+    '-c',
+    'user.email=fixture@example.invalid',
+    'commit',
+    '-qm',
+    'base',
+  );
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  process.chdir(root);
+  const messages = [];
+  const record = (rule, path) => messages.push([rule, path]);
+  checkGoMigrations(record);
+  assert.deepEqual(messages, []);
+  writeFileSync(file, 'SELECT 1;');
+  checkGoMigrations(record);
+  assert.deepEqual(messages, [['GO-MIGRATE', file]]);
 }
 
 function checkDevBuild() {

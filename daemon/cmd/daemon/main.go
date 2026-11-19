@@ -85,7 +85,7 @@ func run() int {
 		}
 	}()
 	logStartup(logger.With("module", "daemon"), paths, cfg)
-	app, cleanup, err := initApp(cfg, logger)
+	app, cleanup, err := initApp(cfg, paths, logger)
 	if err != nil {
 		logger.With("module", "daemon").Error("assemble daemon failed", "error", err)
 		return writeFatal(handshake.RuntimeUnrecoverable, err)

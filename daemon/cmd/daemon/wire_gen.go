@@ -12,9 +12,11 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/app/system"
 	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
 	"log/slog"
@@ -23,8 +25,9 @@ import (
 // Injectors from wire.go:
 
 //go:generate go tool wire gen -generate_command="go tool wire"
-func initApp(cfg config.Values, logger *slog.Logger) (*application, func(), error) {
+func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*application, func(), error) {
 	clock := provideClock()
+	store, cleanup := storeimpl.New(paths, clock, logger)
 	hub := streamimpl.New(clock)
 	service := ticketimpl.New(clock)
 	handler := system.New(service)
@@ -35,9 +38,10 @@ func initApp(cfg config.Values, logger *slog.Logger) (*application, func(), erro
 	generator := provideIDs()
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	httpserverimplServer := httpserverimpl.New(cfg, httpHandler)
-	v := provideUnits(hub, httpserverimplServer)
+	v := provideUnits(store, hub, httpserverimplServer)
 	bootstrapApplication := bootstrap.New(v, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, logger)
 	return mainApplication, func() {
+		cleanup()
 	}, nil
 }
