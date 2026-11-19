@@ -60,11 +60,51 @@
   --color-ring: var(--baton-focus-ring);
   --color-success: var(--baton-success-fill);
   --color-success-foreground: var(--baton-success-text);
+  --color-warning: var(--baton-warning-fill);
+  --color-warning-foreground: var(--baton-warning-text);
+  --color-scrim: var(--baton-surface-scrim);
   --color-danger: var(--baton-danger);
   --color-destructive: var(--baton-danger-text);
   --color-destructive-foreground: var(--baton-danger-on-solid);
   --color-destructive-muted: var(--baton-danger-fill);
   --color-destructive-hover: var(--baton-danger-hover-fill);
+}
+
+@keyframes baton-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.baton-toaster[data-sonner-toaster] {
+  --normal-bg: var(--baton-surface-panel);
+  --normal-text: var(--baton-text-panel);
+  --normal-border: var(--baton-border-subtle);
+  --success-bg: var(--baton-success-fill);
+  --success-text: var(--baton-success-text);
+  --success-border: var(--baton-border-subtle);
+  --info-bg: var(--baton-selection-fill);
+  --info-text: var(--baton-accent-ink);
+  --info-border: var(--baton-border-subtle);
+  --warning-bg: var(--baton-warning-fill);
+  --warning-text: var(--baton-warning-text);
+  --warning-border: var(--baton-border-subtle);
+  --error-bg: var(--baton-danger-fill);
+  --error-text: var(--baton-danger-text);
+  --error-border: var(--baton-border-subtle);
+  --border-radius: var(--baton-radius-lg);
+  font-family: var(--baton-font-sans);
+}
+
+.baton-toaster [data-sonner-toast][data-styled="true"] {
+  box-shadow: var(--baton-shadow-floating);
+}
+
+.baton-toaster [data-sonner-toast][data-styled="true"] [data-description] {
+  color: inherit;
 }
 
 @layer base {
