@@ -4,7 +4,7 @@ export { AlertDialog } from './components/alert-dialog';
 export { AttentionDot } from './components/attention-dot';
 export { Avatar } from './components/avatar';
 export { Badge } from './components/badge';
-export { Breadcrumb } from './components/breadcrumb';
+export { Breadcrumb, type BreadcrumbItem } from './components/breadcrumb';
 export { Button } from './components/button';
 export { Calendar } from './components/calendar';
 export { Card } from './components/card';
@@ -38,6 +38,7 @@ export { DurationText, type DurationTextProps } from './components/duration-text
 export { Empty } from './components/empty';
 export { EmptyState } from './components/empty-state';
 export { Field } from './components/field';
+export type { FieldSize } from './components/field-style';
 export { FilterChip, type FilterChipProps } from './components/filter-chip';
 export { FormattedNumber, type FormattedNumberProps } from './components/formatted-number';
 export { HoverCard } from './components/hover-card';
@@ -46,7 +47,12 @@ export { Kbd } from './components/kbd';
 export { Label } from './components/label';
 export type { MenuEntry } from './components/menu-items';
 export { MultiSelect, type MultiSelectProps } from './components/multi-select';
-export { PageHeader } from './components/page-header';
+export {
+  PageHeader,
+  type PageHeaderProps,
+  type PageHeaderScope,
+  type PageHeaderScopeOption,
+} from './components/page-header';
 export { PathText, type PathTextProps } from './components/path-text';
 export { Popover } from './components/popover';
 export { Progress } from './components/progress';
@@ -66,8 +72,9 @@ export { Spinner } from './components/spinner';
 export { Switch } from './components/switch';
 export { Table } from './components/table';
 export { TableCell } from './components/table-cell';
-export { TableHead } from './components/table-head';
+export { TableHead, type TableSortDirection } from './components/table-head';
 export { TableRow } from './components/table-row';
+export { TableRowActions } from './components/table-row-actions';
 export { Tabs } from './components/tabs';
 export { Textarea } from './components/textarea';
 export { TimePicker } from './components/time-picker';
@@ -75,3 +82,4 @@ export { Toaster } from './components/toaster';
 export { Tooltip } from './components/tooltip';
 export { TooltipProvider } from './components/tooltip-provider';
 export { TruncatedText, type TruncatedTextProps } from './components/truncated-text';
+export type { ShortcutKey, ShortcutPlatform } from './lib/shortcut';

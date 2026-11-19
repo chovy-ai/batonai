@@ -6,7 +6,7 @@ import { cn } from '../lib/cn';
 import { Button } from './button';
 import { Calendar } from './calendar';
 import { buildDisabledMatchers, type DateRangePreset, isMatchingRange } from './date-range-utils';
-import { pickerTriggerStyle } from './field-style';
+import { fieldSizeStyle, pickerTriggerStyle } from './field-style';
 import { FilterChip } from './filter-chip';
 import { Popover } from './popover';
 
@@ -125,7 +125,8 @@ export const DateRangePicker = memo(function DateRangePicker({
         data-slot="date-range-picker"
         className={cn(
           pickerTriggerStyle,
-          resolvedSize === 'sm' && 'h-[var(--baton-control-height-sm)] rounded-md',
+          fieldSizeStyle[resolvedSize],
+          resolvedSize === 'sm' && 'rounded-md',
         )}
       >
         <span className="inline-flex min-w-0 items-center gap-1.5">

@@ -1,4 +1,15 @@
-import { Input, Select, Table, TableCell, TableHead, TableRow } from '@batonai/ui/components';
+import {
+  Combobox,
+  DatePicker,
+  Input,
+  Select,
+  Table,
+  TableCell,
+  TableHead,
+  TableRow,
+  TimePicker,
+} from '@batonai/ui/components';
+import { useState } from 'react';
 import { usePreviewTokens } from './preview-tokens';
 
 const sizes = [
@@ -11,6 +22,83 @@ const categories = [
   { value: 'development', label: '开发' },
   { value: 'maintenance', label: '维护' },
 ] as const;
+const assignees = [
+  { value: 'lin', label: '林晓' },
+  { value: 'chen', label: '陈扬' },
+] as const;
+const initialDate = new Date(2026, 10, 19);
+
+function SizeRow({
+  size,
+  label,
+  tokenValue,
+}: {
+  size: (typeof sizes)[number]['size'];
+  label: string;
+  tokenValue?: string;
+}) {
+  const [assignee, setAssignee] = useState('lin');
+  const [date, setDate] = useState<Date | undefined>(initialDate);
+  const [time, setTime] = useState<string | undefined>('14:30');
+
+  return (
+    <TableRow>
+      <TableHead scope="row">
+        <span className="block text-foreground">{label}</span>
+        <code className="text-caption">{tokenValue?.replace(/px$/, ' px')}</code>
+      </TableHead>
+      <TableCell>
+        <div className="min-w-28">
+          <Input aria-label={`${label} 尺寸的任务名称`} size={size} defaultValue="检查构建" />
+        </div>
+      </TableCell>
+      <TableCell>
+        <div className="min-w-24">
+          <Select
+            aria-label={`${label} 尺寸的分类`}
+            size={size}
+            options={categories}
+            defaultValue="development"
+          />
+        </div>
+      </TableCell>
+      <TableCell>
+        <div className="min-w-28">
+          <Combobox
+            label="选择负责人"
+            aria-label={`${label} 尺寸的负责人`}
+            size={size}
+            options={assignees}
+            value={assignee}
+            onValueChange={setAssignee}
+          />
+        </div>
+      </TableCell>
+      <TableCell>
+        <div className="min-w-36">
+          <DatePicker
+            label="选择日期"
+            aria-label={`${label} 尺寸的日期`}
+            size={size}
+            value={date}
+            onValueChange={setDate}
+          />
+        </div>
+      </TableCell>
+      <TableCell>
+        <div className="min-w-28">
+          <TimePicker
+            label="选择时间"
+            aria-label={`${label} 尺寸的时间`}
+            size={size}
+            value={time}
+            onValueChange={setTime}
+          />
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}
 
 export function FormControlSizes() {
   const { values } = usePreviewTokens(sizeTokens);
@@ -22,31 +110,14 @@ export function FormControlSizes() {
           <TableHead>尺寸</TableHead>
           <TableHead>单行输入</TableHead>
           <TableHead>下拉选择</TableHead>
+          <TableHead>可搜索选择</TableHead>
+          <TableHead>日期选择</TableHead>
+          <TableHead>时间选择</TableHead>
         </TableRow>
       </thead>
       <tbody>
         {sizes.map(({ size, label, token }) => (
-          <TableRow key={size}>
-            <TableHead scope="row">
-              <span className="block text-foreground">{label}</span>
-              <code className="text-caption">{values[token]?.replace(/px$/, ' px')}</code>
-            </TableHead>
-            <TableCell>
-              <div className="min-w-32">
-                <Input aria-label={`${label} 尺寸的任务名称`} size={size} defaultValue="检查构建" />
-              </div>
-            </TableCell>
-            <TableCell>
-              <div className="min-w-24">
-                <Select
-                  aria-label={`${label} 尺寸的分类`}
-                  size={size}
-                  options={categories}
-                  defaultValue="development"
-                />
-              </div>
-            </TableCell>
-          </TableRow>
+          <SizeRow key={size} size={size} label={label} tokenValue={values[token]} />
         ))}
       </tbody>
     </Table>

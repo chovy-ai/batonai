@@ -1,9 +1,11 @@
 import {
+  Badge,
   Button,
   Checkbox,
   Field,
   Kbd,
   PageHeader,
+  type PageHeaderScopeOption,
   Popover,
   SearchInput,
   Tooltip,
@@ -11,6 +13,14 @@ import {
 import { ListChecks, Plus, Search, Settings } from '@batonai/ui/icons';
 import type { ComponentProps } from 'react';
 import { CreateTask } from './create-task-demo';
+
+export type TaskScope = 'all' | 'mine' | 'open';
+
+const taskScopes = [
+  { value: 'all', label: '全部任务' },
+  { value: 'mine', label: '我的任务' },
+  { value: 'open', label: '未完成任务' },
+] as const satisfies readonly PageHeaderScopeOption[];
 
 function TaskCreationTrigger(props: ComponentProps<typeof Button>) {
   return (
@@ -24,19 +34,27 @@ function TaskCreationTrigger(props: ComponentProps<typeof Button>) {
 
 export function TaskListHeader({
   showControls,
+  scope,
+  onScopeChange,
   query,
   onQueryChange,
   showAssignee,
   onShowAssigneeChange,
+  onResetFilters,
   onCreated,
 }: {
   showControls: boolean;
+  scope: TaskScope;
+  onScopeChange: (scope: TaskScope) => void;
   query: string;
   onQueryChange: (query: string) => void;
   showAssignee: boolean;
   onShowAssigneeChange: (show: boolean) => void;
+  onResetFilters: () => void;
   onCreated: (title: string) => void;
 }) {
+  const activeScope = taskScopes.find((option) => option.value === scope) ?? taskScopes[0];
+  const hasFilters = scope !== 'all' || query.trim().length > 0;
   const search = (
     <div className="w-full max-w-xs">
       <SearchInput
@@ -52,9 +70,31 @@ export function TaskListHeader({
 
   return (
     <PageHeader
-      title="任务"
+      title={activeScope.label}
       icon={<ListChecks />}
+      scope={
+        showControls
+          ? {
+              value: scope,
+              options: taskScopes,
+              onValueChange: (next) => onScopeChange(next as TaskScope),
+              label: '切换任务范围',
+            }
+          : undefined
+      }
       filters={showControls ? search : undefined}
+      toolbar={
+        showControls && hasFilters ? (
+          <>
+            <span className="text-caption text-muted-foreground">当前筛选</span>
+            {scope !== 'all' && <Badge>{activeScope.label}</Badge>}
+            {query.trim() && <Badge>关键词：{query.trim()}</Badge>}
+            <Button size="xs" variant="ghost" onClick={onResetFilters}>
+              清除筛选
+            </Button>
+          </>
+        ) : undefined
+      }
       actions={
         showControls && (
           <>

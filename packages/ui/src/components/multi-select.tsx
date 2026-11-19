@@ -4,7 +4,7 @@ import { ChevronsUpDown } from '../icons';
 import { cn } from '../lib/cn';
 import { Button } from './button';
 import { Command, type CommandOption } from './command';
-import { pickerTriggerStyle } from './field-style';
+import { fieldSizeStyle, pickerTriggerStyle } from './field-style';
 import { FilterChip } from './filter-chip';
 import { Popover } from './popover';
 
@@ -111,7 +111,8 @@ export const MultiSelect = memo(function MultiSelect({
         data-slot="multi-select"
         className={cn(
           pickerTriggerStyle,
-          resolvedSize === 'sm' && 'h-[var(--baton-control-height-sm)] rounded-md',
+          fieldSizeStyle[resolvedSize],
+          resolvedSize === 'sm' && 'rounded-md',
         )}
       >
         <span className={summary ? 'truncate' : 'truncate text-muted-foreground'}>

@@ -11,7 +11,7 @@ import {
   TableRow,
 } from '@batonai/ui/components';
 import { ListFilter } from '@batonai/ui/icons';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const people: readonly CommandOption[] = [
   {
@@ -46,6 +46,24 @@ const statusOptions: readonly CommandOption[] = [
   { value: 'failed', label: '失败' },
 ];
 
+const remoteDirectory: readonly CommandOption[] = [
+  ...people,
+  {
+    value: 'zhou',
+    label: '周宁',
+    description: '桌面客户端',
+    group: '远程目录',
+    keywords: ['zhou ning', 'desktop'],
+  },
+  {
+    value: 'he',
+    label: '何川',
+    description: '本地服务',
+    group: '远程目录',
+    keywords: ['he chuan', 'local'],
+  },
+];
+
 function AssigneeExample({
   label,
   initialValue,
@@ -74,6 +92,66 @@ function AssigneeExample({
     </Field>
   ) : (
     <Combobox {...props} aria-label={label} />
+  );
+}
+
+function AsyncAssigneeExample({
+  label,
+  initialValue,
+  initialSelectedLabel,
+  forceLoading = false,
+}: {
+  label: string;
+  initialValue?: string;
+  initialSelectedLabel?: string;
+  forceLoading?: boolean;
+}) {
+  const [value, setValue] = useState(initialValue);
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(forceLoading);
+  const [results, setResults] = useState<readonly CommandOption[]>(
+    forceLoading ? [] : remoteDirectory.slice(0, 3),
+  );
+
+  useEffect(() => {
+    if (forceLoading) {
+      setLoading(true);
+      setResults([]);
+      return;
+    }
+    setLoading(true);
+    const timer = window.setTimeout(() => {
+      const normalized = query.trim().toLowerCase();
+      setResults(
+        normalized
+          ? remoteDirectory.filter((option) =>
+              [option.label, option.description ?? '', ...(option.keywords ?? [])]
+                .join(' ')
+                .toLowerCase()
+                .includes(normalized),
+            )
+          : remoteDirectory.slice(0, 4),
+      );
+      setLoading(false);
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [forceLoading, query]);
+
+  return (
+    <Combobox
+      label="远程搜索成员"
+      aria-label={label}
+      searchPlaceholder="输入姓名、团队或拼音…"
+      emptyText="没有匹配的成员"
+      loadingText="搜索成员中…"
+      options={results}
+      value={value}
+      selectedLabel={value === initialValue ? initialSelectedLabel : undefined}
+      onValueChange={setValue}
+      searchValue={query}
+      onSearchChange={setQuery}
+      loading={loading}
+    />
   );
 }
 
@@ -151,13 +229,13 @@ export function SearchStateMatrix() {
             <TableHead>选择器</TableHead>
             <TableHead>未选择</TableHead>
             <TableHead>已选择</TableHead>
-            <TableHead>必填校验 / 多选</TableHead>
+            <TableHead>必填校验 / 加载态 / 多选</TableHead>
             <TableHead>禁用</TableHead>
           </TableRow>
         </thead>
         <tbody>
           <TableRow>
-            <TableHead scope="row">单选负责人</TableHead>
+            <TableHead scope="row">本地列表</TableHead>
             <TableCell>
               <AssigneeExample label="选择负责人" />
             </TableCell>
@@ -171,6 +249,25 @@ export function SearchStateMatrix() {
             </TableCell>
             <TableCell>
               <AssigneeExample label="负责人选择已禁用" initialValue="chen" disabled />
+            </TableCell>
+          </TableRow>
+          <TableRow>
+            <TableHead scope="row">异步搜索</TableHead>
+            <TableCell>
+              <AsyncAssigneeExample label="异步搜索负责人" />
+            </TableCell>
+            <TableCell>
+              <AsyncAssigneeExample
+                label="异步已选回显"
+                initialValue="zhou"
+                initialSelectedLabel="周宁"
+              />
+            </TableCell>
+            <TableCell>
+              <AsyncAssigneeExample label="异步加载中示例" forceLoading />
+            </TableCell>
+            <TableCell>
+              <span className="text-caption text-muted-foreground">输入触发模拟远程搜索</span>
             </TableCell>
           </TableRow>
           <TableRow>

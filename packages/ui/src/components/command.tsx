@@ -1,14 +1,16 @@
 import { Command as Primitive } from 'cmdk';
 import { memo, useMemo } from 'react';
 import { Check, Search } from '../icons';
+import type { ShortcutKey } from '../lib/shortcut';
 import { Kbd } from './kbd';
+import { Spinner } from './spinner';
 
 export interface CommandOption {
   value: string;
   label: string;
   description?: string;
   keywords?: string[];
-  shortcut?: string;
+  shortcut?: string | readonly ShortcutKey[];
   group?: string;
   disabled?: boolean;
 }
@@ -22,6 +24,16 @@ interface CommandProps {
   selectedValue?: string;
   selectedValues?: readonly string[];
   autoFocus?: boolean;
+  /** Controlled search query for async or external filtering. */
+  searchValue?: string;
+  /** Called whenever the search input changes. */
+  onSearchChange?: (value: string) => void;
+  /** Enables local cmdk filtering; defaults to false when onSearchChange is provided. */
+  shouldFilter?: boolean;
+  /** Shows a loading indicator while async results are being fetched. */
+  loading?: boolean;
+  /** Status label displayed while loading with no options. */
+  loadingText?: string;
 }
 
 interface SearchableCommandOption extends CommandOption {
@@ -37,12 +49,18 @@ export const Command = memo(function Command({
   selectedValue,
   selectedValues,
   autoFocus,
+  searchValue,
+  onSearchChange,
+  shouldFilter,
+  loading = false,
+  loadingText = '加载中…',
 }: CommandProps) {
   const showSelectionIndicator = selectedValue !== undefined || selectedValues !== undefined;
   const selectedSet = useMemo(
     () => (selectedValues ? new Set(selectedValues) : undefined),
     [selectedValues],
   );
+  const filterLocally = shouldFilter ?? onSearchChange === undefined;
   const groups = useMemo(() => {
     const result = new Map<string | undefined, SearchableCommandOption[]>();
     for (const option of options) {
@@ -58,19 +76,51 @@ export const Command = memo(function Command({
   }, [options]);
 
   return (
-    <Primitive label={label} loop data-slot="command" className="min-w-0 text-card-foreground">
+    <Primitive
+      label={label}
+      loop
+      shouldFilter={filterLocally}
+      data-slot="command"
+      className="min-w-0 text-card-foreground"
+    >
       <div className="flex items-center gap-2 border-b border-border px-3 text-muted-foreground">
-        <Search size={14} aria-hidden="true" className="shrink-0" />
+        <span className="flex size-3.5 shrink-0 items-center justify-center">
+          {loading ? <Spinner size="sm" /> : <Search size={14} aria-hidden="true" />}
+        </span>
         <Primitive.Input
           autoFocus={autoFocus}
+          value={searchValue}
+          onValueChange={onSearchChange}
           placeholder={placeholder}
           className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-label text-foreground outline-none placeholder:text-muted-foreground"
         />
       </div>
-      <Primitive.List className="baton-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1">
-        <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
-          {emptyText}
-        </Primitive.Empty>
+      <Primitive.List
+        aria-busy={loading || undefined}
+        className="baton-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1"
+      >
+        {loading && options.length === 0 ? (
+          <Primitive.Loading
+            label={loadingText}
+            className="p-3 text-center text-label text-muted-foreground"
+          >
+            <span className="inline-flex items-center justify-center gap-2">
+              <Spinner size="sm" />
+              <span>{loadingText}</span>
+            </span>
+          </Primitive.Loading>
+        ) : (
+          !loading && (
+            <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
+              {emptyText}
+            </Primitive.Empty>
+          )
+        )}
+        {loading && options.length > 0 && (
+          <span role="status" className="sr-only">
+            {loadingText}
+          </span>
+        )}
         {[...groups].map(([group, items]) => (
           <Primitive.Group
             heading={group}
@@ -102,7 +152,12 @@ export const Command = memo(function Command({
                       <div className="text-caption text-muted-foreground">{item.description}</div>
                     )}
                   </div>
-                  {item.shortcut && <Kbd>{item.shortcut}</Kbd>}
+                  {item.shortcut &&
+                    (typeof item.shortcut === 'string' ? (
+                      item.shortcut.trim() && <Kbd>{item.shortcut}</Kbd>
+                    ) : (
+                      <Kbd keys={item.shortcut} />
+                    ))}
                 </Primitive.Item>
               );
             })}
