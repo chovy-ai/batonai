@@ -20,6 +20,22 @@ function contracts(dir) {
 const rows = [];
 for (const module of ['daemon', 'server']) {
   for (const file of contracts(`${module}/internal`)) {
+    const internalPath = file.slice(`${module}/internal/`.length).split('/');
+    if (module === 'daemon' && ['app', 'infra'].includes(internalPath[0])) {
+      continue;
+    }
+    const layered = module === 'daemon' && ['biz', 'platform'].includes(internalPath[0]);
+    if (layered) {
+      const [layer, group, ...rest] = internalPath;
+      const parts = group === 'common' ? rest : [group, ...rest];
+      if (
+        parts.length !== 2 ||
+        parts[1] !== `${parts[0]}.go` ||
+        (layer === 'platform' && group === 'store' && rest.length !== 1)
+      ) {
+        continue;
+      }
+    }
     const text = readFileSync(file, 'utf8');
     const match = text.match(/\/\/ Package (\w+) ([^.\n]+)[.。]/);
     if (!match) {
@@ -29,7 +45,10 @@ for (const module of ['daemon', 'server']) {
     if (!existsSync(`${dir}/${match[1]}impl`)) {
       continue;
     }
-    rows.push(`| ${module}/${match[1]} | ${file} | ${dir}/${match[1]}impl/ | ${match[2]} |`);
+    const title = layered
+      ? `${module}/${internalPath.slice(0, -1).join('/')}`
+      : `${module}/${match[1]}`;
+    rows.push(`| ${title} | ${file} | ${dir}/${match[1]}impl/ | ${match[2]} |`);
   }
 }
 const { contracts: services, implementations } = serviceInventory(domainFiles());

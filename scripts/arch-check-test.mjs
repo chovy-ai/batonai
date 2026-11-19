@@ -3,7 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { checkGoImport } from './arch/go-imports.mjs';
+import { fileURLToPath } from 'node:url';
+import { checkGoImport, checkGoModules } from './arch/go-imports.mjs';
+import { goLayerFixtures } from './arch/go-layer-fixtures.mjs';
+import { checkGoLayers } from './arch/go-layers.mjs';
 import { checkLintSuppressions } from './arch/lint-suppressions.mjs';
 import { checkTypeScript } from './arch/ts-conventions.mjs';
 import { domainFiles } from './arch/typescript-files.mjs';
@@ -26,6 +29,7 @@ for (const override of config.overrides) {
 }
 writeFileSync(configPath, JSON.stringify(config));
 const biome = resolve('node_modules/.bin/biome');
+const goScanner = fileURLToPath(new URL('./arch/goscan/main.go', import.meta.url));
 
 // Writes one fixture side into a scratch directory. A value that starts with a newline is a
 // multi-line file written without that newline; any other value is a single line.
@@ -43,6 +47,10 @@ function diagnostics(files, rule, side) {
   process.chdir(root);
   const messages = [];
   const record = (rule) => messages.push(rule);
+  if (Object.hasOwn(goLayerFixtures, rule)) {
+    checkGoLayers(Object.keys(files), record, goScanner);
+    return messages;
+  }
   if (rule === 'LINT-01') {
     checkLintSuppressions(record);
     return messages;
@@ -68,7 +76,10 @@ function diagnostics(files, rule, side) {
 
 function run() {
   try {
-    for (const [rule, { badCount = 1, ...sides }] of Object.entries(fixtures)) {
+    for (const [rule, { badCount = 1, ...sides }] of Object.entries({
+      ...fixtures,
+      ...goLayerFixtures,
+    })) {
       for (const side of ['good', 'bad']) {
         assert.ok(sides[side], `${rule} has no ${side} fixture`);
         const rules = diagnostics(sides[side], rule, side);
@@ -87,6 +98,7 @@ function run() {
       const { owner, imported } = goImportFixtures[side];
       assert.equal(checkGoImport(owner, imported), side === 'good', `GO-IMPORT ${side}`);
     }
+    checkDevBuild();
     console.log(
       'Boundary rules accept good fixtures and report the expected rule on bad fixtures.',
     );
@@ -94,6 +106,33 @@ function run() {
     process.chdir(cwd);
     rmSync(scratch, { recursive: true, force: true });
   }
+}
+
+function checkDevBuild() {
+  const root = join(scratch, 'go-dev-build');
+  materialize(root, {
+    'go.work': 'go 1.27.4\nuse ./daemon',
+    'daemon/go.mod': 'module github.com/chovy-ai/batonai/daemon\ngo 1.27.4',
+    'daemon/internal/biz/example/example.go': 'package example',
+    'daemon/internal/biz/example/exampleimpl/dev.go': `
+//go:build dev
+
+package exampleimpl
+
+func run() { go func() {}() }
+`,
+    'daemon/internal/legacy/legacy.go': 'package legacy\nfunc run() { go func() {}() }',
+  });
+  process.chdir(root);
+  const diagnostics = [];
+  checkGoModules((rule, file, line) => diagnostics.push({ rule, file, line }));
+  assert.deepEqual(diagnostics, [
+    {
+      rule: 'GO-LAYER-06',
+      file: 'daemon/internal/biz/example/exampleimpl/dev.go',
+      line: 5,
+    },
+  ]);
 }
 
 // Every rule has a good and a bad side, each mapping a path relative to a scratch repository root

@@ -1,5 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { checkGoLayers } from './go-layers.mjs';
+
+const scanner = fileURLToPath(new URL('./goscan/main.go', import.meta.url));
 
 export function checkGoImport(owner, imported) {
   if (!imported.startsWith('github.com/chovy-ai/batonai/')) {
@@ -27,27 +32,54 @@ export function checkGoImport(owner, imported) {
   );
 }
 export function checkGoModules(reject) {
-  for (const module of ['shared', 'daemon', 'server']) {
-    if (!existsSync(`${module}/internal`) && !existsSync(`${module}/gen`)) {
+  const checkedImports = new Set();
+  const layeredFiles = new Set();
+  for (const module of ['shared', 'daemon', 'server', 'devtools']) {
+    if (!existsSync(`${module}/go.mod`)) {
       continue;
     }
-    const json = execFileSync('go', ['list', '-json', `./${module}/...`], { encoding: 'utf8' });
-    const packages = JSON.parse(`[${json.trim().replace(/}\s*\n{/g, '},{')}]`);
-    for (const pkg of packages) {
-      for (const imported of [
-        ...(pkg.Imports ?? []),
-        ...(pkg.TestImports ?? []),
-        ...(pkg.XTestImports ?? []),
-      ]) {
-        if (!checkGoImport(pkg.ImportPath, imported)) {
-          reject(
-            'GO-IMPORT',
-            pkg.ImportPath,
-            1,
-            `Import the module contract instead of ${imported}.`,
-          );
+    const builds = ['daemon', 'devtools'].includes(module) ? [[], ['-tags', 'dev']] : [[]];
+    for (const tags of builds) {
+      for (const pkg of listPackages(module, tags)) {
+        const names = ['GoFiles', 'CgoFiles', 'TestGoFiles', 'XTestGoFiles'];
+        if (
+          pkg.ImportPath.startsWith('github.com/chovy-ai/batonai/daemon/internal/') &&
+          /\/internal\/(app|biz|platform|infra)(?:\/|$)/.test(pkg.ImportPath)
+        ) {
+          for (const name of names.flatMap((key) => pkg[key] ?? [])) {
+            layeredFiles.add(relative('.', `${pkg.Dir}/${name}`));
+          }
         }
+        checkPackageImports(pkg, checkedImports, reject);
       }
     }
+  }
+  checkGoLayers([...layeredFiles], reject, scanner);
+}
+
+function listPackages(module, tags) {
+  const json = execFileSync('go', ['list', '-json', ...tags, `./${module}/...`], {
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  return json.trim() ? JSON.parse(`[${json.trim().replace(/^}\n(?={)/gm, '},\n')}]`) : [];
+}
+
+function checkPackageImports(pkg, checked, reject) {
+  for (const imported of [
+    ...(pkg.Imports ?? []),
+    ...(pkg.TestImports ?? []),
+    ...(pkg.XTestImports ?? []),
+  ]) {
+    const key = `${pkg.ImportPath} ${imported}`;
+    if (!checked.has(key) && !checkGoImport(pkg.ImportPath, imported)) {
+      reject(
+        'GO-IMPORT',
+        pkg.ImportPath,
+        1,
+        `Import the module contract instead of ${imported}. See docs/architecture.md §7.2.`,
+      );
+    }
+    checked.add(key);
   }
 }
