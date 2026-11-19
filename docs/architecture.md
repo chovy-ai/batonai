@@ -1890,7 +1890,7 @@ type Sink interface {
 }
 
 type Manager interface {
-	Start(ctx context.Context, spec Spec, sink Sink) (id string, err error)
+	Start(ctx context.Context, spec *Spec, sink Sink) (id string, err error)
 	Signal(ctx context.Context, id string, sig Signal) error // 发给整个进程组
 }
 ```

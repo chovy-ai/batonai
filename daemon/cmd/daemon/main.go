@@ -18,6 +18,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
 	"github.com/chovy-ai/batonai/shared/buildinfo"
 	"github.com/chovy-ai/batonai/shared/handshake"
 )
@@ -35,6 +36,9 @@ func newApplication(lifecycle *bootstrap.Application, server httpserver.Server, 
 func main() { os.Exit(run()) }
 
 func run() int {
+	if len(os.Args) == 3 && os.Args[1] == processimpl.SupervisorCommand {
+		return runSupervisor(os.Args[2])
+	}
 	flags, err := config.ParseFlags(os.Args[1:])
 	token := os.Getenv("BATONAI_DAEMON_TOKEN")
 	if err != nil {
@@ -93,6 +97,15 @@ func run() int {
 	code, incomplete := runApplication(app, cleanup, cfg.ExitOnStdinEOF())
 	unfinished = incomplete
 	return code
+}
+
+func runSupervisor(dir string) int {
+	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil)).With("module", "supervisor")
+	if err := processimpl.Supervise(context.Background(), dir, os.Stdin, os.Stdout, logger); err != nil {
+		logger.Error("process supervisor failed", "error", err)
+		return 1
+	}
+	return 0
 }
 
 func runApplication(app *application, cleanup func(), exitOnEOF bool) (code int, unfinished bool) {

@@ -16,6 +16,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
@@ -28,17 +29,18 @@ import (
 func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*application, func(), error) {
 	clock := provideClock()
 	store, cleanup := storeimpl.New(paths, clock, logger)
+	generator := provideIDs()
+	tracer := trace.New()
+	manager := processimpl.New(paths, generator, tracer, logger)
 	hub := streamimpl.New(clock)
 	service := ticketimpl.New(clock)
 	handler := system.New(service)
 	requester := nativeimpl.New(hub, logger)
-	tracer := trace.New()
 	wsHandler := ws.New(cfg, service, hub, requester, logger, tracer)
 	routes := provideRoutes(handler, wsHandler)
-	generator := provideIDs()
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	httpserverimplServer := httpserverimpl.New(cfg, httpHandler)
-	v := provideUnits(store, hub, httpserverimplServer)
+	v := provideUnits(store, manager, hub, httpserverimplServer)
 	bootstrapApplication := bootstrap.New(v, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, logger)
 	return mainApplication, func() {

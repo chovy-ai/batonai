@@ -1,0 +1,292 @@
+// Package processimpl runs the daemon's child-process supervisor and client.
+package processimpl
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/goforj/wire"
+
+	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/proc"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/process"
+	"github.com/chovy-ai/batonai/shared/handshake"
+)
+
+// Location supplies the daemon's runtime directory.
+type Location interface{ Run() string }
+
+type exitSink struct {
+	sink        process.Sink
+	traceParent string
+}
+
+// Manager associates each daemon execution with its own result sink.
+type Manager struct {
+	location    Location
+	ids         idgen.Generator
+	tracer      trace.Tracer
+	logger      *slog.Logger
+	mu          sync.Mutex
+	sequence    uint64
+	pending     map[uint64]chan response
+	sinks       map[string]exitSink
+	input       *os.File
+	output      *os.File
+	decoder     *json.Decoder
+	peer        *os.Process
+	done        chan struct{}
+	stopping    bool
+	consumeOnce sync.Once
+	receiveErr  error
+}
+
+// ProviderSet binds the process-management contract to the daemon's supervisor.
+var ProviderSet = wire.NewSet(New, wire.Bind(new(process.Manager), new(*Manager)))
+
+var (
+	_ process.Manager   = (*Manager)(nil)
+	_ lifecycle.Starter = (*Manager)(nil)
+	_ lifecycle.Runner  = (*Manager)(nil)
+	_ lifecycle.Stopper = (*Manager)(nil)
+)
+
+// New assembles a manager before any resources are allocated.
+func New(location Location, ids idgen.Generator, tracer trace.Tracer, logger *slog.Logger) *Manager {
+	return &Manager{
+		location: location, ids: ids, tracer: tracer, logger: logger.With("module", "process"),
+		pending: make(map[uint64]chan response), sinks: make(map[string]exitSink), done: make(chan struct{}),
+	}
+}
+
+// Starting verifies the supervisor handshake before the daemon accepts work.
+func (m *Manager) Starting(ctx context.Context) error {
+	if err := m.startSupervisor(ctx); err != nil {
+		return &handshake.ProcessError{Reason: handshake.ProcessUnavailable, Err: err}
+	}
+	return nil
+}
+
+// Running dispatches replies and exits until the child supervisor terminates.
+func (m *Manager) Running(ctx context.Context) error {
+	m.consume(ctx)
+	<-m.done
+	return m.receiveErr
+}
+
+// Stopping closes the command pipe and waits for child groups to be terminated.
+func (m *Manager) Stopping(ctx context.Context, _ error) error {
+	m.mu.Lock()
+	m.stopping = true
+	err := m.input.Close()
+	m.mu.Unlock()
+	m.consume(ctx)
+	select {
+	case <-m.done:
+		if err != nil {
+			return fmt.Errorf("close supervisor command pipe: %w", err)
+		}
+		return m.receiveErr
+	case <-ctx.Done():
+		return fmt.Errorf("wait for supervisor cleanup: %w", errors.Join(err, ctx.Err()))
+	}
+}
+
+// Start starts one execution and registers the caller's sink before dispatch.
+func (m *Manager) Start(ctx context.Context, spec *process.Spec, sink process.Sink) (string, error) {
+	if spec == nil || sink == nil {
+		return "", errors.New("process specification and exit sink are required")
+	}
+	id, err := m.ids.New()
+	if err != nil {
+		return "", fmt.Errorf("assign process ID: %w", err)
+	}
+	runID := id.String()
+	m.mu.Lock()
+	m.sinks[runID] = exitSink{sink: sink, traceParent: trace.Parent(ctx)}
+	m.mu.Unlock()
+	if err := m.request(ctx, command{ID: runID, Spec: spec, Parent: trace.Parent(ctx)}); err != nil {
+		m.mu.Lock()
+		delete(m.sinks, runID)
+		m.mu.Unlock()
+		if ctx.Err() != nil {
+			cancelCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second)
+			defer cancel()
+			if signalErr := m.Signal(cancelCtx, runID, syscall.SIGTERM); signalErr != nil {
+				m.logger.WarnContext(ctx, "stop canceled execution failed", "run_id", runID, "error", signalErr)
+			}
+		}
+		return "", err
+	}
+	return runID, nil
+}
+
+// Signal delivers a signal to the execution group.
+func (m *Manager) Signal(ctx context.Context, id string, signal process.Signal) error {
+	return m.request(ctx, command{ID: id, Signal: signal})
+}
+
+func (m *Manager) startSupervisor(ctx context.Context) error {
+	executable, err := os.Executable()
+	if err != nil {
+		return fmt.Errorf("find supervisor executable: %w", err)
+	}
+	if err := m.launch(executable); err != nil {
+		return err
+	}
+	deadline, hasDeadline := ctx.Deadline()
+	if hasDeadline {
+		if err := m.output.SetReadDeadline(deadline); err != nil {
+			return m.failStartup(fmt.Errorf("bound supervisor handshake: %w", err))
+		}
+	}
+	var ready response
+	if err := m.decoder.Decode(&ready); err != nil {
+		return m.failStartup(fmt.Errorf("read supervisor handshake: %w", err))
+	}
+	if !ready.Ready {
+		return m.failStartup(fmt.Errorf("supervisor refused startup: %s", ready.Error))
+	}
+	if err := m.output.SetReadDeadline(time.Time{}); err != nil {
+		return m.failStartup(fmt.Errorf("clear supervisor deadline: %w", err))
+	}
+	return nil
+}
+
+func (m *Manager) launch(executable string) error {
+	readCmd, writeCmd, err := os.Pipe()
+	if err != nil {
+		return fmt.Errorf("open supervisor command pipe: %w", err)
+	}
+	readReply, writeReply, err := os.Pipe()
+	if err != nil {
+		return errors.Join(err, readCmd.Close(), writeCmd.Close())
+	}
+	peer, startErr := proc.Start(executable, []string{SupervisorCommand, m.location.Run()}, proc.ChildEnv(os.Environ(), ""), "",
+		[]*os.File{readCmd, writeReply, os.Stderr})
+	closeErr := errors.Join(readCmd.Close(), writeReply.Close())
+	if startErr != nil {
+		return fmt.Errorf("launch supervisor: %w", errors.Join(startErr, closeErr, writeCmd.Close(), readReply.Close()))
+	}
+	m.peer, m.input, m.output, m.decoder = peer, writeCmd, readReply, json.NewDecoder(readReply)
+	if closeErr != nil {
+		return m.failStartup(fmt.Errorf("close copied supervisor pipes: %w", closeErr))
+	}
+	return nil
+}
+
+func (m *Manager) failStartup(err error) error {
+	shutdown := errors.Join(m.input.Close(), m.output.Close())
+	_, waitErr := m.peer.Wait()
+	return errors.Join(err, shutdown, waitErr)
+}
+
+func (m *Manager) consume(ctx context.Context) {
+	m.consumeOnce.Do(func() {
+		safego.Go(func() {
+			m.receiveErr = m.receive(ctx)
+			close(m.done)
+		}, func(recovered any) {
+			m.receiveErr = safego.Recovered(recovered)
+			close(m.done)
+		})
+	})
+}
+
+func (m *Manager) receive(ctx context.Context) (err error) {
+	defer func() {
+		state, waitErr := m.peer.Wait()
+		if waitErr == nil && !state.Success() {
+			waitErr = fmt.Errorf("supervisor exited with %s", state)
+		}
+		err = errors.Join(err, waitErr, m.output.Close())
+	}()
+	for {
+		var reply response
+		if err := m.decoder.Decode(&reply); err != nil {
+			if errors.Is(err, os.ErrClosed) || ctx.Err() != nil {
+				return nil
+			}
+			return fmt.Errorf("read supervisor response: %w", err)
+		}
+		m.dispatch(ctx, reply)
+	}
+}
+
+func (m *Manager) dispatch(ctx context.Context, reply response) {
+	m.mu.Lock()
+	pending := m.pending[reply.Seq]
+	sink := m.sinks[reply.ID]
+	if reply.Exit != nil {
+		delete(m.sinks, reply.ID)
+	}
+	m.mu.Unlock()
+	if pending != nil {
+		pending <- reply
+	}
+	if reply.Exit != nil && sink.sink != nil {
+		headers := http.Header{"Traceparent": {sink.traceParent}}
+		safego.Go(func() {
+			callbackCtx, span := m.tracer.Start(context.WithoutCancel(ctx), "process exit", headers)
+			defer span.End()
+			if err := sink.sink.OnExit(callbackCtx, reply.ID, *reply.Exit); err != nil {
+				m.logger.WarnContext(callbackCtx, "process exit callback failed", "run_id", reply.ID, "error", err)
+			}
+		}, func(recovered any) {
+			failure := safego.Recovered(recovered)
+			m.logger.ErrorContext(ctx, "process exit callback panicked", "run_id", reply.ID, "error", failure, "stack", string(failure.Stack))
+		})
+	}
+}
+
+func (m *Manager) request(ctx context.Context, value command) error {
+	wait := make(chan response, 1)
+	if err := m.send(ctx, &value, wait); err != nil {
+		return err
+	}
+	defer func() {
+		m.mu.Lock()
+		delete(m.pending, value.Seq)
+		m.mu.Unlock()
+	}()
+	select {
+	case reply := <-wait:
+		if reply.Error != "" {
+			return errors.New(reply.Error)
+		}
+		return nil
+	case <-ctx.Done():
+		return fmt.Errorf("wait for supervisor response: %w", ctx.Err())
+	case <-m.done:
+		return errors.New("process supervisor stopped")
+	}
+}
+
+func (m *Manager) send(ctx context.Context, value *command, wait chan response) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.stopping || m.input == nil {
+		return errors.New("process supervisor unavailable")
+	}
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("submit process command: %w", err)
+	}
+	m.sequence++
+	value.Seq = m.sequence
+	if err := json.NewEncoder(m.input).Encode(value); err != nil {
+		return fmt.Errorf("send supervisor command: %w", err)
+	}
+	m.pending[value.Seq] = wait
+	return nil
+}

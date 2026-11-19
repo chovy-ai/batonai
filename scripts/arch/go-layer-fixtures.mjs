@@ -170,4 +170,11 @@ func values() { t.Now(); uuid.NewV7() }
 `,
     },
   },
+  'GO-EXEC': {
+    good: { 'daemon/internal/infra/proc/proc.go': 'package proc\nimport _ "os/exec"' },
+    bad: {
+      'daemon/internal/biz/example/exampleimpl/service.go':
+        'package exampleimpl\nimport _ "os/exec"',
+    },
+  },
 };

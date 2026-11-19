@@ -90,6 +90,14 @@ function checkLayerImport({ path, alias, line }, file, owner, report) {
   const packagePath = path.startsWith(prefix) ? path.slice(prefix.length) : undefined;
   const target = packagePath && location(packagePath);
   const storeQuery = isStoreQuery(target);
+  if (
+    path === 'os/exec' &&
+    !file.endsWith('_test.go') &&
+    !file.startsWith('daemon/internal/infra/proc/') &&
+    !file.startsWith('daemon/internal/platform/process/')
+  ) {
+    report('GO-EXEC', line, 'Start child executions through platform/process.');
+  }
   if (owner?.layer === 'biz' && !owner.rest.length && (isDTO(path) || isSQL(path) || storeQuery)) {
     report('GO-MODEL-01', line, 'Keep protocol and database types out of the biz contract.');
   }
