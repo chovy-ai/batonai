@@ -10,9 +10,10 @@
 package nativetest
 
 import (
+	context "context"
 	reflect "reflect"
 
-	stream "github.com/chovy-ai/batonai/daemon/internal/platform/stream"
+	native "github.com/chovy-ai/batonai/daemon/internal/platform/native"
 	gomock "go.uber.org/mock/gomock"
 )
 
@@ -41,7 +42,7 @@ func (m *MockRequester) EXPECT() *MockRequesterMockRecorder {
 }
 
 // RecordResult mocks base method.
-func (m *MockRequester) RecordResult(arg0 stream.NativeResult) {
+func (m *MockRequester) RecordResult(arg0 native.Result) {
 	m.ctrl.T.Helper()
 	m.ctrl.Call(m, "RecordResult", arg0)
 }
@@ -53,15 +54,15 @@ func (mr *MockRequesterMockRecorder) RecordResult(arg0 any) *gomock.Call {
 }
 
 // Request mocks base method.
-func (m *MockRequester) Request(arg0 stream.NativeRequest) error {
+func (m *MockRequester) Request(arg0 context.Context, arg1 native.Request) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Request", arg0)
+	ret := m.ctrl.Call(m, "Request", arg0, arg1)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Request indicates an expected call of Request.
-func (mr *MockRequesterMockRecorder) Request(arg0 any) *gomock.Call {
+func (mr *MockRequesterMockRecorder) Request(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Request", reflect.TypeOf((*MockRequester)(nil).Request), arg0)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Request", reflect.TypeOf((*MockRequester)(nil).Request), arg0, arg1)
 }

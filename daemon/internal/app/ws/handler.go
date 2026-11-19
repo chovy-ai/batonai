@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
 	"sync"
@@ -37,16 +38,17 @@ type Handler struct {
 	tickets ticket.Service
 	hub     stream.Hub
 	native  native.Requester
+	logger  *slog.Logger
 	mu      sync.Mutex
 	closing bool
 	active  sync.WaitGroup
 }
 
-var _ stream.Handler = (*Handler)(nil)
+var _ http.Handler = (*Handler)(nil)
 
 // New constructs the adapter without opening a socket.
-func New(cfg config.Values, tickets ticket.Service, hub stream.Hub, native native.Requester) *Handler {
-	return &Handler{origins: cfg.AllowedOrigins(), auth: auth.New(cfg.Token()), tickets: tickets, hub: hub, native: native}
+func New(cfg config.Values, tickets ticket.Service, hub stream.Hub, native native.Requester, logger *slog.Logger) *Handler {
+	return &Handler{origins: cfg.AllowedOrigins(), auth: auth.New(cfg.Token()), tickets: tickets, hub: hub, native: native, logger: logger}
 }
 
 // ServeHTTP upgrades and serves an authorized local stream until disconnect.
@@ -115,7 +117,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		writeFrames(conn, kind, c)
+		h.writeFrames(conn, kind, c)
 		_ = conn.Close()
 	}()
 	h.readFrames(conn, kind, audience, c)
@@ -186,7 +188,7 @@ func (h *Handler) handleClientFrame(frame *daemonv1.ClientFrame, audience stream
 	case *daemonv1.ClientFrame_NativeResult:
 		if audience == stream.Main && message.NativeResult.GetRequestId() != "" {
 			result := message.NativeResult
-			h.native.RecordResult(stream.NativeResult{ID: result.GetRequestId(), Success: result.GetSuccess(), Error: result.GetError()})
+			h.native.RecordResult(native.Result{ID: result.GetRequestId(), Success: result.GetSuccess(), Error: result.GetError()})
 		} else {
 			c.ReportError("invalid native result")
 		}
@@ -195,38 +197,51 @@ func (h *Handler) handleClientFrame(frame *daemonv1.ClientFrame, audience stream
 	}
 }
 
-func writeFrames(conn *websocket.Conn, format int, c stream.Client) {
+func (h *Handler) writeFrames(conn *websocket.Conn, format int, c stream.Client) {
 	if err := writeHeartbeat(conn, format); err != nil {
 		return
 	}
 	ticker := time.NewTicker(heartbeatPeriod)
 	defer ticker.Stop()
-	closeSocket := func() {
-		_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(c.CloseCode(), ""), time.Now().Add(writeTimeout))
-	}
 	for {
 		select {
 		case <-c.Done():
-			closeSocket()
+			writeClose(conn, c)
 			return
 		case <-ticker.C:
 			if err := writeHeartbeat(conn, format); err != nil {
 				return
 			}
 		case delivery := <-c.Deliveries():
-			for _, frame := range delivery {
-				select {
-				case <-c.Done():
-					closeSocket()
-					return
-				default:
-				}
-				if err := writeFrame(conn, format, serverFrame(frame)); err != nil {
-					return
-				}
+			if !h.writeDelivery(conn, format, c, delivery) {
+				return
 			}
 		}
 	}
+}
+
+func (h *Handler) writeDelivery(conn *websocket.Conn, format int, c stream.Client, delivery stream.Delivery) bool {
+	for _, frame := range delivery {
+		select {
+		case <-c.Done():
+			writeClose(conn, c)
+			return false
+		default:
+		}
+		message, err := serverFrame(frame)
+		if err != nil {
+			h.logger.Error("translate stream frame failed", "seq", frame.Seq, "error", err)
+			continue
+		}
+		if err := writeFrame(conn, format, message); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
+func writeClose(conn *websocket.Conn, c stream.Client) {
+	_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(c.CloseCode(), ""), time.Now().Add(writeTimeout))
 }
 
 func writeHeartbeat(conn *websocket.Conn, format int) error {
@@ -256,22 +271,30 @@ func writeFrame(conn *websocket.Conn, format int, frame *daemonv1.ServerFrame) e
 	return nil
 }
 
-func serverFrame(in stream.Frame) *daemonv1.ServerFrame {
+func serverFrame(in stream.Frame) (*daemonv1.ServerFrame, error) {
 	out := &daemonv1.ServerFrame{Seq: in.Seq}
 	switch {
 	case in.Event != nil:
-		out.Kind = &daemonv1.ServerFrame_Event{Event: &daemonv1.Event{Topic: in.Event.Topic}}
-	case in.Native != nil:
-		out.Kind = &daemonv1.ServerFrame_NativeRequest{NativeRequest: nativeRequest(in.Native)}
+		payload, ok := in.Payload.([]byte)
+		if in.Payload != nil && !ok {
+			return nil, fmt.Errorf("unsupported topic payload %T", in.Payload)
+		}
+		out.Kind = &daemonv1.ServerFrame_Event{Event: &daemonv1.Event{Topic: in.Event.Topic, Payload: payload}}
+	case in.Payload != nil:
+		request, ok := in.Payload.(native.Request)
+		if !ok {
+			return nil, fmt.Errorf("unsupported audience payload %T", in.Payload)
+		}
+		out.Kind = &daemonv1.ServerFrame_NativeRequest{NativeRequest: nativeRequest(&request)}
 	case in.Resync:
 		out.Kind = &daemonv1.ServerFrame_ResyncRequired{ResyncRequired: &daemonv1.ResyncRequired{}}
 	default:
 		out.Kind = &daemonv1.ServerFrame_Error{Error: &daemonv1.StreamError{Message: in.Error}}
 	}
-	return out
+	return out, nil
 }
 
-func nativeRequest(in *stream.NativeRequest) *daemonv1.NativeRequest {
+func nativeRequest(in *native.Request) *daemonv1.NativeRequest {
 	out := &daemonv1.NativeRequest{RequestId: in.ID}
 	switch {
 	case in.Notification != nil:

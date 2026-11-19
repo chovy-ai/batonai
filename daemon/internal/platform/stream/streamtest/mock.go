@@ -68,31 +68,31 @@ func (mr *MockHubMockRecorder) Connect(arg0 any) *gomock.Call {
 }
 
 // Publish mocks base method.
-func (m *MockHub) Publish(arg0 stream.Event) error {
+func (m *MockHub) Publish(topic string, payload any) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Publish", arg0)
+	ret := m.ctrl.Call(m, "Publish", topic, payload)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Publish indicates an expected call of Publish.
-func (mr *MockHubMockRecorder) Publish(arg0 any) *gomock.Call {
+func (mr *MockHubMockRecorder) Publish(topic, payload any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Publish", reflect.TypeOf((*MockHub)(nil).Publish), arg0)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Publish", reflect.TypeOf((*MockHub)(nil).Publish), topic, payload)
 }
 
-// PublishNative mocks base method.
-func (m *MockHub) PublishNative(arg0 stream.NativeRequest) error {
+// PublishTo mocks base method.
+func (m *MockHub) PublishTo(audience stream.Audience, payload any) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "PublishNative", arg0)
+	ret := m.ctrl.Call(m, "PublishTo", audience, payload)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// PublishNative indicates an expected call of PublishNative.
-func (mr *MockHubMockRecorder) PublishNative(arg0 any) *gomock.Call {
+// PublishTo indicates an expected call of PublishTo.
+func (mr *MockHubMockRecorder) PublishTo(audience, payload any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PublishNative", reflect.TypeOf((*MockHub)(nil).PublishNative), arg0)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "PublishTo", reflect.TypeOf((*MockHub)(nil).PublishTo), audience, payload)
 }
 
 // MockClient is a mock of Client interface.

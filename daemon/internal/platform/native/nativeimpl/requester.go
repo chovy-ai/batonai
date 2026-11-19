@@ -2,6 +2,7 @@
 package nativeimpl
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 
@@ -28,7 +29,7 @@ func New(hub stream.Hub, logger *slog.Logger) *Requester {
 var ProviderSet = wire.NewSet(New, wire.Bind(new(native.Requester), new(*Requester)))
 
 // Request validates and queues one operation for the main process.
-func (r *Requester) Request(in stream.NativeRequest) error {
+func (r *Requester) Request(_ context.Context, in native.Request) error {
 	count := 0
 	for _, present := range []bool{in.Notification != nil, in.Badge != nil, in.Tray != nil} {
 		if present {
@@ -38,14 +39,26 @@ func (r *Requester) Request(in stream.NativeRequest) error {
 	if in.ID == "" || count != 1 {
 		return native.ErrInvalidRequest
 	}
-	if err := r.hub.PublishNative(in); err != nil {
+	// The hub retains published values for replay. Copy the selected operation.
+	switch {
+	case in.Notification != nil:
+		notification := *in.Notification
+		in.Notification = &notification
+	case in.Badge != nil:
+		badge := *in.Badge
+		in.Badge = &badge
+	case in.Tray != nil:
+		tray := *in.Tray
+		in.Tray = &tray
+	}
+	if err := r.hub.PublishTo(stream.Main, in); err != nil {
 		return fmt.Errorf("publish native request: %w", err)
 	}
 	return nil
 }
 
 // RecordResult writes the asynchronous action outcome to the daemon log.
-func (r *Requester) RecordResult(result stream.NativeResult) {
+func (r *Requester) RecordResult(result native.Result) {
 	if result.Success {
 		r.logger.Debug("native request completed", "request_id", result.ID)
 	} else {

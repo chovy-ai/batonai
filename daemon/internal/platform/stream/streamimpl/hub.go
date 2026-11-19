@@ -55,6 +55,9 @@ var ProviderSet = wire.NewSet(New, wire.Bind(new(stream.Hub), new(*Hub)))
 
 // Connect registers a client and replaces any previous dedicated main connection.
 func (h *Hub) Connect(audience stream.Audience) (stream.Client, error) {
+	if audience > stream.Main {
+		return nil, stream.ErrAudience
+	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.closed {
@@ -75,26 +78,16 @@ func (h *Hub) Connect(audience stream.Audience) (stream.Client, error) {
 }
 
 // Publish advances renderer history and queues a topic event.
-func (h *Hub) Publish(event stream.Event) error {
-	return h.publish(stream.Renderer, stream.Frame{Event: &event})
+func (h *Hub) Publish(topic string, payload any) error {
+	return h.publish(stream.Renderer, stream.Frame{Event: &stream.Event{Topic: topic}, Payload: payload})
 }
 
-// PublishNative advances dedicated main-process history and queues an operation.
-func (h *Hub) PublishNative(request stream.NativeRequest) error {
-	// Keep history independent of the caller's operation values.
-	if request.Notification != nil {
-		body := *request.Notification
-		request.Notification = &body
+// PublishTo advances audience history and queues a payload without inspecting it.
+func (h *Hub) PublishTo(audience stream.Audience, payload any) error {
+	if audience > stream.Main {
+		return stream.ErrAudience
 	}
-	if request.Badge != nil {
-		badge := *request.Badge
-		request.Badge = &badge
-	}
-	if request.Tray != nil {
-		tray := *request.Tray
-		request.Tray = &tray
-	}
-	return h.publish(stream.Main, stream.Frame{Native: &request})
+	return h.publish(audience, stream.Frame{Payload: payload})
 }
 
 // Close prevents new work and requests graceful disconnection of each client.

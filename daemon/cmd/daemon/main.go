@@ -18,17 +18,20 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/tlscert"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 	"github.com/chovy-ai/batonai/shared/buildinfo"
 )
+
+type streamShutdown interface {
+	Shutdown(context.Context) error
+}
 
 type application struct {
 	server  *http.Server
 	logger  *slog.Logger
-	streams stream.Handler
+	streams streamShutdown
 }
 
-func newApplication(server *http.Server, logger *slog.Logger, streams stream.Handler) *application {
+func newApplication(server *http.Server, logger *slog.Logger, streams streamShutdown) *application {
 	return &application{server: server, logger: logger, streams: streams}
 }
 func main() { os.Exit(run()) }

@@ -11,12 +11,11 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/auth"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 	"github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1/daemonv1connect"
 )
 
 // New assembles the HTTP transport; listening belongs to main.
-func New(cfg config.Values, handler daemonv1connect.DaemonServiceHandler, socket stream.Handler) *http.Server {
+func New(cfg config.Values, handler daemonv1connect.DaemonServiceHandler, socket http.Handler) *http.Server {
 	mux := http.NewServeMux()
 	path, rpcHandler := daemonv1connect.NewDaemonServiceHandler(handler)
 	mux.Handle(path, rpcHandler)

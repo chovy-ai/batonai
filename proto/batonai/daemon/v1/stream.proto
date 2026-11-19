@@ -29,7 +29,10 @@ message Subscribe { repeated string topics = 1; }
 message Unsubscribe { repeated string topics = 1; }
 message Resume { uint64 after_seq = 1; }
 message Ack { uint64 seq = 1; }
-message Event { string topic = 1; }
+message Event {
+  string topic = 1;
+  optional bytes payload = 2;
+}
 message Heartbeat {}
 message ResyncRequired {}
 message StreamError { string message = 1; }

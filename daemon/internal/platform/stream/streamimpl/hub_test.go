@@ -39,16 +39,16 @@ func TestReplayFilteringResyncAndAudience(t *testing.T) {
 	main.Resume(0)
 	publish := func(topic string) {
 		t.Helper()
-		if err := hub.Publish(stream.Event{Topic: topic}); err != nil {
+		if err := hub.Publish(topic, nil); err != nil {
 			t.Fatal(err)
 		}
 	}
 	publish("ignored")
 	publish("task")
-	if err := hub.PublishNative(stream.NativeRequest{ID: "badge", Badge: &stream.Badge{Count: 1}}); err != nil {
+	if err := hub.PublishTo(stream.Main, "badge"); err != nil {
 		t.Fatal(err)
 	}
-	if got := delivery(t, main); len(got) != 1 || got[0].Native == nil || got[0].Native.ID != "badge" {
+	if got := delivery(t, main); len(got) != 1 || got[0].Payload != "badge" {
 		t.Fatalf("native request missing: %+v", got)
 	}
 	if got := delivery(t, renderer); len(got) != 1 || got[0].Event == nil || got[0].Seq != 2 {
@@ -91,7 +91,7 @@ func TestSlowConsumerIsDisconnected(t *testing.T) {
 	renderer.Subscribe([]string{"task"})
 	renderer.Resume(0)
 	for range maxQueue + 1 {
-		if err := hub.Publish(stream.Event{Topic: "task"}); err != nil {
+		if err := hub.Publish("task", nil); err != nil {
 			t.Fatal(err)
 		}
 	}

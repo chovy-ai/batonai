@@ -1,11 +1,7 @@
 // Package stream defines subscriptions, transient replay, and delivery of local daemon events.
 package stream
 
-import (
-	"context"
-	"errors"
-	"net/http"
-)
+import "errors"
 
 // Audience separates browser event delivery from main-process native actions.
 type Audience uint8
@@ -22,44 +18,19 @@ const BackpressureCode = 4008
 // ErrClosed reports operations attempted after daemon shutdown.
 var ErrClosed = errors.New("stream hub is closed")
 
+// ErrAudience reports an unknown audience passed to the hub.
+var ErrAudience = errors.New("unknown stream audience")
+
 // Event is a signal that a topic has changed. Business payloads belong to their domain.
 type Event struct{ Topic string }
 
-// Notification requests a system notification with an optional internal destination.
-type Notification struct {
-	Title, Body, Destination string
-}
-
-// Badge sets the Dock badge to Count. Zero clears it.
-type Badge struct{ Count uint32 }
-
-// Tray sets the visibility and tooltip of the app tray icon.
-type Tray struct {
-	Visible bool
-	Tooltip string
-}
-
-// NativeRequest carries exactly one operation and a caller-provided request ID.
-type NativeRequest struct {
-	ID           string
-	Notification *Notification
-	Badge        *Badge
-	Tray         *Tray
-}
-
-// NativeResult is the main process outcome for a native request.
-type NativeResult struct {
-	ID, Error string
-	Success   bool
-}
-
 // Frame contains one delivery or a resync instruction. Control errors are not replayed.
 type Frame struct {
-	Seq    uint64
-	Event  *Event
-	Native *NativeRequest
-	Resync bool
-	Error  string
+	Seq     uint64
+	Event   *Event
+	Payload any
+	Resync  bool
+	Error   string
 }
 
 // Delivery is one live frame or an ordered snapshot of replay history.
@@ -86,14 +57,10 @@ type Client interface {
 //go:generate go tool mockgen -destination=streamtest/mock.go -package=streamtest github.com/chovy-ai/batonai/daemon/internal/platform/stream Hub,Client
 type Hub interface {
 	Connect(Audience) (Client, error)
-	Publish(Event) error
-	PublishNative(NativeRequest) error
+	// Publish delivers a topic event to subscribers. A nil payload signals a change only.
+	Publish(topic string, payload any) error
+	// PublishTo delivers an opaque payload to the specified audience.
+	// A published payload must remain immutable while the hub retains it.
+	PublishTo(audience Audience, payload any) error
 	Close()
-}
-
-// Handler is the WebSocket upgrade and frame adapter, mounted by the HTTP composition.
-type Handler interface {
-	http.Handler
-	// Shutdown closes existing sockets and waits for their handlers to exit or the context to expire.
-	Shutdown(context.Context) error
 }

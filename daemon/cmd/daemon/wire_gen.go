@@ -26,7 +26,7 @@ func initApp(cfg config.Values) (*application, func(), error) {
 	hub := streamimpl.New()
 	logger := logging.New(cfg)
 	requester := nativeimpl.New(hub, logger)
-	wsHandler := ws.New(cfg, service, hub, requester)
+	wsHandler := ws.New(cfg, service, hub, requester, logger)
 	httpServer := server.New(cfg, handler, wsHandler)
 	mainApplication := newApplication(httpServer, logger, wsHandler)
 	return mainApplication, func() {
