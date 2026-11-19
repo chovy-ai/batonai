@@ -378,6 +378,8 @@
 
 每个组合接入共享 UI 时，用真实组件添加可独立查看的 Storybook 场景。页头覆盖有筛选、无筛选和窄屏。空状态分别展示首次为空和筛选无结果，并演示创建入口和清除筛选后的结果。将示例链接到本节。组件可用性以公开入口为准。[公共组件入口](packages/ui/src/components.ts)
 
+[列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx)
+
 ## Storybook
 
 Storybook 的工作台布局、示例呈现顺序和改版顺序见 [Storybook 规范](packages/ui/stories/README.md)。组件示例的颜色、圆角、反馈和验收仍以本文为准。

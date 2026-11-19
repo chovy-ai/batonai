@@ -10,7 +10,7 @@ export function CatalogPage({
   children: ReactNode;
 }) {
   return (
-    <main className="catalog-page">
+    <main className="catalog-page @container">
       <header className="catalog-header">
         <h1>{title}</h1>
         <p>{description}</p>

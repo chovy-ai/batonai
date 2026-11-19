@@ -1,14 +1,19 @@
 import { Button } from '@batonai/ui/components';
 import {
   BookOpen,
+  CalendarDays,
   ChevronDown,
   LayoutGrid,
+  ListChecks,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRightOpen,
   RectangleHorizontal,
   Shapes,
   SwatchBook,
+  Table2,
+  TriangleAlert,
   Type,
 } from '@batonai/ui/icons';
 import { type ReactNode, useEffect, useId, useState } from 'react';
@@ -31,7 +36,19 @@ const sections = [
   {
     label: '组件预览',
     icon: LayoutGrid,
-    items: [{ id: 'components-button--workbench', label: '按钮', icon: RectangleHorizontal }],
+    items: [
+      { id: 'components-button--workbench', label: '按钮', icon: RectangleHorizontal },
+      { id: 'components-forms--workbench', label: '表单控件', icon: ListChecks },
+      { id: 'components-overlays--workbench', label: '浮层与菜单', icon: LayoutGrid },
+      { id: 'components-feedback--workbench', label: '状态与反馈', icon: TriangleAlert },
+      { id: 'components-lists-and-search--workbench', label: '列表与搜索', icon: Table2 },
+      { id: 'components-desktop-layout--workbench', label: '桌面布局', icon: PanelRightOpen },
+      {
+        id: 'components-dates-and-details--workbench',
+        label: '日期与运行详情',
+        icon: CalendarDays,
+      },
+    ],
   },
 ];
 

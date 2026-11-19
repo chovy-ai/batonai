@@ -38,7 +38,21 @@ const preview: Preview = {
     backgrounds: { disable: true },
     options: {
       storySort: {
-        order: ['Components', ['Button', 'Primitives'], 'Foundations', ['Theme', 'Icons']],
+        order: [
+          'Components',
+          [
+            'Button',
+            'Primitives',
+            'Forms',
+            'Overlays',
+            'Feedback',
+            'Lists and Search',
+            'Desktop Layout',
+            'Dates and Details',
+          ],
+          'Foundations',
+          ['Theme', 'Icons'],
+        ],
       },
     },
   },

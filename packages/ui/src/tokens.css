@@ -74,6 +74,9 @@
   --baton-focus-ring: var(--baton-accent);
   --baton-success-fill: #eaf3ed;
   --baton-success-text: #28613e;
+  --baton-warning-fill: #fff4d9;
+  --baton-warning-text: #794b07;
+  --baton-surface-scrim: rgb(24 24 27 / 44%);
   --baton-danger: #e7000b;
   --baton-danger-text: #a92c38;
   --baton-danger-on-solid: #fff;
@@ -99,6 +102,9 @@
   --baton-border-subtle: #363638;
   --baton-success-fill: #22352a;
   --baton-success-text: #9bd7ae;
+  --baton-warning-fill: #3d3020;
+  --baton-warning-text: #ffd58a;
+  --baton-surface-scrim: rgb(0 0 0 / 62%);
   --baton-danger: #ff9ca4;
   --baton-danger-text: var(--baton-danger);
   --baton-danger-on-solid: #2b1015;

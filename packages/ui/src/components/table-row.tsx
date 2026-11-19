@@ -1,0 +1,17 @@
+import { type ComponentProps, memo } from 'react';
+import type { WithoutStyleOverrides } from '../lib/component-props';
+
+interface TableRowProps extends WithoutStyleOverrides<ComponentProps<'tr'>> {
+  selected?: boolean;
+}
+
+export const TableRow = memo(function TableRow({ selected, ...props }: TableRowProps) {
+  return (
+    <tr
+      {...props}
+      data-slot="table-row"
+      data-selected={selected || undefined}
+      className="h-(--baton-row-height) border-b border-border hover:bg-muted data-selected:bg-brand-muted data-selected:hover:bg-brand-muted-hover"
+    />
+  );
+});
