@@ -1,5 +1,5 @@
-import { LoaderCircle } from 'lucide-react';
 import { type ComponentProps, memo } from 'react';
+import { LoaderCircle } from '../icons';
 import type { WithoutStyleOverrides } from '../lib/component-props';
 
 const sizes = { sm: 12, default: 16, lg: 20 } as const;
