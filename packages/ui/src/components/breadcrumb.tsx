@@ -37,6 +37,7 @@ export const Breadcrumb = memo(function Breadcrumb({
           >
             <a
               href={item.href}
+              title={item.label}
               onClick={item.onClick}
               className="min-w-0 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
             >
@@ -47,6 +48,7 @@ export const Breadcrumb = memo(function Breadcrumb({
         ))}
         <li
           aria-current="page"
+          title={current}
           className={cn('min-w-0 truncate font-medium text-foreground', singleLine && 'flex-1')}
         >
           {current}

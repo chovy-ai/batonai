@@ -1,29 +1,26 @@
-import { DropdownMenu as Primitive } from 'radix-ui';
 import { memo, type ReactNode } from 'react';
-import { Check, ChevronDown } from '../icons';
+import { usePersistCallback } from '../hooks/use-persist-callback';
+import { PanelLeftOpen } from '../icons';
 import { cn } from '../lib/cn';
+import { useAppShellContext } from './app-shell-context';
 import { Breadcrumb, type BreadcrumbItem } from './breadcrumb';
-import { floatingMenuStyle, menuItemStyle } from './overlay-styles';
+import { Button } from './button';
+import {
+  type PageHeaderScope,
+  type PageHeaderScopeOption,
+  PageHeaderScopeSwitcher,
+} from './page-header-scope';
+import { Tooltip } from './tooltip';
 
-export interface PageHeaderScopeOption {
-  value: string;
-  label: string;
-  icon?: ReactNode;
-  disabled?: boolean;
-}
-
-export interface PageHeaderScope {
-  value: string;
-  options: readonly PageHeaderScopeOption[];
-  onValueChange: (value: string) => void;
-  /** Accessible name for the scope switcher trigger. Defaults to '切换范围'. */
-  label?: string;
-}
+export type { PageHeaderScope, PageHeaderScopeOption };
 
 interface PageHeaderBaseProps {
+  leading?: ReactNode;
   actions?: ReactNode;
   /** Optional toolbar rendered below the main header row using matching padding and height tokens. */
   toolbar?: ReactNode;
+  /** Automatically display the sidebar toggle button when inside AppShell with sidebar hidden. Default true. */
+  showSidebarTrigger?: boolean;
 }
 
 interface ListPageHeaderProps extends PageHeaderBaseProps {
@@ -52,83 +49,48 @@ interface DetailPageHeaderProps extends PageHeaderBaseProps {
 
 export type PageHeaderProps = ListPageHeaderProps | DetailPageHeaderProps;
 
-const ScopeSwitcher = memo(function ScopeSwitcher({
-  title,
-  icon,
-  scope,
-}: {
-  title: string;
-  icon?: ReactNode;
-  scope: PageHeaderScope;
-}) {
-  const triggerLabel = scope.label ? `${scope.label}：${title}` : `切换范围：${title}`;
-
-  return (
-    <h1 className="flex min-w-0">
-      <Primitive.Root>
-        <Primitive.Trigger asChild>
-          <button
-            type="button"
-            aria-label={triggerLabel}
-            data-slot="page-header-scope"
-            className="-ml-1.5 inline-flex h-(--baton-control-height-sm) max-w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-section font-medium text-foreground motion-safe:transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-muted"
-          >
-            {icon && (
-              <span aria-hidden="true" className="shrink-0 [&>svg]:size-4">
-                {icon}
-              </span>
-            )}
-            <span className="truncate">{title}</span>
-            <ChevronDown size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-          </button>
-        </Primitive.Trigger>
-        <Primitive.Portal>
-          <Primitive.Content
-            align="start"
-            sideOffset={6}
-            collisionPadding={8}
-            data-slot="page-header-scope-menu"
-            className={cn(
-              floatingMenuStyle,
-              'baton-scrollbar max-h-(--radix-dropdown-menu-content-available-height) min-w-44 overflow-y-auto overscroll-contain',
-            )}
-          >
-            <Primitive.RadioGroup value={scope.value} onValueChange={scope.onValueChange}>
-              {scope.options.map((option) => (
-                <Primitive.RadioItem
-                  key={option.value}
-                  value={option.value}
-                  disabled={option.disabled}
-                  className={cn(
-                    menuItemStyle,
-                    'data-[state=checked]:bg-selection data-[state=checked]:font-medium data-[state=checked]:data-highlighted:bg-selection-hover',
-                  )}
-                >
-                  {option.icon && (
-                    <span aria-hidden="true" className="shrink-0 [&>svg]:size-3.5">
-                      {option.icon}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                  <Primitive.ItemIndicator className="ml-auto shrink-0">
-                    <Check size={14} aria-hidden="true" />
-                  </Primitive.ItemIndicator>
-                </Primitive.RadioItem>
-              ))}
-            </Primitive.RadioGroup>
-          </Primitive.Content>
-        </Primitive.Portal>
-      </Primitive.Root>
-    </h1>
-  );
-});
-
 export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
-  const { actions, toolbar } = props;
+  const { actions, toolbar, leading, showSidebarTrigger = true } = props;
+  const shell = useAppShellContext();
+  const showTrigger = Boolean(shell && !shell.sidebarVisible && showSidebarTrigger);
+  const isMacDrag = shell?.titleBarInset === 'mac';
+  const needsInset = Boolean(shell?.needsTrafficLightInset);
+  const triggerLabel = shell?.isCompact ? '打开导航' : '展开侧栏';
+  const toggleSidebar = usePersistCallback(() => {
+    shell?.toggleSidebar();
+  });
 
   return (
-    <div data-slot="page-header" data-variant={props.variant ?? 'list'} className="@container">
-      <header className="flex h-(--baton-page-header-height) items-center gap-3 border-b border-border bg-card px-(--baton-page-padding-x)">
+    <div
+      data-slot="page-header"
+      data-variant={props.variant ?? 'list'}
+      className="@container shrink-0"
+    >
+      <header
+        className={cn(
+          'flex h-(--baton-page-header-height) items-center gap-3 border-b border-border bg-card px-(--baton-page-padding-x)',
+          isMacDrag && 'baton-drag-region',
+          needsInset && 'pl-(--baton-mac-traffic-light-width)',
+        )}
+      >
+        {(showTrigger || leading) && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {showTrigger && (
+              <Tooltip content={triggerLabel}>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={triggerLabel}
+                  aria-expanded={shell?.sidebarOpen}
+                  onClick={toggleSidebar}
+                >
+                  <PanelLeftOpen aria-hidden="true" />
+                </Button>
+              </Tooltip>
+            )}
+            {leading}
+          </div>
+        )}
         {props.variant === 'detail' ? (
           <div className="min-w-0 flex-1">
             <Breadcrumb
@@ -142,7 +104,11 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
           <>
             <div className="flex min-w-0 shrink-1 items-center gap-2">
               {props.scope ? (
-                <ScopeSwitcher title={props.title} icon={props.icon} scope={props.scope} />
+                <PageHeaderScopeSwitcher
+                  title={props.title}
+                  icon={props.icon}
+                  scope={props.scope}
+                />
               ) : (
                 <>
                   {props.icon && (
@@ -154,7 +120,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
                 </>
               )}
             </div>
-            {props.filters && (
+            {props.filters && !shell?.isCompact && (
               <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 @min-[36rem]:flex">
                 {props.filters}
               </div>

@@ -1,0 +1,173 @@
+import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
+import { useContainerWidth } from '../hooks/use-container-width';
+import { usePersistCallback } from '../hooks/use-persist-callback';
+import { cn } from '../lib/cn';
+import { useAppShellContext } from './app-shell-context';
+import { DetailInspectorOverlay } from './detail-inspector-overlay';
+import {
+  clampInspectorWidth,
+  defaultInspectorPanelWidth,
+  InspectorResizeHandle,
+} from './inspector-resize-handle';
+import { Sheet } from './sheet';
+
+const wideBreakpoint = 1200;
+const compactBreakpoint = 768;
+
+type DetailMode = 'wide' | 'medium' | 'compact';
+
+function getDetailMode(width: number): DetailMode {
+  if (width >= wideBreakpoint) {
+    return 'wide';
+  }
+  if (width >= compactBreakpoint) {
+    return 'medium';
+  }
+  return 'compact';
+}
+
+export interface DetailLayoutProps {
+  children: ReactNode;
+  inspector?: ReactNode;
+  inspectorTitle?: string;
+  inspectorOpen?: boolean;
+  defaultInspectorOpen?: boolean;
+  onInspectorOpenChange?: (open: boolean) => void;
+  inspectorWidth?: number;
+  defaultInspectorWidth?: number;
+  onInspectorWidthChange?: (width: number) => void;
+  /** Optional header slot rendered above the split body (e.g. PageHeader + Banner). */
+  header?: ReactNode;
+  /** Fallback width before ResizeObserver runs (useful for SSR/tests). Default 1280. */
+  initialWidth?: number;
+}
+
+export const DetailLayout = memo(function DetailLayout({
+  children,
+  inspector,
+  inspectorTitle = '属性',
+  inspectorOpen: controlledOpen,
+  defaultInspectorOpen = true,
+  onInspectorOpenChange,
+  inspectorWidth: controlledWidth,
+  defaultInspectorWidth = defaultInspectorPanelWidth,
+  onInspectorWidthChange,
+  header,
+  initialWidth = 1280,
+}: DetailLayoutProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const shell = useAppShellContext();
+  const measuredWidth = useContainerWidth(rootRef, initialWidth);
+  const mode = getDetailMode(shell ? shell.shellWidth : measuredWidth);
+
+  const [wideOpen, setWideOpen] = useState(defaultInspectorOpen);
+  const [transientOpen, setTransientOpen] = useState(false);
+  const [uncontrolledWidth, setUncontrolledWidth] = useState(() =>
+    clampInspectorWidth(defaultInspectorWidth),
+  );
+  const previousMode = useRef<DetailMode>(mode);
+
+  const open = controlledOpen ?? (mode === 'wide' ? wideOpen : transientOpen);
+  const panelWidth = clampInspectorWidth(controlledWidth ?? uncontrolledWidth);
+
+  const setOpen = usePersistCallback((next: boolean) => {
+    if (controlledOpen === undefined) {
+      if (mode === 'wide') {
+        setWideOpen(next);
+      } else {
+        setTransientOpen(next);
+      }
+    }
+    onInspectorOpenChange?.(next);
+  });
+
+  const setPanelWidth = usePersistCallback((next: number) => {
+    const clamped = clampInspectorWidth(next);
+    if (controlledWidth === undefined) {
+      setUncontrolledWidth(clamped);
+    }
+    onInspectorWidthChange?.(clamped);
+  });
+
+  const closeInspector = usePersistCallback(() => {
+    setOpen(false);
+  });
+
+  useEffect(() => {
+    const prev = previousMode.current;
+    previousMode.current = mode;
+    if (prev !== mode && mode !== 'wide') {
+      setTransientOpen(false);
+    }
+  }, [mode]);
+
+  const hasInspector = Boolean(inspector);
+
+  return (
+    <div
+      ref={rootRef}
+      data-slot="detail-layout"
+      data-mode={mode}
+      className="flex min-h-0 flex-1 flex-col overflow-hidden bg-card text-card-foreground"
+    >
+      {header}
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        <div
+          data-slot="detail-body"
+          className="baton-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain"
+        >
+          <div className="mx-auto w-full max-w-(--baton-reading-width) px-(--baton-page-padding-x) py-6">
+            {children}
+          </div>
+        </div>
+
+        {hasInspector && mode === 'wide' && (
+          <>
+            {open && (
+              <InspectorResizeHandle
+                width={panelWidth}
+                label={`调整${inspectorTitle}面板宽度`}
+                onWidthChange={setPanelWidth}
+              />
+            )}
+            <aside
+              data-slot="detail-inspector"
+              data-collapsed={!open || undefined}
+              aria-label={inspectorTitle}
+              aria-hidden={!open || undefined}
+              inert={!open}
+              style={{ width: open ? panelWidth : 0 }}
+              className={cn(
+                'flex h-full shrink-0 flex-col overflow-hidden bg-card motion-safe:transition-[width,opacity] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
+                open ? 'opacity-100' : 'opacity-0',
+              )}
+            >
+              <div
+                style={{ width: panelWidth }}
+                className="baton-scrollbar flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain p-3"
+              >
+                {inspector}
+              </div>
+            </aside>
+          </>
+        )}
+
+        {hasInspector && mode === 'medium' && open && (
+          <DetailInspectorOverlay
+            title={inspectorTitle}
+            width={panelWidth}
+            onClose={closeInspector}
+          >
+            {inspector}
+          </DetailInspectorOverlay>
+        )}
+
+        {hasInspector && mode === 'compact' && (
+          <Sheet side="right" open={open} onOpenChange={setOpen} title={inspectorTitle}>
+            {inspector}
+          </Sheet>
+        )}
+      </div>
+    </div>
+  );
+});

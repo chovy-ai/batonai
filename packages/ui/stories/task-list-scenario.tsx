@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyState, Skeleton, Tabs } from '@batonai/ui/components';
+import { Alert, Button, EmptyState, SelectionBar, Skeleton, Tabs } from '@batonai/ui/components';
 import { useState } from 'react';
 import { CreateTask, waitForDemoRequest } from './create-task-demo';
 import { TaskListHeader, type TaskScope } from './task-list-header';
@@ -193,34 +193,27 @@ function TaskList({ example }: { example: Example }) {
               </Button>
             </div>
           )}
-          {selected.size > 0 && (
-            <div className="sticky bottom-3 z-10 px-3 pb-3">
-              <div className="mx-auto flex max-w-md flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-popover px-3 py-2 text-popover-foreground shadow-floating motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]">
-                <p role="status" className="text-caption text-muted-foreground">
-                  已选 {selected.size} 个任务
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => setSelected(new Set())}>
-                    取消选择
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={tasks.every((task) => task.done || !selected.has(task.id))}
-                    onClick={() => {
-                      setTasks((previous) =>
-                        previous.map((task) =>
-                          selected.has(task.id) && !task.done ? { ...task, done: true } : task,
-                        ),
-                      );
-                      setSelected(new Set());
-                    }}
-                  >
-                    批量标记完成
-                  </Button>
-                </div>
-              </div>
-            </div>
-          )}
+          <SelectionBar
+            count={selected.size}
+            summary={`已选 ${selected.size} 个任务`}
+            onClear={() => setSelected(new Set())}
+            actions={
+              <Button
+                size="sm"
+                disabled={tasks.every((task) => task.done || !selected.has(task.id))}
+                onClick={() => {
+                  setTasks((previous) =>
+                    previous.map((task) =>
+                      selected.has(task.id) && !task.done ? { ...task, done: true } : task,
+                    ),
+                  );
+                  setSelected(new Set());
+                }}
+              >
+                批量标记完成
+              </Button>
+            }
+          />
         </>
       )}
     </div>
