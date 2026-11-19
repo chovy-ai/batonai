@@ -2,11 +2,15 @@ import {
   Combobox,
   type CommandOption,
   Field,
+  FilterChip,
+  MultiSelect,
+  SearchInput,
   Table,
   TableCell,
   TableHead,
   TableRow,
 } from '@batonai/ui/components';
+import { ListFilter } from '@batonai/ui/icons';
 import { useEffect, useState } from 'react';
 
 const people: readonly CommandOption[] = [
@@ -32,6 +36,14 @@ const people: readonly CommandOption[] = [
     disabled: true,
   },
   { value: 'unassigned', label: '未分配', group: '分配', keywords: ['none'] },
+];
+
+const statusOptions: readonly CommandOption[] = [
+  { value: 'queued', label: '排队中' },
+  { value: 'running', label: '运行中' },
+  { value: 'waiting', label: '等待你处理' },
+  { value: 'completed', label: '已完成' },
+  { value: 'failed', label: '失败' },
 ];
 
 const remoteDirectory: readonly CommandOption[] = [
@@ -143,56 +155,138 @@ function AsyncAssigneeExample({
   );
 }
 
+function MultiSelectExample({
+  initialValue,
+  disabled,
+}: {
+  initialValue: string[];
+  disabled?: boolean;
+}) {
+  const [value, setValue] = useState<string[]>(initialValue);
+  return (
+    <MultiSelect
+      label="筛选状态"
+      placeholder="选择状态"
+      searchPlaceholder="搜索状态…"
+      options={statusOptions}
+      value={value}
+      onValueChange={setValue}
+      disabled={disabled}
+    />
+  );
+}
+
+function FilterToolbarExample() {
+  const [query, setQuery] = useState('');
+  const [statuses, setStatuses] = useState<string[]>(['running', 'waiting']);
+  const [assignees, setAssignees] = useState<string[]>([]);
+  const [onlyMine, setOnlyMine] = useState(true);
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="w-56">
+        <SearchInput
+          aria-label="筛选关键词"
+          placeholder="搜索任务或编号…"
+          size="sm"
+          value={query}
+          onValueChange={setQuery}
+        />
+      </div>
+      <MultiSelect
+        variant="filter"
+        label="状态"
+        icon={<ListFilter aria-hidden="true" />}
+        options={statusOptions}
+        value={statuses}
+        onValueChange={setStatuses}
+      />
+      <MultiSelect
+        variant="filter"
+        label="负责人"
+        options={people}
+        value={assignees}
+        onValueChange={setAssignees}
+      />
+      <FilterChip
+        label="仅看我负责"
+        active={onlyMine}
+        aria-pressed={onlyMine}
+        onClick={() => setOnlyMine((previous) => !previous)}
+        onClear={() => setOnlyMine(false)}
+      />
+    </div>
+  );
+}
+
 export function SearchStateMatrix() {
   return (
-    <Table aria-label="负责人选择器状态">
-      <thead>
-        <TableRow>
-          <TableHead>选择器</TableHead>
-          <TableHead>未选择</TableHead>
-          <TableHead>已选择</TableHead>
-          <TableHead>必填校验 / 加载态</TableHead>
-          <TableHead>禁用</TableHead>
-        </TableRow>
-      </thead>
-      <tbody>
-        <TableRow>
-          <TableHead scope="row">本地列表</TableHead>
-          <TableCell>
-            <AssigneeExample label="选择负责人" />
-          </TableCell>
-          <TableCell>
-            <AssigneeExample label="更改负责人" initialValue="lin" />
-          </TableCell>
-          <TableCell>
-            <div className="min-w-24">
-              <AssigneeExample label="负责人" required />
-            </div>
-          </TableCell>
-          <TableCell>
-            <AssigneeExample label="负责人选择已禁用" initialValue="chen" disabled />
-          </TableCell>
-        </TableRow>
-        <TableRow>
-          <TableHead scope="row">异步搜索</TableHead>
-          <TableCell>
-            <AsyncAssigneeExample label="异步搜索负责人" />
-          </TableCell>
-          <TableCell>
-            <AsyncAssigneeExample
-              label="异步已选回显"
-              initialValue="zhou"
-              initialSelectedLabel="周宁"
-            />
-          </TableCell>
-          <TableCell>
-            <AsyncAssigneeExample label="异步加载中示例" forceLoading />
-          </TableCell>
-          <TableCell>
-            <span className="text-caption text-muted-foreground">输入触发模拟远程搜索</span>
-          </TableCell>
-        </TableRow>
-      </tbody>
-    </Table>
+    <div className="grid gap-4">
+      <FilterToolbarExample />
+      <Table aria-label="选择器状态">
+        <thead>
+          <TableRow>
+            <TableHead>选择器</TableHead>
+            <TableHead>未选择</TableHead>
+            <TableHead>已选择</TableHead>
+            <TableHead>必填校验 / 加载态 / 多选</TableHead>
+            <TableHead>禁用</TableHead>
+          </TableRow>
+        </thead>
+        <tbody>
+          <TableRow>
+            <TableHead scope="row">本地列表</TableHead>
+            <TableCell>
+              <AssigneeExample label="选择负责人" />
+            </TableCell>
+            <TableCell>
+              <AssigneeExample label="更改负责人" initialValue="lin" />
+            </TableCell>
+            <TableCell>
+              <div className="min-w-24">
+                <AssigneeExample label="负责人" required />
+              </div>
+            </TableCell>
+            <TableCell>
+              <AssigneeExample label="负责人选择已禁用" initialValue="chen" disabled />
+            </TableCell>
+          </TableRow>
+          <TableRow>
+            <TableHead scope="row">异步搜索</TableHead>
+            <TableCell>
+              <AsyncAssigneeExample label="异步搜索负责人" />
+            </TableCell>
+            <TableCell>
+              <AsyncAssigneeExample
+                label="异步已选回显"
+                initialValue="zhou"
+                initialSelectedLabel="周宁"
+              />
+            </TableCell>
+            <TableCell>
+              <AsyncAssigneeExample label="异步加载中示例" forceLoading />
+            </TableCell>
+            <TableCell>
+              <span className="text-caption text-muted-foreground">输入触发模拟远程搜索</span>
+            </TableCell>
+          </TableRow>
+          <TableRow>
+            <TableHead scope="row">多选状态</TableHead>
+            <TableCell>
+              <MultiSelectExample initialValue={[]} />
+            </TableCell>
+            <TableCell>
+              <MultiSelectExample initialValue={['running', 'waiting']} />
+            </TableCell>
+            <TableCell>
+              <MultiSelectExample initialValue={['queued', 'running', 'failed']} />
+            </TableCell>
+            <TableCell>
+              <MultiSelectExample initialValue={['completed']} disabled />
+            </TableCell>
+          </TableRow>
+        </tbody>
+      </Table>
+    </div>
   );
 }

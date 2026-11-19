@@ -23,6 +23,7 @@ export interface CommandProps {
   placeholder?: string;
   emptyText?: string;
   selectedValue?: string;
+  selectedValues?: readonly string[];
   autoFocus?: boolean;
   /** Controlled search query for async or external filtering. */
   searchValue?: string;
@@ -47,6 +48,7 @@ export const Command = memo(function Command({
   placeholder = '搜索…',
   emptyText = '没有匹配结果',
   selectedValue,
+  selectedValues,
   autoFocus,
   searchValue,
   onSearchChange,
@@ -54,6 +56,11 @@ export const Command = memo(function Command({
   loading = false,
   loadingText = '加载中…',
 }: CommandProps) {
+  const showSelectionIndicator = selectedValue !== undefined || selectedValues !== undefined;
+  const selectedSet = useMemo(
+    () => (selectedValues ? new Set(selectedValues) : undefined),
+    [selectedValues],
+  );
   const filterLocally = shouldFilter ?? onSearchChange === undefined;
   const groups = useMemo(() => {
     const result = new Map<string | undefined, SearchableCommandOption[]>();
@@ -121,50 +128,55 @@ export const Command = memo(function Command({
             key={group ?? ''}
             className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:text-muted-foreground"
           >
-            {items.map((item) => (
-              <Primitive.Item
-                key={item.value}
-                value={item.value}
-                keywords={item.searchTerms}
-                onSelect={onSelect}
-                disabled={item.disabled}
-                data-current={item.value === selectedValue || undefined}
-                className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-disabled:opacity-50 data-selected:bg-muted data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-selected:bg-selection-hover"
-              >
-                {selectedValue !== undefined && (
-                  <span className="w-4 shrink-0">
-                    {item.value === selectedValue && <Check size={14} aria-label="已选择" />}
-                  </span>
-                )}
-                {item.icon && (
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 text-muted-foreground [&>svg]:size-4"
-                  >
-                    {item.icon}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="truncate" title={item.label}>
-                    {item.label}
-                  </div>
-                  {item.description && (
-                    <div
-                      className="truncate text-caption text-muted-foreground"
-                      title={item.description}
-                    >
-                      {item.description}
-                    </div>
+            {items.map((item) => {
+              const isSelected = selectedSet
+                ? selectedSet.has(item.value)
+                : item.value === selectedValue;
+              return (
+                <Primitive.Item
+                  key={item.value}
+                  value={item.value}
+                  keywords={item.searchTerms}
+                  onSelect={onSelect}
+                  disabled={item.disabled}
+                  data-current={isSelected || undefined}
+                  className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-disabled:opacity-50 data-selected:bg-muted data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-selected:bg-selection-hover"
+                >
+                  {showSelectionIndicator && (
+                    <span className="w-4 shrink-0">
+                      {isSelected && <Check size={14} aria-label="已选择" />}
+                    </span>
                   )}
-                </div>
-                {item.shortcut &&
-                  (typeof item.shortcut === 'string' ? (
-                    item.shortcut.trim() && <Kbd>{item.shortcut}</Kbd>
-                  ) : (
-                    <Kbd keys={item.shortcut} />
-                  ))}
-              </Primitive.Item>
-            ))}
+                  {item.icon && (
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-muted-foreground [&>svg]:size-4"
+                    >
+                      {item.icon}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate" title={item.label}>
+                      {item.label}
+                    </div>
+                    {item.description && (
+                      <div
+                        className="truncate text-caption text-muted-foreground"
+                        title={item.description}
+                      >
+                        {item.description}
+                      </div>
+                    )}
+                  </div>
+                  {item.shortcut &&
+                    (typeof item.shortcut === 'string' ? (
+                      item.shortcut.trim() && <Kbd>{item.shortcut}</Kbd>
+                    ) : (
+                      <Kbd keys={item.shortcut} />
+                    ))}
+                </Primitive.Item>
+              );
+            })}
           </Primitive.Group>
         ))}
       </Primitive.List>

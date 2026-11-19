@@ -1,5 +1,7 @@
 import {
   DatePicker,
+  type DateRange,
+  DateRangePicker,
   Field,
   Table,
   TableCell,
@@ -43,6 +45,14 @@ function PickerStateRow({
   const { label, filled, clearable, disabled, invalid, customPlaceholder } = example;
   const [date, setDate] = useState(filled ? defaultDate : undefined);
   const [time, setTime] = useState(filled ? defaultTime : undefined);
+  const [range, setRange] = useState<DateRange | undefined>(
+    filled
+      ? {
+          from: new Date(defaultDate.getFullYear(), defaultDate.getMonth(), 18),
+          to: new Date(defaultDate.getFullYear(), defaultDate.getMonth(), 20),
+        }
+      : undefined,
+  );
   const dateProps = {
     label: '选择日期',
     value: date,
@@ -59,6 +69,16 @@ function PickerStateRow({
     clearable,
     disabled,
     placeholder: customPlaceholder ? '设置提醒时间' : undefined,
+  };
+  const rangeProps = {
+    label: '选择日期范围',
+    value: range,
+    onValueChange: setRange,
+    defaultMonth,
+    now: defaultMonth,
+    clearable: Boolean(clearable),
+    disabled,
+    placeholder: customPlaceholder ? '选择统计区间' : undefined,
   };
 
   return (
@@ -82,6 +102,15 @@ function PickerStateRow({
           <TimePicker {...timeProps} aria-label={`${label}的时间选择器`} />
         )}
       </TableCell>
+      <TableCell>
+        {invalid ? (
+          <Field label="统计区间" error={range?.from ? undefined : '请选择日期范围。'}>
+            {(control) => <DateRangePicker {...rangeProps} {...control} />}
+          </Field>
+        ) : (
+          <DateRangePicker {...rangeProps} aria-label={`${label}的日期范围选择器`} />
+        )}
+      </TableCell>
     </TableRow>
   );
 }
@@ -94,6 +123,7 @@ export function DateAndTimeMatrix(values: PickerValues) {
           <TableHead>状态</TableHead>
           <TableHead>日期选择器</TableHead>
           <TableHead>时间选择器</TableHead>
+          <TableHead>日期范围选择器</TableHead>
         </TableRow>
       </thead>
       <tbody>

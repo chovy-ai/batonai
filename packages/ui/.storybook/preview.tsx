@@ -1,4 +1,5 @@
 import { registerScrollbarVisibility } from '@batonai/ui';
+import { TooltipProvider } from '@batonai/ui/components';
 import type { Preview } from '@storybook/react-vite';
 import { useLayoutEffect } from 'react';
 import { CatalogNavigation } from '../stories/catalog-navigation';
@@ -54,6 +55,7 @@ const preview: Preview = {
             'Page Compositions',
             'Scrollbars',
             'Date and Time',
+            'Data Display',
             'Run Details',
           ],
           'Foundations',
@@ -68,7 +70,7 @@ const preview: Preview = {
       const activeId =
         typeof parameters.catalogNavigationId === 'string' ? parameters.catalogNavigationId : id;
       return (
-        <>
+        <TooltipProvider>
           <ApplyTheme theme={theme} />
           {tags.includes('catalog') ? (
             <CatalogNavigation activeId={activeId} theme={theme}>
@@ -77,7 +79,7 @@ const preview: Preview = {
           ) : (
             <Story />
           )}
-        </>
+        </TooltipProvider>
       );
     },
   ],

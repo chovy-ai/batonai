@@ -1,7 +1,6 @@
 import { memo, useState } from 'react';
 import { usePersistCallback } from '../hooks/use-persist-callback';
-import { Check, Copy } from '../icons';
-import { Button } from './button';
+import { CopyButton } from './copy-button';
 
 interface CodeBlockProps {
   code: string;
@@ -12,16 +11,10 @@ interface CodeBlockProps {
 export const CodeBlock = memo(function CodeBlock({ code, language, title }: CodeBlockProps) {
   const [copy, setCopy] = useState<{ code: string; status: 'success' | 'error' }>();
   const status = copy?.code === code ? copy.status : undefined;
-  const copyCode = usePersistCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopy({ code, status: 'success' });
-    } catch {
-      setCopy({ code, status: 'error' });
-    }
-  });
+  const handleCopied = usePersistCallback(() => setCopy({ code, status: 'success' }));
+  const handleCopyError = usePersistCallback(() => setCopy({ code, status: 'error' }));
+  const handleReset = usePersistCallback(() => setCopy(undefined));
   const label = title ?? language ?? '代码';
-  const Icon = status === 'success' ? Check : Copy;
 
   return (
     <section
@@ -33,7 +26,7 @@ export const CodeBlock = memo(function CodeBlock({ code, language, title }: Code
         <span className="truncate font-mono text-caption text-muted-foreground">{label}</span>
         <div className="flex items-center gap-2">
           <span
-            role="status"
+            aria-hidden="true"
             className={
               status === 'error'
                 ? 'text-caption text-destructive'
@@ -42,9 +35,14 @@ export const CodeBlock = memo(function CodeBlock({ code, language, title }: Code
           >
             {status === 'success' ? '已复制' : status === 'error' ? '复制失败，请手动复制' : null}
           </span>
-          <Button variant="ghost" size="icon-xs" aria-label="复制代码" onClick={copyCode}>
-            <Icon aria-hidden="true" />
-          </Button>
+          <CopyButton
+            value={code}
+            label="复制代码"
+            size="icon-xs"
+            onCopied={handleCopied}
+            onCopyError={handleCopyError}
+            onReset={handleReset}
+          />
         </div>
       </header>
       <pre className="baton-scrollbar overflow-x-auto overscroll-x-contain bg-background p-3 font-mono text-caption">
