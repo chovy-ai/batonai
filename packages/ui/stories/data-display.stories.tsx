@@ -60,7 +60,7 @@ const runRows = [
     id: 'run_8f3a2c1d9e0b47a1',
     state: 'completed' as const,
     summary: '更新共享 UI 基础控件与数据展示组件并补齐 Storybook 亮暗主题验收用例',
-    path: '/Users/alice/workspace/batonai/packages/ui/src/components/date-range-picker.tsx',
+    path: '/Users/alice/workspace/batonai/packages/ui/src/components/date-range-picker/date-range-picker.tsx',
     tokens: 18_420,
     durationMs: 83_000,
     finishedAt: new Date(2026, 10, 19, 14, 55, 0),
@@ -110,7 +110,7 @@ function PathAndCopyPreview({ onCopy }: { onCopy: (value: string) => void }) {
       </div>
       <div className={narrow ? 'grid max-w-60 gap-2.5' : 'grid max-w-full gap-2.5'}>
         <PathText
-          value="/Users/alice/workspace/batonai/packages/ui/src/components/date-range-picker.tsx"
+          value="/Users/alice/workspace/batonai/packages/ui/src/components/date-range-picker/date-range-picker.tsx"
           copyLabel="复制路径"
         />
         <PathText value="run_8f3a2c1d9e0b47a1" copyLabel="复制运行编号" />
