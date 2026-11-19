@@ -207,3 +207,28 @@
     cursor: pointer;
   }
 }
+
+.baton-drag-region {
+  -webkit-app-region: drag;
+}
+
+.baton-no-drag,
+.baton-drag-region
+  :where(
+    button,
+    a,
+    input,
+    textarea,
+    select,
+    label,
+    [contenteditable="true"],
+    [role="button"],
+    [role="combobox"],
+    [role="checkbox"],
+    [role="switch"],
+    [role="tab"],
+    [role="link"],
+    [tabindex]:not([tabindex="-1"])
+  ) {
+  -webkit-app-region: no-drag;
+}

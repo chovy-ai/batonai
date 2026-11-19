@@ -1,16 +1,15 @@
 import {
   Avatar,
   Button,
-  Command,
+  CommandDialog,
   type CommandOption,
-  Dialog,
   Kbd,
   PageHeader,
   TooltipProvider,
 } from '@batonai/ui/components';
 import { ListChecks, Search } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CatalogPanel } from './catalog-layout';
 import { ComponentWorkbench } from './component-workbench';
 import { SearchStateMatrix } from './search-state-matrix';
@@ -30,45 +29,24 @@ const commands: readonly CommandOption[] = [
 ];
 
 function CommandLauncher({ onAction }: { onAction: (action: string) => void }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const openCommand = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.repeat) {
-        event.preventDefault();
-        setOpen((previous) => !previous);
-      }
-    };
-    window.addEventListener('keydown', openCommand);
-    return () => window.removeEventListener('keydown', openCommand);
-  }, []);
-
   return (
-    <Dialog
-      open={open}
-      onOpenChange={setOpen}
+    <CommandDialog
       title="命令面板"
+      placeholder="搜索任务或设置…"
+      options={commands}
+      onSelect={(value) => {
+        const command = commands.find((option) => option.value === value);
+        if (command) {
+          onAction(command.label);
+        }
+      }}
       trigger={
         <Button variant="outline">
           <Search aria-hidden="true" />
           打开命令面板 <Kbd>⌘ / Ctrl K</Kbd>
         </Button>
       }
-    >
-      <div className="mb-3 overflow-hidden rounded-lg border border-border">
-        <Command
-          label="搜索命令"
-          placeholder="搜索任务或设置…"
-          options={commands}
-          onSelect={(value) => {
-            const command = commands.find((option) => option.value === value);
-            if (command) {
-              onAction(command.label);
-            }
-            setOpen(false);
-          }}
-        />
-      </div>
-    </Dialog>
+    />
   );
 }
 

@@ -30,6 +30,11 @@
   --baton-page-padding-x: 16px;
   --baton-reading-width: 760px;
   --baton-row-height: 36px;
+  --baton-sidebar-width: 240px;
+  --baton-inspector-width: 300px;
+  --baton-inspector-min-width: 260px;
+  --baton-inspector-max-width: 420px;
+  --baton-mac-traffic-light-width: 78px;
   --baton-duration-overlay: 100ms;
   --baton-duration-panel: 220ms;
   --baton-ease-overlay: ease;

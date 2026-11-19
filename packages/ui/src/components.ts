@@ -1,9 +1,12 @@
 export { toast } from 'sonner';
 export { Alert } from './components/alert';
 export { AlertDialog } from './components/alert-dialog';
+export { AppShell } from './components/app-shell';
+export type { TitleBarInset } from './components/app-shell-context';
 export { AttentionDot } from './components/attention-dot';
 export { Avatar } from './components/avatar';
 export { Badge } from './components/badge';
+export { Banner, type BannerVariant } from './components/banner';
 export { Breadcrumb } from './components/breadcrumb';
 export { Button } from './components/button';
 export { Calendar } from './components/calendar';
@@ -17,8 +20,10 @@ export { CodeBlock } from './components/code-block';
 export { Collapsible } from './components/collapsible';
 export { Combobox } from './components/combobox';
 export { Command, type CommandOption } from './components/command';
+export { CommandDialog } from './components/command-dialog';
 export { ContextMenu } from './components/context-menu';
 export { DatePicker } from './components/date-picker';
+export { DetailLayout } from './components/detail-layout';
 export { Dialog } from './components/dialog';
 export { DropdownMenu } from './components/dropdown-menu';
 export { Empty } from './components/empty';
@@ -32,6 +37,8 @@ export type { MenuEntry } from './components/menu-items';
 export { PageHeader } from './components/page-header';
 export { Popover } from './components/popover';
 export { Progress } from './components/progress';
+export { PropertyList } from './components/property-list';
+export { type PropertyEditorControls, PropertyRow } from './components/property-row';
 export { RadioGroup } from './components/radio-group';
 export { Resizable } from './components/resizable';
 export { ResizableHandle } from './components/resizable-handle';
@@ -39,8 +46,14 @@ export { ResizablePanel } from './components/resizable-panel';
 export { type RunState, RunStatus } from './components/run-status';
 export { ScrollArea } from './components/scroll-area';
 export { Select } from './components/select';
+export { SelectionBar } from './components/selection-bar';
 export { Separator } from './components/separator';
+export { SettingsRow } from './components/settings-row';
+export { type SettingsSaveStatus, SettingsSection } from './components/settings-section';
 export { Sheet } from './components/sheet';
+export { Sidebar } from './components/sidebar';
+export { SidebarGroup } from './components/sidebar-group';
+export { SidebarItem } from './components/sidebar-item';
 export { Skeleton } from './components/skeleton';
 export { Spinner } from './components/spinner';
 export { Switch } from './components/switch';
@@ -54,3 +67,8 @@ export { TimePicker } from './components/time-picker';
 export { Toaster } from './components/toaster';
 export { Tooltip } from './components/tooltip';
 export { TooltipProvider } from './components/tooltip-provider';
+export {
+  VirtualList,
+  type VirtualListHandle,
+  type VirtualListScrollOptions,
+} from './components/virtual-list';

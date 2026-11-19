@@ -1,19 +1,21 @@
 import { Command as Primitive } from 'cmdk';
-import { memo, useMemo } from 'react';
+import { memo, type ReactNode, useMemo } from 'react';
 import { Check, Search } from '../icons';
 import { Kbd } from './kbd';
+import { Spinner } from './spinner';
 
 export interface CommandOption {
   value: string;
   label: string;
   description?: string;
+  icon?: ReactNode;
   keywords?: string[];
   shortcut?: string;
   group?: string;
   disabled?: boolean;
 }
 
-interface CommandProps {
+export interface CommandProps {
   options: readonly CommandOption[];
   onSelect: (value: string) => void;
   label: string;
@@ -21,6 +23,11 @@ interface CommandProps {
   emptyText?: string;
   selectedValue?: string;
   autoFocus?: boolean;
+  search?: string;
+  onSearchChange?: (search: string) => void;
+  shouldFilter?: boolean;
+  loading?: boolean;
+  loadingText?: string;
 }
 
 interface SearchableCommandOption extends CommandOption {
@@ -35,6 +42,11 @@ export const Command = memo(function Command({
   emptyText = '没有匹配结果',
   selectedValue,
   autoFocus,
+  search,
+  onSearchChange,
+  shouldFilter,
+  loading = false,
+  loadingText = '搜索中…',
 }: CommandProps) {
   const groups = useMemo(() => {
     const result = new Map<string | undefined, SearchableCommandOption[]>();
@@ -51,19 +63,37 @@ export const Command = memo(function Command({
   }, [options]);
 
   return (
-    <Primitive label={label} loop data-slot="command" className="min-w-0 text-card-foreground">
-      <div className="flex items-center gap-2 border-b border-border px-3 text-muted-foreground">
-        <Search size={14} aria-hidden="true" className="shrink-0" />
+    <Primitive
+      label={label}
+      loop
+      shouldFilter={shouldFilter}
+      data-slot="command"
+      className="flex min-h-0 min-w-0 flex-col text-card-foreground"
+    >
+      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 text-muted-foreground">
+        {loading ? (
+          <Spinner size="sm" />
+        ) : (
+          <Search size={14} aria-hidden="true" className="shrink-0" />
+        )}
         <Primitive.Input
           autoFocus={autoFocus}
+          value={search}
+          onValueChange={onSearchChange}
           placeholder={placeholder}
           className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-label text-foreground outline-none placeholder:text-muted-foreground"
         />
       </div>
       <Primitive.List className="baton-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1">
-        <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
-          {emptyText}
-        </Primitive.Empty>
+        {loading ? (
+          <Primitive.Loading className="p-3 text-center text-label text-muted-foreground">
+            {loadingText}
+          </Primitive.Loading>
+        ) : (
+          <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
+            {emptyText}
+          </Primitive.Empty>
+        )}
         {[...groups].map(([group, items]) => (
           <Primitive.Group
             heading={group}
@@ -85,10 +115,25 @@ export const Command = memo(function Command({
                     {item.value === selectedValue && <Check size={14} aria-label="已选择" />}
                   </span>
                 )}
+                {item.icon && (
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-muted-foreground [&>svg]:size-4"
+                  >
+                    {item.icon}
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
-                  <div>{item.label}</div>
+                  <div className="truncate" title={item.label}>
+                    {item.label}
+                  </div>
                   {item.description && (
-                    <div className="text-caption text-muted-foreground">{item.description}</div>
+                    <div
+                      className="truncate text-caption text-muted-foreground"
+                      title={item.description}
+                    >
+                      {item.description}
+                    </div>
                   )}
                 </div>
                 {item.shortcut && <Kbd>{item.shortcut}</Kbd>}
