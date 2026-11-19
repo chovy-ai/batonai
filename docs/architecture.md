@@ -2094,9 +2094,10 @@ service LabService {
 
 **Claude Code**
 
-1. 另起一个进程，用 `--resume <主会话> --fork-session` 启动。fork 出的会话自己写盘，可以持久保存。
-2. 主会话每产生一个工具调用和结果都会立即写进会话文件，所以 side 能看到主会话这一轮已经完成的部分。
-3. side 规则放在 `--append-system-prompt` 还是第一条消息里，待实现时测缓存命中后再定。
+1. 另起一个进程，用 `--resume <主会话> --fork-session --session-id <新 ID>` 启动。新 ID 由 biz 用 `idgen.Generator` 预先生成。fork 出的会话自己写盘，可以持久保存。
+2. **fork 在第一条消息时才真正发生**（2026-11-19 实测）。进程启动后、收到第一条消息前，不写新会话文件，也没有任何输出。收到第一条消息后才输出带新会话 ID 的 `system/init`，并写出新文件。所以 Claude Code 的 side 不在创建时启动进程，而是在第一轮里完成 fork，见下文“创建流程”第 6 条。
+3. 主会话每产生一个工具调用和结果都会立即写进会话文件，所以 side 能看到主会话这一轮已经完成的部分。
+4. side 规则放在 `--append-system-prompt` 还是第一条消息里，待实现时测缓存命中后再定。
 
 **side 规则**（两边相同，照 Codex app 写）
 
@@ -2112,7 +2113,7 @@ service LabService {
 
 **分层**（2026-11-19 确认）：side 的代码分两层，platform 只管怎么和底层打交道，业务含义都在 biz。
 
-- **`platform/agent`**：对接 Claude Code 和 Codex，提供中性能力 `Fork` 和恢复会话。`Fork` 与 `Start` 的形式相同（9.3.6）：调用方传入自己的 sink，platform 立即返回句柄，fork 出的原生会话 ID 或失败原因通过这个 sink 回送；fork 有超时，超时也通过 sink 报告失败。参数里的指令文本由调用方传入，契约不出现“side”的概念。列出挂在某会话下的会话不放进契约，daemon 只查自己的数据库（见 Codex 第 4 条）。
+- **`platform/agent`**：对接 Claude Code 和 Codex，提供中性能力 `Fork` 和恢复会话。provider 声明自己的 fork 方式：`immediate`（Codex，下面描述的 `Fork`）或 `on_first_input`（Claude Code，没有单独的 `Fork` 调用，调用方预先给定新 ID，第一次 `Start` 带上 fork 来源）。`Fork` 与 `Start` 的形式相同（9.3.6）：调用方传入自己的 sink，platform 立即返回句柄，fork 出的原生会话 ID 或失败原因通过这个 sink 回送；fork 有超时，超时也通过 sink 报告失败。参数里的指令文本由调用方传入，契约不出现“side”的概念。列出挂在某会话下的会话不放进契约，daemon 只查自己的数据库（见 Codex 第 4 条）。
 - **`platform/store/conversation/`**：会话、轮次、消息、排队消息表的 SQL、sqlc 生成的查询和行结构，迁移放在 `platform/store/migrations/`。只执行读写，不做判断。
 - **`biz/conversation`**：会话、轮次、消息和排队消息属于同一个 biz 模块，所以事务一能同时写会话和排队消息，`source_conversation_id` 可以用外键（9.3.4 只禁止跨模块外键）。它决定一个会话是不是 side，生成 side 规则和边界说明，按轮次状态判断主会话是否在运行，写入来源标识；开启事务，实现 `Fork` 的 sink，把行结构转换成业务类型。授权记录（9.3.7）如果放在别的模块，只按 ID 引用 side，不加外键。
 
@@ -2123,8 +2124,14 @@ service LabService {
 3. **sink 回调里的事务二**：成功时写回新的 `native_session_id`、第 2 步读到的 `source_turn_id` 和生成的 `side_instructions`，`create_status` 改为 `ready`，预留的排队消息移到 side，提交后再调用 `Start` 作为 side 的第一轮发出；失败时改为 `failed`，写入 `create_error_reason` 和 `create_error`，预留的消息退回主会话的队列。回调用 platform 的生命周期 ctx，不受客户端断开影响。提交后通知。
 4. **创建期间删除**：事务二更新到 0 行，说明会话或来源会话在创建中被删除。这个分支记一条带 `reason = conversation_deleted_during_create` 的日志，fork 出的原生会话留给 provider，不再写库。
 5. **创建期间不暂停主会话**（2026-11-19 确认）：主会话的新一轮照常开始。biz 在调用 `Fork` 前才读轮次状态，尽量缩短检查和 fork 之间的间隔，但仍可能出现两种偏差，都接受：主会话在这期间结束，side 多出一句“仍在运行”的说明；主会话在这期间开始新的一轮，side 看到这一轮的工具调用被写成中断却没有说明，`source_turn_id` 也比实际 fork 点早一轮。Claude Code 的 fork 要先启动进程，间隔比 Codex 长，偏差更容易出现。
-6. **重试和幂等**：按 `create_request_id` 找到已有会话时，`ready` 直接返回；`creating` 返回当前状态，不发起第二次 fork；`failed` 由用户重新创建，用新的 `create_request_id`。同一个 `create_request_id` 带了不同的来源会话或 `kind`，返回 `AlreadyExists`，`reason = create_request_conflict`。两个请求同时插入时，撞上唯一约束的一方重新读取这一行，再按上面的规则返回。错误码由 `app/common/errmap` 生成（9.3.14）。
-7. **重启**：daemon 重启后，biz 在 Starter 里把仍是 `creating` 的会话改为 `failed`，`reason = interrupted_by_restart`，并退回它预留的排队消息（与 9.3.6 处理运行中记录的方式相同）。
+6. **Claude Code 分支**（2026-11-19 实测后确定）：provider 的 fork 方式是 `on_first_input`，创建时不调用外部能力，没有第 2、3 步，也就没有 `creating` 状态。
+   - 事务一直接写入 `create_status = ready` 的会话。`native_session_id` 填 biz 预先生成的新 ID，`pending_fork_native_session_id` 填来源会话的 `native_session_id`。预留的排队消息在同一个事务里移到 side。提交后通知，再把这条消息作为第一轮发出。
+   - 第一轮开始前，biz 读主会话的轮次状态，生成 `side_instructions`，记下 `source_turn_id`，然后调用 `Start`，带上 fork 来源和预先生成的 ID。这时才是实际的 fork 点，第 5 条的偏差只来自进程启动到处理第一条消息的这段时间。
+   - 第一轮的 sink 收到带这个 ID 的 `system/init` 后，biz 清空 `pending_fork_native_session_id`，之后的轮次只用 `--resume <新 ID>`。
+   - 第一轮在收到 `system/init` 之前失败，下一轮仍然带 fork 来源重新 fork。如果新会话已经写出、但字段还没清空就失败了，再次 fork 会被 Claude Code 以 `Session ID … is already in use` 拒绝。platform 把这个错误归为 `session_exists`，biz 改用 `--resume <新 ID>` 并清空字段。
+   - `/side` 没有第一条消息时，side 立即可用，原生会话等用户第一次提问时再创建。
+7. **重试和幂等**：按 `create_request_id` 找到已有会话时，`ready` 直接返回；`creating` 返回当前状态，不发起第二次 fork；`failed` 由用户重新创建，用新的 `create_request_id`。同一个 `create_request_id` 带了不同的来源会话或 `kind`，返回 `AlreadyExists`，`reason = create_request_conflict`。两个请求同时插入时，撞上唯一约束的一方重新读取这一行，再按上面的规则返回。错误码由 `app/common/errmap` 生成（9.3.14）。
+8. **重启**：daemon 重启后，biz 在 Starter 里把仍是 `creating` 的会话改为 `failed`，`reason = interrupted_by_restart`，并退回它预留的排队消息（与 9.3.6 处理运行中记录的方式相同）。
 
 **来源标识**：每个 side 和 fork 出的会话都绑定一个来源会话 ID（`source_conversation_id`），创建时写入，之后不再改变。唯一的例外是来源会话被删除时，fork 出的会话把它置空（side 会随来源会话一起删除）。它是 daemon 自己的会话 ID，不用 provider 的原生关系（如 Codex 的 `attachedToThreadId`）代替。上层都要用到它：
 
@@ -2142,6 +2149,7 @@ service LabService {
 | `source_conversation_id` | 来源会话 ID，外键；见上文“来源标识”                                                           | fork、side |
 | `source_turn_id`         | 从哪一轮 fork；side 不传 `lastTurnId`，记调用 `Fork` 前读到的主会话最新一轮，可能比实际 fork 点早一轮（创建流程第 5 条） | fork、side |
 | `native_session_id`      | Claude 会话 ID 或 Codex 线程 ID；fork 后换成新的值（普通会话也有此字段）                      | 全部        |
+| `pending_fork_native_session_id` | 只用于 Claude Code：第一轮要从哪个原生会话 fork，fork 完成后清空。存原生 ID，来源会话删除后 fork 出的会话仍能完成 fork（创建流程第 6 条） | fork、side |
 | `create_request_id`      | 创建请求的幂等 ID，唯一约束；重试不会重复 fork                                                | fork、side |
 | `create_status`          | `creating`、`ready`、`failed`；只有 `ready` 的会话能提问（普通会话创建即为 `ready`）          | 全部      |
 | `create_error_reason`    | 创建失败的稳定原因，如 `fork_failed`、`fork_timeout`、`interrupted_by_restart`（9.3.14）       | fork、side |
@@ -2175,8 +2183,8 @@ service LabService {
 
 1. **来源标识只在创建时写入。** 之后任何操作都不修改它（主会话删除时 fork 出的会话置空除外）；side 列表、跳回主会话都只用它，不用 provider 的挂载关系。
 2. **side 不能再开 side，也不能被 fork**（2026-11-19 确认）。开 side 和 fork 时，biz 都检查来源会话的 `kind`，是 side 就拒绝，错误映射为 `FailedPrecondition`。所以 fork 出的会话的来源一定是 `main` 或 `fork`。
-3. **创建中的会话不能提问。** 只有 `create_status = ready` 才接受 `turn/start` 这类请求，避免在原生会话还不存在时发送输入。
-4. **“主会话仍在运行”的说明只描述创建那一刻。** 文字写成“创建这个 side 时，主会话正在运行……”，带上时间点，不写成现在时。`side_instructions` 创建后不再改；主会话之后结束了，side 也不会更新这段话，避免改动指令导致缓存失效。判断依据是调用 `Fork` 前读到的轮次状态，允许的偏差见创建流程第 5 条。
+3. **创建中的会话不能提问。** 只有 `create_status = ready` 才接受 `turn/start` 这类请求，避免在原生会话还不存在时发送输入。Claude Code 的 side 创建时就是 `ready`，原生会话在第一轮里创建（创建流程第 6 条）。
+4. **“主会话仍在运行”的说明只描述 fork 那一刻。** 文字写成“创建这个 side 时，主会话正在运行……”，带上时间点，不写成现在时。`side_instructions` 生成后不再改（Codex 在 fork 前生成，Claude Code 在第一轮开始前生成）；主会话之后结束了，side 也不会更新这段话，避免改动指令导致缓存失效。判断依据是调用 `Fork` 前读到的轮次状态，允许的偏差见创建流程第 5 条。
 5. **side 用主会话的权限模式**（2026-11-19 确认）。fork 时从主会话复制，不另设只读模式。side 规则里“不改文件、git 和配置”只是提示词约束，模型仍可能改文件，这一点接受。
 6. **side 里的授权请求属于 side。** 9.3.7 的待确认记录挂在 side 的会话 ID 上，在 side 里展示和回答；side 规则里的“MCP 调用算作发生在主会话”只是告诉模型共享的外部状态，不改变授权记录的归属。
 7. **Codex 的 fork 必须发给持有主线程的那个 app-server。** app-server 进程由 `platform/agent` 持有；app-server 重启后先 `thread/resume` 主线程再 fork。这次恢复只为发起 fork，platform 不把主线程的输出转给任何 sink；主会话之后的执行仍由 biz 用新的 `Start` 和它自己的 sink 发起。
@@ -2197,6 +2205,16 @@ service LabService {
 | Claude Code 主会话运行中 fork，第一轮       | 100%       |
 | Claude Code fork 出的会话重启后 resume      | 100%       |
 
+Claude Code fork 的时机（2026-11-19，Claude Code 2.1.319，`--input-format stream-json`）：
+
+| 场景                                                        | 结果                                                              |
+| ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| `--resume <主会话> --fork-session` 启动后，不发消息等 12 秒 | 没有新会话文件，stdout 没有输出                                   |
+| 发出第一条消息后                                            | 输出 `system/init`，带新会话 ID；写出新文件；能答出主会话里的内容 |
+| 加 `--session-id <UUID>`（UUIDv4 和 UUIDv7 都试过）         | 新会话使用这个 ID；同样要等第一条消息才写文件                     |
+| `--session-id` 用已经存在的 ID                              | 报错 `Session ID … is already in use`，不启动                     |
+| fork 前后的主会话文件                                       | 行数不变，fork 不改主会话                                         |
+
 Codex 主线程运行中开 side 时，第一轮只有系统提示词命中缓存，前面已结束的轮次也没有命中。这个代价和 Codex app 相同，接受。
 
 **未验证**
@@ -2205,7 +2223,6 @@ Codex 主线程运行中开 side 时，第一轮只有系统提示词命中缓�
 - Claude Code 的 side 规则放在哪里对缓存命中的影响。
 - Codex 主线程空闲时 fork，side 规则放在 `developerInstructions` 里的命中率。
 - Codex fork 时传模型和推理强度的具体参数名。
-- Claude Code `--resume --fork-session` 是在启动时就生成新会话 ID 和文件，还是要等第一条消息处理后才生成。如果是后者，`Fork` 要接收可选的第一条输入（带选中文字附件的第一条消息，或预留的排队消息），没有第一条输入的 `/side` 要另想办法。
 
 ### 9.4 server 的设计（第一版）
 
@@ -3116,3 +3133,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-19 | side 对话：Claude Code 和 Codex 都用 fork 实现并持久保存；Codex 对齐 Codex app（`thread/fork` + `attachToSource` + `excludeTurns`，不传 `lastTurnId`，规则追加到 `developerInstructions`），不用 `thread/sample`；主会话运行中开 side 时由 daemon 说明主会话仍在运行；side 和 fork 出的会话绑定来源会话 ID 并传到上层；platform 只管对接 CLI 和数据库读写，side 的业务判断放在 biz（见 9.3.19） | 实测两边 fork 都能在主会话运行中拿到上下文；`thread/sample` 不能保存、不能用工具；对齐 Codex app 的成熟做法，接受 Codex 运行中 fork 时 side 第一轮缓存命中低；用户确认 |
 | 2026-11-19 | side 对话的待确认项：主会话删除时 side 跟着删除、fork 出的会话保留；选中文字是第一条消息的附件，底层不单独处理；创建期间不暂停主会话，接受 fork 前后轮次状态的偏差；side 用主会话的权限模式；用真实 provider 验证时不隔离它的数据目录（9.3.19） | 用户确认；暂停主会话会让 Claude Code 的主会话多等一次进程启动，偏差只影响 side 的一段说明 |
 | 2026-11-19 | side 对话：side 不能被 fork；删除 side 时不调用 Codex 的归档接口，原生会话留给 provider（9.3.19） | 用户确认 |
+| 2026-11-19 | side 对话：Claude Code 的 side 创建时不启动进程，由 biz 预先生成原生会话 ID，在第一轮用 `--fork-session --session-id` 完成 fork；`platform/agent` 区分 `immediate` 和 `on_first_input` 两种 fork 方式（9.3.19） | 实测 Claude Code 2.1.319 要等第一条消息才创建 fork 出的会话；预设 ID 让没有第一条消息的 `/side` 也能立即可用 |
