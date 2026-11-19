@@ -13,13 +13,17 @@ import {
 } from './overlay-styles';
 
 export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>, 'children'> {
-  trigger: ReactElement;
+  trigger?: ReactElement;
   title: string;
   description?: string;
   footer?: ReactNode;
   children: ReactNode;
   busy?: boolean;
   placement?: 'center' | 'left' | 'right';
+  /** Body padding: 'none' removes modal body padding/scroll wrapper for custom layouts like drawers. */
+  padding?: 'default' | 'none';
+  /** Visually hide the default modal header (title remains accessible to screen readers). */
+  hideHeader?: boolean;
 }
 
 const placements = {
@@ -37,6 +41,8 @@ export const Dialog = memo(function Dialog({
   children,
   busy = false,
   placement = 'center',
+  padding = 'default',
+  hideHeader = false,
   onOpenChange,
   ...props
 }: DialogProps) {
@@ -54,7 +60,7 @@ export const Dialog = memo(function Dialog({
 
   return (
     <Primitive.Root {...props} onOpenChange={changeOpen}>
-      <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>
+      {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
       <Primitive.Portal>
         <Primitive.Overlay className={modalBackdropStyle} />
         <Primitive.Content
@@ -64,25 +70,42 @@ export const Dialog = memo(function Dialog({
           onEscapeKeyDown={preventDismiss}
           onInteractOutside={preventDismiss}
         >
-          <header className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5 pr-14 pb-3">
-            <div className="min-w-0">
-              <Primitive.Title className="text-heading font-medium">{title}</Primitive.Title>
+          {hideHeader ? (
+            <>
+              <Primitive.Title className="sr-only">{title}</Primitive.Title>
               {description && (
-                <Primitive.Description className="mt-1 text-label text-muted-foreground">
-                  {description}
-                </Primitive.Description>
+                <Primitive.Description className="sr-only">{description}</Primitive.Description>
               )}
-            </div>
-          </header>
-          <div className={modalBodyStyle}>{children}</div>
-          {footer && <footer className={modalFooterStyle}>{footer}</footer>}
-          <div className="absolute top-4 right-4">
-            <Primitive.Close asChild>
-              <Button variant="ghost" size="icon-xs" disabled={busy} aria-label="关闭">
-                <X aria-hidden="true" />
-              </Button>
-            </Primitive.Close>
+            </>
+          ) : (
+            <header className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5 pr-14 pb-3">
+              <div className="min-w-0">
+                <Primitive.Title className="text-heading font-medium">{title}</Primitive.Title>
+                {description && (
+                  <Primitive.Description className="mt-1 text-label text-muted-foreground">
+                    {description}
+                  </Primitive.Description>
+                )}
+              </div>
+            </header>
+          )}
+          <div
+            className={
+              padding === 'none' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : modalBodyStyle
+            }
+          >
+            {children}
           </div>
+          {footer && <footer className={modalFooterStyle}>{footer}</footer>}
+          {!hideHeader && (
+            <div className="absolute top-4 right-4">
+              <Primitive.Close asChild>
+                <Button variant="ghost" size="icon-xs" disabled={busy} aria-label="关闭">
+                  <X aria-hidden="true" />
+                </Button>
+              </Primitive.Close>
+            </div>
+          )}
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>

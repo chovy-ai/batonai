@@ -52,6 +52,7 @@ const preview: Preview = {
             'Feedback',
             'Lists and Search',
             'Desktop Layout',
+            'Page Compositions',
             'Scrollbars',
             'Date and Time',
             'Data Display',

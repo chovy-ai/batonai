@@ -1,5 +1,5 @@
 import { Command as Primitive } from 'cmdk';
-import { memo, useMemo } from 'react';
+import { memo, type ReactNode, useMemo } from 'react';
 import { Check, Search } from '../icons';
 import type { ShortcutKey } from '../lib/shortcut';
 import { Kbd } from './kbd';
@@ -9,13 +9,14 @@ export interface CommandOption {
   value: string;
   label: string;
   description?: string;
+  icon?: ReactNode;
   keywords?: string[];
   shortcut?: string | readonly ShortcutKey[];
   group?: string;
   disabled?: boolean;
 }
 
-interface CommandProps {
+export interface CommandProps {
   options: readonly CommandOption[];
   onSelect: (value: string) => void;
   label: string;
@@ -81,9 +82,9 @@ export const Command = memo(function Command({
       loop
       shouldFilter={filterLocally}
       data-slot="command"
-      className="min-w-0 text-card-foreground"
+      className="flex min-h-0 min-w-0 flex-col text-card-foreground"
     >
-      <div className="flex items-center gap-2 border-b border-border px-3 text-muted-foreground">
+      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 text-muted-foreground">
         <span className="flex size-3.5 shrink-0 items-center justify-center">
           {loading ? <Spinner size="sm" /> : <Search size={14} aria-hidden="true" />}
         </span>
@@ -146,10 +147,25 @@ export const Command = memo(function Command({
                       {isSelected && <Check size={14} aria-label="已选择" />}
                     </span>
                   )}
+                  {item.icon && (
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-muted-foreground [&>svg]:size-4"
+                    >
+                      {item.icon}
+                    </span>
+                  )}
                   <div className="min-w-0 flex-1">
-                    <div>{item.label}</div>
+                    <div className="truncate" title={item.label}>
+                      {item.label}
+                    </div>
                     {item.description && (
-                      <div className="text-caption text-muted-foreground">{item.description}</div>
+                      <div
+                        className="truncate text-caption text-muted-foreground"
+                        title={item.description}
+                      >
+                        {item.description}
+                      </div>
                     )}
                   </div>
                   {item.shortcut &&
