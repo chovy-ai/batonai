@@ -125,8 +125,12 @@
   rotate: -90deg;
 }
 
+.catalog-story-link > svg {
+  flex-shrink: 0;
+}
+
 .catalog-sidebar-section .catalog-story-link {
-  padding-inline-start: 33px;
+  padding-inline-start: 16px;
 }
 
 /* Collapsed navigation: one icon link per page so pages stay one click away. */
@@ -247,8 +251,8 @@
 
 .catalog-header h1 {
   font-size: var(--baton-type-heading);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   line-height: var(--baton-leading-heading);
 }
 
@@ -268,7 +272,7 @@
 
 .catalog-panel-header h2 {
   font-size: var(--baton-type-section);
-  font-weight: 650;
+  font-weight: 500;
   line-height: var(--baton-leading-section);
 }
 

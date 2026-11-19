@@ -4,6 +4,7 @@ import { usePersistCallback } from '../hooks/use-persist-callback';
 import { CalendarDays } from '../icons';
 import { Button } from './button';
 import { Calendar } from './calendar';
+import { pickerTriggerStyle } from './field-style';
 import { Popover } from './popover';
 
 interface DatePickerProps
@@ -48,10 +49,20 @@ export const DatePicker = memo(function DatePicker({
       open={open}
       onOpenChange={setOpen}
       trigger={
-        <Button {...aria} variant="outline" disabled={disabled}>
-          <CalendarDays aria-hidden="true" />
-          {value ? formatDate.format(value) : placeholder}
-        </Button>
+        <button
+          type="button"
+          {...aria}
+          disabled={disabled}
+          data-slot="date-picker"
+          className={pickerTriggerStyle}
+        >
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <CalendarDays aria-hidden="true" />
+            <span className={value ? 'truncate' : 'truncate text-muted-foreground'}>
+              {value ? formatDate.format(value) : placeholder}
+            </span>
+          </span>
+        </button>
       }
     >
       <Calendar

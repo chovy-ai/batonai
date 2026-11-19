@@ -1,7 +1,15 @@
-import { Button, Collapsible, Field, Input, Progress } from '@batonai/ui/components';
+import {
+  Button,
+  Collapsible,
+  Field,
+  Input,
+  Progress,
+  type RunState,
+  RunStatus,
+} from '@batonai/ui/components';
 import { RotateCcw } from '@batonai/ui/icons';
 import { type FormEvent, useState } from 'react';
-import { type RunState, RunStatus, runStatuses } from './run-details-status';
+import { runStatuses } from './run-details-status';
 
 interface Attempt {
   status: RunState;
@@ -33,7 +41,7 @@ function RunOutcome({ status, note }: Attempt) {
   }
 
   if (status === 'failed') {
-    return <p>部署服务返回 403。请检查发布凭据的部署权限。</p>;
+    return <p>发布凭据缺少部署权限。请检查权限配置后重试。</p>;
   }
 
   return null;
@@ -65,8 +73,8 @@ export function RunScenario() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-label font-semibold">{`运行 #${history.length + 1}`}</span>
-          <RunStatus example={runStatuses[status]} />
+          <span className="text-label font-medium">{`运行 #${history.length + 1}`}</span>
+          <RunStatus state={status} />
         </div>
         <Button variant="ghost" size="sm" onClick={reset}>
           <RotateCcw aria-hidden="true" />
@@ -153,12 +161,12 @@ export function RunScenario() {
 
       {history.length > 0 && (
         <section aria-label="历史运行" className="grid gap-2 border-t border-border pt-3">
-          <h3 className="text-label font-semibold">历史运行</h3>
+          <h3 className="text-label font-medium">历史运行</h3>
           {history.toReversed().map((attempt, index) => (
             <Collapsible
               key={index + 1}
               title={`运行 #${index + 1}`}
-              summary={<RunStatus example={runStatuses[attempt.status]} />}
+              summary={<RunStatus state={attempt.status} />}
             >
               <div className="grid gap-2">
                 <p>{attemptDetail(attempt)}</p>

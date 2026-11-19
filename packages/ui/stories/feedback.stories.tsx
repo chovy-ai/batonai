@@ -31,12 +31,12 @@ function ConnectionExample() {
   return (
     <div className="grid gap-3">
       <p role="status" className={connected ? 'text-label' : 'sr-only'}>
-        {connected ? '本地服务已连接' : connecting ? '正在重新连接' : ''}
+        {connected ? '本地服务已连接' : connecting ? '正在重新连接…' : ''}
       </p>
       {!connected && (
         <Alert
           variant={connecting ? 'info' : 'destructive'}
-          title={connecting ? '正在重新连接' : '本地服务已断开'}
+          title={connecting ? '正在重新连接…' : '本地服务已断开'}
           action={
             <Button
               variant="outline"

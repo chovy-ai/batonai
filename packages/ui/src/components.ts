@@ -36,6 +36,7 @@ export { RadioGroup } from './components/radio-group';
 export { Resizable } from './components/resizable';
 export { ResizableHandle } from './components/resizable-handle';
 export { ResizablePanel } from './components/resizable-panel';
+export { type RunState, RunStatus } from './components/run-status';
 export { ScrollArea } from './components/scroll-area';
 export { Select } from './components/select';
 export { Separator } from './components/separator';

@@ -19,11 +19,11 @@ export function DateAndTimeCalendars({
     <CatalogPanel title="日历选择">
       <div className="catalog-panel-body grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-5">
         <section aria-label="仅浏览">
-          <h3 className="mb-2 text-label font-semibold">仅浏览</h3>
+          <h3 className="mb-2 text-label font-medium">仅浏览</h3>
           <Calendar {...calendarDates} />
         </section>
         <section aria-label="单日选择">
-          <h3 className="mb-2 text-label font-semibold">单日选择</h3>
+          <h3 className="mb-2 text-label font-medium">单日选择</h3>
           <Calendar
             {...calendarDates}
             mode="single"
@@ -33,11 +33,11 @@ export function DateAndTimeCalendars({
           />
         </section>
         <section aria-label="多日选择">
-          <h3 className="mb-2 text-label font-semibold">多日选择</h3>
+          <h3 className="mb-2 text-label font-medium">多日选择</h3>
           <Calendar {...calendarDates} mode="multiple" selected={multiple} onSelect={setMultiple} />
         </section>
         <section aria-label="选择日期范围">
-          <h3 className="mb-2 text-label font-semibold">选择日期范围</h3>
+          <h3 className="mb-2 text-label font-medium">选择日期范围</h3>
           <Calendar
             {...calendarDates}
             mode="range"

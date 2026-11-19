@@ -42,7 +42,7 @@ export const Alert = memo(function Alert({
     >
       <Icon aria-hidden="true" size={16} className="mt-0.5 shrink-0" />
       <div className="min-w-32 flex-1" role={announce ? 'alert' : undefined}>
-        <p className="text-label font-semibold">{title}</p>
+        <p className="text-label font-medium">{title}</p>
         {children && <div className="mt-1 text-caption">{children}</div>}
       </div>
       {action && <div className="ml-auto">{action}</div>}

@@ -24,7 +24,7 @@ export function FeedbackListExamples() {
   return (
     <div className="grid min-w-0 gap-3 @min-[42rem]:grid-cols-2">
       <section className="min-w-0 rounded-lg border border-border bg-card">
-        <h3 className="border-b border-border p-3 text-label font-semibold">工作区任务</h3>
+        <h3 className="border-b border-border p-3 text-label font-medium">工作区任务</h3>
         {hasTask ? (
           <div className="flex flex-wrap items-center gap-3 p-3">
             <span className="grow text-label" role="status">
@@ -48,7 +48,7 @@ export function FeedbackListExamples() {
       </section>
       <section className="min-w-0 rounded-lg border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
-          <h3 className="text-label font-semibold">运行列表</h3>
+          <h3 className="text-label font-medium">运行列表</h3>
           <Button
             variant={filtered ? 'selected' : 'outline'}
             size="sm"

@@ -85,7 +85,7 @@ export function DesktopLayoutScenario() {
                   <h3
                     id="layout-run-list-heading"
                     tabIndex={-1}
-                    className="mb-2 text-label font-semibold"
+                    className="mb-2 text-label font-medium"
                   >
                     全部运行
                   </h3>

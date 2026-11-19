@@ -36,7 +36,7 @@ export function TaskFormExample() {
         setResult(`已创建任务「${name}」`);
       }}
     >
-      <h3 id={headingId} className="text-label font-semibold">
+      <h3 id={headingId} className="text-label font-medium">
         创建任务
       </h3>
       <Field label="任务名称" error={errors.name ? '请输入任务名称。' : undefined}>

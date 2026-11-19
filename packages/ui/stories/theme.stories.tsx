@@ -1,4 +1,7 @@
+import { usePersistCallback } from '@batonai/ui';
+import { Input } from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { type ChangeEvent, useId, useState } from 'react';
 import themeSource from '../src/tokens.css?raw';
 import { CatalogPage, CatalogPanel } from './catalog-layout';
 import { usePreviewTokens } from './preview-tokens';
@@ -9,12 +12,14 @@ export default meta;
 
 const swatches = [
   ['页面背景', '--baton-surface-canvas', '--baton-text-default'],
-  ['卡片', '--baton-surface-panel', '--baton-text-panel'],
+  ['面板表面', '--baton-surface-panel', '--baton-text-panel'],
+  ['浮层表面', '--baton-surface-elevated', '--baton-text-panel'],
   ['主要操作', '--baton-action-fill', '--baton-action-text'],
   ['选中提示', '--baton-selection-fill', '--baton-text-panel'],
   ['次要操作', '--baton-secondary-fill', '--baton-secondary-text'],
   ['弱强调', '--baton-surface-muted', '--baton-text-muted'],
   ['成功反馈', '--baton-success-fill', '--baton-success-text'],
+  ['警告提示', '--baton-warning-fill', '--baton-warning-text'],
   ['错误提示', '--baton-danger-fill', '--baton-danger-text'],
   ['危险强调', '--baton-danger', '--baton-danger-on-solid'],
 ] as const;
@@ -41,11 +46,12 @@ const groups = [
       'border',
       'focus',
       'success',
+      'warning',
       'danger',
     ],
   },
   { id: 'typography', label: '字体与行高', prefixes: ['font', 'type', 'leading'] },
-  { id: 'controls', label: '控件尺寸与间距', prefixes: ['control', 'space'] },
+  { id: 'controls', label: '控件尺寸与间距', prefixes: ['control', 'space', 'scrollbar'] },
   { id: 'shape', label: '圆角与阴影', prefixes: ['radius', 'shadow'] },
   { id: 'layout', label: '页面布局', prefixes: ['page', 'reading', 'row'] },
   { id: 'motion', label: '动效', prefixes: ['duration', 'ease'] },
@@ -65,10 +71,33 @@ const inventory = [
   { id: 'others', label: '其他', tokens: sourceTokens.filter((name) => !assigned.has(name)) },
 ].filter(({ tokens }) => tokens.length);
 
+const radiusTiers = [
+  { name: 'none', className: 'rounded-none', use: '列表行、表格、侧栏' },
+  { name: 'xs · 3px', className: 'rounded-xs', use: '行内代码、复选框' },
+  { name: 'sm · 4px', className: 'rounded-sm', use: '微型元素' },
+  { name: 'md · 6px', className: 'rounded-md', use: '小按钮、菜单项、小号方形头像' },
+  { name: 'lg · 8px', className: 'rounded-lg', use: '输入框、Popover、方形头像' },
+  { name: 'xl · 12px', className: 'rounded-xl', use: '卡片、菜单、弹窗' },
+  { name: 'full', className: 'rounded-full', use: '圆形头像、状态点、开关' },
+];
+
+const shadowTiers = [
+  { name: 'shadow-card', className: 'rounded-xl bg-card shadow-card', use: '卡片、内容页面' },
+  {
+    name: 'shadow-menu',
+    className: 'rounded-xl bg-popover shadow-menu',
+    use: '菜单、Popover、Tooltip',
+  },
+  {
+    name: 'shadow-floating',
+    className: 'rounded-xl bg-popover shadow-floating',
+    use: '弹窗、抽屉、批量操作条',
+  },
+];
+
 function ColorSamples() {
   return (
-    <details className="catalog-token-samples" open>
-      <summary>配色组合预览</summary>
+    <section className="grid gap-4" aria-label="角色分组与样式预览">
       <ul className="catalog-swatch-grid">
         {swatches.map(([label, surface, foreground]) => (
           <li key={surface} className="catalog-swatch">
@@ -106,10 +135,7 @@ function ColorSamples() {
           <div className="catalog-panel-body">
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
               {shadowTiers.map(({ name, className, use }) => (
-                <li
-                  key={name}
-                  className={`grid gap-1 border border-border bg-card p-4 ${className}`}
-                >
+                <li key={name} className={`grid gap-1 border border-border p-4 ${className}`}>
                   <code className="text-caption">{name}</code>
                   <span className="text-caption text-muted-foreground">{use}</span>
                 </li>
@@ -119,81 +145,97 @@ function ColorSamples() {
         </CatalogPanel>
         <CatalogPanel title="焦点">
           <div className="catalog-panel-body">
-            <div className="rounded-md border border-border p-4 text-sm outline-2 outline-offset-1 outline-ring">
+            <div className="rounded-md border border-border p-4 text-label outline-2 outline-offset-1 outline-ring">
               聚焦时的描边
             </div>
           </div>
         </CatalogPanel>
       </div>
-    </details>
+    </section>
   );
 }
-
-const radiusTiers = [
-  { name: 'none', className: 'rounded-none', use: '列表行、表格、侧栏' },
-  { name: 'xs · 3px', className: 'rounded-xs', use: '行内代码、复选框' },
-  { name: 'sm · 4px', className: 'rounded-sm', use: '微型元素' },
-  { name: 'md · 6px', className: 'rounded-md', use: '小按钮、菜单项' },
-  { name: 'lg · 8px', className: 'rounded-lg', use: '输入框、Popover' },
-  { name: 'xl · 12px', className: 'rounded-xl', use: '卡片、菜单、弹窗' },
-  { name: 'full', className: 'rounded-full', use: '头像、状态点、开关' },
-];
-
-const shadowTiers = [
-  { name: 'shadow-card', className: 'rounded-xl shadow-card', use: '卡片、内容页面' },
-  { name: 'shadow-menu', className: 'rounded-xl shadow-menu', use: '菜单、Popover、Tooltip' },
-  {
-    name: 'shadow-floating',
-    className: 'rounded-xl shadow-floating',
-    use: '弹窗、抽屉、浮动操作条',
-  },
-];
 
 function TokenInventory() {
   const { theme, values } = usePreviewTokens(sourceTokens);
   const themeLabel = theme === 'dark' ? '暗色' : '亮色';
+  const searchId = useId();
+  const [query, setQuery] = useState('');
+  const updateQuery = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
+    setQuery(event.currentTarget.value);
+  });
+  const term = query.trim().toLowerCase();
+  const filteredInventory = inventory
+    .map((group) => ({
+      ...group,
+      tokens: term
+        ? group.tokens.filter(
+            (name) =>
+              name.toLowerCase().includes(term) ||
+              (values[name]?.toLowerCase().includes(term) ?? false),
+          )
+        : group.tokens,
+    }))
+    .filter(({ tokens }) => tokens.length > 0);
 
   return (
     <CatalogPage title="主题变量">
-      <nav className="catalog-token-index" aria-label="Token 分类">
-        {inventory.map(({ id, label, tokens }) => (
-          <a key={id} href={`#tokens-${id}`}>
-            {label} <span>{tokens.length}</span>
-          </a>
-        ))}
-      </nav>
-      {inventory.map(({ id, label, tokens }) => (
-        <div key={id} id={`tokens-${id}`} className="catalog-token-section">
-          <CatalogPanel title={label}>
-            <table className="catalog-token-table" aria-label={`${label} Token 清单`}>
-              <thead>
-                <tr>
-                  <th scope="col">变量名</th>
-                  <th scope="col">当前值（{themeLabel}）</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tokens.map((name) => (
-                  <tr key={name}>
-                    <th scope="row">
-                      <code>{name}</code>
-                    </th>
-                    <td>
-                      <div className="catalog-token-value">
-                        {id === 'colors' && (
-                          <span aria-hidden="true" style={{ backgroundColor: `var(${name})` }} />
-                        )}
-                        <code>{values[name] || '—'}</code>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </CatalogPanel>
-        </div>
-      ))}
       <ColorSamples />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <label htmlFor={searchId} className="grid w-full max-w-xs gap-1 text-label font-medium">
+          搜索变量
+          <Input
+            id={searchId}
+            type="search"
+            placeholder="例如 warning 或 shadow…"
+            value={query}
+            onChange={updateQuery}
+          />
+        </label>
+        <nav className="catalog-token-index" aria-label="Token 分类">
+          {filteredInventory.map(({ id, label, tokens }) => (
+            <a key={id} href={`#tokens-${id}`}>
+              {label} <span>{tokens.length}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+      {filteredInventory.length === 0 ? (
+        <p role="status" className="text-label text-muted-foreground">
+          没有匹配的主题变量
+        </p>
+      ) : (
+        filteredInventory.map(({ id, label, tokens }) => (
+          <div key={id} id={`tokens-${id}`} className="catalog-token-section">
+            <CatalogPanel title={label}>
+              <table className="catalog-token-table" aria-label={`${label} Token 清单`}>
+                <thead>
+                  <tr>
+                    <th scope="col">变量名</th>
+                    <th scope="col">当前值（{themeLabel}）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tokens.map((name) => (
+                    <tr key={name}>
+                      <th scope="row">
+                        <code>{name}</code>
+                      </th>
+                      <td>
+                        <div className="catalog-token-value">
+                          {(id === 'colors' || name === '--baton-scrollbar-thumb') && (
+                            <span aria-hidden="true" style={{ backgroundColor: `var(${name})` }} />
+                          )}
+                          <code>{values[name] || '—'}</code>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </CatalogPanel>
+          </div>
+        ))
+      )}
     </CatalogPage>
   );
 }

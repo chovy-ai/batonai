@@ -1,8 +1,16 @@
-import { Progress, Table, TableCell, TableHead, TableRow } from '@batonai/ui/components';
+import {
+  CodeBlock,
+  Progress,
+  RunStatus,
+  Table,
+  TableCell,
+  TableHead,
+  TableRow,
+} from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CatalogPage, CatalogPanel } from './catalog-layout';
 import { RunScenario } from './run-details-scenario';
-import { RunStatus, runStatuses } from './run-details-status';
+import { runStatuses } from './run-details-status';
 
 const meta = { title: 'Components/Run Details', tags: ['catalog'] } satisfies Meta;
 export default meta;
@@ -26,9 +34,9 @@ function RunStateMatrix() {
       </thead>
       <tbody>
         {Object.values(runStatuses).map((example) => (
-          <TableRow key={example.label}>
+          <TableRow key={example.state}>
             <TableHead scope="row">
-              <RunStatus example={example} />
+              <RunStatus state={example.state} />
             </TableHead>
             <TableCell>{example.detail}</TableCell>
             <TableCell>{example.actions}</TableCell>
@@ -92,6 +100,15 @@ function RunDetailsWorkbench() {
               <Progress label="上下文用量" value={32} variant="inline-ring" />
             </div>
             <ProgressMatrix />
+          </div>
+        </CatalogPanel>
+        <CatalogPanel title="命令与输出">
+          <div className="catalog-panel-body grid gap-3">
+            <CodeBlock
+              title="构建命令"
+              language="shell"
+              code={`pnpm --filter @batonai/ui typecheck\npnpm --filter @batonai/ui test\npnpm --filter @batonai/ui build:storybook`}
+            />
           </div>
         </CatalogPanel>
       </div>

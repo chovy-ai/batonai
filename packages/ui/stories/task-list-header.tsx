@@ -58,13 +58,15 @@ export function TaskListHeader({
                 align="end"
                 label="搜索任务"
                 trigger={
-                  <Button
-                    size="icon-sm"
-                    variant={query.trim() ? 'selected' : 'ghost'}
-                    aria-label="搜索任务"
-                  >
-                    <Search aria-hidden="true" />
-                  </Button>
+                  <Tooltip content="搜索任务">
+                    <Button
+                      size="icon-sm"
+                      variant={query.trim() ? 'selected' : 'ghost'}
+                      aria-label="搜索任务"
+                    >
+                      <Search aria-hidden="true" />
+                    </Button>
+                  </Tooltip>
                 }
               >
                 {search}
@@ -74,9 +76,11 @@ export function TaskListHeader({
               align="end"
               label="显示设置"
               trigger={
-                <Button size="icon-sm" variant="ghost" aria-label="显示设置">
-                  <Settings aria-hidden="true" />
-                </Button>
+                <Tooltip content="显示设置">
+                  <Button size="icon-sm" variant="ghost" aria-label="显示设置">
+                    <Settings aria-hidden="true" />
+                  </Button>
+                </Tooltip>
               }
             >
               <Field label="显示负责人" layout="inline">

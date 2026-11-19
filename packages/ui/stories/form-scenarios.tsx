@@ -35,7 +35,7 @@ function BatchChecks() {
         }
       }}
     >
-      <h3 id={headingId} className="text-label font-semibold">
+      <h3 id={headingId} className="text-label font-medium">
         批量检查
       </h3>
       <Field label="全选检查" layout="inline">
@@ -95,7 +95,7 @@ function NotificationSettings() {
 
   return (
     <section className="grid min-w-0 content-start gap-3">
-      <h3 className="text-label font-semibold">通知设置</h3>
+      <h3 className="text-label font-medium">通知设置</h3>
       <Field layout="inline" label="运行通知">
         {(control) => <Switch {...control} checked={enabled} onCheckedChange={setEnabled} />}
       </Field>

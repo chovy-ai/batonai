@@ -77,7 +77,8 @@ export const Command = memo(function Command({
                 keywords={item.searchTerms}
                 onSelect={onSelect}
                 disabled={item.disabled}
-                className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-disabled:opacity-50 data-selected:bg-muted"
+                data-current={item.value === selectedValue || undefined}
+                className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-disabled:opacity-50 data-selected:bg-muted data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-selected:bg-selection-hover"
               >
                 {selectedValue !== undefined && (
                   <span className="w-4 shrink-0">

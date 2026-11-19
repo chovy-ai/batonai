@@ -34,15 +34,18 @@ function FieldExamples() {
   return (
     <CatalogPanel title="输入控件">
       <div className="catalog-panel-body grid gap-x-4 gap-y-3 sm:grid-cols-2">
-        <label htmlFor={`${id}-name`} className="grid content-start gap-1.5 text-xs font-medium">
+        <label htmlFor={`${id}-name`} className="grid content-start gap-1.5 text-label font-medium">
           任务名称
-          <Input id={`${id}-name`} placeholder="输入任务名称" />
+          <Input id={`${id}-name`} placeholder="例如，检查构建结果" />
         </label>
-        <label htmlFor={`${id}-project`} className="grid content-start gap-1.5 text-xs font-medium">
+        <label
+          htmlFor={`${id}-project`}
+          className="grid content-start gap-1.5 text-label font-medium"
+        >
           所属项目
           <Input id={`${id}-project`} defaultValue="本地工作区" disabled />
         </label>
-        <div className="grid content-start gap-1.5 text-xs font-medium">
+        <div className="grid content-start gap-1.5 text-label font-medium">
           <label htmlFor={`${id}-label`}>标签</label>
           <Input
             id={`${id}-label`}
@@ -50,15 +53,18 @@ function FieldExamples() {
             aria-describedby={`${id}-error`}
             defaultValue="项目/验收"
           />
-          <span id={`${id}-error`} className="font-normal text-destructive">
+          <span id={`${id}-error`} className="text-caption font-normal text-destructive">
             标签不能包含斜杠
           </span>
         </div>
-        <label htmlFor={`${id}-notes`} className="grid content-start gap-1.5 text-xs font-medium">
+        <label
+          htmlFor={`${id}-notes`}
+          className="grid content-start gap-1.5 text-label font-medium"
+        >
           备注
-          <Textarea id={`${id}-notes`} placeholder="添加备注" rows={2} />
+          <Textarea id={`${id}-notes`} placeholder="例如，失败时保留日志" rows={2} />
         </label>
-        <p className="text-xs text-muted-foreground sm:col-span-2">
+        <p className="text-caption text-muted-foreground sm:col-span-2">
           用 Tab 切换焦点。错误字段保留错误边框，并通过辅助文字说明原因。
         </p>
       </div>
@@ -73,11 +79,11 @@ function ControlSizes() {
       <div className="catalog-panel-body grid gap-3 sm:grid-cols-3">
         {(['sm', 'default', 'lg'] as const).map((size) => (
           <div key={size} className="grid content-start gap-1.5">
-            <label htmlFor={`${id}-${size}`} className="flex items-center gap-2 text-xs">
+            <label htmlFor={`${id}-${size}`} className="flex items-center gap-2 text-caption">
               {size}
               <Spinner size={size} />
             </label>
-            <Input id={`${id}-${size}`} size={size} placeholder="任务名称" />
+            <Input id={`${id}-${size}`} size={size} placeholder="例如，检查构建结果" />
           </div>
         ))}
       </div>
@@ -93,7 +99,7 @@ export const Overview: Story = {
           <ButtonExample label="主要操作">
             <Button>
               <Plus aria-hidden="true" />
-              新建任务
+              创建任务
             </Button>
           </ButtonExample>
           <ButtonExample label="次要操作">
@@ -108,10 +114,10 @@ export const Overview: Story = {
             </Button>
           </ButtonExample>
           <ButtonExample label="危险操作">
-            <Button variant="destructive">删除</Button>
+            <Button variant="destructive">删除任务</Button>
           </ButtonExample>
           <ButtonExample label="禁用">
-            <Button disabled>提交</Button>
+            <Button disabled>提交任务</Button>
           </ButtonExample>
         </ul>
       </CatalogPanel>
@@ -123,21 +129,23 @@ export const Overview: Story = {
               <div>
                 <dt>状态徽标</dt>
                 <dd>
-                  <Badge>默认</Badge>
-                  <Badge variant="secondary">待处理</Badge>
-                  <Badge variant="outline">草稿</Badge>
-                  <Badge variant="destructive">连接失败</Badge>
+                  <Badge>3 个任务</Badge>
+                  <Badge variant="secondary">排队中</Badge>
+                  <Badge variant="warning">等待你处理</Badge>
+                  <Badge variant="success">已完成</Badge>
+                  <Badge variant="destructive">失败</Badge>
+                  <Badge variant="outline">已停止</Badge>
                 </dd>
               </div>
               <div>
                 <dt>加载</dt>
                 <dd>
                   <p
-                    className="flex items-center gap-2 text-sm text-muted-foreground"
+                    className="flex items-center gap-2 text-body text-muted-foreground"
                     role="status"
                   >
                     <Spinner />
-                    正在连接…
+                    连接中…
                   </p>
                 </dd>
               </div>
@@ -151,7 +159,9 @@ export const Overview: Story = {
                         <Badge variant="success">已连接</Badge>
                       </CardAction>
                     </CardHeader>
-                    <CardContent className="text-sm text-muted-foreground">版本 v0.1.0</CardContent>
+                    <CardContent className="text-label text-muted-foreground">
+                      版本 v0.1.0
+                    </CardContent>
                   </Card>
                 </dd>
               </div>

@@ -8,11 +8,18 @@ const sizes = {
   lg: 'size-10 text-label',
 };
 
+const squareRadii = {
+  sm: 'rounded-md',
+  default: 'rounded-lg',
+  lg: 'rounded-lg',
+};
+
 interface AvatarProps {
   name: string;
   src?: string;
   fallback?: string;
   size?: keyof typeof sizes;
+  shape?: 'circle' | 'square';
   decorative?: boolean;
 }
 
@@ -21,6 +28,7 @@ export const Avatar = memo(function Avatar({
   src,
   fallback,
   size = 'default',
+  shape = 'circle',
   decorative,
 }: AvatarProps) {
   const initials = name.trim().split(/\s+/u);
@@ -41,8 +49,10 @@ export const Avatar = memo(function Avatar({
       aria-label={decorative ? undefined : name}
       aria-hidden={decorative || undefined}
       data-slot="avatar"
+      data-shape={shape}
       className={cn(
-        'inline-flex shrink-0 overflow-hidden rounded-full border border-border bg-secondary font-medium text-secondary-foreground',
+        'inline-flex shrink-0 overflow-hidden border border-border bg-secondary font-medium text-secondary-foreground',
+        shape === 'square' ? squareRadii[size] : 'rounded-full',
         sizes[size],
       )}
     >
