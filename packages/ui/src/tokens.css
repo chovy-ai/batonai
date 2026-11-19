@@ -74,7 +74,7 @@
   --baton-surface-muted: #f1f1f2;
   --baton-text-muted: #606068;
   --baton-border-subtle: #e1e1e4;
-  --baton-scrollbar-thumb: color-mix(in srgb, var(--baton-text-muted) 74%, transparent);
+  --baton-scrollbar-thumb: color-mix(in srgb, var(--baton-text-muted) 40%, transparent);
   --baton-scrollbar-size: 8px;
   --baton-focus-ring: #0070e3;
   --baton-success-fill: #eaf3ed;
