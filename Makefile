@@ -48,3 +48,7 @@ sqlc-check:
 .PHONY: build-devtools
 build-devtools:
 	go build -C devtools -ldflags '$(LDFLAGS)' -o ../bin/ ./cmd/batonctl ./cmd/batonlab
+
+.PHONY: new-module
+new-module:
+	node scripts/new-module.mjs "$(LAYER)" "$(NAME)"

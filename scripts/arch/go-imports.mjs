@@ -34,6 +34,7 @@ export function checkGoImport(owner, imported) {
 export function checkGoModules(reject) {
   const checkedImports = new Set();
   const layeredFiles = new Set();
+  const checkedPackages = new Set();
   for (const module of ['shared', 'daemon', 'server', 'devtools']) {
     if (!existsSync(`${module}/go.mod`)) {
       continue;
@@ -41,20 +42,34 @@ export function checkGoModules(reject) {
     const builds = ['daemon', 'devtools'].includes(module) ? [[], ['-tags', 'dev']] : [[]];
     for (const tags of builds) {
       for (const pkg of listPackages(module, tags)) {
-        const names = ['GoFiles', 'CgoFiles', 'TestGoFiles', 'XTestGoFiles'];
-        if (
-          pkg.ImportPath.startsWith('github.com/chovy-ai/batonai/daemon/internal/') &&
-          /\/internal\/(app|biz|platform|infra)(?:\/|$)/.test(pkg.ImportPath)
-        ) {
-          for (const name of names.flatMap((key) => pkg[key] ?? [])) {
-            layeredFiles.add(relative('.', `${pkg.Dir}/${name}`));
-          }
-        }
+        collectDaemonSources(pkg, layeredFiles, checkedPackages.has(pkg.ImportPath), reject);
+        checkedPackages.add(pkg.ImportPath);
         checkPackageImports(pkg, checkedImports, reject);
       }
     }
   }
   checkGoLayers([...layeredFiles], reject, scanner);
+}
+
+function collectDaemonSources(pkg, files, checked, reject) {
+  if (!pkg.ImportPath.startsWith('github.com/chovy-ai/batonai/daemon/internal/')) {
+    return;
+  }
+  if (!/\/internal\/(app|biz|platform|infra)(?:\/|$)/.test(pkg.ImportPath)) {
+    if (!checked) {
+      reject(
+        'GO-DIR-01',
+        relative('.', pkg.Dir),
+        1,
+        'Place daemon modules under app, biz, platform, or infra.',
+      );
+    }
+    return;
+  }
+  const fields = ['GoFiles', 'CgoFiles', 'TestGoFiles', 'XTestGoFiles'];
+  for (const name of fields.flatMap((key) => pkg[key] ?? [])) {
+    files.add(relative('.', `${pkg.Dir}/${name}`));
+  }
 }
 
 function listPackages(module, tags) {

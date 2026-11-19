@@ -13,6 +13,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
+	// new-module:imports
 )
 
 func provideRoutes(system *system.Handler, socket *ws.Handler) server.Routes {
@@ -22,11 +23,20 @@ func provideRoutes(system *system.Handler, socket *ws.Handler) server.Routes {
 	}
 }
 
-func provideUnits(cfg config.Values, paths home.Paths, storage *storeimpl.Store, processes *processimpl.Manager, hub *streamimpl.Hub, listener *httpserverimpl.Server) []lifecycle.Unit {
+func provideUnits(
+	cfg config.Values,
+	paths home.Paths,
+	storage *storeimpl.Store,
+	processes *processimpl.Manager,
+	hub *streamimpl.Hub,
+	listener *httpserverimpl.Server,
+	// new-module:parameters
+) []lifecycle.Unit {
 	units := []lifecycle.Unit{
 		{Name: "store", Service: storage},
 		{Name: "process", Service: processes},
 		{Name: "stream", Service: hub},
+		// new-module:units
 	}
 	units = append(units, devUnits(cfg, paths, hub)...)
 	return append(units, lifecycle.Unit{Name: "httpserver", Service: listener})

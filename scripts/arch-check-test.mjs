@@ -101,12 +101,45 @@ function run() {
     }
     checkDevBuild();
     checkMigrationHistory();
+    checkGoGlobals();
     console.log(
       'Boundary rules accept good fixtures and report the expected rule on bad fixtures.',
     );
   } finally {
     process.chdir(cwd);
     rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+function checkGoGlobals() {
+  const setup = spawnSync('make', ['lint-tool'], { cwd, encoding: 'utf8' });
+  assert.equal(setup.status, 0, setup.stderr);
+  for (const [side, source] of Object.entries({
+    good: 'const value = 1',
+    bad: 'var value = 1',
+  })) {
+    const root = join(scratch, 'go-globals', side);
+    materialize(root, {
+      'go.mod': 'module example.invalid/fixture\ngo 1.27.4',
+      'fixture.go': `
+package fixture
+${source}
+func Value() int { return value }
+`,
+    });
+    const run = spawnSync(
+      join(cwd, '.tools/bin/golangci-lint'),
+      ['run', '--no-config', '--default', 'none', '--enable', 'gochecknoglobals'],
+      { cwd: root, encoding: 'utf8' },
+    );
+    assert.ifError(run.error);
+    const output = run.stdout + run.stderr;
+    if (side === 'good') {
+      assert.equal(run.status, 0, output);
+    } else {
+      assert.equal(run.status, 1, output);
+      assert.match(output, /value is a global variable \(gochecknoglobals\)/);
+    }
   }
 }
 
@@ -159,6 +192,11 @@ func run() { go func() {}() }
   const diagnostics = [];
   checkGoModules((rule, file, line) => diagnostics.push({ rule, file, line }));
   assert.deepEqual(diagnostics, [
+    {
+      rule: 'GO-DIR-01',
+      file: 'daemon/internal/legacy',
+      line: 1,
+    },
     {
       rule: 'GO-LAYER-06',
       file: 'daemon/internal/biz/example/exampleimpl/dev.go',

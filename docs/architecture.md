@@ -13,7 +13,7 @@
 - bedrock 已按本方案迁移为 `static deps` 与类型化注册表，保留原有基础模块和测试。
 - Electron 开发模式、生产 `app://` 页面与 DMG 内的应用均已实测接通 daemon。
 - 第一版范围仍以第 11 节为准，尚未实现业务智能体系统。
-- **第一期只做 daemon，不开发 server**（2026-11-19）。daemon 是本机后端，负责执行 agent 和保存本地数据。对渲染进程来说它就是服务端，分为 `app`、`biz`、`platform`、`infra` 四层，见 9.3；面向 agent 的验证能力见 9.7；迁移步骤见第 10 节阶段 12（未实施）。
+- **第一期只做 daemon，不开发 server**（2026-11-19）。daemon 是本机后端，负责执行 agent 和保存本地数据。对渲染进程来说它就是服务端，分为 `app`、`biz`、`platform`、`infra` 四层，见 9.3；面向 agent 的验证能力见 9.7；迁移步骤见第 10 节阶段 12。
 - **渲染进程与 daemon 的通信**使用 HTTPS（长期证书和指纹锁定）、Connect 和 WebSocket，见第 4、5 节。
 - **TS 服务约定已于 2026-11-18 修订**（7.6–7.8）：服务一律是继承 `Disposable` 的 class，名字以 `Service` 结尾；模块顶层只放契约，实现、model、manager 放 `impl/`；文件名用中划线；渲染层状态用 MobX 贫血 model；约定由 Biome 插件、架构脚本、测试和 pre-commit 钩子强制。现有服务改造清单见第 10 节阶段 8。
 - **第三方检查规则已启用**（7.9）。Go 跨包返回错误使用 `%w` 包装，测试默认并行。TS 使用 Biome，`LINT-01` 约束抑制范围和理由。阶段 9 记录了验证结果。
@@ -47,6 +47,10 @@
 | 接口（TS）          | @connectrpc/connect、connect-web / @bufbuild/protobuf、protoc-gen-es / @bufbuild/buf                                    | 2.3.0 / 2.17.0 / 1.75.0          |
 | 接口（Go）          | connectrpc.com/connect / google.golang.org/protobuf / connectrpc.com/cors                                               | v1.21.1 / v1.36.12 / v0.1.0      |
 | Go 工具             | github.com/goforj/wire / go.uber.org/mock（mockgen）/ golangci-lint                                                     | v1.3.1 / v0.6.0 / v2.15.0        |
+| daemon 存储及生成   | modernc.org/sqlite / github.com/sqlc-dev/sqlc                                                                           | v1.62.0 / v1.31.1                |
+| daemon 追踪及 ID    | go.opentelemetry.io/otel API、SDK / github.com/google/uuid                                                              | v1.47.0 / v1.6.0                 |
+| daemon 主目录与日志 | github.com/gofrs/flock / gopkg.in/natefinch/lumberjack.v2                                                               | v0.13.2 / v2.2.1                 |
+| dev 反射            | connectrpc.com/grpcreflect                                                                                              | v1.3.1                           |
 | WebSocket（Go）     | github.com/gorilla/websocket（Go 生态星数最高的 WebSocket 库，24.9k★）                                                  | v1.5.3                           |
 | WebSocket（主进程） | ws（Node 生态最常用的 WebSocket 库，22.8k★；Electron 45.3.3 内置 Node 24.22.3，自带的 WebSocket 不方便自定义 TLS 校验） | 8.23.0                           |
 | 状态管理与钩子      | mobx / mobx-react-lite / lefthook                                                                                       | 6.16.1 / 4.1.1 / 2.2.2           |
@@ -76,13 +80,13 @@ batonai/
 │   ├── ui/                       # @batonai/ui：纯展示的共享 React 组件
 │   └── tsconfig/                 # @batonai/tsconfig：base / react / node 三份配置
 ├── proto/                        # .proto 源文件 + buf.yaml / buf.gen.yaml
-│   └── batonai/{daemon,server}/v1/
+│   └── batonai/{daemon,server,lab}/v1/
 ├── shared/                       # github.com/chovy-ai/batonai/shared
 │   └── gen/batonai/...           # 生成的 Go 代码，提交到仓库
 ├── daemon/                       # github.com/chovy-ai/batonai/daemon
 │   ├── cmd/daemon/{main.go,wire.go,wire_gen.go}
-│   └── internal/<module>/{…}     # 现状；目标是 internal/{app,biz,platform,infra}/…（见 9.3.2）
-├── devtools/                     # 面向 agent 的验证工具：启动库、batonlab、batonctl（独立 Go module，见 9.7，未实施）
+│   └── internal/{app,biz,platform,infra}/…（见 9.3.2）
+├── devtools/                     # 面向 agent 的验证工具：启动库、batonlab、batonctl（独立 Go module，见 9.7）
 ├── server/                       # github.com/chovy-ai/batonai/server
 │   ├── cmd/server/{main.go,wire.go,wire_gen.go}
 │   └── internal/<module>/{<module>.go, <module>impl/, <module>test/}
@@ -1452,7 +1456,7 @@ packages/ui/src/
 
 ### 9.3 daemon 的设计
 
-> 本节是 daemon 的**目标架构**，2026-11-19 逐项与用户确认，讨论过程和理由见第 14 节的决策记录。关键契约和协议见 9.3.16，参考的开源方案见 9.3.17，9.3.18 描述的是当前代码；迁移步骤见第 10 节阶段 12。
+> 本节是 daemon 的**目标架构**，2026-11-19 逐项与用户确认，讨论过程和理由见第 14 节的决策记录。关键契约和协议见 9.3.16，参考的开源方案见 9.3.17，9.3.18 记录迁移前的基线；迁移步骤见第 10 节阶段 12。
 
 #### 9.3.1 定位
 
@@ -1635,7 +1639,7 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 
 #### 9.3.13 依赖规则和检查
 
-迁移时接入 `scripts/arch/go-imports.mjs` 等架构脚本，每条规则配正反样例（编号暂定，尚未实现）：
+迁移时接入 `scripts/arch/go-imports.mjs` 等架构脚本，规则配有正反样例：
 
 | 编号        | 规则                                                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1655,6 +1659,7 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 | GO-ERR      | `connect.NewError` 只能出现在 `app/common/errmap`；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14）                                 |
 | GO-GLOBAL   | 启用 golangci-lint 的 `gochecknoglobals`，禁止包级可变变量；排除 `ProviderSet`、`Err` 前缀的哨兵错误和生成的代码                                                          |
 | GO-TIME     | 业务代码不能直接调用 `time.Now()`、生成随机 ID（时钟和 ID 生成器注入使用）；具体范围实现时定                                                                              |
+| GO-EXEC     | daemon 生产代码只在 `infra/proc`、`platform/process` 引用 `os/exec`。                                                                                                     |
 
 只能靠评审的：app 里不出现针对业务数据的判断。
 
@@ -1994,14 +1999,14 @@ service LabService {
 
 **batonctl**
 
-| 命令                                                                 | 作用                                        |
-| -------------------------------------------------------------------- | ------------------------------------------- |
-| `up [--id] [--from] [--lease] [--port] [--home] [--electron-native]` | 创建实例并等待 ready，输出连接信息          |
-| `down <id> [--keep]`、`status [<id>]`、`renew <id>`、`gc`            | 生命周期                                    |
-| `methods <id>`、`call <id> <Service/Method> --json …`                | 列出接口（反射服务）、调用接口，直连 daemon |
-| `watch <id> <topic>…`                                                | 用专用 Origin 和票据订阅推送，按行输出      |
-| `logs <id> [--trace] [--level] [--follow]`、`db <id> "select …"`     | 经 batonlab 查日志、只读查库                |
-| `evidence <id> [ls                                                   | cat <文件>                                  | save <目录>]`、`snapshot <id> <文件>` | 证据文件、快照 |
+| 命令                                                                                                | 作用                                        |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `up [--id] [--from] [--lease] [--port] [--home] [--electron-native]`                                | 创建实例并等待 ready，输出连接信息          |
+| `down <id> [--keep]`、`status [<id>]`、`renew <id>`、`gc`                                           | 生命周期                                    |
+| `methods <id>`、`call <id> <Service/Method> --json …`                                               | 列出接口（反射服务）、调用接口，直连 daemon |
+| `watch <id> <topic>…`                                                                               | 用专用 Origin 和票据订阅推送，按行输出      |
+| `logs <id> [--trace] [--level] [--follow]`、`db <id> "select …"`                                    | 经 batonlab 查日志、只读查库                |
+| `evidence <id> ls`、`evidence <id> cat <文件>`、`evidence <id> save <目录>`、`snapshot <id> <文件>` | 获取证据文件和快照                          |
 
 - 输出一律是 JSON（流式输出为 JSON Lines），错误写 stderr 并以 JSON 描述。
 - 退出码：`0` 成功；`1` 操作失败（含 daemon 返回错误、实例 fatal）；`2` 用法错误；`3` 连不上 batonlab 或实例不存在。
@@ -2033,7 +2038,7 @@ service LabService {
 
 #### 9.3.18 现有骨架（迁移前）
 
-下面描述的是当前代码，迁移步骤见第 10 节阶段 12。
+这里保留迁移前的骨架和迁移对照。迁移步骤见第 10 节阶段 12。
 
 **命令行接口**
 
@@ -2564,7 +2569,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 开发模式和 `pnpm --filter @batonai/desktop build` 的产物里，组件样式正常生效；窗口行为与改造前一致。
 - `pnpm lint`、`pnpm typecheck`、`pnpm test`、`make check` 通过。
 
-### 阶段 12：daemon 架构迁移（2026-11-19 新增，未实施）
+### 阶段 12：daemon 架构迁移
 
 按 9.3、9.7 把 daemon 改成 `app → biz → platform → infra` 四层，补齐生命周期、目录和配置、trace、存储基建、子进程管理，以及面向 agent 的验证工具。契约和协议以 9.3.16 为准。
 
@@ -2768,7 +2773,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **12.9 子进程**
 
-- 改动：`infra/proc`（进程组、信号）、`platform/process`（看护进程、身份持久化、Starting 时清理残留、Stopping 时先 SIGTERM 后 SIGKILL）；forbidigo 限制 `os/exec` 只能在 `platform/process` 和 `infra/proc` 中使用。
+- 改动：`infra/proc`（进程组、信号）、`platform/process`（看护进程、身份持久化、Starting 时清理残留、Stopping 时先 SIGTERM 后 SIGKILL）；GO-EXEC 在架构脚本中限制 daemon 生产代码只能从 `platform/process` 和 `infra/proc` 引用 `os/exec`。
 - 验收：测试中启动一个会派生子进程的脚本，然后对 daemon 发 SIGKILL，确认整个进程组被结束；重启后残留被清理；伪造一个 PID 被复用的身份记录，确认不会误杀。
 
 **12.10 验证工具**
