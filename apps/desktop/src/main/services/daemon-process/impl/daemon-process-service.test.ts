@@ -50,6 +50,7 @@ class Process extends EventEmitter {
   kill = vi.fn((signal: string) => {
     this.signalCode = signal;
     this.emit('exit', null, signal);
+    this.emit('close', null, signal);
     return true;
   });
 }
@@ -116,15 +117,18 @@ it('reports unexpected exits and invalidates credentials', async () => {
   service.onUnexpectedExit(listener);
   process.exitCode = 1;
   process.emit('exit', 1, null);
+  process.emit('close', 1, null);
   expect(listener).toHaveBeenCalledOnce();
   expect(() => service.getConfig()).toThrow('not ready');
   await service.stop();
 });
-it('bounds startup waiting to ten seconds', async () => {
+it('bounds startup waiting to thirty seconds', async () => {
   vi.useFakeTimers();
   const service = createService();
   const result = expect(service.start()).rejects.toThrow('timed out');
-  await vi.advanceTimersByTimeAsync(10_000);
+  await vi.advanceTimersByTimeAsync(29_999);
+  expect(process.kill).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
   await result;
   expect(process.kill).toHaveBeenCalledWith('SIGTERM');
 });
@@ -145,4 +149,21 @@ it('ignores attach variables in packaged builds and rejects version mismatches',
   process.stdout.write(ready);
   await result;
   expect(process.kill).toHaveBeenCalledWith('SIGTERM');
+});
+
+it('reports a non-restartable fatal reason received while stdout drains', async () => {
+  const service = createService();
+  const start = service.start();
+  const result = expect(start).rejects.toMatchObject({
+    exitCode: 3,
+    message: 'Daemon failed (db_newer_than_app): database version 2 is newer than 1',
+  });
+  process.exitCode = 3;
+  process.emit('exit', 3, null);
+  process.stdout.write(
+    '{"event":"fatal","reason":"db_newer_than_app","errmsg":"database version 2 is newer than 1"}\n',
+  );
+  process.emit('close', 3, null);
+  await result;
+  expect(mocks.spawn).toHaveBeenCalledOnce();
 });

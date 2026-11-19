@@ -7,7 +7,14 @@ import { Disposable } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
 import { ICertificateService } from '../../certificate/certificate.interface';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
-import { parseReady, type ReadyDaemon } from './handshake';
+import {
+  DaemonExitError,
+  EXIT_BUDGET_MS,
+  parseFatal,
+  parseReady,
+  READY_BUDGET_MS,
+  type ReadyDaemon,
+} from './handshake';
 
 export class ChildProcessManager extends Disposable {
   static readonly deps = [IDesktopEnvironmentService, ICertificateService] as const;
@@ -54,59 +61,72 @@ export class ChildProcessManager extends Disposable {
       this.process = child;
       child.stdin.on('error', () => {});
       child.stderr.pipe(log);
-      const lines = createInterface({ input: child.stdout });
-      try {
-        await new Promise<void>((resolve, reject) => {
-          let ready = false;
-          const abort = () => fail(signal.reason);
-          const timeout = setTimeout(
-            () => fail(new Error('Daemon startup timed out after 10 seconds')),
-            10_000,
-          );
-          const finish = () => {
-            clearTimeout(timeout);
-            signal.removeEventListener('abort', abort);
-            lines.removeListener('line', receive);
-          };
-          const fail = (error: Error) => {
-            finish();
-            if (!ready) {
-              reject(error);
-            } else if (!signal.aborted) {
-              this.exited.fire(error);
-            }
-          };
-          const receive = (line: string) => {
-            try {
-              const result = parseReady(line, child.pid, token, (pem) =>
-                this.certificates.fingerprint(pem),
-              );
-              onReady(result);
-              ready = true;
-              finish();
-              resolve();
-            } catch (error) {
-              finish();
-              reject(error);
-            }
-          };
-          signal.addEventListener('abort', abort, { once: true });
-          child.once('error', fail);
-          child.once('exit', (code, reason) => {
-            lines.close();
-            log.end();
-            fail(new Error(`Daemon exited (code=${code}, signal=${reason})`));
-          });
-          lines.on('line', receive);
-        });
-      } catch (error) {
-        lines.close();
-        throw error;
-      }
+      await this.waitReady(child, token, signal, onReady);
     } catch (error) {
       await this.stop();
       throw error;
     }
+  }
+
+  private waitReady(
+    child: ChildProcessWithoutNullStreams,
+    token: string,
+    signal: AbortSignal,
+    onReady: (ready: ReadyDaemon & { version: string }) => void,
+  ): Promise<void> {
+    const lines = createInterface({ input: child.stdout });
+    return new Promise((resolve, reject) => {
+      let ready = false;
+      let reported = false;
+      let fatal: ReturnType<typeof parseFatal>;
+      const abort = () => fail(signal.reason);
+      const timeout = setTimeout(
+        () => fail(new Error(`Daemon startup timed out after ${READY_BUDGET_MS / 1000} seconds`)),
+        READY_BUDGET_MS,
+      );
+      const finishStartup = () => {
+        clearTimeout(timeout);
+        signal.removeEventListener('abort', abort);
+      };
+      const fail = (error: Error) => {
+        if (reported) {
+          return;
+        }
+        reported = true;
+        finishStartup();
+        if (!ready) {
+          reject(error);
+        } else if (!signal.aborted) {
+          this.exited.fire(error);
+        }
+      };
+      lines.on('line', (line) => {
+        try {
+          fatal = parseFatal(line) ?? fatal;
+          if (!ready && !fatal && !reported) {
+            onReady(
+              parseReady(line, child.pid, token, (pem) => this.certificates.fingerprint(pem)),
+            );
+            ready = true;
+            finishStartup();
+            resolve();
+          }
+        } catch (error) {
+          fail(error instanceof Error ? error : new Error(String(error)));
+        }
+      });
+      signal.addEventListener('abort', abort, { once: true });
+      child.once('error', fail);
+      // The close event follows stdout drainage. A fatal line can arrive after the exit event.
+      child.once('close', (code, reason) => {
+        lines.close();
+        this.log?.end();
+        fail(new DaemonExitError(code, reason, fatal));
+      });
+      if (signal.aborted) {
+        abort();
+      }
+    });
   }
 
   stop(): Promise<void> {
@@ -121,7 +141,7 @@ export class ChildProcessManager extends Disposable {
         const timer = setTimeout(() => {
           child.kill('SIGKILL');
           resolve();
-        }, 5000);
+        }, EXIT_BUDGET_MS);
         child.once('exit', () => {
           clearTimeout(timer);
           resolve();

@@ -16,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"syscall"
 	"testing"
 	"time"
 
@@ -23,6 +24,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	daemonv1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
+	"github.com/chovy-ai/batonai/shared/handshake"
 )
 
 func TestDaemonLifecycle(t *testing.T) {
@@ -69,6 +71,48 @@ func TestDaemonLifecycle(t *testing.T) {
 		renderer := testStream(t, client, transport.TLSClientConfig, handshake.Port)
 		testDaemonShutdown(t, stdin, renderer, cmd, &stderr)
 	})
+	t.Run("SIGTERM exits cleanly", func(t *testing.T) { t.Parallel(); testSignalExit(t, binary) })
+	t.Run("startup failure emits fatal", func(t *testing.T) { t.Parallel(); testFatalExit(t, binary) })
+}
+
+func testSignalExit(t *testing.T, binary string) {
+	t.Helper()
+	cmd := exec.CommandContext(t.Context(), binary, "--tls-dir", t.TempDir(), "--exit-on-stdin-eof=false")
+	cmd.Env = append(os.Environ(), "BATONAI_DAEMON_TOKEN=lifecycle-test-token")
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cmd.Process.Kill() })
+	readHandshake(t, stdout, cmd.Process.Pid)
+	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Wait(); err != nil {
+		t.Fatalf("SIGTERM exit %v", err)
+	}
+}
+
+func testFatalExit(t *testing.T, binary string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "not-a-directory")
+	if err := os.WriteFile(path, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.CommandContext(t.Context(), binary, "--tls-dir", path, "--exit-on-stdin-eof=false")
+	cmd.Env = append(os.Environ(), "BATONAI_DAEMON_TOKEN=lifecycle-test-token")
+	out, err := cmd.Output()
+	var exit *exec.ExitError
+	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+		t.Fatalf("exit: %v", err)
+	}
+	var fatal handshake.Fatal
+	if err := json.Unmarshal(out, &fatal); err != nil || fatal.Event != "fatal" || fatal.Reason != handshake.TLSUnavailable || fatal.ErrMsg == "" {
+		t.Fatalf("fatal output: %s, %v", out, err)
+	}
 }
 
 func testDaemonShutdown(t *testing.T, stdin io.Closer, renderer *websocket.Conn, cmd *exec.Cmd, stderr *bytes.Buffer) {
@@ -96,16 +140,7 @@ func testDaemonShutdown(t *testing.T, stdin io.Closer, renderer *websocket.Conn,
 	t.Logf("stdin EOF shutdown: %s", time.Since(start))
 }
 
-type testHandshake struct {
-	Event      string `json:"event"`
-	Port       int    `json:"port"`
-	Version    string `json:"version"`
-	PID        int    `json:"pid"`
-	CertSHA256 string `json:"certSha256"`
-	CertPEM    string `json:"certPem"`
-}
-
-func readHandshake(t *testing.T, stdout io.Reader, pid int) testHandshake {
+func readHandshake(t *testing.T, stdout io.Reader, pid int) handshake.Ready {
 	t.Helper()
 	ready := make(chan []byte, 1)
 	go func() { line, _ := bufio.NewReader(stdout).ReadBytes('\n'); ready <- line }()
@@ -115,14 +150,14 @@ func readHandshake(t *testing.T, stdout io.Reader, pid int) testHandshake {
 	case <-time.After(5 * time.Second):
 		t.Fatal("ready timeout")
 	}
-	var handshake testHandshake
-	if err := json.Unmarshal(line, &handshake); err != nil {
+	var readyMessage handshake.Ready
+	if err := json.Unmarshal(line, &readyMessage); err != nil {
 		t.Fatal(err)
 	}
-	if handshake.Event != "ready" || handshake.Port == 0 || handshake.PID != pid || handshake.Version == "" {
+	if readyMessage.Event != "ready" || readyMessage.Port == 0 || readyMessage.PID != pid || readyMessage.Version == "" {
 		t.Fatalf("bad handshake: %s", line)
 	}
-	return handshake
+	return readyMessage
 }
 
 func testTransport(t *testing.T, certPEM, fingerprint string) *http.Transport {

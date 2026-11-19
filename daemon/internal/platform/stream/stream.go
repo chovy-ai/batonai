@@ -48,6 +48,7 @@ type Client interface {
 	Done() <-chan struct{}
 	// CloseCode is valid after Done closes.
 	CloseCode() int
+	// Close marks the owning connection finished and releases it from the hub.
 	Close()
 }
 

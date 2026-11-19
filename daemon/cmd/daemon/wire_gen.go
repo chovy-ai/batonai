@@ -7,10 +7,12 @@
 package main
 
 import (
+	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
 	"github.com/chovy-ai/batonai/daemon/internal/app/server"
 	"github.com/chovy-ai/batonai/daemon/internal/app/system"
 	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
@@ -21,14 +23,18 @@ import (
 
 //go:generate go tool wire gen -generate_command="go tool wire"
 func initApp(cfg config.Values) (*application, func(), error) {
+	hub := streamimpl.New()
 	service := ticketimpl.New()
 	handler := system.New(service)
-	hub := streamimpl.New()
 	logger := logging.New(cfg)
 	requester := nativeimpl.New(hub, logger)
 	wsHandler := ws.New(cfg, service, hub, requester, logger)
-	httpServer := server.New(cfg, handler, wsHandler)
-	mainApplication := newApplication(httpServer, logger, wsHandler)
+	routes := provideRoutes(handler, wsHandler)
+	httpHandler := server.New(cfg, routes)
+	httpserverimplServer := httpserverimpl.New(cfg, httpHandler)
+	v := provideUnits(hub, httpserverimplServer)
+	bootstrapApplication := bootstrap.New(v, logger)
+	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, logger)
 	return mainApplication, func() {
 	}, nil
 }

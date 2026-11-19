@@ -3,43 +3,40 @@ package main
 
 import (
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
-	"net"
-	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
-	"time"
 
+	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/tlscert"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver"
 	"github.com/chovy-ai/batonai/shared/buildinfo"
+	"github.com/chovy-ai/batonai/shared/handshake"
 )
 
-type streamShutdown interface {
-	Shutdown(context.Context) error
-}
-
 type application struct {
-	server  *http.Server
-	logger  *slog.Logger
-	streams streamShutdown
+	bootstrap *bootstrap.Application
+	server    httpserver.Server
+	logger    *slog.Logger
 }
 
-func newApplication(server *http.Server, logger *slog.Logger, streams streamShutdown) *application {
-	return &application{server: server, logger: logger, streams: streams}
+func newApplication(lifecycle *bootstrap.Application, server httpserver.Server, logger *slog.Logger) *application {
+	return &application{bootstrap: lifecycle, server: server, logger: logger}
 }
+
 func main() { os.Exit(run()) }
+
 func run() int {
 	cfg, err := config.Parse(os.Args[1:], os.Getenv("BATONAI_DAEMON_TOKEN"))
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 2
+		return writeFatal(handshake.ConfigInvalid, err)
 	}
 	if cfg.ShowVersion {
 		fmt.Println(buildinfo.Version)
@@ -47,71 +44,95 @@ func run() int {
 	}
 	app, cleanup, err := initApp(cfg)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
+		return writeFatal(handshake.RuntimeUnrecoverable, err)
 	}
-	defer cleanup()
-	identity, err := tlscert.Load(cfg.TLSDirectory())
-	if err != nil {
-		app.logger.Error("load TLS identity failed", "error", err)
-		return 1
-	}
-	app.server.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{identity.Certificate}}
-	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", cfg.ListenAddress())
-	if err != nil {
-		app.logger.Error("listen failed", "error", err)
-		return 1
-	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	if cfg.ExitOnStdinEOF() {
-		go func() { _, _ = io.Copy(io.Discard, os.Stdin); stop() }()
-	}
-	if err := writeReady(listener, &identity); err != nil {
-		_ = listener.Close()
-		app.logger.Error("ready handshake failed", "error", err)
-		return 1
-	}
-	result := make(chan error, 1)
-	go func() { result <- app.server.ServeTLS(listener, "", "") }()
-	exitCode := 0
-	select {
-	case <-ctx.Done():
-	case err := <-result:
-		if !errors.Is(err, http.ErrServerClosed) {
-			app.logger.Error("serve failed", "error", err)
-			exitCode = 1
+	ctx, force, closeSignals := processContext(cfg.ExitOnStdinEOF(), app.logger)
+	defer closeSignals()
+	err = app.bootstrap.Run(ctx, force, app.writeReady)
+	var exit *lifecycle.ExitError
+	if !errors.As(err, &exit) {
+		cleanup()
+		if err != nil {
+			return writeFatal(handshake.RuntimeUnrecoverable, err)
 		}
+		return 0
 	}
-	shutdown, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	if err := app.streams.Shutdown(shutdown); err != nil {
-		app.logger.Error("stream shutdown failed", "error", err)
-		exitCode = 1
+	if len(exit.Unfinished) == 0 && !exit.Forced {
+		cleanup()
+	} else {
+		app.logger.Error("lifecycle did not finish", "units", exit.Unfinished, "forced", exit.Forced)
 	}
-	if err := app.server.Shutdown(shutdown); err != nil {
-		app.logger.Error("shutdown failed", "error", err)
-		_ = app.server.Close()
-		exitCode = 1
+	if exit.Cause == nil {
+		return 0
 	}
-	return exitCode
+	return writeFatal(exitReason(exit.Cause), exit.Cause)
 }
 
-func writeReady(listener net.Listener, identity *tlscert.Identity) error {
-	address, ok := listener.Addr().(*net.TCPAddr)
-	if !ok {
-		return errors.New("daemon listener has no TCP address")
+func processContext(exitOnEOF bool, logger *slog.Logger) (context.Context, <-chan struct{}, func()) {
+	ctx, cancel := context.WithCancel(context.Background())
+	signals := make(chan os.Signal, 2)
+	finished, force := make(chan struct{}), make(chan struct{})
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	onPanic := func(value any) {
+		logger.Error("shutdown watcher panicked", "error", value)
+		cancel()
 	}
-	message := struct {
-		Event      string `json:"event"`
-		Port       int    `json:"port"`
-		Version    string `json:"version"`
-		PID        int    `json:"pid"`
-		CertSHA256 string `json:"certSha256"`
-		CertPEM    string `json:"certPem"`
-	}{"ready", address.Port, buildinfo.Version, os.Getpid(), identity.Fingerprint, identity.PEM}
+	safego.Go(func() {
+		select {
+		case <-signals:
+			cancel()
+		case <-finished:
+			return
+		}
+		select {
+		case <-signals:
+			close(force)
+		case <-finished:
+		}
+	}, onPanic)
+	if exitOnEOF {
+		safego.Go(func() {
+			if _, err := io.Copy(io.Discard, os.Stdin); err != nil {
+				logger.Warn("read daemon stdin failed", "error", err)
+			}
+			cancel()
+		}, onPanic)
+	}
+	return ctx, force, func() {
+		signal.Stop(signals)
+		close(finished)
+		cancel()
+	}
+}
+
+func (a *application) writeReady() error {
+	fingerprint, pem := a.server.Certificate()
+	message := handshake.Ready{
+		Event: "ready", Port: int(a.server.Addr().Port()), Version: buildinfo.Version,
+		PID: os.Getpid(), CertSHA256: fingerprint, CertPEM: pem,
+	}
 	if err := json.NewEncoder(os.Stdout).Encode(message); err != nil {
 		return fmt.Errorf("write ready handshake: %w", err)
 	}
 	return nil
+}
+
+func exitReason(cause error) handshake.Reason {
+	var failure *handshake.ProcessError
+	switch {
+	case errors.As(cause, &failure):
+		return failure.Reason
+	case errors.Is(cause, lifecycle.ErrStartupTimeout):
+		return handshake.StartupTimeout
+	default:
+		return handshake.RuntimeUnrecoverable
+	}
+}
+
+func writeFatal(reason handshake.Reason, cause error) int {
+	message := handshake.Fatal{Event: "fatal", Reason: reason, ErrMsg: cause.Error()}
+	if err := json.NewEncoder(os.Stdout).Encode(message); err != nil {
+		fmt.Fprintf(os.Stderr, "write fatal handshake: %v\n", err)
+	}
+	return reason.ExitCode()
 }

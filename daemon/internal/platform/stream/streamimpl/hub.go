@@ -2,11 +2,14 @@
 package streamimpl
 
 import (
+	"context"
+	"fmt"
 	"sync"
 	"time"
 
 	"github.com/goforj/wire"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 )
 
@@ -42,13 +45,20 @@ type Hub struct {
 	histories [2]history
 	main      *client
 	closed    bool
+	active    int
+	drained   chan struct{}
 	now       func() time.Time
 }
 
-var _ stream.Hub = (*Hub)(nil)
+var (
+	_ stream.Hub        = (*Hub)(nil)
+	_ lifecycle.Stopper = (*Hub)(nil)
+)
 
 // New creates an empty hub without background work.
-func New() *Hub { return &Hub{clients: make(map[*client]struct{}), now: time.Now} }
+func New() *Hub {
+	return &Hub{clients: make(map[*client]struct{}), drained: make(chan struct{}), now: time.Now}
+}
 
 // ProviderSet binds the streaming contract.
 var ProviderSet = wire.NewSet(New, wire.Bind(new(stream.Hub), new(*Hub)))
@@ -74,6 +84,7 @@ func (h *Hub) Connect(audience stream.Audience) (stream.Client, error) {
 		h.main = c
 	}
 	h.clients[c] = struct{}{}
+	h.active++
 	return c, nil
 }
 
@@ -94,9 +105,26 @@ func (h *Hub) PublishTo(audience stream.Audience, payload any) error {
 func (h *Hub) Close() {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if h.closed {
+		return
+	}
 	h.closed = true
 	for c := range h.clients {
 		c.close(1001)
+	}
+	if h.active == 0 {
+		close(h.drained)
+	}
+}
+
+// Stopping closes active streams and waits for their owners to finish.
+func (h *Hub) Stopping(ctx context.Context, _ error) error {
+	h.Close()
+	select {
+	case <-h.drained:
+		return nil
+	case <-ctx.Done():
+		return fmt.Errorf("drain WebSocket connections: %w", ctx.Err())
 	}
 }
 
@@ -129,6 +157,7 @@ type client struct {
 	done     chan struct{}
 	code     int
 	ready    bool
+	released bool
 	acked    uint64
 }
 
@@ -206,6 +235,14 @@ func (c *client) Close() {
 	c.hub.mu.Lock()
 	defer c.hub.mu.Unlock()
 	c.close(1000)
+	if c.released {
+		return
+	}
+	c.released = true
+	c.hub.active--
+	if c.hub.closed && c.hub.active == 0 {
+		close(c.hub.drained)
+	}
 }
 
 // enqueue and close require the hub lock.

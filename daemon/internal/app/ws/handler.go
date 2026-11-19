@@ -2,13 +2,11 @@
 package ws
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"slices"
-	"sync"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -39,9 +37,6 @@ type Handler struct {
 	hub     stream.Hub
 	native  native.Requester
 	logger  *slog.Logger
-	mu      sync.Mutex
-	closing bool
-	active  sync.WaitGroup
 }
 
 var _ http.Handler = (*Handler)(nil)
@@ -64,15 +59,6 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unsupported stream upgrade", http.StatusBadRequest)
 		return
 	}
-	h.mu.Lock()
-	if h.closing {
-		h.mu.Unlock()
-		http.Error(w, "stream is shutting down", http.StatusServiceUnavailable)
-		return
-	}
-	h.active.Add(1)
-	h.mu.Unlock()
-	defer h.active.Done()
 	tickets, hasTicket := r.URL.Query()["ticket"]
 	audience := stream.Main
 	if originAllowed {
@@ -99,13 +85,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+	defer c.Close()
 	kind := websocket.BinaryMessage
 	if conn.Subprotocol() == jsonProtocol {
 		kind = websocket.TextMessage
 	}
 	conn.SetReadLimit(1 << 20)
 	if err := conn.SetReadDeadline(time.Now().Add(readTimeout)); err != nil {
-		c.Close()
 		return
 	}
 	conn.SetPongHandler(func(string) error {
@@ -114,34 +100,16 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		return nil
 	})
-	done := make(chan struct{})
+	readerDone, writerDone := make(chan struct{}), make(chan struct{})
 	go func() {
-		defer close(done)
-		h.writeFrames(conn, kind, c)
+		defer close(writerDone)
+		h.writeFrames(conn, kind, c, readerDone)
 		_ = conn.Close()
 	}()
 	h.readFrames(conn, kind, audience, c)
-	c.Close()
-	<-done
-}
-
-// Shutdown stops upgrades and closes the sockets that HTTP shutdown cannot manage after hijacking.
-func (h *Handler) Shutdown(ctx context.Context) error {
-	h.mu.Lock()
-	h.closing = true
-	h.mu.Unlock()
-	h.hub.Close()
-	drained := make(chan struct{})
-	go func() {
-		h.active.Wait()
-		close(drained)
-	}()
-	select {
-	case <-drained:
-		return nil
-	case <-ctx.Done():
-		return fmt.Errorf("drain WebSocket connections: %w", ctx.Err())
-	}
+	close(readerDone)
+	_ = conn.Close()
+	<-writerDone
 }
 
 func (h *Handler) readFrames(conn *websocket.Conn, format int, audience stream.Audience, c stream.Client) {
@@ -197,7 +165,7 @@ func (h *Handler) handleClientFrame(frame *daemonv1.ClientFrame, audience stream
 	}
 }
 
-func (h *Handler) writeFrames(conn *websocket.Conn, format int, c stream.Client) {
+func (h *Handler) writeFrames(conn *websocket.Conn, format int, c stream.Client, readerDone <-chan struct{}) {
 	if err := writeHeartbeat(conn, format); err != nil {
 		return
 	}
@@ -205,6 +173,8 @@ func (h *Handler) writeFrames(conn *websocket.Conn, format int, c stream.Client)
 	defer ticker.Stop()
 	for {
 		select {
+		case <-readerDone:
+			return
 		case <-c.Done():
 			writeClose(conn, c)
 			return

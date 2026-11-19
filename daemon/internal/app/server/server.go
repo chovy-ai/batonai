@@ -5,30 +5,40 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"time"
 
 	"connectrpc.com/cors"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/auth"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1/daemonv1connect"
 )
 
-// New assembles the HTTP transport; listening belongs to main.
-func New(cfg config.Values, handler daemonv1connect.DaemonServiceHandler, socket http.Handler) *http.Server {
+// Route pairs a Connect service's mount path and handler.
+type Route struct {
+	Path    string
+	Handler http.Handler
+}
+
+// Routes contains the Connect and WebSocket handlers supplied by the daemon.
+type Routes struct {
+	Connect []Route
+	Stream  http.Handler
+}
+
+// New assembles the HTTP transport without binding a listener.
+func New(cfg config.Values, routes Routes) http.Handler {
 	mux := http.NewServeMux()
-	path, rpcHandler := daemonv1connect.NewDaemonServiceHandler(handler)
-	mux.Handle(path, rpcHandler)
+	for _, route := range routes.Connect {
+		mux.Handle(route.Path, route.Handler)
+	}
 	connectHandler := auth.New(cfg.Token()).Wrap(withCORS(cfg.AllowedOrigins(), mux))
-	streamHandler := auth.WrapHost(socket)
-	transport := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	streamHandler := auth.WrapHost(routes.Stream)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/stream" {
 			streamHandler.ServeHTTP(w, r)
 			return
 		}
 		connectHandler.ServeHTTP(w, r)
 	})
-	return &http.Server{Addr: cfg.ListenAddress(), Handler: transport, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 60 * time.Second}
 }
 
 // withCORS restricts browser requests to the exact origins supplied by the parent.

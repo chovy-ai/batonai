@@ -1,6 +1,52 @@
 import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import type { DaemonCertificate } from '../../certificate/certificate.interface';
 
+// Daemon parent-process limits from architecture §9.3.8 and shared/handshake.
+export const READY_BUDGET_MS = 30_000;
+export const EXIT_BUDGET_MS = 10_000;
+
+interface FatalDaemon {
+  reason: string;
+  errmsg: string;
+}
+
+export function parseFatal(line: string): FatalDaemon | undefined {
+  const message: unknown = JSON.parse(line);
+  if (
+    typeof message !== 'object' ||
+    !message ||
+    !('event' in message) ||
+    message.event !== 'fatal'
+  ) {
+    return undefined;
+  }
+  if (
+    !('reason' in message) ||
+    typeof message.reason !== 'string' ||
+    !message.reason ||
+    !('errmsg' in message) ||
+    typeof message.errmsg !== 'string' ||
+    !message.errmsg
+  ) {
+    throw new Error('Invalid daemon fatal handshake');
+  }
+  return { reason: message.reason, errmsg: message.errmsg };
+}
+
+export class DaemonExitError extends Error {
+  constructor(
+    readonly exitCode: number | null,
+    signal: string | null,
+    readonly fatal?: FatalDaemon,
+  ) {
+    super(
+      fatal
+        ? `Daemon failed (${fatal.reason}): ${fatal.errmsg}`
+        : `Daemon exited (code=${exitCode}, signal=${signal})`,
+    );
+  }
+}
+
 export interface ReadyDaemon {
   config: DaemonConfig;
   certificate: DaemonCertificate;
