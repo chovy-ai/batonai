@@ -1,6 +1,6 @@
 import { Select as Primitive } from 'radix-ui';
 import { type AriaAttributes, type ComponentProps, memo } from 'react';
-import { Check, ChevronDown, ChevronUp } from '../icons';
+import { Check, ChevronDown } from '../icons';
 import { cn } from '../lib/cn';
 import { fieldStyle } from './field-style';
 import { floatingMenuStyle, menuItemStyle } from './overlay-styles';
@@ -66,19 +66,19 @@ export const Select = memo(function Select({
           sideOffset={4}
           className={cn(
             floatingMenuStyle,
-            'min-w-(--radix-select-trigger-width) max-w-(--radix-select-content-available-width)',
+            'flex max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) max-w-(--radix-select-content-available-width) flex-col',
           )}
         >
-          <Primitive.ScrollUpButton className="flex justify-center">
-            <ChevronUp size={14} aria-hidden="true" />
-          </Primitive.ScrollUpButton>
-          <Primitive.Viewport>
+          <Primitive.Viewport className="baton-scrollbar min-h-0 overscroll-contain">
             {options.map(({ value, label, disabled }) => (
               <Primitive.Item
                 key={value}
                 value={value}
                 disabled={disabled}
-                className={menuItemStyle}
+                className={cn(
+                  menuItemStyle,
+                  'data-[state=checked]:bg-selection data-[state=checked]:data-highlighted:bg-selection-hover',
+                )}
               >
                 <Primitive.ItemText>{label}</Primitive.ItemText>
                 <Primitive.ItemIndicator className="ml-auto">
@@ -87,9 +87,6 @@ export const Select = memo(function Select({
               </Primitive.Item>
             ))}
           </Primitive.Viewport>
-          <Primitive.ScrollDownButton className="flex justify-center">
-            <ChevronDown size={14} aria-hidden="true" />
-          </Primitive.ScrollDownButton>
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>

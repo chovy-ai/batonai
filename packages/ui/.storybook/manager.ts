@@ -26,7 +26,6 @@ function managerTheme(base: 'light' | 'dark') {
   const text = token('text-default');
   const muted = token('text-muted');
   const border = token('border-subtle');
-  const accentInk = token('accent-ink');
   const radius = Number.parseFloat(token('radius-base'));
 
   return create({
@@ -36,7 +35,7 @@ function managerTheme(base: 'light' | 'dark') {
     fontBase: token('font-sans'),
     fontCode: token('font-mono'),
     colorPrimary: token('action-fill'),
-    colorSecondary: token('accent'),
+    colorSecondary: text,
     appBg: canvas,
     appContentBg: panel,
     appHoverBg: token('secondary-fill'),
@@ -48,8 +47,8 @@ function managerTheme(base: 'light' | 'dark') {
     textMutedColor: muted,
     barBg: canvas,
     barTextColor: muted,
-    barHoverColor: accentInk,
-    barSelectedColor: accentInk,
+    barHoverColor: text,
+    barSelectedColor: text,
     inputBg: panel,
     inputBorder: border,
     inputTextColor: text,
@@ -71,6 +70,8 @@ addons.setConfig({
       state.index?.[state.storyId ?? '']?.tags.includes('catalog') ? false : showSidebar,
     showPanel: (state, showPanel) =>
       state.index?.[state.storyId ?? '']?.tags.includes('catalog') ? false : showPanel,
+    showToolbar: (state, showToolbar) =>
+      state.index?.[state.storyId ?? '']?.tags.includes('catalog') ? false : showToolbar,
   },
 });
 

@@ -11,7 +11,7 @@ const swatches = [
   ['页面背景', '--baton-surface-canvas', '--baton-text-default'],
   ['卡片', '--baton-surface-panel', '--baton-text-panel'],
   ['主要操作', '--baton-action-fill', '--baton-action-text'],
-  ['选中提示', '--baton-selection-fill', '--baton-accent-ink'],
+  ['选中提示', '--baton-selection-fill', '--baton-text-panel'],
   ['次要操作', '--baton-secondary-fill', '--baton-secondary-text'],
   ['弱强调', '--baton-surface-muted', '--baton-text-muted'],
   ['成功反馈', '--baton-success-fill', '--baton-success-text'],
@@ -35,7 +35,7 @@ const groups = [
       'surface',
       'text',
       'action',
-      'accent',
+      'link',
       'selection',
       'secondary',
       'border',
@@ -67,7 +67,7 @@ const inventory = [
 
 function ColorSamples() {
   return (
-    <details className="catalog-token-samples">
+    <details className="catalog-token-samples" open>
       <summary>配色组合预览</summary>
       <ul className="catalog-swatch-grid">
         {swatches.map(([label, surface, foreground]) => (
@@ -89,7 +89,7 @@ function ColorSamples() {
         ))}
       </ul>
       <div className="catalog-panels">
-        <CatalogPanel title="圆角" source="--baton-radius-xs … --baton-radius-full">
+        <CatalogPanel title="圆角">
           <div className="catalog-panel-body">
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3">
               {radiusTiers.map(({ name, className, use }) => (
@@ -102,7 +102,7 @@ function ColorSamples() {
             </ul>
           </div>
         </CatalogPanel>
-        <CatalogPanel title="阴影" source="--baton-shadow-panel / menu / floating">
+        <CatalogPanel title="阴影">
           <div className="catalog-panel-body">
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
               {shadowTiers.map(({ name, className, use }) => (
@@ -117,7 +117,7 @@ function ColorSamples() {
             </ul>
           </div>
         </CatalogPanel>
-        <CatalogPanel title="焦点" source="--baton-focus-ring">
+        <CatalogPanel title="焦点">
           <div className="catalog-panel-body">
             <div className="rounded-md border border-border p-4 text-sm outline-2 outline-offset-1 outline-ring">
               聚焦时的描边
@@ -154,10 +154,7 @@ function TokenInventory() {
   const themeLabel = theme === 'dark' ? '暗色' : '亮色';
 
   return (
-    <CatalogPage
-      title="主题变量"
-      description={`共 ${sourceTokens.length} 个 BatonAI token。列表读取当前主题的值，可在顶部切换亮色和暗色。`}
-    >
+    <CatalogPage title="主题变量">
       <nav className="catalog-token-index" aria-label="Token 分类">
         {inventory.map(({ id, label, tokens }) => (
           <a key={id} href={`#tokens-${id}`}>
@@ -167,12 +164,12 @@ function TokenInventory() {
       </nav>
       {inventory.map(({ id, label, tokens }) => (
         <div key={id} id={`tokens-${id}`} className="catalog-token-section">
-          <CatalogPanel title={label} source={`${tokens.length} 个 · ${themeLabel}`}>
+          <CatalogPanel title={label}>
             <table className="catalog-token-table" aria-label={`${label} Token 清单`}>
               <thead>
                 <tr>
                   <th scope="col">变量名</th>
-                  <th scope="col">当前值</th>
+                  <th scope="col">当前值（{themeLabel}）</th>
                 </tr>
               </thead>
               <tbody>

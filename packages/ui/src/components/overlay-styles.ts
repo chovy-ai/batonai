@@ -8,3 +8,12 @@ export const modalBackdropStyle = 'fixed inset-0 z-40 bg-scrim';
 
 export const modalSurfaceStyle =
   'fixed z-50 flex flex-col border border-border bg-card text-card-foreground shadow-floating outline-none';
+
+export const centeredModalStyle =
+  'top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl';
+
+export const modalBodyStyle =
+  'baton-scrollbar min-h-0 flex-1 overflow-auto overscroll-contain px-5 py-2';
+
+export const modalFooterStyle =
+  'flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-5 py-3';

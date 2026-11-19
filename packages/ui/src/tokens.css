@@ -50,17 +50,14 @@
   --baton-action-fill: #18181b;
   --baton-action-text: #fafafa;
   --baton-action-hover-fill: color-mix(in oklab, var(--baton-action-fill) 90%, transparent);
-  --baton-accent: #0070e3;
-  --baton-accent-ink: #155dcc;
-  --baton-accent-hover-fill: color-mix(in srgb, var(--baton-accent) 94%, var(--baton-action-fill));
-  --baton-accent-pressed-fill: color-mix(
+  --baton-link: #155dcc;
+  --baton-selection-fill: #e6e6e9;
+  --baton-selection-hover-fill: #dedee2;
+  --baton-selection-pressed-fill: color-mix(
     in srgb,
-    var(--baton-accent) 90%,
-    var(--baton-action-fill)
+    var(--baton-selection-hover-fill) 95%,
+    var(--baton-text-default)
   );
-  --baton-selection-fill: color-mix(in srgb, var(--baton-accent) 8%, var(--baton-surface-panel));
-  --baton-selection-hover-fill: color-mix(in oklab, var(--baton-accent) 12%, transparent);
-  --baton-selection-pressed-fill: color-mix(in oklab, var(--baton-accent) 16%, transparent);
   --baton-secondary-fill: #edeef0;
   --baton-secondary-text: var(--baton-text-default);
   --baton-secondary-hover-fill: color-mix(
@@ -71,7 +68,9 @@
   --baton-surface-muted: #f1f1f2;
   --baton-text-muted: #606068;
   --baton-border-subtle: #e1e1e4;
-  --baton-focus-ring: var(--baton-accent);
+  --baton-scrollbar-thumb: color-mix(in srgb, var(--baton-text-muted) 74%, transparent);
+  --baton-scrollbar-size: 8px;
+  --baton-focus-ring: #0070e3;
   --baton-success-fill: #eaf3ed;
   --baton-success-text: #28613e;
   --baton-warning-fill: #fff4d9;
@@ -94,8 +93,10 @@
   --baton-surface-panel: #202022;
   --baton-action-fill: #f2f2f3;
   --baton-action-text: #18181b;
-  --baton-accent: #8dbbff;
-  --baton-accent-ink: var(--baton-accent);
+  --baton-link: #8dbbff;
+  --baton-selection-fill: #363639;
+  --baton-selection-hover-fill: #404043;
+  --baton-focus-ring: var(--baton-link);
   --baton-secondary-fill: #303033;
   --baton-surface-muted: #29292c;
   --baton-text-muted: #a8a8af;
@@ -112,4 +113,10 @@
   --baton-shadow-panel: 0 1px 1px rgb(0 0 0 / 15%);
   --baton-shadow-menu: 0 8px 24px rgb(0 0 0 / 40%), 0 2px 6px rgb(0 0 0 / 30%);
   --baton-shadow-floating: 0 16px 40px rgb(0 0 0 / 55%), 0 3px 10px rgb(0 0 0 / 35%);
+}
+
+@media (forced-colors: active) {
+  :root {
+    --baton-scrollbar-thumb: CanvasText;
+  }
 }

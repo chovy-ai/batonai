@@ -47,7 +47,7 @@ export const CodeBlock = memo(function CodeBlock({ code, language, title }: Code
           </Button>
         </div>
       </header>
-      <pre className="overflow-x-auto bg-background p-3 font-mono text-caption">
+      <pre className="baton-scrollbar overflow-x-auto overscroll-x-contain bg-background p-3 font-mono text-caption">
         <code>{code}</code>
       </pre>
     </section>

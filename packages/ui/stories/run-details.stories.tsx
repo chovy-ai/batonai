@@ -1,0 +1,102 @@
+import { Progress, Table, TableCell, TableHead, TableRow } from '@batonai/ui/components';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { CatalogPage, CatalogPanel } from './catalog-layout';
+import { RunScenario } from './run-details-scenario';
+import { RunStatus, runStatuses } from './run-details-status';
+
+const meta = { title: 'Components/Run Details', tags: ['catalog'] } satisfies Meta;
+export default meta;
+
+const progressStates = [
+  { label: '不确定进度', value: null },
+  { label: '尚未开始', value: 0 },
+  { label: '部分完成', value: 42 },
+  { label: '全部完成', value: 100 },
+];
+
+function RunStateMatrix() {
+  return (
+    <Table aria-label="运行状态">
+      <thead>
+        <TableRow>
+          <TableHead>状态</TableHead>
+          <TableHead>详情信息</TableHead>
+          <TableHead>可用操作</TableHead>
+        </TableRow>
+      </thead>
+      <tbody>
+        {Object.values(runStatuses).map((example) => (
+          <TableRow key={example.label}>
+            <TableHead scope="row">
+              <RunStatus example={example} />
+            </TableHead>
+            <TableCell>{example.detail}</TableCell>
+            <TableCell>{example.actions}</TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+function ProgressMatrix() {
+  return (
+    <Table aria-label="进度样式">
+      <thead>
+        <TableRow>
+          <TableHead>状态</TableHead>
+          <TableHead>条状</TableHead>
+          <TableHead>环状</TableHead>
+          <TableHead>行内环状</TableHead>
+        </TableRow>
+      </thead>
+      <tbody>
+        {progressStates.map(({ label, value }) => (
+          <TableRow key={label}>
+            <TableHead scope="row">{label}</TableHead>
+            <TableCell>
+              <div className="min-w-24">
+                <Progress label="单步进度" value={value} />
+              </div>
+            </TableCell>
+            <TableCell>
+              <Progress label="总进度" value={value} variant="ring" />
+            </TableCell>
+            <TableCell>
+              <Progress label="总进度" value={value} variant="inline-ring" />
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+function RunDetailsWorkbench() {
+  return (
+    <CatalogPage title="运行详情">
+      <div className="grid min-w-0 gap-4">
+        <CatalogPanel title="发布预览">
+          <div className="catalog-panel-body">
+            <RunScenario />
+          </div>
+        </CatalogPanel>
+        <CatalogPanel title="运行状态">
+          <div className="catalog-panel-body">
+            <RunStateMatrix />
+          </div>
+        </CatalogPanel>
+        <CatalogPanel title="进度样式">
+          <div className="catalog-panel-body">
+            <div className="mb-3 px-3">
+              <Progress label="上下文用量" value={32} variant="inline-ring" />
+            </div>
+            <ProgressMatrix />
+          </div>
+        </CatalogPanel>
+      </div>
+    </CatalogPage>
+  );
+}
+
+export const Workbench: StoryObj<typeof meta> = { render: () => <RunDetailsWorkbench /> };

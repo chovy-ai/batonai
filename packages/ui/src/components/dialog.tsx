@@ -4,7 +4,13 @@ import { usePersistCallback } from '../hooks/use-persist-callback';
 import { X } from '../icons';
 import { cn } from '../lib/cn';
 import { Button } from './button';
-import { modalBackdropStyle, modalSurfaceStyle } from './overlay-styles';
+import {
+  centeredModalStyle,
+  modalBackdropStyle,
+  modalBodyStyle,
+  modalFooterStyle,
+  modalSurfaceStyle,
+} from './overlay-styles';
 
 export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>, 'children'> {
   trigger: ReactElement;
@@ -17,8 +23,7 @@ export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>,
 }
 
 const placements = {
-  center:
-    'top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl',
+  center: centeredModalStyle,
   left: 'inset-y-0 left-0 w-full max-w-sm',
   right: 'inset-y-0 right-0 w-full max-w-sm',
 };
@@ -68,12 +73,8 @@ export const Dialog = memo(function Dialog({
               )}
             </div>
           </header>
-          <div className="min-h-0 flex-1 overflow-auto px-5 py-2">{children}</div>
-          {footer && (
-            <footer className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-border px-5 py-3">
-              {footer}
-            </footer>
-          )}
+          <div className={modalBodyStyle}>{children}</div>
+          {footer && <footer className={modalFooterStyle}>{footer}</footer>}
           <div className="absolute top-4 right-4">
             <Primitive.Close asChild>
               <Button variant="ghost" size="icon-xs" disabled={busy} aria-label="关闭">

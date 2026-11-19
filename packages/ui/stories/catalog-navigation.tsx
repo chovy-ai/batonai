@@ -1,10 +1,12 @@
-import { Button } from '@batonai/ui/components';
+import { AttentionDot, Button } from '@batonai/ui/components';
 import {
   BookOpen,
   CalendarDays,
   ChevronDown,
+  GripVertical,
   LayoutGrid,
   ListChecks,
+  LoaderCircle,
   Palette,
   PanelLeftClose,
   PanelLeftOpen,
@@ -23,7 +25,16 @@ import { CatalogThemeSwitch, CatalogThemeToggle } from './catalog-theme-switch';
 
 // Item icons appear in the collapsed rail, so every entry needs a distinct one.
 const overview = { id: 'components-primitives--overview', label: '总览', icon: BookOpen };
-const sections = [
+const sections: readonly {
+  label: string;
+  icon: typeof BookOpen;
+  items: readonly {
+    id: string;
+    label: string;
+    icon: typeof BookOpen;
+    needsAttention?: boolean;
+  }[];
+}[] = [
   {
     label: '基础规范',
     icon: Palette,
@@ -43,11 +54,9 @@ const sections = [
       { id: 'components-feedback--workbench', label: '状态与反馈', icon: TriangleAlert },
       { id: 'components-lists-and-search--workbench', label: '列表与搜索', icon: Table2 },
       { id: 'components-desktop-layout--workbench', label: '桌面布局', icon: PanelRightOpen },
-      {
-        id: 'components-dates-and-details--workbench',
-        label: '日期与运行详情',
-        icon: CalendarDays,
-      },
+      { id: 'components-scrollbars--workbench', label: '滚动条', icon: GripVertical },
+      { id: 'components-date-and-time--workbench', label: '日期与时间', icon: CalendarDays },
+      { id: 'components-run-details--workbench', label: '运行详情', icon: LoaderCircle },
     ],
   },
 ];
@@ -75,6 +84,7 @@ function StoryLink({
   activeId,
   globals,
   label,
+  needsAttention,
   children,
 }: {
   id: string;
@@ -82,6 +92,7 @@ function StoryLink({
   globals: string;
   /** Accessible name and tooltip for icon-only links in the collapsed rail. */
   label?: string;
+  needsAttention?: boolean;
   children: ReactNode;
 }) {
   const href = standalone
@@ -93,7 +104,8 @@ function StoryLink({
       className="catalog-story-link"
       href={href}
       aria-label={label}
-      title={label}
+      aria-description={needsAttention ? '需要关注' : undefined}
+      title={needsAttention ? (label ? `${label}，需要关注` : '需要关注') : label}
       target={standalone ? undefined : '_top'}
       aria-current={activeId === id ? 'page' : undefined}
       onClick={(event) => {
@@ -122,6 +134,7 @@ function StoryLink({
       }}
     >
       {children}
+      {needsAttention && <AttentionDot />}
     </a>
   );
 }
@@ -183,7 +196,7 @@ export function CatalogNavigation({
           </Button>
         </header>
         {!expanded && (
-          <nav className="catalog-rail" aria-label="设计目录">
+          <nav className="catalog-rail baton-scrollbar" aria-label="设计目录">
             <StoryLink
               id={overview.id}
               activeId={activeId}
@@ -201,6 +214,7 @@ export function CatalogNavigation({
                       activeId={activeId}
                       globals={globals}
                       label={item.label}
+                      needsAttention={item.needsAttention}
                     >
                       <item.icon size={16} aria-hidden="true" />
                     </StoryLink>
@@ -210,7 +224,7 @@ export function CatalogNavigation({
             ))}
           </nav>
         )}
-        <nav id={navId} hidden={!expanded} aria-label="设计目录">
+        <nav id={navId} hidden={!expanded} aria-label="设计目录" className="baton-scrollbar">
           <StoryLink id={overview.id} activeId={activeId} globals={globals}>
             <BookOpen size={16} aria-hidden="true" />
             {overview.label}
@@ -225,7 +239,12 @@ export function CatalogNavigation({
               <ul>
                 {items.map((item) => (
                   <li key={item.id}>
-                    <StoryLink id={item.id} activeId={activeId} globals={globals}>
+                    <StoryLink
+                      id={item.id}
+                      activeId={activeId}
+                      globals={globals}
+                      needsAttention={item.needsAttention}
+                    >
                       {item.label}
                     </StoryLink>
                   </li>
@@ -238,7 +257,7 @@ export function CatalogNavigation({
           {expanded ? <CatalogThemeSwitch theme={theme} /> : <CatalogThemeToggle theme={theme} />}
         </footer>
       </aside>
-      <div className="catalog-content">{children}</div>
+      <div className="catalog-content baton-scrollbar">{children}</div>
     </div>
   );
 }

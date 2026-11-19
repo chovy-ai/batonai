@@ -7,8 +7,7 @@
 /*
  * Toolbar buttons follow the shared ghost Button at 28px (design.md「圆角与阴影」):
  * 6px radius, fill change on hover, 1px press offset and a 2px focus ring.
- * Debug tools stay muted; the theme entry keeps full-contrast text so it stays
- * visible without using the brand color, which is reserved for active states.
+ * Debug tools use muted text. The theme entry uses full-contrast text.
  * The `.sb-bar` prefix outranks Storybook's own `.sb-bar` button rules.
  */
 .sb-bar[data-testid="sb-preview-toolbar"] button {
@@ -40,7 +39,7 @@
 /* Open menus and enabled tools are active states, so they use the selection colors. */
 .sb-bar[data-testid="sb-preview-toolbar"] button:is([aria-expanded="true"], [aria-checked="true"]) {
   background: var(--baton-selection-fill);
-  color: var(--baton-accent-ink);
+  color: var(--baton-text-default);
 }
 
 .sb-bar[data-testid="sb-preview-toolbar"]
@@ -70,7 +69,7 @@ div:has(> [role="listbox"]) {
 
 [role="listbox"] [role="option"][aria-selected="true"] {
   background: var(--baton-selection-fill);
-  color: var(--baton-accent-ink);
+  color: var(--baton-text-panel);
 }
 
 [role="listbox"] [role="option"][aria-selected="true"]:hover {

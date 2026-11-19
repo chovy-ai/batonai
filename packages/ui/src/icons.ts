@@ -4,6 +4,7 @@ export {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  AtSign,
   Bell,
   BookOpen,
   Bot,
@@ -55,6 +56,7 @@ export {
   Send,
   Settings,
   Shapes,
+  ShieldCheck,
   SlidersHorizontal,
   Square,
   Sun,
@@ -68,3 +70,7 @@ export {
   Users,
   X,
 } from 'lucide-react';
+export { ClaudeLogo } from './icons/claude-logo';
+export { OpenAIBlossom } from './icons/openai-blossom';
+export { SendMessage } from './icons/send-message';
+export { StopRun } from './icons/stop-run';

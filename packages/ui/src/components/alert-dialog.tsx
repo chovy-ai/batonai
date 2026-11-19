@@ -3,7 +3,13 @@ import { memo, type ReactElement } from 'react';
 import { usePersistCallback } from '../hooks/use-persist-callback';
 import { cn } from '../lib/cn';
 import { Button } from './button';
-import { modalBackdropStyle, modalSurfaceStyle } from './overlay-styles';
+import {
+  centeredModalStyle,
+  modalBackdropStyle,
+  modalBodyStyle,
+  modalFooterStyle,
+  modalSurfaceStyle,
+} from './overlay-styles';
 import { Spinner } from './spinner';
 
 interface AlertDialogProps {
@@ -54,21 +60,22 @@ export const AlertDialog = memo(function AlertDialog({
         <Primitive.Content
           onEscapeKeyDown={preventDismiss}
           data-slot="alert-dialog"
-          className={cn(
-            modalSurfaceStyle,
-            'top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-xl p-5',
-          )}
+          className={cn(modalSurfaceStyle, centeredModalStyle)}
         >
-          <Primitive.Title className="text-heading font-semibold">{title}</Primitive.Title>
-          <Primitive.Description className="mt-2 text-body text-muted-foreground">
-            {description}
-          </Primitive.Description>
-          {error && (
-            <p role="alert" className="mt-3 text-label text-destructive">
-              {error}
-            </p>
-          )}
-          <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <header className="shrink-0 px-5 pt-5 pb-3">
+            <Primitive.Title className="text-heading font-semibold">{title}</Primitive.Title>
+          </header>
+          <div className={modalBodyStyle}>
+            <Primitive.Description className="text-body text-muted-foreground">
+              {description}
+            </Primitive.Description>
+            {error && (
+              <p role="alert" className="mt-3 text-label text-destructive">
+                {error}
+              </p>
+            )}
+          </div>
+          <footer className={modalFooterStyle}>
             <Primitive.Cancel asChild>
               <Button variant="outline" disabled={busy}>
                 {cancelLabel}
@@ -78,7 +85,7 @@ export const AlertDialog = memo(function AlertDialog({
               {busy && <Spinner size="sm" />}
               {busy ? pendingLabel : confirmLabel}
             </Button>
-          </div>
+          </footer>
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>

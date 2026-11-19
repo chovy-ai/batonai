@@ -20,12 +20,12 @@ const tasks = [
 
 function PalettePrinciples() {
   return (
-    <CatalogPanel title="配色和边界" source="Color / Surface">
+    <CatalogPanel title="配色和边界">
       <div className="catalog-panel-body grid gap-4">
         <div className="catalog-language-surfaces">
           <div className="bg-background">画布</div>
           <div className="bg-card">面板</div>
-          <div className="bg-brand-muted text-brand-ink">选中</div>
+          <div className="bg-selection font-semibold text-card-foreground">选中</div>
         </div>
         <dl className="catalog-language-rules">
           <div>
@@ -33,10 +33,8 @@ function PalettePrinciples() {
             <dd>页面用浅灰，面板用偏白；暗色版沿用同样的明度层级。</dd>
           </div>
           <div>
-            <dt>主操作和品牌色各有用途</dt>
-            <dd>
-              主要按钮使用黑白反差。品牌色用于激活的筛选、链接和焦点，反馈用状态文字配合颜色。
-            </dd>
+            <dt>选中态与键盘焦点</dt>
+            <dd>选中使用中性灰底和正文色。蓝色用于链接和键盘焦点。</dd>
           </div>
           <div>
             <dt>用细线分区</dt>
@@ -53,7 +51,7 @@ function TaskListSpecimen() {
   const visible = unfinishedOnly ? tasks.filter(({ state }) => state !== 'complete') : tasks;
 
   return (
-    <CatalogPanel title="任务列表样例" source="Composition">
+    <CatalogPanel title="任务列表样例">
       <div className="catalog-language-list">
         <div className="catalog-language-list-toolbar">
           <div className="grid gap-1">
@@ -161,70 +159,63 @@ export function VisualLanguagePreview() {
   const spacingLabel = (step: number) => (Number.isFinite(spacing) ? spacing * step : '—');
 
   return (
-    <CatalogPage
-      title="BatonAI 视觉语言"
-      description="以会话和任务为中心。用清楚的文字层级和简洁的控件，突出当前内容与下一步操作。"
-    >
-      <div className="catalog-language-grid">
-        <PalettePrinciples />
-        <TaskListSpecimen />
-      </div>
-      <div className="catalog-panels">
-        <CatalogPanel title="文字层级" source="字号 / 行高">
-          <dl className="catalog-language-type">
-            {typeExamples.map(({ use, font, leading, example, style }) => (
-              <div key={use}>
-                <dt>
-                  <span>{use}</span>
-                  <code>
-                    {values[font]} / {values[leading]}
-                  </code>
-                </dt>
-                <dd
-                  className={style}
-                  style={{ fontSize: `var(${font})`, lineHeight: `var(${leading})` }}
-                >
-                  {example}
-                </dd>
-              </div>
+    <CatalogPage title="BatonAI 视觉语言" className="mx-auto max-w-6xl">
+      <PalettePrinciples />
+      <TaskListSpecimen />
+      <CatalogPanel title="文字层级">
+        <dl className="catalog-language-type">
+          {typeExamples.map(({ use, font, leading, example, style }) => (
+            <div key={use}>
+              <dt>
+                <span>{use}</span>
+                <code>
+                  {values[font]} / {values[leading]}
+                </code>
+              </dt>
+              <dd
+                className={style}
+                style={{ fontSize: `var(${font})`, lineHeight: `var(${leading})` }}
+              >
+                {example}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </CatalogPanel>
+      <CatalogPanel title="间距和密度">
+        <div className="catalog-panel-body grid gap-4">
+          <ul className="catalog-language-spacing" aria-label="建议间距，单位像素">
+            {spacingSteps.map((step) => (
+              <li key={step}>
+                <span
+                  aria-hidden="true"
+                  style={{ inlineSize: `calc(var(--baton-space-unit) * ${step})` }}
+                />
+                <code>{spacingLabel(step)}</code>
+              </li>
             ))}
+          </ul>
+          <dl className="catalog-language-rules">
+            <div>
+              <dt>
+                {spacingLabel(1)}–{spacingLabel(2)} px
+              </dt>
+              <dd>图标、按钮文字和状态标签内部。</dd>
+            </div>
+            <div>
+              <dt>
+                {spacingLabel(3)}–{spacingLabel(4)} px
+              </dt>
+              <dd>列表行、表单项和卡片内边距。</dd>
+            </div>
+            <div>
+              <dt>{spacingLabel(6)} px</dt>
+              <dd>分开主要内容区。对话正文保留舒适行高。</dd>
+            </div>
           </dl>
-        </CatalogPanel>
-        <CatalogPanel title="间距和密度" source="Spacing">
-          <div className="catalog-panel-body grid gap-4">
-            <ul className="catalog-language-spacing" aria-label="建议间距，单位像素">
-              {spacingSteps.map((step) => (
-                <li key={step}>
-                  <span
-                    aria-hidden="true"
-                    style={{ inlineSize: `calc(var(--baton-space-unit) * ${step})` }}
-                  />
-                  <code>{spacingLabel(step)}</code>
-                </li>
-              ))}
-            </ul>
-            <dl className="catalog-language-rules">
-              <div>
-                <dt>
-                  {spacingLabel(1)}–{spacingLabel(2)} px
-                </dt>
-                <dd>图标、按钮文字和状态标签内部。</dd>
-              </div>
-              <div>
-                <dt>
-                  {spacingLabel(3)}–{spacingLabel(4)} px
-                </dt>
-                <dd>列表行、表单项和卡片内边距。</dd>
-              </div>
-              <div>
-                <dt>{spacingLabel(6)} px</dt>
-                <dd>分开主要内容区。对话正文保留舒适行高。</dd>
-              </div>
-            </dl>
-          </div>
-        </CatalogPanel>
-      </div>
-      <CatalogPanel title="圆角与层级" source="Control / Card">
+        </div>
+      </CatalogPanel>
+      <CatalogPanel title="圆角与层级">
         <div className="catalog-panel-body">
           <dl className="grid gap-4 sm:grid-cols-3">
             <div className="grid content-start gap-2">

@@ -156,7 +156,7 @@ export function IconTaskExample() {
   const visibleTasks = pendingOnly ? tasks.filter(({ completed }) => !completed) : tasks;
 
   return (
-    <CatalogPanel title="任务列表" source="工具栏 / 行尾操作">
+    <CatalogPanel title="任务列表">
       <div className="catalog-panel-body grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-sm font-medium">
@@ -196,7 +196,7 @@ const sizes = [
 
 export function IconSizeExamples() {
   return (
-    <CatalogPanel title="图标按钮尺寸" source="Button">
+    <CatalogPanel title="图标按钮尺寸">
       <ul className="catalog-panel-body grid grid-cols-2 gap-4 xl:grid-cols-4">
         {sizes.map(({ size, height, icon }) => (
           <li key={size} className="grid justify-items-center gap-1 text-center">
@@ -221,7 +221,7 @@ export function IconSizeExamples() {
 
 export function IconStatusExamples() {
   return (
-    <CatalogPanel title="连接状态" source="Badge / Spinner">
+    <CatalogPanel title="连接状态">
       <ul className="catalog-panel-body flex flex-wrap items-center gap-2">
         <li>
           <Badge variant="secondary">

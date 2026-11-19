@@ -1,3 +1,4 @@
+import { registerScrollbarVisibility } from '@batonai/ui';
 import type { Preview } from '@storybook/react-vite';
 import { useLayoutEffect } from 'react';
 import { CatalogNavigation } from '../stories/catalog-navigation';
@@ -6,6 +7,8 @@ import '@batonai/ui/styles.css';
 import '../stories/catalog.css';
 
 function ApplyTheme({ theme }: { theme: ThemeMode }) {
+  useLayoutEffect(() => registerScrollbarVisibility(document), []);
+
   useLayoutEffect(() => {
     const update = () => applyTheme(theme);
     update();
@@ -48,7 +51,9 @@ const preview: Preview = {
             'Feedback',
             'Lists and Search',
             'Desktop Layout',
-            'Dates and Details',
+            'Scrollbars',
+            'Date and Time',
+            'Run Details',
           ],
           'Foundations',
           ['Theme', 'Icons'],
@@ -57,13 +62,15 @@ const preview: Preview = {
     },
   },
   decorators: [
-    (Story, { globals, id, tags }) => {
+    (Story, { globals, id, parameters, tags }) => {
       const theme = getThemeMode(globals.theme);
+      const activeId =
+        typeof parameters.catalogNavigationId === 'string' ? parameters.catalogNavigationId : id;
       return (
         <>
           <ApplyTheme theme={theme} />
           {tags.includes('catalog') ? (
-            <CatalogNavigation activeId={id} theme={theme}>
+            <CatalogNavigation activeId={activeId} theme={theme}>
               <Story />
             </CatalogNavigation>
           ) : (

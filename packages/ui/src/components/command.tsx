@@ -60,7 +60,7 @@ export const Command = memo(function Command({
           className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-label text-foreground outline-none placeholder:text-muted-foreground"
         />
       </div>
-      <Primitive.List className="max-h-60 overflow-y-auto p-1">
+      <Primitive.List className="baton-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1">
         <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
           {emptyText}
         </Primitive.Empty>
@@ -80,7 +80,7 @@ export const Command = memo(function Command({
                 className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-disabled:opacity-50 data-selected:bg-muted"
               >
                 {selectedValue !== undefined && (
-                  <span className="w-4 shrink-0 text-brand-ink">
+                  <span className="w-4 shrink-0">
                     {item.value === selectedValue && <Check size={14} aria-label="已选择" />}
                   </span>
                 )}

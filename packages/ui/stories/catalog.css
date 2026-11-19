@@ -2,37 +2,33 @@
   display: grid;
   grid-template-columns: 216px minmax(0, 1fr);
   block-size: 100dvh;
-  background: var(--baton-surface-canvas);
-  color: var(--baton-text-default);
+  background: var(--baton-surface-panel);
+  color: var(--baton-text-panel);
 }
 
 .catalog-shell[data-navigation="closed"] {
   grid-template-columns: 49px minmax(0, 1fr);
 }
 
-/* The content is a rounded page inset in the canvas frame (design.md「页面结构」). */
 .catalog-content {
+  /* Keep absolutely positioned form controls inside the catalog scroll area. */
+  position: relative;
   min-inline-size: 0;
   min-block-size: 0;
-  margin: 8px 8px 8px 0;
   overflow: auto;
-  border: 1px solid var(--baton-border-subtle);
-  border-radius: var(--baton-radius-xl);
-  background: var(--baton-surface-panel);
-  box-shadow: var(--baton-shadow-panel);
-  color: var(--baton-text-panel);
 }
 
 .catalog-sidebar {
   display: flex;
   min-block-size: 0;
   flex-direction: column;
-  overflow: auto;
+  border-inline-end: 1px solid var(--baton-border-subtle);
 }
 
 .catalog-sidebar-header {
   display: flex;
   min-block-size: 66px;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 5px;
@@ -44,7 +40,7 @@
   padding-inline: 4px;
 }
 
-/* The shared ghost hover (surface-muted) is nearly identical to the canvas. */
+/* Match the hover fill used by the sidebar links. */
 .catalog-sidebar [data-slot="button"]:not([aria-pressed="true"]):hover {
   background: var(--baton-secondary-fill);
 }
@@ -66,6 +62,9 @@
 }
 
 .catalog-sidebar nav {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   padding: 3px 8px 14px;
 }
 
@@ -93,8 +92,15 @@
 
 .catalog-story-link[aria-current="page"] {
   background: var(--baton-selection-fill);
-  color: var(--baton-accent-ink);
   font-weight: 650;
+}
+
+.catalog-story-link[aria-current="page"]:hover {
+  background: var(--baton-selection-hover-fill);
+}
+
+.catalog-story-link > [data-slot="attention-dot"] {
+  margin-inline-start: auto;
 }
 
 .catalog-sidebar-section {
@@ -124,15 +130,19 @@
 }
 
 /* Collapsed navigation: one icon link per page so pages stay one click away. */
-.catalog-rail {
+.catalog-sidebar .catalog-rail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 2px;
-  padding: 3px 8px 14px;
+  padding-inline: 4px;
 }
 
 .catalog-rail ul {
   display: grid;
+  inline-size: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
   gap: 2px;
   margin-block-start: 6px;
   padding-block-start: 6px;
@@ -140,13 +150,21 @@
 }
 
 .catalog-rail .catalog-story-link {
-  inline-size: var(--baton-control-height-md);
+  position: relative;
+  inline-size: min(100%, var(--baton-control-height-md));
   justify-content: center;
   padding: 0;
 }
 
+.catalog-rail .catalog-story-link > [data-slot="attention-dot"] {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+}
+
 .catalog-sidebar-footer {
   display: flex;
+  flex-shrink: 0;
   justify-content: center;
   margin-block-start: auto;
   padding: 10px 8px;
@@ -177,6 +195,7 @@
   }
 
   .catalog-sidebar {
+    border-inline-end: 0;
     border-block-end: 1px solid var(--baton-border-subtle);
   }
 
@@ -187,7 +206,11 @@
     justify-content: space-between;
   }
 
-  .catalog-rail {
+  .catalog-sidebar nav {
+    overflow: visible;
+  }
+
+  .catalog-sidebar .catalog-rail {
     display: none;
   }
 
@@ -197,11 +220,7 @@
   }
 
   .catalog-content {
-    margin: 0;
     overflow: visible;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
   }
 
   .catalog-shell .catalog-sidebar-header {
@@ -233,12 +252,6 @@
   line-height: var(--baton-leading-heading);
 }
 
-.catalog-header p {
-  margin-block-start: 9px;
-  color: var(--baton-text-muted);
-  font-size: var(--baton-type-body);
-}
-
 .catalog-panel,
 .catalog-swatch {
   min-inline-size: 0;
@@ -249,11 +262,6 @@
 }
 
 .catalog-panel-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
   padding: 14px 16px;
   border-block-end: 1px solid var(--baton-border-subtle);
 }
@@ -264,17 +272,14 @@
   line-height: var(--baton-leading-section);
 }
 
-.catalog-panel-header code,
-.catalog-swatch code,
-.catalog-icon code {
+.catalog-swatch code {
   color: var(--baton-text-muted);
   font-size: var(--baton-type-caption);
 }
 
 .catalog-panels,
 .catalog-button-grid,
-.catalog-swatch-grid,
-.catalog-icon-grid {
+.catalog-swatch-grid {
   display: grid;
   align-items: start;
 }
@@ -445,31 +450,37 @@
 }
 
 .catalog-icon-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(136px, 14vw, 184px)), 1fr));
-  gap: 4px 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--baton-border-subtle);
+  border-radius: var(--baton-radius-lg);
 }
 
 .catalog-icon {
-  display: flex;
-  min-block-size: var(--baton-control-height-md);
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  min-inline-size: 0;
+  grid-template-rows: minmax(44px, auto) 60px;
+  outline: 1px solid var(--baton-border-subtle);
 }
 
 .catalog-icon code {
+  display: grid;
   min-inline-size: 0;
+  align-items: center;
+  padding: 4px 8px;
+  border-block-end: 1px solid var(--baton-border-subtle);
+  background: var(--baton-surface-muted);
+  color: var(--baton-text-muted);
+  font-size: var(--baton-type-caption);
+  line-height: var(--baton-leading-caption);
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
 .catalog-icon svg {
-  flex: none;
-}
-
-.catalog-language-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  align-items: start;
-  gap: 16px;
+  place-self: center;
 }
 
 .catalog-language-surfaces,
@@ -553,7 +564,7 @@
 .catalog-language-spacing span {
   block-size: 5px;
   border-radius: var(--baton-radius-xs);
-  background: var(--baton-accent);
+  background: var(--baton-text-muted);
 }
 
 @media (min-width: 1000px) {
@@ -565,11 +576,5 @@
 @media (max-width: 520px) {
   .catalog-button-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 730px) {
-  .catalog-language-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

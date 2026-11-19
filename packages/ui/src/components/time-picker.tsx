@@ -1,0 +1,128 @@
+import { RadioGroup as Primitive } from 'radix-ui';
+import { type AriaAttributes, memo, useLayoutEffect, useRef, useState } from 'react';
+import { usePersistCallback } from '../hooks/use-persist-callback';
+import { Clock } from '../icons';
+import { Button } from './button';
+import { Popover } from './popover';
+
+interface TimePickerProps
+  extends Pick<
+    AriaAttributes,
+    'aria-describedby' | 'aria-invalid' | 'aria-label' | 'aria-labelledby'
+  > {
+  id?: string;
+  label: string;
+  /** A 24-hour time in HH:mm format. */
+  value?: string;
+  onValueChange: (time: string | undefined) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  clearable?: boolean;
+}
+
+const hours = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, '0'));
+const minutes = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, '0'));
+const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+
+const TimeOptions = memo(function TimeOptions({
+  label,
+  options,
+  value,
+  onValueChange,
+}: {
+  label: string;
+  options: readonly string[];
+  value: string;
+  onValueChange: (value: string) => void;
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!value) {
+      return;
+    }
+    const list = listRef.current;
+    const selected = list?.querySelector<HTMLButtonElement>('[aria-checked="true"]');
+    if (list && selected) {
+      list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2;
+    }
+  }, [value]);
+
+  return (
+    <div className="grid min-w-0 gap-1 px-1">
+      <span className="text-center text-caption text-muted-foreground" aria-hidden="true">
+        {label}
+      </span>
+      <Primitive.Root
+        ref={listRef}
+        aria-label={label}
+        value={value}
+        onValueChange={onValueChange}
+        orientation="vertical"
+        loop={false}
+        className="baton-scrollbar relative grid max-h-48 min-w-14 content-start gap-1 overflow-y-auto overscroll-contain p-1 tabular-nums"
+      >
+        {options.map((option) => (
+          <Primitive.Item key={option} asChild value={option}>
+            <Button size="sm" variant={option === value ? 'selected' : 'ghost'}>
+              {option}
+            </Button>
+          </Primitive.Item>
+        ))}
+      </Primitive.Root>
+    </div>
+  );
+});
+
+export const TimePicker = memo(function TimePicker({
+  label,
+  value,
+  onValueChange,
+  placeholder = '选择时间',
+  disabled,
+  clearable,
+  ...aria
+}: TimePickerProps) {
+  const [open, setOpen] = useState(false);
+  const time = value && timePattern.test(value) ? value : '';
+  const [hour = '', minute = ''] = time.split(':');
+  const selectHour = usePersistCallback((next: string) =>
+    onValueChange(`${next}:${minute || '00'}`),
+  );
+  const selectMinute = usePersistCallback((next: string) =>
+    onValueChange(`${hour || '00'}:${next}`),
+  );
+  const clear = usePersistCallback(() => {
+    onValueChange(undefined);
+    setOpen(false);
+  });
+
+  return (
+    <Popover
+      label={label}
+      open={open}
+      onOpenChange={setOpen}
+      padding="none"
+      trigger={
+        <Button {...aria} variant="outline" disabled={disabled}>
+          <Clock aria-hidden="true" />
+          <span className="tabular-nums">{time || placeholder}</span>
+        </Button>
+      }
+    >
+      <div className="py-3">
+        <div className="grid grid-cols-2 divide-x divide-border">
+          <TimeOptions label="小时" options={hours} value={hour} onValueChange={selectHour} />
+          <TimeOptions label="分钟" options={minutes} value={minute} onValueChange={selectMinute} />
+        </div>
+        {clearable && time && (
+          <div className="mx-2 mt-2 flex justify-end border-t border-border pt-2">
+            <Button size="sm" variant="ghost" onClick={clear}>
+              清除时间
+            </Button>
+          </div>
+        )}
+      </div>
+    </Popover>
+  );
+});

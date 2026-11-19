@@ -42,7 +42,7 @@ export const Avatar = memo(function Avatar({
       aria-hidden={decorative || undefined}
       data-slot="avatar"
       className={cn(
-        'inline-flex shrink-0 overflow-hidden rounded-full border border-border bg-brand-muted font-medium text-brand-ink',
+        'inline-flex shrink-0 overflow-hidden rounded-full border border-border bg-secondary font-medium text-secondary-foreground',
         sizes[size],
       )}
     >
