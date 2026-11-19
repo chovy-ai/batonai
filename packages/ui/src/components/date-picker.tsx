@@ -2,9 +2,10 @@ import { type AriaAttributes, memo, useState } from 'react';
 import type { Matcher } from 'react-day-picker';
 import { usePersistCallback } from '../hooks/use-persist-callback';
 import { CalendarDays } from '../icons';
+import { cn } from '../lib/cn';
 import { Button } from './button';
 import { Calendar } from './calendar';
-import { pickerTriggerStyle } from './field-style';
+import { type FieldSize, fieldSizeStyle, pickerTriggerStyle } from './field-style';
 import { Popover } from './popover';
 
 interface DatePickerProps
@@ -16,6 +17,7 @@ interface DatePickerProps
   label: string;
   value?: Date;
   onValueChange: (date: Date | undefined) => void;
+  size?: FieldSize;
   placeholder?: string;
   disabled?: boolean;
   disabledDates?: Matcher | Matcher[];
@@ -29,6 +31,7 @@ export const DatePicker = memo(function DatePicker({
   label,
   value,
   onValueChange,
+  size = 'default',
   placeholder = '选择日期',
   disabled,
   disabledDates,
@@ -54,7 +57,7 @@ export const DatePicker = memo(function DatePicker({
           {...aria}
           disabled={disabled}
           data-slot="date-picker"
-          className={pickerTriggerStyle}
+          className={cn(pickerTriggerStyle, fieldSizeStyle[size])}
         >
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <CalendarDays aria-hidden="true" />

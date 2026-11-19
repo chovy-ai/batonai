@@ -2,7 +2,7 @@ import { Select as Primitive } from 'radix-ui';
 import { type AriaAttributes, type ComponentProps, memo } from 'react';
 import { Check, ChevronDown } from '../icons';
 import { cn } from '../lib/cn';
-import { fieldStyle } from './field-style';
+import { type FieldSize, fieldSizeStyle, fieldStyle } from './field-style';
 import { floatingMenuStyle, menuItemStyle } from './overlay-styles';
 
 interface SelectOption {
@@ -20,14 +20,8 @@ interface SelectProps
   id?: string;
   options: readonly SelectOption[];
   placeholder?: string;
-  size?: 'sm' | 'default' | 'lg';
+  size?: FieldSize;
 }
-
-const heights = {
-  sm: 'h-(--baton-control-height-sm)',
-  default: 'h-(--baton-control-height-md)',
-  lg: 'h-(--baton-control-height-lg)',
-};
 
 export const Select = memo(function Select({
   id,
@@ -51,7 +45,7 @@ export const Select = memo(function Select({
         data-slot="select"
         className={cn(
           fieldStyle,
-          heights[size],
+          fieldSizeStyle[size],
           'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
         )}
       >

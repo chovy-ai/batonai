@@ -1,8 +1,9 @@
 import { type AriaAttributes, memo, useState } from 'react';
 import { usePersistCallback } from '../hooks/use-persist-callback';
 import { ChevronsUpDown } from '../icons';
+import { cn } from '../lib/cn';
 import { Command, type CommandOption } from './command';
-import { pickerTriggerStyle } from './field-style';
+import { type FieldSize, fieldSizeStyle, pickerTriggerStyle } from './field-style';
 import { Popover } from './popover';
 
 interface ComboboxProps
@@ -15,10 +16,26 @@ interface ComboboxProps
   options: readonly CommandOption[];
   value?: string;
   onValueChange: (value: string) => void;
+  size?: FieldSize;
   placeholder?: string;
   searchPlaceholder?: string;
   emptyText?: string;
   disabled?: boolean;
+  /** Controlled open state for lazy loading or resetting search on close. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Controlled search query for async or external filtering. */
+  searchValue?: string;
+  /** Called whenever the search input changes. */
+  onSearchChange?: (value: string) => void;
+  /** Enables local cmdk filtering; defaults to false when onSearchChange is provided. */
+  shouldFilter?: boolean;
+  /** Shows a loading indicator while async options are being fetched. */
+  loading?: boolean;
+  /** Status label displayed while loading with no options. */
+  loadingText?: string;
+  /** Fallback label for the trigger when the selected value is not in the current options list. */
+  selectedLabel?: string;
 }
 
 export const Combobox = memo(function Combobox({
@@ -26,24 +43,57 @@ export const Combobox = memo(function Combobox({
   options,
   value,
   onValueChange,
+  size = 'default',
   placeholder = '请选择',
   searchPlaceholder,
   emptyText,
   disabled,
+  open,
+  onOpenChange,
+  searchValue,
+  onSearchChange,
+  shouldFilter,
+  loading,
+  loadingText,
+  selectedLabel,
   ...aria
 }: ComboboxProps) {
-  const [open, setOpen] = useState(false);
-  const select = usePersistCallback((nextValue: string) => {
-    onValueChange(nextValue);
-    setOpen(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const [cachedSelection, setCachedSelection] = useState<{
+    value: string;
+    label: string;
+  } | null>(null);
+  const isOpen = open ?? uncontrolledOpen;
+
+  const handleOpenChange = usePersistCallback((nextOpen: boolean) => {
+    if (open === undefined) {
+      setUncontrolledOpen(nextOpen);
+    }
+    onOpenChange?.(nextOpen);
   });
-  const selected = options.find((option) => option.value === value);
+
+  const select = usePersistCallback((nextValue: string) => {
+    const matched = options.find((option) => option.value === nextValue);
+    if (matched) {
+      setCachedSelection({ value: nextValue, label: matched.label });
+    }
+    onValueChange(nextValue);
+    handleOpenChange(false);
+  });
+
+  const selected =
+    value !== undefined ? options.find((option) => option.value === value) : undefined;
+  const displayLabel =
+    selected?.label ??
+    (value
+      ? ((cachedSelection?.value === value ? cachedSelection.label : undefined) ?? selectedLabel)
+      : undefined);
 
   return (
     <Popover
       label={label}
-      open={open}
-      onOpenChange={setOpen}
+      open={isOpen}
+      onOpenChange={handleOpenChange}
       padding="none"
       trigger={
         <button
@@ -51,10 +101,10 @@ export const Combobox = memo(function Combobox({
           {...aria}
           disabled={disabled}
           data-slot="combobox"
-          className={pickerTriggerStyle}
+          className={cn(pickerTriggerStyle, fieldSizeStyle[size])}
         >
-          <span className={selected ? 'truncate' : 'truncate text-muted-foreground'}>
-            {selected?.label ?? placeholder}
+          <span className={displayLabel ? 'truncate' : 'truncate text-muted-foreground'}>
+            {displayLabel ?? placeholder}
           </span>
           <ChevronsUpDown aria-hidden="true" />
         </button>
@@ -68,6 +118,11 @@ export const Combobox = memo(function Combobox({
           onSelect={select}
           placeholder={searchPlaceholder}
           emptyText={emptyText}
+          searchValue={searchValue}
+          onSearchChange={onSearchChange}
+          shouldFilter={shouldFilter}
+          loading={loading}
+          loadingText={loadingText}
         />
       </div>
     </Popover>
