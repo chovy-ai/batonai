@@ -1,0 +1,79 @@
+import { memo, type ReactNode, useEffect, useRef } from 'react';
+import { X } from '../../icons';
+import { Button } from '../button/button';
+import { Tooltip } from '../tooltip/tooltip';
+import { TooltipProvider } from '../tooltip/tooltip-provider';
+
+const nestedOverlaySelector =
+  '[data-slot="dialog"], [data-slot="sheet"], [data-slot="popover"], [data-slot="command-dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
+
+interface DetailInspectorOverlayProps {
+  title: string;
+  width: number;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
+  title,
+  width,
+  onClose,
+  children,
+}: DetailInspectorOverlayProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    restoreFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
+        return;
+      }
+      if (document.querySelector(nestedOverlaySelector)) {
+        return;
+      }
+      event.preventDefault();
+      onClose();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      restoreFocusRef.current?.focus();
+    };
+  }, [onClose]);
+
+  const closeLabel = `关闭${title}`;
+
+  return (
+    <aside
+      data-slot="detail-inspector-overlay"
+      aria-label={title}
+      style={{ width }}
+      className="absolute inset-y-0 right-0 z-30 flex max-w-full flex-col border-l border-border bg-popover text-popover-foreground shadow-floating motion-safe:animate-[baton-sheet-in-right_var(--baton-duration-panel)_var(--baton-ease-panel)]"
+    >
+      <header className="flex h-(--baton-page-header-height) shrink-0 items-center justify-between gap-2 border-b border-border px-4">
+        <h2 className="truncate text-section font-medium">{title}</h2>
+        <TooltipProvider>
+          <Tooltip content={closeLabel}>
+            <Button
+              ref={closeButtonRef}
+              variant="ghost"
+              size="icon-xs"
+              aria-label={closeLabel}
+              onClick={onClose}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          </Tooltip>
+        </TooltipProvider>
+      </header>
+      <div className="baton-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+        {children}
+      </div>
+    </aside>
+  );
+});

@@ -1,0 +1,100 @@
+import { memo, type ReactNode, useEffect } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { cn } from '../../lib/cn';
+import { Button } from '../button/button';
+
+const higherOverlaySelector =
+  '[data-slot="dialog"], [data-slot="sheet"], [data-slot="popover"], [data-slot="command-dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+}
+
+export interface SelectionBarProps {
+  /** Number of selected items; the bar hides when count <= 0. */
+  count: number;
+  /** Optional formatted selection summary (e.g. "已选 3 个任务"). Defaults to `已选 ${count} 项`. */
+  summary?: string;
+  onClear: () => void;
+  clearLabel?: string;
+  actions?: ReactNode;
+  /** Accessible name for the batch action region. Default '批量操作'. */
+  label?: string;
+  /**
+   * 'sticky' floats at the bottom of a scrolling container;
+   * 'overlay' anchors absolutely at the bottom of a relative non-scrolling container (e.g. VirtualList).
+   */
+  position?: 'sticky' | 'overlay';
+}
+
+export const SelectionBar = memo(function SelectionBar({
+  count,
+  summary,
+  onClear,
+  clearLabel = '取消选择',
+  actions,
+  label = '批量操作',
+  position = 'sticky',
+}: SelectionBarProps) {
+  const clear = usePersistCallback(() => {
+    onClear();
+  });
+
+  useEffect(() => {
+    if (count <= 0) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
+        return;
+      }
+      if (isEditableElement(event.target) || document.querySelector(higherOverlaySelector)) {
+        return;
+      }
+      event.preventDefault();
+      clear();
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [count]);
+
+  if (count <= 0) {
+    return null;
+  }
+
+  return (
+    <div
+      data-slot="selection-bar"
+      data-position={position}
+      className={cn(
+        'pointer-events-none z-20 px-3',
+        position === 'overlay' ? 'absolute inset-x-0 bottom-3' : 'sticky bottom-3 pb-3',
+      )}
+    >
+      <section
+        aria-label={label}
+        className="pointer-events-auto mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-popover px-3 py-2 text-popover-foreground shadow-floating motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]"
+      >
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-caption font-medium text-muted-foreground tabular-nums"
+        >
+          {summary ?? `已选 ${count} 项`}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={clear}>
+            {clearLabel}
+          </Button>
+          {actions}
+        </div>
+      </section>
+    </div>
+  );
+});

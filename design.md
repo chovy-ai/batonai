@@ -103,7 +103,7 @@
 
 Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转。默认使用非模态交互，背景保持可操作。对象操作用 `DropdownMenu` 或 `ContextMenu`，值选择复用 `Select`、`Combobox` 或 `DatePicker`，短提示用 `Tooltip`，只读预览用 `HoverCard`。各组件保留自己的语义和键盘操作。 [共享组件入口](packages/ui/src/components.ts) · [W3C 菜单按钮模式](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) · [W3C 组合框模式](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
 
-- **定位和外观**。默认在触发器下方起始边对齐，间隔 6px，距视口边缘至少 8px。空间不足时自动翻转或平移。右侧边缘的触发器优先沿面板内侧展开。复用共享面板色、细边、圆角和菜单阴影，从滚动容器和弹窗内打开时也要完整可见。 [Popover 实现](packages/ui/src/components/popover.tsx)
+- **定位和外观**。默认在触发器下方起始边对齐，间隔 6px，距视口边缘至少 8px。空间不足时自动翻转或平移。右侧边缘的触发器优先沿面板内侧展开。复用共享面板色、细边、圆角和菜单阴影，从滚动容器和弹窗内打开时也要完整可见。 [Popover 实现](packages/ui/src/components/popover/popover.tsx)
 - **尺寸和长列表**。宽度随内容和可用空间调整。选择器在空间允许时与触发器等宽或更宽。长列表限制在可用高度内，滚动列表而非背景。必要的搜索和操作始终可触达。长标题在窄宽度下截断，辅助技术仍能读到完整名称。
 - **打开和关闭**。点击、触摸以及触发器上的 `Enter` 或 `Space` 都能打开。再次触发或点击外部可关闭，`Esc` 只关闭最上层。触发器被移除或滚出可见区域时关闭浮层。同一触发器的 Tooltip 随交互浮层打开而收起。纯悬停预览允许指针移入查看，可以用 `Esc` 关闭。 [W3C 悬停或聚焦时出现的内容](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
 - **焦点和键盘**。触发器有可访问名称，并向辅助技术报告展开状态。可搜索浮层打开时焦点进入搜索框，其余内容按阅读顺序进入第一个有意义的控件。列表项可用键盘到达和激活。`Esc` 关闭后焦点回到触发器，点击外部时保留用户点击目标的焦点。触发器被移除时，焦点移到同区域仍可操作的入口。

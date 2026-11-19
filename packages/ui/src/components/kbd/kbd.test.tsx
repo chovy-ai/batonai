@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { detectShortcutPlatform, formatShortcut, formatShortcutKey } from '../../lib/shortcut';
+import { Command } from '../command/command';
+import { DropdownMenu } from '../dropdown-menu/dropdown-menu';
+import { Kbd } from './kbd';
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  container = document.createElement('div');
+  document.body.append(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+function withNavigatorPlatform(
+  values: { platform?: string; userAgentData?: { platform?: string } },
+  run: () => void,
+) {
+  const originalPlatform = Object.getOwnPropertyDescriptor(Navigator.prototype, 'platform');
+  const originalUAData = Object.getOwnPropertyDescriptor(Navigator.prototype, 'userAgentData');
+
+  Object.defineProperty(Navigator.prototype, 'platform', {
+    configurable: true,
+    get: () => values.platform ?? '',
+  });
+  Object.defineProperty(Navigator.prototype, 'userAgentData', {
+    configurable: true,
+    get: () => values.userAgentData,
+  });
+
+  try {
+    run();
+  } finally {
+    if (originalPlatform) {
+      Object.defineProperty(Navigator.prototype, 'platform', originalPlatform);
+    } else {
+      Reflect.deleteProperty(Navigator.prototype, 'platform');
+    }
+    if (originalUAData) {
+      Object.defineProperty(Navigator.prototype, 'userAgentData', originalUAData);
+    } else {
+      Reflect.deleteProperty(Navigator.prototype, 'userAgentData');
+    }
+  }
+}
+
+describe('Kbd and shortcut formatting', () => {
+  it('renders platform-specific split keycaps for multi-key shortcuts', () => {
+    act(() => root.render(<Kbd keys={['Mod', 'Shift', 'p']} platform="mac" />));
+    const macKeys = [...container.querySelectorAll('[data-slot="kbd-key"]')].map(
+      (node) => node.textContent,
+    );
+    expect(macKeys).toEqual(['⌘', '⇧', 'P']);
+
+    act(() => root.render(<Kbd keys={['Mod', 'Shift', 'p']} platform="windows" />));
+    const winKeys = [...container.querySelectorAll('[data-slot="kbd-key"]')].map(
+      (node) => node.textContent,
+    );
+    expect(winKeys).toEqual(['Ctrl', 'Shift', 'P']);
+  });
+
+  it('renders a single keycap for single-key shortcuts, literal children, and nothing for empty keys', () => {
+    act(() => root.render(<Kbd keys={['Escape']} platform="mac" />));
+    expect(container.querySelectorAll('kbd')).toHaveLength(1);
+    expect(container.textContent).toBe('Esc');
+
+    act(() => root.render(<Kbd>/</Kbd>));
+    expect(container.querySelectorAll('kbd')).toHaveLength(1);
+    expect(container.textContent).toBe('/');
+
+    act(() => root.render(<Kbd keys={[]} platform="mac" />));
+    expect(container.querySelectorAll('kbd')).toHaveLength(0);
+
+    act(() => root.render(<Kbd keys={['  ']} platform="mac" />));
+    expect(container.querySelectorAll('kbd')).toHaveLength(0);
+  });
+
+  it('formats modifiers, Enter, arrow tokens, and filters blank tokens consistently', () => {
+    expect(formatShortcut(['Mod', 'Enter'], 'mac')).toBe('⌘ Enter');
+    expect(formatShortcut(['Mod', 'Enter'], 'windows')).toBe('Ctrl Enter');
+    expect(formatShortcut(['Mod', '  ', 'k'], 'mac')).toBe('⌘ K');
+    expect(formatShortcut(['Ctrl', 'Alt', 'ArrowUp'], 'mac')).toBe('⌃ ⌥ ↑');
+    expect(formatShortcut(['Ctrl', 'Alt', 'ArrowUp'], 'windows')).toBe('Ctrl Alt ↑');
+    expect(formatShortcutKey('Meta', 'mac')).toBe('⌘');
+    expect(formatShortcutKey('Meta', 'windows')).toBe('Win');
+  });
+
+  it('detects platform from userAgentData and falls back to navigator.platform', () => {
+    withNavigatorPlatform({ userAgentData: { platform: 'macOS' }, platform: 'Win32' }, () => {
+      expect(detectShortcutPlatform()).toBe('mac');
+    });
+
+    withNavigatorPlatform({ userAgentData: { platform: 'Windows' }, platform: 'MacIntel' }, () => {
+      expect(detectShortcutPlatform()).toBe('windows');
+    });
+
+    withNavigatorPlatform({ platform: 'MacIntel' }, () => {
+      expect(detectShortcutPlatform()).toBe('mac');
+    });
+
+    withNavigatorPlatform({ platform: 'Win32' }, () => {
+      expect(detectShortcutPlatform()).toBe('windows');
+    });
+  });
+
+  it('formats array shortcuts in Command and DropdownMenu items and omits empty shortcuts', () => {
+    withNavigatorPlatform({ platform: 'Win32' }, () => {
+      act(() =>
+        root.render(
+          <div>
+            <Command
+              label="命令"
+              options={[
+                { value: 'open', label: '打开设置', shortcut: ['Mod', ','] },
+                { value: 'empty', label: '无快捷键', shortcut: [] },
+              ]}
+              onSelect={vi.fn()}
+            />
+            <DropdownMenu
+              open
+              trigger={<button type="button">操作</button>}
+              items={[
+                { id: 'copy', label: '复制', shortcut: ['Mod', 'C'], onSelect: vi.fn() },
+                { id: 'none', label: '无', shortcut: [], onSelect: vi.fn() },
+              ]}
+            />
+          </div>,
+        ),
+      );
+
+      const commandKbds = [...container.querySelectorAll('[data-slot="kbd-key"]')].map(
+        (node) => node.textContent,
+      );
+      expect(commandKbds).toEqual(['Ctrl', ',']);
+      expect(container.querySelectorAll('[data-slot="kbd"]')).toHaveLength(1);
+
+      const copyItem = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+        (node) => node.textContent?.includes('复制'),
+      );
+      assert(copyItem, 'Expected copy menu item');
+      expect(copyItem.textContent).toContain('Ctrl C');
+
+      const noneItem = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+        (node) => node.textContent?.includes('无'),
+      );
+      assert(noneItem, 'Expected item without shortcut');
+      expect(noneItem.querySelectorAll('span')).toHaveLength(1);
+    });
+  });
+});
