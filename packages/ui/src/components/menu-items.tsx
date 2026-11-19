@@ -2,6 +2,7 @@ import type { ContextMenu, DropdownMenu } from 'radix-ui';
 import { memo, type ReactNode } from 'react';
 import { Check, Minus } from '../icons';
 import { cn } from '../lib/cn';
+import { formatShortcut, type ShortcutKey } from '../lib/shortcut';
 import { menuItemStyle } from './overlay-styles';
 
 export type MenuEntry =
@@ -20,7 +21,7 @@ export type MenuEntry =
       type?: 'action';
       label: string;
       icon?: ReactNode;
-      shortcut?: string;
+      shortcut?: string | readonly ShortcutKey[];
       variant?: 'destructive';
       onSelect: () => void;
       disabled?: boolean;
@@ -67,7 +68,13 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
             {item.label}
           </Menu.CheckboxItem>
         );
-      default:
+      default: {
+        const shortcutText =
+          item.shortcut === undefined
+            ? undefined
+            : typeof item.shortcut === 'string'
+              ? item.shortcut.trim()
+              : formatShortcut(item.shortcut);
         return (
           <Menu.Item
             key={item.id}
@@ -81,13 +88,14 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
           >
             {item.icon}
             <span className="flex-1">{item.label}</span>
-            {item.shortcut && (
+            {shortcutText && (
               <span aria-hidden="true" className="pl-3 text-caption text-muted-foreground">
-                {item.shortcut}
+                {shortcutText}
               </span>
             )}
           </Menu.Item>
         );
+      }
     }
   });
 });

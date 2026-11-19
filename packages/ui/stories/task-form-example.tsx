@@ -1,3 +1,4 @@
+import { formatShortcut } from '@batonai/ui';
 import { Button, Field, Input, Select, Textarea } from '@batonai/ui/components';
 import { useId, useRef, useState } from 'react';
 
@@ -68,7 +69,7 @@ export function TaskFormExample() {
           />
         )}
       </Field>
-      <Field label="说明" optional description="按 ⌘ Enter 或 Ctrl Enter 提交。">
+      <Field label="说明" optional description={`按 ${formatShortcut(['Mod', 'Enter'])} 提交。`}>
         {(control) => (
           <Textarea
             {...control}

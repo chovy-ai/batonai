@@ -11,6 +11,8 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  TableRowActions,
+  type TableSortDirection,
 } from '@batonai/ui/components';
 import { Ellipsis } from '@batonai/ui/icons';
 
@@ -21,10 +23,19 @@ export interface Task {
   done: boolean;
 }
 
+export type TaskSortColumn = 'title' | 'done';
+
+export interface TaskSortState {
+  column: TaskSortColumn;
+  direction: Exclude<TableSortDirection, 'none'>;
+}
+
 interface TaskListTableProps {
   tasks: readonly Task[];
   showAssignee: boolean;
   selected: ReadonlySet<number>;
+  sort?: TaskSortState;
+  onSortChange?: (column: TaskSortColumn) => void;
   onSelectVisible: (checked: boolean) => void;
   onSelectTask: (id: number, checked: boolean) => void;
   onSetDone: (id: number, done: boolean) => void;
@@ -34,12 +45,16 @@ export function TaskListTable({
   tasks,
   showAssignee,
   selected,
+  sort,
+  onSortChange,
   onSelectVisible,
   onSelectTask,
   onSetDone,
 }: TaskListTableProps) {
   const visibleSelection = tasks.filter(({ id }) => selected.has(id)).length;
   const allChecked = visibleSelection === tasks.length;
+  const sortFor = (column: TaskSortColumn): TableSortDirection =>
+    sort?.column === column ? sort.direction : 'none';
 
   return (
     <Table aria-label="任务列表">
@@ -52,9 +67,19 @@ export function TaskListTable({
               onCheckedChange={(checked) => onSelectVisible(checked === true)}
             />
           </TableHead>
-          <TableHead>任务</TableHead>
+          <TableHead
+            sort={onSortChange ? sortFor('title') : undefined}
+            onSort={onSortChange ? () => onSortChange('title') : undefined}
+          >
+            任务
+          </TableHead>
           {showAssignee && <TableHead priority="secondary">负责人</TableHead>}
-          <TableHead>状态</TableHead>
+          <TableHead
+            sort={onSortChange ? sortFor('done') : undefined}
+            onSort={onSortChange ? () => onSortChange('done') : undefined}
+          >
+            状态
+          </TableHead>
           <TableHead>
             <span className="sr-only">操作</span>
           </TableHead>
@@ -74,19 +99,13 @@ export function TaskListTable({
             <ContextMenu key={id} items={items}>
               <TableRow selected={isSelected}>
                 <TableCell>
-                  <div
-                    className={
-                      isSelected
-                        ? undefined
-                        : 'pointer-fine:opacity-0 pointer-fine:[[data-slot=table-row]:hover_&]:opacity-100 pointer-fine:[[data-slot=table-row]:focus-within_&]:opacity-100'
-                    }
-                  >
+                  <TableRowActions align="start" visible={isSelected}>
                     <Checkbox
                       aria-label={`选择${title}`}
                       checked={isSelected}
                       onCheckedChange={(checked) => onSelectTask(id, checked === true)}
                     />
-                  </div>
+                  </TableRowActions>
                 </TableCell>
                 <TableCell>
                   <div className="w-full min-w-20 wrap-anywhere">{title}</div>
@@ -118,7 +137,7 @@ export function TaskListTable({
                   <RunStatus state={done ? 'completed' : 'queued'} />
                 </TableCell>
                 <TableCell>
-                  <div className="pointer-fine:opacity-0 pointer-fine:[[data-slot=table-row]:hover_&]:opacity-100 pointer-fine:[[data-slot=table-row]:focus-within_&]:opacity-100">
+                  <TableRowActions>
                     <DropdownMenu
                       items={items}
                       align="end"
@@ -128,7 +147,7 @@ export function TaskListTable({
                         </Button>
                       }
                     />
-                  </div>
+                  </TableRowActions>
                 </TableCell>
               </TableRow>
             </ContextMenu>
