@@ -1,0 +1,8 @@
+version: v2
+inputs:
+  - directory: .
+    paths: [batonai/daemon, batonai/server]
+plugins:
+  - local: protoc-gen-es
+    out: ../packages/proto/src
+    opt: target=ts

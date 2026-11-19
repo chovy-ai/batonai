@@ -40,7 +40,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*applica
 	routes := provideRoutes(handler, wsHandler)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	httpserverimplServer := httpserverimpl.New(cfg, httpHandler)
-	v := provideUnits(store, manager, hub, httpserverimplServer)
+	v := provideUnits(cfg, paths, store, manager, hub, httpserverimplServer)
 	bootstrapApplication := bootstrap.New(v, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, logger)
 	return mainApplication, func() {

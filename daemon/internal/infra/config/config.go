@@ -22,6 +22,7 @@ type Values interface {
 	TLSDirectory() string
 	AllowedOrigins() []string
 	ExitOnStdinEOF() bool
+	DevSettings() *Dev
 }
 
 // Flags holds settings provided on the command line.
@@ -81,6 +82,15 @@ func (c *Config) AllowedOrigins() []string { return slices.Clone(c.flags.origins
 // ExitOnStdinEOF reports whether closing stdin requests shutdown.
 func (c *Config) ExitOnStdinEOF() bool { return c.flags.exitOnEOF }
 
+// DevSettings returns a copy of the optional development settings.
+func (c *Config) DevSettings() *Dev {
+	if c.Dev == nil {
+		return nil
+	}
+	out := *c.Dev
+	return &out
+}
+
 // ParseFlags validates the CLI syntax before any local files are accessed.
 func ParseFlags(args []string) (Flags, error) {
 	var values Flags
@@ -120,6 +130,9 @@ func ParseFlags(args []string) (Flags, error) {
 }
 
 func validOrigin(value string) bool {
+	if value == "tool://batonlab" {
+		return true
+	}
 	parsed, err := url.Parse(value)
 	return err == nil && parsed.Host != "" &&
 		(parsed.Scheme == "http" || parsed.Scheme == "https" || parsed.Scheme == "app") &&

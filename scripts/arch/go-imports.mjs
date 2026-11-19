@@ -66,6 +66,18 @@ function listPackages(module, tags) {
 }
 
 function checkPackageImports(pkg, checked, reject) {
+  if (pkg.ImportPath.startsWith('github.com/chovy-ai/batonai/daemon/cmd/')) {
+    for (const imported of pkg.Imports ?? []) {
+      if (imported === 'os/exec' || imported.startsWith('github.com/chovy-ai/batonai/devtools/')) {
+        reject(
+          'GO-EXEC',
+          pkg.ImportPath,
+          1,
+          'Use the daemon process contract. Devtools may be used by tests only.',
+        );
+      }
+    }
+  }
   for (const imported of [
     ...(pkg.Imports ?? []),
     ...(pkg.TestImports ?? []),

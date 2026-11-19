@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package batonai.lab.v1;
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/lab/v1;labv1";
+
+service LabService {
+  rpc CreateInstance(CreateInstanceRequest) returns (CreateInstanceResponse);
+  rpc WaitReady(WaitReadyRequest) returns (WaitReadyResponse);
+  rpc GetInstance(GetInstanceRequest) returns (GetInstanceResponse);
+  rpc ListInstances(ListInstancesRequest) returns (ListInstancesResponse);
+  rpc RenewLease(RenewLeaseRequest) returns (RenewLeaseResponse);
+  rpc StopInstance(StopInstanceRequest) returns (StopInstanceResponse);
+  rpc DeleteInstance(DeleteInstanceRequest) returns (DeleteInstanceResponse);
+  rpc TailLogs(TailLogsRequest) returns (stream TailLogsResponse);
+  rpc QueryDatabase(QueryDatabaseRequest) returns (QueryDatabaseResponse);
+  rpc ListEvidence(ListEvidenceRequest) returns (ListEvidenceResponse);
+  rpc ReadEvidence(ReadEvidenceRequest) returns (stream ReadEvidenceResponse);
+  rpc SaveSnapshot(SaveSnapshotRequest) returns (SaveSnapshotResponse);
+  rpc CollectGarbage(CollectGarbageRequest) returns (CollectGarbageResponse);
+}
+
+message CreateInstanceRequest {
+  string id = 1;
+  string daemon_path = 2;
+  string home = 3;
+  string snapshot = 4;
+  uint32 port = 5;
+  int64 lease_seconds = 6;
+  bool electron_native = 7;
+}
+message CreateInstanceResponse { string id = 1; }
+message WaitReadyRequest { string id = 1; }
+message WaitReadyResponse { Instance instance = 1; }
+message GetInstanceRequest { string id = 1; }
+message GetInstanceResponse { Instance instance = 1; }
+message Instance {
+  string id = 1;
+  string state = 2;
+  string home = 3;
+  string daemon_path = 4;
+  int32 exit_code = 5;
+  string fatal_reason = 6;
+  string fatal_message = 7;
+  // This JSON document uses the same schema as the local connection.json.
+  bytes connection_json = 8;
+}
+message ListInstancesRequest {}
+message ListInstancesResponse { repeated Instance instances = 1; }
+message RenewLeaseRequest {
+  string id = 1;
+  int64 lease_seconds = 2;
+}
+message RenewLeaseResponse { string expires_at = 1; }
+message StopInstanceRequest {
+  string id = 1;
+  bool keep = 2;
+}
+message StopInstanceResponse { Instance instance = 1; }
+message DeleteInstanceRequest { string id = 1; }
+message DeleteInstanceResponse {}
+message TailLogsRequest {
+  string id = 1;
+  string trace_id = 2;
+  string level = 3;
+  string since = 4;
+  bool follow = 5;
+}
+message TailLogsResponse { bytes json = 1; }
+message QueryDatabaseRequest {
+  string id = 1;
+  string sql = 2;
+}
+message QueryDatabaseResponse { bytes json = 1; }
+message ListEvidenceRequest { string id = 1; }
+message ListEvidenceResponse { repeated string files = 1; }
+message ReadEvidenceRequest {
+  string id = 1;
+  string file = 2;
+}
+message ReadEvidenceResponse { bytes data = 1; }
+message SaveSnapshotRequest { string id = 1; }
+message SaveSnapshotResponse { string file = 1; }
+message CollectGarbageRequest {}
+message CollectGarbageResponse { repeated string removed = 1; }

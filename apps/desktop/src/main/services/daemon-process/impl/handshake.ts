@@ -57,16 +57,48 @@ export function connection(baseUrl: string, token: string): DaemonConfig {
   return { baseUrl, token, wsUrl: `wss://${new URL(baseUrl).host}/stream` };
 }
 
-export function attachedURL(value: string): string {
+function attachedURL(value: string): string {
   const url = new URL(value);
   if (
     !/^https:\/\/127\.0\.0\.1:\d+\/?$/.test(value) ||
     url.protocol !== 'https:' ||
     url.hostname !== '127.0.0.1'
   ) {
-    throw new Error('BATONAI_DAEMON_URL must be an HTTPS loopback address with a port');
+    throw new Error('Daemon connection must use an HTTPS loopback address with a port');
   }
   return url.origin;
+}
+
+export function parseAttachment(text: string): {
+  config: DaemonConfig;
+  certPath: string;
+  certSha256: string;
+} {
+  const value: unknown = JSON.parse(text);
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('schema' in value) ||
+    value.schema !== 1 ||
+    !('baseUrl' in value) ||
+    typeof value.baseUrl !== 'string' ||
+    !('token' in value) ||
+    typeof value.token !== 'string' ||
+    !value.token ||
+    !('certPath' in value) ||
+    typeof value.certPath !== 'string' ||
+    !value.certPath ||
+    !('certSha256' in value) ||
+    typeof value.certSha256 !== 'string' ||
+    !value.certSha256
+  ) {
+    throw new Error('Invalid daemon connection metadata');
+  }
+  const config = connection(attachedURL(value.baseUrl), value.token);
+  if (!('wsUrl' in value) || value.wsUrl !== config.wsUrl) {
+    throw new Error('Invalid daemon stream endpoint');
+  }
+  return { config, certPath: value.certPath, certSha256: value.certSha256 };
 }
 
 export function parseReady(

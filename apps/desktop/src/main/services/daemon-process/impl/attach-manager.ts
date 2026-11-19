@@ -1,13 +1,12 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { request } from 'node:https';
-import { join } from 'node:path';
 import { Disposable } from '@batonai/bedrock/dispose';
 import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import {
   type DaemonCertificate,
   ICertificateService,
 } from '../../certificate/certificate.interface';
-import { attachedURL, connection, type ReadyDaemon } from './handshake';
+import { parseAttachment, type ReadyDaemon } from './handshake';
 
 export class AttachManager extends Disposable {
   static readonly deps = [ICertificateService] as const;
@@ -16,15 +15,23 @@ export class AttachManager extends Disposable {
     super();
   }
 
-  async attach(
-    url: string,
-    token: string,
-    dir: string,
-    signal: AbortSignal,
-  ): Promise<ReadyDaemon & { version: string }> {
-    const config = connection(attachedURL(url), token);
-    const certPem = await readFile(join(dir, 'cert.pem'), { encoding: 'utf8', signal });
+  async attach(file: string, signal: AbortSignal): Promise<ReadyDaemon & { version: string }> {
+    const info = await stat(file);
+    if (
+      !info.isFile() ||
+      (info.mode & 0o077) !== 0 ||
+      (process.getuid && info.uid !== process.getuid())
+    ) {
+      throw new Error('Daemon connection metadata must be an owner-only file');
+    }
+    const { config, certPath, certSha256 } = parseAttachment(
+      await readFile(file, { encoding: 'utf8', signal }),
+    );
+    const certPem = await readFile(certPath, { encoding: 'utf8', signal });
     const certificate = { certPem, certSha256: this.certificates.fingerprint(certPem) };
+    if (certificate.certSha256 !== certSha256) {
+      throw new Error('Attached daemon certificate fingerprint mismatch');
+    }
     const version = await this.getAttachedVersion(config, certificate, signal);
     signal.throwIfAborted();
     return { config, certificate, version };

@@ -1,8 +1,8 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
@@ -24,6 +24,7 @@ import (
 	"github.com/gorilla/websocket"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/chovy-ai/batonai/devtools/launch"
 	daemonv1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
 	"github.com/chovy-ai/batonai/shared/handshake"
 )
@@ -37,58 +38,88 @@ func TestDaemonLifecycle(t *testing.T) {
 	}
 	t.Run("invalid config exits with code 2", func(t *testing.T) {
 		t.Parallel()
-		for _, args := range [][]string{{}, {"--listen", "0.0.0.0:9000"}} {
-			cmd := exec.CommandContext(t.Context(), binary, args...)
-			cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "BATONAI_HOME=" + t.TempDir()}
-			err := cmd.Run()
-			var exit *exec.ExitError
-			if !errors.As(err, &exit) || exit.ExitCode() != 2 {
-				t.Fatalf("exit: %v", err)
-			}
+		p := startDaemon(t, binary, fixtureHome(t), "--listen", "0.0.0.0:9000")
+		result := waitDaemon(t, p)
+		if result.Code != 2 || result.Fatal.Reason != handshake.ConfigInvalid {
+			t.Fatalf("bad invalid-config result: %+v", result)
 		}
 	})
 	t.Run("handshake RPC and stdin EOF", func(t *testing.T) {
 		t.Parallel()
-		cmd := exec.CommandContext(t.Context(), binary, "--allowed-origin", "app://batonai")
-		cmd.Env = testProcessEnv(t.TempDir())
-		stdin, err := cmd.StdinPipe()
-		if err != nil {
-			t.Fatal(err)
-		}
-		stdout, err := cmd.StdoutPipe()
-		if err != nil {
-			t.Fatal(err)
-		}
-		var stderr bytes.Buffer
-		cmd.Stderr = &stderr
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
-		t.Cleanup(func() { testKill(t, cmd) })
-		handshake := readHandshake(t, stdout, cmd.Process.Pid)
+		p := startDaemon(t, binary, fixtureHome(t), "--allowed-origin", "app://batonai")
+		handshake := awaitDaemon(t, p)
 		transport := testTransport(t, handshake.CertPEM, handshake.CertSHA256)
 		client := &http.Client{Timeout: time.Second, Transport: transport}
 		testRPC(t, client, handshake.Port, handshake.Version, handshake.PID)
 		renderer := testStream(t, client, transport.TLSClientConfig, handshake.Port)
-		testDaemonShutdown(t, stdin, renderer, cmd, &stderr)
+		testDaemonShutdown(t, p, renderer)
 	})
 	t.Run("SIGTERM exits cleanly", func(t *testing.T) { t.Parallel(); testSignalExit(t, binary) })
 	t.Run("startup failure emits fatal", func(t *testing.T) { t.Parallel(); testFatalExit(t, binary) })
 	t.Run("homes isolate and lock daemon instances", func(t *testing.T) { t.Parallel(); testHomeIsolation(t, binary) })
 }
 
-func testProcessEnv(root string) []string {
-	return append(os.Environ(), "BATONAI_HOME="+root, "BATONAI_DAEMON_TOKEN=lifecycle-test-token")
+func fixtureHome(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	t.Cleanup(func() {
+		if t.Failed() {
+			target := filepath.Join(os.TempDir(), "baton-evidence-"+filepath.Base(filepath.Dir(dir))+"-"+filepath.Base(dir))
+			if err := os.Rename(dir, target); err != nil {
+				t.Error(err)
+				return
+			}
+			t.Logf("retained daemon evidence at %s", target)
+		}
+	})
+	return dir
+}
+
+func startDaemon(t *testing.T, binary, root string, args ...string) *launch.Process {
+	t.Helper()
+	args = append(args, "--log-level=info")
+	p, err := launch.Start(t.Context(), launch.Options{Binary: binary, Home: root, Token: "lifecycle-test-token", Args: args})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 2*time.Second)
+		defer cancel()
+		if err := p.Stop(ctx); err != nil {
+			t.Error(err)
+		}
+	})
+	return p
+}
+
+func awaitDaemon(t *testing.T, p *launch.Process) handshake.Ready {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	ready, err := p.Ready(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ready
+}
+
+func waitDaemon(t *testing.T, p *launch.Process) launch.Result {
+	t.Helper()
+	select {
+	case <-p.Done():
+		return p.Wait()
+	case <-time.After(5 * time.Second):
+		t.Fatal("daemon did not exit")
+		return launch.Result{}
+	}
 }
 
 func testHomeIsolation(t *testing.T, binary string) {
 	t.Helper()
-	first := filepath.Join(t.TempDir(), "Baton 文件")
-	second := filepath.Join(t.TempDir(), "other")
-	firstProcess, stopFirst := testStartAtHome(t, binary, first)
-	defer stopFirst()
-	secondProcess, stopSecond := testStartAtHome(t, binary, second)
-	defer stopSecond()
+	first := filepath.Join(fixtureHome(t), "Baton 文件")
+	second := filepath.Join(fixtureHome(t), "other")
+	firstProcess := awaitDaemon(t, startDaemon(t, binary, first))
+	secondProcess := awaitDaemon(t, startDaemon(t, binary, second))
 	if firstProcess.Port == secondProcess.Port {
 		t.Fatalf("instances reused listening port %d", firstProcess.Port)
 	}
@@ -101,85 +132,42 @@ func testHomeIsolation(t *testing.T, binary string) {
 			t.Fatalf("instance log missing at %q: %v", path, err)
 		}
 	}
-	cmd := exec.CommandContext(t.Context(), binary, "--exit-on-stdin-eof=false")
-	cmd.Env = testProcessEnv(first)
-	out, err := cmd.Output()
-	var exit *exec.ExitError
-	if !errors.As(err, &exit) || exit.ExitCode() != 2 {
-		t.Fatalf("locked home exit: %v", err)
-	}
-	var fatal handshake.Fatal
-	if err := json.Unmarshal(out, &fatal); err != nil || fatal.Reason != handshake.HomeLocked {
-		t.Fatalf("locked home fatal: %s, %v", out, err)
-	}
-}
-
-func testStartAtHome(t *testing.T, binary, root string) (handshake.Ready, func()) {
-	t.Helper()
-	cmd := exec.CommandContext(t.Context(), binary, "--exit-on-stdin-eof=false")
-	cmd.Env = testProcessEnv(root)
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
-	return readHandshake(t, stdout, cmd.Process.Pid), func() {
-		if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
-			t.Error(err)
-		}
-		if err := cmd.Wait(); err != nil {
-			t.Error(err)
-		}
+	result := waitDaemon(t, startDaemon(t, binary, first))
+	if result.Code != 2 || result.Fatal.Reason != handshake.HomeLocked {
+		t.Fatalf("bad locked-home result: %+v", result)
 	}
 }
 
 func testSignalExit(t *testing.T, binary string) {
 	t.Helper()
-	cmd := exec.CommandContext(t.Context(), binary, "--exit-on-stdin-eof=false")
-	cmd.Env = testProcessEnv(t.TempDir())
-	stdout, err := cmd.StdoutPipe()
-	if err != nil {
+	p := startDaemon(t, binary, fixtureHome(t))
+	awaitDaemon(t, p)
+	if err := p.Signal(syscall.SIGTERM); err != nil {
 		t.Fatal(err)
 	}
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { testKill(t, cmd) })
-	readHandshake(t, stdout, cmd.Process.Pid)
-	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
-		t.Fatal(err)
-	}
-	if err := cmd.Wait(); err != nil {
-		t.Fatalf("SIGTERM exit %v", err)
+	if result := waitDaemon(t, p); result.Code != 0 || result.Err != nil {
+		t.Fatalf("SIGTERM exit: %+v", result)
 	}
 }
 
 func testFatalExit(t *testing.T, binary string) {
 	t.Helper()
-	root := t.TempDir()
+	root := fixtureHome(t)
 	path := filepath.Join(root, "tls", "identity.pem")
 	if err := os.MkdirAll(path, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.CommandContext(t.Context(), binary, "--exit-on-stdin-eof=false")
-	cmd.Env = testProcessEnv(root)
-	out, err := cmd.Output()
-	var exit *exec.ExitError
-	if !errors.As(err, &exit) || exit.ExitCode() != 1 {
-		t.Fatalf("exit: %v", err)
-	}
-	var fatal handshake.Fatal
-	if err := json.Unmarshal(out, &fatal); err != nil || fatal.Event != "fatal" || fatal.Reason != handshake.TLSUnavailable || fatal.ErrMsg == "" {
-		t.Fatalf("fatal output: %s, %v", out, err)
+	p := startDaemon(t, binary, root)
+	result := waitDaemon(t, p)
+	if result.Code != 1 || result.Fatal.Reason != handshake.TLSUnavailable || result.Fatal.ErrMsg == "" {
+		t.Fatalf("missing TLS startup failure: %+v", result)
 	}
 }
 
-func testDaemonShutdown(t *testing.T, stdin io.Closer, renderer *websocket.Conn, cmd *exec.Cmd, stderr *bytes.Buffer) {
+func testDaemonShutdown(t *testing.T, p *launch.Process, renderer *websocket.Conn) {
 	t.Helper()
 	start := time.Now()
-	if err := stdin.Close(); err != nil {
+	if err := p.CloseInput(); err != nil {
 		t.Fatal(err)
 	}
 	if err := renderer.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
@@ -188,57 +176,17 @@ func testDaemonShutdown(t *testing.T, stdin io.Closer, renderer *websocket.Conn,
 	if _, _, err := renderer.ReadMessage(); !websocket.IsCloseError(err, websocket.CloseGoingAway) {
 		t.Fatalf("daemon must close upgraded sockets at shutdown: %v", err)
 	}
-	done := make(chan error, 1)
-	go func() { done <- cmd.Wait() }()
-	select {
-	case err := <-done:
-		if err != nil {
-			t.Fatalf("exit: %v %s", err, stderr.String())
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("stdin EOF shutdown exceeded 2 seconds")
+	if result := waitDaemon(t, p); result.Code != 0 || result.Err != nil {
+		t.Fatalf("unexpected EOF shutdown result: %+v", result)
 	}
-	t.Logf("stdin EOF shutdown: %s", time.Since(start))
-}
-
-func readHandshake(t *testing.T, stdout io.Reader, pid int) handshake.Ready {
-	t.Helper()
-	type result struct {
-		line []byte
-		err  error
+	if elapsed := time.Since(start); elapsed > 2*time.Second {
+		t.Fatalf("stdin EOF shutdown exceeded 2 seconds: %v", elapsed)
 	}
-	ready := make(chan result, 1)
-	go func() { line, err := bufio.NewReader(stdout).ReadBytes('\n'); ready <- result{line, err} }()
-	var line []byte
-	select {
-	case value := <-ready:
-		if value.err != nil {
-			t.Fatalf("read ready line: %v", value.err)
-		}
-		line = value.line
-	case <-time.After(5 * time.Second):
-		t.Fatal("ready timeout")
-	}
-	var readyMessage handshake.Ready
-	if err := json.Unmarshal(line, &readyMessage); err != nil {
-		t.Fatal(err)
-	}
-	if readyMessage.Event != "ready" || readyMessage.Port == 0 || readyMessage.PID != pid || readyMessage.Version == "" {
-		t.Fatalf("bad handshake: %s", line)
-	}
-	return readyMessage
 }
 
 func testClose(t *testing.T, closer io.Closer) {
 	t.Helper()
 	if err := closer.Close(); err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, syscall.EPIPE) {
-		t.Error(err)
-	}
-}
-
-func testKill(t *testing.T, cmd *exec.Cmd) {
-	t.Helper()
-	if err := cmd.Process.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) {
 		t.Error(err)
 	}
 }

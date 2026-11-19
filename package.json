@@ -17,7 +17,7 @@
     "lint": "biome check . --max-diagnostics=none --error-on-warnings && node scripts/arch-check.mjs && node scripts/gen-index.mjs --check && turbo run lint",
     "test": "turbo run test",
     "format": "biome check --write . --max-diagnostics=none --error-on-warnings",
-    "gen:proto": "cd proto && buf lint && buf generate",
+    "gen:proto": "cd proto && buf lint && buf generate && buf generate --template buf.gen.ts.yaml",
     "breaking:proto": "node scripts/proto-breaking.mjs",
     "test:boundaries": "node scripts/arch-check-test.mjs",
     "benchmark:di": "node scripts/di-benchmark.mjs",
