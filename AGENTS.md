@@ -1,9 +1,9 @@
 # BatonAI
 
-先读模块契约，需要调试或修改时再读实现；全局 Go 组装看 `cmd/*/wire_gen.go`，TS 看 `services.ts`、`register.ts`。新增能力先读 `docs/architecture.md` 中对应章节。
+找代码先找接口：先查下方模块索引，读契约（Go 的 `<module>.go`，TS 的 `*.interface.ts`）了解能力，大多数情况到这一步就够了；需要修改或调试时才进入实现目录（Go 的 `<module>impl/`，TS 的 `impl/`）。全局 Go 组装看 `cmd/*/wire_gen.go`，TS 看 `services.ts`、`register.ts`。新增能力先读 `docs/architecture.md` 中对应章节。
 
 - 分支统一用 `codex/<summary>`。
-- Go：`server`、`daemon`、`shared` 独立 module；Go 目录保持纯 Go。业务契约放 `internal/<module>/<module>.go`，实现放 `<module>impl/`；跨模块只依赖契约。实现只由组合根或其自身引用。契约不引用 proto 类型，转换在 RPC 层。
+- Go：`server`、`daemon`、`shared` 独立 module；Go 目录保持纯 Go。业务契约放 `internal/<module>/<module>.go`，实现放 `<module>impl/`；跨层、跨模块只依赖契约，不依赖实现。daemon 的分层见[架构文档 §9.3](docs/architecture.md#93-daemon-的设计)。实现只由组合根或其自身引用。契约不引用 proto 类型，转换在 RPC 层。
 - TS 服务使用 `XxxService extends Disposable implements IXxxService`。模块顶层放 `xxx.interface.ts` 和契约 barrel，实现放 `impl/`。TS 文件使用中划线命名，保留 `.interface.ts`、`.test.ts(x)` 和 Storybook 的 `.stories.tsx` 后缀。
 - 新增 feature 先跑 `pnpm new:feature`，新增服务先跑 `pnpm new:service`。照三个示例写：infra 的 `packages/infra/src/daemon-stream/`（service + manager）、data-service 的 `packages/data-service/src/daemon-info-data/`（DataService + mapper）、feature 的 `packages/features/daemon-status/`（service + model + views），约定见[架构文档 §7.6–7.8](docs/architecture.md)。服务构造函数依赖接口，`static readonly deps` 与参数顺序一致，静态参数在前。组合根链式注册或接住返回值。
 - 复杂或多实例服务用 `createInstance` 创建 manager，并用 `_register` 管理资源。重写 `dispose()` 时调用 `super.dispose()`。
