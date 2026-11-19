@@ -18,7 +18,7 @@ type Application struct {
 
 // New assembles a lifecycle without starting it.
 func New(units []lifecycle.Unit, logger *slog.Logger) *Application {
-	return &Application{units: units, logger: logger}
+	return &Application{units: units, logger: logger.With("module", "lifecycle")}
 }
 
 // Run starts serving and stops on cancellation, a unit failure, or a forced exit.

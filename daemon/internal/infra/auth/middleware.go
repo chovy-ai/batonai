@@ -23,10 +23,11 @@ func WrapHost(next http.Handler) http.Handler {
 		host, port, err := net.SplitHostPort(r.Host)
 		local, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
 		localPort := ""
+		var localErr error
 		if ok {
-			_, localPort, _ = net.SplitHostPort(local.String())
+			_, localPort, localErr = net.SplitHostPort(local.String())
 		}
-		if err != nil || (host != "127.0.0.1" && host != "localhost") || port == "" || port != localPort {
+		if err != nil || localErr != nil || (host != "127.0.0.1" && host != "localhost") || port == "" || port != localPort {
 			http.Error(w, "forbidden host", http.StatusForbidden)
 			return
 		}

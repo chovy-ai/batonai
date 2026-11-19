@@ -29,7 +29,7 @@ type application struct {
 }
 
 func newApplication(lifecycle *bootstrap.Application, server httpserver.Server, logger *slog.Logger) *application {
-	return &application{bootstrap: lifecycle, server: server, logger: logger}
+	return &application{bootstrap: lifecycle, server: server, logger: logger.With("module", "daemon")}
 }
 
 func main() { os.Exit(run()) }
@@ -84,10 +84,10 @@ func run() int {
 			fmt.Fprintln(os.Stderr, err)
 		}
 	}()
-	logStartup(logger, paths, cfg)
+	logStartup(logger.With("module", "daemon"), paths, cfg)
 	app, cleanup, err := initApp(cfg, logger)
 	if err != nil {
-		logger.Error("assemble daemon failed", "error", err)
+		logger.With("module", "daemon").Error("assemble daemon failed", "error", err)
 		return writeFatal(handshake.RuntimeUnrecoverable, err)
 	}
 	code, incomplete := runApplication(app, cleanup, cfg.ExitOnStdinEOF())

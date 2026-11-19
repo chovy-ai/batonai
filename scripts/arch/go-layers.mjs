@@ -129,15 +129,48 @@ function checkDependency(owner, target, alias, file, imported, line, report) {
 function checkLayerImports(source, owner, report) {
   for (const imported of source.imports ?? []) {
     checkLayerImport(imported, source.file, owner, report);
-  }
-  if (owner?.layer !== 'app') {
-    return;
-  }
-  for (const { path, symbol, line } of source.selectors ?? []) {
-    if (path === `${prefix}daemon/internal/platform/store` && symbol !== 'TxRunner') {
-      report('GO-LAYER-04', line, 'Depend only on store.TxRunner from app.');
+    if (imported.alias === '.') {
+      checkDaemonUsage(imported.path, '*', imported.line, source.file, owner, report);
     }
   }
+  for (const { path, symbol, line } of source.selectors ?? []) {
+    checkDaemonUsage(path, symbol, line, source.file, owner, report);
+  }
+}
+
+function checkDaemonUsage(path, symbol, line, file, owner, report) {
+  if (
+    owner?.layer === 'app' &&
+    path === `${prefix}daemon/internal/platform/store` &&
+    symbol !== 'TxRunner'
+  ) {
+    report('GO-LAYER-04', line, 'Depend only on store.TxRunner from app.');
+  }
+  if (
+    path === 'connectrpc.com/connect' &&
+    ['NewError', '*'].includes(symbol) &&
+    dirname(file) !== 'daemon/internal/app/common/errmap'
+  ) {
+    report(
+      'GO-ERR',
+      line,
+      'Return a module error and map it to a Connect code in app/common/errmap.',
+    );
+  }
+  if (owner?.layer === 'biz' && !file.endsWith('_test.go') && isTimeOrID(path, symbol)) {
+    report(
+      'GO-TIME',
+      line,
+      'Inject infra/clock.Clock or infra/idgen.Generator into business code.',
+    );
+  }
+}
+
+function isTimeOrID(path, name) {
+  return (
+    (path === 'time' && ['Now', 'Since', 'Until', '*'].includes(name)) ||
+    (path === 'github.com/google/uuid' && (name.startsWith('New') || name === '*'))
+  );
 }
 
 function checkLayout(source, owner, report) {

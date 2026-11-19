@@ -4,6 +4,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
+
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 )
 
@@ -29,9 +31,8 @@ func delivery(t *testing.T, client stream.Client) stream.Delivery {
 
 func TestReplayFilteringResyncAndAudience(t *testing.T) {
 	t.Parallel()
-	hub := New()
 	now := time.Now()
-	hub.now = func() time.Time { return now }
+	hub := New(clock.Func(func() time.Time { return now }))
 	renderer := connect(t, hub, stream.Renderer)
 	renderer.Subscribe([]string{"task"})
 	renderer.Resume(0)
@@ -86,7 +87,7 @@ func TestReplayFilteringResyncAndAudience(t *testing.T) {
 
 func TestSlowConsumerIsDisconnected(t *testing.T) {
 	t.Parallel()
-	hub := New()
+	hub := New(clock.System{})
 	renderer := connect(t, hub, stream.Renderer)
 	renderer.Subscribe([]string{"task"})
 	renderer.Resume(0)

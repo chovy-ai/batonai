@@ -6,13 +6,14 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 )
 
 func TestTicketExpiresAndHasOneWinner(t *testing.T) {
 	t.Parallel()
-	s := New()
 	now := time.Now()
-	s.now = func() time.Time { return now }
+	s := New(clock.Func(func() time.Time { return now }))
 	key, err := s.Issue()
 	if err != nil {
 		t.Fatal(err)

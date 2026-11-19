@@ -148,7 +148,7 @@ func startRunners(ctx context.Context, units []Unit) ([]runningUnit, <-chan erro
 				results <- fmt.Errorf("run %s: %w", unit.Name, err)
 			}
 		}, func(recovered any) {
-			results <- fmt.Errorf("run %s panicked: %v", unit.Name, recovered)
+			results <- fmt.Errorf("run %s: %w", unit.Name, safego.Recovered(recovered))
 		})
 		<-launched
 	}
@@ -233,6 +233,6 @@ func forced(signal <-chan struct{}) bool {
 
 func invoke(fn func() error) <-chan error {
 	result := make(chan error, 1)
-	safego.Go(func() { result <- fn() }, func(recovered any) { result <- fmt.Errorf("panic: %v", recovered) })
+	safego.Go(func() { result <- fn() }, func(recovered any) { result <- safego.Recovered(recovered) })
 	return result
 }

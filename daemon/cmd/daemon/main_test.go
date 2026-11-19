@@ -11,6 +11,7 @@ import (
 	"encoding/pem"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -63,7 +64,7 @@ func TestDaemonLifecycle(t *testing.T) {
 		if err := cmd.Start(); err != nil {
 			t.Fatal(err)
 		}
-		t.Cleanup(func() { _ = cmd.Process.Kill() })
+		t.Cleanup(func() { testKill(t, cmd) })
 		handshake := readHandshake(t, stdout, cmd.Process.Pid)
 		transport := testTransport(t, handshake.CertPEM, handshake.CertSHA256)
 		client := &http.Client{Timeout: time.Second, Transport: transport}
@@ -145,7 +146,7 @@ func testSignalExit(t *testing.T, binary string) {
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = cmd.Process.Kill() })
+	t.Cleanup(func() { testKill(t, cmd) })
 	readHandshake(t, stdout, cmd.Process.Pid)
 	if err := cmd.Process.Signal(syscall.SIGTERM); err != nil {
 		t.Fatal(err)
@@ -202,11 +203,19 @@ func testDaemonShutdown(t *testing.T, stdin io.Closer, renderer *websocket.Conn,
 
 func readHandshake(t *testing.T, stdout io.Reader, pid int) handshake.Ready {
 	t.Helper()
-	ready := make(chan []byte, 1)
-	go func() { line, _ := bufio.NewReader(stdout).ReadBytes('\n'); ready <- line }()
+	type result struct {
+		line []byte
+		err  error
+	}
+	ready := make(chan result, 1)
+	go func() { line, err := bufio.NewReader(stdout).ReadBytes('\n'); ready <- result{line, err} }()
 	var line []byte
 	select {
-	case line = <-ready:
+	case value := <-ready:
+		if value.err != nil {
+			t.Fatalf("read ready line: %v", value.err)
+		}
+		line = value.line
 	case <-time.After(5 * time.Second):
 		t.Fatal("ready timeout")
 	}
@@ -218,6 +227,20 @@ func readHandshake(t *testing.T, stdout io.Reader, pid int) handshake.Ready {
 		t.Fatalf("bad handshake: %s", line)
 	}
 	return readyMessage
+}
+
+func testClose(t *testing.T, closer io.Closer) {
+	t.Helper()
+	if err := closer.Close(); err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, syscall.EPIPE) {
+		t.Error(err)
+	}
+}
+
+func testKill(t *testing.T, cmd *exec.Cmd) {
+	t.Helper()
+	if err := cmd.Process.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) {
+		t.Error(err)
+	}
 }
 
 func testTransport(t *testing.T, certPEM, fingerprint string) *http.Transport {
@@ -250,8 +273,10 @@ func testRPC(t *testing.T, client *http.Client, port int, version string, pid in
 		if err != nil {
 			t.Fatal(err)
 		}
-		body, _ := io.ReadAll(response.Body)
-		_ = response.Body.Close()
+		body, readErr := io.ReadAll(response.Body)
+		if err := errors.Join(readErr, response.Body.Close()); err != nil {
+			t.Fatal(err)
+		}
 		want := http.StatusUnauthorized
 		if token != "" {
 			want = http.StatusOK
@@ -289,7 +314,9 @@ func testStream(t *testing.T, client *http.Client, tlsConfig *tls.Config, port i
 	}
 	var ticket struct{ Ticket string }
 	err = json.NewDecoder(response.Body).Decode(&ticket)
-	_ = response.Body.Close()
+	if err := response.Body.Close(); err != nil {
+		t.Error(err)
+	}
 	if err != nil || response.StatusCode != http.StatusOK || ticket.Ticket == "" {
 		t.Fatalf("ticket request: HTTP %d, %v", response.StatusCode, err)
 	}
@@ -317,10 +344,12 @@ func testRejectedUpgrades(t *testing.T, jsonDialer *websocket.Dialer, withTicket
 	} {
 		conn, resp, err := jsonDialer.DialContext(t.Context(), test.address, test.headers)
 		if conn != nil {
-			_ = conn.Close()
+			testClose(t, conn)
 		}
 		if resp != nil {
-			_ = resp.Body.Close()
+			if err := resp.Body.Close(); err != nil {
+				t.Error(err)
+			}
 		}
 		if err == nil || resp == nil || resp.StatusCode != test.status {
 			t.Fatalf("invalid stream handshake status: %v: %v", resp, err)
@@ -337,10 +366,12 @@ func testRendererStream(t *testing.T, jsonDialer *websocket.Dialer, withTicket s
 	}
 	conn, resp, err := jsonDialer.DialContext(t.Context(), withTicket, origin)
 	if conn != nil {
-		_ = conn.Close()
+		testClose(t, conn)
 	}
 	if resp != nil {
-		_ = resp.Body.Close()
+		if err := resp.Body.Close(); err != nil {
+			t.Error(err)
+		}
 	}
 	if err == nil || resp == nil || resp.StatusCode != http.StatusUnauthorized {
 		t.Fatal("previously consumed credential accepted")
@@ -368,12 +399,14 @@ func dialStream(t *testing.T, dialer *websocket.Dialer, address string, headers 
 	t.Helper()
 	conn, response, err := dialer.DialContext(t.Context(), address, headers)
 	if response != nil {
-		_ = response.Body.Close()
+		if err := response.Body.Close(); err != nil {
+			t.Error(err)
+		}
 	}
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = conn.Close() })
+	t.Cleanup(func() { testClose(t, conn) })
 	if err := conn.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
 		t.Fatal(err)
 	}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/goforj/wire"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket"
 )
 
@@ -19,13 +20,15 @@ const lifetime = 30 * time.Second
 type Service struct {
 	mu      sync.Mutex
 	expires map[string]time.Time
-	now     func() time.Time
+	clock   clock.Clock
 }
 
 var _ ticket.Service = (*Service)(nil)
 
 // New constructs an empty ticket store.
-func New() *Service { return &Service{expires: make(map[string]time.Time), now: time.Now} }
+func New(clock clock.Clock) *Service {
+	return &Service{expires: make(map[string]time.Time), clock: clock}
+}
 
 // ProviderSet binds the ticket service contract.
 var ProviderSet = wire.NewSet(New, wire.Bind(new(ticket.Service), new(*Service)))
@@ -39,7 +42,7 @@ func (s *Service) Issue() (string, error) {
 	credential := base64.RawURLEncoding.EncodeToString(bytes[:])
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	now := s.now()
+	now := s.clock.Now()
 	for value, until := range s.expires {
 		if !now.Before(until) {
 			delete(s.expires, value)
@@ -58,5 +61,5 @@ func (s *Service) Consume(value string) bool {
 	defer s.mu.Unlock()
 	until, exists := s.expires[value]
 	delete(s.expires, value)
-	return exists && s.now().Before(until)
+	return exists && s.clock.Now().Before(until)
 }

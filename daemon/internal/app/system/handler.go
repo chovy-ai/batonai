@@ -3,6 +3,8 @@ package system
 
 import (
 	"context"
+	"fmt"
+	"net/http"
 
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -26,6 +28,11 @@ func New(tickets ticket.Service) *Handler {
 	return &Handler{info: info.Current(), tickets: tickets}
 }
 
+// Route registers the system service with the caller's Connect options.
+func (h *Handler) Route(options ...connect.HandlerOption) (string, http.Handler) {
+	return daemonv1connect.NewDaemonServiceHandler(h, options...)
+}
+
 // GetInfo returns immutable process metadata.
 func (h *Handler) GetInfo(_ context.Context, _ *connect.Request[daemonv1.GetInfoRequest]) (*connect.Response[daemonv1.GetInfoResponse], error) {
 	in := h.info
@@ -36,7 +43,7 @@ func (h *Handler) GetInfo(_ context.Context, _ *connect.Request[daemonv1.GetInfo
 func (h *Handler) IssueStreamTicket(_ context.Context, _ *connect.Request[daemonv1.IssueStreamTicketRequest]) (*connect.Response[daemonv1.IssueStreamTicketResponse], error) {
 	credential, err := h.tickets.Issue()
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+		return nil, fmt.Errorf("issue stream ticket: %w", err)
 	}
 	response := connect.NewResponse(&daemonv1.IssueStreamTicketResponse{Ticket: credential})
 	response.Header().Set("Cache-Control", "no-store")

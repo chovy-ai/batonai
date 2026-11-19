@@ -22,7 +22,7 @@ var _ native.Requester = (*Requester)(nil)
 
 // New constructs the requester without opening any connections.
 func New(hub stream.Hub, logger *slog.Logger) *Requester {
-	return &Requester{hub: hub, logger: logger}
+	return &Requester{hub: hub, logger: logger.With("module", "native")}
 }
 
 // ProviderSet binds the native requester contract.
@@ -58,10 +58,10 @@ func (r *Requester) Request(_ context.Context, in native.Request) error {
 }
 
 // RecordResult writes the asynchronous action outcome to the daemon log.
-func (r *Requester) RecordResult(result native.Result) {
+func (r *Requester) RecordResult(ctx context.Context, result native.Result) {
 	if result.Success {
-		r.logger.Debug("native request completed", "request_id", result.ID)
+		r.logger.DebugContext(ctx, "native request completed", "request_id", result.ID)
 	} else {
-		r.logger.Warn("native request failed", "request_id", result.ID, "reason", result.Error)
+		r.logger.WarnContext(ctx, "native request failed", "request_id", result.ID, "reason", result.Error)
 	}
 }

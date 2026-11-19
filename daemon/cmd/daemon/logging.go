@@ -13,6 +13,7 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 )
 
 type fallbackLog struct {
@@ -40,6 +41,6 @@ func configureLogging(paths home.Paths, cfg *config.Config) (*slog.Logger, func(
 		MaxSize:  cfg.Log.MaxSizeMB, MaxBackups: cfg.Log.MaxFiles,
 	}
 	writer := &fallbackLog{primary: file, fallback: os.Stderr}
-	logger := slog.New(slog.NewJSONHandler(writer, &slog.HandlerOptions{Level: cfg.LogLevel()})).With("module", "daemon")
+	logger := slog.New(trace.WithContext(slog.NewJSONHandler(writer, &slog.HandlerOptions{Level: cfg.LogLevel()})))
 	return logger, file.Close
 }

@@ -141,4 +141,33 @@ type Row struct{}
     },
     bad: { 'daemon/internal/app/common/example/example.go': dependency('example', 'app/server') },
   },
+  'GO-ERR': {
+    good: {
+      'daemon/internal/app/common/errmap/errmap.go':
+        'package errmap\nimport c "connectrpc.com/connect"\nvar create = c.NewError',
+    },
+    bad: {
+      'daemon/internal/app/example/example.go':
+        'package example\nimport c "connectrpc.com/connect"\nvar create = c.NewError',
+    },
+  },
+  'GO-TIME': {
+    badCount: 2,
+    good: {
+      'daemon/internal/biz/example/exampleimpl/service.go': dependency(
+        'exampleimpl',
+        'infra/clock',
+      ),
+      'daemon/internal/biz/example/exampleimpl/service_test.go':
+        'package exampleimpl\nimport "time"\nvar now = time.Now()',
+    },
+    bad: {
+      'daemon/internal/biz/example/exampleimpl/service.go': `
+package exampleimpl
+import t "time"
+import "github.com/google/uuid"
+func values() { t.Now(); uuid.NewV7() }
+`,
+    },
+  },
 };

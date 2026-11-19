@@ -9,6 +9,7 @@ import (
 
 	"github.com/goforj/wire"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 )
@@ -47,7 +48,7 @@ type Hub struct {
 	closed    bool
 	active    int
 	drained   chan struct{}
-	now       func() time.Time
+	clock     clock.Clock
 }
 
 var (
@@ -56,8 +57,8 @@ var (
 )
 
 // New creates an empty hub without background work.
-func New() *Hub {
-	return &Hub{clients: make(map[*client]struct{}), drained: make(chan struct{}), now: time.Now}
+func New(clock clock.Clock) *Hub {
+	return &Hub{clients: make(map[*client]struct{}), drained: make(chan struct{}), clock: clock}
 }
 
 // ProviderSet binds the streaming contract.
@@ -134,7 +135,7 @@ func (h *Hub) publish(audience stream.Audience, frame stream.Frame) error {
 	if h.closed {
 		return stream.ErrClosed
 	}
-	now := h.now()
+	now := h.clock.Now()
 	state := &h.histories[audience]
 	state.seq++
 	frame.Seq = state.seq
@@ -193,7 +194,7 @@ func (c *client) Resume(after uint64) {
 		return
 	}
 	state := &h.histories[c.audience]
-	state.prune(h.now())
+	state.prune(h.clock.Now())
 	oldest := state.seq
 	if len(state.entries) > 0 {
 		oldest = state.entries[0].frame.Seq - 1

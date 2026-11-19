@@ -44,5 +44,5 @@ type Requester interface {
 	// Request returns before Electron executes the operation. It fails if invalid or shutting down.
 	Request(context.Context, Request) error
 	// RecordResult logs a reply received from the authenticated main process.
-	RecordResult(Result)
+	RecordResult(context.Context, Result)
 }

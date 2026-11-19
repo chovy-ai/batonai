@@ -2,11 +2,14 @@
 package ws
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -15,6 +18,7 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/auth"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket"
@@ -37,13 +41,15 @@ type Handler struct {
 	hub     stream.Hub
 	native  native.Requester
 	logger  *slog.Logger
+	tracer  trace.Tracer
+	redact  *strings.Replacer
 }
 
 var _ http.Handler = (*Handler)(nil)
 
 // New constructs the adapter without opening a socket.
-func New(cfg config.Values, tickets ticket.Service, hub stream.Hub, native native.Requester, logger *slog.Logger) *Handler {
-	return &Handler{origins: cfg.AllowedOrigins(), auth: auth.New(cfg.Token()), tickets: tickets, hub: hub, native: native, logger: logger}
+func New(cfg config.Values, tickets ticket.Service, hub stream.Hub, native native.Requester, logger *slog.Logger, tracer trace.Tracer) *Handler {
+	return &Handler{origins: cfg.AllowedOrigins(), auth: auth.New(cfg.Token()), tickets: tickets, hub: hub, native: native, logger: logger.With("module", "ws"), tracer: tracer, redact: strings.NewReplacer(cfg.Token(), "[redacted]")}
 }
 
 // ServeHTTP upgrades and serves an authorized local stream until disconnect.
@@ -80,12 +86,21 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
-	defer func() { _ = conn.Close() }()
+	ctx, span := h.tracer.Start(r.Context(), "WebSocket /stream", r.Header)
+	defer span.End()
+	defer h.closeSocket(ctx, conn)
 	c, err := h.hub.Connect(audience)
 	if err != nil {
 		return
 	}
 	defer c.Close()
+	h.serveConnection(ctx, conn, audience, c)
+}
+
+func (h *Handler) serveConnection(ctx context.Context, conn *websocket.Conn, audience stream.Audience, c stream.Client) {
+	h.logger.InfoContext(ctx, "WebSocket connected", "audience", audience)
+	reason := "setup_failed"
+	defer func() { h.logger.InfoContext(ctx, "WebSocket closed", "audience", audience, "reason", reason) }()
 	kind := websocket.BinaryMessage
 	if conn.Subprotocol() == jsonProtocol {
 		kind = websocket.TextMessage
@@ -103,20 +118,20 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	readerDone, writerDone := make(chan struct{}), make(chan struct{})
 	go func() {
 		defer close(writerDone)
-		h.writeFrames(conn, kind, c, readerDone)
-		_ = conn.Close()
+		h.writeFrames(ctx, conn, kind, c, readerDone)
+		h.closeSocket(ctx, conn)
 	}()
-	h.readFrames(conn, kind, audience, c)
+	reason = h.readFrames(ctx, conn, kind, audience, c)
 	close(readerDone)
-	_ = conn.Close()
+	h.closeSocket(ctx, conn)
 	<-writerDone
 }
 
-func (h *Handler) readFrames(conn *websocket.Conn, format int, audience stream.Audience, c stream.Client) {
+func (h *Handler) readFrames(ctx context.Context, conn *websocket.Conn, format int, audience stream.Audience, c stream.Client) string {
 	for {
 		kind, payload, err := conn.ReadMessage()
 		if err != nil {
-			return
+			return closeReason(err, c)
 		}
 		frame := &daemonv1.ClientFrame{}
 		switch {
@@ -131,11 +146,11 @@ func (h *Handler) readFrames(conn *websocket.Conn, format int, audience stream.A
 			c.ReportError("invalid stream frame")
 			continue
 		}
-		h.handleClientFrame(frame, audience, c)
+		h.handleClientFrame(ctx, frame, audience, c)
 	}
 }
 
-func (h *Handler) handleClientFrame(frame *daemonv1.ClientFrame, audience stream.Audience, c stream.Client) {
+func (h *Handler) handleClientFrame(ctx context.Context, frame *daemonv1.ClientFrame, audience stream.Audience, c stream.Client) {
 	switch message := frame.GetKind().(type) {
 	case *daemonv1.ClientFrame_Resume:
 		c.Resume(message.Resume.GetAfterSeq())
@@ -156,7 +171,7 @@ func (h *Handler) handleClientFrame(frame *daemonv1.ClientFrame, audience stream
 	case *daemonv1.ClientFrame_NativeResult:
 		if audience == stream.Main && message.NativeResult.GetRequestId() != "" {
 			result := message.NativeResult
-			h.native.RecordResult(native.Result{ID: result.GetRequestId(), Success: result.GetSuccess(), Error: result.GetError()})
+			h.native.RecordResult(ctx, native.Result{ID: h.redact.Replace(result.GetRequestId()), Success: result.GetSuccess(), Error: h.redact.Replace(result.GetError())})
 		} else {
 			c.ReportError("invalid native result")
 		}
@@ -165,7 +180,7 @@ func (h *Handler) handleClientFrame(frame *daemonv1.ClientFrame, audience stream
 	}
 }
 
-func (h *Handler) writeFrames(conn *websocket.Conn, format int, c stream.Client, readerDone <-chan struct{}) {
+func (h *Handler) writeFrames(ctx context.Context, conn *websocket.Conn, format int, c stream.Client, readerDone <-chan struct{}) {
 	if err := writeHeartbeat(conn, format); err != nil {
 		return
 	}
@@ -176,31 +191,31 @@ func (h *Handler) writeFrames(conn *websocket.Conn, format int, c stream.Client,
 		case <-readerDone:
 			return
 		case <-c.Done():
-			writeClose(conn, c)
+			h.writeClose(ctx, conn, c)
 			return
 		case <-ticker.C:
 			if err := writeHeartbeat(conn, format); err != nil {
 				return
 			}
 		case delivery := <-c.Deliveries():
-			if !h.writeDelivery(conn, format, c, delivery) {
+			if !h.writeDelivery(ctx, conn, format, c, delivery) {
 				return
 			}
 		}
 	}
 }
 
-func (h *Handler) writeDelivery(conn *websocket.Conn, format int, c stream.Client, delivery stream.Delivery) bool {
+func (h *Handler) writeDelivery(ctx context.Context, conn *websocket.Conn, format int, c stream.Client, delivery stream.Delivery) bool {
 	for _, frame := range delivery {
 		select {
 		case <-c.Done():
-			writeClose(conn, c)
+			h.writeClose(ctx, conn, c)
 			return false
 		default:
 		}
 		message, err := serverFrame(frame)
 		if err != nil {
-			h.logger.Error("translate stream frame failed", "seq", frame.Seq, "error", err)
+			h.logger.ErrorContext(ctx, "translate stream frame failed", "seq", frame.Seq, "error", err)
 			continue
 		}
 		if err := writeFrame(conn, format, message); err != nil {
@@ -210,8 +225,29 @@ func (h *Handler) writeDelivery(conn *websocket.Conn, format int, c stream.Clien
 	return true
 }
 
-func writeClose(conn *websocket.Conn, c stream.Client) {
-	_ = conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(c.CloseCode(), ""), time.Now().Add(writeTimeout))
+func closeReason(err error, c stream.Client) string {
+	select {
+	case <-c.Done():
+		return fmt.Sprintf("local_close_%d", c.CloseCode())
+	default:
+	}
+	if closeErr, ok := errors.AsType[*websocket.CloseError](err); ok {
+		return fmt.Sprintf("peer_close_%d", closeErr.Code)
+	}
+	return "read_failed"
+}
+
+func (h *Handler) writeClose(ctx context.Context, conn *websocket.Conn, c stream.Client) {
+	err := conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(c.CloseCode(), ""), time.Now().Add(writeTimeout))
+	if err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, websocket.ErrCloseSent) {
+		h.logger.WarnContext(ctx, "send WebSocket close failed", "error", err)
+	}
+}
+
+func (h *Handler) closeSocket(ctx context.Context, conn *websocket.Conn) {
+	if err := conn.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
+		h.logger.WarnContext(ctx, "close WebSocket failed", "error", err)
+	}
 }
 
 func writeHeartbeat(conn *websocket.Conn, format int) error {

@@ -56,7 +56,11 @@ func Load(dir string) (Identity, error) {
 	}
 	public := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: pair.Certificate[0]})
 	certPath := filepath.Join(dir, "cert.pem")
-	if previous, _ := os.ReadFile(certPath); !bytes.Equal(previous, public) {
+	previous, err := os.ReadFile(certPath)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return Identity{}, fmt.Errorf("read published TLS certificate: %w", err)
+	}
+	if !bytes.Equal(previous, public) {
 		if err := atomicWrite(certPath, public); err != nil {
 			return Identity{}, err
 		}
@@ -110,12 +114,18 @@ func generate(now time.Time) ([]byte, error) {
 		pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: private})...), nil
 }
 
-func atomicWrite(path string, data []byte) error {
+func atomicWrite(path string, data []byte) (writeResult error) {
 	file, err := os.CreateTemp(filepath.Dir(path), ".tls-*")
 	if err != nil {
 		return fmt.Errorf("create temporary TLS file: %w", err)
 	}
-	defer func() { _ = os.Remove(file.Name()) }()
+	defer func() {
+		if writeResult != nil {
+			if err := os.Remove(file.Name()); err != nil && !errors.Is(err, os.ErrNotExist) {
+				writeResult = errors.Join(writeResult, fmt.Errorf("remove temporary TLS file: %w", err))
+			}
+		}
+	}()
 	_, writeErr := file.Write(data)
 	closeErr := file.Close()
 	if err := errors.Join(writeErr, closeErr); err != nil {

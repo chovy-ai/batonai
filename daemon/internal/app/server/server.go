@@ -2,33 +2,40 @@
 package server
 
 import (
+	"log/slog"
 	"net/http"
 	"slices"
 	"strings"
 
+	"connectrpc.com/connect"
 	"connectrpc.com/cors"
 
+	"github.com/chovy-ai/batonai/daemon/internal/app/common/errmap"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/auth"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 )
 
-// Route pairs a Connect service's mount path and handler.
-type Route struct {
-	Path    string
-	Handler http.Handler
-}
+// Route returns a Connect service's mount path and handler once options are applied.
+type Route func(...connect.HandlerOption) (string, http.Handler)
 
 // Routes contains the Connect and WebSocket handlers supplied by the daemon.
 type Routes struct {
 	Connect []Route
 	Stream  http.Handler
+	Errors  []errmap.Match
 }
 
 // New assembles the HTTP transport without binding a listener.
-func New(cfg config.Values, routes Routes) http.Handler {
+func New(cfg config.Values, routes Routes, clock clock.Clock, ids idgen.Generator, tracer trace.Tracer, logger *slog.Logger) http.Handler {
+	access := accessLog{clock: clock, ids: ids, tracer: tracer, logger: logger.With("module", "rpc"), token: cfg.Token(), matches: routes.Errors}
+	options := connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap))
 	mux := http.NewServeMux()
 	for _, route := range routes.Connect {
-		mux.Handle(route.Path, route.Handler)
+		path, handler := route(options)
+		mux.Handle(path, handler)
 	}
 	connectHandler := auth.New(cfg.Token()).Wrap(withCORS(cfg.AllowedOrigins(), mux))
 	streamHandler := auth.WrapHost(routes.Stream)
@@ -47,7 +54,7 @@ func withCORS(origins []string, next http.Handler) http.Handler {
 	for _, origin := range origins {
 		allowed[origin] = true
 	}
-	headers := append(cors.AllowedHeaders(), "Authorization")
+	headers := append(cors.AllowedHeaders(), "Authorization", "Traceparent")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
 		w.Header().Add("Vary", "Origin")

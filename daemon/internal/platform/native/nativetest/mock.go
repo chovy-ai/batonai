@@ -42,15 +42,15 @@ func (m *MockRequester) EXPECT() *MockRequesterMockRecorder {
 }
 
 // RecordResult mocks base method.
-func (m *MockRequester) RecordResult(arg0 native.Result) {
+func (m *MockRequester) RecordResult(arg0 context.Context, arg1 native.Result) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "RecordResult", arg0)
+	m.ctrl.Call(m, "RecordResult", arg0, arg1)
 }
 
 // RecordResult indicates an expected call of RecordResult.
-func (mr *MockRequesterMockRecorder) RecordResult(arg0 any) *gomock.Call {
+func (mr *MockRequesterMockRecorder) RecordResult(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordResult", reflect.TypeOf((*MockRequester)(nil).RecordResult), arg0)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordResult", reflect.TypeOf((*MockRequester)(nil).RecordResult), arg0, arg1)
 }
 
 // Request mocks base method.
