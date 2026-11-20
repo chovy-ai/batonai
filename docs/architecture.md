@@ -3122,8 +3122,8 @@ CREATE TABLE queued_message (
 
 约定：
 
-- 定义是 `biz/conversation` 里带 `json` 标签的 Go 结构体。存库、Connect 响应和推送用同一段 JSON，app 不解析。
-- 字段名用下划线，和 chovy-multica 一致，前端 model 按原来的键名读取。
+- 定义是带 `json` 标签的 Go 结构体。存库、Connect 响应和推送用同一段 JSON，app 不解析。条目的结构由 `platform/agent` 定义，biz 原样存储和转发；biz 自己产生的事件由 `biz/conversation` 定义（9.8）。
+- 字段名用下划线。用词以全局词汇表为准（9.8）：大部分和 chovy-multica 相同，不同的地方前端 model 跟着改。
 - 两端靠样例对齐：Go 测试生成样例文件，TS 测试用 zod 解析同一批文件。
 - `payload` 里工具的 `input`、`result` 由 provider 决定形状，原样透传，由界面上各工具的渲染组件读取。
 - 库里的 JSON 是长期契约。格式要变时再定兼容旧会话的办法（可以由 biz 在读出时转换）。
@@ -3179,15 +3179,15 @@ ID 都由 daemon 生成。
 - `conversation.events` 的 `seq` 是会话内落库的序号，和 `ServerFrame.seq` 无关。
 - 一批事件超过大小上限（暂定 256 KB）时只带 `to_seq`、不带 `events`，客户端照常补读。续传缓冲里就不会留下大块的工具输出。
 
-分流分两层：推送的 `type` 决定交给哪个 model，每条事件自己的 `type` 决定怎么更新这个会话。事件的 `type` 沿用 chovy-multica 的 13 种：
+分流分两层：推送的 `type` 决定交给哪个 model，每条事件自己的 `type` 决定怎么更新这个会话。事件的 `type` 沿用 chovy-multica 实际在用的那些，用词按 9.8（`user.message` 改叫 `message.created`；`usage.updated` 只存在于它的 schema 里，没有代码写出，不迁移；`submission.updated` 它实际在用，补上）：
 
-| 分类                                       | 事件 `type`                                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------- |
-| 消息和轮次                                 | `user.message`、`turn.started`、`turn.completed`                          |
-| 条目（文本、推理、命令、文件修改、工具等） | `item.started`、`item.delta`、`item.updated`、`item.completed`            |
-| 提问                                       | `interaction.requested`、`interaction.resolved`                           |
-| 队列                                       | `queue.updated`                                                           |
-| 会话属性                                   | `conversation.updated`、`usage.updated`、`conversation.resources_changed` |
+| 分类                                       | 事件 `type`                                                    |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| 消息和轮次                                 | `message.created`、`turn.started`、`turn.completed`            |
+| 条目（文本、推理、命令、文件修改、工具等） | `item.started`、`item.delta`、`item.updated`、`item.completed` |
+| 交互（提问、授权）                         | `interaction.requested`、`interaction.resolved`                |
+| 队列和提交                                 | `queue.updated`、`submission.updated`                          |
+| 会话属性                                   | `conversation.updated`、`conversation.resources_changed`       |
 
 订阅和补读：
 
@@ -3317,7 +3317,6 @@ chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1
 
 **待定**
 
-- 事件词汇表和 `platform/agent` 的差距：`agent.ItemKind` 没有图片、后台任务、压缩、子 agent、错误这几种条目。
 - `recovery_required` 状态：chovy-multica 在不确定 provider 是否收到消息时使用。`platform/agent` 里是否还有这种情况，定业务层时再看；协议先保留这个状态值。
 - `store_generation`（库被替换后让前端整体失效）是否保留。
 - 会话获得焦点的通知（chovy-multica 的 `conversation.focus`，用于预热进程）是否保留；保留的话改成 Connect 方法。
@@ -3516,6 +3515,218 @@ chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1
 
 - 上云：连接信息和证据是否一律以接口返回为准，以及远程传输和鉴权。
 - app 边界的请求录制和回放（在 app 拦截器和 platform 两个边界上录制，biz 不需要改动）。
+
+### 9.8 全局词汇表（2026-11-20 确认）
+
+**目的**：同一个意思只用一个词、一种写法。协议、数据库、日志、跨进程的文件用的是同一个词，层与层之间不改名。
+
+**范围**
+
+- 必须统一：出现在协议（Connect、WebSocket、事件载荷）、数据库、日志、跨进程文件（握手行、配置文件、连接信息）里的词和写法。
+- 进程内部的标识（Go 的类型名、前端组件的内部状态、job 的名字）遵守各自语言的习惯，但概念词要和词汇表一致。比如前端的类型可以叫 `InteractionModel`，不能叫 `RequestModel`。
+- 不在范围内：provider 自己的协议（Claude Code 的 stream-json、Codex 的 JSON-RPC）原样使用，只出现在 adapter 里；透传的工具 `input`、`result` 不改键名。
+- chovy-multica 和我们的用词不同时，没有默认以谁为准，逐个拿出来定。以后出现新的不同，照此处理。
+
+**通用规则**
+
+| 词       | 用法                                                                     |
+| -------- | ------------------------------------------------------------------------ |
+| `type`   | 只用于区分事件和推送（事件的 `type`、推送载荷的 `type`）                 |
+| `kind`   | 给一个对象分类（条目、交互、会话的种类）                                 |
+| `status` | 一个业务对象走到了哪一步（轮次、条目、提交、交互）。不用 `state`         |
+| `reason` | 一个原因的名字（业务状态码的 `reason`、fatal 行、运行环境不可用的原因）  |
+| `id`     | 我们自己生成的标识                                                       |
+| `ref`    | provider 给的、我们只存储和原样传回的标识，如 `native_ref`。不再用 `key` |
+| `msg`    | 错误的文字说明。不用 `errmsg`、`message`、`error`、`fatal_message`       |
+| `seq`    | 序号。不用 `sequence`                                                    |
+
+- 事件名是“对象.过去式”，用点分隔：
+  - 会运行的对象用 `started`、`updated`、`completed`，结束的结果放在 `status` 里。
+  - 交互用 `requested`、`resolved`。
+  - 例外只有 `item.delta`。
+- 取值一律小写下划线。JSON 的键也一律小写下划线，包括本机的配置文件和握手行。
+- 标识的字段名是 `<对象>_id`，日志里也一样（`session_id`，不写成 `session`）。
+- 时间以 `_at` 结尾，时长用毫秒、以 `_ms` 结尾（3.1）。
+
+**词表**
+
+通用：
+
+| 意思                | 统一的词      | 不再用的说法                                |
+| ------------------- | ------------- | ------------------------------------------- |
+| 子进程的一次执行    | `execution`   | `run`、“process ID”                         |
+| daemon 的地址和凭证 | `endpoint`    | `DaemonConfig`、`Connection`                |
+| 工作目录            | `cwd`         | `work_dir`                                  |
+| 图片、附件的类型    | `mime_type`   | `media_type`                                |
+| 失败的原因          | `{code, msg}` | `error.kind`、`*_error_reason` 加 `*_error` |
+
+agent：
+
+| 意思                    | 统一的词           | 不再用的说法          |
+| ----------------------- | ------------------ | --------------------- |
+| Claude Code 还是 Codex  | `provider`         | `kind`                |
+| provider 的原生会话标识 | `native_ref`       | `provider_session_id` |
+| 权限档位这个字段        | `permission_mode`  | `permission`          |
+| 推理强度                | `reasoning_effort` | `effort`              |
+
+轮次和条目：
+
+| 意思                           | 统一的词                                            | 不再用的说法                        |
+| ------------------------------ | --------------------------------------------------- | ----------------------------------- |
+| 一轮结束的事件                 | `turn.completed`                                    | `turn.ended`                        |
+| 轮次被中途停下                 | `interrupted`                                       | `cancelled`                         |
+| 轮次以外的对象被中途停下       | `cancelled`（条目、交互、后台任务）                 | `canceled`、`stopped`               |
+| 用户发的消息                   | `message.created` 事件                              | `user.message`、`user_input` 条目   |
+| 条目的标识                     | `item_id`                                           | `key`                               |
+| agent 输出的文字               | `assistant_text`                                    | `agent_text`                        |
+| 工具调用                       | `tool_call`                                         | `mcp_call`                          |
+| 工具的名字                     | `tool`                                              | `name`                              |
+| 工具已运行的时间               | `elapsed_ms`                                        | `elapsed_seconds`                   |
+| 文件改动的列表                 | `changes`                                           | `files`                             |
+| 文件改动的类型                 | `add`、`delete`、`update`、`move`                   |                                     |
+| Claude Code 的 `Edit`、`Write` | 记成 `file_change`，和 Codex 一致                   | `tool_call` 附带文件改动            |
+| 被用户拒绝的条目               | 状态 `declined`                                     |                                     |
+| 一个条目由另一个条目派生       | `parent_item_id`（子 agent 的条目、后台任务都用它） | `parent_tool_use_id`、`tool_use_id` |
+| 子 agent 的条目                | 类型不变，只带 `parent_item_id`                     | `subagent` 类型加 `item_kind`       |
+
+交互：
+
+| 意思           | 统一的词                | 不再用的说法            |
+| -------------- | ----------------------- | ----------------------- |
+| 等用户回应的事 | `interaction`           | `request`、“待确认记录” |
+| 两种类型       | `approval`、`question`  | `permission`            |
+| 授权的结果     | `approved`、`declined`  | 布尔值 `allow`          |
+| 提问的结果     | `answered`、`cancelled` |                         |
+
+**生命周期的状态**
+
+不同的对象各有一套词，同一个意思在一套里只用一个词：
+
+| 对象           | 状态                                                                |
+| -------------- | ------------------------------------------------------------------- |
+| 轮次           | `running`、`completed`、`failed`、`interrupted`                     |
+| 条目           | `in_progress`、`completed`、`failed`、`cancelled`、`declined`       |
+| 交互           | `pending`，结束后是 `approved`、`declined`、`answered`、`cancelled` |
+| 会话的创建     | `creating`、`ready`、`failed`                                       |
+| 进程、测试实例 | `starting`、`running`、`exited`、`failed`；测试实例另有 `expired`   |
+| 连接           | `connecting`、`connected`、`disconnected`                           |
+
+- 进行中：条目用 `in_progress`（chovy-multica、`platform/agent` 和 Codex 都这么叫），其余用 `running`。
+- 正在准备：创建一个资源用 `creating`，启动一个进程用 `starting`。
+- 等用户：`pending`，不用 `waiting`。
+- 不用 `stopped`：测试实例被正常关闭是 `exited`，界面上表示轮次被停下是 `interrupted`。
+- 握手行的 `ready`、`fatal` 是事件的名字，不是状态，不改。
+
+**事件**
+
+| 来源             | 事件                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `platform/agent` | `session.updated`（原生标识已知或变了）、`session.failed`（进程意外退出或 fork 失败）                                        |
+|                  | `turn.started`、`turn.completed`                                                                                             |
+|                  | `item.started`、`item.delta`、`item.updated`、`item.completed`                                                               |
+|                  | `interaction.requested`、`interaction.resolved`                                                                              |
+| `biz`            | `message.created`、`queue.updated`、`submission.updated`、`conversation.updated`、`conversation.resources_changed`（9.3.21） |
+
+- `session.*` 只在 `platform/agent` 和 biz 之间使用，不对外。会话没有“正常结束”的事件，所以失败单独是一个事件，不用 `completed` 加 `status`。
+- 原来的 `session.ready`、`session.exited`、`turn.ended`、`request.created`、`request.withdrawn` 都改名。provider 撤回一个交互时，发 `interaction.resolved`，`status` 为 `cancelled`。
+
+**条目**
+
+- 类型：`assistant_text`、`reasoning`、`command`、`file_change`、`tool_call`、`image`、`compaction`、`background_task`、`error`。没有 `user_input` 和 `subagent`。
+- 状态：`in_progress`、`completed`、`failed`、`cancelled`、`declined`。
+- 轮次的状态：`running`、`completed`、`failed`、`interrupted`。
+
+所有条目都有的字段：
+
+| 字段             | 必填 | 说明                             |
+| ---------------- | ---- | -------------------------------- |
+| `item_id`        | 是   | 条目的标识                       |
+| `kind`           | 是   | 条目的类型                       |
+| `status`         | 是   | 见上                             |
+| `parent_item_id` | 否   | 由另一个条目派生时才有（第二批） |
+| `error`          | 否   | 失败时的 `{code, msg}`           |
+
+各类型自己的字段：
+
+| 类型              | 字段                                                                                 | 必填          | 说明                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------ | ------------- | ----------------------------------------------------------------------- |
+| `assistant_text`  | `text`                                                                               | 是            | 开始时可以为空，完成时是全文                                            |
+| `reasoning`       | `text`                                                                               | 是            | 同上                                                                    |
+| `command`         | `command`                                                                            | 是            | 命令内容                                                                |
+|                   | `cwd`                                                                                | 否            | Claude 不给                                                             |
+|                   | `output`                                                                             | 否            | 完成时的输出                                                            |
+|                   | `exit_code`                                                                          | 否            | Claude 不给                                                             |
+|                   | `duration_ms`                                                                        | 否            | 总耗时，只有 Codex 给                                                   |
+|                   | `elapsed_ms`                                                                         | 否            | 运行中已经过的时间，只有 Claude 给，随 `item.updated` 更新              |
+|                   | `input`                                                                              | 否            | provider 的原始输入，透传                                               |
+|                   | `result`                                                                             | 否            | provider 的结构化结果，透传；界面折叠显示                               |
+|                   | `changes`                                                                            | 否            | 这条命令改了哪些文件，结构同 `file_change` 的 `changes`；只有 Claude 给 |
+|                   | `changes_incomplete`                                                                 | 否            | 改动记录不完整时为真                                                    |
+| `file_change`     | `changes`                                                                            | 是            | 开始时可以为空                                                          |
+|                   | `changes[].path`                                                                     | 是            |                                                                         |
+|                   | `changes[].kind`                                                                     | 是            | `add`、`delete`、`update`、`move`                                       |
+|                   | `changes[].move_path`                                                                | `move` 时必填 | 移动后的路径                                                            |
+|                   | `changes[].diff`                                                                     | 否            | provider 没给时为空                                                     |
+| `tool_call`       | `tool`                                                                               | 是            | 工具的名字                                                              |
+|                   | `server`                                                                             | 否            | MCP 工具才有                                                            |
+|                   | `input`                                                                              | 否            | provider 的原始输入，透传                                               |
+|                   | `output`                                                                             | 否            | 文本形式的结果                                                          |
+|                   | `result`                                                                             | 否            | provider 的结构化结果，透传                                             |
+|                   | `elapsed_ms`                                                                         | 否            | 同 `command`                                                            |
+| `image`           | `mime_type`                                                                          | 是            |                                                                         |
+|                   | `attachment_id`                                                                      | 是            | biz 把图片存成附件后填                                                  |
+| `error`           | `error`                                                                              | 是            | 由 biz 产生，没有其他字段                                               |
+| `compaction`      | 没有自己的字段                                                                       |               | 第二批                                                                  |
+| `background_task` | `task_id`、`description`                                                             | 是            | 第二批                                                                  |
+|                   | `task_type`、`progress_summary`、`summary`、`output_file`、`resource_links`、`usage` | 否            | 第二批；`usage` 里有 `total_tokens`、`tool_uses`、`duration_ms`         |
+
+增量事件 `item.delta`：
+
+| 字段      | 必填 | 说明                                        |
+| --------- | ---- | ------------------------------------------- |
+| `item_id` | 是   | 追加到哪个条目                              |
+| `field`   | 是   | `text`（文字、推理）或 `output`（命令输出） |
+| `text`    | 是   | 追加的内容                                  |
+
+- `item.started` 带开始时已知的字段，比如命令内容、工具名和输入。`item.completed` 带这个条目完整的最终内容，不依赖之前的增量。
+- chovy-multica 的 `file_changes`、`file_changes_incomplete` 改叫 `changes`、`changes_incomplete`。`tool_call` 上不再有文件改动：它原来是 Claude 的 `Edit`、`Write` 用的，这两个工具已经记成 `file_change`。
+- 两处默认做法，没有单独确认过：Claude 的 MCP 工具名拆成 `server` 和 `tool`（chovy-multica 保留完整的 `mcp__服务__工具`；`platform/agent` 和 Codex 都是拆开的）；Codex 的网页搜索记成 `tool_call`，`tool` 为 `WebSearch`（和 chovy-multica 一致）。
+- 后台任务和子 agent 只有 Claude Code 有，放在会话迁移的第二批（2026-11-20 确认）。第一批里 Claude 派出子 agent 或发起后台任务时，界面只显示那一次工具调用和它最后的结果。词现在一起定好，第二批不用改名。
+- `item.updated` 在第一批就做，先只用来报工具已运行的时间（`elapsed_ms`）；第二批用它报后台任务的进度。
+- 第二批要改 `platform/agent` 的契约：产出带 `parent_item_id` 的条目和 `background_task` 条目，并能表达没有用户输入、由 Claude 自己开的一轮。
+
+**条目的结构由 `platform/agent` 定义**（2026-11-20 确认）
+
+- `platform/agent` 为每种条目定义带 `json` 标签的结构体，键就是上面的词。biz 原样存储和转发，不另外定义一套再转换。
+- biz 只在一处改动条目：图片的内容存成附件后，换成 `attachment_id`。
+- biz 自己产生的事件（`message.created`、`queue.updated` 等）和 `error` 条目由 `biz/conversation` 定义。
+
+**词放在哪**
+
+- 以代码里的常量为准。每个词只在拥有它的模块里定义一次，其他地方引用它，不另写字符串。
+- 说明写在所属模块自己的文档里，和契约放在一起。agent 的词写在 `daemon/internal/platform/agent/agent.md`；其他模块的词（如 stream 的 `seq`、process 的 `execution`）写在各自模块的 `<模块>.md`。Go 目录不放 JS/TS 文件的规定不受影响。
+- 通用规则写进 AGENTS.md。
+- 本节记录结论和改动范围。模块文档写好之后，词以常量和模块文档为准，本节不再逐词维护。
+
+**现有代码要改的地方**（概要，实施前细化成第 10 节的一个阶段）
+
+| 位置                                  | 改动                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `platform/agent` 的契约和三个 adapter | 按上面的词表改名：事件、条目类型、状态、`item_id`、`provider`、`permission_mode`、`reasoning_effort`、`cwd`、`changes`、`tool`、`mime_type`；去掉 `user_input` 条目；加 `cancelled`、`move`；授权的结果改成 `approved`、`declined`；Claude 的编辑工具保持 `file_change`；脚本 adapter 的场景文件跟着改 |
+| 日志                                  | 标识的键改成 `<对象>_id`（`session_id`、`instance_id`、`execution_id`）；`request_id` 只指 Connect 请求，原生能力请求另用 `native_request_id`；所有模块都带 `module`，agent 不再用 `adapter` 代替                                                                                                      |
+| 错误的文字说明                        | 握手 fatal 行的 `errmsg`、原生能力结果的 `error`、lab 实例的 `fatal_message` 改成 `msg` 的写法（`StreamError` 和 `batonctl` 在阶段 13 里改）                                                                                                                                                           |
+| 状态                                  | lab 实例的 `state`、`ui` 组件的 `RunState` 改用 `status`                                                                                                                                                                                                                                               |
+| 序号                                  | 前端 `DaemonEvent` 的 `sequence` 改成 `seq`                                                                                                                                                                                                                                                            |
+| `endpoint`                            | 桌面桥的 `DaemonConfig`、`getDaemonConfig`、IPC 的 `daemon:get-config`，devtools 的 `Connection` 统一成 `endpoint`                                                                                                                                                                                     |
+| `execution`                           | `platform/process` 的 `Handle.ID`、日志里的 `run_id`、报错里的 “process ID” 统一成 `execution`                                                                                                                                                                                                         |
+| 中途停下的拼写                        | 业务状态码 `100007` 的 `reason` 从 `canceled` 改成 `cancelled`（码不变）；lab 实例的 `stopped` 改成 `exited`，`ui` 组件的 `stopped` 改成 `interrupted`、`waiting` 改成 `pending`                                                                                                                       |
+| JSON 的键                             | 驼峰的键改成下划线：`daemon.json`、握手的 ready 行、`connection.json`、子进程身份文件、`batonctl` 的输出；没写标签的 Go 结构体（看护进程的协议、lab 的记录文件）补上下划线的标签                                                                                                                       |
+| 同一份取值维护了多处                  | fatal 的 `reason` 以 Go 常量为准，主进程的提示表和文档的表由它生成或由检查保证一致                                                                                                                                                                                                                     |
+| 存储设计（9.3.19、9.3.20）            | `agent_text`、`mcp_call`、“待确认记录”等说法随存储重写一起改                                                                                                                                                                                                                                           |
+
+- `daemon.json` 的键改名后不兼容旧的写法，直接改；项目还没有发布，不做兼容。
+- `platform/agent` 的 `FailureReason` 等到登记 `202` 段的业务状态码时一起处理（3.2），不在这次改名里。
+- `provider` 指“Claude Code 还是 Codex”之后，`platform/agent` 里现在叫 `Kind` 的类型改名叫 `Provider`，现在叫 `Provider` 的接口改名叫 `Manager`（2026-11-20 确认）。它做的事是管理会话，实现在 `agentimpl/manager.go`，`platform/process` 的同类接口也叫 `Manager`。这是 Go 代码里的名字，不出现在协议里。
 
 ## 10. 搭建计划
 
@@ -4258,7 +4469,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
     - 上云：连接信息和证据是否一律以接口返回为准，以及远程传输和鉴权。
     - app 边界的请求录制和回放。
 11. 会话迁移（从 chovy-multica 完整迁移本地会话，协议已定，见 9.3.21），还要讨论：
-    - 事件词汇表和 `platform/agent` 的差距，以及 9.3.21“待定”里的其他几条。
+    - 9.3.21“待定”里的几条（词汇表和条目的结构已定，见 9.8）。
     - biz 的后台工作（如生成标题）放在哪里：只有 platform 有常驻能力。
     - 存储：按协议重写 9.3.19、9.3.20。
     - 和 chovy-multica 行为不同的地方：提问、授权、side、进程预热、给 agent 用的 MCP 工具。
@@ -4396,3 +4607,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-20 | 返回体（3.1）：daemon 和 server 的所有 Connect 方法返回 `{code, msg, trace_id, data}`；`code` 是业务状态码，`0` 表示成功；进入业务处理的请求一律返回 HTTP 200，没进入业务处理的失败由 HTTP 状态码或 Connect 错误表达；`data` 是每个方法自己的 `XxxData`，没有内容或失败时为 `null`，`Get` 的 `data` 里以资源命名多包一层；状态值用字符串；`LabService` 不套                                                                                                                                                                                                                                                                                                                                                                              | 用户要求统一 daemon、server、WebSocket 的返回结构；返回体必须包含 `code`、`msg`、`data` 和 `trace_id`                                                                                                          |
 | 2026-11-20 | 业务状态码（3.2）：六位整数，归属一位、模块两位、序号三位，模块前缀在 `shared/errs` 登记；码和 `reason` 一一对应，定义在模块的契约里，取代 2026-11-19 的“`errmap` 是唯一的映射表”；不分类别；生成码表和 TS 常量；返回体不带错误详情，`reason`、模块、位置、现场数据写进日志，用 `trace_id` 排查；WebSocket 错误帧和资源上的运行失败都是 `{code, msg}`                                                                                                                                                                                                                                                                                                                                                                                    | 业务状态码由我们自己定义，按模块分段、可扩展；前端只判断是否非 `0`，错误信息主要用于排查；用户确认                                                                                                             |
 | 2026-11-20 | 细化返回体和业务状态码（3.3、阶段 13）：没进入业务处理的失败一律没有返回体，握手被拒同样处理；响应 JSON 用 proto 字段名并输出零值（`connect.WithCodec` 覆盖自带的 JSON 编码器）；handler 经 `app/common/reply` 生成返回体，原始 error 经 ctx 里的记录交给拦截器写日志；`shared/errs` 不保存登记表，唯一性和前缀由 `make codes-check` 检查；登记通用段八个码、`200001`、`299001`；码表生成到 `docs/status-codes.md` 和 infra 的 `status-codes.ts`；前端在 Connect 客户端外面拆包；`StreamError` 四处都用 `100002`；`batonctl` 自己的错误不带 `code`；server 的 `trace_id` 由拦截器生成                                                                                                                                                    | 方案将由其他模型执行，容易有歧义的地方都要写明做法或默认值；默认做法实现时可调整，3.1、3.2 的规则不变                                                                                                          |
+| 2026-11-20 | 全局词汇表（9.8）：通用规则（`type`、`kind`、`status`、`reason`、`id` 和 `ref`、事件名是“对象.过去式”、取值和 JSON 的键一律小写下划线，现有的驼峰键一起改）；统一的词见 9.8 的词表，如 `interaction`、`message.created`、`assistant_text`、`item_id`、`parent_item_id`、`provider`、`native_ref`、`cwd`、`msg`、`seq`；轮次被停下是 `interrupted`，其余是 `cancelled`；Claude 的编辑工具记成 `file_change`；条目的结构由 `platform/agent` 定义、biz 原样转发；后台任务和子 agent 放第二批，`item.updated` 放第一批；词以常量为准，说明写在模块自己的文档里，通用规则写进 AGENTS.md                                                                                                                                                       | 从 platform 整体梳理，全局只用一套词；两边用词不同时逐个拿出来定；用户确认                                                                                                                                     |
