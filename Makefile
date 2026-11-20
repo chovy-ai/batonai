@@ -18,7 +18,7 @@ test:
 lint-tool:
 	@mkdir -p .tools/bin
 	@if ! .tools/bin/golangci-lint version 2>/dev/null | grep -q 'version 2.15.0'; then GOBIN=$(CURDIR)/.tools/bin go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(LINT_VERSION); fi
-lint: lint-tool arch-check index-check
+lint: lint-tool arch-check index-check codes-check
 	@set -e; for m in shared server; do (cd $$m && ../.tools/bin/golangci-lint run); done
 	@set -e; for m in daemon $(wildcard devtools); do (cd $$m && ../.tools/bin/golangci-lint run --enable gochecknoglobals && ../.tools/bin/golangci-lint run --enable gochecknoglobals --build-tags dev); done
 fmt: lint-tool
@@ -63,3 +63,9 @@ deadcode-tool:
 deadcode: deadcode-tool
 	node scripts/deadcode-test.mjs
 	node scripts/deadcode.mjs
+
+.PHONY: gen-codes codes-check
+gen-codes:
+	node scripts/gen-codes.mjs
+codes-check:
+	node scripts/gen-codes.mjs --check

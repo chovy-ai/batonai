@@ -171,7 +171,7 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
   "msg": "ok",
   "trace_id": "0af7651916cd43dd8448eb211c80319c",
   "data": {
-    "conversation": {"id": "c1", "title": "修复登录", "updated_at": "2026-11-20T08:00:00Z"}
+    "conversation": { "id": "c1", "title": "修复登录", "updated_at": "2026-11-20T08:00:00Z" }
   }
 }
 ```

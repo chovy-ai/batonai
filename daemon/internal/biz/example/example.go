@@ -3,11 +3,12 @@ package example
 
 import (
 	"context"
-	"errors"
+
+	"github.com/chovy-ai/batonai/shared/errs"
 )
 
 // ErrNotFound reports an unknown example record.
-var ErrNotFound = errors.New("example record not found")
+var ErrNotFound = errs.New(299001, "example_not_found", "example record not found")
 
 // Record is the stored domain value.
 type Record struct {

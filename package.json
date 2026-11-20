@@ -14,7 +14,7 @@
     "build": "node scripts/run-turbo.mjs build",
     "build:daemon": "make build-daemon",
     "typecheck": "turbo run typecheck",
-    "lint": "biome check . --max-diagnostics=none --error-on-warnings && node scripts/arch-check.mjs && node scripts/gen-index.mjs --check && turbo run lint",
+    "lint": "biome check . --max-diagnostics=none --error-on-warnings && node scripts/arch-check.mjs && node scripts/gen-index.mjs --check && node scripts/gen-codes.mjs --check && turbo run lint",
     "test": "turbo run test",
     "format": "biome check --write . --max-diagnostics=none --error-on-warnings",
     "gen:proto": "cd proto && buf lint && buf generate && buf generate --template buf.gen.ts.yaml",
