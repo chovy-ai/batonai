@@ -2143,18 +2143,18 @@ service LabService {
 
 会话表：
 
-| 字段                     | 作用                                                                                          | 用于        |
-| ------------------------ | --------------------------------------------------------------------------------------------- | --------- |
-| `kind`                   | 取值 `main`、`fork`、`side`；普通会话列表不显示 side                                          | fork、side |
-| `source_conversation_id` | 来源会话 ID，外键；见上文“来源标识”                                                           | fork、side |
-| `source_turn_id`         | 从哪一轮 fork；side 不传 `lastTurnId`，记调用 `Fork` 前读到的主会话最新一轮，可能比实际 fork 点早一轮（创建流程第 5 条） | fork、side |
-| `native_session_id`      | Claude 会话 ID 或 Codex 线程 ID；fork 后换成新的值（普通会话也有此字段）                      | 全部        |
+| 字段                             | 作用                                                                                                                                      | 用于       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `kind`                           | 取值 `main`、`fork`、`side`；普通会话列表不显示 side                                                                                      | fork、side |
+| `source_conversation_id`         | 来源会话 ID，外键；见上文“来源标识”                                                                                                       | fork、side |
+| `source_turn_id`                 | 从哪一轮 fork；side 不传 `lastTurnId`，记调用 `Fork` 前读到的主会话最新一轮，可能比实际 fork 点早一轮（创建流程第 5 条）                  | fork、side |
+| `native_session_id`              | Claude 会话 ID 或 Codex 线程 ID；fork 后换成新的值（普通会话也有此字段）                                                                  | 全部       |
 | `pending_fork_native_session_id` | 只用于 Claude Code：第一轮要从哪个原生会话 fork，fork 完成后清空。存原生 ID，来源会话删除后 fork 出的会话仍能完成 fork（创建流程第 6 条） | fork、side |
-| `create_request_id`      | 创建请求的幂等 ID，唯一约束；重试不会重复 fork                                                | fork、side |
-| `create_status`          | `creating`、`ready`、`failed`；只有 `ready` 的会话能提问（普通会话创建即为 `ready`）          | 全部      |
-| `create_error_reason`    | 创建失败的稳定原因，如 `fork_failed`、`fork_timeout`、`interrupted_by_restart`（9.3.14）       | fork、side |
-| `create_error`           | 创建失败时的完整错误链，`failed` 时写入                                                       | fork、side |
-| `side_instructions`      | 生成好的 side 规则和边界说明的最终文本，fork 成功时写入；Claude 每次 resume 都要原样传入（缓存影响待测） | side      |
+| `create_request_id`              | 创建请求的幂等 ID，唯一约束；重试不会重复 fork                                                                                            | fork、side |
+| `create_status`                  | `creating`、`ready`、`failed`；只有 `ready` 的会话能提问（普通会话创建即为 `ready`）                                                      | 全部       |
+| `create_error_reason`            | 创建失败的稳定原因，如 `fork_failed`、`fork_timeout`、`interrupted_by_restart`（9.3.14）                                                  | fork、side |
+| `create_error`                   | 创建失败时的完整错误链，`failed` 时写入                                                                                                   | fork、side |
+| `side_instructions`              | 生成好的 side 规则和边界说明的最终文本，fork 成功时写入；Claude 每次 resume 都要原样传入（缓存影响待测）                                  | side       |
 
 - 索引 `(source_conversation_id, kind)`，用于列出某个会话下的 side。
 - 模型、推理强度和权限模式是普通会话本来就有的字段，fork 时从来源会话复制。
@@ -2168,12 +2168,12 @@ service LabService {
 
 **数据存在哪里**
 
-| 数据                                   | 位置                                                                                   | 谁写入                  |
-| -------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------- |
-| 会话、轮次、消息，来源标识和创建状态   | daemon 的 SQLite，`~/.baton/data/`（dev 为 `~/.baton-dev/data/`，9.3.11）              | daemon（`platform/store`） |
-| Claude Code 的原生会话                 | `~/.claude/projects/<编码后的 cwd>/<会话 ID>.jsonl`                                    | Claude Code             |
-| Codex 的原生线程内容                   | `~/.codex/sessions/<年>/<月>/<日>/rollout-*.jsonl`                                     | Codex app-server        |
-| Codex 的线程索引和挂载关系             | `~/.codex/state_5.sqlite` 的 `threads` 表（`history_mode`、`attached_thread_parent_id`） | Codex app-server        |
+| 数据                                 | 位置                                                                                     | 谁写入                     |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- | -------------------------- |
+| 会话、轮次、消息，来源标识和创建状态 | daemon 的 SQLite，`~/.baton/data/`（dev 为 `~/.baton-dev/data/`，9.3.11）                | daemon（`platform/store`） |
+| Claude Code 的原生会话               | `~/.claude/projects/<编码后的 cwd>/<会话 ID>.jsonl`                                      | Claude Code                |
+| Codex 的原生线程内容                 | `~/.codex/sessions/<年>/<月>/<日>/rollout-*.jsonl`                                       | Codex app-server           |
+| Codex 的线程索引和挂载关系           | `~/.codex/state_5.sqlite` 的 `threads` 表（`history_mode`、`attached_thread_parent_id`） | Codex app-server           |
 
 - 模型拿到的上下文以原生会话为准；daemon 的消息表是界面显示用的副本，不回写给 provider。
 - daemon 只保存原生会话 ID，不读写 `~/.claude`、`~/.codex` 下的文件；原生会话的格式和位置属于 provider 的内部实现，可能随版本变化。
@@ -2197,13 +2197,13 @@ service LabService {
 
 **实测结果**（2026-11-19，codex-cli 和 Claude Code 当前版本）
 
-| 场景                                        | 缓存命中率 |
-| ------------------------------------------- | ---------- |
-| Codex 主线程运行中 fork，side 第一轮        | 30%–39%    |
-| Codex 同一 side 的第二轮                    | 99%        |
-| Codex app-server 重启后 resume side         | 82%        |
-| Claude Code 主会话运行中 fork，第一轮       | 100%       |
-| Claude Code fork 出的会话重启后 resume      | 100%       |
+| 场景                                   | 缓存命中率 |
+| -------------------------------------- | ---------- |
+| Codex 主线程运行中 fork，side 第一轮   | 30%–39%    |
+| Codex 同一 side 的第二轮               | 99%        |
+| Codex app-server 重启后 resume side    | 82%        |
+| Claude Code 主会话运行中 fork，第一轮  | 100%       |
+| Claude Code fork 出的会话重启后 resume | 100%       |
 
 Claude Code fork 的时机（2026-11-19，Claude Code 2.1.319，`--input-format stream-json`）：
 
@@ -3130,7 +3130,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-19 | 用户确认保留的 lint 抑制：`infra/trace` 的 `slog.Handler.Handle`（gocritic，标准库签名按值传递 `slog.Record`）；`devtools` 启动库、batonctl 拉起 batonlab、batonlab 读取快照文件三处 gosec（执行或读取调用方指定的文件）；`.golangci.yml` 对 `server/cmd/server/main.go` 的 errcheck 排除（`check-blank` 是全局设置，D28 要求 server 保持原规则）                                                                                                                                                                                                                                                                                                                                                                                        | 用户确认                                                                                                                                                                                                       |
 | 2026-11-19 | 用户确认删除方案外的内容：`logs --since`、`renew --lease`（`renew` 按创建时的租约续期）、环境变量 `BATONAI_DAEMON_LOG_LEVEL`（D21 的“环境变量”一档目前没有配置项）、dev 构建的 `app/scenario` 启动单元、“传 `--home` 即为常驻实例”（改为只有 `--id dev`）；`os/exec` 的限制改回 forbidigo。用户确认保留：`X-Trace-Id` 响应头、batonlab 的 `/health`、`/restart` 和 `batonctl lab restart`、`lab_interrupted`                                                                                                                                                                                                                                                                                                                             | 用户确认                                                                                                                                                                                                       |
 | 2026-11-19 | 阶段 12 中沿用的实现决定（方案未规定）：GO-DEVTOOLS；GO-DIR-01 同时拒绝四层以外的目录；GO-MODEL-01 同时禁止 `database/sql`；看护进程在进程组组长退出后直接对剩余成员发 SIGKILL；第二个退出信号时写 fatal `runtime_unrecoverable`、退出码 1（D20）；`app/ws` 的 topic 载荷只接受 nil 或 `[]byte`；12.9 的验收用测试夹具进程代替真实 daemon（第一期 daemon 没有启动子进程的接口）；12.2–12.11 按用户要求合在一个 PR，每步一个提交                                                                                                                                                                                                                                                                                                          | 实现决定，评审时记录                                                                                                                                                                                           |
-| 2026-11-19 | side 对话：Claude Code 和 Codex 都用 fork 实现并持久保存；Codex 对齐 Codex app（`thread/fork` + `attachToSource` + `excludeTurns`，不传 `lastTurnId`，规则追加到 `developerInstructions`），不用 `thread/sample`；主会话运行中开 side 时由 daemon 说明主会话仍在运行；side 和 fork 出的会话绑定来源会话 ID 并传到上层；platform 只管对接 CLI 和数据库读写，side 的业务判断放在 biz（见 9.3.19） | 实测两边 fork 都能在主会话运行中拿到上下文；`thread/sample` 不能保存、不能用工具；对齐 Codex app 的成熟做法，接受 Codex 运行中 fork 时 side 第一轮缓存命中低；用户确认 |
-| 2026-11-19 | side 对话的待确认项：主会话删除时 side 跟着删除、fork 出的会话保留；选中文字是第一条消息的附件，底层不单独处理；创建期间不暂停主会话，接受 fork 前后轮次状态的偏差；side 用主会话的权限模式；用真实 provider 验证时不隔离它的数据目录（9.3.19） | 用户确认；暂停主会话会让 Claude Code 的主会话多等一次进程启动，偏差只影响 side 的一段说明 |
-| 2026-11-19 | side 对话：side 不能被 fork；删除 side 时不调用 Codex 的归档接口，原生会话留给 provider（9.3.19） | 用户确认 |
-| 2026-11-19 | side 对话：Claude Code 的 side 创建时不启动进程，由 biz 预先生成原生会话 ID，在第一轮用 `--fork-session --session-id` 完成 fork；`platform/agent` 区分 `immediate` 和 `on_first_input` 两种 fork 方式（9.3.19） | 实测 Claude Code 2.1.319 要等第一条消息才创建 fork 出的会话；预设 ID 让没有第一条消息的 `/side` 也能立即可用 |
+| 2026-11-19 | side 对话：Claude Code 和 Codex 都用 fork 实现并持久保存；Codex 对齐 Codex app（`thread/fork` + `attachToSource` + `excludeTurns`，不传 `lastTurnId`，规则追加到 `developerInstructions`），不用 `thread/sample`；主会话运行中开 side 时由 daemon 说明主会话仍在运行；side 和 fork 出的会话绑定来源会话 ID 并传到上层；platform 只管对接 CLI 和数据库读写，side 的业务判断放在 biz（见 9.3.19）                                                                                                                                                                                                                                                                                                                                          | 实测两边 fork 都能在主会话运行中拿到上下文；`thread/sample` 不能保存、不能用工具；对齐 Codex app 的成熟做法，接受 Codex 运行中 fork 时 side 第一轮缓存命中低；用户确认                                         |
+| 2026-11-19 | side 对话的待确认项：主会话删除时 side 跟着删除、fork 出的会话保留；选中文字是第一条消息的附件，底层不单独处理；创建期间不暂停主会话，接受 fork 前后轮次状态的偏差；side 用主会话的权限模式；用真实 provider 验证时不隔离它的数据目录（9.3.19）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 用户确认；暂停主会话会让 Claude Code 的主会话多等一次进程启动，偏差只影响 side 的一段说明                                                                                                                      |
+| 2026-11-19 | side 对话：side 不能被 fork；删除 side 时不调用 Codex 的归档接口，原生会话留给 provider（9.3.19）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 用户确认                                                                                                                                                                                                       |
+| 2026-11-19 | side 对话：Claude Code 的 side 创建时不启动进程，由 biz 预先生成原生会话 ID，在第一轮用 `--fork-session --session-id` 完成 fork；`platform/agent` 区分 `immediate` 和 `on_first_input` 两种 fork 方式（9.3.19）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 实测 Claude Code 2.1.319 要等第一条消息才创建 fork 出的会话；预设 ID 让没有第一条消息的 `/side` 也能立即可用                                                                                                   |
