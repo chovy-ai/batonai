@@ -4,54 +4,116 @@ package main
 
 import (
 	"context"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
+	"time"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
 )
 
-func TestDevBuildSelectsScriptedProvider(t *testing.T) {
+const devScenario = `{
+  "version": 1,
+  "runtime": {"available": true, "version": "scripted-1"},
+  "start": {"native_ref": "scripted:s1"},
+  "turns": [{"match": {"text_contains": "hello"}, "steps": [
+    {"emit": "turn.started", "turn_ref": "t1"},
+    {"emit": "item.started", "item": {"key": "a1", "kind": "agent_text"}},
+    {"emit": "item.completed", "item": {"key": "a1", "text": "Hello"}},
+    {"emit": "turn.ended", "status": "completed"}
+  ]}]
+}`
+
+type eventLog struct {
+	mu     sync.Mutex
+	events []agent.Event
+	ended  chan struct{}
+}
+
+func (l *eventLog) OnEvent(_ context.Context, ev *agent.Event) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.events = append(l.events, *ev)
+	if ev.Type == agent.EventTurnEnded {
+		close(l.ended)
+	}
+	return nil
+}
+
+func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	scenario := `[{"output":"hello"},{"approval_request":{"tool":"fixture"}},{"exit":{"code":0}}]`
-	if err := os.WriteFile(filepath.Join(root, "s.json"), []byte(scenario), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "s.json"), []byte(devScenario), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	flags, err := config.ParseFlags(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
+	logger := slog.New(slog.DiscardHandler)
 	for _, tc := range []struct {
-		data   string
-		events int
+		data     string
+		scripted bool
 	}{
-		{`{}`, -1},
-		{`{"dev":{"agentProvider":"scripted","scenario":"s.json"}}`, 3},
+		{`{}`, false},
+		{`{"dev":{"agentProvider":"scripted","scenario":"s.json"}}`, true},
 	} {
 		cfg, err := config.Resolve(flags, "test-token", "tls", []byte(tc.data))
 		if err != nil {
 			t.Fatal(err)
 		}
-		provider := selectAgentProvider(cfg, home.Paths{Root: root})
-		if tc.events < 0 {
-			if provider != nil {
-				t.Fatal("provider selected without configuration")
-			}
-			continue
+		adapters, err := provideAdapters(cfg, home.Paths{Root: root}, nil, clock.System{}, idgen.UUIDv7{}, logger)
+		if err != nil {
+			t.Fatal(err)
 		}
-		var events []agent.Event
-		err = provider.Run(t.Context(), agent.SinkFunc(func(_ context.Context, e agent.Event) error {
-			events = append(events, e)
-			return nil
-		}))
-		if err != nil || len(events) != tc.events || events[2].Exit == nil {
-			t.Fatalf("scripted run = %d events, %v", len(events), err)
+		if _, ok := adapters[agent.KindScripted]; ok != tc.scripted {
+			t.Fatalf("scripted adapter present = %v, want %v", ok, tc.scripted)
+		}
+		if tc.scripted {
+			runScriptedTurn(t, agentimpl.NewManager(cfg, adapters, clock.System{}, idgen.UUIDv7{}, logger))
 		}
 	}
 	if len(devRoutes()) != 1 {
 		t.Fatal("dev build lacks the reflection route")
+	}
+}
+
+func runScriptedTurn(t *testing.T, provider agent.Provider) {
+	t.Helper()
+	log := &eventLog{ended: make(chan struct{})}
+	session, err := provider.Start(t.Context(), &agent.Spec{Kind: agent.KindScripted, WorkDir: t.TempDir()}, log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := provider.Send(t.Context(), session, agent.Input{Text: "hello"}); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-log.ended:
+	case <-time.After(5 * time.Second):
+		t.Fatal("scripted turn did not end")
+	}
+	log.mu.Lock()
+	defer log.mu.Unlock()
+	want := []agent.EventType{
+		agent.EventSessionReady, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemCompleted, agent.EventTurnEnded,
+	}
+	if len(log.events) != len(want) {
+		t.Fatalf("events = %+v", log.events)
+	}
+	for i, ev := range log.events {
+		if ev.Type != want[i] {
+			t.Fatalf("event %d = %s, want %s", i, ev.Type, want[i])
+		}
+	}
+	if err := provider.Close(t.Context(), session); err != nil {
+		t.Fatal(err)
 	}
 }

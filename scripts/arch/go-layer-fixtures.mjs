@@ -122,10 +122,11 @@ type Row struct{}
     },
   },
   'GO-DIR-01': {
-    badCount: 2,
+    badCount: 3,
     good: {
       'daemon/internal/platform/example/example.go': contract,
       'daemon/internal/platform/example/exampleimpl/service.go': 'package exampleimpl',
+      'daemon/internal/platform/example/exampleimpl/codec/codec.go': 'package codec',
       'daemon/internal/platform/example/exampletest/mock.go': 'package exampletest',
       'daemon/internal/platform/common/example/example.go': contract,
       'daemon/internal/platform/store/example/models.go': 'package example',
@@ -134,6 +135,7 @@ type Row struct{}
     bad: {
       'daemon/internal/platform/example/service.go': 'package example',
       'daemon/internal/biz/example/implementation/service.go': 'package implementation',
+      'daemon/internal/platform/example/exampletest/nested/mock.go': 'package nested',
     },
   },
   'GO-DIR-02': {

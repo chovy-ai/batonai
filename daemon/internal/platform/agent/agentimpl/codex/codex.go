@@ -1,0 +1,571 @@
+// Package codex is the Codex adapter: one shared `codex app-server` speaking JSON-RPC over
+// stdio, with each session as a thread.
+package codex
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/process"
+)
+
+// codexMinVersion is the oldest codex-cli with app-server, experimentalApi and requestUserInput.
+const codexMinVersion = "0.160.0"
+
+// Adapter runs one global `codex app-server` and manages native threads within it.
+type Adapter struct {
+	procs  process.Manager
+	clock  clock.Clock
+	ids    idgen.Generator
+	logger *slog.Logger
+	exe    adapter.Executable
+
+	mu     sync.Mutex
+	path   string
+	server *codexServer
+}
+
+// New constructs the adapter; it starts no process until Probe, Models or Open.
+func New(procs process.Manager, clk clock.Clock, ids idgen.Generator, agents config.Agents, logger *slog.Logger) *Adapter {
+	return &Adapter{
+		procs: procs, clock: clk, ids: ids, logger: logger,
+		exe: adapter.Executable{Procs: procs, Clock: clk, Name: "codex", Configured: agents.Codex.Path, Minimum: codexMinVersion},
+	}
+}
+
+// Probe implements adapter.
+func (a *Adapter) Probe(ctx context.Context) (agent.Runtime, error) {
+	rt, err := a.exe.Probe(ctx)
+	if err != nil {
+		return agent.Runtime{}, fmt.Errorf("probe codex: %w", err)
+	}
+	a.mu.Lock()
+	a.path = ""
+	if rt.Available {
+		a.path = rt.Path
+	}
+	a.mu.Unlock()
+	return rt, nil
+}
+
+// Models implements adapter. The models list shows which efforts a model supports.
+func (a *Adapter) Models(ctx context.Context) ([]agent.Model, error) {
+	path, s, err := a.getServer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	raw, err := s.call(ctx, "model/list", map[string]any{})
+	if err != nil {
+		return nil, fmt.Errorf("list codex models: %w", err)
+	}
+	var resp struct {
+		Data []codexModelInfo `json:"data"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return nil, fmt.Errorf("parse codex model list: %w", err)
+	}
+	a.logger.DebugContext(ctx, "codex models loaded", "path", path, "count", len(resp.Data))
+	return codexModels(resp.Data), nil
+}
+
+type codexModelInfo struct {
+	ID                       string   `json:"id"`
+	DisplayName              string   `json:"displayName"`
+	Description              string   `json:"description"`
+	Default                  bool     `json:"isDefault"`
+	DefaultEffort            string   `json:"defaultReasoningEffort"`
+	SupportedReasoningEffort []string `json:"supportedReasoningEfforts"`
+}
+
+func codexModels(info []codexModelInfo) []agent.Model {
+	models := make([]agent.Model, 0, len(info))
+	for _, m := range info {
+		efforts := make([]agent.Effort, 0, len(m.SupportedReasoningEffort))
+		for _, e := range m.SupportedReasoningEffort {
+			efforts = append(efforts, agent.Effort{ID: e, Description: e})
+		}
+		models = append(models, agent.Model{
+			ID: m.ID, Name: m.DisplayName, Description: m.Description, Default: m.Default,
+			Efforts: efforts, DefaultEffort: m.DefaultEffort,
+		})
+	}
+	return models
+}
+
+// Stop implements adapter.Stopper: it stops the shared app-server during daemon shutdown.
+func (a *Adapter) Stop(ctx context.Context) error {
+	a.mu.Lock()
+	s := a.server
+	a.server = nil
+	a.mu.Unlock()
+	if s == nil {
+		return nil
+	}
+	if err := s.stop(ctx); err != nil {
+		return fmt.Errorf("stop codex app-server: %w", err)
+	}
+	<-s.done
+	return nil
+}
+
+// Open implements adapter: creates thread/start, thread/resume or thread/fork based on the spec.
+func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter.Emit) (adapter.Conn, error) {
+	_, s, err := a.getServer(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ref, err := a.open(ctx, s, spec)
+	if err != nil {
+		return nil, err
+	}
+	c := &codexConn{
+		adapter: a, server: s, thread: ref.Thread, session: spec.Session, emit: emit, onExit: spec.OnExit,
+		logger: a.logger, requests: make(map[string]*codexRequest), items: make(map[string]*agent.Item),
+		turn: codexTurn{seq: 1}, // the first Send issues turn 1
+	}
+	s.attach(c.thread, c)
+	if spec.Fork != nil {
+		emit(&agent.Event{Type: agent.EventSessionReady, NativeRef: ref.encode()})
+	} else if spec.NativeRef == "" {
+		emit(&agent.Event{Type: agent.EventSessionReady, NativeRef: ref.encode()})
+	}
+	return c, nil
+}
+
+func (a *Adapter) open(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
+	if spec.Fork != nil {
+		return a.fork(ctx, s, spec)
+	}
+	if spec.NativeRef != "" {
+		return a.resume(ctx, s, spec)
+	}
+	return a.start(ctx, s, spec)
+}
+
+func (a *Adapter) start(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
+	params := map[string]any{"cwd": codexWorkDir(spec.WorkDir)}
+	codexApplySettings(params, &spec.Spec)
+	raw, err := s.call(ctx, "thread/start", params)
+	if err != nil {
+		return codexRef{}, fmt.Errorf("start codex thread: %w", err)
+	}
+	var resp struct {
+		Thread codexThreadInfo `json:"thread"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return codexRef{}, fmt.Errorf("parse codex thread/start: %w", err)
+	}
+	return codexRef{Thread: resp.Thread.ID}, nil
+}
+
+func (a *Adapter) resume(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
+	ref, err := decodeCodexRef(spec.NativeRef)
+	if err != nil {
+		return codexRef{}, err
+	}
+	params := map[string]any{"threadId": ref.Thread}
+	codexApplySettings(params, &spec.Spec)
+	raw, err := s.call(ctx, "thread/resume", params)
+	if err != nil {
+		return codexRef{}, &agent.FailureError{Reason: agent.FailureResumeRejected, Err: fmt.Errorf("resume codex thread: %w", err)}
+	}
+	var resp struct {
+		Thread codexThreadInfo `json:"thread"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return codexRef{}, fmt.Errorf("parse codex thread/resume: %w", err)
+	}
+	return codexRef{Thread: resp.Thread.ID}, nil
+}
+
+func (a *Adapter) fork(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
+	source, err := decodeCodexRef(spec.Fork.Ref)
+	if err != nil {
+		return codexRef{}, err
+	}
+	params := map[string]any{"threadId": source.Thread, "excludeTurns": true}
+	if spec.Fork.TurnRef != "" {
+		params["lastTurnId"] = spec.Fork.TurnRef
+	}
+	codexApplySettings(params, &spec.Spec)
+	raw, err := s.call(ctx, "thread/fork", params)
+	if err != nil {
+		return codexRef{}, &agent.FailureError{Reason: agent.FailureForkFailed, Err: fmt.Errorf("fork codex thread: %w", err)}
+	}
+	var resp struct {
+		Thread codexThreadInfo `json:"thread"`
+	}
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		return codexRef{}, fmt.Errorf("parse codex thread/fork: %w", err)
+	}
+	return codexRef{Thread: resp.Thread.ID}, nil
+}
+
+type codexThreadInfo struct {
+	ID string `json:"id"`
+}
+
+func codexApplySettings(params map[string]any, spec *agent.Spec) {
+	if spec.Model != "" {
+		params["model"] = spec.Model
+	}
+	if spec.Effort != "" {
+		params["reasoningEffort"] = spec.Effort
+	}
+	if spec.Instructions != "" {
+		params["developerInstructions"] = spec.Instructions
+	}
+	perm := codexPermission(spec.Permission)
+	if perm.sandbox != "" {
+		params["sandbox"] = perm.sandbox
+	}
+	if perm.approval != nil {
+		params["approvalPolicy"] = perm.approval
+	}
+	if perm.reviewer != "" {
+		params["approvalsReviewer"] = perm.reviewer
+	}
+}
+
+// codexPerm is the sandbox and approval settings for one permission level (§9.3.16). Thread
+// start, resume and fork take the sandbox mode string; thread/settings/update takes the policy.
+type codexPerm struct {
+	sandbox  string // SandboxMode
+	policy   any    // SandboxPolicy
+	approval any
+	reviewer string
+}
+
+func codexPermission(p agent.Permission) codexPerm {
+	switch p {
+	case agent.PermissionAuto:
+		return codexPerm{
+			sandbox: "workspace-write", policy: map[string]any{"type": "workspaceWrite"},
+			approval: "on-request", reviewer: "auto_review",
+		}
+	case agent.PermissionFullAccess:
+		return codexPerm{
+			sandbox: "danger-full-access", policy: map[string]any{"type": "dangerFullAccess"},
+			approval: "never",
+		}
+	case agent.PermissionDefault:
+		return codexPerm{} // pass nothing: config.toml or the thread's last settings apply
+	default:
+		return codexPerm{} // rejected earlier by the manager's validation
+	}
+}
+
+func codexWorkDir(dir string) string {
+	if dir == "" {
+		return "/"
+	}
+	if !filepath.IsAbs(dir) {
+		return "/" + dir
+	}
+	return dir
+}
+
+type codexRef struct {
+	Thread string `json:"t"`
+}
+
+func (r codexRef) encode() string { return `{"t":` + strconv.Quote(r.Thread) + `}` }
+
+func decodeCodexRef(ref string) (codexRef, error) {
+	var r codexRef
+	if err := json.Unmarshal([]byte(ref), &r); err != nil {
+		return codexRef{}, fmt.Errorf("%w: decode codex ref: %w", agent.ErrInvalid, err)
+	}
+	if r.Thread == "" {
+		return codexRef{}, fmt.Errorf("%w: codex ref has no thread", agent.ErrInvalid)
+	}
+	return r, nil
+}
+
+func (a *Adapter) getServer(ctx context.Context) (string, *codexServer, error) {
+	a.mu.Lock()
+	s := a.server
+	path := a.path
+	a.mu.Unlock()
+	if s != nil && s.alive() {
+		return path, s, nil
+	}
+	if path == "" {
+		path = a.exe.Find(ctx)
+		if path == "" {
+			return "", nil, &agent.FailureError{Reason: agent.FailureProvider, Err: fmt.Errorf("%w: codex %s", agent.ErrUnavailable, agent.RuntimeNotInstalled)}
+		}
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.server != nil && a.server.alive() {
+		return path, a.server, nil
+	}
+	s, err := startCodexServer(ctx, a.procs, a.clock, path, a.logger)
+	if err != nil {
+		return "", nil, err
+	}
+	a.server, a.path = s, path
+	a.logger.InfoContext(ctx, "codex app-server started", "path", path)
+	return path, s, nil
+}
+
+// codexConn is one Codex thread. The app-server delivers its notifications and server requests
+// by calling notify and request on the reader goroutine.
+type codexConn struct {
+	adapter *Adapter
+	server  *codexServer
+	thread  string
+	session string
+	emit    adapter.Emit
+	onExit  func(adapter.Conn)
+	logger  *slog.Logger
+
+	mu       sync.Mutex
+	requests map[string]*codexRequest // keyed by the provider's request ID
+	items    map[string]*agent.Item   // keyed by provider item ID
+	turn     codexTurn
+	closing  bool
+	exited   bool
+}
+
+var _ codexThreadHandler = (*codexConn)(nil)
+
+type codexTurn struct {
+	seq     uint64
+	id      string
+	running bool
+	usage   *agent.Usage // the latest thread/tokenUsage/updated for this turn
+}
+
+type codexRequest struct {
+	id       json.RawMessage
+	approval string // the kind: command | file_change | permissions
+	texts    map[string]string
+}
+
+func (c *codexConn) Send(ctx context.Context, in agent.Input) error {
+	c.mu.Lock()
+	if c.turn.running {
+		c.mu.Unlock()
+		return agent.ErrBusy
+	}
+	c.turn.running = true
+	seq := c.turn.seq
+	c.mu.Unlock()
+	content, err := codexContent(in)
+	if err != nil {
+		c.mu.Lock()
+		c.turn.running = false
+		c.mu.Unlock()
+		return err
+	}
+	key, err := c.adapter.ids.New()
+	if err == nil {
+		_, err = c.server.call(ctx, "turn/start", map[string]any{"threadId": c.thread, "input": content})
+	}
+	if err != nil {
+		c.mu.Lock()
+		if c.turn.seq == seq {
+			c.turn.running = false
+		}
+		c.mu.Unlock()
+		return fmt.Errorf("start codex turn: %w", err)
+	}
+	c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: &agent.Item{
+		Key: "user:" + key.String(), Kind: agent.ItemUserInput, Status: agent.ItemCompleted, Text: in.Text,
+	}})
+	return nil
+}
+
+func (c *codexConn) Steer(ctx context.Context, in agent.Input) error {
+	c.mu.Lock()
+	running, turnID := c.turn.running, c.turn.id
+	c.mu.Unlock()
+	if !running {
+		return fmt.Errorf("%w: no running turn to steer", agent.ErrInvalid)
+	}
+	content, err := codexContent(in)
+	if err != nil {
+		return err
+	}
+	key, err := c.adapter.ids.New()
+	if err != nil {
+		return fmt.Errorf("generate input item key: %w", err)
+	}
+	_, err = c.server.call(ctx, "turn/steer", map[string]any{
+		"threadId": c.thread, "expectedTurnId": turnID, "input": content,
+	})
+	if err != nil {
+		return fmt.Errorf("steer codex turn: %w", err)
+	}
+	c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: &agent.Item{
+		Key: "user:" + key.String(), Kind: agent.ItemUserInput, Status: agent.ItemCompleted, Text: in.Text,
+	}})
+	return nil
+}
+
+func (c *codexConn) Respond(_ context.Context, requestID string, r agent.Response) error {
+	c.mu.Lock()
+	req, ok := c.requests[requestID]
+	delete(c.requests, requestID)
+	c.mu.Unlock()
+	if !ok {
+		return fmt.Errorf("%w: request %q is not open", agent.ErrInvalid, requestID)
+	}
+	var result any
+	switch req.approval {
+	case "command":
+		result = codexCommandDecision(r)
+	case "file_change":
+		result = codexFileDecision(r)
+	case "permissions":
+		result = codexPermissionsResponse(r)
+	case "":
+		result = codexQuestionResponse(r, req.texts)
+	default:
+		return fmt.Errorf("%w: unknown request kind %q", agent.ErrInvalid, req.approval)
+	}
+	if err := c.server.reply(req.id, result); err != nil {
+		c.mu.Lock()
+		c.requests[requestID] = req
+		c.mu.Unlock()
+		return err
+	}
+	return nil
+}
+
+func (c *codexConn) SetPermission(ctx context.Context, p agent.Permission) error {
+	perm := codexPermission(p)
+	params := map[string]any{"threadId": c.thread}
+	if perm.policy != nil {
+		params["sandboxPolicy"] = perm.policy
+	}
+	if perm.approval != nil {
+		params["approvalPolicy"] = perm.approval
+	}
+	if perm.reviewer != "" {
+		params["approvalsReviewer"] = perm.reviewer
+	}
+	_, err := c.server.call(ctx, "thread/settings/update", params)
+	if err != nil {
+		return fmt.Errorf("set codex permission: %w", err)
+	}
+	return nil
+}
+
+func (c *codexConn) Interrupt(ctx context.Context) error {
+	c.mu.Lock()
+	reqs := make([]*codexRequest, 0, len(c.requests))
+	for _, req := range c.requests {
+		reqs = append(reqs, req)
+	}
+	turnID := c.turn.id
+	c.mu.Unlock()
+	for _, req := range reqs {
+		var empty any
+		switch req.approval {
+		case "command":
+			empty = map[string]any{"decision": "decline"}
+		case "file_change":
+			empty = map[string]any{"decision": "decline"}
+		case "permissions":
+			empty = map[string]any{"permissions": map[string]any{}}
+		case "":
+			answers := make(map[string]map[string][]string, len(req.texts))
+			for id := range req.texts {
+				answers[id] = map[string][]string{"answers": {}}
+			}
+			empty = map[string]any{"answers": answers}
+		}
+		if err := c.server.reply(req.id, empty); err != nil {
+			c.logger.Warn("answer codex request before interrupt", "error", err)
+		}
+	}
+	_, err := c.server.call(ctx, "turn/interrupt", map[string]any{"threadId": c.thread, "turnId": turnID})
+	if err != nil {
+		return fmt.Errorf("interrupt codex turn: %w", err)
+	}
+	return nil
+}
+
+// Terminate signals the shared app-server, which ends every thread it hosts.
+func (c *codexConn) Terminate(ctx context.Context, sig process.Signal) error {
+	if err := c.server.child.Signal(ctx, sig); err != nil {
+		return fmt.Errorf("terminate codex app-server: %w", err)
+	}
+	return nil
+}
+
+func (c *codexConn) Close(context.Context) error {
+	c.mu.Lock()
+	c.closing = true
+	c.mu.Unlock()
+	c.server.detach(c.thread, c)
+	return nil
+}
+
+func codexContent(in agent.Input) ([]any, error) {
+	content := []any{map[string]any{"type": "text", "text": in.Text}}
+	for _, a := range in.Attachments {
+		if strings.HasPrefix(a.MediaType, "image/") {
+			content = append(content, map[string]any{"type": "localImage", "path": a.Path})
+		}
+	}
+	return content, nil
+}
+
+func codexCommandDecision(r agent.Response) map[string]any {
+	if !r.Allow {
+		return map[string]any{"decision": "decline"}
+	}
+	if r.Scope == agent.ScopeSession {
+		return map[string]any{"decision": "acceptForSession"}
+	}
+	return map[string]any{"decision": "accept"}
+}
+
+func codexFileDecision(r agent.Response) map[string]any {
+	if !r.Allow {
+		return map[string]any{"decision": "decline"}
+	}
+	if r.Scope == agent.ScopeSession {
+		return map[string]any{"decision": "acceptForSession"}
+	}
+	return map[string]any{"decision": "accept"}
+}
+
+func codexPermissionsResponse(r agent.Response) map[string]any {
+	perms := map[string]any{}
+	if r.Allow {
+		perms = map[string]any{"fileSystem": map[string]any{}, "network": map[string]any{}}
+	}
+	result := map[string]any{"permissions": perms}
+	if r.Scope == agent.ScopeSession {
+		result["scope"] = "session"
+	}
+	return result
+}
+
+func codexQuestionResponse(r agent.Response, texts map[string]string) map[string]any {
+	answers := make(map[string]map[string][]string, len(texts))
+	for id := range texts {
+		labels := r.Answers[id]
+		if !r.Allow {
+			labels = []string{}
+		}
+		answers[id] = map[string][]string{"answers": labels}
+	}
+	return map[string]any{"answers": answers}
+}

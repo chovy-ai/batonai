@@ -3,10 +3,14 @@
 package main
 
 import (
+	"log/slog"
 	"testing"
 
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
 )
 
 func TestReleaseBuildHasNoDevAdapters(t *testing.T) {
@@ -19,7 +23,11 @@ func TestReleaseBuildHasNoDevAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if devRoutes() != nil || selectAgentProvider(cfg, home.Paths{Root: t.TempDir()}) != nil {
+	adapters, err := provideAdapters(cfg, home.Paths{Root: t.TempDir()}, nil, clock.System{}, idgen.UUIDv7{}, slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, scripted := adapters[agent.KindScripted]; devRoutes() != nil || scripted {
 		t.Fatal("release build exposes dev adapters")
 	}
 }

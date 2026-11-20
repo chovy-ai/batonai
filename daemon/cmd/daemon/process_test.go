@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -212,7 +213,7 @@ func verifyPersistedIdentity(t *testing.T, mismatch bool) {
 	if err := root.WriteFile(filepath.Join("children", id.String()+".json"), data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := processimpl.Supervise(t.Context(), clock.System{}, directory, strings.NewReader(""), os.Stdout, slog.New(slog.DiscardHandler)); err != nil {
+	if err := processimpl.Supervise(t.Context(), clock.System{}, directory, strings.NewReader(""), os.Stdout, nil, slog.New(slog.DiscardHandler)); err != nil {
 		t.Fatal(err)
 	}
 	if mismatch {
@@ -231,4 +232,80 @@ func assertStillRunning(t *testing.T, owner *os.Process) {
 	if err := owner.Signal(syscall.Signal(0)); err != nil {
 		t.Fatalf("mismatched identity was signaled: %v", err)
 	}
+}
+
+type exitRecorder chan process.ExitStatus
+
+func (r exitRecorder) OnExit(_ context.Context, _ string, status process.ExitStatus) error {
+	r <- status
+	return nil
+}
+
+func TestManagerConnectsChildStdio(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	paths := home.Paths{Root: root}
+	release, err := paths.Lock() // creates the run and log directories
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := release(); err != nil {
+			t.Error(err)
+		}
+	})
+	logger := slog.New(slog.DiscardHandler)
+	manager := processimpl.New(paths, idgen.UUIDv7{}, trace.New(), logger)
+	if err := manager.Starting(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	running := make(chan error, 1)
+	safego.Go(func() { running <- manager.Running(t.Context()) }, func(recovered any) { running <- safego.Recovered(recovered) })
+	t.Cleanup(func() {
+		stop, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 3*time.Second)
+		defer cancel()
+		if err := manager.Stopping(stop, nil); err != nil {
+			t.Error(err)
+		}
+		if err := <-running; err != nil {
+			t.Error(err)
+		}
+	})
+	exits := make(exitRecorder, 1)
+	handle, err := manager.Start(t.Context(), &process.Spec{
+		Path: "/bin/sh", Args: []string{"-c", `read line; echo "out:$line"; echo "err:$line" >&2`}, Stdio: true,
+	}, exits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := handle.Stdin.Write([]byte("ping\n")); err != nil {
+		t.Fatal(err)
+	}
+	testClose(t, handle.Stdin)
+	stdout, stdoutErr := readAllClose(handle.Stdout)
+	stderr, stderrErr := readAllClose(handle.Stderr)
+	if stdoutErr != nil || stderrErr != nil {
+		t.Fatal(stdoutErr, stderrErr)
+	}
+	if stdout != "out:ping\n" || stderr != "err:ping\n" {
+		t.Fatalf("stdout %q, stderr %q", stdout, stderr)
+	}
+	if status := <-exits; status.Code != 0 {
+		t.Fatalf("exit status %+v", status)
+	}
+	quiet, err := manager.Start(t.Context(), &process.Spec{Path: "/bin/sh", Args: []string{"-c", "cat"}}, exits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if quiet.Stdin != nil || quiet.Stdout != nil {
+		t.Fatal("streams returned without Stdio")
+	}
+	if status := <-exits; status.Code != 0 {
+		t.Fatalf("cat on /dev/null exit status %+v", status)
+	}
+}
+
+func readAllClose(r io.ReadCloser) (string, error) {
+	data, err := io.ReadAll(r)
+	return string(data), errors.Join(err, r.Close())
 }

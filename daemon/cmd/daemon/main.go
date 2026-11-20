@@ -111,7 +111,9 @@ func runSupervisor(runDir, logDir string) int {
 			fmt.Fprintln(os.Stderr, err)
 		}
 	}()
-	if err := processimpl.Supervise(context.Background(), clock.System{}, runDir, os.Stdin, os.Stdout, logger); err != nil {
+	// Descriptor 3 is the rights socket that carries child stdio (processimpl.Manager.launch).
+	rights := os.NewFile(3, "process-rights")
+	if err := processimpl.Supervise(context.Background(), clock.System{}, runDir, os.Stdin, os.Stdout, rights, logger); err != nil {
 		logger.Error("process supervisor failed", "error", err)
 		return 1
 	}

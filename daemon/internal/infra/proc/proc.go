@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"syscall"
 
@@ -59,6 +60,19 @@ func Start(path string, args, env []string, dir string, files []*os.File) (*os.P
 		return nil, fmt.Errorf("start isolated process: %w", err)
 	}
 	return child, nil
+}
+
+// LookPath resolves a command name or path to an absolute executable path.
+func LookPath(file string) (string, error) {
+	path, err := exec.LookPath(file)
+	if err != nil {
+		return "", fmt.Errorf("look up executable %q: %w", file, err)
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return "", fmt.Errorf("make executable path absolute: %w", err)
+	}
+	return abs, nil
 }
 
 // SignalGroup sends a signal to the group and tolerates a group which already exited.

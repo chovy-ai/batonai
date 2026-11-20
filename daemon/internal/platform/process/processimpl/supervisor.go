@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"os"
 	"sync"
 	"syscall"
@@ -24,14 +25,16 @@ type supervisor struct {
 	clock    clock.Clock
 	dir      *os.Root
 	out      *json.Encoder
+	rights   *net.UnixConn
 	logger   *slog.Logger
 	mu       sync.Mutex
 	groups   map[string]proc.Identity
 	children sync.WaitGroup
 }
 
-// Supervise owns the child process groups until the daemon command pipe closes.
-func Supervise(ctx context.Context, clk clock.Clock, directory string, input io.Reader, output io.Writer, logger *slog.Logger) (err error) {
+// Supervise owns the child process groups until the daemon command pipe closes. rights is the
+// socket carrying stdio descriptors; when it is nil, starts that request stdio fail.
+func Supervise(ctx context.Context, clk clock.Clock, directory string, input io.Reader, output io.Writer, rights *os.File, logger *slog.Logger) (err error) {
 	encoder := json.NewEncoder(output)
 	root, err := os.OpenRoot(directory)
 	if err != nil {
@@ -39,6 +42,12 @@ func Supervise(ctx context.Context, clk clock.Clock, directory string, input io.
 	}
 	defer func() { err = errors.Join(err, root.Close()) }()
 	s := &supervisor{clock: clk, dir: root, out: encoder, logger: logger, groups: make(map[string]proc.Identity)}
+	if rights != nil {
+		if s.rights, err = rightsConn(rights); err != nil {
+			return errors.Join(err, encoder.Encode(response{Error: err.Error()}))
+		}
+		defer func() { err = errors.Join(err, s.rights.Close()) }()
+	}
 	if err := s.recoverGroups(ctx); err != nil {
 		return errors.Join(err, encoder.Encode(response{Error: err.Error()}))
 	}
@@ -102,9 +111,18 @@ func (s *supervisor) start(ctx context.Context, cmd *command) error {
 	if env == nil {
 		env = os.Environ()
 	}
-	child, err := proc.Start(cmd.Spec.Path, cmd.Spec.Args, proc.ChildEnv(env, cmd.Parent), cmd.Spec.Dir, nil)
+	files, err := s.stdio(cmd)
 	if err != nil {
-		return fmt.Errorf("start guarded execution: %w", err)
+		return err
+	}
+	child, err := proc.Start(cmd.Spec.Path, cmd.Spec.Args, proc.ChildEnv(env, cmd.Parent), cmd.Spec.Dir, files)
+	// The child holds its own copies; the supervisor's must be closed so the daemon sees EOF.
+	closeErr := closeFiles(files)
+	if err != nil {
+		return fmt.Errorf("start guarded execution: %w", errors.Join(err, closeErr))
+	}
+	if closeErr != nil {
+		s.logger.WarnContext(ctx, "close supervisor stdio copies failed", "run_id", cmd.ID, "error", closeErr)
 	}
 	identity, err := proc.Inspect(child.Pid)
 	if err != nil {
@@ -124,6 +142,18 @@ func (s *supervisor) start(ctx context.Context, cmd *command) error {
 		s.logger.ErrorContext(ctx, "watch child panicked", "run_id", cmd.ID, "error", safego.Recovered(recovered))
 	})
 	return nil
+}
+
+// stdio returns the descriptors sent for this execution, or /dev/null for all three streams.
+func (s *supervisor) stdio(cmd *command) ([]*os.File, error) {
+	if cmd.Spec.Stdio {
+		return receiveFiles(s.rights, cmd.ID)
+	}
+	null, err := os.OpenFile(os.DevNull, os.O_RDWR, 0)
+	if err != nil {
+		return nil, fmt.Errorf("open null device for child: %w", err)
+	}
+	return []*os.File{null, null, null}, nil
 }
 
 func reapFailedStart(child *os.Process, cause error) error {
