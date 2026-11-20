@@ -27,7 +27,7 @@ func TestReleaseBuildHasNoDevAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, scripted := adapters[agent.KindScripted]; devRoutes() != nil || scripted {
+	if _, scripted := adapters[agent.ProviderScripted]; devRoutes() != nil || scripted {
 		t.Fatal("release build exposes dev adapters")
 	}
 }

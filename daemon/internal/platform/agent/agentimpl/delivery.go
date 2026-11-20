@@ -123,11 +123,11 @@ func (d *delivery) drain() {
 
 func (d *delivery) handle(ev *agent.Event) bool {
 	if ev.Type == agent.EventItemDelta && ev.Delta != nil {
-		if d.key != "" && d.key != ev.Delta.Key && !d.flush() {
+		if d.key != "" && d.key != ev.Delta.ID && !d.flush() {
 			return false
 		}
 		if d.key == "" {
-			d.key = ev.Delta.Key
+			d.key = ev.Delta.ID
 			d.timer = d.clock.NewTimer(deltaWindow)
 		}
 		d.text.WriteString(ev.Delta.Text)
@@ -147,7 +147,7 @@ func (d *delivery) flush() bool {
 		d.timer.Stop()
 		d.timer = nil
 	}
-	ev := &agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{Key: d.key, Text: d.text.String()}}
+	ev := &agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{ID: d.key, Text: d.text.String()}}
 	d.key = ""
 	d.text.Reset()
 	return d.deliver(ev)

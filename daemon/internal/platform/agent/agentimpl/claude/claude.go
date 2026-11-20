@@ -95,7 +95,7 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 	if err != nil {
 		return nil, err
 	}
-	c, err := a.launch(ctx, path, spec.WorkDir, args, ref, emit, spec.OnExit, spec.Session)
+	c, err := a.launch(ctx, path, spec.Cwd, args, ref, emit, spec.OnExit, spec.Session)
 	if err != nil {
 		if ref.resumes() {
 			return nil, &agent.FailureError{Reason: agent.FailureResumeRejected, Err: err}
@@ -103,7 +103,7 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 		return nil, err
 	}
 	if ref.Pending || spec.NativeRef == "" {
-		emit(&agent.Event{Type: agent.EventSessionReady, NativeRef: ref.encode()})
+		emit(&agent.Event{Type: agent.EventSessionUpdated, NativeRef: ref.encode()})
 	}
 	return c, nil
 }
@@ -189,10 +189,10 @@ func claudeArgs(spec *agent.Spec, ref claudeRef) ([]string, error) {
 	if spec.Model != "" && spec.Model != "default" {
 		args = append(args, "--model", spec.Model)
 	}
-	if spec.Effort != "" {
-		args = append(args, "--effort", spec.Effort)
+	if spec.ReasoningEffort != "" {
+		args = append(args, "--effort", spec.ReasoningEffort)
 	}
-	if mode := claudeMode(spec.Permission); mode != "" && spec.Permission != agent.PermissionDefault {
+	if mode := claudeMode(spec.PermissionMode); mode != "" && spec.PermissionMode != agent.PermissionModeDefault {
 		args = append(args, "--permission-mode", mode)
 	}
 	if spec.Instructions != "" {
@@ -219,13 +219,13 @@ func claudeArgs(spec *agent.Spec, ref claudeRef) ([]string, error) {
 	return args, nil
 }
 
-func claudeMode(p agent.Permission) string {
+func claudeMode(p agent.PermissionMode) string {
 	switch p {
-	case agent.PermissionAuto:
+	case agent.PermissionModeAuto:
 		return "auto"
-	case agent.PermissionFullAccess:
+	case agent.PermissionModeFullAccess:
 		return "bypassPermissions"
-	case agent.PermissionDefault:
+	case agent.PermissionModeDefault:
 		return "default"
 	default:
 		return "default" // rejected earlier by the manager's validation
@@ -288,7 +288,7 @@ func claudeModels(init json.RawMessage) []agent.Model {
 		model := agent.Model{ID: m.Value, Name: m.DisplayName, Description: m.Description, Default: m.Value == "default"}
 		if m.SupportsEffort {
 			for _, level := range m.EffortLevels {
-				model.Efforts = append(model.Efforts, agent.Effort{ID: level})
+				model.ReasoningEfforts = append(model.ReasoningEfforts, agent.ReasoningEffort{ID: level})
 			}
 		}
 		models = append(models, model)

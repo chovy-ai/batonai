@@ -84,20 +84,20 @@ type codexModelInfo struct {
 	DisplayName              string   `json:"displayName"`
 	Description              string   `json:"description"`
 	Default                  bool     `json:"isDefault"`
-	DefaultEffort            string   `json:"defaultReasoningEffort"`
+	DefaultReasoningEffort   string   `json:"defaultReasoningEffort"`
 	SupportedReasoningEffort []string `json:"supportedReasoningEfforts"`
 }
 
 func codexModels(info []codexModelInfo) []agent.Model {
 	models := make([]agent.Model, 0, len(info))
 	for _, m := range info {
-		efforts := make([]agent.Effort, 0, len(m.SupportedReasoningEffort))
+		efforts := make([]agent.ReasoningEffort, 0, len(m.SupportedReasoningEffort))
 		for _, e := range m.SupportedReasoningEffort {
-			efforts = append(efforts, agent.Effort{ID: e, Description: e})
+			efforts = append(efforts, agent.ReasoningEffort{ID: e, Description: e})
 		}
 		models = append(models, agent.Model{
 			ID: m.ID, Name: m.DisplayName, Description: m.Description, Default: m.Default,
-			Efforts: efforts, DefaultEffort: m.DefaultEffort,
+			ReasoningEfforts: efforts, DefaultReasoningEffort: m.DefaultReasoningEffort,
 		})
 	}
 	return models
@@ -131,14 +131,14 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 	}
 	c := &codexConn{
 		adapter: a, server: s, thread: ref.Thread, session: spec.Session, emit: emit, onExit: spec.OnExit,
-		logger: a.logger, requests: make(map[string]*codexRequest), items: make(map[string]*agent.Item),
+		logger: a.logger, requests: make(map[string]*codexRequest), itemIDs: make(map[string]string),
 		turn: codexTurn{seq: 1}, // the first Send issues turn 1
 	}
 	s.attach(c.thread, c)
 	if spec.Fork != nil {
-		emit(&agent.Event{Type: agent.EventSessionReady, NativeRef: ref.encode()})
+		emit(&agent.Event{Type: agent.EventSessionUpdated, NativeRef: ref.encode()})
 	} else if spec.NativeRef == "" {
-		emit(&agent.Event{Type: agent.EventSessionReady, NativeRef: ref.encode()})
+		emit(&agent.Event{Type: agent.EventSessionUpdated, NativeRef: ref.encode()})
 	}
 	return c, nil
 }
@@ -154,7 +154,7 @@ func (a *Adapter) open(ctx context.Context, s *codexServer, spec *adapter.OpenSp
 }
 
 func (a *Adapter) start(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
-	params := map[string]any{"cwd": codexWorkDir(spec.WorkDir)}
+	params := map[string]any{"cwd": codexCwd(spec.Cwd)}
 	codexApplySettings(params, &spec.Spec)
 	raw, err := s.call(ctx, "thread/start", params)
 	if err != nil {
@@ -220,13 +220,13 @@ func codexApplySettings(params map[string]any, spec *agent.Spec) {
 	if spec.Model != "" {
 		params["model"] = spec.Model
 	}
-	if spec.Effort != "" {
-		params["reasoningEffort"] = spec.Effort
+	if spec.ReasoningEffort != "" {
+		params["reasoningEffort"] = spec.ReasoningEffort
 	}
 	if spec.Instructions != "" {
 		params["developerInstructions"] = spec.Instructions
 	}
-	perm := codexPermission(spec.Permission)
+	perm := codexPermission(spec.PermissionMode)
 	if perm.sandbox != "" {
 		params["sandbox"] = perm.sandbox
 	}
@@ -247,26 +247,26 @@ type codexPerm struct {
 	reviewer string
 }
 
-func codexPermission(p agent.Permission) codexPerm {
+func codexPermission(p agent.PermissionMode) codexPerm {
 	switch p {
-	case agent.PermissionAuto:
+	case agent.PermissionModeAuto:
 		return codexPerm{
 			sandbox: "workspace-write", policy: map[string]any{"type": "workspaceWrite"},
 			approval: "on-request", reviewer: "auto_review",
 		}
-	case agent.PermissionFullAccess:
+	case agent.PermissionModeFullAccess:
 		return codexPerm{
 			sandbox: "danger-full-access", policy: map[string]any{"type": "dangerFullAccess"},
 			approval: "never",
 		}
-	case agent.PermissionDefault:
+	case agent.PermissionModeDefault:
 		return codexPerm{} // pass nothing: config.toml or the thread's last settings apply
 	default:
 		return codexPerm{} // rejected earlier by the manager's validation
 	}
 }
 
-func codexWorkDir(dir string) string {
+func codexCwd(dir string) string {
 	if dir == "" {
 		return "/"
 	}
@@ -333,8 +333,8 @@ type codexConn struct {
 	logger  *slog.Logger
 
 	mu       sync.Mutex
-	requests map[string]*codexRequest // keyed by the provider's request ID
-	items    map[string]*agent.Item   // keyed by provider item ID
+	requests map[string]*codexRequest // keyed by the BatonAI interaction ID
+	itemIDs  map[string]string        // reader-owned native item references to BatonAI IDs
 	turn     codexTurn
 	closing  bool
 	exited   bool
@@ -350,9 +350,11 @@ type codexTurn struct {
 }
 
 type codexRequest struct {
-	id       json.RawMessage
-	approval string // the kind: command | file_change | permissions
-	texts    map[string]string
+	id               json.RawMessage
+	responding       bool
+	providerResolved bool
+	approval         string // the kind: command | file_change | permissions
+	texts            map[string]string
 }
 
 func (c *codexConn) Send(ctx context.Context, in agent.Input) error {
@@ -371,10 +373,7 @@ func (c *codexConn) Send(ctx context.Context, in agent.Input) error {
 		c.mu.Unlock()
 		return err
 	}
-	key, err := c.adapter.ids.New()
-	if err == nil {
-		_, err = c.server.call(ctx, "turn/start", map[string]any{"threadId": c.thread, "input": content})
-	}
+	_, err = c.server.call(ctx, "turn/start", map[string]any{"threadId": c.thread, "input": content})
 	if err != nil {
 		c.mu.Lock()
 		if c.turn.seq == seq {
@@ -383,9 +382,6 @@ func (c *codexConn) Send(ctx context.Context, in agent.Input) error {
 		c.mu.Unlock()
 		return fmt.Errorf("start codex turn: %w", err)
 	}
-	c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: &agent.Item{
-		Key: "user:" + key.String(), Kind: agent.ItemUserInput, Status: agent.ItemCompleted, Text: in.Text,
-	}})
 	return nil
 }
 
@@ -400,30 +396,32 @@ func (c *codexConn) Steer(ctx context.Context, in agent.Input) error {
 	if err != nil {
 		return err
 	}
-	key, err := c.adapter.ids.New()
-	if err != nil {
-		return fmt.Errorf("generate input item key: %w", err)
-	}
 	_, err = c.server.call(ctx, "turn/steer", map[string]any{
 		"threadId": c.thread, "expectedTurnId": turnID, "input": content,
 	})
 	if err != nil {
 		return fmt.Errorf("steer codex turn: %w", err)
 	}
-	c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: &agent.Item{
-		Key: "user:" + key.String(), Kind: agent.ItemUserInput, Status: agent.ItemCompleted, Text: in.Text,
-	}})
 	return nil
 }
 
-func (c *codexConn) Respond(_ context.Context, requestID string, r agent.Response) error {
+func (c *codexConn) Respond(_ context.Context, interactionID string, r agent.Response) error {
 	c.mu.Lock()
-	req, ok := c.requests[requestID]
-	delete(c.requests, requestID)
-	c.mu.Unlock()
-	if !ok {
-		return fmt.Errorf("%w: request %q is not open", agent.ErrInvalid, requestID)
+	req := c.requests[interactionID]
+	if req == nil || req.responding {
+		c.mu.Unlock()
+		return fmt.Errorf("%w: interaction %q is not open", agent.ErrInvalid, interactionID)
 	}
+	kind := agent.InteractionApproval
+	if req.approval == "" {
+		kind = agent.InteractionQuestion
+	}
+	if !kind.Accepts(r.Status) {
+		c.mu.Unlock()
+		return fmt.Errorf("%w: invalid status %q for %s", agent.ErrInvalid, r.Status, kind)
+	}
+	req.responding = true
+	c.mu.Unlock()
 	var result any
 	switch req.approval {
 	case "command":
@@ -437,16 +435,10 @@ func (c *codexConn) Respond(_ context.Context, requestID string, r agent.Respons
 	default:
 		return fmt.Errorf("%w: unknown request kind %q", agent.ErrInvalid, req.approval)
 	}
-	if err := c.server.reply(req.id, result); err != nil {
-		c.mu.Lock()
-		c.requests[requestID] = req
-		c.mu.Unlock()
-		return err
-	}
-	return nil
+	return c.finishResponse(interactionID, req, kind, r.Status, c.server.reply(req.id, result))
 }
 
-func (c *codexConn) SetPermission(ctx context.Context, p agent.Permission) error {
+func (c *codexConn) SetPermissionMode(ctx context.Context, p agent.PermissionMode) error {
 	perm := codexPermission(p)
 	params := map[string]any{"threadId": c.thread}
 	if perm.policy != nil {
@@ -516,10 +508,31 @@ func (c *codexConn) Close(context.Context) error {
 	return nil
 }
 
+// The provider can acknowledge the resolution before its reply returns. Keep the user's
+// status when the response was written, or close as cancelled if the provider resolved it
+// independently and the write failed.
+func (c *codexConn) finishResponse(
+	interactionID string, req *codexRequest, kind agent.InteractionKind, status agent.InteractionStatus, writeErr error,
+) error {
+	c.mu.Lock()
+	if writeErr != nil && !req.providerResolved {
+		req.responding = false
+		c.mu.Unlock()
+		return writeErr
+	}
+	delete(c.requests, interactionID)
+	c.mu.Unlock()
+	if writeErr != nil {
+		status = agent.InteractionCancelled
+	}
+	c.emit(&agent.Event{Type: agent.EventInteractionResolved, Interaction: &agent.Interaction{ID: interactionID, Kind: kind, Status: status}})
+	return writeErr
+}
+
 func codexContent(in agent.Input) ([]any, error) {
 	content := []any{map[string]any{"type": "text", "text": in.Text}}
 	for _, a := range in.Attachments {
-		if strings.HasPrefix(a.MediaType, "image/") {
+		if strings.HasPrefix(a.MimeType, "image/") {
 			content = append(content, map[string]any{"type": "localImage", "path": a.Path})
 		}
 	}
@@ -527,7 +540,7 @@ func codexContent(in agent.Input) ([]any, error) {
 }
 
 func codexCommandDecision(r agent.Response) map[string]any {
-	if !r.Allow {
+	if r.Status != agent.InteractionApproved {
 		return map[string]any{"decision": "decline"}
 	}
 	if r.Scope == agent.ScopeSession {
@@ -537,7 +550,7 @@ func codexCommandDecision(r agent.Response) map[string]any {
 }
 
 func codexFileDecision(r agent.Response) map[string]any {
-	if !r.Allow {
+	if r.Status != agent.InteractionApproved {
 		return map[string]any{"decision": "decline"}
 	}
 	if r.Scope == agent.ScopeSession {
@@ -548,7 +561,7 @@ func codexFileDecision(r agent.Response) map[string]any {
 
 func codexPermissionsResponse(r agent.Response) map[string]any {
 	perms := map[string]any{}
-	if r.Allow {
+	if r.Status == agent.InteractionApproved {
 		perms = map[string]any{"fileSystem": map[string]any{}, "network": map[string]any{}}
 	}
 	result := map[string]any{"permissions": perms}
@@ -562,7 +575,7 @@ func codexQuestionResponse(r agent.Response, texts map[string]string) map[string
 	answers := make(map[string]map[string][]string, len(texts))
 	for id := range texts {
 		labels := r.Answers[id]
-		if !r.Allow {
+		if r.Status == agent.InteractionCancelled {
 			labels = []string{}
 		}
 		answers[id] = map[string][]string{"answers": labels}

@@ -27,7 +27,7 @@ type conn struct {
 	next      int                            // index of the next scenario turn
 	stop      chan struct{}                  // closed by Interrupt; nil while idle
 	done      chan struct{}                  // closed when the running turn's goroutine ends
-	responses map[string]chan agent.Response // request ID to its answer, created by either side
+	responses map[string]chan agent.Response // interaction ID to its answer, created by either side
 	kinds     map[string]agent.ItemKind      // item key to kind, so item.completed may omit it
 	exited    bool
 }
@@ -71,7 +71,7 @@ func (c *conn) Send(ctx context.Context, in agent.Input) error {
 	safego.Go(func() { c.play(turn.Steps, stop, done) }, func(recovered any) {
 		c.finish(done)
 		c.emit(&agent.Event{
-			Type: agent.EventTurnEnded, TurnStatus: agent.TurnFailed,
+			Type: agent.EventTurnCompleted, TurnStatus: agent.TurnFailed,
 			Failure: &agent.FailureError{Reason: agent.FailureProtocol, Err: safego.Recovered(recovered)},
 		})
 	})
@@ -91,19 +91,22 @@ func (c *conn) Steer(context.Context, agent.Input) error {
 }
 
 // Respond hands r to the matching await_respond step, now or when it is reached.
-func (c *conn) Respond(_ context.Context, requestID string, r agent.Response) error {
+func (c *conn) Respond(_ context.Context, interactionID string, r agent.Response) error {
+	if !agent.InteractionApproval.Accepts(r.Status) && !agent.InteractionQuestion.Accepts(r.Status) {
+		return fmt.Errorf("respond to interaction %s: invalid status %q: %w", interactionID, r.Status, agent.ErrInvalid)
+	}
 	select {
-	case c.response(requestID) <- r:
+	case c.response(interactionID) <- r:
 		return nil
 	default:
-		return fmt.Errorf("respond to %s: already answered: %w", requestID, agent.ErrInvalid)
+		return fmt.Errorf("respond to %s: already answered: %w", interactionID, agent.ErrInvalid)
 	}
 }
 
-// SetPermission accepts the documented levels.
-func (*conn) SetPermission(_ context.Context, p agent.Permission) error {
+// SetPermissionMode accepts the documented levels.
+func (*conn) SetPermissionMode(_ context.Context, p agent.PermissionMode) error {
 	switch p {
-	case agent.PermissionDefault, agent.PermissionAuto, agent.PermissionFullAccess:
+	case agent.PermissionModeDefault, agent.PermissionModeAuto, agent.PermissionModeFullAccess:
 		return nil
 	default:
 		return &agent.FailureError{Reason: agent.FailureInvalidPermission, Err: fmt.Errorf("unknown permission %q", p)}
@@ -149,7 +152,7 @@ func (c *conn) Close(ctx context.Context) error {
 
 func (c *conn) markClosed() { c.closeOnce.Do(func() { close(c.closed) }) }
 
-// settle waits for the previous turn's goroutine. The manager sends only after turn.ended, so
+// settle waits for the previous turn's goroutine. The manager sends only after turn.completed, so
 // that goroutine has at most its bookkeeping left.
 func (c *conn) settle(ctx context.Context) error {
 	c.mu.Lock()
@@ -167,8 +170,15 @@ func (c *conn) settle(ctx context.Context) error {
 }
 
 func (c *conn) play(steps []scenarioStep, stop, done chan struct{}) {
-	if err := c.run(steps, stop); errors.Is(err, errScriptInterrupted) {
+	err := c.run(steps, stop)
+	switch {
+	case errors.Is(err, errScriptInterrupted):
 		c.interrupted()
+	case err != nil && !errors.Is(err, errExited) && !errors.Is(err, errScriptClosed):
+		c.emit(&agent.Event{
+			Type: agent.EventTurnCompleted, TurnStatus: agent.TurnFailed,
+			Failure: &agent.FailureError{Reason: agent.FailureProtocol, Err: err},
+		})
 	}
 	c.finish(done)
 }
@@ -184,7 +194,7 @@ func (c *conn) finish(done chan struct{}) {
 func (c *conn) interrupted() {
 	steps := c.adapter.scenario.OnInterrupt
 	if len(steps) == 0 {
-		c.emit(&agent.Event{Type: agent.EventTurnEnded, TurnStatus: agent.TurnInterrupted})
+		c.emit(&agent.Event{Type: agent.EventTurnCompleted, TurnStatus: agent.TurnInterrupted})
 		return
 	}
 	if err := c.run(steps, nil); err != nil && !errors.Is(err, errScriptInterrupted) && !errors.Is(err, errScriptClosed) {
@@ -223,10 +233,24 @@ func (c *conn) run(steps []scenarioStep, stop <-chan struct{}) error {
 func (c *conn) await(st *scenarioStep, stop <-chan struct{}) error {
 	select {
 	case r := <-c.response(st.AwaitRespond):
-		if r.Allow {
-			return c.run(st.Allow, stop)
+		var steps []scenarioStep
+		var kind agent.InteractionKind
+		switch r.Status {
+		case agent.InteractionApproved:
+			kind, steps = agent.InteractionApproval, st.Approved
+		case agent.InteractionDeclined:
+			kind, steps = agent.InteractionApproval, st.Declined
+		case agent.InteractionAnswered:
+			kind, steps = agent.InteractionQuestion, st.Answered
+		case agent.InteractionCancelled:
+			kind, steps = agent.InteractionQuestion, st.Cancelled
+		case agent.InteractionPending:
+			return fmt.Errorf("await interaction %s: status %q: %w", st.AwaitRespond, r.Status, agent.ErrInvalid)
 		}
-		return c.run(st.Deny, stop)
+		c.emit(&agent.Event{Type: agent.EventInteractionResolved, Interaction: &agent.Interaction{
+			ID: st.AwaitRespond, Kind: kind, Status: r.Status,
+		}})
+		return c.run(steps, stop)
 	case <-stop:
 		return errScriptInterrupted
 	case <-c.closed:
@@ -245,11 +269,11 @@ func (c *conn) response(id string) chan agent.Response {
 	return ch
 }
 
-// exit simulates the process crashing: the manager drops this conn, then session.exited follows.
+// exit simulates the process crashing: the manager drops this conn, then session.failed follows.
 func (c *conn) exit(f *scenarioFailure) {
 	c.mu.Lock()
 	c.exited = true
 	c.mu.Unlock()
 	c.onExit(c)
-	c.emit(&agent.Event{Type: agent.EventSessionExited, Failure: f.failure("scripted exit")})
+	c.emit(&agent.Event{Type: agent.EventSessionFailed, Failure: f.failure("scripted exit")})
 }

@@ -53,12 +53,13 @@ type claudeBlock struct {
 type claudeTurn struct {
 	blocks   map[int]*claudeStreamBlock // streamed text and thinking blocks by index
 	streamed map[string]bool            // API message IDs whose text was streamed
-	tools    map[string]*agent.Item     // started tool items by tool_use ID
+	tools    map[string]*agent.Item     // started tool items by native tool reference
+	toolIDs  map[string]string          // native tool references to BatonAI item IDs
 	lastRef  string                     // UUID of the last assistant message, for --resume-session-at
 }
 
 type claudeStreamBlock struct {
-	key  string
+	id   string
 	kind agent.ItemKind
 	text strings.Builder
 }
@@ -66,6 +67,7 @@ type claudeStreamBlock struct {
 func newClaudeTurn() claudeTurn {
 	return claudeTurn{
 		blocks: make(map[int]*claudeStreamBlock), streamed: make(map[string]bool), tools: make(map[string]*agent.Item),
+		toolIDs: make(map[string]string),
 	}
 }
 
@@ -130,13 +132,13 @@ func (c *claudeConn) onControlResponse(raw json.RawMessage) {
 }
 
 // onInit records the session ID Claude reports. A pending or forked reference becomes a plain
-// resumable one, reported through session.ready.
+// resumable one, reported through session.updated.
 func (c *claudeConn) onInit(sessionID string) {
 	if sessionID == "" || (!c.ref.Pending && c.ref.Session == sessionID) {
 		return
 	}
 	c.ref = claudeRef{Session: sessionID}
-	c.emit(&agent.Event{Type: agent.EventSessionReady, NativeRef: c.ref.encode()})
+	c.emit(&agent.Event{Type: agent.EventSessionUpdated, NativeRef: c.ref.encode()})
 }
 
 func (c *claudeConn) onStreamEvent(messageID string, raw json.RawMessage) {
@@ -155,14 +157,18 @@ func (c *claudeConn) onStreamEvent(messageID string, raw json.RawMessage) {
 	}
 	switch ev.Type {
 	case "content_block_start":
-		kind, ok := map[string]agent.ItemKind{"text": agent.ItemAgentText, "thinking": agent.ItemReasoning}[ev.Block.Type]
+		kind, ok := map[string]agent.ItemKind{"text": agent.ItemAssistantText, "thinking": agent.ItemReasoning}[ev.Block.Type]
 		if !ok {
 			return
 		}
-		b := &claudeStreamBlock{key: fmt.Sprintf("%s:%d", messageID, ev.Index), kind: kind}
+		id := c.newEventID("item")
+		if id == "" {
+			return
+		}
+		b := &claudeStreamBlock{id: id, kind: kind}
 		c.turn.blocks[ev.Index] = b
 		c.turn.streamed[messageID] = true
-		c.emit(&agent.Event{Type: agent.EventItemStarted, Item: &agent.Item{Key: b.key, Kind: kind, Status: agent.ItemInProgress}})
+		c.emit(&agent.Event{Type: agent.EventItemStarted, Item: &agent.Item{ID: b.id, Kind: kind, Status: agent.ItemInProgress}})
 	case "content_block_delta":
 		b := c.turn.blocks[ev.Index]
 		text := ev.Delta.Text + ev.Delta.Thinking
@@ -170,12 +176,12 @@ func (c *claudeConn) onStreamEvent(messageID string, raw json.RawMessage) {
 			return
 		}
 		b.text.WriteString(text)
-		c.emit(&agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{Key: b.key, Text: text}})
+		c.emit(&agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{ID: b.id, Text: text}})
 	case "content_block_stop":
 		if b := c.turn.blocks[ev.Index]; b != nil {
 			delete(c.turn.blocks, ev.Index)
 			c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: &agent.Item{
-				Key: b.key, Kind: b.kind, Status: agent.ItemCompleted, Text: b.text.String(),
+				ID: b.id, Kind: b.kind, Status: agent.ItemCompleted, Text: b.text.String(),
 			}})
 		}
 	default:
@@ -200,18 +206,26 @@ func (c *claudeConn) onAssistant(m *claudeMessage) {
 		switch b.Type {
 		case "tool_use":
 			item := claudeToolItem(b)
+			item.ID = c.toolItemID(b.ID)
+			if item.ID == "" {
+				continue
+			}
 			c.turn.tools[b.ID] = item
 			c.emit(&agent.Event{Type: agent.EventItemStarted, Item: item})
 		case "text", "thinking":
 			if c.turn.streamed[msg.ID] {
 				continue
 			}
-			kind := agent.ItemAgentText
+			kind := agent.ItemAssistantText
 			if b.Type == "thinking" {
 				kind = agent.ItemReasoning
 			}
-			item := &agent.Item{Key: fmt.Sprintf("%s:%d", msg.ID, i), Kind: kind, Status: agent.ItemCompleted, Text: b.Text + b.Thinking}
-			c.emit(&agent.Event{Type: agent.EventItemStarted, Item: &agent.Item{Key: item.Key, Kind: kind, Status: agent.ItemInProgress}})
+			id := c.newEventID("item")
+			if id == "" {
+				continue
+			}
+			item := &agent.Item{ID: id, Kind: kind, Status: agent.ItemCompleted, Text: b.Text + b.Thinking}
+			c.emit(&agent.Event{Type: agent.EventItemStarted, Item: &agent.Item{ID: item.ID, Kind: kind, Status: agent.ItemInProgress}})
 			c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: item})
 		default:
 		}
@@ -253,7 +267,7 @@ func (c *claudeConn) onResult(m *claudeMessage) {
 	if !running {
 		return
 	}
-	ev := &agent.Event{Type: agent.EventTurnEnded, TurnRef: turn.lastRef, TurnStatus: agent.TurnCompleted, Usage: claudeTurnUsage(m)}
+	ev := &agent.Event{Type: agent.EventTurnCompleted, TurnRef: turn.lastRef, TurnStatus: agent.TurnCompleted, Usage: claudeTurnUsage(m)}
 	switch {
 	case interrupted:
 		ev.TurnStatus = agent.TurnInterrupted

@@ -39,8 +39,8 @@ func (s scenarioSource) Scenario() (string, string) { return s.home, s.file }
 func provideAdapters(cfg config.Values, paths home.Paths, procs *processimpl.Manager, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) (agentimpl.Adapters, error) {
 	agents := cfg.AgentSettings()
 	adapters := agentimpl.Adapters{
-		agent.KindClaude: claude.New(procs, clk, ids, agents, logger.With("adapter", "claude")),
-		agent.KindCodex:  codex.New(procs, clk, ids, agents, logger.With("adapter", "codex")),
+		agent.ProviderClaude: claude.New(procs, clk, ids, agents, logger.With("adapter", "claude")),
+		agent.ProviderCodex:  codex.New(procs, clk, ids, agents, logger.With("adapter", "codex")),
 	}
 	settings := cfg.DevSettings()
 	if settings != nil && settings.AgentProvider == "scripted" {
@@ -49,7 +49,7 @@ func provideAdapters(cfg config.Values, paths home.Paths, procs *processimpl.Man
 		if err != nil {
 			return nil, fmt.Errorf("load scripted adapter: %w", err)
 		}
-		adapters[agent.KindScripted] = replay
+		adapters[agent.ProviderScripted] = replay
 	}
 	return adapters, nil
 }

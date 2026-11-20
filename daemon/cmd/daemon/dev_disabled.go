@@ -23,7 +23,7 @@ func devRoutes() []server.Route { return nil }
 func provideAdapters(cfg config.Values, _ home.Paths, procs *processimpl.Manager, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) (agentimpl.Adapters, error) {
 	agents := cfg.AgentSettings()
 	return agentimpl.Adapters{
-		agent.KindClaude: claude.New(procs, clk, ids, agents, logger.With("adapter", "claude")),
-		agent.KindCodex:  codex.New(procs, clk, ids, agents, logger.With("adapter", "codex")),
+		agent.ProviderClaude: claude.New(procs, clk, ids, agents, logger.With("adapter", "claude")),
+		agent.ProviderCodex:  codex.New(procs, clk, ids, agents, logger.With("adapter", "codex")),
 	}, nil
 }

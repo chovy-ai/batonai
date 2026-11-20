@@ -18,14 +18,14 @@ import (
 type Emit func(*agent.Event)
 
 // OpenSpec asks an adapter to start, resume or fork a native session. Spec.NativeRef is the
-// latest reference reported through session.ready; Fork is set only for a Fork that has not yet
+// latest reference reported through session.updated; Fork is set only for a Fork that has not yet
 // reported a reference.
 type OpenSpec struct {
 	agent.Spec
 	Session string
 	Fork    *ForkSource
 	// OnExit tells the manager that c's process ended and c must not be reused. The adapter
-	// calls it before emitting session.exited, and never after Close.
+	// calls it before emitting session.failed, and never after Close.
 	OnExit func(c Conn)
 }
 
@@ -51,12 +51,12 @@ type Stopper interface {
 }
 
 // Conn is one open native session. Methods may be called concurrently. A Conn emits
-// session.exited when its process ends unexpectedly and never emits after Close returns.
+// session.failed when its process ends unexpectedly and never emits after Close returns.
 type Conn interface {
 	Send(ctx context.Context, in agent.Input) error
 	Steer(ctx context.Context, in agent.Input) error
-	Respond(ctx context.Context, requestID string, r agent.Response) error
-	SetPermission(ctx context.Context, p agent.Permission) error
+	Respond(ctx context.Context, interactionID string, r agent.Response) error
+	SetPermissionMode(ctx context.Context, p agent.PermissionMode) error
 	// Interrupt answers open questions with empty answers, then sends the protocol interrupt.
 	Interrupt(ctx context.Context) error
 	// Terminate signals the process group serving this session when an interrupt is ignored.

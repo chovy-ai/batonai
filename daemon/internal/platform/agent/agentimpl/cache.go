@@ -23,7 +23,7 @@ const unavailableRetry = 30 * time.Second
 type runtimeCache struct {
 	clock clock.Clock
 	mu    sync.Mutex
-	kinds map[agent.Kind]*kindCache
+	kinds map[agent.Provider]*kindCache
 }
 
 type kindCache struct {
@@ -41,10 +41,10 @@ type fileStamp struct {
 }
 
 func newRuntimeCache(clk clock.Clock) *runtimeCache {
-	return &runtimeCache{clock: clk, kinds: make(map[agent.Kind]*kindCache)}
+	return &runtimeCache{clock: clk, kinds: make(map[agent.Provider]*kindCache)}
 }
 
-func (c *runtimeCache) entry(kind agent.Kind) *kindCache {
+func (c *runtimeCache) entry(kind agent.Provider) *kindCache {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	e, ok := c.kinds[kind]
@@ -55,7 +55,7 @@ func (c *runtimeCache) entry(kind agent.Kind) *kindCache {
 	return e
 }
 
-func (c *runtimeCache) probe(ctx context.Context, kind agent.Kind, a adapter.Adapter) (agent.Runtime, error) {
+func (c *runtimeCache) probe(ctx context.Context, kind agent.Provider, a adapter.Adapter) (agent.Runtime, error) {
 	e := c.entry(kind)
 	e.fetch.Lock()
 	defer e.fetch.Unlock()
@@ -79,7 +79,7 @@ func (c *runtimeCache) fresh(e *kindCache) bool {
 	return stampOf(e.runtime.Path) == e.stamp
 }
 
-func (c *runtimeCache) models(ctx context.Context, kind agent.Kind, a adapter.Adapter, rt agent.Runtime) ([]agent.Model, error) {
+func (c *runtimeCache) models(ctx context.Context, kind agent.Provider, a adapter.Adapter, rt agent.Runtime) ([]agent.Model, error) {
 	e := c.entry(kind)
 	e.fetch.Lock()
 	defer e.fetch.Unlock()
@@ -97,10 +97,10 @@ func (c *runtimeCache) models(ctx context.Context, kind agent.Kind, a adapter.Ad
 // validate rejects a model or effort that the cached model list does not offer. Nothing is
 // checked before the list was fetched, so opening a session never waits for a probe.
 func (c *runtimeCache) validate(spec *agent.Spec) error {
-	if spec.Model == "" && spec.Effort == "" {
+	if spec.Model == "" && spec.ReasoningEffort == "" {
 		return nil
 	}
-	e := c.entry(spec.Kind)
+	e := c.entry(spec.Provider)
 	e.fetch.Lock()
 	models := e.models
 	e.fetch.Unlock()
@@ -111,11 +111,11 @@ func (c *runtimeCache) validate(spec *agent.Spec) error {
 	if !ok {
 		return fmt.Errorf("%w: unknown model %q", agent.ErrInvalid, spec.Model)
 	}
-	if spec.Effort == "" || len(model.Efforts) == 0 {
+	if spec.ReasoningEffort == "" || len(model.ReasoningEfforts) == 0 {
 		return nil
 	}
-	if !slices.ContainsFunc(model.Efforts, func(e agent.Effort) bool { return e.ID == spec.Effort }) {
-		return fmt.Errorf("%w: model %q has no effort %q", agent.ErrInvalid, model.ID, spec.Effort)
+	if !slices.ContainsFunc(model.ReasoningEfforts, func(e agent.ReasoningEffort) bool { return e.ID == spec.ReasoningEffort }) {
+		return fmt.Errorf("%w: model %q has no effort %q", agent.ErrInvalid, model.ID, spec.ReasoningEffort)
 	}
 	return nil
 }

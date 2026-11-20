@@ -55,7 +55,7 @@ func (c *codexConn) onTurnStarted(params json.RawMessage) {
 	c.mu.Lock()
 	c.turn.id, c.turn.running = n.Turn.ID, true
 	c.mu.Unlock()
-	c.emit(&agent.Event{Type: agent.EventTurnStarted, TurnRef: n.Turn.ID})
+	c.emit(&agent.Event{Type: agent.EventTurnStarted, TurnRef: n.Turn.ID, TurnStatus: agent.TurnRunning})
 }
 
 func (c *codexConn) onTurnCompleted(params json.RawMessage) {
@@ -70,7 +70,8 @@ func (c *codexConn) onTurnCompleted(params json.RawMessage) {
 	usage := c.turn.usage
 	c.turn = codexTurn{seq: c.turn.seq + 1}
 	c.mu.Unlock()
-	ev := &agent.Event{Type: agent.EventTurnEnded, TurnRef: n.Turn.ID, Usage: usage}
+	clear(c.itemIDs)
+	ev := &agent.Event{Type: agent.EventTurnCompleted, TurnRef: n.Turn.ID, Usage: usage}
 	switch n.Turn.Status {
 	case "completed":
 		ev.TurnStatus = agent.TurnCompleted
@@ -151,7 +152,9 @@ func (c *codexConn) onDelta(params json.RawMessage) {
 	if err := json.Unmarshal(params, &n); err != nil || n.Delta == "" {
 		return
 	}
-	c.emit(&agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{Key: n.ItemID, Text: n.Delta}})
+	if id := c.itemID(n.ItemID); id != "" {
+		c.emit(&agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{ID: id, Text: n.Delta}})
+	}
 }
 
 // codexItem is the union of the thread item fields BatonAI maps.
@@ -191,21 +194,40 @@ func (c *codexConn) onItem(params json.RawMessage, typ agent.EventType) {
 	if item == nil {
 		return
 	}
-	c.emit(&agent.Event{Type: typ, Item: item})
+	item.ID = c.itemID(n.Item.ID)
+	if item.ID != "" {
+		c.emit(&agent.Event{Type: typ, Item: item})
+	}
 }
 
-// codexToItem maps a thread item, or returns nil for items BatonAI does not show. User
-// messages are skipped because Send and Steer already emit them.
+// itemID is used by notifications and server requests on the app-server reader.
+func (c *codexConn) itemID(ref string) string {
+	if ref == "" {
+		return ""
+	}
+	if id := c.itemIDs[ref]; id != "" {
+		return id
+	}
+	id, err := c.adapter.ids.New()
+	if err != nil {
+		c.logger.Error("generate codex item ID", "error", err)
+		return ""
+	}
+	c.itemIDs[ref] = id.String()
+	return id.String()
+}
+
+// codexToItem maps a thread item, ignoring provider user messages.
 func codexToItem(it *codexItem, completed bool) *agent.Item {
-	item := &agent.Item{Key: it.ID, Status: codexItemStatus(it.Status, completed)}
+	item := &agent.Item{Status: codexItemStatus(it.Status, completed)}
 	switch it.Type {
 	case "agentMessage":
-		item.Kind, item.Text = agent.ItemAgentText, it.Text
+		item.Kind, item.Text = agent.ItemAssistantText, it.Text
 	case "reasoning":
 		item.Kind, item.Text = agent.ItemReasoning, strings.Join(it.Summary, "\n\n")
 	case "commandExecution":
 		item.Kind = agent.ItemCommand
-		item.Command = &agent.Command{Command: it.Command, WorkDir: it.Cwd, ExitCode: it.Exit}
+		item.Command = &agent.Command{Command: it.Command, Cwd: it.Cwd, ExitCode: it.Exit}
 		if it.Output != nil {
 			item.Command.Output = *it.Output
 		}
@@ -215,10 +237,10 @@ func codexToItem(it *codexItem, completed bool) *agent.Item {
 		for _, ch := range it.Changes {
 			files = append(files, agent.FileEdit{Path: ch.Path, Kind: codexChangeKind(ch.Kind), Diff: ch.Diff})
 		}
-		item.FileChange = &agent.FileChange{Files: files}
+		item.FileChange = &agent.FileChange{Changes: files}
 	case "mcpToolCall", "dynamicToolCall":
 		item.Kind = agent.ItemToolCall
-		item.Tool = &agent.ToolCall{Server: it.Server, Name: it.Tool, Input: it.Args, Output: codexJSON(it.Result)}
+		item.Tool = &agent.ToolCall{Server: it.Server, Tool: it.Tool, Input: it.Args, Output: codexJSON(it.Result)}
 		if e := codexJSON(it.Error); e != nil {
 			item.Tool.Error = string(e)
 		}
@@ -294,20 +316,20 @@ func (c *codexConn) onCommandApproval(id json.RawMessage, params json.RawMessage
 		c.server.replyError(id, "parse command approval: "+err.Error())
 		return
 	}
-	key, ok := c.requestID(id)
+	key, ok := c.interactionID(id)
 	if !ok {
 		return
 	}
-	req := &agent.Request{
-		ID: key, Kind: agent.RequestApproval, ItemKey: p.ItemID,
+	req := &agent.Interaction{
+		ID: key, Kind: agent.InteractionApproval, Status: agent.InteractionPending, ItemID: c.itemID(p.ItemID),
 		Approval: &agent.Approval{
-			Tool: "command", Command: p.Command, WorkDir: p.Cwd, Paths: p.Actions, Reason: p.Reason, Input: params,
+			Tool: "command", Command: p.Command, Cwd: p.Cwd, Paths: p.Actions, Reason: p.Reason, Input: params,
 		},
 	}
 	c.mu.Lock()
 	c.requests[req.ID] = &codexRequest{id: id, approval: "command"}
 	c.mu.Unlock()
-	c.emit(&agent.Event{Type: agent.EventRequestCreated, Request: req})
+	c.emit(&agent.Event{Type: agent.EventInteractionRequested, Interaction: req})
 }
 
 func (c *codexConn) onFileApproval(id json.RawMessage, params json.RawMessage) {
@@ -320,18 +342,18 @@ func (c *codexConn) onFileApproval(id json.RawMessage, params json.RawMessage) {
 		c.server.replyError(id, "parse file approval: "+err.Error())
 		return
 	}
-	key, ok := c.requestID(id)
+	key, ok := c.interactionID(id)
 	if !ok {
 		return
 	}
-	req := &agent.Request{
-		ID: key, Kind: agent.RequestApproval, ItemKey: p.ItemID,
+	req := &agent.Interaction{
+		ID: key, Kind: agent.InteractionApproval, Status: agent.InteractionPending, ItemID: c.itemID(p.ItemID),
 		Approval: &agent.Approval{Tool: "file_change", Paths: p.Root, Reason: p.Reason, Input: params},
 	}
 	c.mu.Lock()
 	c.requests[req.ID] = &codexRequest{id: id, approval: "file_change"}
 	c.mu.Unlock()
-	c.emit(&agent.Event{Type: agent.EventRequestCreated, Request: req})
+	c.emit(&agent.Event{Type: agent.EventInteractionRequested, Interaction: req})
 }
 
 func (c *codexConn) onPermissionsApproval(id json.RawMessage, params json.RawMessage) {
@@ -343,18 +365,18 @@ func (c *codexConn) onPermissionsApproval(id json.RawMessage, params json.RawMes
 		c.server.replyError(id, "parse permissions approval: "+err.Error())
 		return
 	}
-	key, ok := c.requestID(id)
+	key, ok := c.interactionID(id)
 	if !ok {
 		return
 	}
-	req := &agent.Request{
-		ID: key, Kind: agent.RequestApproval, ItemKey: p.ItemID,
+	req := &agent.Interaction{
+		ID: key, Kind: agent.InteractionApproval, Status: agent.InteractionPending, ItemID: c.itemID(p.ItemID),
 		Approval: &agent.Approval{Tool: "permissions", Reason: p.Reason, Input: params},
 	}
 	c.mu.Lock()
 	c.requests[req.ID] = &codexRequest{id: id, approval: "permissions"}
 	c.mu.Unlock()
-	c.emit(&agent.Event{Type: agent.EventRequestCreated, Request: req})
+	c.emit(&agent.Event{Type: agent.EventInteractionRequested, Interaction: req})
 }
 
 func (c *codexConn) onQuestion(id json.RawMessage, params json.RawMessage) {
@@ -373,7 +395,7 @@ func (c *codexConn) onQuestion(id json.RawMessage, params json.RawMessage) {
 		} `json:"questions"`
 	}
 	if err := json.Unmarshal(params, &p); err != nil {
-		c.server.replyError(id, "parse user_input: "+err.Error())
+		c.server.replyError(id, "parse question: "+err.Error())
 		return
 	}
 	questions := make([]agent.Question, 0, len(p.Questions))
@@ -388,24 +410,24 @@ func (c *codexConn) onQuestion(id json.RawMessage, params json.RawMessage) {
 		})
 		texts[q.ID] = q.Text
 	}
-	key, ok := c.requestID(id)
+	key, ok := c.interactionID(id)
 	if !ok {
 		return
 	}
-	req := &agent.Request{ID: key, Kind: agent.RequestQuestion, ItemKey: p.ItemID, Questions: questions}
+	req := &agent.Interaction{ID: key, Kind: agent.InteractionQuestion, Status: agent.InteractionPending, ItemID: c.itemID(p.ItemID), Questions: questions}
 	c.mu.Lock()
 	c.requests[req.ID] = &codexRequest{id: id, texts: texts}
 	c.mu.Unlock()
-	c.emit(&agent.Event{Type: agent.EventRequestCreated, Request: req})
+	c.emit(&agent.Event{Type: agent.EventInteractionRequested, Interaction: req})
 }
 
-// requestID generates the daemon-side ID for a server request. On failure it answers the
+// interactionID generates the daemon-side ID for a server request. On failure it answers the
 // request with an error so Codex does not wait forever, and logs why.
-func (c *codexConn) requestID(rpcID json.RawMessage) (string, bool) {
+func (c *codexConn) interactionID(rpcID json.RawMessage) (string, bool) {
 	key, err := c.adapter.ids.New()
 	if err != nil {
-		c.logger.Error("generate request id", "session", c.session, "error", err)
-		c.server.replyError(rpcID, "batonai: generate request id: "+err.Error())
+		c.logger.Error("generate interaction ID", "session", c.session, "error", err)
+		c.server.replyError(rpcID, "batonai: generate interaction ID: "+err.Error())
 		return "", false
 	}
 	return key.String(), true
@@ -421,15 +443,21 @@ func (c *codexConn) onRequestResolved(params json.RawMessage) {
 	c.mu.Lock()
 	var key string
 	for k, req := range c.requests {
-		if bytes.Equal(bytes.TrimSpace(req.id), bytes.TrimSpace(n.RequestID)) {
-			key = k
-			break
+		if !bytes.Equal(bytes.TrimSpace(req.id), bytes.TrimSpace(n.RequestID)) {
+			continue
 		}
+		if req.responding {
+			req.providerResolved = true
+			c.mu.Unlock()
+			return
+		}
+		key = k
+		break
 	}
 	delete(c.requests, key)
 	c.mu.Unlock()
 	if key != "" {
-		c.emit(&agent.Event{Type: agent.EventRequestWithdrawn, Request: &agent.Request{ID: key}})
+		c.emit(&agent.Event{Type: agent.EventInteractionResolved, Interaction: &agent.Interaction{ID: key, Status: agent.InteractionCancelled}})
 	}
 }
 
@@ -447,7 +475,7 @@ func (c *codexConn) serverExited(err error) {
 	c.mu.Unlock()
 	c.logger.Warn("codex app-server exited", "thread", c.thread, "error", err)
 	if turn.running {
-		c.emit(&agent.Event{Type: agent.EventTurnEnded, TurnRef: turn.id, TurnStatus: agent.TurnInterrupted, Usage: turn.usage})
+		c.emit(&agent.Event{Type: agent.EventTurnCompleted, TurnRef: turn.id, TurnStatus: agent.TurnInterrupted, Usage: turn.usage})
 	}
 	if c.onExit != nil {
 		c.onExit(c)
