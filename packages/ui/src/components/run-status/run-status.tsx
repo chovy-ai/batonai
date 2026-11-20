@@ -1,24 +1,24 @@
 import { memo } from 'react';
 import { cn } from '../../lib/cn';
-import { type RunState, runStatusConfig } from './run-status-config';
+import { type RunStatusValue, runStatusConfig } from './run-status-config';
 import { RunStatusIcon } from './run-status-icon';
 
-export type { RunState };
+export type { RunStatusValue };
 
 interface RunStatusProps {
-  state: RunState;
+  status: RunStatusValue;
 }
 
 /** Shared status label, color, and icon for agent runs across lists, details, and logs. */
-export const RunStatus = memo(function RunStatus({ state }: RunStatusProps) {
-  const { label, color } = runStatusConfig[state];
+export const RunStatus = memo(function RunStatus({ status }: RunStatusProps) {
+  const { label, color } = runStatusConfig[status];
   return (
     <span
       data-slot="run-status"
-      data-state={state}
+      data-status={status}
       className={cn('inline-flex items-center gap-1.5 text-label whitespace-nowrap', color)}
     >
-      <RunStatusIcon state={state} decorative />
+      <RunStatusIcon status={status} decorative />
       {label}
     </span>
   );

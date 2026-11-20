@@ -25,7 +25,7 @@ it('reports a named job failure and retries with a new container', async () => {
     }
   }
   const bridge: DesktopBridgeApi = {
-    getDaemonConfig: async () => {
+    getDaemonEndpoint: async () => {
       throw new Error('No transport in this test');
     },
     onNativeNavigation: () => () => {},

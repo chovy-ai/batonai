@@ -5,7 +5,7 @@ import type { Event } from '@batonai/bedrock/event';
 export type DaemonStreamStatus = 'connecting' | 'connected' | 'disconnected';
 export interface DaemonEvent {
   readonly topic: string;
-  readonly sequence: bigint;
+  readonly seq: bigint;
 }
 
 /** Owns one renderer WebSocket, replay position, and reconnection timer. */

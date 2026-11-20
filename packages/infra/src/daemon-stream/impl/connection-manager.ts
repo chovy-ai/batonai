@@ -107,7 +107,7 @@ export class ConnectionManager extends Disposable {
     }
     if (kind.case === 'event' && seq > this.after) {
       const { topic } = kind.value;
-      this.subscriptions.deliver({ topic, sequence: seq });
+      this.subscriptions.deliver({ topic, seq });
       this.after = seq;
       this.send({ case: 'ack', value: { seq } });
     }
@@ -122,7 +122,7 @@ export class ConnectionManager extends Disposable {
     socket.send(
       this.binary
         ? Uint8Array.from(toBinary(ClientFrameSchema, frame))
-        : toJsonString(ClientFrameSchema, frame),
+        : toJsonString(ClientFrameSchema, frame, { useProtoFieldName: true }),
     );
   }
 

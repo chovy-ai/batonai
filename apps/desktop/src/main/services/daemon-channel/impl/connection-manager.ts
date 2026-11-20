@@ -58,7 +58,7 @@ export class ConnectionManager extends Disposable {
 
   private connect(): void {
     try {
-      const { wsUrl, token } = this.daemon.getConfig();
+      const { wsUrl, token } = this.daemon.getDaemonEndpoint();
       const socket = new WebSocket(
         wsUrl,
         this.environment.development ? 'batonai.v1.json' : 'batonai.v1.proto',
@@ -145,7 +145,7 @@ export class ConnectionManager extends Disposable {
     const frame = create(ClientFrameSchema, { kind });
     socket.send(
       this.environment.development
-        ? toJsonString(ClientFrameSchema, frame)
+        ? toJsonString(ClientFrameSchema, frame, { useProtoFieldName: true })
         : toBinary(ClientFrameSchema, frame),
     );
   }

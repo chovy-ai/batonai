@@ -134,7 +134,7 @@ export function TaskListTable({
                   </TableCell>
                 )}
                 <TableCell>
-                  <RunStatus state={done ? 'completed' : 'queued'} />
+                  <RunStatus status={done ? 'completed' : 'queued'} />
                 </TableCell>
                 <TableCell>
                   <TableRowActions>

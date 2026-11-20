@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import { daemonEndpointChannel } from '../ipc-channels';
 import type { DesktopBridgeApi } from '../renderer/desktop-bridge/desktop-bridge.interface';
 
 let navigationListener: ((destination: string) => void) | undefined;
@@ -15,7 +16,7 @@ ipcRenderer.on('native:navigate', (_event, destination: unknown) => {
 });
 
 const bridge: DesktopBridgeApi = {
-  getDaemonConfig: () => ipcRenderer.invoke('daemon:get-config'),
+  getDaemonEndpoint: () => ipcRenderer.invoke(daemonEndpointChannel),
   onNativeNavigation: (listener) => {
     navigationListener = listener;
     if (pendingDestination) {

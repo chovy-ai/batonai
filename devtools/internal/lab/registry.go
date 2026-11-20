@@ -256,7 +256,7 @@ func (s *Service) recordNative(parent context.Context, done <-chan struct{}, hom
 	}()
 	if err := client.Watch(ctx, true, nil, func(frame *daemon.ServerFrame) error {
 		if request := frame.GetNativeRequest(); request != nil {
-			data, err := protojson.Marshal(request)
+			data, err := (protojson.MarshalOptions{UseProtoNames: true}).Marshal(request)
 			if err != nil {
 				return fmt.Errorf("encode native request evidence: %w", err)
 			}

@@ -1,6 +1,6 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
+import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import type { DaemonCertificate } from '../../certificate/certificate.interface';
 
 // Daemon parent-process limits from architecture §9.3.8 and shared/handshake.
@@ -9,7 +9,7 @@ export const EXIT_BUDGET_MS = 10_000;
 
 interface FatalDaemon {
   reason: string;
-  errmsg: string;
+  msg: string;
 }
 
 export function parseFatal(line: string): FatalDaemon | undefined {
@@ -26,13 +26,13 @@ export function parseFatal(line: string): FatalDaemon | undefined {
     !('reason' in message) ||
     typeof message.reason !== 'string' ||
     !message.reason ||
-    !('errmsg' in message) ||
-    typeof message.errmsg !== 'string' ||
-    !message.errmsg
+    !('msg' in message) ||
+    typeof message.msg !== 'string' ||
+    !message.msg
   ) {
     throw new Error('Invalid daemon fatal handshake');
   }
-  return { reason: message.reason, errmsg: message.errmsg };
+  return { reason: message.reason, msg: message.msg };
 }
 
 // User-facing guidance for each fatal reason in architecture §9.3.16.
@@ -80,18 +80,18 @@ export class DaemonExitError extends Error {
     logDirectory?: string,
   ) {
     const summary = fatal
-      ? `${FATAL_HINTS.get(fatal.reason) ?? 'The daemon failed.'}\n\nDaemon failed (${fatal.reason}): ${fatal.errmsg}`
+      ? `${FATAL_HINTS.get(fatal.reason) ?? 'The daemon failed.'}\n\nDaemon failed (${fatal.reason}): ${fatal.msg}`
       : `Daemon exited (code=${exitCode}, signal=${signal})${stderr ? `\n${stderr}` : ''}`;
     super(logDirectory ? `${summary}\n\nLogs: ${logDirectory}` : summary);
   }
 }
 
 export interface ReadyDaemon {
-  config: DaemonConfig;
+  endpoint: DaemonEndpoint;
   certificate: DaemonCertificate;
 }
 
-export function connection(baseUrl: string, token: string): DaemonConfig {
+export function daemonEndpoint(baseUrl: string, token: string): DaemonEndpoint {
   return { baseUrl, token, wsUrl: `wss://${new URL(baseUrl).host}/stream` };
 }
 
@@ -102,13 +102,13 @@ function attachedURL(value: string): string {
     url.protocol !== 'https:' ||
     url.hostname !== '127.0.0.1'
   ) {
-    throw new Error('Daemon connection must use an HTTPS loopback address with a port');
+    throw new Error('Daemon endpoint must use an HTTPS loopback address with a port');
   }
   return url.origin;
 }
 
-export function parseAttachment(text: string): {
-  config: DaemonConfig;
+export function parseEndpoint(text: string): {
+  endpoint: DaemonEndpoint;
   certPath: string;
   certSha256: string;
 } {
@@ -117,26 +117,26 @@ export function parseAttachment(text: string): {
     !value ||
     typeof value !== 'object' ||
     !('schema' in value) ||
-    value.schema !== 1 ||
-    !('baseUrl' in value) ||
-    typeof value.baseUrl !== 'string' ||
+    value.schema !== 2 ||
+    !('base_url' in value) ||
+    typeof value.base_url !== 'string' ||
     !('token' in value) ||
     typeof value.token !== 'string' ||
     !value.token ||
-    !('certPath' in value) ||
-    typeof value.certPath !== 'string' ||
-    !value.certPath ||
-    !('certSha256' in value) ||
-    typeof value.certSha256 !== 'string' ||
-    !value.certSha256
+    !('cert_path' in value) ||
+    typeof value.cert_path !== 'string' ||
+    !value.cert_path ||
+    !('cert_sha256' in value) ||
+    typeof value.cert_sha256 !== 'string' ||
+    !value.cert_sha256
   ) {
-    throw new Error('Invalid daemon connection metadata');
+    throw new Error('Invalid daemon endpoint metadata');
   }
-  const config = connection(attachedURL(value.baseUrl), value.token);
-  if (!('wsUrl' in value) || value.wsUrl !== config.wsUrl) {
+  const endpoint = daemonEndpoint(attachedURL(value.base_url), value.token);
+  if (!('ws_url' in value) || value.ws_url !== endpoint.wsUrl) {
     throw new Error('Invalid daemon stream endpoint');
   }
-  return { config, certPath: value.certPath, certSha256: value.certSha256 };
+  return { endpoint, certPath: value.cert_path, certSha256: value.cert_sha256 };
 }
 
 export function parseReady(
@@ -161,17 +161,17 @@ export function parseReady(
     !('version' in message) ||
     typeof message.version !== 'string' ||
     !message.version ||
-    !('certSha256' in message) ||
-    typeof message.certSha256 !== 'string' ||
-    !('certPem' in message) ||
-    typeof message.certPem !== 'string' ||
-    fingerprint(message.certPem) !== message.certSha256
+    !('cert_sha256' in message) ||
+    typeof message.cert_sha256 !== 'string' ||
+    !('cert_pem' in message) ||
+    typeof message.cert_pem !== 'string' ||
+    fingerprint(message.cert_pem) !== message.cert_sha256
   ) {
     throw new Error('Invalid daemon ready handshake');
   }
   return {
     version: message.version,
-    config: connection(`https://127.0.0.1:${message.port}`, token),
-    certificate: { certPem: message.certPem, certSha256: message.certSha256 },
+    endpoint: daemonEndpoint(`https://127.0.0.1:${message.port}`, token),
+    certificate: { certPem: message.cert_pem, certSha256: message.cert_sha256 },
   };
 }

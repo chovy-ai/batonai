@@ -1,13 +1,14 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 /** Ephemeral daemon credentials, scoped to one running desktop application. */
-export interface DaemonConfig {
+export interface DaemonEndpoint {
   readonly baseUrl: string;
   readonly wsUrl: string;
   readonly token: string;
 }
+
 /** Function-only API exposed from the isolated preload context. */
 export interface DesktopBridgeApi {
-  getDaemonConfig(): Promise<DaemonConfig>;
+  getDaemonEndpoint(): Promise<DaemonEndpoint>;
   /** Receives a destination from a clicked native notification. Returns an unsubscribe function. */
   onNativeNavigation(listener: (destination: string) => void): () => void;
 }

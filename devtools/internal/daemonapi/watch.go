@@ -134,7 +134,7 @@ func resume(conn *websocket.Conn, after uint64) error {
 }
 
 func sendFrame(conn *websocket.Conn, frame *daemon.ClientFrame) error {
-	data, err := protojson.Marshal(frame)
+	data, err := (protojson.MarshalOptions{UseProtoNames: true}).Marshal(frame)
 	if err != nil {
 		return fmt.Errorf("encode client stream frame: %w", err)
 	}

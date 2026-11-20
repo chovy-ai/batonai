@@ -30,3 +30,10 @@ function check(label, values) {
 }
 
 check('the architecture table', documented);
+
+const handshake = read('../apps/desktop/src/main/services/daemon-process/impl/handshake.ts');
+const hintsStart = handshake.indexOf('const FATAL_HINTS');
+const hintsEnd = handshake.indexOf(']);', hintsStart);
+const hints = handshake.slice(hintsStart, hintsEnd);
+const hinted = [...hints.matchAll(/\[\s*'([a-z_]+)'\s*,/g)].map(([, value]) => value);
+check('the desktop fatal hints', hinted);

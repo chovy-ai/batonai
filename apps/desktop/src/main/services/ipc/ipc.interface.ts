@@ -1,5 +1,5 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
-/** Owns the daemon:get-config handler; only a trusted top-level frame can read credentials. */
+/** Owns the daemon:get-endpoint handler; only a trusted top-level frame can read credentials. */
 export interface IIpcService extends BrandedService {
   /** Installs the handler once; call only after daemon readiness. */
   register(): void;

@@ -262,7 +262,7 @@ func writeFrame(conn *websocket.Conn, format int, frame *daemonv1.ServerFrame) e
 	var data []byte
 	var err error
 	if format == websocket.TextMessage {
-		data, err = protojson.Marshal(frame)
+		data, err = (protojson.MarshalOptions{UseProtoNames: true}).Marshal(frame)
 	} else {
 		data, err = proto.Marshal(frame)
 	}

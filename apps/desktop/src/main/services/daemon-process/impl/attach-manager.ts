@@ -1,12 +1,12 @@
 import { readFile, stat } from 'node:fs/promises';
 import { request } from 'node:https';
 import { Disposable } from '@batonai/bedrock/dispose';
-import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
+import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import {
   type DaemonCertificate,
   ICertificateService,
 } from '../../certificate/certificate.interface';
-import { parseAttachment, type ReadyDaemon } from './handshake';
+import { parseEndpoint, type ReadyDaemon } from './handshake';
 
 export class AttachManager extends Disposable {
   static readonly deps = [ICertificateService] as const;
@@ -22,9 +22,9 @@ export class AttachManager extends Disposable {
       (info.mode & 0o077) !== 0 ||
       (process.getuid && info.uid !== process.getuid())
     ) {
-      throw new Error('Daemon connection metadata must be an owner-only file');
+      throw new Error('Daemon endpoint metadata must be an owner-only file');
     }
-    const { config, certPath, certSha256 } = parseAttachment(
+    const { endpoint, certPath, certSha256 } = parseEndpoint(
       await readFile(file, { encoding: 'utf8', signal }),
     );
     const certPem = await readFile(certPath, { encoding: 'utf8', signal });
@@ -32,25 +32,25 @@ export class AttachManager extends Disposable {
     if (certificate.certSha256 !== certSha256) {
       throw new Error('Attached daemon certificate fingerprint mismatch');
     }
-    const version = await this.getAttachedVersion(config, certificate, signal);
+    const version = await this.getAttachedVersion(endpoint, certificate, signal);
     signal.throwIfAborted();
-    return { config, certificate, version };
+    return { endpoint, certificate, version };
   }
 
   private getAttachedVersion(
-    config: DaemonConfig,
+    endpoint: DaemonEndpoint,
     certificate: DaemonCertificate,
     signal: AbortSignal,
   ): Promise<string> {
     return new Promise((resolve, reject) => {
       const req = request(
-        `${config.baseUrl}/batonai.daemon.v1.DaemonService/GetInfo`,
+        `${endpoint.baseUrl}/batonai.daemon.v1.DaemonService/GetInfo`,
         {
           ...this.certificates.tlsOptions(certificate),
           method: 'POST',
           signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]),
           headers: {
-            Authorization: `Bearer ${config.token}`,
+            Authorization: `Bearer ${endpoint.token}`,
             'Content-Type': 'application/json',
             'Connect-Protocol-Version': '1',
           },

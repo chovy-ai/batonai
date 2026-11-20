@@ -11,6 +11,6 @@ export class DaemonEndpointService extends Disposable implements IDaemonEndpoint
   }
 
   resolve() {
-    return this.bridge.getDaemonConfig();
+    return this.bridge.getDaemonEndpoint();
   }
 }
