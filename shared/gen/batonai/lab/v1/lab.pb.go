@@ -334,18 +334,18 @@ func (x *GetInstanceResponse) GetInstance() *Instance {
 }
 
 type Instance struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
-	Id           string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	State        string                 `protobuf:"bytes,2,opt,name=state,proto3" json:"state,omitempty"`
-	Home         string                 `protobuf:"bytes,3,opt,name=home,proto3" json:"home,omitempty"`
-	DaemonPath   string                 `protobuf:"bytes,4,opt,name=daemon_path,json=daemonPath,proto3" json:"daemon_path,omitempty"`
-	ExitCode     int32                  `protobuf:"varint,5,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
-	FatalReason  string                 `protobuf:"bytes,6,opt,name=fatal_reason,json=fatalReason,proto3" json:"fatal_reason,omitempty"`
-	FatalMessage string                 `protobuf:"bytes,7,opt,name=fatal_message,json=fatalMessage,proto3" json:"fatal_message,omitempty"`
-	// This JSON document uses the same schema as the local connection.json.
-	ConnectionJson []byte `protobuf:"bytes,8,opt,name=connection_json,json=connectionJson,proto3" json:"connection_json,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Status      string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	Home        string                 `protobuf:"bytes,3,opt,name=home,proto3" json:"home,omitempty"`
+	DaemonPath  string                 `protobuf:"bytes,4,opt,name=daemon_path,json=daemonPath,proto3" json:"daemon_path,omitempty"`
+	ExitCode    int32                  `protobuf:"varint,5,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
+	FatalReason string                 `protobuf:"bytes,6,opt,name=fatal_reason,json=fatalReason,proto3" json:"fatal_reason,omitempty"`
+	FatalMsg    string                 `protobuf:"bytes,7,opt,name=fatal_msg,json=fatalMsg,proto3" json:"fatal_msg,omitempty"`
+	// This JSON document uses the same schema as the local endpoint.json.
+	EndpointJson  []byte `protobuf:"bytes,8,opt,name=endpoint_json,json=endpointJson,proto3" json:"endpoint_json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Instance) Reset() {
@@ -385,9 +385,9 @@ func (x *Instance) GetId() string {
 	return ""
 }
 
-func (x *Instance) GetState() string {
+func (x *Instance) GetStatus() string {
 	if x != nil {
-		return x.State
+		return x.Status
 	}
 	return ""
 }
@@ -420,16 +420,16 @@ func (x *Instance) GetFatalReason() string {
 	return ""
 }
 
-func (x *Instance) GetFatalMessage() string {
+func (x *Instance) GetFatalMsg() string {
 	if x != nil {
-		return x.FatalMessage
+		return x.FatalMsg
 	}
 	return ""
 }
 
-func (x *Instance) GetConnectionJson() []byte {
+func (x *Instance) GetEndpointJson() []byte {
 	if x != nil {
-		return x.ConnectionJson
+		return x.EndpointJson
 	}
 	return nil
 }
@@ -1369,17 +1369,17 @@ const file_batonai_lab_v1_lab_proto_rawDesc = "" +
 	"\x12GetInstanceRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"K\n" +
 	"\x13GetInstanceResponse\x124\n" +
-	"\binstance\x18\x01 \x01(\v2\x18.batonai.lab.v1.InstanceR\binstance\"\xf3\x01\n" +
+	"\binstance\x18\x01 \x01(\v2\x18.batonai.lab.v1.InstanceR\binstance\"\xe9\x01\n" +
 	"\bInstance\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05state\x18\x02 \x01(\tR\x05state\x12\x12\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x12\n" +
 	"\x04home\x18\x03 \x01(\tR\x04home\x12\x1f\n" +
 	"\vdaemon_path\x18\x04 \x01(\tR\n" +
 	"daemonPath\x12\x1b\n" +
 	"\texit_code\x18\x05 \x01(\x05R\bexitCode\x12!\n" +
-	"\ffatal_reason\x18\x06 \x01(\tR\vfatalReason\x12#\n" +
-	"\rfatal_message\x18\a \x01(\tR\ffatalMessage\x12'\n" +
-	"\x0fconnection_json\x18\b \x01(\fR\x0econnectionJson\"\x16\n" +
+	"\ffatal_reason\x18\x06 \x01(\tR\vfatalReason\x12\x1b\n" +
+	"\tfatal_msg\x18\a \x01(\tR\bfatalMsg\x12#\n" +
+	"\rendpoint_json\x18\b \x01(\fR\fendpointJson\"\x16\n" +
 	"\x14ListInstancesRequest\"O\n" +
 	"\x15ListInstancesResponse\x126\n" +
 	"\tinstances\x18\x01 \x03(\v2\x18.batonai.lab.v1.InstanceR\tinstances\"#\n" +

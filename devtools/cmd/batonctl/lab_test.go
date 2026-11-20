@@ -20,6 +20,7 @@ import (
 
 	"github.com/chovy-ai/batonai/devtools/internal/daemonapi"
 	"github.com/chovy-ai/batonai/devtools/internal/lab"
+	labv1 "github.com/chovy-ai/batonai/shared/gen/batonai/lab/v1"
 	"github.com/chovy-ai/batonai/shared/handshake"
 )
 
@@ -167,11 +168,11 @@ func mustBatonctl(t *testing.T, root, daemonDir string, args ...string) map[stri
 	return value
 }
 
-func connection(t *testing.T, instance map[string]any) map[string]any {
+func endpointFields(t *testing.T, instance map[string]any) map[string]any {
 	t.Helper()
-	value, ok := instance["connection"].(map[string]any)
+	value, ok := instance["endpoint"].(map[string]any)
 	if !ok {
-		t.Fatalf("instance has no connection: %v", instance)
+		t.Fatalf("instance has no endpoint: %v", instance)
 	}
 	return value
 }
@@ -202,7 +203,9 @@ func testParallelInstances(t *testing.T, bin tools) {
 	first := mustBatonctl(t, root, bin.dev, "up")
 	second := mustBatonctl(t, root, bin.dev, "up", "--home", userHome)
 	firstID, secondID := field(t, first, "id"), field(t, second, "id")
-	if first["home"] == second["home"] || connection(t, first)["port"] == connection(t, second)["port"] {
+	checkEndpointFile(t, first)
+	checkEndpointFile(t, second)
+	if first["home"] == second["home"] || endpointFields(t, first)["port"] == endpointFields(t, second)["port"] {
 		t.Fatalf("instances share a home or port: %v %v", first, second)
 	}
 	for _, value := range []map[string]any{first, second} {
@@ -224,12 +227,12 @@ func testParallelInstances(t *testing.T, bin tools) {
 		data, err := base64.StdEncoding.DecodeString(field(t, recorded, "data"))
 		if err != nil || !bytes.Contains(data, []byte(`"method":"GetInfo"`)) || !bytes.Contains(data, []byte(field(t, call, "trace_id"))) ||
 			!bytes.Contains(data, []byte(`"error":{"code":100005,"msg":`)) ||
-			bytes.Contains(data, []byte(field(t, connection(t, value), "token"))) {
+			bytes.Contains(data, []byte(field(t, endpointFields(t, value), "token"))) {
 			t.Fatalf("call evidence must record the call without credentials: %s %v", data, err)
 		}
 	}
 	stopped := mustBatonctl(t, root, bin.dev, "down", firstID)
-	if stopped["state"] != "stopped" || exists(t, field(t, first, "home")) {
+	if stopped["status"] != "exited" || exists(t, field(t, first, "home")) {
 		t.Fatalf("a clean down must reclaim the lab-owned home: %v", stopped)
 	}
 	if _, err := batonctl(t, root, bin.dev, "call", secondID, "GetInfo"); err != nil {
@@ -238,6 +241,39 @@ func testParallelInstances(t *testing.T, bin tools) {
 	mustBatonctl(t, root, bin.dev, "down", secondID)
 	if !exists(t, userHome) {
 		t.Fatal("a caller-supplied home must never be deleted")
+	}
+}
+
+func checkEndpointFile(t *testing.T, instance map[string]any) {
+	t.Helper()
+	root, err := os.OpenRoot(field(t, instance, "home"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, readErr := root.ReadFile(filepath.Join("run", daemonapi.EndpointFilename))
+	if err := errors.Join(readErr, root.Close()); err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := daemonapi.ParseEndpoint(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fields := endpointFields(t, instance)
+	if parsed.InstanceID != instance["id"] || parsed.BaseURL != fields["base_url"] ||
+		parsed.LeaseExpiresAt == nil || fields["lease_expires_at"] != instance["lease_expires_at"] {
+		t.Fatalf("endpoint identity, base URL, or lease does not match instance %s", parsed.InstanceID)
+	}
+	for key := range fields {
+		if key != strings.ToLower(key) {
+			t.Fatalf("unexpected endpoint key %s", key)
+		}
+	}
+}
+
+func TestStatusRejectsOldEndpointSchema(t *testing.T) {
+	t.Parallel()
+	if _, err := describeInstance(&labv1.Instance{EndpointJson: []byte(`{"schema":1}`)}); err == nil {
+		t.Fatal("status accepted a legacy endpoint")
 	}
 }
 
@@ -252,7 +288,7 @@ func mapField(t *testing.T, object map[string]any, key string) map[string]any {
 
 func daemonPID(t *testing.T, instance map[string]any) int {
 	t.Helper()
-	pid, ok := connection(t, instance)["daemonPid"].(float64)
+	pid, ok := endpointFields(t, instance)["daemon_pid"].(float64)
 	if !ok {
 		t.Fatalf("instance has no daemon PID: %v", instance)
 	}
@@ -295,12 +331,12 @@ func testLabCrash(t *testing.T, bin tools) {
 	spawnLab(t, bin.lab, root)
 	for _, value := range instances {
 		status := mustBatonctl(t, root, bin.dev, "status", field(t, value, "id"))
-		if status["state"] != "failed" || status["fatalReason"] != "lab_interrupted" || !exists(t, field(t, value, "home")) {
+		if status["status"] != "failed" || status["fatal_reason"] != "lab_interrupted" || !exists(t, field(t, value, "home")) {
 			t.Fatalf("interrupted instance must be marked abnormal and retained: %v", status)
 		}
 	}
 	restarted := mustBatonctl(t, root, bin.dev, "up", "--id", lab.PersistentID, "--home", devHome)
-	if restarted["state"] != "running" {
+	if restarted["status"] != "running" {
 		t.Fatalf("an interrupted dev instance must be startable again: %v", restarted)
 	}
 	_, err := batonctl(t, root, bin.dev, "up", "--id", lab.PersistentID, "--home", devHome)
@@ -327,10 +363,10 @@ func testLeaseExpiry(t *testing.T, bin tools) {
 	var status map[string]any
 	poll(t, handshake.ExitBudget+5*time.Second, func() (bool, error) {
 		status = mustBatonctl(t, root, bin.dev, "status", id)
-		return status["state"] == "expired", nil
+		return status["status"] == "expired", nil
 	})
 	home := field(t, value, "home")
-	if !exists(t, home) || exists(t, filepath.Join(home, "run", "connection.json")) {
+	if !exists(t, home) || exists(t, filepath.Join(home, "run", "endpoint.json")) {
 		t.Fatalf("an expired instance keeps its evidence without credentials: %v", status)
 	}
 }

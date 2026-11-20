@@ -26,35 +26,53 @@ import (
 // ToolOrigin follows the renderer's ticket-authenticated stream route.
 const ToolOrigin = "tool://batonlab"
 
-// Connection is the versioned local connection.json format.
-type Connection struct {
+// EndpointSchema versions the daemon endpoint written by lab.
+const EndpointSchema = 2
+
+// EndpointFilename is written by lab under the instance run directory.
+const EndpointFilename = "endpoint.json"
+
+// Endpoint is the versioned local endpoint.json format.
+type Endpoint struct {
 	Schema         int        `json:"schema"`
-	Instance       string     `json:"instance"`
+	InstanceID     string     `json:"instance_id"`
 	Home           string     `json:"home"`
-	BaseURL        string     `json:"baseUrl"`
-	WSURL          string     `json:"wsUrl"`
+	BaseURL        string     `json:"base_url"`
+	WSURL          string     `json:"ws_url"`
 	Port           int        `json:"port"`
 	Token          string     `json:"token"`
-	ToolOrigin     string     `json:"toolOrigin"`
-	CertPath       string     `json:"certPath"`
-	CertSHA256     string     `json:"certSha256"`
+	ToolOrigin     string     `json:"tool_origin"`
+	CertPath       string     `json:"cert_path"`
+	CertSHA256     string     `json:"cert_sha256"`
 	Version        string     `json:"version"`
 	Channel        string     `json:"channel"`
-	DaemonPID      int        `json:"daemonPid"`
-	LogPath        string     `json:"logPath"`
-	StartedAt      time.Time  `json:"startedAt"`
-	LeaseExpiresAt *time.Time `json:"leaseExpiresAt"`
+	DaemonPID      int        `json:"daemon_pid"`
+	LogPath        string     `json:"log_path"`
+	StartedAt      time.Time  `json:"started_at"`
+	LeaseExpiresAt *time.Time `json:"lease_expires_at"`
+}
+
+// ParseEndpoint decodes a lab endpoint and rejects other schema versions.
+func ParseEndpoint(data []byte) (*Endpoint, error) {
+	var endpoint Endpoint
+	if err := json.Unmarshal(data, &endpoint); err != nil {
+		return nil, fmt.Errorf("decode daemon endpoint: %w", err)
+	}
+	if endpoint.Schema != EndpointSchema {
+		return nil, fmt.Errorf("unsupported daemon endpoint schema %d, expected %d", endpoint.Schema, EndpointSchema)
+	}
+	return &endpoint, nil
 }
 
 // Client owns authenticated requests and the daemon TLS pin.
 type Client struct {
-	connection *Connection
-	http       *http.Client
-	tls        *tls.Config
+	endpoint *Endpoint
+	http     *http.Client
+	tls      *tls.Config
 }
 
 // New verifies the certificate fingerprint and requires a loopback endpoint.
-func New(c *Connection, cert string) (*Client, error) {
+func New(c *Endpoint, cert string) (*Client, error) {
 	base, err := url.Parse(c.BaseURL)
 	if err != nil || base.Scheme != "https" || base.User != nil || base.Path != "" ||
 		base.RawQuery != "" || base.Fragment != "" || base.Host != net.JoinHostPort("127.0.0.1", strconv.Itoa(c.Port)) {
@@ -80,7 +98,7 @@ func New(c *Connection, cert string) (*Client, error) {
 		Transport:     &http.Transport{TLSClientConfig: tlsConfig.Clone(), ForceAttemptHTTP2: true},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	return &Client{connection: c, http: httpClient, tls: tlsConfig}, nil
+	return &Client{endpoint: c, http: httpClient, tls: tlsConfig}, nil
 }
 
 // Close releases idle HTTP connections.
@@ -96,11 +114,11 @@ func (c *Client) Call(ctx context.Context, method, input string) (json.RawMessag
 	if err != nil || !valid || !json.Valid([]byte(input)) {
 		return nil, "", errors.New("expected Service/Method and valid JSON")
 	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, c.connection.BaseURL+"/"+method, strings.NewReader(input))
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint.BaseURL+"/"+method, strings.NewReader(input))
 	if err != nil {
 		return nil, "", fmt.Errorf("prepare daemon call: %w", err)
 	}
-	request.Header.Set("Authorization", "Bearer "+c.connection.Token)
+	request.Header.Set("Authorization", "Bearer "+c.endpoint.Token)
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Connect-Protocol-Version", "1")
 	res, err := c.http.Do(request)
@@ -134,8 +152,8 @@ func (c *Client) Call(ctx context.Context, method, input string) (json.RawMessag
 
 // Methods lists reflected services and descriptors, including the field definitions.
 func (c *Client) Methods(ctx context.Context) (_ []any, err error) {
-	header := http.Header{"Authorization": {"Bearer " + c.connection.Token}}
-	stream := grpcreflect.NewClient(c.http, c.connection.BaseURL).NewStream(ctx, grpcreflect.WithRequestHeaders(header))
+	header := http.Header{"Authorization": {"Bearer " + c.endpoint.Token}}
+	stream := grpcreflect.NewClient(c.http, c.endpoint.BaseURL).NewStream(ctx, grpcreflect.WithRequestHeaders(header))
 	defer func() {
 		_, closeErr := stream.Close()
 		if closeErr != nil {

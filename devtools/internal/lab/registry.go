@@ -63,7 +63,7 @@ func (s *Service) create(ctx context.Context, in *labv1.CreateInstanceRequest, i
 	}
 	now := time.Now()
 	state := record{
-		ID: id, Home: home, Daemon: binary, State: "starting", Permanent: permanent, Owned: owned, Electron: in.GetElectronNative(),
+		ID: id, Home: home, Daemon: binary, Status: StatusStarting, Permanent: permanent, Owned: owned, Electron: in.GetElectronNative(),
 		Started: now, Channel: channel, Commit: commit,
 	}
 	value := &instance{record: state, process: child, ready: make(chan struct{}), done: make(chan struct{})}
@@ -206,34 +206,34 @@ func (s *Service) accept(ctx context.Context, value *instance, ready *handshake.
 		return errors.New("instance was stopped during startup")
 	}
 	host := "127.0.0.1:" + strconv.Itoa(ready.Port)
-	connection := &daemonapi.Connection{
-		Schema: 1, Instance: value.ID, Home: value.Home, BaseURL: "https://" + host, WSURL: "wss://" + host + "/stream",
+	endpoint := &daemonapi.Endpoint{
+		Schema: daemonapi.EndpointSchema, InstanceID: value.ID, Home: value.Home, BaseURL: "https://" + host, WSURL: "wss://" + host + "/stream",
 		Port: ready.Port, Token: value.process.Token, CertPath: filepath.Join(value.Home, "tls", "cert.pem"),
 		CertSHA256: ready.CertSHA256, Version: ready.Version, Channel: value.Channel, DaemonPID: ready.PID,
 		LogPath: filepath.Join(value.Home, "logs", "daemon.jsonl"), StartedAt: value.Started,
 	}
 	if !value.Electron {
-		connection.ToolOrigin = daemonapi.ToolOrigin
+		endpoint.ToolOrigin = daemonapi.ToolOrigin
 	}
 	if !value.expires.IsZero() {
-		connection.LeaseExpiresAt = &value.expires
+		endpoint.LeaseExpiresAt = &value.expires
 	}
-	client, err := daemonapi.New(connection, ready.CertPEM)
+	client, err := daemonapi.New(endpoint, ready.CertPEM)
 	if err != nil {
-		return fmt.Errorf("validate daemon connection: %w", err)
+		return fmt.Errorf("validate daemon endpoint: %w", err)
 	}
-	value.connection, value.Version = connection, ready.Version
-	if err := writeConnection(value); err != nil {
+	value.endpoint, value.Version = endpoint, ready.Version
+	if err := writeEndpoint(value); err != nil {
 		client.Close()
 		return err
 	}
 	running := value.record
-	running.State = "running"
+	running.Status = StatusRunning
 	if err := s.persist(&running); err != nil {
 		client.Close()
 		return err
 	}
-	value.State = "running"
+	value.Status = StatusRunning
 	close(value.ready)
 	if !value.Electron {
 		go s.recordNative(context.WithoutCancel(ctx), value.process.Done(), value.Home, client)
@@ -271,27 +271,27 @@ func (s *Service) recordNative(parent context.Context, done <-chan struct{}, hom
 func (s *Service) finish(ctx context.Context, value *instance, result *launch.Result, startup error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if value.State == "starting" {
+	if value.Status == StatusStarting {
 		close(value.ready)
 	}
-	value.process, value.connection = nil, nil
+	value.process, value.endpoint = nil, nil
 	value.Code, value.Fatal, value.Finished = processExitCode(result.Code), result.Fatal, time.Now()
 	if startup != nil && value.Fatal.Reason == "" && !value.requested {
 		value.Fatal = handshake.Fatal{Event: handshake.FatalEvent, Reason: handshake.StartupTimeout, Msg: startup.Error()}
 	}
-	value.State = "stopped"
+	value.Status = StatusExited
 	if value.expired {
-		value.State = "expired"
+		value.Status = StatusExpired
 	} else if !value.requested || value.Code != 0 || value.Fatal.Reason != "" {
-		value.State = "failed"
+		value.Status = StatusFailed
 	}
-	if err := removeConnection(value.Home); err != nil {
+	if err := removeEndpoint(value.Home); err != nil {
 		s.logger.WarnContext(ctx, "clear stopped instance credentials failed", "instance_id", value.ID, "error", err)
 	}
 	if err := s.persist(&value.record); err != nil {
 		s.logger.ErrorContext(ctx, "persist instance exit failed", "instance_id", value.ID, "error", err)
 	}
-	if value.State == "stopped" && !value.keep {
+	if value.Status == StatusExited && !value.keep {
 		if err := s.remove(value); err != nil {
 			s.logger.WarnContext(ctx, "remove finished instance failed", "instance_id", value.ID, "error", err)
 		}
@@ -310,8 +310,8 @@ func (s *Service) persist(value *record) error {
 	return writeJSON(filepath.Join(s.root, "registry"), value.ID+".json", value)
 }
 
-func writeConnection(value *instance) error {
-	return writeJSON(filepath.Join(value.Home, "run"), "connection.json", value.connection)
+func writeEndpoint(value *instance) error {
+	return writeJSON(filepath.Join(value.Home, "run"), daemonapi.EndpointFilename, value.endpoint)
 }
 
 func writeJSON(dir, name string, value any) (err error) {
@@ -334,10 +334,10 @@ func writeJSON(dir, name string, value any) (err error) {
 	return nil
 }
 
-func removeConnection(home string) error {
-	err := os.Remove(filepath.Join(home, "run", "connection.json"))
+func removeEndpoint(home string) error {
+	err := os.Remove(filepath.Join(home, "run", daemonapi.EndpointFilename))
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("unlink connection metadata: %w", err)
+		return fmt.Errorf("unlink endpoint metadata: %w", err)
 	}
 	return nil
 }
@@ -378,16 +378,16 @@ func (s *Service) loadRecords(root *os.Root) error {
 
 func (s *Service) loadRecord(id string, data []byte) error {
 	var value record
-	if err := json.Unmarshal(data, &value); err != nil || value.ID != id || !filepath.IsAbs(value.Home) {
+	if err := json.Unmarshal(data, &value); err != nil || value.ID != id || !filepath.IsAbs(value.Home) || !validStatus(value.Status) {
 		return errors.Join(errors.New("invalid instance registry record"), err)
 	}
 	if value.Owned && value.Home != filepath.Join(s.root, "instances", id) {
 		return errors.New("lab-owned instance home outside lab home")
 	}
-	if value.State == "starting" || value.State == "running" {
-		value.State, value.Code, value.Finished = "failed", 1, time.Now()
-		value.Fatal = handshake.Fatal{Event: handshake.FatalEvent, Reason: "lab_interrupted", Msg: "batonlab stopped while owning this daemon"}
-		if err := errors.Join(removeConnection(value.Home), s.persist(&value)); err != nil {
+	if value.Status == StatusStarting || value.Status == StatusRunning {
+		value.Status, value.Code, value.Finished = StatusFailed, 1, time.Now()
+		value.Fatal = handshake.Fatal{Event: handshake.FatalEvent, Reason: labInterrupted, Msg: "batonlab stopped while owning this daemon"}
+		if err := errors.Join(removeEndpoint(value.Home), s.persist(&value)); err != nil {
 			return err
 		}
 	}
@@ -442,7 +442,7 @@ func (s *Service) artifactHome(id string) (record, error) {
 	if err != nil {
 		return record{}, err
 	}
-	if value.State == "starting" {
+	if value.Status == StatusStarting {
 		return record{}, rpcError(connect.CodeFailedPrecondition, errors.New("instance is still starting"))
 	}
 	return value.record, nil

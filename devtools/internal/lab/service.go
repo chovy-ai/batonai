@@ -28,35 +28,54 @@ const defaultLease = 2 * time.Hour
 // its home defaults to ~/.baton-dev and is never deleted.
 const PersistentID = "dev"
 
+// Instance statuses are shared by the lab registry and its CLI.
+const (
+	StatusStarting                  = "starting"
+	StatusRunning                   = "running"
+	StatusExited                    = "exited"
+	StatusFailed                    = "failed"
+	StatusExpired                   = "expired"
+	labInterrupted handshake.Reason = "lab_interrupted"
+)
+
+func validStatus(status string) bool {
+	switch status {
+	case StatusStarting, StatusRunning, StatusExited, StatusFailed, StatusExpired:
+		return true
+	default:
+		return false
+	}
+}
+
 type record struct {
-	ID        string
-	Home      string
-	Daemon    string
-	State     string
-	Permanent bool
+	ID        string `json:"id"`
+	Home      string `json:"home"`
+	Daemon    string `json:"daemon_path"`
+	Status    string `json:"status"`
+	Permanent bool   `json:"permanent"`
 	// Owned marks a home generated under the lab's instances directory; only owned homes are deleted.
-	Owned    bool
-	Electron bool
-	Started  time.Time
-	Finished time.Time
-	Version  string
-	Channel  string
-	Commit   string
-	Code     int32
-	Fatal    handshake.Fatal
+	Owned    bool            `json:"owned"`
+	Electron bool            `json:"electron_native"`
+	Started  time.Time       `json:"started_at"`
+	Finished time.Time       `json:"finished_at"`
+	Version  string          `json:"version"`
+	Channel  string          `json:"channel"`
+	Commit   string          `json:"commit"`
+	Code     int32           `json:"exit_code"`
+	Fatal    handshake.Fatal `json:"fatal"`
 }
 
 type instance struct {
 	record
-	process    *launch.Process
-	connection *daemonapi.Connection
-	lease      time.Duration
-	expires    time.Time
-	ready      chan struct{}
-	done       chan struct{}
-	keep       bool
-	requested  bool
-	expired    bool
+	process   *launch.Process
+	endpoint  *daemonapi.Endpoint
+	lease     time.Duration
+	expires   time.Time
+	ready     chan struct{}
+	done      chan struct{}
+	keep      bool
+	requested bool
+	expired   bool
 }
 
 // Service owns a registry and the stdin pipes of all its daemon instances.
@@ -112,7 +131,7 @@ func (s *Service) CreateInstance(ctx context.Context, req *connect.Request[labv1
 	return connect.NewResponse(&labv1.CreateInstanceResponse{Id: id}), nil
 }
 
-// WaitReady waits for the connection record or a settled startup failure.
+// WaitReady waits for the endpoint record or a settled startup failure.
 func (s *Service) WaitReady(ctx context.Context, req *connect.Request[labv1.WaitReadyRequest]) (*connect.Response[labv1.WaitReadyResponse], error) {
 	value, err := s.find(req.Msg.GetId())
 	if err != nil {
@@ -128,7 +147,7 @@ func (s *Service) WaitReady(ctx context.Context, req *connect.Request[labv1.Wait
 	}
 }
 
-// GetInstance reports the current instance and its connection.
+// GetInstance reports the current instance and its endpoint.
 func (s *Service) GetInstance(_ context.Context, req *connect.Request[labv1.GetInstanceRequest]) (*connect.Response[labv1.GetInstanceResponse], error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -163,9 +182,9 @@ func (s *Service) RenewLease(_ context.Context, req *connect.Request[labv1.Renew
 		return nil, rpcError(connect.CodeFailedPrecondition, errors.New("instance has no renewable lease"))
 	}
 	value.expires = time.Now().Add(value.lease)
-	if value.connection != nil {
-		value.connection.LeaseExpiresAt = &value.expires
-		if err := writeConnection(value); err != nil {
+	if value.endpoint != nil {
+		value.endpoint.LeaseExpiresAt = &value.expires
+		if err := writeEndpoint(value); err != nil {
 			return nil, rpcError(connect.CodeInternal, err)
 		}
 	}
@@ -236,16 +255,16 @@ func (s *Service) requestStop(id string, keep bool) (*instance, *launch.Process,
 
 func describe(value *instance) *labv1.Instance {
 	payload := []byte(nil)
-	if value.connection != nil {
-		// All connection fields are JSON-native.
-		data, err := json.Marshal(value.connection)
+	if value.endpoint != nil {
+		// All endpoint fields are JSON-native.
+		data, err := json.Marshal(value.endpoint)
 		if err == nil {
 			payload = data
 		}
 	}
 	return &labv1.Instance{
-		Id: value.ID, Home: value.Home, State: value.State, DaemonPath: value.Daemon,
-		ExitCode: value.Code, FatalReason: string(value.Fatal.Reason), FatalMessage: value.Fatal.Msg, ConnectionJson: payload,
+		Id: value.ID, Home: value.Home, Status: value.Status, DaemonPath: value.Daemon,
+		ExitCode: value.Code, FatalReason: string(value.Fatal.Reason), FatalMsg: value.Fatal.Msg, EndpointJson: payload,
 	}
 }
 

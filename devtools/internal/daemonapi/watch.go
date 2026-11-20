@@ -80,7 +80,7 @@ func closeStream(conn *websocket.Conn) error {
 
 func (c *Client) streamCredentials(ctx context.Context, main bool) (string, http.Header, error) {
 	if main {
-		return c.connection.WSURL, http.Header{"Authorization": {"Bearer " + c.connection.Token}}, nil
+		return c.endpoint.WSURL, http.Header{"Authorization": {"Bearer " + c.endpoint.Token}}, nil
 	}
 	data, _, err := c.Call(ctx, "IssueStreamTicket", "{}")
 	if err != nil {
@@ -93,7 +93,7 @@ func (c *Client) streamCredentials(ctx context.Context, main bool) (string, http
 	if ticket.Data.Ticket == "" {
 		return "", nil, errors.New("invalid tool stream ticket")
 	}
-	return c.connection.WSURL + "?ticket=" + url.QueryEscape(ticket.Data.Ticket), http.Header{"Origin": {c.connection.ToolOrigin}}, nil
+	return c.endpoint.WSURL + "?ticket=" + url.QueryEscape(ticket.Data.Ticket), http.Header{"Origin": {c.endpoint.ToolOrigin}}, nil
 }
 
 func receiveFrames(conn *websocket.Conn, after *uint64, receive func(*daemon.ServerFrame) error) error {

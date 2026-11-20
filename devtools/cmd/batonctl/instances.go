@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -73,8 +72,8 @@ func (c *cli) up(ctx context.Context, args []string) error {
 		return fmt.Errorf("wait for lab instance: %w", err)
 	}
 	result := value.Msg.GetInstance()
-	if result.GetState() != "running" {
-		message := result.GetFatalMessage()
+	if result.GetStatus() != lab.StatusRunning {
+		message := result.GetFatalMsg()
 		if message == "" {
 			message = fmt.Sprintf("instance %s ended with code %d", result.GetId(), result.GetExitCode())
 		}
@@ -83,7 +82,7 @@ func (c *cli) up(ctx context.Context, args []string) error {
 		}
 		return fmt.Errorf("start isolated daemon: %s", message)
 	}
-	return c.json(instanceOutput(result))
+	return c.writeInstance(result)
 }
 
 // absolutePaths resolves caller paths against batonctl's working directory, not batonlab's.
@@ -116,9 +115,13 @@ func (c *cli) status(ctx context.Context, args []string) error {
 		if err != nil {
 			return fmt.Errorf("list lab instances: %w", err)
 		}
-		result := make([]map[string]any, 0, len(res.Msg.GetInstances()))
+		result := make([]instanceOutput, 0, len(res.Msg.GetInstances()))
 		for _, value := range res.Msg.GetInstances() {
-			result = append(result, instanceOutput(value))
+			output, err := describeInstance(value)
+			if err != nil {
+				return err
+			}
+			result = append(result, output)
 		}
 		return c.json(result)
 	case 1:
@@ -126,18 +129,46 @@ func (c *cli) status(ctx context.Context, args []string) error {
 		if err != nil {
 			return err
 		}
-		return c.json(instanceOutput(value))
+		return c.writeInstance(value)
 	default:
 		return &usageError{"expected status [id]"}
 	}
 }
 
-func instanceOutput(value *labv1.Instance) map[string]any {
-	return map[string]any{
-		"id": value.GetId(), "state": value.GetState(), "home": value.GetHome(), "daemonPath": value.GetDaemonPath(),
-		"exitCode": value.GetExitCode(), "fatalReason": value.GetFatalReason(), "fatalMessage": value.GetFatalMessage(),
-		"connection": json.RawMessage(value.GetConnectionJson()),
+type instanceOutput struct {
+	ID             string              `json:"id"`
+	Status         string              `json:"status"`
+	Home           string              `json:"home"`
+	DaemonPath     string              `json:"daemon_path"`
+	ExitCode       int32               `json:"exit_code"`
+	FatalReason    string              `json:"fatal_reason"`
+	FatalMsg       string              `json:"fatal_msg"`
+	LeaseExpiresAt *time.Time          `json:"lease_expires_at"`
+	Endpoint       *daemonapi.Endpoint `json:"endpoint"`
+}
+
+func describeInstance(value *labv1.Instance) (instanceOutput, error) {
+	output := instanceOutput{
+		ID: value.GetId(), Status: value.GetStatus(), Home: value.GetHome(),
+		DaemonPath: value.GetDaemonPath(), ExitCode: value.GetExitCode(),
+		FatalReason: value.GetFatalReason(), FatalMsg: value.GetFatalMsg(),
 	}
+	if data := value.GetEndpointJson(); len(data) != 0 {
+		endpoint, err := daemonapi.ParseEndpoint(data)
+		if err != nil {
+			return instanceOutput{}, fmt.Errorf("read instance endpoint: %w", err)
+		}
+		output.Endpoint, output.LeaseExpiresAt = endpoint, endpoint.LeaseExpiresAt
+	}
+	return output, nil
+}
+
+func (c *cli) writeInstance(value *labv1.Instance) error {
+	output, err := describeInstance(value)
+	if err != nil {
+		return err
+	}
+	return c.json(output)
 }
 
 func (c *cli) down(ctx context.Context, args []string) error {
@@ -155,7 +186,7 @@ func (c *cli) down(ctx context.Context, args []string) error {
 	if err != nil {
 		return fmt.Errorf("stop lab instance: %w", err)
 	}
-	return c.json(instanceOutput(res.Msg.GetInstance()))
+	return c.writeInstance(res.Msg.GetInstance())
 }
 
 func (c *cli) renew(ctx context.Context, args []string) error {
@@ -166,7 +197,7 @@ func (c *cli) renew(ctx context.Context, args []string) error {
 	if err != nil {
 		return fmt.Errorf("renew lab instance: %w", err)
 	}
-	return c.json(map[string]string{"leaseExpiresAt": res.Msg.GetExpiresAt()})
+	return c.json(map[string]string{"lease_expires_at": res.Msg.GetExpiresAt()})
 }
 
 func (c *cli) gc(ctx context.Context, args []string) error {
@@ -186,14 +217,14 @@ func (c *cli) daemonClient(ctx context.Context, id string) (*daemonapi.Client, s
 	if err != nil {
 		return nil, "", err
 	}
-	if len(value.GetConnectionJson()) == 0 {
-		return nil, "", errors.New("instance has no active daemon connection")
+	if len(value.GetEndpointJson()) == 0 {
+		return nil, "", errors.New("instance has no active daemon endpoint")
 	}
-	var config daemonapi.Connection
-	if err := json.Unmarshal(value.GetConnectionJson(), &config); err != nil {
-		return nil, "", fmt.Errorf("decode lab connection: %w", err)
+	endpoint, err := daemonapi.ParseEndpoint(value.GetEndpointJson())
+	if err != nil {
+		return nil, "", fmt.Errorf("read lab endpoint: %w", err)
 	}
-	root, err := os.OpenRoot(config.Home)
+	root, err := os.OpenRoot(endpoint.Home)
 	if err != nil {
 		return nil, "", fmt.Errorf("open instance home: %w", err)
 	}
@@ -201,9 +232,9 @@ func (c *cli) daemonClient(ctx context.Context, id string) (*daemonapi.Client, s
 	if err := errors.Join(readErr, root.Close()); err != nil {
 		return nil, "", fmt.Errorf("read pinned daemon certificate: %w", err)
 	}
-	client, err := daemonapi.New(&config, string(pem))
+	client, err := daemonapi.New(endpoint, string(pem))
 	if err != nil {
 		return nil, "", fmt.Errorf("open authenticated daemon client: %w", err)
 	}
-	return client, config.Home, nil
+	return client, endpoint.Home, nil
 }
