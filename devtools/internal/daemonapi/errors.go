@@ -1,35 +1,45 @@
 package daemonapi
 
 import (
-	"encoding/base64"
 	"encoding/json"
+	"net/http"
 
-	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/types/known/structpb"
+	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-func decodeError(status, trace string, data []byte) *CallError {
-	result := &CallError{Code: "unknown", Message: status, TraceID: trace}
-	var wire wireError
-	if err := json.Unmarshal(data, &wire); err != nil || wire.Message == "" {
-		return result
+// CallError is a failure reported by the daemon, either in an envelope or at the HTTP boundary.
+type CallError struct {
+	Code    int32  `json:"code"`
+	Message string `json:"msg"`
+	TraceID string `json:"trace_id"`
+}
+
+func (e *CallError) Error() string { return e.Message }
+
+func decodeError(status int, statusLine, traceID string, data []byte) *CallError {
+	msg := statusLine
+	var wire struct{ Message string }
+	if err := json.Unmarshal(data, &wire); err == nil && wire.Message != "" {
+		msg = wire.Message
 	}
-	result.Code, result.Message = wire.Code, wire.Message
-	for _, detail := range wire.Details {
-		if detail.Type != "google.protobuf.Struct" {
-			continue
-		}
-		binary, err := base64.RawStdEncoding.DecodeString(detail.Value)
-		if err != nil {
-			continue
-		}
-		var metadata structpb.Struct
-		if err := proto.Unmarshal(binary, &metadata); err == nil {
-			result.Reason = metadata.GetFields()["reason"].GetStringValue()
-			if id := metadata.GetFields()["trace_id"].GetStringValue(); id != "" {
-				result.TraceID = id
-			}
-		}
+	return &CallError{Code: statusCode(status).Code(), Message: msg, TraceID: traceID}
+}
+
+func statusCode(status int) *errs.Error {
+	switch status {
+	case http.StatusBadRequest:
+		return errs.ErrInvalidArgument
+	case http.StatusUnauthorized:
+		return errs.ErrUnauthenticated
+	case http.StatusForbidden:
+		return errs.ErrForbidden
+	case http.StatusNotFound, http.StatusNotImplemented:
+		return errs.ErrMethodNotFound
+	case http.StatusRequestTimeout:
+		return errs.ErrTimeout
+	case http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return errs.ErrUnavailable
+	default:
+		return errs.ErrInternal
 	}
-	return result
 }

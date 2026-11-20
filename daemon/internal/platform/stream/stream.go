@@ -30,7 +30,13 @@ type Frame struct {
 	Event   *Event
 	Payload any
 	Resync  bool
-	Error   string
+	Error   *Error
+}
+
+// Error reports a connection-level problem to the current stream client.
+type Error struct {
+	Code int32
+	Msg  string
 }
 
 // Delivery is one live frame or an ordered snapshot of replay history.
@@ -43,7 +49,7 @@ type Client interface {
 	Unsubscribe(topics []string)
 	Resume(after uint64)
 	Ack(seq uint64)
-	ReportError(message string)
+	ReportError(code int32, msg string)
 	Deliveries() <-chan Delivery
 	Done() <-chan struct{}
 	// CloseCode is valid after Done closes.

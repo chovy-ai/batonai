@@ -49,11 +49,7 @@ func run(ctx context.Context, args []string) int {
 	if err == nil {
 		return 0
 	}
-	var remote *daemonapi.CallError
-	if !errors.As(err, &remote) {
-		remote = &daemonapi.CallError{Code: connect.CodeOf(err).String(), Message: err.Error()}
-	}
-	if reportErr := json.NewEncoder(os.Stderr).Encode(remote); reportErr != nil {
+	if reportErr := json.NewEncoder(os.Stderr).Encode(errorOutput(err)); reportErr != nil {
 		return 1
 	}
 	if _, ok := errors.AsType[*usageError](err); ok {
@@ -63,6 +59,18 @@ func run(ctx context.Context, args []string) int {
 		return 3
 	}
 	return 1
+}
+
+type toolError struct {
+	Message     string `json:"msg"`
+	ConnectCode string `json:"connect_code"`
+}
+
+func errorOutput(err error) any {
+	if remote, ok := errors.AsType[*daemonapi.CallError](err); ok {
+		return remote
+	}
+	return toolError{Message: err.Error(), ConnectCode: connect.CodeOf(err).String()}
 }
 
 func execute(ctx context.Context, args []string) error {

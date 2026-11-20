@@ -6,27 +6,26 @@ import (
 	"fmt"
 	"testing"
 
-	"connectrpc.com/connect"
-
 	"github.com/chovy-ai/batonai/daemon/internal/biz/example"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/sqlite"
+	"github.com/chovy-ai/batonai/shared/errs"
 )
 
 func TestClassify(t *testing.T) {
 	t.Parallel()
+	outer := example.ErrNotFound.With("id", "example")
 	for _, tc := range []struct {
-		err    error
-		code   connect.Code
-		reason string
+		err  error
+		want *errs.Error
 	}{
-		{fmt.Errorf("read record: %w", example.ErrNotFound), connect.CodeNotFound, "example_not_found"},
-		{fmt.Errorf("save record: %w", sqlite.ErrBusy), connect.CodeUnavailable, "database_busy"},
-		{fmt.Errorf("call: %w", context.DeadlineExceeded), connect.CodeDeadlineExceeded, "request_deadline_exceeded"},
-		{fmt.Errorf("call: %w", context.Canceled), connect.CodeCanceled, "request_canceled"},
-		{errors.New("unexpected"), connect.CodeInternal, "internal"},
+		{fmt.Errorf("read record: %w: %w", outer, context.Canceled), outer},
+		{fmt.Errorf("save record: %w", sqlite.ErrBusy), sqlite.ErrBusy},
+		{fmt.Errorf("call: %w", context.DeadlineExceeded), errs.ErrTimeout},
+		{fmt.Errorf("call: %w", context.Canceled), errs.ErrCanceled},
+		{errors.New("unexpected"), errs.ErrInternal},
 	} {
-		if code, reason := classify(tc.err); code != tc.code || reason != tc.reason {
-			t.Errorf("classify(%v) = %s, %s; want %s, %s", tc.err, code, reason, tc.code, tc.reason)
+		if got := Classify(tc.err); got != tc.want {
+			t.Errorf("classify(%v) = %d; want %d", tc.err, got.Code(), tc.want.Code())
 		}
 	}
 }

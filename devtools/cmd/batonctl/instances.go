@@ -78,7 +78,10 @@ func (c *cli) up(ctx context.Context, args []string) error {
 		if message == "" {
 			message = fmt.Sprintf("instance %s ended with code %d", result.GetId(), result.GetExitCode())
 		}
-		return &daemonapi.CallError{Code: "unavailable", Reason: result.GetFatalReason(), Message: message}
+		if reason := result.GetFatalReason(); reason != "" {
+			return fmt.Errorf("start isolated daemon (%s): %s", reason, message)
+		}
+		return fmt.Errorf("start isolated daemon: %s", message)
 	}
 	return c.json(instanceOutput(result))
 }

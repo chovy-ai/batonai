@@ -17,6 +17,17 @@ service DaemonService {
 message GetInfoRequest {}
 
 message GetInfoResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetInfoData data = 4;
+}
+
+message GetInfoData {
+  DaemonInfo info = 1;
+}
+
+message DaemonInfo {
   string version = 1;
   int64 pid = 2;
   google.protobuf.Timestamp started_at = 3;
@@ -25,5 +36,12 @@ message GetInfoResponse {
 message IssueStreamTicketRequest {}
 
 message IssueStreamTicketResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  IssueStreamTicketData data = 4;
+}
+
+message IssueStreamTicketData {
   string ticket = 1;
 }

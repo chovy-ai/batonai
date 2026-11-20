@@ -18,6 +18,13 @@ func TestServerFrameTranslatesPublishedPayloads(t *testing.T) {
 		want *daemonv1.ServerFrame
 	}{
 		{
+			"protocol error",
+			stream.Frame{Error: &stream.Error{Code: 100002, Msg: "invalid stream frame"}},
+			&daemonv1.ServerFrame{Kind: &daemonv1.ServerFrame_Error{
+				Error: &daemonv1.StreamError{Code: 100002, Msg: "invalid stream frame"},
+			}},
+		},
+		{
 			"change",
 			stream.Frame{Seq: 1, Event: &stream.Event{Topic: "tasks"}},
 			&daemonv1.ServerFrame{Seq: 1, Kind: &daemonv1.ServerFrame_Event{Event: &daemonv1.Event{Topic: "tasks"}}},

@@ -86,25 +86,6 @@ func New(c *Connection, cert string) (*Client, error) {
 // Close releases idle HTTP connections.
 func (c *Client) Close() { c.http.CloseIdleConnections() }
 
-// CallError is the stable remote error summary.
-type CallError struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
-	Reason  string `json:"reason,omitempty"`
-	TraceID string `json:"trace_id,omitempty"`
-}
-
-func (e *CallError) Error() string { return e.Message }
-
-type wireError struct {
-	Code    string
-	Message string
-	Details []struct {
-		Type  string
-		Value string
-	}
-}
-
 // Call sends one authenticated Connect JSON request.
 func (c *Client) Call(ctx context.Context, method, input string) (json.RawMessage, string, error) {
 	if !strings.Contains(method, "/") {
@@ -132,12 +113,23 @@ func (c *Client) Call(ctx context.Context, method, input string) (json.RawMessag
 	}
 	traceID := res.Header.Get("X-Trace-Id")
 	if res.StatusCode != http.StatusOK {
-		return nil, traceID, decodeError(res.Status, traceID, data)
+		return nil, traceID, decodeError(res.StatusCode, res.Status, traceID, data)
 	}
-	if !json.Valid(data) {
-		return nil, traceID, errors.New("invalid daemon response JSON")
+	var response struct {
+		Code    *int32 `json:"code"`
+		Message string `json:"msg"`
+		TraceID string `json:"trace_id"`
 	}
-	return data, traceID, nil
+	if err := json.Unmarshal(data, &response); err != nil {
+		return nil, traceID, fmt.Errorf("decode daemon response: %w", err)
+	}
+	if response.Code == nil {
+		return nil, traceID, errors.New("daemon response is missing a business status code")
+	}
+	if *response.Code != 0 {
+		return nil, response.TraceID, &CallError{Code: *response.Code, Message: response.Message, TraceID: response.TraceID}
+	}
+	return data, response.TraceID, nil
 }
 
 // Methods lists reflected services and descriptors, including the field definitions.

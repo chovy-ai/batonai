@@ -6,7 +6,11 @@ import { DaemonTransportService } from './daemon-transport-service';
 afterEach(() => vi.unstubAllGlobals());
 
 it('obtains a stream ticket with the active endpoint and bearer header', async () => {
-  const response = create(IssueStreamTicketResponseSchema, { ticket: 'ticket' });
+  const response = create(IssueStreamTicketResponseSchema, {
+    code: 0,
+    msg: 'ok',
+    data: { ticket: 'ticket' },
+  });
   const fetch = vi.fn<typeof globalThis.fetch>(
     async () =>
       new Response(Uint8Array.from(toBinary(IssueStreamTicketResponseSchema, response)).buffer, {

@@ -72,16 +72,7 @@ export class AttachManager extends Disposable {
           response.once('error', reject);
           response.once('end', () => {
             try {
-              const info: unknown = JSON.parse(body);
-              if (
-                typeof info !== 'object' ||
-                !info ||
-                !('version' in info) ||
-                typeof info.version !== 'string'
-              ) {
-                throw new Error('Invalid metadata from attached daemon');
-              }
-              resolve(info.version);
+              resolve(parseAttachedVersion(body));
             } catch (error) {
               reject(error);
             }
@@ -92,4 +83,24 @@ export class AttachManager extends Disposable {
       req.end('{}');
     });
   }
+}
+
+function parseAttachedVersion(body: string): string {
+  const envelope: {
+    code?: unknown;
+    msg?: unknown;
+    data?: { info?: { version?: unknown } };
+  } | null = JSON.parse(body);
+  if (typeof envelope?.code !== 'number') {
+    throw new Error('Invalid metadata from attached daemon');
+  }
+  if (envelope.code !== 0) {
+    const detail = typeof envelope.msg === 'string' ? `: ${envelope.msg}` : '';
+    throw new Error(`Attached daemon GetInfo failed (code ${envelope.code})${detail}`);
+  }
+  const version = envelope.data?.info?.version;
+  if (typeof version !== 'string') {
+    throw new Error('Invalid metadata from attached daemon');
+  }
+  return version;
 }

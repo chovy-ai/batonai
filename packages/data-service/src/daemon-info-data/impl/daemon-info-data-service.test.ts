@@ -7,8 +7,8 @@ import { DaemonInfoDataService } from './daemon-info-data-service';
 it('uses the injected transport and sends the deadline and abort signal', async () => {
   const getInfo = vi.fn(async () =>
     create(GetInfoResponseSchema, {
-      startedAt: { seconds: 1n },
-      pid: 42n,
+      msg: 'ok',
+      data: { info: { startedAt: { seconds: 1n }, pid: 42n } },
     }),
   );
   const createClient = vi.fn(async () => ({ getInfo }));

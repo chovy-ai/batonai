@@ -60,9 +60,10 @@ func (*GetInfoRequest) Descriptor() ([]byte, []int) {
 
 type GetInfoResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Version       string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
-	Pid           int64                  `protobuf:"varint,2,opt,name=pid,proto3" json:"pid,omitempty"`
-	StartedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *GetInfoData           `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -97,21 +98,132 @@ func (*GetInfoResponse) Descriptor() ([]byte, []int) {
 	return file_batonai_server_v1_server_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *GetInfoResponse) GetVersion() string {
+func (x *GetInfoResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *GetInfoResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *GetInfoResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *GetInfoResponse) GetData() *GetInfoData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type GetInfoData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Info          *ServerInfo            `protobuf:"bytes,1,opt,name=info,proto3" json:"info,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetInfoData) Reset() {
+	*x = GetInfoData{}
+	mi := &file_batonai_server_v1_server_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetInfoData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetInfoData) ProtoMessage() {}
+
+func (x *GetInfoData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_server_v1_server_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetInfoData.ProtoReflect.Descriptor instead.
+func (*GetInfoData) Descriptor() ([]byte, []int) {
+	return file_batonai_server_v1_server_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetInfoData) GetInfo() *ServerInfo {
+	if x != nil {
+		return x.Info
+	}
+	return nil
+}
+
+type ServerInfo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Version       string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
+	Pid           int64                  `protobuf:"varint,2,opt,name=pid,proto3" json:"pid,omitempty"`
+	StartedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ServerInfo) Reset() {
+	*x = ServerInfo{}
+	mi := &file_batonai_server_v1_server_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServerInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServerInfo) ProtoMessage() {}
+
+func (x *ServerInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_server_v1_server_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServerInfo.ProtoReflect.Descriptor instead.
+func (*ServerInfo) Descriptor() ([]byte, []int) {
+	return file_batonai_server_v1_server_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ServerInfo) GetVersion() string {
 	if x != nil {
 		return x.Version
 	}
 	return ""
 }
 
-func (x *GetInfoResponse) GetPid() int64 {
+func (x *ServerInfo) GetPid() int64 {
 	if x != nil {
 		return x.Pid
 	}
 	return 0
 }
 
-func (x *GetInfoResponse) GetStartedAt() *timestamppb.Timestamp {
+func (x *ServerInfo) GetStartedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.StartedAt
 	}
@@ -123,8 +235,16 @@ var File_batonai_server_v1_server_proto protoreflect.FileDescriptor
 const file_batonai_server_v1_server_proto_rawDesc = "" +
 	"\n" +
 	"\x1ebatonai/server/v1/server.proto\x12\x11batonai.server.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x10\n" +
-	"\x0eGetInfoRequest\"x\n" +
-	"\x0fGetInfoResponse\x12\x18\n" +
+	"\x0eGetInfoRequest\"\x86\x01\n" +
+	"\x0fGetInfoResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x122\n" +
+	"\x04data\x18\x04 \x01(\v2\x1e.batonai.server.v1.GetInfoDataR\x04data\"@\n" +
+	"\vGetInfoData\x121\n" +
+	"\x04info\x18\x01 \x01(\v2\x1d.batonai.server.v1.ServerInfoR\x04info\"s\n" +
+	"\n" +
+	"ServerInfo\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x10\n" +
 	"\x03pid\x18\x02 \x01(\x03R\x03pid\x129\n" +
 	"\n" +
@@ -144,21 +264,25 @@ func file_batonai_server_v1_server_proto_rawDescGZIP() []byte {
 	return file_batonai_server_v1_server_proto_rawDescData
 }
 
-var file_batonai_server_v1_server_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_batonai_server_v1_server_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_batonai_server_v1_server_proto_goTypes = []any{
 	(*GetInfoRequest)(nil),        // 0: batonai.server.v1.GetInfoRequest
 	(*GetInfoResponse)(nil),       // 1: batonai.server.v1.GetInfoResponse
-	(*timestamppb.Timestamp)(nil), // 2: google.protobuf.Timestamp
+	(*GetInfoData)(nil),           // 2: batonai.server.v1.GetInfoData
+	(*ServerInfo)(nil),            // 3: batonai.server.v1.ServerInfo
+	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
 }
 var file_batonai_server_v1_server_proto_depIdxs = []int32{
-	2, // 0: batonai.server.v1.GetInfoResponse.started_at:type_name -> google.protobuf.Timestamp
-	0, // 1: batonai.server.v1.ServerService.GetInfo:input_type -> batonai.server.v1.GetInfoRequest
-	1, // 2: batonai.server.v1.ServerService.GetInfo:output_type -> batonai.server.v1.GetInfoResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	2, // 0: batonai.server.v1.GetInfoResponse.data:type_name -> batonai.server.v1.GetInfoData
+	3, // 1: batonai.server.v1.GetInfoData.info:type_name -> batonai.server.v1.ServerInfo
+	4, // 2: batonai.server.v1.ServerInfo.started_at:type_name -> google.protobuf.Timestamp
+	0, // 3: batonai.server.v1.ServerService.GetInfo:input_type -> batonai.server.v1.GetInfoRequest
+	1, // 4: batonai.server.v1.ServerService.GetInfo:output_type -> batonai.server.v1.GetInfoResponse
+	4, // [4:5] is the sub-list for method output_type
+	3, // [3:4] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_batonai_server_v1_server_proto_init() }
@@ -172,7 +296,7 @@ func file_batonai_server_v1_server_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_server_v1_server_proto_rawDesc), len(file_batonai_server_v1_server_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

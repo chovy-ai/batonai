@@ -3,7 +3,10 @@ package server
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 )
 
 func TestCORS(t *testing.T) {
@@ -32,8 +35,11 @@ func TestCORS(t *testing.T) {
 			if w.Code != test.want {
 				t.Fatalf("status %d want %d", w.Code, test.want)
 			}
-			if test.origin == "app://batonai" && test.want < 300 && w.Header().Get("Access-Control-Allow-Origin") != test.origin {
-				t.Fatal("allowed origin missing")
+			if test.origin == "app://batonai" && test.want < 300 {
+				if w.Header().Get("Access-Control-Allow-Origin") != test.origin ||
+					!strings.Contains(w.Header().Get("Access-Control-Expose-Headers"), trace.Header) {
+					t.Fatalf("missing origin or trace exposure: %v", w.Header())
+				}
 			}
 		})
 	}

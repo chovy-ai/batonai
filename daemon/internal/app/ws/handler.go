@@ -22,6 +22,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket"
+	"github.com/chovy-ai/batonai/shared/errs"
 	daemonv1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
 )
 
@@ -143,7 +144,7 @@ func (h *Handler) readFrames(ctx context.Context, conn *websocket.Conn, format i
 			err = protojson.Unmarshal(payload, frame)
 		}
 		if err != nil {
-			c.ReportError("invalid stream frame")
+			c.ReportError(errs.ErrInvalidArgument.Code(), "invalid stream frame")
 			continue
 		}
 		h.handleClientFrame(ctx, frame, audience, c)
@@ -160,23 +161,23 @@ func (h *Handler) handleClientFrame(ctx context.Context, frame *daemonv1.ClientF
 		if audience == stream.Renderer {
 			c.Subscribe(message.Subscribe.GetTopics())
 		} else {
-			c.ReportError("subscriptions require a renderer stream")
+			c.ReportError(errs.ErrInvalidArgument.Code(), "subscriptions require a renderer stream")
 		}
 	case *daemonv1.ClientFrame_Unsubscribe:
 		if audience == stream.Renderer {
 			c.Unsubscribe(message.Unsubscribe.GetTopics())
 		} else {
-			c.ReportError("subscriptions require a renderer stream")
+			c.ReportError(errs.ErrInvalidArgument.Code(), "subscriptions require a renderer stream")
 		}
 	case *daemonv1.ClientFrame_NativeResult:
 		if audience == stream.Main && message.NativeResult.GetRequestId() != "" {
 			result := message.NativeResult
 			h.native.RecordResult(ctx, native.Result{ID: h.redact.Replace(result.GetRequestId()), Success: result.GetSuccess(), Error: h.redact.Replace(result.GetError())})
 		} else {
-			c.ReportError("invalid native result")
+			c.ReportError(errs.ErrInvalidArgument.Code(), "invalid native result")
 		}
 	default:
-		c.ReportError("missing frame kind")
+		c.ReportError(errs.ErrInvalidArgument.Code(), "missing frame kind")
 	}
 }
 
@@ -294,8 +295,10 @@ func serverFrame(in stream.Frame) (*daemonv1.ServerFrame, error) {
 		out.Kind = &daemonv1.ServerFrame_NativeRequest{NativeRequest: nativeRequest(&request)}
 	case in.Resync:
 		out.Kind = &daemonv1.ServerFrame_ResyncRequired{ResyncRequired: &daemonv1.ResyncRequired{}}
+	case in.Error != nil:
+		out.Kind = &daemonv1.ServerFrame_Error{Error: &daemonv1.StreamError{Code: in.Error.Code, Msg: in.Error.Msg}}
 	default:
-		out.Kind = &daemonv1.ServerFrame_Error{Error: &daemonv1.StreamError{Message: in.Error}}
+		return nil, errors.New("missing stream delivery kind")
 	}
 	return out, nil
 }

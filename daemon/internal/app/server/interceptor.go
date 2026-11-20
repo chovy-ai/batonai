@@ -10,10 +10,12 @@ import (
 	"connectrpc.com/connect"
 
 	"github.com/chovy-ai/batonai/daemon/internal/app/common/errmap"
+	"github.com/chovy-ai/batonai/daemon/internal/app/common/reply"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/shared/errs"
 )
 
 type accessLog struct {
@@ -28,43 +30,57 @@ func (a *accessLog) wrap(next connect.UnaryFunc) connect.UnaryFunc {
 	return func(ctx context.Context, req connect.AnyRequest) (res connect.AnyResponse, err error) {
 		ctx, span := a.tracer.Start(ctx, req.Spec().Procedure, req.Header())
 		defer span.End()
+		ctx, result := reply.Track(ctx, a.redact)
 		start := a.clock.Now()
 		var requestID string
 		defer func() {
 			if recovered := recover(); recovered != nil {
 				err = safego.Recovered(recovered)
 			}
-			res, err = a.record(ctx, req.Spec().Procedure, requestID, a.clock.Now().Sub(start).Milliseconds(), res, err)
+			attrs := []any{"method", req.Spec().Procedure, "request_id", requestID, "elapsed_ms", a.clock.Now().Sub(start).Milliseconds()}
+			if err != nil {
+				a.recordFailure(ctx, attrs, errs.ErrInternal, err)
+				res, err = nil, fmt.Errorf("handle Connect request: %w", errmap.Protocol(ctx, err, a.redact(err.Error())))
+				return
+			}
+			res.Header().Set(trace.Header, trace.ID(ctx))
+			if result.Err != nil {
+				a.recordFailure(ctx, attrs, result.Coded, result.Err)
+				return
+			}
+			a.logger.InfoContext(ctx, "Connect request", append(attrs, "code", 0)...)
 		}()
 		id, err := a.ids.New()
 		if err != nil {
 			return nil, fmt.Errorf("assign request ID: %w", err)
 		}
 		requestID = id.String()
-		res, err = next(ctx, req)
-		return res, err
+		return next(ctx, req)
 	}
 }
 
-func (a *accessLog) record(ctx context.Context, method, requestID string, elapsed int64, res connect.AnyResponse, err error) (connect.AnyResponse, error) {
-	attrs := []any{"method", method, "request_id", requestID, "elapsed_ms", elapsed}
-	if err == nil {
-		res.Header().Set(trace.Header, trace.ID(ctx))
-		a.logger.InfoContext(ctx, "Connect request", append(attrs, "code", "ok")...)
-		return res, nil
+func (a *accessLog) recordFailure(ctx context.Context, attrs []any, coded *errs.Error, err error) {
+	attrs = append(attrs, "code", coded.Code(), "reason", coded.Reason(), "source", coded.Source(), "at", coded.At(), "error", a.redact(err.Error()))
+	fields := coded.Fields()
+	for i, v := range fields {
+		if text := fmt.Sprint(v); a.token != "" && strings.Contains(text, a.token) {
+			fields[i] = a.redact(text)
+		}
 	}
-	message := err.Error()
-	if a.token != "" {
-		message = strings.ReplaceAll(message, a.token, "[redacted]")
-	}
-	mapped, detailErr := errmap.Convert(ctx, err, message)
-	attrs = append(attrs, "code", mapped.Code().String(), "error", message)
+	attrs = append(attrs, fields...)
 	if panicErr, ok := errors.AsType[*safego.PanicError](err); ok {
-		attrs = append(attrs, "stack", string(panicErr.Stack))
+		attrs = append(attrs, "stack", a.redact(string(panicErr.Stack)))
 	}
-	if detailErr != nil {
-		attrs = append(attrs, "details_error", detailErr)
+	level := slog.LevelWarn
+	if coded.Code() == errs.ErrInternal.Code() {
+		level = slog.LevelError
 	}
-	a.logger.WarnContext(ctx, "Connect request", attrs...)
-	return nil, fmt.Errorf("handle Connect request: %w", mapped)
+	a.logger.Log(ctx, level, "Connect request", attrs...)
+}
+
+func (a *accessLog) redact(message string) string {
+	if a.token == "" {
+		return message
+	}
+	return strings.ReplaceAll(message, a.token, "[redacted]")
 }

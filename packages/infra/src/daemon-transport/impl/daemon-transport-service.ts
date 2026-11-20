@@ -36,7 +36,11 @@ export class DaemonTransportService extends Disposable implements IDaemonTranspo
 
   async issueStreamTicket(signal?: AbortSignal): Promise<string> {
     const client = await this.createClient(DaemonService);
-    const { ticket } = await client.issueStreamTicket({}, { signal, timeoutMs: 5000 });
+    const response = await client.issueStreamTicket({}, { signal, timeoutMs: 5000 });
+    if (response.code !== 0) {
+      throw new Error(response.msg);
+    }
+    const ticket = response.data?.ticket;
     if (!ticket) {
       throw new Error('Daemon did not issue a stream ticket');
     }

@@ -18,6 +18,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/chovy-ai/batonai/devtools/internal/daemonapi"
 	"github.com/chovy-ai/batonai/devtools/internal/lab"
 	"github.com/chovy-ai/batonai/shared/handshake"
 )
@@ -206,9 +207,14 @@ func testParallelInstances(t *testing.T, bin tools) {
 	}
 	for _, value := range []map[string]any{first, second} {
 		call := mustBatonctl(t, root, bin.dev, "call", field(t, value, "id"), "GetInfo")
-		info, ok := call["result"].(map[string]any)
-		if !ok || info["pid"] != strconv.Itoa(daemonPID(t, value)) {
-			t.Fatalf("instance %s answered for another daemon: %v", value["id"], call)
+		result := mapField(t, call, "result")
+		info := mapField(t, mapField(t, result, "data"), "info")
+		if result["code"] != float64(0) || result["msg"] != "ok" || result["trace_id"] != call["trace_id"] || info["pid"] != strconv.Itoa(daemonPID(t, value)) {
+			t.Fatalf("instance %s returned an unexpected response: %v", value["id"], call)
+		}
+		_, callErr := batonctl(t, root, bin.dev, "call", field(t, value, "id"), "NoSuchMethod")
+		if remote, ok := errors.AsType[*daemonapi.CallError](callErr); !ok || remote.Code != 100005 || remote.TraceID != "" {
+			t.Fatalf("unexpected missing method error: %v", callErr)
 		}
 		files := mustBatonctl(t, root, bin.dev, "evidence", field(t, value, "id"), "ls")
 		if !strings.Contains(stringify(t, files), lab.CallEvidence) {
@@ -217,6 +223,7 @@ func testParallelInstances(t *testing.T, bin tools) {
 		recorded := mustBatonctl(t, root, bin.dev, "evidence", field(t, value, "id"), "cat", lab.CallEvidence)
 		data, err := base64.StdEncoding.DecodeString(field(t, recorded, "data"))
 		if err != nil || !bytes.Contains(data, []byte(`"method":"GetInfo"`)) || !bytes.Contains(data, []byte(field(t, call, "trace_id"))) ||
+			!bytes.Contains(data, []byte(`"error":{"code":100005,"msg":`)) ||
 			bytes.Contains(data, []byte(field(t, connection(t, value), "token"))) {
 			t.Fatalf("call evidence must record the call without credentials: %s %v", data, err)
 		}
@@ -232,6 +239,15 @@ func testParallelInstances(t *testing.T, bin tools) {
 	if !exists(t, userHome) {
 		t.Fatal("a caller-supplied home must never be deleted")
 	}
+}
+
+func mapField(t *testing.T, object map[string]any, key string) map[string]any {
+	t.Helper()
+	value, ok := object[key].(map[string]any)
+	if !ok {
+		t.Fatalf("missing object %s in %v", key, object)
+	}
+	return value
 }
 
 func daemonPID(t *testing.T, instance map[string]any) int {

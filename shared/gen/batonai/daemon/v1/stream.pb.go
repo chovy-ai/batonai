@@ -591,7 +591,8 @@ func (*ResyncRequired) Descriptor() ([]byte, []int) {
 
 type StreamError struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -626,9 +627,16 @@ func (*StreamError) Descriptor() ([]byte, []int) {
 	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *StreamError) GetMessage() string {
+func (x *StreamError) GetCode() int32 {
 	if x != nil {
-		return x.Message
+		return x.Code
+	}
+	return 0
+}
+
+func (x *StreamError) GetMsg() string {
+	if x != nil {
+		return x.Msg
 	}
 	return ""
 }
@@ -989,9 +997,10 @@ const file_batonai_daemon_v1_stream_proto_rawDesc = "" +
 	"\n" +
 	"\b_payload\"\v\n" +
 	"\tHeartbeat\"\x10\n" +
-	"\x0eResyncRequired\"'\n" +
-	"\vStreamError\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\"\x84\x02\n" +
+	"\x0eResyncRequired\"3\n" +
+	"\vStreamError\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\"\x84\x02\n" +
 	"\rNativeRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12R\n" +

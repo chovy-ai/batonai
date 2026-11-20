@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file batonai/server/v1/server.proto.
  */
 export const file_batonai_server_v1_server: GenFile = /*@__PURE__*/
-  fileDesc("Ch5iYXRvbmFpL3NlcnZlci92MS9zZXJ2ZXIucHJvdG8SEWJhdG9uYWkuc2VydmVyLnYxIhAKDkdldEluZm9SZXF1ZXN0Il8KD0dldEluZm9SZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEgsKA3BpZBgCIAEoAxIuCgpzdGFydGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDJhCg1TZXJ2ZXJTZXJ2aWNlElAKB0dldEluZm8SIS5iYXRvbmFpLnNlcnZlci52MS5HZXRJbmZvUmVxdWVzdBoiLmJhdG9uYWkuc2VydmVyLnYxLkdldEluZm9SZXNwb25zZUJDWkFnaXRodWIuY29tL2Nob3Z5LWFpL2JhdG9uYWkvc2hhcmVkL2dlbi9iYXRvbmFpL3NlcnZlci92MTtzZXJ2ZXJ2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5iYXRvbmFpL3NlcnZlci92MS9zZXJ2ZXIucHJvdG8SEWJhdG9uYWkuc2VydmVyLnYxIhAKDkdldEluZm9SZXF1ZXN0ImwKD0dldEluZm9SZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIsCgRkYXRhGAQgASgLMh4uYmF0b25haS5zZXJ2ZXIudjEuR2V0SW5mb0RhdGEiOgoLR2V0SW5mb0RhdGESKwoEaW5mbxgBIAEoCzIdLmJhdG9uYWkuc2VydmVyLnYxLlNlcnZlckluZm8iWgoKU2VydmVySW5mbxIPCgd2ZXJzaW9uGAEgASgJEgsKA3BpZBgCIAEoAxIuCgpzdGFydGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcDJhCg1TZXJ2ZXJTZXJ2aWNlElAKB0dldEluZm8SIS5iYXRvbmFpLnNlcnZlci52MS5HZXRJbmZvUmVxdWVzdBoiLmJhdG9uYWkuc2VydmVyLnYxLkdldEluZm9SZXNwb25zZUJDWkFnaXRodWIuY29tL2Nob3Z5LWFpL2JhdG9uYWkvc2hhcmVkL2dlbi9iYXRvbmFpL3NlcnZlci92MTtzZXJ2ZXJ2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message batonai.server.v1.GetInfoRequest
@@ -32,6 +32,55 @@ export const GetInfoRequestSchema: GenMessage<GetInfoRequest> = /*@__PURE__*/
  */
 export type GetInfoResponse = Message<"batonai.server.v1.GetInfoResponse"> & {
   /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.server.v1.GetInfoData data = 4;
+   */
+  data?: GetInfoData | undefined;
+};
+
+/**
+ * Describes the message batonai.server.v1.GetInfoResponse.
+ * Use `create(GetInfoResponseSchema)` to create a new message.
+ */
+export const GetInfoResponseSchema: GenMessage<GetInfoResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_server_v1_server, 1);
+
+/**
+ * @generated from message batonai.server.v1.GetInfoData
+ */
+export type GetInfoData = Message<"batonai.server.v1.GetInfoData"> & {
+  /**
+   * @generated from field: batonai.server.v1.ServerInfo info = 1;
+   */
+  info?: ServerInfo | undefined;
+};
+
+/**
+ * Describes the message batonai.server.v1.GetInfoData.
+ * Use `create(GetInfoDataSchema)` to create a new message.
+ */
+export const GetInfoDataSchema: GenMessage<GetInfoData> = /*@__PURE__*/
+  messageDesc(file_batonai_server_v1_server, 2);
+
+/**
+ * @generated from message batonai.server.v1.ServerInfo
+ */
+export type ServerInfo = Message<"batonai.server.v1.ServerInfo"> & {
+  /**
    * @generated from field: string version = 1;
    */
   version: string;
@@ -48,11 +97,11 @@ export type GetInfoResponse = Message<"batonai.server.v1.GetInfoResponse"> & {
 };
 
 /**
- * Describes the message batonai.server.v1.GetInfoResponse.
- * Use `create(GetInfoResponseSchema)` to create a new message.
+ * Describes the message batonai.server.v1.ServerInfo.
+ * Use `create(ServerInfoSchema)` to create a new message.
  */
-export const GetInfoResponseSchema: GenMessage<GetInfoResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_server_v1_server, 1);
+export const ServerInfoSchema: GenMessage<ServerInfo> = /*@__PURE__*/
+  messageDesc(file_batonai_server_v1_server, 3);
 
 /**
  * ServerService exposes process information.

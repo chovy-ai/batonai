@@ -20,8 +20,8 @@ import (
 func initApp(cfg config.Values) (*application, func(), error) {
 	service := infoimpl.New()
 	handler := rpc.New(service)
-	server := httpserver.New(cfg, handler)
 	logger := logging.New(cfg)
+	server := httpserver.New(cfg, handler, logger)
 	mainApplication := newApplication(server, logger)
 	return mainApplication, func() {
 	}, nil

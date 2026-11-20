@@ -9,6 +9,7 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/chovy-ai/batonai/daemon/internal/app/common/reply"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/info"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket"
 	daemonv1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
@@ -34,18 +35,23 @@ func (h *Handler) Route(options ...connect.HandlerOption) (string, http.Handler)
 }
 
 // GetInfo returns immutable process metadata.
-func (h *Handler) GetInfo(_ context.Context, _ *connect.Request[daemonv1.GetInfoRequest]) (*connect.Response[daemonv1.GetInfoResponse], error) {
+func (h *Handler) GetInfo(ctx context.Context, _ *connect.Request[daemonv1.GetInfoRequest]) (*connect.Response[daemonv1.GetInfoResponse], error) {
 	in := h.info
-	return connect.NewResponse(&daemonv1.GetInfoResponse{Version: in.Version, Pid: in.PID, StartedAt: timestamppb.New(in.StartedAt)}), nil
+	return reply.Of(ctx, &daemonv1.GetInfoResponse{Data: &daemonv1.GetInfoData{
+		Info: &daemonv1.DaemonInfo{Version: in.Version, Pid: in.PID, StartedAt: timestamppb.New(in.StartedAt)},
+	}}, nil), nil
 }
 
 // IssueStreamTicket issues one short-lived credential after RPC authentication.
-func (h *Handler) IssueStreamTicket(_ context.Context, _ *connect.Request[daemonv1.IssueStreamTicketRequest]) (*connect.Response[daemonv1.IssueStreamTicketResponse], error) {
+func (h *Handler) IssueStreamTicket(ctx context.Context, _ *connect.Request[daemonv1.IssueStreamTicketRequest]) (*connect.Response[daemonv1.IssueStreamTicketResponse], error) {
 	credential, err := h.tickets.Issue()
+	message := &daemonv1.IssueStreamTicketResponse{}
 	if err != nil {
-		return nil, fmt.Errorf("issue stream ticket: %w", err)
+		err = fmt.Errorf("issue stream ticket: %w", err)
+	} else {
+		message.Data = &daemonv1.IssueStreamTicketData{Ticket: credential}
 	}
-	response := connect.NewResponse(&daemonv1.IssueStreamTicketResponse{Ticket: credential})
+	response := reply.Of(ctx, message, err)
 	response.Header().Set("Cache-Control", "no-store")
 	return response, nil
 }

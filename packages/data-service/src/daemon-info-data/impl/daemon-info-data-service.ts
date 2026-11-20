@@ -15,7 +15,11 @@ export class DaemonInfoDataService extends Disposable implements IDaemonInfoData
   async getInfo(signal?: AbortSignal): Promise<DaemonInfo> {
     try {
       const client = await this.transport.createClient(DaemonService);
-      return mapDaemonInfo(await client.getInfo({}, { signal, timeoutMs: 5000 }));
+      const response = await client.getInfo({}, { signal, timeoutMs: 5000 });
+      if (response.code !== 0) {
+        throw new Error(response.msg);
+      }
+      return mapDaemonInfo(response);
     } catch (cause) {
       signal?.throwIfAborted();
       throw mapDaemonInfoError(cause);

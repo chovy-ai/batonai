@@ -57,13 +57,13 @@ func (c *cli) daemon(ctx context.Context, command string, args []string) error {
 
 // callRecord is one line of the call evidence. It holds no credentials.
 type callRecord struct {
-	Method     string               `json:"method"`
-	Request    json.RawMessage      `json:"request,omitempty"`
-	Response   json.RawMessage      `json:"response,omitempty"`
-	Error      *daemonapi.CallError `json:"error,omitempty"`
-	TraceID    string               `json:"trace_id,omitempty"`
-	StartedAt  time.Time            `json:"started_at"`
-	FinishedAt time.Time            `json:"finished_at"`
+	Method     string          `json:"method"`
+	Request    json.RawMessage `json:"request,omitempty"`
+	Response   json.RawMessage `json:"response,omitempty"`
+	Error      any             `json:"error,omitempty"`
+	TraceID    string          `json:"trace_id,omitempty"`
+	StartedAt  time.Time       `json:"started_at"`
+	FinishedAt time.Time       `json:"finished_at"`
 }
 
 func (c *cli) call(ctx context.Context, client *daemonapi.Client, home, method, input string) error {
@@ -74,11 +74,7 @@ func (c *cli) call(ctx context.Context, client *daemonapi.Client, home, method, 
 	body, id, callErr := client.Call(ctx, method, input)
 	entry.Response, entry.TraceID, entry.FinishedAt = body, id, time.Now()
 	if callErr != nil {
-		if remote, ok := errors.AsType[*daemonapi.CallError](callErr); ok {
-			entry.Error = remote
-		} else {
-			entry.Error = &daemonapi.CallError{Code: connect.CodeOf(callErr).String(), Message: callErr.Error(), TraceID: id}
-		}
+		entry.Error = errorOutput(callErr)
 	}
 	if err := appendLine(home, lab.CallEvidence, entry); err != nil {
 		return errors.Join(err, callErr)
