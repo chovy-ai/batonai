@@ -1,6 +1,7 @@
 package streamimpl
 
 import (
+	"log/slog"
 	"testing"
 	"time"
 
@@ -32,7 +33,7 @@ func delivery(t *testing.T, client stream.Client) stream.Delivery {
 func TestReplayFilteringResyncAndAudience(t *testing.T) {
 	t.Parallel()
 	now := clock.NewManual(time.Now())
-	hub := New(now)
+	hub := New(now, slog.New(slog.DiscardHandler))
 	renderer := connect(t, hub, stream.Renderer)
 	renderer.Subscribe([]string{"task"})
 	renderer.Resume(0)
@@ -87,7 +88,7 @@ func TestReplayFilteringResyncAndAudience(t *testing.T) {
 
 func TestSlowConsumerIsDisconnected(t *testing.T) {
 	t.Parallel()
-	hub := New(clock.System{})
+	hub := New(clock.System{}, slog.New(slog.DiscardHandler))
 	renderer := connect(t, hub, stream.Renderer)
 	renderer.Subscribe([]string{"task"})
 	renderer.Resume(0)

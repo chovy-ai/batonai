@@ -165,7 +165,7 @@ func testFatalExit(t *testing.T, binary string) {
 	}
 	p := startDaemon(t, binary, root)
 	result := waitDaemon(t, p)
-	if result.Code != 1 || result.Fatal.Reason != handshake.TLSUnavailable || result.Fatal.ErrMsg == "" {
+	if result.Code != 1 || result.Fatal.Reason != handshake.TLSUnavailable || result.Fatal.Msg == "" {
 		t.Fatalf("missing TLS startup failure: %+v", result)
 	}
 }

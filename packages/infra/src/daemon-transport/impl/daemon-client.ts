@@ -75,7 +75,7 @@ function statusCode(code: Code): number {
     case Code.DeadlineExceeded:
       return StatusCode.timeout;
     case Code.Canceled:
-      return StatusCode.canceled;
+      return StatusCode.cancelled;
     case Code.Unavailable:
       return StatusCode.unavailable;
     default:

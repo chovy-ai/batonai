@@ -34,7 +34,7 @@ func TestExampleTransaction(t *testing.T) {
 	if err := storage.Starting(ctx); err != nil {
 		t.Fatal(err)
 	}
-	hub := streamimpl.New(clock.System{})
+	hub := streamimpl.New(clock.System{}, logger)
 	client, err := hub.Connect(stream.Renderer)
 	if err != nil {
 		t.Fatal(err)

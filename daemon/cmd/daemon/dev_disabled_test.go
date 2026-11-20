@@ -19,7 +19,7 @@ func TestReleaseBuildHasNoDevAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := config.Resolve(flags, "test-token", "tls", []byte(`{"dev":{"agentProvider":"scripted","scenario":"s.json"}}`))
+	cfg, err := config.Resolve(flags, "test-token", "tls", []byte(`{"dev":{"agent_provider":"scripted","scenario":"s.json"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,7 +27,7 @@ func TestReleaseBuildHasNoDevAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, scripted := adapters[agent.KindScripted]; devRoutes() != nil || scripted {
+	if _, scripted := adapters[agent.ProviderScripted]; devRoutes() != nil || scripted {
 		t.Fatal("release build exposes dev adapters")
 	}
 }

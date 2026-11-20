@@ -1,5 +1,6 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { ipcMain } from 'electron';
+import { daemonEndpointChannel } from '../../../../ipc-channels';
 import { IDaemonProcessService } from '../../daemon-process/daemon-process.interface';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
 import type { IIpcService } from '../ipc.interface';
@@ -16,7 +17,7 @@ export class IpcService extends Disposable implements IIpcService {
     super();
   }
   register(): void {
-    ipcMain.handle('daemon:get-config', (event) => {
+    ipcMain.handle(daemonEndpointChannel, (event) => {
       const frame = event.senderFrame;
       if (
         !frame ||
@@ -25,11 +26,11 @@ export class IpcService extends Disposable implements IIpcService {
       ) {
         throw new Error('Untrusted IPC request');
       }
-      return this.daemon.getConfig();
+      return this.daemon.getDaemonEndpoint();
     });
   }
   override dispose(): void {
-    ipcMain.removeHandler('daemon:get-config');
+    ipcMain.removeHandler(daemonEndpointChannel);
     super.dispose();
   }
 }

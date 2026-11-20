@@ -22,7 +22,7 @@ afterEach(() => {
 const tabs: readonly TabBarTab[] = [
   { id: 'chats', title: '对话', icon: <svg /> },
   { id: 'build', title: '检查构建结果', status: 'running' },
-  { id: 'review', title: '审查接口改动', status: 'waiting' },
+  { id: 'review', title: '审查接口改动', status: 'pending' },
   { id: 'deploy', title: '发布桌面应用', status: 'failed' },
 ];
 

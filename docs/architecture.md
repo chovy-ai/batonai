@@ -356,7 +356,7 @@ message ReorderQueueResponse {
   - 响应的字段名是 proto 里的写法（`trace_id`、`started_at`），不是驼峰。
   - 零值也输出；没有赋值的消息字段输出 `null`；`optional` 的标量没有赋值时不输出。
   - 请求的字段名两种写法都接受。
-  - 二进制编码不受影响。WebSocket 帧的 JSON 编码不改。
+  - 二进制编码不受影响。WebSocket 帧的编码另见 4.4。
 - 手写 JSON 解析的地方要跟着改：主进程的 `attach-manager.ts`（版本号在 `data.info.version`，并且要先判断 `code`）、`devtools/internal/daemonapi`（票据在 `data.ticket`）、`daemon/cmd/daemon/main_test.go`、`devtools/cmd/batonctl/lab_test.go`。
 
 **Go：生成返回体**
@@ -453,7 +453,7 @@ func Find(err error) (*Error, bool)
 | `100004` | `forbidden`         | 来源或 Host 不允许                    | `shared/errs`        |
 | `100005` | `method_not_found`  | 方法不存在                            | `shared/errs`        |
 | `100006` | `timeout`           | 超时                                  | `shared/errs`        |
-| `100007` | `canceled`          | 已取消                                | `shared/errs`        |
+| `100007` | `cancelled`         | 已取消                                | `shared/errs`        |
 | `100008` | `unavailable`       | 服务连不上或正在关闭                  | `shared/errs`        |
 | `200001` | `database_busy`     | 数据库写入繁忙                        | `infra/store/sqlite` |
 | `299001` | `example_not_found` | 示例记录不存在                        | `biz/example`        |
@@ -545,11 +545,11 @@ func Find(err error) (*Error, bool)
 
 1. 主进程申请单实例锁，生成 32 字节随机 token。
 2. 启动 daemon（开发：`bin/daemon`；打包后：`Resources/bin/daemon`），参数为 `--listen 127.0.0.1:0 --allowed-origin <页面来源>`，token 通过环境变量 `BATONAI_DAEMON_TOKEN` 传入。
-3. daemon 加载或生成长期证书（见 4.5），开始监听后往 stdout 输出一行：`{"event":"ready","port":N,"version":"...","pid":N,"certSha256":"...","certPem":"..."}`。`certPem` 是证书本身（公开信息，不含私钥），给主进程的 Node 端 TLS 客户端用。主进程最多等 30 秒（9.3.8），超时就弹窗报错并退出。
+3. daemon 加载或生成长期证书（见 4.5），开始监听后往 stdout 输出一行：`{"event":"ready","port":N,"version":"...","pid":N,"cert_sha256":"...","cert_pem":"..."}`。`cert_pem` 是证书本身（公开信息，不含私钥），给主进程的 Node 端 TLS 客户端用。主进程最多等 30 秒（9.3.8），超时就弹窗报错并退出。
 4. 主进程检查 daemon 版本与 app 版本是否一致：生产环境不一致就报错退出，开发时只打警告。
 5. 主进程用 `session.setCertificateVerifyProc` 设置证书校验：只放行 daemon 的证书（见 4.5）。
 6. 主进程用 `ws` 库连接 `wss://127.0.0.1:N/stream`，订阅原生能力请求（见 4.4、4.7）。连接失败不阻塞窗口打开，后台按重连策略继续尝试。
-7. 主进程创建窗口。渲染进程通过 `ipcRenderer.invoke('daemon:get-config')` 获取 `{ baseUrl: "https://127.0.0.1:N", wsUrl: "wss://127.0.0.1:N/stream", token }`，主进程会校验请求来源。不用 `additionalArguments`，避免 token 出现在进程命令行中。
+7. 主进程创建窗口。渲染进程通过 `ipcRenderer.invoke('daemon:get-endpoint')` 获取 `{ baseUrl: "https://127.0.0.1:N", wsUrl: "wss://127.0.0.1:N/stream", token }`，主进程会校验请求来源。不用 `additionalArguments`，避免 token 出现在进程命令行中。
 8. 渲染进程用 `@batonai/core` 创建 Connect 客户端（自动带 `Authorization: Bearer <token>`），再换票据，建立 WebSocket（见 4.4）。
 
 ### 4.3 Connect 和 WebSocket 的分工
@@ -594,6 +594,8 @@ func Find(err error) (*Error, bool)
 4. 每次重连都重新换一张票据。
 
 **消息格式**（`proto/batonai/daemon/v1/stream.proto`）
+
+WebSocket 使用 JSON 时按 proto 字段名编码。开发中的双方与 batonctl 发送的键都是下划线写法，二进制帧的字段编号保持原样。
 
 ```proto
 message ClientFrame {           // 渲染进程 → daemon
@@ -686,15 +688,15 @@ message StreamError {
 
 **证书**（2026-11-18 确认使用长期证书）
 
-| 项目         | 规定                                                                                                 |
-| ------------ | ---------------------------------------------------------------------------------------------------- |
-| 存储位置     | daemon 写入自己的 `<home>/tls/`。开发和正式版的根目录以及 `BATONAI_HOME` 的约定见 9.3.11。           |
-| 文件权限     | 目录 0700，私钥文件 0600；Windows 上设置为只有当前用户能访问。写入时先写临时文件再改名，避免写一半   |
-| 证书内容     | ECDSA P-256；**只作服务端证书**（不是 CA，不能签发其他证书）；只对 IP `127.0.0.1` 有效               |
-| 有效期       | 生效时间往前推 1 天（防止时钟偏差），有效期 10 年                                                    |
-| 自动重新生成 | 文件缺失、损坏、私钥和证书不匹配、参数不符合上一行要求、剩余有效期不足 30 天时                       |
-| 指纹传递     | daemon 每次启动都在就绪信息里输出 `certSha256`，主进程**只信任这次握手拿到的指纹**，不自己读证书文件 |
-| 系统信任     | **绝不加入系统的证书信任列表**                                                                       |
+| 项目         | 规定                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| 存储位置     | daemon 写入自己的 `<home>/tls/`。开发和正式版的根目录以及 `BATONAI_HOME` 的约定见 9.3.11。            |
+| 文件权限     | 目录 0700，私钥文件 0600；Windows 上设置为只有当前用户能访问。写入时先写临时文件再改名，避免写一半    |
+| 证书内容     | ECDSA P-256；**只作服务端证书**（不是 CA，不能签发其他证书）；只对 IP `127.0.0.1` 有效                |
+| 有效期       | 生效时间往前推 1 天（防止时钟偏差），有效期 10 年                                                     |
+| 自动重新生成 | 文件缺失、损坏、私钥和证书不匹配、参数不符合上一行要求、剩余有效期不足 30 天时                        |
+| 指纹传递     | daemon 每次启动都在就绪信息里输出 `cert_sha256`，主进程**只信任这次握手拿到的指纹**，不自己读证书文件 |
+| 系统信任     | **绝不加入系统的证书信任列表**                                                                        |
 
 **主进程的证书校验函数**
 
@@ -704,7 +706,7 @@ message StreamError {
 
 **主进程 WebSocket 客户端的证书校验**（Node 的 TLS，`setCertificateVerifyProc` 管不到）
 
-- `ws` 的 TLS 选项使用握手拿到的 `certPem` 作为唯一的 `ca`。先确认 PEM 指纹与 `certSha256` 一致，再用 `allowPartialTrustChain: true` 让 Electron 内置 Node 信任这个非 CA 证书，并在 `checkServerIdentity` 中校验主机名和指纹。
+- `ws` 的 TLS 选项使用握手拿到的 `cert_pem` 作为唯一的 `ca`。先确认 PEM 指纹与 `cert_sha256` 一致，再用 `allowPartialTrustChain: true` 让 Electron 内置 Node 信任这个非 CA 证书，并在 `checkServerIdentity` 中校验主机名和指纹。
 - 证书校验发生在 TLS 握手阶段，**早于发送 HTTP 请求**，所以 token 不会发给冒充者。不能用“先关闭校验、连上后再比对指纹”的做法，那样 token 已经发出去了。
 - 这条路**会检查有效期**（Node 的限制）。靠证书参数兜底：有效期 10 年、剩余不足 30 天就重新生成、生效时间往前推 1 天。只有用户把系统时间往回调超过 1 天才会连不上，表现为连接失败并记日志，不会造成安全问题。
 
@@ -1982,7 +1984,7 @@ type Stopper interface{ Stopping(ctx context.Context, cause error) error } // �
 - **ready 握手**：所有模块的 Running 都启动后，编排器通知调用方，由 `cmd/daemon` 向 stdout 写出 ready。这表示已经在提供服务，不表示所有常驻工作都已完成准备（如 provider 预热失败属于可恢复）。端口由系统分配（`--listen` 默认 `127.0.0.1:0`），`platform/httpserver` 的契约提供实际监听地址。
 - **错误分为可恢复和不可恢复**：可恢复的错误由模块自己兜住（重试、降级、标记为不可用），不往上抛；不可恢复的错误由 Running 返回，daemon 走退出流程。
 - **退出**：全局一个总预算，必须小于跨进程的 10 秒退出契约并留出余量，不再细分到各模块；各模块的 Stopping 从总预算中得到 ctx；预算用完时打印还没结束的模块，然后退出。daemon 等所有模块的 Stopping 都结束后才退出进程；退出不对外广播事件。
-- **退出码固定为四个，只区分能否重启**：`0` 正常退出；`1` 不可恢复的运行时错误，可以重启；`2` 配置错误；`3` 不要重启。非正常退出前，daemon 在 stdout 的握手通道上写一行 `{"event":"fatal","reason":"…","errmsg":"…"}`，主进程按 `reason` 显示提示。例如数据损坏为 `db_corrupted`，应用降级（库的版本比代码新）为 `db_newer_than_app`，两者都以 `3` 退出。新增原因只增加 `reason` 的取值。
+- **退出码固定为四个，只区分能否重启**：`0` 正常退出；`1` 不可恢复的运行时错误，可以重启；`2` 配置错误；`3` 不要重启。非正常退出前，daemon 在 stdout 的握手通道上写一行 `{"event":"fatal","reason":"…","msg":"…"}`，主进程按 `reason` 显示提示。例如数据损坏为 `db_corrupted`，应用降级（库的版本比代码新）为 `db_newer_than_app`，两者都以 `3` 退出。新增原因只增加 `reason` 的取值。
 - **跨进程时间契约**（daemon 与 Electron 主进程）：从启动到收到 ready 不超过 **30 秒**，超时由主进程判定启动失败；从发出退出信号（关闭 stdin、SIGTERM）到 daemon 退出不超过 **10 秒**，超时由主进程 SIGKILL。两个数字只在这里定义，两边的代码都引用这一处，daemon 内部的预算必须更小。
 
 #### 9.3.9 子进程规范
@@ -2028,7 +2030,7 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 ├── data/               数据库文件（及 WAL 文件）、backups/、存放附件等大文件的 files/（库里只记路径）
 ├── tls/                长期证书（取代 --tls-dir）
 ├── logs/               daemon 自己写的日志（JSON Lines，按大小轮转、有上限）
-└── run/                运行时文件，如隔离实例的 connection.json（见 9.7）
+└── run/                运行时文件，如隔离实例的 endpoint.json（见 9.7）
 ```
 
 - **开发和生产在构建时区分**：构建命令通过 ldflags 写入 `buildinfo.Channel`（`dev` 或 `release`），开发用的构建命令产出 `dev`，打包发布产出 `release`；`release` 用 `~/.baton/`，`dev` 用 `~/.baton-dev/`，开发版永远不会读写正式数据。dev 专用能力用 `dev` 构建标签控制（见 9.7）。
@@ -2095,8 +2097,8 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 5. **异步的错误同样不能丢**：
    - Running、`safego` 的 goroutine、sink 回调里的 panic 都被 recover，转成带调用栈的错误，按所在位置处理：Running → fatal；sink 回调 → 这次执行失败并记录原因；请求 → 这次请求返回 `Internal`。
    - 主进程回传的 native 执行结果失败时，记 `Warn` 日志，带 request ID 和 trace ID。
-   - 日志初始化之前的错误写 stderr，同时进入 fatal 行的 `errmsg`。
-6. **主进程和客户端**：主进程收到 fatal 行时，按 `reason` 显示提示，并在日志里记下完整的 `errmsg`；渲染进程不消费 trace，只判断 `code` 是否为 `0`，失败时把 `code` 和 `trace_id` 带进提示，方便反馈（3.1）；`batonctl` 的错误输出包含 `code`、`msg`、`trace_id`。
+   - 日志初始化之前的错误写 stderr，同时进入 fatal 行的 `msg`。
+6. **主进程和客户端**：主进程收到 fatal 行时，按 `reason` 显示提示，并在日志里记下完整的 `msg`；渲染进程不消费 trace，只判断 `code` 是否为 `0`，失败时把 `code` 和 `trace_id` 带进提示，方便反馈（3.1）；`batonctl` 的错误输出包含 `code`、`msg`、`trace_id`。
 
 **检查**
 
@@ -2334,122 +2336,217 @@ type Manager interface {
 
 约定：
 
-- **对外不区分 provider。** 契约只有中性的方法和数据结构，`Kind` 只用来选 provider。内部每个 provider 一个 adapter（策略模式），各自负责和自己的 CLI 通信、把输出翻译成中性事件。
+- **对外不区分 provider。** 契约只有中性的方法和数据结构，`Provider` 只用来选 provider。内部每个 provider 一个 adapter（策略模式），各自负责和自己的 CLI 通信、把输出翻译成中性事件。
 - **固定的值用常量，能从 provider 拿到的值用方法。** 设置的值拿不到、又比较固定的，契约里定义常量给外层用，如权限档位、事件类型、失败原因。能从 provider 拿到的，通过方法提供，如模型列表、每个模型支持的推理强度、运行环境。
 - **原生会话和原生轮次用不透明的引用。** `NativeRef`、`TurnRef` 的内容由 adapter 定义，biz 只存、只原样传回，不解析。provider 的差异（如 Claude 要等第一条消息才 fork）都收在 adapter 里。
 
 ```go
 package agent
 
-type Kind string
+type Provider string
 
+// Known provider kinds.
 const (
-	KindClaude   Kind = "claude"
-	KindCodex    Kind = "codex"
-	KindScripted Kind = "scripted" // dev 构建
+	ProviderClaude   Provider = "claude"
+	ProviderCodex    Provider = "codex"
+	ProviderScripted Provider = "scripted" // dev builds only
 )
 
-// Permission 是中性的权限档位，由各 adapter 映射成自己的参数（见下表）。
-type Permission string
+// PermissionMode is a neutral permission level mapped by each provider.
+type PermissionMode string
 
+// PermissionMode levels.
 const (
-	PermissionDefault    Permission = "default"     // 不传权限参数，沿用 provider 自己的配置
-	PermissionAuto       Permission = "auto"        // 交给 provider 自动审核
-	PermissionFullAccess Permission = "full_access" // 全部允许
+	PermissionModeDefault    PermissionMode = "default"     // pass nothing; the provider's own settings apply
+	PermissionModeAuto       PermissionMode = "auto"        // the provider reviews actions automatically
+	PermissionModeFullAccess PermissionMode = "full_access" // everything is allowed
 )
 
+// EventType identifies an Event's payload.
 type EventType string
 
+// Event types.
 const (
-	EventSessionReady     EventType = "session.ready"     // NativeRef 有了或变了
-	EventTurnStarted      EventType = "turn.started"
-	EventItemStarted      EventType = "item.started"
-	EventItemDelta        EventType = "item.delta"        // 已合并的片段
-	EventItemCompleted    EventType = "item.completed"
-	EventRequestCreated   EventType = "request.created"   // 授权或提问
-	EventRequestWithdrawn EventType = "request.withdrawn" // provider 自己撤回
-	EventTurnEnded        EventType = "turn.ended"
-	EventSessionExited    EventType = "session.exited"    // 进程意外退出，或 fork 失败
+	EventSessionUpdated       EventType = "session.updated" // NativeRef is known or changed
+	EventTurnStarted          EventType = "turn.started"
+	EventItemStarted          EventType = "item.started"
+	EventItemUpdated          EventType = "item.updated"
+	EventItemDelta            EventType = "item.delta" // coalesced text appended to an item
+	EventItemCompleted        EventType = "item.completed"
+	EventInteractionRequested EventType = "interaction.requested" // approval or question
+	EventInteractionResolved  EventType = "interaction.resolved"  // withdrawn by the provider
+	EventTurnCompleted        EventType = "turn.completed"
+	EventSessionFailed        EventType = "session.failed" // the process exited unexpectedly or a fork failed
 )
 
-type ItemKind string // agent_text | reasoning | command | file_change | tool_call | user_input
+// ItemKind classifies an item.
+type ItemKind string
 
-type TurnStatus string // completed | interrupted | failed
+// Item kinds.
+const (
+	ItemAssistantText  ItemKind = "assistant_text"
+	ItemReasoning      ItemKind = "reasoning"
+	ItemCommand        ItemKind = "command"
+	ItemFileChange     ItemKind = "file_change"
+	ItemToolCall       ItemKind = "tool_call"
+	ItemImage          ItemKind = "image"
+	ItemCompaction     ItemKind = "compaction"
+	ItemBackgroundTask ItemKind = "background_task"
+	ItemError          ItemKind = "error"
+)
 
-type RequestKind string // approval | question
+// ItemStatus is an item's progress.
+type ItemStatus string
 
-type Scope string // once | session
+// Item statuses.
+const (
+	ItemInProgress ItemStatus = "in_progress"
+	ItemCompleted  ItemStatus = "completed"
+	ItemFailed     ItemStatus = "failed"
+	ItemDeclined   ItemStatus = "declined"
+	ItemCancelled  ItemStatus = "cancelled"
+)
 
-type FailureReason string // resume_rejected | fork_failed | fork_timeout | context_exhausted | auth | rate_limit | transport | protocol | invalid_permission
+// TurnStatus is the lifecycle status of a turn.
+type TurnStatus string
 
-// Spec 打开一个会话：NativeRef 为空时新开，不为空时恢复。
+// Turn statuses.
+const (
+	TurnRunning     TurnStatus = "running"
+	TurnCompleted   TurnStatus = "completed"
+	TurnInterrupted TurnStatus = "interrupted"
+	TurnFailed      TurnStatus = "failed"
+)
+
+// InteractionKind distinguishes approvals from questions.
+type InteractionKind string
+
+// Interaction kinds.
+const (
+	InteractionApproval InteractionKind = "approval"
+	InteractionQuestion InteractionKind = "question"
+)
+
+// InteractionStatus is the lifecycle status of an interaction.
+type InteractionStatus string
+
+// Interaction statuses.
+const (
+	InteractionPending   InteractionStatus = "pending"
+	InteractionApproved  InteractionStatus = "approved"
+	InteractionDeclined  InteractionStatus = "declined"
+	InteractionAnswered  InteractionStatus = "answered"
+	InteractionCancelled InteractionStatus = "cancelled"
+)
+
 type Spec struct {
-	Kind         Kind
-	WorkDir      string
-	Model        string     // Models 返回的 ID，空为默认
-	Effort       string     // Models 返回的推理强度 ID，空为默认
-	Permission   Permission
-	Instructions string     // 追加的系统提示（如 side 规则），调用方每次原样传入
-	MCPServers   []MCPServer
-	NativeRef    string
+	Provider        Provider
+	Cwd             string
+	Model           string // a Model.ID; empty for the provider's default
+	ReasoningEffort string // a ReasoningEffort.ID of the model; empty for the default
+	PermissionMode  PermissionMode
+	Instructions    string // appended system prompt, passed in again by the caller each time
+	MCPServers      []MCPServer
+	NativeRef       string
 }
 
 type ForkSpec struct {
-	Spec          // 新会话的运行设置；Spec.NativeRef 不用
-	SourceRef     string // 来源会话的 NativeRef
-	SourceTurnRef string // 边界轮次的 TurnRef，空为最新一轮
+	Spec
+	SourceRef     string // the source session's NativeRef
+	SourceTurnRef string // the boundary turn's TurnRef; empty for the latest turn
+}
+
+type Attachment struct {
+	Path     string
+	MimeType string
+	Name     string
 }
 
 type Input struct {
 	Text        string
-	Attachments []Attachment // 路径、媒体类型、文件名
+	Attachments []Attachment
 }
 
 type Response struct {
-	Allow   bool            // 授权
-	Scope   Scope           // 空为 once，只管这一次
-	Answers json.RawMessage // 提问的回答
-	Message string          // 拒绝时回给 agent 的原因
+	Status  InteractionStatus   // a terminal response appropriate to the interaction kind
+	Scope   Scope               // empty means once
+	Answers map[string][]string // Question.ID to the selected labels or free text
+	Msg     string              // reason returned to the agent on denial
 }
 
 type Event struct {
-	Type       EventType
-	NativeRef  string     // session.ready
-	TurnRef    string     // turn.started、turn.ended
-	Item       *Item      // item.started、item.completed
-	Delta      *Delta     // item.delta：条目键和追加的文字
-	Request    *Request   // request.created、request.withdrawn
-	TurnStatus TurnStatus // turn.ended
-	Usage      *Usage     // turn.ended
-	Failure    *Failure   // turn.ended 失败时、session.exited
+	Type        EventType
+	NativeRef   string        // session.updated
+	TurnRef     string        // turn.started (may be empty until the provider assigns it), turn.completed
+	Item        *Item         // item.started, item.updated, item.completed
+	Delta       *Delta        // item.delta
+	Interaction *Interaction  // interaction.requested, interaction.resolved
+	TurnStatus  TurnStatus    // turn.completed
+	Usage       *Usage        // turn.completed
+	Failure     *FailureError // turn.completed when failed, session.failed
 }
 
-// Item 的条目键由 platform 生成，在会话内唯一；按 Kind 只填对应的字段。
 type Item struct {
-	Key        string
-	Kind       ItemKind
-	Status     string
-	Text       string      // agent_text、reasoning、user_input
-	Command    *Command    // 命令、目录、输出、退出码
-	FileChange *FileChange // 路径、diff
-	Tool       *ToolCall   // 服务、名称、输入、输出
+	ID                string          `json:"item_id"`
+	Kind              ItemKind        `json:"kind"`
+	Status            ItemStatus      `json:"status"`
+	ParentItemID      string          `json:"parent_item_id,omitempty"`
+	Error             *ItemErrorData  `json:"error,omitempty"`
+	Text              *string         `json:"text,omitempty"`
+	Command           string          `json:"command,omitempty"`
+	Cwd               string          `json:"cwd,omitempty"`
+	Output            string          `json:"output,omitempty"`
+	ExitCode          *int            `json:"exit_code,omitempty"`
+	DurationMS        *int64          `json:"duration_ms,omitempty"`
+	ElapsedMS         *int64          `json:"elapsed_ms,omitempty"`
+	Input             json.RawMessage `json:"input,omitempty"`
+	Result            json.RawMessage `json:"result,omitempty"`
+	Changes           *[]FileEdit     `json:"changes,omitempty"`
+	ChangesIncomplete bool            `json:"changes_incomplete,omitempty"`
+	Tool              string          `json:"tool,omitempty"`
+	Server            string          `json:"server,omitempty"`
+	MimeType          string          `json:"mime_type,omitempty"`
+	AttachmentID      string          `json:"attachment_id,omitempty"`
+	ImageData         []byte          `json:"-"`
 }
 
-type Failure struct {
+type Delta struct {
+	ID    string     `json:"item_id"`
+	Field DeltaField `json:"field"`
+	Text  string     `json:"text"`
+}
+
+type FileEdit struct {
+	Path     string       `json:"path"`
+	Kind     FileEditKind `json:"kind"`
+	MovePath string       `json:"move_path,omitempty"`
+	Diff     string       `json:"diff,omitempty"`
+}
+
+type Interaction struct {
+	ID        string
+	Kind      InteractionKind
+	Status    InteractionStatus
+	ItemID    string // the related item, when known
+	Approval  *Approval
+	Questions []Question
+}
+
+type FailureError struct {
 	Reason FailureReason
-	Err    error // 完整的错误链（9.3.14）
+	Err    error // the complete error chain (§9.3.14)
 }
 
 type Model struct {
-	ID            string
-	Name          string
-	Description   string
-	Default       bool
-	Efforts       []Effort
-	DefaultEffort string
+	ID                     string
+	Name                   string
+	Description            string
+	Default                bool
+	ReasoningEfforts       []ReasoningEffort
+	DefaultReasoningEffort string
 }
 
-type Effort struct {
+type ReasoningEffort struct {
 	ID          string
 	Description string
 }
@@ -2458,34 +2555,33 @@ type Runtime struct {
 	Available bool
 	Path      string
 	Version   string
-	Reason    string // 不可用时：not_installed | unsupported_version | not_logged_in
+	Reason    RuntimeReason // set when unavailable
 }
 
-type Provider interface {
-	Models(ctx context.Context, kind Kind) ([]Model, error)
-	Probe(ctx context.Context, kind Kind) (Runtime, error)
-	Start(ctx context.Context, spec Spec, sink Sink) (session string, err error)
-	Fork(ctx context.Context, spec ForkSpec, sink Sink) (session string, err error)
-	Send(ctx context.Context, session string, in Input) error  // 空闲时开新一轮；正在运行返回 ErrBusy
-	Steer(ctx context.Context, session string, in Input) error // 给正在运行的一轮追加输入
-	Respond(ctx context.Context, session, requestID string, r Response) error
-	SetPermission(ctx context.Context, session string, p Permission) error
-	Interrupt(ctx context.Context, session string) error // 打断当前一轮，会话保留
+type Manager interface {
+	Models(ctx context.Context, provider Provider) ([]Model, error)
+	Probe(ctx context.Context, provider Provider) (Runtime, error)
+	Start(ctx context.Context, spec *Spec, sink Sink) (session string, err error)
+	Fork(ctx context.Context, spec *ForkSpec, sink Sink) (session string, err error)
+	Send(ctx context.Context, session string, in Input) error  // starts a turn when idle; ErrBusy otherwise
+	Steer(ctx context.Context, session string, in Input) error // adds input to the running turn
+	Respond(ctx context.Context, session, interactionID string, r Response) error
+	SetPermissionMode(ctx context.Context, session string, p PermissionMode) error
+	Interrupt(ctx context.Context, session string) error // ends the running turn; the session stays open
 	Close(ctx context.Context, session string) error
 }
 
-// Sink 按会话一个实例，回调在 platform 的 goroutine 上按顺序执行（9.3.6）。
 type Sink interface {
-	OnEvent(ctx context.Context, ev Event) error
+	OnEvent(ctx context.Context, ev *Event) error
 }
 ```
 
 - **会话和句柄。** `Start`、`Fork` 立即返回 daemon 自己的会话 ID（由 manager 用 `idgen` 生成），后续操作都用它（9.3.6）。进程常驻还是每轮重起、空闲回收、崩溃后重开，都在 platform 内部用 `NativeRef` 处理，不进契约。
-- **`session.ready` 可能发不止一次。** 原生会话确定或引用变化时都会发，biz 每次都在事务里覆盖保存。Codex 在新开或 `thread/fork` 成功后发；Claude 在 `Fork` 时立即发一次（引用里记着 fork 来源和预先生成的新 ID），第一次 `Send` 完成真正的 fork、收到 `system/init` 后再发一次。
-- **fork 失败、超时**都通过 `session.exited` 回送，原因是 `fork_failed` 或 `fork_timeout`。
+- **`session.updated` 可能发不止一次。** 原生会话确定或引用变化时都会发，biz 每次都在事务里覆盖保存。Codex 在新开或 `thread/fork` 成功后发；Claude 在 `Fork` 时立即发一次（引用里记着 fork 来源和预先生成的新 ID），第一次 `Send` 完成真正的 fork、收到 `system/init` 后再发一次。
+- **fork 失败、超时**都通过 `session.failed` 回送，原因是 `fork_failed` 或 `fork_timeout`。
 - **`Steer` 和 `Send` 分开。** Claude 的 `Steer` 是写一条 user 消息，Codex 是 `turn/steer`。
 - **`Interrupt`。** adapter 只发协议内中断，等待超时后由 manager 依次升级为 SIGTERM、SIGKILL（发给进程组）。
-- **`Models`、`Probe`** 都要先启动进程才能拿到数据，由 manager 缓存，按需刷新。`Spec` 里的 `Model`、`Effort`、`Permission` 不认识时，`Start`、`Fork`、`SetPermission` 返回 `invalid_permission` 或参数错误。
+- **`Models`、`Probe`** 都要先启动进程才能拿到数据，由 manager 缓存，按需刷新。`Spec` 里的 `Model`、`ReasoningEffort`、`PermissionMode` 不认识时，`Start`、`Fork`、`SetPermissionMode` 返回 `invalid_permission` 或参数错误。
 - **流式输出的合并**（2026-11-19 确认）：manager 把同一条目的 `item.delta` 攒到 50 毫秒或 32 KB 再回调一次；其他事件立即回调，并先送出攒着的片段。biz 每次回调写一个事务（9.3.20）。
 - **回调和背压。** 每个会话一个有界队列，按顺序回调。队列满了就停止读子进程的 stdout，不丢事件。回调返回错误或 panic，只让这个会话失败（9.3.6、9.3.15）。
 
@@ -2499,7 +2595,7 @@ type Sink interface {
 
 权限的默认值和传入（2026-11-19 确认）：
 
-- **新会话默认 `default`，调用方可以传入其他档位。** daemon 不保存全局默认值；上层想记住用户的选择，自己保存，创建会话或调用 `SetPermission` 时传入。
+- **新会话默认 `default`，调用方可以传入其他档位。** daemon 不保存全局默认值；上层想记住用户的选择，自己保存，创建会话或调用 `SetPermissionMode` 时传入。
 - **`default` 沿用 provider 自己的配置。** Claude 按用户 settings 里的 `defaultMode` 运行，Codex 按 `config.toml` 的审批和沙箱设置运行，所以同一档在每台机器上效果可能不同，界面上要写成“使用 Claude Code 或 Codex 自己的设置”。需要确定的权限时，上层显式传 `auto` 或 `full_access`。
 - **Codex 恢复线程时不传参数，会沿用这个线程上次的设置。** 从其他档位改回 `default` 不保证回到 `config.toml` 的设置，platform 不额外处理；上层需要确定的权限时显式传入。
 - **授权请求不设超时。** platform 不计时，一直等用户回答；daemon 重启后按 9.3.20 标记为 detached，用户仍可回答。
@@ -2510,40 +2606,45 @@ type Sink interface {
 ```
 platform/agent/agent.go          契约
 platform/agent/agentimpl/
-  manager.go                     实现 agent.Provider：会话表、按 Kind 选 adapter、Models 和 Probe 的缓存
+  manager.go                     实现 agent.Manager：会话表、按 Provider 选 adapter、Models 和 Probe 的缓存
   delivery.go                    每个会话一个有界队列：合并、按顺序回调、背压、recover
-  adapter.go                     内部的 adapter 接口（策略），不导出
+  adapter/adapter.go             仅供各 adapter 和 manager 使用的内部契约
   claude/                        Claude Code：进程、stream-json 编解码、事件映射
   codex/                         Codex：app-server、JSON-RPC、事件映射
   scripted/                      脚本化 adapter（dev 构建），按场景文件回送本节的事件
 ```
 
 ```go
-// agentimpl 内部，claude、codex、scripted 子包各实现一个，只被 agentimpl 引用。
-type adapter interface {
+// agentimpl/adapter 中的内部契约。
+type Emit func(*agent.Event)
+
+type Adapter interface {
 	Models(ctx context.Context) ([]agent.Model, error)
 	Probe(ctx context.Context) (agent.Runtime, error)
-	Open(ctx context.Context, spec openSpec, emit func(agent.Event)) (conn, error) // 新开、恢复、fork
+	Open(ctx context.Context, spec *OpenSpec, emit Emit) (Conn, error)
 }
 
-type conn interface {
+type Conn interface {
 	Send(ctx context.Context, in agent.Input) error
 	Steer(ctx context.Context, in agent.Input) error
-	Respond(ctx context.Context, requestID string, r agent.Response) error
-	SetPermission(ctx context.Context, p agent.Permission) error
-	Interrupt(ctx context.Context) error // 只发协议内中断
+	Respond(ctx context.Context, interactionID string, r agent.Response) error
+	SetPermissionMode(ctx context.Context, p agent.PermissionMode) error
+	// Interrupt answers open questions with empty answers, then sends the protocol interrupt.
+	Interrupt(ctx context.Context) error
+	// Terminate signals the process group serving this session when an interrupt is ignored.
+	Terminate(ctx context.Context, sig process.Signal) error
 	Close(ctx context.Context) error
 }
 ```
 
 - adapter 在 platform 层，可以持有常驻状态，如 Codex 共用的 app-server。子进程都经 `platform/process` 启动，读写 stdio（9.3.9）。
-- 阶段 12 只落地了最小契约 `Provider.Run(ctx, Sink)`，按本节替换；脚本化实现改为 scripted adapter。组合根的 `selectAgentProvider()` 仍按 `daemon.json` 在 dev 构建里选它（D11）。
+- 阶段 12 的最小契约已替换为 `Manager`。组合根的 `provideAdapters()` 在 dev 构建中读 `daemon.json`，按 `dev.agent_provider` 组装 scripted adapter。
 - **未验证**：Claude Code stream-json 的 `list_models` 控制请求返回哪些字段。如果不带每个模型的推理强度，Claude 的 adapter 给每个模型填 `--effort` 的固定取值（low、medium、high、xhigh、max）。
 
 进程管理（2026-11-19 确认）：
 
 - **Claude Code：每个会话一个常驻进程。** 一个进程同一时间只跑一轮，多轮在同一个进程里接着发，不用每轮重启。多个会话同时运行就是多个进程。
-- **Codex：全局一个 app-server。** 所有 Codex 会话的线程都在这个进程里。app-server 崩溃时，adapter 重启它，各会话下次使用时用 `NativeRef` 恢复线程；正在运行的轮次按中断处理，回送 `turn.ended`（`interrupted`）。
+- **Codex：全局一个 app-server。** 所有 Codex 会话的线程都在这个进程里。app-server 崩溃时，adapter 重启它，各会话下次使用时用 `NativeRef` 恢复线程；正在运行的轮次按中断处理，回送 `turn.completed`（`interrupted`）。
 - **数量和回收**照 chovy-multica 的默认值，可在 `daemon.json` 里调整：全局最多 20 个轮次同时运行，超过时 `Send` 返回 `ErrBusy`；空闲的 Claude 进程最多保留 4 个，超过时先回收最久没用的；跑过一轮的进程空闲 30 分钟后回收。被回收的会话再发消息时，用 `NativeRef` 恢复。第一期不做预先启动的备用进程。
 - **编解码放在各自的 adapter 子包里**（2026-11-19 确认）：Claude 的 stream-json 帧解析、Codex 的 JSON-RPC 请求配对分别在 `agentimpl/claude`、`agentimpl/codex` 里，互不引用，不放进 infra。
 
@@ -2561,7 +2662,7 @@ type conn interface {
 - **用两家的原生提问，不做 MCP 工具。** 原生提问是 provider 发给 daemon 的请求，和授权请求一样一直等用户回答，不受工具调用超时限制。Codex app 也是这样做的。第一期 platform/agent 不开 MCP 服务。
 - **Claude**：启动时加 `--permission-prompt-tool stdio`（Agent SDK 用的就是这个参数）。原生 `AskUserQuestion` 通过 `can_use_tool` 发来，adapter 回复 `allow`，在 `updatedInput` 里带上 `answers`（问题文本对应答案）。授权请求也走这个参数，不用 `--permission-prompts host`：用那个参数时 `AskUserQuestion` 不存在。`manual` 和 `bypassPermissions` 两档都实测能收到。
 - **Codex**：启动 app-server 时加 `--enable default_mode_request_user_input`，`initialize` 声明 `experimentalApi`。原生提问以 `item/tool/requestUserInput` 发来，adapter 回复 `answers`（问题 ID 对应答案列表）。
-- **提问走普通事件。** adapter 把两家的原生提问翻译成 `request.created`（`question`），biz 写进 `pending_request` 表（9.3.20），和授权请求同一条路。用户回答后 biz 调用 `Respond`，adapter 按各自格式回给 provider，这一轮接着跑。
+- **提问走普通事件。** adapter 把两家的原生提问翻译成 `interaction.requested`（`question`），biz 写进 `pending_request` 表（9.3.20），和授权请求同一条路。用户回答后 biz 调用 `Respond`，adapter 按各自格式回给 provider，这一轮接着跑。
 - **不设超时。** 和授权请求一样，platform 不计时。daemon 重启后按 9.3.20 标记为 detached，用户仍可回答。
 - **中断时**，adapter 先给还没回答的提问回空答案，再发协议内中断，和 Codex app 一致。
 - **MCP elicitation 第一期拒绝。** 第三方 MCP 服务要用户填表单或确认链接时（如 Codex 的 `mcpServer/elicitation/request`），adapter 直接回 `decline`。
@@ -2574,7 +2675,9 @@ type conn interface {
 {
   "version": 1,
   "runtime": { "available": true, "version": "scripted-1" },
-  "models": [{ "id": "m1", "name": "Scripted", "default": true, "efforts": [{ "id": "low" }] }],
+  "models": [
+    { "id": "m1", "name": "Scripted", "default": true, "reasoning_efforts": [{ "id": "low" }] }
+  ],
   "start": { "native_ref": "scripted:s1" },
   "fork": { "native_ref": "scripted:f1" },
   "turns": [
@@ -2582,29 +2685,29 @@ type conn interface {
       "match": { "text_contains": "hello" },
       "steps": [
         { "emit": "turn.started", "turn_ref": "t1" },
-        { "emit": "item.started", "item": { "key": "a1", "kind": "agent_text" } },
-        { "emit": "item.delta", "key": "a1", "text": "Hel" },
+        { "emit": "item.started", "item": { "item_id": "a1", "kind": "assistant_text" } },
+        { "emit": "item.delta", "item_id": "a1", "field": "text", "text": "Hel" },
         { "wait_ms": 100 },
         {
-          "emit": "request.created",
-          "request": { "id": "r1", "kind": "approval", "payload": { "tool": "Bash" } }
+          "emit": "interaction.requested",
+          "interaction": { "id": "r1", "kind": "approval", "payload": { "tool": "Bash" } }
         },
         {
           "await_respond": "r1",
-          "allow": [{ "emit": "item.completed", "item": { "key": "a1", "text": "Hello" } }],
-          "deny": []
+          "approved": [{ "emit": "item.completed", "item": { "item_id": "a1", "text": "Hello" } }],
+          "declined": []
         },
-        { "emit": "turn.ended", "status": "completed" }
+        { "emit": "turn.completed", "status": "completed" }
       ]
     }
   ],
-  "on_interrupt": [{ "emit": "turn.ended", "status": "interrupted" }]
+  "on_interrupt": [{ "emit": "turn.completed", "status": "interrupted" }]
 }
 ```
 
 - 事件名直接用契约里的常量，biz 收到的事件和真实 provider 相同。片段原样交给 manager，照常做 50 毫秒合并，合并和背压也能测到。
 - 每次 `Send` 取下一个轮次，写了 `match` 就按输入匹配；没匹配上按 `protocol` 失败，不悄悄跳过。
-- `await_respond` 一直等到对应的 `Respond`，按允许或拒绝走不同分支，提问也用这个写法。
+- `await_respond` 一直等到对应的 `Respond`，按回应状态选择 `approved`、`declined`、`answered` 或 `cancelled` 分支，并发出 `interaction.resolved`。
 - `fork` 可以写 `{"fail": "fork_failed"}` 或 `{"delay_ms": ...}` 测超时；任何一步可以写 `{"exit": {"reason": "transport"}}` 模拟进程崩溃。
 - `wait_ms` 用注入的时钟，单元测试可以手动推进。文件放在 daemon home 下，由 `daemon.json` 的 `dev` 部分选择（D11）。
 
@@ -2619,12 +2722,12 @@ func provideUnits(
 ) []lifecycle.Unit // 顺序即启动顺序，http 在最后
 ```
 
-`dev` 构建标签下另有 `devRoutes()`（反射服务）和按 `daemon.json` 选择实现的 `selectAgentProvider()`（脚本化 agent provider）；`!dev` 构建里两者返回空。
+`dev` 构建标签下另有 `devRoutes()`（反射服务）和按 `daemon.json` 注册脚本化实现的 `provideAdapters()`。`!dev` 构建只提供真实 adapter，反射路由为空。
 
 **握手和退出**
 
-- ready（已有）：`{"event":"ready","port":N,"version":"…","pid":N,"certSha256":"…","certPem":"…"}`。
-- fatal：`{"event":"fatal","reason":"…","errmsg":"…"}`，`reason` 的初始取值：
+- ready：`{"event":"ready","port":N,"version":"…","pid":N,"cert_sha256":"…","cert_pem":"…"}`。
+- fatal：`{"event":"fatal","reason":"…","msg":"…"}`，`reason` 的取值：
 
   | reason           | 含义                                  | 退出码 |
   | ---------------- | ------------------------------------- | ------ |
@@ -2647,13 +2750,16 @@ func provideUnits(
 
 ```json
 {
-  "logLevel": "info",
-  "log": { "maxSizeMB": 10, "maxFiles": 5 },
+  "log_level": "info",
+  "log": { "max_size_mb": 10, "max_files": 5 },
   "agents": {
+    "max_running_turns": 20,
+    "max_idle_processes": 4,
+    "idle_timeout_minutes": 30,
     "claude": { "path": "~/.local/bin/claude" },
     "codex": { "path": "/opt/homebrew/bin/codex" }
   },
-  "dev": { "agentProvider": "scripted", "scenario": "scenarios/basic.json" }
+  "dev": { "agent_provider": "scripted", "scenario": "scenarios/basic.json" }
 }
 ```
 
@@ -2707,7 +2813,7 @@ service LabService {
 
 - `DesktopEnvironmentService` 去掉 daemon 的 `tlsDir` 和 `logPath`。
 - `ChildProcessManager`：不再传 `--tls-dir`；不再把 stderr 写进 `daemon.log`，只在内存里保留最近的若干行，用于启动失败时的提示；启动 daemon 时删掉 `BATONAI_HOME`；解析 fatal 行，按 `reason` 显示提示，退出码 `3` 时不自动重启；ready 超时改为 30 秒、退出超时改为 10 秒（引用同一处定义的常量）。
-- attach 模式：从三个环境变量（URL、TOKEN、TLS_DIR）改为一个 `BATONAI_DAEMON_CONNECTION`，指向 `connection.json`。
+- attach 模式：从三个环境变量（URL、TOKEN、TLS_DIR）改为一个 `BATONAI_DAEMON_ENDPOINT`，指向 `endpoint.json`。
 
 #### 9.3.17 设计参考
 
@@ -3390,9 +3496,9 @@ chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1
 
 **IPC 和 `IDesktopBridge`**
 
-- 第一版只有一个 IPC 通道 `daemon:get-config`，返回 `{ baseUrl, wsUrl, token }`（见 4.2）。
+- 第一版只有一个 IPC 通道 `daemon:get-endpoint`，返回 `{ baseUrl, wsUrl, token }`（见 4.2）。
 - 主进程检查 `event.senderFrame.url` 的来源：开发时必须是 Vite 地址，生产时必须是 `app://batonai`。来源不对就拒绝。
-- `IDesktopBridgeService` 提供 `getDaemonConfig(): Promise<DaemonConfig>` 和 `onNativeNavigation(listener): () => void`。后者只传递系统通知点击提供的内部目的地，渲染进程通过窗口内的 hash 处理导航。
+- `IDesktopBridgeService` 提供 `getDaemonEndpoint(): Promise<DaemonEndpoint>` 和 `onNativeNavigation(listener): () => void`。后者只传递系统通知点击提供的内部目的地，渲染进程通过窗口内的 hash 处理导航。
 - 2026-11-18 修订：preload 只暴露普通函数对象 `DesktopBridgeApi`（`contextBridge` 会丢掉 class 的原型）；渲染进程的 `DesktopBridgeService` 包装它，见 7.6。
 
 **渲染进程的服务**
@@ -3427,12 +3533,12 @@ chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1
 
 用途：在调试器里断点调试 daemon；只改 Go 代码时只重启 daemon，Electron 窗口不用重启（WebSocket 自动重连、续传）；日志直接打在终端里。
 
-| 项目          | 规定                                                                                                                                                                                                                                                                                      |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 启动 daemon   | `pnpm dev:daemon [--port <n>]`：经 `batonctl up --id dev --home ~/.baton-dev --electron-native` 启动常驻实例 `dev`（随机 token，见 9.7）。也可以在 IDE 的调试器里直接启动 daemon                                                                                                          |
-| 启动 Electron | `pnpm dev:attach`：设置 `BATONAI_DAEMON_CONNECTION` 指向实例的 `connection.json` 后运行 `pnpm dev`                                                                                                                                                                                        |
-| 主进程的行为  | 检测到这个变量时：不拉起 daemon；读取 `connection.json` 里的地址、token 和证书，校验证书指纹，用于证书校验函数和主进程的 `ws` 客户端；调用 `GetInfo` 确认 daemon 可用并检查版本（只打警告）；daemon 断开时**不退出 app**，界面显示“daemon 已断开”并等待重连；退出 app 时**不关闭** daemon |
-| 正式版        | `app.isPackaged` 为真时**完全忽略**这些变量，避免被利用来连接伪造的 daemon                                                                                                                                                                                                                |
+| 项目          | 规定                                                                                                                                                                                                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 启动 daemon   | `pnpm dev:daemon [--port <n>]`：经 `batonctl up --id dev --home ~/.baton-dev --electron-native` 启动常驻实例 `dev`（随机 token，见 9.7）。也可以在 IDE 的调试器里直接启动 daemon                                                                                                        |
+| 启动 Electron | `pnpm dev:attach`：设置 `BATONAI_DAEMON_ENDPOINT` 指向实例的 `endpoint.json` 后运行 `pnpm dev`                                                                                                                                                                                          |
+| 主进程的行为  | 检测到这个变量时：不拉起 daemon；读取 `endpoint.json` 里的地址、token 和证书，校验证书指纹，用于证书校验函数和主进程的 `ws` 客户端；调用 `GetInfo` 确认 daemon 可用并检查版本（只打警告）；daemon 断开时**不退出 app**，界面显示“daemon 已断开”并等待重连；退出 app 时**不关闭** daemon |
+| 正式版        | `app.isPackaged` 为真时**完全忽略**这些变量，避免被利用来连接伪造的 daemon                                                                                                                                                                                                              |
 
 **CSP**：`connect-src 'self' https://127.0.0.1:* wss://127.0.0.1:*`（见第 5 节）。
 
@@ -3480,13 +3586,13 @@ chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1
 #### agent 的一次验证
 
 ```
-1. batonctl up [--id <ID>] [--from <快照>]      → 实例 ID 和连接信息，租约开始计时
-2. batonctl methods                              → 列出所有接口和字段（dev 构建的反射服务）
-3. batonctl call <Service/Method> --json '{…}'   → 调接口，返回结果和 trace ID
-   batonctl watch <topic>                        → 按行输出收到的推送
-4. batonctl logs --trace <ID>                    → 这次操作的全部日志
-   batonctl db query "select …"                  → 只读核对写进库里的结果
-5. batonctl evidence <实例>                       → 列出、读取证据文件
+1. batonctl up [--id <ID>] [--from <快照>]           → 实例 ID 和 endpoint，租约开始计时
+2. batonctl methods <实例>                              → 列出所有接口和字段（dev 构建的反射服务）
+3. batonctl call <实例> <Service/Method> --json '{…}'   → 调接口，返回结果和 trace ID
+   batonctl watch <实例> <topic>                        → 按行输出收到的推送
+4. batonctl logs <实例> --trace <trace_id>                    → 这次操作的全部日志
+   batonctl db <实例> "select …"                  → 只读核对写进库里的结果
+5. batonctl evidence <实例> ls                       → 列出、读取证据文件
 6. batonctl down <实例> [--keep]                  → 停止；中途中断时租约到期自动回收
 ```
 
@@ -3494,7 +3600,7 @@ chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1
 
 #### 各项能力的约定
 
-- **连接信息**：`GetInstance` 的返回值为准；管理进程同时写一份 `<home>/run/connection.json` 方便本机使用（daemon 自己不写，正式版的 token 不落盘）。字段：`schema`、`instance`、`home`、`baseUrl`、`wsUrl`、`port`、`token`、`toolOrigin`、`certPath`、`certSha256`、`version`、`channel`、`daemonPid`、`logPath`、`startedAt`、`leaseExpiresAt`。token 每个实例随机生成；文件 0600，目录 0700。
+- **Endpoint**。 `GetInstance` 的返回值为准；管理进程同时写一份 `<home>/run/endpoint.json` 方便本机使用（daemon 自己不写，正式版的 token 不落盘）。`schema` 为 2。字段为 `instance_id`、`home`、`base_url`、`ws_url`、`port`、`token`、`tool_origin`、`cert_path`、`cert_sha256`、`version`、`channel`、`daemon_pid`、`log_path`、`started_at`、`lease_expires_at`。token 每个实例随机生成；文件 0600，目录 0700。 `batonctl status <实例>` 返回 `id`、`status`、`home`、`daemon_path`、`exit_code`、`fatal_reason`、`fatal_msg`、`lease_expires_at` 和 `endpoint`。正常退出为 `exited`，保留实例的凭证随退出清除。
 - **订阅推送走渲染进程同一条链路**：管理进程创建实例时额外传入一个专用 Origin（如 `tool://batonlab`）作为允许的 origin；`batonctl` 先调用 `IssueStreamTicket` 换票据，再带着这个 Origin 和票据连接 `/stream`，自己处理订阅和续传。能力与线上渲染进程一致，daemon 不需要新增客户端类型；这个 Origin 只有隔离实例会加。
 - **日志**：daemon 自己写 `<home>/logs/`（9.3.11），不依赖启动方收集 stderr；调用结果、推送、原生能力指令记录等由上层的 `batonctl`、管理进程负责写。
 - **只读查库**：由管理进程以只读方式打开实例的数据库（只读连接、`query_only`、限制返回行数），结果以 JSON 返回；daemon 运行中或已退出都能查。这是“数据库只由 daemon 写入”之外唯一的访问方式。
@@ -3502,7 +3608,7 @@ chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1
 - **从快照启动**：默认干净启动；`--from <快照>` 先把快照复制为数据库文件再启动。快照格式沿用迁移前 `VACUUM INTO` 生成的备份，用户反馈问题时附带的备份可以直接复现；从旧版本快照启动会经过迁移，本身就是迁移回归。普通测试优先通过 RPC 造数据；仓库只放人工构造的快照。
 - **保留策略**：`down` 正常结束（退出码 0）时删除实例目录；非正常退出、有 fatal 记录、带 `--keep`、租约到期被回收时保留；管理进程定期清理保留超过 24 小时或超出数量、体积上限的目录，`batonctl gc` 可手动触发；Go 测试失败时保留并打印目录路径，通过时删除。常驻实例不参与清理。
 - **`dev:daemon`、`dev:attach` 并入**：`dev:daemon` 改为常驻实例 `dev`（home 为 `~/.baton-dev`，不清理、不设租约，`pnpm dev:daemon --port <n>` 指定端口）；只有 ID 为 `dev` 的实例是常驻实例，`up --id dev` 遇到已停止的 `dev` 记录时替换它（保留 home），`--lease` 对它是用法错误；其他实例传入 `--home` 时仍按租约回收，但这个目录由调用方提供，`down`、清理和保留策略都只删除记录，不删除目录；`dev:attach` 通过 `batonctl` 读取这个实例的地址、token 和证书交给 Electron；去掉固定 token。attach 时由 Electron 主进程接收原生能力指令，管理进程不以主进程身份连接这个实例。IDE 调试器里直接启动 daemon 时，`dev:attach` 退回读取环境变量。
-- **用 curl 调用**：`connection.json` 的 `certSha256` 是整张证书的摘要，不能直接作为 curl 的公钥锁定值。可以用 `curl --cacert <certPath> …`，或者先算出公钥摘要再锁定：`curl -k --pinnedpubkey "sha256//$(openssl x509 -in <certPath> -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)" -H "Authorization: Bearer <token>" -H 'Content-Type: application/json' -d '{}' <baseUrl>/batonai.daemon.v1.DaemonService/GetInfo`（2026-11-19 在 macOS 上验证）。
+- **用 curl 调用**：`endpoint.json` 的 `cert_sha256` 是整张证书的摘要，不能直接作为 curl 的公钥锁定值。可以用 `curl --cacert <cert_path> …`，或者先算出公钥摘要再锁定：`curl -k --pinnedpubkey "sha256//$(openssl x509 -in <cert_path> -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)" -H "Authorization: Bearer <token>" -H 'Content-Type: application/json' -d '{}' <base_url>/batonai.daemon.v1.DaemonService/GetInfo`（2026-11-19 在 macOS 上验证）。
 - **管理进程的辅助接口**：除 LabService 外，Unix socket 上还有 `/health`（版本探测）和 `POST /restart`（版本不一致时由 `batonctl lab restart` 调用，不经过版本检查）；管理进程重启后，把它没能接管的实例标记为 fatal `lab_interrupted`（只出现在 batonlab 的实例记录里，不是 daemon 的 reason）。
 - daemon 为多实例要满足的约束见 9.3.11。
 
@@ -3714,25 +3820,13 @@ agent：
 - 通用规则写进 AGENTS.md。
 - 本节记录结论和改动范围。模块文档写好之后，词以常量和模块文档为准，本节不再逐词维护。
 
-**现有代码要改的地方**（概要，实施步骤见第 10 节阶段 14）
+**阶段 14 的实施记录**
 
-| 位置                                  | 改动                                                                                                                                                                                                                                                                                                   |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `platform/agent` 的契约和三个 adapter | 按上面的词表改名：事件、条目类型、状态、`item_id`、`provider`、`permission_mode`、`reasoning_effort`、`cwd`、`changes`、`tool`、`mime_type`；去掉 `user_input` 条目；加 `cancelled`、`move`；授权的结果改成 `approved`、`declined`；Claude 的编辑工具保持 `file_change`；脚本 adapter 的场景文件跟着改 |
-| 日志                                  | 标识的键改成 `<对象>_id`（`session_id`、`instance_id`、`execution_id`）；`request_id` 只指 Connect 请求，原生能力请求另用 `native_request_id`；所有模块都带 `module`，agent 不再用 `adapter` 代替                                                                                                      |
-| 错误的文字说明                        | 握手 fatal 行的 `errmsg`、原生能力结果的 `error`、lab 实例的 `fatal_message` 改成 `msg` 的写法（`StreamError` 和 `batonctl` 在阶段 13 里改）                                                                                                                                                           |
-| 状态                                  | lab 实例的 `state`、`ui` 组件的 `RunState` 改用 `status`                                                                                                                                                                                                                                               |
-| 序号                                  | 前端 `DaemonEvent` 的 `sequence` 改成 `seq`                                                                                                                                                                                                                                                            |
-| `endpoint`                            | 桌面桥的 `DaemonConfig`、`getDaemonConfig`、IPC 的 `daemon:get-config`，devtools 的 `Connection` 统一成 `endpoint`                                                                                                                                                                                     |
-| `execution`                           | `platform/process` 的 `Handle.ID`、日志里的 `run_id`、报错里的 “process ID” 统一成 `execution`                                                                                                                                                                                                         |
-| 中途停下的拼写                        | 业务状态码 `100007` 的 `reason` 从 `canceled` 改成 `cancelled`（码不变）；lab 实例的 `stopped` 改成 `exited`，`ui` 组件的 `stopped` 改成 `interrupted`、`waiting` 改成 `pending`                                                                                                                       |
-| JSON 的键                             | 驼峰的键改成下划线：`daemon.json`、握手的 ready 行、`connection.json`、子进程身份文件、`batonctl` 的输出；没写标签的 Go 结构体（看护进程的协议、lab 的记录文件）补上下划线的标签                                                                                                                       |
-| 同一份取值维护了多处                  | fatal 的 `reason` 以 Go 常量为准，主进程的提示表和文档的表由它生成或由检查保证一致                                                                                                                                                                                                                     |
-| 存储设计（9.3.19、9.3.20）            | `agent_text`、`mcp_call`、“待确认记录”等说法随存储重写一起改                                                                                                                                                                                                                                           |
-
-- `daemon.json` 的键改名后不兼容旧的写法，直接改；项目还没有发布，不做兼容。
-- `platform/agent` 的 `FailureReason` 等到登记 `202` 段的业务状态码时一起处理（3.2），不在这次改名里。
-- `provider` 指“Claude Code 还是 Codex”之后，`platform/agent` 里现在叫 `Kind` 的类型改名叫 `Provider`，现在叫 `Provider` 的接口改名叫 `Manager`（2026-11-20 确认）。它做的事是管理会话，实现在 `agentimpl/manager.go`，`platform/process` 的同类接口也叫 `Manager`。这是 Go 代码里的名字，不出现在协议里。
+- 真实 adapter 用 BatonAI 生成的 ID 表示条目和交互。adapter 内为原生引用建立关联，确保开始、增量、完成以及交互回应与撤回使用同一个 BatonAI 标识。
+- [agent](../daemon/internal/platform/agent/agent.md) 定义平铺的条目 JSON 和增量，共享校验函数验证各类型的字段。必填的空文本和空改动列表保留在 JSON 中。Claude 和 Codex 的原始输入和结构化结果按各自协议携带。
+- [process](../daemon/internal/platform/process/process.md) 用 UTC 的 `started_at` 保存 Darwin 子进程启动时间，保留微秒精度。[handshake](../shared/handshake/handshake.md) 是 fatal 原因的来源，lint 同时检查本文档的表和桌面端提示。
+- [stream](../daemon/internal/platform/stream/stream.md) 统一使用 `seq`。WebSocket JSON 帧使用 proto 字段名。lab 和桌面端用 `endpoint.json` schema 2 与 `BATONAI_DAEMON_ENDPOINT` 传递本机地址和凭证。
+- 失败的命令和普通工具用 `output` 保存 provider 文字。`file_change` 的失败用 `status` 表示，它的类型专属内容是 `changes`。`FailureReason` 和条目 `error` 中的业务码随 `202` 段实现。
 
 ## 10. 搭建计划
 
@@ -4433,7 +4527,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 - 词和规则以 9.8 为准。本阶段里标“默认”的做法和函数签名可以调整，调整后把 9.8 和本阶段改成实际的做法。
 - 一个分支、一个 PR：分支 `codex/global-vocabulary-impl`，从最新的 `main` 切出；按下面的步骤分提交，每个提交都能通过检查。
-- 除了 14.2 新增的条目内容，行为不变：只是名字、键和取值的写法变了。
+- 14.2 增加条目内容。14.1 的原生标识映射和 14.3 的身份文件时间格式按实施记录处理，其余改动聚焦词汇和协议键。
 - 改名要改干净：旧的词不留别名、不做兼容读取。项目还没有发布，本机的旧文件按“各步骤可能遇到的问题”处理。
 
 **依赖关系**
@@ -4444,7 +4538,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 以上都完成 ─→ 14.6 模块文档和索引
 ```
 
-14.1、14.2 和 14.3 互不依赖，按编号顺序做。
+按 14.1 至 14.6 的顺序提交。
 
 **执行须知（给执行本阶段的模型）**
 
@@ -4516,7 +4610,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 14.2 | 图片不是受支持的类型，或内容不是合法的 base64        | 丢弃这张图片，记 `Warn` 日志                                                                                                                  |
 | 14.3 | 旧格式的子进程身份文件读出来字段为空                 | 按现在“身份对不上”的分支处理：记 `Warn`，不发信号，删除文件                                                                                   |
 | 14.3 | 改握手行后 `TestDaemonLifecycle` 等测试失败          | 测试和解析一起改；主进程的解析在 14.5 改，14.3 的提交里先保证 Go 侧和 devtools 能编译通过、测试通过                                           |
-| 14.4 | lab 的旧实例记录读不出来                             | 按现在“记录损坏”的分支处理；开发机上残留的实例用 `batonctl gc` 清掉，在 PR 里提醒                                                             |
+| 14.4 | lab 的旧实例记录读不出来                             | 沿用“记录损坏”错误。升级前用旧版 `batonctl gc` 清理符合保留策略的旧记录；其余旧登记文件留档后移出 registry，在 PR 里提醒                      |
 | 14.5 | 握手行和 `endpoint.json` 的键变了，主进程连不上      | 主进程的解析和它的测试在同一个提交里改；`pnpm dev`、`pnpm dev:attach` 都要实际跑一次                                                          |
 | 14.5 | `ui` 组件改属性名后 Storybook 的示例和浏览器测试失败 | 示例和测试一起改，跑 `pnpm test:browser`                                                                                                      |
 | 全程 | `main` 在实施期间前进                                | 合入前 rebase；本文档冲突时保留双方内容，在 PR 里说明                                                                                         |
@@ -4549,7 +4643,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 - 改动：
   - 日志：按 D9、D10 改键，所有模块带 `module`。
-  - 握手和配置：按 D16、D17 改键；子进程身份文件、看护进程的协议改成带下划线标签的键。
+  - 握手和配置：按 D16、D17 改键；子进程身份文件使用保留微秒精度的 UTC `started_at`，看护进程协议使用下划线标签。
   - 错误文字和执行：按 D19、D20 改；`NativeResult` 的字段在 proto 里改名后 `pnpm gen:proto`。
   - 业务状态码：按 D21 改 `100007`，`make gen-codes`。
   - fatal 的 `reason`：按 D15 加检查脚本（这一步先覆盖 Go 常量和文档的表，主进程的提示表在 14.5 接上）。
@@ -4583,6 +4677,14 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - Electron 开发模式、`dev:attach` 都能连接 daemon。
 - 9.8 的词表里“不再用的说法”一列，除了讲历史的文档段落，在代码、proto、脚本、测试里都搜不到。
 - PR 描述里有：每条验证命令的结果、D8 的清单、偏离方案的地方、开发机上需要清理的旧文件（旧的 `daemon.json` 键、lab 的旧实例）。
+
+**实施补充**
+
+- 14.1 的条目和交互 ID 由 BatonAI 生成。Codex 保留条目引用映射，Claude 保留控制请求和工具引用映射。
+- 14.2 的图片字节留在内存中。命令和普通工具的失败文字放在 `output`，文件改动按 `file_change` 的字段表输出变更和失败状态。
+- 14.3 同步更新生成码的 TS 调用点，确保当步类型检查通过。14.5 同步更新 IPC 的生成索引，14.6 再校对模块文档和索引。
+- 14.5 在 WebSocket 的 JSON 编码端统一使用 proto 字段名。Connect SDK 的协议错误名称沿用 SDK 本身的写法。
+- dev 构建的组合根测试执行脚本化轮次。隔离实例的验收使用已有的 GetInfo、推送、日志和证据接口。
 
 **不在本阶段**
 
@@ -4782,3 +4884,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-20 | 全局词汇表（9.8）：通用规则（`type`、`kind`、`status`、`reason`、`id` 和 `ref`、事件名是“对象.过去式”、取值和 JSON 的键一律小写下划线，现有的驼峰键一起改）；统一的词见 9.8 的词表，如 `interaction`、`message.created`、`assistant_text`、`item_id`、`parent_item_id`、`provider`、`native_ref`、`cwd`、`msg`、`seq`；轮次被停下是 `interrupted`，其余是 `cancelled`；Claude 的编辑工具记成 `file_change`；条目的结构由 `platform/agent` 定义、biz 原样转发；后台任务和子 agent 放第二批，`item.updated` 放第一批；词以常量为准，说明写在模块自己的文档里，通用规则写进 AGENTS.md                                                                                                                                                       | 从 platform 整体梳理，全局只用一套词；两边用词不同时逐个拿出来定；用户确认                                                                                                                                     |
 | 2026-11-20 | 完成阶段 13。Go handler 用只返回响应的 `reply.Of`，server 在 Connect 调用上下文中设置 trace 响应头。码表常量放在 `status-codes.interface.ts` 并使用 camelCase。前端在 fetch 边界映射网络异常，在状态卡片提供「复制诊断信息」。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 返回值签名便于设置票据响应头。文件命名和属性大小写遵循现有架构检查与 Biome 规则。D5 实测 fetch 异常为 `Unknown` + `TypeError`。复制诊断按 `design.md` 保持错误正文易读。                                       |
 | 2026-11-20 | 细化全局词汇表的实施（阶段 14）：分六步，先改 `platform/agent` 的名字，再按 9.8 的字段表定义条目，然后是 daemon、devtools、前端和主进程的改名，最后写模块文档；默认做法：条目是一个带 `json` 标签的平铺结构加校验函数，工具失败的文字先放 `output`，第二批的类型只加常量，`connection.json` 连同类型、环境变量、proto 字段一起改名为 `endpoint`，TS 对象的字段名不改，fatal 的 `reason` 用检查脚本保证三处一致                                                                                                                                                                                                                                                                                                                           | 方案将由其他模型执行，容易有歧义的地方都要写明做法或默认值；默认做法实现时可调整，9.8 的词和规则不变                                                                                                           |
+| 2026-11-20 | 阶段 14 落地全局词汇表。真实 adapter 的 `item_id`、`interaction_id` 使用 BatonAI 生成的标识，原生引用留在 adapter 内关联。子进程身份文件的 `started_at` 使用 UTC 并保留微秒精度。WebSocket JSON 使用 proto 字段名。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 保持 9.8 的标识来源和时间字段约定。用户确认前两项。                                                                                                                                                            |

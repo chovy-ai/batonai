@@ -2,6 +2,7 @@ package ticketimpl
 
 import (
 	"encoding/base64"
+	"log/slog"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -13,7 +14,7 @@ import (
 func TestTicketExpiresAndHasOneWinner(t *testing.T) {
 	t.Parallel()
 	now := clock.NewManual(time.Now())
-	s := New(now)
+	s := New(now, slog.New(slog.DiscardHandler))
 	key, err := s.Issue()
 	if err != nil {
 		t.Fatal(err)

@@ -18,13 +18,13 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl/adapter"
 )
 
-// ProviderSet provides the manager as agent.Provider.
-var ProviderSet = wire.NewSet(NewManager, wire.Bind(new(agent.Provider), new(*Manager)))
+// ProviderSet provides the manager as agent.Manager.
+var ProviderSet = wire.NewSet(NewManager, wire.Bind(new(agent.Manager), new(*Manager)))
 
 // Adapters lists the strategies available in this build, keyed by kind.
-type Adapters map[agent.Kind]adapter.Adapter
+type Adapters map[agent.Provider]adapter.Adapter
 
-// Manager implements agent.Provider. It owns the session table, the global running-turn limit,
+// Manager implements agent.Manager. It owns the session table, the global running-turn limit,
 // idle reaping and interrupt escalation; adapters own the provider protocols.
 type Manager struct {
 	clock    clock.Clock
@@ -42,7 +42,7 @@ type Manager struct {
 	stopped  bool
 }
 
-var _ agent.Provider = (*Manager)(nil)
+var _ agent.Manager = (*Manager)(nil)
 
 // NewManager constructs a manager. The adapters were built by the composition root.
 func NewManager(cfg config.Values, adapters Adapters, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) *Manager {
@@ -52,8 +52,8 @@ func NewManager(cfg config.Values, adapters Adapters, clk clock.Clock, ids idgen
 	}
 }
 
-// Models implements agent.Provider.
-func (m *Manager) Models(ctx context.Context, kind agent.Kind) ([]agent.Model, error) {
+// Models implements agent.Manager.
+func (m *Manager) Models(ctx context.Context, kind agent.Provider) ([]agent.Model, error) {
 	a, err := m.adapter(kind)
 	if err != nil {
 		return nil, err
@@ -72,8 +72,8 @@ func (m *Manager) Models(ctx context.Context, kind agent.Kind) ([]agent.Model, e
 	return models, nil
 }
 
-// Probe implements agent.Provider.
-func (m *Manager) Probe(ctx context.Context, kind agent.Kind) (agent.Runtime, error) {
+// Probe implements agent.Manager.
+func (m *Manager) Probe(ctx context.Context, kind agent.Provider) (agent.Runtime, error) {
 	a, err := m.adapter(kind)
 	if err != nil {
 		return agent.Runtime{}, err
@@ -85,22 +85,22 @@ func (m *Manager) Probe(ctx context.Context, kind agent.Kind) (agent.Runtime, er
 	return rt, nil
 }
 
-// Start implements agent.Provider.
+// Start implements agent.Manager.
 func (m *Manager) Start(ctx context.Context, spec *agent.Spec, sink agent.Sink) (string, error) {
 	return m.open(ctx, spec, nil, sink)
 }
 
-// Fork implements agent.Provider.
+// Fork implements agent.Manager.
 func (m *Manager) Fork(ctx context.Context, spec *agent.ForkSpec, sink agent.Sink) (string, error) {
 	if spec.SourceRef == "" {
-		return "", fmt.Errorf("fork %s session: %w: empty source reference", spec.Kind, agent.ErrInvalid)
+		return "", fmt.Errorf("fork %s session: %w: empty source reference", spec.Provider, agent.ErrInvalid)
 	}
 	open := spec.Spec // copied so the caller's spec is not changed
 	open.NativeRef = ""
 	return m.open(ctx, &open, &adapter.ForkSource{Ref: spec.SourceRef, TurnRef: spec.SourceTurnRef}, sink)
 }
 
-// Send implements agent.Provider. It reopens a reaped or exited session from its NativeRef.
+// Send implements agent.Manager. It reopens a reaped or exited session from its NativeRef.
 func (m *Manager) Send(ctx context.Context, id string, in agent.Input) error {
 	s, err := m.session(id)
 	if err != nil {
@@ -125,7 +125,7 @@ func (m *Manager) Send(ctx context.Context, id string, in agent.Input) error {
 	return nil
 }
 
-// Steer implements agent.Provider.
+// Steer implements agent.Manager.
 func (m *Manager) Steer(ctx context.Context, id string, in agent.Input) error {
 	c, err := m.busyConn(id)
 	if err != nil {
@@ -137,20 +137,20 @@ func (m *Manager) Steer(ctx context.Context, id string, in agent.Input) error {
 	return nil
 }
 
-// Respond implements agent.Provider.
-func (m *Manager) Respond(ctx context.Context, id, requestID string, r agent.Response) error {
+// Respond implements agent.Manager.
+func (m *Manager) Respond(ctx context.Context, id, interactionID string, r agent.Response) error {
 	c, err := m.busyConn(id)
 	if err != nil {
-		return fmt.Errorf("respond to request %s: %w", requestID, err)
+		return fmt.Errorf("respond to interaction %s: %w", interactionID, err)
 	}
-	if err := c.Respond(ctx, requestID, r); err != nil {
-		return fmt.Errorf("respond to request %s: %w", requestID, err)
+	if err := c.Respond(ctx, interactionID, r); err != nil {
+		return fmt.Errorf("respond to interaction %s: %w", interactionID, err)
 	}
 	return nil
 }
 
-// SetPermission implements agent.Provider. A reaped session applies it when it reopens.
-func (m *Manager) SetPermission(ctx context.Context, id string, p agent.Permission) error {
+// SetPermissionMode implements agent.Manager. A reaped session applies it when it reopens.
+func (m *Manager) SetPermissionMode(ctx context.Context, id string, p agent.PermissionMode) error {
 	if err := validPermission(p); err != nil {
 		return fmt.Errorf("set session permission: %w", err)
 	}
@@ -166,17 +166,17 @@ func (m *Manager) SetPermission(ctx context.Context, id string, p agent.Permissi
 	c := s.conn
 	m.mu.Unlock()
 	if c != nil {
-		if err := c.SetPermission(ctx, p); err != nil {
+		if err := c.SetPermissionMode(ctx, p); err != nil {
 			return fmt.Errorf("set session permission: %w", err)
 		}
 	}
 	m.mu.Lock()
-	s.spec.Permission = p
+	s.spec.PermissionMode = p
 	m.mu.Unlock()
 	return nil
 }
 
-// Interrupt implements agent.Provider. It returns nil when no turn is running; when the turn
+// Interrupt implements agent.Manager. It returns nil when no turn is running; when the turn
 // does not end within interruptGrace the session's process group gets SIGTERM, then SIGKILL.
 func (m *Manager) Interrupt(ctx context.Context, id string) error {
 	s, err := m.session(id)
@@ -196,7 +196,7 @@ func (m *Manager) Interrupt(ctx context.Context, id string) error {
 	return nil
 }
 
-// Close implements agent.Provider. Queued events are delivered before it returns.
+// Close implements agent.Manager. Queued events are delivered before it returns.
 func (m *Manager) Close(ctx context.Context, id string) error {
 	m.mu.Lock()
 	s, ok := m.sessions[id]
@@ -247,7 +247,7 @@ func (m *Manager) Stopping(ctx context.Context, _ error) error {
 	for _, s := range sessions {
 		errs = append(errs, m.shutdown(ctx, s))
 	}
-	kinds := make([]agent.Kind, 0, len(m.adapters))
+	kinds := make([]agent.Provider, 0, len(m.adapters))
 	for kind := range m.adapters {
 		kinds = append(kinds, kind)
 	}
@@ -262,7 +262,7 @@ func (m *Manager) Stopping(ctx context.Context, _ error) error {
 	return errors.Join(errs...)
 }
 
-func (m *Manager) adapter(kind agent.Kind) (adapter.Adapter, error) {
+func (m *Manager) adapter(kind agent.Provider) (adapter.Adapter, error) {
 	a, ok := m.adapters[kind]
 	if !ok {
 		return nil, fmt.Errorf("select %q adapter: %w", kind, agent.ErrUnavailable)

@@ -21,6 +21,6 @@ export default defineConfig(({ command }) => ({
       },
     ],
     html: command === 'serve' ? { cspNonce: 'batonai-dev' } : {},
-    server: { host: '127.0.0.1', strictPort: Boolean(process.env.BATONAI_DAEMON_URL) },
+    server: { host: '127.0.0.1', strictPort: Boolean(process.env.BATONAI_DAEMON_ENDPOINT) },
   },
 }));

@@ -72,7 +72,7 @@ export { RelativeTime, type RelativeTimeProps } from './components/relative-time
 export { Resizable } from './components/resizable/resizable';
 export { ResizableHandle } from './components/resizable/resizable-handle';
 export { ResizablePanel } from './components/resizable/resizable-panel';
-export { type RunState, RunStatus } from './components/run-status/run-status';
+export { RunStatus, type RunStatusValue } from './components/run-status/run-status';
 export { RunStatusIcon } from './components/run-status/run-status-icon';
 export { ScrollArea } from './components/scroll-area/scroll-area';
 export { SearchInput, type SearchInputProps } from './components/search-input/search-input';

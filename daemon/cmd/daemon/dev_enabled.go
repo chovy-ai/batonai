@@ -35,21 +35,21 @@ type scenarioSource struct{ home, file string }
 func (s scenarioSource) Scenario() (string, string) { return s.home, s.file }
 
 // provideAdapters builds all three adapters in dev. The scripted adapter is chosen by
-// daemon.json's dev.agentProvider = "scripted" (decision D11) when set.
+// daemon.json's dev.agent_provider = "scripted" (decision D11) when set.
 func provideAdapters(cfg config.Values, paths home.Paths, procs *processimpl.Manager, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) (agentimpl.Adapters, error) {
 	agents := cfg.AgentSettings()
 	adapters := agentimpl.Adapters{
-		agent.KindClaude: claude.New(procs, clk, ids, agents, logger.With("adapter", "claude")),
-		agent.KindCodex:  codex.New(procs, clk, ids, agents, logger.With("adapter", "codex")),
+		agent.ProviderClaude: claude.New(procs, clk, ids, agents, logger.With("module", "agent", "provider", agent.ProviderClaude)),
+		agent.ProviderCodex:  codex.New(procs, clk, ids, agents, logger.With("module", "agent", "provider", agent.ProviderCodex)),
 	}
 	settings := cfg.DevSettings()
 	if settings != nil && settings.AgentProvider == "scripted" {
 		src := scenarioSource{home: paths.Root, file: settings.Scenario}
-		replay, err := scripted.New(src, clk, logger.With("adapter", "scripted"))
+		replay, err := scripted.New(src, clk, logger.With("module", "agent", "provider", agent.ProviderScripted))
 		if err != nil {
 			return nil, fmt.Errorf("load scripted adapter: %w", err)
 		}
-		adapters[agent.KindScripted] = replay
+		adapters[agent.ProviderScripted] = replay
 	}
 	return adapters, nil
 }

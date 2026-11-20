@@ -67,7 +67,7 @@ func (s *Service) stopWithinBudget(ctx context.Context, id string, child interfa
 	ctx, cancel := context.WithTimeout(ctx, handshake.ExitBudget)
 	defer cancel()
 	if err := child.Stop(ctx); err != nil {
-		s.logger.WarnContext(ctx, "stop instance failed", "instance", id, "error", err)
+		s.logger.WarnContext(ctx, "stop instance failed", "instance_id", id, "error", err)
 	}
 }
 

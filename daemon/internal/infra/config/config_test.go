@@ -41,7 +41,7 @@ func TestParse(t *testing.T) {
 
 func TestConfigurationPriorities(t *testing.T) {
 	t.Parallel()
-	input := []byte(`{"logLevel":"debug","log":{"maxSizeMB":3,"maxFiles":2,"future":true},"dev":{"scenario":"fixture.json"},"extra":true}`)
+	input := []byte(`{"log_level":"debug","log":{"max_size_mb":3,"max_files":2,"future":true},"dev":{"scenario":"fixture.json"},"extra":true}`)
 	for _, tc := range []struct {
 		name   string
 		args   []string

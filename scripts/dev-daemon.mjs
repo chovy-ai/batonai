@@ -21,8 +21,8 @@ const { values: options } = parseArgs({
   args: process.argv.slice(3),
   options: { port: { type: 'string' } },
 });
-const connection = process.env.BATONAI_DAEMON_CONNECTION;
-if (mode === 'attach' && connection) {
+const endpoint = process.env.BATONAI_DAEMON_ENDPOINT;
+if (mode === 'attach' && endpoint) {
   run('pnpm', ['dev']);
 } else if (mode === 'daemon' || mode === 'attach') {
   const { version } = JSON.parse(
@@ -43,13 +43,13 @@ if (mode === 'attach' && connection) {
         stdio: ['inherit', 'pipe', 'inherit'],
       }),
     );
-    if (status.state !== 'running' || typeof status.home !== 'string') {
+    if (status.status !== 'running' || typeof status.home !== 'string') {
       throw new Error('The dev daemon is not running');
     }
     run('pnpm', ['dev'], {
       env: {
         ...process.env,
-        BATONAI_DAEMON_CONNECTION: join(status.home, 'run', 'connection.json'),
+        BATONAI_DAEMON_ENDPOINT: join(status.home, 'run', 'endpoint.json'),
       },
     });
   }

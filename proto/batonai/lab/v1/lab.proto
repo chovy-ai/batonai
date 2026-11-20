@@ -36,14 +36,14 @@ message GetInstanceRequest { string id = 1; }
 message GetInstanceResponse { Instance instance = 1; }
 message Instance {
   string id = 1;
-  string state = 2;
+  string status = 2;
   string home = 3;
   string daemon_path = 4;
   int32 exit_code = 5;
   string fatal_reason = 6;
-  string fatal_message = 7;
-  // This JSON document uses the same schema as the local connection.json.
-  bytes connection_json = 8;
+  string fatal_msg = 7;
+  // This JSON document uses the same schema as the local endpoint.json.
+  bytes endpoint_json = 8;
 }
 message ListInstancesRequest {}
 message ListInstancesResponse { repeated Instance instances = 1; }

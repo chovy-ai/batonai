@@ -28,11 +28,11 @@ type session struct {
 	delivery *delivery
 	ctx      context.Context // carries trace values; canceled after shutdown
 	cancel   context.CancelFunc
-	op       chan struct{} // capacity 1: serialises opening the connection with Send and SetPermission
+	op       chan struct{} // capacity 1: serialises opening the connection with Send and SetPermissionMode
 
 	// Guarded by Manager.mu.
 	spec       agent.Spec          // NativeRef and Permission follow the latest values
-	fork       *adapter.ForkSource // set until the fork reports session.ready
+	fork       *adapter.ForkSource // set until the fork reports session.updated
 	conn       adapter.Conn
 	cancelOpen context.CancelCauseFunc
 	busy       bool
@@ -56,21 +56,21 @@ func (s *session) lock(ctx context.Context) error {
 func (s *session) unlock() { <-s.op }
 
 // open registers a session and opens its connection in the background, so Start and Fork
-// return at once; an open failure is delivered as session.exited.
+// return at once; an open failure is delivered as session.failed.
 func (m *Manager) open(ctx context.Context, in *agent.Spec, fork *adapter.ForkSource, sink agent.Sink) (string, error) {
 	spec := *in // the session keeps its own copy; defaults are filled in below
-	a, err := m.adapter(spec.Kind)
+	a, err := m.adapter(spec.Provider)
 	if err != nil {
 		return "", err
 	}
-	if spec.Permission == "" {
-		spec.Permission = agent.PermissionDefault
+	if spec.PermissionMode == "" {
+		spec.PermissionMode = agent.PermissionModeDefault
 	}
-	if err := validPermission(spec.Permission); err != nil {
-		return "", fmt.Errorf("open %s session: %w", spec.Kind, err)
+	if err := validPermission(spec.PermissionMode); err != nil {
+		return "", fmt.Errorf("open %s session: %w", spec.Provider, err)
 	}
 	if err := m.cache.validate(&spec); err != nil {
-		return "", fmt.Errorf("open %s session: %w", spec.Kind, err)
+		return "", fmt.Errorf("open %s session: %w", spec.Provider, err)
 	}
 	uid, err := m.ids.New()
 	if err != nil {
@@ -81,7 +81,7 @@ func (m *Manager) open(ctx context.Context, in *agent.Spec, fork *adapter.ForkSo
 		id: uid.String(), adapter: a, ctx: sctx, cancel: cancel,
 		spec: spec, fork: fork, lastUsed: m.clock.Now(), op: make(chan struct{}, 1),
 	}
-	s.delivery = newDelivery(sctx, m.clock, sink, deliveryQueueSize, m.logger.With("session", s.id), func(err error) {
+	s.delivery = newDelivery(sctx, m.clock, sink, deliveryQueueSize, m.logger.With("session_id", s.id), func(err error) {
 		m.failSession(sctx, s, err)
 	})
 	m.mu.Lock()
@@ -89,7 +89,7 @@ func (m *Manager) open(ctx context.Context, in *agent.Spec, fork *adapter.ForkSo
 		m.mu.Unlock()
 		s.delivery.abort()
 		cancel()
-		return "", fmt.Errorf("open %s session: %w: daemon is stopping", spec.Kind, agent.ErrUnavailable)
+		return "", fmt.Errorf("open %s session: %w: daemon is stopping", spec.Provider, agent.ErrUnavailable)
 	}
 	m.sessions[s.id] = s
 	m.mu.Unlock()
@@ -105,13 +105,13 @@ func (m *Manager) openInBackground(s *session) {
 	}
 	defer s.unlock()
 	if _, err := m.ensureConn(s.ctx, s); err != nil {
-		m.logger.WarnContext(s.ctx, "open agent session failed", "session", s.id, "error", err)
+		m.logger.WarnContext(s.ctx, "open agent session failed", "session_id", s.id, "error", err)
 	}
 }
 
 // ensureConn returns the session's connection, opening it from the latest NativeRef when the
 // session is new, reaped or exited. The caller holds the session lock. Failures are also
-// delivered as session.exited. The open keeps ctx's values but not its cancellation, so a
+// delivered as session.failed. The open keeps ctx's values but not its cancellation, so a
 // canceled caller does not abort an open the session shares; shutdown cancels it through cancelOpen.
 func (m *Manager) ensureConn(ctx context.Context, s *session) (adapter.Conn, error) {
 	m.mu.Lock()
@@ -177,17 +177,17 @@ func classifyOpen(spec *adapter.OpenSpec, err, cause error) *agent.FailureError 
 func (m *Manager) observe(s *session, ev *agent.Event) {
 	m.mu.Lock()
 	switch ev.Type {
-	case agent.EventSessionReady:
+	case agent.EventSessionUpdated:
 		s.spec.NativeRef = ev.NativeRef
 		s.fork = nil
-	case agent.EventTurnEnded:
+	case agent.EventTurnCompleted:
 		m.endTurnLocked(s)
-	case agent.EventSessionExited, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemDelta,
-		agent.EventItemCompleted, agent.EventRequestCreated, agent.EventRequestWithdrawn:
+	case agent.EventSessionFailed, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemDelta,
+		agent.EventItemCompleted, agent.EventItemUpdated, agent.EventInteractionRequested, agent.EventInteractionResolved:
 		// no session state to update
 	}
 	m.mu.Unlock()
-	if ev.Type == agent.EventTurnEnded {
+	if ev.Type == agent.EventTurnCompleted {
 		m.kickReaper()
 	}
 	s.delivery.push(ev)
@@ -208,7 +208,7 @@ func (m *Manager) exitSession(s *session, reason agent.FailureReason, err error)
 	m.mu.Lock()
 	m.endTurnLocked(s)
 	m.mu.Unlock()
-	s.delivery.push(&agent.Event{Type: agent.EventSessionExited, Failure: &agent.FailureError{Reason: reason, Err: err}})
+	s.delivery.push(&agent.Event{Type: agent.EventSessionFailed, Failure: &agent.FailureError{Reason: reason, Err: err}})
 }
 
 // beginTurn reserves a running-turn slot for s.
@@ -274,9 +274,9 @@ func (m *Manager) escalate(s *session, c adapter.Conn, seq uint64) {
 }
 
 func (m *Manager) terminate(s *session, c adapter.Conn, sig syscall.Signal) {
-	m.logger.WarnContext(s.ctx, "interrupted turn did not end; signaling provider", "session", s.id, "signal", sig.String())
+	m.logger.WarnContext(s.ctx, "interrupted turn did not end; signaling provider", "session_id", s.id, "signal", sig.String())
 	if err := c.Terminate(s.ctx, sig); err != nil {
-		m.logger.WarnContext(s.ctx, "signal provider failed", "session", s.id, "error", err)
+		m.logger.WarnContext(s.ctx, "signal provider failed", "session_id", s.id, "error", err)
 	}
 }
 
@@ -293,10 +293,10 @@ func (m *Manager) failSession(ctx context.Context, s *session, cause error) {
 		cctx, cancel := m.timeout(ctx, closeTimeout)
 		defer cancel()
 		if err := m.shutdown(cctx, s); err != nil {
-			m.logger.WarnContext(ctx, "close failed session", "session", s.id, "cause", cause, "error", err)
+			m.logger.WarnContext(ctx, "close failed session", "session_id", s.id, "cause", cause, "error", err)
 		}
 	}, func(recovered any) {
-		m.logger.ErrorContext(ctx, "close failed session panicked", "session", s.id, "error", safego.Recovered(recovered))
+		m.logger.ErrorContext(ctx, "close failed session panicked", "session_id", s.id, "error", safego.Recovered(recovered))
 	})
 }
 
@@ -378,9 +378,9 @@ func (m *Manager) timeout(parent context.Context, d time.Duration) (context.Cont
 	return ctx, func() { timer.Stop(); cancel(context.Canceled) }
 }
 
-func validPermission(p agent.Permission) error {
+func validPermission(p agent.PermissionMode) error {
 	switch p {
-	case agent.PermissionDefault, agent.PermissionAuto, agent.PermissionFullAccess:
+	case agent.PermissionModeDefault, agent.PermissionModeAuto, agent.PermissionModeFullAccess:
 		return nil
 	default:
 		return &agent.FailureError{Reason: agent.FailureInvalidPermission, Err: fmt.Errorf("%w: permission %q", agent.ErrInvalid, p)}

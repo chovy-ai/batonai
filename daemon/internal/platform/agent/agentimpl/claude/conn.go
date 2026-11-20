@@ -28,15 +28,15 @@ type claudeConn struct {
 	ref        claudeRef
 	nextID     atomic.Uint64
 
-	mu          sync.Mutex
-	waiters     map[string]chan claudeControlResult
-	requests    map[string]*claudeRequest // open can_use_tool requests by request_id
-	running     bool
-	opened      bool // initialize succeeded; earlier exits are reported by launch
-	closing     bool
-	exited      bool
-	interrupted bool
-	turn        claudeTurn // owned by the reader goroutine
+	mu           sync.Mutex
+	waiters      map[string]chan claudeControlResult
+	interactions map[string]*claudeRequest // keyed by the BatonAI interaction ID
+	running      bool
+	opened       bool // initialize succeeded; earlier exits are reported by launch
+	closing      bool
+	exited       bool
+	interrupted  bool
+	turn         claudeTurn // owned by the reader goroutine
 }
 
 type claudeControlResult struct {
@@ -47,8 +47,8 @@ type claudeControlResult struct {
 // launch starts the process and waits for the initialize response.
 func (a *Adapter) launch(ctx context.Context, path, dir string, args []string, ref claudeRef, emit adapter.Emit, onExit func(adapter.Conn), session string) (*claudeConn, error) {
 	c := &claudeConn{
-		adapter: a, emit: emit, onExit: onExit, ref: ref, turn: newClaudeTurn(), logger: a.logger.With("session", session),
-		waiters: make(map[string]chan claudeControlResult), requests: make(map[string]*claudeRequest),
+		adapter: a, emit: emit, onExit: onExit, ref: ref, turn: newClaudeTurn(), logger: a.logger.With("session_id", session),
+		waiters: make(map[string]chan claudeControlResult), interactions: make(map[string]*claudeRequest),
 	}
 	spec := &process.Spec{Path: path, Args: args, Dir: dir, Env: claudeEnv(path)}
 	ch, err := adapter.StartChild(ctx, a.procs, a.clock, spec, adapter.ChildHooks{
@@ -76,7 +76,7 @@ func (a *Adapter) launch(ctx context.Context, path, dir string, args []string, r
 }
 
 // Send implements adapter.Conn.
-func (c *claudeConn) Send(ctx context.Context, in agent.Input) error {
+func (c *claudeConn) Send(_ context.Context, in agent.Input) error {
 	c.mu.Lock()
 	if c.running {
 		c.mu.Unlock()
@@ -84,8 +84,8 @@ func (c *claudeConn) Send(ctx context.Context, in agent.Input) error {
 	}
 	c.running = true
 	c.mu.Unlock()
-	c.emit(&agent.Event{Type: agent.EventTurnStarted})
-	if err := c.writeUser(ctx, in); err != nil {
+	c.emit(&agent.Event{Type: agent.EventTurnStarted, TurnStatus: agent.TurnRunning})
+	if err := c.writeUser(in); err != nil {
 		c.mu.Lock()
 		c.running = false
 		c.mu.Unlock()
@@ -95,18 +95,18 @@ func (c *claudeConn) Send(ctx context.Context, in agent.Input) error {
 }
 
 // Steer implements adapter.Conn: Claude reads a user message written during a turn as added input.
-func (c *claudeConn) Steer(ctx context.Context, in agent.Input) error {
+func (c *claudeConn) Steer(_ context.Context, in agent.Input) error {
 	c.mu.Lock()
 	running := c.running
 	c.mu.Unlock()
 	if !running {
 		return fmt.Errorf("%w: no running turn to steer", agent.ErrInvalid)
 	}
-	return c.writeUser(ctx, in)
+	return c.writeUser(in)
 }
 
-// SetPermission implements adapter.Conn.
-func (c *claudeConn) SetPermission(ctx context.Context, p agent.Permission) error {
+// SetPermissionMode implements adapter.Conn.
+func (c *claudeConn) SetPermissionMode(ctx context.Context, p agent.PermissionMode) error {
 	if _, err := c.control(ctx, map[string]any{"subtype": "set_permission_mode", "mode": claudeMode(p)}); err != nil {
 		return fmt.Errorf("set claude permission mode: %w", err)
 	}
@@ -117,16 +117,18 @@ func (c *claudeConn) SetPermission(ctx context.Context, p agent.Permission) erro
 // before the interrupt control request.
 func (c *claudeConn) Interrupt(ctx context.Context) error {
 	c.mu.Lock()
-	open := make([]*claudeRequest, 0, len(c.requests))
-	for _, r := range c.requests {
-		open = append(open, r)
+	open := make(map[string]agent.InteractionStatus, len(c.interactions))
+	for id, interaction := range c.interactions {
+		status := agent.InteractionDeclined
+		if interaction.question {
+			status = agent.InteractionCancelled
+		}
+		open[id] = status
 	}
 	c.mu.Unlock()
 	var errs []error
-	for _, r := range open {
-		errs = append(errs, c.Respond(ctx, r.id, agent.Response{
-			Allow: r.question, Answers: map[string][]string{}, Message: "The user interrupted the turn.",
-		}))
+	for id, status := range open {
+		errs = append(errs, c.Respond(ctx, id, agent.Response{Status: status, Msg: "The user interrupted the turn."}))
 	}
 	c.mu.Lock()
 	c.interrupted = c.running
@@ -186,23 +188,16 @@ func (c *claudeConn) dropWaiter(id string) {
 	c.mu.Unlock()
 }
 
-func (c *claudeConn) writeUser(_ context.Context, in agent.Input) error {
+func (c *claudeConn) writeUser(in agent.Input) error {
 	content, err := claudeContent(in)
 	if err != nil {
 		return err
-	}
-	key, err := c.adapter.ids.New()
-	if err != nil {
-		return fmt.Errorf("generate input item key: %w", err)
 	}
 	if err := c.child.Write(map[string]any{
 		"type": "user", "message": map[string]any{"role": "user", "content": content},
 	}); err != nil {
 		return &agent.FailureError{Reason: agent.FailureTransport, Err: err}
 	}
-	c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: &agent.Item{
-		Key: "user:" + key.String(), Kind: agent.ItemUserInput, Status: agent.ItemCompleted, Text: in.Text,
-	}})
 	return nil
 }
 
@@ -231,7 +226,7 @@ func (c *claudeConn) exit(e adapter.ChildExit) {
 	}
 	failure := &agent.FailureError{Reason: reason, Err: fmt.Errorf("claude exited: %w", e.Err())}
 	if running {
-		c.emit(&agent.Event{Type: agent.EventTurnEnded, TurnStatus: agent.TurnFailed, Failure: failure})
+		c.emit(&agent.Event{Type: agent.EventTurnCompleted, TurnStatus: agent.TurnFailed, Failure: failure})
 	}
-	c.emit(&agent.Event{Type: agent.EventSessionExited, Failure: failure})
+	c.emit(&agent.Event{Type: agent.EventSessionFailed, Failure: failure})
 }

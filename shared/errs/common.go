@@ -13,8 +13,8 @@ var (
 	ErrMethodNotFound = New(100005, "method_not_found", "method not found")
 	// ErrTimeout represents an expired request deadline.
 	ErrTimeout = New(100006, "timeout", "request timed out")
-	// ErrCanceled represents a canceled request.
-	ErrCanceled = New(100007, "canceled", "request canceled")
+	// ErrCancelled represents a cancelled request.
+	ErrCancelled = New(100007, "cancelled", "request cancelled")
 	// ErrUnavailable represents an unreachable or stopping service.
 	ErrUnavailable = New(100008, "unavailable", "service unavailable")
 )

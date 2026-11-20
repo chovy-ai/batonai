@@ -33,7 +33,7 @@ export class DaemonChannelService extends Disposable implements IDaemonChannelSe
     send: (frame: MessageInitShape<typeof ClientFrameSchema>['kind']) => void,
   ): Promise<void> {
     const { requestId } = request;
-    let result: { requestId: string; success: boolean; error?: string };
+    let result: { requestId: string; success: boolean; msg?: string };
     try {
       await this.native.execute(request);
       result = { requestId, success: true };
@@ -41,7 +41,7 @@ export class DaemonChannelService extends Disposable implements IDaemonChannelSe
       result = {
         requestId,
         success: false,
-        error: error instanceof Error ? error.message : String(error),
+        msg: error instanceof Error ? error.message : String(error),
       };
     }
     send({ case: 'nativeResult', value: result });

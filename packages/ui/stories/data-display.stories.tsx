@@ -58,7 +58,7 @@ const numberExamples = [
 const runRows = [
   {
     id: 'run_8f3a2c1d9e0b47a1',
-    state: 'completed' as const,
+    status: 'completed' as const,
     summary: '更新共享 UI 基础控件与数据展示组件并补齐 Storybook 亮暗主题验收用例',
     path: '/Users/alice/workspace/batonai/packages/ui/src/components/date-range-picker/date-range-picker.tsx',
     tokens: 18_420,
@@ -67,7 +67,7 @@ const runRows = [
   },
   {
     id: 'run_2c91e40ab7f113d8',
-    state: 'running' as const,
+    status: 'running' as const,
     summary: '检查边界规则',
     path: '/Users/alice/workspace/batonai/scripts/arch/ui-boundaries.mjs',
     tokens: 940,
@@ -76,7 +76,7 @@ const runRows = [
   },
   {
     id: 'run_7a04d88cf3129e04',
-    state: 'failed' as const,
+    status: 'failed' as const,
     summary: '同步本地服务协议定义并验证破坏性变更检查结果',
     path: null,
     tokens: null,
@@ -228,7 +228,7 @@ function RunTableScenario() {
               </div>
             </TableCell>
             <TableCell>
-              <RunStatus state={row.state} />
+              <RunStatus status={row.status} />
             </TableCell>
             <TableCell>
               <div className="max-w-48">

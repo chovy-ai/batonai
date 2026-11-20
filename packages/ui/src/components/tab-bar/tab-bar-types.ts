@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { RunState } from '../run-status/run-status-config';
+import type { RunStatusValue } from '../run-status/run-status-config';
 
 export interface TabBarTab {
   readonly id: string;
@@ -7,7 +7,7 @@ export interface TabBarTab {
   /** Leading icon for entry tabs (e.g. the 对话 list). Ignored when `status` is set. */
   readonly icon?: ReactNode;
   /** Agent run status for conversation and task tabs; shown as the leading icon. */
-  readonly status?: RunState;
+  readonly status?: RunStatusValue;
 }
 
 export interface TabBarHistory {

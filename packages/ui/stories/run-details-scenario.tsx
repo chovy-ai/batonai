@@ -4,15 +4,15 @@ import {
   Field,
   Input,
   Progress,
-  type RunState,
   RunStatus,
+  type RunStatusValue,
 } from '@batonai/ui/components';
 import { RotateCcw } from '@batonai/ui/icons';
 import { type FormEvent, useState } from 'react';
 import { runStatuses } from './run-details-status';
 
 interface Attempt {
-  status: RunState;
+  status: RunStatusValue;
   previewReady: boolean;
   note?: string;
 }
@@ -24,7 +24,7 @@ function attemptDetail({ status, previewReady }: Attempt) {
   if (status === 'running' && previewReady) {
     return '发布到预览环境 · 已运行 45 秒';
   }
-  if (status === 'stopped' && !previewReady) {
+  if (status === 'interrupted' && !previewReady) {
     return '尚无运行输出。';
   }
   return runStatuses[status].detail;
@@ -55,7 +55,7 @@ export function RunScenario() {
   const update = (change: Partial<Attempt>) => {
     setAttempts(([attempt, ...past]) => [{ ...attempt, ...change }, ...past]);
   };
-  const stop = () => update({ status: 'stopped' });
+  const stop = () => update({ status: 'interrupted' });
   const reset = () => {
     setDraft('');
     setAttempts([queued]);
@@ -74,7 +74,7 @@ export function RunScenario() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-label font-medium">{`运行 #${history.length + 1}`}</span>
-          <RunStatus state={status} />
+          <RunStatus status={status} />
         </div>
         <Button variant="ghost" size="sm" onClick={reset}>
           <RotateCcw aria-hidden="true" />
@@ -115,7 +115,7 @@ export function RunScenario() {
               </Button>
             </>
           ) : (
-            <Button size="sm" onClick={() => update({ status: 'waiting', previewReady: true })}>
+            <Button size="sm" onClick={() => update({ status: 'pending', previewReady: true })}>
               准备完成
             </Button>
           )}
@@ -124,7 +124,7 @@ export function RunScenario() {
           </Button>
         </div>
       )}
-      {status === 'waiting' && (
+      {status === 'pending' && (
         <form className="grid max-w-sm gap-3" onSubmit={approve}>
           <Field label="发布备注" optional>
             {(control) => (
@@ -151,7 +151,7 @@ export function RunScenario() {
           <RunOutcome {...current} />
         </Collapsible>
       )}
-      {(status === 'completed' || status === 'failed' || status === 'stopped') && (
+      {(status === 'completed' || status === 'failed' || status === 'interrupted') && (
         <div>
           <Button size="sm" onClick={restart}>
             {status === 'failed' ? '重试' : '再次运行'}
@@ -166,7 +166,7 @@ export function RunScenario() {
             <Collapsible
               key={index + 1}
               title={`运行 #${index + 1}`}
-              summary={<RunStatus state={attempt.status} />}
+              summary={<RunStatus status={attempt.status} />}
             >
               <div className="grid gap-2">
                 <p>{attemptDetail(attempt)}</p>

@@ -20,7 +20,7 @@ func identityPath(id string) string { return filepath.Join("children", id+".json
 
 func (s *supervisor) save(id string, identity proc.Identity) error {
 	if err := uuid.Validate(id); err != nil {
-		return fmt.Errorf("validate process ID: %w", err)
+		return fmt.Errorf("validate execution ID: %w", err)
 	}
 	data, err := json.Marshal(identity)
 	if err != nil {
@@ -38,7 +38,7 @@ func (s *supervisor) save(id string, identity proc.Identity) error {
 
 func (s *supervisor) remove(ctx context.Context, id string) {
 	if err := s.dir.Remove(identityPath(id)); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		s.logger.WarnContext(ctx, "remove child identity failed", "run_id", id, "error", err)
+		s.logger.WarnContext(ctx, "remove child identity failed", "execution_id", id, "error", err)
 	}
 }
 
@@ -58,7 +58,7 @@ func (s *supervisor) recoverGroups(ctx context.Context) error {
 		}
 		if identity, ok := s.verify(ctx, id); ok {
 			if err := proc.SignalGroup(identity.Group, syscall.SIGTERM); err != nil {
-				s.logger.WarnContext(ctx, "stop previous process group failed", "run_id", id, "error", err)
+				s.logger.WarnContext(ctx, "stop previous process group failed", "execution_id", id, "error", err)
 			}
 			residual[id] = identity
 		}
@@ -70,7 +70,7 @@ func (s *supervisor) recoverGroups(ctx context.Context) error {
 	for id, previous := range residual {
 		if current, err := proc.Inspect(previous.PID); err == nil && current == previous {
 			if err := proc.SignalGroup(current.Group, syscall.SIGKILL); err != nil {
-				s.logger.WarnContext(ctx, "kill previous process group failed", "run_id", id, "error", err)
+				s.logger.WarnContext(ctx, "kill previous process group failed", "execution_id", id, "error", err)
 				continue
 			}
 		}
@@ -86,12 +86,17 @@ func (s *supervisor) verify(ctx context.Context, id string) (proc.Identity, bool
 		err = json.Unmarshal(data, &saved)
 	}
 	if err != nil {
-		s.logger.WarnContext(ctx, "read previous child identity failed", "run_id", id, "error", err)
+		s.logger.WarnContext(ctx, "read previous child identity failed", "execution_id", id, "error", err)
+		return saved, false
+	}
+	if saved.StartedAt.IsZero() {
+		s.logger.WarnContext(ctx, "skip previous child identity without a start time", "execution_id", id)
+		s.remove(ctx, id)
 		return saved, false
 	}
 	current, err := proc.Inspect(saved.PID)
 	if err != nil || current != saved || saved.PID != saved.Group || saved.PID <= 1 {
-		s.logger.WarnContext(ctx, "skip unmatched previous child identity", "run_id", id, "error", err)
+		s.logger.WarnContext(ctx, "skip unmatched previous child identity", "execution_id", id, "error", err)
 		if err == nil || errors.Is(err, syscall.ESRCH) || errors.Is(err, os.ErrNotExist) {
 			s.remove(ctx, id)
 		}

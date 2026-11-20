@@ -4,6 +4,7 @@ package streamimpl
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -49,6 +50,7 @@ type Hub struct {
 	active    int
 	drained   chan struct{}
 	clock     clock.Clock
+	logger    *slog.Logger
 }
 
 var (
@@ -57,8 +59,8 @@ var (
 )
 
 // New creates an empty hub without background work.
-func New(clock clock.Clock) *Hub {
-	return &Hub{clients: make(map[*client]struct{}), drained: make(chan struct{}), clock: clock}
+func New(clock clock.Clock, logger *slog.Logger) *Hub {
+	return &Hub{clients: make(map[*client]struct{}), drained: make(chan struct{}), clock: clock, logger: logger.With("module", "stream")}
 }
 
 // ProviderSet binds the streaming contract.
@@ -80,6 +82,7 @@ func (h *Hub) Connect(audience stream.Audience) (stream.Client, error) {
 	}
 	if audience == stream.Main {
 		if h.main != nil {
+			h.logger.Debug("replace main stream client")
 			h.main.close(4000)
 		}
 		h.main = c

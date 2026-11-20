@@ -56,8 +56,8 @@ func (s *Service) ReadEvidence(_ context.Context, req *connect.Request[labv1.Rea
 func manifest(entry *record, files []string, out *connect.ServerStream[labv1.ReadEvidenceResponse]) error {
 	data, err := json.Marshal(map[string]any{
 		"id": entry.ID, "version": entry.Version, "channel": entry.Channel, "commit": entry.Commit,
-		"started_at": entry.Started, "finished_at": entry.Finished, "state": entry.State,
-		"exit_code": entry.Code, "fatal_reason": entry.Fatal.Reason, "fatal_message": entry.Fatal.ErrMsg, "files": files,
+		"started_at": entry.Started, "finished_at": entry.Finished, "status": entry.Status,
+		"exit_code": entry.Code, "fatal_reason": entry.Fatal.Reason, "fatal_msg": entry.Fatal.Msg, "files": files,
 	})
 	if err != nil {
 		return rpcError(connect.CodeInternal, err)

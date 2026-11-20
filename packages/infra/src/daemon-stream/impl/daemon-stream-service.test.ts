@@ -36,7 +36,9 @@ class Socket {
   }
 
   receive(seq: bigint, kind: MessageInitShape<typeof ServerFrameSchema>['kind']) {
-    const data = toJsonString(ServerFrameSchema, create(ServerFrameSchema, { seq, kind }));
+    const data = toJsonString(ServerFrameSchema, create(ServerFrameSchema, { seq, kind }), {
+      useProtoFieldName: true,
+    });
     this.onmessage?.({ data });
   }
 
@@ -96,7 +98,7 @@ it('publishes connection state and resumes the stream after a replay gap', async
 
     socket.receive(1n, { case: 'event', value: { topic: 'updates' } });
     socket.receive(1n, { case: 'event', value: { topic: 'updates' } });
-    expect(first).toHaveBeenCalledExactlyOnceWith({ topic: 'updates', sequence: 1n });
+    expect(first).toHaveBeenCalledExactlyOnceWith({ topic: 'updates', seq: 1n });
     expect(socket.frames.at(-1)).toMatchObject({ case: 'ack', value: { seq: 1n } });
     a.dispose();
     expect(socket.frames.at(-1)?.case).toBe('ack');

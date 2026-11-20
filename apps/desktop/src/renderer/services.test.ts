@@ -13,7 +13,7 @@ it('creates every renderer service and job and forwards calls to preload', async
     token: 'test',
   };
   const api: DesktopBridgeApi = {
-    getDaemonConfig: async () => config,
+    getDaemonEndpoint: async () => config,
     onNativeNavigation: () => () => {},
   };
   const container = createRendererServices(api);
@@ -29,7 +29,7 @@ it('creates every renderer service and job and forwards calls to preload', async
       expect(job.name).toBeTruthy();
       job.dispose();
     }
-    await expect(bridge.getDaemonConfig()).resolves.toEqual(config);
+    await expect(bridge.getDaemonEndpoint()).resolves.toEqual(config);
     const endpoint = container.invokeFunction((accessor) => accessor.get(IDaemonEndpointService));
     await expect(endpoint.resolve()).resolves.toEqual(config);
   } finally {

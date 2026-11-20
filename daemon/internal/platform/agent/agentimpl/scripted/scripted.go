@@ -73,13 +73,13 @@ func loadScenario(home, file string, logger *slog.Logger) (scenario, error) {
 func (a *Adapter) Models(context.Context) ([]agent.Model, error) {
 	models := make([]agent.Model, 0, len(a.scenario.Models))
 	for _, m := range a.scenario.Models {
-		efforts := make([]agent.Effort, 0, len(m.Efforts))
-		for _, e := range m.Efforts {
-			efforts = append(efforts, agent.Effort{ID: e.ID, Description: e.Description})
+		efforts := make([]agent.ReasoningEffort, 0, len(m.ReasoningEfforts))
+		for _, e := range m.ReasoningEfforts {
+			efforts = append(efforts, agent.ReasoningEffort{ID: e.ID, Description: e.Description})
 		}
 		models = append(models, agent.Model{
 			ID: m.ID, Name: m.Name, Description: m.Description, Default: m.Default,
-			Efforts: efforts, DefaultEffort: m.DefaultEffort,
+			ReasoningEfforts: efforts, DefaultReasoningEffort: m.DefaultReasoningEffort,
 		})
 	}
 	return models, nil
@@ -107,7 +107,7 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 	}
 	c := newConn(a, spec, emit)
 	if ref != spec.NativeRef {
-		emit(&agent.Event{Type: agent.EventSessionReady, NativeRef: ref})
+		emit(&agent.Event{Type: agent.EventSessionUpdated, NativeRef: ref})
 	}
 	return c, nil
 }
@@ -168,12 +168,12 @@ type scenarioRuntime struct {
 }
 
 type scenarioModel struct {
-	ID            string           `json:"id"`
-	Name          string           `json:"name"`
-	Description   string           `json:"description"`
-	Default       bool             `json:"default"`
-	Efforts       []scenarioEffort `json:"efforts"`
-	DefaultEffort string           `json:"default_effort"`
+	ID                     string           `json:"id"`
+	Name                   string           `json:"name"`
+	Description            string           `json:"description"`
+	Default                bool             `json:"default"`
+	ReasoningEfforts       []scenarioEffort `json:"reasoning_efforts"`
+	DefaultReasoningEffort string           `json:"default_reasoning_effort"`
 }
 
 type scenarioEffort struct {
@@ -200,36 +200,33 @@ type scenarioTurn struct {
 
 // scenarioStep is exactly one of emit, wait_ms, await_respond or exit.
 type scenarioStep struct {
-	Emit    agent.EventType  `json:"emit"`
-	TurnRef string           `json:"turn_ref"`
-	Status  agent.TurnStatus `json:"status"`
-	Item    *scenarioItem    `json:"item"`
-	Key     string           `json:"key"`
-	Text    string           `json:"text"`
-	Request *scenarioRequest `json:"request"`
-	Failure *scenarioFailure `json:"failure"`
+	Emit        agent.EventType      `json:"emit"`
+	TurnRef     string               `json:"turn_ref"`
+	Status      agent.TurnStatus     `json:"status"`
+	Item        *agent.Item          `json:"item"`
+	ID          string               `json:"item_id"`
+	Field       agent.DeltaField     `json:"field"`
+	Text        string               `json:"text"`
+	Interaction *scenarioInteraction `json:"interaction"`
+	Failure     *scenarioFailure     `json:"failure"`
 
 	WaitMS int `json:"wait_ms"`
 
 	AwaitRespond string         `json:"await_respond"`
-	Allow        []scenarioStep `json:"allow"`
-	Deny         []scenarioStep `json:"deny"`
+	Approved     []scenarioStep `json:"approved"`
+	Declined     []scenarioStep `json:"declined"`
+	Answered     []scenarioStep `json:"answered"`
+	Cancelled    []scenarioStep `json:"cancelled"`
 
 	Exit *scenarioFailure `json:"exit"`
 }
 
-type scenarioItem struct {
-	Key    string           `json:"key"`
-	Kind   agent.ItemKind   `json:"kind"`
-	Status agent.ItemStatus `json:"status"`
-	Text   string           `json:"text"`
-}
-
-type scenarioRequest struct {
-	ID      string            `json:"id"`
-	Kind    agent.RequestKind `json:"kind"`
-	ItemKey string            `json:"item_key"`
-	Payload json.RawMessage   `json:"payload"`
+type scenarioInteraction struct {
+	ID      string                  `json:"id"`
+	Kind    agent.InteractionKind   `json:"kind"`
+	Status  agent.InteractionStatus `json:"status"`
+	ItemID  string                  `json:"item_id"`
+	Payload json.RawMessage         `json:"payload"`
 
 	// Filled by validate from Payload, by kind; nil when Payload is empty.
 	questions *scenarioQuestions
@@ -237,8 +234,8 @@ type scenarioRequest struct {
 }
 
 type scenarioFailure struct {
-	Reason  agent.FailureReason `json:"reason"`
-	Message string              `json:"message"`
+	Reason agent.FailureReason `json:"reason"`
+	Msg    string              `json:"msg"`
 }
 
 // scenarioQuestions is a question request's payload.
@@ -258,7 +255,7 @@ type scenarioQuestions struct {
 type scenarioApproval struct {
 	Tool    string          `json:"tool"`
 	Command string          `json:"command"`
-	WorkDir string          `json:"work_dir"`
+	Cwd     string          `json:"cwd"`
 	Paths   []string        `json:"paths"`
 	Reason  string          `json:"reason"`
 	Input   json.RawMessage `json:"input"`
@@ -291,21 +288,21 @@ func validateSteps(steps []scenarioStep) error {
 func (st *scenarioStep) validate() error {
 	switch {
 	case st.AwaitRespond != "":
-		return errors.Join(validateSteps(st.Allow), validateSteps(st.Deny))
+		return errors.Join(validateSteps(st.Approved), validateSteps(st.Declined), validateSteps(st.Answered), validateSteps(st.Cancelled))
 	case st.WaitMS > 0, st.Exit != nil:
 		return nil
 	}
 	switch st.Emit {
-	case agent.EventSessionReady, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemDelta,
-		agent.EventItemCompleted, agent.EventTurnEnded:
+	case agent.EventSessionUpdated, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemDelta,
+		agent.EventItemUpdated, agent.EventItemCompleted, agent.EventTurnCompleted:
 		return nil
-	case agent.EventRequestCreated, agent.EventRequestWithdrawn:
-		if st.Request == nil || st.Request.ID == "" {
-			return fmt.Errorf("%s needs request.id", st.Emit)
+	case agent.EventInteractionRequested, agent.EventInteractionResolved:
+		if st.Interaction == nil || st.Interaction.ID == "" {
+			return fmt.Errorf("%s needs interaction.id", st.Emit)
 		}
-		return st.Request.validate()
-	case agent.EventSessionExited:
-		return errors.New("session.exited is not an emit step; use exit")
+		return st.Interaction.validate()
+	case agent.EventSessionFailed:
+		return errors.New("session.failed is not an emit step; use exit")
 	default: // a misspelt event name in the file
 		return fmt.Errorf("unknown step (emit %q)", st.Emit)
 	}

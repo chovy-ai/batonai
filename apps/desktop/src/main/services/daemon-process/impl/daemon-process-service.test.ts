@@ -10,7 +10,7 @@ vi.mock('node:child_process', () => ({ spawn: mocks.spawn }));
 
 import { IDaemonProcessService } from '../daemon-process.interface';
 import { DaemonProcessService } from './daemon-process-service';
-import { parseAttachment } from './handshake';
+import { parseEndpoint } from './handshake';
 
 const environment: IDesktopEnvironmentService = {
   _serviceBrand: undefined,
@@ -30,14 +30,8 @@ const certificates: ICertificateService = {
   tlsOptions: () => ({}),
   dispose: vi.fn(),
 };
-const ready = `${JSON.stringify({
-  event: 'ready',
-  port: 12345,
-  pid: 123,
-  version: 'test',
-  certPem: 'public-cert',
-  certSha256: 'test-fingerprint',
-})}\n`;
+const ready =
+  '{"event":"ready","port":12345,"pid":123,"version":"test","cert_pem":"public-cert","cert_sha256":"test-fingerprint"}\n';
 class Process extends EventEmitter {
   pid: number | undefined = 123;
   exitCode: number | null = null;
@@ -77,7 +71,7 @@ afterEach(() => {
 it('waits for a valid handshake and keeps credentials out of command-line arguments', async () => {
   vi.stubEnv('BATONAI_HOME', '/isolated/override');
   const service = createService();
-  expect(() => service.getConfig()).toThrow('not ready');
+  expect(() => service.getDaemonEndpoint()).toThrow('not ready');
   const start = service.start();
   const [, args, options] = mocks.spawn.mock.calls[0] ?? [];
   expect(args).toEqual(['--listen', '127.0.0.1:0', '--allowed-origin', 'app://batonai']);
@@ -85,7 +79,7 @@ it('waits for a valid handshake and keeps credentials out of command-line argume
   expect(options.env.BATONAI_DAEMON_TOKEN).toMatch(/^[a-f0-9]{64}$/);
   process.stdout.write(ready);
   await start;
-  expect(service.getConfig()).toEqual({
+  expect(service.getDaemonEndpoint()).toEqual({
     baseUrl: 'https://127.0.0.1:12345',
     wsUrl: 'wss://127.0.0.1:12345/stream',
     token: options.env.BATONAI_DAEMON_TOKEN,
@@ -112,7 +106,7 @@ it('reports unexpected exits and invalidates credentials', async () => {
   process.emit('exit', 1, null);
   process.emit('close', 1, null);
   expect(listener).toHaveBeenCalledOnce();
-  expect(() => service.getConfig()).toThrow('not ready');
+  expect(() => service.getDaemonEndpoint()).toThrow('not ready');
   await service.stop();
 });
 it('bounds startup waiting to thirty seconds', async () => {
@@ -134,7 +128,7 @@ it('handles spawn failure without waiting for an exit event that will never occu
 });
 
 it('ignores attach variables in packaged builds and rejects version mismatches', async () => {
-  vi.stubEnv('BATONAI_DAEMON_CONNECTION', '/attached/run/connection.json');
+  vi.stubEnv('BATONAI_DAEMON_ENDPOINT', '/attached/run/endpoint.json');
   const service = createService({ ...environment, packaged: true, appVersion: '2.0.0' });
   const result = expect(service.start()).rejects.toThrow('differs from BatonAI');
   process.stdout.write(ready);
@@ -154,30 +148,30 @@ it('reports a non-restartable fatal reason received while stdout drains', async 
   process.exitCode = 3;
   process.emit('exit', 3, null);
   process.stdout.write(
-    '{"event":"fatal","reason":"db_newer_than_app","errmsg":"database version 2 is newer than 1"}\n',
+    '{"event":"fatal","reason":"db_newer_than_app","msg":"database version 2 is newer than 1"}\n',
   );
   process.emit('close', 3, null);
   await result;
   expect(mocks.spawn).toHaveBeenCalledOnce();
 });
 
-it('validates the attach connection version, loopback endpoint and pinned stream address', () => {
-  const fixture = {
-    schema: 1,
-    baseUrl: 'https://127.0.0.1:12345',
-    wsUrl: 'wss://127.0.0.1:12345/stream',
-    token: 'test-token',
-    certPath: '/fixture/cert.pem',
-    certSha256: 'test-fingerprint',
-  };
-  expect(parseAttachment(JSON.stringify(fixture)).config.token).toBe('test-token');
-  expect(() => parseAttachment(JSON.stringify({ ...fixture, schema: 2 }))).toThrow(
-    'Invalid daemon connection',
+it('validates the attach endpoint version, loopback endpoint and pinned stream address', () => {
+  const fixture = `{
+    "schema":2,
+    "base_url":"https://127.0.0.1:12345",
+    "ws_url":"wss://127.0.0.1:12345/stream",
+    "token":"test-token",
+    "cert_path":"/fixture/cert.pem",
+    "cert_sha256":"test-fingerprint"
+  }`;
+  expect(parseEndpoint(fixture).endpoint.token).toBe('test-token');
+  expect(() => parseEndpoint(fixture.replace('"schema":2', '"schema":1'))).toThrow(
+    'Invalid daemon endpoint',
   );
   expect(() =>
-    parseAttachment(JSON.stringify({ ...fixture, baseUrl: 'https://example.invalid:12345' })),
+    parseEndpoint(fixture.replace('https://127.0.0.1', 'https://example.invalid')),
   ).toThrow('loopback');
-  expect(() =>
-    parseAttachment(JSON.stringify({ ...fixture, wsUrl: 'wss://example.invalid:12345/stream' })),
-  ).toThrow('stream endpoint');
+  expect(() => parseEndpoint(fixture.replace('wss://127.0.0.1', 'wss://example.invalid'))).toThrow(
+    'stream endpoint',
+  );
 });

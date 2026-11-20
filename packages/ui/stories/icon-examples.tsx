@@ -4,8 +4,8 @@ import {
   Button,
   DropdownMenu,
   type MenuEntry,
-  type RunState,
   RunStatus,
+  type RunStatusValue,
   Spinner,
   Tooltip,
 } from '@batonai/ui/components';
@@ -56,15 +56,15 @@ function IconAction({
 interface TaskRowProps {
   title: string;
   elapsed: string;
-  state: RunState;
+  status: RunStatusValue;
 }
 
 const tasks: readonly TaskRowProps[] = [
-  { title: '检查本地服务连接', elapsed: '5 分钟前', state: 'queued' },
-  { title: '整理对话记录', elapsed: '20 分钟前', state: 'completed' },
+  { title: '检查本地服务连接', elapsed: '5 分钟前', status: 'queued' },
+  { title: '整理对话记录', elapsed: '20 分钟前', status: 'completed' },
 ];
 
-function TaskRow({ title, elapsed, state }: TaskRowProps) {
+function TaskRow({ title, elapsed, status }: TaskRowProps) {
   const id = useId();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const toggleDetails = usePersistCallback(() => setDetailsOpen((open) => !open));
@@ -90,7 +90,7 @@ function TaskRow({ title, elapsed, state }: TaskRowProps) {
             <Clock size={12} aria-hidden="true" />
             {elapsed}
           </span>
-          <RunStatus state={state} />
+          <RunStatus status={status} />
           <div className="pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100">
             <DropdownMenu
               align="end"
@@ -119,7 +119,7 @@ export function IconTaskExample() {
   const listId = useId();
   const [pendingOnly, setPendingOnly] = useState(false);
   const togglePendingOnly = usePersistCallback(() => setPendingOnly((active) => !active));
-  const visibleTasks = pendingOnly ? tasks.filter(({ state }) => state !== 'completed') : tasks;
+  const visibleTasks = pendingOnly ? tasks.filter(({ status }) => status !== 'completed') : tasks;
 
   return (
     <CatalogPanel title="任务列表">
@@ -144,8 +144,8 @@ export function IconTaskExample() {
           aria-label="任务"
           className="divide-y divide-border overflow-hidden rounded-lg border border-border"
         >
-          {visibleTasks.map(({ title, elapsed, state }) => (
-            <TaskRow key={title} title={title} elapsed={elapsed} state={state} />
+          {visibleTasks.map(({ title, elapsed, status }) => (
+            <TaskRow key={title} title={title} elapsed={elapsed} status={status} />
           ))}
         </ul>
       </div>

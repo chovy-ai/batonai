@@ -9,8 +9,8 @@ export class DesktopBridgeService extends Disposable implements IDesktopBridgeSe
     super();
   }
 
-  getDaemonConfig() {
-    return this.api.getDaemonConfig();
+  getDaemonEndpoint() {
+    return this.api.getDaemonEndpoint();
   }
 
   onNativeNavigation(listener: (destination: string) => void) {

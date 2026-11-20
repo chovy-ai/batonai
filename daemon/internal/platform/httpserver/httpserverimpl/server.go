@@ -6,6 +6,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/netip"
@@ -42,10 +43,11 @@ var (
 var ProviderSet = wire.NewSet(New, wire.Bind(new(httpserver.Server), new(*Server)))
 
 // New constructs the HTTP server without loading files or binding sockets.
-func New(cfg config.Values, routes http.Handler) *Server {
+func New(cfg config.Values, routes http.Handler, logger *slog.Logger) *Server {
 	s := &Server{config: cfg}
 	s.server = &http.Server{
 		Addr:              cfg.ListenAddress(),
+		ErrorLog:          slog.NewLogLogger(logger.With("module", "httpserver").Handler(), slog.LevelWarn),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
 		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

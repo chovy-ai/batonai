@@ -42,17 +42,17 @@ func (m *MockManager) EXPECT() *MockManagerMockRecorder {
 }
 
 // Signal mocks base method.
-func (m *MockManager) Signal(ctx context.Context, id string, signal process.Signal) error {
+func (m *MockManager) Signal(ctx context.Context, executionID string, signal process.Signal) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Signal", ctx, id, signal)
+	ret := m.ctrl.Call(m, "Signal", ctx, executionID, signal)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // Signal indicates an expected call of Signal.
-func (mr *MockManagerMockRecorder) Signal(ctx, id, signal any) *gomock.Call {
+func (mr *MockManagerMockRecorder) Signal(ctx, executionID, signal any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Signal", reflect.TypeOf((*MockManager)(nil).Signal), ctx, id, signal)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Signal", reflect.TypeOf((*MockManager)(nil).Signal), ctx, executionID, signal)
 }
 
 // Start mocks base method.
@@ -95,15 +95,15 @@ func (m *MockSink) EXPECT() *MockSinkMockRecorder {
 }
 
 // OnExit mocks base method.
-func (m *MockSink) OnExit(ctx context.Context, id string, status process.ExitStatus) error {
+func (m *MockSink) OnExit(ctx context.Context, executionID string, status process.ExitStatus) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "OnExit", ctx, id, status)
+	ret := m.ctrl.Call(m, "OnExit", ctx, executionID, status)
 	ret0, _ := ret[0].(error)
 	return ret0
 }
 
 // OnExit indicates an expected call of OnExit.
-func (mr *MockSinkMockRecorder) OnExit(ctx, id, status any) *gomock.Call {
+func (mr *MockSinkMockRecorder) OnExit(ctx, executionID, status any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnExit", reflect.TypeOf((*MockSink)(nil).OnExit), ctx, id, status)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnExit", reflect.TypeOf((*MockSink)(nil).OnExit), ctx, executionID, status)
 }

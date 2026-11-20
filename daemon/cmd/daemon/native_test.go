@@ -36,10 +36,10 @@ func TestNotificationReachesMainProcessStream(t *testing.T) {
 		t.Fatal(err)
 	}
 	logger := slog.New(slog.DiscardHandler)
-	hub := streamimpl.New(clock.System{})
+	hub := streamimpl.New(clock.System{}, logger)
 	t.Cleanup(hub.Close)
 	requester := nativeimpl.New(hub, logger)
-	server := httptest.NewServer(ws.New(cfg, ticketimpl.New(clock.System{}), hub, requester, logger, trace.New()))
+	server := httptest.NewServer(ws.New(cfg, ticketimpl.New(clock.System{}, logger), hub, requester, logger, trace.New()))
 	t.Cleanup(server.Close)
 	conn := dialMainStream(t, "ws"+strings.TrimPrefix(server.URL, "http")+"/stream", token)
 	request := native.Request{ID: "notify-1", Notification: &native.Notification{Title: "Done", Body: "Saved", Destination: "task"}}

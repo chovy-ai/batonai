@@ -20,7 +20,7 @@ func Classify(err error) *errs.Error {
 	case errors.Is(err, context.DeadlineExceeded):
 		return errs.ErrTimeout
 	case errors.Is(err, context.Canceled):
-		return errs.ErrCanceled
+		return errs.ErrCancelled
 	default:
 		return errs.ErrInternal
 	}

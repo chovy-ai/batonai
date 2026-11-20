@@ -33,8 +33,8 @@ type Request struct {
 
 // Result is the main process outcome for a native request.
 type Result struct {
-	ID, Error string
-	Success   bool
+	ID, Msg string
+	Success bool
 }
 
 // Requester queues native operations and records asynchronous replies. Calls are concurrency-safe.

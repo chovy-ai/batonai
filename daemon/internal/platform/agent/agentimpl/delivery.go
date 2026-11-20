@@ -37,9 +37,10 @@ type delivery struct {
 	finOne  sync.Once
 
 	// Owned by the loop goroutine.
-	key   string
-	text  strings.Builder
-	timer clock.Timer
+	itemID string
+	field  agent.DeltaField
+	text   strings.Builder
+	timer  clock.Timer
 }
 
 func newDelivery(ctx context.Context, clk clock.Clock, sink agent.Sink, size int, logger *slog.Logger, onFail func(error)) *delivery {
@@ -123,11 +124,11 @@ func (d *delivery) drain() {
 
 func (d *delivery) handle(ev *agent.Event) bool {
 	if ev.Type == agent.EventItemDelta && ev.Delta != nil {
-		if d.key != "" && d.key != ev.Delta.Key && !d.flush() {
+		if d.itemID != "" && (d.itemID != ev.Delta.ID || d.field != ev.Delta.Field) && !d.flush() {
 			return false
 		}
-		if d.key == "" {
-			d.key = ev.Delta.Key
+		if d.itemID == "" {
+			d.itemID, d.field = ev.Delta.ID, ev.Delta.Field
 			d.timer = d.clock.NewTimer(deltaWindow)
 		}
 		d.text.WriteString(ev.Delta.Text)
@@ -140,15 +141,15 @@ func (d *delivery) handle(ev *agent.Event) bool {
 }
 
 func (d *delivery) flush() bool {
-	if d.key == "" {
+	if d.itemID == "" {
 		return true
 	}
 	if d.timer != nil {
 		d.timer.Stop()
 		d.timer = nil
 	}
-	ev := &agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{Key: d.key, Text: d.text.String()}}
-	d.key = ""
+	ev := &agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{ID: d.itemID, Field: d.field, Text: d.text.String()}}
+	d.itemID = ""
 	d.text.Reset()
 	return d.deliver(ev)
 }

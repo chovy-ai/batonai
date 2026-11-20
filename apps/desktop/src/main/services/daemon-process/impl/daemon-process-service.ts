@@ -1,7 +1,7 @@
 import { IInstantiationService } from '@batonai/bedrock/di';
 import { Disposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
-import type { DaemonConfig } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
+import type { DaemonEndpoint } from '../../../../renderer/desktop-bridge/desktop-bridge.interface';
 import type { DaemonCertificate } from '../../certificate/certificate.interface';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
 import type { IDaemonProcessService } from '../daemon-process.interface';
@@ -44,7 +44,7 @@ export class DaemonProcessService extends Disposable implements IDaemonProcessSe
     this.starting = true;
     try {
       if (!this.environment.packaged) {
-        const file = process.env.BATONAI_DAEMON_CONNECTION;
+        const file = process.env.BATONAI_DAEMON_ENDPOINT;
         if (file) {
           this.acceptReady(await this.attached.attach(file, this.startup.signal));
           return;
@@ -62,7 +62,7 @@ export class DaemonProcessService extends Disposable implements IDaemonProcessSe
     }
   }
 
-  private acceptReady({ config, certificate, version }: ReadyDaemon & { version: string }): void {
+  private acceptReady({ endpoint, certificate, version }: ReadyDaemon & { version: string }): void {
     this.startup.signal.throwIfAborted();
     if (version !== this.environment.appVersion) {
       const message = `Daemon version ${version} differs from BatonAI ${this.environment.appVersion}`;
@@ -71,14 +71,14 @@ export class DaemonProcessService extends Disposable implements IDaemonProcessSe
       }
       process.stderr.write(`${message}\n`);
     }
-    this.ready = { config, certificate };
+    this.ready = { endpoint, certificate };
   }
 
-  getConfig(): DaemonConfig {
+  getDaemonEndpoint(): DaemonEndpoint {
     if (!this.ready) {
       throw new Error('Daemon is not ready');
     }
-    return { ...this.ready.config };
+    return { ...this.ready.endpoint };
   }
 
   getCertificate(): DaemonCertificate {

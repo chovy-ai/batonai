@@ -907,7 +907,7 @@ type NativeResult struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	Success       bool                   `protobuf:"varint,2,opt,name=success,proto3" json:"success,omitempty"`
-	Error         string                 `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
+	Msg           string                 `protobuf:"bytes,3,opt,name=msg,proto3" json:"msg,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -956,9 +956,9 @@ func (x *NativeResult) GetSuccess() bool {
 	return false
 }
 
-func (x *NativeResult) GetError() string {
+func (x *NativeResult) GetMsg() string {
 	if x != nil {
-		return x.Error
+		return x.Msg
 	}
 	return ""
 }
@@ -1016,12 +1016,12 @@ const file_batonai_daemon_v1_stream_proto_rawDesc = "" +
 	"\x05count\x18\x01 \x01(\rR\x05count\"=\n" +
 	"\aSetTray\x12\x18\n" +
 	"\avisible\x18\x01 \x01(\bR\avisible\x12\x18\n" +
-	"\atooltip\x18\x02 \x01(\tR\atooltip\"]\n" +
+	"\atooltip\x18\x02 \x01(\tR\atooltip\"Y\n" +
 	"\fNativeResult\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12\x18\n" +
-	"\asuccess\x18\x02 \x01(\bR\asuccess\x12\x14\n" +
-	"\x05error\x18\x03 \x01(\tR\x05errorBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
+	"\asuccess\x18\x02 \x01(\bR\asuccess\x12\x10\n" +
+	"\x03msg\x18\x03 \x01(\tR\x03msgBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
 
 var (
 	file_batonai_daemon_v1_stream_proto_rawDescOnce sync.Once

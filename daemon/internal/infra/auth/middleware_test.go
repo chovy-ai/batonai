@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -10,7 +11,7 @@ import (
 
 func TestAuthentication(t *testing.T) {
 	t.Parallel()
-	middleware := New("test-secret")
+	middleware := New("test-secret", slog.New(slog.DiscardHandler))
 	handler := middleware.Wrap(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
 	for _, test := range []struct {
 		name, host, token string

@@ -22,7 +22,7 @@ const progressStates = [
   { label: '全部完成', value: 100 },
 ];
 
-function RunStateMatrix() {
+function RunStatusMatrix() {
   return (
     <Table aria-label="运行状态">
       <thead>
@@ -34,9 +34,9 @@ function RunStateMatrix() {
       </thead>
       <tbody>
         {Object.values(runStatuses).map((example) => (
-          <TableRow key={example.state}>
+          <TableRow key={example.status}>
             <TableHead scope="row">
-              <RunStatus state={example.state} />
+              <RunStatus status={example.status} />
             </TableHead>
             <TableCell>{example.detail}</TableCell>
             <TableCell>{example.actions}</TableCell>
@@ -91,7 +91,7 @@ function RunDetailsWorkbench() {
         </CatalogPanel>
         <CatalogPanel title="运行状态">
           <div className="catalog-panel-body">
-            <RunStateMatrix />
+            <RunStatusMatrix />
           </div>
         </CatalogPanel>
         <CatalogPanel title="进度样式">

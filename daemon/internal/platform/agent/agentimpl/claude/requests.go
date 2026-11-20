@@ -13,11 +13,12 @@ import (
 
 // claudeRequest is an unanswered can_use_tool request.
 type claudeRequest struct {
-	id       string
-	input    json.RawMessage
-	question bool
-	suggest  json.RawMessage   // permission_suggestions, applied when the user allows for the session
-	texts    map[string]string // Question.ID to question text, for AskUserQuestion answers
+	ref        string
+	input      json.RawMessage
+	question   bool
+	responding bool
+	suggest    json.RawMessage   // permission_suggestions, applied when the user allows for the session
+	texts      map[string]string // Question.ID to question text, for AskUserQuestion answers
 }
 
 type claudeQuestion struct {
@@ -30,7 +31,7 @@ type claudeQuestion struct {
 	} `json:"options"`
 }
 
-// onControlRequest turns can_use_tool into request.created. Other requests from the CLI, such
+// onControlRequest turns can_use_tool into interaction.requested. Other requests from the CLI, such
 // as MCP elicitation, are declined.
 func (c *claudeConn) onControlRequest(id string, raw json.RawMessage) {
 	var r struct {
@@ -43,15 +44,24 @@ func (c *claudeConn) onControlRequest(id string, raw json.RawMessage) {
 		Suggest   json.RawMessage `json:"permission_suggestions"`
 	}
 	if err := json.Unmarshal(raw, &r); err != nil || r.Subtype != "can_use_tool" {
-		if replyErr := c.reply(id, map[string]any{"subtype": "error", "request_id": id, "error": "unsupported request"}, nil); replyErr != nil {
+		if replyErr := c.reply(id, map[string]any{"subtype": "error", "request_id": id, "error": "unsupported request"}); replyErr != nil {
 			c.logger.Warn("reject claude control request", "subtype", r.Subtype, "error", replyErr)
 		}
 		return
 	}
-	req := &claudeRequest{id: id, input: r.Input, suggest: r.Suggest}
-	out := &agent.Request{ID: id, Kind: agent.RequestApproval, ItemKey: toolKey(r.ToolUseID)}
+	interactionID := c.newEventID("interaction")
+	if interactionID == "" {
+		if err := c.reply(id, map[string]any{"subtype": "error", "request_id": id, "error": "generate interaction ID"}); err != nil {
+			c.logger.Warn("reject claude control request without an interaction ID", "error", err)
+		}
+		return
+	}
+	req := &claudeRequest{ref: id, input: r.Input, suggest: r.Suggest}
+	out := &agent.Interaction{
+		ID: interactionID, Kind: agent.InteractionApproval, Status: agent.InteractionPending, ItemID: c.toolItemID(r.ToolUseID),
+	}
 	if r.ToolName == "AskUserQuestion" {
-		req.question, out.Kind = true, agent.RequestQuestion
+		req.question, out.Kind = true, agent.InteractionQuestion
 		out.Questions, req.texts = claudeQuestions(r.Input)
 	} else {
 		out.Approval = &agent.Approval{Tool: r.ToolName, Reason: r.Reason, Input: r.Input}
@@ -69,9 +79,9 @@ func (c *claudeConn) onControlRequest(id string, raw json.RawMessage) {
 		}
 	}
 	c.mu.Lock()
-	c.requests[id] = req
+	c.interactions[interactionID] = req
 	c.mu.Unlock()
-	c.emit(&agent.Event{Type: agent.EventRequestCreated, Request: out})
+	c.emit(&agent.Event{Type: agent.EventInteractionRequested, Interaction: out})
 }
 
 func claudeQuestions(input json.RawMessage) ([]agent.Question, map[string]string) {
@@ -97,19 +107,45 @@ func claudeQuestions(input json.RawMessage) ([]agent.Question, map[string]string
 
 // Respond implements adapter.Conn. Answers to AskUserQuestion go back in updatedInput.answers, keyed by
 // question text; multiple selections are joined with ", " as Claude Code's own UI does.
-func (c *claudeConn) Respond(_ context.Context, requestID string, r agent.Response) error {
+func (c *claudeConn) Respond(_ context.Context, interactionID string, r agent.Response) error {
 	c.mu.Lock()
-	req, ok := c.requests[requestID]
-	delete(c.requests, requestID)
-	c.mu.Unlock()
-	if !ok {
-		return fmt.Errorf("%w: request %q is not open", agent.ErrInvalid, requestID)
+	req := c.interactions[interactionID]
+	if req == nil || req.responding {
+		c.mu.Unlock()
+		return fmt.Errorf("%w: interaction %q is not open", agent.ErrInvalid, interactionID)
 	}
-	decision := map[string]any{"behavior": "deny", "message": denyMessage(r.Message)}
-	if r.Allow {
+	kind := agent.InteractionApproval
+	if req.question {
+		kind = agent.InteractionQuestion
+	}
+	if !kind.Accepts(r.Status) {
+		c.mu.Unlock()
+		return fmt.Errorf("%w: invalid status %q for %s", agent.ErrInvalid, r.Status, kind)
+	}
+	req.responding = true
+	c.mu.Unlock()
+	decision := map[string]any{"behavior": "deny", "message": denyMessage(r.Msg)}
+	if r.Status == agent.InteractionApproved || req.question {
+		if r.Status == agent.InteractionCancelled {
+			r.Answers = nil
+		}
 		decision = allowDecision(req, &r)
 	}
-	return c.reply(requestID, map[string]any{"subtype": "success", "request_id": requestID, "response": decision}, req)
+	if err := c.reply(req.ref, map[string]any{"subtype": "success", "request_id": req.ref, "response": decision}); err != nil {
+		c.mu.Lock()
+		req.responding = false
+		c.mu.Unlock()
+		return err
+	}
+	c.mu.Lock()
+	open := c.interactions[interactionID] == req
+	delete(c.interactions, interactionID)
+	c.mu.Unlock()
+	if !open {
+		return nil // the provider withdrew the interaction while the response was in flight
+	}
+	c.emit(&agent.Event{Type: agent.EventInteractionResolved, Interaction: &agent.Interaction{ID: interactionID, Kind: kind, Status: r.Status}})
+	return nil
 }
 
 // allowDecision builds the can_use_tool allow response; question answers are keyed by the
@@ -135,14 +171,9 @@ func allowDecision(req *claudeRequest, r *agent.Response) map[string]any {
 	return decision
 }
 
-func (c *claudeConn) reply(id string, response map[string]any, req *claudeRequest) error {
+func (c *claudeConn) reply(ref string, response map[string]any) error {
 	if err := c.child.Write(map[string]any{"type": "control_response", "response": response}); err != nil {
-		if req != nil {
-			c.mu.Lock()
-			c.requests[id] = req // still open; the caller may retry
-			c.mu.Unlock()
-		}
-		return &agent.FailureError{Reason: agent.FailureTransport, Err: err}
+		return &agent.FailureError{Reason: agent.FailureTransport, Err: fmt.Errorf("reply to claude control request %q: %w", ref, err)}
 	}
 	return nil
 }
@@ -154,91 +185,100 @@ func denyMessage(m string) string {
 	return m
 }
 
-func (c *claudeConn) withdraw(id string) {
+func (c *claudeConn) withdraw(ref string) {
 	c.mu.Lock()
-	_, ok := c.requests[id]
-	delete(c.requests, id)
+	var interaction *agent.Interaction
+	for id, req := range c.interactions {
+		if req.ref != ref {
+			continue
+		}
+		kind := agent.InteractionApproval
+		if req.question {
+			kind = agent.InteractionQuestion
+		}
+		interaction = &agent.Interaction{ID: id, Kind: kind, Status: agent.InteractionCancelled}
+		delete(c.interactions, id)
+		break
+	}
 	c.mu.Unlock()
-	if ok {
-		c.emit(&agent.Event{Type: agent.EventRequestWithdrawn, Request: &agent.Request{ID: id}})
+	if interaction != nil {
+		c.emit(&agent.Event{Type: agent.EventInteractionResolved, Interaction: interaction})
 	}
 }
 
-func toolKey(toolUseID string) string {
-	if toolUseID == "" {
+func (c *claudeConn) newEventID(object string) string {
+	id, err := c.adapter.ids.New()
+	if err != nil {
+		c.logger.Error("generate claude event ID", "kind", object, "error", err)
 		return ""
 	}
-	return "tool:" + toolUseID
+	return id.String()
+}
+
+func (c *claudeConn) toolItemID(ref string) string {
+	if ref == "" {
+		return ""
+	}
+	if id := c.turn.toolIDs[ref]; id != "" {
+		return id
+	}
+	id := c.newEventID("item")
+	if id != "" {
+		c.turn.toolIDs[ref] = id
+	}
+	return id
 }
 
 func claudeToolItem(b *claudeBlock) *agent.Item {
-	item := &agent.Item{Key: toolKey(b.ID), Status: agent.ItemInProgress}
+	item := &agent.Item{Status: agent.ItemInProgress}
 	var in struct {
-		Command  string `json:"command"`
-		FilePath string `json:"file_path"`
-	}
-	if json.Unmarshal(b.Input, &in) != nil {
-		in.Command, in.FilePath = "", "" // only well-known tools carry these fields
+		Command      string `json:"command"`
+		FilePath     string `json:"file_path"`
+		NotebookPath string `json:"notebook_path"`
 	}
 	switch b.Name {
 	case "Bash":
-		item.Kind, item.Command = agent.ItemCommand, &agent.Command{Command: in.Command}
+		if json.Unmarshal(b.Input, &in) != nil || in.Command == "" {
+			return nil
+		}
+		item.Kind, item.Command, item.Input = agent.ItemCommand, in.Command, b.Input
 	case "Edit", "MultiEdit", "Write", "NotebookEdit":
-		kind := "update"
-		if b.Name == "Write" {
-			kind = "add"
+		if err := json.Unmarshal(b.Input, &in); err != nil {
+			return nil
 		}
-		item.Kind = agent.ItemFileChange
-		item.FileChange = &agent.FileChange{Files: []agent.FileEdit{{Path: in.FilePath, Kind: kind}}}
-		item.Tool = &agent.ToolCall{Name: b.Name, Input: b.Input}
+		path := in.FilePath
+		if path == "" {
+			path = in.NotebookPath
+		}
+		changes := []agent.FileEdit{}
+		if path != "" {
+			kind := agent.FileUpdate
+			if b.Name == "Write" {
+				kind = agent.FileAdd
+			}
+			changes = append(changes, agent.FileEdit{Path: path, Kind: kind})
+		}
+		item.Kind, item.Changes = agent.ItemFileChange, &changes
 	default:
-		server, name := "", b.Name
-		if rest, ok := strings.CutPrefix(b.Name, "mcp__"); ok {
-			server, name, _ = strings.Cut(rest, "__")
+		if b.Name == "" {
+			return nil
 		}
-		item.Kind, item.Tool = agent.ItemToolCall, &agent.ToolCall{Server: server, Name: name, Input: b.Input}
+		item.Kind, item.Input = agent.ItemToolCall, b.Input
+		item.Server, item.Tool = claudeToolName(b.Name)
 	}
 	return item
 }
 
-func completeClaudeTool(item *agent.Item, output string, failed bool) {
-	item.Status = agent.ItemCompleted
-	if failed {
-		item.Status = agent.ItemFailed
+func claudeToolName(name string) (server, tool string) {
+	rest, ok := strings.CutPrefix(name, "mcp__")
+	if !ok {
+		return "", name
 	}
-	switch {
-	case item.Command != nil:
-		item.Command.Output = output
-	case item.Tool != nil:
-		if data, err := json.Marshal(output); err == nil {
-			item.Tool.Output = data
-		} else {
-			item.Tool.Error = "encode tool output: " + err.Error()
-		}
-		if failed {
-			item.Tool.Error = output
-		}
-	default:
+	server, tool, ok = strings.Cut(rest, "__")
+	if !ok || server == "" || tool == "" {
+		return "", name
 	}
-}
-
-// claudeResultText flattens a tool_result's content, which is a string or a list of blocks.
-func claudeResultText(raw json.RawMessage) string {
-	var text string
-	if json.Unmarshal(raw, &text) == nil {
-		return text
-	}
-	var blocks []claudeBlock
-	if json.Unmarshal(raw, &blocks) != nil {
-		return ""
-	}
-	parts := make([]string, 0, len(blocks))
-	for i := range blocks {
-		if blocks[i].Text != "" {
-			parts = append(parts, blocks[i].Text)
-		}
-	}
-	return strings.Join(parts, "\n")
+	return server, tool
 }
 
 // claudeContent builds the user message content: plain text, or blocks when images are attached.
@@ -250,7 +290,7 @@ func claudeContent(in agent.Input) (any, error) {
 	blocks := []map[string]any{}
 	var refs []string
 	for _, a := range in.Attachments {
-		if !strings.HasPrefix(a.MediaType, "image/") {
+		if !strings.HasPrefix(a.MimeType, "image/") {
 			refs = append(refs, a.Path)
 			continue
 		}
@@ -259,7 +299,7 @@ func claudeContent(in agent.Input) (any, error) {
 			return nil, fmt.Errorf("%w: read attachment: %w", agent.ErrInvalid, err)
 		}
 		blocks = append(blocks, map[string]any{"type": "image", "source": map[string]any{
-			"type": "base64", "media_type": a.MediaType, "data": base64.StdEncoding.EncodeToString(data),
+			"type": "base64", "media_type": a.MimeType, "data": base64.StdEncoding.EncodeToString(data),
 		}})
 	}
 	text := in.Text

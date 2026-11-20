@@ -90,7 +90,7 @@ func (c *cli) watch(ctx context.Context, client *daemonapi.Client, home string, 
 		return &usageError{"expected watch <id> <topic>…"}
 	}
 	if err := client.Watch(ctx, false, args[1:], func(frame *daemon.ServerFrame) error {
-		data, err := protojson.Marshal(frame)
+		data, err := (protojson.MarshalOptions{UseProtoNames: true}).Marshal(frame)
 		if err != nil {
 			return fmt.Errorf("encode daemon event: %w", err)
 		}

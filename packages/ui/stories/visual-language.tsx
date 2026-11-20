@@ -1,14 +1,14 @@
-import { Button, Card, CardContent, type RunState, RunStatus } from '@batonai/ui/components';
+import { Button, Card, CardContent, RunStatus, type RunStatusValue } from '@batonai/ui/components';
 import { useState } from 'react';
 import { CatalogPage, CatalogPanel } from './catalog-layout';
 import { usePreviewTokens } from './preview-tokens';
 
-const tasks: readonly { label: string; owner: string; state: RunState }[] = [
-  { label: '核对主题与组件状态', owner: '界面检查', state: 'completed' },
-  { label: '验证本地服务连接', owner: '桌面联调', state: 'running' },
-  { label: '整理安装包验收记录', owner: '发布准备', state: 'queued' },
-  { label: '确认预览环境发布', owner: '发布审批', state: 'waiting' },
-  { label: '定位启动超时原因', owner: '连接诊断', state: 'failed' },
+const tasks: readonly { label: string; owner: string; status: RunStatusValue }[] = [
+  { label: '核对主题与组件状态', owner: '界面检查', status: 'completed' },
+  { label: '验证本地服务连接', owner: '桌面联调', status: 'running' },
+  { label: '整理安装包验收记录', owner: '发布准备', status: 'queued' },
+  { label: '确认预览环境发布', owner: '发布审批', status: 'pending' },
+  { label: '定位启动超时原因', owner: '连接诊断', status: 'failed' },
 ];
 
 function PalettePrinciples() {
@@ -41,7 +41,7 @@ function PalettePrinciples() {
 
 function TaskListSpecimen() {
   const [unfinishedOnly, setUnfinishedOnly] = useState(false);
-  const visible = unfinishedOnly ? tasks.filter(({ state }) => state !== 'completed') : tasks;
+  const visible = unfinishedOnly ? tasks.filter(({ status }) => status !== 'completed') : tasks;
 
   return (
     <CatalogPanel title="任务列表样例">
@@ -63,13 +63,13 @@ function TaskListSpecimen() {
           </Button>
         </div>
         <ul aria-label="桌面端验收任务">
-          {visible.map(({ label, owner, state }) => (
+          {visible.map(({ label, owner, status }) => (
             <li className="catalog-language-list-row" key={label}>
               <span className="grid min-w-0 gap-0.5">
                 <span className="font-medium">{label}</span>
                 <span className="text-caption text-muted-foreground">{owner}</span>
               </span>
-              <RunStatus state={state} />
+              <RunStatus status={status} />
             </li>
           ))}
         </ul>

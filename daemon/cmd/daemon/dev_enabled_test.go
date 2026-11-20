@@ -25,9 +25,9 @@ const devScenario = `{
   "start": {"native_ref": "scripted:s1"},
   "turns": [{"match": {"text_contains": "hello"}, "steps": [
     {"emit": "turn.started", "turn_ref": "t1"},
-    {"emit": "item.started", "item": {"key": "a1", "kind": "agent_text"}},
-    {"emit": "item.completed", "item": {"key": "a1", "text": "Hello"}},
-    {"emit": "turn.ended", "status": "completed"}
+    {"emit": "item.started", "item": {"item_id": "a1", "kind": "assistant_text"}},
+    {"emit": "item.completed", "item": {"item_id": "a1", "text": "Hello"}},
+    {"emit": "turn.completed", "status": "completed"}
   ]}]
 }`
 
@@ -41,7 +41,7 @@ func (l *eventLog) OnEvent(_ context.Context, ev *agent.Event) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.events = append(l.events, *ev)
-	if ev.Type == agent.EventTurnEnded {
+	if ev.Type == agent.EventTurnCompleted {
 		close(l.ended)
 	}
 	return nil
@@ -63,7 +63,7 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 		scripted bool
 	}{
 		{`{}`, false},
-		{`{"dev":{"agentProvider":"scripted","scenario":"s.json"}}`, true},
+		{`{"dev":{"agent_provider":"scripted","scenario":"s.json"}}`, true},
 	} {
 		cfg, err := config.Resolve(flags, "test-token", "tls", []byte(tc.data))
 		if err != nil {
@@ -73,7 +73,7 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, ok := adapters[agent.KindScripted]; ok != tc.scripted {
+		if _, ok := adapters[agent.ProviderScripted]; ok != tc.scripted {
 			t.Fatalf("scripted adapter present = %v, want %v", ok, tc.scripted)
 		}
 		if tc.scripted {
@@ -85,10 +85,10 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 	}
 }
 
-func runScriptedTurn(t *testing.T, provider agent.Provider) {
+func runScriptedTurn(t *testing.T, provider agent.Manager) {
 	t.Helper()
 	log := &eventLog{ended: make(chan struct{})}
-	session, err := provider.Start(t.Context(), &agent.Spec{Kind: agent.KindScripted, WorkDir: t.TempDir()}, log)
+	session, err := provider.Start(t.Context(), &agent.Spec{Provider: agent.ProviderScripted, Cwd: t.TempDir()}, log)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +103,7 @@ func runScriptedTurn(t *testing.T, provider agent.Provider) {
 	log.mu.Lock()
 	defer log.mu.Unlock()
 	want := []agent.EventType{
-		agent.EventSessionReady, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemCompleted, agent.EventTurnEnded,
+		agent.EventSessionUpdated, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemCompleted, agent.EventTurnCompleted,
 	}
 	if len(log.events) != len(want) {
 		t.Fatalf("events = %+v", log.events)
@@ -111,6 +111,11 @@ func runScriptedTurn(t *testing.T, provider agent.Provider) {
 	for i, ev := range log.events {
 		if ev.Type != want[i] {
 			t.Fatalf("event %d = %s, want %s", i, ev.Type, want[i])
+		}
+		if ev.Item != nil {
+			if err := agent.ValidateItem(ev.Item); err != nil {
+				t.Fatalf("item %d: %v", i, err)
+			}
 		}
 	}
 	if err := provider.Close(t.Context(), session); err != nil {

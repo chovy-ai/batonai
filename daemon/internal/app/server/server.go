@@ -36,7 +36,7 @@ func New(cfg config.Values, routes Routes, clock clock.Clock, ids idgen.Generato
 		path, handler := route(options...)
 		mux.Handle(path, handler)
 	}
-	connectHandler := auth.New(cfg.Token()).Wrap(withCORS(cfg.AllowedOrigins(), mux))
+	connectHandler := auth.New(cfg.Token(), logger).Wrap(withCORS(cfg.AllowedOrigins(), mux))
 	streamHandler := auth.WrapHost(routes.Stream)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/stream" {

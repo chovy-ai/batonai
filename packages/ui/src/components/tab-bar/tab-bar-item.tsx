@@ -107,7 +107,7 @@ export const TabBarItem = memo(function TabBarItem({
           )}
         >
           {status ? (
-            <RunStatusIcon state={status} />
+            <RunStatusIcon status={status} />
           ) : (
             icon && (
               <span aria-hidden="true" className="flex shrink-0 [&>svg]:size-3.5">

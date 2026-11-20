@@ -43,8 +43,8 @@ const (
 
 // Log configures size-based rotation of daemon logs. MaxFiles counts the active file.
 type Log struct {
-	MaxSizeMB int `json:"maxSizeMB"`
-	MaxFiles  int `json:"maxFiles"`
+	MaxSizeMB int `json:"max_size_mb"`
+	MaxFiles  int `json:"max_files"`
 }
 
 // Agent session limits copied from chovy-multica (§9.3.16).
@@ -63,19 +63,19 @@ type AgentCLI struct {
 type Agents struct {
 	Claude             AgentCLI `json:"claude"`
 	Codex              AgentCLI `json:"codex"`
-	MaxRunningTurns    int      `json:"maxRunningTurns"`
-	MaxIdleProcesses   int      `json:"maxIdleProcesses"`
-	IdleTimeoutMinutes int      `json:"idleTimeoutMinutes"`
+	MaxRunningTurns    int      `json:"max_running_turns"`
+	MaxIdleProcesses   int      `json:"max_idle_processes"`
+	IdleTimeoutMinutes int      `json:"idle_timeout_minutes"`
 }
 
 // Dev describes optional dev-only adapters.
 type Dev struct {
-	AgentProvider string `json:"agentProvider"`
+	AgentProvider string `json:"agent_provider"`
 	Scenario      string `json:"scenario"`
 }
 
 type fileSettings struct {
-	LogLevel string `json:"logLevel"`
+	LogLevel string `json:"log_level"`
 	Log      Log    `json:"log"`
 	Agents   Agents `json:"agents"`
 	Dev      *Dev   `json:"dev"`
@@ -198,13 +198,13 @@ func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 		}
 	}
 	if settings.Log.MaxSizeMB < 1 || settings.Log.MaxFiles < 1 {
-		return nil, errors.New("log.maxSizeMB and log.maxFiles must be positive")
+		return nil, errors.New("log.max_size_mb and log.max_files must be positive")
 	}
 	if a := settings.Agents; a.MaxRunningTurns < 1 || a.MaxIdleProcesses < 0 || a.IdleTimeoutMinutes < 1 {
-		return nil, errors.New("agents.maxRunningTurns and agents.idleTimeoutMinutes must be positive and agents.maxIdleProcesses not negative")
+		return nil, errors.New("agents.max_running_turns and agents.idle_timeout_minutes must be positive and agents.max_idle_processes not negative")
 	}
 	level, source := settings.LogLevel, "default"
-	if _, ok := fields["logLevel"]; ok {
+	if _, ok := fields["log_level"]; ok {
 		source = "daemon.json"
 	}
 	if flags.level != "" {
@@ -226,7 +226,7 @@ func unknownFields(fields map[string]json.RawMessage) ([]string, error) {
 	var unknown []string
 	for key, raw := range fields {
 		switch key {
-		case "logLevel":
+		case "log_level":
 		case "log", "dev", "agents":
 			var children map[string]json.RawMessage
 			if err := json.Unmarshal(raw, &children); err != nil {
@@ -248,10 +248,10 @@ func unknownFields(fields map[string]json.RawMessage) ([]string, error) {
 func configKeys(group string) []string {
 	switch group {
 	case "log":
-		return []string{"maxSizeMB", "maxFiles"}
+		return []string{"max_size_mb", "max_files"}
 	case "agents":
-		return []string{"claude", "codex", "maxRunningTurns", "maxIdleProcesses", "idleTimeoutMinutes"}
+		return []string{"claude", "codex", "max_running_turns", "max_idle_processes", "idle_timeout_minutes"}
 	default:
-		return []string{"agentProvider", "scenario"}
+		return []string{"agent_provider", "scenario"}
 	}
 }
