@@ -133,6 +133,7 @@ func (c *claudeConn) onControlResponse(raw json.RawMessage) {
 	delete(c.waiters, r.RequestID)
 	c.mu.Unlock()
 	if !ok {
+		c.logger.Debug("ignore unmatched claude control response", "control_request_id", r.RequestID)
 		return
 	}
 	if r.Subtype == "error" {

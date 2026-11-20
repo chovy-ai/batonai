@@ -10,7 +10,7 @@
 | `100004` | `forbidden`         | `shared/errs`                        | origin or host is not allowed |
 | `100005` | `method_not_found`  | `shared/errs`                        | method not found              |
 | `100006` | `timeout`           | `shared/errs`                        | request timed out             |
-| `100007` | `canceled`          | `shared/errs`                        | request canceled              |
+| `100007` | `cancelled`         | `shared/errs`                        | request cancelled             |
 | `100008` | `unavailable`       | `shared/errs`                        | service unavailable           |
 | `200001` | `database_busy`     | `daemon/internal/infra/store/sqlite` | database busy                 |
 | `299001` | `example_not_found` | `daemon/internal/biz/example`        | example record not found      |

@@ -4,17 +4,21 @@ package auth
 import (
 	"crypto/sha256"
 	"crypto/subtle"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
 )
 
 // Middleware validates Host and bearer credentials before dispatching requests.
-type Middleware struct{ tokenHash [32]byte }
+type Middleware struct {
+	tokenHash [32]byte
+	logger    *slog.Logger
+}
 
 // New hashes the configured secret once; no listener or goroutine is started.
-func New(token string) Middleware {
-	return Middleware{tokenHash: sha256.Sum256([]byte(token))}
+func New(token string, logger *slog.Logger) Middleware {
+	return Middleware{tokenHash: sha256.Sum256([]byte(token)), logger: logger.With("module", "auth")}
 }
 
 // WrapHost rejects requests addressed to a different host or port.
@@ -55,6 +59,7 @@ func (m Middleware) Wrap(next http.Handler) http.Handler {
 			return
 		}
 		if !m.Authorized(r) {
+			m.logger.DebugContext(r.Context(), "reject unauthorized request")
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}

@@ -50,7 +50,7 @@ var _ http.Handler = (*Handler)(nil)
 
 // New constructs the adapter without opening a socket.
 func New(cfg config.Values, tickets ticket.Service, hub stream.Hub, native native.Requester, logger *slog.Logger, tracer trace.Tracer) *Handler {
-	return &Handler{origins: cfg.AllowedOrigins(), auth: auth.New(cfg.Token()), tickets: tickets, hub: hub, native: native, logger: logger.With("module", "ws"), tracer: tracer, redact: strings.NewReplacer(cfg.Token(), "[redacted]")}
+	return &Handler{origins: cfg.AllowedOrigins(), auth: auth.New(cfg.Token(), logger), tickets: tickets, hub: hub, native: native, logger: logger.With("module", "ws"), tracer: tracer, redact: strings.NewReplacer(cfg.Token(), "[redacted]")}
 }
 
 // ServeHTTP upgrades and serves an authorized local stream until disconnect.
@@ -172,7 +172,7 @@ func (h *Handler) handleClientFrame(ctx context.Context, frame *daemonv1.ClientF
 	case *daemonv1.ClientFrame_NativeResult:
 		if audience == stream.Main && message.NativeResult.GetRequestId() != "" {
 			result := message.NativeResult
-			h.native.RecordResult(ctx, native.Result{ID: h.redact.Replace(result.GetRequestId()), Success: result.GetSuccess(), Error: h.redact.Replace(result.GetError())})
+			h.native.RecordResult(ctx, native.Result{ID: h.redact.Replace(result.GetRequestId()), Success: result.GetSuccess(), Msg: h.redact.Replace(result.GetMsg())})
 		} else {
 			c.ReportError(errs.ErrInvalidArgument.Code(), "invalid native result")
 		}

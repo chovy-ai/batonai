@@ -92,7 +92,7 @@ func (p *Process) Ready(ctx context.Context) (handshake.Ready, error) {
 		return p.handshake, nil
 	case <-p.done:
 		if p.result.Fatal.Reason != "" {
-			return handshake.Ready{}, &handshake.ProcessError{Reason: p.result.Fatal.Reason, Err: errors.New(p.result.Fatal.ErrMsg)}
+			return handshake.Ready{}, &handshake.ProcessError{Reason: p.result.Fatal.Reason, Err: errors.New(p.result.Fatal.Msg)}
 		}
 		return handshake.Ready{}, fmt.Errorf("daemon exited before ready (code %d): %s", p.result.Code, p.result.Stderr)
 	case <-ctx.Done():
@@ -157,13 +157,13 @@ func (p *Process) observe(output io.Reader, stderr *tail) {
 	} else {
 		p.result.Code = -1
 	}
-	p.result.Fatal.ErrMsg = string(bytes.ReplaceAll([]byte(p.result.Fatal.ErrMsg), []byte(p.Token), []byte("[redacted]")))
+	p.result.Fatal.Msg = string(bytes.ReplaceAll([]byte(p.result.Fatal.Msg), []byte(p.Token), []byte("[redacted]")))
 	p.result.Stderr = string(bytes.ReplaceAll(stderr.data, []byte(p.Token), []byte("[redacted]")))
 }
 
 func (p *Process) decodeEvent(kind string, line []byte) {
 	switch kind {
-	case "ready":
+	case handshake.ReadyEvent:
 		if p.handshake.Event != "" {
 			return
 		}
@@ -175,7 +175,7 @@ func (p *Process) decodeEvent(kind string, line []byte) {
 		}
 		p.handshake = ready
 		close(p.ready)
-	case "fatal":
+	case handshake.FatalEvent:
 		if err := json.Unmarshal(line, &p.result.Fatal); err != nil {
 			p.result.Err = errors.Join(p.result.Err, err)
 		}

@@ -10,17 +10,17 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 
 	"golang.org/x/sys/unix"
 )
 
 // Identity guards persisted process-group operations against PID reuse.
 type Identity struct {
-	PID          int    `json:"pid"`
-	Group        int    `json:"group"`
-	StartSeconds int64  `json:"startSeconds"`
-	StartMicros  int32  `json:"startMicros"`
-	Executable   string `json:"executable"`
+	PID        int       `json:"pid"`
+	Group      int       `json:"group"`
+	StartedAt  time.Time `json:"started_at"`
+	Executable string    `json:"executable"`
 }
 
 // Inspect returns kernel metadata for an existing process.
@@ -44,7 +44,10 @@ func Inspect(pid int) (Identity, error) {
 	if !found || len(path) == 0 {
 		return Identity{}, errors.New("invalid executable path in process metadata")
 	}
-	return Identity{pid, group, info.Proc.P_starttime.Sec, info.Proc.P_starttime.Usec, string(path)}, nil
+	started := info.Proc.P_starttime
+	return Identity{
+		PID: pid, Group: group, StartedAt: time.Unix(started.Sec, int64(started.Usec)*1000).UTC(), Executable: string(path),
+	}, nil
 }
 
 // Start starts a group leader with the supplied descriptors and environment.

@@ -191,7 +191,7 @@ func verifyPersistedIdentity(t *testing.T, mismatch bool) {
 		t.Fatal(err)
 	}
 	if mismatch {
-		identity.StartSeconds--
+		identity.StartedAt = identity.StartedAt.Add(-time.Microsecond)
 	}
 	directory := t.TempDir()
 	root, err := os.OpenRoot(directory)

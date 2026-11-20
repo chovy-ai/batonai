@@ -9,21 +9,27 @@ const (
 	ExitBudget  = 10 * time.Second
 )
 
+// ReadyEvent and FatalEvent identify the two stdout handshake lines.
+const (
+	ReadyEvent = "ready"
+	FatalEvent = "fatal"
+)
+
 // Ready is emitted once the app has started its lifecycle units.
 type Ready struct {
 	Event      string `json:"event"`
 	Port       int    `json:"port"`
 	Version    string `json:"version"`
 	PID        int    `json:"pid"`
-	CertSHA256 string `json:"certSha256"`
-	CertPEM    string `json:"certPem"`
+	CertSHA256 string `json:"cert_sha256"`
+	CertPEM    string `json:"cert_pem"`
 }
 
 // Fatal reports a reason a daemon process exited unsuccessfully.
 type Fatal struct {
 	Event  string `json:"event"`
 	Reason Reason `json:"reason"`
-	ErrMsg string `json:"errmsg"`
+	Msg    string `json:"msg"`
 }
 
 // Reason is a stable, machine-readable failure cause.

@@ -60,8 +60,8 @@ func (r *Requester) Request(_ context.Context, in native.Request) error {
 // RecordResult writes the asynchronous action outcome to the daemon log.
 func (r *Requester) RecordResult(ctx context.Context, result native.Result) {
 	if result.Success {
-		r.logger.DebugContext(ctx, "native request completed", "request_id", result.ID)
+		r.logger.DebugContext(ctx, "native request completed", "native_request_id", result.ID)
 	} else {
-		r.logger.WarnContext(ctx, "native request failed", "request_id", result.ID, "reason", result.Error)
+		r.logger.WarnContext(ctx, "native request failed: "+result.Msg, "native_request_id", result.ID)
 	}
 }

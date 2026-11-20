@@ -21,7 +21,7 @@ func TestClassify(t *testing.T) {
 		{fmt.Errorf("read record: %w: %w", outer, context.Canceled), outer},
 		{fmt.Errorf("save record: %w", sqlite.ErrBusy), sqlite.ErrBusy},
 		{fmt.Errorf("call: %w", context.DeadlineExceeded), errs.ErrTimeout},
-		{fmt.Errorf("call: %w", context.Canceled), errs.ErrCanceled},
+		{fmt.Errorf("call: %w", context.Canceled), errs.ErrCancelled},
 		{errors.New("unexpected"), errs.ErrInternal},
 	} {
 		if got := Classify(tc.err); got != tc.want {

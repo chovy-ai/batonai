@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -21,13 +22,14 @@ type Service struct {
 	mu      sync.Mutex
 	expires map[string]time.Time
 	clock   clock.Clock
+	logger  *slog.Logger
 }
 
 var _ ticket.Service = (*Service)(nil)
 
 // New constructs an empty ticket store.
-func New(clock clock.Clock) *Service {
-	return &Service{expires: make(map[string]time.Time), clock: clock}
+func New(clock clock.Clock, logger *slog.Logger) *Service {
+	return &Service{expires: make(map[string]time.Time), clock: clock, logger: logger.With("module", "ticket")}
 }
 
 // ProviderSet binds the ticket service contract.
@@ -55,6 +57,7 @@ func (s *Service) Issue() (string, error) {
 // Consume checks expiry and deletes the credential in one critical section.
 func (s *Service) Consume(value string) bool {
 	if len(value) != base64.RawURLEncoding.EncodedLen(32) {
+		s.logger.Debug("reject malformed stream ticket")
 		return false
 	}
 	s.mu.Lock()

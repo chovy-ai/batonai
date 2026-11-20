@@ -6,7 +6,7 @@ export const StatusCode = {
   forbidden: 100004,
   methodNotFound: 100005,
   timeout: 100006,
-  canceled: 100007,
+  cancelled: 100007,
   unavailable: 100008,
   databaseBusy: 200001,
   exampleNotFound: 299001,

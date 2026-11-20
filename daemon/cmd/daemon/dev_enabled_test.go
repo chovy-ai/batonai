@@ -63,7 +63,7 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 		scripted bool
 	}{
 		{`{}`, false},
-		{`{"dev":{"agentProvider":"scripted","scenario":"s.json"}}`, true},
+		{`{"dev":{"agent_provider":"scripted","scenario":"s.json"}}`, true},
 	} {
 		cfg, err := config.Resolve(flags, "test-token", "tls", []byte(tc.data))
 		if err != nil {

@@ -33,20 +33,20 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*applica
 	generator := provideIDs()
 	tracer := trace.New()
 	manager := processimpl.New(paths, generator, tracer, logger)
-	hub := streamimpl.New(clock)
+	hub := streamimpl.New(clock, logger)
 	adapters, err := provideAdapters(cfg, paths, manager, clock, generator, logger)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
 	}
 	agentimplManager := agentimpl.NewManager(cfg, adapters, clock, generator, logger)
-	service := ticketimpl.New(clock)
+	service := ticketimpl.New(clock, logger)
 	handler := system.New(service)
 	requester := nativeimpl.New(hub, logger)
 	wsHandler := ws.New(cfg, service, hub, requester, logger, tracer)
 	routes := provideRoutes(handler, wsHandler)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
-	httpserverimplServer := httpserverimpl.New(cfg, httpHandler)
+	httpserverimplServer := httpserverimpl.New(cfg, httpHandler, logger)
 	v := provideUnits(store, manager, hub, agentimplManager, httpserverimplServer)
 	bootstrapApplication := bootstrap.New(v, clock, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, logger)

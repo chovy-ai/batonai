@@ -57,7 +57,7 @@ func manifest(entry *record, files []string, out *connect.ServerStream[labv1.Rea
 	data, err := json.Marshal(map[string]any{
 		"id": entry.ID, "version": entry.Version, "channel": entry.Channel, "commit": entry.Commit,
 		"started_at": entry.Started, "finished_at": entry.Finished, "state": entry.State,
-		"exit_code": entry.Code, "fatal_reason": entry.Fatal.Reason, "fatal_message": entry.Fatal.ErrMsg, "files": files,
+		"exit_code": entry.Code, "fatal_reason": entry.Fatal.Reason, "fatal_message": entry.Fatal.Msg, "files": files,
 	})
 	if err != nil {
 		return rpcError(connect.CodeInternal, err)

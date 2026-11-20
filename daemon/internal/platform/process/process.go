@@ -15,13 +15,13 @@ import (
 // Spec describes the executable, arguments, environment and working directory. A nil Env
 // inherits the daemon's environment; credentials are always removed and TRACEPARENT is set.
 type Spec struct {
-	Path string
-	Args []string
-	Env  []string
-	Dir  string
+	Path string   `json:"path"`
+	Args []string `json:"args"`
+	Env  []string `json:"env"`
+	Dir  string   `json:"cwd"`
 	// Stdio connects stdin, stdout and stderr to the returned Handle; otherwise all three
 	// are connected to /dev/null.
-	Stdio bool
+	Stdio bool `json:"stdio"`
 }
 
 // Handle identifies one execution. The streams are nil unless Spec.Stdio was set; closing
@@ -38,13 +38,13 @@ type Signal = syscall.Signal
 
 // ExitStatus records the status reported by the operating system.
 type ExitStatus struct {
-	Code   int
-	Signal Signal
+	Code   int    `json:"exit_code"`
+	Signal Signal `json:"signal"`
 }
 
 // Sink is scoped to one execution and released after its exit callback.
 type Sink interface {
-	OnExit(ctx context.Context, id string, status ExitStatus) error
+	OnExit(ctx context.Context, executionID string, status ExitStatus) error
 }
 
 // Manager starts guarded process groups. Calls are concurrency-safe. Start returns an error
@@ -54,5 +54,5 @@ type Sink interface {
 //go:generate go tool mockgen -destination=processtest/mock.go -package=processtest github.com/chovy-ai/batonai/daemon/internal/platform/process Manager,Sink
 type Manager interface {
 	Start(ctx context.Context, spec *Spec, sink Sink) (Handle, error)
-	Signal(ctx context.Context, id string, signal Signal) error
+	Signal(ctx context.Context, executionID string, signal Signal) error
 }

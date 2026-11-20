@@ -65,5 +65,5 @@ message SetTray {
 message NativeResult {
   string request_id = 1;
   bool success = 2;
-  string error = 3;
+  string msg = 3;
 }

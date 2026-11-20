@@ -112,13 +112,13 @@ func (m *Manager) Stopping(ctx context.Context, _ error) error {
 // the daemon creates the pipes, passes the child's ends to the supervisor and returns its own.
 func (m *Manager) Start(ctx context.Context, spec *process.Spec, sink process.Sink) (process.Handle, error) {
 	if spec == nil || sink == nil {
-		return process.Handle{}, errors.New("process specification and exit sink are required")
+		return process.Handle{}, errors.New("execution specification and exit sink are required")
 	}
 	id, err := m.ids.New()
 	if err != nil {
-		return process.Handle{}, fmt.Errorf("assign process ID: %w", err)
+		return process.Handle{}, fmt.Errorf("assign execution ID: %w", err)
 	}
-	runID := id.String()
+	executionID := id.String()
 	var child, parent []*os.File
 	if spec.Stdio {
 		if child, parent, err = stdioPipes(); err != nil {
@@ -126,17 +126,17 @@ func (m *Manager) Start(ctx context.Context, spec *process.Spec, sink process.Si
 		}
 	}
 	m.mu.Lock()
-	m.sinks[runID] = exitSink{sink: sink, traceParent: trace.Parent(ctx)}
+	m.sinks[executionID] = exitSink{sink: sink, traceParent: trace.Parent(ctx)}
 	m.mu.Unlock()
-	err = m.request(ctx, command{ID: runID, Spec: spec, Parent: trace.Parent(ctx)}, child)
+	err = m.request(ctx, command{ExecutionID: executionID, Spec: spec, TraceParent: trace.Parent(ctx)}, child)
 	if closeErr := closeFiles(child); closeErr != nil && err == nil {
-		m.logger.WarnContext(ctx, "close child stdio copies failed", "run_id", runID, "error", closeErr)
+		m.logger.WarnContext(ctx, "close child stdio copies failed", "execution_id", executionID, "error", closeErr)
 	}
 	if err != nil {
-		m.abandon(ctx, runID)
+		m.abandon(ctx, executionID)
 		return process.Handle{}, errors.Join(err, closeFiles(parent))
 	}
-	handle := process.Handle{ID: runID}
+	handle := process.Handle{ID: executionID}
 	if spec.Stdio {
 		handle.Stdin, handle.Stdout, handle.Stderr = parent[0], parent[1], parent[2]
 	}
@@ -144,22 +144,22 @@ func (m *Manager) Start(ctx context.Context, spec *process.Spec, sink process.Si
 }
 
 // Signal delivers a signal to the execution group.
-func (m *Manager) Signal(ctx context.Context, id string, signal process.Signal) error {
-	return m.request(ctx, command{ID: id, Signal: signal}, nil)
+func (m *Manager) Signal(ctx context.Context, executionID string, signal process.Signal) error {
+	return m.request(ctx, command{ExecutionID: executionID, Signal: signal}, nil)
 }
 
 // abandon forgets a failed start and stops the execution if cancellation raced the supervisor.
-func (m *Manager) abandon(ctx context.Context, runID string) {
+func (m *Manager) abandon(ctx context.Context, executionID string) {
 	m.mu.Lock()
-	delete(m.sinks, runID)
+	delete(m.sinks, executionID)
 	m.mu.Unlock()
 	if ctx.Err() == nil {
 		return
 	}
 	cancelCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second)
 	defer cancel()
-	if signalErr := m.Signal(cancelCtx, runID, syscall.SIGTERM); signalErr != nil {
-		m.logger.WarnContext(ctx, "stop canceled execution failed", "run_id", runID, "error", signalErr)
+	if signalErr := m.Signal(cancelCtx, executionID, syscall.SIGTERM); signalErr != nil {
+		m.logger.WarnContext(ctx, "stop cancelled execution failed", "execution_id", executionID, "error", signalErr)
 	}
 }
 
@@ -182,7 +182,7 @@ func (m *Manager) startSupervisor(ctx context.Context) error {
 		return m.failStartup(fmt.Errorf("read supervisor handshake: %w", err))
 	}
 	if !ready.Ready {
-		return m.failStartup(fmt.Errorf("supervisor refused startup: %s", ready.Error))
+		return m.failStartup(fmt.Errorf("supervisor refused startup: %s", ready.Msg))
 	}
 	if err := m.output.SetReadDeadline(time.Time{}); err != nil {
 		return m.failStartup(fmt.Errorf("clear supervisor deadline: %w", err))
@@ -257,9 +257,9 @@ func (m *Manager) receive(ctx context.Context) (err error) {
 func (m *Manager) dispatch(ctx context.Context, reply response) {
 	m.mu.Lock()
 	pending := m.pending[reply.Seq]
-	sink := m.sinks[reply.ID]
+	sink := m.sinks[reply.ExecutionID]
 	if reply.Exit != nil {
-		delete(m.sinks, reply.ID)
+		delete(m.sinks, reply.ExecutionID)
 	}
 	m.mu.Unlock()
 	if pending != nil {
@@ -268,14 +268,14 @@ func (m *Manager) dispatch(ctx context.Context, reply response) {
 	if reply.Exit != nil && sink.sink != nil {
 		headers := http.Header{"Traceparent": {sink.traceParent}}
 		safego.Go(func() {
-			callbackCtx, span := m.tracer.Start(context.WithoutCancel(ctx), "process exit", headers)
+			callbackCtx, span := m.tracer.Start(context.WithoutCancel(ctx), "execution exit", headers)
 			defer span.End()
-			if err := sink.sink.OnExit(callbackCtx, reply.ID, *reply.Exit); err != nil {
-				m.logger.WarnContext(callbackCtx, "process exit callback failed", "run_id", reply.ID, "error", err)
+			if err := sink.sink.OnExit(callbackCtx, reply.ExecutionID, *reply.Exit); err != nil {
+				m.logger.WarnContext(callbackCtx, "execution exit callback failed", "execution_id", reply.ExecutionID, "error", err)
 			}
 		}, func(recovered any) {
 			failure := safego.Recovered(recovered)
-			m.logger.ErrorContext(ctx, "process exit callback panicked", "run_id", reply.ID, "error", failure, "stack", string(failure.Stack))
+			m.logger.ErrorContext(ctx, "execution exit callback panicked", "execution_id", reply.ExecutionID, "error", failure, "stack", string(failure.Stack))
 		})
 	}
 }
@@ -292,8 +292,8 @@ func (m *Manager) request(ctx context.Context, value command, files []*os.File) 
 	}()
 	select {
 	case reply := <-wait:
-		if reply.Error != "" {
-			return errors.New(reply.Error)
+		if reply.Msg != "" {
+			return errors.New(reply.Msg)
 		}
 		return nil
 	case <-ctx.Done():
@@ -313,7 +313,7 @@ func (m *Manager) send(ctx context.Context, value *command, files []*os.File, wa
 		return fmt.Errorf("submit process command: %w", err)
 	}
 	if files != nil {
-		if err := sendFiles(m.rights, value.ID, files); err != nil {
+		if err := sendFiles(m.rights, value.ExecutionID, files); err != nil {
 			return err
 		}
 	}

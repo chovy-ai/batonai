@@ -81,7 +81,7 @@ func (m *Manager) open(ctx context.Context, in *agent.Spec, fork *adapter.ForkSo
 		id: uid.String(), adapter: a, ctx: sctx, cancel: cancel,
 		spec: spec, fork: fork, lastUsed: m.clock.Now(), op: make(chan struct{}, 1),
 	}
-	s.delivery = newDelivery(sctx, m.clock, sink, deliveryQueueSize, m.logger.With("session", s.id), func(err error) {
+	s.delivery = newDelivery(sctx, m.clock, sink, deliveryQueueSize, m.logger.With("session_id", s.id), func(err error) {
 		m.failSession(sctx, s, err)
 	})
 	m.mu.Lock()
@@ -105,7 +105,7 @@ func (m *Manager) openInBackground(s *session) {
 	}
 	defer s.unlock()
 	if _, err := m.ensureConn(s.ctx, s); err != nil {
-		m.logger.WarnContext(s.ctx, "open agent session failed", "session", s.id, "error", err)
+		m.logger.WarnContext(s.ctx, "open agent session failed", "session_id", s.id, "error", err)
 	}
 }
 
@@ -274,9 +274,9 @@ func (m *Manager) escalate(s *session, c adapter.Conn, seq uint64) {
 }
 
 func (m *Manager) terminate(s *session, c adapter.Conn, sig syscall.Signal) {
-	m.logger.WarnContext(s.ctx, "interrupted turn did not end; signaling provider", "session", s.id, "signal", sig.String())
+	m.logger.WarnContext(s.ctx, "interrupted turn did not end; signaling provider", "session_id", s.id, "signal", sig.String())
 	if err := c.Terminate(s.ctx, sig); err != nil {
-		m.logger.WarnContext(s.ctx, "signal provider failed", "session", s.id, "error", err)
+		m.logger.WarnContext(s.ctx, "signal provider failed", "session_id", s.id, "error", err)
 	}
 }
 
@@ -293,10 +293,10 @@ func (m *Manager) failSession(ctx context.Context, s *session, cause error) {
 		cctx, cancel := m.timeout(ctx, closeTimeout)
 		defer cancel()
 		if err := m.shutdown(cctx, s); err != nil {
-			m.logger.WarnContext(ctx, "close failed session", "session", s.id, "cause", cause, "error", err)
+			m.logger.WarnContext(ctx, "close failed session", "session_id", s.id, "cause", cause, "error", err)
 		}
 	}, func(recovered any) {
-		m.logger.ErrorContext(ctx, "close failed session panicked", "session", s.id, "error", safego.Recovered(recovered))
+		m.logger.ErrorContext(ctx, "close failed session panicked", "session_id", s.id, "error", safego.Recovered(recovered))
 	})
 }
 

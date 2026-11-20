@@ -188,10 +188,10 @@ func (s *Service) observe(ctx context.Context, value *instance) {
 		err = s.accept(ctx, value, &ready)
 	}
 	if err != nil {
-		s.logger.WarnContext(ctx, "daemon did not become ready", "instance", value.ID, "error", err)
+		s.logger.WarnContext(ctx, "daemon did not become ready", "instance_id", value.ID, "error", err)
 		stop, cancel := context.WithTimeout(ctx, handshake.ExitBudget)
 		if stopErr := child.Stop(stop); stopErr != nil {
-			s.logger.WarnContext(ctx, "stop failed startup", "instance", value.ID, "error", stopErr)
+			s.logger.WarnContext(ctx, "stop failed startup", "instance_id", value.ID, "error", stopErr)
 		}
 		cancel()
 	}
@@ -277,7 +277,7 @@ func (s *Service) finish(ctx context.Context, value *instance, result *launch.Re
 	value.process, value.connection = nil, nil
 	value.Code, value.Fatal, value.Finished = processExitCode(result.Code), result.Fatal, time.Now()
 	if startup != nil && value.Fatal.Reason == "" && !value.requested {
-		value.Fatal = handshake.Fatal{Event: "fatal", Reason: handshake.StartupTimeout, ErrMsg: startup.Error()}
+		value.Fatal = handshake.Fatal{Event: handshake.FatalEvent, Reason: handshake.StartupTimeout, Msg: startup.Error()}
 	}
 	value.State = "stopped"
 	if value.expired {
@@ -286,14 +286,14 @@ func (s *Service) finish(ctx context.Context, value *instance, result *launch.Re
 		value.State = "failed"
 	}
 	if err := removeConnection(value.Home); err != nil {
-		s.logger.WarnContext(ctx, "clear stopped instance credentials failed", "instance", value.ID, "error", err)
+		s.logger.WarnContext(ctx, "clear stopped instance credentials failed", "instance_id", value.ID, "error", err)
 	}
 	if err := s.persist(&value.record); err != nil {
-		s.logger.ErrorContext(ctx, "persist instance exit failed", "instance", value.ID, "error", err)
+		s.logger.ErrorContext(ctx, "persist instance exit failed", "instance_id", value.ID, "error", err)
 	}
 	if value.State == "stopped" && !value.keep {
 		if err := s.remove(value); err != nil {
-			s.logger.WarnContext(ctx, "remove finished instance failed", "instance", value.ID, "error", err)
+			s.logger.WarnContext(ctx, "remove finished instance failed", "instance_id", value.ID, "error", err)
 		}
 	}
 	close(value.done)
@@ -386,7 +386,7 @@ func (s *Service) loadRecord(id string, data []byte) error {
 	}
 	if value.State == "starting" || value.State == "running" {
 		value.State, value.Code, value.Finished = "failed", 1, time.Now()
-		value.Fatal = handshake.Fatal{Event: "fatal", Reason: "lab_interrupted", ErrMsg: "batonlab stopped while owning this daemon"}
+		value.Fatal = handshake.Fatal{Event: handshake.FatalEvent, Reason: "lab_interrupted", Msg: "batonlab stopped while owning this daemon"}
 		if err := errors.Join(removeConnection(value.Home), s.persist(&value)); err != nil {
 			return err
 		}

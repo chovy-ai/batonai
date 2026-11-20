@@ -145,7 +145,7 @@ func (c *codexConn) onError(params json.RawMessage) {
 		c.logger.Warn("parse codex error notification", "error", err)
 		return
 	}
-	c.logger.Warn("codex reported an error", "thread", c.thread, "message", n.Error.Message, "will_retry", n.WillRetry)
+	c.logger.Warn("codex reported an error: "+n.Error.Message, "thread_ref", c.thread, "will_retry", n.WillRetry)
 }
 
 // request handles a server request on the app-server reader goroutine.
@@ -286,7 +286,7 @@ func (c *codexConn) onQuestion(id json.RawMessage, params json.RawMessage) {
 func (c *codexConn) interactionID(rpcID json.RawMessage) (string, bool) {
 	key, err := c.adapter.ids.New()
 	if err != nil {
-		c.logger.Error("generate interaction ID", "session", c.session, "error", err)
+		c.logger.Error("generate interaction ID", "session_id", c.session, "error", err)
 		c.server.replyError(rpcID, "batonai: generate interaction ID: "+err.Error())
 		return "", false
 	}
@@ -333,7 +333,7 @@ func (c *codexConn) serverExited(err error) {
 	turn := c.turn
 	c.turn = codexTurn{seq: turn.seq + 1}
 	c.mu.Unlock()
-	c.logger.Warn("codex app-server exited", "thread", c.thread, "error", err)
+	c.logger.Warn("codex app-server exited", "thread_ref", c.thread, "error", err)
 	if turn.running {
 		c.emit(&agent.Event{Type: agent.EventTurnCompleted, TurnRef: turn.id, TurnStatus: agent.TurnInterrupted, Usage: turn.usage})
 	}

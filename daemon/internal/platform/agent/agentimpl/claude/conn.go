@@ -47,7 +47,7 @@ type claudeControlResult struct {
 // launch starts the process and waits for the initialize response.
 func (a *Adapter) launch(ctx context.Context, path, dir string, args []string, ref claudeRef, emit adapter.Emit, onExit func(adapter.Conn), session string) (*claudeConn, error) {
 	c := &claudeConn{
-		adapter: a, emit: emit, onExit: onExit, ref: ref, turn: newClaudeTurn(), logger: a.logger.With("session", session),
+		adapter: a, emit: emit, onExit: onExit, ref: ref, turn: newClaudeTurn(), logger: a.logger.With("session_id", session),
 		waiters: make(map[string]chan claudeControlResult), interactions: make(map[string]*claudeRequest),
 	}
 	spec := &process.Spec{Path: path, Args: args, Dir: dir, Env: claudeEnv(path)}

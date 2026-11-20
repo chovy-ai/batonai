@@ -245,7 +245,7 @@ func describe(value *instance) *labv1.Instance {
 	}
 	return &labv1.Instance{
 		Id: value.ID, Home: value.Home, State: value.State, DaemonPath: value.Daemon,
-		ExitCode: value.Code, FatalReason: string(value.Fatal.Reason), FatalMessage: value.Fatal.ErrMsg, ConnectionJson: payload,
+		ExitCode: value.Code, FatalReason: string(value.Fatal.Reason), FatalMessage: value.Fatal.Msg, ConnectionJson: payload,
 	}
 }
 

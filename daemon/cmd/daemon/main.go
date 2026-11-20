@@ -216,7 +216,7 @@ func processContext(exitOnEOF bool, logger *slog.Logger) (context.Context, <-cha
 func (a *application) writeReady() error {
 	fingerprint, pem := a.server.Certificate()
 	message := handshake.Ready{
-		Event: "ready", Port: int(a.server.Addr().Port()), Version: buildinfo.Version,
+		Event: handshake.ReadyEvent, Port: int(a.server.Addr().Port()), Version: buildinfo.Version,
 		PID: os.Getpid(), CertSHA256: fingerprint, CertPEM: pem,
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(message); err != nil {
@@ -238,7 +238,7 @@ func exitReason(cause error) handshake.Reason {
 }
 
 func writeFatal(reason handshake.Reason, cause error) int {
-	message := handshake.Fatal{Event: "fatal", Reason: reason, ErrMsg: cause.Error()}
+	message := handshake.Fatal{Event: handshake.FatalEvent, Reason: reason, Msg: cause.Error()}
 	if err := json.NewEncoder(os.Stdout).Encode(message); err != nil {
 		fmt.Fprintf(os.Stderr, "write fatal handshake: %v\n", err)
 	}
