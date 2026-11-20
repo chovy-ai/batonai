@@ -96,7 +96,7 @@ function parseAttachedVersion(body: string): string {
   }
   if (envelope.code !== 0) {
     const detail = typeof envelope.msg === 'string' ? `: ${envelope.msg}` : '';
-    throw new Error(`Attached daemon GetInfo failed (code ${envelope.code})${detail}`);
+    throw new Error(`Attached daemon GetInfo failed${detail}`);
   }
   const version = envelope.data?.info?.version;
   if (typeof version !== 'string') {

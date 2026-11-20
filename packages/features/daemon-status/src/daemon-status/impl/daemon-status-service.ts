@@ -1,6 +1,6 @@
 import { Disposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
 import { IDaemonInfoDataService } from '@batonai/data-service';
-import { type DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
+import { DaemonRequestError, type DaemonStreamStatus, IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import type { IDaemonStatusModel, IDaemonStatusService } from '../daemon-status.interface';
 import { DaemonStatusModel } from './daemon-status-model';
@@ -64,9 +64,18 @@ export class DaemonStatusService extends Disposable implements IDaemonStatusServ
       }
       if (id === this.refreshId) {
         runInAction(() => {
-          this.state.error = error instanceof Error ? error.message : String(error);
+          this.state.error = describeError(error);
         });
       }
     }
   }
+}
+
+function describeError(error: unknown): NonNullable<IDaemonStatusModel['error']> {
+  const message = error instanceof Error ? error.message : String(error);
+  if (!(error instanceof DaemonRequestError)) {
+    return { message };
+  }
+  const trace = error.traceId ? `，trace ${error.traceId}` : '';
+  return { message, diagnostic: `${message}（code ${error.code}${trace}）` };
 }
