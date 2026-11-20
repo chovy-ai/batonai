@@ -8,7 +8,10 @@
 - **daemon 职责**：app 只做协议转换和组合编排，不出现针对业务数据的判断；业务规则只在 biz；只有 platform 有常驻能力。
 - **daemon 数据**：proto 只在 app；行结构只在 `platform/store/<模块>/` 和使用它的 biz impl。
 - **daemon 执行**：不直接调用 `time.Now()`、不直接生成 ID（注入 `clock.Clock`、`idgen.Generator`）；goroutine 只经 `safego`；子进程只经 `platform/process`。
-- **daemon 错误**：错误不能吞掉也不能模糊化。往上返回时用 `%w` 补充上下文；明确处理的分支必须记下原因或写进状态；Connect 错误码只在 `app/common/errmap` 生成，见[§9.3.14](docs/architecture.md#9314-错误传递规范2026-11-19-确认)。
+- **daemon 错误**：错误不能吞掉也不能模糊化。往上返回时用 `%w` 补充上下文；明确处理的分支必须记下原因或写进状态；返回体里的业务状态码只在 `app/common/errmap` 生成，见[§9.3.14](docs/architecture.md#9314-错误传递规范2026-11-19-确认)。
+- **接口幂等**：命令默认不做幂等，不带客户端请求 ID、不存回执；只有需求明确要求时才为那个命令单独设计，见[§4.3](docs/architecture.md#43-connect-和-websocket-的分工)。
+- **接口返回体**：daemon 和 server 的 Connect 方法一律返回 `{code, msg, trace_id, data}`，业务失败也作为正常响应返回，前端只判断 `code` 是否为 `0`；`data` 的形状和字段写法见[§3.1](docs/architecture.md#31-返回体2026-11-20-确认)。
+- **业务状态码**：六位整数，按归属和模块分段。新模块先在 `shared/errs` 登记前缀；新错误用 `errs.New(code, reason, 说明)` 定义在模块的契约里，登记后不改、不复用。返回体不带错误详情，排查信息写进日志，按 `trace_id` 查，见[§3.2](docs/architecture.md#32-业务状态码2026-11-20-确认)。
 - **daemon 模块**：新增 biz 或 platform 模块用 `make new-module LAYER=<biz|platform> NAME=<名称>`，照 `daemon/internal/biz/example`（存储和提交后通知）写。
 - **验证 daemon**：`make build-daemon build-devtools` 后，按[§9.7](docs/architecture.md#97-面向-agent-的验证能力2026-11-19-确认)用 `bin/batonctl up` 创建隔离实例，然后 `call` / `watch` → `logs --trace`、`db` → `evidence` → `down`。
 - TS 服务使用 `XxxService extends Disposable implements IXxxService`。模块顶层放 `xxx.interface.ts` 和契约 barrel，实现放 `impl/`。TS 文件使用中划线命名，保留 `.interface.ts`、`.test.ts(x)` 和 Storybook 的 `.stories.tsx` 后缀。

@@ -151,12 +151,368 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
 - 第一版示例接口：`batonai.daemon.v1.DaemonService/GetInfo`（返回版本、进程号、启动时间，用来验证整条链路）、`batonai.server.v1.ServerService/GetInfo`。
 - WebSocket 的消息不走 Connect，但同样定义在 proto 里（`proto/batonai/daemon/v1/stream.proto` 的 `ClientFrame`、`ServerFrame`），Go 和 TS 共享类型，见 4.4。
 - 换取 WebSocket 票据的接口：`DaemonService/IssueStreamTicket`，见 4.4。
+- 响应消息的结构见 3.1，业务状态码见 3.2。
 
 **为什么选 Protobuf + Connect（而不是 OpenAPI）**
 
 - 一份 `.proto` 同时生成 Go 和 TS，三端类型严格一致；字段编号让新旧版本兼容的规则很清楚。
 - daemon 和 server 之间（Go 对 Go）用二进制编码更快。（推送和流式内容走 WebSocket，见 9.4。）
 - 前端和 daemon 之间性能差别不大；同一个接口同时支持 JSON 和二进制，开发时可以用 JSON 调试。
+
+### 3.1 返回体（2026-11-20 确认）
+
+适用于 daemon（`batonai.daemon.v1`）和 server（`batonai.server.v1`）的所有 Connect 方法。devtools 的 `LabService` 是我们自己包的管理工具接口，不套这层；`batonctl call` 转发的是 daemon 的业务接口，拿到的就是下面的返回体。
+
+**结构**
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "trace_id": "0af7651916cd43dd8448eb211c80319c",
+  "data": {
+    "conversation": {"id": "c1", "title": "修复登录", "updated_at": "2026-11-20T08:00:00Z"}
+  }
+}
+```
+
+| 字段       | 含义                                                |
+| ---------- | --------------------------------------------------- |
+| `code`     | 业务状态码，整数。`0` 表示成功，非 `0` 的取值见 3.2 |
+| `msg`      | 成功时是 `"ok"`，失败时是错误说明                   |
+| `trace_id` | 成功和失败都带，用来在日志里找到这次请求的完整经过  |
+| `data`     | 这个方法的结果。没有内容或失败时为 `null`           |
+
+proto 没有泛型，每个响应消息都写这四个字段，编号固定：
+
+```proto
+message ReorderQueueResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ReorderQueueData data = 4;
+}
+```
+
+- `data` 的类型是每个方法自己的 `XxxData`。没有返回内容的方法把 `data` 声明成 `google.protobuf.Empty`，并且不给它赋值，这样所有响应的字段完全一致。
+- JSON 编码打开“输出零值”，成功时的 `code: 0` 和空的 `data: null` 都会出现在 JSON 里；字段名用 proto 里的写法（`trace_id`、`updated_at`），不转成驼峰。做法见 3.3。
+
+**`code` 是业务状态码，不是调用的状态码**
+
+| 情况                                                    | HTTP 状态码      | Connect 层 | 返回体的 `code` |
+| ------------------------------------------------------- | ---------------- | ---------- | --------------- |
+| 业务成功                                                | 200              | 成功       | `0`             |
+| 业务失败，如队列已满                                    | 200              | 成功       | 非 `0`          |
+| 没进入业务处理，如 token 无效、方法不存在、进程正在关闭 | 401、404、503 等 | 失败       | 没有返回体      |
+
+- 进入业务处理的请求一律返回 HTTP 200。Connect 的失败响应有自己固定的结构，要让成功和失败是同一个结构，失败也必须作为正常响应返回。
+- 没进入业务处理的失败包括：token 无效、来源或 Host 不允许、方法不存在、请求体解不开、处理时 panic、进程正在关闭。这时没有响应消息可以填，由 HTTP 状态码或 Connect 错误表达，响应体不是上面的结构（纯文本，或 Connect 自己的错误 JSON）。
+- 这类失败的 `trace_id`：请求进入了 Connect 拦截器的（panic、handler 漏出的 error），在响应头 `X-Trace-Id` 里；在拦截器之前就被拒绝的（鉴权、来源、方法不存在、请求体解不开、进程正在关闭）没有 `trace_id`。
+
+**谁来包，谁来拆**
+
+- Go：biz 照常返回“值和 error”。app 层的 handler 用同一个辅助函数生成响应，业务失败时也返回响应消息，不返回 error。
+- 前端：`daemon-transport` 统一拆包。`code` 为 `0` 时把 `data` 交给 data-service；非 `0` 时抛出 `DaemonRequestError`（带 `code`、`msg`、`trace_id`）。没进入业务处理的失败也在这里转成同一种错误，`code` 用通用段的码（3.2）。data-service 和 feature 看不到返回体。
+- 前端只判断 `code` 是否为 `0`。个别需要特殊处理的错误（如路径在目录之外时重新选目录），和生成的 TS 常量比较（3.2）。需要现场数据时再查一次，比如队列版本不符时调用 `GetQueue`，不从错误里读。
+
+**`data` 的形状**
+
+| 方法                               | `data` 里的内容                                            |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `Get`                              | 一个以资源命名的字段，如 `data.conversation`，不直接放资源 |
+| `List`                             | `repeated` 的资源字段，分页时加 `next_page_token`          |
+| `Create`、`Update`、改变资源的动作 | 改完之后的完整资源                                         |
+| 长任务（4.3）                      | 创建出来的资源                                             |
+| `Delete`、没有结果的动作           | `null`                                                     |
+
+- 方法名：查询用 `Get`、`List`；增删改用 `Create`、`Update`、`Delete`；其他动作用动词，如 `Submit`、`InterruptTurn`。每个方法有自己的 `XxxRequest`、`XxxResponse`，不共用。
+- 分页有两种，不混用。普通列表：请求带 `page_size`、`page_token`，响应带 `next_page_token`，为空表示到底；数量很少的列表（如 agent、模型）不分页。按序号补读：请求带 `after_seq`、`limit`，响应带 `last_seq`（当前最新的序号），客户端据此判断是否读完。
+- 部分更新用 `optional` 字段，不带表示不改，不用 `FieldMask`。
+
+**字段**
+
+- ID 是字符串。资源上叫 `id`，引用别的资源叫 `<资源>_id`。
+- 时间用 `google.protobuf.Timestamp`，名字以 `_at` 结尾；时长用毫秒整数，名字以 `_ms` 结尾。
+- 状态值（如轮次的 `running`、`completed`、`failed`）用字符串，取值写在注释里，不用 proto 枚举。它和数据库里的值、事件的 `type` 是同一种写法；权限模式、模型这类取值来自 provider，本来就列不全。
+- JSON 字段是 `string`，注释里写明 `// JSON`（9.3.21）。
+- 响应消息里不出现 `success`、`error` 这类表示成败的字段。资源自己的失败状态（如轮次失败）是资源的字段，见 3.2。
+
+**不走 Connect 的 HTTP 路由**
+
+- 返回 JSON 的路由（如上传附件）用同样的返回体，同样返回 HTTP 200。
+- 读文件字节的 `GET`：成功时返回字节；失败时返回对应的 HTTP 状态码，响应体是同样的 JSON。用 HTTP 状态码是为了让 `<img>`、`<video>` 按失败处理。
+- 这些路由的凭证（token、file key）校验不过时，和 Connect 一样算“没进入业务处理”，只有 HTTP 状态码，没有返回体。
+
+**检查**
+
+- 一个测试读 proto 的描述信息，确认 daemon 和 server 的每个 `XxxResponse` 都有这四个字段，编号和类型一致（3.3）。
+- 现有的三个响应（daemon 的 `GetInfoResponse`、`IssueStreamTicketResponse`，server 的 `GetInfoResponse`）要跟着改。server 的 proto 有严格的兼容检查，这次改动会报不兼容；server 还没有部署过，直接改。
+
+### 3.2 业务状态码（2026-11-20 确认）
+
+**编号**
+
+六位整数，分三段：
+
+```
+2 01 003
+│ │  └── 序号：模块内从 001 开始，只增不改，不复用
+│ └───── 模块：每个模块占一个两位数
+└─────── 归属：1 通用，2 daemon，3 server
+```
+
+| 前缀     | 模块                        | 内容                                                                         |
+| -------- | --------------------------- | ---------------------------------------------------------------------------- |
+| `100`    | 通用，daemon 和 server 共用 | 内部错误、参数不合法、未鉴权、来源不允许、方法不存在、超时、已取消、服务关闭 |
+| `200`    | daemon 的基础设施           | 数据库繁忙等                                                                 |
+| `201`    | daemon `biz/conversation`   | 会话不存在、轮次运行中、队列已满、队列版本不符等                             |
+| `202`    | daemon `platform/agent`     | provider 不可用等                                                            |
+| `300`    | server 的基础设施           |                                                                              |
+| `301` 起 | server 的业务模块           | 以后加                                                                       |
+
+- 新增模块登记一个新前缀。每个模块有 999 个序号，每个归属能容纳 99 个模块。
+- 第一批编号见 3.3“初始编号”；会话（`201`）和 agent（`202`）的编号随各自的模块实现时登记。编号登记后不改。
+
+**定义**
+
+- 前缀登记在一处：`shared/errs/prefixes.json` 是“前缀 → 模块目录”的表，新模块在这里取号。
+- 具体的码写在模块自己的契约里，和哨兵错误一起定义：
+
+  ```go
+  // biz/conversation/conversation.go（编号仅为示例）
+  var ErrQueueFull = errs.New(201004, "queue_full", "queue is full")
+  ```
+
+- 每个 `code` 对应一个 `reason`（小写下划线，“对象_情况”，仓库内唯一）。`reason` 是 `code` 的可读名字，出现在码表和日志里，不出现在返回体里。
+- 模块返回错误时照常用 `%w` 包装。需要记下现场数据时用 `ErrQueueChanged.With("expected_revision", "6", "current_revision", "7")`，它同时记下调用处的文件和行号。
+- app 层在一处（daemon 是 `app/common/errmap`，server 是 `rpc` 的拦截器）从错误链里取出 `code`。没有定义业务状态码的错误，用通用段的“内部错误”码。
+- 不分类别。前端只判断 `code` 是否为 `0`，daemon 内部也不需要类别：有业务状态码的失败记 `Warn`，内部错误记 `Error`。
+
+**码表**
+
+- 从这些定义生成一张码表（`code`、`reason`、模块、说明），同时生成一份 TS 常量给前端用。拿到一个 `code` 可以直接查到是哪个模块的哪个错误。生成的位置在实现时定。
+- 生成码表的命令同时做检查：`code` 不重复、`reason` 不重复、前缀和定义它的目录一致、生成的文件没有过期（3.3）。
+
+**排查靠 `trace_id`**
+
+返回体里只有 `code`、`msg`、`trace_id`。其余信息写进日志：
+
+- 失败请求的访问日志带上 `code`、`reason`、`source`（定义这个错误的模块）、`at`（抛出处的文件和行号）、方法名、完整的错误链，以及模块附带的现场数据。
+- 查法：`batonctl logs --trace <trace_id>`，能看到这条日志和这次请求经过的其他日志。
+- daemon 只在本机为当前用户服务，`msg` 是完整的错误链（9.3.14）。server 在公网上，`msg` 只是这个错误自己的说明，完整的错误链只进 server 的日志。
+
+**其他地方的错误**
+
+| 地方                         | 形状                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| 资源上的运行失败，如轮次失败 | `{code, msg}`，是资源的状态，随事件推送，也能查询到；排查时按资源 ID 查日志 |
+| WebSocket 的错误帧           | `StreamError{code, msg}`，只用于连接本身的问题，业务失败不通过它传（4.4）   |
+| WebSocket 的关闭码           | 登记在一张固定的表里（4.4）                                                 |
+| daemon 进程退出              | fatal 行的 `reason` 和退出码（9.3.16），是另一套取值，写法相同              |
+
+### 3.3 返回体和业务状态码的实现约定（2026-11-20）
+
+本节把 3.1、3.2 落到代码上，实施步骤见第 10 节阶段 13。标“默认”的是实现时的默认做法，函数签名是草案，实现时可以调整；职责、依赖方向和 3.1、3.2 里已确认的规则不能改。
+
+**proto**
+
+- 四个字段的编号和类型固定：`int32 code = 1`、`string msg = 2`、`string trace_id = 3`、`XxxData data = 4`。响应消息不能有别的字段。
+- `XxxData` 和方法同名（`GetInfo` → `GetInfoData`），和响应消息定义在同一个文件。没有返回内容的方法写 `google.protobuf.Empty data = 4`。
+- 现有三个响应改成：
+
+  ```proto
+  // batonai/daemon/v1/daemon.proto
+  message GetInfoResponse {
+    int32 code = 1;
+    string msg = 2;
+    string trace_id = 3;
+    GetInfoData data = 4;
+  }
+  message GetInfoData { DaemonInfo info = 1; }       // Get 的 data 里多包一层
+  message DaemonInfo {
+    string version = 1;
+    int64 pid = 2;
+    google.protobuf.Timestamp started_at = 3;
+  }
+
+  message IssueStreamTicketResponse {
+    int32 code = 1;
+    string msg = 2;
+    string trace_id = 3;
+    IssueStreamTicketData data = 4;
+  }
+  message IssueStreamTicketData { string ticket = 1; }
+  ```
+
+  server 的 `GetInfoResponse` 同样处理，资源消息叫 `ServerInfo`。
+- 检查：`shared/envelope` 的测试遍历 `batonai.daemon.v1`、`batonai.server.v1` 两个包里所有 service 的方法，要求输出消息恰好是上面四个字段，并且没有流式方法。`batonai.lab.v1` 不检查。
+- `pnpm breaking:proto` 只检查 server 包，对比的是 `HEAD`。改 server 的 `GetInfoResponse` 时它会报不兼容，这是预期的：server 没有部署过，直接改；提交后再跑一次应当通过，两次的输出都写进 PR。
+
+**JSON 编码**
+
+- `shared/envelope` 提供 Connect 用的 JSON 编码器：输出用 `protojson.MarshalOptions{EmitUnpopulated: true, UseProtoNames: true}`，读入用 `protojson.UnmarshalOptions{DiscardUnknown: true}`（和 connect-go 默认的读入一致）。
+- 接入方式（connect-go v1.21.1 已核实）：用 `connect.WithCodec` 注册名字为 `json` 和 `json; charset=utf-8` 的两个编码器，覆盖 connect-go 自带的。daemon 和 server 的所有 Connect handler 都带这个选项。
+- 效果：
+  - 响应的字段名是 proto 里的写法（`trace_id`、`started_at`），不是驼峰。
+  - 零值也输出；没有赋值的消息字段输出 `null`；`optional` 的标量没有赋值时不输出。
+  - 请求的字段名两种写法都接受。
+  - 二进制编码不受影响。WebSocket 帧的 JSON 编码不改。
+- 手写 JSON 解析的地方要跟着改：主进程的 `attach-manager.ts`（版本号在 `data.info.version`，并且要先判断 `code`）、`devtools/internal/daemonapi`（票据在 `data.ticket`）、`daemon/cmd/daemon/main_test.go`、`devtools/cmd/batonctl/lab_test.go`。
+
+**Go：生成返回体**
+
+- `shared/envelope`（daemon 和 server 共用，不含业务）：
+  - `Fill(message proto.Message, code int32, msg, traceID string)`：按字段编号填前三个字段；`code` 非 `0` 时清空第四个字段。
+  - JSON 编码器（见上）。
+  - 检查响应消息结构的测试（见上）。
+- daemon 的 `app/common/reply`：handler 用的唯一辅助函数（草案）。
+
+  ```go
+  // Of 生成响应。err 为 nil 时 code 为 0、msg 为 "ok"；否则填业务状态码和错误链，data 置空。
+  // 第二个返回值恒为 nil。
+  func Of[T any, PT interface {
+  	*T
+  	proto.Message
+  }](ctx context.Context, message PT, err error) (*connect.Response[T], error)
+  ```
+
+  ```go
+  func (h *Handler) IssueStreamTicket(ctx context.Context, _ *connect.Request[daemonv1.IssueStreamTicketRequest]) (*connect.Response[daemonv1.IssueStreamTicketResponse], error) {
+  	credential, err := h.tickets.Issue()
+  	if err != nil {
+  		return reply.Of(ctx, &daemonv1.IssueStreamTicketResponse{}, fmt.Errorf("issue stream ticket: %w", err))
+  	}
+  	return reply.Of(ctx, &daemonv1.IssueStreamTicketResponse{Data: &daemonv1.IssueStreamTicketData{Ticket: credential}}, nil)
+  }
+  ```
+
+- handler 一律经 `reply.Of` 返回，不直接返回 error。
+- `app/common/errmap` 改成两个函数：
+  - `Classify(err error) *errs.Error`：从错误链里取最外层的 `*errs.Error`；没有时，`context.DeadlineExceeded` 对应“超时”，`context.Canceled` 对应“已取消”，其余对应“内部错误”。
+  - `Protocol(ctx, err, message) *connect.Error`：仓库里唯一的 `connect.NewError`，只给下面两种没有返回体的情况用。
+- `app/server` 的拦截器（现有的 `accessLog`）：
+  - 调用 handler 之前，在 ctx 里放一个“结果记录”，带上去掉 token 的函数；`reply.Of` 用它处理 `msg`，并把原始的 error 记在里面。
+  - handler 返回后写访问日志：`method`、`request_id`、`elapsed_ms`、`code`；失败时加上 `reason`、`source`（定义错误的包）、`at`（抛出处，可能为空）、`error`（完整的错误链）和 `With` 附带的键值。有业务状态码的失败记 `Warn`，内部错误记 `Error`，成功记 `Info`。
+  - handler panic，或者漏出了 error：经 `errmap.Protocol` 转成 Connect 的 `internal` 错误（HTTP 500），日志记 `Error`（panic 带调用栈）。这是没有返回体的情况。
+  - 进入拦截器的请求，响应头都带 `X-Trace-Id`（现在就是这样）。CORS 的 `Access-Control-Expose-Headers` 加上 `X-Trace-Id`，渲染进程才读得到。
+- 拦截器之前就拒绝的请求不变：`infra/auth` 和 `app/server` 的 CORS 检查仍然用 `http.Error` 返回纯文本和状态码。
+- GO-ERR 检查不变（`connect.NewError` 只出现在 `app/common/errmap`）。
+
+**`shared/errs`**（草案）
+
+```go
+package errs
+
+// New 定义一个带业务状态码的哨兵错误，只在包级变量里调用，三个参数都写字面量。
+// 它用 runtime.Caller 记下定义处所在的包，作为 source。
+func New(code int32, reason, msg string) *Error
+
+func (e *Error) Code() int32
+func (e *Error) Reason() string
+func (e *Error) Source() string   // 如 daemon/internal/biz/conversation
+func (e *Error) At() string       // 文件:行号；只有经 With 抛出的才有
+func (e *Error) Fields() []any    // With 附带的键值，写进日志
+func (e *Error) Error() string    // msg
+
+// With 返回一份副本，记下调用处的文件和行号，以及键值对（键是字符串）。
+func (e *Error) With(keyValues ...any) *Error
+
+// Is 让 errors.Is 认副本：code 相同就是同一个错误。
+func (e *Error) Is(target error) bool
+
+// Find 返回错误链里最外层的 *Error。
+func Find(err error) (*Error, bool)
+```
+
+- 模块照常用 `fmt.Errorf("做什么: %w", ErrX)` 包装；需要位置和现场数据时写 `ErrX.With("id", id)`，外面仍可以再包装。两种写法下 `errors.Is(err, ErrX)` 都成立。
+- 需要同时保留底层原因时，用两个 `%w`：`fmt.Errorf("read record: %w: %w", ErrNotFound, err)`。
+- `errs` 不保存全局的登记表，`New` 也不做校验；唯一性和前缀由码表生成命令检查（见下）。
+- 通用段的哨兵错误定义在 `shared/errs` 里（如 `errs.ErrInternal`、`errs.ErrInvalidArgument`）。app 层的输入校验失败用 `errs.ErrInvalidArgument.With(...)`。
+- 现有哨兵错误的去向：
+
+  | 错误                                                                                   | 处理                                                       |
+  | -------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+  | `sqlite.ErrBusy`（`infra/store/sqlite`）                                               | 改用 `errs.New`，编号 `200001`                             |
+  | `example.ErrNotFound`（`biz/example`）                                                 | 改用 `errs.New`，编号 `299001`                             |
+  | `agent.ErrBusy`、`ErrUnknownSession`、`ErrUnavailable`、`ErrInvalid`                   | 本阶段不动；`202` 段随会话迁移登记。在此之前对外是内部错误 |
+  | 不会返回给客户端的（`lifecycle.*`、`migrate.ErrDatabaseNewer`、`stream.ErrClosed` 等） | 保持普通的哨兵错误                                         |
+
+- `gochecknoglobals` 现有的排除项已经放行名字以 `Err` 开头的包级变量，不需要改 lint 配置。
+
+**初始编号**
+
+| `code`   | `reason`            | 说明                                  | 定义在               |
+| -------- | ------------------- | ------------------------------------- | -------------------- |
+| `100001` | `internal`          | 内部错误：没有业务状态码的错误、panic | `shared/errs`        |
+| `100002` | `invalid_argument`  | 参数不合法，含请求体解不开            | `shared/errs`        |
+| `100003` | `unauthenticated`   | 没有凭证或凭证无效                    | `shared/errs`        |
+| `100004` | `forbidden`         | 来源或 Host 不允许                    | `shared/errs`        |
+| `100005` | `method_not_found`  | 方法不存在                            | `shared/errs`        |
+| `100006` | `timeout`           | 超时                                  | `shared/errs`        |
+| `100007` | `canceled`          | 已取消                                | `shared/errs`        |
+| `100008` | `unavailable`       | 服务连不上或正在关闭                  | `shared/errs`        |
+| `200001` | `database_busy`     | 数据库写入繁忙                        | `infra/store/sqlite` |
+| `299001` | `example_not_found` | 示例记录不存在                        | `biz/example`        |
+
+- 前缀 `299` 留给示例模块，免得占用真实模块的号。
+- `shared/errs/prefixes.json` 的初始内容：`100` → `shared/errs`；`200` → `daemon/internal/infra`、`daemon/internal/app`；`201` → `daemon/internal/biz/conversation`；`202` → `daemon/internal/platform/agent`；`299` → `daemon/internal/biz/example`；`300` → `server/internal`。
+
+**码表生成**
+
+- 命令：`make gen-codes`（`node scripts/gen-codes.mjs`），做法照 `gen-index`。它用一个只依赖标准库的 Go 小程序（`scripts/codes/main.go`，用 `go/parser`）扫描 `shared/`、`daemon/`、`server/` 里所有 `errs.New(...)` 调用，参数不是字面量时报错。
+- 输出两个文件，都提交仓库：
+  - `docs/status-codes.md`：码表（`code`、`reason`、定义的包、说明），按 `code` 排序。
+  - `packages/infra/src/daemon-transport/status-codes.ts`：TS 常量 `StatusCode`（如 `StatusCode.internal === 100001`），从 `@batonai/infra` 导出。码表是生成的数据，不算业务接口，所以放在 infra；feature 的 service 本来就可以引用 infra。
+- 检查：`make codes-check`（`node scripts/gen-codes.mjs --check`）并入 `make lint` 和 `pnpm lint`。以下情况失败：`code` 重复；`reason` 重复；`code` 不是六位或前缀没有登记；定义所在的目录不在这个前缀登记的目录之下；两个输出文件和重新生成的结果不一致。
+
+**前端**
+
+- `DaemonRequestError` 定义在 `packages/infra/src/daemon-transport/daemon-transport.interface.ts`，从 `@batonai/infra` 导出：`code`（数字）、`message`（即 `msg`）、`traceId`（可能为空字符串）。
+- `IDaemonTransportService.createClient` 返回拆过包的客户端（默认）：每个方法成功时返回 `data`，失败时抛出 `DaemonRequestError`。实现是在 Connect 客户端外面包一层，不用 Connect 的拦截器：connect-es 2.3.0 会把拦截器里抛出的错误再包成 `ConnectError`。类型上把每个方法的返回值从响应消息换成它的 `data` 字段的类型；没有内容的方法返回 `undefined`。
+- 没有返回体的失败（Connect 客户端抛出的 `ConnectError`）在同一处转成 `DaemonRequestError`，`traceId` 取响应头 `X-Trace-Id`，没有就是空字符串。对应关系：
+
+  | Connect 的错误码                 | 来源                   | `code`   |
+  | -------------------------------- | ---------------------- | -------- |
+  | `unauthenticated`                | HTTP 401               | `100003` |
+  | `permission_denied`              | HTTP 403               | `100004` |
+  | `unimplemented`                  | HTTP 404               | `100005` |
+  | `invalid_argument`               | 请求体解不开           | `100002` |
+  | `deadline_exceeded`              | 客户端设置的超时到了   | `100006` |
+  | `canceled`                       | 调用方中止了请求       | `100007` |
+  | `unavailable`                    | HTTP 503 等            | `100008` |
+  | 其余（含 `internal`、`unknown`） | panic、漏出的 error 等 | `100001` |
+
+  网络不通（`fetch` 失败）时 connect-es 给出的错误码要先验证（阶段 13 的 D5），目标是归到 `100008`。
+- `issueStreamTicket` 改用拆过包的客户端，直接读 `ticket`。
+- data-service：
+  - `DaemonInfoDataError` 只保留 `invalid-response`，`request-failed` 和 `mapDaemonInfoError` 删掉；请求失败时 `DaemonRequestError` 原样往上抛。
+  - mapper 的输入从 `GetInfoResponse` 改成 `GetInfoData`，缺少 `info` 时抛 `invalid-response`。
+- `daemon-status`：界面上的错误文字在 `DaemonRequestError` 时带上 `code` 和 `traceId`（默认格式：`<message>（code <code>，trace <traceId>）`，`traceId` 为空时不写后半段），其他错误照旧。
+
+**stream**
+
+- `stream.proto`：`message StreamError { int32 code = 1; string msg = 2; }`，原来的 `message` 字段删掉。
+- `platform/stream` 的契约：`Frame.Error` 从字符串改成带 `Code int32`、`Msg string` 的结构体指针（没有错误时为 nil）；`Client.ReportError` 的参数改成 `(code int32, msg string)`。契约里不引用 proto，也不引用 `errs`，只是两个字段。
+- `app/ws` 现有的四处 `ReportError`（帧解不开、主进程连接发订阅、原生能力结果不合法、帧没有类型）都用 `100002`，`msg` 保持现在的文字（默认）。
+- 渲染进程的 `daemon-stream` 和主进程的 `daemon-channel` 现在都不读错误帧的内容，重新生成 proto 代码即可。
+
+**devtools**
+
+- `LabService` 不套返回体，`batonctl` 调它的方式不变。
+- `daemonapi.Client.Call`：HTTP 200 时解析返回体。`code` 为 `0` 返回整个返回体；非 `0` 返回错误，带 `code`、`msg`、`trace_id`。HTTP 不是 200 时，按上面“前端”的对应关系把 HTTP 状态码换成通用段的 `code`，`msg` 取 Connect 错误 JSON 里的 `message`，取不到就用 HTTP 状态行。
+- `batonctl call`：
+  - 成功：stdout 输出 `{"result": <整个返回体>, "trace_id": "…"}`，退出码 `0`。
+  - daemon 返回失败（`code` 非 `0`，或没有返回体）：stderr 输出 `{"code": <数字>, "msg": "…", "trace_id": "…"}`，退出码 `1`。
+  - 证据文件 `calls.jsonl` 两种情况都记下返回体或错误。
+- `batonctl` 自己的错误和 `LabService` 的错误不是业务状态码：stderr 输出 `{"msg": "…", "connect_code": "<Connect 错误码的名字>"}`，不带 `code`（默认）；退出码规则不变（`2` 用法错误，`3` 连不上 batonlab 或实例不存在，其余 `1`）。
+- 票据在 `data.ticket`。
+
+**server**
+
+- 架构检查仍然不覆盖 server（阶段 12 的 D28），只做最小的改动：
+  - `server/internal/rpc` 加一个 Connect 拦截器和一个同样用途的辅助函数，用 `shared/envelope` 和 `shared/errs`。
+  - `trace_id`（默认）：拦截器从请求头 `traceparent` 取 trace id，没有就生成 32 位十六进制随机数；放进 ctx，返回体、响应头 `X-Trace-Id` 和访问日志都用它。server 不引入 OpenTelemetry。
+  - `msg`：有业务状态码时是这个错误自己的说明（`Error()`），内部错误固定为 `internal error`；完整的错误链只写访问日志。
 
 ## 4. Electron 与 daemon：生命周期和通信
 
@@ -192,16 +548,21 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
 
 ### 4.3 Connect 和 WebSocket 的分工
 
-| 用途               | 走哪条           | 说明                                                                                                        |
-| ------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------- |
-| 获取数据           | Connect 普通调用 | 例如 `GetSession`、`ListTasks`                                                                              |
-| 命令               | Connect 普通调用 | 例如 `SendMessage`、`CreateTask`、`CancelTask`。**命令只负责受理**，立即返回 ID；有标准错误码，方便处理失败 |
-| 流式内容、主动推送 | WebSocket        | 智能体逐字输出、任务进度、状态变化等。命令的结果都从这里推回来                                              |
+| 用途               | 走哪条           | 说明                                                                                                                                     |
+| ------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 获取数据           | Connect 普通调用 | 例如 `GetSession`、`ListTasks`                                                                                                           |
+| 命令               | Connect 普通调用 | 例如 `Submit`、`UpdateConversation`、`InterruptTurn`。短操作直接返回结果，长任务返回创建的资源（见下）；失败时返回业务状态码（3.1、3.2） |
+| 流式内容、主动推送 | WebSocket        | 智能体逐字输出、任务进度、状态变化等。推送让界面更快看到变化；推送的每样内容都能用 Connect 查到                                          |
 
 - 每个窗口**只开一条 WebSocket**，所有推送都走这一条，靠帧的类型区分。主进程另外有自己的一条 WebSocket，只接收原生能力请求。
 - 渲染进程通过 WebSocket 发出的帧，只用于订阅、取消订阅、确认收到和续传，**不用来发命令**。
 - 关闭 WebSocket 或关闭窗口**不会取消任务**；取消任务必须显式调用 `CancelTask`。
 - Connect 在渲染进程里只用普通调用，不用 Connect 的服务端推流。
+- **命令默认不做幂等**（2026-11-20 确认）：不带客户端生成的请求 ID，不保存回执，重复调用就是重复执行。只有需求明确要求时，才为那一个命令单独设计。
+- **短操作和长任务**（2026-11-20 确认）：按“完成时间由谁决定”来分。
+  - 只读写本地库和文件，或只向 provider 发一条控制指令的，是短操作：同步执行，响应里直接返回结果。
+  - 要等 agent 运行，或等外部进程产出结果的，是长任务：命令创建一个资源（如一次提交、一个 fork 出的会话）并立即返回它，进度和结果通过 Connect 查询这个资源得到。
+- **补读走 Connect**（2026-11-20 确认）：WebSocket 只做主动推送。客户端发现推送不连续、重连或收到 `ResyncRequired` 时，用 Connect 取缺的部分。
 
 ### 4.4 WebSocket 设计
 
@@ -247,11 +608,46 @@ message ServerFrame {           // daemon → 渲染进程 / 主进程
     ResyncRequired resync_required = 4;
     StreamError error = 5;
     NativeRequest native_request = 6; // 原生能力请求，只发给主进程（见 4.7）
+    Subscribed subscribed = 7;  // 订阅已生效，只发给发出 Subscribe 的那条连接
   }
+}
+
+message Event {
+  string topic = 1;
+  string payload = 2;           // JSON 对象的文本，里面带 type；为空表示只通知 topic 有变化
+}
+
+message Subscribed { repeated string topics = 1; }
+
+message StreamError {
+  int32 code = 1;               // 业务状态码（3.2）
+  string msg = 2;
 }
 ```
 
-具体的业务事件随业务模块逐步加入 `Event`；原生能力随需要逐步加入 `NativeRequest`。
+**业务事件用通用的 `Event`**（2026-11-20 确认）
+
+- stream 不认识任何业务类型。`payload` 里的 `type` 说明这是哪种推送，由前端的业务层处理：data-service 解析，feature 按 `type` 分流。
+- 新增一种推送不用改 proto。
+- 原生能力仍是强类型，随需要逐步加入 `NativeRequest`。
+
+**订阅**（2026-11-20 确认）
+
+- 业务层按需订阅：用到哪个 topic 才订阅，不用时取消。topic 精确匹配，不支持通配符。
+- daemon 按连接记录订阅的 topic，发布时只放进订阅了这个 topic 的连接的发送队列。订阅只跟着连接走，不落库；重连后渲染进程把当前的 topic 重新订阅一遍。
+- daemon 处理完 `Subscribe` 后回一帧 `Subscribed`，带上这次生效的 topic。这一帧不进入续传缓冲。
+- 业务层等到 `Subscribed` 再用 Connect 取当前状态。订阅走 WebSocket，取状态走 Connect，两条通道的先后没有保证；不等确认的话，两者之间产生的事件可能既不在取到的状态里，也没有推送过来。
+
+**错误帧和关闭码**（2026-11-20 确认）
+
+- `StreamError` 只用于连接本身的问题，如帧的编码和握手协商的不一致。业务失败不通过它传：WebSocket 只推送，轮次失败是一条事件，失败原因在事件的载荷里。
+- 握手被拒（来源不允许、票据无效）发生在升级之前，属于“没进入业务处理”（3.1）：只有 HTTP 状态码，没有返回体。
+- 关闭码登记在下表，新增的关闭码都加在这里。
+
+  | 关闭码 | 含义                               |
+  | ------ | ---------------------------------- |
+  | `4000` | 新的主进程连接建立，旧的那条被关闭 |
+  | `4008` | 发送队列满了（见“背压和合并”）     |
 
 **断线续传**
 
@@ -952,14 +1348,14 @@ packages/data-service/src/
 └── conversation-data/                    以后的业务领域，结构相同
 ```
 
-| 规则             | 说明                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| 无状态           | 除了构造函数注入的依赖，没有任何实例字段；不缓存、不去重。需要缓存或去重时由 feature 的 service 或 manager 负责                      |
-| 契约只有领域类型 | 契约里不出现 proto 类型；proto 的引用只在 `impl/` 里                                                                                 |
-| 双向转换         | RPC 的请求和响应、推送事件的内容都在 `impl/*-mapper.ts` 里转换；Connect 的错误码转换成契约里定义的领域错误                           |
-| 领域类型的归属   | 领域类型定义在 data-service 的契约里，feature 直接使用，不再定义一份自己的类型再转换一次；界面需要的派生状态放在 feature 的 model 里 |
-| 全部对外         | data-service 是给全局复用的，所有 DataService 都从 `index.ts` 导出                                                                   |
-| 测试             | mapper 写纯函数的单元测试；DataService 的测试替换 infra 的服务                                                                       |
+| 规则             | 说明                                                                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 无状态           | 除了构造函数注入的依赖，没有任何实例字段；不缓存、不去重。需要缓存或去重时由 feature 的 service 或 manager 负责                                                        |
+| 契约只有领域类型 | 契约里不出现 proto 类型；proto 的引用只在 `impl/` 里                                                                                                                   |
+| 双向转换         | RPC 的请求和响应、推送事件的内容都在 `impl/*-mapper.ts` 里转换；失败时原样抛出 `daemon-transport` 的 `DaemonRequestError`（3.1），响应内容不合法时抛出契约里定义的错误 |
+| 领域类型的归属   | 领域类型定义在 data-service 的契约里，feature 直接使用，不再定义一份自己的类型再转换一次；界面需要的派生状态放在 feature 的 model 里                                   |
+| 全部对外         | data-service 是给全局复用的，所有 DataService 都从 `index.ts` 导出                                                                                                     |
+| 测试             | mapper 写纯函数的单元测试；DataService 的测试替换 infra 的服务                                                                                                         |
 
 #### features
 
@@ -1485,7 +1881,7 @@ daemon/
 
 | 层         | 负责                                                                                                                                                                                                                                                                                       | 不负责                                           |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| `app`      | 对接客户端（渲染进程、主进程）：Connect handler 和 WebSocket 适配，负责协议转换、输入校验、把错误映射为 Connect 错误码；组合编排：按顺序调用多个 biz 模块、开启跨模块事务；启动应用：注册路由、执行启动流程。被动执行                                                                      | 业务规则；访问存储（事务边界接口除外）；常驻工作 |
+| `app`      | 对接客户端（渲染进程、主进程）：Connect handler 和 WebSocket 适配，负责协议转换、输入校验、把错误转换成返回体里的业务状态码（3.1）；组合编排：按顺序调用多个 biz 模块、开启跨模块事务；启动应用：注册路由、执行启动流程。被动执行                                                          | 业务规则；访问存储（事务边界接口除外）；常驻工作 |
 | `biz`      | 业务逻辑：产品自己的业务规则和数据。按领域拆分，每个模块自成闭环：本领域的规则和数据（通过 `platform/store` 读写），以及本模块内的事务；需要下游能力时调用 platform，并接收它回送的结果                                                                                                    | 协议类型；调用其他 biz 模块；常驻工作            |
 | `platform` | 对接下游的能力，以及其他持有状态、资源或常驻工作的技术能力：存储（连接、事务、全局迁移、各业务模块的 SQL 和行结构）、子进程管理、agent provider（对接 Claude Code、Codex 这类外部 agent）、HTTP 监听和 `http.Server`、推送、票据、原生能力指令等；有生命周期。**只有 platform 有常驻能力** | 产品的业务规则                                   |
 | `infra`    | 纯基础包：被调用时才做事，不跨调用持有状态，没有生命周期，自己不运行。按领域分子目录，例如 `infra/store/sqlite`、`infra/store/migrate`、子进程工具函数、帧编解码、`safego`、生命周期编排器、配置解析、ID 生成器和时钟、trace 传递                                                          | 状态、资源、常驻工作；业务                       |
@@ -1639,7 +2035,7 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 #### 9.3.12 ID、时钟和 trace
 
 - **ID 用 UUIDv7**：按时间有序、全局唯一、无需配置机器号，以后与 server 同步也不会冲突。生成器和时钟由 infra 提供并注入使用，测试和回放时可以替换；业务代码不直接生成 ID，也不直接读取时间。
-- **trace 只在 daemon 内部流通，使用 OpenTelemetry**（2026-11-19 确认：渲染进程和主进程不消费 trace）。请求带 `traceparent` 时沿用，否则在接口层新建；按 W3C `traceparent` 传递：`app/server` 的拦截器从请求头读取 `traceparent`，没有就新建，放进 ctx，之后 app → biz → platform 都通过 ctx 传递；platform 启动子进程时通过环境变量 `TRACEPARENT` 传给子进程；回调 biz 的 sink 开启新的 span，并关联到发起执行时的 trace；日志处理器从 ctx 取出 trace ID 和 span ID，自动加到每条日志上。传递工具在 infra，拦截器在 `app/server`。**接口层要记录**：`app/server` 的拦截器为每个请求写一条访问日志，包括方法、Connect 错误码、耗时、`trace_id`、请求 ID，出错时附完整的错误链；`app/ws` 对连接的建立、关闭和关闭原因同样记录。渲染进程、主进程是否接入 trace，以及 trace 的导出方式，以后再定。
+- **trace 只在 daemon 内部流通，使用 OpenTelemetry**（2026-11-19 确认：渲染进程和主进程不消费 trace）。请求带 `traceparent` 时沿用，否则在接口层新建；按 W3C `traceparent` 传递：`app/server` 的拦截器从请求头读取 `traceparent`，没有就新建，放进 ctx，之后 app → biz → platform 都通过 ctx 传递；platform 启动子进程时通过环境变量 `TRACEPARENT` 传给子进程；回调 biz 的 sink 开启新的 span，并关联到发起执行时的 trace；日志处理器从 ctx 取出 trace ID 和 span ID，自动加到每条日志上。传递工具在 infra，拦截器在 `app/server`。**接口层要记录**：`app/server` 的拦截器为每个请求写一条访问日志，包括方法、业务状态码、耗时、`trace_id`、请求 ID，出错时附 `reason`、定义错误的模块、抛出处的位置、完整的错误链和现场数据（3.2）；`app/ws` 对连接的建立、关闭和关闭原因同样记录。渲染进程、主进程是否接入 trace，以及 trace 的导出方式，以后再定。
 
 #### 9.3.13 依赖规则和检查
 
@@ -1660,7 +2056,7 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 | GO-DIR-02   | `<模块>test/` 只能被测试文件引用                                                                                                                                                                                                                                                                 |
 | GO-COMMON   | `common/**` 不能引用同层的普通模块                                                                                                                                                                                                                                                               |
 | GO-MIGRATE  | 已提交的迁移文件不能修改                                                                                                                                                                                                                                                                         |
-| GO-ERR      | `connect.NewError` 只能出现在 `app/common/errmap`；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14）                                                                                                                                                        |
+| GO-ERR      | `connect.NewError` 只能出现在 `app/common/errmap`，响应的 `code`、`msg` 只由 app 层的同一个辅助函数填（3.1）；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14）                                                                                             |
 | GO-GLOBAL   | 启用 golangci-lint 的 `gochecknoglobals`，禁止包级可变变量；排除 `ProviderSet`、`Err` 前缀的哨兵错误和生成的代码                                                                                                                                                                                 |
 | GO-TIME     | `biz/**` 的非测试代码不能直接调用 `time.Now`、`time.Since`、`time.Until` 或 `uuid.New*`，时钟和 ID 生成器注入使用；platform 和 infra 的计时经 `clock.Clock`，由评审保证                                                                                                                          |
 | GO-EXEC     | golangci-lint 的 `forbidigo`：daemon 生产代码只有 `infra/proc`、`platform/process` 可以使用 `os/exec`；测试、devtools 和 server 不受限（排除路径按 golangci-lint 默认以配置文件所在的仓库根目录为基准）                                                                                          |
@@ -1681,23 +2077,26 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 
    不允许“记个日志就当没发生”，也不允许 `if err != nil { return nil }`、`_ = f()` 丢弃错误。
 2. **不模糊化**：往上返回时用 `fmt.Errorf("正在做的事: %w", err)` 补充上下文、保留原错误；不能用 `%v` 断开错误链，不能换成“操作失败”这类不带原因的说法，不能提前转成字符串。
-3. **原因可以被程序识别**：
-   - 每个模块在契约里定义自己的哨兵错误或错误类型（如 `biz/<模块>.ErrNotFound`、`store.ErrDatabaseNewer`），调用方用 `errors.Is` / `errors.As` 判断，不比较错误字符串。
-   - 错误带一个稳定的 `reason`（小写下划线，如 `run_not_found`），与 fatal 行的 `reason` 用同一套写法。
-4. **对外的错误**：
-   - `app` 在一处（`app/common/errmap`）把错误映射为 Connect 错误码：参数错误 → `InvalidArgument`，找不到 → `NotFound`，状态不允许 → `FailedPrecondition`，已存在 → `AlreadyExists`，下游暂时不可用 → `Unavailable`，超时 → `DeadlineExceeded`，取消 → `Canceled`，其他 → `Internal`。
-   - Connect 错误的 message 保留完整的错误链；error details 里带 `reason`、`trace_id` 和必要的元数据。客户端和 `batonctl` 原样展示这些信息，日志里按 `trace_id` 能找到完整的经过。
+3. **原因可以被程序识别**（2026-11-20 修订）：
+   - 每个模块在契约里用 `errs.New` 定义自己的哨兵错误，带业务状态码和 `reason`（3.2），如 `biz/<模块>.ErrNotFound`；调用方用 `errors.Is` / `errors.As` 判断，不比较错误字符串。
+   - 不会返回给客户端的错误（如 `migrate.ErrDatabaseNewer`、`lifecycle.ErrStop`）仍是普通的哨兵错误，不占业务状态码。
+   - `reason` 是小写下划线（如 `conversation_not_found`），与 fatal 行的 `reason` 用同一套写法。
+4. **对外的错误**（2026-11-20 修订，返回体见 3.1，业务状态码见 3.2）：
+   - 业务失败作为正常响应返回，返回体里是 `code`、`msg`、`trace_id`，不返回 Connect 错误。`app` 在一处（`app/common/errmap`）从错误链里取出业务状态码；没有定义业务状态码的错误用通用段的“内部错误”码。
+   - `msg` 保留完整的错误链。`reason`、定义错误的模块、抛出处的位置和现场数据不放进返回体，写进这次请求的访问日志，按 `trace_id` 查。
+   - 没进入业务处理的失败（鉴权、来源、方法不存在、请求体解不开、panic、进程正在关闭）由 HTTP 状态码或 Connect 错误表达；其中进入了拦截器的（panic、handler 漏出的 error）在响应头 `X-Trace-Id` 里带 `trace_id`，其余没有（3.1）。
    - daemon 只在本机为当前用户服务，正式版也返回完整的错误链；但**错误里不能包含密钥**（token、证书私钥、用户凭证），需要引用时只写名称或指纹。
 5. **异步的错误同样不能丢**：
    - Running、`safego` 的 goroutine、sink 回调里的 panic 都被 recover，转成带调用栈的错误，按所在位置处理：Running → fatal；sink 回调 → 这次执行失败并记录原因；请求 → 这次请求返回 `Internal`。
    - 主进程回传的 native 执行结果失败时，记 `Warn` 日志，带 request ID 和 trace ID。
    - 日志初始化之前的错误写 stderr，同时进入 fatal 行的 `errmsg`。
-6. **主进程和客户端**：主进程收到 fatal 行时，按 `reason` 显示提示，并在日志里记下完整的 `errmsg`；渲染进程不消费 trace，现有的错误处理保持不变（Connect 错误的 details 里仍带 `trace_id`，渲染进程可以忽略）；`batonctl` 的错误输出包含 `code`、`reason`、`message`、`trace_id`。
+6. **主进程和客户端**：主进程收到 fatal 行时，按 `reason` 显示提示，并在日志里记下完整的 `errmsg`；渲染进程不消费 trace，只判断 `code` 是否为 `0`，失败时把 `code` 和 `trace_id` 带进提示，方便反馈（3.1）；`batonctl` 的错误输出包含 `code`、`msg`、`trace_id`。
 
 **检查**
 
 - golangci-lint 已启用的 `wrapcheck`（跨包错误必须包装）、`errorlint`（用 `errors.Is/As`、`%w`）、`nilerr`、`errchkjson`、标准集里的 `errcheck`。迁移时打开 `errcheck` 的 `check-blank`（禁止 `_ = err`）和 `check-type-assertions`。
-- 架构检查：Connect 错误码只能在 `app/common/errmap` 里生成（`connect.NewError` 只出现在这个包）。
+- 架构检查：`connect.NewError` 只出现在 `app/common/errmap`；响应的 `code`、`msg` 只由 app 层的同一个辅助函数填。
+- 码表检查（`make codes-check`）：业务状态码不重复、前缀和目录一致、`reason` 不重复、生成的码表没有过期；测试：每个响应消息都有返回体的四个字段（3.3）。
 - 只能靠评审：“明确处理”的分支确实记录了原因或写进了状态。写进 AGENTS.md。
 
 #### 9.3.15 运行时的异常情况和处理
@@ -1730,7 +2129,7 @@ daemon 运行中可能遇到的情况，以及预期的行为。表中的 `reaso
 | Running 中 panic，或未被取消就返回                       | 不可恢复：fatal `runtime_unrecoverable`，退出码 1                                                                                           |
 | sink 回调 panic 或返回错误                               | platform recover，按可恢复处理：这次执行标记为失败并记录原因，能力继续运行                                                                  |
 | sink 回调很慢                                            | 同一次执行的后续回调排队等待；超过阈值记 `Warn`。biz 的回调不能长时间阻塞，也不能在事务里调用外部能力                                       |
-| SQLite 写入繁忙（单写连接）                              | `busy_timeout` 内等待；超时返回错误，按错误传递规范返回给调用方（`Unavailable`）                                                            |
+| SQLite 写入繁忙（单写连接）                              | `busy_timeout` 内等待；超时返回错误，按错误传递规范返回给调用方（“数据库繁忙”的业务状态码，3.2）                                            |
 | 运行中磁盘满                                             | 写入失败的请求返回错误；不退出。写日志失败时退回写 stderr                                                                                   |
 | 日志轮转失败                                             | 退回写 stderr，记一次错误，不退出                                                                                                           |
 | 系统时间跳变、睡眠唤醒                                   | 超时和租约用单调时钟计算（睡眠期间的行为见阶段 12 的 D26）；UUIDv7 生成器保证同一进程内单调递增；WebSocket 心跳超时后客户端重连并按序号续传 |
@@ -1847,7 +2246,7 @@ type Store interface {
 }
 ```
 
-- SQLite 写入在 `busy_timeout` 内拿不到锁时，`InTx` 返回包装了 `sqlite.ErrBusy`（`infra/store/sqlite`）的错误，`app/common/errmap` 映射为 `Unavailable`。哨兵放在 infra 而不是 `platform/store`，因为 app 只能引用存储的事务边界契约（GO-LAYER-04）。
+- SQLite 写入在 `busy_timeout` 内拿不到锁时，`InTx` 返回包装了 `sqlite.ErrBusy`（`infra/store/sqlite`）的错误，对外是 `200` 段的“数据库繁忙”码（3.2）。哨兵放在 infra 而不是 `platform/store`，因为 app 只能引用存储的事务边界契约（GO-LAYER-04）。
 - 契约的 mock 在 `storetest/`、`processtest/`（mockgen 生成）。
 - 各业务模块的查询在 `platform/store/<模块>/`：`queries.sql` 和 sqlc 生成的 `Querier` 接口、`Queries`、行结构。biz 在 impl 里用 `<模块>.New(store.DB(ctx))` 取得查询对象。
 - `storeimpl` 实现 Starter（打开数据库、迁移前备份、执行迁移、库比代码新时返回 `db_newer_than_app`）和 Stopper（checkpoint）。
@@ -1884,8 +2283,8 @@ type Requester interface {
 ```
 
 - `stream.Handler`（WebSocket 适配）不再属于 stream 的契约，实现移到 `app/ws`；`app/ws` 认识 `native.Request` 并转换为 `ServerFrame.native_request`，不认识的 payload 类型记错误日志。
-- `Event` 帧增加可选的 `payload` 字段（bytes），现有用法只通知 topic 变化，保持为空。
-- 为什么载荷用 `any`、由 `app/ws` 转换（2026-11-19 确认）：
+- `Event` 帧的 `payload` 是 JSON 文本（2026-11-20 改，原为 bytes）。发布方传带 `json` 标签的结构体，`app/ws` 统一用 `encoding/json` 序列化，不为每种 topic 载荷写转换；传 `nil` 表示只通知变化。帧本身仍按连接协商的编码发送（4.4）。
+- 为什么 native 的载荷用 `any`、由 `app/ws` 转换（2026-11-19 确认；topic 载荷按上一条处理）：
   - **编码按连接协商**：每条 WebSocket 连接各自协商 JSON（`batonai.v1.json`）或二进制（`batonai.v1.proto`）。如果 native 预先编码成字节，就得知道每条连接用哪种编码；由 `app/ws` 按连接编码，native 不需要知道。
   - **遵守分层**：proto 只能在 app（GO-LAYER-05）。native 的 `Request` 是它自己的领域类型，proto 帧是传输层的 DTO，转换在 app 做，与 DTO / DO 的规则一致；协议变化不会波及 platform，native 的测试也不需要 proto。
   - **避免重复编码**：用 `[]byte` 时 native 先序列化一次，`app/ws` 还要再包成 `ServerFrame`。
@@ -2294,7 +2693,7 @@ service LabService {
 | `logs <id> [--trace] [--level] [--follow]`、`db <id> "select …"`                                    | 经 batonlab 查日志、只读查库                |
 | `evidence <id> ls`、`evidence <id> cat <文件>`、`evidence <id> save <目录>`、`snapshot <id> <文件>` | 获取证据文件和快照                          |
 
-- 输出一律是 JSON（流式输出为 JSON Lines），错误写 stderr 并以 JSON 描述。
+- 输出一律是 JSON（流式输出为 JSON Lines），错误写 stderr 并以 JSON 描述。`call` 拿到的是 daemon 的返回体，`code` 非 `0` 时的输出和退出码见 3.3“devtools”。
 - 退出码：`0` 成功；`1` 操作失败（含 daemon 返回错误、实例 fatal）；`2` 用法错误；`3` 连不上 batonlab 或实例不存在。
 - 连不上 batonlab 时自动以 detached 方式拉起它。
 
@@ -2500,6 +2899,13 @@ Codex 主线程运行中开 side 时，第一轮只有系统提示词命中缓�
 
 #### 9.3.20 会话存储（2026-11-19 确认）
 
+> 2026-11-20：会话改为从 chovy-multica 完整迁移，协议见 9.3.21。本节和 9.3.19 里有四处与新结论冲突，待重写，重写前以 9.3.21 为准：
+>
+> - 请求 ID 幂等（`create_request_id`、`turn.request_id`、`queued_message.request_id`，以及 9.3.19 的“重试和幂等”）。4.3 已定命令默认不做幂等。
+> - 排队消息只用一张表。协议沿用 chovy-multica 的提交和队列（9.3.21“提交消息”）。
+> - “第一期不做”的清单。迁移的范围以 chovy-multica 现有功能为准。
+> - 错误写成 Connect 错误码加 `reason`（如 `FailedPrecondition`、`reason = fork_turn_not_completed`），失败原因分 `*_error_reason` 和 `*_error` 两列。3.1、3.2 已定返回体和业务状态码。
+
 参考 chovy-multica 的本地对话存储（`server/internal/localconversation`，2026-11-19 的 main）。表的划分沿用它，写法按我们的分层和单写连接调整。表都属于 `biz/conversation`，SQL 和 sqlc 生成的代码放在 `platform/store/conversation/`，迁移放在 `platform/store/migrations/`。
 
 | 表                                 | 存什么                                                                           |
@@ -2694,11 +3100,235 @@ CREATE TABLE queued_message (
 - **side。** chovy-multica 的 side 新开一个原生会话，把来源最近 20 条消息转成文本放进第一条提示词。我们用原生 fork（9.3.19），能拿到完整上下文和缓存。
 - **第一期不做的**：多工作区的范围表、远程轮次、来源设备、后台任务、文件改动记录、已读状态、置顶、自动标题。会话列表第一期只有标题和归档（2026-11-19 确认）。
 
+#### 9.3.21 会话协议（2026-11-20 确认）
+
+**背景**：把 chovy-multica 的本地会话完整迁移过来，从 daemon 的 `server/internal/localconversation` 到前端的会话界面，先迁移再改造。BatonAI 已有 platform 层，只接入上层业务。本节定渲染进程和 daemon 之间的协议：语义沿用 chovy-multica 的 `/local/v2`（2026-11-20 的 main），载体换成 4.3 的通道。存储、业务模块的划分和前端代码的放置另行讨论（第 13 节第 11 条）。
+
+**通道**
+
+| 内容                           | 通道                               | chovy-multica 的对应                                               |
+| ------------------------------ | ---------------------------------- | ------------------------------------------------------------------ |
+| 查询和命令                     | Connect 普通调用，一个命令一个方法 | `GET /sessions/...`；`POST /sessions/{id}/commands` 按 `type` 分发 |
+| 推送                           | `/stream`，按 topic 订阅           | `/local/v2/ws`                                                     |
+| 文件内容（上传、`<img>` 读取） | 同一个 HTTPS 端口上的普通路由      | `/attachments`、`/sessions/{id}/image`                             |
+
+**JSON 字段**
+
+形状不固定的内容不在 proto 里建模。它们在 proto 里是 `string`，内容是 JSON 对象的文本：
+
+- 事件的 `payload`；
+- 提交内容 `item`（文本、附件、引用、本条消息的设置覆盖）；
+- 提问的 `request` 和回答的 `answer`。
+
+约定：
+
+- 定义是 `biz/conversation` 里带 `json` 标签的 Go 结构体。存库、Connect 响应和推送用同一段 JSON，app 不解析。
+- 字段名用下划线，和 chovy-multica 一致，前端 model 按原来的键名读取。
+- 两端靠样例对齐：Go 测试生成样例文件，TS 测试用 zod 解析同一批文件。
+- `payload` 里工具的 `input`、`result` 由 provider 决定形状，原样透传，由界面上各工具的渲染组件读取。
+- 库里的 JSON 是长期契约。格式要变时再定兼容旧会话的办法（可以由 biz 在读出时转换）。
+
+**事件外壳**
+
+```proto
+message Event {
+  int64 seq = 1;                // 会话内递增
+  string turn_id = 2;           // 会话级事件为空
+  int64 turn_seq = 3;
+  string item_id = 4;
+  string type = 5;              // item.started 等，和 payload 一起由样例定义
+  bool final = 6;
+  google.protobuf.Timestamp created_at = 7;
+  int64 first_seq = 8;          // 条目第一条事件的序号
+  google.protobuf.Timestamp first_at = 9;
+  string payload = 10;          // JSON
+}
+```
+
+`type` 用字符串，新增事件类型不用改 proto。推送里的事件是同样字段的 JSON。
+
+**资源**
+
+| 资源           | proto 里的字段                                                                         | JSON 字段 |
+| -------------- | -------------------------------------------------------------------------------------- | --------- |
+| `Conversation` | id、agent 种类、标题、状态、目录、项目、置顶、归档、来源会话（fork、side）、计数、时间 | 无        |
+| `Turn`         | id、序号、状态、起止时间、错误（`code`、`msg`，3.2）、消息列表、事件列表               | 无        |
+| `Message`      | id、角色、文本、附件 id、时间                                                          | 无        |
+| `Event`        | 见上                                                                                   | `payload` |
+| `Settings`     | 模型、推理强度、服务档位、权限                                                         | 无        |
+| `Interaction`  | id、轮次、种类、时间                                                                   | `request` |
+| `Submission`   | id、状态、队列位置、对应的消息 id                                                      | `item`    |
+| `Queue`        | 版本号、是否暂停、错误、正在发出的提交、条目列表                                       | 无        |
+
+ID 都由 daemon 生成。
+
+**推送**
+
+| topic               | 谁订阅     | 何时订阅和取消         | 推送的 `type`            | 断档时补读                          |
+| ------------------- | ---------- | ---------------------- | ------------------------ | ----------------------------------- |
+| `conversations`     | 会话列表   | 启动时订阅，一直保持   | `conversation.summaries` | `ListConversations(after_list_seq)` |
+| `conversation/<id>` | 打开的会话 | 打开时订阅，关闭时取消 | `conversation.events`    | `ListEvents(id, after_seq)`         |
+
+```json
+{"type":"conversation.summaries","list_seq":12,"conversations":[...]}
+{"type":"conversation.events","conversation_id":"c1","from_seq":31,"to_seq":33,"events":[...]}
+```
+
+- side 是独立的会话，打开 side 面板时订阅它自己的 topic。
+- `conversations` 推送有变化的会话摘要：新建、fork、开 side，标题、归档、置顶、所属项目，运行状态，最后一条消息的预览、排队条数、待回答的提问数，未读的完成标记。没打开的会话靠它更新列表里的状态。
+- `conversation.events` 的 `seq` 是会话内落库的序号，和 `ServerFrame.seq` 无关。
+- 一批事件超过大小上限（暂定 256 KB）时只带 `to_seq`、不带 `events`，客户端照常补读。续传缓冲里就不会留下大块的工具输出。
+
+分流分两层：推送的 `type` 决定交给哪个 model，每条事件自己的 `type` 决定怎么更新这个会话。事件的 `type` 沿用 chovy-multica 的 13 种：
+
+| 分类                                       | 事件 `type`                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| 消息和轮次                                 | `user.message`、`turn.started`、`turn.completed`                          |
+| 条目（文本、推理、命令、文件修改、工具等） | `item.started`、`item.delta`、`item.updated`、`item.completed`            |
+| 提问                                       | `interaction.requested`、`interaction.resolved`                           |
+| 队列                                       | `queue.updated`                                                           |
+| 会话属性                                   | `conversation.updated`、`usage.updated`、`conversation.resources_changed` |
+
+订阅和补读：
+
+1. 发 `Subscribe`，等 `Subscribed`（4.4）。
+2. 用 Connect 取当前状态（`ListConversations` 或 `GetConversation`），记下序号。
+3. 之后收到的推送：`from_seq` 等于本地序号加一时应用；`to_seq` 不大于本地序号时丢弃；其余情况用 Connect 补读。
+4. 重连和收到 `ResyncRequired` 时，对列表和每个打开的会话各补读一次。
+
+chovy-multica 由服务端从库里补读，并用 `subscription.status` 报告订阅状态；这里改为客户端补读，`platform/stream` 不需要认识补读。
+
+没有推送、按需查询的数据：agent 列表和模型、附件、项目和目录、导入。
+
+**service 和方法**
+
+proto 的 service 和 `app/<用例>` 一一对应。
+
+| service               | 方法                                                                                  | 类型         |
+| --------------------- | ------------------------------------------------------------------------------------- | ------------ |
+| `ConversationService` | `ListConversations`、`GetConversation`（快照）、`ListTurns`、`ListEvents`、`GetQueue` | 查询         |
+|                       | `CreateConversation`、`UpdateConversation`、`UpdateSettings`、`SetDirectory`          | 短操作       |
+|                       | `InterruptTurn`、`AnswerInteraction`                                                  | 短操作       |
+|                       | `Submit`                                                                              | 长任务       |
+| `AgentService`        | `ListAgents`、`ListModels`                                                            | 查询         |
+| `AttachmentService`   | `GetAttachment`、`DeleteAttachment`                                                   | 查询、短操作 |
+
+- 上表是第一批，能完成一次对话的最小集合。
+- 第二批：`UpdateQueue`、`ReorderQueue`、`Fork`、`CreateSide`、压缩、导航、标记已读、`AgentService.GetUsage`。
+- 第三批：`ImportService`（导入历史会话）、资源面板、`ProjectService`（项目目录）、预览。
+- 涉及 agent 模块的方法归 `AgentService`，实现在 `app/agent`，直接调用 `platform/agent`，中间不加 biz 模块。`ListAgents` 用 `Probe`，`ListModels` 用 `Models`；`GetUsage` 在 `platform/agent` 里还没有对应的方法，做的时候补。
+- 前端新增 `IConversationDataService` 等类型化的方法，迁移时把 chovy-multica 按路径字符串调用 transport 的地方（约 58 处）逐个改过来，不保留按路径转发的兼容层。
+
+**长任务**
+
+按 4.3 的标准，下面几个命令是长任务，其余都是短操作。
+
+| 命令                 | 创建的资源                           | 查询                                  |
+| -------------------- | ------------------------------------ | ------------------------------------- |
+| `Submit`             | `Submission`，进入轮次后是 `Turn`    | `GetQueue`、`ListTurns`、`ListEvents` |
+| 压缩上下文           | `Turn`                               | `ListTurns`                           |
+| `Fork`、`CreateSide` | `Conversation`（创建中、就绪、失败） | `GetConversation`                     |
+
+- `InterruptTurn` 和 `AnswerInteraction` 在指令送达 provider 后返回。轮次之后的变化是 `Turn` 的状态，本来就能查询。
+- 上传是一次带进度的 HTTP 请求，请求结束时文件已经存好，同步返回附件。
+
+**提交消息**
+
+chovy-multica 的 `submit`、`queue_enqueue`、`send` 三个入口合并成一个方法。
+
+```proto
+rpc Submit(SubmitRequest) returns (SubmitResponse);
+
+message SubmitRequest {
+  string conversation_id = 1;
+  string item = 2;      // JSON
+  bool paused = 3;      // 只入队，不发出
+}
+
+message SubmitResponse {
+  int32 code = 1;       // 返回体的四个字段见 3.1
+  string msg = 2;
+  string trace_id = 3;
+  SubmitData data = 4;
+}
+
+message SubmitData {
+  Submission submission = 1;
+  Queue queue = 2;
+}
+```
+
+入队策略沿用 chovy-multica（`service/submission.go`、`service/queue.go`）：
+
+- **受理**：已归档的会话拒绝；队列满 100 条拒绝；单条超过 2 MB 拒绝。通过后追加到队尾，队列版本号加一。
+- **立即发出的条件**：会话没有在跑的轮次，没有达到全局并发轮次上限，队列没有暂停也没有错误，队列原本是空的。不满足时留在队列里。
+- **状态**：`queued`（排队中）→ `starting`（正在发出）→ `attached`（已进入轮次）；另有 `removed`（被移除）。
+- **出队**：一轮结束后自动发出队首那条；队列暂停或带错误时不发。
+- **暂停和恢复**：用户暂停后，新提交一条会自动恢复队列；队列因错误停下时，新提交不会恢复，要用户显式恢复。
+- **发出失败**：这条消息退回队列，队列暂停并带上错误原因。
+- **重启**：daemon 重启后，还留有消息的队列一律暂停，等用户恢复。
+- **设置覆盖**：`item` 里可以带模型、推理强度、服务档位、权限，在发出那一刻覆盖会话设置。不带表示沿用，`null` 表示清除。
+- **队列操作**（第二批）：`UpdateQueue` 有暂停、恢复、移除、停止、立即发送，其中停止和立即发送会中断当前轮次，立即发送还会把那条移到队首；`ReorderQueue` 带队列版本号，版本对不上就拒绝。
+
+**文件路由**
+
+| 路由（路径暂定）                      | 用途                                  | 凭证                            |
+| ------------------------------------- | ------------------------------------- | ------------------------------- |
+| `POST /files/attachments`             | 上传附件，上限 25 MB，支持进度和取消  | `Authorization: Bearer <token>` |
+| `GET /files/attachments/{id}`         | 读附件内容                            | 查询参数里的 file key           |
+| `GET /files/conversations/{id}/image` | 读 agent 在会话里产出或引用的本地图片 | 查询参数里的 file key           |
+
+- 不走 Connect 的原因：`<img>`、`<video>` 只认 URL，带不了请求头；Connect 普通调用整包收发，没有上传进度，不能边下边播；开发时的 JSON 编码会把二进制转成 base64。
+- file key 照 chovy-multica：从 daemon 的 token 派生，只对上表的 `GET` 路由有效，拿到它调不了其他接口。
+- 附件的元信息和删除走 `AttachmentService`。
+- 文件预览的 `/preview/content` 随第三批的预览一起做。
+
+**选目录**
+
+1. 渲染进程调 `IDesktopBridge.chooseDirectory()`（新增）。
+2. 主进程弹出系统的目录选择框，把选中的路径返回给渲染进程（4.7）。
+3. 渲染进程拿路径调 `SetDirectory`。
+
+daemon 不验证路径是否来自选择框。chovy-multica 只允许主进程调用这类接口；这里的渲染进程持有 daemon 的 token，本来就能让 agent 以完全权限运行，不再加这层限制。
+
+**和 chovy-multica 的区别**
+
+- **不做幂等**（4.3）：去掉 `request_id`、回执表、`replayed` 标记、请求冲突错误和队列操作的 `operation_id`。chovy-multica 的 `request_id` 同时是一次提交的身份标识，这里改用 daemon 生成的 `Submission.id`。
+- **单一范围**：去掉请求头里的 API 地址、用户和工作区。
+- **不做能力协商**：去掉 `/hello` 的 `capabilities`。daemon 和 app 同版本，前端按能力分支的地方固定为支持。
+- **不迁移**：`subscription.status`、多设备相关的 `host.request` 和 `scope.presence`、设备转发、`drain` 和 `undrain`、`item` 里发给云端 agent 的 `agents`。
+- **沿用**：队列操作带 `revision` 做并发检查。
+
+**对前端的影响**
+
+- `IDaemonStreamService` 的事件要带上 `payload`，订阅要能等到 `Subscribed`。
+- chovy-multica 的 `prompt-service` 用自己生成的 `request_id` 把本地回显和服务端的消息对上。改为：本地回显先用临时 key，`Submit` 返回后换成 `Submission.id`。
+- 订阅状态原来由 `subscription.status` 驱动，改为本地按序号判断。
+
+**返回体和错误**
+
+chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1、3.2：
+
+- 所有方法的响应都是 `{code, msg, trace_id, data}`，本节列的响应内容都指 `data`。
+- 会话模块的业务状态码用 `201` 段，agent 用 `202` 段。chovy-multica 的 `kind` 逐个换成码表里的码，不保留 `kind`，也不需要对照表。
+- chovy-multica 前端按 `kind` 分支的地方很少（路径在目录之外、文件太大、对象不存在，以及把几种轮次失败当作“已中断”）。迁移时改成和生成的 TS 常量比较，其余只判断 `code` 是否为 `0`。
+- 轮次、提交、队列上的失败原因是 `{code, msg}`。
+- 文件路由的失败见 3.1“不走 Connect 的 HTTP 路由”。
+
+**待定**
+
+- 事件词汇表和 `platform/agent` 的差距：`agent.ItemKind` 没有图片、后台任务、压缩、子 agent、错误这几种条目。
+- `recovery_required` 状态：chovy-multica 在不确定 provider 是否收到消息时使用。`platform/agent` 里是否还有这种情况，定业务层时再看；协议先保留这个状态值。
+- `store_generation`（库被替换后让前端整体失效）是否保留。
+- 会话获得焦点的通知（chovy-multica 的 `conversation.focus`，用于预热进程）是否保留；保留的话改成 Connect 方法。
+- 导入在 chovy-multica 里是同步请求加取消。细化时核对耗时，决定是否建任务资源。
+
 ### 9.4 server 的设计（第一版）
 
 - 结构和 daemon 相同：模块有 `config`、`info`、`rpc`（实现 `ServerService`）、`httpserver`。
 - 参数：`--listen`，默认 `:8080`。
 - 第一版只实现 `GetInfo`，不连数据库，没有账号体系。
+- 返回体和业务状态码与 daemon 相同（3.1、3.2）：业务状态码用 `3` 开头的段，`rpc` 的拦截器是唯一生成 `code` 的地方。和 daemon 的一处不同是 `msg` 不带错误链，完整的错误链只进日志。
 
 **daemon 与 server 的通信（已定方向，第一期不实现）**（2026-11-18）
 
@@ -3437,6 +4067,147 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 请求录制和回放；上云。
 - 向量索引。
 
+### 阶段 13：返回体和业务状态码
+
+按 3.1、3.2、3.3 把现有接口改成统一的返回体，建立业务状态码的定义、码表和检查。只改基建和现有的三个接口，不写业务。
+
+**前提和原则**
+
+- 规则以 3.1、3.2 为准，做法以 3.3 为准。3.3 里标“默认”的地方和函数签名可以调整，调整后把 3.3 改成实际的做法。
+- 一个分支、一个 PR：分支 `codex/response-envelope-impl`，从最新的 `main` 切出；按下面的步骤分提交，每个提交都能通过检查。
+- 行为的变化只有三处：响应多了一层返回体；业务失败从 Connect 错误变成 HTTP 200 加非 `0` 的 `code`；开发时的 JSON 字段名从驼峰变成 proto 里的写法。其余行为不变。
+
+**依赖关系**
+
+```
+13.1 errs 和码表 ─→ 13.2 proto 和 Go 端 ─→ 13.3 前端和主进程 ─→ 13.4 文档和索引
+```
+
+**执行须知（给执行本阶段的模型）**
+
+- **先读**：`AGENTS.md`；本文档 3.1–3.3、4.4“错误帧和关闭码”、7.10（前端分层）、9.3.13（检查）、9.3.14（错误传递）、9.7（验证能力）和本阶段。阶段 12 的“执行须知”里关于生成代码、lint 约束、测试写法的几条同样适用。
+- **每个提交结束前必须跑通**：`make check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`；改了 proto 再跑 `pnpm gen:proto`、`pnpm breaking:proto`；改了主进程再跑 `pnpm --filter @batonai/desktop build`。结果写进 PR 描述，不能执行的如实写明。
+- **用 batonctl 验证**：`make build-daemon build-devtools` 后按 9.7 起一个隔离实例，走一遍“整体验收”里的命令。
+- **不新增依赖**。需要新依赖时停下来问。
+- **遇到以下情况停下来问用户**，不要自行决定：
+  - 需要改变 3.1、3.2 里已确认的规则（返回体的四个字段、业务失败返回 HTTP 200、六位三段的编号、返回体里不带错误详情、`LabService` 不套）。
+  - 需要调整 lint 规则、阈值或添加抑制（AGENTS.md 的规定）。
+  - 需要放宽架构检查，或者让 `connect.NewError` 出现在 `app/common/errmap` 之外。
+  - 决策点里写“停下来问”的情况。
+- **偏离方案时**：在 PR 里说明原因，同一个 PR 里把 3.3 和第 14 节改成实际的做法。
+
+**执行前已核实的事实**（2026-11-20）
+
+| 项目                            | 结论                                                                                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| connect-go v1.21.1 的 JSON 编码 | 自带的编码器用 `protojson.MarshalOptions{}`，没有输出零值的开关；`connect.WithCodec` 注册同名（`json`、`json; charset=utf-8`）的编码器可以覆盖它                                                  |
+| connect-go 的 `AnyResponse`     | 带未导出的方法，拦截器不能自己构造带类型的响应，所以返回体只能在 handler 里生成                                                                                                                   |
+| connect-go 解请求体的时机       | 在拦截器之前；请求体解不开时拦截器不会被调用，这类失败没有访问日志里的 `trace_id`                                                                                                                 |
+| connect-es 2.3.0 的拦截器       | 拦截器里抛出的错误会被 `ConnectError.from` 再包一层（原错误在 `cause` 里），所以拆包不放在拦截器里                                                                                                |
+| connect-es 对 HTTP 状态码的换算 | 401 → `unauthenticated`，403 → `permission_denied`，404 → `unimplemented`，429、502、503、504 → `unavailable`，400 → `internal`，其余 → `unknown`                                                 |
+| `gochecknoglobals` 的排除项     | `.golangci.yml` 已放行名字匹配 `Err[A-Z]…` 的包级变量，`errs.New` 定义的哨兵错误不需要新的排除项                                                                                                  |
+| `pnpm breaking:proto`           | 只检查 `batonai/server/v1`，对比 `HEAD`（可用环境变量 `PROTO_BASE` 换基准）；不在 lefthook 的提交检查里                                                                                           |
+| 现有三个响应的使用方            | Go：`app/system`、`server/internal/rpc`、`daemon/cmd/daemon/main_test.go`、`devtools`（`daemonapi`、`batonctl` 的测试）；TS：`daemon-transport`、`daemon-info-data`、主进程的 `attach-manager.ts` |
+| 错误帧的使用方                  | 渲染进程的 `daemon-stream` 和主进程的 `daemon-channel` 都不读 `StreamError` 的内容                                                                                                                |
+
+**决策点和默认值**
+
+| 编号 | 决策点                                         | 默认值                                                                                                                        | 说明                                                                                             |
+| ---- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| D1   | 响应 JSON 的字段名                             | proto 里的写法（`UseProtoNames`）                                                                                             | 3.1 的例子就是这种写法；请求两种都接受                                                           |
+| D2   | `reply.Of` 的泛型签名编译不过或推断不出类型    | 改成调用处显式写类型参数，或拆成成功、失败两个函数                                                                            | 不变的是：handler 只通过这一个包生成响应                                                         |
+| D3   | 原始 error 怎么从 handler 传到拦截器           | 拦截器在 ctx 里放一个指针，`reply.Of` 往里写                                                                                  | 只在一次请求内使用，不是全局状态                                                                 |
+| D4   | `errs.New` 怎么得到 `source`                   | `runtime.Caller` 取定义处的文件路径，截成仓库内的包路径；取不到时为空字符串                                                   | 日志里 `source` 为空不算错误                                                                     |
+| D5   | 网络不通时 connect-es 给出的错误码             | 先验证：写一个 `fetch` 抛 `TypeError` 的测试，看得到的 `ConnectError` 的 `code`，把它归到 `100008`，结论写进 3.3 的对应关系表 |                                                                                                  |
+| D6   | 拆过包的客户端类型写不出来，或明显拖慢类型检查 | `createClient` 保持返回 Connect 客户端，另提供一个 `unwrap(调用结果)` 的辅助函数，由 data-service 的 `impl` 调用              | 不变的是：data-service 的契约和 feature 看不到返回体，失败都是 `DaemonRequestError`              |
+| D7   | TS 常量和码表文档的位置                        | `packages/infra/src/daemon-transport/status-codes.ts`、`docs/status-codes.md`                                                 | 都是生成的文件，提交仓库；Biome 对生成文件报格式问题时，让生成器输出符合格式的内容，不加忽略规则 |
+| D8   | 码表检查并入哪些命令                           | `make lint`（加 `codes-check` 目标）和 `pnpm lint`（在 `gen-index --check` 后面加一条）                                       |                                                                                                  |
+| D9   | server 的 `trace_id`                           | 拦截器读 `traceparent`，没有就生成 32 位十六进制随机数                                                                        | server 不引入 OpenTelemetry；随机数用 `crypto/rand`，读取失败时这次请求按内部错误处理            |
+| D10  | 错误帧的 `code`                                | 四处都用 `100002`                                                                                                             | 前端不读错误帧的内容                                                                             |
+| D11  | `batonctl` 自己的错误的输出                    | `{"msg", "connect_code"}`，不带 `code`                                                                                        | 只有来自 daemon 的失败才有业务状态码                                                             |
+| D12  | `daemon-status` 界面上的错误文字               | `<message>（code <code>，trace <traceId>）`                                                                                   | 先读 `design.md` 里关于反馈和文案的章节，有不同要求时以 `design.md` 为准                         |
+| D13  | 示例模块怎么用 `errs`                          | `example.ErrNotFound` 改用 `errs.New(299001, …)`；`exampleimpl` 里抛出时写 `example.ErrNotFound.With("id", id)`               | 示例模块是“照它写”的标准模块                                                                     |
+| D14  | 现有的错误信息里包含 token 时的处理            | 保持现在的做法：返回前把 token 换成 `[redacted]`，日志里同样处理                                                              | 现有测试（`auth_log_test.go`、拦截器的测试）继续覆盖                                             |
+| D15  | `make new-module` 的模板                       | 不改                                                                                                                          | 模板不生成哨兵错误                                                                               |
+
+**各步骤可能遇到的问题**
+
+| 步骤 | 可能的问题                                                        | 处理                                                                                                             |
+| ---- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 13.1 | `With` 返回副本后，`errors.Is(err, ErrX)` 不成立                  | `*Error` 实现 `Is`，按 `code` 比较；加测试覆盖“直接返回”“`%w` 包装”“`With` 后再包装”三种写法                     |
+| 13.1 | 扫描程序漏掉换了别名的 import（如 `e "…/shared/errs"`）           | 按 import 路径识别，不按包名；加一个带别名的样例测试                                                             |
+| 13.1 | `shared/errs` 被 daemon 的架构检查拦下                            | `shared` 是独立的 module，各层本来就可以引用（和 `shared/logging` 一样）；如果检查报错，说明规则写错了，停下来问 |
+| 13.2 | 输出零值后，现有测试里对 JSON 的精确比较失败                      | 按新的输出改测试的期望值，不要为了通过测试去掉输出零值                                                           |
+| 13.2 | `IssueStreamTicket` 要在响应头里设 `Cache-Control: no-store`      | `reply.Of` 返回的是 `*connect.Response`，handler 拿到后照常设置响应头                                            |
+| 13.2 | 改 proto 后 `shared/gen`、`packages/proto` 的生成代码变化大       | 只用 `pnpm gen:proto` 生成，不手改；Go 和 TS 的使用方在同一个提交里改完，保证每个提交都能编译                    |
+| 13.2 | `platform/stream` 的 mock 过期                                    | `make mock` 重新生成                                                                                             |
+| 13.2 | `batonctl` 的测试依赖旧的输出格式                                 | 按 3.3“devtools”改测试；`calls.jsonl` 的记录格式一起改                                                           |
+| 13.3 | `issueStreamTicket` 和 `daemon-stream` 的测试用二进制编码伪造响应 | 测试里的假响应改成带返回体的消息                                                                                 |
+| 13.3 | 主进程不能引用 `packages/infra`                                   | `attach-manager.ts` 里自己判断 `code` 和读取 `data.info.version`，不引入新的依赖                                 |
+| 全程 | `main` 在实施期间前进                                             | 合入前 rebase；本文档冲突时保留双方内容，在 PR 里说明                                                            |
+| 全程 | 仓库没有 CI                                                       | PR 描述里贴出每条验证命令的结果                                                                                  |
+
+**13.1 `shared/errs` 和码表**
+
+- 改动：
+  - 新增 `shared/errs`（3.3 的 API、通用段的八个哨兵错误、`prefixes.json`）和它的测试。
+  - `sqlite.ErrBusy`、`example.ErrNotFound` 改用 `errs.New`；`exampleimpl` 按 D13 抛出。
+  - 新增 `scripts/gen-codes.mjs`、`scripts/codes/main.go`，生成 `docs/status-codes.md` 和 `packages/infra/src/daemon-transport/status-codes.ts`；`Makefile` 加 `gen-codes`、`codes-check`，并入 `make lint` 和 `pnpm lint`。
+  - 这一步 `errmap` 先不动：它按 `errors.Is` 匹配，换成 `errs.New` 后仍然有效。
+- 验收：`make gen-codes` 生成的码表有十行；故意把两个错误写成同一个 `code`、同一个 `reason`、把会话段的码定义在示例模块里、手改生成的文件，`make codes-check` 各自失败（写成脚本的测试，不留在代码里）；`errs` 的测试覆盖 `Is`、`Find`、`With` 记下的位置和键值。
+
+**13.2 proto 和 Go 端**
+
+- 改动：
+  - proto：三个响应按 3.3 改；`StreamError` 改成 `code`、`msg`；`pnpm gen:proto`。
+  - 新增 `shared/envelope`（`Fill`、JSON 编码器、响应结构的测试）。
+  - daemon：新增 `app/common/reply`；`errmap` 改成 `Classify` 和 `Protocol`；`app/server` 的拦截器按 3.3 改，注册 JSON 编码器，CORS 暴露 `X-Trace-Id`；`app/system` 的两个 handler 改用 `reply.Of`。
+  - stream：`platform/stream` 的 `Frame.Error`、`ReportError` 按 3.3 改，`streamimpl`、`app/ws`、mock 跟着改。
+  - server：`server/internal/rpc` 加拦截器和辅助函数，`GetInfo` 返回返回体。
+  - devtools：`daemonapi` 和 `batonctl` 按 3.3“devtools”改。
+  - 测试：`daemon/cmd/daemon/main_test.go`、`batonctl` 的测试、`errmap` 和拦截器的测试按新行为改。
+- 验收：
+  - `shared/envelope` 的测试通过；故意给某个响应多加一个字段，测试失败。
+  - 拦截器的测试：handler 返回包装过的 `example.ErrNotFound` 时，HTTP 200，返回体 `code` 为 `299001`、`data` 为 `null`、`trace_id` 非空，访问日志是 `Warn`，带 `reason`、`source`、`at`；返回没有业务状态码的错误时 `code` 为 `100001`，日志是 `Error`；handler panic 时是 Connect 的 `internal` 错误，没有返回体，响应头带 `X-Trace-Id`；错误信息里的 token 被替换。
+  - JSON 请求 `GetInfo` 的响应里有 `"code":0`、`"msg":"ok"`、`"trace_id"`、`data.info.started_at`。
+  - 不带 token 的请求仍然是 401 加纯文本；不存在的方法仍然是 404。
+  - `pnpm breaking:proto` 在提交前报 server 包不兼容，提交后通过，两次输出写进 PR。
+
+**13.3 前端和主进程**
+
+- 改动：
+  - `packages/infra`：`DaemonRequestError`、拆过包的客户端、Connect 错误到通用段的对应关系；`issueStreamTicket` 跟着改；从 `index.ts` 导出 `DaemonRequestError` 和 `StatusCode`。
+  - `packages/data-service`：`daemon-info-data` 按 3.3 改（契约里的 `DaemonInfoDataError` 只剩 `invalid-response`）。
+  - `packages/features/daemon-status`：错误文字按 D12。
+  - 主进程：`attach-manager.ts` 按新的返回体读版本号，`code` 非 `0` 时按连接失败处理。
+  - 这些包的测试按新行为改；D5 的验证测试留在 `daemon-transport` 的测试里。
+- 验收：
+  - `daemon-transport` 的测试：`code` 为 `0` 时拿到 `data`；`code` 非 `0` 时抛出 `DaemonRequestError`，`code`、`message`、`traceId` 都对；HTTP 401、403、404、503 和 `fetch` 失败分别得到 `100003`、`100004`、`100005`、`100008`、`100008`；调用方中止请求时得到 `100007`。
+  - `pnpm dev` 能连上 daemon，状态面板显示版本号；`pnpm dev:attach` 能连上已有的 daemon。
+  - `pnpm test:boundaries` 通过：feature 没有引用 `@batonai/proto`。
+
+**13.4 文档和索引**
+
+- 改动：
+  - AGENTS.md：核对“接口返回体”“业务状态码”“daemon 错误”三条和代码一致；补一句“新增业务状态码后运行 `make gen-codes`”；`make gen-index` 更新模块索引。
+  - 本文档：3.3 改成实际的做法（签名、D5 的结论、偏离的地方）；1.1 的版本清单没有变化就不动；第 14 节加一条实施记录。
+  - `docs/status-codes.md` 是生成的，不手改。
+- 验收：`make check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries` 全部通过。
+
+**整体验收**
+
+- 起一个隔离实例走通：`batonctl up` → `call <id> GetInfo`（stdout 的 `result` 里是 `code: 0` 的返回体）→ `logs <id> --trace <trace_id>`（能找到这次请求的访问日志）→ `watch <id> <topic>` 能建立连接（票据从 `data.ticket` 取到）→ `down`。
+- `batonctl call <id> NoSuchMethod` 的 stderr 是 `{"code":100005,…}`，退出码 `1`。
+- Electron 开发模式、`dev:attach` 都能连接 daemon。
+- 全仓库搜不到旧的写法：Connect 错误详情里的 `reason`、`google.protobuf.Struct` 的错误详情解析、`DaemonInfoDataError` 的 `request-failed`。
+
+**不在本阶段**
+
+- 会话（`201`）和 agent（`202`）的业务状态码，以及 9.3.21 的任何内容。
+- 文件路由（3.1“不走 Connect 的 HTTP 路由”）：现在还没有这类路由，随会话迁移实现。
+- 资源上的运行失败 `{code, msg}`：随会话迁移实现。
+- server 的架构检查、鉴权和账号。
+
 ## 11. 第一版范围
 
 **包含**
@@ -3486,6 +4257,13 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 10. 面向 agent 的验证能力（已确认的部分见 9.7），以后再定：
     - 上云：连接信息和证据是否一律以接口返回为准，以及远程传输和鉴权。
     - app 边界的请求录制和回放。
+11. 会话迁移（从 chovy-multica 完整迁移本地会话，协议已定，见 9.3.21），还要讨论：
+    - 事件词汇表和 `platform/agent` 的差距，以及 9.3.21“待定”里的其他几条。
+    - biz 的后台工作（如生成标题）放在哪里：只有 platform 有常驻能力。
+    - 存储：按协议重写 9.3.19、9.3.20。
+    - 和 chovy-multica 行为不同的地方：提问、授权、side、进程预热、给 agent 用的 MCP 工具。
+    - `biz/conversation` 内部怎么划分。
+    - 前端：界面代码放在哪一层，现有检查规则怎么处理，样式 token 怎么对接。
 
 ## 14. 决策记录
 
@@ -3610,3 +4388,11 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-19 | `platform/agent` 契约（9.3.16）：对外不区分 provider，内部每个 provider 一个 adapter（策略模式），adapter 接口是 agentimpl 的内部接口；固定的值定义常量（权限档位 `default`、`auto`、`full_access`，事件类型、失败原因等），能从 provider 拿到的值用方法（`Models`、`Probe`）；`Fork` 单独一个方法，`Steer` 单独一个方法，回调只有 `OnEvent`；原生会话和轮次用不透明的 `NativeRef`、`TurnRef`，表里存 `native_ref`、`native_turn_ref`，取代上面“区分 `immediate` 和 `on_first_input`”和 `pending_fork_*` 字段的做法                                                                                                                                                                                                                      | provider 的差异收在 adapter 里，biz 只有一套流程；用户确认                                                                                                                                                     |
 | 2026-11-19 | 权限的默认值（9.3.16）：新会话默认 `default`，调用方可以传入其他档位，daemon 不存全局默认值；`default` 不传权限参数，沿用 provider 自己的配置，需要确定的权限由上层显式传入；授权请求不设超时；允许默认只管这一次                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 用户确认；外部预期总是显式传入需要的档位                                                                                                                                                                       |
 | 2026-11-19 | agent 的运行方式（9.3.16）：Claude 每个会话一个常驻进程，Codex 全局一个 app-server，数量和回收照 chovy-multica 的默认值；编解码放在各自的 adapter；可执行文件先读 `daemon.json` 的 `agents`，再查 PATH 和登录 shell；提问用两家的原生提问（Claude 加 `--permission-prompt-tool stdio`，Codex 打开 `default_mode_request_user_input`），和授权一样走 `request.created`、不设超时，第一期不做 MCP 服务，MCP elicitation 拒绝；脚本化 adapter 的场景文件格式                                                                                                                                                                                                                                                                                | 用户确认；原生提问不受工具调用超时限制，两家都实测通过；先前定的 MCP 工具方案撤回                                                                                                                              |
+| 2026-11-20 | 命令默认不做幂等：不带客户端请求 ID、不存回执，需求明确要求时才为那个命令单独设计（4.3，AGENTS.md）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |                                                                                                                                                                                                                |
+| 2026-11-20 | 命令分短操作和长任务：短操作同步返回结果，长任务创建资源后用 Connect 查询；WebSocket 只做主动推送，补读走 Connect（4.3）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |                                                                                                                                                                                                                |
+| 2026-11-20 | stream：`Event` 的 `payload` 改为带 `type` 的 JSON 文本，由前端业务层分流，`app/ws` 统一序列化；业务层按需订阅 topic，daemon 回 `Subscribed` 确认后再取状态（4.4、9.3.16）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |                                                                                                                                                                                                                |
+| 2026-11-20 | 会话从 chovy-multica 完整迁移，先迁移再改造，只接入上层业务；协议见 9.3.21：语义沿用 `/local/v2`，查询和命令走 Connect，推送两个 topic（`conversations`、`conversation/<id>`），文件内容走普通路由并用 file key；事件载荷等形状不固定的内容用 JSON 透传，只有外壳进 proto                                                                                                                                                                                                                                                                                                                                                                                                                                                                |                                                                                                                                                                                                                |
+| 2026-11-20 | 会话协议的细节（9.3.21）：提交消息合并为一个 `Submit`，入队策略沿用 chovy-multica；涉及 agent 模块的方法归 `AgentService`；选目录由主进程弹框、渲染进程把路径传给 daemon，不做签名                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |                                                                                                                                                                                                                |
+| 2026-11-20 | 返回体（3.1）：daemon 和 server 的所有 Connect 方法返回 `{code, msg, trace_id, data}`；`code` 是业务状态码，`0` 表示成功；进入业务处理的请求一律返回 HTTP 200，没进入业务处理的失败由 HTTP 状态码或 Connect 错误表达；`data` 是每个方法自己的 `XxxData`，没有内容或失败时为 `null`，`Get` 的 `data` 里以资源命名多包一层；状态值用字符串；`LabService` 不套                                                                                                                                                                                                                                                                                                                                                                              | 用户要求统一 daemon、server、WebSocket 的返回结构；返回体必须包含 `code`、`msg`、`data` 和 `trace_id`                                                                                                          |
+| 2026-11-20 | 业务状态码（3.2）：六位整数，归属一位、模块两位、序号三位，模块前缀在 `shared/errs` 登记；码和 `reason` 一一对应，定义在模块的契约里，取代 2026-11-19 的“`errmap` 是唯一的映射表”；不分类别；生成码表和 TS 常量；返回体不带错误详情，`reason`、模块、位置、现场数据写进日志，用 `trace_id` 排查；WebSocket 错误帧和资源上的运行失败都是 `{code, msg}`                                                                                                                                                                                                                                                                                                                                                                                    | 业务状态码由我们自己定义，按模块分段、可扩展；前端只判断是否非 `0`，错误信息主要用于排查；用户确认                                                                                                             |
+| 2026-11-20 | 细化返回体和业务状态码（3.3、阶段 13）：没进入业务处理的失败一律没有返回体，握手被拒同样处理；响应 JSON 用 proto 字段名并输出零值（`connect.WithCodec` 覆盖自带的 JSON 编码器）；handler 经 `app/common/reply` 生成返回体，原始 error 经 ctx 里的记录交给拦截器写日志；`shared/errs` 不保存登记表，唯一性和前缀由 `make codes-check` 检查；登记通用段八个码、`200001`、`299001`；码表生成到 `docs/status-codes.md` 和 infra 的 `status-codes.ts`；前端在 Connect 客户端外面拆包；`StreamError` 四处都用 `100002`；`batonctl` 自己的错误不带 `code`；server 的 `trace_id` 由拦截器生成                                                                                                                                                    | 方案将由其他模型执行，容易有歧义的地方都要写明做法或默认值；默认做法实现时可调整，3.1、3.2 的规则不变                                                                                                          |
