@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -12,103 +13,103 @@ import (
 	"testing"
 
 	"connectrpc.com/connect"
-	"google.golang.org/protobuf/types/known/emptypb"
-	"google.golang.org/protobuf/types/known/structpb"
 
+	"github.com/chovy-ai/batonai/daemon/internal/app/common/reply"
 	"github.com/chovy-ai/batonai/daemon/internal/biz/example"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/shared/envelope"
+	daemonv1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
 )
 
-func TestConnectTraceErrorsAndPanic(t *testing.T) {
+const (
+	fixtureProcedure = "/fixture.Daemon/Check"
+	fixtureToken     = "request-credential-for-test"
+	fixtureTrace     = "4bf92f3577b34da6a3ce929d0e0e4736"
+)
+
+func TestConnectBusinessResponse(t *testing.T) {
 	t.Parallel()
-	const secret = "request-credential-for-test"
-	const procedure = "/fixture.Daemon/Check"
-	const traceID = "4bf92f3577b34da6a3ce929d0e0e4736"
+	coded := fmt.Errorf("read demo record with %s: %w", fixtureToken, example.ErrNotFound.With("id", "fixture", "secret", fixtureToken))
 	for _, tc := range []struct {
-		name   string
-		want   connect.Code
-		handle func(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[emptypb.Empty], error)
+		name, level, reason string
+		err                 error
+		code                float64
 	}{
-		{"success", 0, func(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[emptypb.Empty], error) {
-			return connect.NewResponse(&emptypb.Empty{}), nil
-		}},
-		{"not found", connect.CodeNotFound, func(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[emptypb.Empty], error) {
-			return nil, fmt.Errorf("read demo record with %s: row missing: %w", secret, example.ErrNotFound)
-		}},
-		{"panic", connect.CodeInternal, func(context.Context, *connect.Request[emptypb.Empty]) (*connect.Response[emptypb.Empty], error) {
-			panic("unexpected")
-		}},
+		{name: "success", level: "INFO"},
+		{name: "coded failure", level: "WARN", reason: "example_not_found", err: coded, code: 299001},
+		{name: "unexpected failure", level: "ERROR", reason: "internal", err: errors.New("failed to read"), code: 100001},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			var logs bytes.Buffer
-			log := slog.New(trace.WithContext(slog.NewJSONHandler(&logs, nil)))
-			access := accessLog{
-				clock: clock.System{}, ids: idgen.UUIDv7{}, tracer: trace.New(), logger: log, token: secret,
-			}
-			handler := connect.NewUnaryHandler(procedure, tc.handle, connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap)))
-			server := httptest.NewServer(handler)
-			t.Cleanup(server.Close)
-			client := connect.NewClient[emptypb.Empty, emptypb.Empty](server.Client(), server.URL+procedure)
-			req := connect.NewRequest(&emptypb.Empty{})
-			req.Header().Set("Traceparent", "00-"+traceID+"-00f067aa0ba902b7-01")
-			res, err := client.CallUnary(t.Context(), req)
-			assertResponseTrace(t, res, err, tc.want, traceID)
-			if tc.want == connect.CodeNotFound {
-				assertErrorDetails(t, err, traceID, secret)
-			}
-			if tc.name == "panic" && !strings.Contains(err.Error(), "unexpected") {
-				t.Fatalf("panic value missing from error: %v", err)
-			}
-			if text := logs.String(); strings.Count(text, "\n") != 1 || !strings.Contains(text, traceID) ||
-				!strings.Contains(text, procedure) || strings.Contains(text, secret) || !strings.Contains(text, "request_id") {
-				t.Fatalf("unexpected access log: %q", text)
-			}
-			if tc.want == 0 {
-				assertFreshTrace(t, client, traceID)
-			}
+			w, log := runConnect(t, func(ctx context.Context, _ *connect.Request[daemonv1.GetInfoRequest]) (*connect.Response[daemonv1.GetInfoResponse], error) {
+				return reply.Of(ctx, &daemonv1.GetInfoResponse{Data: &daemonv1.GetInfoData{Info: &daemonv1.DaemonInfo{Version: "test"}}}, tc.err), nil
+			})
+			assertBusinessResponse(t, w, log, tc.code, tc.level, tc.reason)
 		})
 	}
 }
 
-func assertResponseTrace(t *testing.T, response *connect.Response[emptypb.Empty], err error, code connect.Code, id string) {
+func assertBusinessResponse(t *testing.T, w *httptest.ResponseRecorder, log map[string]any, code float64, level, reason string) {
 	t.Helper()
+	var body map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || w.Code != http.StatusOK || len(body) != 4 ||
+		body["code"] != code || body["trace_id"] != w.Header().Get(trace.Header) || log["level"] != level || log["code"] != code {
+		t.Fatalf("HTTP %d body %s log %v (decode %v)", w.Code, w.Body, log, err)
+	}
+	data, present := body["data"]
 	if code == 0 {
-		if err != nil || response.Header().Get(trace.Header) != id {
-			t.Fatalf("response with expected trace %s: %v", id, err)
+		if body["msg"] != "ok" || !present || data == nil {
+			t.Fatalf("missing successful result: %v", body)
 		}
-		return
+	} else if !present || data != nil || log["reason"] != reason || body["msg"] != log["error"] {
+		t.Fatalf("business failure with mismatched response or log: %v %v", body, log)
 	}
-	typed, ok := errors.AsType[*connect.Error](err)
-	if !ok || typed.Code() != code || typed.Meta().Get(trace.Header) != id {
-		t.Fatalf("response with expected code %s and trace %s: %v", code, id, err)
-	}
-}
-
-func assertErrorDetails(t *testing.T, err error, id, secret string) {
-	t.Helper()
-	typed, ok := errors.AsType[*connect.Error](err)
-	if !ok || len(typed.Details()) != 1 || !strings.Contains(typed.Message(), "row missing") ||
-		strings.Contains(typed.Message(), secret) {
-		t.Fatalf("error chain or details missing: %v", err)
-	}
-	value, detailErr := typed.Details()[0].Value()
-	detail, ok := value.(*structpb.Struct)
-	if detailErr != nil || !ok || detail.GetFields()["reason"].GetStringValue() != "example_not_found" ||
-		detail.GetFields()["trace_id"].GetStringValue() != id {
-		t.Fatalf("unexpected details: %v, %v", value, detailErr)
+	if code == 299001 {
+		if log["source"] != "daemon/internal/biz/example" || log["at"] == "" || log["id"] != "fixture" ||
+			log["secret"] != "[redacted]" || !strings.Contains(w.Body.String(), "[redacted]") {
+			t.Fatalf("missing coded error fields or redaction: %v", log)
+		}
 	}
 }
 
-func assertFreshTrace(t *testing.T, client *connect.Client[emptypb.Empty, emptypb.Empty], parent string) {
+func TestConnectProtocolFailure(t *testing.T) {
+	t.Parallel()
+	for _, panics := range []bool{false, true} {
+		w, log := runConnect(t, func(context.Context, *connect.Request[daemonv1.GetInfoRequest]) (*connect.Response[daemonv1.GetInfoResponse], error) {
+			if panics {
+				panic(fixtureToken)
+			}
+			return nil, fmt.Errorf("unhandled %s: %w", fixtureToken, example.ErrNotFound)
+		})
+		var body map[string]any
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || w.Code != http.StatusInternalServerError ||
+			body["code"] != "internal" || len(body) != 2 || !strings.Contains(w.Body.String(), "[redacted]") ||
+			log["level"] != "ERROR" || log["code"] != float64(100001) || (log["stack"] != nil) != panics {
+			t.Fatalf("HTTP %d body %s log %v (decode %v)", w.Code, w.Body, log, err)
+		}
+	}
+}
+
+func runConnect(t *testing.T, handle func(context.Context, *connect.Request[daemonv1.GetInfoRequest]) (*connect.Response[daemonv1.GetInfoResponse], error)) (*httptest.ResponseRecorder, map[string]any) {
 	t.Helper()
-	res, err := client.CallUnary(t.Context(), connect.NewRequest(&emptypb.Empty{}))
-	if err != nil {
-		t.Fatal(err)
+	var logs bytes.Buffer
+	access := accessLog{
+		clock: clock.System{}, ids: idgen.UUIDv7{}, tracer: trace.New(),
+		logger: slog.New(trace.WithContext(slog.NewJSONHandler(&logs, nil))), token: fixtureToken,
 	}
-	if values := http.Header(res.Header()).Values(trace.Header); len(values) != 1 || len(values[0]) != 32 || values[0] == parent {
-		t.Fatalf("unexpected generated trace: %v", values)
+	handler := connect.NewUnaryHandler(fixtureProcedure, handle, envelope.JSONCodec(), connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, fixtureProcedure, strings.NewReader("{}"))
+	req.Header.Set("Content-Type", "application/json; charset=utf-8")
+	req.Header.Set("Traceparent", "00-"+fixtureTrace+"-00f067aa0ba902b7-01")
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, req)
+	var log map[string]any
+	if err := json.Unmarshal(logs.Bytes(), &log); err != nil || log["trace_id"] != fixtureTrace || log["method"] != fixtureProcedure ||
+		log["request_id"] == "" || w.Header().Get(trace.Header) != fixtureTrace ||
+		strings.Contains(logs.String(), fixtureToken) || strings.Contains(w.Body.String(), fixtureToken) {
+		t.Fatalf("unexpected trace, log or response: %s %s (%v)", logs.String(), w.Body, err)
 	}
+	return w, log
 }

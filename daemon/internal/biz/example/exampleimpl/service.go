@@ -63,7 +63,7 @@ func (s *Service) Create(ctx context.Context, value string) (example.Record, err
 func (s *Service) Get(ctx context.Context, id string) (example.Record, error) {
 	row, err := queries.New(s.store.DB(ctx)).Get(ctx, id)
 	if errors.Is(err, sql.ErrNoRows) {
-		return example.Record{}, example.ErrNotFound
+		return example.Record{}, fmt.Errorf("read example record: %w: %w", example.ErrNotFound.With("id", id), err)
 	}
 	if err != nil {
 		return example.Record{}, fmt.Errorf("read example record: %w", err)

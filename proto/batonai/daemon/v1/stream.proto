@@ -35,7 +35,10 @@ message Event {
 }
 message Heartbeat {}
 message ResyncRequired {}
-message StreamError { string message = 1; }
+message StreamError {
+  int32 code = 1;
+  string msg = 2;
+}
 
 message NativeRequest {
   string request_id = 1;

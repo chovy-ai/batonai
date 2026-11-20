@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file batonai/daemon/v1/daemon.proto.
  */
 export const file_batonai_daemon_v1_daemon: GenFile = /*@__PURE__*/
-  fileDesc("Ch5iYXRvbmFpL2RhZW1vbi92MS9kYWVtb24ucHJvdG8SEWJhdG9uYWkuZGFlbW9uLnYxIhAKDkdldEluZm9SZXF1ZXN0Il8KD0dldEluZm9SZXNwb25zZRIPCgd2ZXJzaW9uGAEgASgJEgsKA3BpZBgCIAEoAxIuCgpzdGFydGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIaChhJc3N1ZVN0cmVhbVRpY2tldFJlcXVlc3QiKwoZSXNzdWVTdHJlYW1UaWNrZXRSZXNwb25zZRIOCgZ0aWNrZXQYASABKAky0QEKDURhZW1vblNlcnZpY2USUAoHR2V0SW5mbxIhLmJhdG9uYWkuZGFlbW9uLnYxLkdldEluZm9SZXF1ZXN0GiIuYmF0b25haS5kYWVtb24udjEuR2V0SW5mb1Jlc3BvbnNlEm4KEUlzc3VlU3RyZWFtVGlja2V0EisuYmF0b25haS5kYWVtb24udjEuSXNzdWVTdHJlYW1UaWNrZXRSZXF1ZXN0GiwuYmF0b25haS5kYWVtb24udjEuSXNzdWVTdHJlYW1UaWNrZXRSZXNwb25zZUJDWkFnaXRodWIuY29tL2Nob3Z5LWFpL2JhdG9uYWkvc2hhcmVkL2dlbi9iYXRvbmFpL2RhZW1vbi92MTtkYWVtb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5iYXRvbmFpL2RhZW1vbi92MS9kYWVtb24ucHJvdG8SEWJhdG9uYWkuZGFlbW9uLnYxIhAKDkdldEluZm9SZXF1ZXN0ImwKD0dldEluZm9SZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIsCgRkYXRhGAQgASgLMh4uYmF0b25haS5kYWVtb24udjEuR2V0SW5mb0RhdGEiOgoLR2V0SW5mb0RhdGESKwoEaW5mbxgBIAEoCzIdLmJhdG9uYWkuZGFlbW9uLnYxLkRhZW1vbkluZm8iWgoKRGFlbW9uSW5mbxIPCgd2ZXJzaW9uGAEgASgJEgsKA3BpZBgCIAEoAxIuCgpzdGFydGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCIaChhJc3N1ZVN0cmVhbVRpY2tldFJlcXVlc3QigAEKGUlzc3VlU3RyZWFtVGlja2V0UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSNgoEZGF0YRgEIAEoCzIoLmJhdG9uYWkuZGFlbW9uLnYxLklzc3VlU3RyZWFtVGlja2V0RGF0YSInChVJc3N1ZVN0cmVhbVRpY2tldERhdGESDgoGdGlja2V0GAEgASgJMtEBCg1EYWVtb25TZXJ2aWNlElAKB0dldEluZm8SIS5iYXRvbmFpLmRhZW1vbi52MS5HZXRJbmZvUmVxdWVzdBoiLmJhdG9uYWkuZGFlbW9uLnYxLkdldEluZm9SZXNwb25zZRJuChFJc3N1ZVN0cmVhbVRpY2tldBIrLmJhdG9uYWkuZGFlbW9uLnYxLklzc3VlU3RyZWFtVGlja2V0UmVxdWVzdBosLmJhdG9uYWkuZGFlbW9uLnYxLklzc3VlU3RyZWFtVGlja2V0UmVzcG9uc2VCQ1pBZ2l0aHViLmNvbS9jaG92eS1haS9iYXRvbmFpL3NoYXJlZC9nZW4vYmF0b25haS9kYWVtb24vdjE7ZGFlbW9udjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message batonai.daemon.v1.GetInfoRequest
@@ -32,6 +32,55 @@ export const GetInfoRequestSchema: GenMessage<GetInfoRequest> = /*@__PURE__*/
  */
 export type GetInfoResponse = Message<"batonai.daemon.v1.GetInfoResponse"> & {
   /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.GetInfoData data = 4;
+   */
+  data?: GetInfoData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetInfoResponse.
+ * Use `create(GetInfoResponseSchema)` to create a new message.
+ */
+export const GetInfoResponseSchema: GenMessage<GetInfoResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_daemon, 1);
+
+/**
+ * @generated from message batonai.daemon.v1.GetInfoData
+ */
+export type GetInfoData = Message<"batonai.daemon.v1.GetInfoData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.DaemonInfo info = 1;
+   */
+  info?: DaemonInfo | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetInfoData.
+ * Use `create(GetInfoDataSchema)` to create a new message.
+ */
+export const GetInfoDataSchema: GenMessage<GetInfoData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_daemon, 2);
+
+/**
+ * @generated from message batonai.daemon.v1.DaemonInfo
+ */
+export type DaemonInfo = Message<"batonai.daemon.v1.DaemonInfo"> & {
+  /**
    * @generated from field: string version = 1;
    */
   version: string;
@@ -48,11 +97,11 @@ export type GetInfoResponse = Message<"batonai.daemon.v1.GetInfoResponse"> & {
 };
 
 /**
- * Describes the message batonai.daemon.v1.GetInfoResponse.
- * Use `create(GetInfoResponseSchema)` to create a new message.
+ * Describes the message batonai.daemon.v1.DaemonInfo.
+ * Use `create(DaemonInfoSchema)` to create a new message.
  */
-export const GetInfoResponseSchema: GenMessage<GetInfoResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_daemon, 1);
+export const DaemonInfoSchema: GenMessage<DaemonInfo> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_daemon, 3);
 
 /**
  * @generated from message batonai.daemon.v1.IssueStreamTicketRequest
@@ -65,16 +114,31 @@ export type IssueStreamTicketRequest = Message<"batonai.daemon.v1.IssueStreamTic
  * Use `create(IssueStreamTicketRequestSchema)` to create a new message.
  */
 export const IssueStreamTicketRequestSchema: GenMessage<IssueStreamTicketRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_daemon, 2);
+  messageDesc(file_batonai_daemon_v1_daemon, 4);
 
 /**
  * @generated from message batonai.daemon.v1.IssueStreamTicketResponse
  */
 export type IssueStreamTicketResponse = Message<"batonai.daemon.v1.IssueStreamTicketResponse"> & {
   /**
-   * @generated from field: string ticket = 1;
+   * @generated from field: int32 code = 1;
    */
-  ticket: string;
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.IssueStreamTicketData data = 4;
+   */
+  data?: IssueStreamTicketData | undefined;
 };
 
 /**
@@ -82,7 +146,24 @@ export type IssueStreamTicketResponse = Message<"batonai.daemon.v1.IssueStreamTi
  * Use `create(IssueStreamTicketResponseSchema)` to create a new message.
  */
 export const IssueStreamTicketResponseSchema: GenMessage<IssueStreamTicketResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_daemon, 3);
+  messageDesc(file_batonai_daemon_v1_daemon, 5);
+
+/**
+ * @generated from message batonai.daemon.v1.IssueStreamTicketData
+ */
+export type IssueStreamTicketData = Message<"batonai.daemon.v1.IssueStreamTicketData"> & {
+  /**
+   * @generated from field: string ticket = 1;
+   */
+  ticket: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.IssueStreamTicketData.
+ * Use `create(IssueStreamTicketDataSchema)` to create a new message.
+ */
+export const IssueStreamTicketDataSchema: GenMessage<IssueStreamTicketData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_daemon, 6);
 
 /**
  * DaemonService exposes process information and opens renderer stream sessions.

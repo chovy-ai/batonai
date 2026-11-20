@@ -2,10 +2,12 @@ import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedr
 import { Emitter } from '@batonai/bedrock/event';
 import { IDaemonInfoDataService } from '@batonai/data-service';
 import {
+  DaemonRequestError,
   type DaemonStreamStatus,
   IDaemonStreamService,
   ILifecycleService,
   LifecyclePhase,
+  StatusCode,
 } from '@batonai/infra';
 import { configureLifecycle } from '@batonai/infra/register';
 import { expect, it, vi } from 'vitest';
@@ -61,6 +63,20 @@ it('boots the status feature headlessly and refreshes and disposes its subscript
     status = 'disconnected';
     changes.fire(status);
     expect(feature.model.status).toBe('disconnected');
+
+    getInfo.mockRejectedValueOnce(
+      new DaemonRequestError(StatusCode.exampleNotFound, 'Missing metadata', 'trace-test'),
+    );
+    status = 'connected';
+    changes.fire(status);
+    await vi.waitFor(() =>
+      expect(feature.model.error).toEqual({
+        message: 'Missing metadata',
+        diagnostic: 'Missing metadata（code 299001，trace trace-test）',
+      }),
+    );
+    changes.fire(status);
+    await vi.waitFor(() => expect(feature.model.error).toBeUndefined());
     await boot;
   } finally {
     container.dispose();

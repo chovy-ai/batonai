@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -214,14 +215,23 @@ func testTransport(t *testing.T, certPEM, fingerprint string) *http.Transport {
 
 func testRPC(t *testing.T, client *http.Client, port int, version string, pid int) {
 	t.Helper()
-	address := "https://127.0.0.1:" + strconv.Itoa(port) + "/batonai.daemon.v1.DaemonService/GetInfo"
-	for _, token := range []string{"", "Bearer lifecycle-test-token"} {
-		request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, address, bytes.NewBufferString("{}"))
+	address := "https://127.0.0.1:" + strconv.Itoa(port) + "/batonai.daemon.v1.DaemonService/"
+	const bearer = "Bearer lifecycle-test-token"
+	for _, tc := range []struct {
+		method, token, input string
+		status               int
+	}{
+		{"GetInfo", "", "{}", http.StatusUnauthorized},
+		{"NoSuchMethod", bearer, "{}", http.StatusNotFound},
+		{"GetInfo", bearer, "{", http.StatusBadRequest},
+		{"GetInfo", bearer, "{}", http.StatusOK},
+	} {
+		request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, address+tc.method, strings.NewReader(tc.input))
 		if err != nil {
 			t.Fatal(err)
 		}
 		request.Header.Set("Content-Type", "application/json")
-		request.Header.Set("Authorization", token)
+		request.Header.Set("Authorization", tc.token)
 		response, err := client.Do(request)
 		if err != nil {
 			t.Fatal(err)
@@ -230,21 +240,31 @@ func testRPC(t *testing.T, client *http.Client, port int, version string, pid in
 		if err := errors.Join(readErr, response.Body.Close()); err != nil {
 			t.Fatal(err)
 		}
-		want := http.StatusUnauthorized
-		if token != "" {
-			want = http.StatusOK
+		if response.StatusCode != tc.status || response.ProtoMajor != 2 {
+			t.Fatalf("RPC used %s, status %d: %s", response.Proto, response.StatusCode, body)
 		}
-		if response.StatusCode != want {
-			t.Fatalf("RPC status %d: %s", response.StatusCode, body)
-		}
-		if response.ProtoMajor != 2 {
-			t.Fatalf("Connect used %s", response.Proto)
-		}
-		if want == http.StatusOK {
-			var info map[string]any
-			if err := json.Unmarshal(body, &info); err != nil || info["version"] != version || info["pid"] != strconv.Itoa(pid) {
-				t.Fatalf("RPC body: %s, error %v", body, err)
+		traceID := response.Header.Get("X-Trace-Id")
+		if tc.status != http.StatusOK {
+			if traceID != "" || (tc.status == http.StatusUnauthorized && !strings.HasPrefix(response.Header.Get("Content-Type"), "text/plain")) {
+				t.Fatalf("unexpected authentication or protocol response headers: %v", response.Header)
 			}
+			continue
+		}
+		var envelope struct {
+			Code    *int32
+			Msg     string
+			TraceID string `json:"trace_id"`
+			Data    struct {
+				Info struct {
+					Version, PID string
+					StartedAt    time.Time `json:"started_at"`
+				}
+			}
+		}
+		if err := json.Unmarshal(body, &envelope); err != nil || envelope.Code == nil || *envelope.Code != 0 ||
+			envelope.Msg != "ok" || len(traceID) != 32 || envelope.TraceID != traceID || envelope.Data.Info.Version != version ||
+			envelope.Data.Info.PID != strconv.Itoa(pid) || envelope.Data.Info.StartedAt.IsZero() {
+			t.Fatalf("RPC body: %s, error %v", body, err)
 		}
 	}
 }
@@ -265,17 +285,20 @@ func testStream(t *testing.T, client *http.Client, tlsConfig *tls.Config, port i
 	if err != nil {
 		t.Fatal(err)
 	}
-	var ticket struct{ Ticket string }
+	var ticket struct {
+		Code int32
+		Data struct{ Ticket string }
+	}
 	err = json.NewDecoder(response.Body).Decode(&ticket)
 	if err := response.Body.Close(); err != nil {
 		t.Error(err)
 	}
-	if err != nil || response.StatusCode != http.StatusOK || ticket.Ticket == "" {
+	if err != nil || response.StatusCode != http.StatusOK || response.Header.Get("Cache-Control") != "no-store" || ticket.Code != 0 || ticket.Data.Ticket == "" {
 		t.Fatalf("ticket request: HTTP %d, %v", response.StatusCode, err)
 	}
 	jsonDialer := websocket.Dialer{TLSClientConfig: tlsConfig, Subprotocols: []string{"batonai.v1.json"}, HandshakeTimeout: time.Second}
 	endpoint := "wss://" + suffix + "/stream"
-	withTicket := endpoint + "?ticket=" + ticket.Ticket
+	withTicket := endpoint + "?ticket=" + ticket.Data.Ticket
 	testRejectedUpgrades(t, &jsonDialer, withTicket)
 	renderer := testRendererStream(t, &jsonDialer, withTicket)
 	testMainStream(t, tlsConfig, endpoint)

@@ -9,11 +9,13 @@ import (
 	"net/url"
 
 	"modernc.org/sqlite"
+
+	"github.com/chovy-ai/batonai/shared/errs"
 )
 
 // ErrBusy reports a write that could not acquire the database lock within busy_timeout.
 // Callers may retry; the daemon maps it to Connect Unavailable.
-var ErrBusy = errors.New("database busy")
+var ErrBusy = errs.New(200001, "database_busy", "database busy")
 
 // Open verifies the database and returns a write pool with one connection or a read-only pool.
 func Open(ctx context.Context, path string, readOnly bool) (*sql.DB, error) {

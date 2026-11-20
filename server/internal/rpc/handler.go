@@ -22,9 +22,11 @@ var _ serverv1connect.ServerServiceHandler = (*Handler)(nil)
 func New(service info.Service) *Handler { return &Handler{info: service} }
 
 // GetInfo returns immutable process metadata.
-func (h *Handler) GetInfo(_ context.Context, _ *connect.Request[serverv1.GetInfoRequest]) (*connect.Response[serverv1.GetInfoResponse], error) {
+func (h *Handler) GetInfo(ctx context.Context, _ *connect.Request[serverv1.GetInfoRequest]) (*connect.Response[serverv1.GetInfoResponse], error) {
 	in := h.info.GetInfo()
-	return connect.NewResponse(&serverv1.GetInfoResponse{Version: in.Version, Pid: in.PID, StartedAt: timestamppb.New(in.StartedAt)}), nil
+	return reply(ctx, &serverv1.GetInfoResponse{Data: &serverv1.GetInfoData{
+		Info: &serverv1.ServerInfo{Version: in.Version, Pid: in.PID, StartedAt: timestamppb.New(in.StartedAt)},
+	}}, nil), nil
 }
 
 // ProviderSet binds the RPC adapter.

@@ -15,6 +15,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/shared/envelope"
 )
 
 // Route returns a Connect service's mount path and handler once options are applied.
@@ -29,10 +30,10 @@ type Routes struct {
 // New assembles the HTTP transport without binding a listener.
 func New(cfg config.Values, routes Routes, clock clock.Clock, ids idgen.Generator, tracer trace.Tracer, logger *slog.Logger) http.Handler {
 	access := accessLog{clock: clock, ids: ids, tracer: tracer, logger: logger.With("module", "rpc"), token: cfg.Token()}
-	options := connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap))
+	options := []connect.HandlerOption{connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap)), envelope.JSONCodec()}
 	mux := http.NewServeMux()
 	for _, route := range routes.Connect {
-		path, handler := route(options)
+		path, handler := route(options...)
 		mux.Handle(path, handler)
 	}
 	connectHandler := auth.New(cfg.Token()).Wrap(withCORS(cfg.AllowedOrigins(), mux))
@@ -53,6 +54,7 @@ func withCORS(origins []string, next http.Handler) http.Handler {
 		allowed[origin] = true
 	}
 	headers := append(cors.AllowedHeaders(), "Authorization", "Traceparent")
+	exposed := strings.Join(append(cors.ExposedHeaders(), trace.Header), ", ")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
 		w.Header().Add("Vary", "Origin")
@@ -63,7 +65,7 @@ func withCORS(origins []string, next http.Handler) http.Handler {
 		if origin != "" {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Timing-Allow-Origin", origin)
-			w.Header().Set("Access-Control-Expose-Headers", strings.Join(cors.ExposedHeaders(), ", "))
+			w.Header().Set("Access-Control-Expose-Headers", exposed)
 		}
 		if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
 			if !allowPreflight(w, origin, r.Header, headers) {

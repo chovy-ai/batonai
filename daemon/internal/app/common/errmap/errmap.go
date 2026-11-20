@@ -1,66 +1,42 @@
-// Package errmap is the daemon's only error-to-Connect mapping boundary (architecture §9.3.14).
-//
-// Modules define sentinel errors in their contracts; this package is the single table that turns
-// them into a Connect code and a stable reason. Categories follow §9.3.14: invalid argument →
-// InvalidArgument, not found → NotFound, disallowed state → FailedPrecondition, already exists →
-// AlreadyExists, temporarily unavailable downstream → Unavailable, timeout → DeadlineExceeded,
-// cancellation → Canceled, anything else → Internal. Add new module sentinels to rules.
+// Package errmap maps errors to daemon business codes and protocol failures.
 package errmap
 
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"connectrpc.com/connect"
-	"google.golang.org/protobuf/types/known/structpb"
 
-	"github.com/chovy-ai/batonai/daemon/internal/biz/example"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/store/sqlite"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-type rule struct {
-	err    error
-	code   connect.Code
-	reason string
-}
-
-// rules is the single mapping table. Order matters: the first match wins.
-func rules() []rule {
-	return []rule{
-		{example.ErrNotFound, connect.CodeNotFound, "example_not_found"},
-		{sqlite.ErrBusy, connect.CodeUnavailable, "database_busy"},
-		{context.DeadlineExceeded, connect.CodeDeadlineExceeded, "request_deadline_exceeded"},
-		{context.Canceled, connect.CodeCanceled, "request_canceled"},
+// Classify finds the outermost coded error, or maps a standard context error or internal failure.
+func Classify(err error) *errs.Error {
+	if coded, ok := errs.Find(err); ok {
+		return coded
+	}
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		return errs.ErrTimeout
+	case errors.Is(err, context.Canceled):
+		return errs.ErrCanceled
+	default:
+		return errs.ErrInternal
 	}
 }
 
-// Convert maps the original error chain and redacted message to a Connect error whose details
-// carry the reason and trace ID. The returned error reports a details-encoding failure only.
-func Convert(ctx context.Context, err error, message string) (*connect.Error, error) {
-	code, reason := classify(err)
-	id := trace.ID(ctx)
-	result := connect.NewError(code, errors.New(message))
-	result.Meta().Set(trace.Header, id)
-	detail, detailErr := connect.NewErrorDetail(&structpb.Struct{
-		Fields: map[string]*structpb.Value{
-			"reason":   structpb.NewStringValue(reason),
-			"trace_id": structpb.NewStringValue(id),
-		},
-	})
-	if detailErr != nil {
-		return result, fmt.Errorf("encode Connect error details: %w", detailErr)
-	}
-	result.AddDetail(detail)
-	return result, nil
+// Protocol maps an interceptor failure to Connect Internal with the request's trace and a safe message.
+func Protocol(ctx context.Context, err error, message string) *connect.Error {
+	result := connect.NewError(connect.CodeInternal, &protocolError{err: err, message: message})
+	result.Meta().Set(trace.Header, trace.ID(ctx))
+	return result
 }
 
-func classify(err error) (connect.Code, string) {
-	for _, r := range rules() {
-		if errors.Is(err, r.err) {
-			return r.code, r.reason
-		}
-	}
-	return connect.CodeInternal, "internal"
+type protocolError struct {
+	err     error
+	message string
 }
+
+func (e *protocolError) Error() string { return e.message }
+func (e *protocolError) Unwrap() error { return e.err }

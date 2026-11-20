@@ -6,7 +6,7 @@ import type { IDaemonStatusModel } from '../daemon-status.interface';
 export class DaemonStatusModel implements IDaemonStatusModel {
   status: DaemonStreamStatus = 'connecting';
   info: DaemonInfo | undefined = undefined;
-  error: string | undefined = undefined;
+  error: IDaemonStatusModel['error'] = undefined;
 
   constructor() {
     makeAutoObservable(this);

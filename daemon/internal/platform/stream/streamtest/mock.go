@@ -186,15 +186,15 @@ func (mr *MockClientMockRecorder) Done() *gomock.Call {
 }
 
 // ReportError mocks base method.
-func (m *MockClient) ReportError(message string) {
+func (m *MockClient) ReportError(code int32, msg string) {
 	m.ctrl.T.Helper()
-	m.ctrl.Call(m, "ReportError", message)
+	m.ctrl.Call(m, "ReportError", code, msg)
 }
 
 // ReportError indicates an expected call of ReportError.
-func (mr *MockClientMockRecorder) ReportError(message any) *gomock.Call {
+func (mr *MockClientMockRecorder) ReportError(code, msg any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReportError", reflect.TypeOf((*MockClient)(nil).ReportError), message)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReportError", reflect.TypeOf((*MockClient)(nil).ReportError), code, msg)
 }
 
 // Resume mocks base method.

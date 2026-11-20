@@ -223,10 +223,10 @@ func (c *client) Ack(seq uint64) {
 	}
 }
 
-func (c *client) ReportError(message string) {
+func (c *client) ReportError(code int32, msg string) {
 	c.hub.mu.Lock()
 	defer c.hub.mu.Unlock()
-	c.enqueue(stream.Delivery{{Error: message}})
+	c.enqueue(stream.Delivery{{Error: &stream.Error{Code: code, Msg: msg}}})
 }
 
 func (c *client) Deliveries() <-chan stream.Delivery { return c.queue }

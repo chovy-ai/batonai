@@ -5,7 +5,7 @@ import type { DaemonStreamStatus } from '@batonai/infra';
 export interface IDaemonStatusModel {
   readonly status: DaemonStreamStatus;
   readonly info: DaemonInfo | undefined;
-  readonly error: string | undefined;
+  readonly error: { readonly message: string; readonly diagnostic?: string } | undefined;
 }
 
 /** Tracks daemon connectivity and refreshes metadata after connection and replay gaps. */

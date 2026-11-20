@@ -86,11 +86,14 @@ func (c *Client) streamCredentials(ctx context.Context, main bool) (string, http
 	if err != nil {
 		return "", nil, fmt.Errorf("issue tool stream ticket: %w", err)
 	}
-	var ticket struct{ Ticket string }
-	if err := json.Unmarshal(data, &ticket); err != nil || ticket.Ticket == "" {
+	var ticket struct{ Data struct{ Ticket string } }
+	if err := json.Unmarshal(data, &ticket); err != nil {
+		return "", nil, fmt.Errorf("decode tool stream ticket: %w", err)
+	}
+	if ticket.Data.Ticket == "" {
 		return "", nil, errors.New("invalid tool stream ticket")
 	}
-	return c.connection.WSURL + "?ticket=" + url.QueryEscape(ticket.Ticket), http.Header{"Origin": {c.connection.ToolOrigin}}, nil
+	return c.connection.WSURL + "?ticket=" + url.QueryEscape(ticket.Data.Ticket), http.Header{"Origin": {c.connection.ToolOrigin}}, nil
 }
 
 func receiveFrames(conn *websocket.Conn, after *uint64, receive func(*daemon.ServerFrame) error) error {

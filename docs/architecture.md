@@ -171,7 +171,7 @@ proto/*.proto ──buf generate──┬─ protoc-gen-go          → shared/g
   "msg": "ok",
   "trace_id": "0af7651916cd43dd8448eb211c80319c",
   "data": {
-    "conversation": {"id": "c1", "title": "修复登录", "updated_at": "2026-11-20T08:00:00Z"}
+    "conversation": { "id": "c1", "title": "修复登录", "updated_at": "2026-11-20T08:00:00Z" }
   }
 }
 ```
@@ -312,7 +312,7 @@ message ReorderQueueResponse {
 
 ### 3.3 返回体和业务状态码的实现约定（2026-11-20）
 
-本节把 3.1、3.2 落到代码上，实施步骤见第 10 节阶段 13。标“默认”的是实现时的默认做法，函数签名是草案，实现时可以调整；职责、依赖方向和 3.1、3.2 里已确认的规则不能改。
+本节记录 3.1、3.2 的实现。实施步骤和验收见第 10 节阶段 13。
 
 **proto**
 
@@ -351,7 +351,7 @@ message ReorderQueueResponse {
 **JSON 编码**
 
 - `shared/envelope` 提供 Connect 用的 JSON 编码器：输出用 `protojson.MarshalOptions{EmitUnpopulated: true, UseProtoNames: true}`，读入用 `protojson.UnmarshalOptions{DiscardUnknown: true}`（和 connect-go 默认的读入一致）。
-- 接入方式（connect-go v1.21.1 已核实）：用 `connect.WithCodec` 注册名字为 `json` 和 `json; charset=utf-8` 的两个编码器，覆盖 connect-go 自带的。daemon 和 server 的所有 Connect handler 都带这个选项。
+- `envelope.JSONCodec() connect.HandlerOption` 用 `connect.WithCodec` 注册 `json` 和 `json; charset=utf-8` 两个编码器。daemon 和 server 的所有 Connect handler 都带这个选项。
 - 效果：
   - 响应的字段名是 proto 里的写法（`trace_id`、`started_at`），不是驼峰。
   - 零值也输出；没有赋值的消息字段输出 `null`；`optional` 的标量没有赋值时不输出。
@@ -365,46 +365,50 @@ message ReorderQueueResponse {
   - `Fill(message proto.Message, code int32, msg, traceID string)`：按字段编号填前三个字段；`code` 非 `0` 时清空第四个字段。
   - JSON 编码器（见上）。
   - 检查响应消息结构的测试（见上）。
-- daemon 的 `app/common/reply`：handler 用的唯一辅助函数（草案）。
+- daemon 的 `app/common/reply`：handler 用的唯一辅助函数。
 
   ```go
   // Of 生成响应。err 为 nil 时 code 为 0、msg 为 "ok"；否则填业务状态码和错误链，data 置空。
-  // 第二个返回值恒为 nil。
   func Of[T any, PT interface {
-  	*T
-  	proto.Message
-  }](ctx context.Context, message PT, err error) (*connect.Response[T], error)
+      *T
+      proto.Message
+  }](ctx context.Context, message PT, err error) *connect.Response[T]
   ```
 
   ```go
   func (h *Handler) IssueStreamTicket(ctx context.Context, _ *connect.Request[daemonv1.IssueStreamTicketRequest]) (*connect.Response[daemonv1.IssueStreamTicketResponse], error) {
-  	credential, err := h.tickets.Issue()
-  	if err != nil {
-  		return reply.Of(ctx, &daemonv1.IssueStreamTicketResponse{}, fmt.Errorf("issue stream ticket: %w", err))
-  	}
-  	return reply.Of(ctx, &daemonv1.IssueStreamTicketResponse{Data: &daemonv1.IssueStreamTicketData{Ticket: credential}}, nil)
+      credential, err := h.tickets.Issue()
+      message := &daemonv1.IssueStreamTicketResponse{}
+      if err != nil {
+          err = fmt.Errorf("issue stream ticket: %w", err)
+      } else {
+          message.Data = &daemonv1.IssueStreamTicketData{Ticket: credential}
+      }
+      response := reply.Of(ctx, message, err)
+      response.Header().Set("Cache-Control", "no-store")
+      return response, nil
   }
   ```
 
 - handler 一律经 `reply.Of` 返回，不直接返回 error。
 - `app/common/errmap` 改成两个函数：
   - `Classify(err error) *errs.Error`：从错误链里取最外层的 `*errs.Error`；没有时，`context.DeadlineExceeded` 对应“超时”，`context.Canceled` 对应“已取消”，其余对应“内部错误”。
-  - `Protocol(ctx, err, message) *connect.Error`：仓库里唯一的 `connect.NewError`，只给下面两种没有返回体的情况用。
+  - `Protocol(ctx, err, message) *connect.Error`：daemon 内统一构造 Connect 协议错误的入口，用于拦截器里的无返回体失败。
 - `app/server` 的拦截器（现有的 `accessLog`）：
-  - 调用 handler 之前，在 ctx 里放一个“结果记录”，带上去掉 token 的函数；`reply.Of` 用它处理 `msg`，并把原始的 error 记在里面。
+  - 调用 handler 之前，用 `reply.Track` 在 ctx 里放结果记录和 token 脱敏函数。`reply.Of` 用它处理 `msg`，并在其中记录原始错误和分类。
   - handler 返回后写访问日志：`method`、`request_id`、`elapsed_ms`、`code`；失败时加上 `reason`、`source`（定义错误的包）、`at`（抛出处，可能为空）、`error`（完整的错误链）和 `With` 附带的键值。有业务状态码的失败记 `Warn`，内部错误记 `Error`，成功记 `Info`。
   - handler panic，或者漏出了 error：经 `errmap.Protocol` 转成 Connect 的 `internal` 错误（HTTP 500），日志记 `Error`（panic 带调用栈）。这是没有返回体的情况。
   - 进入拦截器的请求，响应头都带 `X-Trace-Id`（现在就是这样）。CORS 的 `Access-Control-Expose-Headers` 加上 `X-Trace-Id`，渲染进程才读得到。
 - 拦截器之前就拒绝的请求不变：`infra/auth` 和 `app/server` 的 CORS 检查仍然用 `http.Error` 返回纯文本和状态码。
 - GO-ERR 检查不变（`connect.NewError` 只出现在 `app/common/errmap`）。
 
-**`shared/errs`**（草案）
+**`shared/errs`**
 
 ```go
 package errs
 
 // New 定义一个带业务状态码的哨兵错误，只在包级变量里调用，三个参数都写字面量。
-// 它用 runtime.Caller 记下定义处所在的包，作为 source。
+// 它用调用者的运行时函数元数据获取定义包，作为 source。
 func New(code int32, reason, msg string) *Error
 
 func (e *Error) Code() int32
@@ -462,38 +466,39 @@ func Find(err error) (*Error, bool)
 - 命令：`make gen-codes`（`node scripts/gen-codes.mjs`），做法照 `gen-index`。它用一个只依赖标准库的 Go 小程序（`scripts/codes/main.go`，用 `go/parser`）扫描 `shared/`、`daemon/`、`server/` 里所有 `errs.New(...)` 调用，参数不是字面量时报错。
 - 输出两个文件，都提交仓库：
   - `docs/status-codes.md`：码表（`code`、`reason`、定义的包、说明），按 `code` 排序。
-  - `packages/infra/src/daemon-transport/status-codes.ts`：TS 常量 `StatusCode`（如 `StatusCode.internal === 100001`），从 `@batonai/infra` 导出。码表是生成的数据，不算业务接口，所以放在 infra；feature 的 service 本来就可以引用 infra。
+  - `packages/infra/src/daemon-transport/status-codes.interface.ts`：TS 常量 `StatusCode`（如 `StatusCode.internal === 100001`）。多词属性使用 camelCase，如 `StatusCode.invalidArgument`，对应的日志 reason 是 `invalid_argument`。常量从 `@batonai/infra` 导出。码表是生成的数据，不算业务接口，所以放在 infra；feature 的 service 本来就可以引用 infra。
 - 检查：`make codes-check`（`node scripts/gen-codes.mjs --check`）并入 `make lint` 和 `pnpm lint`。以下情况失败：`code` 重复；`reason` 重复；`code` 不是六位或前缀没有登记；定义所在的目录不在这个前缀登记的目录之下；两个输出文件和重新生成的结果不一致。
 
 **前端**
 
 - `DaemonRequestError` 定义在 `packages/infra/src/daemon-transport/daemon-transport.interface.ts`，从 `@batonai/infra` 导出：`code`（数字）、`message`（即 `msg`）、`traceId`（可能为空字符串）。
-- `IDaemonTransportService.createClient` 返回拆过包的客户端（默认）：每个方法成功时返回 `data`，失败时抛出 `DaemonRequestError`。实现是在 Connect 客户端外面包一层，不用 Connect 的拦截器：connect-es 2.3.0 会把拦截器里抛出的错误再包成 `ConnectError`。类型上把每个方法的返回值从响应消息换成它的 `data` 字段的类型；没有内容的方法返回 `undefined`。
+- `IDaemonTransportService.createClient` 返回 `DaemonClient<Service>`：每个方法成功时返回 `data`，失败时抛出 `DaemonRequestError`。实现是在 Connect 客户端外面包一层，不用 Connect 的拦截器：connect-es 2.3.0 会把拦截器里抛出的错误再包成 `ConnectError`。类型上把每个方法的返回值从响应消息换成它的 `data` 字段的类型；没有内容的方法返回 `undefined`。
 - 没有返回体的失败（Connect 客户端抛出的 `ConnectError`）在同一处转成 `DaemonRequestError`，`traceId` 取响应头 `X-Trace-Id`，没有就是空字符串。对应关系：
 
-  | Connect 的错误码                 | 来源                   | `code`   |
-  | -------------------------------- | ---------------------- | -------- |
-  | `unauthenticated`                | HTTP 401               | `100003` |
-  | `permission_denied`              | HTTP 403               | `100004` |
-  | `unimplemented`                  | HTTP 404               | `100005` |
-  | `invalid_argument`               | 请求体解不开           | `100002` |
-  | `deadline_exceeded`              | 客户端设置的超时到了   | `100006` |
-  | `canceled`                       | 调用方中止了请求       | `100007` |
-  | `unavailable`                    | HTTP 503 等            | `100008` |
-  | 其余（含 `internal`、`unknown`） | panic、漏出的 error 等 | `100001` |
+  | Connect 的错误码                 | 来源                              | `code`   |
+  | -------------------------------- | --------------------------------- | -------- |
+  | `unauthenticated`                | HTTP 401                          | `100003` |
+  | `permission_denied`              | HTTP 403                          | `100004` |
+  | `unimplemented`                  | HTTP 404                          | `100005` |
+  | `invalid_argument`               | 请求体解不开                      | `100002` |
+  | `deadline_exceeded`              | 客户端设置的超时到了              | `100006` |
+  | `canceled`                       | 调用方中止了请求                  | `100007` |
+  | `unavailable`                    | HTTP 503 等                       | `100008` |
+  | `unavailable`（fetch 边界标记）  | 未取消的 `fetch` 抛出 `TypeError` | `100008` |
+  | 其余（含 `internal`、`unknown`） | panic、漏出的 error 等            | `100001` |
 
-  网络不通（`fetch` 失败）时 connect-es 给出的错误码要先验证（阶段 13 的 D5），目标是归到 `100008`。
+  D5 的验证结果是 connect-es 2.3.0 把 `fetch` 的 `TypeError` 包成 `Unknown`（2），原始异常在 `cause` 中。`daemon-transport` 在实际 `fetch` 边界将未取消的这类异常标为 `Unavailable`，保留 Connect 的取消和超时语义。
 - `issueStreamTicket` 改用拆过包的客户端，直接读 `ticket`。
 - data-service：
-  - `DaemonInfoDataError` 只保留 `invalid-response`，`request-failed` 和 `mapDaemonInfoError` 删掉；请求失败时 `DaemonRequestError` 原样往上抛。
+  - `DaemonInfoDataError` 只表示 `invalid-response`。请求失败时 `DaemonRequestError` 原样往上抛。
   - mapper 的输入从 `GetInfoResponse` 改成 `GetInfoData`，缺少 `info` 时抛 `invalid-response`。
-- `daemon-status`：界面上的错误文字在 `DaemonRequestError` 时带上 `code` 和 `traceId`（默认格式：`<message>（code <code>，trace <traceId>）`，`traceId` 为空时不写后半段），其他错误照旧。
+- `daemon-status` 遵循 `design.md` 的错误文案规范。状态卡片提示显示失败原因，遇到 `DaemonRequestError` 时提供共享的「复制诊断信息」按钮。复制内容为 `<message>（code <code>，trace <traceId>）`，`traceId` 为空时省略 trace。
 
 **stream**
 
 - `stream.proto`：`message StreamError { int32 code = 1; string msg = 2; }`，原来的 `message` 字段删掉。
 - `platform/stream` 的契约：`Frame.Error` 从字符串改成带 `Code int32`、`Msg string` 的结构体指针（没有错误时为 nil）；`Client.ReportError` 的参数改成 `(code int32, msg string)`。契约里不引用 proto，也不引用 `errs`，只是两个字段。
-- `app/ws` 现有的四处 `ReportError`（帧解不开、主进程连接发订阅、原生能力结果不合法、帧没有类型）都用 `100002`，`msg` 保持现在的文字（默认）。
+- `app/ws` 四类 `ReportError`（帧解不开、主进程连接发订阅或取消订阅、原生能力结果不合法、帧没有类型）都用 `100002`。
 - 渲染进程的 `daemon-stream` 和主进程的 `daemon-channel` 现在都不读错误帧的内容，重新生成 proto 代码即可。
 
 **devtools**
@@ -504,15 +509,16 @@ func Find(err error) (*Error, bool)
   - 成功：stdout 输出 `{"result": <整个返回体>, "trace_id": "…"}`，退出码 `0`。
   - daemon 返回失败（`code` 非 `0`，或没有返回体）：stderr 输出 `{"code": <数字>, "msg": "…", "trace_id": "…"}`，退出码 `1`。
   - 证据文件 `calls.jsonl` 两种情况都记下返回体或错误。
-- `batonctl` 自己的错误和 `LabService` 的错误不是业务状态码：stderr 输出 `{"msg": "…", "connect_code": "<Connect 错误码的名字>"}`，不带 `code`（默认）；退出码规则不变（`2` 用法错误，`3` 连不上 batonlab 或实例不存在，其余 `1`）。
+- `batonctl` 自己的错误和 `LabService` 的错误不是业务状态码：stderr 输出 `{"msg": "…", "connect_code": "<Connect 错误码的名字>"}`，不带 `code`（默认）；退出码规则为 `2` 用法错误，`3` 连不上 batonlab 或实例不存在，其余 `1`。daemon 启动失败的 fatal reason 仍保存在实例状态中，也附在启动错误的 `msg` 中。
 - 票据在 `data.ticket`。
 
 **server**
 
 - 架构检查仍然不覆盖 server（阶段 12 的 D28），只做最小的改动：
   - `server/internal/rpc` 加一个 Connect 拦截器和一个同样用途的辅助函数，用 `shared/envelope` 和 `shared/errs`。
-  - `trace_id`（默认）：拦截器从请求头 `traceparent` 取 trace id，没有就生成 32 位十六进制随机数；放进 ctx，返回体、响应头 `X-Trace-Id` 和访问日志都用它。server 不引入 OpenTelemetry。
+  - `trace_id`：拦截器从有效的 `traceparent` 取 trace id。缺失或无效时，用 `crypto/rand` 生成 32 位十六进制随机数。返回体、响应头 `X-Trace-Id` 和访问日志使用同一个值。随机数读取失败时记录内部错误。
   - `msg`：有业务状态码时是这个错误自己的说明（`Error()`），内部错误固定为 `internal error`；完整的错误链只写访问日志。
+  - server 的 handler 漏出错误或 panic 时，拦截器记录原始错误并返回固定的 `internal error`。Connect 按默认方式把这个 Go error 编码为 HTTP 500，已经取得的 trace ID 通过 Connect 的调用上下文写入响应头。
 
 ## 4. Electron 与 daemon：生命周期和通信
 
@@ -4331,10 +4337,10 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | D4   | `errs.New` 怎么得到 `source`                   | `runtime.Caller` 取定义处的文件路径，截成仓库内的包路径；取不到时为空字符串                                                   | 日志里 `source` 为空不算错误                                                                     |
 | D5   | 网络不通时 connect-es 给出的错误码             | 先验证：写一个 `fetch` 抛 `TypeError` 的测试，看得到的 `ConnectError` 的 `code`，把它归到 `100008`，结论写进 3.3 的对应关系表 |                                                                                                  |
 | D6   | 拆过包的客户端类型写不出来，或明显拖慢类型检查 | `createClient` 保持返回 Connect 客户端，另提供一个 `unwrap(调用结果)` 的辅助函数，由 data-service 的 `impl` 调用              | 不变的是：data-service 的契约和 feature 看不到返回体，失败都是 `DaemonRequestError`              |
-| D7   | TS 常量和码表文档的位置                        | `packages/infra/src/daemon-transport/status-codes.ts`、`docs/status-codes.md`                                                 | 都是生成的文件，提交仓库；Biome 对生成文件报格式问题时，让生成器输出符合格式的内容，不加忽略规则 |
+| D7   | TS 常量和码表文档的位置                        | `packages/infra/src/daemon-transport/status-codes.interface.ts`、`docs/status-codes.md`                                       | 都是生成的文件，提交仓库；Biome 对生成文件报格式问题时，让生成器输出符合格式的内容，不加忽略规则 |
 | D8   | 码表检查并入哪些命令                           | `make lint`（加 `codes-check` 目标）和 `pnpm lint`（在 `gen-index --check` 后面加一条）                                       |                                                                                                  |
 | D9   | server 的 `trace_id`                           | 拦截器读 `traceparent`，没有就生成 32 位十六进制随机数                                                                        | server 不引入 OpenTelemetry；随机数用 `crypto/rand`，读取失败时这次请求按内部错误处理            |
-| D10  | 错误帧的 `code`                                | 四处都用 `100002`                                                                                                             | 前端不读错误帧的内容                                                                             |
+| D10  | 错误帧的 `code`                                | 四类都用 `100002`                                                                                                             | 前端不读错误帧的内容                                                                             |
 | D11  | `batonctl` 自己的错误的输出                    | `{"msg", "connect_code"}`，不带 `code`                                                                                        | 只有来自 daemon 的失败才有业务状态码                                                             |
 | D12  | `daemon-status` 界面上的错误文字               | `<message>（code <code>，trace <traceId>）`                                                                                   | 先读 `design.md` 里关于反馈和文案的章节，有不同要求时以 `design.md` 为准                         |
 | D13  | 示例模块怎么用 `errs`                          | `example.ErrNotFound` 改用 `errs.New(299001, …)`；`exampleimpl` 里抛出时写 `example.ErrNotFound.With("id", id)`               | 示例模块是“照它写”的标准模块                                                                     |
@@ -4363,7 +4369,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 改动：
   - 新增 `shared/errs`（3.3 的 API、通用段的八个哨兵错误、`prefixes.json`）和它的测试。
   - `sqlite.ErrBusy`、`example.ErrNotFound` 改用 `errs.New`；`exampleimpl` 按 D13 抛出。
-  - 新增 `scripts/gen-codes.mjs`、`scripts/codes/main.go`，生成 `docs/status-codes.md` 和 `packages/infra/src/daemon-transport/status-codes.ts`；`Makefile` 加 `gen-codes`、`codes-check`，并入 `make lint` 和 `pnpm lint`。
+  - 新增 `scripts/gen-codes.mjs`、`scripts/codes/main.go`，生成 `docs/status-codes.md` 和 `packages/infra/src/daemon-transport/status-codes.interface.ts`；`Makefile` 加 `gen-codes`、`codes-check`，并入 `make lint` 和 `pnpm lint`。
   - 这一步 `errmap` 先不动：它按 `errors.Is` 匹配，换成 `errs.New` 后仍然有效。
 - 验收：`make gen-codes` 生成的码表有十行；故意把两个错误写成同一个 `code`、同一个 `reason`、把会话段的码定义在示例模块里、手改生成的文件，`make codes-check` 各自失败（写成脚本的测试，不留在代码里）；`errs` 的测试覆盖 `Is`、`Find`、`With` 记下的位置和键值。
 
@@ -4388,7 +4394,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 - 改动：
   - `packages/infra`：`DaemonRequestError`、拆过包的客户端、Connect 错误到通用段的对应关系；`issueStreamTicket` 跟着改；从 `index.ts` 导出 `DaemonRequestError` 和 `StatusCode`。
-  - `packages/data-service`：`daemon-info-data` 按 3.3 改（契约里的 `DaemonInfoDataError` 只剩 `invalid-response`）。
+  - `packages/data-service`：`daemon-info-data` 按 3.3 改（契约里的 `DaemonInfoDataError` 只表示 `invalid-response`）。
   - `packages/features/daemon-status`：错误文字按 D12。
   - 主进程：`attach-manager.ts` 按新的返回体读版本号，`code` 非 `0` 时按连接失败处理。
   - 这些包的测试按新行为改；D5 的验证测试留在 `daemon-transport` 的测试里。
@@ -4410,7 +4416,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 起一个隔离实例走通：`batonctl up` → `call <id> GetInfo`（stdout 的 `result` 里是 `code: 0` 的返回体）→ `logs <id> --trace <trace_id>`（能找到这次请求的访问日志）→ `watch <id> <topic>` 能建立连接（票据从 `data.ticket` 取到）→ `down`。
 - `batonctl call <id> NoSuchMethod` 的 stderr 是 `{"code":100005,…}`，退出码 `1`。
 - Electron 开发模式、`dev:attach` 都能连接 daemon。
-- 全仓库搜不到旧的写法：Connect 错误详情里的 `reason`、`google.protobuf.Struct` 的错误详情解析、`DaemonInfoDataError` 的 `request-failed`。
+- 全仓库检查旧实现的残留。Connect 错误详情的 reason 和结构化详情解析已移除，data-service 的请求失败沿用 `DaemonRequestError`。
 
 **不在本阶段**
 
@@ -4606,5 +4612,6 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-20 | 会话协议的细节（9.3.21）：提交消息合并为一个 `Submit`，入队策略沿用 chovy-multica；涉及 agent 模块的方法归 `AgentService`；选目录由主进程弹框、渲染进程把路径传给 daemon，不做签名                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |                                                                                                                                                                                                                |
 | 2026-11-20 | 返回体（3.1）：daemon 和 server 的所有 Connect 方法返回 `{code, msg, trace_id, data}`；`code` 是业务状态码，`0` 表示成功；进入业务处理的请求一律返回 HTTP 200，没进入业务处理的失败由 HTTP 状态码或 Connect 错误表达；`data` 是每个方法自己的 `XxxData`，没有内容或失败时为 `null`，`Get` 的 `data` 里以资源命名多包一层；状态值用字符串；`LabService` 不套                                                                                                                                                                                                                                                                                                                                                                              | 用户要求统一 daemon、server、WebSocket 的返回结构；返回体必须包含 `code`、`msg`、`data` 和 `trace_id`                                                                                                          |
 | 2026-11-20 | 业务状态码（3.2）：六位整数，归属一位、模块两位、序号三位，模块前缀在 `shared/errs` 登记；码和 `reason` 一一对应，定义在模块的契约里，取代 2026-11-19 的“`errmap` 是唯一的映射表”；不分类别；生成码表和 TS 常量；返回体不带错误详情，`reason`、模块、位置、现场数据写进日志，用 `trace_id` 排查；WebSocket 错误帧和资源上的运行失败都是 `{code, msg}`                                                                                                                                                                                                                                                                                                                                                                                    | 业务状态码由我们自己定义，按模块分段、可扩展；前端只判断是否非 `0`，错误信息主要用于排查；用户确认                                                                                                             |
-| 2026-11-20 | 细化返回体和业务状态码（3.3、阶段 13）：没进入业务处理的失败一律没有返回体，握手被拒同样处理；响应 JSON 用 proto 字段名并输出零值（`connect.WithCodec` 覆盖自带的 JSON 编码器）；handler 经 `app/common/reply` 生成返回体，原始 error 经 ctx 里的记录交给拦截器写日志；`shared/errs` 不保存登记表，唯一性和前缀由 `make codes-check` 检查；登记通用段八个码、`200001`、`299001`；码表生成到 `docs/status-codes.md` 和 infra 的 `status-codes.ts`；前端在 Connect 客户端外面拆包；`StreamError` 四处都用 `100002`；`batonctl` 自己的错误不带 `code`；server 的 `trace_id` 由拦截器生成                                                                                                                                                    | 方案将由其他模型执行，容易有歧义的地方都要写明做法或默认值；默认做法实现时可调整，3.1、3.2 的规则不变                                                                                                          |
+| 2026-11-20 | 细化返回体和业务状态码（3.3、阶段 13）：没进入业务处理的失败一律没有返回体，握手被拒同样处理；响应 JSON 用 proto 字段名并输出零值（`connect.WithCodec` 覆盖自带的 JSON 编码器）；handler 经 `app/common/reply` 生成返回体，原始 error 经 ctx 里的记录交给拦截器写日志；`shared/errs` 不保存登记表，唯一性和前缀由 `make codes-check` 检查；登记通用段八个码、`200001`、`299001`；码表生成到 `docs/status-codes.md` 和 infra 的 `status-codes.interface.ts`；前端在 Connect 客户端外面拆包；`StreamError` 四类都用 `100002`；`batonctl` 自己的错误不带 `code`；server 的 `trace_id` 由拦截器生成                                                                                                                                          | 方案将由其他模型执行，容易有歧义的地方都要写明做法或默认值；默认做法实现时可调整，3.1、3.2 的规则不变                                                                                                          |
 | 2026-11-20 | 全局词汇表（9.8）：通用规则（`type`、`kind`、`status`、`reason`、`id` 和 `ref`、事件名是“对象.过去式”、取值和 JSON 的键一律小写下划线，现有的驼峰键一起改）；统一的词见 9.8 的词表，如 `interaction`、`message.created`、`assistant_text`、`item_id`、`parent_item_id`、`provider`、`native_ref`、`cwd`、`msg`、`seq`；轮次被停下是 `interrupted`，其余是 `cancelled`；Claude 的编辑工具记成 `file_change`；条目的结构由 `platform/agent` 定义、biz 原样转发；后台任务和子 agent 放第二批，`item.updated` 放第一批；词以常量为准，说明写在模块自己的文档里，通用规则写进 AGENTS.md                                                                                                                                                       | 从 platform 整体梳理，全局只用一套词；两边用词不同时逐个拿出来定；用户确认                                                                                                                                     |
+| 2026-11-20 | 完成阶段 13。Go handler 用只返回响应的 `reply.Of`，server 在 Connect 调用上下文中设置 trace 响应头。码表常量放在 `status-codes.interface.ts` 并使用 camelCase。前端在 fetch 边界映射网络异常，在状态卡片提供「复制诊断信息」。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 返回值签名便于设置票据响应头。文件命名和属性大小写遵循现有架构检查与 Biome 规则。D5 实测 fetch 异常为 `Unknown` + `TypeError`。复制诊断按 `design.md` 保持错误正文易读。                                       |
