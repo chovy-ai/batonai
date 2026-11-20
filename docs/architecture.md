@@ -3714,7 +3714,7 @@ agent：
 - 通用规则写进 AGENTS.md。
 - 本节记录结论和改动范围。模块文档写好之后，词以常量和模块文档为准，本节不再逐词维护。
 
-**现有代码要改的地方**（概要，实施前细化成第 10 节的一个阶段）
+**现有代码要改的地方**（概要，实施步骤见第 10 节阶段 14）
 
 | 位置                                  | 改动                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -4425,6 +4425,172 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 资源上的运行失败 `{code, msg}`：随会话迁移实现。
 - server 的架构检查、鉴权和账号。
 
+### 阶段 14：全局词汇表
+
+按 9.8 把现有代码改成统一的词和写法，并让 `platform/agent` 按 9.8 的字段定义条目。只改名字、键和条目的结构，不写业务。
+
+**前提和原则**
+
+- 词和规则以 9.8 为准。本阶段里标“默认”的做法和函数签名可以调整，调整后把 9.8 和本阶段改成实际的做法。
+- 一个分支、一个 PR：分支 `codex/global-vocabulary-impl`，从最新的 `main` 切出；按下面的步骤分提交，每个提交都能通过检查。
+- 除了 14.2 新增的条目内容，行为不变：只是名字、键和取值的写法变了。
+- 改名要改干净：旧的词不留别名、不做兼容读取。项目还没有发布，本机的旧文件按“各步骤可能遇到的问题”处理。
+
+**依赖关系**
+
+```
+14.1 agent 改名 ─→ 14.2 条目结构
+14.3 daemon 的其他改名 ─→ 14.4 devtools ─→ 14.5 前端和主进程
+以上都完成 ─→ 14.6 模块文档和索引
+```
+
+14.1、14.2 和 14.3 互不依赖，按编号顺序做。
+
+**执行须知（给执行本阶段的模型）**
+
+- **先读**：`AGENTS.md`；本文档 9.8（全文）、3.1–3.3、4.4、7.10、9.3.13、9.3.16 里 `platform/agent` 和握手、配置的部分、9.7 和本阶段。阶段 12、13 的“执行须知”里关于生成代码、lint 约束、测试写法的几条同样适用。
+- **每个提交结束前必须跑通**：`make check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`；改了 proto 再跑 `pnpm gen:proto`、`pnpm breaking:proto`；改了接口的 mock 再跑 `make mock`；改了业务状态码再跑 `make gen-codes`；改了 `packages/ui` 再跑 `pnpm test:browser`；改了主进程再跑 `pnpm --filter @batonai/desktop build`。结果写进 PR 描述，不能执行的如实写明。
+- **用 batonctl 验证**：`make build-daemon build-devtools` 后按 9.7 起一个隔离实例，走一遍“整体验收”里的命令。
+- **改名先全仓库搜索**：每改一个词，用搜索确认 Go、TS、proto、脚本、测试、文档里的旧写法都改了。文档里描述这些名字的地方（9.3.16 的契约草案和场景文件、9.7 的命令输出、握手和 `daemon.json` 的例子）在 14.6 一起改。
+- **不新增依赖**。需要新依赖时停下来问。
+- **遇到以下情况停下来问用户**，不要自行决定：
+  - 需要改变 9.8 里已确认的词或规则，或者发现两个已确认的词互相冲突。
+  - 发现 9.8 没有覆盖、又会出现在协议、数据库、日志或跨进程文件里的新词。
+  - 需要调整 lint 规则、阈值或添加抑制，或者放宽架构检查。
+  - 决策点里写“停下来问”的情况。
+- **偏离方案时**：在 PR 里说明原因，同一个 PR 里把 9.8、本阶段和第 14 节改成实际的做法。
+
+**执行前已核实的事实**（2026-11-20，阶段 13 合入之后的 `main`）
+
+| 项目                       | 结论                                                                                                                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform/agent` 的使用方  | 只有 `agentimpl`（含三个 adapter）、`agenttest` 的 mock、`daemon/cmd/daemon` 的 `dev_enabled.go`、`dev_disabled.go` 和它们的测试。没有 biz、app 使用它，改契约不会波及别的模块                                            |
+| 条目现在的定义             | `agent.Item` 是没有 `json` 标签的结构体，`Command`、`FileChange`、`ToolCall` 是子结构；增量是 `Delta{Key, Text}`，没有 `field`                                                                                            |
+| Claude adapter 丢弃的内容  | 带 `parent_tool_use_id` 的帧、除 `init` 以外的 `system` 帧、`tool_progress` 帧、工具结果里的图片和 `tool_use_result`                                                                                                      |
+| Codex adapter 丢弃的内容   | `webSearch`、`imageGeneration`、`contextCompaction` 等不在 `codexToItem` 里的条目类型；命令的 `durationMs`；文件改动的 `move_path`                                                                                        |
+| 发送和追加输入             | Claude 和 Codex 的 adapter 在 `Send`、`Steer` 时发出一个 `user_input` 条目                                                                                                                                                |
+| 驼峰的 JSON 键             | 握手 ready 行（`certSha256`、`certPem`）、`daemon.json`（`logLevel`、`maxSizeMB` 等）、`connection.json`（`baseUrl`、`wsUrl` 等，带 `schema` 版本号）、子进程身份文件（`startSeconds`、`startMicros`）、`batonctl` 的输出 |
+| 没写 `json` 标签的结构体   | 看护进程的协议（`processimpl/protocol.go` 的 `command`、`response`）、lab 的实例记录（`lab/service.go` 的 `record`）                                                                                                      |
+| 日志的键                   | `session`、`thread`、`adapter` 在 agent 里；`run_id` 在 `platform/process`；`instance` 在 devtools；`request_id` 同时用于 Connect 请求、原生能力请求和 Claude 的控制请求                                                  |
+| `connection.json` 的引用   | `devtools/internal/lab`、`devtools/internal/daemonapi`、`batonctl`、`lab.proto` 的 `connection_json`、`scripts/dev-daemon.mjs`、`turbo.json`、主进程的 `daemon-process`（环境变量 `BATONAI_DAEMON_CONNECTION`）           |
+| fatal 的 `reason`          | Go 常量在 `shared/handshake`（12 个），主进程的提示表 `FATAL_HINTS` 在 `handshake.ts`，文档的表在 9.3.16；lab 另有一个只在它自己记录里出现的 `lab_interrupted`                                                            |
+| `100007`                   | `shared/errs` 里是 `ErrCanceled`、`reason` 为 `canceled`；前端的常量是 `StatusCode.canceled`                                                                                                                              |
+| `daemon` 和 `lab` 的 proto | `pnpm breaking:proto` 只检查 `batonai/server/v1`，本阶段改的 `daemon/v1`、`lab/v1` 可以直接改字段名（编号不变）                                                                                                           |
+| provider 帧的参考实现      | chovy-multica 的 `server/internal/localconversation/provider/claude`、`provider/codex`（`normalize.go`、`tool_result.go`）里有 `tool_progress`、`tool_use_result`、图片、`webSearch`、`move_path` 的解析写法              |
+
+**决策点和默认值**
+
+| 编号 | 决策点                           | 默认值                                                                                                                                                                                                                                            | 说明                                                                                                   |
+| ---- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| D1   | 条目的 Go 结构                   | 一个平铺的 `agent.Item`：共同字段加各类型的字段，全部带 `json` 标签，各类型的字段用 `omitempty`；用一个校验函数检查“这个类型必填的字段都有、不属于它的字段都没有”，测试里对每个 adapter 产出的条目调用                                            | 序列化出来的 JSON 必须是平的，键是 9.8 的词。不用匿名嵌入子结构：重名的键会被 `encoding/json` 悄悄丢掉 |
+| D2   | 图片的内容                       | `Item` 上有不进 JSON 的字节字段（`json:"-"`）和 `mime_type`；`attachment_id` 由 biz 以后填，本阶段为空                                                                                                                                            | biz 还不存在，本阶段只保证 adapter 能产出图片条目                                                      |
+| D3   | 工具失败时的文字                 | 条目状态为 `failed`，provider 给的失败文字放进 `output`；`error`（`{code, msg}`）这个字段先定义，本阶段不填                                                                                                                                       | agent 的业务状态码（`202` 段）还没登记，不在本阶段                                                     |
+| D4   | `cancelled`、第二批的类型        | 只加常量（条目状态 `cancelled`，类型 `compaction`、`background_task`、`error`，字段 `parent_item_id`），adapter 不产出                                                                                                                            | 轮次结束时补发未完成条目、后台任务、子 agent 都随会话迁移做                                            |
+| D5   | 回应交互的参数                   | `Respond` 的回应里用一个状态字段代替布尔值 `Allow`：授权是 `approved`、`declined`，提问是 `answered`、`cancelled`；`interaction.resolved` 带同一个状态，provider 撤回时是 `cancelled`                                                             | 类型和常量的名字自行决定，取值必须是这几个词                                                           |
+| D6   | Go 里的名字                      | `Kind` → `Provider`（常量 `ProviderClaude` 等），接口 `Provider` → `Manager`，`Permission` → `PermissionMode`，`Effort` → `ReasoningEffort`，`RequestKind` → `InteractionKind`，`Request` → `Interaction`，`Key` → `ID`，`WorkDir` → `Cwd`        | 9.8 定的是词，Go 的大小写按语言习惯                                                                    |
+| D7   | Claude 的 MCP 工具名             | 保持现在的做法：拆成 `server` 和 `tool`                                                                                                                                                                                                           | 9.8 里标为默认做法                                                                                     |
+| D8   | provider 帧的形状拿不准          | 以参考实现的解析写法为准，用构造出来的帧写单元测试，并在 PR 里列出“没有用真实 CLI 验证”的项目                                                                                                                                                     | 不要为了验证去改 provider 的配置或登录状态                                                             |
+| D9   | 日志里 provider 给的标识         | 我们生成的用 `<对象>_id`，provider 给的用 `<对象>_ref`：`session` → `session_id`，`thread` → `thread_ref`，交互的标识 → `interaction_id`，Claude 的控制请求 → `control_request_id`，原生能力请求 → `native_request_id`，`run_id` → `execution_id` | `request_id` 只留给 Connect 请求                                                                       |
+| D10  | 日志的 `module`                  | 每个模块的 logger 都带 `module`：agent 是 `agent`，并用 `provider` 代替现在的 `adapter`；stream、httpserver、ticket、auth 补上                                                                                                                    | 照现有模块在构造函数里 `With("module", …)` 的写法                                                      |
+| D11  | `connection.json`                | 类型、文件、环境变量、proto 字段一起改名：`Endpoint`、`endpoint.json`、`BATONAI_DAEMON_ENDPOINT`、`endpoint_json`，`batonctl status` 输出的键是 `endpoint`；键改成下划线，`schema` 加到 `2`，读到其他版本直接报错                                 | 一个意思只留一个词                                                                                     |
+| D12  | TS 对象的字段名                  | 不改。主进程和渲染进程之间传的是 JS 对象，字段名按语言习惯用驼峰（`baseUrl`）；改的是 JSON 文本里的键和类型、方法、IPC 通道的名字（`DaemonEndpoint`、`getDaemonEndpoint`、`daemon:get-endpoint`）                                                 | 9.8 的范围：进程内部的标识遵守语言习惯                                                                 |
+| D13  | 前端内部的字符串                 | 不改：job 的名字、`DaemonInfoDataError` 的 `invalid-response`、组件内部的界面状态                                                                                                                                                                 | 同上                                                                                                   |
+| D14  | `ui` 的运行状态组件              | 属性 `state` 改成 `status`，类型 `RunState` 改名（如 `RunStatusValue`），取值 `stopped` → `interrupted`、`waiting` → `pending`；界面上的中文文案不变                                                                                              | 先读 `design.md` 里这个组件的章节，按仓库的 `verify-ui` 做法验证                                       |
+| D15  | fatal 的 `reason` 只留一个来源   | 以 `shared/handshake` 的常量为准，加一个检查脚本并入 `pnpm lint`：`FATAL_HINTS` 的键和 9.3.16 的表必须和常量完全一致；`lab_interrupted` 定义成 devtools 自己的常量，不进这张表                                                                    | 不改成生成代码，检查不一致即可                                                                         |
+| D16  | 握手行                           | ready 行的键改成 `cert_sha256`、`cert_pem`；fatal 行的 `errmsg` 改成 `msg`；Go 的字段名、主进程和 devtools 的解析一起改                                                                                                                           | `ready`、`fatal` 这两个事件名不改                                                                      |
+| D17  | `daemon.json`                    | 键改成 `log_level`、`log.max_size_mb`、`log.max_files`、`agents.max_running_turns`、`agents.max_idle_processes`、`agents.idle_timeout_minutes`、`dev.agent_provider`；不兼容旧键，是否报错沿用现在对未知字段的处理                                |                                                                                                        |
+| D18  | lab 实例                         | proto 和证据清单里 `state` → `status`、`fatal_message` → `fatal_msg`；取值 `stopped` → `exited`；`batonctl` 输出的键是 `status`、`daemon_path`、`exit_code`、`fatal_reason`、`fatal_msg`、`lease_expires_at`                                      | `starting`、`running`、`expired`、`failed` 不变                                                        |
+| D19  | 原生能力结果和看护进程的失败文字 | `NativeResult.error`、`native.Result.Error`、看护进程 `response.Error` 都改成 `msg` 的写法                                                                                                                                                        | `success` 不变                                                                                         |
+| D20  | `execution`                      | `platform/process` 的注释、报错文字、参数名和日志统一说 `execution`；`Handle.ID` 这个字段名不变（它就是这次执行的标识）                                                                                                                           |                                                                                                        |
+| D21  | `100007`                         | `reason` 改成 `cancelled`，变量改名 `ErrCancelled`，说明文字跟着改，`make gen-codes` 重新生成；Go 标准库和 Connect 自己的 `Canceled` 不动                                                                                                         | 码不变                                                                                                 |
+
+**各步骤可能遇到的问题**
+
+| 步骤 | 可能的问题                                           | 处理                                                                                                                                          |
+| ---- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 14.1 | 接口改名后 wire 和 mock 过期                         | `make wire`、`make mock` 重新生成，不手改生成的文件                                                                                           |
+| 14.1 | 去掉 `user_input` 条目后，依赖它的测试和场景文件失败 | 按新行为改测试：用户的输入由调用方自己记录，adapter 不再回送                                                                                  |
+| 14.1 | 脚本 adapter 的场景文件键名变了                      | 场景文件的键和取值一起按 9.8 改（`item_id`、`cwd`、`interaction`、`approved`、`declined`、`msg`、新的事件名），仓库里的场景和文档的例子同步改 |
+| 14.2 | `tool_progress` 到达时对应的条目已经结束             | 丢弃这一帧，不发 `item.updated`                                                                                                               |
+| 14.2 | Codex 的文件改动类型是字符串或带 `type` 的对象       | 两种都要认；带 `move_path` 时类型记成 `move`；认不出的类型记成 `update`                                                                       |
+| 14.2 | 图片不是受支持的类型，或内容不是合法的 base64        | 丢弃这张图片，记 `Warn` 日志                                                                                                                  |
+| 14.3 | 旧格式的子进程身份文件读出来字段为空                 | 按现在“身份对不上”的分支处理：记 `Warn`，不发信号，删除文件                                                                                   |
+| 14.3 | 改握手行后 `TestDaemonLifecycle` 等测试失败          | 测试和解析一起改；主进程的解析在 14.5 改，14.3 的提交里先保证 Go 侧和 devtools 能编译通过、测试通过                                           |
+| 14.4 | lab 的旧实例记录读不出来                             | 按现在“记录损坏”的分支处理；开发机上残留的实例用 `batonctl gc` 清掉，在 PR 里提醒                                                             |
+| 14.5 | 握手行和 `endpoint.json` 的键变了，主进程连不上      | 主进程的解析和它的测试在同一个提交里改；`pnpm dev`、`pnpm dev:attach` 都要实际跑一次                                                          |
+| 14.5 | `ui` 组件改属性名后 Storybook 的示例和浏览器测试失败 | 示例和测试一起改，跑 `pnpm test:browser`                                                                                                      |
+| 全程 | `main` 在实施期间前进                                | 合入前 rebase；本文档冲突时保留双方内容，在 PR 里说明                                                                                         |
+| 全程 | 仓库没有 CI                                          | PR 描述里贴出每条验证命令的结果                                                                                                               |
+
+**14.1 `platform/agent` 改名**
+
+- 改动：
+  - 契约 `agent.go`：按 D5、D6 和 9.8 改类型、常量、字段和方法的名字；事件改成 `session.updated`、`session.failed`、`turn.started`、`turn.completed`、`item.started`、`item.delta`、`item.completed`、`interaction.requested`、`interaction.resolved`；条目类型 `agent_text` → `assistant_text`，去掉 `user_input`；文件改动的 `Files` → `Changes`，工具的 `Name` → `Tool`，附件的 `MediaType` → `MimeType`。
+  - `agentimpl` 和三个 adapter 跟着改；`Send`、`Steer` 不再发出用户输入的条目。
+  - 脚本 adapter 的场景文件格式和仓库里的场景跟着改。
+  - `agenttest` 的 mock、`cmd/daemon` 的组装和它们的测试跟着改。
+- 验收：全仓库搜不到 `agent_text`、`user_input`、`turn.ended`、`session.ready`、`session.exited`、`request.created`、`request.withdrawn`、`ItemKey`、`WorkDir`（agent 包内）这些旧写法；agent 的测试全部通过；用脚本 adapter 起的隔离实例能跑完一个场景。
+
+**14.2 条目结构**
+
+- 改动：
+  - `agent.Item` 按 D1 改成带 `json` 标签的平铺结构，字段和必填规则见 9.8 的字段表；增量改成 `item_id`、`field`、`text`，`field` 是 `text` 或 `output`。
+  - 新增事件 `item.updated`。Claude 的 `tool_progress` 帧转成它，带 `elapsed_ms`（秒换算成毫秒）。
+  - Claude：命令和工具带上原始输入 `input`、结构化结果 `result`（来自 `tool_use_result`）；命令结果里报告的文件改动转成 `changes`、`changes_incomplete`；工具结果里的图片转成 `image` 条目。
+  - Codex：命令带 `duration_ms`；文件改动认 `move`；`webSearch` 转成 `tool_call`，`tool` 为 `WebSearch`；生成的图片和工具返回的图片转成 `image` 条目。
+  - 按 D4 加第二批用的常量和字段，不产出。
+- 验收：
+  - 每种第一批的条目都有一个测试：给 adapter 喂构造的 provider 帧，产出的条目序列化成 JSON 后，键和 9.8 的字段表一致，校验函数通过。
+  - `item.started` 带开始时已知的字段；`item.completed` 带完整的最终内容。
+  - 增量的 `field`：文字和推理是 `text`，命令输出是 `output`。
+  - PR 里列出没有用真实 CLI 验证的帧（D8）。
+
+**14.3 daemon 的其他改名**
+
+- 改动：
+  - 日志：按 D9、D10 改键，所有模块带 `module`。
+  - 握手和配置：按 D16、D17 改键；子进程身份文件、看护进程的协议改成带下划线标签的键。
+  - 错误文字和执行：按 D19、D20 改；`NativeResult` 的字段在 proto 里改名后 `pnpm gen:proto`。
+  - 业务状态码：按 D21 改 `100007`，`make gen-codes`。
+  - fatal 的 `reason`：按 D15 加检查脚本（这一步先覆盖 Go 常量和文档的表，主进程的提示表在 14.5 接上）。
+- 验收：日志里搜不到 `"session"`、`"thread"`、`"run_id"`、`"adapter"` 这些旧的键；起一个隔离实例，日志的每一行都有 `module`；ready 行和 fatal 行的键都是下划线；`docs/status-codes.md` 里 `100007` 的 `reason` 是 `cancelled`；故意把文档表里的一个 `reason` 改错，检查脚本失败。
+
+**14.4 devtools**
+
+- 改动：按 D11、D18 改 lab 的 proto、实例记录（补上下划线的 `json` 标签）、证据清单、`endpoint.json` 和 `batonctl` 的输出；`scripts/dev-daemon.mjs`、`turbo.json` 里的环境变量跟着改；`batonctl` 的测试按新输出改。
+- 验收：`batonctl up` 之后 `<home>/run/endpoint.json` 存在、键都是下划线、`schema` 是 `2`；`batonctl status <id>` 的输出键都是下划线，正常 `down` 之后带 `--keep` 的实例状态是 `exited`；全仓库搜不到 `connection.json`、`BATONAI_DAEMON_CONNECTION`、`fatalMessage`。
+
+**14.5 前端和主进程**
+
+- 改动：
+  - 主进程：握手行和 `endpoint.json` 的解析按新的键改；`DaemonConfig`、`getConfig`、IPC 通道、环境变量按 D11、D12 改名；`FATAL_HINTS` 接入 D15 的检查；原生能力结果按 D19 改。
+  - 渲染进程和 `packages/infra`：桌面桥的类型和方法改名；`DaemonEvent` 的 `sequence` → `seq`；`StatusCode.canceled` → `StatusCode.cancelled`（生成的）。
+  - `packages/ui`：运行状态组件按 D14 改，示例和测试跟着改。
+- 验收：`pnpm dev` 能连上 daemon 并显示版本号；`pnpm dev:attach` 能连上 `batonctl up` 起的实例；`pnpm test:browser` 通过；全仓库搜不到 `DaemonConfig`、`getDaemonConfig`、`daemon:get-config`、`errmsg`、`certSha256`（JSON 键的用法）、`sequence`（`daemon-stream` 里）、`'stopped'` 和 `'waiting'`（运行状态里）。
+
+**14.6 模块文档和索引**
+
+- 改动：
+  - 新增 `daemon/internal/platform/agent/agent.md`：agent 拥有的词（事件、条目类型和字段、状态、交互、`provider`、`permission_mode`、`reasoning_effort`、`native_ref`），每个词一句话说明，指向定义它的常量。
+  - 其他拥有词的模块各写一份 `<模块>.md`：`platform/stream`（topic、`seq`、帧）、`platform/process`（`execution`）、`shared/handshake`（ready、fatal、`reason`、退出码）。只写这个模块拥有的词，不重复 9.8 的通用规则。
+  - 本文档：9.8 的“现有代码要改的地方”改成已完成的记录，偏离的地方写明；9.3.16 的契约草案、场景文件、握手、`daemon.json` 的例子、9.7 的命令输出按实际改；第 14 节加一条实施记录。
+  - AGENTS.md：核对“词汇表”一条和实际一致，补一句模块文档的位置；`make gen-index` 更新模块索引。
+- 验收：`make check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries` 全部通过；文档里搜不到已经改掉的旧写法（讲“以前叫什么”的词表和决策记录除外）。
+
+**整体验收**
+
+- 起一个用脚本 adapter 的隔离实例走通：`batonctl up` → `status`（键都是下划线，`status` 为 `running`）→ `call <id> GetInfo` → `logs <id>`（每行有 `module`，标识的键是 `<对象>_id`）→ `down`。
+- Electron 开发模式、`dev:attach` 都能连接 daemon。
+- 9.8 的词表里“不再用的说法”一列，除了讲历史的文档段落，在代码、proto、脚本、测试里都搜不到。
+- PR 描述里有：每条验证命令的结果、D8 的清单、偏离方案的地方、开发机上需要清理的旧文件（旧的 `daemon.json` 键、lab 的旧实例）。
+
+**不在本阶段**
+
+- 会话业务（9.3.21）和存储的重写（9.3.19、9.3.20）；存储设计里的旧说法随存储重写一起改。
+- agent 的业务状态码（`202` 段）：`FailureReason`、条目的 `error`、轮次的失败原因保持现状。
+- 第二批的内容：后台任务、压缩、子 agent 的条目、Claude 自己开的轮次、触发压缩的方法、轮次结束时补发未完成的条目。
+- 生命周期用词里没有列进决策点的部分（前端的启动状态、连接状态本来就符合 9.8，不用改）。
+
 ## 11. 第一版范围
 
 **包含**
@@ -4615,3 +4781,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-20 | 细化返回体和业务状态码（3.3、阶段 13）：没进入业务处理的失败一律没有返回体，握手被拒同样处理；响应 JSON 用 proto 字段名并输出零值（`connect.WithCodec` 覆盖自带的 JSON 编码器）；handler 经 `app/common/reply` 生成返回体，原始 error 经 ctx 里的记录交给拦截器写日志；`shared/errs` 不保存登记表，唯一性和前缀由 `make codes-check` 检查；登记通用段八个码、`200001`、`299001`；码表生成到 `docs/status-codes.md` 和 infra 的 `status-codes.interface.ts`；前端在 Connect 客户端外面拆包；`StreamError` 四类都用 `100002`；`batonctl` 自己的错误不带 `code`；server 的 `trace_id` 由拦截器生成                                                                                                                                          | 方案将由其他模型执行，容易有歧义的地方都要写明做法或默认值；默认做法实现时可调整，3.1、3.2 的规则不变                                                                                                          |
 | 2026-11-20 | 全局词汇表（9.8）：通用规则（`type`、`kind`、`status`、`reason`、`id` 和 `ref`、事件名是“对象.过去式”、取值和 JSON 的键一律小写下划线，现有的驼峰键一起改）；统一的词见 9.8 的词表，如 `interaction`、`message.created`、`assistant_text`、`item_id`、`parent_item_id`、`provider`、`native_ref`、`cwd`、`msg`、`seq`；轮次被停下是 `interrupted`，其余是 `cancelled`；Claude 的编辑工具记成 `file_change`；条目的结构由 `platform/agent` 定义、biz 原样转发；后台任务和子 agent 放第二批，`item.updated` 放第一批；词以常量为准，说明写在模块自己的文档里，通用规则写进 AGENTS.md                                                                                                                                                       | 从 platform 整体梳理，全局只用一套词；两边用词不同时逐个拿出来定；用户确认                                                                                                                                     |
 | 2026-11-20 | 完成阶段 13。Go handler 用只返回响应的 `reply.Of`，server 在 Connect 调用上下文中设置 trace 响应头。码表常量放在 `status-codes.interface.ts` 并使用 camelCase。前端在 fetch 边界映射网络异常，在状态卡片提供「复制诊断信息」。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 返回值签名便于设置票据响应头。文件命名和属性大小写遵循现有架构检查与 Biome 规则。D5 实测 fetch 异常为 `Unknown` + `TypeError`。复制诊断按 `design.md` 保持错误正文易读。                                       |
+| 2026-11-20 | 细化全局词汇表的实施（阶段 14）：分六步，先改 `platform/agent` 的名字，再按 9.8 的字段表定义条目，然后是 daemon、devtools、前端和主进程的改名，最后写模块文档；默认做法：条目是一个带 `json` 标签的平铺结构加校验函数，工具失败的文字先放 `output`，第二批的类型只加常量，`connection.json` 连同类型、环境变量、proto 字段一起改名为 `endpoint`，TS 对象的字段名不改，fatal 的 `reason` 用检查脚本保证三处一致                                                                                                                                                                                                                                                                                                                           | 方案将由其他模型执行，容易有歧义的地方都要写明做法或默认值；默认做法实现时可调整，9.8 的词和规则不变                                                                                                           |
