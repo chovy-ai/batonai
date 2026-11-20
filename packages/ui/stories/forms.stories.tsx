@@ -7,7 +7,12 @@ import { FormControlSizes } from './form-control-sizes';
 import { FormControlStates } from './form-control-states';
 import { FormScenarios } from './form-scenarios';
 
-const meta = { title: 'Components/Forms', tags: ['catalog'] } satisfies Meta;
+const meta = {
+  title: 'Components/Forms',
+  tags: ['catalog'],
+  // The size matrix uses picker labels that omit the displayed value.
+  parameters: { a11y: { test: 'todo' } },
+} satisfies Meta;
 export default meta;
 
 function FormsWorkbench() {

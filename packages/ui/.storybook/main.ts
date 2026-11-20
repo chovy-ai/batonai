@@ -4,8 +4,9 @@ import { mergeConfig } from 'vite';
 
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
-  stories: ['../stories/**/*.stories.tsx'],
-  core: { disableWhatsNewNotifications: true },
+  stories: ['../stories/**/*.stories.tsx', '../browser/**/*.stories.tsx'],
+  addons: ['@storybook/addon-a11y', '@storybook/addon-vitest'],
+  core: { disableWhatsNewNotifications: true, disableTelemetry: true },
   features: {
     sidebarOnboardingChecklist: false,
     menuOnboardingChecklist: false,

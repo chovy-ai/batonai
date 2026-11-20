@@ -3,14 +3,10 @@ import { createContext, useContext } from 'react';
 export type TitleBarInset = 'none' | 'mac';
 
 export interface AppShellContextValue {
+  /** Width of the whole shell, used by layouts that follow the window's breakpoints. */
   readonly shellWidth: number;
+  /** Shell narrower than 768px: page headers drop inline filters. */
   readonly isCompact: boolean;
-  readonly sidebarOpen: boolean;
-  readonly sidebarVisible: boolean;
-  readonly titleBarInset: TitleBarInset;
-  readonly needsTrafficLightInset: boolean;
-  readonly toggleSidebar: () => void;
-  readonly closeSidebar: () => void;
 }
 
 export const AppShellContext = createContext<AppShellContextValue | null>(null);

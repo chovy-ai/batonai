@@ -1,4 +1,4 @@
 {
   "extends": "@batonai/tsconfig/react.json",
-  "include": ["src", "stories", ".storybook"]
+  "include": ["src", "stories", ".storybook", "browser", "*.config.ts"]
 }

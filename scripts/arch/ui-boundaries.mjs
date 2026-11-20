@@ -1,7 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, resolve, sep } from 'node:path';
+import { parseSync } from 'oxc-parser';
 import { createScanner, SyntaxKind } from 'typescript/unstable/ast';
 import { sourceLine } from './typescript-files.mjs';
+import { checkArbitraryUtilities, checkUiContent } from './ui-content.mjs';
+import { uiExceptions } from './ui-exceptions.mjs';
 
 const uiPackage = 'packages/ui';
 const uiLibraries =
@@ -9,7 +12,7 @@ const uiLibraries =
 const excludedUiLibrary = /^@nextop-os\//;
 const uiApplicationSource =
   /^(?:apps\/(?:[^/]+\/src\/renderer\/|web\/src\/)|packages\/features\/[^/]+\/src\/views\/)/;
-const uiPackageStyleSource = /^packages\/ui\/(?:src|stories|\.storybook)\//;
+const uiPackageStyleSource = /^packages\/ui\/(?:src|stories|browser|\.storybook)\//;
 const colorProperty =
   /^(?:color|background(?:-color|Color)?|(?:border|outline|accent|caret|text-decoration)(?:-color|Color)|fill|stroke)$/i;
 const colorLiteral =
@@ -31,7 +34,36 @@ export function checkUi(reject) {
   const uiEntries = new Set(
     Object.keys(uiManifest.exports ?? {}).map((entry) => `@batonai/ui${entry.slice(1)}`),
   );
-  const context = { reject, uiManifest, uiEntries, uiPath: resolve(uiPackage) };
+  const exceptions = uiExceptions.filter((entry) => {
+    if (entry.reason?.trim() && (entry.file || entry.element)) {
+      return true;
+    }
+    reject(
+      'LINT-01',
+      'scripts/arch/ui-exceptions.mjs',
+      1,
+      `Give the ${entry.rule} exception a reason and a file or element scope.`,
+    );
+    return false;
+  });
+  const context = {
+    reject(rule, file, line, message, details = {}) {
+      if (
+        !exceptions.some(
+          (entry) =>
+            entry.rule === rule &&
+            (entry.file === undefined || entry.file === file) &&
+            (entry.value === undefined || entry.value === details.value) &&
+            (entry.element === undefined || entry.element === details.element),
+        )
+      ) {
+        reject(rule, file, line, message);
+      }
+    },
+    uiManifest,
+    uiEntries,
+    uiPath: resolve(uiPackage),
+  };
 
   if (existsSync('package.json')) {
     checkDependencies(context, 'package.json');
@@ -64,11 +96,7 @@ function walk(dir) {
 
 function styleScope(file) {
   const application = uiApplicationSource.test(file);
-  return {
-    application,
-    styled:
-      (application || uiPackageStyleSource.test(file)) && file !== `${uiPackage}/src/tokens.css`,
-  };
+  return { application, styled: application || uiPackageStyleSource.test(file) };
 }
 
 function checkColor({ reject }, file, line, value, property) {
@@ -77,21 +105,27 @@ function checkColor({ reject }, file, line, value, property) {
     /^[a-z]+$/i.test(value) &&
     !namedColorException.test(value);
   if (colorLiteral.test(value) || defaultColorUtility.test(value) || namedColor) {
-    reject('UI-COLOR-01', file, line, `Use a semantic UI color token instead of ${value}.`);
+    reject('UI-COLOR-01', file, line, `Use a semantic UI color token instead of ${value}.`, {
+      value,
+    });
   }
 }
 
 function checkRadius({ reject }, file, line, value, property) {
   if (radiusProperty.test(property ?? '')) {
     if (!value.split(/\s+|\s*\/\s*/).every((part) => radiusTierValue.test(part))) {
-      reject('UI-RADIUS-01', file, line, `Use a shared radius tier instead of ${value}.`);
+      reject('UI-RADIUS-01', file, line, `Use a shared radius tier instead of ${value}.`, {
+        value,
+      });
     }
     return;
   }
   for (const word of value.split(/\s+/)) {
     const utility = word.split(':').pop().replace(/^!|!$/g, '');
     if (utility.startsWith('rounded') && !utility.match(radiusUtility)?.[1]) {
-      reject('UI-RADIUS-01', file, line, `Use a shared radius tier instead of ${word}.`);
+      reject('UI-RADIUS-01', file, line, `Use a shared radius tier instead of ${word}.`, {
+        value: word,
+      });
     }
   }
 }
@@ -143,9 +177,9 @@ function checkDependencies({ reject, uiManifest }, file) {
 }
 
 function checkStylesheet(context, file) {
-  const css = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, (comment) =>
-    comment.replace(/[^\n]/g, ' '),
-  );
+  const source = readFileSync(file, 'utf8');
+  const comments = [...source.matchAll(/\/\*([\s\S]*?)\*\//g)];
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
   for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:["']([^"']+)["']|([^\s);]+))/gi)) {
     checkImport(context, file, sourceLine(css, match.index), match[1] ?? match[2]);
   }
@@ -153,14 +187,28 @@ function checkStylesheet(context, file) {
   if (!styled) {
     return;
   }
+  const report = contentReporter(
+    context,
+    file,
+    source,
+    comments.map((match) => ({
+      value: match[1],
+      start: match.index,
+      end: match.index + match[0].length,
+    })),
+  );
+  const scoped = {
+    ...context,
+    reject: (rule, _file, line, message, details) => report(rule, line, message, details),
+  };
   for (const match of css.matchAll(/[;{]\s*([\w-]+)\s*:\s*([^;{}]+)/g)) {
     const [, property, raw] = match;
     const value = raw.trim();
     const line = sourceLine(css, match.index + match[0].indexOf(property));
-    checkColor(context, file, line, value, property);
-    checkRadius(context, file, line, value, property);
+    checkColor(scoped, file, line, value, property);
+    checkRadius(scoped, file, line, value, property);
     if (application && property.startsWith('--baton-')) {
-      context.reject(
+      scoped.reject(
         'UI-TOKEN-01',
         file,
         line,
@@ -170,13 +218,27 @@ function checkStylesheet(context, file) {
   }
   for (const match of css.matchAll(/@apply\s+([^;]+)/g)) {
     const line = sourceLine(css, match.index);
-    checkColor(context, file, line, match[1].trim());
-    checkRadius(context, file, line, match[1].trim());
+    checkColor(scoped, file, line, match[1].trim());
+    checkRadius(scoped, file, line, match[1].trim());
+    if (application) {
+      checkArbitraryUtilities(report, line, match[1]);
+    }
   }
 }
 
 function checkScript(context, file) {
   const source = readFileSync(file, 'utf8');
+  const { application, styled } = styleScope(file);
+  let scoped = context;
+  if (styled) {
+    const { program, comments } = parseSync(file, source);
+    const report = contentReporter(context, file, source, comments);
+    checkUiContent(program, source, application, report);
+    scoped = {
+      ...context,
+      reject: (rule, _file, line, message, details) => report(rule, line, message, details),
+    };
+  }
   const scanner = createScanner(true, undefined, source);
   const tokens = [];
   for (let kind = scanner.scan(); kind !== SyntaxKind.EndOfFile; kind = scanner.scan()) {
@@ -186,7 +248,6 @@ function checkScript(context, file) {
       offset: scanner.getTokenStart(),
     });
   }
-  const { application, styled } = styleScope(file);
   for (let i = 0; i < tokens.length; i++) {
     const value = literal(tokens[i]);
     const line = () => sourceLine(source, tokens[i].offset);
@@ -195,7 +256,7 @@ function checkScript(context, file) {
       value?.startsWith('--baton-') &&
       tokens[i + 1]?.kind === SyntaxKind.ColonToken
     ) {
-      context.reject(
+      scoped.reject(
         'UI-TOKEN-01',
         file,
         line(),
@@ -208,14 +269,46 @@ function checkScript(context, file) {
         operator === SyntaxKind.ColonToken || operator === SyntaxKind.EqualsToken
           ? tokens[i - 2]?.text
           : undefined;
-      checkColor(context, file, line(), value.trim(), property);
-      checkRadius(context, file, line(), value.trim(), property);
+      checkColor(scoped, file, line(), value.trim(), property);
+      checkRadius(scoped, file, line(), value.trim(), property);
     }
     const name = moduleSpecifier(tokens, i);
     if (name !== undefined) {
       checkImport(context, file, line(), name);
     }
   }
+}
+
+const suppressibleUiRule = /^UI-(?:COLOR|TOKEN|RADIUS|TITLE|ARBITRARY|COPY)-01$/;
+
+function contentReporter(context, file, source, comments) {
+  const suppressions = new Map();
+  for (const { value, start, end } of comments) {
+    const directive = value.trim();
+    if (!directive.startsWith('ui-ignore ')) {
+      continue;
+    }
+    const line = sourceLine(source, start);
+    const match = /^ui-ignore (UI-[A-Z]+-01): [^\s][^\r\n]*$/.exec(directive);
+    if (!match || !suppressibleUiRule.test(match[1]) || line !== sourceLine(source, end)) {
+      context.reject(
+        'LINT-01',
+        file,
+        line,
+        'Use a single-line ui-ignore with a UI rule and a reason.',
+      );
+      continue;
+    }
+    const lineStart = source.lastIndexOf('\n', start - 1) + 1;
+    const prefix = source.slice(lineStart, start).trim();
+    const targetLine = prefix && prefix !== '{' ? line : line + 1;
+    suppressions.set(targetLine, match[1]);
+  }
+  return (rule, line, message, details) => {
+    if (suppressions.get(line) !== rule) {
+      context.reject(rule, file, line, message, details);
+    }
+  };
 }
 
 function literal(token) {

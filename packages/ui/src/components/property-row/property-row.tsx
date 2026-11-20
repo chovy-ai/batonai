@@ -101,52 +101,53 @@ export const PropertyRow = memo(function PropertyRow({
   const interactive = Boolean(editor) && !readOnly;
 
   return (
-    <div data-slot="property-row" className="grid gap-1">
-      <div className="grid grid-cols-[minmax(5.5rem,7rem)_minmax(0,1fr)] items-center gap-2 px-2 py-0.5">
-        <dt id={labelId} className="truncate text-label text-muted-foreground">
-          {label}
-        </dt>
-        <dd className="min-w-0">
-          {interactive ? (
-            <Popover
-              open={open}
-              onOpenChange={setOpen}
-              label={editorLabel ?? `编辑${label}`}
-              align="end"
-              side="bottom"
-              padding={editorPadding}
-              trigger={
-                <button
-                  type="button"
-                  disabled={disabled}
-                  aria-busy={saving || undefined}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={errorId}
-                  aria-labelledby={`${labelId} ${valueId}`}
-                  className={cn(
-                    'flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-label text-foreground motion-safe:transition-colors',
-                    'hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-selection',
-                    disabled && 'pointer-events-none opacity-50',
-                  )}
-                >
-                  {valueContent}
-                </button>
-              }
-            >
-              {typeof editor === 'function' ? editor({ close }) : editor}
-            </Popover>
-          ) : (
-            <div className="flex min-h-8 items-center gap-1.5 px-2 py-1 text-label text-foreground">
-              {valueContent}
-            </div>
-          )}
-        </dd>
-      </div>
-      {error && (
-        <p id={errorId} role="alert" className="px-2 text-caption text-destructive">
-          {error}
-        </p>
-      )}
+    <div
+      data-slot="property-row"
+      className="grid grid-cols-[minmax(5.5rem,7rem)_minmax(0,1fr)] items-start gap-2 px-2 py-0.5"
+    >
+      <dt id={labelId} className="truncate text-label leading-8 text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="min-w-0">
+        {interactive ? (
+          <Popover
+            open={open}
+            onOpenChange={setOpen}
+            label={editorLabel ?? `编辑${label}`}
+            align="end"
+            side="bottom"
+            padding={editorPadding}
+            trigger={
+              <button
+                type="button"
+                disabled={disabled}
+                aria-busy={saving || undefined}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={errorId}
+                aria-labelledby={`${labelId} ${valueId}`}
+                className={cn(
+                  'flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-label text-foreground motion-safe:transition-colors',
+                  'hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-selection',
+                  disabled && 'pointer-events-none opacity-50',
+                )}
+              >
+                {valueContent}
+              </button>
+            }
+          >
+            {typeof editor === 'function' ? editor({ close }) : editor}
+          </Popover>
+        ) : (
+          <div className="flex min-h-8 items-center gap-1.5 px-2 py-1 text-label text-foreground">
+            {valueContent}
+          </div>
+        )}
+        {error && (
+          <p id={errorId} role="alert" className="mt-1 px-2 text-caption text-destructive">
+            {error}
+          </p>
+        )}
+      </dd>
     </div>
   );
 });

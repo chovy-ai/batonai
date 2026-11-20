@@ -4,7 +4,12 @@ import { ComponentPreview } from './component-preview';
 import { ComponentPreviewPanel } from './component-preview-panel';
 import { ScrollbarUsage } from './scrollbar-usage';
 
-const meta = { title: 'Components/Scrollbars', tags: ['catalog'] } satisfies Meta;
+const meta = {
+  title: 'Components/Scrollbars',
+  tags: ['catalog'],
+  // The matrix contains a scroll region without a keyboard target and a picker whose label omits its value.
+  parameters: { a11y: { test: 'todo' } },
+} satisfies Meta;
 export default meta;
 
 const modes = [

@@ -14,7 +14,12 @@ import { DetailAndSettingsDemo } from './detail-and-settings-demo';
 import { PageShellDemo } from './page-shell-demo';
 import { VirtualListDemo } from './virtual-list-demo';
 
-const meta = { title: 'Components/Page Compositions', tags: ['catalog'] } satisfies Meta;
+const meta = {
+  title: 'Components/Page Compositions',
+  tags: ['catalog'],
+  // The embedded app preview adds a main landmark inside the catalog page main.
+  parameters: { a11y: { test: 'todo' } },
+} satisfies Meta;
 export default meta;
 
 const paletteOptions: readonly CommandOption[] = [
@@ -107,8 +112,9 @@ function PageCompositionsWorkbench() {
       >
         <CatalogPanel title="边界说明">
           <div className="catalog-panel-body text-label text-muted-foreground">
-            本页展示纯展示与交互骨架：AppShell / Sidebar、Banner、SelectionBar、DetailLayout /
-            PropertyList / PropertyRow、SettingsSection / SettingsRow、CommandDialog 与
+            本页展示纯展示与交互骨架：AppShell / IconRail /
+            TabBar、Banner、SelectionBar、DetailLayout / PropertyList / PropertyRow、SettingsSection
+            / SettingsRow、CommandDialog 与
             VirtualList。路由、持久化、防抖与业务请求均由上层页面传入。
           </div>
         </CatalogPanel>

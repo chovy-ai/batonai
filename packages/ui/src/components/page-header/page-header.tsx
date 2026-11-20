@@ -1,11 +1,6 @@
 import { memo, type ReactNode } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { PanelLeftOpen } from '../../icons';
-import { cn } from '../../lib/cn';
 import { useAppShellContext } from '../app-shell/app-shell-context';
 import { Breadcrumb, type BreadcrumbItem } from '../breadcrumb/breadcrumb';
-import { Button } from '../button/button';
-import { Tooltip } from '../tooltip/tooltip';
 import {
   type PageHeaderScope,
   type PageHeaderScopeOption,
@@ -19,8 +14,6 @@ interface PageHeaderBaseProps {
   actions?: ReactNode;
   /** Optional toolbar rendered below the main header row using matching padding and height tokens. */
   toolbar?: ReactNode;
-  /** Automatically display the sidebar toggle button when inside AppShell with sidebar hidden. Default true. */
-  showSidebarTrigger?: boolean;
 }
 
 interface ListPageHeaderProps extends PageHeaderBaseProps {
@@ -50,15 +43,8 @@ interface DetailPageHeaderProps extends PageHeaderBaseProps {
 export type PageHeaderProps = ListPageHeaderProps | DetailPageHeaderProps;
 
 export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
-  const { actions, toolbar, leading, showSidebarTrigger = true } = props;
+  const { actions, toolbar, leading } = props;
   const shell = useAppShellContext();
-  const showTrigger = Boolean(shell && !shell.sidebarVisible && showSidebarTrigger);
-  const isMacDrag = shell?.titleBarInset === 'mac';
-  const needsInset = Boolean(shell?.needsTrafficLightInset);
-  const triggerLabel = shell?.isCompact ? '打开导航' : '展开侧栏';
-  const toggleSidebar = usePersistCallback(() => {
-    shell?.toggleSidebar();
-  });
 
   return (
     <div
@@ -66,31 +52,8 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
       data-variant={props.variant ?? 'list'}
       className="@container shrink-0"
     >
-      <header
-        className={cn(
-          'flex h-(--baton-page-header-height) items-center gap-3 border-b border-border bg-card px-(--baton-page-padding-x)',
-          isMacDrag && 'baton-drag-region',
-          needsInset && 'pl-(--baton-mac-traffic-light-width)',
-        )}
-      >
-        {(showTrigger || leading) && (
-          <div className="flex shrink-0 items-center gap-1.5">
-            {showTrigger && (
-              <Tooltip content={triggerLabel}>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={triggerLabel}
-                  aria-expanded={shell?.sidebarOpen}
-                  onClick={toggleSidebar}
-                >
-                  <PanelLeftOpen aria-hidden="true" />
-                </Button>
-              </Tooltip>
-            )}
-            {leading}
-          </div>
-        )}
+      <header className="flex h-(--baton-page-header-height) items-center gap-3 border-b border-border bg-card px-(--baton-page-padding-x)">
+        {leading && <div className="flex shrink-0 items-center gap-1.5">{leading}</div>}
         {props.variant === 'detail' ? (
           <div className="min-w-0 flex-1">
             <Breadcrumb
