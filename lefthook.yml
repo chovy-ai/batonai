@@ -6,3 +6,6 @@ pre-commit:
     go:
       glob: "*.go"
       run: make lint
+    deadcode:
+      glob: "*.{go,ts,tsx,mjs,json,yaml}"
+      run: make deadcode

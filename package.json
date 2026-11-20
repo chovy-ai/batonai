@@ -20,6 +20,8 @@
     "gen:proto": "cd proto && buf lint && buf generate && buf generate --template buf.gen.ts.yaml",
     "breaking:proto": "node scripts/proto-breaking.mjs",
     "test:boundaries": "node scripts/arch-check-test.mjs",
+    "deadcode": "make deadcode",
+    "test:deadcode": "node scripts/deadcode-test.mjs",
     "benchmark:di": "node scripts/di-benchmark.mjs",
     "dev:daemon": "node scripts/dev-daemon.mjs daemon",
     "dev:attach": "node scripts/dev-daemon.mjs attach",
@@ -33,9 +35,11 @@
     "@bufbuild/buf": "1.75.0",
     "@bufbuild/protoc-gen-es": "2.17.0",
     "@types/node": "catalog:",
+    "fallow": "3.44.0",
+    "lefthook": "2.2.2",
     "turbo": "2.11.11",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "lefthook": "2.2.2"
+    "yaml": "2.9.1"
   }
 }
