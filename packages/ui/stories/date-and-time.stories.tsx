@@ -14,7 +14,12 @@ import { ComponentWorkbench } from './component-workbench';
 import { DateAndTimeCalendars } from './date-and-time-calendars';
 import { DateAndTimeMatrix } from './date-and-time-matrix';
 
-const meta = { title: 'Components/Date and Time', tags: ['catalog'] } satisfies Meta;
+const meta = {
+  title: 'Components/Date and Time',
+  tags: ['catalog'],
+  // Picker labels omit the displayed value, and the calendar matrix repeats navigation landmarks.
+  parameters: { a11y: { test: 'todo' } },
+} satisfies Meta;
 export default meta;
 
 const referenceDate = new Date(2026, 10, 19);
@@ -186,4 +191,4 @@ function DateAndTimeWorkbench() {
   );
 }
 
-export const Workbench: StoryObj<typeof meta> = { render: () => <DateAndTimeWorkbench /> };
+export const Workbench: StoryObj = { render: () => <DateAndTimeWorkbench /> };

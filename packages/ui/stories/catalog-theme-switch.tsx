@@ -1,4 +1,4 @@
-import { Button } from '@batonai/ui/components';
+import { Button, Tooltip } from '@batonai/ui/components';
 import { Monitor, Moon, Sun } from '@batonai/ui/icons';
 import { UPDATE_GLOBALS } from 'storybook/internal/core-events';
 import { addons } from 'storybook/preview-api';
@@ -33,17 +33,17 @@ export function CatalogThemeSwitch({ theme }: { theme: ThemeMode }) {
       <span aria-hidden="true">主题</span>
       <div>
         {modes.map(({ value, label, icon: Icon }) => (
-          <Button
-            key={value}
-            variant={theme === value ? 'selected' : 'ghost'}
-            size="icon-sm"
-            aria-label={label}
-            aria-pressed={theme === value}
-            title={label}
-            onClick={() => setTheme(value)}
-          >
-            <Icon aria-hidden="true" />
-          </Button>
+          <Tooltip key={value} content={label}>
+            <Button
+              variant={theme === value ? 'selected' : 'ghost'}
+              size="icon-sm"
+              aria-label={label}
+              aria-pressed={theme === value}
+              onClick={() => setTheme(value)}
+            >
+              <Icon aria-hidden="true" />
+            </Button>
+          </Tooltip>
         ))}
       </div>
     </fieldset>
@@ -61,14 +61,10 @@ export function CatalogThemeToggle({ theme }: { theme: ThemeMode }) {
   const Icon = current.icon;
   const label = `主题：${current.label}，切换为${next.label}`;
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      title={label}
-      onClick={() => setTheme(next.value)}
-    >
-      <Icon aria-hidden="true" />
-    </Button>
+    <Tooltip side="right" content={label}>
+      <Button variant="ghost" size="icon" aria-label={label} onClick={() => setTheme(next.value)}>
+        <Icon aria-hidden="true" />
+      </Button>
+    </Tooltip>
   );
 }

@@ -28,7 +28,8 @@
     "prepare": "lefthook install",
     "new:service": "node scripts/new-service.mjs",
     "test:scaffold": "node scripts/new-service-test.mjs",
-    "new:feature": "node scripts/new-feature.mjs"
+    "new:feature": "node scripts/new-feature.mjs",
+    "test:browser": "pnpm --filter @batonai/ui test:browser"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
@@ -37,6 +38,7 @@
     "@types/node": "catalog:",
     "fallow": "3.44.0",
     "lefthook": "2.2.2",
+    "oxc-parser": "0.127.0",
     "turbo": "2.11.11",
     "typescript": "catalog:",
     "vitest": "catalog:",

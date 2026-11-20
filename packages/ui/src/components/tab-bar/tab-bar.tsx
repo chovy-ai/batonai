@@ -1,0 +1,120 @@
+import { type KeyboardEvent, memo, useRef } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { Plus } from '../../icons';
+import { Button } from '../button/button';
+import { Kbd } from '../kbd/kbd';
+import { Tooltip } from '../tooltip/tooltip';
+import { TabBarHistory } from './tab-bar-history';
+import { TabBarItem } from './tab-bar-item';
+import type { TabBarHistory as TabBarHistoryValue, TabBarTab } from './tab-bar-types';
+import { useTabStripScroll } from './use-tab-strip-scroll';
+
+export type { TabBarHistoryValue as TabBarHistory, TabBarTab };
+
+export interface TabBarProps {
+  /** Open tabs in display order. */
+  tabs: readonly TabBarTab[];
+  activeId: string;
+  onSelect: (id: string) => void;
+  /** Never called for the last remaining tab. */
+  onClose: (id: string) => void;
+  onCloseOthers: (id: string) => void;
+  /** Back and forward for the current tab; omitted hides the buttons. */
+  history?: TabBarHistoryValue;
+  /** Creates a new conversation tab; omitted hides the button. */
+  onNewTab?: () => void;
+  /** Accessible name for the tab list. Default '标签页'. */
+  label?: string;
+}
+
+const newTabShortcut = ['Mod', 'T'] as const;
+const focusKeys = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
+
+/**
+ * The app's top tab strip. Place it in `AppShell`'s `tabBar` slot; the shell supplies the
+ * 40px window drag region and the macOS traffic-light inset. Props only: the app owns tab state.
+ */
+export const TabBar = memo(function TabBar({
+  tabs,
+  activeId,
+  onSelect,
+  onClose,
+  onCloseOthers,
+  history,
+  onNewTab,
+  label = '标签页',
+}: TabBarProps) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const fadeStyle = useTabStripScroll(scrollerRef, activeId);
+  const select = usePersistCallback(onSelect);
+  const close = usePersistCallback(onClose);
+  const closeOthers = usePersistCallback(onCloseOthers);
+  const closable = tabs.length > 1;
+  const activeIndex = tabs.findIndex((tab) => tab.id === activeId);
+
+  // Arrow keys move focus between tabs; Enter or Space selects (roving tabindex).
+  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLDivElement>) => {
+    if (!focusKeys.has(event.key)) {
+      return;
+    }
+    const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const focused = document.activeElement;
+    const current = focused instanceof HTMLElement ? items.indexOf(focused) : -1;
+    if (current === -1) {
+      return;
+    }
+    event.preventDefault();
+    const last = items.length - 1;
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? last
+          : event.key === 'ArrowLeft'
+            ? Math.max(0, current - 1)
+            : Math.min(last, current + 1);
+    items[next]?.focus();
+  });
+
+  return (
+    <div data-slot="tab-bar" className="flex h-full min-w-0 flex-1 items-center gap-1">
+      {history && <TabBarHistory history={history} />}
+      <div
+        ref={scrollerRef}
+        role="tablist"
+        aria-label={label}
+        aria-orientation="horizontal"
+        onKeyDown={handleKeyDown}
+        style={fadeStyle}
+        className="flex h-full min-w-0 shrink items-end overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {tabs.map((tab, index) => (
+          <TabBarItem
+            key={tab.id}
+            tab={tab}
+            active={index === activeIndex}
+            closable={closable}
+            separator={index > 0 && index !== activeIndex && index - 1 !== activeIndex}
+            onSelect={select}
+            onClose={close}
+            onCloseOthers={closeOthers}
+          />
+        ))}
+      </div>
+      {onNewTab && (
+        <Tooltip
+          side="bottom"
+          content={
+            <span className="flex items-center gap-2">
+              新建对话 <Kbd keys={newTabShortcut} />
+            </span>
+          }
+        >
+          <Button variant="ghost" size="icon-sm" aria-label="新建对话" onClick={onNewTab}>
+            <Plus aria-hidden="true" />
+          </Button>
+        </Tooltip>
+      )}
+    </div>
+  );
+});

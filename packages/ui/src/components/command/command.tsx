@@ -4,6 +4,8 @@ import { Check, Search } from '../../icons';
 import type { ShortcutKey } from '../../lib/shortcut';
 import { Kbd } from '../kbd/kbd';
 import { Spinner } from '../spinner/spinner';
+import { TooltipProvider } from '../tooltip/tooltip-provider';
+import { TruncatedText } from '../truncated-text/truncated-text';
 
 export interface CommandOption {
   value: string;
@@ -77,109 +79,106 @@ export const Command = memo(function Command({
   }, [options]);
 
   return (
-    <Primitive
-      label={label}
-      loop
-      shouldFilter={filterLocally}
-      data-slot="command"
-      className="flex min-h-0 min-w-0 flex-col text-card-foreground"
-    >
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 text-muted-foreground">
-        <span className="flex size-3.5 shrink-0 items-center justify-center">
-          {loading ? <Spinner size="sm" /> : <Search size={14} aria-hidden="true" />}
-        </span>
-        <Primitive.Input
-          autoFocus={autoFocus}
-          value={searchValue}
-          onValueChange={onSearchChange}
-          placeholder={placeholder}
-          className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-label text-foreground outline-none placeholder:text-muted-foreground"
-        />
-      </div>
-      <Primitive.List
-        aria-busy={loading || undefined}
-        className="baton-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1"
+    <TooltipProvider>
+      <Primitive
+        label={label}
+        loop
+        shouldFilter={filterLocally}
+        data-slot="command"
+        className="flex min-h-0 min-w-0 flex-col text-card-foreground"
       >
-        {loading && options.length === 0 ? (
-          <Primitive.Loading
-            label={loadingText}
-            className="p-3 text-center text-label text-muted-foreground"
-          >
-            <span className="inline-flex items-center justify-center gap-2">
-              <Spinner size="sm" />
-              <span>{loadingText}</span>
-            </span>
-          </Primitive.Loading>
-        ) : (
-          !loading && (
-            <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
-              {emptyText}
-            </Primitive.Empty>
-          )
-        )}
-        {loading && options.length > 0 && (
-          <span role="status" className="sr-only">
-            {loadingText}
+        <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 text-muted-foreground">
+          <span className="flex size-3.5 shrink-0 items-center justify-center">
+            {loading ? <Spinner size="sm" /> : <Search size={14} aria-hidden="true" />}
           </span>
-        )}
-        {[...groups].map(([group, items]) => (
-          <Primitive.Group
-            heading={group}
-            key={group ?? ''}
-            className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:text-muted-foreground"
-          >
-            {items.map((item) => {
-              const isSelected = selectedSet
-                ? selectedSet.has(item.value)
-                : item.value === selectedValue;
-              return (
-                <Primitive.Item
-                  key={item.value}
-                  value={item.value}
-                  keywords={item.searchTerms}
-                  onSelect={onSelect}
-                  disabled={item.disabled}
-                  data-current={isSelected || undefined}
-                  className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-disabled:opacity-50 data-selected:bg-muted data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-selected:bg-selection-hover"
-                >
-                  {showSelectionIndicator && (
-                    <span className="w-4 shrink-0">
-                      {isSelected && <Check size={14} aria-label="已选择" />}
-                    </span>
-                  )}
-                  {item.icon && (
-                    <span
-                      aria-hidden="true"
-                      className="shrink-0 text-muted-foreground [&>svg]:size-4"
-                    >
-                      {item.icon}
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate" title={item.label}>
-                      {item.label}
-                    </div>
-                    {item.description && (
-                      <div
-                        className="truncate text-caption text-muted-foreground"
-                        title={item.description}
-                      >
-                        {item.description}
-                      </div>
+          <Primitive.Input
+            autoFocus={autoFocus}
+            value={searchValue}
+            onValueChange={onSearchChange}
+            placeholder={placeholder}
+            className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-label text-foreground outline-none placeholder:text-muted-foreground"
+          />
+        </div>
+        <Primitive.List
+          aria-busy={loading || undefined}
+          className="baton-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1"
+        >
+          {loading && options.length === 0 ? (
+            <Primitive.Loading
+              label={loadingText}
+              className="p-3 text-center text-label text-muted-foreground"
+            >
+              <span className="inline-flex items-center justify-center gap-2">
+                <Spinner size="sm" />
+                <span>{loadingText}</span>
+              </span>
+            </Primitive.Loading>
+          ) : (
+            !loading && (
+              <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
+                {emptyText}
+              </Primitive.Empty>
+            )
+          )}
+          {loading && options.length > 0 && (
+            <span role="status" className="sr-only">
+              {loadingText}
+            </span>
+          )}
+          {[...groups].map(([group, items]) => (
+            <Primitive.Group
+              heading={group}
+              key={group ?? ''}
+              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:text-muted-foreground"
+            >
+              {items.map((item) => {
+                const isSelected = selectedSet
+                  ? selectedSet.has(item.value)
+                  : item.value === selectedValue;
+                return (
+                  <Primitive.Item
+                    key={item.value}
+                    value={item.value}
+                    keywords={item.searchTerms}
+                    onSelect={onSelect}
+                    disabled={item.disabled}
+                    data-current={isSelected || undefined}
+                    className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-disabled:opacity-50 data-selected:bg-muted data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-selected:bg-selection-hover"
+                  >
+                    {showSelectionIndicator && (
+                      <span className="w-4 shrink-0">
+                        {isSelected && <Check size={14} aria-label="已选择" />}
+                      </span>
                     )}
-                  </div>
-                  {item.shortcut &&
-                    (typeof item.shortcut === 'string' ? (
-                      item.shortcut.trim() && <Kbd>{item.shortcut}</Kbd>
-                    ) : (
-                      <Kbd keys={item.shortcut} />
-                    ))}
-                </Primitive.Item>
-              );
-            })}
-          </Primitive.Group>
-        ))}
-      </Primitive.List>
-    </Primitive>
+                    {item.icon && (
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 text-muted-foreground [&>svg]:size-4"
+                      >
+                        {item.icon}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <TruncatedText text={item.label} focusable={false} />
+                      {item.description && (
+                        <div className="text-caption text-muted-foreground">
+                          <TruncatedText text={item.description} focusable={false} />
+                        </div>
+                      )}
+                    </div>
+                    {item.shortcut &&
+                      (typeof item.shortcut === 'string' ? (
+                        item.shortcut.trim() && <Kbd>{item.shortcut}</Kbd>
+                      ) : (
+                        <Kbd keys={item.shortcut} />
+                      ))}
+                  </Primitive.Item>
+                );
+              })}
+            </Primitive.Group>
+          ))}
+        </Primitive.List>
+      </Primitive>
+    </TooltipProvider>
   );
 });

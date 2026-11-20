@@ -2,10 +2,10 @@ import {
   AppShell,
   Banner,
   Button,
+  IconRail,
+  IconRailItem,
   PageHeader,
-  Sidebar,
-  SidebarGroup,
-  SidebarItem,
+  TabBar,
   type TitleBarInset,
   Tooltip,
 } from '@batonai/ui/components';
@@ -34,6 +34,7 @@ const navMeta = {
 } as const;
 
 type NavKey = keyof typeof navMeta;
+const entries = ['inbox', 'tasks', 'chat', 'agents'] as const;
 type BannerState = 'none' | 'reconnecting' | 'offline' | 'warning' | 'readonly';
 
 export function PageShellDemo() {
@@ -41,7 +42,20 @@ export function PageShellDemo() {
   const [inset, setInset] = useState<TitleBarInset>('mac');
   const [activeNav, setActiveNav] = useState<NavKey>('tasks');
   const [banner, setBanner] = useState<BannerState>('offline');
-  const [agentsGroupOpen, setAgentsGroupOpen] = useState(true);
+  const [openTabs, setOpenTabs] = useState<readonly NavKey[]>(['inbox', 'tasks', 'chat']);
+
+  function openTab(id: NavKey) {
+    setOpenTabs((tabs) => (tabs.includes(id) ? tabs : [...tabs, id]));
+    setActiveNav(id);
+  }
+
+  function closeTab(id: string) {
+    const remaining = openTabs.filter((tab) => tab !== id);
+    setOpenTabs(remaining);
+    if (id === activeNav && remaining[0]) {
+      setActiveNav(remaining[0]);
+    }
+  }
 
   const currentNav = navMeta[activeNav];
   const CurrentIcon = currentNav.icon;
@@ -95,58 +109,47 @@ export function PageShellDemo() {
           height="container"
           titleBarInset={inset}
           initialWidth={preset === 'narrow' ? 390 : 1200}
-          sidebar={
-            <Sidebar
-              header={<span className="truncate text-label font-medium">BatonAI</span>}
+          rail={
+            <IconRail
               footer={
-                <ul className="grid gap-0.5">
-                  <SidebarItem
-                    label="设置"
-                    icon={<Settings />}
-                    active={activeNav === 'settings'}
-                    onClick={() => setActiveNav('settings')}
-                  />
-                </ul>
+                <IconRailItem
+                  label="设置"
+                  icon={<Settings />}
+                  active={activeNav === 'settings'}
+                  onClick={() => openTab('settings')}
+                />
               }
             >
-              <SidebarGroup label="工作区">
-                <SidebarItem
-                  label="收件箱"
-                  icon={<Inbox />}
-                  badge={3}
-                  attention
-                  active={activeNav === 'inbox'}
-                  onClick={() => setActiveNav('inbox')}
-                />
-                <SidebarItem
-                  label="任务"
-                  icon={<ListChecks />}
-                  badge={12}
-                  active={activeNav === 'tasks'}
-                  onClick={() => setActiveNav('tasks')}
-                />
-                <SidebarItem
-                  label="对话"
-                  icon={<MessageSquare />}
-                  active={activeNav === 'chat'}
-                  onClick={() => setActiveNav('chat')}
-                />
-              </SidebarGroup>
-              <SidebarGroup
-                label="运行资源"
-                collapsible
-                open={agentsGroupOpen}
-                onOpenChange={setAgentsGroupOpen}
-              >
-                <SidebarItem
-                  label="智能体"
-                  icon={<Bot />}
-                  badge={2}
-                  active={activeNav === 'agents'}
-                  onClick={() => setActiveNav('agents')}
-                />
-              </SidebarGroup>
-            </Sidebar>
+              {entries.map((id) => {
+                const { title, icon: Icon } = navMeta[id];
+                return (
+                  <IconRailItem
+                    key={id}
+                    label={title}
+                    icon={<Icon />}
+                    unreadCount={id === 'inbox' ? 3 : undefined}
+                    attention={id === 'agents'}
+                    active={activeNav === id}
+                    onClick={() => openTab(id)}
+                  />
+                );
+              })}
+            </IconRail>
+          }
+          tabBar={
+            <TabBar
+              tabs={openTabs.map((id) => {
+                const { title, icon: Icon } = navMeta[id];
+                return { id, title, icon: <Icon /> };
+              })}
+              activeId={activeNav}
+              onSelect={(id) => openTab(id as NavKey)}
+              onClose={closeTab}
+              onCloseOthers={(id) => {
+                setOpenTabs([id as NavKey]);
+                setActiveNav(id as NavKey);
+              }}
+            />
           }
         >
           <PageHeader
@@ -193,7 +196,7 @@ export function PageShellDemo() {
           )}
           <div className="baton-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
             <p className="text-label text-muted-foreground">
-              外框使用 canvas 表面，右侧内容区为圆角 panel；切换窄屏后左侧导航自动收进 Sheet 抽屉。
+              窄屏下左侧入口仍然可见，顶部标签可横向滚动。
             </p>
           </div>
         </AppShell>

@@ -49,6 +49,8 @@ export {
   type FormattedNumberProps,
 } from './components/formatted-number/formatted-number';
 export { HoverCard } from './components/hover-card/hover-card';
+export { IconRail, type IconRailProps } from './components/icon-rail/icon-rail';
+export { IconRailItem, type IconRailItemProps } from './components/icon-rail/icon-rail-item';
 export { Input } from './components/input/input';
 export { Kbd } from './components/kbd/kbd';
 export { Label } from './components/label/label';
@@ -71,6 +73,7 @@ export { Resizable } from './components/resizable/resizable';
 export { ResizableHandle } from './components/resizable/resizable-handle';
 export { ResizablePanel } from './components/resizable/resizable-panel';
 export { type RunState, RunStatus } from './components/run-status/run-status';
+export { RunStatusIcon } from './components/run-status/run-status-icon';
 export { ScrollArea } from './components/scroll-area/scroll-area';
 export { SearchInput, type SearchInputProps } from './components/search-input/search-input';
 export { Select } from './components/select/select';
@@ -83,12 +86,15 @@ export {
 } from './components/settings-section/settings-section';
 export type { FieldSize } from './components/shared/field-style';
 export { Sheet } from './components/sheet/sheet';
-export { Sidebar } from './components/sidebar/sidebar';
-export { SidebarGroup } from './components/sidebar/sidebar-group';
-export { SidebarItem } from './components/sidebar/sidebar-item';
 export { Skeleton } from './components/skeleton/skeleton';
 export { Spinner } from './components/spinner/spinner';
 export { Switch } from './components/switch/switch';
+export {
+  TabBar,
+  type TabBarHistory,
+  type TabBarProps,
+  type TabBarTab,
+} from './components/tab-bar/tab-bar';
 export { Table } from './components/table/table';
 export { TableCell } from './components/table/table-cell';
 export { TableHead, type TableSortDirection } from './components/table/table-head';

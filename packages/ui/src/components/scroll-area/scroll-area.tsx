@@ -10,7 +10,8 @@ interface ScrollAreaProps {
 
 const scrollbar =
   'flex touch-none select-none p-0.5 data-[orientation=horizontal]:h-(--baton-scrollbar-size) data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-(--baton-scrollbar-size)';
-const thumb = 'relative flex-1 rounded-full bg-(--baton-scrollbar-thumb)';
+const thumb =
+  'relative flex-1 rounded-full bg-(--baton-scrollbar-thumb) hover:bg-(--baton-scrollbar-thumb-hover)';
 
 export const ScrollArea = memo(function ScrollArea({
   children,

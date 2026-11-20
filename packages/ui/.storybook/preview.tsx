@@ -39,6 +39,7 @@ const preview: Preview = {
   initialGlobals: { theme: 'system' },
   parameters: {
     layout: 'fullscreen',
+    a11y: { test: 'error' },
     backgrounds: { disable: true },
     options: {
       storySort: {

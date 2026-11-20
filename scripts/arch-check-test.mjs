@@ -58,6 +58,7 @@ function diagnostics(files, rule, side) {
   }
   if (rule === 'LINT-01') {
     checkLintSuppressions(record);
+    checkUi(record);
     return messages;
   }
   checkTypeScript(domainFiles(), record);
@@ -228,7 +229,7 @@ func run() { go func() {}() }
 // the rule exactly `badCount` times (1 when omitted). New or changed rules need both sides.
 const fixtures = {
   'LINT-01': {
-    badCount: 8,
+    badCount: 9,
     good: {
       'probe.go': `
 // Package probe exercises lint suppressions.
@@ -268,6 +269,10 @@ func probe() { println("probe") }
 // @ts-nocheck
 // @ts-expect-error:
 export const probe = 1;
+`,
+      'packages/ui/stories/probe.tsx': `
+// ui-ignore UI-COPY-01:
+export const sample = <p>保存成功！</p>;
 `,
     },
   },
@@ -883,6 +888,86 @@ export const ProbePanel = observer(function ProbePanel() {
       'packages/ui/src/styles.ts': `
 export const classes = 'hover:bg-blue-500';
 export const style = { color: 'rebeccapurple' };
+`,
+    },
+  },
+  'UI-ARBITRARY-01': {
+    badCount: 4,
+    good: {
+      'apps/desktop/src/renderer/screen.tsx': `
+export const screen = <main className="flex w-(--baton-rail-width) data-[open=true]:hidden" />;
+`,
+      'packages/ui/src/screen.tsx': `
+export const screen = <main className="w-[37px]" />;
+`,
+      'packages/features/daemon-status/src/views/daemon-status-details.tsx': `
+export const screen = <dl className="grid-cols-[auto_minmax(0,1fr)]" />;
+`,
+    },
+    bad: {
+      'apps/desktop/src/renderer/screen.tsx': `
+export const screen = <main className="w-[37px] md:-mt-[2px]! [contain:inline-size]" />;
+`,
+      'packages/features/daemon-status/src/views/daemon-status-details.tsx': `
+export const screen = <dl className="grid-cols-[auto_minmax(0,1fr)] w-[37px]" />;
+`,
+    },
+  },
+  'UI-COPY-01': {
+    badCount: 5,
+    good: {
+      'packages/ui/stories/screen.tsx': `
+const command = '--filter!';
+export const screen = (
+  <main className={'block!'}>
+    <ScreenHeader title="选择 3 个任务" />
+    <p>正在连接 GitHub…</p>
+    <pre>{'echo OK!'}</pre>
+    <code>packages/ui/...</code>
+    {/* ui-ignore UI-COPY-01: The quoted error comes from an external system. */}
+    <p>系统错误!</p>
+  </main>
+);
+`,
+    },
+    bad: {
+      'packages/ui/stories/screen.tsx': `
+const actions = [{ label: '返回GitHub' }];
+export const screen = (
+  <main>
+    <p>加载中...</p>
+    <p>保存成功！</p>
+    <p aria-label={active ? '打开任务:' : '关闭任务'} />
+    {'选择3 个任务'}
+  </main>
+);
+`,
+    },
+  },
+  'UI-TITLE-01': {
+    badCount: 3,
+    good: {
+      'packages/ui/stories/screen.tsx': `
+export const screen = (
+  <>
+    <Sheet title="任务属性" />
+    <svg role="img"><title>任务图标</title></svg>
+    <iframe title="预览" />
+    <p aria-label="可访问名称" />
+  </>
+);
+`,
+    },
+    bad: {
+      'packages/ui/stories/screen.tsx': `
+import { Button as SharedButton } from '@batonai/ui/components';
+export const screen = (
+  <>
+    <a href="/" title="返回首页">返回</a>
+    <span title={extra}>保存</span>
+    <SharedButton title="删除">删除</SharedButton>
+  </>
+);
 `,
     },
   },

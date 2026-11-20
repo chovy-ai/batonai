@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DetailLayout } from '../detail-layout/detail-layout';
+import { IconRail } from '../icon-rail/icon-rail';
+import { IconRailItem } from '../icon-rail/icon-rail-item';
 import { PageHeader } from '../page-header/page-header';
-import { Sidebar } from '../sidebar/sidebar';
-import { SidebarGroup } from '../sidebar/sidebar-group';
-import { SidebarItem } from '../sidebar/sidebar-item';
+import { TabBar } from '../tab-bar/tab-bar';
 import { AppShell } from './app-shell';
 
 let container: HTMLDivElement;
@@ -23,73 +23,69 @@ afterEach(() => {
   container.remove();
 });
 
+const noop = () => {};
+
+function renderShell(width: number, titleBarInset: 'none' | 'mac' = 'none') {
+  act(() =>
+    root.render(
+      <AppShell
+        titleBarInset={titleBarInset}
+        initialWidth={width}
+        rail={
+          <IconRail footer={<IconRailItem label="设置" icon={<span />} />}>
+            <IconRailItem label="对话" icon={<span />} active />
+          </IconRail>
+        }
+        tabBar={
+          <TabBar
+            tabs={[{ id: 'chat', title: '对话' }]}
+            activeId="chat"
+            onSelect={noop}
+            onClose={noop}
+            onCloseOthers={noop}
+          />
+        }
+      >
+        <PageHeader title="对话" filters={<span>内联筛选</span>} />
+      </AppShell>,
+    ),
+  );
+}
+
 describe('AppShell', () => {
-  it('collapses and expands the desktop sidebar without unmounting it and shifts macOS titlebar inset', () => {
-    const onOpenChange = vi.fn();
+  it('puts the tab bar in a drag-region top bar with the macOS traffic-light inset', () => {
+    renderShell(1280, 'mac');
 
-    act(() =>
-      root.render(
-        <AppShell
-          titleBarInset="mac"
-          initialWidth={1280}
-          onSidebarOpenChange={onOpenChange}
-          sidebar={
-            <Sidebar header={<span>BatonAI</span>}>
-              <SidebarGroup label="工作区" collapsible>
-                <SidebarItem label="任务" active />
-              </SidebarGroup>
-            </Sidebar>
-          }
-        >
-          <PageHeader title="任务" />
-        </AppShell>,
-      ),
-    );
+    const titlebar = container.querySelector('[data-slot="app-shell-titlebar"]');
+    assert(titlebar, 'Expected the top bar');
+    expect(titlebar.className).toContain('baton-drag-region');
+    expect(titlebar.className).toContain('pl-(--baton-mac-traffic-light-width)');
+    expect(titlebar.querySelector('[role="tablist"]')).not.toBeNull();
 
-    const sidebarHeader = container.querySelector('[data-slot="sidebar-header"]');
-    assert(sidebarHeader, 'Expected sidebar header on wide layout');
-    expect(sidebarHeader.className).toContain('baton-drag-region');
-    expect(sidebarHeader.className).toContain('pl-(--baton-mac-traffic-light-width)');
-
-    const collapseButton = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="收起侧栏"]',
-    );
-    assert(collapseButton, 'Expected collapse button');
-    act(() => collapseButton.click());
-
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    const sidebarAside = container.querySelector('[data-slot="app-shell-sidebar"]');
-    assert(sidebarAside, 'Expected sidebar to stay mounted while collapsed');
-    expect(sidebarAside.getAttribute('data-collapsed')).toBe('true');
+    const rail = container.querySelector('[data-slot="app-shell-rail"]');
+    expect(rail?.querySelector('nav[aria-label="功能入口"]')).not.toBeNull();
 
     const pageHeader = container.querySelector('[data-slot="page-header"] header');
     assert(pageHeader, 'Expected page header');
-    expect(pageHeader.className).toContain('baton-drag-region');
-    expect(pageHeader.className).toContain('pl-(--baton-mac-traffic-light-width)');
-
-    const expandButton = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="展开侧栏"]',
-    );
-    assert(expandButton, 'Expected expand button');
-    act(() => expandButton.click());
-
-    expect(onOpenChange).toHaveBeenCalledWith(true);
-    expect(sidebarAside.getAttribute('data-collapsed')).toBeNull();
+    expect(pageHeader.className).not.toContain('baton-drag-region');
   });
 
-  it('uses shell width so DetailLayout stays wide in a 1280px AppShell with sidebar open', () => {
+  it('keeps the rail visible and hides inline header filters under 768px', () => {
+    renderShell(390);
+
+    const shell = container.querySelector('[data-slot="app-shell"]');
+    expect(shell?.getAttribute('data-layout')).toBe('compact');
+    expect(container.querySelector('[data-slot="icon-rail"]')).not.toBeNull();
+    expect(container.textContent).not.toContain('内联筛选');
+
+    const titlebar = container.querySelector('[data-slot="app-shell-titlebar"]');
+    expect(titlebar?.className).not.toContain('pl-(--baton-mac-traffic-light-width)');
+  });
+
+  it('uses shell width so DetailLayout stays wide in a 1280px AppShell', () => {
     act(() =>
       root.render(
-        <AppShell
-          initialWidth={1280}
-          sidebar={
-            <Sidebar>
-              <SidebarGroup label="工作区">
-                <SidebarItem label="任务" active />
-              </SidebarGroup>
-            </Sidebar>
-          }
-        >
+        <AppShell initialWidth={1280} rail={<IconRail>{null}</IconRail>} tabBar={null}>
           <DetailLayout initialWidth={1020} inspector={<div>属性</div>}>
             <p>详情正文</p>
           </DetailLayout>
@@ -100,61 +96,5 @@ describe('AppShell', () => {
     const detail = container.querySelector('[data-slot="detail-layout"]');
     assert(detail, 'Expected detail layout');
     expect(detail.getAttribute('data-mode')).toBe('wide');
-  });
-
-  it('switches the sidebar to a single-header Sheet drawer under 768px and hides inline filters', () => {
-    const onSelect = vi.fn();
-    const onGroupToggle = vi.fn();
-
-    act(() =>
-      root.render(
-        <AppShell
-          initialWidth={390}
-          sidebar={
-            <Sidebar header={<span>BatonAI</span>}>
-              <SidebarGroup label="工作区" collapsible onOpenChange={onGroupToggle}>
-                <SidebarItem label="任务" attention onClick={onSelect} />
-                <SidebarItem label="归档" disabled onClick={onSelect} />
-                <SidebarItem label="文档" href="#docs" />
-              </SidebarGroup>
-            </Sidebar>
-          }
-        >
-          <PageHeader title="任务" filters={<span>内联筛选</span>} />
-        </AppShell>,
-      ),
-    );
-
-    expect(container.querySelector('[data-slot="app-shell-sidebar"]')).toBeNull();
-    expect(container.textContent).not.toContain('内联筛选');
-
-    const openDrawerButton = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="打开导航"]',
-    );
-    assert(openDrawerButton, 'Expected mobile navigation trigger');
-    act(() => openDrawerButton.click());
-
-    const sheet = document.querySelector('[data-slot="sheet"]');
-    assert(sheet, 'Expected navigation sheet drawer');
-    expect(sheet.querySelectorAll('header')).toHaveLength(1);
-
-    const groupToggle = [...sheet.querySelectorAll<HTMLButtonElement>('button')].find(
-      (button) => button.textContent === '工作区',
-    );
-    assert(groupToggle, 'Expected collapsible group toggle');
-    act(() => groupToggle.click());
-    expect(onGroupToggle).toHaveBeenCalledWith(false);
-    act(() => groupToggle.click());
-    expect(onGroupToggle).toHaveBeenCalledWith(true);
-
-    const navItem = [...sheet.querySelectorAll<HTMLButtonElement>('button')].find((button) =>
-      button.textContent?.includes('任务'),
-    );
-    assert(navItem, 'Expected nav item inside sheet');
-    expect(navItem.getAttribute('aria-description')).toBe('需要关注');
-    act(() => navItem.click());
-
-    expect(onSelect).toHaveBeenCalledOnce();
-    expect(document.querySelector('[data-slot="sheet"]')).toBeNull();
   });
 });

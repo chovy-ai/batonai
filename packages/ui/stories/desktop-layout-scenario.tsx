@@ -7,6 +7,7 @@ import {
   ResizableHandle,
   ResizablePanel,
   ScrollArea,
+  Tooltip,
 } from '@batonai/ui/components';
 import { useRef, useState } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
@@ -92,15 +93,16 @@ export function DesktopLayoutScenario() {
                   <ul className="grid gap-1">
                     {runs.map((run) => (
                       <li key={run.name} className="grid min-w-0">
-                        <Button
-                          size="sm"
-                          variant={selected === run ? 'selected' : 'ghost'}
-                          aria-pressed={selected === run}
-                          title={run.name}
-                          onClick={() => setSelected(run)}
-                        >
-                          <span className="min-w-0 flex-1 truncate text-start">{run.name}</span>
-                        </Button>
+                        <Tooltip content={run.name}>
+                          <Button
+                            size="sm"
+                            variant={selected === run ? 'selected' : 'ghost'}
+                            aria-pressed={selected === run}
+                            onClick={() => setSelected(run)}
+                          >
+                            <span className="min-w-0 flex-1 truncate text-start">{run.name}</span>
+                          </Button>
+                        </Tooltip>
                       </li>
                     ))}
                   </ul>

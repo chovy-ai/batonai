@@ -1,4 +1,4 @@
-import { AttentionDot, Button } from '@batonai/ui/components';
+import { AttentionDot, Button, Tooltip } from '@batonai/ui/components';
 import {
   BookOpen,
   CalendarDays,
@@ -99,13 +99,12 @@ function StoryLink({
     ? `./iframe.html?id=${id}&viewMode=story${globals}`
     : `./?path=/story/${id}${globals}`;
 
-  return (
+  const link = (
     <a
       className="catalog-story-link"
       href={href}
       aria-label={label}
       aria-description={needsAttention ? '需要关注' : undefined}
-      title={needsAttention ? (label ? `${label}，需要关注` : '需要关注') : label}
       target={standalone ? undefined : '_top'}
       aria-current={activeId === id ? 'page' : undefined}
       onClick={(event) => {
@@ -136,6 +135,14 @@ function StoryLink({
       {children}
       {needsAttention && <AttentionDot />}
     </a>
+  );
+  const tooltip = needsAttention ? (label ? `${label}，需要关注` : '需要关注') : label;
+  return tooltip ? (
+    <Tooltip side="right" content={tooltip}>
+      {link}
+    </Tooltip>
+  ) : (
+    link
   );
 }
 
