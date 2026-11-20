@@ -17,10 +17,14 @@ func (c *conn) event(st *scenarioStep) *agent.Event {
 	switch st.Emit {
 	case agent.EventSessionUpdated:
 		ev.NativeRef = st.Text
-	case agent.EventItemStarted, agent.EventItemCompleted:
+	case agent.EventItemStarted, agent.EventItemUpdated, agent.EventItemCompleted:
 		ev.Item = c.item(st)
 	case agent.EventItemDelta:
-		ev.Delta = &agent.Delta{ID: st.ID, Text: st.Text}
+		field := st.Field
+		if field == "" {
+			field = agent.DeltaText
+		}
+		ev.Delta = &agent.Delta{ID: st.ID, Field: field, Text: st.Text}
 	case agent.EventInteractionRequested:
 		ev.Interaction = st.Interaction.interaction()
 	case agent.EventInteractionResolved:
@@ -48,7 +52,7 @@ func (c *conn) item(st *scenarioStep) *agent.Item {
 	if st.Item == nil {
 		return &agent.Item{ID: st.ID}
 	}
-	it := &agent.Item{ID: st.Item.ID, Kind: st.Item.Kind, Status: st.Item.Status, Text: st.Item.Text}
+	it := *st.Item
 	c.mu.Lock()
 	if it.Kind == "" {
 		it.Kind = c.kinds[it.ID]
@@ -62,7 +66,13 @@ func (c *conn) item(st *scenarioStep) *agent.Item {
 			it.Status = agent.ItemCompleted
 		}
 	}
-	return it
+	if (it.Kind == agent.ItemAssistantText || it.Kind == agent.ItemReasoning) && it.Text == nil {
+		it.Text = new("")
+	}
+	if it.Kind == agent.ItemFileChange && it.Changes == nil {
+		it.Changes = new([]agent.FileEdit{})
+	}
+	return &it
 }
 
 // request builds the contract request from the payload validate decoded.

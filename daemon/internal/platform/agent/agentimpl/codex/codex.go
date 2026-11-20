@@ -332,12 +332,14 @@ type codexConn struct {
 	onExit  func(adapter.Conn)
 	logger  *slog.Logger
 
-	mu       sync.Mutex
-	requests map[string]*codexRequest // keyed by the BatonAI interaction ID
-	itemIDs  map[string]string        // reader-owned native item references to BatonAI IDs
-	turn     codexTurn
-	closing  bool
-	exited   bool
+	mu         sync.Mutex
+	requests   map[string]*codexRequest    // keyed by the BatonAI interaction ID
+	itemText   map[string]*strings.Builder // reader-owned partial item text
+	itemStarts map[string]*agent.Item      // reader-owned snapshots of started items
+	itemIDs    map[string]string           // reader-owned native item references to BatonAI IDs
+	turn       codexTurn
+	closing    bool
+	exited     bool
 }
 
 var _ codexThreadHandler = (*codexConn)(nil)

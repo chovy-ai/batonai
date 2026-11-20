@@ -112,6 +112,11 @@ func runScriptedTurn(t *testing.T, provider agent.Manager) {
 		if ev.Type != want[i] {
 			t.Fatalf("event %d = %s, want %s", i, ev.Type, want[i])
 		}
+		if ev.Item != nil {
+			if err := agent.ValidateItem(ev.Item); err != nil {
+				t.Fatalf("item %d: %v", i, err)
+			}
+		}
 	}
 	if err := provider.Close(t.Context(), session); err != nil {
 		t.Fatal(err)

@@ -22,8 +22,10 @@ func (c *codexConn) notify(method string, params json.RawMessage) {
 		c.onItem(params, agent.EventItemStarted)
 	case "item/completed":
 		c.onItem(params, agent.EventItemCompleted)
-	case "item/agentMessage/delta", "item/reasoning/summaryTextDelta":
-		c.onDelta(params)
+	case "item/agentMessage/delta", "item/reasoning/summaryTextDelta", "item/reasoning/textDelta":
+		c.onDelta(params, agent.DeltaText)
+	case "item/commandExecution/outputDelta":
+		c.onDelta(params, agent.DeltaOutput)
 	case "serverRequest/resolved":
 		c.onRequestResolved(params)
 	case "error":
@@ -71,6 +73,8 @@ func (c *codexConn) onTurnCompleted(params json.RawMessage) {
 	c.turn = codexTurn{seq: c.turn.seq + 1}
 	c.mu.Unlock()
 	clear(c.itemIDs)
+	clear(c.itemText)
+	clear(c.itemStarts)
 	ev := &agent.Event{Type: agent.EventTurnCompleted, TurnRef: n.Turn.ID, Usage: usage}
 	switch n.Turn.Status {
 	case "completed":
@@ -142,150 +146,6 @@ func (c *codexConn) onError(params json.RawMessage) {
 		return
 	}
 	c.logger.Warn("codex reported an error", "thread", c.thread, "message", n.Error.Message, "will_retry", n.WillRetry)
-}
-
-func (c *codexConn) onDelta(params json.RawMessage) {
-	var n struct {
-		ItemID string `json:"itemId"`
-		Delta  string `json:"delta"`
-	}
-	if err := json.Unmarshal(params, &n); err != nil || n.Delta == "" {
-		return
-	}
-	if id := c.itemID(n.ItemID); id != "" {
-		c.emit(&agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{ID: id, Text: n.Delta}})
-	}
-}
-
-// codexItem is the union of the thread item fields BatonAI maps.
-type codexItem struct {
-	Type    string          `json:"type"`
-	ID      string          `json:"id"`
-	Status  string          `json:"status"`
-	Text    string          `json:"text"`
-	Summary []string        `json:"summary"`
-	Command string          `json:"command"`
-	Cwd     string          `json:"cwd"`
-	Output  *string         `json:"aggregatedOutput"`
-	Exit    *int            `json:"exitCode"`
-	Changes []codexChange   `json:"changes"`
-	Server  string          `json:"server"`
-	Tool    string          `json:"tool"`
-	Args    json.RawMessage `json:"arguments"`
-	Result  json.RawMessage `json:"result"`
-	Error   json.RawMessage `json:"error"`
-}
-
-type codexChange struct {
-	Path string          `json:"path"`
-	Kind json.RawMessage `json:"kind"`
-	Diff string          `json:"diff"`
-}
-
-func (c *codexConn) onItem(params json.RawMessage, typ agent.EventType) {
-	var n struct {
-		Item codexItem `json:"item"`
-	}
-	if err := json.Unmarshal(params, &n); err != nil {
-		c.logger.Warn("parse codex item", "error", err)
-		return
-	}
-	item := codexToItem(&n.Item, typ == agent.EventItemCompleted)
-	if item == nil {
-		return
-	}
-	item.ID = c.itemID(n.Item.ID)
-	if item.ID != "" {
-		c.emit(&agent.Event{Type: typ, Item: item})
-	}
-}
-
-// itemID is used by notifications and server requests on the app-server reader.
-func (c *codexConn) itemID(ref string) string {
-	if ref == "" {
-		return ""
-	}
-	if id := c.itemIDs[ref]; id != "" {
-		return id
-	}
-	id, err := c.adapter.ids.New()
-	if err != nil {
-		c.logger.Error("generate codex item ID", "error", err)
-		return ""
-	}
-	c.itemIDs[ref] = id.String()
-	return id.String()
-}
-
-// codexToItem maps a thread item, ignoring provider user messages.
-func codexToItem(it *codexItem, completed bool) *agent.Item {
-	item := &agent.Item{Status: codexItemStatus(it.Status, completed)}
-	switch it.Type {
-	case "agentMessage":
-		item.Kind, item.Text = agent.ItemAssistantText, it.Text
-	case "reasoning":
-		item.Kind, item.Text = agent.ItemReasoning, strings.Join(it.Summary, "\n\n")
-	case "commandExecution":
-		item.Kind = agent.ItemCommand
-		item.Command = &agent.Command{Command: it.Command, Cwd: it.Cwd, ExitCode: it.Exit}
-		if it.Output != nil {
-			item.Command.Output = *it.Output
-		}
-	case "fileChange":
-		item.Kind = agent.ItemFileChange
-		files := make([]agent.FileEdit, 0, len(it.Changes))
-		for _, ch := range it.Changes {
-			files = append(files, agent.FileEdit{Path: ch.Path, Kind: codexChangeKind(ch.Kind), Diff: ch.Diff})
-		}
-		item.FileChange = &agent.FileChange{Changes: files}
-	case "mcpToolCall", "dynamicToolCall":
-		item.Kind = agent.ItemToolCall
-		item.Tool = &agent.ToolCall{Server: it.Server, Tool: it.Tool, Input: it.Args, Output: codexJSON(it.Result)}
-		if e := codexJSON(it.Error); e != nil {
-			item.Tool.Error = string(e)
-		}
-	default:
-		return nil
-	}
-	return item
-}
-
-func codexItemStatus(status string, completed bool) agent.ItemStatus {
-	switch status {
-	case "failed":
-		return agent.ItemFailed
-	case "declined":
-		return agent.ItemDeclined
-	case "completed":
-		return agent.ItemCompleted
-	default:
-		if completed {
-			return agent.ItemCompleted // items without a status field
-		}
-		return agent.ItemInProgress
-	}
-}
-
-// codexChangeKind reads PatchChangeKind, which is a string or an object with a type field.
-func codexChangeKind(raw json.RawMessage) string {
-	var kind string
-	if json.Unmarshal(raw, &kind) != nil {
-		var obj struct {
-			Type string `json:"type"`
-		}
-		if json.Unmarshal(raw, &obj) == nil {
-			kind = obj.Type
-		} // an unknown shape leaves the kind empty
-	}
-	return kind
-}
-
-// codexJSON drops JSON null so absent results stay nil.
-func codexJSON(raw json.RawMessage) []byte {
-	if len(raw) == 0 || string(raw) == "null" {
-		return nil
-	}
-	return raw
 }
 
 // request handles a server request on the app-server reader goroutine.

@@ -3,6 +3,7 @@ package codex
 import (
 	"encoding/json"
 	"log/slog"
+	"strings"
 	"testing"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
@@ -45,7 +46,112 @@ func TestItemEventsShareGeneratedID(t *testing.T) {
 		t.Fatalf("got %d events, want 3", len(events))
 	}
 	id := events[0].Item.ID
-	if id == "" || id == "provider-item" || events[1].Delta.ID != id || events[2].Item.ID != id {
+	if id == "" || id == "provider-item" || events[1].Delta.ID != id || events[1].Delta.Field != agent.DeltaText || events[2].Item.ID != id {
 		t.Fatalf("item IDs differ or expose the native reference: %q, %q, %q", id, events[1].Delta.ID, events[2].Item.ID)
 	}
+}
+
+func TestProviderItemsUseFlatVocabulary(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		frame  string
+		want   string
+		images int
+	}{
+		{"text", `{"type":"agentMessage","id":"native","text":"hello"}`, "item_id kind status text", 0},
+		{"reasoning", `{"type":"reasoning","id":"native","summary":["first"],"content":["second"]}`, "item_id kind status text", 0},
+		{"command", `{"type":"commandExecution","id":"native","command":"pwd","cwd":"/tmp","aggregatedOutput":"/tmp","exitCode":0,"durationMs":12}`, "item_id kind status command cwd output exit_code duration_ms", 0},
+		{"file change", `{"type":"fileChange","id":"native","changes":[{"path":"a","kind":{"type":"update","move_path":"b"},"diff":"patch"},{"path":"c","kind":"add"},{"path":"d","kind":"other"}]}`, "item_id kind status changes", 0},
+		{"MCP call", `{"type":"mcpToolCall","id":"native","tool":"show","server":"docs","arguments":{"pageID":1},"result":{"content":[{"type":"text","text":"done"},{"type":"image","mimeType":"image/png","data":"AA=="}]}}`, "item_id kind status tool server input output result", 1},
+		{"failed call", `{"type":"mcpToolCall","id":"native","tool":"show","error":{"message":"tool failed"}}`, "item_id kind status tool output", 0},
+		{"declined call", `{"type":"mcpToolCall","id":"native","tool":"show","status":"declined","error":{"message":"denied"}}`, "item_id kind status tool output", 0},
+		{"dynamic call", `{"type":"dynamicToolCall","id":"native","tool":"show","contentItems":[{"type":"inputImage","imageUrl":"data:image/gif;base64,AA=="}]}`, "item_id kind status tool", 1},
+		{"search", `{"type":"webSearch","id":"native","query":"baton","action":{"type":"search"}}`, "item_id kind status tool input result", 0},
+		{"image generation", `{"type":"imageGeneration","id":"native","result":"AA=="}`, "item_id kind status mime_type", 0},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var events []*agent.Event
+			conn := &codexConn{
+				adapter: &Adapter{ids: idgen.UUIDv7{}}, logger: slog.New(slog.DiscardHandler),
+				emit: func(ev *agent.Event) { events = append(events, ev) }, itemIDs: make(map[string]string),
+			}
+			conn.notify("item/completed", json.RawMessage(`{"item":`+tc.frame+`}`))
+			if len(events) != 1+tc.images {
+				t.Fatalf("got %d items, want %d", len(events), 1+tc.images)
+			}
+			assertItemKeys(t, events[0].Item, tc.want)
+			for _, ev := range events[1:] {
+				assertItemKeys(t, ev.Item, "item_id kind status mime_type")
+			}
+			checkCodexItemValues(t, tc.name, events[0].Item)
+		})
+	}
+}
+
+func checkCodexItemValues(t *testing.T, name string, item *agent.Item) {
+	t.Helper()
+	switch name {
+	case "file change":
+		changes := *item.Changes
+		if len(changes) != 3 || changes[0].Kind != agent.FileMove || changes[0].MovePath != "b" ||
+			changes[1].Kind != agent.FileAdd || changes[2].Kind != agent.FileUpdate {
+			t.Fatalf("unexpected changes: %+v", changes)
+		}
+	case "failed call":
+		if item.Status != agent.ItemFailed || item.Output != "tool failed" {
+			t.Fatalf("unexpected failure: %+v", item)
+		}
+	case "declined call":
+		if item.Status != agent.ItemDeclined || item.Output != "denied" {
+			t.Fatalf("unexpected declined tool: %+v", item)
+		}
+	case "search":
+		if item.Tool != "WebSearch" {
+			t.Fatalf("unexpected search tool: %s", item.Tool)
+		}
+	}
+}
+
+func assertItemKeys(t *testing.T, item *agent.Item, keys string) {
+	t.Helper()
+	if err := agent.ValidateItem(item); err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(item)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Fields(keys)
+	if len(fields) != len(want) {
+		t.Fatalf("keys in %s, want %v", data, want)
+	}
+	for _, key := range want {
+		if fields[key] == nil {
+			t.Fatalf("key %q missing in %s", key, data)
+		}
+	}
+}
+
+func TestCommandDeltaAndFinalOutput(t *testing.T) {
+	t.Parallel()
+	var events []*agent.Event
+	conn := &codexConn{
+		adapter: &Adapter{ids: idgen.UUIDv7{}}, logger: slog.New(slog.DiscardHandler),
+		emit: func(ev *agent.Event) { events = append(events, ev) }, itemIDs: make(map[string]string),
+	}
+	conn.notify("item/started", json.RawMessage(`{"item":{"type":"commandExecution","id":"native","command":"pwd","cwd":"/tmp"}}`))
+	conn.notify("item/commandExecution/outputDelta", json.RawMessage(`{"itemId":"native","delta":"/tmp"}`))
+	conn.notify("item/completed", json.RawMessage(`{"item":{"type":"commandExecution","id":"native","exitCode":0,"durationMs":0}}`))
+	if len(events) != 3 || events[1].Delta.Field != agent.DeltaOutput || events[2].Item.Output != "/tmp" {
+		t.Fatalf("unexpected events: %+v", events)
+	}
+	assertItemKeys(t, events[0].Item, "item_id kind status command cwd")
+	assertItemKeys(t, events[2].Item, "item_id kind status command cwd output exit_code duration_ms")
 }

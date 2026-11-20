@@ -203,8 +203,9 @@ type scenarioStep struct {
 	Emit        agent.EventType      `json:"emit"`
 	TurnRef     string               `json:"turn_ref"`
 	Status      agent.TurnStatus     `json:"status"`
-	Item        *scenarioItem        `json:"item"`
+	Item        *agent.Item          `json:"item"`
 	ID          string               `json:"item_id"`
+	Field       agent.DeltaField     `json:"field"`
 	Text        string               `json:"text"`
 	Interaction *scenarioInteraction `json:"interaction"`
 	Failure     *scenarioFailure     `json:"failure"`
@@ -218,13 +219,6 @@ type scenarioStep struct {
 	Cancelled    []scenarioStep `json:"cancelled"`
 
 	Exit *scenarioFailure `json:"exit"`
-}
-
-type scenarioItem struct {
-	ID     string           `json:"item_id"`
-	Kind   agent.ItemKind   `json:"kind"`
-	Status agent.ItemStatus `json:"status"`
-	Text   string           `json:"text"`
 }
 
 type scenarioInteraction struct {
@@ -300,7 +294,7 @@ func (st *scenarioStep) validate() error {
 	}
 	switch st.Emit {
 	case agent.EventSessionUpdated, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemDelta,
-		agent.EventItemCompleted, agent.EventTurnCompleted:
+		agent.EventItemUpdated, agent.EventItemCompleted, agent.EventTurnCompleted:
 		return nil
 	case agent.EventInteractionRequested, agent.EventInteractionResolved:
 		if st.Interaction == nil || st.Interaction.ID == "" {

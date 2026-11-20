@@ -232,71 +232,53 @@ func (c *claudeConn) toolItemID(ref string) string {
 func claudeToolItem(b *claudeBlock) *agent.Item {
 	item := &agent.Item{Status: agent.ItemInProgress}
 	var in struct {
-		Command  string `json:"command"`
-		FilePath string `json:"file_path"`
-	}
-	if json.Unmarshal(b.Input, &in) != nil {
-		in.Command, in.FilePath = "", "" // only well-known tools carry these fields
+		Command      string `json:"command"`
+		FilePath     string `json:"file_path"`
+		NotebookPath string `json:"notebook_path"`
 	}
 	switch b.Name {
 	case "Bash":
-		item.Kind, item.Command = agent.ItemCommand, &agent.Command{Command: in.Command}
+		if json.Unmarshal(b.Input, &in) != nil || in.Command == "" {
+			return nil
+		}
+		item.Kind, item.Command, item.Input = agent.ItemCommand, in.Command, b.Input
 	case "Edit", "MultiEdit", "Write", "NotebookEdit":
-		kind := "update"
-		if b.Name == "Write" {
-			kind = "add"
+		if err := json.Unmarshal(b.Input, &in); err != nil {
+			return nil
 		}
-		item.Kind = agent.ItemFileChange
-		item.FileChange = &agent.FileChange{Changes: []agent.FileEdit{{Path: in.FilePath, Kind: kind}}}
-		item.Tool = &agent.ToolCall{Tool: b.Name, Input: b.Input}
+		path := in.FilePath
+		if path == "" {
+			path = in.NotebookPath
+		}
+		changes := []agent.FileEdit{}
+		if path != "" {
+			kind := agent.FileUpdate
+			if b.Name == "Write" {
+				kind = agent.FileAdd
+			}
+			changes = append(changes, agent.FileEdit{Path: path, Kind: kind})
+		}
+		item.Kind, item.Changes = agent.ItemFileChange, &changes
 	default:
-		server, name := "", b.Name
-		if rest, ok := strings.CutPrefix(b.Name, "mcp__"); ok {
-			server, name, _ = strings.Cut(rest, "__")
+		if b.Name == "" {
+			return nil
 		}
-		item.Kind, item.Tool = agent.ItemToolCall, &agent.ToolCall{Server: server, Tool: name, Input: b.Input}
+		item.Kind, item.Input = agent.ItemToolCall, b.Input
+		item.Server, item.Tool = claudeToolName(b.Name)
 	}
 	return item
 }
 
-func completeClaudeTool(item *agent.Item, output string, failed bool) {
-	item.Status = agent.ItemCompleted
-	if failed {
-		item.Status = agent.ItemFailed
+func claudeToolName(name string) (server, tool string) {
+	rest, ok := strings.CutPrefix(name, "mcp__")
+	if !ok {
+		return "", name
 	}
-	switch {
-	case item.Command != nil:
-		item.Command.Output = output
-	case item.Tool != nil:
-		if data, err := json.Marshal(output); err == nil {
-			item.Tool.Output = data
-		} else {
-			item.Tool.Error = "encode tool output: " + err.Error()
-		}
-		if failed {
-			item.Tool.Error = output
-		}
-	default:
+	server, tool, ok = strings.Cut(rest, "__")
+	if !ok || server == "" || tool == "" {
+		return "", name
 	}
-}
-
-// claudeResultText flattens a tool_result's content, which is a string or a list of blocks.
-func claudeResultText(raw json.RawMessage) string {
-	var text string
-	if json.Unmarshal(raw, &text) == nil {
-		return text
-	}
-	var blocks []claudeBlock
-	if json.Unmarshal(raw, &blocks) != nil {
-		return ""
-	}
-	parts := make([]string, 0, len(blocks))
-	for i := range blocks {
-		if blocks[i].Text != "" {
-			parts = append(parts, blocks[i].Text)
-		}
-	}
-	return strings.Join(parts, "\n")
+	return server, tool
 }
 
 // claudeContent builds the user message content: plain text, or blocks when images are attached.

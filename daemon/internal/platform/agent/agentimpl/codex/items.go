@@ -1,0 +1,273 @@
+package codex
+
+import (
+	"encoding/json"
+	"strings"
+
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl/adapter"
+)
+
+type codexItem struct {
+	Type        string          `json:"type"`
+	ID          string          `json:"id"`
+	Status      string          `json:"status"`
+	Text        *string         `json:"text"`
+	Summary     []string        `json:"summary"`
+	Content     []string        `json:"content"`
+	Command     string          `json:"command"`
+	Cwd         string          `json:"cwd"`
+	Output      *string         `json:"aggregatedOutput"`
+	Exit        *int            `json:"exitCode"`
+	Duration    *int64          `json:"durationMs"`
+	Changes     []codexChange   `json:"changes"`
+	Server      string          `json:"server"`
+	Tool        string          `json:"tool"`
+	Args        json.RawMessage `json:"arguments"`
+	Result      json.RawMessage `json:"result"`
+	Error       json.RawMessage `json:"error"`
+	Success     *bool           `json:"success"`
+	Query       string          `json:"query"`
+	Action      json.RawMessage `json:"action"`
+	Items       json.RawMessage `json:"contentItems"`
+	LegacyItems json.RawMessage `json:"content_items"`
+}
+
+func (c *codexConn) onDelta(params json.RawMessage, field agent.DeltaField) {
+	var n struct {
+		ItemID string `json:"itemId"`
+		Delta  string `json:"delta"`
+	}
+	if err := json.Unmarshal(params, &n); err != nil || n.Delta == "" {
+		return
+	}
+	id := c.itemID(n.ItemID)
+	if id == "" {
+		return
+	}
+	if c.itemText == nil {
+		c.itemText = make(map[string]*strings.Builder)
+	}
+	buf := c.itemText[id]
+	if buf == nil {
+		buf = new(strings.Builder)
+		c.itemText[id] = buf
+	}
+	buf.WriteString(n.Delta)
+	c.emit(&agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{ID: id, Field: field, Text: n.Delta}})
+}
+
+func (c *codexConn) onItem(params json.RawMessage, typ agent.EventType) {
+	var n struct {
+		Item json.RawMessage `json:"item"`
+	}
+	var native codexItem
+	if json.Unmarshal(params, &n) != nil || json.Unmarshal(n.Item, &native) != nil {
+		c.logger.Warn("parse malformed codex item")
+		return
+	}
+	if native.Type == "imageGeneration" {
+		c.onGeneratedImage(&native, typ)
+		return
+	}
+	completed := typ == agent.EventItemCompleted
+	started := c.itemStarts[native.ID]
+	if completed && started != nil {
+		native.applyStart(started)
+	}
+	item := codexToItem(&native, completed)
+	if item == nil {
+		return
+	}
+	item.ID = c.itemID(native.ID)
+	if item.ID == "" {
+		return
+	}
+	if completed {
+		delete(c.itemStarts, native.ID)
+		c.finishItem(item, &native, n.Item)
+		if started != nil && item.Kind == agent.ItemFileChange && native.Changes == nil {
+			item.Changes = started.Changes
+		}
+	} else {
+		if c.itemStarts == nil {
+			c.itemStarts = make(map[string]*agent.Item)
+		}
+		c.itemStarts[native.ID] = item
+	}
+	c.emit(&agent.Event{Type: typ, Item: item})
+	if completed {
+		adapter.EmitImages(c.emit, c.adapter.ids, c.logger, c.toolImages(&native))
+	}
+}
+
+func (it *codexItem) applyStart(started *agent.Item) {
+	if it.Command == "" {
+		it.Command = started.Command
+	}
+	if it.Cwd == "" {
+		it.Cwd = started.Cwd
+	}
+	if it.Tool == "" {
+		it.Tool = started.Tool
+	}
+	if it.Server == "" {
+		it.Server = started.Server
+	}
+	if codexJSON(it.Args) == nil {
+		it.Args = started.Input
+	}
+}
+
+// itemID is used by notifications and server requests on the app-server reader.
+func (c *codexConn) itemID(ref string) string {
+	if ref == "" {
+		return ""
+	}
+	if id := c.itemIDs[ref]; id != "" {
+		return id
+	}
+	id, err := c.adapter.ids.New()
+	if err != nil {
+		c.logger.Error("generate codex item ID", "error", err)
+		return ""
+	}
+	c.itemIDs[ref] = id.String()
+	return id.String()
+}
+
+// codexToItem maps a thread item, ignoring provider user messages.
+func codexToItem(it *codexItem, completed bool) *agent.Item {
+	item := &agent.Item{Status: codexItemStatus(it.Status, completed)}
+	switch it.Type {
+	case "agentMessage":
+		item.Kind, item.Text = agent.ItemAssistantText, new("")
+		if it.Text != nil {
+			item.Text = it.Text
+		}
+	case "reasoning":
+		parts := make([]string, 0, len(it.Summary)+len(it.Content))
+		parts = append(parts, it.Summary...)
+		parts = append(parts, it.Content...)
+		item.Kind, item.Text = agent.ItemReasoning, new(strings.Join(parts, "\n\n"))
+	case "commandExecution":
+		if it.Command == "" {
+			return nil
+		}
+		item.Kind, item.Command, item.Cwd, item.ExitCode = agent.ItemCommand, it.Command, it.Cwd, it.Exit
+		if it.Duration != nil && *it.Duration >= 0 {
+			item.DurationMS = it.Duration
+		}
+		if it.Output != nil {
+			item.Output = *it.Output
+		}
+	case "fileChange":
+		item.Kind, item.Changes = agent.ItemFileChange, new(codexChanges(it.Changes))
+	case "mcpToolCall", "dynamicToolCall":
+		if it.Tool == "" {
+			return nil
+		}
+		item.Kind, item.Tool, item.Server, item.Input = agent.ItemToolCall, it.Tool, it.Server, codexJSON(it.Args)
+	case "webSearch":
+		item.Kind, item.Tool = agent.ItemToolCall, "WebSearch"
+		params := struct {
+			Query  string          `json:"query"`
+			Action json.RawMessage `json:"action,omitempty"`
+		}{Query: it.Query, Action: codexJSON(it.Action)}
+		data, err := json.Marshal(params)
+		if err == nil {
+			item.Input = data
+		}
+	default:
+		return nil
+	}
+	return item
+}
+
+func (c *codexConn) finishItem(item *agent.Item, native *codexItem, raw json.RawMessage) {
+	buf := c.itemText[item.ID]
+	delete(c.itemText, item.ID)
+	if buf != nil {
+		switch item.Kind {
+		case agent.ItemAssistantText, agent.ItemReasoning:
+			if *item.Text == "" {
+				item.Text = new(buf.String())
+			}
+		case agent.ItemCommand:
+			if native.Output == nil {
+				item.Output = buf.String()
+			}
+		case agent.ItemFileChange, agent.ItemToolCall, agent.ItemImage, agent.ItemCompaction, agent.ItemBackgroundTask, agent.ItemError:
+		}
+	}
+	if item.Kind != agent.ItemToolCall {
+		return
+	}
+	if native.Type == "webSearch" {
+		item.Result = raw
+		return
+	}
+	item.Result = codexJSON(native.Result)
+	failure := codexJSON(native.Error)
+	if (failure != nil || native.Success != nil && !*native.Success) && item.Status != agent.ItemDeclined {
+		item.Status = agent.ItemFailed
+	}
+	if failure != nil {
+		item.Output = codexToolOutput(failure)
+		return
+	}
+	item.Output = codexToolOutput(codexToolBlocks(native))
+}
+
+func codexItemStatus(status string, completed bool) agent.ItemStatus {
+	switch status {
+	case "failed":
+		return agent.ItemFailed
+	case "declined":
+		return agent.ItemDeclined
+	case "completed":
+		return agent.ItemCompleted
+	default:
+		if completed {
+			return agent.ItemCompleted // items without a status field
+		}
+		return agent.ItemInProgress
+	}
+}
+
+type codexChange struct {
+	Path string          `json:"path"`
+	Kind json.RawMessage `json:"kind"`
+	Diff string          `json:"diff"`
+}
+
+func codexChanges(raw []codexChange) []agent.FileEdit {
+	changes := make([]agent.FileEdit, 0, len(raw))
+	for _, change := range raw {
+		if change.Path == "" {
+			continue
+		}
+		var kind struct {
+			Type     agent.FileEditKind `json:"type"`
+			MovePath string             `json:"move_path"`
+		}
+		if json.Unmarshal(change.Kind, &kind.Type) != nil && json.Unmarshal(change.Kind, &kind) != nil {
+			kind.Type = agent.FileUpdate
+		}
+		if kind.MovePath != "" {
+			kind.Type = agent.FileMove
+		} else if kind.Type != agent.FileAdd && kind.Type != agent.FileDelete {
+			kind.Type = agent.FileUpdate
+		}
+		changes = append(changes, agent.FileEdit{Path: change.Path, Kind: kind.Type, MovePath: kind.MovePath, Diff: change.Diff})
+	}
+	return changes
+}
+
+// codexJSON drops JSON null so absent results stay nil.
+func codexJSON(raw json.RawMessage) json.RawMessage {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
+	}
+	return raw
+}

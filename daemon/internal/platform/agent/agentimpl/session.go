@@ -183,7 +183,7 @@ func (m *Manager) observe(s *session, ev *agent.Event) {
 	case agent.EventTurnCompleted:
 		m.endTurnLocked(s)
 	case agent.EventSessionFailed, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemDelta,
-		agent.EventItemCompleted, agent.EventInteractionRequested, agent.EventInteractionResolved:
+		agent.EventItemCompleted, agent.EventItemUpdated, agent.EventInteractionRequested, agent.EventInteractionResolved:
 		// no session state to update
 	}
 	m.mu.Unlock()

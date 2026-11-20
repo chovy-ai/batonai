@@ -14,7 +14,10 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"slices"
 )
 
 // Provider selects a provider.
@@ -45,6 +48,7 @@ const (
 	EventSessionUpdated       EventType = "session.updated" // NativeRef is known or changed
 	EventTurnStarted          EventType = "turn.started"
 	EventItemStarted          EventType = "item.started"
+	EventItemUpdated          EventType = "item.updated"
 	EventItemDelta            EventType = "item.delta" // coalesced text appended to an item
 	EventItemCompleted        EventType = "item.completed"
 	EventInteractionRequested EventType = "interaction.requested" // approval or question
@@ -58,11 +62,15 @@ type ItemKind string
 
 // Item kinds.
 const (
-	ItemAssistantText ItemKind = "assistant_text"
-	ItemReasoning     ItemKind = "reasoning"
-	ItemCommand       ItemKind = "command"
-	ItemFileChange    ItemKind = "file_change"
-	ItemToolCall      ItemKind = "tool_call"
+	ItemAssistantText  ItemKind = "assistant_text"
+	ItemReasoning      ItemKind = "reasoning"
+	ItemCommand        ItemKind = "command"
+	ItemFileChange     ItemKind = "file_change"
+	ItemToolCall       ItemKind = "tool_call"
+	ItemImage          ItemKind = "image"
+	ItemCompaction     ItemKind = "compaction"
+	ItemBackgroundTask ItemKind = "background_task"
+	ItemError          ItemKind = "error"
 )
 
 // ItemStatus is an item's progress.
@@ -74,6 +82,7 @@ const (
 	ItemCompleted  ItemStatus = "completed"
 	ItemFailed     ItemStatus = "failed"
 	ItemDeclined   ItemStatus = "declined"
+	ItemCancelled  ItemStatus = "cancelled"
 )
 
 // TurnStatus is the lifecycle status of a turn.
@@ -221,7 +230,7 @@ type Event struct {
 	Type        EventType
 	NativeRef   string        // session.updated
 	TurnRef     string        // turn.started (may be empty until the provider assigns it), turn.completed
-	Item        *Item         // item.started, item.completed
+	Item        *Item         // item.started, item.updated, item.completed
 	Delta       *Delta        // item.delta
 	Interaction *Interaction  // interaction.requested, interaction.resolved
 	TurnStatus  TurnStatus    // turn.completed
@@ -229,51 +238,169 @@ type Event struct {
 	Failure     *FailureError // turn.completed when failed, session.failed
 }
 
-// Item is one unit of turn output. IDs are unique within a session; only the fields of Kind
-// are set.
+// Item is one unit of turn output. Its ID is unique within a session. Only fields for its
+// Kind are set. ImageData stays in memory until the caller stores it as an attachment.
 type Item struct {
-	ID         string
-	Kind       ItemKind
-	Status     ItemStatus
-	Text       string // assistant_text, reasoning
-	Command    *Command
-	FileChange *FileChange
-	Tool       *ToolCall
+	ID                string          `json:"item_id"`
+	Kind              ItemKind        `json:"kind"`
+	Status            ItemStatus      `json:"status"`
+	ParentItemID      string          `json:"parent_item_id,omitempty"`
+	Error             *ItemErrorData  `json:"error,omitempty"`
+	Text              *string         `json:"text,omitempty"`
+	Command           string          `json:"command,omitempty"`
+	Cwd               string          `json:"cwd,omitempty"`
+	Output            string          `json:"output,omitempty"`
+	ExitCode          *int            `json:"exit_code,omitempty"`
+	DurationMS        *int64          `json:"duration_ms,omitempty"`
+	ElapsedMS         *int64          `json:"elapsed_ms,omitempty"`
+	Input             json.RawMessage `json:"input,omitempty"`
+	Result            json.RawMessage `json:"result,omitempty"`
+	Changes           *[]FileEdit     `json:"changes,omitempty"`
+	ChangesIncomplete bool            `json:"changes_incomplete,omitempty"`
+	Tool              string          `json:"tool,omitempty"`
+	Server            string          `json:"server,omitempty"`
+	MimeType          string          `json:"mime_type,omitempty"`
+	AttachmentID      string          `json:"attachment_id,omitempty"`
+	ImageData         []byte          `json:"-"`
 }
 
-// Delta appends Text to the item with ID: its text, or its output for commands.
+// ItemErrorData holds a business code and message for failed items.
+type ItemErrorData struct {
+	Code int32  `json:"code"`
+	Msg  string `json:"msg"`
+}
+
+// ValidateItem checks the fields the item's kind permits and requires, including empty text
+// and empty change lists. Images may have in-memory bytes or a stored attachment ID.
+func ValidateItem(item *Item) error {
+	switch item.Status {
+	case ItemInProgress, ItemCompleted, ItemFailed, ItemDeclined, ItemCancelled:
+	default:
+		return fmt.Errorf("%w: invalid item status %q", ErrInvalid, item.Status)
+	}
+	if item.ID == "" {
+		return fmt.Errorf("%w: item ID is required", ErrInvalid)
+	}
+	required, optional := itemFields(item.Kind)
+	if required == nil {
+		return fmt.Errorf("%w: invalid item kind %q", ErrInvalid, item.Kind)
+	}
+	data, err := json.Marshal(item)
+	if err != nil {
+		return fmt.Errorf("marshal item: %w", err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return fmt.Errorf("decode item fields: %w", err)
+	}
+	for _, key := range required {
+		if value := fields[key]; len(value) == 0 || string(value) == "null" {
+			return fmt.Errorf("%w: %s requires %s", ErrInvalid, item.Kind, key)
+		}
+	}
+	for key := range fields {
+		switch key {
+		case "item_id", "kind", "status", "parent_item_id", "error":
+			continue
+		}
+		if !slices.Contains(required, key) && !slices.Contains(optional, key) {
+			return fmt.Errorf("%w: %s does not accept %s", ErrInvalid, item.Kind, key)
+		}
+	}
+	return item.validateContent()
+}
+
+func (item *Item) validateContent() error {
+	if item.Kind == ItemImage {
+		if item.AttachmentID == "" && len(item.ImageData) == 0 {
+			return fmt.Errorf("%w: image requires data or an attachment ID", ErrInvalid)
+		}
+	} else if len(item.ImageData) != 0 {
+		return fmt.Errorf("%w: %s does not accept image data", ErrInvalid, item.Kind)
+	}
+	if item.Changes == nil {
+		return nil
+	}
+	for _, change := range *item.Changes {
+		if err := change.validate(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func itemFields(kind ItemKind) (required, optional []string) {
+	switch kind {
+	case ItemAssistantText, ItemReasoning:
+		return []string{"text"}, nil
+	case ItemCommand:
+		return []string{"command"}, []string{"cwd", "output", "exit_code", "duration_ms", "elapsed_ms", "input", "result", "changes", "changes_incomplete"}
+	case ItemFileChange:
+		return []string{"changes"}, nil
+	case ItemToolCall:
+		return []string{"tool"}, []string{"server", "input", "output", "result", "elapsed_ms"}
+	case ItemImage:
+		return []string{"mime_type"}, []string{"attachment_id"}
+	case ItemError:
+		return []string{"error"}, nil
+	case ItemCompaction:
+		return []string{}, nil
+	case ItemBackgroundTask:
+		// Background tasks are defined when their provider support is introduced.
+	}
+	return nil, nil
+}
+
+// DeltaField selects the item field to append to.
+type DeltaField string
+
+// Delta fields.
+const (
+	DeltaText   DeltaField = "text"
+	DeltaOutput DeltaField = "output"
+)
+
+// Delta appends Text to Field of the item with ID.
 type Delta struct {
-	ID   string
-	Text string
+	ID    string     `json:"item_id"`
+	Field DeltaField `json:"field"`
+	Text  string     `json:"text"`
 }
 
-// Command is a shell command run by the agent.
-type Command struct {
-	Command  string
-	Cwd      string
-	Output   string
-	ExitCode *int
-}
+// FileEditKind classifies one change.
+type FileEditKind string
 
-// FileChange lists the files an edit touches.
-type FileChange struct {
-	Changes []FileEdit
-}
+// File change kinds.
+const (
+	FileAdd    FileEditKind = "add"
+	FileDelete FileEditKind = "delete"
+	FileUpdate FileEditKind = "update"
+	FileMove   FileEditKind = "move"
+)
 
-// FileEdit is one changed file; Diff may be empty when the provider reports no diff.
+// FileEdit is one changed file. Diff may be empty when the provider reports no diff.
 type FileEdit struct {
-	Path string
-	Kind string // add | delete | update
-	Diff string
+	Path     string       `json:"path"`
+	Kind     FileEditKind `json:"kind"`
+	MovePath string       `json:"move_path,omitempty"`
+	Diff     string       `json:"diff,omitempty"`
 }
 
-// ToolCall is a tool or MCP call; Input and Output are the provider's JSON.
-type ToolCall struct {
-	Server string
-	Tool   string
-	Input  []byte
-	Output []byte
-	Error  string
+func (change FileEdit) validate() error {
+	if change.Path == "" {
+		return fmt.Errorf("%w: change path is required", ErrInvalid)
+	}
+	switch change.Kind {
+	case FileMove:
+		if change.MovePath != "" {
+			return nil
+		}
+	case FileAdd, FileDelete, FileUpdate:
+		if change.MovePath == "" {
+			return nil
+		}
+	}
+	return fmt.Errorf("%w: invalid %s change for %q", ErrInvalid, change.Kind, change.Path)
 }
 
 // Interaction asks the user to approve an action or answer questions.
