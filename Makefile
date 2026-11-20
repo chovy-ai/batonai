@@ -38,7 +38,7 @@ index-check:
 	node scripts/gen-index.mjs --check
 arch-check:
 	node scripts/arch-check.mjs
-check: wire-check sqlc-check lint test
+check: wire-check sqlc-check lint test deadcode
 
 .PHONY: sqlc sqlc-check
 sqlc:
@@ -53,3 +53,13 @@ build-devtools:
 .PHONY: new-module
 new-module:
 	node scripts/new-module.mjs "$(LAYER)" "$(NAME)"
+
+# The dead-code rule: config in deadcode.yaml, checks in scripts/deadcode/.
+DEADCODE_VERSION := v0.53.0
+.PHONY: deadcode-tool deadcode
+deadcode-tool:
+	@mkdir -p .tools/bin
+	@if ! go version -m .tools/bin/deadcode 2>/dev/null | grep -q 'golang.org/x/tools[[:space:]]*$(DEADCODE_VERSION)'; then GOBIN=$(CURDIR)/.tools/bin go install golang.org/x/tools/cmd/deadcode@$(DEADCODE_VERSION); fi
+deadcode: deadcode-tool
+	node scripts/deadcode-test.mjs
+	node scripts/deadcode.mjs
