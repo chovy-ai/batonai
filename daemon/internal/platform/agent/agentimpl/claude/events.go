@@ -1,0 +1,291 @@
+package claude
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl/adapter"
+)
+
+// claudeMessage is the union of stream-json lines the adapter reads.
+type claudeMessage struct {
+	Type      string          `json:"type"`
+	Subtype   string          `json:"subtype"`
+	UUID      string          `json:"uuid"`
+	SessionID string          `json:"session_id"`
+	RequestID string          `json:"request_id"`
+	Request   json.RawMessage `json:"request"`
+	Response  json.RawMessage `json:"response"`
+	Event     json.RawMessage `json:"event"`
+	MessageID string          `json:"api_message_id"`
+	Message   json.RawMessage `json:"message"`
+	Parent    *string         `json:"parent_tool_use_id"`
+	IsError   bool            `json:"is_error"`
+	Result    string          `json:"result"`
+	Errors    []string        `json:"errors"`
+	CostUSD   float64         `json:"total_cost_usd"`
+	Usage     *claudeUsage    `json:"usage"`
+}
+
+type claudeUsage struct {
+	Input       int64 `json:"input_tokens"`
+	CacheCreate int64 `json:"cache_creation_input_tokens"`
+	CacheRead   int64 `json:"cache_read_input_tokens"`
+	Output      int64 `json:"output_tokens"`
+}
+
+type claudeBlock struct {
+	Type      string          `json:"type"`
+	ID        string          `json:"id"`
+	Name      string          `json:"name"`
+	Text      string          `json:"text"`
+	Thinking  string          `json:"thinking"`
+	Input     json.RawMessage `json:"input"`
+	ToolUseID string          `json:"tool_use_id"`
+	Content   json.RawMessage `json:"content"`
+	IsError   bool            `json:"is_error"`
+}
+
+// claudeTurn is the reader goroutine's view of the running turn.
+type claudeTurn struct {
+	blocks   map[int]*claudeStreamBlock // streamed text and thinking blocks by index
+	streamed map[string]bool            // API message IDs whose text was streamed
+	tools    map[string]*agent.Item     // started tool items by tool_use ID
+	lastRef  string                     // UUID of the last assistant message, for --resume-session-at
+}
+
+type claudeStreamBlock struct {
+	key  string
+	kind agent.ItemKind
+	text strings.Builder
+}
+
+func newClaudeTurn() claudeTurn {
+	return claudeTurn{
+		blocks: make(map[int]*claudeStreamBlock), streamed: make(map[string]bool), tools: make(map[string]*agent.Item),
+	}
+}
+
+// dispatch handles one stdout line on the reader goroutine. Malformed lines are logged and
+// skipped: the CLI prints non-JSON diagnostics in some versions.
+func (c *claudeConn) dispatch(line []byte) {
+	var m claudeMessage
+	if err := json.Unmarshal(line, &m); err != nil {
+		c.adapter.logger.Warn("skip claude output line", "error", err, "line", adapter.Truncate(string(line), 200))
+		return
+	}
+	switch m.Type {
+	case "control_response":
+		c.onControlResponse(m.Response)
+	case "control_request":
+		c.onControlRequest(m.RequestID, m.Request)
+	case "control_cancel_request":
+		c.withdraw(m.RequestID)
+	case "system":
+		if m.Subtype == "init" {
+			c.onInit(m.SessionID)
+		}
+	case "stream_event":
+		if m.Parent == nil {
+			c.onStreamEvent(m.MessageID, m.Event)
+		}
+	case "assistant":
+		if m.Parent == nil {
+			c.onAssistant(&m)
+		}
+	case "user":
+		c.onToolResults(m.Message)
+	case "result":
+		c.onResult(&m)
+	default:
+	}
+}
+
+func (c *claudeConn) onControlResponse(raw json.RawMessage) {
+	var r struct {
+		Subtype   string          `json:"subtype"`
+		RequestID string          `json:"request_id"`
+		Response  json.RawMessage `json:"response"`
+		Error     string          `json:"error"`
+	}
+	if err := json.Unmarshal(raw, &r); err != nil {
+		c.adapter.logger.Warn("decode claude control response", "error", err)
+		return
+	}
+	c.mu.Lock()
+	wait, ok := c.waiters[r.RequestID]
+	delete(c.waiters, r.RequestID)
+	c.mu.Unlock()
+	if !ok {
+		return
+	}
+	if r.Subtype == "error" {
+		wait <- claudeControlResult{err: &agent.FailureError{Reason: agent.FailureProtocol, Err: errors.New(r.Error)}}
+		return
+	}
+	wait <- claudeControlResult{response: r.Response}
+}
+
+// onInit records the session ID Claude reports. A pending or forked reference becomes a plain
+// resumable one, reported through session.ready.
+func (c *claudeConn) onInit(sessionID string) {
+	if sessionID == "" || (!c.ref.Pending && c.ref.Session == sessionID) {
+		return
+	}
+	c.ref = claudeRef{Session: sessionID}
+	c.emit(&agent.Event{Type: agent.EventSessionReady, NativeRef: c.ref.encode()})
+}
+
+func (c *claudeConn) onStreamEvent(messageID string, raw json.RawMessage) {
+	var ev struct {
+		Type  string      `json:"type"`
+		Index int         `json:"index"`
+		Block claudeBlock `json:"content_block"`
+		Delta struct {
+			Type     string `json:"type"`
+			Text     string `json:"text"`
+			Thinking string `json:"thinking"`
+		} `json:"delta"`
+	}
+	if err := json.Unmarshal(raw, &ev); err != nil {
+		return
+	}
+	switch ev.Type {
+	case "content_block_start":
+		kind, ok := map[string]agent.ItemKind{"text": agent.ItemAgentText, "thinking": agent.ItemReasoning}[ev.Block.Type]
+		if !ok {
+			return
+		}
+		b := &claudeStreamBlock{key: fmt.Sprintf("%s:%d", messageID, ev.Index), kind: kind}
+		c.turn.blocks[ev.Index] = b
+		c.turn.streamed[messageID] = true
+		c.emit(&agent.Event{Type: agent.EventItemStarted, Item: &agent.Item{Key: b.key, Kind: kind, Status: agent.ItemInProgress}})
+	case "content_block_delta":
+		b := c.turn.blocks[ev.Index]
+		text := ev.Delta.Text + ev.Delta.Thinking
+		if b == nil || text == "" {
+			return
+		}
+		b.text.WriteString(text)
+		c.emit(&agent.Event{Type: agent.EventItemDelta, Delta: &agent.Delta{Key: b.key, Text: text}})
+	case "content_block_stop":
+		if b := c.turn.blocks[ev.Index]; b != nil {
+			delete(c.turn.blocks, ev.Index)
+			c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: &agent.Item{
+				Key: b.key, Kind: b.kind, Status: agent.ItemCompleted, Text: b.text.String(),
+			}})
+		}
+	default:
+	}
+}
+
+// onAssistant starts tool items and reports text that was not streamed.
+func (c *claudeConn) onAssistant(m *claudeMessage) {
+	var msg struct {
+		ID      string        `json:"id"`
+		Content []claudeBlock `json:"content"`
+	}
+	if err := json.Unmarshal(m.Message, &msg); err != nil {
+		c.logger.Warn("skip malformed claude assistant message", "error", err)
+		return
+	}
+	if m.UUID != "" {
+		c.turn.lastRef = m.UUID
+	}
+	for i := range msg.Content {
+		b := &msg.Content[i]
+		switch b.Type {
+		case "tool_use":
+			item := claudeToolItem(b)
+			c.turn.tools[b.ID] = item
+			c.emit(&agent.Event{Type: agent.EventItemStarted, Item: item})
+		case "text", "thinking":
+			if c.turn.streamed[msg.ID] {
+				continue
+			}
+			kind := agent.ItemAgentText
+			if b.Type == "thinking" {
+				kind = agent.ItemReasoning
+			}
+			item := &agent.Item{Key: fmt.Sprintf("%s:%d", msg.ID, i), Kind: kind, Status: agent.ItemCompleted, Text: b.Text + b.Thinking}
+			c.emit(&agent.Event{Type: agent.EventItemStarted, Item: &agent.Item{Key: item.Key, Kind: kind, Status: agent.ItemInProgress}})
+			c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: item})
+		default:
+		}
+	}
+}
+
+func (c *claudeConn) onToolResults(raw json.RawMessage) {
+	var msg struct {
+		Content json.RawMessage `json:"content"`
+	}
+	var blocks []claudeBlock
+	if json.Unmarshal(raw, &msg) != nil || json.Unmarshal(msg.Content, &blocks) != nil {
+		return // a plain-text user message, such as the interrupt notice
+	}
+	for i := range blocks {
+		b := &blocks[i]
+		item := c.turn.tools[b.ToolUseID]
+		if b.Type != "tool_result" || item == nil {
+			continue
+		}
+		delete(c.turn.tools, b.ToolUseID)
+		completeClaudeTool(item, claudeResultText(b.Content), b.IsError)
+		c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: item})
+	}
+}
+
+// onResult ends the turn. An error_during_execution after Interrupt is an interruption.
+func (c *claudeConn) onResult(m *claudeMessage) {
+	c.mu.Lock()
+	running, interrupted := c.running, c.interrupted
+	c.running, c.interrupted = false, false
+	c.mu.Unlock()
+	turn := c.turn
+	c.turn = newClaudeTurn()
+	for _, item := range turn.tools {
+		item.Status = agent.ItemFailed
+		c.emit(&agent.Event{Type: agent.EventItemCompleted, Item: item})
+	}
+	if !running {
+		return
+	}
+	ev := &agent.Event{Type: agent.EventTurnEnded, TurnRef: turn.lastRef, TurnStatus: agent.TurnCompleted, Usage: claudeTurnUsage(m)}
+	switch {
+	case interrupted:
+		ev.TurnStatus = agent.TurnInterrupted
+	case m.Subtype != "success" || m.IsError:
+		ev.TurnStatus = agent.TurnFailed
+		detail := strings.Join(append([]string{m.Result}, m.Errors...), "; ")
+		ev.Failure = &agent.FailureError{Reason: claudeFailureReason(detail), Err: fmt.Errorf("claude turn %s: %s", m.Subtype, detail)}
+	default:
+	}
+	c.emit(ev)
+}
+
+func claudeTurnUsage(m *claudeMessage) *agent.Usage {
+	if m.Usage == nil {
+		return nil
+	}
+	return &agent.Usage{
+		InputTokens: m.Usage.Input + m.Usage.CacheCreate + m.Usage.CacheRead, CachedInputTokens: m.Usage.CacheRead,
+		OutputTokens: m.Usage.Output, CostUSD: m.CostUSD,
+	}
+}
+
+func claudeFailureReason(detail string) agent.FailureReason {
+	lower := strings.ToLower(detail)
+	switch {
+	case strings.Contains(lower, "prompt is too long"), strings.Contains(lower, "context window"):
+		return agent.FailureContextExhausted
+	case strings.Contains(lower, "rate limit"), strings.Contains(lower, "429"), strings.Contains(lower, "usage limit"):
+		return agent.FailureRateLimit
+	case strings.Contains(lower, "authenticat"), strings.Contains(lower, "401"), strings.Contains(lower, "log in"):
+		return agent.FailureAuth
+	default:
+		return agent.FailureProvider
+	}
+}

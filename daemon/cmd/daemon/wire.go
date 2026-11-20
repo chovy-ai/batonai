@@ -14,6 +14,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
@@ -27,7 +28,7 @@ import (
 func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*application, func(), error) {
 	wire.Build(
 		// new-module:providers
-		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
+		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, provideAdapters, agentimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
 		ticketimpl.ProviderSet, httpserverimpl.ProviderSet, provideUnits, bootstrap.New, newApplication)
 	return nil, nil, nil
 }

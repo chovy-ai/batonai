@@ -238,13 +238,16 @@ function checkLayout(source, owner, report) {
     return;
   }
   const rootContract = !part && source.file.endsWith(`/${owner.name}.go`);
-  const childPackage = [`${owner.name}impl`, `${owner.name}test`].includes(part);
-  if ((!rootContract && !childPackage) || (childPackage && rest.length !== 0)) {
+  // <module>impl/ may contain internal subpackages (GO-IMPORT keeps them private to the
+  // implementation); <module>test/ stays a single package.
+  const implementation = part === `${owner.name}impl`;
+  const mocks = part === `${owner.name}test` && rest.length === 0;
+  if (!rootContract && !implementation && !mocks) {
     report(
       'GO-DIR-01',
       1,
-      `${source.file} is neither the contract ${owner.name}.go nor inside ${owner.name}impl/ or ${owner.name}test/.`,
-      'Put the contract in <module>.go, implementations in <module>impl/, and mocks in <module>test/.',
+      `${source.file} is neither the contract ${owner.name}.go nor inside ${owner.name}impl/ or directly in ${owner.name}test/.`,
+      'Put the contract in <module>.go, implementations in <module>impl/ (subpackages allowed), and mocks in <module>test/.',
     );
   }
 }

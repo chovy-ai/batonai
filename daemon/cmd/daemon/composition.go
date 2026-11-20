@@ -7,6 +7,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
@@ -25,6 +26,7 @@ func provideUnits(
 	storage *storeimpl.Store,
 	processes *processimpl.Manager,
 	hub *streamimpl.Hub,
+	agents *agentimpl.Manager,
 	listener *httpserverimpl.Server,
 	// new-module:parameters
 ) []lifecycle.Unit {
@@ -32,6 +34,7 @@ func provideUnits(
 		{Name: "store", Service: storage},
 		{Name: "process", Service: processes},
 		{Name: "stream", Service: hub},
+		{Name: "agent", Service: agents},
 		// new-module:units
 	}
 	return append(units, lifecycle.Unit{Name: "httpserver", Service: listener})

@@ -56,10 +56,10 @@ func (mr *MockManagerMockRecorder) Signal(ctx, id, signal any) *gomock.Call {
 }
 
 // Start mocks base method.
-func (m *MockManager) Start(ctx context.Context, spec *process.Spec, sink process.Sink) (string, error) {
+func (m *MockManager) Start(ctx context.Context, spec *process.Spec, sink process.Sink) (process.Handle, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "Start", ctx, spec, sink)
-	ret0, _ := ret[0].(string)
+	ret0, _ := ret[0].(process.Handle)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

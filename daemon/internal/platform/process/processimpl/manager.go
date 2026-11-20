@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"sync"
@@ -47,6 +48,7 @@ type Manager struct {
 	sinks       map[string]exitSink
 	input       *os.File
 	output      *os.File
+	rights      *net.UnixConn
 	decoder     *json.Decoder
 	peer        *os.Process
 	done        chan struct{}
@@ -92,7 +94,7 @@ func (m *Manager) Running(ctx context.Context) error {
 func (m *Manager) Stopping(ctx context.Context, _ error) error {
 	m.mu.Lock()
 	m.stopping = true
-	err := m.input.Close()
+	err := errors.Join(m.input.Close(), m.rights.Close())
 	m.mu.Unlock()
 	m.consume(ctx)
 	select {
@@ -106,38 +108,59 @@ func (m *Manager) Stopping(ctx context.Context, _ error) error {
 	}
 }
 
-// Start starts one execution and registers the caller's sink before dispatch.
-func (m *Manager) Start(ctx context.Context, spec *process.Spec, sink process.Sink) (string, error) {
+// Start starts one execution and registers the caller's sink before dispatch. With Spec.Stdio
+// the daemon creates the pipes, passes the child's ends to the supervisor and returns its own.
+func (m *Manager) Start(ctx context.Context, spec *process.Spec, sink process.Sink) (process.Handle, error) {
 	if spec == nil || sink == nil {
-		return "", errors.New("process specification and exit sink are required")
+		return process.Handle{}, errors.New("process specification and exit sink are required")
 	}
 	id, err := m.ids.New()
 	if err != nil {
-		return "", fmt.Errorf("assign process ID: %w", err)
+		return process.Handle{}, fmt.Errorf("assign process ID: %w", err)
 	}
 	runID := id.String()
+	var child, parent []*os.File
+	if spec.Stdio {
+		if child, parent, err = stdioPipes(); err != nil {
+			return process.Handle{}, err
+		}
+	}
 	m.mu.Lock()
 	m.sinks[runID] = exitSink{sink: sink, traceParent: trace.Parent(ctx)}
 	m.mu.Unlock()
-	if err := m.request(ctx, command{ID: runID, Spec: spec, Parent: trace.Parent(ctx)}); err != nil {
-		m.mu.Lock()
-		delete(m.sinks, runID)
-		m.mu.Unlock()
-		if ctx.Err() != nil {
-			cancelCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second)
-			defer cancel()
-			if signalErr := m.Signal(cancelCtx, runID, syscall.SIGTERM); signalErr != nil {
-				m.logger.WarnContext(ctx, "stop canceled execution failed", "run_id", runID, "error", signalErr)
-			}
-		}
-		return "", err
+	err = m.request(ctx, command{ID: runID, Spec: spec, Parent: trace.Parent(ctx)}, child)
+	if closeErr := closeFiles(child); closeErr != nil && err == nil {
+		m.logger.WarnContext(ctx, "close child stdio copies failed", "run_id", runID, "error", closeErr)
 	}
-	return runID, nil
+	if err != nil {
+		m.abandon(ctx, runID)
+		return process.Handle{}, errors.Join(err, closeFiles(parent))
+	}
+	handle := process.Handle{ID: runID}
+	if spec.Stdio {
+		handle.Stdin, handle.Stdout, handle.Stderr = parent[0], parent[1], parent[2]
+	}
+	return handle, nil
 }
 
 // Signal delivers a signal to the execution group.
 func (m *Manager) Signal(ctx context.Context, id string, signal process.Signal) error {
-	return m.request(ctx, command{ID: id, Signal: signal})
+	return m.request(ctx, command{ID: id, Signal: signal}, nil)
+}
+
+// abandon forgets a failed start and stops the execution if cancellation raced the supervisor.
+func (m *Manager) abandon(ctx context.Context, runID string) {
+	m.mu.Lock()
+	delete(m.sinks, runID)
+	m.mu.Unlock()
+	if ctx.Err() == nil {
+		return
+	}
+	cancelCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second)
+	defer cancel()
+	if signalErr := m.Signal(cancelCtx, runID, syscall.SIGTERM); signalErr != nil {
+		m.logger.WarnContext(ctx, "stop canceled execution failed", "run_id", runID, "error", signalErr)
+	}
 }
 
 func (m *Manager) startSupervisor(ctx context.Context) error {
@@ -176,13 +199,17 @@ func (m *Manager) launch(executable string) error {
 	if err != nil {
 		return errors.Join(err, readCmd.Close(), writeCmd.Close())
 	}
-	peer, startErr := proc.Start(executable, []string{SupervisorCommand, m.location.Run(), m.location.Logs()}, proc.ChildEnv(os.Environ(), ""), "",
-		[]*os.File{readCmd, writeReply, os.Stderr})
-	closeErr := errors.Join(readCmd.Close(), writeReply.Close())
-	if startErr != nil {
-		return fmt.Errorf("launch supervisor: %w", errors.Join(startErr, closeErr, writeCmd.Close(), readReply.Close()))
+	rights, peerRights, err := socketPair()
+	if err != nil {
+		return errors.Join(err, readCmd.Close(), writeCmd.Close(), readReply.Close(), writeReply.Close())
 	}
-	m.peer, m.input, m.output, m.decoder = peer, writeCmd, readReply, json.NewDecoder(readReply)
+	peer, startErr := proc.Start(executable, []string{SupervisorCommand, m.location.Run(), m.location.Logs()}, proc.ChildEnv(os.Environ(), ""), "",
+		[]*os.File{readCmd, writeReply, os.Stderr, peerRights})
+	closeErr := errors.Join(readCmd.Close(), writeReply.Close(), peerRights.Close())
+	if startErr != nil {
+		return fmt.Errorf("launch supervisor: %w", errors.Join(startErr, closeErr, writeCmd.Close(), readReply.Close(), rights.Close()))
+	}
+	m.peer, m.input, m.output, m.rights, m.decoder = peer, writeCmd, readReply, rights, json.NewDecoder(readReply)
 	if closeErr != nil {
 		return m.failStartup(fmt.Errorf("close copied supervisor pipes: %w", closeErr))
 	}
@@ -190,7 +217,7 @@ func (m *Manager) launch(executable string) error {
 }
 
 func (m *Manager) failStartup(err error) error {
-	shutdown := errors.Join(m.input.Close(), m.output.Close())
+	shutdown := errors.Join(m.input.Close(), m.output.Close(), m.rights.Close())
 	_, waitErr := m.peer.Wait()
 	return errors.Join(err, shutdown, waitErr)
 }
@@ -253,9 +280,9 @@ func (m *Manager) dispatch(ctx context.Context, reply response) {
 	}
 }
 
-func (m *Manager) request(ctx context.Context, value command) error {
+func (m *Manager) request(ctx context.Context, value command, files []*os.File) error {
 	wait := make(chan response, 1)
-	if err := m.send(ctx, &value, wait); err != nil {
+	if err := m.send(ctx, &value, files, wait); err != nil {
 		return err
 	}
 	defer func() {
@@ -276,7 +303,7 @@ func (m *Manager) request(ctx context.Context, value command) error {
 	}
 }
 
-func (m *Manager) send(ctx context.Context, value *command, wait chan response) error {
+func (m *Manager) send(ctx context.Context, value *command, files []*os.File, wait chan response) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.stopping || m.input == nil {
@@ -284,6 +311,11 @@ func (m *Manager) send(ctx context.Context, value *command, wait chan response) 
 	}
 	if err := ctx.Err(); err != nil {
 		return fmt.Errorf("submit process command: %w", err)
+	}
+	if files != nil {
+		if err := sendFiles(m.rights, value.ID, files); err != nil {
+			return err
+		}
 	}
 	m.sequence++
 	value.Seq = m.sequence

@@ -22,6 +22,7 @@ type Values interface {
 	TLSDirectory() string
 	AllowedOrigins() []string
 	ExitOnStdinEOF() bool
+	AgentSettings() Agents
 	DevSettings() *Dev
 }
 
@@ -46,6 +47,27 @@ type Log struct {
 	MaxFiles  int `json:"maxFiles"`
 }
 
+// Agent session limits copied from chovy-multica (§9.3.16).
+const (
+	DefaultMaxRunningTurns    = 20
+	DefaultMaxIdleProcesses   = 4
+	DefaultIdleTimeoutMinutes = 30
+)
+
+// AgentCLI configures one provider's executable; an empty Path means automatic lookup.
+type AgentCLI struct {
+	Path string `json:"path"`
+}
+
+// Agents configures agent executables and session limits.
+type Agents struct {
+	Claude             AgentCLI `json:"claude"`
+	Codex              AgentCLI `json:"codex"`
+	MaxRunningTurns    int      `json:"maxRunningTurns"`
+	MaxIdleProcesses   int      `json:"maxIdleProcesses"`
+	IdleTimeoutMinutes int      `json:"idleTimeoutMinutes"`
+}
+
 // Dev describes optional dev-only adapters.
 type Dev struct {
 	AgentProvider string `json:"agentProvider"`
@@ -55,6 +77,7 @@ type Dev struct {
 type fileSettings struct {
 	LogLevel string `json:"logLevel"`
 	Log      Log    `json:"log"`
+	Agents   Agents `json:"agents"`
 	Dev      *Dev   `json:"dev"`
 }
 
@@ -66,6 +89,7 @@ type Config struct {
 	level         slog.Level
 	LevelSource   string
 	Log           Log
+	Agents        Agents
 	Dev           *Dev
 	UnknownFields []string
 }
@@ -87,6 +111,9 @@ func (c *Config) AllowedOrigins() []string { return slices.Clone(c.flags.origins
 
 // ExitOnStdinEOF reports whether closing stdin requests shutdown.
 func (c *Config) ExitOnStdinEOF() bool { return c.flags.exitOnEOF }
+
+// AgentSettings returns the agent executables and limits.
+func (c *Config) AgentSettings() Agents { return c.Agents }
 
 // DevSettings returns a copy of the optional development settings.
 func (c *Config) DevSettings() *Dev {
@@ -150,7 +177,14 @@ func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 	if token == "" {
 		return nil, errors.New("BATONAI_DAEMON_TOKEN is required")
 	}
-	settings := fileSettings{LogLevel: "info", Log: Log{MaxSizeMB: DefaultLogMaxSizeMB, MaxFiles: DefaultLogMaxFiles}}
+	settings := fileSettings{
+		LogLevel: "info",
+		Log:      Log{MaxSizeMB: DefaultLogMaxSizeMB, MaxFiles: DefaultLogMaxFiles},
+		Agents: Agents{
+			MaxRunningTurns: DefaultMaxRunningTurns, MaxIdleProcesses: DefaultMaxIdleProcesses,
+			IdleTimeoutMinutes: DefaultIdleTimeoutMinutes,
+		},
+	}
 	var fields map[string]json.RawMessage
 	if data != nil {
 		if err := json.Unmarshal(data, &fields); err != nil {
@@ -166,6 +200,9 @@ func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 	if settings.Log.MaxSizeMB < 1 || settings.Log.MaxFiles < 1 {
 		return nil, errors.New("log.maxSizeMB and log.maxFiles must be positive")
 	}
+	if a := settings.Agents; a.MaxRunningTurns < 1 || a.MaxIdleProcesses < 0 || a.IdleTimeoutMinutes < 1 {
+		return nil, errors.New("agents.maxRunningTurns and agents.idleTimeoutMinutes must be positive and agents.maxIdleProcesses not negative")
+	}
 	level, source := settings.LogLevel, "default"
 	if _, ok := fields["logLevel"]; ok {
 		source = "daemon.json"
@@ -173,7 +210,7 @@ func Resolve(flags Flags, token, tlsDir string, data []byte) (*Config, error) {
 	if flags.level != "" {
 		level, source = flags.level, "flag"
 	}
-	cfg := &Config{flags: flags, token: token, tls: tlsDir, LevelSource: source, Log: settings.Log, Dev: settings.Dev}
+	cfg := &Config{flags: flags, token: token, tls: tlsDir, LevelSource: source, Log: settings.Log, Agents: settings.Agents, Dev: settings.Dev}
 	if err := cfg.level.UnmarshalText([]byte(level)); err != nil {
 		return nil, fmt.Errorf("parse log level: %w", err)
 	}
@@ -190,7 +227,7 @@ func unknownFields(fields map[string]json.RawMessage) ([]string, error) {
 	for key, raw := range fields {
 		switch key {
 		case "logLevel":
-		case "log", "dev":
+		case "log", "dev", "agents":
 			var children map[string]json.RawMessage
 			if err := json.Unmarshal(raw, &children); err != nil {
 				return nil, fmt.Errorf("decode daemon.json %s: %w", key, err)
@@ -209,8 +246,12 @@ func unknownFields(fields map[string]json.RawMessage) ([]string, error) {
 }
 
 func configKeys(group string) []string {
-	if group == "log" {
+	switch group {
+	case "log":
 		return []string{"maxSizeMB", "maxFiles"}
+	case "agents":
+		return []string{"claude", "codex", "maxRunningTurns", "maxIdleProcesses", "idleTimeoutMinutes"}
+	default:
+		return []string{"agentProvider", "scenario"}
 	}
-	return []string{"agentProvider", "scenario"}
 }

@@ -1558,7 +1558,7 @@ internal/<层>/<模块>/
 
 - **daemon 不阻塞等待客户端回复**。需要用户回应的事（如 agent 请求授权、请用户选择方案），本质上是一条数据：由 biz 持久化为“待确认”状态，提交后推送 topic 通知；客户端拉取后展示，用户的回答是一次普通的 RPC 调用（如 `ResolveApproval`）。
 - 流程：platform 通过 sink 通知 biz → biz 写入待确认记录并通知（agent 在 platform 里保持等待）→ 客户端拉取、展示 → 用户回答 → app → biz 检查仍在等待后更新状态，再调用 platform 让 agent 继续。
-- 窗口关闭再打开、多个窗口、断线重连、daemon 重启都不会丢失待确认事项，也留有记录。多个窗口同时回答时只有仍在等待的事项能被回答；daemon 重启后，biz 在 Starter 里把无法继续的待确认事项标记为失效；需要自动过期时由 platform 计时，超时后通过 sink 通知 biz。
+- 窗口关闭再打开、多个窗口、断线重连、daemon 重启都不会丢失待确认事项，也留有记录。多个窗口同时回答时只有仍在等待的事项能被回答；daemon 重启后待确认事项保留为待回答，用户仍可回答，回答后 biz 恢复原生会话继续执行（会话的做法见 9.3.20）；需要自动过期时由 platform 计时，超时后通过 sink 通知 biz。
 - native 指令（通知、角标、托盘）不需要用户决定，保持只发不等：主进程执行，结果只写日志，业务逻辑不依赖它的结果。
 
 #### 9.3.8 启动与退出
@@ -1591,6 +1591,10 @@ daemon 退出或被强杀，它启动的子进程都必须被结束：
 - 每个子进程放进独立的进程组。
 - macOS 没有“父进程死亡时通知子进程”的机制，所以子进程由**看护进程**托管：这是 daemon 自己的一部分（与 devtools 的 batonlab 无关），由 daemon 重新执行自身启动，两者之间保持一条管道；管道断开（daemon 退出或被强杀）时，看护进程先向进程组发 SIGTERM，超时后发 SIGKILL（参照 Tailscale 的 SSH 会话监控进程）。
 - 兜底：子进程的身份（pid、进程组、启动时间、可执行文件）持久化；daemon 每次启动时在 Starting 阶段核对身份后清理上次残留的进程（只核对 pid 是否存活不够，PID 会被复用）。
+- **子进程的输入输出**（2026-11-19 确认）：agent 这类子进程要通过 stdio 和 daemon 通信。daemon 自己创建三条管道，通过和看护进程之间的 Unix socket 把子进程那一端的文件描述符（SCM_RIGHTS）随启动命令交给看护进程，看护进程用它们启动子进程。看护进程仍是子进程的父进程，上面几条保证不变；数据只在 daemon 和子进程之间经过内核管道，不经过看护进程。为此，daemon 和看护进程之间的命令通道从两条管道改为一个 socketpair。
+  - 没有选“daemon 自己启动、再登记给看护进程”：启动和登记之间 daemon 被强杀，子进程就没人清理。也没有选“看护进程转发输入输出”：每个字节多一次拷贝，看护进程会成为瓶颈。两种做法的性能和本方案相同或更差。
+  - 描述符的关闭顺序：看护进程启动子进程后关闭自己收到的副本并回复；daemon 收到回复后关闭子进程那一端。子进程退出后，daemon 读到 EOF，再收到 `OnExit`。
+  - daemon 退出或被强杀时，看护进程照旧结束子进程组，agent 进程不会跨 daemon 重启保留（会话的恢复见 9.3.20）。
 
 #### 9.3.10 本地存储
 
@@ -1641,26 +1645,26 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 
 迁移时接入 `scripts/arch/go-imports.mjs` 等架构脚本，规则配有正反样例：
 
-| 编号        | 规则                                                                                                                                                                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GO-LAYER-01 | `infra/**` 不能引用 `app/**`、`biz/**`、`platform/**`                                                                                                                                                                                          |
-| GO-LAYER-02 | `platform/**` 不能引用 `app/**`、`biz/**`                                                                                                                                                                                                      |
-| GO-LAYER-03 | `biz/**` 不能引用 `app/**`；`biz/<模块>` 之间不能互相引用，可以引用 `biz/common/**`                                                                                                                                                            |
-| GO-LAYER-04 | `app/**` 只能引用 `biz/**`、`infra/**` 和传输相关的 `platform/**`（票据、推送等），不能引用存储（事务边界契约除外）；`app/<x>` 之间不能互相引用，只能引用 `app/common/**`                                                                      |
-| GO-LAYER-05 | 只有 `app/**` 可以引用 `shared/gen`                                                                                                                                                                                                            |
-| GO-LAYER-06 | 只有 `platform/**` 可以实现 `lifecycle.Runner`、使用 `go` 语句；豁免：`app/ws` 的连接读写循环（只豁免 `(*Handler).serveConnection` 里的 `go` 语句，改名时同步 `go-layers.mjs` 的 `connectionLoop`）、`infra/lifecycle` 编排器和 `infra/safego` |
-| GO-MODEL-01 | biz 的契约包不能引用 `shared/gen`、数据库驱动（含 `database/sql`）和查询生成的代码                                                                                                                                                             |
-| GO-MODEL-02 | 行结构和查询生成的代码只能放在 `platform/store/<模块>/` 下；biz 只能在 `<模块>impl/` 里引用，不能出现在 biz 的契约中；app 不能引用                                                                                                             |
-| GO-IMPORT   | （已有）`*impl` 只能被组合根或它自己引用                                                                                                                                                                                                       |
-| GO-DIR-01   | `daemon/internal/` 下只能有 `app`、`biz`、`platform`、`infra` 四层；`internal/<层>/` 下的模块只能由契约文件、`<模块>impl/`、`<模块>test/` 组成（`app`、`infra` 除外；`platform/store` 下按业务模块划分的数据访问子目录放 SQL 和生成代码）      |
-| GO-DIR-02   | `<模块>test/` 只能被测试文件引用                                                                                                                                                                                                               |
-| GO-COMMON   | `common/**` 不能引用同层的普通模块                                                                                                                                                                                                             |
-| GO-MIGRATE  | 已提交的迁移文件不能修改                                                                                                                                                                                                                       |
-| GO-ERR      | `connect.NewError` 只能出现在 `app/common/errmap`；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14）                                                                                                      |
-| GO-GLOBAL   | 启用 golangci-lint 的 `gochecknoglobals`，禁止包级可变变量；排除 `ProviderSet`、`Err` 前缀的哨兵错误和生成的代码                                                                                                                               |
-| GO-TIME     | `biz/**` 的非测试代码不能直接调用 `time.Now`、`time.Since`、`time.Until` 或 `uuid.New*`，时钟和 ID 生成器注入使用；platform 和 infra 的计时经 `clock.Clock`，由评审保证                                                                        |
-| GO-EXEC     | golangci-lint 的 `forbidigo`：daemon 生产代码只有 `infra/proc`、`platform/process` 可以使用 `os/exec`；测试、devtools 和 server 不受限（排除路径按 golangci-lint 默认以配置文件所在的仓库根目录为基准）                                        |
-| GO-DEVTOOLS | `daemon/cmd/**` 的生产代码不能引用 `devtools/**`；只有测试文件可以（`TestDaemonLifecycle` 使用启动库）                                                                                                                                         |
+| 编号        | 规则                                                                                                                                                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GO-LAYER-01 | `infra/**` 不能引用 `app/**`、`biz/**`、`platform/**`                                                                                                                                                                                                                                            |
+| GO-LAYER-02 | `platform/**` 不能引用 `app/**`、`biz/**`                                                                                                                                                                                                                                                        |
+| GO-LAYER-03 | `biz/**` 不能引用 `app/**`；`biz/<模块>` 之间不能互相引用，可以引用 `biz/common/**`                                                                                                                                                                                                              |
+| GO-LAYER-04 | `app/**` 只能引用 `biz/**`、`infra/**` 和传输相关的 `platform/**`（票据、推送等），不能引用存储（事务边界契约除外）；`app/<x>` 之间不能互相引用，只能引用 `app/common/**`                                                                                                                        |
+| GO-LAYER-05 | 只有 `app/**` 可以引用 `shared/gen`                                                                                                                                                                                                                                                              |
+| GO-LAYER-06 | 只有 `platform/**` 可以实现 `lifecycle.Runner`、使用 `go` 语句；豁免：`app/ws` 的连接读写循环（只豁免 `(*Handler).serveConnection` 里的 `go` 语句，改名时同步 `go-layers.mjs` 的 `connectionLoop`）、`infra/lifecycle` 编排器和 `infra/safego`                                                   |
+| GO-MODEL-01 | biz 的契约包不能引用 `shared/gen`、数据库驱动（含 `database/sql`）和查询生成的代码                                                                                                                                                                                                               |
+| GO-MODEL-02 | 行结构和查询生成的代码只能放在 `platform/store/<模块>/` 下；biz 只能在 `<模块>impl/` 里引用，不能出现在 biz 的契约中；app 不能引用                                                                                                                                                               |
+| GO-IMPORT   | （已有）`*impl` 只能被组合根或它自己引用                                                                                                                                                                                                                                                         |
+| GO-DIR-01   | `daemon/internal/` 下只能有 `app`、`biz`、`platform`、`infra` 四层；`internal/<层>/` 下的模块只能由契约文件、`<模块>impl/`（可以有内部子包，GO-IMPORT 保证只有本实现引用）、`<模块>test/`（单层）组成（`app`、`infra` 除外；`platform/store` 下按业务模块划分的数据访问子目录放 SQL 和生成代码） |
+| GO-DIR-02   | `<模块>test/` 只能被测试文件引用                                                                                                                                                                                                                                                                 |
+| GO-COMMON   | `common/**` 不能引用同层的普通模块                                                                                                                                                                                                                                                               |
+| GO-MIGRATE  | 已提交的迁移文件不能修改                                                                                                                                                                                                                                                                         |
+| GO-ERR      | `connect.NewError` 只能出现在 `app/common/errmap`；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14）                                                                                                                                                        |
+| GO-GLOBAL   | 启用 golangci-lint 的 `gochecknoglobals`，禁止包级可变变量；排除 `ProviderSet`、`Err` 前缀的哨兵错误和生成的代码                                                                                                                                                                                 |
+| GO-TIME     | `biz/**` 的非测试代码不能直接调用 `time.Now`、`time.Since`、`time.Until` 或 `uuid.New*`，时钟和 ID 生成器注入使用；platform 和 infra 的计时经 `clock.Clock`，由评审保证                                                                                                                          |
+| GO-EXEC     | golangci-lint 的 `forbidigo`：daemon 生产代码只有 `infra/proc`、`platform/process` 可以使用 `os/exec`；测试、devtools 和 server 不受限（排除路径按 golangci-lint 默认以配置文件所在的仓库根目录为基准）                                                                                          |
+| GO-DEVTOOLS | `daemon/cmd/**` 的生产代码不能引用 `devtools/**`；只有测试文件可以（`TestDaemonLifecycle` 使用启动库）                                                                                                                                                                                           |
 
 只能靠评审的：app 里不出现针对业务数据的判断。
 
@@ -1891,10 +1895,19 @@ type Requester interface {
 
 ```go
 type Spec struct {
-	Path string
-	Args []string
-	Env  []string // 由 process 补上 TRACEPARENT
-	Dir  string
+	Path  string
+	Args  []string
+	Env   []string // 由 process 补上 TRACEPARENT
+	Dir   string
+	Stdio bool     // 为 true 时接出 stdin、stdout、stderr（9.3.9）；为 false 时三者都接 /dev/null
+}
+
+// Handle 是一次执行的句柄。Stdio 为 false 时三个流都是 nil。
+type Handle struct {
+	ID     string
+	Stdin  io.WriteCloser // 关闭即通知子进程正常结束
+	Stdout io.ReadCloser
+	Stderr io.ReadCloser
 }
 
 type Sink interface {
@@ -1902,31 +1915,293 @@ type Sink interface {
 }
 
 type Manager interface {
-	Start(ctx context.Context, spec *Spec, sink Sink) (id string, err error)
+	Start(ctx context.Context, spec *Spec, sink Sink) (Handle, error)
 	Signal(ctx context.Context, id string, sig Signal) error // 发给整个进程组
 }
 ```
 
-实现：看护进程（daemon 用隐藏子命令重新执行自身）、进程组、子进程身份写入 `<home>/run/`，Starting 时核对身份后清理残留，Stopping 时先 SIGTERM 再 SIGKILL。
+- 读写循环由调用方（如 `platform/agent`）持有，经 `safego` 启动；`process` 不读内容。调用方要持续读 stdout 和 stderr，否则子进程会因管道写满而阻塞。
+- `OnExit` 在子进程退出、看护进程回报之后调用；调用方读到 EOF 和收到 `OnExit` 的先后不固定，两者都到了才算这次执行结束。
 
-**platform/agent（示意）**
+实现：看护进程（daemon 用隐藏子命令重新执行自身，命令通道是 socketpair，启动命令带上子进程的文件描述符）、进程组、子进程身份写入 `<home>/run/`，Starting 时核对身份后清理残留，Stopping 时先 SIGTERM 再 SIGKILL。
+
+**platform/agent**（2026-11-19 确认）
+
+约定：
+
+- **对外不区分 provider。** 契约只有中性的方法和数据结构，`Kind` 只用来选 provider。内部每个 provider 一个 adapter（策略模式），各自负责和自己的 CLI 通信、把输出翻译成中性事件。
+- **固定的值用常量，能从 provider 拿到的值用方法。** 设置的值拿不到、又比较固定的，契约里定义常量给外层用，如权限档位、事件类型、失败原因。能从 provider 拿到的，通过方法提供，如模型列表、每个模型支持的推理强度、运行环境。
+- **原生会话和原生轮次用不透明的引用。** `NativeRef`、`TurnRef` 的内容由 adapter 定义，biz 只存、只原样传回，不解析。provider 的差异（如 Claude 要等第一条消息才 fork）都收在 adapter 里。
 
 ```go
-type Sink interface {
-	OnOutput(ctx context.Context, session string, out Output) error
-	OnApprovalRequest(ctx context.Context, session string, req ApprovalRequest) error
-	OnExit(ctx context.Context, session string, result Result) error
+package agent
+
+type Kind string
+
+const (
+	KindClaude   Kind = "claude"
+	KindCodex    Kind = "codex"
+	KindScripted Kind = "scripted" // dev 构建
+)
+
+// Permission 是中性的权限档位，由各 adapter 映射成自己的参数（见下表）。
+type Permission string
+
+const (
+	PermissionDefault    Permission = "default"     // 不传权限参数，沿用 provider 自己的配置
+	PermissionAuto       Permission = "auto"        // 交给 provider 自动审核
+	PermissionFullAccess Permission = "full_access" // 全部允许
+)
+
+type EventType string
+
+const (
+	EventSessionReady     EventType = "session.ready"     // NativeRef 有了或变了
+	EventTurnStarted      EventType = "turn.started"
+	EventItemStarted      EventType = "item.started"
+	EventItemDelta        EventType = "item.delta"        // 已合并的片段
+	EventItemCompleted    EventType = "item.completed"
+	EventRequestCreated   EventType = "request.created"   // 授权或提问
+	EventRequestWithdrawn EventType = "request.withdrawn" // provider 自己撤回
+	EventTurnEnded        EventType = "turn.ended"
+	EventSessionExited    EventType = "session.exited"    // 进程意外退出，或 fork 失败
+)
+
+type ItemKind string // agent_text | reasoning | command | file_change | tool_call | user_input
+
+type TurnStatus string // completed | interrupted | failed
+
+type RequestKind string // approval | question
+
+type Scope string // once | session
+
+type FailureReason string // resume_rejected | fork_failed | fork_timeout | context_exhausted | auth | rate_limit | transport | protocol | invalid_permission
+
+// Spec 打开一个会话：NativeRef 为空时新开，不为空时恢复。
+type Spec struct {
+	Kind         Kind
+	WorkDir      string
+	Model        string     // Models 返回的 ID，空为默认
+	Effort       string     // Models 返回的推理强度 ID，空为默认
+	Permission   Permission
+	Instructions string     // 追加的系统提示（如 side 规则），调用方每次原样传入
+	MCPServers   []MCPServer
+	NativeRef    string
+}
+
+type ForkSpec struct {
+	Spec          // 新会话的运行设置；Spec.NativeRef 不用
+	SourceRef     string // 来源会话的 NativeRef
+	SourceTurnRef string // 边界轮次的 TurnRef，空为最新一轮
+}
+
+type Input struct {
+	Text        string
+	Attachments []Attachment // 路径、媒体类型、文件名
+}
+
+type Response struct {
+	Allow   bool            // 授权
+	Scope   Scope           // 空为 once，只管这一次
+	Answers json.RawMessage // 提问的回答
+	Message string          // 拒绝时回给 agent 的原因
+}
+
+type Event struct {
+	Type       EventType
+	NativeRef  string     // session.ready
+	TurnRef    string     // turn.started、turn.ended
+	Item       *Item      // item.started、item.completed
+	Delta      *Delta     // item.delta：条目键和追加的文字
+	Request    *Request   // request.created、request.withdrawn
+	TurnStatus TurnStatus // turn.ended
+	Usage      *Usage     // turn.ended
+	Failure    *Failure   // turn.ended 失败时、session.exited
+}
+
+// Item 的条目键由 platform 生成，在会话内唯一；按 Kind 只填对应的字段。
+type Item struct {
+	Key        string
+	Kind       ItemKind
+	Status     string
+	Text       string      // agent_text、reasoning、user_input
+	Command    *Command    // 命令、目录、输出、退出码
+	FileChange *FileChange // 路径、diff
+	Tool       *ToolCall   // 服务、名称、输入、输出
+}
+
+type Failure struct {
+	Reason FailureReason
+	Err    error // 完整的错误链（9.3.14）
+}
+
+type Model struct {
+	ID            string
+	Name          string
+	Description   string
+	Default       bool
+	Efforts       []Effort
+	DefaultEffort string
+}
+
+type Effort struct {
+	ID          string
+	Description string
+}
+
+type Runtime struct {
+	Available bool
+	Path      string
+	Version   string
+	Reason    string // 不可用时：not_installed | unsupported_version | not_logged_in
 }
 
 type Provider interface {
+	Models(ctx context.Context, kind Kind) ([]Model, error)
+	Probe(ctx context.Context, kind Kind) (Runtime, error)
 	Start(ctx context.Context, spec Spec, sink Sink) (session string, err error)
-	Send(ctx context.Context, session string, input Input) error
-	Respond(ctx context.Context, session, approvalID string, decision Decision) error
-	Cancel(ctx context.Context, session string) error
+	Fork(ctx context.Context, spec ForkSpec, sink Sink) (session string, err error)
+	Send(ctx context.Context, session string, in Input) error  // 空闲时开新一轮；正在运行返回 ErrBusy
+	Steer(ctx context.Context, session string, in Input) error // 给正在运行的一轮追加输入
+	Respond(ctx context.Context, session, requestID string, r Response) error
+	SetPermission(ctx context.Context, session string, p Permission) error
+	Interrupt(ctx context.Context, session string) error // 打断当前一轮，会话保留
+	Close(ctx context.Context, session string) error
+}
+
+// Sink 按会话一个实例，回调在 platform 的 goroutine 上按顺序执行（9.3.6）。
+type Sink interface {
+	OnEvent(ctx context.Context, ev Event) error
 }
 ```
 
-第一期只落地最小契约 `Provider.Run(ctx, Sink)`，完整契约在业务实现时再定。脚本化实现 `agentimpl`（`dev` 构建标签）按 `daemon.json` 指定的场景文件依次回调 Sink；组合根的 `selectAgentProvider()` 在 dev 构建里按 `daemon.json` 返回它，正式构建返回 nil（D11）。在业务模块消费它之前，不作为生命周期单元运行。
+- **会话和句柄。** `Start`、`Fork` 立即返回 daemon 自己的会话 ID（由 manager 用 `idgen` 生成），后续操作都用它（9.3.6）。进程常驻还是每轮重起、空闲回收、崩溃后重开，都在 platform 内部用 `NativeRef` 处理，不进契约。
+- **`session.ready` 可能发不止一次。** 原生会话确定或引用变化时都会发，biz 每次都在事务里覆盖保存。Codex 在新开或 `thread/fork` 成功后发；Claude 在 `Fork` 时立即发一次（引用里记着 fork 来源和预先生成的新 ID），第一次 `Send` 完成真正的 fork、收到 `system/init` 后再发一次。
+- **fork 失败、超时**都通过 `session.exited` 回送，原因是 `fork_failed` 或 `fork_timeout`。
+- **`Steer` 和 `Send` 分开。** Claude 的 `Steer` 是写一条 user 消息，Codex 是 `turn/steer`。
+- **`Interrupt`。** adapter 只发协议内中断，等待超时后由 manager 依次升级为 SIGTERM、SIGKILL（发给进程组）。
+- **`Models`、`Probe`** 都要先启动进程才能拿到数据，由 manager 缓存，按需刷新。`Spec` 里的 `Model`、`Effort`、`Permission` 不认识时，`Start`、`Fork`、`SetPermission` 返回 `invalid_permission` 或参数错误。
+- **流式输出的合并**（2026-11-19 确认）：manager 把同一条目的 `item.delta` 攒到 50 毫秒或 32 KB 再回调一次；其他事件立即回调，并先送出攒着的片段。biz 每次回调写一个事务（9.3.20）。
+- **回调和背压。** 每个会话一个有界队列，按顺序回调。队列满了就停止读子进程的 stdout，不丢事件。回调返回错误或 panic，只让这个会话失败（9.3.6、9.3.15）。
+
+权限档位的映射：
+
+| 档位          | Claude Code              | Codex                                                  |
+| ------------- | ------------------------ | ------------------------------------------------------ |
+| `default`     | 不传 `--permission-mode` | 不传审批和沙箱参数                                     |
+| `auto`        | `auto`                   | `on-request` + `workspace-write`，审核者 `auto_review` |
+| `full_access` | `bypassPermissions`      | `never` + `danger-full-access`                         |
+
+权限的默认值和传入（2026-11-19 确认）：
+
+- **新会话默认 `default`，调用方可以传入其他档位。** daemon 不保存全局默认值；上层想记住用户的选择，自己保存，创建会话或调用 `SetPermission` 时传入。
+- **`default` 沿用 provider 自己的配置。** Claude 按用户 settings 里的 `defaultMode` 运行，Codex 按 `config.toml` 的审批和沙箱设置运行，所以同一档在每台机器上效果可能不同，界面上要写成“使用 Claude Code 或 Codex 自己的设置”。需要确定的权限时，上层显式传 `auto` 或 `full_access`。
+- **Codex 恢复线程时不传参数，会沿用这个线程上次的设置。** 从其他档位改回 `default` 不保证回到 `config.toml` 的设置，platform 不额外处理；上层需要确定的权限时显式传入。
+- **授权请求不设超时。** platform 不计时，一直等用户回答；daemon 重启后按 9.3.20 标记为 detached，用户仍可回答。
+- **允许默认只管这一次。** `Response.Scope` 为空时按 `once` 处理。
+
+内部结构：
+
+```
+platform/agent/agent.go          契约
+platform/agent/agentimpl/
+  manager.go                     实现 agent.Provider：会话表、按 Kind 选 adapter、Models 和 Probe 的缓存
+  delivery.go                    每个会话一个有界队列：合并、按顺序回调、背压、recover
+  adapter.go                     内部的 adapter 接口（策略），不导出
+  claude/                        Claude Code：进程、stream-json 编解码、事件映射
+  codex/                         Codex：app-server、JSON-RPC、事件映射
+  scripted/                      脚本化 adapter（dev 构建），按场景文件回送本节的事件
+```
+
+```go
+// agentimpl 内部，claude、codex、scripted 子包各实现一个，只被 agentimpl 引用。
+type adapter interface {
+	Models(ctx context.Context) ([]agent.Model, error)
+	Probe(ctx context.Context) (agent.Runtime, error)
+	Open(ctx context.Context, spec openSpec, emit func(agent.Event)) (conn, error) // 新开、恢复、fork
+}
+
+type conn interface {
+	Send(ctx context.Context, in agent.Input) error
+	Steer(ctx context.Context, in agent.Input) error
+	Respond(ctx context.Context, requestID string, r agent.Response) error
+	SetPermission(ctx context.Context, p agent.Permission) error
+	Interrupt(ctx context.Context) error // 只发协议内中断
+	Close(ctx context.Context) error
+}
+```
+
+- adapter 在 platform 层，可以持有常驻状态，如 Codex 共用的 app-server。子进程都经 `platform/process` 启动，读写 stdio（9.3.9）。
+- 阶段 12 只落地了最小契约 `Provider.Run(ctx, Sink)`，按本节替换；脚本化实现改为 scripted adapter。组合根的 `selectAgentProvider()` 仍按 `daemon.json` 在 dev 构建里选它（D11）。
+- **未验证**：Claude Code stream-json 的 `list_models` 控制请求返回哪些字段。如果不带每个模型的推理强度，Claude 的 adapter 给每个模型填 `--effort` 的固定取值（low、medium、high、xhigh、max）。
+
+进程管理（2026-11-19 确认）：
+
+- **Claude Code：每个会话一个常驻进程。** 一个进程同一时间只跑一轮，多轮在同一个进程里接着发，不用每轮重启。多个会话同时运行就是多个进程。
+- **Codex：全局一个 app-server。** 所有 Codex 会话的线程都在这个进程里。app-server 崩溃时，adapter 重启它，各会话下次使用时用 `NativeRef` 恢复线程；正在运行的轮次按中断处理，回送 `turn.ended`（`interrupted`）。
+- **数量和回收**照 chovy-multica 的默认值，可在 `daemon.json` 里调整：全局最多 20 个轮次同时运行，超过时 `Send` 返回 `ErrBusy`；空闲的 Claude 进程最多保留 4 个，超过时先回收最久没用的；跑过一轮的进程空闲 30 分钟后回收。被回收的会话再发消息时，用 `NativeRef` 恢复。第一期不做预先启动的备用进程。
+- **编解码放在各自的 adapter 子包里**（2026-11-19 确认）：Claude 的 stream-json 帧解析、Codex 的 JSON-RPC 请求配对分别在 `agentimpl/claude`、`agentimpl/codex` 里，互不引用，不放进 infra。
+
+找可执行文件（2026-11-19 确认，参照 chovy-multica 的 `internal/daemon/config.go`）：Electron 或 Launchpad 拉起的 daemon 拿不到用户终端里的 PATH，fnm、nvm 和 Claude 原生安装器（`-Ly5jbGF1ZGUvbG9jYWwv`）加的目录只有 shell 的配置文件知道。`Probe` 按顺序查找：
+
+1. `daemon.json` 里指定的路径（`agents.claude.path`、`agents.codex.path`），用 `exec.LookPath` 检查。
+2. daemon 自己的 PATH，用 `exec.LookPath` 查命令名。
+3. 前两步都找不到时，经 `platform/process` 运行 `$SHELL -ilc <脚本>`，用 `command -v` 打印路径，并在 shell 退出前解析符号链接（fnm 的临时目录会随 shell 消失）。最多等 3 秒，超时后再给 2 秒强制结束。只认绝对路径，并且要从 daemon 这边再确认一次可执行。
+4. 检查版本，低于最低版本时 `Runtime.Reason = unsupported_version`。结果由 manager 缓存；记下的路径失效（如 CLI 升级）时重新查找。
+
+- **待核实**：claude 和 codex 执行 git、node 等命令时，是否需要把登录 shell 拿到的 PATH 传给子进程。实现前先看 chovy-multica 怎么设置子进程的环境变量。
+
+向用户提问（2026-11-19 确认，2026-11-19 实测 Claude Code 2.1.319 和 codex-cli 0.170）：
+
+- **用两家的原生提问，不做 MCP 工具。** 原生提问是 provider 发给 daemon 的请求，和授权请求一样一直等用户回答，不受工具调用超时限制。Codex app 也是这样做的。第一期 platform/agent 不开 MCP 服务。
+- **Claude**：启动时加 `--permission-prompt-tool stdio`（Agent SDK 用的就是这个参数）。原生 `AskUserQuestion` 通过 `can_use_tool` 发来，adapter 回复 `allow`，在 `updatedInput` 里带上 `answers`（问题文本对应答案）。授权请求也走这个参数，不用 `--permission-prompts host`：用那个参数时 `AskUserQuestion` 不存在。`manual` 和 `bypassPermissions` 两档都实测能收到。
+- **Codex**：启动 app-server 时加 `--enable default_mode_request_user_input`，`initialize` 声明 `experimentalApi`。原生提问以 `item/tool/requestUserInput` 发来，adapter 回复 `answers`（问题 ID 对应答案列表）。
+- **提问走普通事件。** adapter 把两家的原生提问翻译成 `request.created`（`question`），biz 写进 `pending_request` 表（9.3.20），和授权请求同一条路。用户回答后 biz 调用 `Respond`，adapter 按各自格式回给 provider，这一轮接着跑。
+- **不设超时。** 和授权请求一样，platform 不计时。daemon 重启后按 9.3.20 标记为 detached，用户仍可回答。
+- **中断时**，adapter 先给还没回答的提问回空答案，再发协议内中断，和 Codex app 一致。
+- **MCP elicitation 第一期拒绝。** 第三方 MCP 服务要用户填表单或确认链接时（如 Codex 的 `mcpServer/elicitation/request`），adapter 直接回 `decline`。
+- **风险**：Codex 的开关状态是“开发中”，以后可能改名或默认开启；`Probe` 要检查它是否生效。两家都只实测了 70 秒后回答，几小时后再回答没有实测。Claude 的 `afkTimeoutMs` 由它自己的终端界面设置，推断宿主模式下不会自动超时，未验证。
+- **以后的工具**：给 agent 开放 daemon 自己的工具（读取会话、任务等）时，再在 `agentimpl/` 内加 MCP 服务，由 biz 通过契约注册处理函数（类似 sink）。
+
+脚本化 adapter 的场景文件（2026-11-19 确认）：
+
+```json
+{
+  "version": 1,
+  "runtime": { "available": true, "version": "scripted-1" },
+  "models": [{ "id": "m1", "name": "Scripted", "default": true, "efforts": [{ "id": "low" }] }],
+  "start": { "native_ref": "scripted:s1" },
+  "fork": { "native_ref": "scripted:f1" },
+  "turns": [
+    {
+      "match": { "text_contains": "hello" },
+      "steps": [
+        { "emit": "turn.started", "turn_ref": "t1" },
+        { "emit": "item.started", "item": { "key": "a1", "kind": "agent_text" } },
+        { "emit": "item.delta", "key": "a1", "text": "Hel" },
+        { "wait_ms": 100 },
+        {
+          "emit": "request.created",
+          "request": { "id": "r1", "kind": "approval", "payload": { "tool": "Bash" } }
+        },
+        {
+          "await_respond": "r1",
+          "allow": [{ "emit": "item.completed", "item": { "key": "a1", "text": "Hello" } }],
+          "deny": []
+        },
+        { "emit": "turn.ended", "status": "completed" }
+      ]
+    }
+  ],
+  "on_interrupt": [{ "emit": "turn.ended", "status": "interrupted" }]
+}
+```
+
+- 事件名直接用契约里的常量，biz 收到的事件和真实 provider 相同。片段原样交给 manager，照常做 50 毫秒合并，合并和背压也能测到。
+- 每次 `Send` 取下一个轮次，写了 `match` 就按输入匹配；没匹配上按 `protocol` 失败，不悄悄跳过。
+- `await_respond` 一直等到对应的 `Respond`，按允许或拒绝走不同分支，提问也用这个写法。
+- `fork` 可以写 `{"fail": "fork_failed"}` 或 `{"delay_ms": ...}` 测超时；任何一步可以写 `{"exit": {"reason": "transport"}}` 模拟进程崩溃。
+- `wait_ms` 用注入的时钟，单元测试可以手动推进。文件放在 daemon home 下，由 `daemon.json` 的 `dev` 部分选择（D11）。
 
 **组合根**
 
@@ -1969,11 +2244,15 @@ func provideUnits(
 {
   "logLevel": "info",
   "log": { "maxSizeMB": 10, "maxFiles": 5 },
+  "agents": {
+    "claude": { "path": "~/.local/bin/claude" },
+    "codex": { "path": "/opt/homebrew/bin/codex" }
+  },
   "dev": { "agentProvider": "scripted", "scenario": "scenarios/basic.json" }
 }
 ```
 
-`dev` 部分只在 `dev` 构建下生效，正式版遇到时忽略并记一条警告。
+`dev` 部分只在 `dev` 构建下生效，正式版遇到时忽略并记一条警告。`agents` 部分可选，指定 claude 和 codex 的可执行文件路径，不写时自动查找（9.3.16 的“找可执行文件”）。
 
 **日志**：JSON Lines，每行至少有 `time`、`level`、`msg`、`module`；在请求或执行里时带 `trace_id`、`span_id`；按大小轮转。token、证书私钥不能出现在日志里。
 
@@ -2094,8 +2373,8 @@ service LabService {
 
 **Claude Code**
 
-1. 另起一个进程，用 `--resume <主会话> --fork-session --session-id <新 ID>` 启动。新 ID 由 biz 用 `idgen.Generator` 预先生成。fork 出的会话自己写盘，可以持久保存。
-2. **fork 在第一条消息时才真正发生**（2026-11-19 实测）。进程启动后、收到第一条消息前，不写新会话文件，也没有任何输出。收到第一条消息后才输出带新会话 ID 的 `system/init`，并写出新文件。所以 Claude Code 的 side 不在创建时启动进程，而是在第一轮里完成 fork，见下文“创建流程”第 6 条。
+1. 另起一个进程，用 `--resume <主会话> --fork-session --session-id <新 ID>` 启动。新 ID 由 Claude 的 adapter 用 `idgen.Generator` 预先生成。fork 出的会话自己写盘，可以持久保存。
+2. **fork 在第一条消息时才真正发生**（2026-11-19 实测）。进程启动后、收到第一条消息前，不写新会话文件，也没有任何输出。收到第一条消息后才输出带新会话 ID 的 `system/init`，并写出新文件。这个差异由 Claude 的 adapter 处理（9.3.16），biz 看到的创建流程和 Codex 相同，见下文“创建流程”第 6 条。
 3. 主会话每产生一个工具调用和结果都会立即写进会话文件，所以 side 能看到主会话这一轮已经完成的部分。
 4. side 规则放在 `--append-system-prompt` 还是第一条消息里，待实现时测缓存命中后再定。
 
@@ -2113,23 +2392,18 @@ service LabService {
 
 **分层**（2026-11-19 确认）：side 的代码分两层，platform 只管怎么和底层打交道，业务含义都在 biz。
 
-- **`platform/agent`**：对接 Claude Code 和 Codex，提供中性能力 `Fork` 和恢复会话。provider 声明自己的 fork 方式：`immediate`（Codex，下面描述的 `Fork`）或 `on_first_input`（Claude Code，没有单独的 `Fork` 调用，调用方预先给定新 ID，第一次 `Start` 带上 fork 来源）。`Fork` 与 `Start` 的形式相同（9.3.6）：调用方传入自己的 sink，platform 立即返回句柄，fork 出的原生会话 ID 或失败原因通过这个 sink 回送；fork 有超时，超时也通过 sink 报告失败。参数里的指令文本由调用方传入，契约不出现“side”的概念。列出挂在某会话下的会话不放进契约，daemon 只查自己的数据库（见 Codex 第 4 条）。
+- **`platform/agent`**：对接 Claude Code 和 Codex，提供中性能力 `Fork` 和恢复会话（契约见 9.3.16）。`Fork` 与 `Start` 的形式相同（9.3.6）：调用方传入自己的 sink，platform 立即返回会话 ID，新会话的 `NativeRef` 通过 `session.ready` 回送，失败和超时通过 `session.exited` 回送。两家 fork 时机的差异由各自的 adapter 处理，契约不出现“side”的概念，指令文本由调用方传入。列出挂在某会话下的会话不放进契约，daemon 只查自己的数据库（见 Codex 第 4 条）。
 - **`platform/store/conversation/`**：会话、轮次、消息、排队消息表的 SQL、sqlc 生成的查询和行结构，迁移放在 `platform/store/migrations/`。只执行读写，不做判断。
 - **`biz/conversation`**：会话、轮次、消息和排队消息属于同一个 biz 模块，所以事务一能同时写会话和排队消息，`source_conversation_id` 可以用外键（9.3.4 只禁止跨模块外键）。它决定一个会话是不是 side，生成 side 规则和边界说明，按轮次状态判断主会话是否在运行，写入来源标识；开启事务，实现 `Fork` 的 sink，把行结构转换成业务类型。授权记录（9.3.7）如果放在别的模块，只按 ID 引用 side，不加外键。
 
 **创建流程**（biz 负责，fork 出的会话相同）
 
-1. **事务一**：检查来源会话是 `ready`、有 `native_session_id`、`kind` 不是 side（side 既不能开 side，也不能被 fork）；按 `create_request_id` 写入一条 `create_status = creating` 的会话，记下 `source_conversation_id`。排队消息改发到 side 时，只把这条消息标记为“预留给这个 side”，不移出主会话的队列。提交后通知。
-2. **发起 fork**：事务提交后，biz 读取主会话最新一轮的 ID 和运行状态，据此生成 side 指令，紧接着调用 `platform/agent` 的 `Fork`，传入来源的 `native_session_id`、side 指令和这次创建专用的 sink（9.3.10 规定事务内不调用外部能力）。platform 返回句柄，请求随即结束，客户端拿到 `creating` 状态的会话。
-3. **sink 回调里的事务二**：成功时写回新的 `native_session_id`、第 2 步读到的 `source_turn_id` 和生成的 `side_instructions`，`create_status` 改为 `ready`，预留的排队消息移到 side，提交后再调用 `Start` 作为 side 的第一轮发出；失败时改为 `failed`，写入 `create_error_reason` 和 `create_error`，预留的消息退回主会话的队列。回调用 platform 的生命周期 ctx，不受客户端断开影响。提交后通知。
+1. **事务一**：检查来源会话是 `ready`、有 `native_ref`、`kind` 不是 side（side 既不能开 side，也不能被 fork）；按 `create_request_id` 写入一条 `create_status = creating` 的会话，记下 `source_conversation_id`。排队消息改发到 side 时，只把这条消息标记为“预留给这个 side”，不移出主会话的队列。提交后通知。
+2. **发起 fork**：事务提交后，biz 读取主会话最新一轮的 ID 和运行状态，据此生成 side 指令，紧接着调用 `platform/agent` 的 `Fork`，传入来源的 `native_ref`、side 指令和这次创建专用的 sink（9.3.10 规定事务内不调用外部能力）。platform 返回句柄，请求随即结束，客户端拿到 `creating` 状态的会话。
+3. **sink 回调里的事务二**：收到 `session.ready` 时写回 `native_ref`、第 2 步读到的 `source_turn_id` 和生成的 `side_instructions`，`create_status` 改为 `ready`，预留的排队消息移到 side，提交后调用 `Send` 作为 side 的第一轮发出；之后再收到 `session.ready` 只覆盖 `native_ref`。收到 `session.exited` 时改为 `failed`，写入 `create_error_reason` 和 `create_error`，预留的消息退回主会话的队列。回调用 platform 的生命周期 ctx，不受客户端断开影响。提交后通知。
 4. **创建期间删除**：事务二更新到 0 行，说明会话或来源会话在创建中被删除。这个分支记一条带 `reason = conversation_deleted_during_create` 的日志，fork 出的原生会话留给 provider，不再写库。
-5. **创建期间不暂停主会话**（2026-11-19 确认）：主会话的新一轮照常开始。biz 在调用 `Fork` 前才读轮次状态，尽量缩短检查和 fork 之间的间隔，但仍可能出现两种偏差，都接受：主会话在这期间结束，side 多出一句“仍在运行”的说明；主会话在这期间开始新的一轮，side 看到这一轮的工具调用被写成中断却没有说明，`source_turn_id` 也比实际 fork 点早一轮。Claude Code 的 fork 要先启动进程，间隔比 Codex 长，偏差更容易出现。
-6. **Claude Code 分支**（2026-11-19 实测后确定）：provider 的 fork 方式是 `on_first_input`，创建时不调用外部能力，没有第 2、3 步，也就没有 `creating` 状态。
-   - 事务一直接写入 `create_status = ready` 的会话。`native_session_id` 填 biz 预先生成的新 ID，`pending_fork_native_session_id` 填来源会话的 `native_session_id`。预留的排队消息在同一个事务里移到 side。提交后通知，再把这条消息作为第一轮发出。
-   - 第一轮开始前，biz 读主会话的轮次状态，生成 `side_instructions`，记下 `source_turn_id`，然后调用 `Start`，带上 fork 来源和预先生成的 ID。这时才是实际的 fork 点，第 5 条的偏差只来自进程启动到处理第一条消息的这段时间。
-   - 第一轮的 sink 收到带这个 ID 的 `system/init` 后，biz 清空 `pending_fork_native_session_id`，之后的轮次只用 `--resume <新 ID>`。
-   - 第一轮在收到 `system/init` 之前失败，下一轮仍然带 fork 来源重新 fork。如果新会话已经写出、但字段还没清空就失败了，再次 fork 会被 Claude Code 以 `Session ID … is already in use` 拒绝。platform 把这个错误归为 `session_exists`，biz 改用 `--resume <新 ID>` 并清空字段。
-   - `/side` 没有第一条消息时，side 立即可用，原生会话等用户第一次提问时再创建。
+5. **创建期间不暂停主会话**（2026-11-19 确认）：主会话的新一轮照常开始。biz 在调用 `Fork` 前才读轮次状态，尽量缩短检查和 fork 之间的间隔，但仍可能出现两种偏差，都接受：主会话在这期间结束，side 多出一句“仍在运行”的说明；主会话在这期间开始新的一轮，side 看到这一轮的工具调用被写成中断却没有说明，`source_turn_id` 也比实际 fork 点早一轮。Claude Code 实际在第一次提问时才 fork，说明和实际 fork 时的状态偏差可能更大。
+6. **Claude Code 不走单独的分支**（2026-11-19 确认）：fork 时机的差异由 Claude 的 adapter 处理（9.3.16）。adapter 在 `Fork` 时立即回送 `session.ready`，引用里记着 fork 来源和预先生成的新 ID，所以 side 几乎立即可用；没有第一条消息的 `/side` 也一样。第一次 `Send` 时，adapter 才带上 `--fork-session --session-id` 启动进程完成 fork，收到 `system/init` 后再回送一次 `session.ready`，引用更新为新会话本身。daemon 在 fork 完成前重启，adapter 用引用里记的信息继续 fork；新会话已存在时（`Session ID … is already in use`），adapter 改为恢复这个会话。
 7. **重试和幂等**：按 `create_request_id` 找到已有会话时，`ready` 直接返回；`creating` 返回当前状态，不发起第二次 fork；`failed` 由用户重新创建，用新的 `create_request_id`。同一个 `create_request_id` 带了不同的来源会话或 `kind`，返回 `AlreadyExists`，`reason = create_request_conflict`。两个请求同时插入时，撞上唯一约束的一方重新读取这一行，再按上面的规则返回。错误码由 `app/common/errmap` 生成（9.3.14）。
 8. **重启**：daemon 重启后，biz 在 Starter 里把仍是 `creating` 的会话改为 `failed`，`reason = interrupted_by_restart`，并退回它预留的排队消息（与 9.3.6 处理运行中记录的方式相同）。
 
@@ -2139,26 +2413,25 @@ service LabService {
 - 会话的 Connect 接口和推送事件都带上这个字段，side 列表按主会话 ID 查询。
 - 前端用它把 side 显示在所属主会话旁边，从 side 跳回主会话，普通会话列表也靠它和 `kind` 排除 side。
 
-**存储字段**
+**存储字段**（完整的表结构见 9.3.20）
 
 会话表：
 
-| 字段                             | 作用                                                                                                                                      | 用于       |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `kind`                           | 取值 `main`、`fork`、`side`；普通会话列表不显示 side                                                                                      | fork、side |
-| `source_conversation_id`         | 来源会话 ID，外键；见上文“来源标识”                                                                                                       | fork、side |
-| `source_turn_id`                 | 从哪一轮 fork；side 不传 `lastTurnId`，记调用 `Fork` 前读到的主会话最新一轮，可能比实际 fork 点早一轮（创建流程第 5 条）                  | fork、side |
-| `native_session_id`              | Claude 会话 ID 或 Codex 线程 ID；fork 后换成新的值（普通会话也有此字段）                                                                  | 全部       |
-| `pending_fork_native_session_id` | 只用于 Claude Code：第一轮要从哪个原生会话 fork，fork 完成后清空。存原生 ID，来源会话删除后 fork 出的会话仍能完成 fork（创建流程第 6 条） | fork、side |
-| `create_request_id`              | 创建请求的幂等 ID，唯一约束；重试不会重复 fork                                                                                            | fork、side |
-| `create_status`                  | `creating`、`ready`、`failed`；只有 `ready` 的会话能提问（普通会话创建即为 `ready`）                                                      | 全部       |
-| `create_error_reason`            | 创建失败的稳定原因，如 `fork_failed`、`fork_timeout`、`interrupted_by_restart`（9.3.14）                                                  | fork、side |
-| `create_error`                   | 创建失败时的完整错误链，`failed` 时写入                                                                                                   | fork、side |
-| `side_instructions`              | 生成好的 side 规则和边界说明的最终文本，fork 成功时写入；Claude 每次 resume 都要原样传入（缓存影响待测）                                  | side       |
+| 字段                     | 作用                                                                                                                         | 用于       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `kind`                   | 取值 `main`、`fork`、`side`；普通会话列表不显示 side                                                                         | fork、side |
+| `source_conversation_id` | 来源会话 ID，外键；见上文“来源标识”                                                                                          | fork、side |
+| `source_turn_id`         | 从哪一轮 fork；side 不传 `lastTurnId`，记调用 `Fork` 前读到的主会话最新一轮，可能比实际 fork 点早一轮（创建流程第 5 条）     | fork、side |
+| `native_ref`             | 原生会话的不透明引用，由 platform 通过 `session.ready` 回送，biz 只存、只原样传回，不解析（9.3.16）；fork 后换成新会话的引用 | 全部       |
+| `create_request_id`      | 创建请求的幂等 ID，唯一约束；重试不会重复 fork                                                                               | fork、side |
+| `create_status`          | `creating`、`ready`、`failed`；只有 `ready` 的会话能提问（普通会话创建即为 `ready`）                                         | 全部       |
+| `create_error_reason`    | 创建失败的稳定原因，如 `fork_failed`、`fork_timeout`、`interrupted_by_restart`（9.3.14）                                     | fork、side |
+| `create_error`           | 创建失败时的完整错误链，`failed` 时写入                                                                                      | fork、side |
+| `side_instructions`      | 生成好的 side 规则和边界说明的最终文本，fork 成功时写入；Claude 每次 resume 都要原样传入（缓存影响待测）                     | side       |
 
 - 索引 `(source_conversation_id, kind)`，用于列出某个会话下的 side。
 - 模型、推理强度和权限模式是普通会话本来就有的字段，fork 时从来源会话复制。
-- 轮次表加 `native_turn_id`，fork 到指定轮次时传给 Codex 的 `lastTurnId`；Claude 用哪个 ID 待查。轮次的运行状态普通会话本来就要存，daemon 靠它决定是否加“主会话仍在运行”的说明。
+- 轮次表加 `native_turn_ref`，存 `turn.ended` 回送的不透明 `TurnRef`，fork 到指定轮次时原样传回（9.3.16、9.3.20）。轮次的运行状态普通会话本来就要存，daemon 靠它决定是否加“主会话仍在运行”的说明。
 - 第一期不建 `ephemeral` 字段：没有临时 side（见 Codex 第 1 条）。以后接入外部旧线程时再加，并规定临时 side 在 app-server 重启后的状态。
 - 排队消息表加 `reserved_for_conversation_id`，记录预留给哪个创建中的 side（见创建流程第 1、3 条）。
 - 消息表不加字段。side 用 `excludeTurns`，不复制消息；fork 把边界之前的消息复制给新会话，来源会话删除后仍能查看。
@@ -2183,8 +2456,8 @@ service LabService {
 
 1. **来源标识只在创建时写入。** 之后任何操作都不修改它（主会话删除时 fork 出的会话置空除外）；side 列表、跳回主会话都只用它，不用 provider 的挂载关系。
 2. **side 不能再开 side，也不能被 fork**（2026-11-19 确认）。开 side 和 fork 时，biz 都检查来源会话的 `kind`，是 side 就拒绝，错误映射为 `FailedPrecondition`。所以 fork 出的会话的来源一定是 `main` 或 `fork`。
-3. **创建中的会话不能提问。** 只有 `create_status = ready` 才接受 `turn/start` 这类请求，避免在原生会话还不存在时发送输入。Claude Code 的 side 创建时就是 `ready`，原生会话在第一轮里创建（创建流程第 6 条）。
-4. **“主会话仍在运行”的说明只描述 fork 那一刻。** 文字写成“创建这个 side 时，主会话正在运行……”，带上时间点，不写成现在时。`side_instructions` 生成后不再改（Codex 在 fork 前生成，Claude Code 在第一轮开始前生成）；主会话之后结束了，side 也不会更新这段话，避免改动指令导致缓存失效。判断依据是调用 `Fork` 前读到的轮次状态，允许的偏差见创建流程第 5 条。
+3. **创建中的会话不能提问。** 只有 `create_status = ready` 才接受 `turn/start` 这类请求，避免在原生会话还不存在时发送输入。Claude Code 的 side 在 `Fork` 后很快就是 `ready`，原生会话在第一次提问时才真正创建（创建流程第 6 条）。
+4. **“主会话仍在运行”的说明只描述 fork 那一刻。** 文字写成“创建这个 side 时，主会话正在运行……”，带上时间点，不写成现在时。`side_instructions` 在调用 `Fork` 前生成，之后不再改；主会话之后结束了，side 也不会更新这段话，避免改动指令导致缓存失效。判断依据是调用 `Fork` 前读到的轮次状态，允许的偏差见创建流程第 5 条。
 5. **side 用主会话的权限模式**（2026-11-19 确认）。fork 时从主会话复制，不另设只读模式。side 规则里“不改文件、git 和配置”只是提示词约束，模型仍可能改文件，这一点接受。
 6. **side 里的授权请求属于 side。** 9.3.7 的待确认记录挂在 side 的会话 ID 上，在 side 里展示和回答；side 规则里的“MCP 调用算作发生在主会话”只是告诉模型共享的外部状态，不改变授权记录的归属。
 7. **Codex 的 fork 必须发给持有主线程的那个 app-server。** app-server 进程由 `platform/agent` 持有；app-server 重启后先 `thread/resume` 主线程再 fork。这次恢复只为发起 fork，platform 不把主线程的输出转给任何 sink；主会话之后的执行仍由 biz 用新的 `Start` 和它自己的 sink 发起。
@@ -2223,6 +2496,203 @@ Codex 主线程运行中开 side 时，第一轮只有系统提示词命中缓�
 - Claude Code 的 side 规则放在哪里对缓存命中的影响。
 - Codex 主线程空闲时 fork，side 规则放在 `developerInstructions` 里的命中率。
 - Codex fork 时传模型和推理强度的具体参数名。
+- Claude Code 的 `--resume-session-at` 和 `--fork-session` 能否一起用（fork 到指定轮次时需要，见 9.3.20）。
+
+#### 9.3.20 会话存储（2026-11-19 确认）
+
+参考 chovy-multica 的本地对话存储（`server/internal/localconversation`，2026-11-19 的 main）。表的划分沿用它，写法按我们的分层和单写连接调整。表都属于 `biz/conversation`，SQL 和 sqlc 生成的代码放在 `platform/store/conversation/`，迁移放在 `platform/store/migrations/`。
+
+| 表                                 | 存什么                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| `conversation`                     | 会话：类型、来源、provider、原生会话 ID、运行设置、创建状态、side 规则、事件序号 |
+| `turn`                             | 一轮：运行状态、原生轮次 ID、错误、token 用量                                    |
+| `message`                          | 时间线上的一条（用户输入、回复、思考、工具调用等）的当前内容，界面显示用         |
+| `event`                            | 会话的输出日志，按会话内的 `seq` 排序，是增量拉取的游标                          |
+| `attachment`、`message_attachment` | 附件按内容寻址只存一份，消息通过关联表引用                                       |
+| `pending_request`                  | 9.3.7 的待确认记录：授权和提问                                                   |
+| `queued_message`                   | 排队消息                                                                         |
+
+```sql
+CREATE TABLE conversation (
+  id                     TEXT PRIMARY KEY,
+  kind                   TEXT NOT NULL CHECK (kind IN ('main','fork','side')),
+  source_conversation_id TEXT REFERENCES conversation(id),   -- 删除时由 biz 处理，见下文
+  source_turn_id         TEXT,
+  provider               TEXT NOT NULL,                       -- claude | codex | scripted
+  native_ref             TEXT,                                -- 不透明的原生会话引用，由 platform 定义（9.3.16）
+  cwd                    TEXT NOT NULL,
+  model                  TEXT,
+  reasoning_effort       TEXT,
+  permission_mode        TEXT NOT NULL,
+  title                  TEXT NOT NULL DEFAULT '',
+  archived               INTEGER NOT NULL DEFAULT 0,
+  create_request_id      TEXT NOT NULL UNIQUE,
+  create_status          TEXT NOT NULL CHECK (create_status IN ('creating','ready','failed')),
+  create_error_reason    TEXT,
+  create_error           TEXT,
+  side_instructions      TEXT,
+  active_turn_id         TEXT,                                -- 正在运行的轮次，同时最多一轮；不加外键，避免循环引用
+  last_seq               INTEGER NOT NULL DEFAULT 0,          -- 最后一个事件的 seq
+  created_at             INTEGER NOT NULL,
+  updated_at             INTEGER NOT NULL
+);
+CREATE INDEX conversation_list   ON conversation (kind, archived, updated_at);
+CREATE INDEX conversation_source ON conversation (source_conversation_id, kind);
+
+CREATE TABLE turn (
+  id                  TEXT PRIMARY KEY,
+  conversation_id     TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+  seq                 INTEGER NOT NULL,
+  request_id          TEXT,                                   -- 客户端提交 ID，幂等
+  native_turn_ref     TEXT,                                   -- 不透明的原生轮次引用，fork 边界用
+  status              TEXT NOT NULL CHECK (status IN ('running','completed','interrupted','failed')),
+  error_reason        TEXT,
+  error               TEXT,
+  input_tokens        INTEGER,
+  cached_input_tokens INTEGER,
+  output_tokens       INTEGER,
+  started_at          INTEGER NOT NULL,
+  ended_at            INTEGER,
+  UNIQUE (conversation_id, seq),
+  UNIQUE (conversation_id, request_id)
+);
+
+CREATE TABLE message (
+  id              TEXT PRIMARY KEY,
+  conversation_id TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+  turn_id         TEXT NOT NULL REFERENCES turn(id) ON DELETE CASCADE,
+  seq             INTEGER NOT NULL,                           -- 显示顺序
+  native_item_id  TEXT,
+  kind            TEXT NOT NULL,                              -- user_input | agent_text | reasoning | command | file_change | mcp_call ...
+  status          TEXT NOT NULL CHECK (status IN ('running','completed','interrupted','failed')),
+  steered         INTEGER NOT NULL DEFAULT 0,
+  content         TEXT NOT NULL,                              -- 按 kind 区分的 JSON，带 version
+  created_at      INTEGER NOT NULL,
+  updated_at      INTEGER NOT NULL,
+  UNIQUE (conversation_id, seq)
+);
+CREATE INDEX message_turn ON message (turn_id, seq);
+
+CREATE TABLE event (
+  conversation_id TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+  seq             INTEGER NOT NULL,                           -- 会话内从 1 递增
+  turn_id         TEXT REFERENCES turn(id) ON DELETE CASCADE,
+  message_id      TEXT,
+  type            TEXT NOT NULL,                              -- item.started | item.delta | item.completed | turn.started | turn.completed | request.created ...
+  payload         TEXT NOT NULL,                              -- JSON，带 version
+  created_at      INTEGER NOT NULL,
+  PRIMARY KEY (conversation_id, seq)
+);
+CREATE INDEX event_message ON event (conversation_id, message_id, seq) WHERE message_id IS NOT NULL;
+
+CREATE TABLE attachment (
+  id         TEXT PRIMARY KEY,
+  sha256     TEXT NOT NULL UNIQUE,
+  path       TEXT NOT NULL,
+  file_name  TEXT NOT NULL,
+  media_type TEXT NOT NULL,
+  size       INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE message_attachment (
+  message_id    TEXT NOT NULL REFERENCES message(id) ON DELETE CASCADE,
+  attachment_id TEXT NOT NULL REFERENCES attachment(id),
+  position      INTEGER NOT NULL,
+  PRIMARY KEY (message_id, attachment_id)
+);
+
+CREATE TABLE pending_request (
+  id                TEXT PRIMARY KEY,
+  conversation_id   TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+  turn_id           TEXT NOT NULL REFERENCES turn(id) ON DELETE CASCADE,
+  native_request_id TEXT NOT NULL,
+  kind              TEXT NOT NULL CHECK (kind IN ('approval','question')),
+  payload           TEXT NOT NULL,
+  status            TEXT NOT NULL CHECK (status IN ('pending','answered','cancelled')),
+  detached          INTEGER NOT NULL DEFAULT 0,             -- 1：发起请求的进程已不在（daemon 重启），回答后开新一轮继续
+  answer            TEXT,
+  resume_turn_id    TEXT,                                   -- 回答 detached 记录后开出的新一轮
+  created_at        INTEGER NOT NULL,
+  resolved_at       INTEGER
+);
+CREATE INDEX pending_request_open ON pending_request (conversation_id, status);
+
+CREATE TABLE queued_message (
+  id                           TEXT PRIMARY KEY,
+  conversation_id              TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+  request_id                   TEXT NOT NULL,
+  position                     INTEGER NOT NULL,
+  content                      TEXT NOT NULL,                 -- 文字和附件 ID
+  status                       TEXT NOT NULL CHECK (status IN ('queued','reserved','dispatched','removed')),
+  reserved_for_conversation_id TEXT REFERENCES conversation(id) ON DELETE SET NULL,
+  created_at                   INTEGER NOT NULL,
+  UNIQUE (conversation_id, request_id)
+);
+```
+
+- 时间存 Unix 毫秒，来自注入的 `clock.Clock`；ID 来自 `idgen.Generator`（9.3.12）。
+- 9.3.19 列出的 side 字段都已包含在上面的表里，含义以 9.3.19 为准。
+- 附件文件放在数据目录下，`attachment` 只存路径和元数据。
+
+**流式输出的写入**
+
+- **合并在 `platform/agent` 里做**（2026-11-19 确认）。同一条输出的片段先攒着，满 50 毫秒或 32 KB 就合并成一次 `item.delta` 回调。条目开始、条目完成、授权请求、轮次结束和错误立即回调，回调前先送出已经攒着的片段，保证顺序。阈值照搬 chovy-multica。计时用注入的 `clock.Clock`，goroutine 经 `safego`。合并只看 platform 自己的中性事件类型，不涉及业务判断。放在这里是因为只有 platform 能持有常驻的定时器（9.3.2），biz 也就不用持有计时状态。
+- **每次回调一个事务。** biz 写入这批事件，`seq` 接着会话的 `last_seq` 递增。同一个事务里把对应的 `message` 行更新到当前内容和状态，再推进 `last_seq`。提交后通过 `stream` 推送这批事件，载荷带 `seq`。
+- **断线和崩溃最多丢最后一次合并。** 正在输出的内容每 50 毫秒落一次盘，中断后库里已有已经输出的部分。
+- **重启。** daemon 重启后，biz 在 Starter 里把 `running` 的轮次和 `message` 改为 `interrupted`，`pending` 的待确认记录保持 `pending`，`detached` 改为 1，用户仍可回答（见下文“待确认记录”）。
+- **第一期保留全部事件。** chovy-multica 也不删。以后数据量大了，可以在条目完成后删掉它的 `item.delta` 事件。
+- **跨会话合并提交第一期不做。** chovy-multica 把同时就绪的多个会话合成一个事务提交。我们先按每次回调一个事务实现，实测写入压力后再定。
+
+**增量拉取**
+
+- **打开会话。** 在一个读事务里取最近几轮的 `turn`、`message`、待确认记录、排队消息和 `last_seq`。正在输出的 `message` 已经写到最近一次合并，所以能看到部分内容。更早的轮次按轮次分页读取。
+- **订阅。** 从快照的 `last_seq` 之后接收事件：先补读库里 `seq` 更大的事件，再接实时推送，客户端按 `seq` 去重。没有结束的轮次就这样接着拼内容。
+- **断线重连和推送缺口。** 客户端从收到的最后一个 `seq` 继续，用接口补读 `event` 表。
+
+**待确认记录**（2026-11-19 确认）
+
+- 放在会话模块，存在 daemon 的 SQLite 里，所以能用外键，回答时一个事务就能完成。
+- platform 通过 sink 报告授权请求或提问时，biz 在同一个事务里写入 `pending` 记录和 `request.created` 事件。
+- 用户回答时，biz 检查记录仍是 `pending`，改为 `answered` 并写一条事件，提交后调用 platform 继续执行。多个窗口同时回答时，只有第一个成功。
+- 轮次正常结束或被用户取消时，仍是 `pending` 的记录改为 `cancelled`。
+- **重启后仍能回答**（2026-11-19 确认）。daemon 重启时，发起请求的 agent 进程已经退出，原生协议里的这个请求没法再收到回答。所以 biz 在 Starter 里把它的轮次改为 `interrupted`，记录保持 `pending`、`detached` 改为 1，界面照常显示，提示回答后会继续执行。
+- **回答 detached 记录。** biz 在一个事务里把记录改为 `answered`，写一条事件。同一轮的 detached 记录都回答完后，在同一个事务里开一个新轮次，`resume_turn_id` 记下它，`request_id` 由回答请求派生，保证重试不会开出第二轮。提交后调用 `Start` 恢复原生会话（Claude Code 用 `--resume`，Codex 用 `thread/resume`），把回答作为这一轮的输入：
+  - 授权：说明用户已同意或拒绝刚才被中断的哪个操作；同意时请 agent 重新执行，重新执行时可能再次请求授权。
+  - 提问：附上原问题和用户的回答。
+- **只有最后一轮的记录能继续。** 会话里有比它更新的轮次，或者用户没回答就在这个会话里发了新消息，detached 记录改为 `cancelled`。
+- **恢复失败。** 原生会话已不存在或恢复出错时，新轮次记为 `failed`，写明原因，记录保持 `answered`。
+- **未验证**：Claude Code 恢复一个最后一条消息是没有结果的工具调用的会话、Codex 恢复一个在等待授权时中断的轮次，两者能否正常接受新一轮输入。
+
+**fork**（2026-11-19 确认）
+
+1. **来源**：`kind` 是 `main` 或 `fork`，`create_status = ready`，有 `native_ref`（9.3.19 需要注意的点第 2 条）。
+2. **边界只能是已完成的轮次。** 边界轮次的状态必须是 `completed`。不指定边界时取最新一轮，最新一轮正在运行、已中断或已失败都拒绝，返回 `FailedPrecondition`，`reason = fork_turn_not_completed`。边界轮次没有 `native_turn_ref` 时也拒绝，`reason = fork_turn_unbound`。来源会话正在运行时，可以 fork 到更早的已完成轮次。
+3. **事务一复制历史。** 按 `create_request_id` 写入 `kind = fork` 的会话，`source_turn_id` 记边界轮次。同一个事务里，把边界及之前的 `turn`、`message`、`message_attachment` 和 `event` 复制过去，ID 由 `idgen` 重新生成，`event` 的 `seq` 从 1 重新编号，`last_seq` 设为复制的事件数。待确认记录和排队消息不复制。历史在事务一复制，来源会话之后被删除也不影响。
+4. **发起 fork**：事务一写 `create_status = creating`，提交后调用 `Fork`，传来源的 `native_ref` 和边界轮次的 `native_turn_ref`，边界是最新一轮时留空。之后的事务二、失败、幂等和重启处理与 9.3.19 的创建流程相同，失败时已复制的历史保留。两家怎么执行由各自的 adapter 决定：
+   - Codex 调用 `thread/fork`，传 `lastTurnId`。
+   - Claude 在第一次提问时启动进程：
+
+     ```
+     --resume <来源> --fork-session --session-id <新 ID> [--resume-session-at <边界消息 uuid>]
+     ```
+
+**原生引用的内容**（由 adapter 定义，biz 不解析，这里只作排查参考）
+
+- **Codex**：`NativeRef` 是线程 ID；`TurnRef` 是 `turn/started` 里的 turn id。
+- **Claude Code**：`NativeRef` 在 fork 完成前记着来源和新 ID，之后是会话 ID；`TurnRef` 是本轮最后一条 assistant 消息的 uuid。Claude Code 2.1.319 的可执行文件里有隐藏参数 `--resume-session-at <message id>`，chovy-multica 通过 Agent SDK 的 `forkSession` 加 `upToMessageId` 按同样的 ID 截断。它和 `--fork-session` 能否一起用尚未实测（9.3.19 未验证）。
+
+**删除会话**
+
+`source_conversation_id` 的外键不带 `ON DELETE`。删除主会话时，biz 在同一个事务里先删除它的 side，再把 fork 出的会话的 `source_conversation_id` 置空，最后删除主会话（9.3.19）。两种处理不同，单个外键的 `ON DELETE` 表达不了。其余表随会话级联删除。附件文件没有消息引用后由清理任务删除，第一期可以不做。
+
+**和 chovy-multica 的区别**
+
+- **合并的位置。** chovy-multica 在 service 层用 Batcher 攒片段，再交给单独的写入 goroutine。我们放在 `platform/agent`，biz 每次回调一个事务（上文“流式输出的写入”）。
+- **幂等。** chovy-multica 用通用的回执表。我们靠各表的请求 ID 唯一约束：`create_request_id`、`turn.request_id`、`queued_message.request_id`。
+- **排队消息只用一张表。** chovy-multica 后来扩成提交、尝试、墓碑、操作四张表。我们删除和发出的消息只改状态、不删行，重试的请求不会让删掉的消息复活，不需要墓碑表。
+- **外键。** chovy-multica 不用外键。我们的表都在一个模块里，用外键（9.3.4 只禁止跨模块外键）。
+- **side。** chovy-multica 的 side 新开一个原生会话，把来源最近 20 条消息转成文本放进第一条提示词。我们用原生 fork（9.3.19），能拿到完整上下文和缓存。
+- **第一期不做的**：多工作区的范围表、远程轮次、来源设备、后台任务、文件改动记录、已读状态、置顶、自动标题。会话列表第一期只有标题和归档（2026-11-19 确认）。
 
 ### 9.4 server 的设计（第一版）
 
@@ -3006,7 +3476,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 1. daemon 和 server 通信的细节（已定 HTTPS + WebSocket，HTTPS 部分用 Connect，见 9.4）：可靠性设计、系统代理等，第一期不实现，实现时再讨论。
 2. 账号和登录：由以后单独的 account 服务负责，第一期不做。待定：用户在哪里登录、凭证是否由 daemon 保存、存在系统钥匙串还是文件里。
-3. 数据存储：daemon 需要本地存储，使用 SQLite，表结构变更通过迁移完成（2026-11-19 确认，存储设计见 9.3.10）。待定：第一期存哪些数据。server 的数据库第一期不涉及。
+3. 数据存储：daemon 需要本地存储，使用 SQLite，表结构变更通过迁移完成（2026-11-19 确认，存储设计见 9.3.10）。第一期的会话存储已确认，见 9.3.20（2026-11-19）。任务、主智能体、子智能体的数据随第 4 条再定。server 的数据库第一期不涉及。
 4. 核心业务模型：第一期 agent 在 daemon 本地执行（2026-11-19 确认，见 9.3）。待定：对话、任务、主智能体、子智能体的具体划分。
 5. 工程配套：CI、版本号管理、自动更新、代码签名。
 6. Web 端框架（Vite + React SPA 还是 Next.js 等）。
@@ -3134,3 +3604,9 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-19 | side 对话的待确认项：主会话删除时 side 跟着删除、fork 出的会话保留；选中文字是第一条消息的附件，底层不单独处理；创建期间不暂停主会话，接受 fork 前后轮次状态的偏差；side 用主会话的权限模式；用真实 provider 验证时不隔离它的数据目录（9.3.19）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 用户确认；暂停主会话会让 Claude Code 的主会话多等一次进程启动，偏差只影响 side 的一段说明                                                                                                                      |
 | 2026-11-19 | side 对话：side 不能被 fork；删除 side 时不调用 Codex 的归档接口，原生会话留给 provider（9.3.19）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 用户确认                                                                                                                                                                                                       |
 | 2026-11-19 | side 对话：Claude Code 的 side 创建时不启动进程，由 biz 预先生成原生会话 ID，在第一轮用 `--fork-session --session-id` 完成 fork；`platform/agent` 区分 `immediate` 和 `on_first_input` 两种 fork 方式（9.3.19）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 实测 Claude Code 2.1.319 要等第一条消息才创建 fork 出的会话；预设 ID 让没有第一条消息的 `/side` 也能立即可用                                                                                                   |
+| 2026-11-19 | 会话存储（9.3.20）：表的划分参考 chovy-multica，保留 `event` 表，增量拉取以会话内的 `seq` 为游标；流式片段在 `platform/agent` 里按 50 毫秒或 32 KB 合并后回调，biz 每次回调写一个事务；待确认记录放在会话模块；fork 只能到状态为 `completed` 的轮次，Claude Code 用 `--resume-session-at` 截断；会话列表第一期只有标题和归档                                                                                                                                                                                                                                                                                                                                                                                                             | 流式中断时不丢已输出的内容；只有 platform 能持有常驻的定时器；用户确认                                                                                                                                         |
+| 2026-11-19 | 待确认记录在 daemon 重启后仍可回答：记录保持 `pending` 并标记 `detached`，回答后 biz 恢复原生会话开新一轮，把回答作为输入；只有最后一轮的记录能继续（9.3.7、9.3.20）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 用户要求重启后能继续回答；进程退出后原生请求无法再收到回答，只能开新一轮继续                                                                                                                                   |
+| 2026-11-19 | 子进程的输入输出用 SCM_RIGHTS 传给看护进程：daemon 创建管道，把子进程那一端随启动命令交给看护进程；命令通道改为 socketpair；`process.Start` 返回带 stdin、stdout、stderr 的 `Handle`（9.3.9、9.3.16）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 看护进程仍是父进程，9.3.9 的清理保证和现有测试不变；数据不经过看护进程；“daemon 自己启动再登记”有启动空窗，“看护进程转发”多一次拷贝；用户确认                                                                  |
+| 2026-11-19 | `platform/agent` 契约（9.3.16）：对外不区分 provider，内部每个 provider 一个 adapter（策略模式），adapter 接口是 agentimpl 的内部接口；固定的值定义常量（权限档位 `default`、`auto`、`full_access`，事件类型、失败原因等），能从 provider 拿到的值用方法（`Models`、`Probe`）；`Fork` 单独一个方法，`Steer` 单独一个方法，回调只有 `OnEvent`；原生会话和轮次用不透明的 `NativeRef`、`TurnRef`，表里存 `native_ref`、`native_turn_ref`，取代上面“区分 `immediate` 和 `on_first_input`”和 `pending_fork_*` 字段的做法                                                                                                                                                                                                                      | provider 的差异收在 adapter 里，biz 只有一套流程；用户确认                                                                                                                                                     |
+| 2026-11-19 | 权限的默认值（9.3.16）：新会话默认 `default`，调用方可以传入其他档位，daemon 不存全局默认值；`default` 不传权限参数，沿用 provider 自己的配置，需要确定的权限由上层显式传入；授权请求不设超时；允许默认只管这一次                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 用户确认；外部预期总是显式传入需要的档位                                                                                                                                                                       |
+| 2026-11-19 | agent 的运行方式（9.3.16）：Claude 每个会话一个常驻进程，Codex 全局一个 app-server，数量和回收照 chovy-multica 的默认值；编解码放在各自的 adapter；可执行文件先读 `daemon.json` 的 `agents`，再查 PATH 和登录 shell；提问用两家的原生提问（Claude 加 `--permission-prompt-tool stdio`，Codex 打开 `default_mode_request_user_input`），和授权一样走 `request.created`、不设超时，第一期不做 MCP 服务，MCP elicitation 拒绝；脚本化 adapter 的场景文件格式                                                                                                                                                                                                                                                                                | 用户确认；原生提问不受工具调用超时限制，两家都实测通过；先前定的 MCP 工具方案撤回                                                                                                                              |
