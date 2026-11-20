@@ -51,7 +51,7 @@ make run-server
 
 server 默认监听 `:8080`，第一版不提供账号或数据库能力。
 
-在两个终端中分别运行以下命令，可以独立重启 daemon。启动时会用到 daemon 端口 `7777` 和 Vite 端口 `5173`。
+在两个终端中分别运行以下命令，可以独立重启 daemon。daemon 默认使用可用端口，Vite 默认使用 `5173`。
 
 ```sh
 # 终端 1
@@ -61,9 +61,9 @@ pnpm dev:daemon
 pnpm dev:attach
 ```
 
-默认使用 `~/.batonai-dev/tls` 保存开发证书。Go 代码改动后，在终端 1 重启 daemon，Electron 会自动重连。退出 attach 模式的 Electron 后，终端 1 的 daemon 会继续运行。
+默认使用 `~/.baton-dev/tls` 保存开发证书。Go 代码改动后，在终端 1 重启 daemon，Electron 会自动重连。退出 attach 模式的 Electron 后，终端 1 的 daemon 会继续运行。
 
-在调试器里手动启动时，通过 `BATONAI_DAEMON_TOKEN` 设置与 attach 端相同的 token，传入 `--listen 127.0.0.1:7777 --allowed-origin http://127.0.0.1:5173 --tls-dir <证书目录> --exit-on-stdin-eof=false`。日志写到 stderr，stdout 只输出 ready JSON。由 Electron 管理的 daemon 日志位于 Electron 应用日志目录下的 `daemon.log`。
+`pnpm dev:attach` 默认读取 batonctl 的 `dev` 实例。可把 `BATONAI_DAEMON_ENDPOINT` 指向另一个 owner-only 的 `endpoint.json`，例如隔离实例的 `<home>/run/endpoint.json`。文件格式使用 schema 2。daemon 的运行日志位于其 home 的 `logs/daemon.jsonl`，stdout 只输出握手。
 
 ## 代码入口
 

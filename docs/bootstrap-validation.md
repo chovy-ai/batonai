@@ -38,18 +38,18 @@
 
 ## 保持的协议
 
-| 边界         | 实际约定                                                                                                         |
-| ------------ | ---------------------------------------------------------------------------------------------------------------- |
-| daemon RPC   | `batonai.daemon.v1.DaemonService/GetInfo`                                                                        |
-| server RPC   | `batonai.server.v1.ServerService/GetInfo`                                                                        |
-| GetInfo 字段 | `version = 1`、`pid = 2`、`started_at = 3`；分别为 string、int64、Timestamp                                      |
-| 启动参数     | `--listen 127.0.0.1:0`、重复的 `--allowed-origin`；支持 log-level、exit-on-stdin-eof、version                    |
-| token        | 32 随机字节，环境变量 `BATONAI_DAEMON_TOKEN`，HTTP `Authorization: Bearer <token>`                               |
-| ready stdout | 一行 JSON：event=ready、port、version、pid；普通日志仅写 stderr                                                  |
-| IPC          | 仅 `daemon:get-config`，`IDesktopBridge.getDaemonConfig()` 返回 `{ baseUrl, token }`；校验顶层 sender frame 来源 |
-| 浏览器来源   | 开发为实际 Vite origin，生产为 `app://batonai`                                                                   |
-| 退出码       | 0 正常、1 运行错误、2 配置错误                                                                                   |
-| 生命周期     | 正常退出先关闭 stdin 并 SIGTERM；强杀主进程后通过 stdin EOF 退出                                                 |
+| 边界         | 实际约定                                                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| daemon RPC   | `batonai.daemon.v1.DaemonService/GetInfo`                                                                                          |
+| server RPC   | `batonai.server.v1.ServerService/GetInfo`                                                                                          |
+| GetInfo 字段 | `version = 1`、`pid = 2`、`started_at = 3`；分别为 string、int64、Timestamp                                                        |
+| 启动参数     | `--listen 127.0.0.1:0`、重复的 `--allowed-origin`；支持 log-level、exit-on-stdin-eof、version                                      |
+| token        | 32 随机字节，环境变量 `BATONAI_DAEMON_TOKEN`，HTTP `Authorization: Bearer <token>`                                                 |
+| ready stdout | 一行 JSON：event=ready、port、version、pid；普通日志仅写 stderr                                                                    |
+| IPC          | 仅 `daemon:get-endpoint`，`IDesktopBridgeService.getDaemonEndpoint()` 返回 `{ baseUrl, wsUrl, token }`；校验顶层 sender frame 来源 |
+| 浏览器来源   | 开发为实际 Vite origin，生产为 `app://batonai`                                                                                     |
+| 退出码       | 0 正常、1 运行错误、2 配置错误                                                                                                     |
+| 生命周期     | 正常退出先关闭 stdin 并 SIGTERM；强杀主进程后通过 stdin EOF 退出                                                                   |
 
 原方案只定义了 GetInfo 响应的语义；本次为首份 proto 分配字段编号，没有修改已有对接协议。renderer 不直接连接 server。业务契约保持领域类型，与 proto 的转换位于 RPC handler。
 
