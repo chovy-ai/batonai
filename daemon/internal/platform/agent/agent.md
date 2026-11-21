@@ -26,6 +26,8 @@
 | `interaction.requested` | 等待用户回应一项授权或提问。            | `EventInteractionRequested`                  |
 | `interaction.resolved`  | 交互收到了回应或被 provider 撤回。      | `EventInteractionResolved`                   |
 
+`Send` 返回 `nil` 表示一轮已经开始，结果只通过事件给出：一个 `turn.started`，之后一定有一个 `turn.completed`，输入没能送达或进程先退出时也一样。`Send` 返回错误表示这一轮没有开始，不会有轮次事件。
+
 `TurnStatus` 由 `TurnRunning`、`TurnCompleted`、`TurnFailed` 和 `TurnInterrupted` 定义。它们依次表示进行中、成功结束、失败和中途打断。
 
 `InteractionKind` 用 `InteractionApproval` 表示授权，用 `InteractionQuestion` 表示提问。交互开始于 `InteractionPending`。授权回应使用 `InteractionApproved` 或 `InteractionDeclined`，提问回应使用 `InteractionAnswered` 或 `InteractionCancelled`。provider 撤回时使用 `InteractionCancelled`。授权范围由 `ScopeOnce` 和 `ScopeSession` 定义。

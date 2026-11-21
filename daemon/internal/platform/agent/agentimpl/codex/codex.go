@@ -378,10 +378,14 @@ func (c *codexConn) Send(ctx context.Context, in agent.Input) error {
 	_, err = c.server.call(ctx, "turn/start", map[string]any{"threadId": c.thread, "input": content})
 	if err != nil {
 		c.mu.Lock()
-		if c.turn.seq == seq {
+		reported := c.turn.seq != seq // the turn already ended through events, e.g. the app-server exited
+		if !reported {
 			c.turn.running = false
 		}
 		c.mu.Unlock()
+		if reported {
+			return nil
+		}
 		return fmt.Errorf("start codex turn: %w", err)
 	}
 	return nil

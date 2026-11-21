@@ -2645,7 +2645,7 @@ type Conn interface {
 
 - **Claude Code：每个会话一个常驻进程。** 一个进程同一时间只跑一轮，多轮在同一个进程里接着发，不用每轮重启。多个会话同时运行就是多个进程。
 - **Codex：全局一个 app-server。** 所有 Codex 会话的线程都在这个进程里。app-server 崩溃时，adapter 重启它，各会话下次使用时用 `NativeRef` 恢复线程；正在运行的轮次按中断处理，回送 `turn.completed`（`interrupted`）。
-- **数量和回收**照 chovy-multica 的默认值，可在 `daemon.json` 里调整：全局最多 20 个轮次同时运行，超过时 `Send` 返回 `ErrBusy`；空闲的 Claude 进程最多保留 4 个，超过时先回收最久没用的；跑过一轮的进程空闲 30 分钟后回收。被回收的会话再发消息时，用 `NativeRef` 恢复。第一期不做预先启动的备用进程。
+- **数量和回收**照 chovy-multica 的默认值，可在 `daemon.json` 里调整：全局最多 30 个轮次同时运行，超过时 `Send` 返回 `ErrBusy`；空闲的 Claude 进程最多保留 4 个，超过时先回收最久没用的；跑过一轮的进程空闲 30 分钟后回收。被回收的会话再发消息时，用 `NativeRef` 恢复。第一期不做预先启动的备用进程。
 - **编解码放在各自的 adapter 子包里**（2026-11-19 确认）：Claude 的 stream-json 帧解析、Codex 的 JSON-RPC 请求配对分别在 `agentimpl/claude`、`agentimpl/codex` 里，互不引用，不放进 infra。
 
 找可执行文件（2026-11-19 确认，参照 chovy-multica 的 `internal/daemon/config.go`）：Electron 或 Launchpad 拉起的 daemon 拿不到用户终端里的 PATH，fnm、nvm 和 Claude 原生安装器（`-Ly5jbGF1ZGUvbG9jYWwv`）加的目录只有 shell 的配置文件知道。`Probe` 按顺序查找：
@@ -2753,7 +2753,7 @@ func provideUnits(
   "log_level": "info",
   "log": { "max_size_mb": 10, "max_files": 5 },
   "agents": {
-    "max_running_turns": 20,
+    "max_running_turns": 30,
     "max_idle_processes": 4,
     "idle_timeout_minutes": 30,
     "claude": { "path": "~/.local/bin/claude" },
