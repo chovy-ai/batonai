@@ -84,6 +84,10 @@ func (c *codexConn) onTurnCompleted(params json.RawMessage) {
 		ev.TurnStatus = agentrun.TurnInterrupted
 	default:
 		ev.TurnStatus = agentrun.TurnFailed
+		if n.Turn.Error != nil && c.server != nil {
+			n.Turn.Error.Message = c.server.redact.Text(n.Turn.Error.Message)
+			n.Turn.Error.Details = c.server.redact.Text(n.Turn.Error.Details)
+		}
 		ev.Failure = codexTurnFailure(n.Turn.Error)
 	}
 	c.emit(ev)
@@ -146,7 +150,7 @@ func (c *codexConn) onError(params json.RawMessage) {
 		c.logger.Warn("parse codex error notification", "error", err)
 		return
 	}
-	c.logger.Warn("codex reported an error: "+n.Error.Message, "thread_ref", c.thread, "will_retry", n.WillRetry)
+	c.logger.Warn("codex reported an error: "+c.server.redact.Text(n.Error.Message), "thread_ref", c.thread, "will_retry", n.WillRetry)
 }
 
 // request handles a server request on the app-server reader goroutine.
@@ -335,6 +339,9 @@ func (c *codexConn) onRequestResolved(params json.RawMessage) {
 // serverExited handles an app-server crash (§9.3.16): the running turn ends as interrupted and
 // the session stays open; its next use resumes the thread on a restarted app-server.
 func (c *codexConn) serverExited(err error) {
+	if c.owned {
+		c.adapter.forgetOwned(c.server)
+	}
 	c.mu.Lock()
 	if c.exited || c.closing {
 		c.mu.Unlock()

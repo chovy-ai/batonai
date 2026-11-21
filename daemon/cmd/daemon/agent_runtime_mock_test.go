@@ -115,6 +115,21 @@ func (mr *MockRuntimeMockRecorder) Respond(ctx, session, interactionID, r any) *
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Respond", reflect.TypeOf((*MockRuntime)(nil).Respond), ctx, session, interactionID, r)
 }
 
+// RuntimeSkills mocks base method.
+func (m *MockRuntime) RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RuntimeSkills", ctx, provider)
+	ret0, _ := ret[0].([]agentrun.RuntimeSkill)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RuntimeSkills indicates an expected call of RuntimeSkills.
+func (mr *MockRuntimeMockRecorder) RuntimeSkills(ctx, provider any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RuntimeSkills", reflect.TypeOf((*MockRuntime)(nil).RuntimeSkills), ctx, provider)
+}
+
 // Send mocks base method.
 func (m *MockRuntime) Send(ctx context.Context, session string, in *agentrun.Input) error {
 	m.ctrl.T.Helper()

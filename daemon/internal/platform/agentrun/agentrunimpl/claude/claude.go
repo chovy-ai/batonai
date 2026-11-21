@@ -25,28 +25,25 @@ const claudeMinVersion = "2.0.0"
 
 // Adapter runs one resident `claude -p` stream-json process per open session.
 type Adapter struct {
-	procs  process.Manager
-	clock  clock.Clock
-	ids    idgen.Generator
-	logger *slog.Logger
-	exe    adapter.Executable
+	procs     process.Manager
+	clock     clock.Clock
+	ids       idgen.Generator
+	logger    *slog.Logger
+	exe       adapter.Executable
+	localHome string
+	homes     adapter.Homes
 
 	mu   sync.Mutex
 	path string // the last available adapter.Executable
 }
 
-var _ adapter.ProcessPerSession = (*Adapter)(nil)
-
 // New constructs the adapter; it starts no process until Probe, Models or Open.
-func New(procs process.Manager, clk clock.Clock, ids idgen.Generator, agents config.Agents, logger *slog.Logger) *Adapter {
+func New(procs process.Manager, clk clock.Clock, ids idgen.Generator, cli config.AgentCLI, logger *slog.Logger) *Adapter {
 	return &Adapter{
-		procs: procs, clock: clk, ids: ids, logger: logger,
-		exe: adapter.Executable{Procs: procs, Clock: clk, Name: "claude", Configured: agents.Claude.Path, Minimum: claudeMinVersion},
+		procs: procs, clock: clk, ids: ids, logger: logger, localHome: cli.LocalHome,
+		exe: adapter.Executable{Procs: procs, Clock: clk, Name: "claude", Configured: cli.Path, Minimum: claudeMinVersion},
 	}
 }
-
-// ProcessPerSession implements adapter.ProcessPerSession: each session owns one claude process.
-func (*Adapter) ProcessPerSession() {}
 
 // Probe implements adapter.
 func (a *Adapter) Probe(ctx context.Context) (agentrun.Runtime, error) {
@@ -69,7 +66,8 @@ func (a *Adapter) Models(ctx context.Context) ([]agentrun.Model, error) {
 	if err != nil {
 		return nil, err
 	}
-	c, err := a.launch(ctx, path, "", append(claudeBaseArgs(), "--no-session-persistence"), claudeRef{}, func(*agentrun.Event) {}, nil, "probe")
+	proc := &process.Spec{Path: path, Args: append(claudeBaseArgs(), "--no-session-persistence"), Env: claudeEnv(path)}
+	c, err := a.launch(ctx, proc, claudeRef{}, func(*agentrun.Event) {}, nil, "probe", launchHooks{redact: adapter.ProviderRedactor(proc.Env, nil)})
 	if err != nil {
 		return nil, err
 	}
@@ -95,9 +93,10 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 	if err != nil {
 		return nil, err
 	}
-	c, err := a.launch(ctx, path, spec.Cwd, args, ref, emit, spec.OnExit, spec.Session)
+	proc := &process.Spec{Path: path, Dir: spec.Cwd, Args: args, Env: claudeEnv(path)}
+	c, err := a.openProcess(ctx, proc, spec, ref, emit)
 	if err != nil {
-		if ref.resumes() {
+		if ref.resumes() && spec.Home == "" {
 			return nil, &agentrun.FailureError{Reason: agentrun.FailureResumeRejected, Err: err}
 		}
 		return nil, err
@@ -204,6 +203,15 @@ func claudeArgs(spec *agentrun.Spec, ref claudeRef) ([]string, error) {
 			return nil, err
 		}
 		args = append(args, "--mcp-config", cfg)
+	}
+	if spec.Home != "" {
+		args = append(args, "--strict-mcp-config")
+	}
+	if launch := spec.Launch; launch != nil {
+		if len(launch.AllowedTools) > 0 {
+			args = append(args, "--allowedTools", strings.Join(launch.AllowedTools, ","))
+		}
+		args = append(args, launch.Args...)
 	}
 	switch {
 	case ref.ForkFrom != "":

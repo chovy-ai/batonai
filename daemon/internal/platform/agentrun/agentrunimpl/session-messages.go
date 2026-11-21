@@ -2,6 +2,7 @@ package agentrunimpl
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 
@@ -67,8 +68,21 @@ func (s *Sessions) saveMessage(tx *change, turn *db.Turn, role, submissionID str
 // Send records a turn and returns the action that schedules its dispatch.
 func (s *Sessions) Send(ctx context.Context, id string, request *agentrun.SessionInput) (agentrun.SendResult, error) {
 	input := *request
+	if request.Launch != nil {
+		launch, err := snapshotLaunch(request.Launch)
+		if err != nil {
+			return agentrun.SendResult{}, err
+		}
+		input.Launch = launch
+	}
 	var out agentrun.SendResult
 	err := s.change(ctx, id, false, func(tx *change) error {
+		if tx.row.ActiveTurnID.Valid {
+			return agentrun.ErrBusy
+		}
+		if err := s.ValidateLaunch(agentrun.Provider(tx.row.Provider), input.Launch); err != nil {
+			return err
+		}
 		if err := s.retainFiles(tx, &input); err != nil {
 			return err
 		}
@@ -124,4 +138,17 @@ func (s *Sessions) retainFiles(tx *change, input *agentrun.SessionInput) error {
 		ref.MimeType, ref.Size = file.MimeType, file.Size
 	}
 	return nil
+}
+
+// Snapshot the configuration before returning a post-commit job to the caller.
+func snapshotLaunch(launch *agentrun.Launch) (*agentrun.Launch, error) {
+	data, err := json.Marshal(launch)
+	if err != nil {
+		return nil, fmt.Errorf("snapshot launch: %w", err)
+	}
+	var out agentrun.Launch
+	if err := json.Unmarshal(data, &out); err != nil {
+		return nil, fmt.Errorf("decode launch snapshot: %w", err)
+	}
+	return &out, nil
 }

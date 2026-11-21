@@ -34,6 +34,9 @@ type session struct {
 	spec       agentrun.Spec       // NativeRef and Permission follow the latest values
 	fork       *adapter.ForkSource // set until the fork reports session.updated
 	conn       adapter.Conn
+	retiring   adapter.Conn // closed before a provider configuration change can take effect
+	connection uint64       // guards against callbacks from a replaced connection
+	launch     [32]byte
 	cancelOpen context.CancelCauseFunc
 	busy       bool
 	seq        uint64 // turn generation, for interrupt escalation
@@ -72,6 +75,10 @@ func (m *Manager) open(ctx context.Context, in *agentrun.Spec, fork *adapter.For
 	if err := m.cache.validate(&spec); err != nil {
 		return "", fmt.Errorf("open %s session: %w", spec.Provider, err)
 	}
+	launch, err := launchFingerprint(spec.Launch)
+	if err != nil {
+		return "", err
+	}
 	uid, err := m.ids.New()
 	if err != nil {
 		return "", fmt.Errorf("generate session id: %w", err)
@@ -79,7 +86,7 @@ func (m *Manager) open(ctx context.Context, in *agentrun.Spec, fork *adapter.For
 	sctx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	s := &session{
 		id: uid.String(), adapter: a, ctx: sctx, cancel: cancel,
-		spec: spec, fork: fork, lastUsed: m.clock.Now(), op: make(chan struct{}, 1),
+		spec: spec, fork: fork, launch: launch, lastUsed: m.clock.Now(), op: make(chan struct{}, 1),
 	}
 	s.delivery = newDelivery(sctx, m.clock, sink, deliveryQueueSize, m.logger.With("session_id", s.id), func(err error) {
 		m.failSession(sctx, s, err)
@@ -125,6 +132,12 @@ func (m *Manager) ensureConn(ctx context.Context, s *session) (adapter.Conn, err
 		return c, nil
 	}
 	spec := &adapter.OpenSpec{Spec: s.spec, Session: s.id, Fork: s.fork}
+	if spec.Launch != nil {
+		spec.Instructions = spec.Launch.Instructions
+		spec.MCPServers = spec.Launch.MCPServers
+	}
+	s.connection++
+	connection := s.connection
 	octx, cancel := context.WithCancelCause(context.WithoutCancel(ctx))
 	s.cancelOpen = cancel
 	m.mu.Unlock()
@@ -134,7 +147,7 @@ func (m *Manager) ensureConn(ctx context.Context, s *session) (adapter.Conn, err
 		timer = m.clock.AfterFunc(forkTimeout, func() { cancel(errForkTimeout) })
 	}
 	spec.OnExit = func(c adapter.Conn) { m.connExited(s, c) }
-	c, err := s.adapter.Open(octx, spec, func(ev *agentrun.Event) { m.observe(s, ev) })
+	c, err := s.adapter.Open(octx, spec, func(ev *agentrun.Event) { m.observe(s, connection, ev) })
 	if timer != nil {
 		timer.Stop()
 	}
@@ -174,8 +187,12 @@ func classifyOpen(spec *adapter.OpenSpec, err, cause error) *agentrun.FailureErr
 }
 
 // observe updates the session from an adapter event, then queues it for the sink.
-func (m *Manager) observe(s *session, ev *agentrun.Event) {
+func (m *Manager) observe(s *session, connection uint64, ev *agentrun.Event) {
 	m.mu.Lock()
+	if s.connection != connection {
+		m.mu.Unlock()
+		return
+	}
 	switch ev.Type {
 	case agentrun.EventSessionUpdated:
 		s.spec.NativeRef = ev.NativeRef
@@ -304,13 +321,16 @@ func (m *Manager) failSession(ctx context.Context, s *session, cause error) {
 func (m *Manager) shutdown(ctx context.Context, s *session) error {
 	m.mu.Lock()
 	s.closed = true
-	c := s.conn
-	s.conn = nil
+	c, retiring := s.conn, s.retiring
+	s.conn, s.retiring = nil, nil
 	if s.cancelOpen != nil {
 		s.cancelOpen(agentrun.ErrUnknownSession)
 	}
 	m.mu.Unlock()
 	var errs []error
+	if retiring != nil {
+		errs = append(errs, m.closeConn(ctx, retiring))
+	}
 	if c != nil {
 		errs = append(errs, m.closeConn(ctx, c))
 	}
@@ -351,7 +371,7 @@ func (m *Manager) reapIdle(ctx context.Context) {
 			s.conn = nil
 			continue
 		}
-		if _, ok := s.adapter.(adapter.ProcessPerSession); ok {
+		if s.conn.OwnsProcess() {
 			resident = append(resident, s)
 		}
 	}

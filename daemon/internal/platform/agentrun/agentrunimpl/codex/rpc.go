@@ -25,6 +25,7 @@ import (
 type codexServer struct {
 	child  *adapter.Child
 	logger *slog.Logger
+	redact adapter.Redactor
 	nextID atomic.Int64
 
 	mu      sync.Mutex
@@ -66,18 +67,13 @@ func (e *codexRPCError) Error() string {
 }
 
 // startCodexServer launches the app-server and completes the initialize handshake.
-func startCodexServer(ctx context.Context, procs process.Manager, clk clock.Clock, path string, logger *slog.Logger) (*codexServer, error) {
+func startCodexServer(ctx context.Context, procs process.Manager, clk clock.Clock, spec *process.Spec, logger *slog.Logger, release func(), redact adapter.Redactor) (*codexServer, error) {
 	s := &codexServer{
-		logger: logger, pending: make(map[int64]chan codexResult), threads: make(map[string]codexThreadHandler),
+		logger: logger, redact: redact, pending: make(map[int64]chan codexResult), threads: make(map[string]codexThreadHandler),
 		done: make(chan struct{}),
 	}
-	spec := &process.Spec{
-		Path: path,
-		Args: []string{"app-server", "--listen", "stdio://", "--enable", "default_mode_request_user_input"},
-		Env:  pathFirstEnv(path),
-	}
 	c, err := adapter.StartChild(ctx, procs, clk, spec, adapter.ChildHooks{
-		OnLine: s.dispatch, OnExit: s.exit, OnPanic: func(err error) { s.exit(adapter.ChildExit{ReadErr: err}) },
+		OnLine: s.dispatch, OnExit: s.exit, OnPanic: func(err error) { s.exit(adapter.ChildExit{ReadErr: err}) }, OnStopped: release, Redact: redact,
 	})
 	if err != nil {
 		return nil, &agentrun.FailureError{Reason: agentrun.FailureTransport, Err: err}
@@ -156,10 +152,14 @@ func (s *codexServer) replyError(id json.RawMessage, message string) {
 	}
 }
 
-func (s *codexServer) attach(thread string, h codexThreadHandler) {
+func (s *codexServer) attach(thread string, h codexThreadHandler) error {
 	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.exited {
+		return fmt.Errorf("attach codex thread: %w", s.exitErr)
+	}
 	s.threads[thread] = h
-	s.mu.Unlock()
+	return nil
 }
 
 func (s *codexServer) detach(thread string, h codexThreadHandler) {
@@ -179,7 +179,7 @@ func (s *codexServer) alive() bool {
 func (s *codexServer) dispatch(line []byte) {
 	var m codexMessage
 	if err := json.Unmarshal(line, &m); err != nil {
-		s.logger.Warn("skip codex output line", "error", err, "line", adapter.Truncate(string(line), 200))
+		s.logger.Warn("skip codex output line", "error", err, "line", adapter.Truncate(s.redact.Text(string(line)), 200))
 		return
 	}
 	if m.Method == "" {
@@ -219,6 +219,7 @@ func (s *codexServer) onResponse(m *codexMessage) {
 		return
 	}
 	if m.Error != nil {
+		m.Error.Message = s.redact.Text(m.Error.Message)
 		wait <- codexResult{err: m.Error}
 		return
 	}
@@ -254,6 +255,10 @@ func (s *codexServer) stop(ctx context.Context) error {
 		return fmt.Errorf("stop codex app-server: %w", err)
 	}
 	return nil
+}
+
+func serverArgs() []string {
+	return []string{"app-server", "--listen", "stdio://", "--enable", "default_mode_request_user_input"}
 }
 
 // pathFirstEnv puts the adapter.Executable's directory first on PATH, so an npm-installed CLI finds the

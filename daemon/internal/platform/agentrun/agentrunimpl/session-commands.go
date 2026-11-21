@@ -70,6 +70,9 @@ func noRunning(err error) bool {
 
 // Steer delivers input before recording its message and notifying the session owner.
 func (s *Sessions) Steer(ctx context.Context, id, turnID string, request *agentrun.SessionInput) (agentrun.Message, error) {
+	if request.Launch != nil || request.Context != "" {
+		return agentrun.Message{}, fmt.Errorf("steer agent turn with launch or context: %w", agentrun.ErrInvalid)
+	}
 	row, err := s.read(ctx, id)
 	if err != nil {
 		return agentrun.Message{}, err

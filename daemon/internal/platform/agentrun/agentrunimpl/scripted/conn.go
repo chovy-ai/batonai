@@ -35,6 +35,8 @@ type conn struct {
 
 var _ adapter.Conn = (*conn)(nil)
 
+func (*conn) OwnsProcess() bool { return true }
+
 // newConn returns an open connection; it lives until Close or Terminate, not the Open call.
 func newConn(a *Adapter, spec *adapter.OpenSpec, emit adapter.Emit) *conn {
 	return &conn{

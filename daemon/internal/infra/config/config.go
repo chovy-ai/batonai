@@ -57,6 +57,9 @@ const (
 // AgentCLI configures one provider's executable; an empty Path means automatic lookup.
 type AgentCLI struct {
 	Path string `json:"path"`
+	// Local directories are injected by the composition root or tests.
+	LocalHome       string `json:"-"`
+	LocalAgentsHome string `json:"-"`
 }
 
 // Agents configures agent executables and session limits.

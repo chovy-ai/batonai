@@ -83,7 +83,7 @@ func newClaudeTurn() claudeTurn {
 func (c *claudeConn) dispatch(line []byte) {
 	var m claudeMessage
 	if err := json.Unmarshal(line, &m); err != nil {
-		c.adapter.logger.Warn("skip claude output line", "error", err, "line", adapter.Truncate(string(line), 200))
+		c.adapter.logger.Warn("skip claude output line", "error", err, "line", adapter.Truncate(c.redact.Text(string(line)), 200))
 		return
 	}
 	switch m.Type {
@@ -137,7 +137,7 @@ func (c *claudeConn) onControlResponse(raw json.RawMessage) {
 		return
 	}
 	if r.Subtype == "error" {
-		wait <- claudeControlResult{err: &agentrun.FailureError{Reason: agentrun.FailureProtocol, Err: errors.New(r.Error)}}
+		wait <- claudeControlResult{err: &agentrun.FailureError{Reason: agentrun.FailureProtocol, Err: errors.New(c.redact.Text(r.Error))}}
 		return
 	}
 	wait <- claudeControlResult{response: r.Response}
@@ -317,7 +317,7 @@ func (c *claudeConn) onResult(m *claudeMessage) {
 	case m.Subtype != "success" || m.IsError:
 		ev.TurnStatus = agentrun.TurnFailed
 		detail := strings.Join(append([]string{m.Result}, m.Errors...), "; ")
-		ev.Failure = &agentrun.FailureError{Reason: claudeFailureReason(detail), Err: fmt.Errorf("claude turn %s: %s", m.Subtype, detail)}
+		ev.Failure = &agentrun.FailureError{Reason: claudeFailureReason(detail), Err: fmt.Errorf("claude turn %s: %s", m.Subtype, c.redact.Text(detail))}
 	default:
 	}
 	c.emit(ev)

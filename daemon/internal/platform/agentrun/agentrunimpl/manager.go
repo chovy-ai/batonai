@@ -114,10 +114,7 @@ func (m *Manager) Send(ctx context.Context, id string, in *agentrun.Input) error
 	if err != nil {
 		return fmt.Errorf("send to session: %w", err)
 	}
-	c, err := m.ensureConn(ctx, s)
-	if err == nil {
-		err = c.Send(ctx, in)
-	}
+	err = m.sendTurn(ctx, s, in)
 	if err != nil {
 		m.abortTurn(s, seq)
 		return fmt.Errorf("send to session: %w", err)
@@ -260,6 +257,22 @@ func (m *Manager) Stopping(ctx context.Context, _ error) error {
 		}
 	}
 	return errors.Join(errs...)
+}
+
+func (m *Manager) sendTurn(ctx context.Context, s *session, in *agentrun.Input) error {
+	if err := m.updateLaunch(ctx, s, in.Launch); err != nil {
+		return err
+	}
+	c, err := m.ensureConn(ctx, s)
+	if err != nil {
+		return err
+	}
+	payload := *in
+	payload.Launch = nil
+	if err := c.Send(ctx, &payload); err != nil {
+		return fmt.Errorf("deliver input: %w", err)
+	}
+	return nil
 }
 
 func (m *Manager) adapter(kind agentrun.Provider) (adapter.Adapter, error) {

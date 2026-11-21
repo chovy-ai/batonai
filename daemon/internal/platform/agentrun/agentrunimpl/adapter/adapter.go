@@ -39,10 +39,9 @@ type Adapter interface {
 	Open(ctx context.Context, spec *OpenSpec, emit Emit) (Conn, error)
 }
 
-// ProcessPerSession marks adapters that run one process per open session, whose idle
-// connections count against the idle process limit.
-type ProcessPerSession interface {
-	ProcessPerSession()
+// RuntimeSkillLister is implemented by providers with discoverable local skills.
+type RuntimeSkillLister interface {
+	RuntimeSkills(ctx context.Context) ([]agentrun.RuntimeSkill, error)
 }
 
 // Stopper is implemented by adapters that hold shared resources, such as Codex's app-server.
@@ -53,6 +52,8 @@ type Stopper interface {
 // Conn is one open native session. Methods may be called concurrently. A Conn emits
 // session.failed when its process ends unexpectedly and never emits after Close returns.
 type Conn interface {
+	// OwnsProcess reports whether Close stops the provider process.
+	OwnsProcess() bool
 	Send(ctx context.Context, in *agentrun.Input) error
 	Steer(ctx context.Context, in *agentrun.Input) error
 	Respond(ctx context.Context, interactionID string, r agentrun.Response) error

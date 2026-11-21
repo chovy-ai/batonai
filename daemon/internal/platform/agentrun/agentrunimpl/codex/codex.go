@@ -24,24 +24,30 @@ import (
 // codexMinVersion is the oldest codex-cli with app-server, experimentalApi and requestUserInput.
 const codexMinVersion = "0.160.0"
 
-// Adapter runs one global `codex app-server` and manages native threads within it.
+// Adapter manages the shared app-server and app-servers with dedicated homes.
 type Adapter struct {
-	procs  process.Manager
-	clock  clock.Clock
-	ids    idgen.Generator
-	logger *slog.Logger
-	exe    adapter.Executable
+	procs           process.Manager
+	clock           clock.Clock
+	ids             idgen.Generator
+	logger          *slog.Logger
+	exe             adapter.Executable
+	localHome       string
+	localAgentsHome string
+	homes           adapter.Homes
 
-	mu     sync.Mutex
-	path   string
-	server *codexServer
+	mu       sync.Mutex
+	path     string
+	server   *codexServer
+	owned    map[*codexServer]struct{}
+	stopping bool
 }
 
 // New constructs the adapter; it starts no process until Probe, Models or Open.
-func New(procs process.Manager, clk clock.Clock, ids idgen.Generator, agents config.Agents, logger *slog.Logger) *Adapter {
+func New(procs process.Manager, clk clock.Clock, ids idgen.Generator, cli config.AgentCLI, logger *slog.Logger) *Adapter {
 	return &Adapter{
 		procs: procs, clock: clk, ids: ids, logger: logger,
-		exe: adapter.Executable{Procs: procs, Clock: clk, Name: "codex", Configured: agents.Codex.Path, Minimum: codexMinVersion},
+		localHome: cli.LocalHome, localAgentsHome: cli.LocalAgentsHome,
+		exe: adapter.Executable{Procs: procs, Clock: clk, Name: "codex", Configured: cli.Path, Minimum: codexMinVersion},
 	}
 }
 
@@ -131,35 +137,39 @@ func codexModels(info []codexModelInfo) []agentrun.Model {
 // Stop implements adapter.Stopper: it stops the shared app-server during daemon shutdown.
 func (a *Adapter) Stop(ctx context.Context) error {
 	a.mu.Lock()
-	s := a.server
-	a.server = nil
+	a.stopping = true
+	servers := make([]*codexServer, 0, len(a.owned)+1)
+	for server := range a.owned {
+		servers = append(servers, server)
+	}
+	if a.server != nil {
+		servers = append(servers, a.server)
+		a.server = nil
+	}
 	a.mu.Unlock()
-	if s == nil {
-		return nil
+	var failures []error
+	for _, server := range servers {
+		if err := a.stopOwned(ctx, server); err != nil {
+			failures = append(failures, err)
+		}
 	}
-	if err := s.stop(ctx); err != nil {
-		return fmt.Errorf("stop codex app-server: %w", err)
-	}
-	<-s.done
-	return nil
+	return errors.Join(failures...)
 }
 
 // Open implements adapter: creates thread/start, thread/resume or thread/fork based on the spec.
 func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter.Emit) (adapter.Conn, error) {
-	_, s, err := a.getServer(ctx)
-	if err != nil {
-		return nil, err
-	}
-	ref, err := a.open(ctx, s, spec)
+	s, ref, err := a.openServer(ctx, spec)
 	if err != nil {
 		return nil, err
 	}
 	c := &codexConn{
-		adapter: a, server: s, thread: ref.Thread, session: spec.Session, emit: emit, onExit: spec.OnExit,
+		adapter: a, server: s, owned: spec.Home != "", thread: ref.Thread, session: spec.Session, emit: emit, onExit: spec.OnExit,
 		logger: a.logger, requests: make(map[string]*codexRequest), itemIDs: make(map[string]string),
 		turn: codexTurn{seq: 1}, // the first Send issues turn 1
 	}
-	s.attach(c.thread, c)
+	if err := a.attachThread(ctx, s, c); err != nil {
+		return nil, err
+	}
 	if spec.Fork != nil {
 		emit(&agentrun.Event{Type: agentrun.EventSessionUpdated, NativeRef: ref.encode()})
 	} else if spec.NativeRef == "" {
@@ -248,7 +258,7 @@ func codexApplySettings(params map[string]any, spec *agentrun.Spec) {
 	if spec.ReasoningEffort != "" {
 		params["reasoningEffort"] = spec.ReasoningEffort
 	}
-	if spec.Instructions != "" {
+	if spec.Instructions != "" || spec.Launch != nil || spec.Home != "" {
 		params["developerInstructions"] = spec.Instructions
 	}
 	perm := codexPermission(spec.PermissionMode)
@@ -318,26 +328,34 @@ func decodeCodexRef(ref string) (codexRef, error) {
 	return r, nil
 }
 
-func (a *Adapter) getServer(ctx context.Context) (string, *codexServer, error) {
+func (a *Adapter) executable(ctx context.Context) (string, error) {
 	a.mu.Lock()
-	s := a.server
 	path := a.path
 	a.mu.Unlock()
-	if s != nil && s.alive() {
-		return path, s, nil
-	}
 	if path == "" {
 		path = a.exe.Find(ctx)
 		if path == "" {
-			return "", nil, &agentrun.FailureError{Reason: agentrun.FailureProvider, Err: fmt.Errorf("%w: codex %s", agentrun.ErrUnavailable, agentrun.RuntimeNotInstalled)}
+			return "", &agentrun.FailureError{Reason: agentrun.FailureProvider, Err: fmt.Errorf("%w: codex %s", agentrun.ErrUnavailable, agentrun.RuntimeNotInstalled)}
 		}
+	}
+	return path, nil
+}
+
+func (a *Adapter) getServer(ctx context.Context) (string, *codexServer, error) {
+	path, err := a.executable(ctx)
+	if err != nil {
+		return "", nil, err
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if a.stopping {
+		return "", nil, fmt.Errorf("start codex app-server: %w", agentrun.ErrUnavailable)
+	}
 	if a.server != nil && a.server.alive() {
 		return path, a.server, nil
 	}
-	s, err := startCodexServer(ctx, a.procs, a.clock, path, a.logger)
+	proc := &process.Spec{Path: path, Args: serverArgs(), Env: pathFirstEnv(path)}
+	s, err := startCodexServer(ctx, a.procs, a.clock, proc, a.logger, nil, adapter.ProviderRedactor(proc.Env, nil))
 	if err != nil {
 		return "", nil, err
 	}
@@ -349,6 +367,7 @@ func (a *Adapter) getServer(ctx context.Context) (string, *codexServer, error) {
 // codexConn is one Codex thread. The app-server delivers its notifications and server requests
 // by calling notify and request on the reader goroutine.
 type codexConn struct {
+	owned   bool
 	adapter *Adapter
 	server  *codexServer
 	thread  string
@@ -547,12 +566,19 @@ func (c *codexConn) Terminate(ctx context.Context, sig process.Signal) error {
 	return nil
 }
 
+// OwnsProcess implements adapter.Conn.
+func (c *codexConn) OwnsProcess() bool { return c.owned }
+
+// Close detaches the thread and stops its app-server when the connection owns it.
 func (c *codexConn) Close(ctx context.Context) error {
 	c.mu.Lock()
 	c.closing = true
 	running := c.turn.id != ""
 	c.mu.Unlock()
 	defer c.server.detach(c.thread, c)
+	if c.owned {
+		return c.adapter.stopOwned(ctx, c.server)
+	}
 	if running {
 		if err := c.Interrupt(ctx); err != nil && !errors.Is(err, agentrun.ErrNoRunningTurn) {
 			return fmt.Errorf("stop closed codex turn: %w", err)

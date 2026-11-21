@@ -277,6 +277,21 @@ func (mr *MockServiceMockRecorder) Recover(ctx, id any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Recover", reflect.TypeOf((*MockService)(nil).Recover), ctx, id)
 }
 
+// RuntimeSkills mocks base method.
+func (m *MockService) RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RuntimeSkills", ctx, provider)
+	ret0, _ := ret[0].([]agentrun.RuntimeSkill)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RuntimeSkills indicates an expected call of RuntimeSkills.
+func (mr *MockServiceMockRecorder) RuntimeSkills(ctx, provider any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RuntimeSkills", reflect.TypeOf((*MockService)(nil).RuntimeSkills), ctx, provider)
+}
+
 // Send mocks base method.
 func (m *MockService) Send(ctx context.Context, id string, input *agentrun.SessionInput) (agentrun.SendResult, error) {
 	m.ctrl.T.Helper()
@@ -336,6 +351,20 @@ func (m *MockService) UpdateSettings(ctx context.Context, id string, patch agent
 func (mr *MockServiceMockRecorder) UpdateSettings(ctx, id, patch any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateSettings", reflect.TypeOf((*MockService)(nil).UpdateSettings), ctx, id, patch)
+}
+
+// ValidateLaunch mocks base method.
+func (m *MockService) ValidateLaunch(provider agentrun.Provider, launch *agentrun.Launch) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ValidateLaunch", provider, launch)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// ValidateLaunch indicates an expected call of ValidateLaunch.
+func (mr *MockServiceMockRecorder) ValidateLaunch(provider, launch any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ValidateLaunch", reflect.TypeOf((*MockService)(nil).ValidateLaunch), provider, launch)
 }
 
 // MockSink is a mock of Sink interface.

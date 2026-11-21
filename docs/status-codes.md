@@ -37,6 +37,7 @@
 | `202012` | `agent_turn_limit`              | `daemon/internal/platform/agentrun`     | concurrent agent turn limit reached    |
 | `202013` | `agent_turn_interrupted`        | `daemon/internal/platform/agentrun`     | turn was interrupted                   |
 | `202014` | `agent_daemon_restarted`        | `daemon/internal/platform/agentrun`     | daemon restarted                       |
+| `202015` | `agent_session_busy`            | `daemon/internal/platform/agentrun`     | agent session is running a turn        |
 | `203001` | `file_image_required`           | `daemon/internal/biz/file`              | only images can be imported            |
 | `203002` | `invalid_file_upload`           | `daemon/internal/biz/file`              | invalid file upload                    |
 | `203003` | `file_too_large`                | `daemon/internal/biz/file`              | file exceeds the size limit            |

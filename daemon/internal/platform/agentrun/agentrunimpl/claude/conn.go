@@ -26,6 +26,7 @@ type claudeConn struct {
 	emit        adapter.Emit
 	onExit      func(adapter.Conn)
 	logger      *slog.Logger // carries the session ID
+	redact      adapter.Redactor
 
 	initResult json.RawMessage
 	ref        claudeRef
@@ -48,16 +49,16 @@ type claudeControlResult struct {
 }
 
 // launch starts the process and waits for the initialize response.
-func (a *Adapter) launch(ctx context.Context, path, dir string, args []string, ref claudeRef, emit adapter.Emit, onExit func(adapter.Conn), session string) (*claudeConn, error) {
+func (a *Adapter) launch(ctx context.Context, spec *process.Spec, ref claudeRef, emit adapter.Emit, onExit func(adapter.Conn), session string, hooks launchHooks) (*claudeConn, error) {
 	c := &claudeConn{
 		adapter: a, emit: emit, onExit: onExit, ref: ref, turn: newClaudeTurn(), logger: a.logger.With("session_id", session),
-		waiters: make(map[string]chan claudeControlResult), interactions: make(map[string]*claudeRequest),
+		redact: hooks.redact, waiters: make(map[string]chan claudeControlResult), interactions: make(map[string]*claudeRequest),
 	}
-	spec := &process.Spec{Path: path, Args: args, Dir: dir, Env: claudeEnv(path)}
 	ch, err := adapter.StartChild(ctx, a.procs, a.clock, spec, adapter.ChildHooks{
-		OnLine:  c.dispatch,
-		OnExit:  c.exit,
-		OnPanic: func(err error) { c.exit(adapter.ChildExit{ReadErr: err}) },
+		OnLine:    c.dispatch,
+		OnExit:    c.exit,
+		OnPanic:   func(err error) { c.exit(adapter.ChildExit{ReadErr: err}) },
+		OnStopped: hooks.release, Redact: hooks.redact,
 	})
 	if err != nil {
 		return nil, &agentrun.FailureError{Reason: agentrun.FailureTransport, Err: err}
@@ -160,6 +161,9 @@ func (c *claudeConn) Terminate(ctx context.Context, sig process.Signal) error {
 	}
 	return nil
 }
+
+// OwnsProcess implements adapter.Conn.
+func (*claudeConn) OwnsProcess() bool { return true }
 
 // Close implements adapter.Conn. No event is emitted after it returns.
 func (c *claudeConn) Close(ctx context.Context) error {

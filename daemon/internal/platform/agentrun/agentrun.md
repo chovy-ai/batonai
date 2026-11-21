@@ -11,6 +11,14 @@
 | `turn_ref`         | adapter 提供的原生轮次引用，可作为 fork 的边界。     | `Event.TurnRef`、`ForkSpec.SourceTurnRef`                                                   |
 | `cwd`              | agent 或执行命令的工作目录。                         | `Spec.Cwd`、`Item.Cwd`、`Approval.Cwd`                                                      |
 
+## 启动配置
+
+`CreateInput.Home` 指定不可变的 provider 配置目录。空值使用本机默认目录。调用方发送每一轮时提供当前 `Launch`，包括指令、环境变量、额外参数、MCP 和技能。处于活跃轮次的 session 拒绝 `Send` 并返回 `ErrBusy`（`202015`）。agentrun 发现启动配置变更时先关闭旧连接，再以同一个 `native_ref` 恢复。没有提供 `Launch` 时使用 session 保存的指令。
+
+`ValidateLaunch` 校验参数和环境变量是否使用保留项，`RuntimeSkills` 返回本机技能的名称、说明和 `SKILL.md` 路径。适配器在按 HOME 串行的启动流程中继承白名单配置并同步技能。技能链接以原子替换生效，旧版本保留到这个 HOME 下没有存活的 provider 进程。每个指定 HOME 的 Codex session 有独占的 app-server，随空闲连接一起回收。普通 Codex 对话共享 app-server。
+
+`Context` 随 `Text` 送到模型。agentrun 的消息和事件只记录 `Text`。`Steer` 拒绝附带 `Launch` 或 `Context` 的请求。详见 [架构文档 §9.3.26](../../../../docs/architecture.md#9326-智能体第一批2026-11-22-确认)。
+
 ## 事件
 
 | 事件                    | 含义                                    | 常量                                         |

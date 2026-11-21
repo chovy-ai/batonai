@@ -62,7 +62,7 @@ func (s *Sessions) Create(ctx context.Context, input *agentrun.CreateInput) (age
 		now := s.clock.Now().UnixMilli()
 		if err := s.queries(ctx).InsertSession(ctx, db.InsertSessionParams{
 			ID: id, OwnerKind: input.Owner.Kind, OwnerID: input.Owner.ID, Provider: string(input.Provider),
-			Cwd: input.Cwd, Model: stringValue(input.Settings.Model), ReasoningEffort: stringValue(input.Settings.ReasoningEffort),
+			Cwd: input.Cwd, Home: stringValue(input.Home), Model: stringValue(input.Settings.Model), ReasoningEffort: stringValue(input.Settings.ReasoningEffort),
 			ServiceTier: stringValue(input.Settings.ServiceTier), PermissionMode: string(input.Settings.PermissionMode),
 			Instructions: stringValue(input.Instructions), CreatedAt: now, UpdatedAt: now,
 		}); err != nil {
@@ -265,7 +265,7 @@ func saveSession(tx *change) error {
 func sessionResource(row *db.Session) agentrun.Session {
 	return agentrun.Session{
 		ID: row.ID, Owner: agentrun.Owner{Kind: row.OwnerKind, ID: row.OwnerID},
-		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd, Settings: settings(row), ActiveTurnID: row.ActiveTurnID.String,
+		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd, Home: row.Home.String, Settings: settings(row), ActiveTurnID: row.ActiveTurnID.String,
 		LastSeq: row.LastSeq, PendingInteractions: count32(row.PendingInteractions), CreatedAt: instant(row.CreatedAt), UpdatedAt: instant(row.UpdatedAt),
 	}
 }
