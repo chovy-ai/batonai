@@ -188,6 +188,7 @@ func TestDevBuildConversationInterruptAndRevisionErrors(t *testing.T) {
 	f := newConversationFixture(t, interactionScenario)
 	id := f.create(t)
 	client := f.subscribe(t, id)
+	summaries := f.subscribeTopics(t, []string{"conversations"})
 	first := f.submit(t, id, `{"text":"first"}`)
 	_ = f.wait(t, id, client, func(value *biz.Snapshot) bool { return value.Conversation.PendingInteractionCount == 2 })
 	second := f.submit(t, id, `{"text":"queued"}`)
@@ -197,6 +198,7 @@ func TestDevBuildConversationInterruptAndRevisionErrors(t *testing.T) {
 	snapshot := f.wait(t, id, client, func(value *biz.Snapshot) bool {
 		return value.Turns.Turns[0].Turn.Status == agent.TurnInterrupted
 	})
+	checkConversationBaseline(t, f, summaries, id, "interrupt-running", &snapshot)
 	if !snapshot.Queue.Queue.Paused || snapshot.Conversation.PendingInteractionCount != 0 {
 		t.Fatalf("interrupt state = %+v", snapshot)
 	}
@@ -220,17 +222,20 @@ func TestDevBuildConversationInterruptAndRevisionErrors(t *testing.T) {
 func TestDevBuildConversationTurnLimitDoesNotDropAcceptedInput(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	busy := f.create(t)
+	cwd := t.TempDir()
+	busy := f.createIn(t, cwd)
 	client := f.subscribe(t, busy)
 	f.submit(t, busy, `{"text":"first"}`)
 	_ = f.wait(t, busy, client, func(value *biz.Snapshot) bool { return value.Conversation.PendingInteractionCount == 2 })
-	id := f.create(t)
+	id := f.createIn(t, cwd)
 	failed := f.subscribe(t, id)
+	summaries := f.subscribeTopics(t, []string{"conversations"})
 	f.submit(t, id, `{"text":"over the limit"}`)
 	value := f.wait(t, id, failed, func(value *biz.Snapshot) bool {
 		return len(value.Turns.Turns) == 1 && value.Turns.Turns[0].Turn.Status == agent.TurnFailed
 	})
 	turn := &value.Turns.Turns[0]
+	checkConversationBaseline(t, f, summaries, id, "turn-limit", &value)
 	if turn.Turn.Reason == nil || turn.Turn.Reason.Code != biz.ErrTurnLimit.Code() ||
 		len(turn.Messages) != 1 || turn.Messages[0].Text != "over the limit" {
 		t.Fatalf("admitted turn failure = %+v", turn)
@@ -242,6 +247,7 @@ func TestDevBuildConversationInterruptBeforeDispatch(t *testing.T) {
 	f := newConversationFixture(t, interactionScenario)
 	id := f.create(t)
 	client := f.subscribe(t, id)
+	summaries := f.subscribeTopics(t, []string{"conversations"})
 	begin := make(chan struct{})
 	f.jobs.Enqueue("conversation/"+id, func(ctx context.Context) error {
 		select {
@@ -258,6 +264,7 @@ func TestDevBuildConversationInterruptBeforeDispatch(t *testing.T) {
 	value := f.wait(t, id, client, func(value *biz.Snapshot) bool {
 		return value.Turns.Turns[0].Turn.Status == agent.TurnInterrupted
 	})
+	checkConversationBaseline(t, f, summaries, id, "interrupt-before-dispatch", &value)
 	if value.Conversation.PendingInteractionCount != 0 {
 		t.Fatalf("interrupted dispatch reached the provider: %+v", value)
 	}
@@ -275,10 +282,12 @@ func TestDevBuildConversationFinishesAfterARejectedCallback(t *testing.T) {
 	}
 	id := f.create(t)
 	client := f.subscribe(t, id)
+	summaries := f.subscribeTopics(t, []string{"conversations"})
 	f.submit(t, id, `{"text":"callback failure"}`)
 	value := f.wait(t, id, client, func(value *biz.Snapshot) bool {
 		return value.Turns.Turns[0].Turn.Status == agent.TurnFailed
 	})
+	checkConversationBaseline(t, f, summaries, id, "callback-failure", &value)
 	if value.Conversation.Status != biz.StatusIdle || len(value.Turns.Turns[0].Interactions) != 0 {
 		t.Fatalf("callback failure left pending output: %+v", value)
 	}
@@ -302,11 +311,13 @@ func TestDevBuildConversationDispatchErrors(t *testing.T) {
 			}
 			id := f.create(t)
 			client := f.subscribe(t, id)
+			summaries := f.subscribeTopics(t, []string{"conversations"})
 			f.submit(t, id, `{"text":"admitted"}`)
 			value := f.wait(t, id, client, func(value *biz.Snapshot) bool {
 				return value.Turns.Turns[0].Turn.Status == agent.TurnFailed
 			})
 			result := &value.Turns.Turns[0]
+			checkConversationBaseline(t, f, summaries, id, "dispatch-"+stage, &value)
 			if len(result.Messages) != 1 || result.Turn.Reason == nil || result.Turn.Reason.Code != agent.ErrTransport.Code() {
 				t.Fatalf("dispatch failure = %+v", result)
 			}
@@ -397,7 +408,12 @@ func (f *conversationFixture) useAgent(agents agent.Service) {
 
 func (f *conversationFixture) create(t *testing.T) string {
 	t.Helper()
-	value, err := f.service.CreateConversation(f.ctx, biz.CreateInput{Provider: agent.ProviderScripted, Cwd: t.TempDir()})
+	return f.createIn(t, t.TempDir())
+}
+
+func (f *conversationFixture) createIn(t *testing.T, cwd string) string {
+	t.Helper()
+	value, err := f.service.CreateConversation(f.ctx, biz.CreateInput{Provider: agent.ProviderScripted, Cwd: cwd})
 	if err != nil {
 		t.Fatal(err)
 	}
