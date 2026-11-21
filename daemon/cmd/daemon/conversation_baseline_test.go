@@ -3,13 +3,21 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"embed"
+	"encoding/base64"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"testing"
 
+	"go.uber.org/mock/gomock"
+
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentruntest"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 )
 
@@ -155,4 +163,74 @@ func TestDevBuildConversationDeletesRunningTurn(t *testing.T) {
 		t.Fatalf("get deleted conversation = %v", err)
 	}
 	checkConversationPushes(t, f, id, running.Conversation.Cwd, readConversationBaseline(t, "delete-running"))
+}
+
+func TestDevBuildConversationImageInputAndOutput(t *testing.T) {
+	t.Parallel()
+	f := newConversationFixture(t, answerScenario)
+	runner := agentruntest.NewMockService(gomock.NewController(t))
+	f.useAgent(runner)
+	png, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9J8AAAAASUVORK5CYII=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := f.files.Put(f.ctx, filestore.PutInput{Body: bytes.NewReader(png), Name: "pixel.png", MimeType: "image/png", MaxBytes: 1024})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sink agent.Sink
+	gomock.InOrder(
+		runner.EXPECT().Start(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
+			func(_ context.Context, _ *agent.Spec, callback agent.Sink) (string, error) {
+				sink = callback
+				return "image-session", nil
+			},
+		),
+		runner.EXPECT().Send(gomock.Any(), "image-session", gomock.Any()).DoAndReturn(
+			func(ctx context.Context, _ string, input *agent.Input) error {
+				want := agent.Attachment{Path: file.Path, Name: file.Name, MimeType: "image/png"}
+				if len(input.Attachments) != 1 || input.Attachments[0] != want {
+					return fmt.Errorf("provider attachment = %+v, want %+v", input.Attachments, want)
+				}
+				if err := sink.OnEvent(ctx, &agent.Event{Type: agent.EventItemCompleted, Item: &agent.Item{
+					ID: "generated-image", Kind: agent.ItemImage, MimeType: "image/png", ImageData: png,
+				}}); err != nil {
+					return err
+				}
+				return sink.OnEvent(ctx, &agent.Event{Type: agent.EventTurnCompleted, TurnStatus: agent.TurnCompleted})
+			},
+		),
+	)
+	id := f.create(t)
+	client := f.subscribe(t, id)
+	summaries := f.subscribeTopics(t, []string{"conversations"})
+	f.submit(t, id, fmt.Sprintf(`{"text":"image","files":[{"file_id":%q}]}`, file.ID))
+	completed := f.wait(t, id, client, func(value *biz.Snapshot) bool {
+		status := value.Turns.Turns[0].Turn.Status
+		return status == agent.TurnCompleted || status == agent.TurnFailed
+	})
+	checkConversationBaseline(t, f, summaries, id, "image-input-output", &completed)
+}
+
+func TestDevBuildConversationInterruptWithMissingHandle(t *testing.T) {
+	t.Parallel()
+	f := newConversationFixture(t, answerScenario)
+	id := f.create(t)
+	client := f.subscribe(t, id)
+	summaries := f.subscribeTopics(t, []string{"conversations"})
+	started := f.submit(t, id, `{"text":"first"}`)
+	running := f.wait(t, id, client, func(value *biz.Snapshot) bool {
+		return value.Conversation.PendingInteractionCount == 2
+	})
+	waitForConversationSummary(t, f, summaries, running.Conversation.ListSeq)
+	runner := agentruntest.NewMockService(gomock.NewController(t))
+	runner.EXPECT().Interrupt(gomock.Any(), gomock.Any()).Return(agent.ErrUnknownSession).Times(2)
+	f.useAgent(runner)
+	if err := f.service.InterruptTurn(f.ctx, id, started.Turn.ID); err != nil {
+		t.Fatal(err)
+	}
+	done := f.wait(t, id, client, func(value *biz.Snapshot) bool {
+		return value.Turns.Turns[0].Turn.Status == agent.TurnInterrupted
+	})
+	checkConversationBaseline(t, f, summaries, id, "interrupt-missing-handle", &done)
 }
