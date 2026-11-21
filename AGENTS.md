@@ -21,7 +21,8 @@
 - 前端分 infra / data-service / features / ui / apps 五层，只能按[架构文档 §7.10](docs/architecture.md#710-前端分层infradata-servicefeatures2026-11-18-确认)的方向依赖。业务数据的读写一律通过无状态的 `IXxxDataService`，不能借 infra 的通用能力（连接、存储）绕开 data-service；infra 不知道任何业务接口。
 - feature 对外只暴露一个服务；视图只用本包的对外服务。feature 之间不引用视图，通用组件放 `ui`，只用 props 传数据。
 - UI 与逻辑分离、逻辑先行：服务的构造函数只建立内部结构，不发起 IO；启动工作写成 job，按[§7.11](docs/architecture.md#711-渲染进程的启动流程lifecycle--job2026-11-18-确认)的阶段登记。组装测试逐个创建服务和静态登记的 job。
-- MobX 只用于 features 和渲染进程。服务公开只读 model，字段和纯 getter 用 `makeAutoObservable`，在所属服务或 manager 的 `runInAction` 中写入；一次性事件用 Emitter。
+- **尽量少做数据转换**：只在跨层防腐的边界转换（daemon 的 provider adapter 和 app 层；前端只有 data-service），结构跟协议一致（键名例外：daemon 和 proto 用下划线，前端用驼峰，由 data-service 改）；data-service 以上不再转换，不建 view model 层，派生值用 getter 或纯函数并引用原对象。见[架构文档 §7.1](docs/architecture.md#71-原则)。
+- MobX 只用于 features 和渲染进程。服务公开只读 model，字段和纯 getter 用 `makeAutoObservable`（尽量用性能最高的写法，可以传 overrides），在所属服务或 manager 的 `runInAction` 中写入；一次性事件用 Emitter。
 - React 组件按[§7.12](docs/architecture.md#712-react-组件2026-11-18-确认)组织。组件里只有界面交互状态，业务状态和逻辑放在 service 或 manager，组件只调用它们的方法。业务组件用 `observer` 包住，在用到数据的地方 `useService`，不透传服务、model 和业务数据，不定义 React context；ui 组件用 `memo` 包住，从 props 和界面 context 取数据。`useEffect` 只做界面操作，不启动业务逻辑。传给自定义组件的回调用 `usePersistCallback`，对象和数组用 `useMemo`。每个组件文件只导出一个组件，最多 200 行。
 - **UI 设计** 新增或修改页面时，先查 [共享组合](design.md#共享组合)，场景匹配时复用已导出的组合并检查验收项。改动布局、文案、反馈、共享组件或 Storybook 前，读 [design.md](design.md) 的对应章节。
 - **UI 实现** 应用和 feature 视图从 `@batonai/ui/components`、`@batonai/ui/icons` 使用共享控件和图标，样式用 Tailwind 类名和语义 token，不写 CSS 文件；`@batonai/ui/styles.css` 只由 app 渲染进程入口引入一次。缺少基础控件或适用的尺寸档位时，先在 `packages/ui` 补齐公共实现和 Storybook 示例。底层 UI 依赖集中在 `packages/ui`。修改 UI 边界规则后运行 `pnpm test:boundaries`。

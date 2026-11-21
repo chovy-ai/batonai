@@ -792,6 +792,15 @@ message StreamError {
 - 需要看实现时，可以按固定规律一次找到。
 - 边界由 lint 强制保证，读到的接口就是全部能力，不存在绕过接口的调用。
 
+**尽量少做数据转换**（2026-11-21 确认，全局适用）。同一份数据每多转一次，就多一份要维护的结构、多一处可能出错和变慢的地方。
+
+- **只在跨层防腐的边界转换**：
+  - daemon：provider 的原生协议在 `platform/agent` 的 adapter 里转成统一的条目和事件；契约和 proto 在 app 层互转（9.3）。provider 各自的特殊情况（多余的提示、重复的报错、改名的工具）都在这里处理掉。
+  - 前端：只有 data-service 把 proto 转成领域类型（7.10），JSON 载荷用 zod 校验。
+- **转换只做隔离需要的最小量**：结构跟协议保持一致，不改名、不重新组装。唯一的例外是键名的写法：daemon、proto 和线上的 JSON 用下划线，前端的领域类型用驼峰，由 data-service 改（2026-11-21 确认，9.9.3）；provider 原样透传的内容（工具的 `input`、`result` 等）不改。
+- **data-service 以上不再转换**：feature 的 model 直接持有领域对象，不复制成另一种结构；不建 view model 层，不做多级投影。
+- **派生值按需计算**：分组、折叠、选出最终回答这类界面需要的结果，写成 model 的 getter（computed）或纯函数，结果引用原来的对象，不复制字段。
+
 ### 7.2 Go：契约包 + 实现包
 
 每个对外提供能力的模块拆成两个包：
@@ -1085,6 +1094,7 @@ export class DaemonStreamService extends Disposable implements IDaemonStreamServ
 
 - 契约里声明只读接口 `IXxxModel`（所有属性 `readonly`），**class 放在 `impl/`**。契约不依赖 MobX。
 - `class XxxModel implements IXxxModel`：只有字段和 getter，构造函数里调用 `makeAutoObservable(this)`。**getter 会自动成为 computed**；getter 必须是纯计算，不能有副作用。不允许普通方法、setter 和 action。
+- 性能优先（2026-11-21 修订）：尽量用性能最高的写法。可以传 overrides，即 `makeAutoObservable(this, { data: observable.ref })`：整体替换的字段用 `observable.ref`，Map 和数组只在增删时通知的用 `observable.shallow`，界面不读的字段写 `false`。数据量大的 model 按读取的粒度拆开（例如按轮次建索引），让一处变化只通知读它的组件（9.9）。
 - 服务通过契约只暴露 `readonly model: IXxxModel`；修改只发生在本模块的 service 或 manager 里，并且包在 `runInAction` 里。
 
 ```ts
@@ -1113,7 +1123,7 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 ### 7.7 渲染层状态管理：MobX（2026-11-18 确认）
 
 - 范围：**只用于 `packages/features/*` 和渲染进程**。主进程、preload、bedrock 不引入 MobX，主进程的状态通知继续用 `Emitter`。
-- 不用装饰器：用 `makeAutoObservable`，与 7.4 去掉 `experimentalDecorators` 的决定一致；贫血 model 不会被继承，正好满足 `makeAutoObservable` 的限制。
+- 不用装饰器：用 `makeAutoObservable`，与 7.4 去掉 `experimentalDecorators` 的决定一致；贫血 model 不会被继承，正好满足 `makeAutoObservable` 的限制。需要时传 overrides，选性能最高的写法（7.6，2026-11-21 修订）。
 - 渲染进程入口在创建服务之前调用 `configure({ enforceActions: 'always' })`：在 action 之外修改 observable 会发出警告。
 - React：组件用 `useService` 取服务，读 `service.model`；读 model 的组件用 `mobx-react-lite` 的 `observer` 包住。组件里不保存从 model 复制出来的状态。
 - `IDaemonStatusService` 在连接成功和 resync 时通过 `IDaemonInfoDataService` 刷新数据，视图读取连接状态、信息和错误。
@@ -1156,7 +1166,7 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 | TS-SVC-04  | 生产代码不能调用 `registerInstance`                                                                                                                                                                                                                                                                                                   | GritQL                                                            |
 | TS-SVC-05  | 重写了 `dispose()` 的服务或 manager 必须调用 `super.dispose()`                                                                                                                                                                                                                                                                        | GritQL                                                            |
 | TS-MGR-01  | `impl/*-manager.ts` 的类以 `Manager` 结尾、`extends Disposable`、有 `static readonly deps`；`createInstance(...)` 的结果必须交给 `this._register(...)`                                                                                                                                                                                | GritQL                                                            |
-| TS-MDL-01  | `impl/*-model.ts` 的类以 `Model` 结尾、`implements IXxxModel`、构造函数调用 `makeAutoObservable(this)`；除构造函数和 getter 外没有其他成员方法，也没有 setter                                                                                                                                                                         | GritQL                                                            |
+| TS-MDL-01  | `impl/*-model.ts` 的类以 `Model` 结尾、`implements IXxxModel`、构造函数调用 `makeAutoObservable(this)`（可带 overrides，9.9 要改检查）；除构造函数和 getter 外没有其他成员方法，也没有 setter                                                                                                                                         | GritQL                                                            |
 | TS-MDL-02  | `*.interface.ts` 里 `IXxxModel` 的属性都是 `readonly`                                                                                                                                                                                                                                                                                 | GritQL                                                            |
 | TS-MDL-03  | `runInAction`、`makeAutoObservable`、`reaction` 只出现在 `impl/` 里                                                                                                                                                                                                                                                                   | GritQL                                                            |
 | TS-MOBX-01 | `apps/desktop/src/{main,preload}/**`、`packages/bedrock/**`、`**/*.interface.ts` 不能引入 `mobx`、`mobx-react-lite`；`mobx-react-lite` 只能在渲染进程和 `packages/ui` 的组件里用。阶段 10 修订：MobX 只能在 `packages/features/*` 和渲染进程里用，`mobx-react-lite` 只能在 features 的 `views/` 和渲染进程里用（见 7.10 TS-LAYER-04） | Biome `noRestrictedImports`（overrides 按路径配置）               |
@@ -1360,14 +1370,14 @@ packages/data-service/src/
 └── conversation-data/                    以后的业务领域，结构相同
 ```
 
-| 规则             | 说明                                                                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 无状态           | 除了构造函数注入的依赖，没有任何实例字段；不缓存、不去重。需要缓存或去重时由 feature 的 service 或 manager 负责                                                        |
-| 契约只有领域类型 | 契约里不出现 proto 类型；proto 的引用只在 `impl/` 里                                                                                                                   |
-| 双向转换         | RPC 的请求和响应、推送事件的内容都在 `impl/*-mapper.ts` 里转换；失败时原样抛出 `daemon-transport` 的 `DaemonRequestError`（3.1），响应内容不合法时抛出契约里定义的错误 |
-| 领域类型的归属   | 领域类型定义在 data-service 的契约里，feature 直接使用，不再定义一份自己的类型再转换一次；界面需要的派生状态放在 feature 的 model 里                                   |
-| 全部对外         | data-service 是给全局复用的，所有 DataService 都从 `index.ts` 导出                                                                                                     |
-| 测试             | mapper 写纯函数的单元测试；DataService 的测试替换 infra 的服务                                                                                                         |
+| 规则             | 说明                                                                                                                                                                                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 无状态           | 除了构造函数注入的依赖，没有任何实例字段；不缓存、不去重。需要缓存或去重时由 feature 的 service 或 manager 负责                                                                                                                                              |
+| 契约只有领域类型 | 契约里不出现 proto 类型；proto 的引用只在 `impl/` 里                                                                                                                                                                                                         |
+| 双向转换         | RPC 的请求和响应、推送事件的内容都在 `impl/*-mapper.ts` 里转换，只做隔离 proto 需要的最小转换，结构跟协议一致，键名改成驼峰（7.1“尽量少做数据转换”）；失败时原样抛出 `daemon-transport` 的 `DaemonRequestError`（3.1），响应内容不合法时抛出契约里定义的错误 |
+| 领域类型的归属   | 领域类型定义在 data-service 的契约里，feature 直接使用，不再定义一份自己的类型再转换一次；界面需要的派生状态放在 feature 的 model 里                                                                                                                         |
+| 全部对外         | data-service 是给全局复用的，所有 DataService 都从 `index.ts` 导出                                                                                                                                                                                           |
+| 测试             | mapper 写纯函数的单元测试；DataService 的测试替换 infra 的服务                                                                                                                                                                                               |
 
 #### features
 
@@ -3242,6 +3252,7 @@ CREATE TABLE conversation_list_counter (
 - 文件本身（内容、位置、类型、大小）归 `platform/filestore`（9.3.23），`message_file` 只记消息带了哪些文件。原来的 `attachment`、`message_attachment` 两张表按它改写（2026-11-21）。
 - 对话用到的文件按对话登记引用：受理提交时登记，fork 时给新对话再登记一次，删除对话时去掉（9.3.23）。
 - **`message` 只存文字消息**（2026-11-21 确认）：用户发的消息和 agent 回复的文字，各一行。条目（推理、命令、文件修改、工具调用等）只在 `event` 表里，前端从事件拼出来。这和 9.3.21 的 `Message`、chovy-multica 一致。
+- **`message` 加 `paths` 列**（2026-11-21，9.9.3）：存这条消息带的路径引用（JSON，9.3.23 的 `paths`），快照、历史和“重新发送”都要用。上面的建表语句实现时补上这一列。
 - **`event` 的列和 9.3.21 的事件外壳对齐。** `turn_seq`、`final` 的含义照 chovy-multica：`turn_seq` 是事件在本轮内的序号，由 `turn.last_turn_seq` 往后分配；`final` 标记带着完整最终内容的事件（如 `item.completed`、`message.created`、`turn.completed`），读已结束的轮次时只取这些事件，不用重放增量。
 - **`first_seq`、`first_at` 不存。** 读出时按条目取最小的 `seq` 和它的时间（chovy-multica 的做法），`event_item` 索引为它服务。
 - **提交和队列**：一次提交一行，状态是 9.3.21 的 `queued`、`attached`、`removed`，删除和发出只改状态、不删行。提交自己没有失败原因：发出失败记在轮次和队列上（9.3.22）。队列本身没有单独的表：版本号、是否暂停、错误（`code`、`msg`）记在会话行上。
@@ -3268,7 +3279,7 @@ CREATE TABLE conversation_list_counter (
 - 放在会话模块，存在 daemon 的 SQLite 里，所以能用外键，回答时一个事务就能完成。
 - platform 通过 sink 报告授权请求或提问时，biz 在同一个事务里写入 `pending` 记录和 `interaction.requested` 事件。
 - 用户回答时，biz 检查记录仍是 `pending`，改为结束状态（授权是 `approved`、`declined`，提问是 `answered`）并写一条 `interaction.resolved` 事件，提交后调用 platform 继续执行。多个窗口同时回答时，只有第一个成功。
-- 轮次正常结束或被用户取消时，仍是 `pending` 的记录改为 `cancelled`。
+- 轮次正常结束或被用户取消时，仍是 `pending` 的记录改为 `cancelled`，每条在同一个事务里写一条 `interaction.resolved`（2026-11-21，9.9.3：前端只靠事件知道交互结束了）。开一轮时取消 detached 的记录同样写事件。
 - **重启后仍能回答**（2026-11-19 确认，2026-11-21 再次确认）。daemon 重启时，发起请求的 agent 进程已经退出，原生协议里的这个请求没法再收到回答。所以 biz 在 Starter 里把它的轮次改为 `interrupted`，记录保持 `pending`、`detached` 改为 1，界面照常显示，提示回答后会继续执行。界面上的样子见 9.3.22。
 - **回答 detached 记录。** biz 在一个事务里把记录改为结束状态，写一条事件。同一轮的 detached 记录都回答完后，在同一个事务里开一个新轮次，`resume_turn_id` 记下它。提交后恢复原生会话（Claude Code 用 `--resume`，Codex 用 `thread/resume`），把回答作为这一轮的输入（开一轮和发出走 9.3.22 的同一条路径，由发出任务带着 `native_ref` 重新 `Start`）：
   - 授权：说明用户已同意或拒绝刚才被中断的哪个操作；同意时请 agent 重新执行，重新执行时可能再次请求授权。
@@ -3391,16 +3402,16 @@ message Event {
 
 **资源**
 
-| 资源           | proto 里的字段                                                                                   | JSON 字段 |
-| -------------- | ------------------------------------------------------------------------------------------------ | --------- |
-| `Conversation` | id、agent 种类、标题、状态、目录、项目（第三批）、置顶、归档、来源会话（fork、side）、计数、时间 | 无        |
-| `Turn`         | id、序号、状态、起止时间、错误（`code`、`msg`，3.2）、消息列表、事件列表                         | 无        |
-| `Message`      | id、角色、文本、文件（`file_id`、文件名、类型、大小）、是否 steer、时间                          | 无        |
-| `Event`        | 见上                                                                                             | `payload` |
-| `Settings`     | 模型、推理强度、服务档位、权限                                                                   | 无        |
-| `Interaction`  | id、轮次、种类、状态、是否 detached、时间                                                        | `request` |
-| `Submission`   | id、状态、队列位置、对应的消息 id                                                                | `item`    |
-| `Queue`        | 版本号、是否暂停、错误、条目列表                                                                 | 无        |
+| 资源           | proto 里的字段                                                                                                                  | JSON 字段           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `Conversation` | id、agent 种类、标题、状态、目录、项目（第三批）、置顶、归档、来源会话（fork、side）、计数、列表序号（`list_seq`，9.9.3）、时间 | 无                  |
+| `Turn`         | id、序号、状态、起止时间、错误（`code`、`msg`，3.2）、用量（9.9.3）、消息列表、事件列表、交互的当前记录（9.9.4）                | 无                  |
+| `Message`      | id、轮次、角色、文本、文件（`file_id`、文件名、类型、大小）、路径（9.3.23 的 `paths`）、是否 steer、对应的提交、时间            | 无                  |
+| `Event`        | 见上                                                                                                                            | `payload`           |
+| `Settings`     | 模型、推理强度、服务档位、权限                                                                                                  | 无                  |
+| `Interaction`  | id、轮次、条目 id、种类、状态、是否 detached、创建和结束时间                                                                    | `request`、`answer` |
+| `Submission`   | id、状态、队列位置、对应的消息 id                                                                                               | `item`              |
+| `Queue`        | 版本号、是否暂停、错误、条目列表                                                                                                | 无                  |
 
 ID 都由 daemon 生成。
 
@@ -3436,7 +3447,7 @@ ID 都由 daemon 生成。
 1. 发 `Subscribe`，等 `Subscribed`（4.4）。
 2. 用 Connect 取当前状态（`ListConversations` 或 `GetConversation`），记下序号。
 3. 之后收到的推送：`from_seq` 等于本地序号加一时应用；`to_seq` 不大于本地序号时丢弃；其余情况用 Connect 补读。
-4. 重连和收到 `ResyncRequired` 时，对列表和每个打开的会话各补读一次。
+4. 收到 `ResyncRequired` 时，对列表和每个打开的会话各补读一次。重连由 `IDaemonStreamService` 重新订阅并 `Resume`，业务方不用补读（2026-11-21 修订，9.9）。
 
 chovy-multica 由服务端从库里补读，并用 `subscription.status` 报告订阅状态；这里改为客户端补读，`platform/stream` 不需要认识补读。
 
@@ -3563,10 +3574,12 @@ daemon 不验证路径是否来自选择框。chovy-multica 只允许主进程�
 
 **对前端的影响**
 
+前端的逻辑层见 9.9（2026-11-21），下面几条在那里展开：
+
 - `IDaemonStreamService` 的事件要带上 `payload`，订阅要能等到 `Subscribed`。
 - chovy-multica 的 `prompt-service` 用自己生成的 `request_id` 把本地回显和服务端的消息对上。改为：本地回显先用临时 key，`Submit` 返回后换成 `Submission.id`。
 - 订阅状态原来由 `subscription.status` 驱动，改为本地按序号判断。
-- 轮次运行中发送走 `Steer`（用户 2026-11-21 决定）；`Steer` 返回“没有正在运行的轮次”时改走 `Submit`。什么情况下改成排队，前端设计时定。
+- 轮次运行中发送走 `Steer`（用户 2026-11-21 决定）；`Steer` 返回“没有正在运行的轮次”时改走 `Submit`。没有正在运行的轮次时一律 `Submit`，由 daemon 决定立即发出还是排队；用户主动选择排队的入口随视图层定。
 
 **返回体和错误**
 
@@ -3636,8 +3649,8 @@ chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1
         └─ file-data                    新（9.3.23）
            └─ infra
               ├─ daemon-transport       已有
-              └─ daemon-stream          要改：推送带 payload，订阅能等到 Subscribed
-  会话界面的组件放在哪个包                待定
+              └─ daemon-stream          要改：推送带 payload，订阅有 ready（9.9）
+  会话界面的组件放在哪个包                待定（逻辑层见 9.9）
 
 主进程
   IDesktopBridge.chooseDirectory()      新：选目录（9.3.21）
@@ -3834,7 +3847,7 @@ agent session（对话行上的 `session_id`）：
 3. 发出任务开头读到中断请求：不发，把这一轮标成 `interrupted` 并收尾。`Send` 成功后重读到中断请求：调 `Interrupt`。
 4. 收尾任务：这一轮已经不是 `running` 就什么都不做。还是 `running` 就再调一次 `Interrupt`；仍然返回 `ErrNoRunningTurn` 或 `ErrUnknownSession`，说明 agent 那边没有东西在跑，直接把这一轮标成 `interrupted` 并收尾（session 不在时同时清掉 `session_id`）。
 
-- 收尾和“一轮失败或被中断”那一行一样：清掉 `active_turn_id`，写 `turn.completed`，这一轮里没回答的交互改成 `cancelled`，队列里还有消息时暂停并带上原因。
+- 收尾和“一轮失败或被中断”那一行一样：清掉 `active_turn_id`，写 `turn.completed`，这一轮里没回答的交互改成 `cancelled`（逐条写 `interaction.resolved`，9.9.3），队列里还有消息时暂停并带上原因。
 - 这样中断请求不会丢，轮次也不会永远停在 `running`：发出任务自己出错、没能把轮次标成失败时，用户点一次中断就能收尾。
 - 轮次上记了中断请求时，随后来的 `turn.completed` 是 `failed` 也记成 `interrupted`。中断 10 秒没结束时 `platform/agent` 会杀进程，Claude 的这一轮就是以 `failed` 结束的。
 - 命令行启动的那几秒里点中断，要等启动完才停下。要立刻停，需要 `Interrupt` 能取消正在进行的 `Send`，以后再加。
@@ -4404,7 +4417,7 @@ agent：
 | `biz`            | `message.created`、`queue.updated`、`submission.updated`、`conversation.updated`、`conversation.resources_changed`（9.3.21） |
 
 - `session.*` 只在 `platform/agent` 和 biz 之间使用，不对外。会话没有“正常结束”的事件，所以失败单独是一个事件，不用 `completed` 加 `status`。
-- 上表说的是词从哪来。落库和推送的 `turn.started`、`turn.completed`、`interaction.resolved` 有几种情况是 biz 自己写的：开一轮、发出失败、重启恢复、用户回答（9.3.22）。这些事件的 `payload`，以及交互的 `request`、`answer` 的 JSON 结构由谁定义还没定：`agent.Interaction`、`Approval`、`Question`、`Usage` 现在没有 `json` 标签。草案：`request` 和用量照条目的做法，由 `platform/agent` 加 `json` 标签、biz 原样存；`answer` 和事件的 `payload` 由 `biz/agentconversation` 定义（2026-11-21 评审记下）。
+- 上表说的是词从哪来。落库和推送的 `turn.started`、`turn.completed`、`interaction.resolved` 有几种情况是 biz 自己写的：开一轮、发出失败、重启恢复、用户回答（9.3.22）。这些事件的 `payload`，以及交互的 `request`、`answer` 的 JSON 结构由谁定义还没定：`agent.Interaction`、`Approval`、`Question`、`Usage` 现在没有 `json` 标签。草案：`request` 和用量照条目的做法，由 `platform/agent` 加 `json` 标签、biz 原样存；`answer` 和事件的 `payload` 由 `biz/agentconversation` 定义（2026-11-21 评审记下）。 各事件 `payload` 和 `request`、`answer` 的字段见 9.9.3（2026-11-21 确认）。
 - 原来的 `session.ready`、`session.exited`、`turn.ended`、`request.created`、`request.withdrawn` 都改名。provider 撤回一个交互时，发 `interaction.resolved`，`status` 为 `cancelled`。
 
 **条目**
@@ -4525,6 +4538,676 @@ agent：
 | `daemon/internal/platform/agent/agent.go`、`agentimpl/manager.go`                 | 新增 `ErrNoRunningTurn`（`Steer` 现在用 `ErrInvalid`，`Interrupt` 现在返回 `nil`）和 `ErrTurnLimit`（现在和“这个 session 正在跑一轮”共用 `ErrBusy`），见 9.3.16、9.3.22“中断”；`FailureReason` 对应的 `202` 段业务码第一批就要用 |
 | `agentimpl/codex`                                                                 | 非图片的文件和目录现在被丢掉，改成把路径写进正文（9.3.23）；`Close` 要结束正在跑的轮次（9.3.22）                                                                                                                                 |
 | `agentimpl/scripted`                                                              | 交互和条目的标识每次生成，不直接用场景文件里的 `id`（9.3.20 待定）                                                                                                                                                               |
+
+### 9.9 agent 对话的前端（2026-11-21 确认）
+
+本节定 agent 对话在渲染进程里的逻辑层和数据：data-service、feature 的服务、manager、model，以及 infra 和 daemon 要配合的改动。界面组件不在本节，以后另外讨论。协议见 9.3.21，daemon 一侧见 9.3.22、9.3.23。
+
+标“草案”的名字和签名实现时可以调整，调整后把这里改成实际的写法。本节经过两个 subagent 的架构和逻辑评审，按评审结果改过（9.9.18）。
+
+#### 9.9.1 参考和原则
+
+- **参考**：chovy-multica 2026-11-21 的 main（`6503e9f55`）。它在 2026-11-03 去掉了 iframe，会话逻辑在 `packages/conversation-client`（MobX 的 model 和 service，不含测试约 6000 行），视图是收归自有的 `vendor/tutti` 代码。这里沿用它的结构和做法（按轮次建索引、流式字段单独存放、关掉的对话留在 LRU 里、列表按行比较序号），按本项目的分层、7.6 的约定和 9.3.21 的协议重写。
+- **尽量少做数据转换**（7.1）：前端只有 data-service 一处转换，把协议的下划线键名改成驼峰并校验。事件写进 model 之后不再转换，界面要的结构由 getter 算出（9.9.6）。
+- **逻辑先行**（7.10）：不挂载任何界面也能完整运行和测试。服务的构造函数不发起 IO。列表的订阅由启动 job 发起；对话的订阅由标签页的服务（逻辑层）持有，组件不调用 `open`，也不用 `useEffect` 驱动订阅（7.12）。
+- **范围**：9.3.21 的第一批接口。第二批、第三批的功能（fork、side、编辑后重试、已读、导航、预热、队列的暂停和排序、资源面板、导入）不做。
+
+#### 9.9.2 分层和目录
+
+```
+daemon ── Connect、HTTP ──┐            ┌── /stream（按 topic 推送）
+                          ▼            ▼
+infra          daemon-transport    daemon-stream             要改：推送带 payload，订阅有 ready
+               （要改：文件地址、带进度的上传）
+               host-file（新）                                选目录、取拖入文件的路径
+                          └─────┬──────┘
+data-service   agent-conversation-data、agent-data、file-data
+               每个接口一个类型化方法，外加订阅方法；唯一的转换点
+                                │
+features/agent-conversation
+  IAgentConversationService（对外唯一的服务）
+   └─ IComposerService（内部服务：输入框的草稿、附件、设置）
+```
+
+```
+packages/data-service/src/
+├── agent-conversation-data/
+│   ├── agent-conversation-data.interface.ts   IAgentConversationDataService、领域类型、错误类型
+│   └── impl/
+│       ├── agent-conversation-data-service.ts
+│       ├── agent-conversation-mapper.ts        proto → 领域类型；领域类型 → 请求
+│       ├── agent-conversation-schema.ts        zod：按线上的下划线形状校验，再转成驼峰
+│       └── *.test.ts                           解析 Go 生成的样例
+├── agent-data/                                 IAgentDataService
+└── file-data/                                  IFileDataService
+
+packages/features/agent-conversation/src/
+├── index.ts、register.ts
+├── agent-conversation/                         对外服务
+│   ├── agent-conversation.interface.ts         IAgentConversationService 和各 model 的只读契约
+│   └── impl/
+│       ├── agent-conversation-service.ts       持有各 manager，转发调用
+│       ├── agent-conversation-job.ts           启动时订阅列表
+│       ├── list-manager.ts                     列表的订阅和补读
+│       ├── retention-manager.ts                打开、持有计数、LRU
+│       ├── conversation-manager.ts             一个对话的同步
+│       ├── conversation-command-manager.ts     一个对话的发送和其他命令
+│       ├── new-conversation-manager.ts         还没创建的“新对话”
+│       ├── agent-catalog-manager.ts            agent 列表和模型
+│       ├── apply-event.ts                      纯函数：事件 → model
+│       ├── project-turn-rows.ts                纯函数：轮次 → 行
+│       ├── *-model.ts                          9.9.5 的各个 model
+│       └── *.test.ts
+├── composer/                                   内部服务：注册到容器，不从 index.ts 导出
+│   ├── composer.interface.ts                   IComposerService、IComposerModel
+│   └── impl/ composer-service.ts、composer-model.ts、*.test.ts
+└── views/                                      以后再定
+```
+
+- 有状态的类都以 `-manager.ts` 结尾，这样 TS-MGR-01 和 `_register` 的检查能覆盖到（7.8）。manager 由对外服务在构造函数里或运行中用 `createInstance` 创建，交给 `_register`（7.6）。每个对话一个的 `ConversationManager` 是运行中创建的，要有单元测试覆盖创建过程。
+- 输入框是内部服务 `IComposerService`（2026-11-21 用户确认：设置记在输入框对应的服务里），契约见 9.9.13。对外服务依赖它，它不依赖对外服务（7.10）；需要的信息由对外服务调用它的方法时传进去。视图仍只用对外服务。
+- 先不用子容器（7.10“大 feature 的子容器”）；以后内部服务变多再拆。
+- `zod` 是新依赖，加进 pnpm catalog，`packages/data-service` 引用。
+
+#### 9.9.3 数据：线上的 JSON 和前端的领域类型
+
+**键名**（2026-11-21 确认）：daemon、proto、推送和事件的 JSON 用下划线；前端的领域类型用驼峰。改键名只在 data-service 做（7.1）：
+
+- proto 的资源：protobuf-es 生成的类型已经是驼峰，mapper 直接取字段。
+- JSON（推送、事件的 `payload`、条目、交互的 `request` 和 `answer`）：zod 按线上的下划线形状校验，再用 `.transform` 转成驼峰的领域对象。每个字段在 schema 里写明，不用通用的“深度改键”函数。
+- 原样透传、不改键名的字段：条目的 `input`、`result`；授权请求的 `input`；回答里 `answers` 的键（问题 id）。它们的形状由 provider 决定（9.3.21）。
+- 发出的请求（提交内容、steer、回答、设置）由 mapper 转回下划线。
+- 时间保持 RFC 3339 字符串，界面显示时再格式化；`int64` 的序号转成 `number`（序号远小于 2^53）。
+- proto 资源和事件里的 JSON 描述的是同一个对象时，两者字段相同；样例同时覆盖两边，防止两个解析器各走各的（见“样例”）。
+
+**线上的事件 `payload`**（2026-11-21 确认，评审后修订。阶段 15 按此实现）
+
+规则：资源类事件的 `payload` 就是这个资源的完整 JSON，字段和 proto 资源相同，归约时整条替换，前端不用把外壳的字段拼进去。
+
+条目（9.8 的字段表，`platform/agent` 定义）：
+
+```jsonc
+// item.started、item.updated、item.completed：payload 就是条目
+{ "item_id": "i3", "kind": "command", "status": "in_progress", "parent_item_id": "",
+  "command": "go test ./...", "cwd": "/repo", "output": "", "elapsed_ms": 1200 }
+// item.updated 只带有变化的字段（条目用 omitempty，例如只有 elapsed_ms）
+// item.delta
+{ "field": "text", "text": "修好了" }          // field：text 或 output
+```
+
+消息、轮次（`biz/agentconversation` 定义）：
+
+```jsonc
+// message.created：完整的 Message。agent 一段文字完成时也写一行 message（9.3.20），role 为 assistant
+{ "message_id": "m1", "turn_id": "t3", "role": "user", "submission_id": "s1", "text": "帮我修一下测试",
+  "files": [{ "file_id": "f1", "name": "截图.png", "mime_type": "image/png", "size": 48213 }],
+  "paths": [{ "path": "/Users/me/report.pdf", "kind": "file" }],
+  "steered": false, "created_at": "2026-11-21T10:00:00Z" }     // steer 时 submission_id 为空，steered 为 true
+// turn.started、turn.completed：完整的 Turn
+{ "turn_id": "t3", "index": 3, "status": "failed",             // running、completed、interrupted、failed
+  "reason": { "code": 201031, "msg": "达到同时运行的轮次上限" }, // 只有 failed、interrupted 时带
+  "usage": { "input_tokens": 1200, "cached_input_tokens": 800, "output_tokens": 300,
+             "reasoning_tokens": 0, "cost_usd": 0.01 },        // provider 给了才带
+  "started_at": "2026-11-21T10:00:00Z", "completed_at": "2026-11-21T10:00:01Z" }
+```
+
+交互（外层由 biz 定义；`request` 来自 `platform/agent` 的 `Approval`、`Question`，`answer` 来自 `Response`，都要加 `json` 标签）：
+
+```jsonc
+// interaction.requested、interaction.resolved：完整的 Interaction
+{ "interaction_id": "q1", "turn_id": "t3", "item_id": "i3", "kind": "approval",
+  "status": "pending",                                         // pending、approved、declined、answered、cancelled
+  "detached": false, "created_at": "…", "resolved_at": "",
+  "request": { "tool": "Bash", "command": "rm -rf build", "cwd": "/repo", "paths": [], "reason": "",
+               "input": { } },                                 // input 原样透传
+  "answer": null }                                             // 结束后带 answer；被撤回、取消时为 null
+// 提问的 request
+{ "questions": [{ "id": "a", "header": "范围", "text": "要改哪些包？",
+    "options": [{ "label": "全部", "description": "" }], "multi_select": false,
+    "allow_other": true, "secret": false }] }
+// answer
+{ "scope": "once", "answers": { "a": ["全部"] }, "msg": "" }
+```
+
+队列、提交和对话属性（`biz/agentconversation` 定义）：
+
+```jsonc
+// queue.updated：只带顺序，提交的内容由 submission.updated 推送（队列最多 100 条、每条最多 2 MB）
+{ "revision": 7, "paused": true, "reason": { "code": 201040, "msg": "上一轮失败，队列已暂停" },
+  "submission_ids": ["s4", "s5"] }
+// submission.updated：完整的 Submission
+{ "submission_id": "s4", "status": "queued", "message_id": "",          // attached 后带 message_id
+  "item": { "text": "…", "files": [], "paths": [] }, "created_at": "2026-11-21T10:00:00Z" }
+// conversation.updated：只带变了的字段
+{ "title": "修测试", "cwd": "/repo", "archived": false,
+  "settings": { "model": "…", "reasoning_effort": "high", "service_tier": "default", "permission_mode": "auto" } }
+```
+
+- `turn.started`、`turn.completed` 也有 biz 自己写的情况（开一轮、发出失败、重启恢复，9.3.22），形状相同。
+- **批量取消也要写事件**：一轮结束时把还没回答的交互改成 `cancelled`、开一轮时把对话里 detached 的交互改成 `cancelled`（9.3.20“交互记录”、9.3.22），每条都在同一个事务里写一条 `interaction.resolved`。前端只靠事件知道交互结束了。
+- 读已结束的轮次时只返回 `final` 事件（9.3.20）。`interaction.requested`、`interaction.resolved` 标为 `final`；此外快照和 `ListTurns` 的每一轮都带上这一轮交互的当前记录（9.9.4 的 `TurnContent.interactions`）。
+- `conversation.resources_changed` 属于第三批的资源面板，第一批的前端忽略它。
+- 这些也回答了 9.8 留下的“事件 `payload`、`request`、`answer` 由谁定义”。
+
+**推送**
+
+```jsonc
+// topic conversations
+{ "type": "conversation.summaries", "list_seq": 12, "conversations": [ /* 对话摘要 */ ] }
+{ "type": "conversation.deleted", "list_seq": 13, "conversation_id": "c1" }   // 9.3.22 待定的草案
+// topic conversation/<id>
+{ "type": "conversation.events", "conversation_id": "c1", "from_seq": 31, "to_seq": 33, "events": [ /* 事件 */ ] }
+```
+
+对话摘要的字段：`conversation_id`、`list_seq`（这一行最后一次变化时的列表序号，9.3.20）、`provider`、`title`、`cwd`、`status`（`idle`、`running`，9.3.22 待定的草案）、`archived`、`queue_count`、`pending_interaction_count`、`last_message_preview`、`created_at`、`updated_at`。`ListConversations` 返回的 proto 资源字段相同。
+
+**前端的领域类型**（驼峰，定义在 data-service 的契约里，feature 直接使用）
+
+```ts
+type Provider = 'claude' | 'codex';
+type PermissionMode = 'default' | 'auto' | 'full_access';   // 取值不改，只改键名
+interface Reason { code: number; msg: string }
+interface Settings { model: string; reasoningEffort: string; serviceTier: string; permissionMode: PermissionMode }
+interface ConversationSummary {
+  conversationId: string; listSeq: number; provider: Provider; title: string; cwd: string;
+  status: 'idle' | 'running'; archived: boolean;
+  queueCount: number; pendingInteractionCount: number; lastMessagePreview: string;
+  createdAt: string; updatedAt: string;
+}
+interface FileRef { fileId: string; name: string; mimeType: string; size: number }
+interface PathRef { path: string; kind: 'file' | 'directory' }
+interface Message {
+  messageId: string; turnId: string; role: 'user' | 'assistant'; submissionId: string; text: string;
+  files: FileRef[]; paths: PathRef[]; steered: boolean; createdAt: string;
+}
+interface Turn {
+  turnId: string; index: number; status: 'running' | 'completed' | 'interrupted' | 'failed';
+  reason?: Reason; usage?: Usage; startedAt: string; completedAt?: string;
+}
+interface Interaction {
+  interactionId: string; turnId: string; itemId?: string; kind: 'approval' | 'question';
+  status: 'pending' | 'approved' | 'declined' | 'answered' | 'cancelled';
+  detached: boolean; request: ApprovalRequest | QuestionRequest; answer?: Answer;
+  createdAt: string; resolvedAt?: string;
+}
+interface Answer {   // 回答时由前端带上 status
+  status: 'approved' | 'declined' | 'answered' | 'cancelled';
+  scope?: 'once' | 'session'; answers?: Record<string, string[]>; msg?: string;
+}
+interface Submission {
+  submissionId: string; status: 'queued' | 'attached' | 'removed';
+  messageId?: string; item: SubmitItem; createdAt: string;
+}
+interface Queue { revision: number; paused: boolean; reason?: Reason; submissionIds: string[] }
+interface SubmitItem {
+  text: string; files: FileRef[]; paths: PathRef[];
+  // 设置覆盖：不带表示沿用，null 表示清除（9.3.21）
+  model?: string | null; reasoningEffort?: string | null;
+  serviceTier?: string | null; permissionMode?: PermissionMode | null;
+}
+type Item = { itemId: string; kind: ItemKind; status: ItemStatus; parentItemId?: string; /* 其余按 kind，9.8 */ };
+type ConversationEvent = {
+  seq: number; turnId: string; turnSeq: number; itemId: string; final: boolean;
+  createdAt: string; firstSeq: number; firstAt: string;
+} & ({ type: 'message.created'; payload: Message } | { type: 'item.delta'; payload: { field: 'text' | 'output'; text: string } } | /* … */);
+```
+
+**样例**（2026-11-21 确认）：Go 测试为每种推送、事件、`request`、`answer`，以及 `GetConversation`、`ListTurns`、`ListEvents`、`ListConversations` 的响应（proto 按 proto 字段名转成 JSON）生成样例，写到仓库根目录的 `samples/agent-conversation/*.json`，提交进仓库。data-service 的测试逐个解析：JSON 用 zod，proto 的样例先转回 proto 再走 mapper，两条路得到的领域对象要相同。
+
+#### 9.9.4 data-service
+
+```ts
+interface IAgentConversationDataService {
+  listConversations(
+    afterListSeq?: number,
+    signal?: AbortSignal,
+  ): Promise<{ listSeq: number; conversations: ConversationSummary[] }>;
+  getConversation(
+    conversationId: string,
+    turnLimit: number,
+    signal?: AbortSignal,
+  ): Promise<ConversationSnapshot>;
+  listTurns(
+    conversationId: string,
+    beforeIndex: number,
+    limit: number,
+    signal?: AbortSignal,
+  ): Promise<TurnPage>;
+  listEvents(
+    conversationId: string,
+    afterSeq: number,
+    limit: number,
+    signal?: AbortSignal,
+  ): Promise<EventPage>;
+  getQueue(
+    conversationId: string,
+    signal?: AbortSignal,
+  ): Promise<{ queue: Queue; submissions: Submission[] }>;
+
+  createConversation(input: {
+    provider: Provider;
+    cwd: string;
+    settings: Partial<Settings>;
+  }): Promise<ConversationSummary>;
+  updateConversation(
+    conversationId: string,
+    patch: { title?: string; archived?: boolean },
+  ): Promise<void>;
+  updateSettings(conversationId: string, patch: Partial<Settings>): Promise<void>;
+  setDirectory(conversationId: string, cwd: string): Promise<void>;
+  deleteConversation(conversationId: string): Promise<void>;
+  submit(
+    conversationId: string,
+    item: SubmitItem,
+  ): Promise<{ submission: Submission; queue: Queue; turn?: Turn }>;
+  steer(
+    conversationId: string,
+    input: { text: string; files: FileRef[]; paths: PathRef[] },
+  ): Promise<{ message: Message }>;
+  interruptTurn(conversationId: string, turnId: string): Promise<void>;
+  answerInteraction(conversationId: string, interactionId: string, answer: Answer): Promise<void>;
+  updateQueue(
+    conversationId: string,
+    action: { type: 'resume' } | { type: 'remove'; submissionId: string },
+    revision: number,
+  ): Promise<Queue>;
+
+  subscribeConversations(receive: (push: ListPush) => void): IDaemonSubscription;
+  subscribeConversation(
+    conversationId: string,
+    receive: (push: ConversationPush) => void,
+  ): IDaemonSubscription;
+}
+
+interface ConversationSnapshot {
+  conversation: ConversationSummary;
+  settings: Settings;
+  turns: TurnContent[]; // 最近 turnLimit 轮
+  hasOlderTurns: boolean;
+  queue: Queue;
+  submissions: Submission[];
+  lastSeq: number;
+}
+interface TurnContent {
+  turn: Turn;
+  messages: Message[]; // 用户和 agent 的文字消息
+  events: ConversationEvent[]; // 已结束的轮次只有 final 事件
+  interactions: Interaction[]; // 这一轮交互的当前记录，包括 detached 的
+}
+interface TurnPage {
+  turns: TurnContent[];
+  hasOlderTurns: boolean;
+}
+interface EventPage {
+  events: ConversationEvent[];
+  lastSeq: number;
+}
+```
+
+| 服务                | 方法                                                                                                                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IAgentDataService` | `listAgents(): { provider, available, version, reason? }[]`；`listModels(provider): { id, name, description, isDefault, reasoningEfforts, defaultReasoningEffort, serviceTiers }[]`                                                         |
+| `IFileDataService`  | `upload(blob, { name, mimeType, onProgress, signal }): Promise<FileRef>`；`importFile(path): Promise<FileRef>`；`fileUrl(fileId): string`。上传和地址都用 infra 的通用能力（9.9.14），data-service 不碰 token、file key 和 `XMLHttpRequest` |
+
+- 无状态（7.10）：除了注入的依赖没有字段。订阅方法只把 topic 名拼好，向 `IDaemonStreamService` 注册，收到推送后解析再交给回调。
+- **错误**：请求失败原样抛出 `DaemonRequestError`（`code`、`message`、`traceId`）。响应解析失败抛出 `AgentConversationDataError('invalid-response')`。推送解析失败不吞掉，回调收到 `{ type: 'invalid', error }`，由 feature 处理。
+- 前端要分支判断的业务状态码只有三个：“没有正在运行的轮次”（`Steer`，改走 `Submit`）、“队列版本号不对”（`UpdateQueue`，重读队列）、“对话已开始，不能改目录”（`SetDirectory`）。和生成的 TS 常量比较，其余只判断成功与否（9.3.21）。
+
+#### 9.9.5 model
+
+model 是贫血的（7.6），直接持有领域对象（7.1），用性能最高的写法（7.6 的 overrides）。事件的归约是 `apply-event.ts` 里的纯函数，由 manager 在 `runInAction` 里调用。
+
+| Model                                 | 字段                                                                                                                                                                                                           | 写法要点                                                                                                          |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ConversationListModel`               | `summaries: Map<id, ConversationSummary>`、`deleted: Map<id, listSeq>`（删除的记录）、`listSeq`、`status`（`loading`、`ready`、`error`）、`error`                                                              | 摘要整条替换，Map 用 `observable.shallow`；排序后的 id 列表是 getter                                              |
+| `ConversationModel`                   | `settings`、`seq`、`turnIds`（按 `index`）、`turns`、`items`、`messages`、`interactions`、`submissions`、`queue`、`hasOlderTurns`、`sync`、`pending`                                                           | 标题、目录、状态等摘要字段不在这里，从列表 model 读，只有一份。各表 `observable.shallow`，`seq` 不做成 observable |
+| `TurnModel`                           | `turn`（领域对象）、`itemIds`（按 `firstSeq`）、`messageIds`、`interactionIds`、`stopping`、`stopError`；getter `rows`、`showProcessing`、`finalItemId`、`workCollapsed`（9.9.6）                              | `turn` 用 `observable.ref`；`rows` 用 `computed.struct`                                                           |
+| `ItemModel`                           | `kind`、`status`、`parentItemId`、`firstSeq`、`text`、`output`、`data`（条目的其余字段）、`lastSeq`                                                                                                            | 见下方说明                                                                                                        |
+| `MessageModel`                        | `message`（领域对象）                                                                                                                                                                                          | `observable.ref`                                                                                                  |
+| `InteractionModel`                    | `interaction`（领域对象）、`answering`、`error`                                                                                                                                                                | `answering` 防止重复提交                                                                                          |
+| `PendingMessage`                      | `key`、`content`（`SubmitItem`）、`status`（`sending`、`failed`）、`error`（`code`、`message`、`traceId`）、`submissionId`、`messageId`                                                                        | 本地的，daemon 没有对应的行                                                                                       |
+| `NewConversationModel`                | `key`、`provider`、`cwd`、`creating`、`error`                                                                                                                                                                  | 草稿和设置在 `IComposerService` 里                                                                                |
+| `AgentCatalogModel`                   | `agents`、`models: Map<provider, Model[]>`、各自的加载状态                                                                                                                                                     | —                                                                                                                 |
+| `ComposerModel`（`IComposerService`） | `text`、`attachments`（每个：`key`、`name`、`mimeType`、`size`、`status`、`progress`、`file`、`error`）、`paths`、`settings`（界面上选中的值）、`dirty`（改过、还没生效的设置项和发出去的值）、`settingsError` | 每个对话或新对话一份                                                                                              |
+
+- `ItemModel` 把条目拆成 `text`、`output`、`data` 三块，是 7.1“不复制成另一种结构”的明确例外：流式追加只改 `text` 或 `output`，不用每次复制整个条目。键名不变，`data` 里是条目其余字段的原样。`data` 用 `observable.ref`，`lastSeq` 不做成 observable。
+- `sync` 的取值：`loading`（第一次取快照）、`live`、`catching_up`（补读中）、`error`（附带 `DaemonRequestError` 或解析错误）。
+
+#### 9.9.6 投影：从 model 到界面的行（2026-11-21 确认）
+
+整条链路只有 data-service 一处转换（7.1）：事件写进 model 之后不再转换，界面需要的结构由 `TurnModel` 的 getter 算出，行里只放 id。
+
+```ts
+type TurnRow =
+  | { type: 'user_message'; id: string }
+  | { type: 'assistant_text'; id: string; reasoningIds: string[] }
+  | { type: 'tool_group'; ids: string[] }
+  | { type: 'interaction'; id: string };
+```
+
+- 规则写成纯函数 `projectTurnRows(...)`，getter 只负责调用它。以后执行模式要用同样的规则时搬这个函数。`TurnModel` 持有所属 `ConversationModel` 里条目表的引用，用来按 id 查条目。
+- `rows` 只读条目的 `kind`、`status`、`parentItemId` 和 id 的顺序，不读 `text`、`output`、`data`。流式文本只让读这一条的组件重绘；新增条目才重新计算 `rows`。用 `computed.struct` 比较，结果相同就不通知。
+- 要读文本的判断放在单独的 getter 里，不进 `rows`：`showProcessing`（轮次运行中，还没有任何条目，或者只有一段还没有文字的回答）；`finalItemId` 只在轮次结束后才计算，运行中直接返回空，流式输出时不会触发它。
+- 用户消息的行只来自 `role` 为 `user` 的 `Message`；agent 的文字由 `assistant_text` 条目显示，`role` 为 `assistant` 的 `Message` 不出行。
+- 行里只放 id：组件之间不透传 model（AGENTS.md），行组件拿着 id 通过对外服务读 model 并观察它。只有 id 的行比较起来也便宜。
+- 行里不带显示文字，文案只在视图里。工具用哪个渲染组件，由组件按 `kind`（`tool_call` 再按 `tool`）分发；diff 统计等只为显示用的值，在叶子组件里按需计算，不存回 model。
+- 前端的投影不按 provider 分支。provider 各自的特殊情况在 `platform/agent` 的 adapter 里处理（7.1）。
+
+规则（照 chovy-multica 保留）：
+
+| 判断         | 规则                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 不出行的条目 | 授权只作为交互显示，不进对话流；带 `parentItemId` 的条目并到父条目下（子 agent 第一批只显示发起它的工具调用）；不认识的 `kind` 不显示 |
+| 推理挂在哪里 | 紧跟着一段回答的推理挂到这段回答上；夹在两次工具调用之间的推理并进工具组；其余的推理单独一行                                          |
+| 工具调用分组 | 相邻的工具调用合成一组，一次也算一组；交互、任务不参与分组                                                                            |
+| 最终回答     | 轮次结束后，最后一段非空的 `assistant_text` 是最终回答，提供复制                                                                      |
+| 折叠工作过程 | 轮次结束后，最终回答之前的工作过程折叠起来                                                                                            |
+| 处理中       | 运行中的轮次还没有可见的输出时，显示“处理中”（`showProcessing`）                                                                      |
+
+例：一轮依次产生 `m1`（用户消息）、`r1`（推理）、`a1`（回答）、`c1`（命令）、`r2`（推理）、`f1`（文件修改）、`c2`（命令）、`a2`（回答），`rows` 是 `user_message m1`、`assistant_text a1`（推理 `r1`）、`tool_group [c1, r2, f1, c2]`、`assistant_text a2`；轮次结束后 `finalItemId` 是 `a2`，`a1` 和工具组折叠。
+
+- 待回答的交互：问题按所在轮次作为 `interaction` 行出现；授权不进对话流，由界面在输入框上方显示（`ConversationModel` 上的 getter `pendingApprovalIds`）。detached 的交互留在原来的位置，显示成带按钮的节点（9.3.22）。
+- chovy-multica 从事件到行经过 12 个阶段、6 种中间结构（`ConversationMessage`、`AgentActivityDurableMessage`、timeline item、规范化的轮次、`AgentConversationVM` 的各种行、`TranscriptPresentationModel`），这里都不要。它们之中真正有用的判断就是上表这几条。
+- “本轮修改的文件”汇总（一轮结束后列出改了哪些文件）先不做（2026-11-21）。chovy-multica 的本地对话里这一行也从来没出现过：数据源的字段没有赋值。
+
+#### 9.9.7 推送：全局归 stream，局部归业务方
+
+| 谁                              | 负责                                                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `IDaemonStreamService`（infra） | 连接、换票据、心跳、重连；重连后重新订阅当前全部 topic 并 `Resume`；收到 `ResyncRequired` 时调用各方用 `onResync` 登记的刷新函数。不认识任何业务 topic |
+| 业务方                          | 只管自己的 topic：第一次订阅时等它生效，再用 Connect 取状态；之后按业务事件自己的 `seq` 判断缺口并补读；`onResync` 时刷新自己的数据                    |
+
+- 重连对业务方透明。daemon 的 `Resume` 从全局续传缓冲里只补发这条连接已订阅的 topic（`platform/stream` 的 `client.Resume`），渲染进程重连时先发 `Subscribe` 再发 `Resume`。所以重连后要么事件接着到，要么收到 `ResyncRequired`。
+- `Subscribed` 只对“新订阅一个 topic”有意义：订阅生效之前发布的事件不会进这条连接的发送队列。它作为单次订阅的 `ready` 交给订阅方，重连时不再触发。
+- **刷新函数不能拖住推送**：stream 要等所有刷新函数结束才发 `Resume`，这之前 daemon 不发任何推送（`hub.go` 的 `client.Resume`）；刷新函数失败时连接会断开重来，又收到 `ResyncRequired`。所以业务方登记的刷新函数只把自己标成“要补读”、启动补读后立即返回，不等补读完成，也从不抛错；补读的错误记进 model。
+- 注册 topic 的是 data-service（9.9.4）。
+
+```ts
+// infra
+interface IDaemonStreamService {
+  subscribe(topic: string, receive: (event: DaemonEvent) => void): IDaemonSubscription;
+  onResync(refresh: (signal: AbortSignal) => Promise<void>): IDisposable; // 已有
+}
+interface DaemonEvent {
+  readonly topic: string;
+  readonly seq: bigint;
+  readonly payload: string; // 新增
+}
+interface IDaemonSubscription extends IDisposable {
+  /** daemon 第一次确认这个 topic 时为 true；已被别的监听者订阅并确认的 topic 立即为 true；断线时等重连后的确认；订阅被释放时为 false。不会 reject */
+  readonly ready: Promise<boolean>;
+}
+```
+
+#### 9.9.8 列表
+
+1. 启动 job（`LifecyclePhase.Ready`，草案）调 `ListManager.start()` 后立即返回，不等列表读完，避免读失败、重试时拖住启动（7.11）。
+2. `start()`：订阅 `conversations`，等 `ready`，调 `listConversations()` 取全部。读的过程中到的推送先暂存。
+3. 写入：按行比较序号（照 chovy-multica 的 `conversation-list-model.ts`）。
+   - 摘要：这一行的 `listSeq` 比已有的大才替换；比 `deleted` 里记下的删除序号小的忽略。
+   - `conversation.deleted`：删掉这一行，在 `deleted` 里记下删除时的 `listSeq`，挡住比它旧的摘要（读的结果、迟到的推送）。
+   - 列表的 `listSeq` 取较大的值。
+   - 读完后先写读到的结果，再按同样的规则写暂存的推送。
+   - daemon 在事务提交后才推送，两个事务的推送可能乱序到达（9.3.20），所以按行比较是必需的。
+4. 被删掉的对话：释放它的 manager 和缓存，发出 `onDidDeleteConversation`。不管是自己删的、别的窗口删的，还是重读时发现没了。
+5. `ResyncRequired`：刷新函数启动一次整个列表的重读后立即返回（9.9.7）。重读看不到删除，所以重读结果里没有、而本地有的行，按删除处理（9.3.22 待定的草案）。
+6. 读失败：`status` 记成 `error`，按 1、2、4、8 秒退避重试，最多 30 秒一次。
+
+标签上的状态图标、图标栏的提示圆点、列表里的预览，以及打开的对话的标题、目录、状态，都只读这个 model。
+
+#### 9.9.9 同步一个对话
+
+**持有和保留**
+
+- `open(id)` 返回 `IDisposable`，按持有计数管理。持有者是标签页的服务（逻辑层，以后的标签页 feature 或 app）：对象标签存在就持有它的对话，在后台的标签照样持有。组件不调用 `open`。
+- 第一次持有时创建 `ConversationManager`，开始同步；最后一个持有者释放时取消订阅，model 留在 LRU 里。
+- LRU 最多保留 20 个没被持有的对话，超出的连同 manager 一起释放。再打开被保留的对话时订阅并补读；已被释放的重新取快照。
+
+**流程**
+
+1. **订阅**：`subscribeConversation(id)`，收到的推送先放进暂存区。
+2. **等 `ready`**，然后取状态：model 是新的就调 `getConversation(id, 10)`，在一次 `runInAction` 里写入，`seq` 设为 `lastSeq`；model 是 LRU 保留下来的就走第 4 步的补读。`sync` 进入 `live`。
+3. **应用推送**（每批 `conversation.events`）：
+   - `toSeq <= seq`：丢弃。
+   - `fromSeq == seq + 1` 且带 `events`：在一次 `runInAction` 里归约，`seq` 设为 `toSeq`。
+   - 其他情况（有缺口，或批次太大没带 `events`）：进入补读。
+4. **补读**：`sync` 设为 `catching_up`，循环调 `listEvents(id, seq, 500)`，每页在一次 `runInAction` 里归约并推进 `seq`，直到读到 `lastSeq`。补读期间到的推送放进暂存区，读完后按第 3 步再判断一遍。每个对话同时只有一个补读。
+5. **`ResyncRequired`**：只给正被持有的对话启动第 4 步的补读，刷新函数立即返回（9.9.7）。LRU 里没被持有的对话不订阅，等再打开时补读。
+6. **更早的历史**：`loadOlder(id)` 调 `listTurns(id, 最早已加载轮次的 index, 10)`，合并进 model，不移动 `seq`。同时只有一个请求；`hasOlderTurns` 为假时不再请求。触发时机由界面决定（视口上方不足三屏时）。
+7. **出错**：取快照或补读失败时 `sync` 设为 `error`，保留已有内容；提供 `retry(id)`，连接恢复时自动重试一次。推送解析失败也进入 `error`，不再应用后面的事件，直到重试成功。
+8. **每次写入后**（快照、推送、补读、历史页）：`pending` 里非空的 `submissionId` 或 `messageId` 已经出现在 model 里的那几条去掉（9.9.11）。
+
+所有写入都按 `seq` 的顺序直接进行，没有第二条路径，所以不会出现“后到的结果写在先到的推送前面”的问题。
+
+**归约**（`apply-event.ts`，纯函数，在 `runInAction` 里调用；快照和历史页里的 `TurnContent` 用同样的函数写入）
+
+| 事件                             | 对 model 的改动                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `message.created`                | 加 `MessageModel`，挂到所在轮次的 `messageIds`                                                                            |
+| `turn.started`、`turn.completed` | 没有这一轮就新建 `TurnModel`；有就整条替换 `turn`。`turn.completed` 时清掉 `stopping`                                     |
+| `item.started`                   | 没有这个条目就新建，按 `firstSeq` 插进所在轮次的 `itemIds`；有就合并字段                                                  |
+| `item.delta`                     | 把 `text` 追加到 `field` 指定的字段                                                                                       |
+| `item.updated`                   | 只合并带了的字段（条目用 `omitempty`，常常只有 `elapsed_ms`），不清掉已有的 `text`、`output`                              |
+| `item.completed`                 | 没有这个条目就新建（已结束的轮次只有 `final` 事件，没有 `item.started`）；有就整条替换 `status`、`text`、`output`、`data` |
+| `interaction.requested`          | 没有这条记录才新建，挂到所在轮次；已有的不覆盖（快照里的当前记录比重放的事件新，例如 `detached`）                         |
+| `interaction.resolved`           | 整条替换记录，清掉 `answering`                                                                                            |
+| `queue.updated`                  | `revision` 比已有的大才替换                                                                                               |
+| `submission.updated`             | 整条替换这条提交                                                                                                          |
+| `conversation.updated`           | 合并变了的 `settings`；其余字段由列表推送更新，这里不重复存                                                               |
+
+- 条目的事件按 `seq` 去重：`seq <= lastSeq` 的跳过（历史页和实时推送会重叠）。
+- 不认识的事件 `type` 视为解析失败（daemon 和 app 同版本）。
+- 命令的返回值不写轮次：`submit` 返回的 `turn` 只用来记下轮次 id（中断时用），轮次的状态只来自事件。否则一轮很快就发出失败时，迟到的返回会把已经收到的 `failed` 改回 `running`。命令返回的 `Queue` 同样按 `revision` 比较后再写。
+
+#### 9.9.10 不设写入节拍
+
+chovy-multica 用 30 毫秒的 `CommitCadence` 把推送攒起来再写，原因是它每次写入后要重跑 12 个阶段的投影，开销大。这里不需要：
+
+- daemon 已经把流式输出按 50 毫秒合并成一批（9.3.20），每批推送本身就是一次批量；
+- 每批推送在一次 `runInAction` 里写完，MobX 只通知读到变化字段的组件，投影不会因为文本变化重算（9.9.6）；
+- 只有一条写入路径（9.9.9），不会出现缓冲里的旧推送和直接写入的结果交错的问题。评审指出，加一层缓冲后补读的结果会写在缓冲中的推送前面，导致流式文本丢一段。
+
+如果以后实测同时流式输出的对话多、渲染跟不上，再加节拍，并且所有直接写入之前都要先把缓冲写完。
+
+#### 9.9.11 输入框和发送
+
+**输入框**（`IComposerService`，每个对话或新对话一份 `ComposerModel`）
+
+| 用户的动作                                     | 处理                                            |
+| ---------------------------------------------- | ----------------------------------------------- |
+| 粘贴或拖入没有本地路径的文件（截图、网页图片） | `upload`，附件显示进度，可以取消                |
+| 粘贴的文字不小于 32 KiB                        | 作为文本文件 `upload`（9.3.23）                 |
+| 拖入有本地路径的图片                           | `importFile`，由 daemon 复制                    |
+| 拖入有本地路径的其他文件、文件夹               | 只记进 `paths`，不复制、不限大小                |
+| 移除附件                                       | 上传中就取消；已经上传的不通知 daemon（9.3.23） |
+
+- 本地路径通过 infra 的 `IHostFileService.getPathForFile(file)` 取（9.9.14）。
+- 有附件还在上传或上传失败时不能发送。
+- 对话被 LRU 释放或删除时，它的输入框一起释放（由对外服务调用 `IComposerService.release`）。
+
+**设置**（2026-11-21 确认：记在输入框对应的服务里）
+
+- 输入框里选的模型、推理强度、服务档位、权限档位都记在 `ComposerModel.settings`。打开对话时用对话的设置初始化。新对话用上次用过的 agent 和设置，只记在内存里，重启后用 daemon 的默认（和草稿不保留一致）。
+- 模型、推理强度、服务档位：改了记进 `dirty`。随下一条 `Submit` 作为设置覆盖发出（包括 steer 改走 `Submit` 的情况），记下发出去的值。daemon 在这条消息开一轮时把设置写进对话，推送 `conversation.updated`（9.3.21）。收到的设置和 `dirty` 里记下的值相同，才清掉这一项。所以：
+  - steer 不带设置，运行中改了设置，`dirty` 一直留到下一条 `Submit`；
+  - 消息进了队列还没开一轮时，`dirty` 不清，用户移除了这条排队的消息，设置也不会丢；
+  - 发送失败，`dirty` 不变。
+- 权限档位：改了由 `IComposerService` 立即调 `updateSettings`（9.3.22：对话有 session 时先送到 agent），失败时改回并记下 `settingsError`。新对话还没有 id，随 `createConversation` 一起带上。
+- 收到 `conversation.updated` 的设置时，不在 `dirty` 里的项跟着更新，在 `dirty` 里的保留用户的选择。
+
+**流程**
+
+```
+send(id):
+  从 IComposerService 取出内容和 dirty 的设置，加一条 PendingMessage（sending），清空输入框
+  有正在运行的轮次 → steer（不带设置）
+      成功：记下 messageId
+      返回“没有正在运行的轮次” → 改走 submit
+  没有              → submit（带 dirty 的设置作为覆盖；daemon 决定立即发出还是排队）
+      attached：记下 submissionId 和轮次 id
+      queued：去掉 PendingMessage，这条显示在队列里
+  失败 → PendingMessage 改成 failed，记下 code、message、traceId
+```
+
+- 消息可能先通过推送、补读或快照到达，也可能先拿到返回：每次写入后（9.9.9 第 8 步）和拿到返回后都检查一次，`submissionId` 或 `messageId` 已经出现在 model 里就去掉 `PendingMessage`。空的 id 不参与比较（steer 的消息没有 `submissionId`）。快照写入不清空 `pending`。
+- 失败的 `PendingMessage` 留在对话末尾，`resend(id, { pendingKey })` 用同一份内容重新走一遍上面的流程；已上传的文件复用 `fileId`。重启后它就没了（草稿不保留）。
+- 一轮发出失败（已受理，但发给 agent 时失败，9.3.22）：这一轮 `failed` 并且没有任何条目时，提供 `resend(id, { turnId })`，用这一轮的用户消息（文本、文件、路径）再 `submit` 一次，开新的一轮，失败的那一轮保留。运行中途失败的轮次已经有输出，不提供重新发送，避免重复它已经做过的操作。队列暂停并且还有消息时，重新发送的这条会排在队尾，和普通的排队一样显示。
+- 用户主动选择“排队”而不是 steer 的入口随界面定。
+
+**新建对话**
+
+1. 点“新建”：`createDraft()` 返回一个本地 key（`new:<uuid>`），建 `NewConversationModel` 和它的 `ComposerModel`，agent 和设置取上次用过的，目录为空。
+2. 选目录：`IHostFileService.chooseDirectory()`，写进 `cwd`。
+3. 第一次 `send(key)`：`createConversation({ provider, cwd, settings })` → 用返回的 id `open`（订阅、等 `ready`、取快照）→ 把输入框从 key 移到对话 id（`IComposerService.move`）→ 按上面的流程 `submit`。服务发出一次性事件 `onDidCreateConversation(key, conversationId)`，标签页的服务据此换成对话 id，并接手持有。
+4. `createConversation` 失败：留在新对话里，显示错误，内容不丢。`submit` 失败：对话已经存在，按发送失败处理。
+5. 关掉没发送过的新对话：`discardDraft(key)`，内容直接丢弃。
+
+#### 9.9.12 其他命令
+
+| 方法                                         | 调用                                                                                                          | 本地状态         | 结束                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------- |
+| `interrupt(id)`                              | `interruptTurn(id, 轮次 id)`。轮次 id 取正在运行的那一轮；还没收到它的事件时，用 `submit` 返回里记下的轮次 id | 轮次 `stopping`  | `turn.completed`；请求失败时清掉 `stopping`，记下 `stopError`              |
+| `answer(id, interactionId, answer)`          | `answerInteraction`                                                                                           | 交互 `answering` | `interaction.resolved`；失败时清掉并记下错误                               |
+| `resumeQueue(id)`                            | `updateQueue(resume, revision)`                                                                               | —                | 返回的 `Queue`（按 `revision` 比较后写）；版本不对时 `getQueue` 后再试一次 |
+| `removeQueued(id, submissionId)`             | `updateQueue(remove, revision)`                                                                               | —                | 同上                                                                       |
+| `setDirectory(id, cwd)`                      | `setDirectory`                                                                                                | 失败时提示       | 列表推送                                                                   |
+| `rename(id, title)`、`archive(id, archived)` | `updateConversation`                                                                                          | 同上             | 同上                                                                       |
+| `remove(id)`                                 | `deleteConversation`                                                                                          | —                | 列表收到删除后按 9.9.8 第 4 步处理                                         |
+
+中断时命令行还在启动的那几秒，要等启动完才会停下（9.3.22“中断”），这期间轮次一直显示 `stopping`。
+
+#### 9.9.13 契约（草案）
+
+对外服务：
+
+```ts
+interface IAgentConversationService {
+  readonly list: IConversationListModel;
+  readonly agents: IAgentCatalogModel;
+  readonly onDidCreateConversation: Event<[key: string, conversationId: string]>;
+  readonly onDidDeleteConversation: Event<[conversationId: string]>;
+
+  conversation(id: string): IConversationModel | undefined;
+  open(id: string): IDisposable; // 由标签页的服务调用
+  loadOlder(id: string): Promise<void>;
+  retry(id: string): void;
+
+  createDraft(): string;
+  draft(key: string): INewConversationModel | undefined;
+  discardDraft(key: string): void;
+  chooseDirectory(idOrKey: string): Promise<void>;
+
+  composer(idOrKey: string): IComposerModel; // 以下几个转发给 IComposerService
+  setText(idOrKey: string, text: string): void;
+  addFiles(idOrKey: string, files: readonly File[]): void;
+  removeAttachment(idOrKey: string, key: string): void;
+  setSettings(idOrKey: string, patch: Partial<Settings>): void;
+  send(idOrKey: string): void;
+  resend(id: string, target: { pendingKey: string } | { turnId: string }): void;
+
+  interrupt(id: string): void;
+  answer(id: string, interactionId: string, answer: Answer): void;
+  resumeQueue(id: string): void;
+  removeQueued(id: string, submissionId: string): void;
+  setDirectory(id: string, cwd: string): void;
+  rename(id: string, title: string): void;
+  archive(id: string, archived: boolean): void;
+  remove(id: string): void;
+
+  loadAgents(): void;
+  loadModels(provider: Provider): void;
+}
+```
+
+内部服务：
+
+```ts
+interface IComposerService {
+  composer(idOrKey: string): IComposerModel; // 没有就按传入的初始设置新建
+  init(idOrKey: string, settings: Settings): void; // 打开对话、新建草稿时
+  setText(idOrKey: string, text: string): void;
+  addFiles(idOrKey: string, files: readonly File[]): void;
+  removeAttachment(idOrKey: string, key: string): void;
+  setSettings(idOrKey: string, patch: Partial<Settings>, conversationId?: string): void; // 权限档位有 id 时立即更新
+  canSend(idOrKey: string): boolean;
+  take(idOrKey: string): { content: SubmitItem; sentSettings: Partial<Settings> }; // 取出并清空文本和附件
+  restore(idOrKey: string, content: SubmitItem): void; // 取出后发现不能发时放回
+  receiveSettings(idOrKey: string, settings: Settings): void; // conversation.updated、快照；按 dirty 规则合并
+  move(fromKey: string, toConversationId: string): void; // 新对话创建后
+  release(idOrKey: string): void; // LRU 释放、删除、丢弃草稿
+}
+```
+
+- 命令都不返回 Promise：结果写进 model（失败状态、错误），界面只读 model。`loadOlder` 例外，界面要知道这一页什么时候读完再测量。
+- `loadAgents`、`loadModels` 第一次调用时读，之后用缓存；新对话打开或模型菜单展开时调。
+
+#### 9.9.14 要改的地方
+
+| 位置                                             | 改动                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/infra/src/daemon-stream`               | `DaemonEvent` 带 `payload`；`subscribe` 返回带 `ready` 的订阅，收到 `Subscribed` 时为 true（9.9.7）。阶段 15 的“例外”里改 `daemon-stream` 时按这个接口做                                                                                                                                                                                                                                                                 |
+| `packages/infra/src/daemon-transport`            | 通用的文件能力，不认识任何业务：`resourceUrl(path): string`（带 file key 的地址，给 `<img>` 用）；`upload(path, blob, { headers, onProgress, signal })`（`XMLHttpRequest`，带进度和取消，返回 3.1 的返回体里的 `data`）。endpoint 和 file key 在 `Starting` 阶段解析好、存在服务里，所以 `resourceUrl` 是同步的。file key 由渲染进程用 token 自己算（9.3.23，WebCrypto 的 HMAC-SHA256），不经过主进程                    |
+| `packages/infra/src/host-file`（新）             | `IHostFileService`（2026-11-21 确认）：`chooseDirectory(): Promise<string \| undefined>`、`getPathForFile(file): string \| undefined`。契约在 infra，桌面端用 `IDesktopBridgeService` 实现（7.10“平台差异”）                                                                                                                                                                                                             |
+| 主进程、preload                                  | 选目录的系统对话框（9.3.21）；`webUtils.getPathForFile`（9.3.23）                                                                                                                                                                                                                                                                                                                                                        |
+| pnpm catalog、`packages/data-service`            | 加 `zod`                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `biome-plugins/model-shape.grit`                 | TS-MDL-01 允许 `makeAutoObservable(this, overrides)`（现在只认 `makeAutoObservable(this)`）                                                                                                                                                                                                                                                                                                                              |
+| `scripts/arch-check-test.mjs`                    | 补上带 overrides 的样例                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `daemon/internal/platform/agent/agentimpl/codex` | 后台终端的续接（同一个后台进程后续的输入输出被 Codex 报成新的命令条目，输出里带 “Process running with session ID”）并回原来的命令条目，先验证 app-server 的实际行为。其余特殊情况 adapter 已经处理：`error` 通知只写日志、不产生条目，不认识的通知忽略，工具统一成 `command`、`file_change`、`tool_call`，文件改动的类型已规范化                                                                                         |
+| daemon（阶段 15）                                | 9.9.3 的事件 `payload`（资源类事件带完整资源）、`request`、`answer` 的 `json` 标签；`Message` 加 `role`、`paths`（`message` 表加 `paths` 列，存 JSON），`Turn` 加 `usage`，`Interaction` 加 `item_id`、`resolved_at`，摘要加 `list_seq`；批量取消交互时逐条写 `interaction.resolved`；交互事件标为 `final`，快照和 `ListTurns` 每一轮带交互的当前记录；`conversation.deleted` 推送；`samples/agent-conversation/` 的样例 |
+
+#### 9.9.15 测试
+
+| 对象                           | 测什么                                                                                                                                                                 |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| data-service 的 mapper、schema | 逐个解析 `samples/agent-conversation/` 的样例并转成驼峰；proto 和 JSON 两条路得到相同的领域对象；透传字段保持原样；请求转回下划线                                      |
+| `apply-event.ts`               | 每种事件的归约；只有 `final` 事件的轮次；重复和乱序的条目事件；`item.updated` 只合并带了的字段；`interaction.requested` 不覆盖已有记录；旧 `revision` 的队列不覆盖新的 |
+| `project-turn-rows.ts`         | 规则表的每一条，以及 9.9.6 的例子；`role` 为 `assistant` 的消息不出行                                                                                                  |
+| `ListManager`                  | 读的过程中到的推送和删除；乱序的摘要；删除挡住旧摘要；重读时消失的行；被删对话的清理                                                                                   |
+| `ConversationManager`          | 用假的 data-service：`ready` 之前的推送、缺口补读、补读期间的推送、`ResyncRequired` 时刷新函数立即返回且只补读被持有的对话、读历史、出错和重试、LRU 释放和重新打开     |
+| `IComposerService`             | 各种附件的处理；`dirty` 的清除条件（排队、移除、失败、steer）；权限档位立即生效和失败回滚；`receiveSettings` 不覆盖 `dirty` 的项；`move`、`release`                    |
+| 发送                           | steer 改走 submit；消息先于返回到达（推送、补读、快照三种途径）；空 id 不误删；失败和重发；发出失败的轮次才能重发；新对话的创建和失败                                  |
+| 组装                           | 逐个创建服务和启动 job（7.11）；启动 job 不等列表读完；MobX 在 action 外修改即失败（7.7）                                                                              |
+| 性能                           | 一个流式条目的 delta 不让 `rows`、`finalItemId` 重新计算（数 computed 的执行次数）                                                                                     |
+
+#### 9.9.16 chovy-multica 有、这里不迁的
+
+| 内容                                                           | 处理                                                 |
+| -------------------------------------------------------------- | ---------------------------------------------------- |
+| 多设备、多工作区；`store_generation`；其他设备的快照缓存       | 不做                                                 |
+| `request_id` 身份、ledger、用 sessionStorage 暂存未确认的发送  | 不做（不做幂等）                                     |
+| `ActivationService`（客户端生成 id、激活超时）                 | 不需要：创建是短操作，agent 在第一次 `Submit` 时启动 |
+| `CommitCadence`（30 毫秒写入节拍）                             | 不需要（9.9.10）                                     |
+| 编辑后重试、fork、完成后的已读标记、会话导航、预热用的焦点通知 | 第二批                                               |
+| 队列的暂停、停止、立即发送、排序                               | 第二批                                               |
+| 资源面板                                                       | 第三批                                               |
+
+#### 9.9.17 待定
+
+- 界面组件：对话流组件的来源（搬 `vendor/tutti` 的视图还是按本项目分层重写）、第一批界面的范围、用户主动“排队”的入口。
+- 标签页的服务放在哪里（app 还是一个标签页 feature），它负责持有打开的对话（9.9.9）。
+- 前端的实施阶段：在第 10 节加一个阶段，只做逻辑层和数据，用无界面的测试验收。
+
+#### 9.9.18 评审记录（2026-11-21）
+
+两个 subagent 分别从架构和逻辑评审了本节的第一版，结论逐条对照文档和代码核实后改进了方案：
+
+| 问题                                                                                                                                                                                                                                                         | 改法                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| `Message` 没有 `role`，agent 的文字消息会被当成用户消息                                                                                                                                                                                                      | 加 `role`，只有用户消息出行（9.9.3、9.9.6）                             |
+| 已结束的轮次只有 `final` 事件，归约只在 `item.started` 时建条目；交互在历史里会消失                                                                                                                                                                          | `item.completed` 也能建条目；交互事件标 `final`，每一轮带交互的当前记录 |
+| 消息的 `paths` 在库里没有存处，重发和历史都拿不到                                                                                                                                                                                                            | `message` 表加 `paths`，`Message` 资源加字段（阶段 15）                 |
+| 事件 `payload` 缺字段，要把外壳拼进去                                                                                                                                                                                                                        | 资源类事件带完整资源，和 proto 资源字段相同，样例覆盖两边               |
+| 刷新函数要等补读完才返回，会拖住所有推送；失败时反复重连                                                                                                                                                                                                     | 刷新函数只启动补读、立即返回、不抛错；只补读被持有的对话                |
+| 列表没有按行比较序号，乱序的推送和读的结果会覆盖新数据、找回已删除的对话                                                                                                                                                                                     | 摘要带 `list_seq`，按行比较，删除记下序号，读的过程中暂存推送           |
+| 30 毫秒的写入节拍和直接写入交错，会丢流式文本                                                                                                                                                                                                                | 去掉节拍，只有一条按 `seq` 的写入路径（9.9.10）                         |
+| 批量取消交互没有事件，界面上的按钮一直在                                                                                                                                                                                                                     | daemon 逐条写 `interaction.resolved`                                    |
+| 待确认的消息只和推送对比，消息从快照到达时会显示两遍                                                                                                                                                                                                         | 每次写入后检查；空 id 不比较                                            |
+| 排队时清掉 `dirty`，移除排队消息后设置丢失                                                                                                                                                                                                                   | 收到相同的设置才清                                                      |
+| `submit` 返回的轮次覆盖已收到的失败状态；命令返回的队列覆盖新的                                                                                                                                                                                              | 轮次只来自事件；队列按 `revision` 比较                                  |
+| 组件调用 `open` 等于用 `useEffect` 驱动订阅                                                                                                                                                                                                                  | 持有者是标签页的服务                                                    |
+| 同步的 `fileUrl` 在无状态的 data-service 里做不到；file key 的来源前后矛盾                                                                                                                                                                                   | 放到 infra 的 `daemon-transport`；渲染进程自己算 file key               |
+| `IComposerService` 没有契约                                                                                                                                                                                                                                  | 补上（9.9.13）                                                          |
+| 其他：`ready` 释放后 reject；有状态的类不以 `-manager` 结尾；`item.updated` 整条替换会清掉文本；启动 job 等列表；`DaemonRequestError` 的字段名；`zod` 依赖；`queue_count` 的名字；`ItemModel` 的拆分；摘要字段两处存；发出失败和中途失败的区分；中断请求失败 | 逐条改在对应小节                                                        |
 
 ## 10. 搭建计划
 
@@ -5401,7 +6084,8 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 - 做：daemon 的 `app`、`biz`、`platform` 三层和 proto；生成的 Go、TS 代码；检查脚本的一处改动；模块文档和索引。
 - 不做：渲染进程的 feature、data-service 和界面；主进程的选目录、取拖入文件路径。它们等前端设计定了再加阶段。
-- 例外：改了 `stream.proto` 之后，`packages/infra` 的 `daemon-stream` 和主进程里用到这些帧的地方要跟着改到能编译、测试通过，并且让订阅等到 `Subscribed`（4.4）。不加新的前端功能。
+- 例外：改了 `stream.proto` 之后，`packages/infra` 的 `daemon-stream` 和主进程里用到这些帧的地方要跟着改到能编译、测试通过，并且让订阅等到 `Subscribed`（4.4）。接口按 9.9.7：`DaemonEvent` 带 `payload`，`subscribe` 返回带 `ready` 的订阅。不加新的前端功能。
+- 事件 `payload`、交互的 `request` 和 `answer` 按 9.9.3 实现（线上用下划线），并生成 `samples/agent-conversation/` 的样例。
 - 第二批、第三批的内容（9.3.20 的分批表）不做。
 
 **前提和原则**
@@ -5600,7 +6284,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
     - 文件模块的待定（9.3.23）。
     - daemon 一侧的流程已定（9.3.22 的发出路径、各种情况的处理、状态流转、第一批的其他接口）；剩下的见 9.3.22 的待定。
     - 动手前要验证的命令行行为：9.3.16、9.3.19、9.3.20 里标着“未验证”的几处。
-    - 对话迁移的实施计划：daemon 一侧见阶段 15；前端和主进程的阶段等前端设计定了再加。
+    - 对话迁移的实施计划：daemon 一侧见阶段 15；前端和主进程的阶段等前端设计定了再加。前端的逻辑层已定（9.9，2026-11-21），视图层还在讨论。
     - 前端的拆分，以及 chovy-multica 会话界面的组件放在哪里（要让以后的执行模式也能用）。
     - 9.3.21“待定”里的几条，以及 9.3.16（`platform/asyncjobqueue`）、9.3.19、9.3.20、9.3.22 的待定。
     - 主控 / worker：暂不考虑，现在只有 9.3.22 的一条约束。
@@ -5761,3 +6445,8 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-21 | 按默认处理的小项：列表序号用一张只有一行的计数表；对话的运行状态不单独存；`store_generation` 不保留；焦点通知随预热放第二批；导入放第三批                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 用户没有异议                                                                                                                                                                                                   |
 | 2026-11-21 | 两个 subagent 评审了 9.3.16、9.3.19–9.3.23 的逻辑和架构，按结果改了：`session.failed` 不再改轮次；发出任务对外调用前后重读库，每次 `Send` 前对一次权限档位；回调出错、session 不在时把轮次收尾；开一轮时取消 detached 的交互；队列空了清掉暂停；只有没开始的对话能改目录；`Put`、`Import` 不进调用方的事务；`message_file` 加类型和大小；补全要改的代码（推送、文件路由、读事务、`platform/agent` 的几处）                                                                                                                                                                                                                                                                                                                               | 评审对照 `platform/agent` 的代码和检查脚本逐条核实过；需要用户定的留在各节待定                                                                                                                                 |
 | 2026-11-21 | 评审留下的几件事定了：中断请求记在轮次上，没有轮次可中断时由排在发出任务后面的收尾任务处理（9.3.22“中断”）；对话有 session 时改权限档位先送到 agent、成功后再写库；“agent 引用的本地图片”的读取路由不放第一批；`platform/agent` 新增 `ErrNoRunningTurn`、`ErrTurnLimit`；新增阶段 15（agent 对话的 daemon 一侧）                                                                                                                                                                                                                                                                                                                                                                                                                         | 用户说“review 完后帮我修正方案”，按评审时给出的建议定；biz 引用存储目录的规则收不收紧没有定，保持现状                                                                                                          |
+| 2026-11-21 | agent 对话前端的逻辑层（9.9）：照 chovy-multica 的 `conversation-client` 按本项目分层重写；model 保持贫血，事件在 manager 里归约；MobX 改为性能优先，允许 overrides（7.6、7.7）；推送的全局连接归 `IDaemonStreamService`，业务方只管自己的 topic，`Subscribed` 作为单次订阅的 `ready`，重连不再要业务方补读（9.3.21 第 4 步）；关掉的标签保留 20 个对话；第一条消息发出时才创建对话；发送失败保留失败的消息并能重新发送，发出失败的轮次也能重新发送；草稿重启后不保留                                                                                                                                                                                                                                                                    | 用户逐条确认；视图层另行讨论                                                                                                                                                                                   |
+| 2026-11-21 | 全局限定：尽量少做数据转换。只在跨层防腐的边界转换（daemon 的 adapter 和 app 层，前端的 data-service），只转隔离需要的最小量，字段名和结构跟协议一致；data-service 以上不再转换，不建 view model 层，派生值用 getter 或纯函数并引用原对象（7.1）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 用户要求；转换越多，要维护的结构、出错和变慢的地方越多                                                                                                                                                         |
+| 2026-11-21 | agent 对话的数据投影（9.9）：事件写进 model 后不再转换，`TurnModel` 的 computed getter 用纯函数算出行，行里只放 id；保留 chovy-multica 的不出行、推理归属、工具分组、最终回答、折叠、处理中这几条规则，去掉它的 12 个阶段和 6 种中间结构；provider 的特殊情况放在 `platform/agent` 的 adapter；“本轮修改的文件”汇总先不做                                                                                                                                                                                                                                                                                                                                                                                                                | 用户逐条确认；符合 7.1“尽量少做数据转换”                                                                                                                                                                       |
+| 2026-11-21 | 细化 agent 对话前端的逻辑层和数据（9.9）：目录、线上 JSON 和领域类型、各事件 `payload`、data-service 的方法、model 的写法、列表和对话的同步流程、写入节拍、输入框和发送、新建对话、其他命令、对外契约、infra 和宿主的改动、测试。用户确认：daemon、proto 用下划线，前端用驼峰，只在 data-service 改；`payload` 按 9.9.3；设置记在输入框对应的内部服务 `IComposerService` 里；样例放 `samples/agent-conversation/`；infra 新增 `IHostFileService`                                                                                                                                                                                                                                                                                         | 用户要求先定前端逻辑层和数据再细化方案，界面组件以后再谈                                                                                                                                                       |
+| 2026-11-21 | 两个 subagent 评审 9.9（架构、逻辑），核实后改进：`Message` 加 `role`、`paths`；资源类事件带完整资源；交互事件标 `final`、批量取消逐条写事件、每一轮带交互的当前记录；列表按行比较 `list_seq`；刷新函数不拖住推送；去掉 30 毫秒写入节拍；设置的 `dirty` 收到相同的设置才清；轮次只来自事件；对话的持有者是标签页的服务；文件地址和上传放进 `daemon-transport`，file key 由渲染进程自己算；补上 `IComposerService` 的契约（9.9.18）                                                                                                                                                                                                                                                                                                       | 用户要求评审并改进；每条都对照文档和代码核实过                                                                                                                                                                 |
