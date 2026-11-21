@@ -26,6 +26,7 @@ export interface CommandProps {
   emptyText?: string;
   selectedValue?: string;
   selectedValues?: readonly string[];
+  selectionIndicatorPosition?: 'start' | 'end';
   autoFocus?: boolean;
   /** Controlled search query for async or external filtering. */
   searchValue?: string;
@@ -51,6 +52,7 @@ export const Command = memo(function Command({
   emptyText = '没有匹配结果',
   selectedValue,
   selectedValues,
+  selectionIndicatorPosition = 'start',
   autoFocus,
   searchValue,
   onSearchChange,
@@ -135,6 +137,11 @@ export const Command = memo(function Command({
                 const isSelected = selectedSet
                   ? selectedSet.has(item.value)
                   : item.value === selectedValue;
+                const selectionIndicator = showSelectionIndicator && (
+                  <span className="w-4 shrink-0">
+                    {isSelected && <Check size={14} aria-label="已选择" />}
+                  </span>
+                );
                 return (
                   <Primitive.Item
                     key={item.value}
@@ -143,13 +150,9 @@ export const Command = memo(function Command({
                     onSelect={onSelect}
                     disabled={item.disabled}
                     data-current={isSelected || undefined}
-                    className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-disabled:opacity-50 data-selected:bg-muted data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-selected:bg-selection-hover"
+                    className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-[disabled=true]:opacity-50 data-[selected=true]:bg-muted data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover"
                   >
-                    {showSelectionIndicator && (
-                      <span className="w-4 shrink-0">
-                        {isSelected && <Check size={14} aria-label="已选择" />}
-                      </span>
-                    )}
+                    {selectionIndicatorPosition === 'start' && selectionIndicator}
                     {item.icon && (
                       <span
                         aria-hidden="true"
@@ -172,6 +175,7 @@ export const Command = memo(function Command({
                       ) : (
                         <Kbd keys={item.shortcut} />
                       ))}
+                    {selectionIndicatorPosition === 'end' && selectionIndicator}
                   </Primitive.Item>
                 );
               })}

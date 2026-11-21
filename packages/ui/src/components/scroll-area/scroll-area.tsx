@@ -1,11 +1,13 @@
 import { ScrollArea as Primitive } from 'radix-ui';
-import { memo, type ReactNode } from 'react';
+import { type ComponentProps, memo, type ReactNode, type Ref } from 'react';
 
 interface ScrollAreaProps {
   children: ReactNode;
   label: string;
   direction?: 'vertical' | 'horizontal' | 'both';
   behavior?: 'scroll' | 'auto' | 'always';
+  viewportRef?: Ref<HTMLDivElement>;
+  onScroll?: ComponentProps<'div'>['onScroll'];
 }
 
 const scrollbar =
@@ -18,6 +20,8 @@ export const ScrollArea = memo(function ScrollArea({
   label,
   direction = 'vertical',
   behavior = 'scroll',
+  viewportRef,
+  onScroll,
 }: ScrollAreaProps) {
   return (
     <Primitive.Root
@@ -26,6 +30,8 @@ export const ScrollArea = memo(function ScrollArea({
       className="relative size-full overflow-hidden"
     >
       <Primitive.Viewport
+        ref={viewportRef}
+        onScroll={onScroll}
         role="region"
         aria-label={label}
         tabIndex={0}

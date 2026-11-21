@@ -19,16 +19,31 @@ describe('Progress', () => {
     },
   );
 
-  it.each(['ring', 'inline-ring'] as const)('draws a partial arc for %s', (variant) => {
+  it.each(['ring', 'inline-ring', 'icon-ring'] as const)(
+    'draws a partial arc for %s',
+    (variant) => {
+      const container = document.createElement('div');
+      container.innerHTML = renderToStaticMarkup(
+        <Progress label="构建进度" value={42} variant={variant} />,
+      );
+
+      expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      expect(container.querySelector('circle[pathLength]')?.getAttribute('stroke-dashoffset')).toBe(
+        '58',
+      );
+    },
+  );
+
+  it('keeps accessibility values without rendering a visible label on the icon ring', () => {
     const container = document.createElement('div');
     container.innerHTML = renderToStaticMarkup(
-      <Progress label="构建进度" value={42} variant={variant} />,
+      <Progress label="上下文" value={60} variant="icon-ring" />,
     );
 
-    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
-    expect(container.querySelector('circle[pathLength]')?.getAttribute('stroke-dashoffset')).toBe(
-      '58',
-    );
+    const progress = container.querySelector('[role="progressbar"]');
+    expect(progress?.getAttribute('aria-label')).toBe('上下文');
+    expect(progress?.getAttribute('aria-valuenow')).toBe('60');
+    expect(container.textContent).toBe('');
   });
 
   it.each(['ring', 'inline-ring'] as const)(

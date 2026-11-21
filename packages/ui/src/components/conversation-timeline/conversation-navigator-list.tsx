@@ -1,0 +1,157 @@
+import { useVirtualizer } from '@tanstack/react-virtual';
+import {
+  type MouseEvent,
+  memo,
+  type RefObject,
+  type SyntheticEvent,
+  useLayoutEffect,
+  useMemo,
+} from 'react';
+import { cn } from '../../lib/cn';
+import { Button } from '../button/button';
+import { floatingMenuStyle } from '../shared/overlay-styles';
+
+export interface ConversationLocatorItem {
+  id: string;
+  summary: string;
+}
+
+const markerHeight = () => 32;
+const previewHeight = () => 28;
+
+export const ConversationNavigatorList = memo(function ConversationNavigatorList({
+  kind,
+  items,
+  activeId,
+  anchorId,
+  previewId,
+  viewportRef,
+  onPreview,
+  onSelect,
+}: {
+  kind: 'rail' | 'preview';
+  items: readonly ConversationLocatorItem[];
+  activeId?: string;
+  anchorId?: string;
+  previewId?: string;
+  viewportRef: RefObject<HTMLDivElement | null>;
+  onPreview: (event: SyntheticEvent<HTMLButtonElement>) => void;
+  onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  const rail = kind === 'rail';
+  const scrollMargin = rail ? 0 : 16;
+  const virtualized = items.length > (rail ? 200 : 20);
+  const getScrollElement = useMemo(() => () => viewportRef.current, [viewportRef]);
+  const getItemKey = useMemo(() => (index: number) => items[index]?.id ?? index, [items]);
+  const virtualizer = useVirtualizer({
+    enabled: virtualized,
+    count: items.length,
+    getScrollElement,
+    getItemKey,
+    estimateSize: rail ? markerHeight : previewHeight,
+    scrollMargin,
+    scrollPaddingStart: scrollMargin,
+    scrollPaddingEnd: scrollMargin,
+    gap: rail ? 0 : 2,
+    overscan: rail ? 4 : 8,
+  });
+  const anchorIndex = items.findIndex(({ id }) => id === anchorId);
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || anchorIndex < 0) {
+      return;
+    }
+    if (virtualized) {
+      virtualizer.scrollToIndex(anchorIndex, { align: 'auto' });
+      return;
+    }
+    const button = viewport.querySelectorAll('button').item(anchorIndex);
+    if (button) {
+      const { top, bottom } = button.getBoundingClientRect();
+      const bounds = viewport.getBoundingClientRect();
+      viewport.scrollTop += Math.min(0, top - bounds.top) + Math.max(0, bottom - bounds.bottom);
+    }
+  }, [anchorIndex, viewportRef, virtualized, virtualizer]);
+
+  const rows = virtualized
+    ? virtualizer.getVirtualItems()
+    : items.map((_, index) => ({ index, start: 0 }));
+  const rowClass = cn(
+    'grid min-w-0',
+    rail
+      ? 'group/marker relative h-8 justify-items-center [&>button]:hover:bg-transparent data-[connected]:after:pointer-events-none data-[connected]:after:absolute data-[connected]:after:start-1/2 data-[connected]:after:top-6 data-[connected]:after:h-4 data-[connected]:after:w-px data-[connected]:after:bg-border'
+      : '[&>button]:justify-start [&>button]:px-1 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground',
+    virtualized && 'absolute inset-x-0 top-0',
+  );
+  const size = rail ? 'icon' : 'sm';
+  return (
+    <div
+      ref={viewportRef}
+      data-slot={rail ? 'conversation-turn-rail' : 'conversation-turn-preview'}
+      data-virtualized={virtualized || undefined}
+      className={
+        rail
+          ? 'pointer-events-auto max-h-full w-9 overflow-y-auto overscroll-contain [scrollbar-width:none]'
+          : cn(
+              floatingMenuStyle,
+              'baton-scrollbar pointer-events-auto absolute end-9 top-1/2 max-h-[calc(100%-2rem)] w-90 max-w-[calc(100%-2.5rem)] -translate-y-1/2 overflow-y-auto overscroll-contain rounded-lg p-4',
+            )
+      }
+    >
+      <ol
+        aria-label={rail ? '回合标记' : '回合预览'}
+        className={cn('relative grid list-none', rail ? 'justify-items-center' : 'gap-0.5')}
+        style={virtualized ? { height: virtualizer.getTotalSize() } : undefined}
+      >
+        {rows.map(({ index, start }) => {
+          const item = items[index];
+          if (!item) {
+            return null;
+          }
+          const { id, summary } = item;
+          const active = id === activeId;
+          const position = virtualized
+            ? {
+                'aria-posinset': index + 1,
+                'aria-setsize': items.length,
+                style: { transform: `translateY(${start - scrollMargin}px)` },
+              }
+            : undefined;
+          return (
+            <li
+              key={id}
+              {...position}
+              className={rowClass}
+              data-connected={(rail && index < items.length - 1) || undefined}
+            >
+              <Button
+                variant="ghost"
+                size={size}
+                aria-label={rail ? summary : undefined}
+                aria-current={active ? 'true' : undefined}
+                data-locate-turn={id}
+                data-previewed={(!rail && id === previewId) || undefined}
+                onFocus={onPreview}
+                onMouseEnter={onPreview}
+                onClick={onSelect}
+              >
+                {rail ? (
+                  <span
+                    aria-hidden="true"
+                    data-slot="conversation-turn-dot"
+                    className={cn(
+                      'size-1.5 shrink-0 rounded-full border-2 border-transparent bg-muted-foreground/70 motion-safe:transition-transform group-focus-within/marker:scale-150 group-focus-within/marker:border-foreground group-focus-within/marker:bg-transparent group-hover/marker:scale-150 group-hover/marker:border-foreground group-hover/marker:bg-transparent',
+                      active && 'scale-150 border-muted-foreground bg-transparent',
+                    )}
+                  />
+                ) : (
+                  <span className="min-w-0 truncate text-start">{summary}</span>
+                )}
+              </Button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+});

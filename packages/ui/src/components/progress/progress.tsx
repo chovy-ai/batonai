@@ -6,7 +6,7 @@ interface ProgressProps {
   label: string;
   value?: number | null;
   max?: number;
-  variant?: 'bar' | 'ring' | 'inline-ring';
+  variant?: 'bar' | 'bar-only' | 'ring' | 'inline-ring' | 'icon-ring';
 }
 
 function ProgressRing({ percent, compact }: { percent: number | null; compact?: boolean }) {
@@ -51,17 +51,23 @@ export const Progress = memo(function Progress({
   const percent = current === null ? null : (current / maximum) * 100;
   const valueLabel = percent === null ? '进行中…' : `${Math.round(percent)}%`;
 
-  if (variant === 'inline-ring') {
+  if (variant === 'inline-ring' || variant === 'icon-ring') {
+    const showLabel = variant === 'inline-ring';
     return (
       <Primitive.Root asChild aria-label={label} max={maximum} value={current}>
         <span
-          className="inline-flex items-center gap-1.5 whitespace-nowrap text-label text-muted-foreground tabular-nums"
+          className={cn(
+            'inline-flex items-center',
+            showLabel && 'gap-1.5 whitespace-nowrap text-label text-muted-foreground tabular-nums',
+          )}
           data-slot="progress"
         >
           <ProgressRing percent={percent} compact />
-          <span aria-hidden="true">
-            {label} {valueLabel}
-          </span>
+          {showLabel && (
+            <span aria-hidden="true">
+              {label} {valueLabel}
+            </span>
+          )}
         </span>
       </Primitive.Root>
     );
@@ -91,12 +97,14 @@ export const Progress = memo(function Progress({
 
   return (
     <div className="grid gap-2" data-slot="progress">
-      <div className="flex justify-between gap-2 text-label">
-        <span>{label}</span>
-        <span className="shrink-0 tabular-nums text-muted-foreground" aria-hidden="true">
-          {valueLabel}
-        </span>
-      </div>
+      {variant !== 'bar-only' && (
+        <div className="flex justify-between gap-2 text-label">
+          <span>{label}</span>
+          <span className="shrink-0 tabular-nums text-muted-foreground" aria-hidden="true">
+            {valueLabel}
+          </span>
+        </div>
+      )}
       <Primitive.Root
         aria-label={label}
         max={maximum}

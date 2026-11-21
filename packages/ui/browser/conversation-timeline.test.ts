@@ -1,0 +1,268 @@
+import { expect, test } from '@playwright/test';
+
+const workbench = '/iframe.html?id=components-message-composer--workbench&viewMode=story';
+const longWorkbench = `${workbench}&args=fixture:long-history`;
+
+test('renders conversation history and expands tool output', async ({ page }) => {
+  await page.goto(workbench);
+  const conversation = page.locator('[data-slot="agent-conversation"]');
+  await expect(conversation).toHaveCount(1);
+  const timeline = conversation.getByRole('region', { name: 'Agent 对话流' });
+  await expect(timeline.locator('[data-slot="conversation-viewport-list"]')).not.toHaveAttribute(
+    'data-virtualized',
+    'true',
+  );
+  const composer = conversation.getByRole('group', { name: '撰写消息' });
+  const current = timeline.locator('[data-item-id="example-1"]');
+  await expect(current.getByRole('article', { name: '用户消息' })).toContainText('回归测试');
+  await expect(current.getByRole('article', { name: '智能体回复' })).toContainText('验证结果');
+  await expect(composer.getByRole('textbox', { name: '消息' })).toHaveCount(1);
+
+  const work = timeline.getByRole('button', { name: '总用时 10 分 13 秒' });
+  const tool = timeline.getByRole('button', { name: '运行搜索结果测试' });
+  await expect(work).toHaveAttribute('aria-expanded', 'false');
+  await expect(tool).toBeHidden();
+  await work.click();
+  const calls = timeline.getByRole('button', { name: '2 次工具调用' });
+  await expect(calls).toHaveAttribute('aria-expanded', 'false');
+  await calls.click();
+  await expect(tool).toHaveAttribute('aria-expanded', 'false');
+  await tool.click();
+  await expect(timeline.getByRole('region', { name: '输出' })).toContainText('4 tests passed');
+
+  await expect(current.getByRole('region', { name: /已改动.*个文件/ })).toHaveCount(0);
+});
+
+test('windows long transcripts, rail and previews and preserves expanded details', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 720 });
+  await page.goto(longWorkbench);
+  const timeline = page.getByRole('region', { name: 'Agent 对话流' });
+  const turns = timeline.locator('[data-slot="conversation-viewport-list"]');
+  const rail = page.locator('[data-slot="conversation-turn-rail"]');
+  const preview = page.locator('[data-slot="conversation-turn-preview"]');
+  const middle = turns.locator('[data-item-id="history-111"]');
+  const latestTurn = turns.locator('[data-item-id="example-1"]');
+  const last = rail.getByRole('button', {
+    name: '帮我检查搜索结果为空时的提示，并补一条回归测试。',
+  });
+  await expect(turns).toHaveAttribute('data-virtualized', 'true');
+  await expect(rail).toHaveAttribute('data-virtualized', 'true');
+  await expect(latestTurn).toBeInViewport();
+  await expect(middle).toHaveCount(0);
+  expect(await turns.locator('[data-item-id]').count()).toBeLessThan(30);
+  expect(await rail.getByRole('button').count()).toBeLessThan(40);
+  await expect
+    .poll(() =>
+      timeline.evaluate(
+        (element) => element.scrollHeight - element.scrollTop - element.clientHeight,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+
+  const middleSummary = preview.getByRole('button', { name: '第 111 个历史回合', exact: true });
+  await last.hover();
+  await expect(preview).toHaveAttribute('data-virtualized', 'true');
+  expect(await preview.getByRole('button').count()).toBeLessThan(45);
+  const before = await timeline.evaluate((element) => element.scrollTop);
+  await preview.evaluate((element) => {
+    element.scrollTop = 3_200;
+  });
+  await expect(middleSummary).toBeInViewport();
+  expect(await timeline.evaluate((element) => element.scrollTop)).toBe(before);
+  await middleSummary.press('Enter');
+  await expect(middle).toBeFocused();
+  await expect(middle.getByRole('article', { name: '用户消息' })).toBeInViewport();
+
+  await middle.getByRole('button', { name: '总用时 42 秒' }).click();
+  await middle.getByRole('button', { name: '1 次工具调用' }).click();
+  await middle.getByRole('button', { name: '检查历史输出' }).click();
+  const output = middle.getByRole('region', { name: '输出' });
+  await expect(output).toContainText('第 111 轮检查通过。');
+
+  await page.getByRole('button', { name: '回到最新' }).click();
+  await expect(latestTurn).toBeInViewport();
+  await expect(middle).toHaveCount(0);
+  await last.hover();
+  await preview.evaluate((element) => {
+    element.scrollTop = 3_200;
+  });
+  await middleSummary.click();
+  await expect(output).toBeVisible();
+
+  const readingTop = await timeline.evaluate((element) => element.scrollTop);
+  const composer = page.getByRole('group', { name: '撰写消息' });
+  await composer.getByRole('textbox', { name: '消息' }).fill('验证长对话的滚动位置');
+  await composer.getByRole('button', { name: '发送', exact: true }).click();
+  await expect(composer.getByRole('button', { name: '停止', exact: true })).toBeVisible();
+  await expect(output).toBeVisible();
+  expect(await timeline.evaluate((element) => element.scrollTop)).toBe(readingTop);
+  await page.getByRole('button', { name: '回到最新' }).click();
+  const final = turns.locator('[data-item-id="preview-1"]');
+  await expect(final.getByRole('article', { name: '智能体回复' })).toContainText(
+    '可以用以下命令复查',
+  );
+  await expect
+    .poll(() =>
+      timeline.evaluate(
+        (element) => element.scrollHeight - element.scrollTop - element.clientHeight,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+});
+
+test('does not move the current turn when measuring expanded work at the bottom', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 720 });
+  await page.goto(longWorkbench);
+  const timeline = page.getByRole('region', { name: 'Agent 对话流' });
+  const work = timeline.getByRole('button', { name: '总用时 10 分 13 秒' });
+  await expect(work).toBeInViewport();
+  const original = await work.evaluate((button) => button.getBoundingClientRect().top);
+  const height = await timeline.evaluate((element) => element.scrollHeight);
+  await work.click();
+  await expect(timeline.getByRole('button', { name: '2 次工具调用' })).toBeVisible();
+  await expect
+    .poll(() => timeline.evaluate((element) => element.scrollHeight))
+    .toBeGreaterThan(height);
+  expect(await work.evaluate((button) => button.getBoundingClientRect().top)).toBeCloseTo(
+    original,
+    0,
+  );
+});
+
+test('renders the local conversation layout and locates a turn by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 700 });
+  await page.goto(workbench);
+  const timeline = page.getByRole('region', { name: 'Agent 对话流' });
+  const previous = timeline.locator('[data-item-id="example-context"]');
+  const current = timeline.locator('[data-item-id="example-1"]');
+  const reply = current.getByRole('article', { name: '智能体回复' });
+  const prose = reply.locator('[data-slot="conversation-markdown"]');
+  const composer = page.getByRole('group', { name: '撰写消息' });
+  await expect(prose).toHaveCSS('font-size', '14px');
+  await expect(prose).toHaveCSS('line-height', '20px');
+  const column = await prose.boundingBox();
+  const input = await composer.boundingBox();
+  expect(column?.x).toBe(input?.x);
+  expect(column?.width).toBe(input?.width);
+  await expect(reply.locator('[data-slot="conversation-list"]')).toContainText('清除筛选');
+  await expect(reply.locator('code')).toHaveText('search-results.tsx');
+  await expect(reply.getByRole('link', { name: 'Storybook' })).toBeVisible();
+  await expect(reply.locator('time')).toHaveText(/\d{2}:\d{2}$/);
+  await expect(previous).toHaveCSS('border-block-end-width', '1px');
+
+  const rail = page.getByRole('list', { name: '回合标记' });
+  const first = rail.getByRole('button', { name: '搜索功能的验证情况怎么样？' });
+  await first.focus();
+  const preview = page.getByRole('list', { name: '回合预览' });
+  await expect(preview).toBeVisible();
+  await first.press('Escape');
+  await expect(preview).toBeHidden();
+  await expect(first).toBeFocused();
+  await first.press('Enter');
+  await expect(previous).toBeFocused();
+
+  const previousReply = previous.getByRole('article', { name: '智能体回复' });
+  await previousReply.hover();
+  await expect(previousReply.getByRole('button', { name: '复制回复' })).toBeVisible();
+  await previousReply.getByRole('button', { name: '从此处创建分支' }).click();
+  await expect(current).toHaveCount(0);
+  await page.getByRole('button', { name: '返回原对话' }).click();
+  await expect(current).toHaveCount(1);
+});
+
+test('previews each turn on the rail and jumps only on selection', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 700 });
+  await page.goto(workbench);
+  const timeline = page.getByRole('region', { name: 'Agent 对话流' });
+  const rail = page.getByRole('list', { name: '回合标记' });
+  const first = rail.getByRole('button', { name: '搜索功能的验证情况怎么样？' });
+  const latest = rail.getByRole('button', {
+    name: '帮我检查搜索结果为空时的提示，并补一条回归测试。',
+  });
+  const preview = page.getByRole('list', { name: '回合预览' });
+  const scrollTop = () => timeline.evaluate((element) => element.scrollTop);
+  await expect(rail.getByRole('button')).toHaveCount(2);
+  await expect(latest).toHaveAttribute('aria-current', 'true');
+  await expect(preview).toBeHidden();
+  const initial = await scrollTop();
+
+  await first.hover();
+  const firstSummary = preview.getByRole('button', { name: '搜索功能的验证情况怎么样？' });
+  await expect(firstSummary).toHaveAttribute('data-previewed', 'true');
+  expect(await scrollTop()).toBe(initial);
+  await preview.hover();
+  await expect(preview).toBeVisible();
+  await firstSummary.click();
+  await expect(first).toHaveAttribute('aria-current', 'true');
+  await expect.poll(scrollTop).toBeLessThan(initial);
+  await expect(preview).toBeVisible();
+
+  await latest.click();
+  await expect(latest).toHaveAttribute('aria-current', 'true');
+  await expect(
+    timeline.locator(
+      '[data-item-id="example-1"] [data-slot="conversation-message"][data-variant="bubble"]',
+    ),
+  ).toBeInViewport();
+  await page.getByRole('textbox', { name: '消息' }).hover();
+  await expect(preview).toBeHidden();
+});
+
+test('keeps streamed output on stop and follows new output only at the bottom', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto(workbench);
+  const timeline = page.getByRole('region', { name: 'Agent 对话流' });
+  const composer = page.getByRole('group', { name: '撰写消息' });
+  const editor = composer.getByRole('textbox', { name: '消息' });
+  const send = composer.getByRole('button', { name: '发送', exact: true });
+  const stop = composer.getByRole('button', { name: '停止', exact: true });
+  const latest = page.getByRole('button', { name: '回到最新' });
+
+  await editor.fill('测试停止');
+  await editor.press('Control+Enter');
+  await expect(stop).toBeVisible();
+  const firstReply = timeline.getByRole('article', { name: '智能体回复' }).last();
+  await expect(firstReply).toContainText('我检查了搜索结果的空状态');
+  await stop.click();
+  await expect(timeline.getByText('已停止', { exact: true })).toBeVisible();
+  await expect(firstReply).toContainText('我检查了搜索结果的空状态');
+
+  await editor.fill('测试滚动跟随');
+  await send.click();
+  await expect
+    .poll(() =>
+      timeline.evaluate(({ scrollHeight, scrollTop, clientHeight }) =>
+        Math.abs(scrollHeight - scrollTop - clientHeight),
+      ),
+    )
+    .toBeLessThan(2);
+  await timeline.evaluate((viewport) => {
+    viewport.scrollTop = 0;
+  });
+  await expect(latest).toBeVisible();
+  const streamedCode = timeline.getByRole('region', { name: 'bash' });
+  await expect(streamedCode).toContainText('pnpm test search-results');
+  expect(await timeline.evaluate((viewport) => viewport.scrollTop)).toBe(0);
+  await latest.click();
+  await expect(latest).toBeHidden();
+  await expect(timeline).toBeFocused();
+  await expect(streamedCode.getByRole('button', { name: '复制代码' })).toBeInViewport();
+  await expect(send).toBeDisabled();
+
+  const completedTurn = timeline.getByRole('listitem').last();
+  const work = completedTurn.getByRole('button', { name: /总用时/ });
+  const calls = completedTurn.getByRole('button', { name: '1 次工具调用' });
+  await expect(work).toBeVisible();
+  await expect(calls).toBeHidden();
+  await work.click();
+  await expect(calls).toHaveAttribute('aria-expanded', 'false');
+  await calls.click();
+  await completedTurn.getByRole('button', { name: '检查搜索测试' }).click();
+  await expect(completedTurn.getByRole('region', { name: '输出' })).toContainText('4 tests passed');
+});

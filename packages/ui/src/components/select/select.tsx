@@ -1,14 +1,17 @@
 import { Select as Primitive } from 'radix-ui';
-import { type AriaAttributes, type ComponentProps, memo } from 'react';
+import { type AriaAttributes, type ComponentProps, memo, type ReactNode } from 'react';
 import { Check, ChevronDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { type FieldSize, fieldSizeStyle, fieldStyle } from '../shared/field-style';
 import { floatingMenuStyle, menuItemStyle } from '../shared/overlay-styles';
+import { Tooltip } from '../tooltip/tooltip';
+import { TooltipProvider } from '../tooltip/tooltip-provider';
 
-interface SelectOption {
+export interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+  icon?: ReactNode;
 }
 
 interface SelectProps
@@ -20,40 +23,73 @@ interface SelectProps
   id?: string;
   options: readonly SelectOption[];
   placeholder?: string;
+  /** Overrides the selected option's label in the trigger. */
+  selectedLabel?: ReactNode;
+  /** Displays a decorative icon for the current value. Include the value in the accessible label. */
+  selectedIcon?: ReactNode;
   size?: FieldSize;
+  appearance?: 'field' | 'toolbar';
+  leadingIcon?: ReactNode;
 }
 
 export const Select = memo(function Select({
   id,
   options,
   placeholder = '请选择',
+  selectedLabel,
+  selectedIcon,
   size = 'default',
+  appearance = 'field',
+  leadingIcon,
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
   ...props
 }: SelectProps) {
-  return (
-    <Primitive.Root {...props}>
-      <Primitive.Trigger
-        id={id}
-        aria-label={ariaLabel}
-        aria-labelledby={labelledBy}
-        aria-describedby={describedBy}
-        aria-invalid={invalid}
-        data-slot="select"
-        className={cn(
-          fieldStyle,
-          fieldSizeStyle[size],
-          'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
+  const trigger = (
+    <Primitive.Trigger
+      id={id}
+      aria-label={ariaLabel}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
+      data-slot="select"
+      className={cn(
+        fieldStyle,
+        fieldSizeStyle[size],
+        'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
+        appearance === 'toolbar' &&
+          'gap-1.5 rounded-md border-transparent bg-transparent px-1.5 hover:bg-muted aria-expanded:bg-muted',
+      )}
+    >
+      {leadingIcon}
+      <Primitive.Value placeholder={placeholder}>
+        {selectedIcon ? (
+          <span aria-hidden="true" className="flex items-center [&>svg]:size-4">
+            {selectedIcon}
+          </span>
+        ) : (
+          selectedLabel
         )}
-      >
-        <Primitive.Value placeholder={placeholder} />
+      </Primitive.Value>
+      {appearance === 'field' && (
         <Primitive.Icon asChild>
           <ChevronDown size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" />
         </Primitive.Icon>
-      </Primitive.Trigger>
+      )}
+    </Primitive.Trigger>
+  );
+
+  return (
+    <Primitive.Root {...props}>
+      {selectedIcon && ariaLabel ? (
+        <TooltipProvider>
+          <Tooltip content={ariaLabel}>{trigger}</Tooltip>
+        </TooltipProvider>
+      ) : (
+        trigger
+      )}
       <Primitive.Portal>
         <Primitive.Content
           position="popper"
@@ -65,7 +101,7 @@ export const Select = memo(function Select({
           )}
         >
           <Primitive.Viewport className="baton-scrollbar min-h-0 overscroll-contain">
-            {options.map(({ value, label, disabled }) => (
+            {options.map(({ value, label, disabled, icon }) => (
               <Primitive.Item
                 key={value}
                 value={value}
@@ -75,6 +111,14 @@ export const Select = memo(function Select({
                   'data-[state=checked]:bg-selection data-[state=checked]:data-highlighted:bg-selection-hover',
                 )}
               >
+                {icon && (
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-muted-foreground [&>svg]:size-4"
+                  >
+                    {icon}
+                  </span>
+                )}
                 <Primitive.ItemText>{label}</Primitive.ItemText>
                 <Primitive.ItemIndicator className="ml-auto">
                   <Check size={14} aria-hidden="true" />

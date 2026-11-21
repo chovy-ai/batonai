@@ -1,4 +1,8 @@
 export { toast } from 'sonner';
+export {
+  ConversationLayout,
+  type ConversationLayoutProps,
+} from './components/agent-conversation/conversation-layout';
 export { Alert } from './components/alert/alert';
 export { AlertDialog } from './components/alert-dialog/alert-dialog';
 export { AppShell } from './components/app-shell/app-shell';
@@ -16,12 +20,59 @@ export { CardContent } from './components/card/card-content';
 export { CardHeader } from './components/card/card-header';
 export { CardTitle } from './components/card/card-title';
 export { Checkbox } from './components/checkbox/checkbox';
+export { ChoiceList } from './components/choice-list/choice-list';
 export { CodeBlock } from './components/code-block/code-block';
 export { Collapsible } from './components/collapsible/collapsible';
 export { Combobox } from './components/combobox/combobox';
 export { Command, type CommandOption } from './components/command/command';
 export { CommandDialog } from './components/command-dialog/command-dialog';
 export { ContextMenu } from './components/context-menu/context-menu';
+export { ConversationComposer } from './components/conversation-composer/conversation-composer';
+export type {
+  ComposerAttachment,
+  ComposerModelOption,
+  ComposerModelProvider,
+  ComposerModelSelection,
+  ComposerModelValue,
+  ComposerReferenceCategory,
+  ComposerSelection,
+  ComposerUsageDetails,
+  ConversationComposerProps,
+} from './components/conversation-composer/conversation-composer-types';
+export {
+  ConversationMarkdown,
+  type ConversationMarkdownProps,
+} from './components/conversation-timeline/conversation-markdown';
+export {
+  ConversationMessage,
+  type ConversationMessageProps,
+} from './components/conversation-timeline/conversation-message';
+export {
+  ConversationMessageActions,
+  type ConversationMessageActionsProps,
+} from './components/conversation-timeline/conversation-message-actions';
+export type { ConversationLocatorItem } from './components/conversation-timeline/conversation-navigator-list';
+export {
+  ConversationToolDetails,
+  type ConversationToolDetailsProps,
+} from './components/conversation-timeline/conversation-tool-details';
+export {
+  ConversationToolGroup,
+  type ConversationToolGroupProps,
+} from './components/conversation-timeline/conversation-tool-group';
+export {
+  ConversationTurnNavigator,
+  type ConversationTurnNavigatorProps,
+} from './components/conversation-timeline/conversation-turn-navigator';
+export {
+  ConversationViewport,
+  type ConversationViewportHandle,
+  type ConversationViewportProps,
+} from './components/conversation-timeline/conversation-viewport';
+export {
+  ConversationWorkToggle,
+  type ConversationWorkToggleProps,
+} from './components/conversation-timeline/conversation-work-toggle';
 export { CopyButton, type CopyButtonProps } from './components/copy-button/copy-button';
 export { DatePicker } from './components/date-picker/date-picker';
 export {
@@ -55,6 +106,11 @@ export { Input } from './components/input/input';
 export { Kbd } from './components/kbd/kbd';
 export { Label } from './components/label/label';
 export type { MenuEntry } from './components/menu-items/menu-items';
+export {
+  type ComposerAction,
+  MessageComposer,
+  type MessageComposerProps,
+} from './components/message-composer/message-composer';
 export { MultiSelect, type MultiSelectProps } from './components/multi-select/multi-select';
 export {
   PageHeader,
@@ -67,7 +123,6 @@ export { Popover } from './components/popover/popover';
 export { Progress } from './components/progress/progress';
 export { PropertyList } from './components/property-list/property-list';
 export { type PropertyEditorControls, PropertyRow } from './components/property-row/property-row';
-export { RadioGroup } from './components/radio-group/radio-group';
 export { RelativeTime, type RelativeTimeProps } from './components/relative-time/relative-time';
 export { Resizable } from './components/resizable/resizable';
 export { ResizableHandle } from './components/resizable/resizable-handle';
