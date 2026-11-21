@@ -4366,11 +4366,11 @@ Observe(ownerKind string, observer Observer)
 **以后**
 
 - fork：`Fork` 放在 agentrun（复制历史、调原生 fork、`source_session_id`）；side 的规则放 biz，`instructions` 交给 agentrun。
-- 智能体：`Create` 时 `Owner{Kind: "agent_task" 或智能体的延续键}`；之前列的 `platform/agent` 扩展（环境变量、命令行参数、技能目录、关闭自带记忆、不允许提问、Codex 的 MCP、用量补全、输出截断、回调凭证）在那个阶段加到 agentrun。
+- 智能体：第一批的扩展（HOME、启动配置、附加上下文、全局技能）见 9.3.26。不允许提问、用量补全、输出截断、派活用的回调，随委派再定。
 
 **待定**
 
-- 模块名 `agentrun` 是暂定的，和智能体模块的命名一起定（用户在另一个会话里讨论）。
+- 模块名 `agentrun` 是暂定的。智能体模块已定名 `biz/agent`，现在的 `biz/agent` 改名为 `biz/provider`（9.3.26）。
 - `Observer` 现在只有一个方法。以后使用方要区分更多时机（例如创建完成），再加方法还是继续按事件类型分，到时定。
 
 #### 9.3.25 以后的设想：助理和智能体（2026-11-21，只定方向）
@@ -4401,6 +4401,414 @@ Observe(ownerKind string, observer Observer)
 6. 上下文增强：项目、代码、历史对话检索。
 
 每一层只依赖下面的层，可以单独验收。“助理”“智能体”“任务”这几个词在细化时再写进 9.8。对话模块的约束（9.3.22“主控 / worker”）不变：它不假设驱动它的是界面上的用户。
+
+#### 9.3.26 智能体（第一批，2026-11-22 确认）
+
+本节细化 9.3.25 的前两层：agentrun 的扩展和智能体。智能体是用户自己建的实体，带指令、技能、MCP、记忆和模型设置，用户直接和它聊天。系统不预置智能体。数据结构对齐 multica，去掉云端和多人协作的字段（逐项见“和 multica 的不同”）。界面另行讨论，不在本节。
+
+**范围**
+
+- 做：
+  - agentrun 支持自定义 provider HOME 和启动配置；
+  - 智能体的定义（新建、编辑、归档）；
+  - 技能；
+  - 记忆和记忆 MCP 服务；
+  - 和智能体对话；
+  - 对应的 RPC。
+- 不做：
+  - 界面；
+  - 委派、助理、团队（`agent_member`）；
+  - 项目，以及记忆的项目一层；
+  - MCP 库；
+  - 技能版本和技能导入；
+  - 复制智能体；
+  - 对话的排队、fork、side；
+  - 对话里“已记住”的提示；
+  - 用 Claude 钥匙串登录的用户（见“已知限制”）。
+
+**模块**
+
+| 模块 | 内容 |
+| --- | --- |
+| `platform/agentrun` | 加 session 的 `home`、启动配置 `Launch`（含技能）、附加上下文 `Context`、全局技能列表；适配器负责“继承后覆盖”和技能落盘；带 HOME 的 Codex 对话各用一个 app-server |
+| `platform/agentmemory` | 记忆的文件存储：条目的读写和列表、`MEMORY.md` 索引、全文索引、回收站和 30 天的定时清理、同一个智能体的写入串行、每个对话的快照文件。不知道记忆的业务规则 |
+| `platform/credential` | 本机密钥文件，以及用它做的 HMAC 签名和校验 |
+| `biz/agent` | 新的智能体模块：智能体、技能、记忆的规则、智能体的对话。业务状态码前缀 `206` |
+| `biz/provider` | 现在的 `biz/agent`（provider 和模型的目录）改名而来，行为不变，前缀 `205` 跟着走。proto 的 `AgentService` 改名 `ProviderService`（`ListProviders`、`ListModels`），`app/agent` 改名 `app/provider`，前端的 `agent-data` 改名 `provider-data` |
+| `platform/store/agent` | 智能体模块的表，约定只有 `biz/agent` 的实现引用 |
+| `app/agent` | 智能体、技能、记忆、对话四个 RPC 服务，以及给记忆 MCP 子命令用的内部服务 |
+| daemon 的 `mcp memory` 子命令 | stdio MCP 服务，由 Claude Code 或 Codex 启动，把 MCP 调用转成 daemon 的 RPC，不含业务逻辑 |
+
+- 技能、记忆和智能体放在同一个 biz 模块。biz 之间不能互相引用；分开的话，启动智能体时要由 app 先取技能再交给智能体模块。以后确有需要再拆。
+- `biz/agent` 自己不读写文件：技能随 `Launch` 交给 agentrun 落盘，记忆交给 `platform/agentmemory`，密钥交给 `platform/credential`。按 9.3.2，数据访问和需要锁、生命周期的资源都在 platform。
+- 智能体只引用 agentrun 的 session ID，不建外键（9.3.24）。
+
+**agentrun 的扩展（草案）**
+
+```go
+type CreateInput struct {
+	Owner        Owner
+	Provider     Provider
+	Cwd          string
+	Home         string // 空：用系统默认；创建后不能改，恢复会话必须用同一个目录
+	Settings     Settings
+	Instructions string
+}
+
+type SessionInput struct {
+	Text                string
+	Context             string  // 只发给模型，不存成消息，界面不显示，事后也不保留
+	Launch              *Launch // 这一轮要启动进程时用的配置
+	Files               []FileRef
+	Paths               []PathRef
+	SubmissionID        string
+	ResumesInteractions []string
+	ResetSettings       SettingsPatch
+}
+
+// Launch 是启动 provider 进程时用的配置，调用方每次发送都带上。
+type Launch struct {
+	Instructions         string // 有 Launch 时替代 session 上存的 instructions
+	Env                  map[string]string
+	Args                 []string
+	MCPServers           []MCPServer
+	AllowedTools         []string // 不用确认就能调用的工具
+	DisabledRuntimeSkills []string // 关掉的全局技能名
+	Skills               []Skill  // 智能体启用的技能，由适配器写进 HOME
+}
+
+type Skill struct {
+	Name, Description, Content string
+	Files                      []SkillFile // 技能目录里 SKILL.md 以外的文件
+}
+type SkillFile struct{ Path, Content string }
+
+// Service 新增：保存智能体时校验参数和环境变量有没有占用保留项。
+ValidateLaunch(provider Provider, launch *Launch) error
+
+type Session struct { /* …现有字段… */ Home string }
+
+// Service 新增：本机的全局技能，供界面显示和开关。
+RuntimeSkills(ctx context.Context, provider Provider) ([]RuntimeSkill, error)
+```
+
+- 不带 `Home` 和 `Launch` 时，行为和现在完全一样，普通对话不受影响。
+- `Launch` 不存库。daemon 重启后 provider 进程都已退出，只有发送时才会重新启动，而发送总会带上最新的 `Launch`。
+- **配置变了就重启进程**：agentrun 为每个运行句柄记下启动时 `Launch` 的指纹，指纹覆盖整个 `Launch`，包括技能的内容。发送时如果指纹变了，就先关掉这个对话的进程，再用 `native_ref` 恢复启动。发送前已经检查过没有正在运行的轮次，所以不会打断别的轮次。用户改了智能体的指令、技能或 MCP 后，下一轮立即生效，对话历史不丢，代价是这一轮要多等几秒。
+- **运行中拒绝发送**：现在的 `Send` 不检查有没有正在运行的轮次，会直接覆盖 `active_turn_id`。改成在事务里检查，有就返回 `ErrBusy`，并加上业务状态码 `202015`（`agent_session_busy`）。普通对话只在空闲时发送，不受影响。
+- `Context` 拼在这一轮发给模型的输入末尾，`message` 里只存 `Text`。`Steer` 也接收 `SessionInput`，但不接受 `Launch` 和 `Context`，带了就返回 `ErrInvalid`。
+- **环境变量的优先级**：从低到高依次是 daemon 自己的环境变量（去掉嵌套标记，和现在一样）、本机配置里继承来的登录变量、`Launch.Env`。所以智能体可以用 `custom_env` 换一个 API Key。
+- **保留项**：每个 provider 有一张保留参数表和保留变量表，和 multica 的屏蔽表对齐，例如 `--resume`、`--session-id`、`--mcp-config`、`--allowedTools`、`--permission-mode`、`--append-system-prompt`、`CLAUDE_CONFIG_DIR`、`CODEX_HOME`、`BATONAI_*`。只检查 `Launch.Env` 和 `Launch.Args`，`MCPServers` 里各服务自己的 `Env` 不在此列。`Launch` 用到保留项时，`Send` 返回 `ErrInvalid`；`biz/agent` 在保存智能体时先调 `ValidateLaunch` 检查，同时拒绝 `mcp_config` 里名为 `batonai_memory` 的服务。
+- **Codex 的进程**：不同对话的对话 ID 和令牌不同，`custom_env`、`custom_args` 也只能按进程生效，所以带 HOME 的 Codex 对话各用一个 app-server。它和 Claude 的进程一样计入空闲进程上限，空闲后回收。不带 HOME 的普通对话仍然共用一个全局 app-server。
+  - 现在的回收器按适配器判断是不是“一个对话一个进程”（`adapter.ProcessPerSession`）。Codex 两种都有，改成由连接自己报告是否独占进程；回收独占的 Codex 连接时，一起停掉它的 app-server；适配器的 `Stop` 停掉所有 app-server。
+  - `config.toml` 只写同一个智能体共用的部分；
+  - MCP 服务的 `Env`（比如记忆服务的对话 ID、令牌、daemon 地址）按对话不同：适配器把它们提升为这个 app-server 的环境变量，再在 `config.toml` 里用 `[mcp_servers.<name>] env_vars = [...]` 转给对应的服务（实测可行）；
+  - `custom_env` 是这个 app-server 的环境变量，`custom_args` 加在它的命令行上。
+- 同一个 HOME 里写配置、技能和软链接，由适配器按 HOME 加锁，在启动进程时完成。
+- 智能体模块的 Starter 在启动时调 `ListRecoverable("agent")` 和 `Recover`，和 9.3.24 的规则一致。
+
+**继承后覆盖**
+
+智能体在自己的 HOME 里运行：本机的配置只按白名单继承，然后叠加智能体自己的设置。哪些要继承、怎么继承，是 provider 的知识，放在适配器里；智能体模块只提供 `Launch`。本机目录（`~/.claude`、`~/.codex`、`~/.agents`）的位置可以通过适配器的配置注入，方便测试。
+
+| | Claude Code | Codex |
+| --- | --- | --- |
+| HOME | `CLAUDE_CONFIG_DIR=<home>` | `CODEX_HOME=<home>`；每个对话一个 app-server（见上文） |
+| 登录 | 每次启动时从本机 `~/.claude/settings.json` 的 `env` 里按白名单读出登录和代理变量（`ANTHROPIC_*`、`CLAUDE_CODE_USE_*`、`HTTP_PROXY`、`HTTPS_PROXY`、`NO_PROXY`；本机用的是 `ANTHROPIC_BASE_URL`、`ANTHROPIC_AUTH_TOKEN`），作为进程环境变量传入，不写进 HOME | `auth.json` 用软链接指向 `~/.codex/auth.json`。不能复制：刷新令牌会轮换，两份会互相作废。刷新时 Codex 通过软链接改写本机的 `auth.json`，这和用户直接用 Codex 时一样 |
+| 配置 | 写 `settings.json`：`autoMemoryEnabled: false` | 每次启动按白名单重新生成 `config.toml`：model、model_reasoning_effort、model_reasoning_summary、service_tier、personality，以及本机配置了的 model_provider(s)、openai_base_url、chatgpt_base_url、forced_login_method、cli_auth_credentials_store；加 `[features] memories = false` |
+| 不继承 | hooks、权限、状态栏、MCP、全局指令 | notify、hooks、marketplaces、plugins、projects、tui、desktop、本机的 MCP、`.env`、`AGENTS.md` |
+| 智能体的 MCP | `--mcp-config`；免确认的工具用 `--allowedTools` | 写进 `[mcp_servers.<name>]`；免确认的工具设 `approval_mode = "approve"` |
+| 全局技能 | `~/.claude/skills` 下的技能逐个软链接进 `<home>/skills/` | `~/.codex/skills` 下的逐个软链接进 `<home>/skills/`；`~/.agents/skills` 由 Codex 按系统 `$HOME` 自己找到 |
+| 关掉的、重名的全局技能 | 不建软链接，已有的删掉 | 不建软链接，已有的删掉；`~/.agents/skills` 里的用 `[[skills.config]] path = "<绝对路径>/SKILL.md"`、`enabled = false` 禁用 |
+| 会话记录 | `<home>/projects/` | `<home>/sessions/` |
+
+- 重名时智能体自己的技能优先（用户决定）。
+- 系统的 `$HOME` 不改，否则 git、ssh 等所有读 `$HOME` 的工具都会受影响。
+
+**目录**
+
+```
+<data>/agents/<agent_id>/
+  home/claude/                       Claude Code 的 HOME
+  home/codex/                        Codex 的 HOME
+  memory/                            记忆（见“记忆”）
+  sessions/<agent_session_id>/       每个对话的记忆快照
+```
+
+两个 provider 分开放，智能体改了 provider 也不会互相干扰。
+
+**表**
+
+agentrun 一侧（迁移 `0005`）：
+
+```sql
+ALTER TABLE session ADD COLUMN home TEXT;
+```
+
+智能体一侧（迁移 `0006`，`platform/store/agent`）：
+
+```sql
+CREATE TABLE agent (
+  id                      TEXT PRIMARY KEY,
+  name                    TEXT NOT NULL UNIQUE,
+  description             TEXT NOT NULL DEFAULT '' CHECK (length(description) <= 255),
+  avatar                  TEXT,                         -- 文件 ID（file_ref 的 owner_kind = 'agent'），或 'emoji:<表情>'
+  provider                TEXT NOT NULL,
+  instructions            TEXT NOT NULL DEFAULT '',
+  model                   TEXT,                         -- 空：provider 的默认值
+  reasoning_effort        TEXT,
+  service_tier            TEXT,
+  permission_mode         TEXT NOT NULL DEFAULT 'default',
+  custom_env              TEXT NOT NULL DEFAULT '{}',   -- JSON 对象
+  custom_args             TEXT NOT NULL DEFAULT '[]',   -- JSON 数组
+  mcp_config              TEXT,                         -- {"mcpServers":{...}}，空表示没有
+  conversation_starters   TEXT NOT NULL DEFAULT '[]'
+    CHECK (json_type(conversation_starters) = 'array' AND json_array_length(conversation_starters) <= 3),
+  disabled_runtime_skills TEXT NOT NULL DEFAULT '[]',   -- 关掉的全局技能名
+  max_concurrent_tasks    INTEGER NOT NULL DEFAULT 6,   -- 保留，第一批不用
+  archived_at             INTEGER,
+  created_at              INTEGER NOT NULL,
+  updated_at              INTEGER NOT NULL
+);
+
+CREATE TABLE skill (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL UNIQUE,
+  description TEXT NOT NULL DEFAULT '',
+  content     TEXT NOT NULL DEFAULT '',     -- SKILL.md 的正文，不含 frontmatter
+  config      TEXT NOT NULL DEFAULT '{}',   -- 保留，第一批不用
+  created_at  INTEGER NOT NULL,
+  updated_at  INTEGER NOT NULL
+);
+
+CREATE TABLE skill_file (
+  id         TEXT PRIMARY KEY,
+  skill_id   TEXT NOT NULL REFERENCES skill(id) ON DELETE CASCADE,
+  path       TEXT NOT NULL,
+  content    TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (skill_id, path)
+);
+
+CREATE TABLE agent_skill (
+  agent_id   TEXT NOT NULL REFERENCES agent(id) ON DELETE CASCADE,
+  skill_id   TEXT NOT NULL REFERENCES skill(id) ON DELETE CASCADE,
+  enabled    INTEGER NOT NULL DEFAULT 1,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (agent_id, skill_id)
+);
+CREATE INDEX agent_skill_skill ON agent_skill (skill_id);
+
+CREATE TABLE agent_session (
+  id                   TEXT PRIMARY KEY,
+  agent_id             TEXT NOT NULL REFERENCES agent(id),
+  session_id           TEXT NOT NULL UNIQUE,  -- agentrun 的 session.id，只是 ID 引用
+  title                TEXT NOT NULL DEFAULT '',
+  archived             INTEGER NOT NULL DEFAULT 0,
+  last_message_preview TEXT NOT NULL DEFAULT '',
+  created_at           INTEGER NOT NULL,
+  list_seq             INTEGER NOT NULL DEFAULT 0,  -- 列表的增量游标，和 conversation 一样
+  updated_at           INTEGER NOT NULL
+);
+CREATE INDEX agent_session_list     ON agent_session (agent_id, archived, updated_at);
+CREATE INDEX agent_session_list_seq ON agent_session (list_seq);
+
+CREATE TABLE agent_session_list_counter (
+  id       INTEGER PRIMARY KEY CHECK (id = 1),
+  last_seq INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO agent_session_list_counter (id) VALUES (1);
+```
+
+- 对话列表照 `conversation` 的做法：每次变化推进一次 `list_seq` 再推送，断线后按游标补齐。
+
+- 同一个模块的表之间建外键，跨模块只存 ID。
+- 智能体只能归档、不能删除，所以 `agent_session.agent_id` 不级联。
+- 记忆存成文件，不建表；MCP 令牌现算，不建表。
+
+**和 multica 的不同**
+
+| 地方 | multica | 这里 | 原因 |
+| --- | --- | --- | --- |
+| 云端和多人字段 | workspace_id、owner_id、visibility、runtime_*、status、archived_by、kind / system_key、composio、plugin_installation_id、created_by | 去掉 | 本地单用户；没有运行环境、内置智能体和插件 |
+| 名字唯一 | 工作区内唯一 | 全局唯一 | 没有工作区 |
+| 推理强度 | `thinking_level` | `reasoning_effort` | 和 session 表、9.8 一致，创建对话时直接复制 |
+| `permission_mode` | 谁能调用这个智能体（private / public_to） | 新对话默认的权限档位 | 同名不同义 |
+| 头像 | `avatar_url`，表情也编码在里面 | `avatar`：文件 ID 或 `emoji:<表情>` | 上传的头像走 `file_ref`（9.3.23） |
+| `provider` | 由运行环境决定 | 新增一列 | 没有运行环境这一层 |
+| 任务令牌 | `task_token` 表 | 不建表，现算 HMAC | 见“记忆 MCP 服务” |
+| `skill_version`、MCP 库 | 有 | 第一批没有 | 范围 |
+| 记忆的项目一层 | `project/<项目目录>/` | 只有 `project/general/` | 第一批不做项目 |
+| 智能体的执行 | 任务队列（`agent_task_queue`） | 对话（`agent_session`） | 第一批只有对话，任务随委派再定 |
+
+**技能**
+
+- 名字只用小写字母、数字和 `-`，最长 64 个字符。名字同时是目录名，也是两个 CLI 对技能名的要求。
+- `skill_file.path` 是技能目录里的相对路径：不能是绝对路径，不能含 `..`，`SKILL.md` 保留。
+- 第一批只能在界面里新建（名字和描述，正文为空）。
+- `SetAgentSkills` 整体替换一个智能体挂的技能；单个技能可以暂停（`enabled = 0`），不用取下。
+- 删除一个已经挂上的技能：允许，会从所有智能体上取下。界面在确认时列出受影响的智能体。
+- **落盘**：数据库是唯一的来源，HOME 里的文件是运行时生成的。智能体模块每次发送时把启用的技能放进 `Launch.Skills`，适配器在启动进程时、持有这个 HOME 的锁写入：
+  - 每个技能写到 `<home>/skill-versions/<name>-<内容哈希>/`：`SKILL.md` 由 name、description 生成 frontmatter，再拼上 `content`；附属文件照 `skill_file` 写；
+  - `<home>/skills/<name>` 是指向当前版本的软链接，先建临时软链接再改名替换，替换是原子的。目录不能直接改名覆盖非空目录，所以用软链接；
+  - `<home>/.batonai-skills.json` 记下自己建过哪些技能链接和全局技能链接。清理时只删清单里的，不碰别的文件；
+  - 旧版本目录在这个 HOME 下没有存活的 provider 进程时删除（不论有没有轮次在跑），以免进程读到一半被删。空闲的进程被回收后，下一次启动时清理。
+
+**记忆**
+
+存储和行为对齐 multica，只有读写方式改成 MCP 工具。文件的读写、索引、回收站、按智能体串行在 `platform/agentmemory`；分类、路径、长度这些规则，以及快照和提醒的内容，在 `biz/agent`。
+
+- **目录**：`<data>/agents/<agent_id>/memory/`，结构如下：
+  - `MEMORY.md`：索引，自动生成，只读；
+  - `feedback/<slug>.md`、`reference/<slug>.md`、`project/general/<slug>.md`；
+  - `.trash/`：删除的条目在这里保留 30 天；
+  - `.batonai/index.db`：SQLite FTS5 的全文索引，可以从文件重建。
+- **一条记忆**：Markdown 文件，frontmatter 有 title、description、created_at、updated_at、source（写入它的对话，或 `user`）。和 multica 一样：title 1–100 个字符、description 1–200 个字符，都只能一行；正文不能为空，最多 8KB。slug 是 `^[a-z0-9][a-z0-9-]{0,63}$`。
+- **回收站的清理**：删除超过 30 天的条目，由 `platform/agentmemory` 的定时任务执行（常驻工作只在 platform）。
+- **写入规则**：
+  - 路径要校验，目录里的任何一层都不能是软链接；
+  - `update` 为假时，路径已存在就拒绝；
+  - 界面保存时带上读到的 `updated_at`，智能体在这期间改过就冲突，界面要重新读；
+  - 同一个智能体的写入串行。
+- **交给模型**：
+  - **记忆说明**：沿用 multica 的英文模板，命令换成下面的工具名。说明里有用法和索引快照，接在智能体的指令后面，作为 `Launch.Instructions`。
+  - **索引快照**：最多 8KB，超出时先去掉最旧的条目。对话第一次发送时生成，存到 `sessions/<agent_session_id>/memory_snapshot.json`；之后这个对话一直用这份，进程重启、恢复会话也不变，这样提示缓存不会失效。
+  - **指令**：智能体自己的指令总是用最新的，只有记忆快照固定（和 multica 一致）。
+  - **变更提醒**：每次发送时，算出快照文件里记下的“已告知”状态与当前索引的差别，渲染成 `<system-reminder>`（新增 `+`、修改 `~`、删除 `-`），放进 `Context`。`Send` 提交成功后才更新已告知的状态，发送失败时这次提醒留到下一次。
+  - **失败时降级**：读不到记忆或快照时，和 multica 一样照常发送，记忆说明里的索引写成 `(unavailable)`，并记一条警告日志。
+- **关掉 CLI 自带的记忆**：Claude 用 `autoMemoryEnabled: false`，Codex 用 `features.memories = false`。
+- **界面的读写**走普通 RPC，来源记为 `user`。
+
+**记忆 MCP 服务**
+
+- **连接方式**：stdio。智能体启动时，`Launch.MCPServers` 里有一项 `batonai_memory`，命令是 daemon 程序自己的 `mcp memory` 子命令。
+  - 子命令从环境变量拿到 daemon 的地址（`BATONAI_ENDPOINT`，来自 `httpserver` 的 `Addr()`）、证书指纹（`BATONAI_CERT_SHA256`，来自 `Certificate()`）、对话 ID（`BATONAI_AGENT_SESSION`）和令牌（`BATONAI_TOKEN`），通过 HTTPS 连回 daemon，像 Electron 一样只信任这一张证书。
+  - daemon 的端口每次启动都会变。daemon 重启后 provider 进程都已退出，下次启动时会带上新的地址。
+  - `main` 像现在的 supervisor 子命令一样，在解析参数之前分派 `mcp memory`：不拿数据目录的锁，也不要求 `BATONAI_DAEMON_TOKEN`。
+  - `app/server` 给 `MemoryToolService` 单独注册一条路由，不经过 Bearer 中间件，只检查 Host；令牌由 `biz/agent` 校验（app 不直接调 platform，9.3.23）。
+- **为什么不用别的方式**：
+  - daemon 只有自签名、`CA:FALSE` 的 HTTPS 接口，两个 CLI 都不认这张证书（Node 默认会拒绝，见 V6.7）；
+  - 另开一个纯 HTTP 端口，又违背 daemon 只走 HTTPS 的原则；
+  - stdio 是两个 CLI 支持得最好的 MCP 方式。
+- **工具**：
+
+  | 工具 | 参数 | 对应 multica |
+  | --- | --- | --- |
+  | `memory_list` | 无（第一批没有项目，不需要 multica 的 `--all`） | `multica memory list` |
+  | `memory_read` | `path` | `multica memory read` |
+  | `memory_search` | `query` | `multica memory search` |
+  | `memory_write` | `path`、`title`、`description`、`body`、`update` | `multica memory write [--update]` |
+  | `memory_delete` | `path` | `multica memory delete` |
+
+- **免确认**：五个工具放进 `Launch.AllowedTools`。Claude 用 `--allowedTools mcp__batonai_memory__<工具>`，Codex 每个工具设 `approval_mode = "approve"`。用户不会被问“是否允许写记忆”。
+- **鉴权**：
+  - daemon 的数据目录里有一个随机密钥文件，权限 0600，第一次启动时生成，由 `platform/credential` 管理；
+  - 令牌是 `HMAC(密钥, agent_session.id)`，由智能体模块在启动配置里通过 `env` 交给子命令；
+  - daemon 收到请求时，app 把令牌原样交给 `biz/agent`，由它通过 `platform/credential` 校验，再由 `agent_session.id` 查出智能体。接口里没有 `agent_id` 参数，一个令牌只能读写一个智能体的记忆；
+  - 对话删除后查不到 `agent_session`，令牌自然失效。
+  - 智能体能读到自己进程的环境变量，也就能看到这个令牌。但令牌能做的事本来就是它被允许做的，multica 的任务令牌同样放在环境变量里。
+- **分层**：
+  - 内部 RPC 服务在 app 层，不认界面的 Bearer 令牌，只把 HMAC 令牌交给 `biz/agent` 校验；
+  - 规则在 `biz/agent`；
+  - 子命令只做 MCP 和 RPC 之间的转换。
+
+**对话**
+
+和智能体聊天由 `biz/agent` 自己负责，不经过 `biz/agentconversation`。那个模块只管不选智能体的普通对话（用户决定）。
+
+- **新建**：
+  - 用户选一个工作目录。第一次发送前可以改；发送之后不能改：agentrun 的 `SetCwd` 返回 `ErrStarted`，而且 Claude 按目录存会话记录，改了就恢复不了。这和普通对话的 `201007` 一致，智能体模块返回 `206` 的“目录已锁定”；
+  - 在一个事务里调 `agentrun.Create` 并写一行 `agent_session`：Owner 是 `{agent, agent_session.id}`，Home 是这个智能体当前 provider 的目录；
+  - 模型、推理强度、服务档位、权限档位只在这时从智能体复制，之后以对话自己的设置为准；
+  - 不发消息，第一次发送时才启动进程。
+- **发送**：
+  1. 检查智能体没有归档。是否有正在运行的轮次由 `agentrun.Send` 在同一个事务里检查（`202015`）。没有排队，运行中要先停下，或者用 steer 插话；
+  2. 准备记忆快照和变更提醒；
+  3. 组装 `Launch`：
+     - 指令：智能体的指令，加上记忆说明；
+     - 环境变量：`custom_env`；
+     - 命令行参数：`custom_args`。对话的 provider 和智能体现在的 provider 不同时（智能体建对话后换了 provider），不带 `custom_args`，因为参数只对原来的 provider 有意义；
+     - MCP：`mcp_config` 里的服务，加上 `batonai_memory`（它的 `Env` 里有 daemon 地址、证书指纹、对话 ID 和令牌）；
+     - 免确认的工具：五个记忆工具；
+     - 技能：启用的技能和附属文件；
+     - 关掉的全局技能：`disabled_runtime_skills`。
+  4. 调 `agentrun.Send`，提交后更新记忆的已告知状态；
+  5. 如果是第一条消息，用消息开头生成标题，不调模型。
+- **回调**：构造时 `Observe("agent", …)`。在 agentrun 的事务里更新 `agent_session` 的 `last_message_preview` 和 `updated_at`，推进 `list_seq`，提交后推送对话列表的变化。这一轮的事件推到这个对话自己的主题（按 9.3.24，推送由使用方负责）。
+- **其他操作**：
+  - 改标题、归档；
+  - 改设置、改工作目录；
+  - steer、中断、回答交互：先检查对话属于这个智能体，再转给 agentrun。
+  - 回答 detached 的交互（daemon 重启后留下的）会开新的一轮，走 `Send` 加 `ResumesInteractions`。这条路径和发送一样：检查智能体没有归档，组装 `Launch` 和 `Context`。
+- **删除**：
+  - 在一个事务里删掉 agentrun 的 session 和 `agent_session` 这一行，提交后通过 `platform/agentmemory` 删掉这个对话的快照文件；
+  - 它写过的记忆保留：记忆属于智能体，不属于对话。
+- **智能体归档后**：已有的对话只读，能看，不能再发送；也不能新建对话。
+
+**接口（草案）**
+
+```
+智能体  CreateAgent / UpdateAgent / ArchiveAgent / RestoreAgent / GetAgent / ListAgents(archived)
+技能    CreateSkill / UpdateSkill（正文和文件的增删改）/ DeleteSkill / GetSkill / ListSkills（带使用它的智能体）
+        SetAgentSkills / SetAgentSkillEnabled / SetDisabledRuntimeSkills / ListRuntimeSkills(provider)
+记忆    ListMemory / ReadMemory / SearchMemory / WriteMemory / DeleteMemory
+        ListTrash / ReadTrash / RestoreMemory / ClearMemory
+对话    CreateSession(agent_id, cwd) / ListSessions(agent_id, archived) / GetSession / ListTurns / ListEvents
+        UpdateSession(title, archived) / UpdateSettings / SetDirectory / DeleteSession
+        Send / Steer / Interrupt / AnswerInteraction
+```
+
+- proto 分四个服务：`AgentService`、`SkillService`、`AgentMemoryService`、`AgentSessionService`。另有给子命令用的 `MemoryToolService`，只认 HMAC 令牌。
+- 错误码用前缀 `206`，至少要有这些：
+  - 智能体不存在、已归档、重名；
+  - 技能不存在、重名、名字不合法、文件路径不合法；
+  - 记忆不存在、已存在、有冲突、超过大小、路径不合法；
+  - 对话不存在、目录已锁定；
+  - 参数或环境变量占用了保留项；
+  - 令牌无效。
+
+  对话正在运行（新加的 `202015`）、没有正在运行的轮次等情况沿用 agentrun 的 `202`。
+
+**验证结论（2026-11-21、2026-11-22，Claude Code 2.1.329、Codex 0.170.0）**
+
+- Claude Code：
+  - 空的 `CLAUDE_CONFIG_DIR` 没有登录态；把登录变量作为进程环境变量传入就能用；
+  - `<dir>/skills/` 能被发现，`~/.claude/skills` 和本机的 hooks、MCP 都读不到；
+  - `autoMemoryEnabled: false` 有效；
+  - 会话记录写在 `<dir>/projects/`，只有用同一个目录才能恢复。
+- Codex：
+  - 空的 `CODEX_HOME` 返回 401；软链接的 `auth.json` 能用，刷新时也是通过软链接原地写入；
+  - `<CODEX_HOME>/skills` 能被发现，`~/.agents/skills` 也会被找到；
+  - `[[skills.config]]` 每条只能用 `path` 或 `name` 一种选择器：`path` 必须指向 `SKILL.md`，写目录会被静默忽略；`name` 会禁用所有同名的技能；
+  - 重名时两份都会列出，都启用，没有哪份优先；
+  - app-server 的 `skills/list` 按 HOME 返回。
+- stdio MCP：
+  - 两个 CLI 都能把 `env` 交给服务；
+  - Claude 用 `--allowedTools` 后，在默认权限档位下直接调用；不加时被拒，记在 `permission_denials` 里；
+  - Codex 设了 `approval_mode = "approve"` 后，`codex exec` 和 app-server（`approvalPolicy: untrusted`）都直接调用；不设时 app-server 会发出 `mcpServer/elicitation/request`；
+  - Claude 把自己的整个环境变量传给 MCP 服务；Codex 只传一组默认变量，加上 `env` 里写的，以及 `env_vars` 列出的、从自己进程的环境变量里取的值。
+
+**已知限制**
+
+- **钥匙串登录**：
+  - Claude：用 claude.ai 账号、登录态存在钥匙串里的用户没有验证。设了 `CLAUDE_CONFIG_DIR` 后，钥匙串条目名会加上目录的哈希后缀；`CLAUDE_SECURESTORAGE_CONFIG_DIR=""` 可以切回默认条目，但没有实测。
+  - Codex：`cli_auth_credentials_store` 设为 `keyring` 或 `auto` 的用户，登录态可能不在 `auth.json` 里，条目名也可能和 `CODEX_HOME` 有关，没有验证。
+  - 第一批都不支持：找不到可继承的登录态时，进程启动失败，报 `agent_auth`（`202005`）。
+- **Codex 并发刷新令牌**：同一台机器上可能有好几个 app-server 通过软链接共用 `~/.codex/auth.json`（每个智能体对话一个，加上普通对话的全局那个）。两个进程同时刷新时，后一个可能拿着已经作废的刷新令牌，于是失败，报 `agent_auth`。没有实测，阶段 17 补一次实测；确有问题时再考虑由适配器串行刷新。
+- **环境变量会传给 MCP 服务**：Claude 把自己的整个环境变量（包括登录变量）传给 stdio MCP 服务，这和用户直接用 Claude 时一样。Codex 只传一组默认变量，加上 `env` 和 `env_vars` 里写明的。
+- **工具延迟加载**：Claude 不会一开始就把 MCP 工具交给模型，模型要先查找再调用。记忆说明里写明工具名。
+
+**以后**
+
+- 界面（另行讨论）。
+- 委派、助理、团队、任务（9.3.25 的第 3、4 层）。
+- 项目，以及记忆的项目一层。
+- MCP 库（`agent_mcp_server`）。
+- 技能版本、技能导入。
+- 复制智能体；对话里“已记住”的提示。
+- 对话的排队：需要时下沉到 agentrun，不在智能体模块里再写一套。
+- `max_concurrent_tasks` 的限制，随任务再定。
 
 ### 9.4 server 的设计（第一版）
 
@@ -4677,6 +5085,22 @@ agent：
 | 两种类型       | `approval`、`question`  | `permission`            |
 | 授权的结果     | `approved`、`declined`  | 布尔值 `allow`          |
 | 提问的结果     | `answered`、`cancelled` |                         |
+
+智能体（9.3.26）：
+
+| 意思                             | 统一的词                                     | 不再用的说法                   |
+| -------------------------------- | -------------------------------------------- | ------------------------------ |
+| 用户建的、带指令技能记忆的执行者 | `agent`（智能体）                            | `worker`                       |
+| 和智能体的一段对话               | `agent_session`                              | `chat_session`、`conversation` |
+| 技能                             | `skill`；`SKILL.md` 的正文是 `content`       |                                |
+| 本机 CLI 自带的全局技能          | `runtime skill`（`disabled_runtime_skills`） | `global skill`、`local skill`  |
+| 一条记忆                         | `memory entry`；被删除的在 `trash` 里        | `memory item`、`memory file`   |
+| provider 的配置目录              | `home`                                       | `config_dir`、`profile`        |
+| 启动 provider 进程时用的配置     | `launch`                                     | `runtime config`               |
+| 只发给模型、不存的一段输入       | `context`                                    | `hidden_text`、`reminder`      |
+
+- 新的名字里，`agent` 只用来指智能体；Claude Code、Codex 这一层叫 `provider`。
+- 例外：已有的 `agentrun`、`agentconversation` 等模块名，以及本表“agent：”一节、“子 agent”“agent 输出的文字”里的 agent，指的是 provider 这一层，保留不改。
 
 **生命周期的状态**
 
@@ -6621,6 +7045,140 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 模块的正式命名（`agentrun` 是暂定的）。
 - 收紧 GO-MODEL-02，让 biz 只能引用同名的存储目录（9.3.23 待定，要用户同意）。
 
+### 阶段 17：agentrun 支持智能体的运行配置
+
+按 9.3.26“agentrun 的扩展”和“继承后覆盖”，给 agentrun 加上 session 的 HOME、启动配置、附加上下文和全局技能列表。普通对话的行为不变。
+
+**范围**
+
+- 做：
+  - `platform/agentrun` 的契约、实现、两个适配器；
+  - 迁移 `0005`（`session.home`）；
+  - 模块文档 `agentrun.md`、索引和本文档。
+- 不做：智能体模块（阶段 18）；proto 的改动；前端。
+
+**执行须知**
+
+- **先读**：`AGENTS.md`；本文档 9.3.2–9.3.14、9.3.24、9.3.26、9.8、阶段 16；`daemon/internal/platform/agentrun` 的现有代码。
+- **分支和 PR**：分支 `codex/agentrun-launch`，从最新的 `main` 切出，一个 PR，分提交，每个提交都能通过检查。
+- **检查命令**：每个提交跑通 `make check`，以及改动涉及的生成命令：`make mock`、`make wire`、`make gen-index`、sqlc。
+- **停下来问用户的情况**：需要改变 9.3.26 已确认的做法；需要动用户真实的 `~/.claude`、`~/.codex`、`~/.agents`。
+- **实测的规矩**：用真实 CLI 测试时，`CLAUDE_CONFIG_DIR`、`CODEX_HOME` 必须指向临时目录，工作目录也放在临时目录里。本机的 `~/.claude/settings.json`、`~/.codex/config.toml` 只读；`~/.codex/auth.json` 只通过软链接被 Codex 自己刷新，测试代码不写它。
+
+**17.1 契约和存储**
+
+- 加 `CreateInput.Home`、`Session.Home`、`SessionInput.Context`、`SessionInput.Launch`、`Launch`、`Skill`、`RuntimeSkill`、`RuntimeSkills`、`ValidateLaunch`，以及迁移 `0005`。
+- `Home` 创建后不能改：`SetCwd` 等方法不碰它。
+- `Send` 在有正在运行的轮次时返回 `ErrBusy`，加业务状态码 `202015`；`Steer` 带 `Launch` 或 `Context` 时返回 `ErrInvalid`。
+- 验收：普通对话的基线测试（16.2）不改期望值，全部通过；运行中再 `Send` 被拒、`active_turn_id` 不变（有测试）。
+
+**17.2 启动配置和重启**
+
+- 进程启动时用 `Launch`；没有 `Launch` 时沿用 session 上的 `instructions`。
+- `Context` 拼进这一轮发给模型的输入，不写进 `message`。
+- 为运行句柄记下 `Launch` 的指纹（包括技能的内容）。指纹变了时，关掉这个对话的进程，再用 `native_ref` 恢复启动。
+- 环境变量的优先级和保留项按 9.3.26。
+- 验收（用脚本化适配器）：
+  - 改 `Launch`（包括只改技能）后的下一轮用新配置，而且是恢复启动；
+  - 指纹不变时不重启；
+  - `Context` 到了适配器的输入里，但不在 `message` 和事件里；
+  - 用到保留项时 `Send` 和 `ValidateLaunch` 都报错。
+
+**17.3 适配器**
+
+- 按 9.3.26 的“继承后覆盖”表实现：
+  - Claude：`CLAUDE_CONFIG_DIR`、登录变量、`settings.json`、全局技能的软链接、`--mcp-config`、`--allowedTools`；
+  - Codex：`CODEX_HOME`、`auth.json` 软链接、按白名单生成的 `config.toml`、MCP 的 `env_vars` 和 `approval_mode`、`[[skills.config]] path`；带 HOME 的对话各用一个 app-server，计入空闲进程上限并回收，不带 HOME 的仍共用全局 app-server。
+- 技能落盘：版本目录加软链接的原子替换、清单文件、旧版本在没有运行中进程时清理；按 HOME 加锁。
+- 全局技能：关掉的和重名的不建软链接，已有的按清单删掉；Codex 的 `~/.agents/skills` 里，关掉的和重名的按路径禁用。
+- `RuntimeSkills(provider)`：列出 `~/.claude/skills`，或者 `~/.codex/skills` 加 `~/.agents/skills`，返回名字、描述和路径。
+- 回收器改成按连接判断是否独占进程；回收独占的 Codex 连接时停掉它的 app-server；`Stop` 停掉所有 app-server。
+- 本机目录的位置可以注入，测试用临时目录代替。
+- 验收：
+  - 单元测试覆盖生成的参数、`config.toml`、技能和软链接，以及重名、关掉、取下、换版本时的处理；
+  - 用真实的两个 CLI，在临时 HOME 里各跑一轮，确认：能登录；智能体的技能能被发现，关掉的全局技能不出现；一个测试用的 stdio MCP 服务（记忆子命令在阶段 18 才有）免确认调用成功，并收到按对话传的变量；改了配置后重启并恢复，历史还在；两个 Codex 对话同时运行、跨过令牌刷新时都不报 `agent_auth`（做不到稳定复现就在 PR 里说明）。
+
+**整体验收**
+
+- 五条检查命令全部通过（17.3 有真实 CLI 的验收）。
+- PR 描述里有：每条验证命令的结果、真实 CLI 的验证记录（隐去密钥）、偏离方案的地方。
+
+### 阶段 18：智能体模块（后端）
+
+按 9.3.26 做 `biz/agent`：智能体、技能、记忆、记忆 MCP 服务、对话，以及对应的 RPC。界面另行讨论。
+
+**范围**
+
+- 做：
+  - `biz/agent` 改名为 `biz/provider`，连同 proto、app 和前端的 provider 目录；
+  - 新的 `biz/agent`、`platform/store/agent`、`platform/agentmemory`、`platform/credential`、迁移 `0006`、`app/agent`；
+  - proto 的四个服务和 `MemoryToolService`；
+  - daemon 的 `mcp memory` 子命令；
+  - 业务状态码 `206`；
+  - 组装、模块文档、索引和本文档。
+- 不做：界面，以及 9.3.26“以后”里的各项。
+
+**执行须知**
+
+- **先读**：在阶段 17 的基础上，加读 multica 的 `server/internal/daemon/agentmemory/` 和 `memory_context.go`。记忆的规则和提示模板以 multica 为准。
+- **分支和 PR**：分支 `codex/agent-module`，一个 PR，分提交。
+- **检查命令**：改了 proto 跑 `pnpm gen:proto`、`pnpm breaking:proto`；改了业务状态码跑 `make gen-codes`。
+- **停下来问用户的情况**：和阶段 17 相同；另外，出现 9.8 没有的新词时也要停下来问。
+
+**18.1 改名**
+
+- 现在的 `biz/agent` 改名为 `biz/provider`，`prefixes.json` 的 `205` 跟着改。
+- proto 的 `AgentService`（`ListAgents`、`ListModels`）改名 `ProviderService`（`ListProviders`、`ListModels`），`app/agent` 改名 `app/provider`，前端 `packages/data-service/src/agent-data` 改名 `provider-data`，并改掉它的使用方（如 `agent-catalog-manager.ts`）。
+- 这是一次允许的 proto 破坏性改动：产品还没有用户，前端和 daemon 一起发布。`pnpm breaking:proto` 的报错在 PR 里说明。
+- 行为不变。这一步要改前端，前端改完跑 `pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`。
+
+**18.2 表和智能体、技能**
+
+- 迁移 `0006`；智能体和技能的增删改查、归档和恢复、挂载技能、暂停技能、关掉全局技能；头像走 `file_ref`。
+- 保存智能体时用 `ValidateLaunch` 检查 `custom_args`、`custom_env`、`mcp_config`。
+- 验收：
+  - 名字、路径、描述长度、开场提示条数、保留项的校验；
+  - 删除技能时从智能体上取下；
+  - 发送时 `Launch.Skills` 和数据库一致，暂停的技能不在里面（有测试）。
+
+**18.3 记忆**
+
+- `platform/agentmemory`：文件存储、索引、FTS、回收站和 30 天的定时清理、冲突检测、同一个智能体的写入串行、快照文件。
+- `biz/agent`：分类、路径和长度的规则；快照和提醒的内容；`Send` 提交后才更新已告知的状态；读不到时降级成 `(unavailable)`。
+- 验收：
+  - 对照 multica 的行为写测试：路径校验、title 和 description 的长度、正文不能为空且最多 8KB、`update` 的规则、快照最多 8KB 且先去最旧的、提醒的 `+ ~ -`、回收站的恢复和冲突、清空；
+  - 进程重启、恢复会话后，快照不变；
+  - 发送失败时，下一次仍然收到这次的提醒。
+
+**18.4 对话**
+
+- 新建、发送（记忆、组装 `Launch`）、steer、中断、回答交互（包括 detached 的）、改设置、第一次发送前改目录、改标题、归档、删除；
+- `Observer`、`list_seq` 和推送；Starter 里的 `Recover`；归档的智能体只读。
+- 验收：
+  - 用脚本化适配器测：`Launch` 的内容、`Context` 的提醒、归属检查、运行中拒绝发送（`202015`）、发送后改目录被拒、换了 provider 后不带 `custom_args`、删除后两边都不留行、重启恢复、回答 detached 交互时带上 `Launch`；
+  - 归档后不能发送、不能新建。
+
+**18.5 记忆 MCP 服务**
+
+- `platform/credential` 的密钥文件和 HMAC；`MemoryToolService` 和它单独的路由（不经过 Bearer 中间件）；`mcp memory` 子命令（在解析参数之前分派，stdio MCP，按环境变量里的地址和指纹通过 HTTPS 连回 daemon）。
+- 验收：
+  - 错误的令牌被拒；
+  - 一个令牌只能读写一个智能体的记忆；
+  - 对话删除后令牌失效；
+  - 用真实的两个 CLI 各让智能体写一条记忆，确认没有弹确认、来源是这个对话、下一轮的提醒里有这一条。
+
+**整体验收**
+
+- 起一个隔离实例（9.7），用 `call` 走一遍：
+  1. 建智能体和技能，挂上技能；
+  2. 新建对话并发送；
+  3. 智能体写入记忆；
+  4. 下一轮收到提醒；
+  5. 改指令后重启进程；
+  6. 归档后只读。
+- 用真实的 Claude Code 和 Codex 各走一遍第 2–5 步。
+- PR 描述里有：每条验证命令的结果、偏离方案的地方。
+
 ## 11. 第一版范围
 
 **包含**
@@ -6661,7 +7219,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 1. daemon 和 server 通信的细节（已定 HTTPS + WebSocket，HTTPS 部分用 Connect，见 9.4）：可靠性设计、系统代理等，第一期不实现，实现时再讨论。
 2. 账号和登录：由以后单独的 account 服务负责，第一期不做。待定：用户在哪里登录、凭证是否由 daemon 保存、存在系统钥匙串还是文件里。
 3. 数据存储：daemon 需要本地存储，使用 SQLite，表结构变更通过迁移完成（2026-11-19 确认，存储设计见 9.3.10）。第一期的会话存储已确认，见 9.3.20（2026-11-19）。任务、主智能体、子智能体的数据随第 4 条再定。server 的数据库第一期不涉及。
-4. 核心业务模型：第一期 agent 在 daemon 本地执行（2026-11-19 确认，见 9.3）。助理和智能体的方向见 9.3.25（2026-11-21）；待定：任务、助理、智能体的具体划分，从智能体开始细化。
+4. 核心业务模型：第一期 agent 在 daemon 本地执行（2026-11-19 确认，见 9.3）。助理和智能体的方向见 9.3.25（2026-11-21）；智能体第一批已细化，见 9.3.26（2026-11-22），界面另行讨论；待定：任务、助理的具体划分。
 5. 工程配套：CI、版本号管理、自动更新、代码签名。
 6. Web 端框架（Vite + React SPA 还是 Next.js 等）。
 7. daemon 运行中意外退出时，是否自动重启、最多重启几次（第一版是弹窗后退出 app）。退出码已区分能否重启：`1` 可以重启，`3` 不要重启，原因由 fatal 行给出（9.3.8）。
@@ -6845,3 +7403,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-21 | 9.3.24 的启动恢复改成由使用方驱动：agentrun 提供加入事务的 `Recover` 和 `ListRecoverable`，biz 的 Starter 对每个对话在一个事务里先 `Recover` 再暂停队列；agentrun 的 Starter 不写库、不回调。重启恢复不再是 9.3.6 的例外                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 实施阶段 16 时 Codex 发现原写法拆成两个事务，会推进两次 `list_seq` 并多推一条队列没暂停的摘要，和阶段 15 不一致；目标是行为不变                                                                                |
 | 2026-11-21 | 阶段 16 将读写和建表一次切换。迁移 `0004` 重建对话及 session 的表。启动恢复只在结束运行轮次或暂停非空队列时推进列表游标。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 产品尚无用户，用户确认无需升级旧数据。启动恢复维持单次业务提交。                                                                                                                                               |
 | 2026-11-21 | 记下以后的设想（9.3.25）：用户只对接助理，助理是编排者，带一个由智能体组成的团队；对话框模式是默认助理。助理派活后结束本轮，智能体完成后回调通知；智能体的授权和提问交给助理；用户能在智能体原来的 session 里续聊，和派活互斥；助理验收产出。先打基础（agentrun 扩展、智能体、任务树）再叠助理 | 降低用户对智能体的理解成本，让活干得更好；用户要求先打好基础能力再叠加功能 |
+| 2026-11-22 | 智能体第一批（9.3.26）：智能体是用户建的实体，不预置；定义、技能、记忆对齐 multica，去掉云端和多人字段，推理强度用 `reasoning_effort`，头像一列 `avatar`；新的 `biz/agent` 管智能体、技能、记忆的规则和智能体的对话，现在的 `biz/agent` 连同 proto、app、前端的 provider 目录改名 provider；文件和密钥放在 `platform/agentmemory`、`platform/credential`，技能随 `Launch` 由 agentrun 落盘；和智能体聊天不经过 `biz/agentconversation`；agentrun 加 session 的 `home`、每次发送带上的 `Launch`（指纹变了就恢复启动）、不存的 `Context`，`Send` 在运行中拒绝；每个智能体按 provider 有自己的 HOME，本机配置按白名单继承，全局技能也继承，重名时智能体的优先；带 HOME 的 Codex 对话各用一个 app-server；记忆存成文件，智能体通过 stdio 的 MCP 子命令读写，鉴权用 HMAC 令牌，快照在一个对话里固定；界面、项目、委派以后再定 | 用户逐条确认；自定义 HOME、按路径禁用 Codex 技能、stdio MCP 免确认、Codex 的 `env_vars` 都在本机实测过；智能体的对话放在自己的模块里，普通对话保持纯粹；子代理两轮评审后补了运行中拒绝、按对话的 Codex 进程、技能的原子落盘和指纹、子命令连回 daemon 的方式、文件归 platform、provider 目录的整体改名 |
