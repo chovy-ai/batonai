@@ -12,8 +12,26 @@ interface CollapsibleProps
   icon?: ReactNode;
   summary?: ReactNode;
   children: ReactNode;
-  appearance?: 'card' | 'inline';
+  appearance?: 'card' | 'inline' | 'plain';
 }
+
+const appearanceStyles = {
+  card: {
+    root: 'rounded-lg border border-border bg-card',
+    trigger: 'min-h-9 w-full rounded-lg px-3 py-2 text-label font-medium',
+    content: 'border-t border-border p-3',
+  },
+  inline: {
+    root: 'min-w-0',
+    trigger: 'min-h-6 max-w-full rounded-md px-1.5 py-0.5 text-caption text-muted-foreground',
+    content: 'mt-1 border-s border-border ps-3',
+  },
+  plain: {
+    root: 'min-w-0',
+    trigger: 'min-h-9 w-full rounded-lg px-2 py-2 text-label font-medium',
+    content: '',
+  },
+};
 
 export const Collapsible = memo(function Collapsible({
   title,
@@ -24,18 +42,13 @@ export const Collapsible = memo(function Collapsible({
   ...props
 }: CollapsibleProps) {
   const inline = appearance === 'inline';
+  const styles = appearanceStyles[appearance];
   return (
-    <Primitive.Root
-      {...props}
-      data-slot="collapsible"
-      className={inline ? 'min-w-0' : 'rounded-lg border border-border bg-card'}
-    >
+    <Primitive.Root {...props} data-slot="collapsible" className={styles.root}>
       <Primitive.Trigger
         className={cn(
           'group flex min-w-0 items-center gap-2 text-start hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
-          inline
-            ? 'min-h-6 max-w-full rounded-md px-1.5 py-0.5 text-caption text-muted-foreground'
-            : 'min-h-9 w-full rounded-lg px-3 py-2 text-label font-medium',
+          styles.trigger,
         )}
       >
         <ChevronRight
@@ -57,7 +70,7 @@ export const Collapsible = memo(function Collapsible({
       <Primitive.Content
         className={cn(
           'min-w-0 text-body motion-safe:animate-[baton-panel-in_var(--baton-duration-panel)_var(--baton-ease-panel)]',
-          inline ? 'mt-1 border-s border-border ps-3' : 'border-t border-border p-3',
+          styles.content,
         )}
       >
         {children}

@@ -357,7 +357,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 | 全圆  | 圆形头像、状态点、计数、开关                             |
 
 - 按钮和筛选标签不做成胶囊形，跟随相邻按钮的圆角。内层元素使用自身尺寸对应的圆角。
-- 圆角只从共享档位取值，不写固定数值。
+- 圆角只从共享档位取值，不写固定数值。紧凑看板卡使用 8px 档，列和泳道单元使用 12px 档。
 
 阴影只表示「浮在内容之上」。
 
@@ -446,6 +446,8 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 | `ConversationViewport`、`ConversationTurnNavigator`                                                                                                       | 对话滚动、虚拟化与回合定位                             | 视口接收稳定行 ID 和行渲染函数，由调用方选择何时虚拟化。导航器接收 ID 和摘要                                                                      | 动态行高、定位、跟随底部与悬停预览可组合                                                                           |
 | `ConversationMessage`、`ConversationMessageActions`、`ConversationMarkdown`、`ConversationWorkToggle`、`ConversationToolGroup`、`ConversationToolDetails` | 对话消息与工作过程的展示                               | 调用方传正文、操作插槽和展开状态，决定工具分组及其内容                                                                                            | 可单独使用，也可放入虚拟行                                                                                         |
 | `EmptyState`                                                                                                                                              | 数据加载成功，当前内容区没有可展示的记录               | 首次为空时提供「创建任务」等创建入口，筛选无结果时使用紧凑形态，只提供「清除筛选」。加载中和加载失败按「状态与反馈」选择对应反馈                  | 两种场景的文案能说明当前状态，触发操作后分别进入创建流程或清除筛选并更新结果                                       |
+| `KanbanBoard` / `KanbanTaskCard`                                                                                                                          | 任务列表的看板布局和可折叠泳道                         | 列、泳道和卡片数据由页面传入。卡片拖放回调带来源、目标和相邻卡片。页面负责校验、更新和失败反馈                                                    | 横向滚动时列头与泳道单元对齐；卡片标题、操作和运行状态可独立访问；只读仍可打开任务和预览                           |
+| `KanbanTaskDetail`                                                                                                                                        | 看板卡片打开的完整任务详情                             | 复用详情页骨架，正文依次展开任务信息、子任务和动态，编辑属性收在属性面板                                                                          | 同一任务复用已打开的标签页；字段保存后同步回看板；加载中、失败和任务不存在时保留返回入口                           |
 
 `PageHeader` 同时支持列表页（默认变体，支持范围切换下拉、筛选与下方工具栏插槽）与详情页面包屑变体（`variant="detail"`）。
 
@@ -453,7 +455,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 每个组合接入共享 UI 时，用真实组件添加可独立查看的 Storybook 场景。页头覆盖有筛选、无筛选和窄屏。空状态分别展示首次为空和筛选无结果，并演示创建入口和清除筛选后的结果。将示例链接到本节。组件可用性以公开入口为准。[公共组件入口](packages/ui/src/components.ts)
 
-[页面骨架与共享组合工作台](packages/ui/stories/page-compositions.stories.tsx) · [列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx) · [Agent 对话模块工作台](packages/ui/stories/message-composer.stories.tsx)
+[页面骨架与共享组合工作台](packages/ui/stories/page-compositions.stories.tsx) · [列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx) · [Agent 对话模块工作台](packages/ui/stories/message-composer.stories.tsx) · [任务看板工作台](packages/ui/stories/kanban.stories.tsx)
 
 ## Storybook
 

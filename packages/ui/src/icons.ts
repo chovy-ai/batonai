@@ -16,8 +16,11 @@ export {
   ChevronsDown,
   ChevronsUpDown,
   ChevronUp,
+  Circle,
   CircleAlert,
   CircleCheck,
+  CircleDashed,
+  CircleDot,
   CircleX,
   ClipboardList,
   Clock,
@@ -26,6 +29,7 @@ export {
   Download,
   Ellipsis,
   ExternalLink,
+  FileQuestion,
   FileText,
   Folder,
   GitFork,
@@ -48,7 +52,9 @@ export {
   PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
+  Paperclip,
   Pencil,
+  Pin,
   Plus,
   RectangleHorizontal,
   RefreshCw,
@@ -59,6 +65,7 @@ export {
   Shapes,
   ShieldCheck,
   SlidersHorizontal,
+  SmilePlus,
   Square,
   Star,
   Sun,
@@ -73,6 +80,7 @@ export {
   X,
 } from 'lucide-react';
 export { ClaudeLogo } from './icons/claude-logo';
+export { type KanbanPriority, KanbanPriorityIcon } from './icons/kanban-priority-icon';
 export { OpenAIBlossom } from './icons/openai-blossom';
 export { SendMessage } from './icons/send-message';
 export { StopRun } from './icons/stop-run';

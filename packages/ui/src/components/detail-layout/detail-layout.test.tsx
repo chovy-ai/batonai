@@ -100,7 +100,7 @@ describe('DetailLayout', () => {
     assert(overlay, 'Expected overlay inspector');
     const closeButton = overlay.querySelector<HTMLButtonElement>('button[aria-label="关闭属性"]');
     assert(closeButton, 'Expected close button');
-    expect(document.activeElement).toBe(closeButton);
+    expect(document.activeElement).toBe(overlay.querySelector('h2'));
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

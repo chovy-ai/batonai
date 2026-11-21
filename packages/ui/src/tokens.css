@@ -1,6 +1,10 @@
 :root {
   color-scheme: light;
   --baton-font-sans: system-ui, sans-serif;
+  --baton-font-kanban:
+    "Lexend Variable", Lexend, -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui,
+    sans-serif;
   --baton-font-mono: ui-monospace, monospace;
   --baton-type-micro: 11px;
   --baton-leading-micro: 15px;
@@ -81,6 +85,15 @@
   --baton-focus-ring: #0070e3;
   --baton-success-fill: #eaf3ed;
   --baton-success-text: #28613e;
+  --baton-surface-kanban: #fbfbfb;
+  --baton-text-kanban: oklch(0.141 0.005 285.823);
+  --baton-text-kanban-muted: oklch(0.505 0.016 285.938);
+  --baton-surface-kanban-column: #f9f9f9;
+  --baton-surface-kanban-status: #f7f7f8;
+  --baton-surface-kanban-card: #fff;
+  --baton-border-kanban-card: #e4e4e7;
+  --baton-kanban-priority-high: oklch(0.68 0.18 50);
+  --baton-kanban-priority-normal: oklch(0.75 0.16 85);
   --baton-warning-fill: #fff4d9;
   --baton-warning-text: #794b07;
   --baton-surface-scrim: rgb(24 24 27 / 44%);
@@ -112,6 +125,15 @@
   --baton-border-subtle: #363638;
   --baton-success-fill: #22352a;
   --baton-success-text: #9bd7ae;
+  --baton-surface-kanban: #111114;
+  --baton-text-kanban: oklch(0.985 0 0);
+  --baton-text-kanban-muted: oklch(0.705 0.015 286.067);
+  --baton-surface-kanban-column: #1a1a1d;
+  --baton-surface-kanban-status: var(--baton-surface-kanban-column);
+  --baton-surface-kanban-card: #18181b;
+  --baton-border-kanban-card: #2f2f32;
+  --baton-kanban-priority-high: oklch(0.72 0.17 50);
+  --baton-kanban-priority-normal: oklch(0.7 0.16 85);
   --baton-warning-fill: #3d3020;
   --baton-warning-text: #ffd58a;
   --baton-surface-scrim: rgb(0 0 0 / 62%);

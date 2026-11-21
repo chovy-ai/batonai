@@ -1,3 +1,4 @@
+@import "@fontsource-variable/lexend";
 @import "tailwindcss";
 @import "./tokens.css";
 
@@ -96,6 +97,16 @@
   --color-ring: var(--baton-focus-ring);
   --color-success: var(--baton-success-fill);
   --color-success-foreground: var(--baton-success-text);
+  --font-kanban: var(--baton-font-kanban);
+  --color-kanban: var(--baton-surface-kanban);
+  --color-kanban-foreground: var(--baton-text-kanban);
+  --color-kanban-muted: var(--baton-text-kanban-muted);
+  --color-kanban-column: var(--baton-surface-kanban-column);
+  --color-kanban-status: var(--baton-surface-kanban-status);
+  --color-kanban-card: var(--baton-surface-kanban-card);
+  --border-color-kanban-card: var(--baton-border-kanban-card);
+  --color-kanban-priority-high: var(--baton-kanban-priority-high);
+  --color-kanban-priority-normal: var(--baton-kanban-priority-normal);
   --color-warning: var(--baton-warning-fill);
   --color-warning-foreground: var(--baton-warning-text);
   --color-scrim: var(--baton-surface-scrim);

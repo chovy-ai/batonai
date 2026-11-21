@@ -21,6 +21,8 @@ const buttonVariants = cva(
         link: 'text-link underline-offset-4 hover:underline',
       },
       size: {
+        inline:
+          'h-4 gap-1 rounded-sm px-0.5 text-[length:var(--baton-type-caption)] [&_svg]:size-3',
         xs: 'h-[var(--baton-control-height-xs)] gap-[var(--baton-control-icon-gap-compact)] rounded-md px-[var(--baton-control-padding-compact)] text-[length:var(--baton-type-caption)] [&_svg]:size-3',
         default: 'h-[var(--baton-control-height-md)] px-[var(--baton-control-padding-standard)]',
         sm: 'h-[var(--baton-control-height-sm)] gap-[var(--baton-control-icon-gap-compact)] rounded-md px-[var(--baton-control-padding-standard)] [&_svg]:size-3.5',

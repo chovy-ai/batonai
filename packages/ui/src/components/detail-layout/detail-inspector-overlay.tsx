@@ -20,13 +20,14 @@ export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
   onClose,
   children,
 }: DetailInspectorOverlayProps) {
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     restoreFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeButtonRef.current?.focus();
+    // Keep the overlay's first Escape available instead of opening the close button tooltip on mount.
+    headingRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
@@ -56,16 +57,16 @@ export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
       className="absolute inset-y-0 right-0 z-30 flex max-w-full flex-col border-l border-border bg-popover text-popover-foreground shadow-floating motion-safe:animate-[baton-sheet-in-right_var(--baton-duration-panel)_var(--baton-ease-panel)]"
     >
       <header className="flex h-(--baton-page-header-height) shrink-0 items-center justify-between gap-2 border-b border-border px-4">
-        <h2 className="truncate text-section font-medium">{title}</h2>
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="truncate text-section font-medium outline-none"
+        >
+          {title}
+        </h2>
         <TooltipProvider>
           <Tooltip content={closeLabel}>
-            <Button
-              ref={closeButtonRef}
-              variant="ghost"
-              size="icon-xs"
-              aria-label={closeLabel}
-              onClick={onClose}
-            >
+            <Button variant="ghost" size="icon-xs" aria-label={closeLabel} onClick={onClose}>
               <X aria-hidden="true" />
             </Button>
           </Tooltip>

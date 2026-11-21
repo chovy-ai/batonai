@@ -10,6 +10,7 @@ import { zhCN } from 'react-day-picker/locale';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from '../../icons';
 
 type CalendarProps = DayPickerProps & {
+  density?: 'default' | 'compact';
   className?: never;
   classNames?: never;
   style?: never;
@@ -42,6 +43,19 @@ const calendarStyles: Partial<ClassNames> = {
   [SelectionState.range_end]: 'bg-selection rounded-e-md',
 };
 
+const compactCalendarStyles: Partial<ClassNames> = {
+  ...calendarStyles,
+  [UI.MonthCaption]: 'flex h-11 items-center justify-center font-medium',
+  [UI.Nav]: 'absolute inset-x-0 top-1.5 flex justify-between',
+  [UI.Weekday]: 'h-7 text-center text-caption font-normal text-muted-foreground',
+  [UI.Day]: 'h-9 w-7 p-0 text-center align-middle',
+  [UI.DayButton]:
+    'mx-auto grid size-7 place-items-center rounded-lg hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40',
+  today: '[&>button]:bg-muted [&>button]:font-semibold',
+  selected:
+    '[&>button]:bg-primary [&>button]:font-semibold [&>button]:text-primary-foreground [&>button]:hover:bg-primary-hover',
+};
+
 const chevrons = { left: ChevronLeft, right: ChevronRight, up: ChevronUp, down: ChevronDown };
 const calendarComponents: DayPickerProps['components'] = {
   Chevron: function CalendarChevron({ orientation = 'left' }) {
@@ -52,6 +66,7 @@ const calendarComponents: DayPickerProps['components'] = {
 
 export const Calendar = memo(function Calendar({
   locale = zhCN,
+  density = 'default',
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
@@ -60,7 +75,7 @@ export const Calendar = memo(function Calendar({
       {...props}
       locale={locale}
       showOutsideDays={showOutsideDays}
-      classNames={calendarStyles}
+      classNames={density === 'compact' ? compactCalendarStyles : calendarStyles}
       components={calendarComponents}
     />
   );

@@ -19,6 +19,10 @@
     "test:visual": "playwright test"
   },
   "dependencies": {
+    "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
+    "@atlaskit/pragmatic-drag-and-drop-auto-scroll": "3.2.1",
+    "@atlaskit/pragmatic-drag-and-drop-hitbox": "3.0.0",
+    "@fontsource-variable/lexend": "5.2.11",
     "@radix-ui/react-slot": "1.5.0",
     "@tanstack/react-virtual": "3.14.26",
     "class-variance-authority": "0.7.1",
