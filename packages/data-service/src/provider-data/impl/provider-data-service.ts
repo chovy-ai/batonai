@@ -1,11 +1,15 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { IDaemonTransportService } from '@batonai/infra';
-import { AgentService } from '@batonai/proto/daemon/v1/agent';
+import { ProviderService } from '@batonai/proto/daemon/v1/provider';
 import type { Provider } from '../../agent-conversation-data/agent-conversation-data.interface';
 import { parse, providerSchema, required } from '../../common/daemon-response';
-import type { Agent, AgentModel, IAgentDataService } from '../agent-data.interface';
+import type {
+  IProviderDataService,
+  ProviderModel,
+  ProviderRuntime,
+} from '../provider-data.interface';
 
-export class AgentDataService extends Disposable implements IAgentDataService {
+export class ProviderDataService extends Disposable implements IProviderDataService {
   static readonly deps = [IDaemonTransportService] as const;
   declare readonly _serviceBrand: undefined;
 
@@ -13,10 +17,10 @@ export class AgentDataService extends Disposable implements IAgentDataService {
     super();
   }
 
-  async listAgents(): Promise<Agent[]> {
-    const client = await this.transport.createClient(AgentService);
-    const { agents } = required(await client.listAgents({}));
-    return agents
+  async listProviders(): Promise<ProviderRuntime[]> {
+    const client = await this.transport.createClient(ProviderService);
+    const { providers } = required(await client.listProviders({}));
+    return providers
       .filter(({ provider }) => provider !== 'scripted')
       .map(({ provider, available, version, reason }) => ({
         provider: parse(providerSchema, provider),
@@ -26,8 +30,8 @@ export class AgentDataService extends Disposable implements IAgentDataService {
       }));
   }
 
-  async listModels(provider: Provider): Promise<AgentModel[]> {
-    const client = await this.transport.createClient(AgentService);
+  async listModels(provider: Provider): Promise<ProviderModel[]> {
+    const client = await this.transport.createClient(ProviderService);
     const { models } = required(await client.listModels({ provider }));
     return models.map(
       ({

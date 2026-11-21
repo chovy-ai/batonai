@@ -1,0 +1,196 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+import "batonai/daemon/v1/agent.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+service SkillService {
+  rpc CreateSkill(CreateSkillRequest) returns (CreateSkillResponse);
+  rpc UpdateSkill(UpdateSkillRequest) returns (UpdateSkillResponse);
+  rpc DeleteSkill(DeleteSkillRequest) returns (DeleteSkillResponse);
+  rpc GetSkill(GetSkillRequest) returns (GetSkillResponse);
+  rpc ListSkills(ListSkillsRequest) returns (ListSkillsResponse);
+  rpc SetAgentSkills(SetAgentSkillsRequest) returns (SetAgentSkillsResponse);
+  rpc SetAgentSkillEnabled(SetAgentSkillEnabledRequest) returns (SetAgentSkillEnabledResponse);
+  rpc SetDisabledRuntimeSkills(SetDisabledRuntimeSkillsRequest) returns (SetDisabledRuntimeSkillsResponse);
+  rpc ListRuntimeSkills(ListRuntimeSkillsRequest) returns (ListRuntimeSkillsResponse);
+}
+
+message Skill {
+  string skill_id = 1;
+  string name = 2;
+  string description = 3;
+  string content = 4;
+  repeated SkillFile files = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message SkillFile {
+  string path = 1;
+  string content = 2;
+}
+
+message SkillFiles {
+  repeated SkillFile files = 1;
+}
+
+message SkillAgent {
+  string agent_id = 1;
+  string name = 2;
+}
+
+message CreateSkillRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message CreateSkillResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CreateSkillData data = 4;
+}
+
+message CreateSkillData {
+  Skill skill = 1;
+}
+
+message UpdateSkillRequest {
+  string skill_id = 1;
+  optional string name = 2;
+  optional string description = 3;
+  optional string content = 4;
+  // When supplied, the file set is replaced. An empty message removes all files.
+  SkillFiles files = 5;
+}
+
+message UpdateSkillResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  UpdateSkillData data = 4;
+}
+
+message UpdateSkillData {
+  Skill skill = 1;
+}
+
+message DeleteSkillRequest {
+  string skill_id = 1;
+}
+
+message DeleteSkillResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message GetSkillRequest {
+  string skill_id = 1;
+}
+
+message GetSkillResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetSkillData data = 4;
+}
+
+message GetSkillData {
+  Skill skill = 1;
+}
+
+message ListSkillsRequest {}
+
+message ListSkillsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListSkillsData data = 4;
+}
+
+// Supporting file contents are available through GetSkill.
+message ListedSkill {
+  Skill skill = 1;
+  repeated SkillAgent agents = 2;
+}
+
+message ListSkillsData {
+  repeated ListedSkill skills = 1;
+}
+
+message SetAgentSkillsRequest {
+  string agent_id = 1;
+  repeated string skill_ids = 2;
+}
+
+message SetAgentSkillsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SetAgentSkillsData data = 4;
+}
+
+message SetAgentSkillsData {
+  Agent agent = 1;
+}
+
+message SetAgentSkillEnabledRequest {
+  string agent_id = 1;
+  string skill_id = 2;
+  bool enabled = 3;
+}
+
+message SetAgentSkillEnabledResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SetAgentSkillEnabledData data = 4;
+}
+
+message SetAgentSkillEnabledData {
+  Agent agent = 1;
+}
+
+message SetDisabledRuntimeSkillsRequest {
+  string agent_id = 1;
+  repeated string disabled_runtime_skills = 2;
+}
+
+message SetDisabledRuntimeSkillsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SetDisabledRuntimeSkillsData data = 4;
+}
+
+message SetDisabledRuntimeSkillsData {
+  Agent agent = 1;
+}
+
+message ListRuntimeSkillsRequest {
+  string provider = 1;
+}
+
+message ListRuntimeSkillsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListRuntimeSkillsData data = 4;
+}
+
+message RuntimeSkill {
+  string name = 1;
+  string description = 2;
+  string path = 3;
+}
+
+message ListRuntimeSkillsData {
+  repeated RuntimeSkill skills = 1;
+}

@@ -8,7 +8,7 @@ import { ComposerService } from './composer/impl/composer-service';
 
 type RequiredServices =
   | 'instantiation'
-  | 'agentDataService'
+  | 'providerDataService'
   | 'agentConversationDataService'
   | 'fileDataService'
   | 'daemonStreamService'

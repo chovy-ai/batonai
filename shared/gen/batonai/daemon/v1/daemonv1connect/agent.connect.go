@@ -33,16 +33,32 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// AgentServiceCreateAgentProcedure is the fully-qualified name of the AgentService's CreateAgent
+	// RPC.
+	AgentServiceCreateAgentProcedure = "/batonai.daemon.v1.AgentService/CreateAgent"
+	// AgentServiceUpdateAgentProcedure is the fully-qualified name of the AgentService's UpdateAgent
+	// RPC.
+	AgentServiceUpdateAgentProcedure = "/batonai.daemon.v1.AgentService/UpdateAgent"
+	// AgentServiceArchiveAgentProcedure is the fully-qualified name of the AgentService's ArchiveAgent
+	// RPC.
+	AgentServiceArchiveAgentProcedure = "/batonai.daemon.v1.AgentService/ArchiveAgent"
+	// AgentServiceRestoreAgentProcedure is the fully-qualified name of the AgentService's RestoreAgent
+	// RPC.
+	AgentServiceRestoreAgentProcedure = "/batonai.daemon.v1.AgentService/RestoreAgent"
+	// AgentServiceGetAgentProcedure is the fully-qualified name of the AgentService's GetAgent RPC.
+	AgentServiceGetAgentProcedure = "/batonai.daemon.v1.AgentService/GetAgent"
 	// AgentServiceListAgentsProcedure is the fully-qualified name of the AgentService's ListAgents RPC.
 	AgentServiceListAgentsProcedure = "/batonai.daemon.v1.AgentService/ListAgents"
-	// AgentServiceListModelsProcedure is the fully-qualified name of the AgentService's ListModels RPC.
-	AgentServiceListModelsProcedure = "/batonai.daemon.v1.AgentService/ListModels"
 )
 
 // AgentServiceClient is a client for the batonai.daemon.v1.AgentService service.
 type AgentServiceClient interface {
+	CreateAgent(context.Context, *connect.Request[v1.CreateAgentRequest]) (*connect.Response[v1.CreateAgentResponse], error)
+	UpdateAgent(context.Context, *connect.Request[v1.UpdateAgentRequest]) (*connect.Response[v1.UpdateAgentResponse], error)
+	ArchiveAgent(context.Context, *connect.Request[v1.ArchiveAgentRequest]) (*connect.Response[v1.ArchiveAgentResponse], error)
+	RestoreAgent(context.Context, *connect.Request[v1.RestoreAgentRequest]) (*connect.Response[v1.RestoreAgentResponse], error)
+	GetAgent(context.Context, *connect.Request[v1.GetAgentRequest]) (*connect.Response[v1.GetAgentResponse], error)
 	ListAgents(context.Context, *connect.Request[v1.ListAgentsRequest]) (*connect.Response[v1.ListAgentsResponse], error)
-	ListModels(context.Context, *connect.Request[v1.ListModelsRequest]) (*connect.Response[v1.ListModelsResponse], error)
 }
 
 // NewAgentServiceClient constructs a client for the batonai.daemon.v1.AgentService service. By
@@ -56,16 +72,40 @@ func NewAgentServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 	baseURL = strings.TrimRight(baseURL, "/")
 	agentServiceMethods := v1.File_batonai_daemon_v1_agent_proto.Services().ByName("AgentService").Methods()
 	return &agentServiceClient{
+		createAgent: connect.NewClient[v1.CreateAgentRequest, v1.CreateAgentResponse](
+			httpClient,
+			baseURL+AgentServiceCreateAgentProcedure,
+			connect.WithSchema(agentServiceMethods.ByName("CreateAgent")),
+			connect.WithClientOptions(opts...),
+		),
+		updateAgent: connect.NewClient[v1.UpdateAgentRequest, v1.UpdateAgentResponse](
+			httpClient,
+			baseURL+AgentServiceUpdateAgentProcedure,
+			connect.WithSchema(agentServiceMethods.ByName("UpdateAgent")),
+			connect.WithClientOptions(opts...),
+		),
+		archiveAgent: connect.NewClient[v1.ArchiveAgentRequest, v1.ArchiveAgentResponse](
+			httpClient,
+			baseURL+AgentServiceArchiveAgentProcedure,
+			connect.WithSchema(agentServiceMethods.ByName("ArchiveAgent")),
+			connect.WithClientOptions(opts...),
+		),
+		restoreAgent: connect.NewClient[v1.RestoreAgentRequest, v1.RestoreAgentResponse](
+			httpClient,
+			baseURL+AgentServiceRestoreAgentProcedure,
+			connect.WithSchema(agentServiceMethods.ByName("RestoreAgent")),
+			connect.WithClientOptions(opts...),
+		),
+		getAgent: connect.NewClient[v1.GetAgentRequest, v1.GetAgentResponse](
+			httpClient,
+			baseURL+AgentServiceGetAgentProcedure,
+			connect.WithSchema(agentServiceMethods.ByName("GetAgent")),
+			connect.WithClientOptions(opts...),
+		),
 		listAgents: connect.NewClient[v1.ListAgentsRequest, v1.ListAgentsResponse](
 			httpClient,
 			baseURL+AgentServiceListAgentsProcedure,
 			connect.WithSchema(agentServiceMethods.ByName("ListAgents")),
-			connect.WithClientOptions(opts...),
-		),
-		listModels: connect.NewClient[v1.ListModelsRequest, v1.ListModelsResponse](
-			httpClient,
-			baseURL+AgentServiceListModelsProcedure,
-			connect.WithSchema(agentServiceMethods.ByName("ListModels")),
 			connect.WithClientOptions(opts...),
 		),
 	}
@@ -73,8 +113,37 @@ func NewAgentServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 
 // agentServiceClient implements AgentServiceClient.
 type agentServiceClient struct {
-	listAgents *connect.Client[v1.ListAgentsRequest, v1.ListAgentsResponse]
-	listModels *connect.Client[v1.ListModelsRequest, v1.ListModelsResponse]
+	createAgent  *connect.Client[v1.CreateAgentRequest, v1.CreateAgentResponse]
+	updateAgent  *connect.Client[v1.UpdateAgentRequest, v1.UpdateAgentResponse]
+	archiveAgent *connect.Client[v1.ArchiveAgentRequest, v1.ArchiveAgentResponse]
+	restoreAgent *connect.Client[v1.RestoreAgentRequest, v1.RestoreAgentResponse]
+	getAgent     *connect.Client[v1.GetAgentRequest, v1.GetAgentResponse]
+	listAgents   *connect.Client[v1.ListAgentsRequest, v1.ListAgentsResponse]
+}
+
+// CreateAgent calls batonai.daemon.v1.AgentService.CreateAgent.
+func (c *agentServiceClient) CreateAgent(ctx context.Context, req *connect.Request[v1.CreateAgentRequest]) (*connect.Response[v1.CreateAgentResponse], error) {
+	return c.createAgent.CallUnary(ctx, req)
+}
+
+// UpdateAgent calls batonai.daemon.v1.AgentService.UpdateAgent.
+func (c *agentServiceClient) UpdateAgent(ctx context.Context, req *connect.Request[v1.UpdateAgentRequest]) (*connect.Response[v1.UpdateAgentResponse], error) {
+	return c.updateAgent.CallUnary(ctx, req)
+}
+
+// ArchiveAgent calls batonai.daemon.v1.AgentService.ArchiveAgent.
+func (c *agentServiceClient) ArchiveAgent(ctx context.Context, req *connect.Request[v1.ArchiveAgentRequest]) (*connect.Response[v1.ArchiveAgentResponse], error) {
+	return c.archiveAgent.CallUnary(ctx, req)
+}
+
+// RestoreAgent calls batonai.daemon.v1.AgentService.RestoreAgent.
+func (c *agentServiceClient) RestoreAgent(ctx context.Context, req *connect.Request[v1.RestoreAgentRequest]) (*connect.Response[v1.RestoreAgentResponse], error) {
+	return c.restoreAgent.CallUnary(ctx, req)
+}
+
+// GetAgent calls batonai.daemon.v1.AgentService.GetAgent.
+func (c *agentServiceClient) GetAgent(ctx context.Context, req *connect.Request[v1.GetAgentRequest]) (*connect.Response[v1.GetAgentResponse], error) {
+	return c.getAgent.CallUnary(ctx, req)
 }
 
 // ListAgents calls batonai.daemon.v1.AgentService.ListAgents.
@@ -82,15 +151,14 @@ func (c *agentServiceClient) ListAgents(ctx context.Context, req *connect.Reques
 	return c.listAgents.CallUnary(ctx, req)
 }
 
-// ListModels calls batonai.daemon.v1.AgentService.ListModels.
-func (c *agentServiceClient) ListModels(ctx context.Context, req *connect.Request[v1.ListModelsRequest]) (*connect.Response[v1.ListModelsResponse], error) {
-	return c.listModels.CallUnary(ctx, req)
-}
-
 // AgentServiceHandler is an implementation of the batonai.daemon.v1.AgentService service.
 type AgentServiceHandler interface {
+	CreateAgent(context.Context, *connect.Request[v1.CreateAgentRequest]) (*connect.Response[v1.CreateAgentResponse], error)
+	UpdateAgent(context.Context, *connect.Request[v1.UpdateAgentRequest]) (*connect.Response[v1.UpdateAgentResponse], error)
+	ArchiveAgent(context.Context, *connect.Request[v1.ArchiveAgentRequest]) (*connect.Response[v1.ArchiveAgentResponse], error)
+	RestoreAgent(context.Context, *connect.Request[v1.RestoreAgentRequest]) (*connect.Response[v1.RestoreAgentResponse], error)
+	GetAgent(context.Context, *connect.Request[v1.GetAgentRequest]) (*connect.Response[v1.GetAgentResponse], error)
 	ListAgents(context.Context, *connect.Request[v1.ListAgentsRequest]) (*connect.Response[v1.ListAgentsResponse], error)
-	ListModels(context.Context, *connect.Request[v1.ListModelsRequest]) (*connect.Response[v1.ListModelsResponse], error)
 }
 
 // NewAgentServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -100,24 +168,56 @@ type AgentServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewAgentServiceHandler(svc AgentServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	agentServiceMethods := v1.File_batonai_daemon_v1_agent_proto.Services().ByName("AgentService").Methods()
+	agentServiceCreateAgentHandler := connect.NewUnaryHandler(
+		AgentServiceCreateAgentProcedure,
+		svc.CreateAgent,
+		connect.WithSchema(agentServiceMethods.ByName("CreateAgent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentServiceUpdateAgentHandler := connect.NewUnaryHandler(
+		AgentServiceUpdateAgentProcedure,
+		svc.UpdateAgent,
+		connect.WithSchema(agentServiceMethods.ByName("UpdateAgent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentServiceArchiveAgentHandler := connect.NewUnaryHandler(
+		AgentServiceArchiveAgentProcedure,
+		svc.ArchiveAgent,
+		connect.WithSchema(agentServiceMethods.ByName("ArchiveAgent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentServiceRestoreAgentHandler := connect.NewUnaryHandler(
+		AgentServiceRestoreAgentProcedure,
+		svc.RestoreAgent,
+		connect.WithSchema(agentServiceMethods.ByName("RestoreAgent")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentServiceGetAgentHandler := connect.NewUnaryHandler(
+		AgentServiceGetAgentProcedure,
+		svc.GetAgent,
+		connect.WithSchema(agentServiceMethods.ByName("GetAgent")),
+		connect.WithHandlerOptions(opts...),
+	)
 	agentServiceListAgentsHandler := connect.NewUnaryHandler(
 		AgentServiceListAgentsProcedure,
 		svc.ListAgents,
 		connect.WithSchema(agentServiceMethods.ByName("ListAgents")),
 		connect.WithHandlerOptions(opts...),
 	)
-	agentServiceListModelsHandler := connect.NewUnaryHandler(
-		AgentServiceListModelsProcedure,
-		svc.ListModels,
-		connect.WithSchema(agentServiceMethods.ByName("ListModels")),
-		connect.WithHandlerOptions(opts...),
-	)
 	return "/batonai.daemon.v1.AgentService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case AgentServiceCreateAgentProcedure:
+			agentServiceCreateAgentHandler.ServeHTTP(w, r)
+		case AgentServiceUpdateAgentProcedure:
+			agentServiceUpdateAgentHandler.ServeHTTP(w, r)
+		case AgentServiceArchiveAgentProcedure:
+			agentServiceArchiveAgentHandler.ServeHTTP(w, r)
+		case AgentServiceRestoreAgentProcedure:
+			agentServiceRestoreAgentHandler.ServeHTTP(w, r)
+		case AgentServiceGetAgentProcedure:
+			agentServiceGetAgentHandler.ServeHTTP(w, r)
 		case AgentServiceListAgentsProcedure:
 			agentServiceListAgentsHandler.ServeHTTP(w, r)
-		case AgentServiceListModelsProcedure:
-			agentServiceListModelsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -127,10 +227,26 @@ func NewAgentServiceHandler(svc AgentServiceHandler, opts ...connect.HandlerOpti
 // UnimplementedAgentServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAgentServiceHandler struct{}
 
-func (UnimplementedAgentServiceHandler) ListAgents(context.Context, *connect.Request[v1.ListAgentsRequest]) (*connect.Response[v1.ListAgentsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentService.ListAgents is not implemented"))
+func (UnimplementedAgentServiceHandler) CreateAgent(context.Context, *connect.Request[v1.CreateAgentRequest]) (*connect.Response[v1.CreateAgentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentService.CreateAgent is not implemented"))
 }
 
-func (UnimplementedAgentServiceHandler) ListModels(context.Context, *connect.Request[v1.ListModelsRequest]) (*connect.Response[v1.ListModelsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentService.ListModels is not implemented"))
+func (UnimplementedAgentServiceHandler) UpdateAgent(context.Context, *connect.Request[v1.UpdateAgentRequest]) (*connect.Response[v1.UpdateAgentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentService.UpdateAgent is not implemented"))
+}
+
+func (UnimplementedAgentServiceHandler) ArchiveAgent(context.Context, *connect.Request[v1.ArchiveAgentRequest]) (*connect.Response[v1.ArchiveAgentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentService.ArchiveAgent is not implemented"))
+}
+
+func (UnimplementedAgentServiceHandler) RestoreAgent(context.Context, *connect.Request[v1.RestoreAgentRequest]) (*connect.Response[v1.RestoreAgentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentService.RestoreAgent is not implemented"))
+}
+
+func (UnimplementedAgentServiceHandler) GetAgent(context.Context, *connect.Request[v1.GetAgentRequest]) (*connect.Response[v1.GetAgentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentService.GetAgent is not implemented"))
+}
+
+func (UnimplementedAgentServiceHandler) ListAgents(context.Context, *connect.Request[v1.ListAgentsRequest]) (*connect.Response[v1.ListAgentsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentService.ListAgents is not implemented"))
 }

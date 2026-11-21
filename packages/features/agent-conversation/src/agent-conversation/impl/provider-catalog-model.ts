@@ -1,25 +1,25 @@
-import type { Agent, AgentModel, Provider } from '@batonai/data-service';
+import type { Provider, ProviderModel, ProviderRuntime } from '@batonai/data-service';
 import { makeAutoObservable, observable } from 'mobx';
 import type {
   ConversationError,
-  IAgentCatalogModel,
+  IProviderCatalogModel,
   LoadState,
 } from '../agent-conversation.interface';
 
-export class AgentCatalogModel implements IAgentCatalogModel {
-  agents: Agent[] = [];
-  models = new Map<Provider, AgentModel[]>();
-  agentsStatus: LoadState = 'idle';
+export class ProviderCatalogModel implements IProviderCatalogModel {
+  providers: ProviderRuntime[] = [];
+  models = new Map<Provider, ProviderModel[]>();
+  providersStatus: LoadState = 'idle';
   modelStatuses = new Map<Provider, LoadState>();
-  agentsError?: ConversationError;
+  providersError?: ConversationError;
   modelErrors = new Map<Provider, ConversationError>();
 
   constructor() {
     makeAutoObservable(this, {
-      agents: observable.ref,
+      providers: observable.ref,
       models: observable.shallow,
       modelStatuses: observable.shallow,
-      agentsError: observable.ref,
+      providersError: observable.ref,
       modelErrors: observable.shallow,
     });
   }

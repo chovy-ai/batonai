@@ -36,3 +36,12 @@ sql:
         out: internal/platform/store/agentrun
         emit_interface: true
         omit_unused_structs: true
+  - engine: sqlite
+    schema: internal/platform/store/migrations
+    queries: internal/platform/store/agent/queries.sql
+    gen:
+      go:
+        package: agent
+        out: internal/platform/store/agent
+        emit_interface: true
+        omit_unused_structs: true

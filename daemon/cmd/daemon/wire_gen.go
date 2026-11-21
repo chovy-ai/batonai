@@ -11,12 +11,14 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/app/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
 	"github.com/chovy-ai/batonai/daemon/internal/app/file"
+	"github.com/chovy-ai/batonai/daemon/internal/app/provider"
 	"github.com/chovy-ai/batonai/daemon/internal/app/server"
 	"github.com/chovy-ai/batonai/daemon/internal/app/system"
 	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
 	"github.com/chovy-ai/batonai/daemon/internal/biz/agent/agentimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation/agentconversationimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/biz/file/fileimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/biz/provider/providerimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
@@ -55,13 +57,15 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*applica
 	asyncjobqueueimplService := asyncjobqueueimpl.New(logger)
 	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
 	sessions := agentrunimpl.NewSessions(store, clock, generator, agentrunimplManager, asyncjobqueueimplService, filestoreimplService, logger)
-	agentimplService := agentimpl.New(sessions)
+	providerimplService := providerimpl.New(sessions)
+	providerHandler := provider.New(providerimplService)
+	agentimplService := agentimpl.New(store, clock, generator, filestoreimplService, sessions)
 	agentHandler := agent.New(agentimplService)
 	agentconversationimplService := agentconversationimpl.New(store, clock, generator, sessions, filestoreimplService, hub, logger)
 	agentconversationHandler := agentconversation.New(agentconversationimplService)
 	fileimplService := fileimpl.New(filestoreimplService)
 	fileHandler := file.New(fileimplService, logger)
-	routes := provideRoutes(handler, wsHandler, agentHandler, agentconversationHandler, fileHandler)
+	routes := provideRoutes(handler, wsHandler, providerHandler, agentHandler, agentconversationHandler, fileHandler)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	httpserverimplServer := httpserverimpl.New(cfg, httpHandler, logger)
 	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, asyncjobqueueimplService, agentconversationimplService)

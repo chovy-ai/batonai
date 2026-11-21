@@ -1,14 +1,14 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { Provider } from '../agent-conversation-data/agent-conversation-data.interface';
 
-export interface Agent {
+export interface ProviderRuntime {
   provider: Provider;
   available: boolean;
   version: string;
   reason?: string;
 }
 
-export interface AgentModel {
+export interface ProviderModel {
   id: string;
   name: string;
   description: string;
@@ -18,10 +18,10 @@ export interface AgentModel {
   serviceTiers: { id: string; name: string; description: string }[];
 }
 
-/** Queries installed agents and model capabilities. Request failures propagate to the caller. */
-export interface IAgentDataService extends BrandedService {
-  listAgents(): Promise<Agent[]>;
-  listModels(provider: Provider): Promise<AgentModel[]>;
+/** Queries installed providers and model capabilities. Request failures propagate to the caller. */
+export interface IProviderDataService extends BrandedService {
+  listProviders(): Promise<ProviderRuntime[]>;
+  listModels(provider: Provider): Promise<ProviderModel[]>;
 }
 
-export const IAgentDataService = createServiceId<IAgentDataService>()('agentDataService');
+export const IProviderDataService = createServiceId<IProviderDataService>()('providerDataService');

@@ -1,29 +1,159 @@
-// Package agent defines the catalog of provider runtimes and model capabilities.
+// Package agent defines user-created agents and the skills they can use.
 package agent
 
 import (
 	"context"
+	"time"
 
-	platform "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-// ErrUnsupportedProvider rejects unknown agent kinds.
-var ErrUnsupportedProvider = errs.New(205001, "unsupported_agent_provider", "unsupported agent provider")
+var (
+	// ErrAgentNotFound reports that the agent does not exist.
+	ErrAgentNotFound = errs.New(206001, "agent_not_found", "agent not found")
+	// ErrAgentArchived reports that the agent is archived.
+	ErrAgentArchived = errs.New(206002, "agent_archived", "agent is archived")
+	// ErrAgentNameUsed reports that another agent has the requested name.
+	ErrAgentNameUsed = errs.New(206003, "agent_name_used", "agent name already in use")
+	// ErrSkillNotFound reports that the skill does not exist.
+	ErrSkillNotFound = errs.New(206004, "skill_not_found", "skill not found")
+	// ErrSkillNameUsed reports that another skill has the requested name.
+	ErrSkillNameUsed = errs.New(206005, "skill_name_used", "skill name already in use")
+	// ErrInvalidSkillName rejects names that cannot be used as skill directories.
+	ErrInvalidSkillName = errs.New(206006, "invalid_skill_name", "invalid skill name")
+	// ErrInvalidSkillPath rejects invalid or conflicting supporting file paths.
+	ErrInvalidSkillPath = errs.New(206007, "invalid_skill_path", "invalid skill file path")
+	// ErrInvalidAgentLaunch reports an invalid launch override.
+	ErrInvalidAgentLaunch = errs.New(206008, "invalid_agent_launch", "invalid agent launch configuration")
+	// ErrInvalidAgentName rejects empty or invalid agent names.
+	ErrInvalidAgentName = errs.New(206009, "invalid_agent_name", "invalid agent name")
+	// ErrInvalidAgentAvatar rejects malformed emoji avatars.
+	ErrInvalidAgentAvatar = errs.New(206010, "invalid_agent_avatar", "invalid agent avatar")
+	// ErrAgentSkillNotFound reports that the skill is missing from the agent.
+	ErrAgentSkillNotFound = errs.New(206011, "agent_skill_not_found", "skill is not attached to the agent")
+)
 
-// Provider is the platform provider kind used by the catalog.
-type Provider = platform.Provider
+// Provider selects the runtime used by an agent.
+type Provider = agentrun.Provider
 
-// Runtime reports a provider's availability and version.
-type Runtime struct {
-	Provider  platform.Provider
-	Available bool
-	Version   string
-	Reason    platform.RuntimeReason
+// SettingsPatch updates supplied provider settings.
+type SettingsPatch = agentrun.SettingsPatch
+
+// RuntimeSkill is a skill installed locally for a provider.
+type RuntimeSkill = agentrun.RuntimeSkill
+
+// MCPServer is the command or URL configuration stored under a server name in mcp_config.
+type MCPServer struct {
+	Command string            `json:"command,omitempty"`
+	Args    []string          `json:"args,omitempty"`
+	Env     map[string]string `json:"env,omitempty"`
+	URL     string            `json:"url,omitempty"`
 }
 
-// Service queries provider runtimes and models. Calls may perform bounded provider I/O.
+// MCPConfig uses the MCP configuration file's mcpServers shape.
+type MCPConfig struct {
+	Servers map[string]MCPServer `json:"mcpServers"`
+}
+
+// Config contains the editable definition shared by an agent's sessions.
+type Config struct {
+	Name                 string
+	Description          string
+	Avatar               string
+	Provider             agentrun.Provider
+	Instructions         string
+	Settings             agentrun.Settings
+	CustomEnv            map[string]string
+	CustomArgs           []string
+	MCPConfig            MCPConfig
+	ConversationStarters []string
+}
+
+// Input applies supplied fields. Empty values clear optional settings. Create requires Name and Provider.
+type Input struct {
+	Name                 *string
+	Description          *string
+	Avatar               *string
+	Provider             *string
+	Instructions         *string
+	Settings             SettingsPatch
+	CustomEnv            *map[string]string
+	CustomArgs           *[]string
+	MCPConfig            *MCPConfig
+	ConversationStarters *[]string
+}
+
+// Agent is a stored definition with its attached skills.
+type Agent struct {
+	ID                    string
+	Config                Config
+	Skills                []AttachedSkill
+	DisabledRuntimeSkills []string
+	ArchivedAt            *time.Time
+	CreatedAt             time.Time
+	UpdatedAt             time.Time
+}
+
+// AttachedSkill is a skill attached to an agent, including paused attachments.
+type AttachedSkill struct {
+	SkillID string
+	Enabled bool
+}
+
+// Skill is a definition with its markdown body and supporting files.
+type Skill struct {
+	ID          string
+	Name        string
+	Description string
+	Content     string
+	Files       []SkillFile
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+}
+
+// SkillFile is content at a relative path inside the skill directory.
+type SkillFile struct{ Path, Content string }
+
+// SkillInput creates a skill with an empty body.
+type SkillInput struct{ Name, Description string }
+
+// SkillUpdate applies supplied edits. A supplied Files value replaces the set of files.
+type SkillUpdate struct {
+	Name        *string
+	Description *string
+	Content     *string
+	Files       *[]SkillFile
+}
+
+// SkillAgent identifies an agent using a skill.
+type SkillAgent struct{ ID, Name string }
+
+// ListedSkill includes the agents using a skill, including paused attachments.
+type ListedSkill struct {
+	Skill
+	Agents []SkillAgent
+}
+
+// Service reads and edits daemon-local definitions. Calls are safe for concurrent use. Writes
+// participate in the caller's transaction and return coded errors for validation and conflicts.
+// ListRuntimeSkills reads the provider's local skill catalog.
+//
+//go:generate go tool mockgen -destination=agenttest/mock.go -package=agenttest github.com/chovy-ai/batonai/daemon/internal/biz/agent Service
 type Service interface {
-	ListAgents(context.Context) ([]Runtime, error)
-	ListModels(context.Context, platform.Provider) ([]platform.Model, error)
+	CreateAgent(context.Context, *Input) (Agent, error)
+	UpdateAgent(context.Context, string, *Input) (Agent, error)
+	ArchiveAgent(context.Context, string) (Agent, error)
+	RestoreAgent(context.Context, string) (Agent, error)
+	GetAgent(context.Context, string) (Agent, error)
+	ListAgents(context.Context, bool) ([]Agent, error)
+	CreateSkill(context.Context, SkillInput) (Skill, error)
+	UpdateSkill(context.Context, string, SkillUpdate) (Skill, error)
+	DeleteSkill(context.Context, string) error
+	GetSkill(context.Context, string) (Skill, error)
+	ListSkills(context.Context) ([]ListedSkill, error)
+	SetAgentSkills(context.Context, string, []string) (Agent, error)
+	SetAgentSkillEnabled(context.Context, string, string, bool) (Agent, error)
+	SetDisabledRuntimeSkills(context.Context, string, []string) (Agent, error)
+	ListRuntimeSkills(context.Context, Provider) ([]RuntimeSkill, error)
 }

@@ -2,15 +2,165 @@ syntax = "proto3";
 
 package batonai.daemon.v1;
 
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
 
 service AgentService {
+  rpc CreateAgent(CreateAgentRequest) returns (CreateAgentResponse);
+  rpc UpdateAgent(UpdateAgentRequest) returns (UpdateAgentResponse);
+  rpc ArchiveAgent(ArchiveAgentRequest) returns (ArchiveAgentResponse);
+  rpc RestoreAgent(RestoreAgentRequest) returns (RestoreAgentResponse);
+  rpc GetAgent(GetAgentRequest) returns (GetAgentResponse);
   rpc ListAgents(ListAgentsRequest) returns (ListAgentsResponse);
-  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
 }
 
-message ListAgentsRequest {}
+message Agent {
+  string agent_id = 1;
+  string name = 2;
+  string description = 3;
+  optional string avatar = 4;
+  string provider = 5;
+  string instructions = 6;
+  optional string model = 7;
+  optional string reasoning_effort = 8;
+  optional string service_tier = 9;
+  string permission_mode = 10;
+  map<string, string> custom_env = 11;
+  repeated string custom_args = 12;
+  McpConfig mcp_config = 13;
+  repeated string conversation_starters = 14;
+  repeated string disabled_runtime_skills = 15;
+  google.protobuf.Timestamp archived_at = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+  repeated AgentSkill skills = 19;
+}
+
+message AgentSkill {
+  string skill_id = 1;
+  bool enabled = 2;
+}
+
+message McpConfig {
+  map<string, McpServer> mcp_servers = 1;
+}
+
+message McpServer {
+  string command = 1;
+  repeated string args = 2;
+  map<string, string> env = 3;
+  string url = 4;
+}
+
+// Absent fields are preserved by UpdateAgent. Empty supplied values clear optional fields.
+message AgentInput {
+  optional string name = 1;
+  optional string description = 2;
+  optional string avatar = 3;
+  optional string provider = 4;
+  optional string instructions = 5;
+  optional string model = 6;
+  optional string reasoning_effort = 7;
+  optional string service_tier = 8;
+  optional string permission_mode = 9;
+  AgentCustomEnv custom_env = 10;
+  AgentCustomArgs custom_args = 11;
+  McpConfig mcp_config = 12;
+  ConversationStarters conversation_starters = 13;
+}
+
+message AgentCustomEnv {
+  map<string, string> values = 1;
+}
+
+message AgentCustomArgs {
+  repeated string values = 1;
+}
+
+message ConversationStarters {
+  repeated string values = 1;
+}
+
+message CreateAgentRequest {
+  AgentInput agent = 1;
+}
+
+message CreateAgentResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CreateAgentData data = 4;
+}
+
+message CreateAgentData {
+  Agent agent = 1;
+}
+
+message UpdateAgentRequest {
+  string agent_id = 1;
+  AgentInput agent = 2;
+}
+
+message UpdateAgentResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  UpdateAgentData data = 4;
+}
+
+message UpdateAgentData {
+  Agent agent = 1;
+}
+
+message ArchiveAgentRequest {
+  string agent_id = 1;
+}
+
+message ArchiveAgentResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ArchiveAgentData data = 4;
+}
+
+message ArchiveAgentData {
+  Agent agent = 1;
+}
+
+message RestoreAgentRequest {
+  string agent_id = 1;
+}
+
+message RestoreAgentResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  RestoreAgentData data = 4;
+}
+
+message RestoreAgentData {
+  Agent agent = 1;
+}
+
+message GetAgentRequest {
+  string agent_id = 1;
+}
+
+message GetAgentResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetAgentData data = 4;
+}
+
+message GetAgentData {
+  Agent agent = 1;
+}
+
+message ListAgentsRequest {
+  bool archived = 1;
+}
 
 message ListAgentsResponse {
   int32 code = 1;
@@ -21,47 +171,4 @@ message ListAgentsResponse {
 
 message ListAgentsData {
   repeated Agent agents = 1;
-}
-
-message ListModelsRequest {
-  string provider = 1;
-}
-
-message ListModelsResponse {
-  int32 code = 1;
-  string msg = 2;
-  string trace_id = 3;
-  ListModelsData data = 4;
-}
-
-message ListModelsData {
-  repeated AgentModel models = 1;
-}
-
-message Agent {
-  string provider = 1;
-  bool available = 2;
-  string version = 3;
-  optional string reason = 4;
-}
-
-message AgentModel {
-  string id = 1;
-  string name = 2;
-  string description = 3;
-  bool is_default = 4;
-  repeated ReasoningEffort reasoning_efforts = 5;
-  string default_reasoning_effort = 6;
-  repeated ServiceTier service_tiers = 7;
-}
-
-message ReasoningEffort {
-  string id = 1;
-  string description = 2;
-}
-
-message ServiceTier {
-  string id = 1;
-  string name = 2;
-  string description = 3;
 }

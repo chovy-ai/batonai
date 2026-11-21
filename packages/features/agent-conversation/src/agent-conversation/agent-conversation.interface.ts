@@ -2,8 +2,6 @@ import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { IDisposable } from '@batonai/bedrock/dispose';
 import type { Event } from '@batonai/bedrock/event';
 import type {
-  Agent,
-  AgentModel,
   Answer,
   ConversationSummary,
   Interaction,
@@ -12,6 +10,8 @@ import type {
   ItemStatus,
   Message,
   Provider,
+  ProviderModel,
+  ProviderRuntime,
   Queue,
   Settings,
   Submission,
@@ -116,19 +116,19 @@ export interface INewConversationModel {
 }
 
 export type LoadState = 'idle' | 'loading' | 'ready' | 'error';
-export interface IAgentCatalogModel {
-  readonly agents: readonly Agent[];
-  readonly models: ReadonlyMap<Provider, readonly AgentModel[]>;
-  readonly agentsStatus: LoadState;
+export interface IProviderCatalogModel {
+  readonly providers: readonly ProviderRuntime[];
+  readonly models: ReadonlyMap<Provider, readonly ProviderModel[]>;
+  readonly providersStatus: LoadState;
   readonly modelStatuses: ReadonlyMap<Provider, LoadState>;
-  readonly agentsError?: ConversationError;
+  readonly providersError?: ConversationError;
   readonly modelErrors: ReadonlyMap<Provider, ConversationError>;
 }
 
 /** Provides observable conversation state and starts commands. Holds from open must be disposed. */
 export interface IAgentConversationService extends BrandedService {
   readonly list: IConversationListModel;
-  readonly agents: IAgentCatalogModel;
+  readonly providers: IProviderCatalogModel;
   readonly onDidCreateConversation: Event<[key: string, conversationId: string]>;
   readonly onDidDeleteConversation: Event<[conversationId: string]>;
   conversation(id: string): IConversationModel | undefined;
@@ -154,7 +154,7 @@ export interface IAgentConversationService extends BrandedService {
   rename(id: string, title: string): void;
   archive(id: string, archived: boolean): void;
   remove(id: string): void;
-  loadAgents(): void;
+  loadProviders(): void;
   loadModels(provider: Provider): void;
 }
 

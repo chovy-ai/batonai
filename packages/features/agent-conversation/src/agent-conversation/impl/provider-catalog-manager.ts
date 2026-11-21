@@ -1,35 +1,35 @@
 import { Disposable } from '@batonai/bedrock/dispose';
-import { IAgentDataService, type Provider } from '@batonai/data-service';
+import { IProviderDataService, type Provider } from '@batonai/data-service';
 import { runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
-import { AgentCatalogModel } from './agent-catalog-model';
+import { ProviderCatalogModel } from './provider-catalog-model';
 
-export class AgentCatalogManager extends Disposable {
-  static readonly deps = [IAgentDataService] as const;
-  readonly model = new AgentCatalogModel();
+export class ProviderCatalogManager extends Disposable {
+  static readonly deps = [IProviderDataService] as const;
+  readonly model = new ProviderCatalogModel();
 
-  constructor(private readonly data: IAgentDataService) {
+  constructor(private readonly data: IProviderDataService) {
     super();
   }
 
-  async loadAgents(): Promise<void> {
-    if (this.model.agentsStatus === 'loading' || this.model.agentsStatus === 'ready') {
+  async loadProviders(): Promise<void> {
+    if (this.model.providersStatus === 'loading' || this.model.providersStatus === 'ready') {
       return;
     }
     runInAction(() => {
-      this.model.agentsStatus = 'loading';
-      this.model.agentsError = undefined;
+      this.model.providersStatus = 'loading';
+      this.model.providersError = undefined;
     });
     try {
-      const agents = await this.data.listAgents();
+      const providers = await this.data.listProviders();
       runInAction(() => {
-        this.model.agents = agents;
-        this.model.agentsStatus = 'ready';
+        this.model.providers = providers;
+        this.model.providersStatus = 'ready';
       });
     } catch (error) {
       runInAction(() => {
-        this.model.agentsError = describeError(error);
-        this.model.agentsStatus = 'error';
+        this.model.providersError = describeError(error);
+        this.model.providersStatus = 'error';
       });
     }
   }
