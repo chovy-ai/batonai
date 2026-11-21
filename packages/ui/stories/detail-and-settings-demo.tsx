@@ -30,9 +30,9 @@ const priorityOptions: readonly CommandOption[] = [
 ];
 
 const detailWidthPresets = [
-  { id: 'wide', label: '宽屏 1280px', width: 1280, maxWidth: '100%' },
-  { id: 'medium', label: '中等 960px', width: 960, maxWidth: '960px' },
-  { id: 'compact', label: '窄屏 390px', width: 390, maxWidth: '390px' },
+  { id: 'wide', label: '自适应宽度', width: 1280, maxWidth: '100%' },
+  { id: 'medium', label: '最大 960px', width: 960, maxWidth: '960px' },
+  { id: 'compact', label: '最大 390px', width: 390, maxWidth: '390px' },
 ] as const;
 
 const saveStatusOptions: readonly { value: SettingsSaveStatus; label: string }[] = [
@@ -46,7 +46,6 @@ const taskTrail = [{ href: '#tasks', label: '任务' }];
 
 export function DetailAndSettingsDemo() {
   const [widthPreset, setWidthPreset] = useState<'wide' | 'medium' | 'compact'>('wide');
-  const [inspectorOpen, setInspectorOpen] = useState(true);
   const [readOnly, setReadOnly] = useState(false);
   const [assignee, setAssignee] = useState<string | undefined>('林晓');
   const [priority, setPriority] = useState<string | undefined>('高');
@@ -83,8 +82,6 @@ export function DetailAndSettingsDemo() {
     fieldTimerRef.current = window.setTimeout(() => setSavingField(false), 600);
   };
 
-  const inspectorActionLabel = inspectorOpen ? '收起属性面板' : '展开属性面板';
-
   return (
     <div className="grid gap-6">
       <div className="grid gap-2">
@@ -94,10 +91,7 @@ export function DetailAndSettingsDemo() {
               key={item.id}
               size="sm"
               variant={widthPreset === item.id ? 'selected' : 'outline'}
-              onClick={() => {
-                setWidthPreset(item.id);
-                setInspectorOpen(item.id === 'wide');
-              }}
+              onClick={() => setWidthPreset(item.id)}
             >
               {item.label}
             </Button>
@@ -110,18 +104,6 @@ export function DetailAndSettingsDemo() {
           >
             切换只读模式
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setInspectorOpen((previous) => !previous)}
-          >
-            {inspectorOpen ? (
-              <PanelRightClose aria-hidden="true" />
-            ) : (
-              <PanelRightOpen aria-hidden="true" />
-            )}
-            {inspectorActionLabel}
-          </Button>
         </div>
 
         <div
@@ -131,40 +113,42 @@ export function DetailAndSettingsDemo() {
           <DetailLayout
             key={widthPreset}
             initialWidth={currentWidthPreset.width}
-            inspectorOpen={inspectorOpen}
-            onInspectorOpenChange={setInspectorOpen}
-            header={
-              <>
-                <PageHeader
-                  variant="detail"
-                  breadcrumbs={taskTrail}
-                  title="梳理共享页面骨架与组件边界"
-                  actions={
-                    <Tooltip content={inspectorActionLabel}>
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label={inspectorActionLabel}
-                        onClick={() => setInspectorOpen((previous) => !previous)}
-                      >
-                        {inspectorOpen ? (
-                          <PanelRightClose aria-hidden="true" />
-                        ) : (
-                          <PanelRightOpen aria-hidden="true" />
-                        )}
-                      </Button>
-                    </Tooltip>
-                  }
-                />
-                {readOnly && (
-                  <Banner
-                    variant="neutral"
-                    title="当前页面为只读模式"
-                    description="你没有编辑此任务的权限，请联系工作区管理员开通。"
+            header={({ inspectorOpen, setInspectorOpen }) => {
+              const inspectorActionLabel = inspectorOpen ? '收起属性面板' : '展开属性面板';
+              return (
+                <>
+                  <PageHeader
+                    variant="detail"
+                    breadcrumbs={taskTrail}
+                    title="梳理共享页面骨架与组件边界"
+                    actions={
+                      <Tooltip content={inspectorActionLabel}>
+                        <Button
+                          size="icon-sm"
+                          variant="ghost"
+                          aria-label={inspectorActionLabel}
+                          aria-expanded={inspectorOpen}
+                          onClick={() => setInspectorOpen(!inspectorOpen)}
+                        >
+                          {inspectorOpen ? (
+                            <PanelRightClose aria-hidden="true" />
+                          ) : (
+                            <PanelRightOpen aria-hidden="true" />
+                          )}
+                        </Button>
+                      </Tooltip>
+                    }
                   />
-                )}
-              </>
-            }
+                  {readOnly && (
+                    <Banner
+                      variant="neutral"
+                      title="当前页面为只读模式"
+                      description="你没有编辑此任务的权限，请联系工作区管理员开通。"
+                    />
+                  )}
+                </>
+              );
+            }}
             inspector={
               <PropertyList title="任务属性">
                 <PropertyRow

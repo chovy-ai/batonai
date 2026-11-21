@@ -1,5 +1,6 @@
 import { type AriaAttributes, memo, useState } from 'react';
 import type { Matcher } from 'react-day-picker';
+import { formatCalendarDate } from '../../format';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { CalendarDays } from '../../icons';
 import { cn } from '../../lib/cn';
@@ -24,8 +25,6 @@ interface DatePickerProps
   defaultMonth?: Date;
   clearable?: boolean;
 }
-
-const formatDate = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' });
 
 export const DatePicker = memo(function DatePicker({
   label,
@@ -62,7 +61,7 @@ export const DatePicker = memo(function DatePicker({
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <CalendarDays aria-hidden="true" />
             <span className={value ? 'truncate' : 'truncate text-muted-foreground'}>
-              {value ? formatDate.format(value) : placeholder}
+              {value ? formatCalendarDate(value) : placeholder}
             </span>
           </span>
         </button>

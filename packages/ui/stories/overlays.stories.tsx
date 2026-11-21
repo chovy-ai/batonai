@@ -142,9 +142,11 @@ function TurnJumpPopover({ onJump }: { onJump: (turn: string) => void }) {
 
 function OverlaysWorkbench() {
   const [result, setResult] = useState('');
+  const [showStatus, setShowStatus] = useState(true);
   const [revision, setRevision] = useState(0);
   const reset = () => {
     setResult('');
+    setShowStatus(true);
     setRevision((value) => value + 1);
   };
   const created = (name: string) => setResult(`已创建任务「${name}」`);
@@ -153,7 +155,7 @@ function OverlaysWorkbench() {
     <TooltipProvider>
       <ComponentWorkbench
         title="浮层与菜单"
-        status={result || '等待操作'}
+        status={result || undefined}
         onReset={reset}
         preview={
           <div key={revision} className="flex flex-wrap gap-2">
@@ -168,7 +170,16 @@ function OverlaysWorkbench() {
               }
             >
               <Field label="显示运行状态" layout="inline">
-                {(control) => <Switch {...control} defaultChecked />}
+                {(control) => (
+                  <Switch
+                    {...control}
+                    checked={showStatus}
+                    onCheckedChange={(checked) => {
+                      setShowStatus(checked);
+                      setResult(checked ? '已显示运行状态' : '已隐藏运行状态');
+                    }}
+                  />
+                )}
               </Field>
             </Popover>
           </div>

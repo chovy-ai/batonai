@@ -42,6 +42,12 @@ function calendarDayDiff(from: Date, to: Date): number {
   return Math.round((startOfDayTime(to) - startOfDayTime(from)) / DAY_MS);
 }
 
+/** Formats an absolute calendar date: "2026 年 11 月 19 日". */
+export function formatCalendarDate(value: DateInput | null | undefined): string {
+  const date = toValidDate(value);
+  return date ? formatMonthDay(date, true) : EMPTY_VALUE;
+}
+
 /** Formats full date and time for tooltips: "2026 年 11 月 19 日 14:20:35". */
 export function formatFullDateTime(value: DateInput | null | undefined): string {
   const date = toValidDate(value);

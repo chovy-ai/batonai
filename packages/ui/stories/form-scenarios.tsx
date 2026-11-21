@@ -8,7 +8,6 @@ import {
   Switch,
 } from '@batonai/ui/components';
 import { useId, useRef, useState } from 'react';
-import { TaskFormExample } from './task-form-example';
 
 const checks = ['类型检查', '单元测试', '构建产物'] as const;
 type Check = (typeof checks)[number];
@@ -182,7 +181,6 @@ function AttachmentUpload() {
 export function FormScenarios() {
   return (
     <div className="grid gap-x-8 gap-y-6 @min-[40rem]:grid-cols-2 @min-[59rem]:grid-cols-3">
-      <TaskFormExample />
       <BatchChecks />
       <NotificationSettings />
       <AttachmentUpload />

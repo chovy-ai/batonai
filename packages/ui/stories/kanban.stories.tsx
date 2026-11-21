@@ -1,5 +1,5 @@
 import { usePersistCallback } from '@batonai/ui';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ComponentWorkbench } from './component-workbench';
 import { KanbanDetailLoadExample } from './kanban-detail-load-example';
@@ -39,27 +39,38 @@ function KanbanWorkbench() {
 
 export const Workbench: StoryObj<typeof meta> = { render: () => <KanbanWorkbench /> };
 
+const taskDetailLandmark: Decorator = (Story) => (
+  <main>
+    <Story />
+  </main>
+);
+
 export const TaskDetail: StoryObj<typeof meta> = {
   name: '任务详情',
+  decorators: [taskDetailLandmark],
   render: () => <KanbanExample initialTaskId="BTN-121" />,
 };
 
 export const TaskDetailReadOnly: StoryObj<typeof meta> = {
   name: '只读任务详情',
+  decorators: [taskDetailLandmark],
   render: () => <KanbanExample initialTaskId="BTN-121" readOnly />,
 };
 
 export const TaskDetailLoading: StoryObj<typeof meta> = {
   name: '任务详情加载中',
+  decorators: [taskDetailLandmark],
   render: () => <KanbanDetailLoadExample initialState="loading" />,
 };
 
 export const TaskDetailError: StoryObj<typeof meta> = {
   name: '任务详情加载失败',
+  decorators: [taskDetailLandmark],
   render: () => <KanbanDetailLoadExample initialState="error" />,
 };
 
 export const TaskDetailMissing: StoryObj<typeof meta> = {
   name: '任务不存在',
+  decorators: [taskDetailLandmark],
   render: () => <KanbanDetailLoadExample initialState="missing" />,
 };

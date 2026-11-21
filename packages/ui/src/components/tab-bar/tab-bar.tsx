@@ -47,7 +47,15 @@ export const TabBar = memo(function TabBar({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const fadeStyle = useTabStripScroll(scrollerRef, activeId);
   const select = usePersistCallback(onSelect);
-  const close = usePersistCallback(onClose);
+  const close = usePersistCallback((id: string) => {
+    const scroller = scrollerRef.current;
+    const items = scroller?.querySelectorAll<HTMLElement>('[role="tab"]');
+    const index = tabs.findIndex((tab) => tab.id === id);
+    if (items && items[index] === scroller?.ownerDocument.activeElement) {
+      (items[index - 1] ?? items[index + 1])?.focus();
+    }
+    onClose(id);
+  });
   const closeOthers = usePersistCallback(onCloseOthers);
   const closable = tabs.length > 1;
   const activeIndex = tabs.findIndex((tab) => tab.id === activeId);

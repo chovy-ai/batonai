@@ -20,13 +20,14 @@ export function DateAndTimeCalendars({
       <div className="catalog-panel-body grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-5">
         <section aria-label="仅浏览">
           <h3 className="mb-2 text-label font-medium">仅浏览</h3>
-          <Calendar {...calendarDates} />
+          <Calendar {...calendarDates} labels={{ labelNav: () => '仅浏览日历导航' }} />
         </section>
         <section aria-label="单日选择">
           <h3 className="mb-2 text-label font-medium">单日选择</h3>
           <Calendar
             {...calendarDates}
             mode="single"
+            labels={{ labelNav: () => '单日选择日历导航' }}
             required
             selected={single}
             onSelect={setSingle}
@@ -34,13 +35,20 @@ export function DateAndTimeCalendars({
         </section>
         <section aria-label="多日选择">
           <h3 className="mb-2 text-label font-medium">多日选择</h3>
-          <Calendar {...calendarDates} mode="multiple" selected={multiple} onSelect={setMultiple} />
+          <Calendar
+            {...calendarDates}
+            mode="multiple"
+            labels={{ labelNav: () => '多日选择日历导航' }}
+            selected={multiple}
+            onSelect={setMultiple}
+          />
         </section>
         <section aria-label="选择日期范围">
           <h3 className="mb-2 text-label font-medium">选择日期范围</h3>
           <Calendar
             {...calendarDates}
             mode="range"
+            labels={{ labelNav: () => '日期范围选择日历导航' }}
             min={1}
             selected={range}
             onSelect={setRange}

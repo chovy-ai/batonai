@@ -41,7 +41,7 @@ function RunOutcome({ status, note }: Attempt) {
   }
 
   if (status === 'failed') {
-    return <p>发布凭据缺少部署权限。请检查权限配置后重试。</p>;
+    return <p>预览环境未更新。</p>;
   }
 
   return null;
@@ -73,7 +73,7 @@ export function RunScenario() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-label font-medium">{`运行 #${history.length + 1}`}</span>
+          <span className="text-label font-medium">{`第 ${history.length + 1} 次运行`}</span>
           <RunStatus status={status} />
         </div>
         <Button variant="ghost" size="sm" onClick={reset}>
@@ -165,7 +165,7 @@ export function RunScenario() {
           {history.toReversed().map((attempt, index) => (
             <Collapsible
               key={index + 1}
-              title={`运行 #${index + 1}`}
+              title={`第 ${index + 1} 次运行`}
               summary={<RunStatus status={attempt.status} />}
             >
               <div className="grid gap-2">

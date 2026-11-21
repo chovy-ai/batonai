@@ -26,6 +26,8 @@ export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>,
   padding?: 'default' | 'none';
   /** Visually hide the default modal header (title remains accessible to screen readers). */
   hideHeader?: boolean;
+  onOpenAutoFocus?: ComponentProps<typeof Primitive.Content>['onOpenAutoFocus'];
+  onCloseAutoFocus?: ComponentProps<typeof Primitive.Content>['onCloseAutoFocus'];
 }
 
 const placements = {
@@ -48,6 +50,8 @@ export const Dialog = memo(function Dialog({
   padding = 'default',
   hideHeader = false,
   onOpenChange,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: DialogProps) {
   const changeOpen = usePersistCallback((open: boolean) => {
@@ -77,6 +81,8 @@ export const Dialog = memo(function Dialog({
             placements[placement],
             placement === 'center' && width === 'wide' && 'max-w-2xl',
           )}
+          onOpenAutoFocus={onOpenAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
           onEscapeKeyDown={preventDismiss}
           onInteractOutside={preventDismiss}
         >

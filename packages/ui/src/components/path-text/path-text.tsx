@@ -66,9 +66,10 @@ export const PathText = memo(function PathText({
       <span className="font-mono break-all text-foreground">{value}</span>
     ) : (
       <Tooltip content={<span className="font-mono break-all">{value}</span>}>
-        <span
+        <button
+          type="button"
           data-slot="path-text-value"
-          className="inline-flex min-w-0 max-w-full items-baseline font-mono text-foreground"
+          className="inline-flex min-w-0 max-w-full cursor-default items-baseline rounded-xs text-start font-mono text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
         >
           <span className="sr-only">{value}</span>
           {parts ? (
@@ -85,7 +86,7 @@ export const PathText = memo(function PathText({
               {value}
             </span>
           )}
-        </span>
+        </button>
       </Tooltip>
     );
 
@@ -100,7 +101,7 @@ export const PathText = memo(function PathText({
           className={cn(
             'inline-flex shrink-0',
             copyVisibility === 'hover' &&
-              'opacity-0 motion-safe:transition-opacity group-hover:opacity-100 group-focus-within:opacity-100',
+              'motion-safe:transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100',
           )}
         >
           <CopyButton value={value} label={copyLabel} size="icon-xs" />

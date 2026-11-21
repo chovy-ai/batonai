@@ -15,7 +15,9 @@ export function CatalogPage({
     <main className={`catalog-page @container ${className}`.trim()}>
       <header
         className={
-          actions ? 'catalog-header flex items-center justify-between gap-3' : 'catalog-header'
+          actions
+            ? 'catalog-header flex flex-wrap items-center justify-between gap-x-4 gap-y-2'
+            : 'catalog-header'
         }
       >
         <h1>{title}</h1>

@@ -1,5 +1,14 @@
 import { Popover as Primitive } from 'radix-ui';
-import { type ComponentProps, memo, type ReactElement, type ReactNode } from 'react';
+import {
+  type ComponentProps,
+  memo,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { floatingMenuStyle } from '../shared/overlay-styles';
 import { Tooltip } from '../tooltip/tooltip';
@@ -35,12 +44,57 @@ export const Popover = memo(function Popover({
   onInteractOutside,
   sideOffset = 6,
   padding = 'default',
+  open,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: PopoverProps) {
-  const popoverTrigger = <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>;
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen ?? false);
+  const isOpen = open ?? uncontrolledOpen;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const detached = useRef(false);
+
+  const changeOpen = usePersistCallback((nextOpen: boolean) => {
+    if (nextOpen) {
+      detached.current = false;
+    }
+    if (open === undefined) {
+      setUncontrolledOpen(nextOpen);
+    }
+    onOpenChange?.(nextOpen);
+  });
+
+  useEffect(() => {
+    const anchor = triggerRef.current;
+    if (!isOpen || anchorRef || !anchor || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    detached.current = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry && !entry.isIntersecting) {
+        detached.current = true;
+        changeOpen(false);
+      }
+    });
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, [isOpen, anchorRef]);
+
+  const restoreFocus = usePersistCallback((event: Event) => {
+    onCloseAutoFocus?.(event);
+    if (detached.current) {
+      event.preventDefault();
+    }
+  });
+
+  const popoverTrigger = (
+    <Primitive.Trigger asChild ref={triggerRef}>
+      {trigger}
+    </Primitive.Trigger>
+  );
 
   return (
-    <Primitive.Root {...props}>
+    <Primitive.Root {...props} open={isOpen} onOpenChange={changeOpen}>
       {anchorRef && <Primitive.Anchor virtualRef={anchorRef} />}
       {showTriggerTooltip ? (
         <TooltipProvider>
@@ -55,7 +109,7 @@ export const Popover = memo(function Popover({
           align={align}
           side={side}
           onOpenAutoFocus={onOpenAutoFocus}
-          onCloseAutoFocus={onCloseAutoFocus}
+          onCloseAutoFocus={restoreFocus}
           onInteractOutside={onInteractOutside}
           sideOffset={sideOffset}
           collisionPadding={8}

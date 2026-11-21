@@ -14,6 +14,7 @@ import {
 import { CalendarDays, KanbanPriorityIcon, ListChecks, TriangleAlert } from '@batonai/ui/icons';
 import { memo, useState } from 'react';
 import { WorkbenchMatrix } from './component-workbench';
+import { KanbanQuickAddExample } from './kanban-quick-add-example';
 
 const runs = [
   ['queued', '排队中'],
@@ -163,6 +164,7 @@ export const KanbanStateMatrix = memo(function KanbanStateMatrix() {
           </KanbanColumn>
         </KanbanBoard>
       </div>
+      <KanbanQuickAddExample />
     </div>
   );
 });

@@ -7,13 +7,11 @@ import { ScrollbarUsage } from './scrollbar-usage';
 const meta = {
   title: 'Components/Scrollbars',
   tags: ['catalog'],
-  // The matrix contains a scroll region without a keyboard target and a picker whose label omits its value.
-  parameters: { a11y: { test: 'todo' } },
 } satisfies Meta;
 export default meta;
 
 const modes = [
-  { mode: 'native', label: '系统默认', source: '原生滚动 · 按需显示' },
+  { mode: 'native', label: '原生滚动', source: 'CSS 滚动条 · 按需显示' },
   { mode: 'scroll', label: '滚动时显示', source: 'ScrollArea · scroll' },
   { mode: 'auto', label: '溢出时显示', source: 'ScrollArea · auto' },
   { mode: 'always', label: '常显滑块', source: 'ScrollArea · always' },
@@ -79,6 +77,7 @@ function VisibilityMatrix() {
                     {mode === 'native' ? (
                       <section
                         aria-label={`${modeLabel} · ${label}`}
+                        tabIndex={count > 2 ? 0 : undefined}
                         className="baton-scrollbar h-full overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                       >
                         <BuildSteps count={count} />

@@ -5,7 +5,7 @@ import { cn } from '../../lib/cn';
 import type { WithoutStyleOverrides } from '../../lib/component-props';
 
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-[var(--baton-control-icon-gap)] whitespace-nowrap rounded-lg text-[length:var(--baton-type-label)] font-medium motion-safe:transition-colors motion-safe:active:not-disabled:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center justify-center gap-[var(--baton-control-icon-gap)] whitespace-nowrap rounded-lg text-[length:var(--baton-type-label)] font-medium motion-safe:transition-colors motion-safe:active:not-disabled:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 disabled:aria-busy:opacity-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {

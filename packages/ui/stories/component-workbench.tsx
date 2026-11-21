@@ -23,24 +23,25 @@ export function ComponentWorkbench({
   children,
 }: ComponentWorkbenchProps) {
   return (
-    <CatalogPage title={title}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        {status && (
-          <p role="status" className="text-label text-muted-foreground">
-            {status}
-          </p>
-        )}
-        <div className="ml-auto">
-          <Button variant="ghost" size="sm" onClick={onReset}>
-            <RotateCcw aria-hidden="true" />
-            重置样例
-          </Button>
-        </div>
-      </div>
+    <CatalogPage
+      title={title}
+      actions={
+        <Button variant="ghost" size="sm" onClick={onReset}>
+          <RotateCcw aria-hidden="true" />
+          重置样例
+        </Button>
+      }
+    >
+      <p
+        role="status"
+        className={status ? 'min-w-0 text-label wrap-break-word text-muted-foreground' : 'sr-only'}
+      >
+        {status}
+      </p>
       <CatalogPanel title="交互预览">
         <div className="catalog-panel-body">{preview}</div>
       </CatalogPanel>
-      <div className="mt-4 grid min-w-0 gap-4">
+      <div className="grid min-w-0 gap-4">
         <CatalogPanel title="状态对照">
           <div className="catalog-panel-body">{matrix}</div>
         </CatalogPanel>

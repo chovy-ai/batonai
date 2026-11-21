@@ -1,5 +1,5 @@
 import { usePersistCallback } from '@batonai/ui';
-import { Input } from '@batonai/ui/components';
+import { Badge, Input } from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ChangeEvent, useId, useState } from 'react';
 import themeSource from '../src/tokens.css?raw';
@@ -10,18 +10,27 @@ import { VisualLanguagePreview } from './visual-language';
 const meta = { title: 'Foundations/Theme', tags: ['catalog'] } satisfies Meta;
 export default meta;
 
-const swatches = [
-  ['页面背景', '--baton-surface-canvas', '--baton-text-default'],
-  ['面板表面', '--baton-surface-panel', '--baton-text-panel'],
-  ['浮层表面', '--baton-surface-elevated', '--baton-text-panel'],
-  ['主要操作', '--baton-action-fill', '--baton-action-text'],
-  ['选中提示', '--baton-selection-fill', '--baton-text-panel'],
-  ['次要操作', '--baton-secondary-fill', '--baton-secondary-text'],
-  ['弱强调', '--baton-surface-muted', '--baton-text-muted'],
-  ['成功反馈', '--baton-success-fill', '--baton-success-text'],
-  ['警告提示', '--baton-warning-fill', '--baton-warning-text'],
-  ['错误提示', '--baton-danger-fill', '--baton-danger-text'],
-  ['危险强调', '--baton-danger', '--baton-danger-on-solid'],
+const colorGroups = [
+  {
+    label: '界面表面与交互',
+    swatches: [
+      ['画布', '--baton-surface-canvas', '--baton-text-default'],
+      ['面板', '--baton-surface-panel', '--baton-text-panel'],
+      ['浮层', '--baton-surface-elevated', '--baton-text-panel'],
+      ['主要操作', '--baton-action-fill', '--baton-action-text'],
+      ['选中', '--baton-selection-fill', '--baton-text-panel'],
+      ['次要操作', '--baton-secondary-fill', '--baton-secondary-text'],
+      ['辅助信息', '--baton-surface-muted', '--baton-text-muted'],
+    ],
+  },
+  {
+    label: '状态颜色',
+    swatches: [
+      ['成功', '--baton-success-fill', '--baton-success-text'],
+      ['警告', '--baton-warning-fill', '--baton-warning-text'],
+      ['错误', '--baton-danger-fill', '--baton-danger-text'],
+    ],
+  },
 ] as const;
 
 const sourceTokens = [
@@ -97,61 +106,79 @@ const shadowTiers = [
 
 function ColorSamples() {
   return (
-    <section className="grid gap-4" aria-label="角色分组与样式预览">
-      <ul className="catalog-swatch-grid">
-        {swatches.map(([label, surface, foreground]) => (
-          <li key={surface} className="catalog-swatch">
-            <div
-              className="catalog-swatch-sample"
-              aria-hidden="true"
-              style={{ backgroundColor: `var(${surface})`, color: `var(${foreground})` }}
-            >
-              Aa
-            </div>
-            <div className="catalog-swatch-label">
-              <strong>{label}</strong>
-              <code>
-                {surface} / {foreground}
-              </code>
-            </div>
-          </li>
-        ))}
+    <section className="grid gap-4" aria-label="颜色角色">
+      {colorGroups.map(({ label, swatches }) => (
+        <section key={label} className="grid gap-2" aria-label={label}>
+          <h2 className="text-title font-medium">{label}</h2>
+          <ul className="catalog-swatch-grid">
+            {swatches.map(([name, surface, foreground]) => (
+              <li key={surface} className="catalog-swatch">
+                <div
+                  className="catalog-swatch-sample"
+                  aria-hidden="true"
+                  style={{ backgroundColor: `var(${surface})`, color: `var(${foreground})` }}
+                >
+                  Aa
+                </div>
+                <strong className="catalog-swatch-label font-medium">{name}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <ul className="flex flex-wrap gap-2" aria-label="实际组件中的状态颜色">
+        <li>
+          <Badge variant="success">已完成</Badge>
+        </li>
+        <li>
+          <Badge variant="warning">等待处理</Badge>
+        </li>
+        <li>
+          <Badge variant="destructive">失败</Badge>
+        </li>
       </ul>
-      <div className="catalog-panels">
-        <CatalogPanel title="圆角">
-          <div className="catalog-panel-body">
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3">
-              {radiusTiers.map(({ name, className, use }) => (
-                <li key={name} className="grid gap-1.5">
-                  <div className={`h-12 border border-border bg-muted ${className}`} />
-                  <code className="text-caption">{name}</code>
-                  <span className="text-caption text-muted-foreground">{use}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </CatalogPanel>
-        <CatalogPanel title="阴影">
-          <div className="catalog-panel-body">
-            <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
-              {shadowTiers.map(({ name, className, use }) => (
-                <li key={name} className={`grid gap-1 border border-border p-4 ${className}`}>
-                  <code className="text-caption">{name}</code>
-                  <span className="text-caption text-muted-foreground">{use}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </CatalogPanel>
-        <CatalogPanel title="焦点">
-          <div className="catalog-panel-body">
-            <div className="rounded-md border border-border p-4 text-label outline-2 outline-offset-1 outline-ring">
-              聚焦时的描边
-            </div>
-          </div>
-        </CatalogPanel>
-      </div>
     </section>
+  );
+}
+
+function ShapeSamples() {
+  const focusExampleId = useId();
+  return (
+    <div className="catalog-panels">
+      <CatalogPanel title="圆角">
+        <div className="catalog-panel-body">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-3">
+            {radiusTiers.map(({ name, className, use }) => (
+              <li key={name} className="grid gap-1.5">
+                <div className={`h-12 border border-border bg-muted ${className}`} />
+                <code className="text-caption">{name}</code>
+                <span className="text-caption text-muted-foreground">{use}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </CatalogPanel>
+      <CatalogPanel title="阴影">
+        <div className="catalog-panel-body">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4">
+            {shadowTiers.map(({ name, className, use }) => (
+              <li key={name} className={`grid gap-1 border border-border p-4 ${className}`}>
+                <code className="text-caption">{name}</code>
+                <span className="text-caption text-muted-foreground">{use}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </CatalogPanel>
+      <CatalogPanel title="键盘焦点">
+        <div className="catalog-panel-body">
+          <label htmlFor={focusExampleId} className="grid gap-1.5 text-label">
+            任务名称
+            <Input id={focusExampleId} defaultValue="核对界面布局" />
+          </label>
+        </div>
+      </CatalogPanel>
+    </div>
   );
 }
 
@@ -197,6 +224,7 @@ function TokenInventory() {
               {label} <span>{tokens.length}</span>
             </a>
           ))}
+          {!term && <a href="#theme-shape-examples">圆角、阴影与焦点示例</a>}
         </nav>
       </div>
       {filteredInventory.length === 0 ? (
@@ -236,6 +264,11 @@ function TokenInventory() {
           </div>
         ))
       )}
+      {!term && (
+        <div id="theme-shape-examples" className="catalog-token-section">
+          <ShapeSamples />
+        </div>
+      )}
     </CatalogPage>
   );
 }
@@ -243,6 +276,6 @@ function TokenInventory() {
 export const Tokens: StoryObj<typeof meta> = { render: () => <TokenInventory /> };
 
 export const VisualLanguage: StoryObj<typeof meta> = {
-  name: '视觉语言',
+  name: '文字与间距',
   render: () => <VisualLanguagePreview />,
 };

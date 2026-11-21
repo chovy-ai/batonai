@@ -50,10 +50,11 @@ export function PageShellDemo() {
   }
 
   function closeTab(id: string) {
-    const remaining = openTabs.filter((tab) => tab !== id);
-    setOpenTabs(remaining);
-    if (id === activeNav && remaining[0]) {
-      setActiveNav(remaining[0]);
+    const index = openTabs.indexOf(id as NavKey);
+    const next = openTabs[index - 1] ?? openTabs[index + 1];
+    setOpenTabs(openTabs.filter((tab) => tab !== id));
+    if (id === activeNav && next) {
+      setActiveNav(next);
     }
   }
 
@@ -107,6 +108,7 @@ export function PageShellDemo() {
       >
         <AppShell
           height="container"
+          contentElement="div"
           titleBarInset={inset}
           initialWidth={preset === 'narrow' ? 390 : 1200}
           rail={

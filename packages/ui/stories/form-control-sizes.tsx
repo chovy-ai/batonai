@@ -9,7 +9,7 @@ import {
   TableRow,
   TimePicker,
 } from '@batonai/ui/components';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { usePreviewTokens } from './preview-tokens';
 
 const sizes = [
@@ -37,13 +37,14 @@ function SizeRow({
   label: string;
   tokenValue?: string;
 }) {
+  const sizeId = useId();
   const [assignee, setAssignee] = useState('lin');
   const [date, setDate] = useState<Date | undefined>(initialDate);
   const [time, setTime] = useState<string | undefined>('14:30');
 
   return (
     <TableRow>
-      <TableHead scope="row">
+      <TableHead id={sizeId} scope="row">
         <span className="block text-foreground">{label}</span>
         <code className="text-caption">{tokenValue?.replace(/px$/, ' px')}</code>
       </TableHead>
@@ -66,7 +67,7 @@ function SizeRow({
         <div className="min-w-28">
           <Combobox
             label="选择负责人"
-            aria-label={`${label} 尺寸的负责人`}
+            aria-describedby={sizeId}
             size={size}
             options={assignees}
             value={assignee}
@@ -78,7 +79,7 @@ function SizeRow({
         <div className="min-w-36">
           <DatePicker
             label="选择日期"
-            aria-label={`${label} 尺寸的日期`}
+            aria-describedby={sizeId}
             size={size}
             value={date}
             onValueChange={setDate}
@@ -89,7 +90,7 @@ function SizeRow({
         <div className="min-w-28">
           <TimePicker
             label="选择时间"
-            aria-label={`${label} 尺寸的时间`}
+            aria-describedby={sizeId}
             size={size}
             value={time}
             onValueChange={setTime}

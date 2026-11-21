@@ -1,11 +1,12 @@
 import { usePersistCallback } from '@batonai/ui';
-import { Button, EmptyState, PageHeader, SearchInput, TabBar } from '@batonai/ui/components';
+import { Button, EmptyState, PageHeader, TabBar } from '@batonai/ui/components';
 import { LayoutGrid } from '@batonai/ui/icons';
 import { memo, useState } from 'react';
 import { KanbanExampleBoard } from './kanban-example-board';
 import { type ExampleTask, exampleTasks, orderedTasks } from './kanban-example-data';
 import { KanbanExampleDetail } from './kanban-example-detail';
 import { KanbanExampleDisplay } from './kanban-example-display';
+import { KanbanExampleSearch } from './kanban-example-search';
 import { useKanbanExampleActions } from './use-kanban-example-actions';
 import { useKanbanExampleBoardSettings } from './use-kanban-example-board-settings';
 import { useKanbanExampleTabs } from './use-kanban-example-tabs';
@@ -101,28 +102,32 @@ export const KanbanExample = memo(function KanbanExample({
         <PageHeader
           title="任务"
           icon={<LayoutGrid aria-hidden="true" />}
-          filters={<SearchInput aria-label="搜索任务" value={query} onValueChange={setQuery} />}
+          filters={<KanbanExampleSearch value={query} onChange={setQuery} />}
           actions={
-            <KanbanExampleDisplay
-              swimlanes={swimlanes}
-              grouping={grouping}
-              order={order}
-              ascending={ascending}
-              showSubtasks={showSubtasks}
-              hidden={hidden}
-              visibleProperties={properties}
-              onLayoutChange={setSwimlanes}
-              onGroupingChange={setGrouping}
-              onOrderChange={setOrder}
-              onOrderDirectionChange={toggleOrderDirection}
-              onSubtasksChange={setShowSubtasks}
-              onToggleColumn={toggleColumn}
-              onToggleProperty={toggleProperty}
-            />
+            <>
+              <KanbanExampleSearch compact value={query} onChange={setQuery} />
+              <KanbanExampleDisplay
+                swimlanes={swimlanes}
+                grouping={grouping}
+                order={order}
+                ascending={ascending}
+                showSubtasks={showSubtasks}
+                hidden={hidden}
+                visibleProperties={properties}
+                onLayoutChange={setSwimlanes}
+                onGroupingChange={setGrouping}
+                onOrderChange={setOrder}
+                onOrderDirectionChange={toggleOrderDirection}
+                onSubtasksChange={setShowSubtasks}
+                onToggleColumn={toggleColumn}
+                onToggleProperty={toggleProperty}
+              />
+            </>
           }
         />
         {search && visible.length === 0 ? (
           <EmptyState
+            kind="no-results"
             title="没有匹配的任务"
             action={
               <Button variant="outline" size="sm" onClick={clearSearch}>

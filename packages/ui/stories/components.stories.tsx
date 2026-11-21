@@ -9,6 +9,7 @@ import {
   Input,
   Spinner,
   Textarea,
+  Tooltip,
 } from '@batonai/ui/components';
 import { Plus, Settings } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -64,9 +65,6 @@ function FieldExamples() {
           备注
           <Textarea id={`${id}-notes`} placeholder="例如，失败时保留日志" rows={2} />
         </label>
-        <p className="text-caption text-muted-foreground sm:col-span-2">
-          用 Tab 切换焦点。错误字段保留错误边框，并通过辅助文字说明原因。
-        </p>
       </div>
     </CatalogPanel>
   );
@@ -109,9 +107,11 @@ export const Overview: Story = {
             <Button variant="outline">取消</Button>
           </ButtonExample>
           <ButtonExample label="图标按钮">
-            <Button variant="ghost" size="icon" aria-label="设置">
-              <Settings aria-hidden="true" />
-            </Button>
+            <Tooltip content="设置">
+              <Button variant="ghost" size="icon" aria-label="设置">
+                <Settings aria-hidden="true" />
+              </Button>
+            </Tooltip>
           </ButtonExample>
           <ButtonExample label="危险操作">
             <Button variant="destructive">删除任务</Button>

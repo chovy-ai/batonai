@@ -7,7 +7,7 @@ import {
   Field,
   TimePicker,
 } from '@batonai/ui/components';
-import { formatDateRange } from '@batonai/ui/format';
+import { formatCalendarDate, formatDateRange } from '@batonai/ui/format';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ComponentWorkbench } from './component-workbench';
@@ -17,8 +17,6 @@ import { DateAndTimeMatrix } from './date-and-time-matrix';
 const meta = {
   title: 'Components/Date and Time',
   tags: ['catalog'],
-  // Picker labels omit the displayed value, and the calendar matrix repeats navigation landmarks.
-  parameters: { a11y: { test: 'todo' } },
 } satisfies Meta;
 export default meta;
 
@@ -35,7 +33,6 @@ const unavailable = [
   { before: referenceDate, after: new Date(2026, 10, 30) },
   { dayOfWeek: [0, 6] },
 ];
-const formatDate = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' });
 
 function DateAndTimeScenarios() {
   const [bookingDate, setBookingDate] = useState<Date | undefined>(defaultDate);
@@ -88,6 +85,7 @@ function DateAndTimeScenarios() {
         <h3 className="mb-2 text-label font-medium">跨月报表日期范围</h3>
         <Calendar
           mode="range"
+          labels={{ labelNav: () => '跨月报表日历导航' }}
           defaultMonth={referenceDate}
           today={referenceDate}
           numberOfMonths={2}
@@ -115,7 +113,7 @@ function DateAndTimeWorkbench() {
   return (
     <ComponentWorkbench
       title="日期与时间"
-      status={`${date ? formatDate.format(date) : '未选日期'} · ${time || '未选时间'} · ${range?.from ? formatDateRange(range, { now: referenceDate }) : '未选范围'}`}
+      status={`${date ? formatCalendarDate(date) : '未选日期'} · ${time || '未选时间'} · ${range?.from ? formatDateRange(range, { now: referenceDate }) : '未选范围'}`}
       onReset={reset}
       preview={
         <div key={revision} className="grid gap-4">
@@ -159,7 +157,7 @@ function DateAndTimeWorkbench() {
             </Field>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-caption text-muted-foreground">工具栏筛选形态：</span>
+            <span className="text-caption text-muted-foreground">工具栏筛选</span>
             <DateRangePicker
               variant="filter"
               label="运行日期"

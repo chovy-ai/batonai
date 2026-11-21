@@ -6,12 +6,11 @@ import { CatalogPage, CatalogPanel } from './catalog-layout';
 import { FormControlSizes } from './form-control-sizes';
 import { FormControlStates } from './form-control-states';
 import { FormScenarios } from './form-scenarios';
+import { TaskFormExample } from './task-form-example';
 
 const meta = {
   title: 'Components/Forms',
   tags: ['catalog'],
-  // The size matrix uses picker labels that omit the displayed value.
-  parameters: { a11y: { test: 'todo' } },
 } satisfies Meta;
 export default meta;
 
@@ -29,6 +28,13 @@ function FormsWorkbench() {
       }
     >
       <div key={revision} className="grid min-w-0 gap-5">
+        <CatalogPanel title="交互预览">
+          <div className="catalog-panel-body">
+            <div className="max-w-lg">
+              <TaskFormExample />
+            </div>
+          </div>
+        </CatalogPanel>
         <CatalogPanel title="状态对照">
           <div className="catalog-panel-body">
             <FormControlStates />

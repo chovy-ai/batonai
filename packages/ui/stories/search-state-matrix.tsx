@@ -13,6 +13,8 @@ import {
 import { ListFilter } from '@batonai/ui/icons';
 import { useEffect, useState } from 'react';
 
+const assigneePlaceholder = '请选择';
+
 const people: readonly CommandOption[] = [
   {
     value: 'lin',
@@ -78,6 +80,7 @@ function AssigneeExample({
   const [value, setValue] = useState(initialValue);
   const props = {
     label: '搜索负责人',
+    placeholder: assigneePlaceholder,
     searchPlaceholder: '输入姓名或拼音…',
     emptyText: '没有匹配的成员',
     options: people,
@@ -86,12 +89,15 @@ function AssigneeExample({
     disabled,
   };
 
+  const displayedLabel =
+    people.find((person) => person.value === value)?.label ?? assigneePlaceholder;
+
   return required ? (
     <Field label="负责人" error={value ? undefined : '请选择负责人。'}>
       {(control) => <Combobox {...props} {...control} />}
     </Field>
   ) : (
-    <Combobox {...props} aria-label={label} />
+    <Combobox {...props} aria-label={`${label}：${displayedLabel}`} />
   );
 }
 
@@ -137,10 +143,15 @@ function AsyncAssigneeExample({
     return () => window.clearTimeout(timer);
   }, [forceLoading, query]);
 
+  const selectedLabel =
+    remoteDirectory.find((person) => person.value === value)?.label ??
+    (value === initialValue ? initialSelectedLabel : undefined);
+
   return (
     <Combobox
       label="远程搜索成员"
-      aria-label={label}
+      aria-label={`${label}：${selectedLabel ?? assigneePlaceholder}`}
+      placeholder={assigneePlaceholder}
       searchPlaceholder="输入姓名、团队或拼音…"
       emptyText="没有匹配的成员"
       loadingText="搜索成员中…"

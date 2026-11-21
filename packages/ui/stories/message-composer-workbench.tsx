@@ -10,25 +10,16 @@ import {
   type ConversationComposerProps,
   ConversationLayout,
 } from '@batonai/ui/components';
-import { Bot, ClaudeLogo, LockOpen, OpenAIBlossom, ShieldCheck } from '@batonai/ui/icons';
+import { ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
 import { useMemo, useRef, useState } from 'react';
 import { CatalogPage } from './catalog-layout';
+import { composerPermissionExamples } from './composer-permission-examples';
 import { composerReferenceExamples } from './composer-reference-examples';
 import type { ConversationTurn } from './conversation/preview-conversation-types';
 import { PreviewTranscript } from './conversation/preview-transcript';
 import { conversationHistory } from './conversation-preview-turns';
 import { useConversationPreview } from './use-conversation-preview';
 
-const permissions = [
-  { value: 'default', label: '请求批准', icon: <ShieldCheck /> },
-  { value: 'auto', label: '帮我批准', icon: <Bot /> },
-  {
-    value: 'full_access',
-    label: '完全访问权限',
-    selectedLabel: '完全访问',
-    icon: <LockOpen />,
-  },
-];
 const standardEfforts = [
   { value: 'low', label: 'Low' },
   { value: 'medium', label: 'Medium' },
@@ -151,8 +142,9 @@ export function MessageComposerWorkbench({
   const permissionSelection = useMemo(
     () => ({
       value: permission,
-      options: permissions,
-      selectedLabel: permissions.find((option) => option.value === permission)?.selectedLabel,
+      options: composerPermissionExamples,
+      selectedLabel: composerPermissionExamples.find((option) => option.value === permission)
+        ?.selectedLabel,
       onValueChange: setPermission,
     }),
     [permission],
@@ -185,17 +177,21 @@ export function MessageComposerWorkbench({
   );
 
   return (
-    <CatalogPage title="Agent 对话模块">
-      {inFork && (
-        <Button variant="outline" size="sm" onClick={returnToOriginal} disabled={running}>
-          返回原对话
-        </Button>
-      )}
-      <div className="h-[clamp(25rem,calc(100dvh-12rem),50rem)] max-w-3xl sm:h-[clamp(25rem,calc(100dvh-8rem),50rem)]">
-        <ConversationLayout
-          transcript={<PreviewTranscript turns={turns} onForkTurn={running ? undefined : fork} />}
-          composer={<ConversationComposer {...composer} />}
-        />
+    <CatalogPage title="智能体对话">
+      <div className="mx-auto w-full max-w-3xl">
+        {inFork && (
+          <div className="mb-3">
+            <Button variant="outline" size="sm" onClick={returnToOriginal} disabled={running}>
+              返回原对话
+            </Button>
+          </div>
+        )}
+        <div className="h-[clamp(25rem,calc(100dvh-12rem),50rem)] sm:h-[clamp(25rem,calc(100dvh-8rem),50rem)]">
+          <ConversationLayout
+            transcript={<PreviewTranscript turns={turns} onForkTurn={running ? undefined : fork} />}
+            composer={<ConversationComposer {...composer} />}
+          />
+        </div>
       </div>
     </CatalogPage>
   );

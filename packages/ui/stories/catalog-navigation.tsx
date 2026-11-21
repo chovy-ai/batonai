@@ -5,6 +5,7 @@ import {
   ChevronDown,
   FileText,
   GripVertical,
+  Layers,
   LayoutGrid,
   ListChecks,
   LoaderCircle,
@@ -51,10 +52,10 @@ const sections: readonly {
       { id: 'components-forms--workbench', label: '表单控件', icon: ListChecks },
       {
         id: 'components-message-composer--workbench',
-        label: 'Agent 对话模块',
+        label: '智能体对话',
         icon: MessageSquare,
       },
-      { id: 'components-overlays--workbench', label: '浮层与菜单', icon: LayoutGrid },
+      { id: 'components-overlays--workbench', label: '浮层与菜单', icon: Layers },
       { id: 'components-feedback--workbench', label: '状态与反馈', icon: TriangleAlert },
       { id: 'components-lists-and-search--workbench', label: '列表与搜索', icon: Table2 },
       { id: 'components-kanban--workbench', label: '任务看板', icon: LayoutGrid },
@@ -73,6 +74,15 @@ const standalone = typeof window !== 'undefined' && window.parent === window;
 // Each story change remounts the decorator, so the sidebar state lives in storage
 // (design.md「状态记忆」: sidebar open state is remembered).
 const navigationKey = 'batonai-storybook:catalog-navigation';
+const collapsedSectionsKey = 'batonai-storybook:collapsed-sections';
+
+function readCollapsedSections() {
+  if (typeof window === 'undefined') {
+    return [];
+  }
+  const stored = window.localStorage.getItem(collapsedSectionsKey) ?? '';
+  return sections.map(({ label }) => label).filter((label) => stored.split('|').includes(label));
+}
 
 function readExpanded() {
   if (typeof window === 'undefined') {
@@ -106,6 +116,7 @@ function StoryLink({
     ? `./iframe.html?id=${id}&viewMode=story${globals}`
     : `./?path=/story/${id}${globals}`;
 
+  const selected = activeId === id || id === `${activeId.split('--')[0]}--workbench`;
   const link = (
     <a
       className="catalog-story-link"
@@ -113,7 +124,7 @@ function StoryLink({
       aria-label={label}
       aria-description={needsAttention ? '需要关注' : undefined}
       target={standalone ? undefined : '_top'}
-      aria-current={activeId === id ? 'page' : undefined}
+      aria-current={selected ? 'page' : undefined}
       onClick={(event) => {
         if (
           event.defaultPrevented ||
@@ -165,6 +176,17 @@ export function CatalogNavigation({
   const navId = useId();
   const globals = theme === 'system' ? '' : `&globals=theme:${theme}`;
   const [expanded, setExpanded] = useState(readExpanded);
+  const [collapsedSections, setCollapsedSections] = useState(readCollapsedSections);
+  const toggleSection = (label: string, open: boolean) => {
+    if (collapsedSections.includes(label) === !open) {
+      return;
+    }
+    const next = open
+      ? collapsedSections.filter((section) => section !== label)
+      : [...collapsedSections, label];
+    window.localStorage.setItem(collapsedSectionsKey, next.join('|'));
+    setCollapsedSections(next);
+  };
   const toggleExpanded = () => {
     const next = !expanded;
     window.localStorage.setItem(navigationKey, next ? 'open' : 'closed');
@@ -244,7 +266,12 @@ export function CatalogNavigation({
             {overview.label}
           </StoryLink>
           {sections.map(({ label, items }) => (
-            <details open key={label} className="catalog-sidebar-section">
+            <details
+              open={!collapsedSections.includes(label)}
+              key={label}
+              className="catalog-sidebar-section"
+              onToggle={(event) => toggleSection(label, event.currentTarget.open)}
+            >
               <summary>
                 <span>{label}</span>
                 <ChevronDown size={13} aria-hidden="true" className="catalog-sidebar-chevron" />

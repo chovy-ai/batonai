@@ -82,6 +82,7 @@ describe('PathText', () => {
     expect(segments?.length).toBe(2);
     expect(segments?.[0]?.textContent).toBe('run_8f3a2c1d9e');
     expect(segments?.[1]?.textContent).toBe('0b47a1');
-    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector('button[aria-label="复制内容"]')).toBeNull();
+    expect(display).toBeInstanceOf(HTMLButtonElement);
   });
 });

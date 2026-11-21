@@ -78,7 +78,7 @@ const feedbackStates = [
   {
     label: '警告',
     inline: (
-      <Alert variant="warning" title="当前为只读模式">
+      <Alert variant="warning" title="此构建记录为只读">
         请向工作区管理员申请编辑权限。
       </Alert>
     ),
