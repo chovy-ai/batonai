@@ -3,8 +3,8 @@
 package main
 
 import (
+	_ "embed"
 	"encoding/json"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -13,6 +13,12 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 )
+
+//go:embed testdata/recovery-pushes.jsonl
+var recoveryPushes string
+
+//go:embed testdata/automatic-queue-pushes.jsonl
+var automaticQueuePushes string
 
 func TestDevBuildConversationRecoveryPushes(t *testing.T) {
 	t.Parallel()
@@ -27,6 +33,11 @@ func TestDevBuildConversationRecoveryPushes(t *testing.T) {
 	if err := f.service.Starting(f.ctx); err != nil {
 		t.Fatal(err)
 	}
+	checkConversationPushes(t, f, id, before.Conversation.Cwd, recoveryPushes)
+}
+
+func checkConversationPushes(t *testing.T, f *conversationFixture, id, cwd, want string) {
+	t.Helper()
 	replay, err := f.hub.Connect(stream.Renderer)
 	if err != nil {
 		t.Fatal(err)
@@ -34,10 +45,6 @@ func TestDevBuildConversationRecoveryPushes(t *testing.T) {
 	defer replay.Close()
 	replay.Subscribe([]string{"conversation/" + id, "conversations"})
 	replay.Resume(0)
-	want, err := os.ReadFile("testdata/recovery-pushes.jsonl")
-	if err != nil {
-		t.Fatal(err)
-	}
 	// Resume enqueues the history in one delivery, after the subscription acknowledgement.
 	select {
 	case <-replay.Deliveries():
@@ -46,16 +53,51 @@ func TestDevBuildConversationRecoveryPushes(t *testing.T) {
 	}
 	select {
 	case delivery := <-replay.Deliveries():
-		got := normalizeRecoveryPushes(t, delivery, before.Conversation.Cwd)
-		if got != string(want) {
-			t.Fatalf("recovery pushes differ from baseline:\n%s", got)
+		got := normalizeConversationPushes(t, delivery, cwd)
+		if got != want {
+			t.Fatalf("conversation pushes differ from baseline:\n%s", got)
 		}
 	case <-f.ctx.Done():
 		t.Fatal(f.ctx.Err())
 	}
 }
 
-func normalizeRecoveryPushes(t *testing.T, delivery stream.Delivery, cwd string) string {
+// The database snapshot may be visible before the after-commit push.
+func waitForConversationSummary(t *testing.T, f *conversationFixture, client stream.Client, seq int64) {
+	t.Helper()
+	for {
+		select {
+		case delivery := <-client.Deliveries():
+			for _, frame := range delivery {
+				if frame.Event == nil {
+					continue
+				}
+				if pushedListSequence(t, frame.Payload) == seq {
+					return
+				}
+			}
+		case <-f.ctx.Done():
+			t.Fatal(f.ctx.Err())
+		}
+	}
+}
+
+func pushedListSequence(t *testing.T, payload any) int64 {
+	t.Helper()
+	data, err := json.Marshal(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var summary struct {
+		ListSeq int64 `json:"list_seq"`
+	}
+	if err := json.Unmarshal(data, &summary); err != nil {
+		t.Fatal(err)
+	}
+	return summary.ListSeq
+}
+
+func normalizeConversationPushes(t *testing.T, delivery stream.Delivery, cwd string) string {
 	t.Helper()
 	uuidPattern := regexp.MustCompile(`[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}`)
 	timePattern := regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z`)

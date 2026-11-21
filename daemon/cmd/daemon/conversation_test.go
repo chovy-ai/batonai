@@ -113,6 +113,7 @@ func TestDevBuildConversationEventsAndAutomaticQueue(t *testing.T) {
 	f := newConversationFixture(t, interactionScenario)
 	id := f.create(t)
 	client := f.subscribe(t, id)
+	summaries := f.subscribeTopics(t, []string{"conversations"})
 	started := f.submit(t, id, `{"text":"first","paths":[{"path":"/repo","kind":"directory"}]}`)
 	if started.Turn == nil || started.Submission.Status != biz.SubmissionAttached {
 		t.Fatalf("first submission = %+v", started)
@@ -131,6 +132,8 @@ func TestDevBuildConversationEventsAndAutomaticQueue(t *testing.T) {
 		return len(value.Turns.Turns) == 2 && value.Turns.Turns[1].Turn.Status == agent.TurnCompleted
 	})
 	checkCompletedResources(t, &value)
+	waitForConversationSummary(t, f, summaries, value.Conversation.ListSeq)
+	checkConversationPushes(t, f, id, value.Conversation.Cwd, automaticQueuePushes)
 	if err := f.service.DeleteConversation(f.ctx, id); err != nil {
 		t.Fatal(err)
 	}
@@ -412,12 +415,17 @@ func (f *conversationFixture) submit(t *testing.T, id, body string) biz.SubmitRe
 
 func (f *conversationFixture) subscribe(t *testing.T, id string) stream.Client {
 	t.Helper()
+	return f.subscribeTopics(t, []string{"conversation/" + id})
+}
+
+func (f *conversationFixture) subscribeTopics(t *testing.T, topics []string) stream.Client {
+	t.Helper()
 	client, err := f.hub.Connect(stream.Renderer)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(client.Close)
-	client.Subscribe([]string{"conversation/" + id})
+	client.Subscribe(topics)
 	client.Resume(0)
 	return client
 }
