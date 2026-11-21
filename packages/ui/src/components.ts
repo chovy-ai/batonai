@@ -102,6 +102,7 @@ export {
 export { HoverCard } from './components/hover-card/hover-card';
 export { IconRail, type IconRailProps } from './components/icon-rail/icon-rail';
 export { IconRailItem, type IconRailItemProps } from './components/icon-rail/icon-rail-item';
+export { Image } from './components/image/image';
 export { Input } from './components/input/input';
 export { KanbanBoard, type KanbanBoardProps } from './components/kanban/kanban-board';
 export { KanbanCard, type KanbanCardProps } from './components/kanban/kanban-card';
@@ -167,6 +168,7 @@ export type {
 } from './components/kanban/kanban-types';
 export { Kbd } from './components/kbd/kbd';
 export { Label } from './components/label/label';
+export { Link } from './components/link/link';
 export type { MenuEntry } from './components/menu-items/menu-items';
 export {
   type ComposerAction,

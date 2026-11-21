@@ -2,6 +2,7 @@ import { memo } from 'react';
 import ReactMarkdown, { type Components, defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CodeBlock } from '../code-block/code-block';
+import { Link } from '../link/link';
 
 const plugins = [remarkGfm];
 const blockedElements = ['img'];
@@ -15,14 +16,9 @@ function safeLink(url: string): string {
 const markdownComponents: Components = {
   a: ({ href, children }) =>
     href ? (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className="font-medium text-link underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-      >
+      <Link href={href} target="_blank" className="font-medium">
         {children}
-      </a>
+      </Link>
     ) : (
       <span>{children}</span>
     ),

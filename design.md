@@ -422,6 +422,8 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 3. 缺少基础控件时，先在共享 UI 中补公共组件，再补 Storybook 示例，最后接入业务。出现重复的页面组合时，将可复用的展示结构提炼成共享模式，业务数据与操作由调用方传入。
 4. 共享 token 的取值集中维护，应用读取已发布的取值。
 
+原生 `<img>` 和 `<a>` 由 `Image` 和 `Link` 封装，应用、UI 组合组件和 Storybook 示例都复用这两个组件。图片通过 `alt` 提供替代文字，装饰图传空字符串。桌面端的外部网页链接传 `target="_blank"`，由应用交给系统浏览器打开。 [图片与链接示例](packages/ui/stories/data-display.stories.tsx)
+
 [公共组件入口](packages/ui/src/components.ts) · [主题变量](packages/ui/src/tokens.css)
 
 ## 共享组合
@@ -467,7 +469,8 @@ Storybook 的工作台布局、示例呈现顺序和改版顺序见 [Storybook �
 
 | 规则                                                                      | 执行方式                                                      |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 应用中不直接写 `button`、`input`、`textarea`、`select`、`dialog`          | Biome 插件 `biome-plugins/shared-controls.grit`（UI-CTRL-01） |
+| 应用渲染层和 feature 视图使用共享控件、`Image` 和 `Link`                  | Biome 插件 `biome-plugins/shared-controls.grit`（UI-CTRL-01） |
+| UI 组件和 Storybook 通过 `Image` 和 `Link` 渲染图片和链接                 | Biome 插件 `biome-plugins/shared-media.grit`（UI-CTRL-01）    |
 | 不写裸色值，不在应用中定义共享 token                                      | `scripts/arch/ui-boundaries.mjs`（UI-COLOR-01、UI-TOKEN-01）  |
 | UI 依赖只放在 `packages/ui`，应用只从公开入口引入                         | `scripts/arch/ui-boundaries.mjs`（UI-DEP-01、UI-IMPORT-01）   |
 | 共享控件的尺寸只用命名档位，不通过 `className`、`style` 覆盖              | 组件类型                                                      |

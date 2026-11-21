@@ -1,4 +1,5 @@
 import { type AriaAttributes, memo } from 'react';
+import { Image } from '../components/image/image';
 import claudeLogo from './assets/claude.svg';
 
 interface ClaudeLogoProps extends Pick<AriaAttributes, 'aria-hidden'> {
@@ -12,7 +13,7 @@ export const ClaudeLogo = memo(function ClaudeLogo({
   'aria-hidden': hidden,
 }: ClaudeLogoProps) {
   return (
-    <img
+    <Image
       src={claudeLogo}
       alt="Claude"
       width={size}

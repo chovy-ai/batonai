@@ -3,6 +3,8 @@ import {
   CopyButton,
   DurationText,
   FormattedNumber,
+  Image,
+  Link,
   PathText,
   RelativeTime,
   RunStatus,
@@ -14,6 +16,7 @@ import {
 } from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import claudeLogo from '../src/icons/assets/claude.svg';
 import { CatalogPanel } from './catalog-layout';
 import { ComponentWorkbench } from './component-workbench';
 
@@ -290,6 +293,17 @@ function DataDisplayWorkbench() {
             </dd>
           </div>
         </dl>
+      </CatalogPanel>
+      <CatalogPanel title="图片与链接">
+        <div className="catalog-panel-body flex items-center gap-3">
+          <Image src={claudeLogo} alt="Claude 标识" width={32} height={32} />
+          <Link
+            href="https://platform.claude.com/docs/en/manage-claude/oauth-apps/branding-samples"
+            target="_blank"
+          >
+            查看品牌素材
+          </Link>
+        </div>
       </CatalogPanel>
     </ComponentWorkbench>
   );

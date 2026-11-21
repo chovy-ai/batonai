@@ -1,4 +1,4 @@
-import { AttentionDot, Button, Tooltip } from '@batonai/ui/components';
+import { AttentionDot, Button, Link, Tooltip } from '@batonai/ui/components';
 import {
   BookOpen,
   CalendarDays,
@@ -118,7 +118,8 @@ function StoryLink({
 
   const selected = activeId === id || id === `${activeId.split('--')[0]}--workbench`;
   const link = (
-    <a
+    <Link
+      variant="unstyled"
       className="catalog-story-link"
       href={href}
       aria-label={label}
@@ -152,7 +153,7 @@ function StoryLink({
     >
       {children}
       {needsAttention && <AttentionDot />}
-    </a>
+    </Link>
   );
   const tooltip = needsAttention ? (label ? `${label}，需要关注` : '需要关注') : label;
   return tooltip ? (

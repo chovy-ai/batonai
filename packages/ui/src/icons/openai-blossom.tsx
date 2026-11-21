@@ -1,4 +1,5 @@
 import { type AriaAttributes, memo } from 'react';
+import { Image } from '../components/image/image';
 import blackBlossom from './assets/openai-blossom-black.svg';
 import whiteBlossom from './assets/openai-blossom-white.svg';
 
@@ -13,14 +14,14 @@ export const OpenAIBlossom = memo(function OpenAIBlossom({
 }: OpenAIBlossomProps) {
   return (
     <span className="inline-flex shrink-0" aria-hidden={hidden}>
-      <img
+      <Image
         src={blackBlossom}
         alt="OpenAI"
         width={size}
         height={size}
         className="[[data-theme=dark]_&]:hidden"
       />
-      <img
+      <Image
         src={whiteBlossom}
         alt="OpenAI"
         width={size}
