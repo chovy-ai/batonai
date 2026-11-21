@@ -1,5 +1,5 @@
 import { usePersistCallback } from '@batonai/ui';
-import { Badge, Input } from '@batonai/ui/components';
+import { Badge, Input, Link } from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ChangeEvent, useId, useState } from 'react';
 import themeSource from '../src/tokens.css?raw';
@@ -220,11 +220,15 @@ function TokenInventory() {
         </label>
         <nav className="catalog-token-index" aria-label="Token 分类">
           {filteredInventory.map(({ id, label, tokens }) => (
-            <a key={id} href={`#tokens-${id}`}>
+            <Link key={id} href={`#tokens-${id}`} variant="unstyled">
               {label} <span>{tokens.length}</span>
-            </a>
+            </Link>
           ))}
-          {!term && <a href="#theme-shape-examples">圆角、阴影与焦点示例</a>}
+          {!term && (
+            <Link href="#theme-shape-examples" variant="unstyled">
+              圆角、阴影与焦点示例
+            </Link>
+          )}
         </nav>
       </div>
       {filteredInventory.length === 0 ? (

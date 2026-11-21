@@ -978,16 +978,18 @@ export const screen = (
     },
   },
   'UI-CTRL-01': {
-    badCount: 5,
+    badCount: 13,
     good: {
       'apps/desktop/src/renderer/screen.tsx': `
-import { Button } from '@batonai/ui/components';
+import { Button, Image, Link } from '@batonai/ui/components';
 
 export const screen = (
   <main>
     <form>
       <Button type="submit">保存</Button>
     </form>
+    <Image src="/preview.png" alt="项目预览" />
+    <Link href="/docs">查看文档</Link>
   </main>
 );
 `,
@@ -1003,6 +1005,16 @@ export const screen = (
   }
 }
 `,
+      'packages/ui/src/components/image/image.tsx': `
+import { memo } from 'react';
+
+export const Image = memo(() => <img src="/preview.png" alt="项目预览" />);
+`,
+      'packages/ui/src/components/link/link.tsx': `
+import { memo } from 'react';
+
+export const Link = memo(() => <a href="/docs">查看文档</a>);
+`,
     },
     bad: {
       'apps/desktop/src/renderer/screen.tsx': `
@@ -1013,6 +1025,28 @@ export const screen = (
     <textarea />
     <select />
     <dialog />
+    <img src="/preview.png" alt="项目预览" />
+    <a href="/docs">查看文档</a>
+  </main>
+);
+`,
+      'packages/features/probe/src/views/probe.jsx': `
+export const view = (
+  <main>
+    <img src="/preview.png" alt="项目预览" />
+    <a href="/docs">查看文档</a>
+  </main>
+);
+`,
+      'packages/ui/src/components/preview/preview.tsx': `
+export const preview = <img src="/preview.png" alt="项目预览" />;
+`,
+      'packages/ui/stories/preview.stories.tsx': `
+export const Example = (
+  <main>
+    <img src="/preview.png" alt="项目预览" />
+    <a href="/docs">查看文档</a>
+    <a href="/help">查看帮助</a>
   </main>
 );
 `,

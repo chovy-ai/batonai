@@ -96,7 +96,17 @@
         "**/apps/web/src/**/*.tsx",
         "**/apps/web/src/**/*.jsx",
         "**/packages/features/*/src/views/**/*.tsx",
+        "**/packages/features/*/src/views/**/*.jsx",
         "!**/*.test.tsx"
+      ]
+    },
+    {
+      "path": "./biome-plugins/shared-media.grit",
+      "includes": [
+        "**/packages/ui/**/*.tsx",
+        "**/packages/ui/**/*.jsx",
+        "!**/packages/ui/src/components/image/image.tsx",
+        "!**/packages/ui/src/components/link/link.tsx"
       ]
     }
   ],
