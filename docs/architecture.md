@@ -269,7 +269,8 @@ message ReorderQueueResponse {
 | `202`    | daemon `platform/agent`        | provider 不可用等                                                            |
 | `203`    | daemon `biz/file`              | 文件过大、这种文件不能复制进来等（9.3.23）                                   |
 | `204`    | daemon `platform/filestore`    | 文件不存在等（9.3.23）                                                       |
-| `205`    | daemon `biz/agent`             | agent 列表和模型查询的错误（9.3.22）                                         |
+| `205`    | daemon `biz/provider`          | provider 列表和模型查询的错误（9.3.26）                                      |
+| `206`    | daemon `biz/agent`             | 智能体和技能的错误（9.3.26）                                                 |
 | `300`    | server 的基础设施              |                                                                              |
 | `301` 起 | server 的业务模块              | 以后加                                                                       |
 
@@ -4650,7 +4651,8 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 - 名字只用小写字母、数字和 `-`，最长 64 个字符。名字同时是目录名，也是两个 CLI 对技能名的要求。
 - `skill_file.path` 是技能目录里的相对路径：不能是绝对路径，不能含 `..`，`SKILL.md` 保留。
 - 第一批只能在界面里新建（名字和描述，正文为空）。
-- `SetAgentSkills` 整体替换一个智能体挂的技能；单个技能可以暂停（`enabled = 0`），不用取下。
+- `SetAgentSkills` 整体替换技能 ID 列表，仍挂着的技能保持原开关，新挂的技能默认启用；`SetAgentSkillEnabled` 单独暂停或恢复一个技能。
+- `UpdateSkill` 可独立修改正文；附属文件列表省略时保留原值，传入列表时整体替换，传空列表时清空。
 - 删除一个已经挂上的技能：允许，会从所有智能体上取下。界面在确认时列出受影响的智能体。
 - **落盘**：数据库是唯一的来源，HOME 里的文件是运行时生成的。智能体模块每次发送时把启用的技能放进 `Launch.Skills`，适配器在启动进程时、持有这个 HOME 的锁写入：
   - 每个技能写到 `<home>/skill-versions/<name>-<内容哈希>/`：`SKILL.md` 由 name、description 生成 frontmatter，再拼上 `content`；附属文件照 `skill_file` 写；
@@ -4762,7 +4764,9 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
         Send / Steer / Interrupt / AnswerInteraction
 ```
 
-- proto 分四个服务：`AgentService`、`SkillService`、`AgentMemoryService`、`AgentSessionService`。另有给子命令用的 `MemoryToolService`，只认 HMAC 令牌。
+- proto 分四个服务：`AgentService`、`SkillService`、`AgentMemoryService`、`AgentSessionService`。另有给子命令用的 `MemoryToolService`，只认 HMAC 令牌。18.2 注册前两个服务，沿用 daemon 的 Bearer 鉴权和业务响应体。
+- `UpdateAgent` 只修改传入的字段，空值可清空可选配置。名称去掉首尾空白后必须非空且全局唯一。头像更换时，定义和 `file_ref` 在同一事务里更新。
+- `ListSkills` 带使用该技能的智能体，包含已暂停的挂载；附属文件通过 `GetSkill` 读取。
 - 错误码用前缀 `206`，至少要有这些：
   - 智能体不存在、已归档、重名；
   - 技能不存在、重名、名字不合法、文件路径不合法；
@@ -7124,8 +7128,8 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **执行须知**
 
-- **先读**：在阶段 17 的基础上，加读 multica 的 `server/internal/daemon/agentmemory/` 和 `memory_context.go`。记忆的规则和提示模板以 multica 为准。
-- **分支和 PR**：分支 `codex/agent-module`，一个 PR，分提交。
+- **先读**：沿用阶段 17 的代码和文档。做 18.3–18.5 时加读 multica 的 `server/internal/daemon/agentmemory/` 和 `memory_context.go`，记忆的规则和提示模板以 multica 为准。
+- **分支和 PR**：分两个 PR。第一个用 `codex/agent-module-definitions` 完成 18.1–18.2，迁移 `0006` 一次建完表（包括对话表和游标计数器）。第二个做 18.3–18.5，复用这些表。
 - **检查命令**：改了 proto 跑 `pnpm gen:proto`、`pnpm breaking:proto`；改了业务状态码跑 `make gen-codes`。
 - **停下来问用户的情况**：和阶段 17 相同；另外，出现 9.8 没有的新词时也要停下来问。
 
@@ -7138,7 +7142,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **18.2 表和智能体、技能**
 
-- 迁移 `0006`；智能体和技能的增删改查、归档和恢复、挂载技能、暂停技能、关掉全局技能；头像走 `file_ref`。
+- 迁移 `0006`；智能体的新建、读取、更新、归档和恢复；技能的增删改查、挂载、暂停和全局技能开关；上传的头像走 `file_ref`。
 - 保存智能体时用 `ValidateLaunch` 检查 `custom_args`、`custom_env`、`mcp_config`。
 - 验收：
   - 名字、路径、描述长度、开场提示条数、保留项的校验；
@@ -7180,7 +7184,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
   4. 下一轮收到提醒；
   5. 改指令后重启进程；
   6. 归档后只读。
-- 用真实的 Claude Code 和 Codex 各走一遍第 2–5 步。
+- 第一个 PR 用隔离实例验收第 1 步、技能暂停和删除联动、智能体归档和恢复，并用测试验收 `SkillsForLaunch`。第二个 PR 再跑完整流程，并用真实的 Claude Code 和 Codex 各走一遍第 2–5 步。
 - PR 描述里有：每条验证命令的结果、偏离方案的地方。
 
 ## 11. 第一版范围

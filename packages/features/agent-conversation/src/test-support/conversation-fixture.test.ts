@@ -6,8 +6,8 @@ import {
   type ConversationSnapshot,
   type ConversationSummary,
   IAgentConversationDataService,
-  IAgentDataService,
   IFileDataService,
+  IProviderDataService,
   type ListPush,
   type Turn,
 } from '@batonai/data-service';
@@ -171,9 +171,9 @@ export function createHarness() {
   };
   const registry = new ServiceRegistry()
     .registerInstance(IAgentConversationDataService, data)
-    .registerInstance(IAgentDataService, {
+    .registerInstance(IProviderDataService, {
       _serviceBrand: undefined,
-      listAgents: async () => [],
+      listProviders: async () => [],
       listModels: async () => [],
     })
     .registerInstance(IDaemonStreamService, stream)

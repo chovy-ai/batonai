@@ -4,18 +4,667 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file batonai/daemon/v1/agent.proto.
  */
 export const file_batonai_daemon_v1_agent: GenFile = /*@__PURE__*/
-  fileDesc("Ch1iYXRvbmFpL2RhZW1vbi92MS9hZ2VudC5wcm90bxIRYmF0b25haS5kYWVtb24udjEiEwoRTGlzdEFnZW50c1JlcXVlc3QicgoSTGlzdEFnZW50c1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi8KBGRhdGEYBCABKAsyIS5iYXRvbmFpLmRhZW1vbi52MS5MaXN0QWdlbnRzRGF0YSI6Cg5MaXN0QWdlbnRzRGF0YRIoCgZhZ2VudHMYASADKAsyGC5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudCIlChFMaXN0TW9kZWxzUmVxdWVzdBIQCghwcm92aWRlchgBIAEoCSJyChJMaXN0TW9kZWxzUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSLwoEZGF0YRgEIAEoCzIhLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RNb2RlbHNEYXRhIj8KDkxpc3RNb2RlbHNEYXRhEi0KBm1vZGVscxgBIAMoCzIdLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50TW9kZWwiXQoFQWdlbnQSEAoIcHJvdmlkZXIYASABKAkSEQoJYXZhaWxhYmxlGAIgASgIEg8KB3ZlcnNpb24YAyABKAkSEwoGcmVhc29uGAQgASgJSACIAQFCCQoHX3JlYXNvbiLnAQoKQWdlbnRNb2RlbBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhIKCmlzX2RlZmF1bHQYBCABKAgSPQoRcmVhc29uaW5nX2VmZm9ydHMYBSADKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5SZWFzb25pbmdFZmZvcnQSIAoYZGVmYXVsdF9yZWFzb25pbmdfZWZmb3J0GAYgASgJEjUKDXNlcnZpY2VfdGllcnMYByADKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5TZXJ2aWNlVGllciIyCg9SZWFzb25pbmdFZmZvcnQSCgoCaWQYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkiPAoLU2VydmljZVRpZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCTLEAQoMQWdlbnRTZXJ2aWNlElkKCkxpc3RBZ2VudHMSJC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0QWdlbnRzUmVxdWVzdBolLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RBZ2VudHNSZXNwb25zZRJZCgpMaXN0TW9kZWxzEiQuYmF0b25haS5kYWVtb24udjEuTGlzdE1vZGVsc1JlcXVlc3QaJS5iYXRvbmFpLmRhZW1vbi52MS5MaXN0TW9kZWxzUmVzcG9uc2VCQ1pBZ2l0aHViLmNvbS9jaG92eS1haS9iYXRvbmFpL3NoYXJlZC9nZW4vYmF0b25haS9kYWVtb24vdjE7ZGFlbW9udjFiBnByb3RvMw");
+  fileDesc("Ch1iYXRvbmFpL2RhZW1vbi92MS9hZ2VudC5wcm90bxIRYmF0b25haS5kYWVtb24udjEi0QUKBUFnZW50EhAKCGFnZW50X2lkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSEwoGYXZhdGFyGAQgASgJSACIAQESEAoIcHJvdmlkZXIYBSABKAkSFAoMaW5zdHJ1Y3Rpb25zGAYgASgJEhIKBW1vZGVsGAcgASgJSAGIAQESHQoQcmVhc29uaW5nX2VmZm9ydBgIIAEoCUgCiAEBEhkKDHNlcnZpY2VfdGllchgJIAEoCUgDiAEBEhcKD3Blcm1pc3Npb25fbW9kZRgKIAEoCRI7CgpjdXN0b21fZW52GAsgAygLMicuYmF0b25haS5kYWVtb24udjEuQWdlbnQuQ3VzdG9tRW52RW50cnkSEwoLY3VzdG9tX2FyZ3MYDCADKAkSMAoKbWNwX2NvbmZpZxgNIAEoCzIcLmJhdG9uYWkuZGFlbW9uLnYxLk1jcENvbmZpZxIdChVjb252ZXJzYXRpb25fc3RhcnRlcnMYDiADKAkSHwoXZGlzYWJsZWRfcnVudGltZV9za2lsbHMYDyADKAkSLwoLYXJjaGl2ZWRfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYEiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi0KBnNraWxscxgTIAMoCzIdLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50U2tpbGwaMAoOQ3VzdG9tRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIJCgdfYXZhdGFyQggKBl9tb2RlbEITChFfcmVhc29uaW5nX2VmZm9ydEIPCg1fc2VydmljZV90aWVyIi8KCkFnZW50U2tpbGwSEAoIc2tpbGxfaWQYASABKAkSDwoHZW5hYmxlZBgCIAEoCCKfAQoJTWNwQ29uZmlnEkEKC21jcF9zZXJ2ZXJzGAEgAygLMiwuYmF0b25haS5kYWVtb24udjEuTWNwQ29uZmlnLk1jcFNlcnZlcnNFbnRyeRpPCg9NY3BTZXJ2ZXJzRW50cnkSCwoDa2V5GAEgASgJEisKBXZhbHVlGAIgASgLMhwuYmF0b25haS5kYWVtb24udjEuTWNwU2VydmVyOgI4ASKXAQoJTWNwU2VydmVyEg8KB2NvbW1hbmQYASABKAkSDAoEYXJncxgCIAMoCRIyCgNlbnYYAyADKAsyJS5iYXRvbmFpLmRhZW1vbi52MS5NY3BTZXJ2ZXIuRW52RW50cnkSCwoDdXJsGAQgASgJGioKCEVudkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi3AQKCkFnZW50SW5wdXQSEQoEbmFtZRgBIAEoCUgAiAEBEhgKC2Rlc2NyaXB0aW9uGAIgASgJSAGIAQESEwoGYXZhdGFyGAMgASgJSAKIAQESFQoIcHJvdmlkZXIYBCABKAlIA4gBARIZCgxpbnN0cnVjdGlvbnMYBSABKAlIBIgBARISCgVtb2RlbBgGIAEoCUgFiAEBEh0KEHJlYXNvbmluZ19lZmZvcnQYByABKAlIBogBARIZCgxzZXJ2aWNlX3RpZXIYCCABKAlIB4gBARIcCg9wZXJtaXNzaW9uX21vZGUYCSABKAlICIgBARI1CgpjdXN0b21fZW52GAogASgLMiEuYmF0b25haS5kYWVtb24udjEuQWdlbnRDdXN0b21FbnYSNwoLY3VzdG9tX2FyZ3MYCyABKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudEN1c3RvbUFyZ3MSMAoKbWNwX2NvbmZpZxgMIAEoCzIcLmJhdG9uYWkuZGFlbW9uLnYxLk1jcENvbmZpZxJGChVjb252ZXJzYXRpb25fc3RhcnRlcnMYDSABKAsyJy5iYXRvbmFpLmRhZW1vbi52MS5Db252ZXJzYXRpb25TdGFydGVyc0IHCgVfbmFtZUIOCgxfZGVzY3JpcHRpb25CCQoHX2F2YXRhckILCglfcHJvdmlkZXJCDwoNX2luc3RydWN0aW9uc0IICgZfbW9kZWxCEwoRX3JlYXNvbmluZ19lZmZvcnRCDwoNX3NlcnZpY2VfdGllckISChBfcGVybWlzc2lvbl9tb2RlIn4KDkFnZW50Q3VzdG9tRW52Ej0KBnZhbHVlcxgBIAMoCzItLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50Q3VzdG9tRW52LlZhbHVlc0VudHJ5Gi0KC1ZhbHVlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiIQoPQWdlbnRDdXN0b21BcmdzEg4KBnZhbHVlcxgBIAMoCSImChRDb252ZXJzYXRpb25TdGFydGVycxIOCgZ2YWx1ZXMYASADKAkiQgoSQ3JlYXRlQWdlbnRSZXF1ZXN0EiwKBWFnZW50GAEgASgLMh0uYmF0b25haS5kYWVtb24udjEuQWdlbnRJbnB1dCJ0ChNDcmVhdGVBZ2VudFJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjAKBGRhdGEYBCABKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVBZ2VudERhdGEiOgoPQ3JlYXRlQWdlbnREYXRhEicKBWFnZW50GAEgASgLMhguYmF0b25haS5kYWVtb24udjEuQWdlbnQiVAoSVXBkYXRlQWdlbnRSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEiwKBWFnZW50GAIgASgLMh0uYmF0b25haS5kYWVtb24udjEuQWdlbnRJbnB1dCJ0ChNVcGRhdGVBZ2VudFJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjAKBGRhdGEYBCABKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5VcGRhdGVBZ2VudERhdGEiOgoPVXBkYXRlQWdlbnREYXRhEicKBWFnZW50GAEgASgLMhguYmF0b25haS5kYWVtb24udjEuQWdlbnQiJwoTQXJjaGl2ZUFnZW50UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCSJ2ChRBcmNoaXZlQWdlbnRSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIxCgRkYXRhGAQgASgLMiMuYmF0b25haS5kYWVtb24udjEuQXJjaGl2ZUFnZW50RGF0YSI7ChBBcmNoaXZlQWdlbnREYXRhEicKBWFnZW50GAEgASgLMhguYmF0b25haS5kYWVtb24udjEuQWdlbnQiJwoTUmVzdG9yZUFnZW50UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCSJ2ChRSZXN0b3JlQWdlbnRSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIxCgRkYXRhGAQgASgLMiMuYmF0b25haS5kYWVtb24udjEuUmVzdG9yZUFnZW50RGF0YSI7ChBSZXN0b3JlQWdlbnREYXRhEicKBWFnZW50GAEgASgLMhguYmF0b25haS5kYWVtb24udjEuQWdlbnQiIwoPR2V0QWdlbnRSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJIm4KEEdldEFnZW50UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSLQoEZGF0YRgEIAEoCzIfLmJhdG9uYWkuZGFlbW9uLnYxLkdldEFnZW50RGF0YSI3CgxHZXRBZ2VudERhdGESJwoFYWdlbnQYASABKAsyGC5iYXRvbmFpLmRhZW1vbi52MS5BZ2VudCIlChFMaXN0QWdlbnRzUmVxdWVzdBIQCghhcmNoaXZlZBgBIAEoCCJyChJMaXN0QWdlbnRzUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSLwoEZGF0YRgEIAEoCzIhLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RBZ2VudHNEYXRhIjoKDkxpc3RBZ2VudHNEYXRhEigKBmFnZW50cxgBIAMoCzIYLmJhdG9uYWkuZGFlbW9uLnYxLkFnZW50MrwECgxBZ2VudFNlcnZpY2USXAoLQ3JlYXRlQWdlbnQSJS5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVBZ2VudFJlcXVlc3QaJi5iYXRvbmFpLmRhZW1vbi52MS5DcmVhdGVBZ2VudFJlc3BvbnNlElwKC1VwZGF0ZUFnZW50EiUuYmF0b25haS5kYWVtb24udjEuVXBkYXRlQWdlbnRSZXF1ZXN0GiYuYmF0b25haS5kYWVtb24udjEuVXBkYXRlQWdlbnRSZXNwb25zZRJfCgxBcmNoaXZlQWdlbnQSJi5iYXRvbmFpLmRhZW1vbi52MS5BcmNoaXZlQWdlbnRSZXF1ZXN0GicuYmF0b25haS5kYWVtb24udjEuQXJjaGl2ZUFnZW50UmVzcG9uc2USXwoMUmVzdG9yZUFnZW50EiYuYmF0b25haS5kYWVtb24udjEuUmVzdG9yZUFnZW50UmVxdWVzdBonLmJhdG9uYWkuZGFlbW9uLnYxLlJlc3RvcmVBZ2VudFJlc3BvbnNlElMKCEdldEFnZW50EiIuYmF0b25haS5kYWVtb24udjEuR2V0QWdlbnRSZXF1ZXN0GiMuYmF0b25haS5kYWVtb24udjEuR2V0QWdlbnRSZXNwb25zZRJZCgpMaXN0QWdlbnRzEiQuYmF0b25haS5kYWVtb24udjEuTGlzdEFnZW50c1JlcXVlc3QaJS5iYXRvbmFpLmRhZW1vbi52MS5MaXN0QWdlbnRzUmVzcG9uc2VCQ1pBZ2l0aHViLmNvbS9jaG92eS1haS9iYXRvbmFpL3NoYXJlZC9nZW4vYmF0b25haS9kYWVtb24vdjE7ZGFlbW9udjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+
+/**
+ * @generated from message batonai.daemon.v1.Agent
+ */
+export type Agent = Message<"batonai.daemon.v1.Agent"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string description = 3;
+   */
+  description: string;
+
+  /**
+   * @generated from field: optional string avatar = 4;
+   */
+  avatar?: string | undefined;
+
+  /**
+   * @generated from field: string provider = 5;
+   */
+  provider: string;
+
+  /**
+   * @generated from field: string instructions = 6;
+   */
+  instructions: string;
+
+  /**
+   * @generated from field: optional string model = 7;
+   */
+  model?: string | undefined;
+
+  /**
+   * @generated from field: optional string reasoning_effort = 8;
+   */
+  reasoningEffort?: string | undefined;
+
+  /**
+   * @generated from field: optional string service_tier = 9;
+   */
+  serviceTier?: string | undefined;
+
+  /**
+   * @generated from field: string permission_mode = 10;
+   */
+  permissionMode: string;
+
+  /**
+   * @generated from field: map<string, string> custom_env = 11;
+   */
+  customEnv: { [key: string]: string };
+
+  /**
+   * @generated from field: repeated string custom_args = 12;
+   */
+  customArgs: string[];
+
+  /**
+   * @generated from field: batonai.daemon.v1.McpConfig mcp_config = 13;
+   */
+  mcpConfig?: McpConfig | undefined;
+
+  /**
+   * @generated from field: repeated string conversation_starters = 14;
+   */
+  conversationStarters: string[];
+
+  /**
+   * @generated from field: repeated string disabled_runtime_skills = 15;
+   */
+  disabledRuntimeSkills: string[];
+
+  /**
+   * @generated from field: google.protobuf.Timestamp archived_at = 16;
+   */
+  archivedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 17;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 18;
+   */
+  updatedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: repeated batonai.daemon.v1.AgentSkill skills = 19;
+   */
+  skills: AgentSkill[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.Agent.
+ * Use `create(AgentSchema)` to create a new message.
+ */
+export const AgentSchema: GenMessage<Agent> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 0);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentSkill
+ */
+export type AgentSkill = Message<"batonai.daemon.v1.AgentSkill"> & {
+  /**
+   * @generated from field: string skill_id = 1;
+   */
+  skillId: string;
+
+  /**
+   * @generated from field: bool enabled = 2;
+   */
+  enabled: boolean;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentSkill.
+ * Use `create(AgentSkillSchema)` to create a new message.
+ */
+export const AgentSkillSchema: GenMessage<AgentSkill> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 1);
+
+/**
+ * @generated from message batonai.daemon.v1.McpConfig
+ */
+export type McpConfig = Message<"batonai.daemon.v1.McpConfig"> & {
+  /**
+   * @generated from field: map<string, batonai.daemon.v1.McpServer> mcp_servers = 1;
+   */
+  mcpServers: { [key: string]: McpServer };
+};
+
+/**
+ * Describes the message batonai.daemon.v1.McpConfig.
+ * Use `create(McpConfigSchema)` to create a new message.
+ */
+export const McpConfigSchema: GenMessage<McpConfig> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 2);
+
+/**
+ * @generated from message batonai.daemon.v1.McpServer
+ */
+export type McpServer = Message<"batonai.daemon.v1.McpServer"> & {
+  /**
+   * @generated from field: string command = 1;
+   */
+  command: string;
+
+  /**
+   * @generated from field: repeated string args = 2;
+   */
+  args: string[];
+
+  /**
+   * @generated from field: map<string, string> env = 3;
+   */
+  env: { [key: string]: string };
+
+  /**
+   * @generated from field: string url = 4;
+   */
+  url: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.McpServer.
+ * Use `create(McpServerSchema)` to create a new message.
+ */
+export const McpServerSchema: GenMessage<McpServer> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 3);
+
+/**
+ * Absent fields are preserved by UpdateAgent. Empty supplied values clear optional fields.
+ *
+ * @generated from message batonai.daemon.v1.AgentInput
+ */
+export type AgentInput = Message<"batonai.daemon.v1.AgentInput"> & {
+  /**
+   * @generated from field: optional string name = 1;
+   */
+  name?: string | undefined;
+
+  /**
+   * @generated from field: optional string description = 2;
+   */
+  description?: string | undefined;
+
+  /**
+   * @generated from field: optional string avatar = 3;
+   */
+  avatar?: string | undefined;
+
+  /**
+   * @generated from field: optional string provider = 4;
+   */
+  provider?: string | undefined;
+
+  /**
+   * @generated from field: optional string instructions = 5;
+   */
+  instructions?: string | undefined;
+
+  /**
+   * @generated from field: optional string model = 6;
+   */
+  model?: string | undefined;
+
+  /**
+   * @generated from field: optional string reasoning_effort = 7;
+   */
+  reasoningEffort?: string | undefined;
+
+  /**
+   * @generated from field: optional string service_tier = 8;
+   */
+  serviceTier?: string | undefined;
+
+  /**
+   * @generated from field: optional string permission_mode = 9;
+   */
+  permissionMode?: string | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.AgentCustomEnv custom_env = 10;
+   */
+  customEnv?: AgentCustomEnv | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.AgentCustomArgs custom_args = 11;
+   */
+  customArgs?: AgentCustomArgs | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.McpConfig mcp_config = 12;
+   */
+  mcpConfig?: McpConfig | undefined;
+
+  /**
+   * @generated from field: batonai.daemon.v1.ConversationStarters conversation_starters = 13;
+   */
+  conversationStarters?: ConversationStarters | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentInput.
+ * Use `create(AgentInputSchema)` to create a new message.
+ */
+export const AgentInputSchema: GenMessage<AgentInput> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 4);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentCustomEnv
+ */
+export type AgentCustomEnv = Message<"batonai.daemon.v1.AgentCustomEnv"> & {
+  /**
+   * @generated from field: map<string, string> values = 1;
+   */
+  values: { [key: string]: string };
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentCustomEnv.
+ * Use `create(AgentCustomEnvSchema)` to create a new message.
+ */
+export const AgentCustomEnvSchema: GenMessage<AgentCustomEnv> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 5);
+
+/**
+ * @generated from message batonai.daemon.v1.AgentCustomArgs
+ */
+export type AgentCustomArgs = Message<"batonai.daemon.v1.AgentCustomArgs"> & {
+  /**
+   * @generated from field: repeated string values = 1;
+   */
+  values: string[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.AgentCustomArgs.
+ * Use `create(AgentCustomArgsSchema)` to create a new message.
+ */
+export const AgentCustomArgsSchema: GenMessage<AgentCustomArgs> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 6);
+
+/**
+ * @generated from message batonai.daemon.v1.ConversationStarters
+ */
+export type ConversationStarters = Message<"batonai.daemon.v1.ConversationStarters"> & {
+  /**
+   * @generated from field: repeated string values = 1;
+   */
+  values: string[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ConversationStarters.
+ * Use `create(ConversationStartersSchema)` to create a new message.
+ */
+export const ConversationStartersSchema: GenMessage<ConversationStarters> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 7);
+
+/**
+ * @generated from message batonai.daemon.v1.CreateAgentRequest
+ */
+export type CreateAgentRequest = Message<"batonai.daemon.v1.CreateAgentRequest"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.AgentInput agent = 1;
+   */
+  agent?: AgentInput | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.CreateAgentRequest.
+ * Use `create(CreateAgentRequestSchema)` to create a new message.
+ */
+export const CreateAgentRequestSchema: GenMessage<CreateAgentRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 8);
+
+/**
+ * @generated from message batonai.daemon.v1.CreateAgentResponse
+ */
+export type CreateAgentResponse = Message<"batonai.daemon.v1.CreateAgentResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.CreateAgentData data = 4;
+   */
+  data?: CreateAgentData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.CreateAgentResponse.
+ * Use `create(CreateAgentResponseSchema)` to create a new message.
+ */
+export const CreateAgentResponseSchema: GenMessage<CreateAgentResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 9);
+
+/**
+ * @generated from message batonai.daemon.v1.CreateAgentData
+ */
+export type CreateAgentData = Message<"batonai.daemon.v1.CreateAgentData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.Agent agent = 1;
+   */
+  agent?: Agent | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.CreateAgentData.
+ * Use `create(CreateAgentDataSchema)` to create a new message.
+ */
+export const CreateAgentDataSchema: GenMessage<CreateAgentData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 10);
+
+/**
+ * @generated from message batonai.daemon.v1.UpdateAgentRequest
+ */
+export type UpdateAgentRequest = Message<"batonai.daemon.v1.UpdateAgentRequest"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.AgentInput agent = 2;
+   */
+  agent?: AgentInput | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.UpdateAgentRequest.
+ * Use `create(UpdateAgentRequestSchema)` to create a new message.
+ */
+export const UpdateAgentRequestSchema: GenMessage<UpdateAgentRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 11);
+
+/**
+ * @generated from message batonai.daemon.v1.UpdateAgentResponse
+ */
+export type UpdateAgentResponse = Message<"batonai.daemon.v1.UpdateAgentResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.UpdateAgentData data = 4;
+   */
+  data?: UpdateAgentData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.UpdateAgentResponse.
+ * Use `create(UpdateAgentResponseSchema)` to create a new message.
+ */
+export const UpdateAgentResponseSchema: GenMessage<UpdateAgentResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 12);
+
+/**
+ * @generated from message batonai.daemon.v1.UpdateAgentData
+ */
+export type UpdateAgentData = Message<"batonai.daemon.v1.UpdateAgentData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.Agent agent = 1;
+   */
+  agent?: Agent | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.UpdateAgentData.
+ * Use `create(UpdateAgentDataSchema)` to create a new message.
+ */
+export const UpdateAgentDataSchema: GenMessage<UpdateAgentData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 13);
+
+/**
+ * @generated from message batonai.daemon.v1.ArchiveAgentRequest
+ */
+export type ArchiveAgentRequest = Message<"batonai.daemon.v1.ArchiveAgentRequest"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ArchiveAgentRequest.
+ * Use `create(ArchiveAgentRequestSchema)` to create a new message.
+ */
+export const ArchiveAgentRequestSchema: GenMessage<ArchiveAgentRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 14);
+
+/**
+ * @generated from message batonai.daemon.v1.ArchiveAgentResponse
+ */
+export type ArchiveAgentResponse = Message<"batonai.daemon.v1.ArchiveAgentResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.ArchiveAgentData data = 4;
+   */
+  data?: ArchiveAgentData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ArchiveAgentResponse.
+ * Use `create(ArchiveAgentResponseSchema)` to create a new message.
+ */
+export const ArchiveAgentResponseSchema: GenMessage<ArchiveAgentResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 15);
+
+/**
+ * @generated from message batonai.daemon.v1.ArchiveAgentData
+ */
+export type ArchiveAgentData = Message<"batonai.daemon.v1.ArchiveAgentData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.Agent agent = 1;
+   */
+  agent?: Agent | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ArchiveAgentData.
+ * Use `create(ArchiveAgentDataSchema)` to create a new message.
+ */
+export const ArchiveAgentDataSchema: GenMessage<ArchiveAgentData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 16);
+
+/**
+ * @generated from message batonai.daemon.v1.RestoreAgentRequest
+ */
+export type RestoreAgentRequest = Message<"batonai.daemon.v1.RestoreAgentRequest"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.RestoreAgentRequest.
+ * Use `create(RestoreAgentRequestSchema)` to create a new message.
+ */
+export const RestoreAgentRequestSchema: GenMessage<RestoreAgentRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 17);
+
+/**
+ * @generated from message batonai.daemon.v1.RestoreAgentResponse
+ */
+export type RestoreAgentResponse = Message<"batonai.daemon.v1.RestoreAgentResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.RestoreAgentData data = 4;
+   */
+  data?: RestoreAgentData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.RestoreAgentResponse.
+ * Use `create(RestoreAgentResponseSchema)` to create a new message.
+ */
+export const RestoreAgentResponseSchema: GenMessage<RestoreAgentResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 18);
+
+/**
+ * @generated from message batonai.daemon.v1.RestoreAgentData
+ */
+export type RestoreAgentData = Message<"batonai.daemon.v1.RestoreAgentData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.Agent agent = 1;
+   */
+  agent?: Agent | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.RestoreAgentData.
+ * Use `create(RestoreAgentDataSchema)` to create a new message.
+ */
+export const RestoreAgentDataSchema: GenMessage<RestoreAgentData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 19);
+
+/**
+ * @generated from message batonai.daemon.v1.GetAgentRequest
+ */
+export type GetAgentRequest = Message<"batonai.daemon.v1.GetAgentRequest"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetAgentRequest.
+ * Use `create(GetAgentRequestSchema)` to create a new message.
+ */
+export const GetAgentRequestSchema: GenMessage<GetAgentRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 20);
+
+/**
+ * @generated from message batonai.daemon.v1.GetAgentResponse
+ */
+export type GetAgentResponse = Message<"batonai.daemon.v1.GetAgentResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.GetAgentData data = 4;
+   */
+  data?: GetAgentData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetAgentResponse.
+ * Use `create(GetAgentResponseSchema)` to create a new message.
+ */
+export const GetAgentResponseSchema: GenMessage<GetAgentResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 21);
+
+/**
+ * @generated from message batonai.daemon.v1.GetAgentData
+ */
+export type GetAgentData = Message<"batonai.daemon.v1.GetAgentData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.Agent agent = 1;
+   */
+  agent?: Agent | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetAgentData.
+ * Use `create(GetAgentDataSchema)` to create a new message.
+ */
+export const GetAgentDataSchema: GenMessage<GetAgentData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent, 22);
 
 /**
  * @generated from message batonai.daemon.v1.ListAgentsRequest
  */
 export type ListAgentsRequest = Message<"batonai.daemon.v1.ListAgentsRequest"> & {
+  /**
+   * @generated from field: bool archived = 1;
+   */
+  archived: boolean;
 };
 
 /**
@@ -23,7 +672,7 @@ export type ListAgentsRequest = Message<"batonai.daemon.v1.ListAgentsRequest"> &
  * Use `create(ListAgentsRequestSchema)` to create a new message.
  */
 export const ListAgentsRequestSchema: GenMessage<ListAgentsRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 0);
+  messageDesc(file_batonai_daemon_v1_agent, 23);
 
 /**
  * @generated from message batonai.daemon.v1.ListAgentsResponse
@@ -55,7 +704,7 @@ export type ListAgentsResponse = Message<"batonai.daemon.v1.ListAgentsResponse">
  * Use `create(ListAgentsResponseSchema)` to create a new message.
  */
 export const ListAgentsResponseSchema: GenMessage<ListAgentsResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 1);
+  messageDesc(file_batonai_daemon_v1_agent, 24);
 
 /**
  * @generated from message batonai.daemon.v1.ListAgentsData
@@ -72,206 +721,52 @@ export type ListAgentsData = Message<"batonai.daemon.v1.ListAgentsData"> & {
  * Use `create(ListAgentsDataSchema)` to create a new message.
  */
 export const ListAgentsDataSchema: GenMessage<ListAgentsData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 2);
-
-/**
- * @generated from message batonai.daemon.v1.ListModelsRequest
- */
-export type ListModelsRequest = Message<"batonai.daemon.v1.ListModelsRequest"> & {
-  /**
-   * @generated from field: string provider = 1;
-   */
-  provider: string;
-};
-
-/**
- * Describes the message batonai.daemon.v1.ListModelsRequest.
- * Use `create(ListModelsRequestSchema)` to create a new message.
- */
-export const ListModelsRequestSchema: GenMessage<ListModelsRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 3);
-
-/**
- * @generated from message batonai.daemon.v1.ListModelsResponse
- */
-export type ListModelsResponse = Message<"batonai.daemon.v1.ListModelsResponse"> & {
-  /**
-   * @generated from field: int32 code = 1;
-   */
-  code: number;
-
-  /**
-   * @generated from field: string msg = 2;
-   */
-  msg: string;
-
-  /**
-   * @generated from field: string trace_id = 3;
-   */
-  traceId: string;
-
-  /**
-   * @generated from field: batonai.daemon.v1.ListModelsData data = 4;
-   */
-  data?: ListModelsData | undefined;
-};
-
-/**
- * Describes the message batonai.daemon.v1.ListModelsResponse.
- * Use `create(ListModelsResponseSchema)` to create a new message.
- */
-export const ListModelsResponseSchema: GenMessage<ListModelsResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 4);
-
-/**
- * @generated from message batonai.daemon.v1.ListModelsData
- */
-export type ListModelsData = Message<"batonai.daemon.v1.ListModelsData"> & {
-  /**
-   * @generated from field: repeated batonai.daemon.v1.AgentModel models = 1;
-   */
-  models: AgentModel[];
-};
-
-/**
- * Describes the message batonai.daemon.v1.ListModelsData.
- * Use `create(ListModelsDataSchema)` to create a new message.
- */
-export const ListModelsDataSchema: GenMessage<ListModelsData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 5);
-
-/**
- * @generated from message batonai.daemon.v1.Agent
- */
-export type Agent = Message<"batonai.daemon.v1.Agent"> & {
-  /**
-   * @generated from field: string provider = 1;
-   */
-  provider: string;
-
-  /**
-   * @generated from field: bool available = 2;
-   */
-  available: boolean;
-
-  /**
-   * @generated from field: string version = 3;
-   */
-  version: string;
-
-  /**
-   * @generated from field: optional string reason = 4;
-   */
-  reason?: string | undefined;
-};
-
-/**
- * Describes the message batonai.daemon.v1.Agent.
- * Use `create(AgentSchema)` to create a new message.
- */
-export const AgentSchema: GenMessage<Agent> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 6);
-
-/**
- * @generated from message batonai.daemon.v1.AgentModel
- */
-export type AgentModel = Message<"batonai.daemon.v1.AgentModel"> & {
-  /**
-   * @generated from field: string id = 1;
-   */
-  id: string;
-
-  /**
-   * @generated from field: string name = 2;
-   */
-  name: string;
-
-  /**
-   * @generated from field: string description = 3;
-   */
-  description: string;
-
-  /**
-   * @generated from field: bool is_default = 4;
-   */
-  isDefault: boolean;
-
-  /**
-   * @generated from field: repeated batonai.daemon.v1.ReasoningEffort reasoning_efforts = 5;
-   */
-  reasoningEfforts: ReasoningEffort[];
-
-  /**
-   * @generated from field: string default_reasoning_effort = 6;
-   */
-  defaultReasoningEffort: string;
-
-  /**
-   * @generated from field: repeated batonai.daemon.v1.ServiceTier service_tiers = 7;
-   */
-  serviceTiers: ServiceTier[];
-};
-
-/**
- * Describes the message batonai.daemon.v1.AgentModel.
- * Use `create(AgentModelSchema)` to create a new message.
- */
-export const AgentModelSchema: GenMessage<AgentModel> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 7);
-
-/**
- * @generated from message batonai.daemon.v1.ReasoningEffort
- */
-export type ReasoningEffort = Message<"batonai.daemon.v1.ReasoningEffort"> & {
-  /**
-   * @generated from field: string id = 1;
-   */
-  id: string;
-
-  /**
-   * @generated from field: string description = 2;
-   */
-  description: string;
-};
-
-/**
- * Describes the message batonai.daemon.v1.ReasoningEffort.
- * Use `create(ReasoningEffortSchema)` to create a new message.
- */
-export const ReasoningEffortSchema: GenMessage<ReasoningEffort> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 8);
-
-/**
- * @generated from message batonai.daemon.v1.ServiceTier
- */
-export type ServiceTier = Message<"batonai.daemon.v1.ServiceTier"> & {
-  /**
-   * @generated from field: string id = 1;
-   */
-  id: string;
-
-  /**
-   * @generated from field: string name = 2;
-   */
-  name: string;
-
-  /**
-   * @generated from field: string description = 3;
-   */
-  description: string;
-};
-
-/**
- * Describes the message batonai.daemon.v1.ServiceTier.
- * Use `create(ServiceTierSchema)` to create a new message.
- */
-export const ServiceTierSchema: GenMessage<ServiceTier> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent, 9);
+  messageDesc(file_batonai_daemon_v1_agent, 25);
 
 /**
  * @generated from service batonai.daemon.v1.AgentService
  */
 export const AgentService: GenService<{
+  /**
+   * @generated from rpc batonai.daemon.v1.AgentService.CreateAgent
+   */
+  createAgent: {
+    methodKind: "unary";
+    input: typeof CreateAgentRequestSchema;
+    output: typeof CreateAgentResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.AgentService.UpdateAgent
+   */
+  updateAgent: {
+    methodKind: "unary";
+    input: typeof UpdateAgentRequestSchema;
+    output: typeof UpdateAgentResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.AgentService.ArchiveAgent
+   */
+  archiveAgent: {
+    methodKind: "unary";
+    input: typeof ArchiveAgentRequestSchema;
+    output: typeof ArchiveAgentResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.AgentService.RestoreAgent
+   */
+  restoreAgent: {
+    methodKind: "unary";
+    input: typeof RestoreAgentRequestSchema;
+    output: typeof RestoreAgentResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.AgentService.GetAgent
+   */
+  getAgent: {
+    methodKind: "unary";
+    input: typeof GetAgentRequestSchema;
+    output: typeof GetAgentResponseSchema;
+  },
   /**
    * @generated from rpc batonai.daemon.v1.AgentService.ListAgents
    */
@@ -279,14 +774,6 @@ export const AgentService: GenService<{
     methodKind: "unary";
     input: typeof ListAgentsRequestSchema;
     output: typeof ListAgentsResponseSchema;
-  },
-  /**
-   * @generated from rpc batonai.daemon.v1.AgentService.ListModels
-   */
-  listModels: {
-    methodKind: "unary";
-    input: typeof ListModelsRequestSchema;
-    output: typeof ListModelsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_batonai_daemon_v1_agent, 0);

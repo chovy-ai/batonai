@@ -5,7 +5,8 @@
   "202": ["daemon/internal/platform/agentrun"],
   "203": ["daemon/internal/biz/file"],
   "204": ["daemon/internal/platform/filestore"],
-  "205": ["daemon/internal/biz/agent"],
+  "205": ["daemon/internal/biz/provider"],
+  "206": ["daemon/internal/biz/agent"],
   "299": ["daemon/internal/biz/example"],
   "300": ["server/internal"]
 }

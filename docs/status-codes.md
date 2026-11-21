@@ -45,5 +45,16 @@
 | `204001` | `file_not_found`                | `daemon/internal/platform/filestore`    | stored file not found                  |
 | `204002` | `stored_file_too_large`         | `daemon/internal/platform/filestore`    | file exceeds the size limit            |
 | `204003` | `invalid_file_source`           | `daemon/internal/platform/filestore`    | path must point to a regular file      |
-| `205001` | `unsupported_agent_provider`    | `daemon/internal/biz/agent`             | unsupported agent provider             |
+| `205001` | `unsupported_agent_provider`    | `daemon/internal/biz/provider`          | unsupported agent provider             |
+| `206001` | `agent_not_found`               | `daemon/internal/biz/agent`             | agent not found                        |
+| `206002` | `agent_archived`                | `daemon/internal/biz/agent`             | agent is archived                      |
+| `206003` | `agent_name_used`               | `daemon/internal/biz/agent`             | agent name already in use              |
+| `206004` | `skill_not_found`               | `daemon/internal/biz/agent`             | skill not found                        |
+| `206005` | `skill_name_used`               | `daemon/internal/biz/agent`             | skill name already in use              |
+| `206006` | `invalid_skill_name`            | `daemon/internal/biz/agent`             | invalid skill name                     |
+| `206007` | `invalid_skill_path`            | `daemon/internal/biz/agent`             | invalid skill file path                |
+| `206008` | `invalid_agent_launch`          | `daemon/internal/biz/agent`             | invalid agent launch configuration     |
+| `206009` | `invalid_agent_name`            | `daemon/internal/biz/agent`             | invalid agent name                     |
+| `206010` | `invalid_agent_avatar`          | `daemon/internal/biz/agent`             | invalid agent avatar                   |
+| `206011` | `agent_skill_not_found`         | `daemon/internal/biz/agent`             | skill is not attached to the agent     |
 | `299001` | `example_not_found`             | `daemon/internal/biz/example`           | example record not found               |

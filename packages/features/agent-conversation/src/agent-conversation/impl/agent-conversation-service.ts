@@ -12,15 +12,15 @@ import { runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
 import { IComposerService } from '../../composer/composer.interface';
 import type {
-  IAgentCatalogModel,
   IAgentConversationService,
   IConversationListModel,
   IConversationModel,
   INewConversationModel,
+  IProviderCatalogModel,
 } from '../agent-conversation.interface';
-import { AgentCatalogManager } from './agent-catalog-manager';
 import { ListManager } from './list-manager';
 import { NewConversationManager } from './new-conversation-manager';
+import { ProviderCatalogManager } from './provider-catalog-manager';
 import { RetentionManager } from './retention-manager';
 
 export class AgentConversationService extends Disposable implements IAgentConversationService {
@@ -32,7 +32,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
   ] as const;
   declare readonly _serviceBrand: undefined;
 
-  private readonly catalog: AgentCatalogManager;
+  private readonly catalog: ProviderCatalogManager;
   private readonly listing: ListManager;
   private readonly retention: RetentionManager;
   private readonly drafts: NewConversationManager;
@@ -41,7 +41,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
   readonly onDidCreateConversation = this.didCreate.event;
   readonly onDidDeleteConversation = this.didDelete.event;
   readonly list: IConversationListModel;
-  readonly agents: IAgentCatalogModel;
+  readonly providers: IProviderCatalogModel;
 
   constructor(
     instantiation: IInstantiationService,
@@ -56,7 +56,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
         this.didCreate.fire(key, id),
       ),
     );
-    this.catalog = this._register(instantiation.createInstance(AgentCatalogManager));
+    this.catalog = this._register(instantiation.createInstance(ProviderCatalogManager));
     this.listing = this._register(
       instantiation.createInstance(ListManager, (id) => {
         this.retention.remove(id);
@@ -65,7 +65,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
       }),
     );
     this.list = this.listing.model;
-    this.agents = this.catalog.model;
+    this.providers = this.catalog.model;
   }
 
   start(): void {
@@ -89,9 +89,9 @@ export class AgentConversationService extends Disposable implements IAgentConver
   }
 
   createDraft(): string {
-    this.loadAgents();
+    this.loadProviders();
     return this.drafts.create(
-      this.agents.agents.find(({ available }) => available)?.provider ?? 'claude',
+      this.providers.providers.find(({ available }) => available)?.provider ?? 'claude',
     );
   }
 
@@ -186,8 +186,8 @@ export class AgentConversationService extends Disposable implements IAgentConver
     void this.run(id, () => this.data.deleteConversation(id));
   }
 
-  loadAgents(): void {
-    void this.catalog.loadAgents();
+  loadProviders(): void {
+    void this.catalog.loadProviders();
   }
   loadModels(provider: Provider): void {
     void this.catalog.loadModels(provider);

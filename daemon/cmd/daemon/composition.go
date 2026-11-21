@@ -1,9 +1,10 @@
 package main
 
 import (
-	agentcatalog "github.com/chovy-ai/batonai/daemon/internal/app/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/app/agent"
 	"github.com/chovy-ai/batonai/daemon/internal/app/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/app/file"
+	provider "github.com/chovy-ai/batonai/daemon/internal/app/provider"
 	"github.com/chovy-ai/batonai/daemon/internal/app/server"
 	"github.com/chovy-ai/batonai/daemon/internal/app/system"
 	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
@@ -20,9 +21,9 @@ import (
 	// new-module:imports
 )
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, agents *agentcatalog.Handler, conversations *agentconversation.Handler, files *file.Handler) server.Routes {
+func provideRoutes(system *system.Handler, socket *ws.Handler, providers *provider.Handler, definitions *agent.Handler, conversations *agentconversation.Handler, files *file.Handler) server.Routes {
 	return server.Routes{
-		Connect: append([]server.Route{system.Route, agents.Route, conversations.Route, files.Route}, devRoutes()...),
+		Connect: append([]server.Route{system.Route, providers.Route, definitions.AgentRoute, definitions.SkillRoute, conversations.Route, files.Route}, devRoutes()...),
 		Stream:  socket,
 		HTTP: []server.HTTPRoute{
 			{Pattern: "POST /files", Handler: files.Upload},
