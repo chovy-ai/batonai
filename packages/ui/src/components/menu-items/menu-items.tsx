@@ -1,13 +1,22 @@
 import type { ContextMenu, DropdownMenu } from 'radix-ui';
 import { memo, type ReactNode } from 'react';
-import { Check, Minus } from '../../icons';
+import { Check, ChevronRight, Minus } from '../../icons';
 import { cn } from '../../lib/cn';
 import { formatShortcut, type ShortcutKey } from '../../lib/shortcut';
-import { menuItemStyle } from '../shared/overlay-styles';
+import { floatingMenuStyle, menuItemStyle } from '../shared/overlay-styles';
 
 export type MenuEntry =
   | { id: string; type: 'separator' }
   | { id: string; type: 'label'; label: string }
+  | {
+      id: string;
+      type: 'submenu';
+      label: string;
+      icon?: ReactNode;
+      value?: string;
+      items: readonly MenuEntry[];
+      disabled?: boolean;
+    }
   | {
       id: string;
       type: 'checkbox';
@@ -30,7 +39,15 @@ export type MenuEntry =
 interface MenuItemsProps {
   primitive: Pick<
     typeof DropdownMenu | typeof ContextMenu,
-    'Item' | 'Separator' | 'Label' | 'CheckboxItem' | 'ItemIndicator'
+    | 'Item'
+    | 'Separator'
+    | 'Label'
+    | 'CheckboxItem'
+    | 'ItemIndicator'
+    | 'Sub'
+    | 'SubTrigger'
+    | 'SubContent'
+    | 'Portal'
   >;
   items: readonly MenuEntry[];
 }
@@ -48,6 +65,34 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
           >
             {item.label}
           </Menu.Label>
+        );
+      case 'submenu':
+        return (
+          <Menu.Sub key={item.id}>
+            <Menu.SubTrigger
+              disabled={item.disabled}
+              className={cn(menuItemStyle, 'data-[state=open]:bg-muted')}
+            >
+              {item.icon}
+              <span className="flex-1">{item.label}</span>
+              {item.value && (
+                <span className="text-caption text-muted-foreground">{item.value}</span>
+              )}
+              <ChevronRight size={14} aria-hidden="true" />
+            </Menu.SubTrigger>
+            <Menu.Portal>
+              <Menu.SubContent
+                sideOffset={4}
+                collisionPadding={8}
+                className={cn(
+                  floatingMenuStyle,
+                  'baton-scrollbar max-h-[min(24rem,75dvh)] min-w-40 overflow-y-auto overscroll-contain',
+                )}
+              >
+                <MenuItems primitive={Menu} items={item.items} />
+              </Menu.SubContent>
+            </Menu.Portal>
+          </Menu.Sub>
         );
       case 'checkbox':
         return (

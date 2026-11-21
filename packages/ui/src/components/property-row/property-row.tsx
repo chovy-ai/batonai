@@ -10,6 +10,7 @@ export interface PropertyEditorControls {
 
 export interface PropertyRowProps {
   label: string;
+  density?: 'default' | 'compact';
   /** Display value. Empty (`null`, `undefined`, `''`, or whitespace) renders `—`. */
   value?: ReactNode;
   icon?: ReactNode;
@@ -33,8 +34,24 @@ function isEmptyValue(value: ReactNode): boolean {
   return typeof value === 'string' && value.trim() === '';
 }
 
+const rowAppearance = {
+  default: {
+    columns: 'grid-cols-[minmax(5.5rem,7rem)_minmax(0,1fr)] gap-2',
+    trigger: 'w-full',
+    align: 'end',
+    sideOffset: undefined,
+  },
+  compact: {
+    columns: 'grid-cols-[3.5rem_minmax(0,1fr)] gap-1',
+    trigger: 'max-w-full',
+    align: 'start',
+    sideOffset: 2,
+  },
+} as const;
+
 export const PropertyRow = memo(function PropertyRow({
   label,
+  density = 'default',
   value,
   icon,
   editor,
@@ -47,6 +64,7 @@ export const PropertyRow = memo(function PropertyRow({
   editorLabel,
   editorPadding = 'none',
 }: PropertyRowProps) {
+  const appearance = rowAppearance[density];
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
   const id = useId();
@@ -103,7 +121,7 @@ export const PropertyRow = memo(function PropertyRow({
   return (
     <div
       data-slot="property-row"
-      className="grid grid-cols-[minmax(5.5rem,7rem)_minmax(0,1fr)] items-start gap-2 px-2 py-0.5"
+      className={cn('grid items-start px-2 py-0.5', appearance.columns)}
     >
       <dt id={labelId} className="truncate text-label leading-8 text-muted-foreground">
         {label}
@@ -114,7 +132,8 @@ export const PropertyRow = memo(function PropertyRow({
             open={open}
             onOpenChange={setOpen}
             label={editorLabel ?? `编辑${label}`}
-            align="end"
+            align={appearance.align}
+            sideOffset={appearance.sideOffset}
             side="bottom"
             padding={editorPadding}
             trigger={
@@ -126,7 +145,8 @@ export const PropertyRow = memo(function PropertyRow({
                 aria-describedby={errorId}
                 aria-labelledby={`${labelId} ${valueId}`}
                 className={cn(
-                  'flex min-h-8 w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-label text-foreground motion-safe:transition-colors',
+                  'flex min-h-8 items-center gap-1.5 rounded-md px-2 py-1 text-left text-label text-foreground motion-safe:transition-colors',
+                  appearance.trigger,
                   'hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-selection',
                   disabled && 'pointer-events-none opacity-50',
                 )}

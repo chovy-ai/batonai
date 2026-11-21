@@ -7,12 +7,14 @@ import { floatingMenuStyle } from '../shared/overlay-styles';
 interface ContextMenuProps extends Omit<ComponentProps<typeof Primitive.Root>, 'children'> {
   children: ReactElement;
   items: readonly MenuEntry[];
+  width?: 'default' | 'wide';
   disabled?: boolean;
 }
 
 export const ContextMenu = memo(function ContextMenu({
   children,
   items,
+  width = 'default',
   disabled,
   ...props
 }: ContextMenuProps) {
@@ -28,6 +30,7 @@ export const ContextMenu = memo(function ContextMenu({
           className={cn(
             floatingMenuStyle,
             'baton-scrollbar max-h-(--radix-context-menu-content-available-height) min-w-40 overflow-y-auto overscroll-contain',
+            width === 'wide' && 'min-w-56 [&_[role=menuitem]]:min-h-8',
           )}
         >
           <MenuItems primitive={Primitive} items={items} />

@@ -17,6 +17,7 @@ interface PopoverProps extends Omit<ComponentProps<typeof Primitive.Root>, 'chil
   onOpenAutoFocus?: ComponentProps<typeof Primitive.Content>['onOpenAutoFocus'];
   onCloseAutoFocus?: ComponentProps<typeof Primitive.Content>['onCloseAutoFocus'];
   onInteractOutside?: ComponentProps<typeof Primitive.Content>['onInteractOutside'];
+  sideOffset?: number;
   padding?: 'default' | 'none';
 }
 
@@ -32,6 +33,7 @@ export const Popover = memo(function Popover({
   onOpenAutoFocus,
   onCloseAutoFocus,
   onInteractOutside,
+  sideOffset = 6,
   padding = 'default',
   ...props
 }: PopoverProps) {
@@ -55,7 +57,7 @@ export const Popover = memo(function Popover({
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}
           onInteractOutside={onInteractOutside}
-          sideOffset={6}
+          sideOffset={sideOffset}
           collisionPadding={8}
           data-slot="popover"
           className={cn(

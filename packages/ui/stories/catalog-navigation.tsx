@@ -57,6 +57,7 @@ const sections: readonly {
       { id: 'components-overlays--workbench', label: '浮层与菜单', icon: LayoutGrid },
       { id: 'components-feedback--workbench', label: '状态与反馈', icon: TriangleAlert },
       { id: 'components-lists-and-search--workbench', label: '列表与搜索', icon: Table2 },
+      { id: 'components-kanban--workbench', label: '任务看板', icon: LayoutGrid },
       { id: 'components-desktop-layout--workbench', label: '桌面布局', icon: PanelRightOpen },
       { id: 'components-page-compositions--workbench', label: '页面骨架', icon: Monitor },
       { id: 'components-scrollbars--workbench', label: '滚动条', icon: GripVertical },

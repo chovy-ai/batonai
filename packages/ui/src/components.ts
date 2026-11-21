@@ -81,7 +81,7 @@ export {
   type DateRangePickerProps,
   type DateRangePreset,
 } from './components/date-range-picker/date-range-picker';
-export { DetailLayout } from './components/detail-layout/detail-layout';
+export { type DetailHeaderControls, DetailLayout } from './components/detail-layout/detail-layout';
 export { Dialog } from './components/dialog/dialog';
 export { DropdownMenu } from './components/dropdown-menu/dropdown-menu';
 export {
@@ -103,6 +103,68 @@ export { HoverCard } from './components/hover-card/hover-card';
 export { IconRail, type IconRailProps } from './components/icon-rail/icon-rail';
 export { IconRailItem, type IconRailItemProps } from './components/icon-rail/icon-rail-item';
 export { Input } from './components/input/input';
+export { KanbanBoard, type KanbanBoardProps } from './components/kanban/kanban-board';
+export { KanbanCard, type KanbanCardProps } from './components/kanban/kanban-card';
+export {
+  KanbanCardHeader,
+  type KanbanCardHeaderProps,
+} from './components/kanban/kanban-card-header';
+export { KanbanCardMeta, type KanbanCardMetaProps } from './components/kanban/kanban-card-meta';
+export { KanbanColumn, type KanbanColumnProps } from './components/kanban/kanban-column';
+export {
+  KanbanColumnContent,
+  type KanbanColumnContentProps,
+} from './components/kanban/kanban-column-content';
+export {
+  KanbanColumnFeedback,
+  type KanbanColumnFeedbackProps,
+} from './components/kanban/kanban-column-feedback';
+export {
+  KanbanColumnFooter,
+  type KanbanColumnFooterProps,
+} from './components/kanban/kanban-column-footer';
+export {
+  KanbanColumnHeader,
+  type KanbanColumnHeaderProps,
+} from './components/kanban/kanban-column-header';
+export {
+  KanbanColumnSkeleton,
+  type KanbanColumnSkeletonProps,
+} from './components/kanban/kanban-column-skeleton';
+export { reorderKanbanIds } from './components/kanban/kanban-dnd';
+export {
+  KanbanDropIndicator,
+  type KanbanDropIndicatorProps,
+} from './components/kanban/kanban-drop-indicator';
+export {
+  KanbanPreviewPanel,
+  type KanbanPreviewPanelProps,
+} from './components/kanban/kanban-preview-panel';
+export { KanbanQuickAdd, type KanbanQuickAddProps } from './components/kanban/kanban-quick-add';
+export { KanbanSwimlane, type KanbanSwimlaneProps } from './components/kanban/kanban-swimlane';
+export {
+  KanbanSwimlaneCell,
+  type KanbanSwimlaneCellProps,
+} from './components/kanban/kanban-swimlane-cell';
+export {
+  KanbanSwimlaneHeader,
+  type KanbanSwimlaneHeaderProps,
+} from './components/kanban/kanban-swimlane-header';
+export { KanbanTaskCard, type KanbanTaskCardProps } from './components/kanban/kanban-task-card';
+export {
+  KanbanTaskDetail,
+  type KanbanTaskDetailProps,
+} from './components/kanban/kanban-task-detail';
+export type {
+  KanbanCardMoveEvent,
+  KanbanColumnMoveEvent,
+  KanbanEdge,
+  KanbanHorizontalEdge,
+  KanbanLayout,
+  KanbanMoveDirection,
+  KanbanSwimlaneMoveEvent,
+  KanbanVerticalEdge,
+} from './components/kanban/kanban-types';
 export { Kbd } from './components/kbd/kbd';
 export { Label } from './components/label/label';
 export type { MenuEntry } from './components/menu-items/menu-items';

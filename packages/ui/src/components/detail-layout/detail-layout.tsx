@@ -26,6 +26,11 @@ function getDetailMode(width: number): DetailMode {
   return 'compact';
 }
 
+export interface DetailHeaderControls {
+  readonly inspectorOpen: boolean;
+  readonly setInspectorOpen: (open: boolean) => void;
+}
+
 export interface DetailLayoutProps {
   children: ReactNode;
   inspector?: ReactNode;
@@ -37,7 +42,10 @@ export interface DetailLayoutProps {
   defaultInspectorWidth?: number;
   onInspectorWidthChange?: (width: number) => void;
   /** Optional header slot rendered above the split body (e.g. PageHeader + Banner). */
-  header?: ReactNode;
+  header?: ReactNode | ((controls: DetailHeaderControls) => ReactNode);
+  headerPlacement?: 'above' | 'content';
+  readingSpacing?: 'default' | 'roomy';
+  bodyAlignment?: 'start' | 'center';
   /** Fallback width before ResizeObserver runs (useful for SSR/tests). Default 1280. */
   initialWidth?: number;
 }
@@ -53,6 +61,9 @@ export const DetailLayout = memo(function DetailLayout({
   defaultInspectorWidth = defaultInspectorPanelWidth,
   onInspectorWidthChange,
   header,
+  headerPlacement = 'above',
+  readingSpacing = 'default',
+  bodyAlignment = 'start',
   initialWidth = 1280,
 }: DetailLayoutProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -102,7 +113,11 @@ export const DetailLayout = memo(function DetailLayout({
   }, [mode]);
 
   const hasInspector = Boolean(inspector);
-
+  const pageHeader =
+    typeof header === 'function'
+      ? header({ inspectorOpen: open, setInspectorOpen: setOpen })
+      : header;
+  const headerBesideInspector = headerPlacement === 'content' && mode === 'wide';
   return (
     <div
       ref={rootRef}
@@ -110,14 +125,26 @@ export const DetailLayout = memo(function DetailLayout({
       data-mode={mode}
       className="flex min-h-0 flex-1 flex-col overflow-hidden bg-card text-card-foreground"
     >
-      {header}
+      {!headerBesideInspector && pageHeader}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        <div
-          data-slot="detail-body"
-          className="baton-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain"
-        >
-          <div className="mx-auto w-full max-w-(--baton-reading-width) px-(--baton-page-padding-x) py-6">
-            {children}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {headerBesideInspector && pageHeader}
+          <div
+            data-slot="detail-body"
+            className={cn(
+              'baton-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain',
+              bodyAlignment === 'center' && 'grid place-items-center',
+              readingSpacing === 'roomy' && 'px-4 py-6 md:px-8 md:py-8',
+            )}
+          >
+            <div
+              className={cn(
+                'mx-auto w-full max-w-(--baton-reading-width)',
+                readingSpacing === 'default' && 'px-(--baton-page-padding-x) py-6',
+              )}
+            >
+              {children}
+            </div>
           </div>
         </div>
 

@@ -20,6 +20,8 @@ export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>,
   children: ReactNode;
   busy?: boolean;
   placement?: 'center' | 'left' | 'right';
+  width?: 'default' | 'wide';
+  backdrop?: 'default' | 'blur';
   /** Body padding: 'none' removes modal body padding/scroll wrapper for custom layouts like drawers. */
   padding?: 'default' | 'none';
   /** Visually hide the default modal header (title remains accessible to screen readers). */
@@ -41,6 +43,8 @@ export const Dialog = memo(function Dialog({
   children,
   busy = false,
   placement = 'center',
+  width = 'default',
+  backdrop = 'default',
   padding = 'default',
   hideHeader = false,
   onOpenChange,
@@ -62,11 +66,17 @@ export const Dialog = memo(function Dialog({
     <Primitive.Root {...props} onOpenChange={changeOpen}>
       {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
       <Primitive.Portal>
-        <Primitive.Overlay className={modalBackdropStyle} />
+        <Primitive.Overlay
+          className={cn(modalBackdropStyle, backdrop === 'blur' && 'bg-scrim/25 backdrop-blur-sm')}
+        />
         <Primitive.Content
           {...descriptionProps}
           data-slot={placement === 'center' ? 'dialog' : 'sheet'}
-          className={cn(modalSurfaceStyle, placements[placement])}
+          className={cn(
+            modalSurfaceStyle,
+            placements[placement],
+            placement === 'center' && width === 'wide' && 'max-w-2xl',
+          )}
           onEscapeKeyDown={preventDismiss}
           onInteractOutside={preventDismiss}
         >

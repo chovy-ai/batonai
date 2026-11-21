@@ -53,6 +53,7 @@ const preview: Preview = {
             'Overlays',
             'Feedback',
             'Lists and Search',
+            'Kanban',
             'Desktop Layout',
             'Page Compositions',
             'Scrollbars',

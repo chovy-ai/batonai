@@ -1,3 +1,8 @@
+export type FieldAppearance = 'default' | 'plain';
+
+export const plainFieldStyle =
+  'w-full min-w-0 rounded-md border-0 bg-transparent text-body text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50';
+
 export type FieldSize = 'sm' | 'default' | 'lg';
 
 /** Shared height tiers for single-line inputs, selects, and pickers. */

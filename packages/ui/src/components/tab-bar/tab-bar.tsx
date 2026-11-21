@@ -93,7 +93,7 @@ export const TabBar = memo(function TabBar({
             key={tab.id}
             tab={tab}
             active={index === activeIndex}
-            closable={closable}
+            closable={closable && tab.closable !== false}
             separator={index > 0 && index !== activeIndex && index - 1 !== activeIndex}
             onSelect={select}
             onClose={close}
