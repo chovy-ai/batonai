@@ -133,27 +133,11 @@ func (tx *change) updateSettings(patch biz.SettingsPatch) error {
 }
 
 func mergeSettings(prefs biz.Settings, patch biz.SettingsPatch) (biz.Settings, error) {
-	if patch.Model != nil {
-		prefs.Model = *patch.Model
-	}
-	if patch.ReasoningEffort != nil {
-		prefs.ReasoningEffort = *patch.ReasoningEffort
-	}
-	if patch.ServiceTier != nil {
-		prefs.ServiceTier = *patch.ServiceTier
-	}
-	if patch.PermissionMode != nil {
-		prefs.PermissionMode = agentrun.PermissionMode(*patch.PermissionMode)
-		if prefs.PermissionMode == "" {
-			prefs.PermissionMode = agentrun.PermissionModeDefault
-		}
-	}
-	switch prefs.PermissionMode {
-	case agentrun.PermissionModeDefault, agentrun.PermissionModeAuto, agentrun.PermissionModeFullAccess:
-		return prefs, nil
-	default:
+	updated, valid := prefs.WithPatch(patch)
+	if !valid {
 		return biz.Settings{}, agentrun.ErrInvalidPermission
 	}
+	return updated, nil
 }
 
 // SetDirectory changes the working directory only before the first turn.

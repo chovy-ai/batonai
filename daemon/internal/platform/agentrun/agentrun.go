@@ -730,6 +730,31 @@ type SettingsPatch struct {
 	PermissionMode  *string
 }
 
+// WithPatch applies supplied settings and reports whether the resulting permission mode is supported.
+func (prefs Settings) WithPatch(patch SettingsPatch) (Settings, bool) {
+	if patch.Model != nil {
+		prefs.Model = *patch.Model
+	}
+	if patch.ReasoningEffort != nil {
+		prefs.ReasoningEffort = *patch.ReasoningEffort
+	}
+	if patch.ServiceTier != nil {
+		prefs.ServiceTier = *patch.ServiceTier
+	}
+	if patch.PermissionMode != nil {
+		prefs.PermissionMode = PermissionMode(*patch.PermissionMode)
+		if prefs.PermissionMode == "" {
+			prefs.PermissionMode = PermissionModeDefault
+		}
+	}
+	switch prefs.PermissionMode {
+	case PermissionModeDefault, PermissionModeAuto, PermissionModeFullAccess:
+		return prefs, true
+	default:
+		return Settings{}, false
+	}
+}
+
 // FileRef describes a stored file as attached to a message.
 type FileRef struct {
 	ID       string `json:"file_id"`
