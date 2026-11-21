@@ -1,6 +1,7 @@
 import { type MouseEventHandler, memo } from 'react';
 import { ChevronRight } from '../../icons';
 import { cn } from '../../lib/cn';
+import { Link } from '../link/link';
 import { Tooltip } from '../tooltip/tooltip';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
 import { TruncatedText } from '../truncated-text/truncated-text';
@@ -40,13 +41,14 @@ export const Breadcrumb = memo(function Breadcrumb({
               className={cn('flex min-w-0 items-center gap-1.5', singleLine && 'max-w-40 shrink')}
             >
               <Tooltip content={item.label}>
-                <a
+                <Link
+                  variant="unstyled"
                   href={item.href}
                   onClick={item.onClick}
                   className="min-w-0 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   {item.label}
-                </a>
+                </Link>
               </Tooltip>
               <ChevronRight size={13} aria-hidden="true" className="shrink-0" />
             </li>

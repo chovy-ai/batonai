@@ -1,4 +1,4 @@
-import { Banner, Button, Field, Input, Toaster, toast } from '@batonai/ui/components';
+import { Banner, Button, Field, Input, Link, Toaster, toast } from '@batonai/ui/components';
 import { RefreshCw, RotateCcw } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
@@ -101,7 +101,8 @@ function FeedbackWorkbench({ theme }: { theme: ThemeMode }) {
           <div className="flex flex-wrap gap-x-2">
             {relatedStories.map(({ id, label }) => (
               <Button key={id} asChild variant="link" size="sm">
-                <a
+                <Link
+                  variant="unstyled"
                   href={
                     standalone
                       ? `./iframe.html?id=${id}&viewMode=story${globals}`
@@ -110,7 +111,7 @@ function FeedbackWorkbench({ theme }: { theme: ThemeMode }) {
                   target={standalone ? undefined : '_top'}
                 >
                   {label}
-                </a>
+                </Link>
               </Button>
             ))}
           </div>

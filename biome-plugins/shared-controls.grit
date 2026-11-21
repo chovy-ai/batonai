@@ -5,6 +5,6 @@ or {
   JsxOpeningElement(name=$name),
   JsxSelfClosingElement(name=$name)
 } where {
-  $name <: r"^(?:button|input|textarea|select|dialog)$",
-  register_diagnostic(span=$name, severity="error", message="[UI-CTRL-01] Use a shared control from @batonai/ui/components. Add a shared component when the control is missing.")
+  $name <: r"^(?:button|input|textarea|select|dialog|img|a)$",
+  register_diagnostic(span=$name, severity="error", message="[UI-CTRL-01] Use a shared component from @batonai/ui/components. Add a shared component when one is missing.")
 }

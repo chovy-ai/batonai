@@ -1,0 +1,10 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  JsxOpeningElement(name=$name),
+  JsxSelfClosingElement(name=$name)
+} where {
+  $name <: r"^(?:img|a)$",
+  register_diagnostic(span=$name, severity="error", message="[UI-CTRL-01] Use the shared Image or Link component.")
+}
