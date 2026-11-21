@@ -11,3 +11,5 @@
 | `heartbeat`       | daemon 用于维持连接的周期心跳帧。                 | [`Heartbeat`](../../../../proto/batonai/daemon/v1/stream.proto) |
 
 `Renderer` 和 `Main` 分别对应渲染进程的业务推送和主进程的原生能力指令。每个连接自己的队列填满时用 `BackpressureCode`（4008）关闭。
+
+`Subscribed` confirms that a connection's requested topics are active. The confirmation is delivered to that connection and stays outside replay history. Topic events carry a JSON string payload, with an empty string reserved for a change signal.

@@ -1,6 +1,6 @@
 # Agent 词汇
 
-[agent.go](agent.go) 定义 provider 中性的会话契约。调用方通过 `Manager` 管理会话，并通过 `Sink` 按顺序接收事件。
+[agent.go](agent.go) 定义 provider 中性的会话契约。调用方通过 `Service` 管理会话，并通过 `Sink` 按顺序接收事件。
 
 | 词                 | 含义                                                 | 定义                                                                                        |
 | ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@
 | `command`         | `command` 是命令内容，`cwd` 是工作目录，`output` 是文本输出，`exit_code` 是退出码，`duration_ms` 是总耗时，`elapsed_ms` 是已耗时。可带原始 `input`、结构化 `result`、文件列表 `changes` 和不完整标记 `changes_incomplete`。 | `ItemCommand`        |
 | `file_change`     | `changes` 列出文件改动，开始时可以是空列表。                                                                                                                                                                                | `ItemFileChange`     |
 | `tool_call`       | `tool` 是工具名，`server` 是 MCP 服务名，`input` 是原始参数，`output` 是文本结果，`result` 是结构化结果，`elapsed_ms` 是已耗时。                                                                                            | `ItemToolCall`       |
-| `image`           | `mime_type` 标注图片格式，`attachment_id` 由调用方存储图片后填写。内存中的 `ImageData` 不写进 JSON。                                                                                                                        | `ItemImage`          |
+| `image`           | `mime_type` 标注图片格式，`file_id` 由调用方存储图片后填写。内存中的 `ImageData` 不写进 JSON。                                                                                                                              | `ItemImage`          |
 | `compaction`      | 预留给压缩条目。                                                                                                                                                                                                            | `ItemCompaction`     |
 | `background_task` | 预留给后台任务条目。                                                                                                                                                                                                        | `ItemBackgroundTask` |
 | `error`           | 预留给 biz 创建的失败条目。                                                                                                                                                                                                 | `ItemError`          |
