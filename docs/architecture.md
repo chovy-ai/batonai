@@ -1962,7 +1962,7 @@ internal/<层>/<模块>/
 
 #### 9.3.6 长时间执行：biz 持有和 platform 的关系
 
-> 2026-11-21（9.3.24）：`platform/agentrun` 对使用方的回调是本节的例外，用户已确认：session 落库、跨越重启，所以按 owner 的种类登记 `Observer`，在 agentrun 的写入事务里同步回调，推送由使用方负责，重启恢复由 agentrun 的 Starter 做。agentrun 内部接收 provider 的结果仍按本节的 sink 规则。
+> 2026-11-21（9.3.24）：`platform/agentrun` 对使用方的回调是本节的例外，用户已确认：session 落库、跨越重启，所以按 owner 的种类登记 `Observer`，在 agentrun 的写入事务里同步回调，推送由使用方负责。重启恢复仍按本节由 biz 的 Starter 做，它在自己的事务里调 agentrun 的 `Recover`（2026-11-21 修订）。agentrun 内部接收 provider 的结果仍按本节的 sink 规则。
 
 以 agent 执行为例：
 
@@ -4239,6 +4239,8 @@ Answer(ctx, id, interactionID string, r Response) (AnswerResult, error) // 记�
 Interrupt(ctx, id, turnID string) (Followup, error)     // 记中断请求；Followup 送达，必要时排收尾任务
 Append(ctx, id string, events []AppendEvent) ([]Event, error) // 使用方自己的事件，进同一串 seq
 Delete(ctx, id string) (Followup, error)                // Followup 关掉运行中的 agent
+Recover(ctx, id string) ([]Event, error)                // 启动时由使用方调用，见“启动恢复”
+ListRecoverable(ctx, kind string) ([]Session, error)    // 有 handle 或正在跑的轮次的 session
 
 type Followup func(ctx context.Context) error           // 调用方在提交之后、推送之后同步执行
 
@@ -4267,9 +4269,9 @@ Observe(kind string, o Observer)                        // biz 在构造函数�
 
 **和 9.3.4、9.3.6 的关系**（用户确认的例外）
 
-- 9.3.6 规定 platform 只通过“一次执行的 sink”回送结果、不提供按种类登记的回调，回调里由 biz 开事务。session 是落库的，跨越 daemon 重启：重启恢复、回调出错补救这些时刻没有发起者，只能按使用方的种类找接收者。所以 agentrun 用 `Observe(kind, o)` 按 owner 的种类登记，每个 session 的事件只回调给它所属种类的那一个 `Observer`（不是全局唯一的接收者），并且在 agentrun 的写入事务里同步回调，使用方加入这个事务写自己的表。
+- 9.3.6 规定 platform 只通过“一次执行的 sink”回送结果、不提供按种类登记的回调，回调里由 biz 开事务。session 是落库的，跨越 daemon 重启：agent 回调、回调出错补救这些时刻没有正在等待的发起者，只能按使用方的种类找接收者。所以 agentrun 用 `Observe(kind, o)` 按 owner 的种类登记，每个 session 的事件只回调给它所属种类的那一个 `Observer`（不是全局唯一的接收者），并且在 agentrun 的写入事务里同步回调，使用方加入这个事务写自己的表。
 - 9.3.4 规定提交后的通知由开启事务的一方负责。agentrun 开的事务里，推送仍由使用方负责：topic 是业务上的名字。使用方在 `OnEvents` 里登记提交后的推送。
-- 9.3.6“重启后 biz 的 Starter 标记中断”改由 agentrun 的 Starter 做（见“启动恢复”）。
+- 9.3.6“重启后 biz 的 Starter 标记中断”不变：biz 的 Starter 在自己的事务里调 `Recover`（见“启动恢复”）。
 - agentrun 内部仍按 9.3.6 的 sink 规则接收各 provider 的结果；上面的例外只针对 agentrun 对使用方的回调。
 
 **写入的两条路和回调**
@@ -4277,14 +4279,14 @@ Observe(kind string, o Observer)                        // biz 在构造函数�
 | 写入从哪开始                                                                   | 谁开事务                        | 使用方怎么拿到事件                 |
 | ------------------------------------------------------------------------------ | ------------------------------- | ---------------------------------- |
 | 使用方调加入事务的方法（`Create`、`Send`、`Answer`、`Interrupt`、`Append` 等） | 使用方；agentrun 用 `InTx` 加入 | 方法的返回值；**不调 `Observer`**  |
-| agentrun 自己（agent 回调、发出失败、中断收尾、启动恢复、`Steer`）             | agentrun                        | 同一个事务里调 `Observer.OnEvents` |
+| agentrun 自己（agent 回调、发出失败、中断收尾、`Steer`）                       | agentrun                        | 同一个事务里调 `Observer.OnEvents` |
 
 - **为什么使用方自己调的不回调**：biz 在 `change` 里持有对话行，嵌套回调会改同一行，外层再保存就覆盖了回调的修改。返回值已经带着事件，不需要回调。
 - **`OnEvents` 是事务里的最后一步**：agentrun 先保存 session 行和这批事件，再调回调。回调里可以调加入事务的方法（例如一轮结束后 `Send` 下一条），agentrun 在这些方法里重新读 session 行，不用内存里的旧值。
 - **参数 `s` 只代表回调开始时的状态**。回调里调过 `Send` 等方法之后，要用它们返回的 `Session`，或者重新 `Get`；摘要（运行状态、待回答数）在 biz 的 `change` 收尾时按事务里最新的 session 算，不能用参数 `s` 算。现在的代码也是在 `commit` 时才算摘要，结束和下一轮在同一个事务里时，推送的状态是“运行中”。
 - **回调只写库，不等待别的调用**（沿用 9.3.6 对 `Sink` 的规定）。回调返回错误时整个事务回滚，agentrun 按 9.3.22“回调自己出错”的做法另开事务把这一轮标成 `failed`，这次也调 `OnEvents`。
 - 使用方的 `OnEvents` 按 `events` 里的类型做事。`biz/agentconversation` 的处理：
-  - `turn.completed`：`completed` 时队列有下一条就 `Send`（开一轮）；`failed`、`interrupted` 时队列里还有消息就暂停，原因和现在一样：轮次的原因是 `202014`（daemon 重启）时用 `202014`，其他情况一律用 `201040` `queue_paused`。启动恢复写的 `turn.completed`（原因 `202014`）在回调里不暂停，由 biz 的 Starter 统一处理（见“启动恢复”）；
+  - `turn.completed`：`completed` 时队列有下一条就 `Send`（开一轮）；`failed`、`interrupted` 时队列里还有消息就暂停，原因和现在一样：轮次的原因是 `202014`（daemon 重启）时用 `202014`，其他情况一律用 `201040` `queue_paused`；
   - `message.created`：更新预览；
   - `interaction.requested`、`interaction.resolved`：待回答数变了，重算摘要；
   - 以上都要推进 `list_seq` 并在提交后推送摘要；这批事件和 biz 追加的事件一起，按对话 ID 推送。
@@ -4318,7 +4320,7 @@ Observe(kind string, o Observer)                        // biz 在构造函数�
 | 文件              | 去向                                                                                                                                                 |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dispatch.go`     | agentrun：发出任务（启动或复用、`ErrUnknownSession` 重开、对齐权限、恢复默认设置、失败收尾）；任务的 key 改成 `session/<id>`                         |
-| `callback.go`     | agentrun：记录条目和图片、轮次收尾、回调出错的补救、启动恢复。收尾之后发下一条、暂停队列改由 biz 在 `OnEvents` 里做                                  |
+| `callback.go`     | agentrun：记录条目和图片、轮次收尾、回调出错的补救、`Recover`。启动恢复的流程（`Starting`）留在 biz；收尾之后发下一条、暂停队列改由 biz 在 `OnEvents` 里做                                  |
 | `events.go`       | agentrun：`seq`、`turn_seq`、`final`、条目的 `first_seq`；推送留在 biz                                                                               |
 | `commands.go`     | agentrun：`Steer`、`Interrupt`、收尾任务。biz 只做转换                                                                                               |
 | `interaction.go`  | agentrun：记录、取消、校验回答、送达。biz 保留 `continueDetached`：同一轮的 detached 交互都回答完后，走队列开新一轮，`Send` 带 `ResumesInteractions` |
@@ -4351,11 +4353,15 @@ Observe(kind string, o Observer)                        // biz 在构造函数�
 - **库里已经存的旧号码**：迁移 `0004` 把 `turn.error_code`、`conversation.queue_error_code` 里的 `201031`、`201032`、`201041` 改成新号码，`event` 里 `turn.completed`、`queue.updated` 的 `payload` 按同样的对应替换 `"code":<旧号码>`。`201030` 只作为请求的返回值，没有存进库。
 - 旧号码 `201030`、`201031`、`201032`、`201041` 不再分配给别的意思（生成器没有保留号码的机制，靠这里记着）。
 
-**启动恢复**
+**启动恢复**（2026-11-21 修订：保持阶段 15 的单个事务）
 
-- 启动顺序：`agentrun` 在 `biz/agentconversation` 之前（platform 先于 biz）。
-- agentrun 的 Starter：清空所有 `handle`；`running` 的轮次标成 `interrupted`（原因 `202014`）并清掉 `active_turn_id`，写 `turn.completed`；`pending` 的交互 `detached` 改为 1；每个改动过的 session 调一次 `OnEvents`。biz 在这个回调里不暂停队列。
-- biz 的 Starter 和现在一样：所有队列里还有消息的对话都暂停，原因 `202014`，覆盖原来的原因，推进队列版本，写一条 `queue.updated`。这样每个对话只暂停一次，事件的先后（`turn.completed` 在前、`queue.updated` 在后）也和现在一致，只是分在两个事务里。
+阶段 15 对每个对话用一个事务恢复：结束正在跑的轮次、把待回答的交互标成 detached、暂停还有消息的队列，提交时只推进一次 `list_seq`、推送一条已经暂停的摘要。拆成 agentrun 和 biz 两个事务会推进两次 `list_seq`，中间还多推一条队列没暂停的摘要，所以由使用方驱动：
+
+- agentrun 的 Starter 不写库，也不回调。session 的 `handle` 留到 `Recover` 时清空；运行时在内存里本来就是空的，没恢复的 session 再 `Send` 会得到 `ErrUnknownSession`，按 9.3.22 重开。
+- `ListRecoverable(kind)`：这个种类里有 `handle` 或有正在跑的轮次的 session，对应现在 `RecoveryConversations` 里 `session_id IS NOT NULL OR active_turn_id IS NOT NULL` 这一半。
+- `Recover(id)` 是加入调用方事务的方法，不调 `Observer`：清空 `handle`；`pending` 的交互 `detached` 改为 1；有正在跑的轮次时标成 `interrupted`（原因 `202014`），清掉 `active_turn_id`，写 `turn.completed`，不取消交互。返回写入的事件。
+- biz 的 Starter：取 `ListRecoverable("agentconversation")` 对应的对话，加上自己 `queue_count > 0` 的对话。每个对话一个 `change` 事务：先 `Recover`，再暂停还有消息的队列（原因 `202014`，覆盖原来的原因，推进版本，写 `queue.updated`）。提交时按现在的规则算摘要、推进一次 `list_seq`、推送。事件的种类、先后和 `list_seq` 都和阶段 15 一样。
+- 启动顺序仍是 agentrun 在 biz 之前；以后的使用方（智能体）同样在自己的 Starter 里调 `Recover`。每个种类都要这样做，agentrun 不替使用方兜底。
 
 **迁移 `0004`**
 
@@ -6518,7 +6524,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 **前提和原则**
 
 - 设计以 9.3.24 为准；9.3.20、9.3.22 描述的行为仍然有效，只是执行方按 9.3.24 的表换了。实现和文档对不上时，以文档为准；确实要偏离时按“执行须知”处理。
-- 9.3.24 里写明的对 9.3.4、9.3.6 的例外（按种类登记的 `Observer`、在 agentrun 的事务里回调、推送由使用方负责、重启恢复由 agentrun 做）已经由用户确认，按它做，不用再问。
+- 9.3.24 里写明的对 9.3.4、9.3.6 的例外（按种类登记的 `Observer`、在 agentrun 的事务里回调、推送由使用方负责）已经由用户确认，按它做，不用再问。
 - 9.3.24 里标“草案”的签名可以调整，调整后把文档改成实际的写法。
 - 一个分支、一个 PR：分支 `codex/agentrun-session`，从最新的 `main` 切出；按下面的步骤分提交，每个提交都能通过检查。
 - 业务规则只在 biz；常驻工作和 goroutine 只在 platform；跨模块不建外键。
@@ -6562,12 +6568,13 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **16.4 写入搬家**
 
-- 按 9.3.24“原来 biz 里的代码去哪”把发出、回调、事件、steer、中断、交互、设置、改目录、删除 session、启动恢复移进 `agentrunimpl`；发出任务和收尾任务的 key 改成 `session/<id>`。
+- 按 9.3.24“原来 biz 里的代码去哪”把发出、回调、事件、steer、中断、交互、设置、改目录、删除 session、`Recover` 移进 `agentrunimpl`，启动恢复的流程留在 biz 的 Starter；发出任务和收尾任务的 key 改成 `session/<id>`。
 - `biz/agentconversation` 实现 `Observer`，在构造函数里 `Observe("agentconversation", s)`；创建和删除按 9.3.24 的先后；提交后先推送、再执行 `Followup`；`continueDetached` 用 `Send` 带 `ResumesInteractions`；不再依赖 `platform/asyncjobqueue`。
 - 建议的提交顺序：创建、设置、目录 → 开一轮和发出 → 回调和收尾（含 `OnEvents`）→ steer、中断、交互 → 删除 → 启动恢复。
 - 验收：
   - 16.2 的基线测试全部通过，期望值不改。
-  - `agentrunimpl` 有自己的测试（脚本化 adapter 加临时库），覆盖 9.3.22“各种情况的处理”里归 agentrun 的每一行、轮次和交互的状态流转、回调出错的补救、启动恢复。
+  - `agentrunimpl` 有自己的测试（脚本化 adapter 加临时库），覆盖 9.3.22“各种情况的处理”里归 agentrun 的每一行、轮次和交互的状态流转、回调出错的补救、`Recover`。
+  - 重启：biz 的 Starter 对每个对话只用一个事务，只推进一次 `list_seq`，16.2 的重启基线不变（有测试）。
   - `OnEvents`：一轮结束后在回调里 `Send` 下一条，两轮的事件 `seq` 连续、session 行没有被旧值覆盖、推送的摘要是“运行中”；回调返回错误时整个事务回滚，这一轮被标成 `failed`。
   - 使用方自己调的方法不触发 `OnEvents`（有测试）。
   - `Answer`、`Interrupt`、`Delete` 送达失败时，请求方拿到错误（有测试）。
@@ -6824,3 +6831,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-21 | 细化 agent 对话前端的逻辑层和数据（9.9）：目录、线上 JSON 和领域类型、各事件 `payload`、data-service 的方法、model 的写法、列表和对话的同步流程、写入节拍、输入框和发送、新建对话、其他命令、对外契约、infra 和宿主的改动、测试。用户确认：daemon、proto 用下划线，前端用驼峰，只在 data-service 改；`payload` 按 9.9.3；设置记在输入框对应的内部服务 `IComposerService` 里；样例放 `samples/agent-conversation/`；infra 新增 `IHostFileService`                                                                                                                                                                                                                                                                                         | 用户要求先定前端逻辑层和数据再细化方案，界面组件以后再谈                                                                                                                                                       |
 | 2026-11-21 | 两个 subagent 评审 9.9（架构、逻辑），核实后改进：`Message` 加 `role`、`paths`；资源类事件带完整资源；交互事件标 `final`、批量取消逐条写事件、每一轮带交互的当前记录；列表按行比较 `list_seq`；刷新函数不拖住推送；去掉 30 毫秒写入节拍；设置的 `dirty` 收到相同的设置才清；轮次只来自事件；对话的持有者是标签页的服务；文件地址和上传放进 `daemon-transport`，file key 由渲染进程自己算；补上 `IComposerService` 的契约（9.9.18）                                                                                                                                                                                                                                                                                                       | 用户要求评审并改进；每条都对照文档和代码核实过                                                                                                                                                                 |
 | 2026-11-21 | session 下沉到 platform（9.3.24）：`platform/agent` 改名 `platform/agentrun`（暂定）并接管 session、轮次、消息、事件、交互的存储和流程；`biz/agentconversation` 只留对话管理、队列、标题、列表和推送，实现 `Observer`；platform 的表叫 `session`，运行句柄改叫 `handle`，`side_instructions` 改成通用的 `instructions`；对话用自己的 ID 加 `session_id` 列，跨模块不建外键；轮次相关的四个错误码移到 `202`；`Observer` 按种类登记、在 agentrun 的事务里回调，作为 9.3.4、9.3.6 的例外；先做阶段 16（只迁移），再做智能体 | 一次智能体任务就是 session 上的一轮，下沉后智能体不用再写一套轮次、事件和交互；跑和记在一个模块里，轮次只有一个写入方；用户逐条确认了表的划分、ID、外键、错误码和顺序 |
+| 2026-11-21 | 9.3.24 的启动恢复改成由使用方驱动：agentrun 提供加入事务的 `Recover` 和 `ListRecoverable`，biz 的 Starter 对每个对话在一个事务里先 `Recover` 再暂停队列；agentrun 的 Starter 不写库、不回调。重启恢复不再是 9.3.6 的例外 | 实施阶段 16 时 Codex 发现原写法拆成两个事务，会推进两次 `list_seq` 并多推一条队列没暂停的摘要，和阶段 15 不一致；目标是行为不变 |
