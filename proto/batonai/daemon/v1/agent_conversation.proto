@@ -1,0 +1,377 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+import "batonai/daemon/v1/file.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+service AgentConversationService {
+  rpc ListConversations(ListConversationsRequest) returns (ListConversationsResponse);
+  rpc GetConversation(GetConversationRequest) returns (GetConversationResponse);
+  rpc ListTurns(ListTurnsRequest) returns (ListTurnsResponse);
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+  rpc GetQueue(GetQueueRequest) returns (GetQueueResponse);
+  rpc CreateConversation(CreateConversationRequest) returns (CreateConversationResponse);
+  rpc UpdateConversation(UpdateConversationRequest) returns (UpdateConversationResponse);
+  rpc UpdateSettings(UpdateSettingsRequest) returns (UpdateSettingsResponse);
+  rpc SetDirectory(SetDirectoryRequest) returns (SetDirectoryResponse);
+  rpc DeleteConversation(DeleteConversationRequest) returns (DeleteConversationResponse);
+  rpc Submit(SubmitRequest) returns (SubmitResponse);
+  rpc Steer(SteerRequest) returns (SteerResponse);
+  rpc InterruptTurn(InterruptTurnRequest) returns (InterruptTurnResponse);
+  rpc AnswerInteraction(AnswerInteractionRequest) returns (AnswerInteractionResponse);
+  rpc UpdateQueue(UpdateQueueRequest) returns (UpdateQueueResponse);
+}
+
+message ListConversationsRequest {
+  int64 after_list_seq = 1;
+}
+
+message ListConversationsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListConversationsData data = 4;
+}
+
+message ListConversationsData {
+  int64 list_seq = 1;
+  repeated Conversation conversations = 2;
+}
+
+message GetConversationRequest {
+  string conversation_id = 1;
+  int32 turn_limit = 2;
+}
+
+message GetConversationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetConversationData data = 4;
+}
+
+message GetConversationData {
+  Conversation conversation = 1;
+  Settings settings = 2;
+  repeated TurnContent turns = 3;
+  bool has_older_turns = 4;
+  Queue queue = 5;
+  repeated Submission submissions = 6;
+  int64 last_seq = 7;
+}
+
+message ListTurnsRequest {
+  string conversation_id = 1;
+  int64 before_index = 2;
+  int32 limit = 3;
+}
+
+message ListTurnsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListTurnsData data = 4;
+}
+
+message ListTurnsData {
+  repeated TurnContent turns = 1;
+  bool has_older_turns = 2;
+}
+
+message ListEventsRequest {
+  string conversation_id = 1;
+  int64 after_seq = 2;
+  int32 limit = 3;
+}
+
+message ListEventsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListEventsData data = 4;
+}
+
+message ListEventsData {
+  repeated ConversationEvent events = 1;
+  int64 last_seq = 2;
+}
+
+message GetQueueRequest {
+  string conversation_id = 1;
+}
+
+message GetQueueResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetQueueData data = 4;
+}
+
+message GetQueueData {
+  Queue queue = 1;
+  repeated Submission submissions = 2;
+}
+
+message CreateConversationRequest {
+  string provider = 1;
+  string cwd = 2;
+  SettingsPatch settings = 3;
+}
+
+message CreateConversationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CreateConversationData data = 4;
+}
+
+message CreateConversationData {
+  Conversation conversation = 1;
+}
+
+message UpdateConversationRequest {
+  string conversation_id = 1;
+  optional string title = 2;
+  optional bool archived = 3;
+}
+
+message UpdateConversationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message UpdateSettingsRequest {
+  string conversation_id = 1;
+  SettingsPatch patch = 2;
+}
+
+message UpdateSettingsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message SetDirectoryRequest {
+  string conversation_id = 1;
+  string cwd = 2;
+}
+
+message SetDirectoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message DeleteConversationRequest {
+  string conversation_id = 1;
+}
+
+message DeleteConversationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message SubmitRequest {
+  string conversation_id = 1;
+  string item = 2;
+}
+
+message SubmitResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SubmitData data = 4;
+}
+
+message SubmitData {
+  Submission submission = 1;
+  Queue queue = 2;
+  Turn turn = 3;
+}
+
+message SteerRequest {
+  string conversation_id = 1;
+  string item = 2;
+}
+
+message SteerResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SteerData data = 4;
+}
+
+message SteerData {
+  Message message = 1;
+}
+
+message InterruptTurnRequest {
+  string conversation_id = 1;
+  string turn_id = 2;
+}
+
+message InterruptTurnResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message AnswerInteractionRequest {
+  string conversation_id = 1;
+  string interaction_id = 2;
+  string status = 3;
+  string answer = 4;
+}
+
+message AnswerInteractionResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message UpdateQueueRequest {
+  string conversation_id = 1;
+  string action = 2;
+  string submission_id = 3;
+  int64 revision = 4;
+}
+
+message UpdateQueueResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  UpdateQueueData data = 4;
+}
+
+message UpdateQueueData {
+  Queue queue = 1;
+}
+
+message Conversation {
+  string conversation_id = 1;
+  int64 list_seq = 2;
+  string provider = 3;
+  string title = 4;
+  string cwd = 5;
+  string status = 6;
+  bool archived = 7;
+  int32 queue_count = 8;
+  int32 pending_interaction_count = 9;
+  string last_message_preview = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message Settings {
+  string model = 1;
+  string reasoning_effort = 2;
+  string service_tier = 3;
+  string permission_mode = 4;
+}
+
+message SettingsPatch {
+  optional string model = 1;
+  optional string reasoning_effort = 2;
+  optional string service_tier = 3;
+  optional string permission_mode = 4;
+}
+
+message Reason {
+  int32 code = 1;
+  string msg = 2;
+}
+
+message Usage {
+  int64 input_tokens = 1;
+  int64 cached_input_tokens = 2;
+  int64 output_tokens = 3;
+  int64 reasoning_tokens = 4;
+  double cost_usd = 5;
+}
+
+message Turn {
+  string turn_id = 1;
+  int64 index = 2;
+  string status = 3;
+  Reason reason = 4;
+  Usage usage = 5;
+  google.protobuf.Timestamp started_at = 6;
+  google.protobuf.Timestamp completed_at = 7;
+}
+
+message TurnContent {
+  Turn turn = 1;
+  repeated Message messages = 2;
+  repeated ConversationEvent events = 3;
+  repeated Interaction interactions = 4;
+}
+
+message Message {
+  string message_id = 1;
+  string turn_id = 2;
+  string role = 3;
+  string submission_id = 4;
+  string text = 5;
+  repeated FileRef files = 6;
+  repeated PathRef paths = 7;
+  bool steered = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message PathRef {
+  string path = 1;
+  string kind = 2;
+}
+
+message ConversationEvent {
+  int64 seq = 1;
+  string turn_id = 2;
+  int64 turn_seq = 3;
+  string item_id = 4;
+  string type = 5;
+  bool final = 6;
+  google.protobuf.Timestamp created_at = 7;
+  int64 first_seq = 8;
+  google.protobuf.Timestamp first_at = 9;
+  string payload = 10;
+}
+
+message Interaction {
+  string interaction_id = 1;
+  string turn_id = 2;
+  string item_id = 3;
+  string kind = 4;
+  string status = 5;
+  bool detached = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp resolved_at = 8;
+  string request = 9;
+  string answer = 10;
+}
+
+message Submission {
+  string submission_id = 1;
+  string status = 2;
+  string message_id = 3;
+  string item = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message Queue {
+  int64 revision = 1;
+  bool paused = 2;
+  Reason reason = 3;
+  repeated string submission_ids = 4;
+}

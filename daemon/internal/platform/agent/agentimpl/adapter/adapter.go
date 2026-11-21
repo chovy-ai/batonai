@@ -53,8 +53,8 @@ type Stopper interface {
 // Conn is one open native session. Methods may be called concurrently. A Conn emits
 // session.failed when its process ends unexpectedly and never emits after Close returns.
 type Conn interface {
-	Send(ctx context.Context, in agent.Input) error
-	Steer(ctx context.Context, in agent.Input) error
+	Send(ctx context.Context, in *agent.Input) error
+	Steer(ctx context.Context, in *agent.Input) error
 	Respond(ctx context.Context, interactionID string, r agent.Response) error
 	SetPermissionMode(ctx context.Context, p agent.PermissionMode) error
 	// Interrupt answers open questions with empty answers, then sends the protocol interrupt.

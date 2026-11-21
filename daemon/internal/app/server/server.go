@@ -25,6 +25,7 @@ type Route func(...connect.HandlerOption) (string, http.Handler)
 type Routes struct {
 	Connect []Route
 	Stream  http.Handler
+	HTTP    []HTTPRoute
 }
 
 // New assembles the HTTP transport without binding a listener.
@@ -36,11 +37,17 @@ func New(cfg config.Values, routes Routes, clock clock.Clock, ids idgen.Generato
 		path, handler := route(options...)
 		mux.Handle(path, handler)
 	}
-	connectHandler := auth.New(cfg.Token(), logger).Wrap(withCORS(cfg.AllowedOrigins(), mux))
+	credentials := auth.New(cfg.Token(), logger)
+	connectHandler := credentials.Wrap(withCORS(cfg.AllowedOrigins(), mux))
+	httpRoutes := fileRoutes(routes.HTTP, credentials, cfg, &access)
 	streamHandler := auth.WrapHost(routes.Stream)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/stream" {
 			streamHandler.ServeHTTP(w, r)
+			return
+		}
+		if len(routes.HTTP) > 0 && (r.URL.Path == "/files" || strings.HasPrefix(r.URL.Path, "/files/")) {
+			httpRoutes.ServeHTTP(w, r)
 			return
 		}
 		connectHandler.ServeHTTP(w, r)
@@ -53,7 +60,7 @@ func withCORS(origins []string, next http.Handler) http.Handler {
 	for _, origin := range origins {
 		allowed[origin] = true
 	}
-	headers := append(cors.AllowedHeaders(), "Authorization", "Traceparent")
+	headers := append(cors.AllowedHeaders(), "Authorization", "Traceparent", "X-File-Name")
 	exposed := strings.Join(append(cors.ExposedHeaders(), trace.Header), ", ")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")

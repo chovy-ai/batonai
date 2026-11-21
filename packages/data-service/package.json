@@ -14,12 +14,14 @@
   "dependencies": {
     "@batonai/bedrock": "workspace:*",
     "@batonai/infra": "workspace:*",
-    "@batonai/proto": "workspace:*"
+    "@batonai/proto": "workspace:*",
+    "zod": "catalog:",
+    "@bufbuild/protobuf": "catalog:"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "@bufbuild/protobuf": "catalog:"
+    "vitest": "catalog:"
   }
 }

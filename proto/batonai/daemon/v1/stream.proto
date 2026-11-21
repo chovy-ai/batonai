@@ -22,6 +22,7 @@ message ServerFrame {
     ResyncRequired resync_required = 4;
     StreamError error = 5;
     NativeRequest native_request = 6;
+    Subscribed subscribed = 7;
   }
 }
 
@@ -31,8 +32,9 @@ message Resume { uint64 after_seq = 1; }
 message Ack { uint64 seq = 1; }
 message Event {
   string topic = 1;
-  optional bytes payload = 2;
+  string payload = 2;
 }
+message Subscribed { repeated string topics = 1; }
 message Heartbeat {}
 message ResyncRequired {}
 message StreamError {

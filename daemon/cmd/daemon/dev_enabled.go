@@ -24,7 +24,12 @@ import (
 )
 
 func devRoutes() []server.Route {
-	reflector := grpcreflect.NewStaticReflector("batonai.daemon.v1.DaemonService")
+	reflector := grpcreflect.NewStaticReflector(
+		"batonai.daemon.v1.DaemonService",
+		"batonai.daemon.v1.AgentService",
+		"batonai.daemon.v1.AgentConversationService",
+		"batonai.daemon.v1.FileService",
+	)
 	return []server.Route{func(opts ...connect.HandlerOption) (string, http.Handler) {
 		return grpcreflect.NewHandlerV1(reflector, opts...)
 	}}
@@ -45,7 +50,7 @@ func provideAdapters(cfg config.Values, paths home.Paths, procs *processimpl.Man
 	settings := cfg.DevSettings()
 	if settings != nil && settings.AgentProvider == "scripted" {
 		src := scenarioSource{home: paths.Root, file: settings.Scenario}
-		replay, err := scripted.New(src, clk, logger.With("module", "agent", "provider", agent.ProviderScripted))
+		replay, err := scripted.New(src, clk, ids, logger.With("module", "agent", "provider", agent.ProviderScripted))
 		if err != nil {
 			return nil, fmt.Errorf("load scripted adapter: %w", err)
 		}

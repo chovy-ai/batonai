@@ -15,6 +15,9 @@ it('uses the injected transport and sends the deadline and abort signal', async 
     _serviceBrand: undefined,
     createClient: createClient as unknown as IDaemonTransportService['createClient'],
     issueStreamTicket: async () => 'unused',
+    start: async () => {},
+    resourceUrl: () => '',
+    upload: async () => undefined,
   };
   const data = new DaemonInfoDataService(transport);
   const { signal } = new AbortController();

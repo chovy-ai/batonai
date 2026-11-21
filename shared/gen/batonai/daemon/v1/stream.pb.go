@@ -161,6 +161,7 @@ type ServerFrame struct {
 	//	*ServerFrame_ResyncRequired
 	//	*ServerFrame_Error
 	//	*ServerFrame_NativeRequest
+	//	*ServerFrame_Subscribed
 	Kind          isServerFrame_Kind `protobuf_oneof:"kind"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -255,6 +256,15 @@ func (x *ServerFrame) GetNativeRequest() *NativeRequest {
 	return nil
 }
 
+func (x *ServerFrame) GetSubscribed() *Subscribed {
+	if x != nil {
+		if x, ok := x.Kind.(*ServerFrame_Subscribed); ok {
+			return x.Subscribed
+		}
+	}
+	return nil
+}
+
 type isServerFrame_Kind interface {
 	isServerFrame_Kind()
 }
@@ -279,6 +289,10 @@ type ServerFrame_NativeRequest struct {
 	NativeRequest *NativeRequest `protobuf:"bytes,6,opt,name=native_request,json=nativeRequest,proto3,oneof"`
 }
 
+type ServerFrame_Subscribed struct {
+	Subscribed *Subscribed `protobuf:"bytes,7,opt,name=subscribed,proto3,oneof"`
+}
+
 func (*ServerFrame_Event) isServerFrame_Kind() {}
 
 func (*ServerFrame_Heartbeat) isServerFrame_Kind() {}
@@ -288,6 +302,8 @@ func (*ServerFrame_ResyncRequired) isServerFrame_Kind() {}
 func (*ServerFrame_Error) isServerFrame_Kind() {}
 
 func (*ServerFrame_NativeRequest) isServerFrame_Kind() {}
+
+func (*ServerFrame_Subscribed) isServerFrame_Kind() {}
 
 type Subscribe struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -468,7 +484,7 @@ func (x *Ack) GetSeq() uint64 {
 type Event struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Topic         string                 `protobuf:"bytes,1,opt,name=topic,proto3" json:"topic,omitempty"`
-	Payload       []byte                 `protobuf:"bytes,2,opt,name=payload,proto3,oneof" json:"payload,omitempty"`
+	Payload       string                 `protobuf:"bytes,2,opt,name=payload,proto3" json:"payload,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -510,9 +526,53 @@ func (x *Event) GetTopic() string {
 	return ""
 }
 
-func (x *Event) GetPayload() []byte {
+func (x *Event) GetPayload() string {
 	if x != nil {
 		return x.Payload
+	}
+	return ""
+}
+
+type Subscribed struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Topics        []string               `protobuf:"bytes,1,rep,name=topics,proto3" json:"topics,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Subscribed) Reset() {
+	*x = Subscribed{}
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Subscribed) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Subscribed) ProtoMessage() {}
+
+func (x *Subscribed) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Subscribed.ProtoReflect.Descriptor instead.
+func (*Subscribed) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *Subscribed) GetTopics() []string {
+	if x != nil {
+		return x.Topics
 	}
 	return nil
 }
@@ -525,7 +585,7 @@ type Heartbeat struct {
 
 func (x *Heartbeat) Reset() {
 	*x = Heartbeat{}
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[7]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -537,7 +597,7 @@ func (x *Heartbeat) String() string {
 func (*Heartbeat) ProtoMessage() {}
 
 func (x *Heartbeat) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[7]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -550,7 +610,7 @@ func (x *Heartbeat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Heartbeat.ProtoReflect.Descriptor instead.
 func (*Heartbeat) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{7}
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{8}
 }
 
 type ResyncRequired struct {
@@ -561,7 +621,7 @@ type ResyncRequired struct {
 
 func (x *ResyncRequired) Reset() {
 	*x = ResyncRequired{}
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[8]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -573,7 +633,7 @@ func (x *ResyncRequired) String() string {
 func (*ResyncRequired) ProtoMessage() {}
 
 func (x *ResyncRequired) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[8]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -586,7 +646,7 @@ func (x *ResyncRequired) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResyncRequired.ProtoReflect.Descriptor instead.
 func (*ResyncRequired) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{8}
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{9}
 }
 
 type StreamError struct {
@@ -599,7 +659,7 @@ type StreamError struct {
 
 func (x *StreamError) Reset() {
 	*x = StreamError{}
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[9]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -611,7 +671,7 @@ func (x *StreamError) String() string {
 func (*StreamError) ProtoMessage() {}
 
 func (x *StreamError) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[9]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -624,7 +684,7 @@ func (x *StreamError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamError.ProtoReflect.Descriptor instead.
 func (*StreamError) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{9}
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *StreamError) GetCode() int32 {
@@ -656,7 +716,7 @@ type NativeRequest struct {
 
 func (x *NativeRequest) Reset() {
 	*x = NativeRequest{}
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -668,7 +728,7 @@ func (x *NativeRequest) String() string {
 func (*NativeRequest) ProtoMessage() {}
 
 func (x *NativeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -681,7 +741,7 @@ func (x *NativeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NativeRequest.ProtoReflect.Descriptor instead.
 func (*NativeRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{10}
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *NativeRequest) GetRequestId() string {
@@ -758,7 +818,7 @@ type ShowNotification struct {
 
 func (x *ShowNotification) Reset() {
 	*x = ShowNotification{}
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[11]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -770,7 +830,7 @@ func (x *ShowNotification) String() string {
 func (*ShowNotification) ProtoMessage() {}
 
 func (x *ShowNotification) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[11]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -783,7 +843,7 @@ func (x *ShowNotification) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ShowNotification.ProtoReflect.Descriptor instead.
 func (*ShowNotification) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{11}
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ShowNotification) GetTitle() string {
@@ -816,7 +876,7 @@ type SetBadge struct {
 
 func (x *SetBadge) Reset() {
 	*x = SetBadge{}
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[12]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -828,7 +888,7 @@ func (x *SetBadge) String() string {
 func (*SetBadge) ProtoMessage() {}
 
 func (x *SetBadge) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[12]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -841,7 +901,7 @@ func (x *SetBadge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBadge.ProtoReflect.Descriptor instead.
 func (*SetBadge) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{12}
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SetBadge) GetCount() uint32 {
@@ -861,7 +921,7 @@ type SetTray struct {
 
 func (x *SetTray) Reset() {
 	*x = SetTray{}
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -873,7 +933,7 @@ func (x *SetTray) String() string {
 func (*SetTray) ProtoMessage() {}
 
 func (x *SetTray) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -886,7 +946,7 @@ func (x *SetTray) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTray.ProtoReflect.Descriptor instead.
 func (*SetTray) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{13}
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SetTray) GetVisible() bool {
@@ -914,7 +974,7 @@ type NativeResult struct {
 
 func (x *NativeResult) Reset() {
 	*x = NativeResult{}
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[14]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -926,7 +986,7 @@ func (x *NativeResult) String() string {
 func (*NativeResult) ProtoMessage() {}
 
 func (x *NativeResult) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[14]
+	mi := &file_batonai_daemon_v1_stream_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -939,7 +999,7 @@ func (x *NativeResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NativeResult.ProtoReflect.Descriptor instead.
 func (*NativeResult) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{14}
+	return file_batonai_daemon_v1_stream_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *NativeResult) GetRequestId() string {
@@ -974,14 +1034,17 @@ const file_batonai_daemon_v1_stream_proto_rawDesc = "" +
 	"\x06resume\x18\x03 \x01(\v2\x19.batonai.daemon.v1.ResumeH\x00R\x06resume\x12*\n" +
 	"\x03ack\x18\x04 \x01(\v2\x16.batonai.daemon.v1.AckH\x00R\x03ack\x12F\n" +
 	"\rnative_result\x18\x05 \x01(\v2\x1f.batonai.daemon.v1.NativeResultH\x00R\fnativeResultB\x06\n" +
-	"\x04kind\"\xe8\x02\n" +
+	"\x04kind\"\xa9\x03\n" +
 	"\vServerFrame\x12\x10\n" +
 	"\x03seq\x18\x01 \x01(\x04R\x03seq\x120\n" +
 	"\x05event\x18\x02 \x01(\v2\x18.batonai.daemon.v1.EventH\x00R\x05event\x12<\n" +
 	"\theartbeat\x18\x03 \x01(\v2\x1c.batonai.daemon.v1.HeartbeatH\x00R\theartbeat\x12L\n" +
 	"\x0fresync_required\x18\x04 \x01(\v2!.batonai.daemon.v1.ResyncRequiredH\x00R\x0eresyncRequired\x126\n" +
 	"\x05error\x18\x05 \x01(\v2\x1e.batonai.daemon.v1.StreamErrorH\x00R\x05error\x12I\n" +
-	"\x0enative_request\x18\x06 \x01(\v2 .batonai.daemon.v1.NativeRequestH\x00R\rnativeRequestB\x06\n" +
+	"\x0enative_request\x18\x06 \x01(\v2 .batonai.daemon.v1.NativeRequestH\x00R\rnativeRequest\x12?\n" +
+	"\n" +
+	"subscribed\x18\a \x01(\v2\x1d.batonai.daemon.v1.SubscribedH\x00R\n" +
+	"subscribedB\x06\n" +
 	"\x04kind\"#\n" +
 	"\tSubscribe\x12\x16\n" +
 	"\x06topics\x18\x01 \x03(\tR\x06topics\"%\n" +
@@ -990,12 +1053,13 @@ const file_batonai_daemon_v1_stream_proto_rawDesc = "" +
 	"\x06Resume\x12\x1b\n" +
 	"\tafter_seq\x18\x01 \x01(\x04R\bafterSeq\"\x17\n" +
 	"\x03Ack\x12\x10\n" +
-	"\x03seq\x18\x01 \x01(\x04R\x03seq\"H\n" +
+	"\x03seq\x18\x01 \x01(\x04R\x03seq\"7\n" +
 	"\x05Event\x12\x14\n" +
-	"\x05topic\x18\x01 \x01(\tR\x05topic\x12\x1d\n" +
-	"\apayload\x18\x02 \x01(\fH\x00R\apayload\x88\x01\x01B\n" +
+	"\x05topic\x18\x01 \x01(\tR\x05topic\x12\x18\n" +
+	"\apayload\x18\x02 \x01(\tR\apayload\"$\n" +
 	"\n" +
-	"\b_payload\"\v\n" +
+	"Subscribed\x12\x16\n" +
+	"\x06topics\x18\x01 \x03(\tR\x06topics\"\v\n" +
 	"\tHeartbeat\"\x10\n" +
 	"\x0eResyncRequired\"3\n" +
 	"\vStreamError\x12\x12\n" +
@@ -1035,7 +1099,7 @@ func file_batonai_daemon_v1_stream_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_stream_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_stream_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_batonai_daemon_v1_stream_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_batonai_daemon_v1_stream_proto_goTypes = []any{
 	(*ClientFrame)(nil),      // 0: batonai.daemon.v1.ClientFrame
 	(*ServerFrame)(nil),      // 1: batonai.daemon.v1.ServerFrame
@@ -1044,34 +1108,36 @@ var file_batonai_daemon_v1_stream_proto_goTypes = []any{
 	(*Resume)(nil),           // 4: batonai.daemon.v1.Resume
 	(*Ack)(nil),              // 5: batonai.daemon.v1.Ack
 	(*Event)(nil),            // 6: batonai.daemon.v1.Event
-	(*Heartbeat)(nil),        // 7: batonai.daemon.v1.Heartbeat
-	(*ResyncRequired)(nil),   // 8: batonai.daemon.v1.ResyncRequired
-	(*StreamError)(nil),      // 9: batonai.daemon.v1.StreamError
-	(*NativeRequest)(nil),    // 10: batonai.daemon.v1.NativeRequest
-	(*ShowNotification)(nil), // 11: batonai.daemon.v1.ShowNotification
-	(*SetBadge)(nil),         // 12: batonai.daemon.v1.SetBadge
-	(*SetTray)(nil),          // 13: batonai.daemon.v1.SetTray
-	(*NativeResult)(nil),     // 14: batonai.daemon.v1.NativeResult
+	(*Subscribed)(nil),       // 7: batonai.daemon.v1.Subscribed
+	(*Heartbeat)(nil),        // 8: batonai.daemon.v1.Heartbeat
+	(*ResyncRequired)(nil),   // 9: batonai.daemon.v1.ResyncRequired
+	(*StreamError)(nil),      // 10: batonai.daemon.v1.StreamError
+	(*NativeRequest)(nil),    // 11: batonai.daemon.v1.NativeRequest
+	(*ShowNotification)(nil), // 12: batonai.daemon.v1.ShowNotification
+	(*SetBadge)(nil),         // 13: batonai.daemon.v1.SetBadge
+	(*SetTray)(nil),          // 14: batonai.daemon.v1.SetTray
+	(*NativeResult)(nil),     // 15: batonai.daemon.v1.NativeResult
 }
 var file_batonai_daemon_v1_stream_proto_depIdxs = []int32{
 	2,  // 0: batonai.daemon.v1.ClientFrame.subscribe:type_name -> batonai.daemon.v1.Subscribe
 	3,  // 1: batonai.daemon.v1.ClientFrame.unsubscribe:type_name -> batonai.daemon.v1.Unsubscribe
 	4,  // 2: batonai.daemon.v1.ClientFrame.resume:type_name -> batonai.daemon.v1.Resume
 	5,  // 3: batonai.daemon.v1.ClientFrame.ack:type_name -> batonai.daemon.v1.Ack
-	14, // 4: batonai.daemon.v1.ClientFrame.native_result:type_name -> batonai.daemon.v1.NativeResult
+	15, // 4: batonai.daemon.v1.ClientFrame.native_result:type_name -> batonai.daemon.v1.NativeResult
 	6,  // 5: batonai.daemon.v1.ServerFrame.event:type_name -> batonai.daemon.v1.Event
-	7,  // 6: batonai.daemon.v1.ServerFrame.heartbeat:type_name -> batonai.daemon.v1.Heartbeat
-	8,  // 7: batonai.daemon.v1.ServerFrame.resync_required:type_name -> batonai.daemon.v1.ResyncRequired
-	9,  // 8: batonai.daemon.v1.ServerFrame.error:type_name -> batonai.daemon.v1.StreamError
-	10, // 9: batonai.daemon.v1.ServerFrame.native_request:type_name -> batonai.daemon.v1.NativeRequest
-	11, // 10: batonai.daemon.v1.NativeRequest.show_notification:type_name -> batonai.daemon.v1.ShowNotification
-	12, // 11: batonai.daemon.v1.NativeRequest.set_badge:type_name -> batonai.daemon.v1.SetBadge
-	13, // 12: batonai.daemon.v1.NativeRequest.set_tray:type_name -> batonai.daemon.v1.SetTray
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	8,  // 6: batonai.daemon.v1.ServerFrame.heartbeat:type_name -> batonai.daemon.v1.Heartbeat
+	9,  // 7: batonai.daemon.v1.ServerFrame.resync_required:type_name -> batonai.daemon.v1.ResyncRequired
+	10, // 8: batonai.daemon.v1.ServerFrame.error:type_name -> batonai.daemon.v1.StreamError
+	11, // 9: batonai.daemon.v1.ServerFrame.native_request:type_name -> batonai.daemon.v1.NativeRequest
+	7,  // 10: batonai.daemon.v1.ServerFrame.subscribed:type_name -> batonai.daemon.v1.Subscribed
+	12, // 11: batonai.daemon.v1.NativeRequest.show_notification:type_name -> batonai.daemon.v1.ShowNotification
+	13, // 12: batonai.daemon.v1.NativeRequest.set_badge:type_name -> batonai.daemon.v1.SetBadge
+	14, // 13: batonai.daemon.v1.NativeRequest.set_tray:type_name -> batonai.daemon.v1.SetTray
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_stream_proto_init() }
@@ -1092,9 +1158,9 @@ func file_batonai_daemon_v1_stream_proto_init() {
 		(*ServerFrame_ResyncRequired)(nil),
 		(*ServerFrame_Error)(nil),
 		(*ServerFrame_NativeRequest)(nil),
+		(*ServerFrame_Subscribed)(nil),
 	}
-	file_batonai_daemon_v1_stream_proto_msgTypes[6].OneofWrappers = []any{}
-	file_batonai_daemon_v1_stream_proto_msgTypes[10].OneofWrappers = []any{
+	file_batonai_daemon_v1_stream_proto_msgTypes[11].OneofWrappers = []any{
 		(*NativeRequest_ShowNotification)(nil),
 		(*NativeRequest_SetBadge)(nil),
 		(*NativeRequest_SetTray)(nil),
@@ -1105,7 +1171,7 @@ func file_batonai_daemon_v1_stream_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_stream_proto_rawDesc), len(file_batonai_daemon_v1_stream_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

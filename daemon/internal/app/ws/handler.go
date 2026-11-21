@@ -3,6 +3,7 @@ package ws
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -282,11 +283,17 @@ func serverFrame(in stream.Frame) (*daemonv1.ServerFrame, error) {
 	out := &daemonv1.ServerFrame{Seq: in.Seq}
 	switch {
 	case in.Event != nil:
-		payload, ok := in.Payload.([]byte)
-		if in.Payload != nil && !ok {
-			return nil, fmt.Errorf("unsupported topic payload %T", in.Payload)
+		event := &daemonv1.Event{Topic: in.Event.Topic}
+		if in.Payload != nil {
+			payload, err := json.Marshal(in.Payload)
+			if err != nil {
+				return nil, fmt.Errorf("encode topic payload: %w", err)
+			}
+			event.Payload = string(payload)
 		}
-		out.Kind = &daemonv1.ServerFrame_Event{Event: &daemonv1.Event{Topic: in.Event.Topic, Payload: payload}}
+		out.Kind = &daemonv1.ServerFrame_Event{Event: event}
+	case in.Subscribed != nil:
+		out.Kind = &daemonv1.ServerFrame_Subscribed{Subscribed: &daemonv1.Subscribed{Topics: in.Subscribed}}
 	case in.Payload != nil:
 		request, ok := in.Payload.(native.Request)
 		if !ok {

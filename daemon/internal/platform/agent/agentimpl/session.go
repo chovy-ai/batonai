@@ -223,7 +223,7 @@ func (m *Manager) beginTurn(s *session) (uint64, error) {
 	case s.busy:
 		return 0, fmt.Errorf("%w: the session is running a turn", agent.ErrBusy)
 	case m.running >= m.limits.MaxRunningTurns:
-		return 0, fmt.Errorf("%w: %d turns are running", agent.ErrBusy, m.running)
+		return 0, fmt.Errorf("%w: %d turns are running", agent.ErrTurnLimit, m.running)
 	}
 	s.busy = true
 	s.seq++

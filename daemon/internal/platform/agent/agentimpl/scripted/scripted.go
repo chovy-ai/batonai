@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl/adapter"
 )
@@ -29,18 +30,19 @@ type ScenarioSource interface {
 type Adapter struct {
 	scenario scenario
 	clock    clock.Clock
+	ids      idgen.Generator
 	logger   *slog.Logger
 }
 
 // New loads the scenario and returns the scripted adapter. Load errors are returned so the
 // daemon refuses to start with a broken scenario.
-func New(src ScenarioSource, clk clock.Clock, logger *slog.Logger) (*Adapter, error) {
+func New(src ScenarioSource, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) (*Adapter, error) {
 	home, file := src.Scenario()
 	scn, err := loadScenario(home, file, logger)
 	if err != nil {
 		return nil, err
 	}
-	return &Adapter{scenario: scn, clock: clk, logger: logger}, nil
+	return &Adapter{scenario: scn, clock: clk, ids: ids, logger: logger}, nil
 }
 
 // loadScenario reads file under home. A failure to close the read-only root changes nothing
@@ -72,14 +74,15 @@ func loadScenario(home, file string, logger *slog.Logger) (scenario, error) {
 // Models implements adapter.Adapter.
 func (a *Adapter) Models(context.Context) ([]agent.Model, error) {
 	models := make([]agent.Model, 0, len(a.scenario.Models))
-	for _, m := range a.scenario.Models {
+	for index := range a.scenario.Models {
+		m := &a.scenario.Models[index]
 		efforts := make([]agent.ReasoningEffort, 0, len(m.ReasoningEfforts))
 		for _, e := range m.ReasoningEfforts {
 			efforts = append(efforts, agent.ReasoningEffort{ID: e.ID, Description: e.Description})
 		}
 		models = append(models, agent.Model{
 			ID: m.ID, Name: m.Name, Description: m.Description, Default: m.Default,
-			ReasoningEfforts: efforts, DefaultReasoningEffort: m.DefaultReasoningEffort,
+			ReasoningEfforts: efforts, DefaultReasoningEffort: m.DefaultReasoningEffort, ServiceTiers: m.ServiceTiers, DefaultServiceTier: m.DefaultServiceTier,
 		})
 	}
 	return models, nil
@@ -168,12 +171,14 @@ type scenarioRuntime struct {
 }
 
 type scenarioModel struct {
-	ID                     string           `json:"id"`
-	Name                   string           `json:"name"`
-	Description            string           `json:"description"`
-	Default                bool             `json:"default"`
-	ReasoningEfforts       []scenarioEffort `json:"reasoning_efforts"`
-	DefaultReasoningEffort string           `json:"default_reasoning_effort"`
+	ID                     string              `json:"id"`
+	Name                   string              `json:"name"`
+	Description            string              `json:"description"`
+	Default                bool                `json:"default"`
+	ReasoningEfforts       []scenarioEffort    `json:"reasoning_efforts"`
+	DefaultReasoningEffort string              `json:"default_reasoning_effort"`
+	ServiceTiers           []agent.ServiceTier `json:"service_tiers"`
+	DefaultServiceTier     string              `json:"default_service_tier"`
 }
 
 type scenarioEffort struct {
@@ -193,7 +198,10 @@ type scenarioFork struct {
 
 type scenarioTurn struct {
 	Match *struct {
-		TextContains string `json:"text_contains"`
+		TextContains    string  `json:"text_contains"`
+		Model           *string `json:"model"`
+		ReasoningEffort *string `json:"reasoning_effort"`
+		ServiceTier     *string `json:"service_tier"`
 	} `json:"match"`
 	Steps []scenarioStep `json:"steps"`
 }

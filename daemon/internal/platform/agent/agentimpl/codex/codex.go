@@ -5,6 +5,7 @@ package codex
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"path/filepath"
@@ -80,24 +81,48 @@ func (a *Adapter) Models(ctx context.Context) ([]agent.Model, error) {
 }
 
 type codexModelInfo struct {
-	ID                       string   `json:"id"`
-	DisplayName              string   `json:"displayName"`
-	Description              string   `json:"description"`
-	Default                  bool     `json:"isDefault"`
-	DefaultReasoningEffort   string   `json:"defaultReasoningEffort"`
-	SupportedReasoningEffort []string `json:"supportedReasoningEfforts"`
+	ID                       string              `json:"id"`
+	DisplayName              string              `json:"displayName"`
+	Description              string              `json:"description"`
+	Default                  bool                `json:"isDefault"`
+	DefaultReasoningEffort   string              `json:"defaultReasoningEffort"`
+	SupportedReasoningEffort []codexEffort       `json:"supportedReasoningEfforts"`
+	ServiceTiers             []agent.ServiceTier `json:"serviceTiers"`
+	DefaultServiceTier       string              `json:"defaultServiceTier"`
+}
+
+type codexEffort struct {
+	ID          string `json:"reasoningEffort"`
+	Description string `json:"description"`
+}
+
+func (e *codexEffort) UnmarshalJSON(data []byte) error {
+	if len(data) > 0 && data[0] == '"' {
+		if err := json.Unmarshal(data, &e.ID); err != nil {
+			return fmt.Errorf("decode Codex reasoning effort: %w", err)
+		}
+		e.Description = e.ID
+		return nil
+	}
+	type fields codexEffort
+	if err := json.Unmarshal(data, (*fields)(e)); err != nil {
+		return fmt.Errorf("decode Codex reasoning effort fields: %w", err)
+	}
+	return nil
 }
 
 func codexModels(info []codexModelInfo) []agent.Model {
 	models := make([]agent.Model, 0, len(info))
-	for _, m := range info {
+	for i := range info {
+		m := &info[i]
 		efforts := make([]agent.ReasoningEffort, 0, len(m.SupportedReasoningEffort))
 		for _, e := range m.SupportedReasoningEffort {
-			efforts = append(efforts, agent.ReasoningEffort{ID: e, Description: e})
+			efforts = append(efforts, agent.ReasoningEffort{ID: e.ID, Description: e.Description})
 		}
 		models = append(models, agent.Model{
 			ID: m.ID, Name: m.DisplayName, Description: m.Description, Default: m.Default,
 			ReasoningEfforts: efforts, DefaultReasoningEffort: m.DefaultReasoningEffort,
+			ServiceTiers: m.ServiceTiers, DefaultServiceTier: m.DefaultServiceTier,
 		})
 	}
 	return models
@@ -332,14 +357,15 @@ type codexConn struct {
 	onExit  func(adapter.Conn)
 	logger  *slog.Logger
 
-	mu         sync.Mutex
-	requests   map[string]*codexRequest    // keyed by the BatonAI interaction ID
-	itemText   map[string]*strings.Builder // reader-owned partial item text
-	itemStarts map[string]*agent.Item      // reader-owned snapshots of started items
-	itemIDs    map[string]string           // reader-owned native item references to BatonAI IDs
-	turn       codexTurn
-	closing    bool
-	exited     bool
+	mu            sync.Mutex
+	requests      map[string]*codexRequest    // keyed by the BatonAI interaction ID
+	itemText      map[string]*strings.Builder // reader-owned partial item text
+	itemStarts    map[string]*agent.Item      // reader-owned snapshots of started items
+	terminalItems map[string]string
+	itemIDs       map[string]string // reader-owned native item references to BatonAI IDs
+	turn          codexTurn
+	closing       bool
+	exited        bool
 }
 
 var _ codexThreadHandler = (*codexConn)(nil)
@@ -359,7 +385,7 @@ type codexRequest struct {
 	texts            map[string]string
 }
 
-func (c *codexConn) Send(ctx context.Context, in agent.Input) error {
+func (c *codexConn) Send(ctx context.Context, in *agent.Input) error {
 	c.mu.Lock()
 	if c.turn.running {
 		c.mu.Unlock()
@@ -375,7 +401,13 @@ func (c *codexConn) Send(ctx context.Context, in agent.Input) error {
 		c.mu.Unlock()
 		return err
 	}
-	_, err = c.server.call(ctx, "turn/start", map[string]any{"threadId": c.thread, "input": content})
+	params := map[string]any{"threadId": c.thread, "input": content}
+	for key, value := range map[string]string{"model": in.Model, "effort": in.ReasoningEffort, "serviceTier": in.ServiceTier} {
+		if value != "" {
+			params[key] = value
+		}
+	}
+	_, err = c.server.call(ctx, "turn/start", params)
 	if err != nil {
 		c.mu.Lock()
 		reported := c.turn.seq != seq // the turn already ended through events, e.g. the app-server exited
@@ -391,12 +423,12 @@ func (c *codexConn) Send(ctx context.Context, in agent.Input) error {
 	return nil
 }
 
-func (c *codexConn) Steer(ctx context.Context, in agent.Input) error {
+func (c *codexConn) Steer(ctx context.Context, in *agent.Input) error {
 	c.mu.Lock()
 	running, turnID := c.turn.running, c.turn.id
 	c.mu.Unlock()
-	if !running {
-		return fmt.Errorf("%w: no running turn to steer", agent.ErrInvalid)
+	if !running || turnID == "" {
+		return agent.ErrNoRunningTurn
 	}
 	content, err := codexContent(in)
 	if err != nil {
@@ -406,6 +438,12 @@ func (c *codexConn) Steer(ctx context.Context, in agent.Input) error {
 		"threadId": c.thread, "expectedTurnId": turnID, "input": content,
 	})
 	if err != nil {
+		c.mu.Lock()
+		sameTurn := c.turn.running && c.turn.id == turnID
+		c.mu.Unlock()
+		if !sameTurn {
+			return fmt.Errorf("steer codex turn: %w: %w", agent.ErrNoRunningTurn, err)
+		}
 		return fmt.Errorf("steer codex turn: %w", err)
 	}
 	return nil
@@ -471,6 +509,9 @@ func (c *codexConn) Interrupt(ctx context.Context) error {
 	}
 	turnID := c.turn.id
 	c.mu.Unlock()
+	if turnID == "" {
+		return agent.ErrNoRunningTurn
+	}
 	for _, req := range reqs {
 		var empty any
 		switch req.approval {
@@ -506,11 +547,17 @@ func (c *codexConn) Terminate(ctx context.Context, sig process.Signal) error {
 	return nil
 }
 
-func (c *codexConn) Close(context.Context) error {
+func (c *codexConn) Close(ctx context.Context) error {
 	c.mu.Lock()
 	c.closing = true
+	running := c.turn.id != ""
 	c.mu.Unlock()
-	c.server.detach(c.thread, c)
+	defer c.server.detach(c.thread, c)
+	if running {
+		if err := c.Interrupt(ctx); err != nil && !errors.Is(err, agent.ErrNoRunningTurn) {
+			return fmt.Errorf("stop closed codex turn: %w", err)
+		}
+	}
 	return nil
 }
 
@@ -535,13 +582,18 @@ func (c *codexConn) finishResponse(
 	return writeErr
 }
 
-func codexContent(in agent.Input) ([]any, error) {
-	content := []any{map[string]any{"type": "text", "text": in.Text}}
-	for _, a := range in.Attachments {
-		if strings.HasPrefix(a.MimeType, "image/") {
-			content = append(content, map[string]any{"type": "localImage", "path": a.Path})
+func codexContent(in *agent.Input) ([]any, error) {
+	var text strings.Builder
+	text.WriteString(in.Text)
+	content := []any{}
+	for _, attachment := range in.Attachments {
+		if strings.HasPrefix(attachment.MimeType, "image/") {
+			content = append(content, map[string]any{"type": "localImage", "path": attachment.Path})
+		} else {
+			fmt.Fprintf(&text, "\n%s", attachment.Path)
 		}
 	}
+	content = append([]any{map[string]any{"type": "text", "text": text.String()}}, content...)
 	return content, nil
 }
 

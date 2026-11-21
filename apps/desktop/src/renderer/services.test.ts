@@ -13,6 +13,8 @@ it('creates every renderer service and job and forwards calls to preload', async
     token: 'test',
   };
   const api: DesktopBridgeApi = {
+    chooseDirectory: async () => undefined,
+    getPathForFile: () => undefined,
     getDaemonEndpoint: async () => config,
     onNativeNavigation: () => () => {},
   };

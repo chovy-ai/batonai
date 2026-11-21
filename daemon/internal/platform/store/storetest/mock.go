@@ -68,6 +68,20 @@ func (mr *MockStoreMockRecorder) DB(arg0 any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DB", reflect.TypeOf((*MockStore)(nil).DB), arg0)
 }
 
+// InReadTx mocks base method.
+func (m *MockStore) InReadTx(ctx context.Context, fn func(context.Context) error) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "InReadTx", ctx, fn)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// InReadTx indicates an expected call of InReadTx.
+func (mr *MockStoreMockRecorder) InReadTx(ctx, fn any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InReadTx", reflect.TypeOf((*MockStore)(nil).InReadTx), ctx, fn)
+}
+
 // InTx mocks base method.
 func (m *MockStore) InTx(ctx context.Context, fn func(context.Context) error) error {
 	m.ctrl.T.Helper()

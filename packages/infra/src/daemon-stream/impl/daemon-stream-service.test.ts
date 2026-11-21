@@ -4,6 +4,7 @@ import { create, fromJsonString, type MessageInitShape, toJsonString } from '@bu
 import { afterEach, expect, it, vi } from 'vitest';
 import { IDaemonEndpointService, IDaemonStreamService, IDaemonTransportService } from '../../index';
 import { configureInfraServices } from '../../register';
+import { SubscriptionManager } from './subscription-manager';
 
 class Socket {
   static readonly OPEN = 1;
@@ -96,9 +97,12 @@ it('publishes connection state and resumes the stream after a replay gap', async
       { case: 'resume', value: { afterSeq: 0n } },
     ]);
 
-    socket.receive(1n, { case: 'event', value: { topic: 'updates' } });
-    socket.receive(1n, { case: 'event', value: { topic: 'updates' } });
-    expect(first).toHaveBeenCalledExactlyOnceWith({ topic: 'updates', seq: 1n });
+    socket.receive(1n, { case: 'event', value: { topic: 'updates', payload: '{}' } });
+    socket.receive(1n, { case: 'event', value: { topic: 'updates', payload: '{}' } });
+    expect(first).toHaveBeenCalledExactlyOnceWith({ topic: 'updates', seq: 1n, payload: '{}' });
+    socket.receive(0n, { case: 'subscribed', value: { topics: ['updates'] } });
+    await expect(a.ready).resolves.toBe(true);
+    await expect(b.ready).resolves.toBe(true);
     expect(socket.frames.at(-1)).toMatchObject({ case: 'ack', value: { seq: 1n } });
     a.dispose();
     expect(socket.frames.at(-1)?.case).toBe('ack');
@@ -125,4 +129,33 @@ it('publishes connection state and resumes the stream after a replay gap', async
   }
   expect(Socket.instances[1]?.readyState).toBe(3);
   expect(vi.getTimerCount()).toBe(0);
+});
+
+it('settles confirmation only for the active subscription and cancels released waiters', async () => {
+  const subscriptions = new SubscriptionManager();
+  try {
+    const previous = subscriptions.subscribe('topic', vi.fn());
+    subscriptions.sent(['topic']);
+    previous.dispose();
+    await expect(previous.ready).resolves.toBe(false);
+
+    const active = subscriptions.subscribe('topic', vi.fn());
+    subscriptions.sent(['topic']);
+    const confirmed = vi.fn();
+    void active.ready.then(confirmed);
+    subscriptions.confirm(['topic']);
+    await Promise.resolve();
+    expect(confirmed).not.toHaveBeenCalled();
+
+    subscriptions.disconnected();
+    subscriptions.sent(['topic']);
+    subscriptions.confirm(['topic']);
+    await expect(active.ready).resolves.toBe(true);
+    const existing = subscriptions.subscribe('topic', vi.fn());
+    await expect(existing.ready).resolves.toBe(true);
+    active.dispose();
+    existing.dispose();
+  } finally {
+    subscriptions.dispose();
+  }
 });

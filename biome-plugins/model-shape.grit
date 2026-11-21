@@ -16,7 +16,10 @@ or {
     register_diagnostic(span=$name, message="[TS-MDL-01] Keep model classes limited to observable fields and pure getters.")
   },
   JsConstructorClassMember(body=$body) where {
-    $body <: not contains `makeAutoObservable(this)`,
+    not or {
+      $body <: contains `makeAutoObservable(this)`,
+      $body <: contains `makeAutoObservable(this, $overrides)`
+    },
     register_diagnostic(span=$body, message="[TS-MDL-01] Call makeAutoObservable(this) in the model constructor.")
   }
 }

@@ -8,19 +8,63 @@ import {
   type DaemonClient,
   DaemonRequestError,
   type IDaemonTransportService,
+  type UploadOptions,
 } from '../daemon-transport.interface';
 import { StatusCode } from '../status-codes.interface';
 import { createDaemonClient, toDaemonRequestError } from './daemon-client';
+import { upload } from './upload';
 
 export class DaemonTransportService extends Disposable implements IDaemonTransportService {
   static readonly deps = [IDaemonEndpointService] as const;
   declare readonly _serviceBrand: undefined;
+
+  private resources?: { baseUrl: string; fileKey: string };
 
   constructor(
     private readonly useBinaryFormat: boolean,
     private readonly endpoint: IDaemonEndpointService,
   ) {
     super();
+  }
+
+  async start(): Promise<void> {
+    const { baseUrl, token } = await this.endpoint.resolve();
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(token),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['sign'],
+    );
+    const signature = await crypto.subtle.sign('HMAC', key, encoder.encode('batonai:file'));
+    this.resources = {
+      baseUrl,
+      fileKey: Array.from(new Uint8Array(signature), (byte) =>
+        byte.toString(16).padStart(2, '0'),
+      ).join(''),
+    };
+  }
+
+  resourceUrl(path: string): string {
+    if (!this.resources) {
+      throw new DaemonRequestError(StatusCode.unavailable, 'Daemon resources are not ready');
+    }
+    const url = localUrl(this.resources.baseUrl, path);
+    url.searchParams.set('key', this.resources.fileKey);
+    return url.href;
+  }
+
+  async upload(path: string, blob: Blob, options: UploadOptions): Promise<unknown> {
+    try {
+      const { baseUrl, token } = await this.endpoint.resolve();
+      return await upload(localUrl(baseUrl, path), token, blob, options);
+    } catch (cause) {
+      if (cause instanceof DaemonRequestError) {
+        throw cause;
+      }
+      throw toDaemonRequestError(cause);
+    }
   }
 
   async createClient<Service extends DescService>(
@@ -68,3 +112,11 @@ const fetchDaemon: typeof globalThis.fetch = async (input, options) => {
     throw cause;
   }
 };
+
+function localUrl(baseUrl: string, path: string): URL {
+  const url = new URL(path, baseUrl);
+  if (url.origin !== new URL(baseUrl).origin || url.username || url.password) {
+    throw new DaemonRequestError(StatusCode.invalidArgument, 'Expected a daemon resource path');
+  }
+  return url;
+}

@@ -35,7 +35,7 @@ func TestReplayFilteringResyncAndAudience(t *testing.T) {
 	now := clock.NewManual(time.Now())
 	hub := New(now, slog.New(slog.DiscardHandler))
 	renderer := connect(t, hub, stream.Renderer)
-	renderer.Subscribe([]string{"task"})
+	subscribe(t, renderer, "task")
 	renderer.Resume(0)
 	main := connect(t, hub, stream.Main)
 	main.Resume(0)
@@ -61,7 +61,7 @@ func TestReplayFilteringResyncAndAudience(t *testing.T) {
 	}
 	renderer.Close()
 	renderer = connect(t, hub, stream.Renderer)
-	renderer.Subscribe([]string{"task"})
+	subscribe(t, renderer, "task")
 	renderer.Resume(1)
 	if got := delivery(t, renderer); len(got) != 1 || got[0].Seq != 2 {
 		t.Fatalf("wrong replay: %+v", got)
@@ -74,7 +74,7 @@ func TestReplayFilteringResyncAndAudience(t *testing.T) {
 	}
 	now.Advance(maxAge)
 	stale := connect(t, hub, stream.Renderer)
-	stale.Subscribe([]string{"task"})
+	subscribe(t, stale, "task")
 	stale.Resume(1)
 	if got := delivery(t, stale); len(got) != 1 || !got[0].Resync || got[0].Seq != 2 {
 		t.Fatalf("wanted resync: %+v", got)
@@ -90,7 +90,7 @@ func TestSlowConsumerIsDisconnected(t *testing.T) {
 	t.Parallel()
 	hub := New(clock.System{}, slog.New(slog.DiscardHandler))
 	renderer := connect(t, hub, stream.Renderer)
-	renderer.Subscribe([]string{"task"})
+	subscribe(t, renderer, "task")
 	renderer.Resume(0)
 	for range maxQueue + 1 {
 		if err := hub.Publish("task", nil); err != nil {
@@ -106,9 +106,18 @@ func TestSlowConsumerIsDisconnected(t *testing.T) {
 		t.Fatal("slow renderer still subscribed")
 	}
 	reconnected := connect(t, hub, stream.Renderer)
-	reconnected.Subscribe([]string{"task"})
+	subscribe(t, reconnected, "task")
 	reconnected.Resume(0)
 	if got := delivery(t, reconnected); len(got) != maxQueue+1 || got[0].Seq != 1 {
 		t.Fatalf("wrong replay backlog: %d", len(got))
+	}
+}
+
+func subscribe(t *testing.T, client stream.Client, topic string) {
+	t.Helper()
+	client.Subscribe([]string{topic})
+	got := delivery(t, client)
+	if len(got) != 1 || len(got[0].Subscribed) != 1 || got[0].Subscribed[0] != topic {
+		t.Fatalf("unexpected subscription confirmation: %#v", got)
 	}
 }

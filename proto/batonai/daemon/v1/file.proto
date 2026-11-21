@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+service FileService {
+  rpc ImportFile(ImportFileRequest) returns (ImportFileResponse);
+}
+
+message ImportFileRequest {
+  string path = 1;
+}
+
+message ImportFileResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ImportFileData data = 4;
+}
+
+message ImportFileData {
+  FileRef file = 1;
+}
+
+message FileRef {
+  string file_id = 1;
+  string name = 2;
+  string mime_type = 3;
+  int64 size = 4;
+}

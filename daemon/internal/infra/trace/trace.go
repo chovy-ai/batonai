@@ -49,6 +49,11 @@ func Parent(ctx context.Context) string {
 	return carrier.Get("traceparent")
 }
 
+// WithParent carries a request's span into lifetime-owned background work.
+func WithParent(ctx context.Context, parent string) context.Context {
+	return (propagation.TraceContext{}).Extract(ctx, propagation.MapCarrier{"traceparent": parent})
+}
+
 type handler struct{ next slog.Handler }
 
 // WithContext adds trace and span IDs to records written with the supplied context.

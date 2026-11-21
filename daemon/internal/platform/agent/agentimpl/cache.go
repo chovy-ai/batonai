@@ -121,9 +121,10 @@ func (c *runtimeCache) validate(spec *agent.Spec) error {
 }
 
 func findModel(models []agent.Model, id string) (agent.Model, bool) {
-	for _, m := range models {
+	for i := range models {
+		m := &models[i]
 		if m.ID == id || (id == "" && m.Default) {
-			return m, true
+			return *m, true
 		}
 	}
 	if id == "" && len(models) > 0 {

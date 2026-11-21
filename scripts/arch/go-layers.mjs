@@ -125,12 +125,16 @@ function checkLayerImport({ path, alias, line }, file, owner, report) {
       'Move protocol DTOs and conversions to app.',
     );
   }
-  if (storeQuery && !isBizImplementation(owner) && !isStoreQuery(owner)) {
+  const ownsStoreQuery =
+    owner?.layer === 'platform' &&
+    owner.rest[0] === `${owner.name}impl` &&
+    target?.rest[0] === owner.name;
+  if (storeQuery && !isBizImplementation(owner) && !isStoreQuery(owner) && !ownsStoreQuery) {
     report(
       'GO-MODEL-02',
       line,
       `${ownPackage} imports the generated store queries ${path}.`,
-      'Use generated store queries only in their store package or a biz implementation.',
+      'Use generated store queries only in their store package, the owning platform implementation or a biz implementation.',
     );
   }
   if (target?.rest[0] === `${target?.name}test` && !file.endsWith('_test.go')) {

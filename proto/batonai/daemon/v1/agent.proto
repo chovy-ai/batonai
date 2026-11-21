@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+service AgentService {
+  rpc ListAgents(ListAgentsRequest) returns (ListAgentsResponse);
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+}
+
+message ListAgentsRequest {}
+
+message ListAgentsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListAgentsData data = 4;
+}
+
+message ListAgentsData {
+  repeated Agent agents = 1;
+}
+
+message ListModelsRequest {
+  string provider = 1;
+}
+
+message ListModelsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListModelsData data = 4;
+}
+
+message ListModelsData {
+  repeated AgentModel models = 1;
+}
+
+message Agent {
+  string provider = 1;
+  bool available = 2;
+  string version = 3;
+  optional string reason = 4;
+}
+
+message AgentModel {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  bool is_default = 4;
+  repeated ReasoningEffort reasoning_efforts = 5;
+  string default_reasoning_effort = 6;
+  repeated ServiceTier service_tiers = 7;
+}
+
+message ReasoningEffort {
+  string id = 1;
+  string description = 2;
+}
+
+message ServiceTier {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}

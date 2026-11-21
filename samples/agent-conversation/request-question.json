@@ -1,0 +1,18 @@
+{
+  "questions": [
+    {
+      "id": "q_key",
+      "header": "Scope",
+      "text": "Which packages?",
+      "options": [
+        {
+          "label": "All",
+          "description": ""
+        }
+      ],
+      "multi_select": false,
+      "allow_other": true,
+      "secret": false
+    }
+  ]
+}

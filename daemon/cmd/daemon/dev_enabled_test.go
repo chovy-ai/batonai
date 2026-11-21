@@ -85,14 +85,14 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 	}
 }
 
-func runScriptedTurn(t *testing.T, provider agent.Manager) {
+func runScriptedTurn(t *testing.T, provider agent.Service) {
 	t.Helper()
 	log := &eventLog{ended: make(chan struct{})}
 	session, err := provider.Start(t.Context(), &agent.Spec{Provider: agent.ProviderScripted, Cwd: t.TempDir()}, log)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := provider.Send(t.Context(), session, agent.Input{Text: "hello"}); err != nil {
+	if err := provider.Send(t.Context(), session, &agent.Input{Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	select {

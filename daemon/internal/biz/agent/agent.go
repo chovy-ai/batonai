@@ -1,0 +1,29 @@
+// Package agent defines the catalog of provider runtimes and model capabilities.
+package agent
+
+import (
+	"context"
+
+	platform "github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/shared/errs"
+)
+
+// ErrUnsupportedProvider rejects unknown agent kinds.
+var ErrUnsupportedProvider = errs.New(205001, "unsupported_agent_provider", "unsupported agent provider")
+
+// Provider is the platform provider kind used by the catalog.
+type Provider = platform.Provider
+
+// Runtime reports a provider's availability and version.
+type Runtime struct {
+	Provider  platform.Provider
+	Available bool
+	Version   string
+	Reason    platform.RuntimeReason
+}
+
+// Service queries provider runtimes and models. Calls may perform bounded provider I/O.
+type Service interface {
+	ListAgents(context.Context) ([]Runtime, error)
+	ListModels(context.Context, platform.Provider) ([]platform.Model, error)
+}

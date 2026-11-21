@@ -15,6 +15,7 @@ type codexItem struct {
 	Text        *string         `json:"text"`
 	Summary     []string        `json:"summary"`
 	Content     []string        `json:"content"`
+	ProcessID   string          `json:"processId"`
 	Command     string          `json:"command"`
 	Cwd         string          `json:"cwd"`
 	Output      *string         `json:"aggregatedOutput"`
@@ -71,7 +72,14 @@ func (c *codexConn) onItem(params json.RawMessage, typ agent.EventType) {
 		return
 	}
 	completed := typ == agent.EventItemCompleted
+	continued := native.Type == "commandExecution" && c.linkTerminal(&native)
 	started := c.itemStarts[native.ID]
+	if continued && started != nil {
+		if !completed {
+			return
+		}
+		native.Command, native.Cwd = started.Command, started.Cwd
+	}
 	if completed && started != nil {
 		native.applyStart(started)
 	}
@@ -99,6 +107,35 @@ func (c *codexConn) onItem(params json.RawMessage, typ agent.EventType) {
 	if completed {
 		adapter.EmitImages(c.emit, c.adapter.ids, c.logger, c.toolImages(&native))
 	}
+}
+
+func (c *codexConn) linkTerminal(item *codexItem) bool {
+	processID := item.ProcessID
+	if processID == "" && item.Output != nil {
+		_, tail, found := strings.Cut(*item.Output, "Process running with session ID ")
+		if found {
+			fields := strings.Fields(tail)
+			if len(fields) > 0 {
+				processID = strings.TrimRight(fields[0], ":")
+			}
+		}
+	}
+	if processID == "" {
+		return false
+	}
+	if c.terminalItems == nil {
+		c.terminalItems = make(map[string]string)
+	}
+	if original := c.terminalItems[processID]; original != "" {
+		if original == item.ID {
+			return false
+		}
+		c.itemIDs[item.ID] = c.itemID(original)
+		item.ID = original
+		return true
+	}
+	c.terminalItems[processID] = item.ID
+	return false
 }
 
 func (it *codexItem) applyStart(started *agent.Item) {

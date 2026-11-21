@@ -1,0 +1,157 @@
+{
+  "code": 0,
+  "msg": "ok",
+  "trace_id": "",
+  "data": {
+    "events": [
+      {
+        "seq": "1",
+        "turn_id": "t3",
+        "turn_seq": "1",
+        "item_id": "",
+        "type": "message.created",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"message_id\":\"m1\",\"turn_id\":\"t3\",\"role\":\"user\",\"submission_id\":\"s1\",\"text\":\"Check tests\",\"files\":[{\"file_id\":\"f1\",\"name\":\"code.png\",\"mime_type\":\"image/png\",\"size\":48213}],\"paths\":[{\"path\":\"/repo/tests\",\"kind\":\"directory\"}],\"steered\":false,\"created_at\":\"2026-11-21T10:00:00Z\"}"
+      },
+      {
+        "seq": "2",
+        "turn_id": "t3",
+        "turn_seq": "2",
+        "item_id": "",
+        "type": "turn.started",
+        "final": false,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"turn_id\":\"t3\",\"index\":3,\"status\":\"running\",\"started_at\":\"2026-11-21T10:00:00Z\"}"
+      },
+      {
+        "seq": "3",
+        "turn_id": "t3",
+        "turn_seq": "3",
+        "item_id": "i3",
+        "type": "item.started",
+        "final": false,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "3",
+        "first_at": "2026-11-21T10:00:00Z",
+        "payload": "{\"item_id\":\"i3\",\"kind\":\"command\",\"status\":\"in_progress\",\"command\":\"go test ./...\",\"input\":{\"keep_this_key\":42}}"
+      },
+      {
+        "seq": "4",
+        "turn_id": "t3",
+        "turn_seq": "4",
+        "item_id": "i3",
+        "type": "item.delta",
+        "final": false,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "3",
+        "first_at": "2026-11-21T10:00:00Z",
+        "payload": "{\"field\":\"output\",\"text\":\"ok\"}"
+      },
+      {
+        "seq": "5",
+        "turn_id": "t3",
+        "turn_seq": "5",
+        "item_id": "i3",
+        "type": "item.updated",
+        "final": false,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "3",
+        "first_at": "2026-11-21T10:00:00Z",
+        "payload": "{\"elapsed_ms\":1200}"
+      },
+      {
+        "seq": "6",
+        "turn_id": "t3",
+        "turn_seq": "6",
+        "item_id": "",
+        "type": "interaction.requested",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"interaction_id\":\"q1\",\"turn_id\":\"t3\",\"item_id\":\"i3\",\"kind\":\"approval\",\"status\":\"pending\",\"detached\":false,\"created_at\":\"2026-11-21T10:00:00Z\",\"request\":{\"tool\":\"Bash\",\"command\":\"go test ./...\",\"cwd\":\"/repo\",\"paths\":[],\"reason\":\"\",\"input\":{\"keep_this_key\":true}},\"answer\":null,\"resolved_at\":\"\"}"
+      },
+      {
+        "seq": "7",
+        "turn_id": "t3",
+        "turn_seq": "7",
+        "item_id": "",
+        "type": "interaction.resolved",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"interaction_id\":\"q2\",\"turn_id\":\"t3\",\"item_id\":\"\",\"kind\":\"question\",\"status\":\"answered\",\"detached\":true,\"created_at\":\"2026-11-21T10:00:00Z\",\"request\":{\"questions\":[{\"id\":\"q_key\",\"header\":\"Scope\",\"text\":\"Which packages?\",\"options\":[{\"label\":\"All\",\"description\":\"\"}],\"multi_select\":false,\"allow_other\":true,\"secret\":false}]},\"answer\":{\"scope\":\"once\",\"answers\":{\"q_key\":[\"All\"]},\"msg\":\"\"},\"resolved_at\":\"2026-11-21T10:00:00Z\"}"
+      },
+      {
+        "seq": "8",
+        "turn_id": "t3",
+        "turn_seq": "8",
+        "item_id": "i3",
+        "type": "item.completed",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "3",
+        "first_at": "2026-11-21T10:00:00Z",
+        "payload": "{\"item_id\":\"i3\",\"kind\":\"command\",\"status\":\"completed\",\"command\":\"go test ./...\",\"output\":\"ok\",\"result\":{\"keep_result_key\":42}}"
+      },
+      {
+        "seq": "9",
+        "turn_id": "t3",
+        "turn_seq": "9",
+        "item_id": "",
+        "type": "message.created",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"message_id\":\"m2\",\"turn_id\":\"t3\",\"role\":\"assistant\",\"submission_id\":\"\",\"text\":\"Done\",\"files\":[],\"paths\":[],\"steered\":false,\"created_at\":\"2026-11-21T10:00:00Z\"}"
+      },
+      {
+        "seq": "10",
+        "turn_id": "t3",
+        "turn_seq": "10",
+        "item_id": "",
+        "type": "turn.completed",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"turn_id\":\"t3\",\"index\":3,\"status\":\"completed\",\"usage\":{\"input_tokens\":1200,\"cached_input_tokens\":800,\"output_tokens\":300,\"reasoning_tokens\":10,\"cost_usd\":0.01},\"started_at\":\"2026-11-21T10:00:00Z\",\"completed_at\":\"2026-11-21T10:00:01Z\"}"
+      },
+      {
+        "seq": "11",
+        "turn_id": "",
+        "turn_seq": "0",
+        "item_id": "",
+        "type": "queue.updated",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"revision\":7,\"paused\":true,\"reason\":{\"code\":201040,\"msg\":\"Previous turn failed\"},\"submission_ids\":[\"s4\"]}"
+      },
+      {
+        "seq": "12",
+        "turn_id": "",
+        "turn_seq": "0",
+        "item_id": "",
+        "type": "submission.updated",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"submission_id\":\"s4\",\"status\":\"queued\",\"message_id\":\"\",\"item\":{\"text\":\"Check more tests\",\"files\":[],\"paths\":[],\"reasoning_effort\":null},\"created_at\":\"2026-11-21T10:00:00Z\"}"
+      },
+      {
+        "seq": "13",
+        "turn_id": "",
+        "turn_seq": "0",
+        "item_id": "",
+        "type": "conversation.updated",
+        "final": true,
+        "created_at": "2026-11-21T10:00:00Z",
+        "first_seq": "0",
+        "payload": "{\"settings\":{\"model\":\"fixture\",\"reasoning_effort\":\"high\",\"service_tier\":\"default\",\"permission_mode\":\"auto\"}}"
+      }
+    ],
+    "last_seq": "13"
+  }
+}

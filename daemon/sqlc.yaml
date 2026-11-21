@@ -8,3 +8,22 @@ sql:
         package: example
         out: internal/platform/store/example
         emit_interface: true
+        omit_unused_structs: true
+  - engine: sqlite
+    schema: internal/platform/store/migrations
+    queries: internal/platform/store/filestore/queries.sql
+    gen:
+      go:
+        package: filestore
+        out: internal/platform/store/filestore
+        emit_interface: true
+        omit_unused_structs: true
+  - engine: sqlite
+    schema: internal/platform/store/migrations
+    queries: internal/platform/store/agentconversation/queries.sql
+    gen:
+      go:
+        package: agentconversation
+        out: internal/platform/store/agentconversation
+        emit_interface: true
+        omit_unused_structs: true

@@ -8,6 +8,8 @@ export interface DaemonEndpoint {
 
 /** Function-only API exposed from the isolated preload context. */
 export interface DesktopBridgeApi {
+  chooseDirectory(): Promise<string | undefined>;
+  getPathForFile(file: File): string | undefined;
   getDaemonEndpoint(): Promise<DaemonEndpoint>;
   /** Receives a destination from a clicked native notification. Returns an unsubscribe function. */
   onNativeNavigation(listener: (destination: string) => void): () => void;

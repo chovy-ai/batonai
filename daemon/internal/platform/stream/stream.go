@@ -26,11 +26,12 @@ type Event struct{ Topic string }
 
 // Frame contains one delivery or a resync instruction. Control errors are not replayed.
 type Frame struct {
-	Seq     uint64
-	Event   *Event
-	Payload any
-	Resync  bool
-	Error   *Error
+	Seq        uint64
+	Event      *Event
+	Payload    any
+	Subscribed []string
+	Resync     bool
+	Error      *Error
 }
 
 // Error reports a connection-level problem to the current stream client.
