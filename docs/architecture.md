@@ -261,17 +261,21 @@ message ReorderQueueResponse {
 └─────── 归属：1 通用，2 daemon，3 server
 ```
 
-| 前缀     | 模块                        | 内容                                                                         |
-| -------- | --------------------------- | ---------------------------------------------------------------------------- |
-| `100`    | 通用，daemon 和 server 共用 | 内部错误、参数不合法、未鉴权、来源不允许、方法不存在、超时、已取消、服务关闭 |
-| `200`    | daemon 的基础设施           | 数据库繁忙等                                                                 |
-| `201`    | daemon `biz/conversation`   | 会话不存在、轮次运行中、队列已满、队列版本不符等                             |
-| `202`    | daemon `platform/agent`     | provider 不可用等                                                            |
-| `300`    | server 的基础设施           |                                                                              |
-| `301` 起 | server 的业务模块           | 以后加                                                                       |
+| 前缀     | 模块                           | 内容                                                                         |
+| -------- | ------------------------------ | ---------------------------------------------------------------------------- |
+| `100`    | 通用，daemon 和 server 共用    | 内部错误、参数不合法、未鉴权、来源不允许、方法不存在、超时、已取消、服务关闭 |
+| `200`    | daemon 的基础设施              | 数据库繁忙等                                                                 |
+| `201`    | daemon `biz/agentconversation` | 会话不存在、轮次运行中、队列已满、队列版本不符等                             |
+| `202`    | daemon `platform/agent`        | provider 不可用等                                                            |
+| `203`    | daemon `biz/file`              | 文件过大、这种文件不能复制进来等（9.3.23）                                   |
+| `204`    | daemon `platform/filestore`    | 文件不存在等（9.3.23）                                                       |
+| `205`    | daemon `biz/agent`             | agent 列表和模型查询的错误（9.3.22）                                         |
+| `300`    | server 的基础设施              |                                                                              |
+| `301` 起 | server 的业务模块              | 以后加                                                                       |
 
 - 新增模块登记一个新前缀。每个模块有 999 个序号，每个归属能容纳 99 个模块。
 - 第一批编号见 3.3“初始编号”；会话（`201`）和 agent（`202`）的编号随各自的模块实现时登记。编号登记后不改。
+- `201` 属于 agent 对话模块 `biz/agentconversation`（2026-11-21 改名，原来写作 `biz/conversation`，见 9.3.22）。只改模块的名字，前缀不变。
 
 **定义**
 
@@ -279,7 +283,7 @@ message ReorderQueueResponse {
 - 具体的码写在模块自己的契约里，和哨兵错误一起定义：
 
   ```go
-  // biz/conversation/conversation.go（编号仅为示例）
+  // biz/agentconversation/agentconversation.go（编号仅为示例）
   var ErrQueueFull = errs.New(201004, "queue_full", "queue is full")
   ```
 
@@ -413,7 +417,7 @@ func New(code int32, reason, msg string) *Error
 
 func (e *Error) Code() int32
 func (e *Error) Reason() string
-func (e *Error) Source() string   // 如 daemon/internal/biz/conversation
+func (e *Error) Source() string   // 如 daemon/internal/biz/agentconversation
 func (e *Error) At() string       // 文件:行号；只有经 With 抛出的才有
 func (e *Error) Fields() []any    // With 附带的键值，写进日志
 func (e *Error) Error() string    // msg
@@ -459,7 +463,7 @@ func Find(err error) (*Error, bool)
 | `299001` | `example_not_found` | 示例记录不存在                        | `biz/example`        |
 
 - 前缀 `299` 留给示例模块，免得占用真实模块的号。
-- `shared/errs/prefixes.json` 的初始内容：`100` → `shared/errs`；`200` → `daemon/internal/infra`、`daemon/internal/app`；`201` → `daemon/internal/biz/conversation`；`202` → `daemon/internal/platform/agent`；`299` → `daemon/internal/biz/example`；`300` → `server/internal`。
+- `shared/errs/prefixes.json` 的初始内容：`100` → `shared/errs`；`200` → `daemon/internal/infra`、`daemon/internal/app`；`201` → `daemon/internal/biz/agentconversation`；`202` → `daemon/internal/platform/agent`；`299` → `daemon/internal/biz/example`；`300` → `server/internal`。`201` 在文件里现在还登记为 `daemon/internal/biz/conversation`，实现模块时改成新名字（2026-11-21，9.3.22）。
 
 **码表生成**
 
@@ -1937,12 +1941,12 @@ internal/<层>/<模块>/
 
 协议、业务、存储三种数据因为不同的原因变化：proto 随 app 一起发布，可以随意修改；数据库保存用户的本地数据，只能通过迁移跨版本演进。三者分开，任何一处的变化都不会波及另外两处。
 
-| 形态                | 是什么                                 | 只能出现在                                                     | 转换发生在                       |
-| ------------------- | -------------------------------------- | -------------------------------------------------------------- | -------------------------------- |
-| DTO                 | proto 生成的请求、响应和帧             | `app`                                                          | app 的 handler：DTO ↔ 业务类型   |
-| DO                  | 业务类型：普通结构体，无协议和存储细节 | biz 的契约，以及使用它的 app、biz                              | —                                |
-| PO                  | 存储的行结构（包括 sqlc 生成的代码）   | `platform/store` 按业务模块划分的子目录，以及使用它的 biz impl | biz 的 impl：行结构 ↔ 业务类型   |
-| platform 的中性类型 | 能力自己的类型，如 agent 的输出事件    | platform 的契约，以及使用它的 biz                              | biz 的 impl：中性类型 ↔ 业务类型 |
+| 形态                | 是什么                                 | 只能出现在                                                                                                              | 转换发生在                       |
+| ------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| DTO                 | proto 生成的请求、响应和帧             | `app`                                                                                                                   | app 的 handler：DTO ↔ 业务类型   |
+| DO                  | 业务类型：普通结构体，无协议和存储细节 | biz 的契约，以及使用它的 app、biz                                                                                       | —                                |
+| PO                  | 存储的行结构（包括 sqlc 生成的代码）   | `platform/store` 按业务模块划分的子目录，以及使用它的 biz impl；platform 模块的 impl 只能用和自己同名的子目录（9.3.23） | biz 的 impl：行结构 ↔ 业务类型   |
+| platform 的中性类型 | 能力自己的类型，如 agent 的输出事件    | platform 的契约，以及使用它的 biz                                                                                       | biz 的 impl：中性类型 ↔ 业务类型 |
 
 对外暴露什么由 DTO 单独决定，存储里的内部字段不会因为直接返回 PO 而泄露给客户端。映射函数集中写在上表的转换位置，并有测试覆盖。
 
@@ -1957,6 +1961,7 @@ internal/<层>/<模块>/
 - platform 只通过一次执行的 sink 回送结果，不提供“注册订阅”这类能力级别的事件机制。
 - **sink 按执行区分，不是全局唯一的**（2026-11-19 确认）：每次调用 `Start` 都传入自己的 sink 实例；platform 按执行（session、runID）保存对应的 sink，结果只回调给发起这次执行的那个 sink，执行结束后释放。不允许“整个 platform 只有一个接收者”，也不允许用包级变量保存 sink；同时进行的多次执行、同一台机器上的多个 daemon 实例都互不影响。
 - daemon 重启后，biz 模块在自己的 Starter 里把仍处于“运行中”的记录标记为已中断。
+- **请求和回调里都做不完的工作**（2026-11-21 确认）：既不能在请求里做完、也不能在 sink 回调里做的工作（如把消息发给 agent），biz 交给 `platform/asyncjobqueue` 执行，不自己起 goroutine（9.3.16、9.3.22）。
 
 #### 9.3.7 需要客户端回应时：建模为状态
 
@@ -2058,7 +2063,7 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 | GO-LAYER-05 | 只有 `app/**` 可以引用 `shared/gen`                                                                                                                                                                                                                                                              |
 | GO-LAYER-06 | 只有 `platform/**` 可以实现 `lifecycle.Runner`、使用 `go` 语句；豁免：`app/ws` 的连接读写循环（只豁免 `(*Handler).serveConnection` 里的 `go` 语句，改名时同步 `go-layers.mjs` 的 `connectionLoop`）、`infra/lifecycle` 编排器和 `infra/safego`                                                   |
 | GO-MODEL-01 | biz 的契约包不能引用 `shared/gen`、数据库驱动（含 `database/sql`）和查询生成的代码                                                                                                                                                                                                               |
-| GO-MODEL-02 | 行结构和查询生成的代码只能放在 `platform/store/<模块>/` 下；biz 只能在 `<模块>impl/` 里引用，不能出现在 biz 的契约中；app 不能引用                                                                                                                                                               |
+| GO-MODEL-02 | 行结构和查询生成的代码只能放在 `platform/store/<模块>/` 下；biz 只能在 `<模块>impl/` 里引用，不能出现在 biz 的契约中；platform 模块只能在自己的 `<模块>impl/` 里引用和自己同名的那个目录（2026-11-21 放开，9.3.23，脚本待改）；app 不能引用                                                      |
 | GO-IMPORT   | （已有）`*impl` 只能被组合根或它自己引用                                                                                                                                                                                                                                                         |
 | GO-DIR-01   | `daemon/internal/` 下只能有 `app`、`biz`、`platform`、`infra` 四层；`internal/<层>/` 下的模块只能由契约文件、`<模块>impl/`（可以有内部子包，GO-IMPORT 保证只有本实现引用）、`<模块>test/`（单层）组成（`app`、`infra` 除外；`platform/store` 下按业务模块划分的数据访问子目录放 SQL 和生成代码） |
 | GO-DIR-02   | `<模块>test/` 只能被测试文件引用                                                                                                                                                                                                                                                                 |
@@ -2332,6 +2337,46 @@ type Manager interface {
 
 实现：看护进程（daemon 用隐藏子命令重新执行自身，命令通道是 socketpair，启动命令带上子进程的文件描述符）、进程组、子进程身份写入 `<home>/run/`，Starting 时核对身份后清理残留，Stopping 时先 SIGTERM 再 SIGKILL。
 
+**platform/asyncjobqueue**（2026-11-21 确认）
+
+按 key 排队执行 biz 交来的工作。
+
+- **为什么需要**：biz 有些工作既不能在请求里做完，也不能在 `agent.Sink` 的回调里做。例如 `Send` 要等子进程启动或重开，可能几秒；契约又规定回调里不能等同一个 session 的调用。biz 也不能自己起 goroutine：退出时没人等它结束，同一个对话的两次发出会交错，9.3.8 规定常驻工作只能由 platform 管理。
+- **契约只有一个方法**（签名是草案）：
+
+  ```go
+  // 同一个 key 的任务按提交顺序一个一个执行，不同 key 之间并发。
+  Enqueue(key string, fn func(ctx context.Context) error)
+  ```
+
+- **排队**：每个 key 一条先进先出的队列。key 第一次有任务时起一个 goroutine（经 `safego`）；队列空了，goroutine 退出，key 删掉。全局同时执行的任务数有上限，暂定 8。
+- **ctx**：跟 daemon 的生命周期走，退出时取消；带上触发这个任务的请求的 `trace_id`。
+- **失败**：任务返回的错误和 panic 只记日志，不重试。业务上的失败由任务自己写进状态。
+- **退出**：停止接收新任务，取消 ctx，在退出预算内（9.3.8）等正在执行的任务结束。
+- **只在内存，不落库**：重启后队列是空的，由 biz 在启动时按库里的状态处理（9.3.22）。
+- **第一批不提供**：定时、延迟、重试、取消。
+- **实现时要定的三点**（2026-11-21 评审记下）：`Enqueue` 没有返回值，daemon 退出时没执行的任务要记日志，不能悄悄丢掉；它要在 `platform/agent` 之后、`httpserver` 之前启动；并发上限是全局的，以后别的模块放进耗时任务会挤占对话的发出任务，到时按调用方分开。
+- **用途**：第一批只有一个，把消息发给 agent（9.3.22“发出消息的路径”）。第二批以后：模型生成标题、清理没有被引用的文件（9.3.23）、导入历史对话。
+- **名字**是用户定的。`task` 被否掉了：和词汇表的 `background_task`、`task_id` 冲突（9.8）。
+
+它和业务上的消息队列（9.3.21“提交消息”）是两回事：
+
+| 项目         | 消息队列                | 执行队列（`asyncjobqueue`）                          |
+| ------------ | ----------------------- | ---------------------------------------------------- |
+| 放在哪       | 库里                    | 内存                                                 |
+| 用户能否看见 | 能                      | 不能                                                 |
+| 数量         | 一个对话 0–100 条       | 一个对话通常只有一个任务：同一时刻只有一轮在等着发出 |
+| 属于哪一层   | `biz/agentconversation` | platform                                             |
+
+待定：
+
+- `Enqueue` 的草案签名里没有调用方的 ctx，“带上触发它的请求的 `trace_id`”怎么做到（加一个 ctx 参数，还是别的办法），实现时定。
+- 接口的名字。
+
+**platform/filestore**（2026-11-21 确认）
+
+文件的存入、读取和引用登记。契约、表和用法见 9.3.23。
+
 **platform/agent**（2026-11-19 确认）
 
 约定：
@@ -2465,6 +2510,10 @@ type Attachment struct {
 type Input struct {
 	Text        string
 	Attachments []Attachment
+	// 2026-11-21：以下三个字段是这一轮要用的设置，空表示沿用 session 现在的值；Steer 不看它们。代码待实施。
+	Model           string // a Model.ID
+	ReasoningEffort string // a ReasoningEffort.ID of the model
+	ServiceTier     string // a ServiceTier.ID of the model
 }
 
 type Response struct {
@@ -2506,7 +2555,7 @@ type Item struct {
 	Tool              string          `json:"tool,omitempty"`
 	Server            string          `json:"server,omitempty"`
 	MimeType          string          `json:"mime_type,omitempty"`
-	AttachmentID      string          `json:"attachment_id,omitempty"`
+	FileID            string          `json:"file_id,omitempty"`
 	ImageData         []byte          `json:"-"`
 }
 
@@ -2544,10 +2593,17 @@ type Model struct {
 	Default                bool
 	ReasoningEfforts       []ReasoningEffort
 	DefaultReasoningEffort string
+	ServiceTiers           []ServiceTier // 2026-11-21：这个模型能选的服务档位，没有就为空。代码待实施。
 }
 
 type ReasoningEffort struct {
 	ID          string
+	Description string
+}
+
+type ServiceTier struct {
+	ID          string
+	Name        string
 	Description string
 }
 
@@ -2558,11 +2614,13 @@ type Runtime struct {
 	Reason    RuntimeReason // set when unavailable
 }
 
-type Manager interface {
+// 2026-11-21：接口由 Manager 改叫 Service（9.8）。代码里现在还叫 Manager，改名待实施。
+type Service interface {
 	Models(ctx context.Context, provider Provider) ([]Model, error)
 	Probe(ctx context.Context, provider Provider) (Runtime, error)
 	Start(ctx context.Context, spec *Spec, sink Sink) (session string, err error)
 	Fork(ctx context.Context, spec *ForkSpec, sink Sink) (session string, err error)
+	// 返回 nil：一轮已经开始，之后一定有一个 turn.started 和一个 turn.completed。返回错误：这一轮没有开始，不会有轮次事件。
 	Send(ctx context.Context, session string, in Input) error  // starts a turn when idle; ErrBusy otherwise
 	Steer(ctx context.Context, session string, in Input) error // adds input to the running turn
 	Respond(ctx context.Context, session, interactionID string, r Response) error
@@ -2581,7 +2639,7 @@ type Sink interface {
 - **fork 失败、超时**都通过 `session.failed` 回送，原因是 `fork_failed` 或 `fork_timeout`。
 - **`Steer` 和 `Send` 分开。** Claude 的 `Steer` 是写一条 user 消息，Codex 是 `turn/steer`。
 - **`Interrupt`。** adapter 只发协议内中断，等待超时后由 manager 依次升级为 SIGTERM、SIGKILL（发给进程组）。
-- **`Models`、`Probe`** 都要先启动进程才能拿到数据，由 manager 缓存，按需刷新。`Spec` 里的 `Model`、`ReasoningEffort`、`PermissionMode` 不认识时，`Start`、`Fork`、`SetPermissionMode` 返回 `invalid_permission` 或参数错误。
+- **`Models`、`Probe`** 都要先启动进程才能拿到数据，由 manager 缓存，按需刷新。`Spec` 里的 `Model`、`ReasoningEffort`、`PermissionMode` 不认识时，`Start`、`Fork`、`SetPermissionMode` 返回 `invalid_permission` 或参数错误。`Send` 带的模型、推理强度、服务档位不认识时返回参数错误，这一轮不开始。
 - **流式输出的合并**（2026-11-19 确认）：manager 把同一条目的 `item.delta` 攒到 50 毫秒或 32 KB 再回调一次；其他事件立即回调，并先送出攒着的片段。biz 每次回调写一个事务（9.3.20）。
 - **回调和背压。** 每个会话一个有界队列，按顺序回调。队列满了就停止读子进程的 stdout，不丢事件。回调返回错误或 panic，只让这个会话失败（9.3.6、9.3.15）。
 
@@ -2601,12 +2659,33 @@ type Sink interface {
 - **授权请求不设超时。** platform 不计时，一直等用户回答；daemon 重启后按 9.3.20 标记为 detached，用户仍可回答。
 - **允许默认只管这一次。** `Response.Scope` 为空时按 `once` 处理。
 
+轮次成对和每次 `Send` 带设置（2026-11-21 确认）：
+
+- **轮次成对。** `Send` 返回 `nil` 表示一轮已经开始，结果只通过事件给出：一个 `turn.started`，之后一定有一个 `turn.completed`。输入没能送达、进程先退出时也一样。`Send` 返回错误表示这一轮没有开始，不会有轮次事件。biz 的发出路径依赖这一条（9.3.22）。
+- 例外：调用方的 ctx 在 provider 还在接收输入时结束，`Send` 返回 ctx 的错误，这一轮仍可能开始。所以调用方要传一个比这次调用活得久的 ctx，发出任务用的是跟 daemon 生命周期走的 ctx（本节“platform/asyncjobqueue”）。
+- **两个新错误**（2026-11-21 评审后定，名字是草案，代码待实施）：`ErrNoRunningTurn` 表示这个 session 没有可以 steer 或中断的轮次，`Steer` 和 `Interrupt` 返回它；现在 `Steer` 用的是 `ErrInvalid`，`Interrupt` 返回 `nil`。`ErrTurnLimit` 表示达到全局并发上限；`ErrBusy` 只剩“这个 session 正在跑一轮”一个意思。biz 的中断和发出路径依赖这两个错误（9.3.22）。
+- 代码已经合入 `main`（PR #38）。改了两处：Claude 把消息写给进程失败时补一个失败的 `turn.completed`，`Send` 返回 `nil`；Codex 的进程在确认这一轮之前退出时，先补 `turn.started` 再发 `turn.completed`。契约注释和 `agent.md` 写明了这条规则。
+- **每次 `Send` 带设置**（代码待实施）。`Input` 带这一轮要用的模型、推理强度、服务档位，空表示沿用。`platform/agent` 发现和 session 现在的值不同就切换；哪一家有切不了的设置，由它自己用 `NativeRef` 重启进程。业务层不用关掉 session 再重开，也不用记 session 现在用的是什么。
+- `Spec` 里已有的 `Model`、`ReasoningEffort` 保留，开 session 时用；`Spec` 不加服务档位，以 `Send` 带的为准（草案）。
+- **服务档位**（第一批就做）：快速档和默认档。用户确认两家都有，底层提供能力，上层也要支持。`Models` 返回每个模型能选的档位（`ServiceTiers`），界面据此显示；对话的设置里存选中的档位 ID，空表示默认（9.3.20）。
+- 两家怎么切换（依据见下面的“未验证”）：
+
+  | 设置     | Claude Code                                   | Codex                         |
+  | -------- | --------------------------------------------- | ----------------------------- |
+  | 模型     | 控制请求 `set_model` 或 `apply_flag_settings` | `turn/start` 的 `model`       |
+  | 推理强度 | `apply_flag_settings` 的 `effortLevel`        | `turn/start` 的 `effort`      |
+  | 服务档位 | `apply_flag_settings` 的 `fastMode`           | `turn/start` 的 `serviceTier` |
+  | 档位列表 | 模型信息里的 `supportsFastMode`               | 模型列表里的 `serviceTiers`   |
+
+- **未验证**：上表来自 Codex 0.170.0 生成的 schema（`turn/start` 的三个参数写着“对这一轮和之后的轮次生效”，模型列表有 `serviceTiers`、`defaultServiceTier`）和 Claude Code 2.1.329 程序里的字符串（控制请求 `apply_flag_settings` 接受 `model`、`effortLevel`、`fastMode`），还没有在真实运行里试过。动手前先验证。
+- **待定**：字段名 `service_tier`、“空表示默认，其余取模型给出的档位 ID”是草案；Claude 的快速档用哪个 ID（它只有一个开关）；从指定的值改回默认怎么表达（9.3.22 待定）。
+
 内部结构：
 
 ```
 platform/agent/agent.go          契约
 platform/agent/agentimpl/
-  manager.go                     实现 agent.Manager：会话表、按 Provider 选 adapter、Models 和 Probe 的缓存
+  manager.go                     实现 agent.Service：会话表、按 Provider 选 adapter、Models 和 Probe 的缓存
   delivery.go                    每个会话一个有界队列：合并、按顺序回调、背压、recover
   adapter/adapter.go             仅供各 adapter 和 manager 使用的内部契约
   claude/                        Claude Code：进程、stream-json 编解码、事件映射
@@ -2638,14 +2717,14 @@ type Conn interface {
 ```
 
 - adapter 在 platform 层，可以持有常驻状态，如 Codex 共用的 app-server。子进程都经 `platform/process` 启动，读写 stdio（9.3.9）。
-- 阶段 12 的最小契约已替换为 `Manager`。组合根的 `provideAdapters()` 在 dev 构建中读 `daemon.json`，按 `dev.agent_provider` 组装 scripted adapter。
+- 阶段 12 的最小契约已替换为 `Manager`；2026-11-21 确认这个接口改叫 `Service`（9.8），代码改动待实施。下文的“manager”指 `agentimpl` 里的实现。组合根的 `provideAdapters()` 在 dev 构建中读 `daemon.json`，按 `dev.agent_provider` 组装 scripted adapter。
 - **未验证**：Claude Code stream-json 的 `list_models` 控制请求返回哪些字段。如果不带每个模型的推理强度，Claude 的 adapter 给每个模型填 `--effort` 的固定取值（low、medium、high、xhigh、max）。
 
 进程管理（2026-11-19 确认）：
 
 - **Claude Code：每个会话一个常驻进程。** 一个进程同一时间只跑一轮，多轮在同一个进程里接着发，不用每轮重启。多个会话同时运行就是多个进程。
 - **Codex：全局一个 app-server。** 所有 Codex 会话的线程都在这个进程里。app-server 崩溃时，adapter 重启它，各会话下次使用时用 `NativeRef` 恢复线程；正在运行的轮次按中断处理，回送 `turn.completed`（`interrupted`）。
-- **数量和回收**照 chovy-multica 的默认值，可在 `daemon.json` 里调整：全局最多 30 个轮次同时运行，超过时 `Send` 返回 `ErrBusy`；空闲的 Claude 进程最多保留 4 个，超过时先回收最久没用的；跑过一轮的进程空闲 30 分钟后回收。被回收的会话再发消息时，用 `NativeRef` 恢复。第一期不做预先启动的备用进程。
+- **数量和回收**照 chovy-multica 的默认值，可在 `daemon.json` 里调整：全局最多 30 个轮次同时运行（2026-11-21 由 20 改为 30），超过时 `Send` 返回 `ErrBusy`（要改成 `ErrTurnLimit`，见下文“两个新错误”）；空闲的 Claude 进程最多保留 4 个，超过时先回收最久没用的；跑过一轮的进程空闲 30 分钟后回收。被回收的会话再发消息时，用 `NativeRef` 恢复。第一期不做预先启动的备用进程。
 - **编解码放在各自的 adapter 子包里**（2026-11-19 确认）：Claude 的 stream-json 帧解析、Codex 的 JSON-RPC 请求配对分别在 `agentimpl/claude`、`agentimpl/codex` 里，互不引用，不放进 infra。
 
 找可执行文件（2026-11-19 确认，参照 chovy-multica 的 `internal/daemon/config.go`）：Electron 或 Launchpad 拉起的 daemon 拿不到用户终端里的 PATH，fnm、nvm 和 Claude 原生安装器（`-Ly5jbGF1ZGUvbG9jYWwv`）加的目录只有 shell 的配置文件知道。`Probe` 按顺序查找：
@@ -2662,7 +2741,7 @@ type Conn interface {
 - **用两家的原生提问，不做 MCP 工具。** 原生提问是 provider 发给 daemon 的请求，和授权请求一样一直等用户回答，不受工具调用超时限制。Codex app 也是这样做的。第一期 platform/agent 不开 MCP 服务。
 - **Claude**：启动时加 `--permission-prompt-tool stdio`（Agent SDK 用的就是这个参数）。原生 `AskUserQuestion` 通过 `can_use_tool` 发来，adapter 回复 `allow`，在 `updatedInput` 里带上 `answers`（问题文本对应答案）。授权请求也走这个参数，不用 `--permission-prompts host`：用那个参数时 `AskUserQuestion` 不存在。`manual` 和 `bypassPermissions` 两档都实测能收到。
 - **Codex**：启动 app-server 时加 `--enable default_mode_request_user_input`，`initialize` 声明 `experimentalApi`。原生提问以 `item/tool/requestUserInput` 发来，adapter 回复 `answers`（问题 ID 对应答案列表）。
-- **提问走普通事件。** adapter 把两家的原生提问翻译成 `interaction.requested`（`question`），biz 写进 `pending_request` 表（9.3.20），和授权请求同一条路。用户回答后 biz 调用 `Respond`，adapter 按各自格式回给 provider，这一轮接着跑。
+- **提问走普通事件。** adapter 把两家的原生提问翻译成 `interaction.requested`（`question`），biz 写进 `interaction` 表（9.3.20），和授权请求同一条路。用户回答后 biz 调用 `Respond`，adapter 按各自格式回给 provider，这一轮接着跑。
 - **不设超时。** 和授权请求一样，platform 不计时。daemon 重启后按 9.3.20 标记为 detached，用户仍可回答。
 - **中断时**，adapter 先给还没回答的提问回空答案，再发协议内中断，和 Codex app 一致。
 - **MCP elicitation 第一期拒绝。** 第三方 MCP 服务要用户填表单或确认链接时（如 Codex 的 `mcpServer/elicitation/request`），adapter 直接回 `decline`。
@@ -2871,6 +2950,8 @@ service LabService {
 
 #### 9.3.19 side 对话（2026-11-19 确认）
 
+> 2026-11-21：本节按 9.3.21、9.8 对齐了用词和错误的写法，去掉了请求 ID 幂等，排队消息改为提交（`submission`）。机制没有变。side 放在会话迁移的第二批（9.3.22）。
+
 **是什么**：side 是从主会话分出的旁支对话。用户在 side 里提问，side 继承主会话的全部上下文，但不影响主会话。主会话正在运行一轮时也能开 side。
 
 **总体做法**：Claude Code 和 Codex 的 side 都用 fork 实现，默认持久保存，重启后可以继续。Codex 的做法对齐 Codex app（ChatGPT.app 26.1111.21308）。Codex 不用 `thread/sample`，因为它不能保存、不能用工具、每次调用相互独立。Codex 也不 fork 到上一个已完成的轮次，因为这样做需要 daemon 自己补上当前这一轮，复杂度高，效果也没有验证。
@@ -2903,20 +2984,20 @@ service LabService {
 
 **分层**（2026-11-19 确认）：side 的代码分两层，platform 只管怎么和底层打交道，业务含义都在 biz。
 
-- **`platform/agent`**：对接 Claude Code 和 Codex，提供中性能力 `Fork` 和恢复会话（契约见 9.3.16）。`Fork` 与 `Start` 的形式相同（9.3.6）：调用方传入自己的 sink，platform 立即返回会话 ID，新会话的 `NativeRef` 通过 `session.ready` 回送，失败和超时通过 `session.exited` 回送。两家 fork 时机的差异由各自的 adapter 处理，契约不出现“side”的概念，指令文本由调用方传入。列出挂在某会话下的会话不放进契约，daemon 只查自己的数据库（见 Codex 第 4 条）。
-- **`platform/store/conversation/`**：会话、轮次、消息、排队消息表的 SQL、sqlc 生成的查询和行结构，迁移放在 `platform/store/migrations/`。只执行读写，不做判断。
-- **`biz/conversation`**：会话、轮次、消息和排队消息属于同一个 biz 模块，所以事务一能同时写会话和排队消息，`source_conversation_id` 可以用外键（9.3.4 只禁止跨模块外键）。它决定一个会话是不是 side，生成 side 规则和边界说明，按轮次状态判断主会话是否在运行，写入来源标识；开启事务，实现 `Fork` 的 sink，把行结构转换成业务类型。授权记录（9.3.7）如果放在别的模块，只按 ID 引用 side，不加外键。
+- **`platform/agent`**：对接 Claude Code 和 Codex，提供中性能力 `Fork` 和恢复会话（契约见 9.3.16）。`Fork` 与 `Start` 的形式相同（9.3.6）：调用方传入自己的 sink，platform 立即返回会话 ID，新会话的 `NativeRef` 通过 `session.updated` 回送，失败和超时通过 `session.failed` 回送。两家 fork 时机的差异由各自的 adapter 处理，契约不出现“side”的概念，指令文本由调用方传入。列出挂在某会话下的会话不放进契约，daemon 只查自己的数据库（见 Codex 第 4 条）。
+- **`platform/store/agentconversation/`**：会话、轮次、消息、提交（`submission`）等表的 SQL、sqlc 生成的查询和行结构，迁移放在 `platform/store/migrations/`。只执行读写，不做判断。
+- **`biz/agentconversation`**：会话、轮次、消息和提交属于同一个 biz 模块，所以事务一能同时写会话和提交，`source_conversation_id` 可以用外键（9.3.4 只禁止跨模块外键）。它决定一个会话是不是 side，生成 side 规则和边界说明，按轮次状态判断主会话是否在运行，写入来源标识；开启事务，实现 `Fork` 的 sink，把行结构转换成业务类型。授权记录（9.3.7）如果放在别的模块，只按 ID 引用 side，不加外键。
 
 **创建流程**（biz 负责，fork 出的会话相同）
 
-1. **事务一**：检查来源会话是 `ready`、有 `native_ref`、`kind` 不是 side（side 既不能开 side，也不能被 fork）；按 `create_request_id` 写入一条 `create_status = creating` 的会话，记下 `source_conversation_id`。排队消息改发到 side 时，只把这条消息标记为“预留给这个 side”，不移出主会话的队列。提交后通知。
-2. **发起 fork**：事务提交后，biz 读取主会话最新一轮的 ID 和运行状态，据此生成 side 指令，紧接着调用 `platform/agent` 的 `Fork`，传入来源的 `native_ref`、side 指令和这次创建专用的 sink（9.3.10 规定事务内不调用外部能力）。platform 返回句柄，请求随即结束，客户端拿到 `creating` 状态的会话。
-3. **sink 回调里的事务二**：收到 `session.ready` 时写回 `native_ref`、第 2 步读到的 `source_turn_id` 和生成的 `side_instructions`，`create_status` 改为 `ready`，预留的排队消息移到 side，提交后调用 `Send` 作为 side 的第一轮发出；之后再收到 `session.ready` 只覆盖 `native_ref`。收到 `session.exited` 时改为 `failed`，写入 `create_error_reason` 和 `create_error`，预留的消息退回主会话的队列。回调用 platform 的生命周期 ctx，不受客户端断开影响。提交后通知。
+1. **事务一**：检查来源会话是 `ready`、有 `native_ref`、`kind` 不是 side（side 既不能开 side，也不能被 fork）；写入一条 `create_status = creating` 的会话，记下 `source_conversation_id`。排队中的提交改发到 side 时，只在这条提交上记下 `reserved_for_conversation_id`（预留给这个 side），不移出主会话的队列；主会话出队时跳过它。提交后通知。
+2. **发起 fork**：事务提交后，biz 读取主会话最新一轮的 ID 和运行状态，据此生成 side 指令，紧接着调用 `platform/agent` 的 `Fork`，传入来源的 `native_ref`、side 指令和这次创建专用的 sink（9.3.10 规定事务内不调用外部能力）。platform 返回句柄，请求随即结束，客户端拿到 `creating` 状态的会话。 `Fork` 返回的 session ID 随即存进这个会话的 `session_id`；之后的发出任务直接用它，不再 `Start`，否则同一个 fork 会有两个 session。
+3. **sink 回调里的事务二**：收到 `session.updated` 时写回 `native_ref`、第 2 步读到的 `source_turn_id` 和生成的 `side_instructions`，`create_status` 改为 `ready`，预留的提交移到 side，同一个事务里按 9.3.22 给它开一轮（提交标成 `attached`），提交后放一个发出任务，作为 side 的第一轮发出（回调里不直接调 `Send`，见 9.3.22“发出消息的路径”）；之后再收到 `session.updated` 只覆盖 `native_ref`。收到 `session.failed` 时改为 `failed`，写入 `create_error_code` 和 `create_error_msg`，预留的提交退回主会话的队列（清掉 `reserved_for_conversation_id`）。回调用 platform 的生命周期 ctx，不受客户端断开影响。提交后通知。
 4. **创建期间删除**：事务二更新到 0 行，说明会话或来源会话在创建中被删除。这个分支记一条带 `reason = conversation_deleted_during_create` 的日志，fork 出的原生会话留给 provider，不再写库。
 5. **创建期间不暂停主会话**（2026-11-19 确认）：主会话的新一轮照常开始。biz 在调用 `Fork` 前才读轮次状态，尽量缩短检查和 fork 之间的间隔，但仍可能出现两种偏差，都接受：主会话在这期间结束，side 多出一句“仍在运行”的说明；主会话在这期间开始新的一轮，side 看到这一轮的工具调用被写成中断却没有说明，`source_turn_id` 也比实际 fork 点早一轮。Claude Code 实际在第一次提问时才 fork，说明和实际 fork 时的状态偏差可能更大。
-6. **Claude Code 不走单独的分支**（2026-11-19 确认）：fork 时机的差异由 Claude 的 adapter 处理（9.3.16）。adapter 在 `Fork` 时立即回送 `session.ready`，引用里记着 fork 来源和预先生成的新 ID，所以 side 几乎立即可用；没有第一条消息的 `/side` 也一样。第一次 `Send` 时，adapter 才带上 `--fork-session --session-id` 启动进程完成 fork，收到 `system/init` 后再回送一次 `session.ready`，引用更新为新会话本身。daemon 在 fork 完成前重启，adapter 用引用里记的信息继续 fork；新会话已存在时（`Session ID … is already in use`），adapter 改为恢复这个会话。
-7. **重试和幂等**：按 `create_request_id` 找到已有会话时，`ready` 直接返回；`creating` 返回当前状态，不发起第二次 fork；`failed` 由用户重新创建，用新的 `create_request_id`。同一个 `create_request_id` 带了不同的来源会话或 `kind`，返回 `AlreadyExists`，`reason = create_request_conflict`。两个请求同时插入时，撞上唯一约束的一方重新读取这一行，再按上面的规则返回。错误码由 `app/common/errmap` 生成（9.3.14）。
-8. **重启**：daemon 重启后，biz 在 Starter 里把仍是 `creating` 的会话改为 `failed`，`reason = interrupted_by_restart`，并退回它预留的排队消息（与 9.3.6 处理运行中记录的方式相同）。
+6. **Claude Code 不走单独的分支**（2026-11-19 确认）：fork 时机的差异由 Claude 的 adapter 处理（9.3.16）。adapter 在 `Fork` 时立即回送 `session.updated`，引用里记着 fork 来源和预先生成的新 ID，所以 side 几乎立即可用；没有第一条消息的 `/side` 也一样。第一次 `Send` 时，adapter 才带上 `--fork-session --session-id` 启动进程完成 fork，收到 `system/init` 后再回送一次 `session.updated`，引用更新为新会话本身。daemon 在 fork 完成前重启，adapter 用引用里记的信息继续 fork；新会话已存在时（`Session ID … is already in use`），adapter 改为恢复这个会话。
+7. **不做幂等**（2026-11-20，4.3）：创建请求不带客户端的请求 ID，重复调用就是再创建一个 side 或 fork。`failed` 的会话由用户重新创建。
+8. **重启**：daemon 重启后，biz 在 Starter 里把仍是 `creating` 的会话改为 `failed`，`create_error_code` 记“因重启中断”的业务状态码（`201` 段，编号随模块登记），并退回它预留的提交（与 9.3.6 处理运行中记录的方式相同）。
 
 **来源标识**：每个 side 和 fork 出的会话都绑定一个来源会话 ID（`source_conversation_id`），创建时写入，之后不再改变。唯一的例外是来源会话被删除时，fork 出的会话把它置空（side 会随来源会话一起删除）。它是 daemon 自己的会话 ID，不用 provider 的原生关系（如 Codex 的 `attachedToThreadId`）代替。上层都要用到它：
 
@@ -2933,18 +3014,17 @@ service LabService {
 | `kind`                   | 取值 `main`、`fork`、`side`；普通会话列表不显示 side                                                                         | fork、side |
 | `source_conversation_id` | 来源会话 ID，外键；见上文“来源标识”                                                                                          | fork、side |
 | `source_turn_id`         | 从哪一轮 fork；side 不传 `lastTurnId`，记调用 `Fork` 前读到的主会话最新一轮，可能比实际 fork 点早一轮（创建流程第 5 条）     | fork、side |
-| `native_ref`             | 原生会话的不透明引用，由 platform 通过 `session.ready` 回送，biz 只存、只原样传回，不解析（9.3.16）；fork 后换成新会话的引用 | 全部       |
-| `create_request_id`      | 创建请求的幂等 ID，唯一约束；重试不会重复 fork                                                                               | fork、side |
+| `native_ref`             | 原生会话的不透明引用，由 platform 通过 `session.updated` 回送，biz 只存、原样传回，不解析（9.3.16）；fork 后换成新会话的引用 | 全部       |
 | `create_status`          | `creating`、`ready`、`failed`；只有 `ready` 的会话能提问（普通会话创建即为 `ready`）                                         | 全部       |
-| `create_error_reason`    | 创建失败的稳定原因，如 `fork_failed`、`fork_timeout`、`interrupted_by_restart`（9.3.14）                                     | fork、side |
-| `create_error`           | 创建失败时的完整错误链，`failed` 时写入                                                                                      | fork、side |
+| `create_error_code`      | 创建失败的业务状态码（3.2），整数：fork 失败、超时来自 `platform/agent`（`202` 段），因重启中断由本模块定义（`201` 段）      | fork、side |
+| `create_error_msg`       | 创建失败时的完整错误链，`failed` 时写入                                                                                      | fork、side |
 | `side_instructions`      | 生成好的 side 规则和边界说明的最终文本，fork 成功时写入；Claude 每次 resume 都要原样传入（缓存影响待测）                     | side       |
 
 - 索引 `(source_conversation_id, kind)`，用于列出某个会话下的 side。
 - 模型、推理强度和权限模式是普通会话本来就有的字段，fork 时从来源会话复制。
-- 轮次表加 `native_turn_ref`，存 `turn.ended` 回送的不透明 `TurnRef`，fork 到指定轮次时原样传回（9.3.16、9.3.20）。轮次的运行状态普通会话本来就要存，daemon 靠它决定是否加“主会话仍在运行”的说明。
+- 轮次表加 `native_turn_ref`，存 `turn.completed` 回送的不透明 `TurnRef`，fork 到指定轮次时原样传回（9.3.16、9.3.20）。轮次的运行状态普通会话本来就要存，daemon 靠它决定是否加“主会话仍在运行”的说明。
 - 第一期不建 `ephemeral` 字段：没有临时 side（见 Codex 第 1 条）。以后接入外部旧线程时再加，并规定临时 side 在 app-server 重启后的状态。
-- 排队消息表加 `reserved_for_conversation_id`，记录预留给哪个创建中的 side（见创建流程第 1、3 条）。
+- 提交表（`submission`，9.3.20）加 `reserved_for_conversation_id`，记录预留给哪个创建中的 side（见创建流程第 1、3 条）。预留不是一个状态：提交的状态保持 `queued`，这一列不为空就表示已预留。
 - 消息表不加字段。side 用 `excludeTurns`，不复制消息；fork 把边界之前的消息复制给新会话，来源会话删除后仍能查看。
 
 - **删除主会话**（2026-11-19 确认）：side 跟着删除，fork 出的会话保留并把 `source_conversation_id` 置空。
@@ -2966,11 +3046,11 @@ service LabService {
 **需要注意的点**
 
 1. **来源标识只在创建时写入。** 之后任何操作都不修改它（主会话删除时 fork 出的会话置空除外）；side 列表、跳回主会话都只用它，不用 provider 的挂载关系。
-2. **side 不能再开 side，也不能被 fork**（2026-11-19 确认）。开 side 和 fork 时，biz 都检查来源会话的 `kind`，是 side 就拒绝，错误映射为 `FailedPrecondition`。所以 fork 出的会话的来源一定是 `main` 或 `fork`。
+2. **side 不能再开 side，也不能被 fork**（2026-11-19 确认）。开 side 和 fork 时，biz 都检查来源会话的 `kind`，是 side 就拒绝，返回业务状态码（`201` 段，3.2）。所以 fork 出的会话的来源一定是 `main` 或 `fork`。
 3. **创建中的会话不能提问。** 只有 `create_status = ready` 才接受 `turn/start` 这类请求，避免在原生会话还不存在时发送输入。Claude Code 的 side 在 `Fork` 后很快就是 `ready`，原生会话在第一次提问时才真正创建（创建流程第 6 条）。
 4. **“主会话仍在运行”的说明只描述 fork 那一刻。** 文字写成“创建这个 side 时，主会话正在运行……”，带上时间点，不写成现在时。`side_instructions` 在调用 `Fork` 前生成，之后不再改；主会话之后结束了，side 也不会更新这段话，避免改动指令导致缓存失效。判断依据是调用 `Fork` 前读到的轮次状态，允许的偏差见创建流程第 5 条。
 5. **side 用主会话的权限模式**（2026-11-19 确认）。fork 时从主会话复制，不另设只读模式。side 规则里“不改文件、git 和配置”只是提示词约束，模型仍可能改文件，这一点接受。
-6. **side 里的授权请求属于 side。** 9.3.7 的待确认记录挂在 side 的会话 ID 上，在 side 里展示和回答；side 规则里的“MCP 调用算作发生在主会话”只是告诉模型共享的外部状态，不改变授权记录的归属。
+6. **side 里的授权请求属于 side。** 9.3.7 的交互记录（`interaction`，9.3.20）挂在 side 的会话 ID 上，在 side 里展示和回答；side 规则里的“MCP 调用算作发生在主会话”只是告诉模型共享的外部状态，不改变授权记录的归属。
 7. **Codex 的 fork 必须发给持有主线程的那个 app-server。** app-server 进程由 `platform/agent` 持有；app-server 重启后先 `thread/resume` 主线程再 fork。这次恢复只为发起 fork，platform 不把主线程的输出转给任何 sink；主会话之后的执行仍由 biz 用新的 `Start` 和它自己的 sink 发起。
 8. **Claude Code 的 fork 会读取主会话正在写入的文件。** 读到半行或缺少工具结果时会怎样尚未验证（见“未验证”）。fork 的失败和超时都通过 sink 落到 `failed` 并写明原因，不会卡在 `creating`。
 9. **Claude Code 每次 resume 都要传 `side_instructions`。** `platform/agent` 的启动参数接收指令文本，biz 每次原样传入数据库里的值，不重新生成。
@@ -3009,26 +3089,26 @@ Codex 主线程运行中开 side 时，第一轮只有系统提示词命中缓�
 - Codex fork 时传模型和推理强度的具体参数名。
 - Claude Code 的 `--resume-session-at` 和 `--fork-session` 能否一起用（fork 到指定轮次时需要，见 9.3.20）。
 
+**待定**
+
+- 预留的提交在主会话的队列里怎么显示、算不算进 100 条的上限，预留和移走时两边的队列版本号怎么变（9.3.20 的待定）。side 在第二批，做的时候定。
+
 #### 9.3.20 会话存储（2026-11-19 确认）
 
-> 2026-11-20：会话改为从 chovy-multica 完整迁移，协议见 9.3.21。本节和 9.3.19 里有四处与新结论冲突，待重写，重写前以 9.3.21 为准：
->
-> - 请求 ID 幂等（`create_request_id`、`turn.request_id`、`queued_message.request_id`，以及 9.3.19 的“重试和幂等”）。4.3 已定命令默认不做幂等。
-> - 排队消息只用一张表。协议沿用 chovy-multica 的提交和队列（9.3.21“提交消息”）。
-> - “第一期不做”的清单。迁移的范围以 chovy-multica 现有功能为准。
-> - 错误写成 Connect 错误码加 `reason`（如 `FailedPrecondition`、`reason = fork_turn_not_completed`），失败原因分 `*_error_reason` 和 `*_error` 两列。3.1、3.2 已定返回体和业务状态码。
+> 2026-11-21：本节已按后来的决定对齐（4.3 不做幂等、3.1 和 3.2 的业务状态码、9.3.21 的提交和事件外壳、9.8 的词）。存储的主体没有变：表的划分、事件表和 `seq`、每次回调一个事务、外键、fork 复制历史、删除规则。改了什么见本节末尾“2026-11-21 的改动”。
 
-参考 chovy-multica 的本地对话存储（`server/internal/localconversation`，2026-11-19 的 main）。表的划分沿用它，写法按我们的分层和单写连接调整。表都属于 `biz/conversation`，SQL 和 sqlc 生成的代码放在 `platform/store/conversation/`，迁移放在 `platform/store/migrations/`。
+参考 chovy-multica 的本地对话存储（`server/internal/localconversation`，2026-11-19 的 main）。表的划分沿用它，写法按我们的分层和单写连接调整。表都属于 `biz/agentconversation`，SQL 和 sqlc 生成的代码放在 `platform/store/agentconversation/`，迁移放在 `platform/store/migrations/`。
 
-| 表                                 | 存什么                                                                           |
-| ---------------------------------- | -------------------------------------------------------------------------------- |
-| `conversation`                     | 会话：类型、来源、provider、原生会话 ID、运行设置、创建状态、side 规则、事件序号 |
-| `turn`                             | 一轮：运行状态、原生轮次 ID、错误、token 用量                                    |
-| `message`                          | 时间线上的一条（用户输入、回复、思考、工具调用等）的当前内容，界面显示用         |
-| `event`                            | 会话的输出日志，按会话内的 `seq` 排序，是增量拉取的游标                          |
-| `attachment`、`message_attachment` | 附件按内容寻址只存一份，消息通过关联表引用                                       |
-| `pending_request`                  | 9.3.7 的待确认记录：授权和提问                                                   |
-| `queued_message`                   | 排队消息                                                                         |
+| 表                          | 存什么                                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `conversation`              | 会话：类型、来源、provider、原生会话引用、agent session、运行设置、创建状态、side 规则、队列、摘要、序号 |
+| `turn`                      | 一轮：运行状态、原生轮次引用、错误、token 用量                                                           |
+| `message`                   | 用户和 agent 的文字消息：角色、文本，带的文件通过关联表引用                                              |
+| `event`                     | 会话的输出日志，按会话内的 `seq` 排序，是增量拉取的游标；条目只存在这里                                  |
+| `message_file`              | 消息带了哪些文件、顺序；文件本身在 `platform/filestore` 的 `file` 表（9.3.23）                           |
+| `interaction`               | 9.3.7 的交互记录：授权和提问                                                                             |
+| `submission`                | 用户的一次提交：排队中、已进入轮次或被移除（9.3.21“提交消息”）                                           |
+| `conversation_list_counter` | 列表序号的计数器，只有一行                                                                               |
 
 ```sql
 CREATE TABLE conversation (
@@ -3038,155 +3118,171 @@ CREATE TABLE conversation (
   source_turn_id         TEXT,
   provider               TEXT NOT NULL,                       -- claude | codex | scripted
   native_ref             TEXT,                                -- 不透明的原生会话引用，由 platform 定义（9.3.16）
+  session_id             TEXT,                                -- platform/agent 发的 session ID；daemon 启动时清空（9.3.22）
   cwd                    TEXT NOT NULL,
   model                  TEXT,
   reasoning_effort       TEXT,
+  service_tier           TEXT,                                -- 服务档位的 ID；空表示默认（9.3.16）
   permission_mode        TEXT NOT NULL,
   title                  TEXT NOT NULL DEFAULT '',
+  pinned                 INTEGER NOT NULL DEFAULT 0,
   archived               INTEGER NOT NULL DEFAULT 0,
-  create_request_id      TEXT NOT NULL UNIQUE,
   create_status          TEXT NOT NULL CHECK (create_status IN ('creating','ready','failed')),
-  create_error_reason    TEXT,
-  create_error           TEXT,
+  create_error_code      INTEGER,                             -- 业务状态码（3.2）
+  create_error_msg       TEXT,
   side_instructions      TEXT,
   active_turn_id         TEXT,                                -- 正在运行的轮次，同时最多一轮；不加外键，避免循环引用
   last_seq               INTEGER NOT NULL DEFAULT 0,          -- 最后一个事件的 seq
+  queue_revision         INTEGER NOT NULL DEFAULT 0,          -- 队列的版本号，每次改动加一
+  queue_paused           INTEGER NOT NULL DEFAULT 0,
+  queue_error_code       INTEGER,                             -- 队列因错误停下时的原因
+  queue_error_msg        TEXT,
+  list_seq               INTEGER NOT NULL DEFAULT 0,          -- 摘要最后一次变化时的列表序号
+  last_message_preview   TEXT NOT NULL DEFAULT '',            -- 以下三列是列表用的摘要
+  queue_count            INTEGER NOT NULL DEFAULT 0,
+  pending_interactions   INTEGER NOT NULL DEFAULT 0,
   created_at             INTEGER NOT NULL,
   updated_at             INTEGER NOT NULL
 );
-CREATE INDEX conversation_list   ON conversation (kind, archived, updated_at);
-CREATE INDEX conversation_source ON conversation (source_conversation_id, kind);
+CREATE INDEX conversation_list     ON conversation (kind, archived, pinned, updated_at);
+CREATE INDEX conversation_list_seq ON conversation (list_seq);
+CREATE INDEX conversation_source   ON conversation (source_conversation_id, kind);
 
 CREATE TABLE turn (
   id                  TEXT PRIMARY KEY,
   conversation_id     TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
-  seq                 INTEGER NOT NULL,
-  request_id          TEXT,                                   -- 客户端提交 ID，幂等
+  seq                 INTEGER NOT NULL,                       -- 会话内第几轮
   native_turn_ref     TEXT,                                   -- 不透明的原生轮次引用，fork 边界用
   status              TEXT NOT NULL CHECK (status IN ('running','completed','interrupted','failed')),
-  error_reason        TEXT,
-  error               TEXT,
-  input_tokens        INTEGER,
+  error_code          INTEGER,                                -- 业务状态码（3.2）
+  error_msg           TEXT,
+  input_tokens        INTEGER,                                -- 以下五列和 agent.Usage 的字段一一对应
   cached_input_tokens INTEGER,
   output_tokens       INTEGER,
+  reasoning_tokens    INTEGER,
+  cost_usd            REAL,
+  last_turn_seq       INTEGER NOT NULL DEFAULT 0,             -- 本轮最后一个事件的 turn_seq
+  interrupt_requested_at INTEGER,                             -- 用户点了中断的时间（9.3.22“中断”）
   started_at          INTEGER NOT NULL,
   ended_at            INTEGER,
-  UNIQUE (conversation_id, seq),
-  UNIQUE (conversation_id, request_id)
+  UNIQUE (conversation_id, seq)
 );
 
 CREATE TABLE message (
   id              TEXT PRIMARY KEY,
   conversation_id TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
   turn_id         TEXT NOT NULL REFERENCES turn(id) ON DELETE CASCADE,
-  seq             INTEGER NOT NULL,                           -- 显示顺序
-  native_item_id  TEXT,
-  kind            TEXT NOT NULL,                              -- user_input | agent_text | reasoning | command | file_change | mcp_call ...
-  status          TEXT NOT NULL CHECK (status IN ('running','completed','interrupted','failed')),
-  steered         INTEGER NOT NULL DEFAULT 0,
-  content         TEXT NOT NULL,                              -- 按 kind 区分的 JSON，带 version
-  created_at      INTEGER NOT NULL,
-  updated_at      INTEGER NOT NULL,
-  UNIQUE (conversation_id, seq)
+  role            TEXT NOT NULL CHECK (role IN ('user','assistant')),
+  text            TEXT NOT NULL,
+  steered         INTEGER NOT NULL DEFAULT 0,                -- 1：用 Steer 加进正在跑的这一轮的消息（9.3.22）
+  created_at      INTEGER NOT NULL
 );
-CREATE INDEX message_turn ON message (turn_id, seq);
+CREATE INDEX message_turn ON message (conversation_id, turn_id);
 
 CREATE TABLE event (
   conversation_id TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
   seq             INTEGER NOT NULL,                           -- 会话内从 1 递增
-  turn_id         TEXT REFERENCES turn(id) ON DELETE CASCADE,
-  message_id      TEXT,
-  type            TEXT NOT NULL,                              -- item.started | item.delta | item.completed | turn.started | turn.completed | request.created ...
-  payload         TEXT NOT NULL,                              -- JSON，带 version
+  turn_id         TEXT REFERENCES turn(id) ON DELETE CASCADE, -- 会话级事件为空
+  turn_seq        INTEGER,                                    -- 这条事件在本轮内的序号；会话级事件为空
+  item_id         TEXT,                                       -- 条目的标识；不属于条目的事件为空
+  type            TEXT NOT NULL,                              -- 事件名，见 9.8
+  final           INTEGER NOT NULL DEFAULT 0,                 -- 1：这条事件带着对象完整的最终内容
+  payload         TEXT NOT NULL,                              -- JSON（9.3.21）
   created_at      INTEGER NOT NULL,
   PRIMARY KEY (conversation_id, seq)
 );
-CREATE INDEX event_message ON event (conversation_id, message_id, seq) WHERE message_id IS NOT NULL;
+CREATE INDEX event_item  ON event (conversation_id, item_id, seq) WHERE item_id IS NOT NULL;
+CREATE INDEX event_final ON event (conversation_id, turn_id, seq) WHERE final = 1;
 
-CREATE TABLE attachment (
-  id         TEXT PRIMARY KEY,
-  sha256     TEXT NOT NULL UNIQUE,
-  path       TEXT NOT NULL,
-  file_name  TEXT NOT NULL,
-  media_type TEXT NOT NULL,
+CREATE TABLE message_file (
+  message_id TEXT NOT NULL REFERENCES message(id) ON DELETE CASCADE,
+  file_id    TEXT NOT NULL,                                 -- platform/filestore 的文件（9.3.23）；不对它的表建外键
+  name       TEXT NOT NULL,                                 -- 这条消息里显示的文件名
+  mime_type  TEXT NOT NULL,                                 -- 开一轮时从 platform/filestore 取来存下，读历史时不用逐个再查
   size       INTEGER NOT NULL,
-  created_at INTEGER NOT NULL
-);
-CREATE TABLE message_attachment (
-  message_id    TEXT NOT NULL REFERENCES message(id) ON DELETE CASCADE,
-  attachment_id TEXT NOT NULL REFERENCES attachment(id),
-  position      INTEGER NOT NULL,
-  PRIMARY KEY (message_id, attachment_id)
+  position   INTEGER NOT NULL,
+  PRIMARY KEY (message_id, file_id)
 );
 
-CREATE TABLE pending_request (
-  id                TEXT PRIMARY KEY,
-  conversation_id   TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
-  turn_id           TEXT NOT NULL REFERENCES turn(id) ON DELETE CASCADE,
-  native_request_id TEXT NOT NULL,
-  kind              TEXT NOT NULL CHECK (kind IN ('approval','question')),
-  payload           TEXT NOT NULL,
-  status            TEXT NOT NULL CHECK (status IN ('pending','answered','cancelled')),
-  detached          INTEGER NOT NULL DEFAULT 0,             -- 1：发起请求的进程已不在（daemon 重启），回答后开新一轮继续
-  answer            TEXT,
-  resume_turn_id    TEXT,                                   -- 回答 detached 记录后开出的新一轮
-  created_at        INTEGER NOT NULL,
-  resolved_at       INTEGER
+CREATE TABLE interaction (
+  id              TEXT PRIMARY KEY,                         -- platform/agent 给的交互标识，Respond 时原样传回
+  conversation_id TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
+  turn_id         TEXT NOT NULL REFERENCES turn(id) ON DELETE CASCADE,
+  kind            TEXT NOT NULL CHECK (kind IN ('approval','question')),
+  payload         TEXT NOT NULL,                            -- JSON：9.3.21 的 request
+  status          TEXT NOT NULL CHECK (status IN ('pending','approved','declined','answered','cancelled')),
+  detached        INTEGER NOT NULL DEFAULT 0,               -- 1：发起它的进程已不在（daemon 重启），回答后开新一轮继续
+  answer          TEXT,                                     -- JSON：9.3.21 的 answer
+  resume_turn_id  TEXT,                                     -- 回答 detached 记录后开出的新一轮
+  created_at      INTEGER NOT NULL,
+  resolved_at     INTEGER
 );
-CREATE INDEX pending_request_open ON pending_request (conversation_id, status);
+CREATE INDEX interaction_open ON interaction (conversation_id, status);
 
-CREATE TABLE queued_message (
+CREATE TABLE submission (
   id                           TEXT PRIMARY KEY,
   conversation_id              TEXT NOT NULL REFERENCES conversation(id) ON DELETE CASCADE,
-  request_id                   TEXT NOT NULL,
-  position                     INTEGER NOT NULL,
-  content                      TEXT NOT NULL,                 -- 文字和附件 ID
-  status                       TEXT NOT NULL CHECK (status IN ('queued','reserved','dispatched','removed')),
-  reserved_for_conversation_id TEXT REFERENCES conversation(id) ON DELETE SET NULL,
-  created_at                   INTEGER NOT NULL,
-  UNIQUE (conversation_id, request_id)
+  position                     INTEGER NOT NULL,              -- 队列里的顺序
+  item                         TEXT NOT NULL,                 -- JSON：9.3.21 的 item（文本、文件、本地路径、引用、设置覆盖）
+  status                       TEXT NOT NULL CHECK (status IN ('queued','attached','removed')),
+  message_id                   TEXT,                          -- 进入轮次后对应的消息
+  reserved_for_conversation_id TEXT REFERENCES conversation(id) ON DELETE SET NULL, -- 预留给哪个创建中的 side（9.3.19）
+  created_at                   INTEGER NOT NULL
+);
+CREATE INDEX submission_queue ON submission (conversation_id, position);
+
+CREATE TABLE conversation_list_counter (
+  id       INTEGER PRIMARY KEY CHECK (id = 1),             -- 只有一行
+  last_seq INTEGER NOT NULL DEFAULT 0                      -- 最后发出的列表序号
 );
 ```
 
 - 时间存 Unix 毫秒，来自注入的 `clock.Clock`；ID 来自 `idgen.Generator`（9.3.12）。
 - 9.3.19 列出的 side 字段都已包含在上面的表里，含义以 9.3.19 为准。
-- 附件文件放在数据目录下，`attachment` 只存路径和元数据。
+- 文件本身（内容、位置、类型、大小）归 `platform/filestore`（9.3.23），`message_file` 只记消息带了哪些文件。原来的 `attachment`、`message_attachment` 两张表按它改写（2026-11-21）。
+- 对话用到的文件按对话登记引用：受理提交时登记，fork 时给新对话再登记一次，删除对话时去掉（9.3.23）。
+- **`message` 只存文字消息**（2026-11-21 确认）：用户发的消息和 agent 回复的文字，各一行。条目（推理、命令、文件修改、工具调用等）只在 `event` 表里，前端从事件拼出来。这和 9.3.21 的 `Message`、chovy-multica 一致。
+- **`event` 的列和 9.3.21 的事件外壳对齐。** `turn_seq`、`final` 的含义照 chovy-multica：`turn_seq` 是事件在本轮内的序号，由 `turn.last_turn_seq` 往后分配；`final` 标记带着完整最终内容的事件（如 `item.completed`、`message.created`、`turn.completed`），读已结束的轮次时只取这些事件，不用重放增量。
+- **`first_seq`、`first_at` 不存。** 读出时按条目取最小的 `seq` 和它的时间（chovy-multica 的做法），`event_item` 索引为它服务。
+- **提交和队列**：一次提交一行，状态是 9.3.21 的 `queued`、`attached`、`removed`，删除和发出只改状态、不删行。提交自己没有失败原因：发出失败记在轮次和队列上（9.3.22）。队列本身没有单独的表：版本号、是否暂停、错误（`code`、`msg`）记在会话行上。
+- **摘要和列表序号**：`conversations` 推送和 `ListConversations(after_list_seq)` 要用（9.3.21）。会话的摘要每变一次，就在同一个事务里把 `conversation_list_counter` 加一，把新的值写进 `list_seq`（2026-11-21 确认）。对话的“运行状态”不单独存一列，由 `active_turn_id` 和 `pending_interactions` 算出。未读的完成标记随第二批的“标记已读”再加。
+- **失败原因都是 `{code, msg}`**（3.2）：`*_error_code` 是业务状态码，`*_error_msg` 是说明。biz 对请求的拒绝同样返回业务状态码，不再写 Connect 错误码加 `reason`。
 
 **流式输出的写入**
 
 - **合并在 `platform/agent` 里做**（2026-11-19 确认）。同一条输出的片段先攒着，满 50 毫秒或 32 KB 就合并成一次 `item.delta` 回调。条目开始、条目完成、授权请求、轮次结束和错误立即回调，回调前先送出已经攒着的片段，保证顺序。阈值照搬 chovy-multica。计时用注入的 `clock.Clock`，goroutine 经 `safego`。合并只看 platform 自己的中性事件类型，不涉及业务判断。放在这里是因为只有 platform 能持有常驻的定时器（9.3.2），biz 也就不用持有计时状态。
-- **每次回调一个事务。** biz 写入这批事件，`seq` 接着会话的 `last_seq` 递增。同一个事务里把对应的 `message` 行更新到当前内容和状态，再推进 `last_seq`。提交后通过 `stream` 推送这批事件，载荷带 `seq`。
+- **每次回调一个事务。** biz 写入这批事件，`seq` 接着会话的 `last_seq` 递增。条目的事件原样写进 `event` 表；agent 的一段文字完成时，同一个事务里写一行 `message`。再更新摘要，推进 `last_seq`。提交后通过 `stream` 推送这批事件，载荷带 `seq`（共用的写入步骤见 9.3.22）。
 - **断线和崩溃最多丢最后一次合并。** 正在输出的内容每 50 毫秒落一次盘，中断后库里已有已经输出的部分。
-- **重启。** daemon 重启后，biz 在 Starter 里把 `running` 的轮次和 `message` 改为 `interrupted`，`pending` 的待确认记录保持 `pending`，`detached` 改为 1，用户仍可回答（见下文“待确认记录”）。
+- **重启。** daemon 重启后，biz 在 Starter 里把 `running` 的轮次改为 `interrupted`，`pending` 的交互记录保持 `pending`，`detached` 改为 1，用户仍可回答（见下文“交互记录”）。其余的恢复步骤见 9.3.22。
 - **第一期保留全部事件。** chovy-multica 也不删。以后数据量大了，可以在条目完成后删掉它的 `item.delta` 事件。
 - **跨会话合并提交第一期不做。** chovy-multica 把同时就绪的多个会话合成一个事务提交。我们先按每次回调一个事务实现，实测写入压力后再定。
 
 **增量拉取**
 
-- **打开会话。** 在一个读事务里取最近几轮的 `turn`、`message`、待确认记录、排队消息和 `last_seq`。正在输出的 `message` 已经写到最近一次合并，所以能看到部分内容。更早的轮次按轮次分页读取。
-- **订阅。** 从快照的 `last_seq` 之后接收事件：先补读库里 `seq` 更大的事件，再接实时推送，客户端按 `seq` 去重。没有结束的轮次就这样接着拼内容。
-- **断线重连和推送缺口。** 客户端从收到的最后一个 `seq` 继续，用接口补读 `event` 表。
+- **打开会话。** 在一个读事务里取最近几轮的 `turn`、`message`、事件、待回答的交互、队列和 `last_seq`。正在输出的条目已经写到最近一次合并，所以能看到部分内容。更早的轮次按轮次分页读取。 `platform/store` 现在没有读事务：事务外的读走只读连接池，`InTx` 占着唯一的写连接。要给它加一个读事务（9.8），否则几次读拼出来的快照里 `last_seq` 和事件可能对不上。
+- **订阅。** 从快照的 `last_seq` 之后接收事件，客户端按 `seq` 去重。没有结束的轮次就这样接着拼内容。
+- **断线重连和推送缺口。** 客户端从收到的最后一个 `seq` 继续，用 `ListEvents` 补读 `event` 表（9.3.21“订阅和补读”）。
 
-**待确认记录**（2026-11-19 确认）
+**交互记录**（2026-11-19 确认；原来叫“待确认记录”，表原来叫 `pending_request`）
 
 - 放在会话模块，存在 daemon 的 SQLite 里，所以能用外键，回答时一个事务就能完成。
-- platform 通过 sink 报告授权请求或提问时，biz 在同一个事务里写入 `pending` 记录和 `request.created` 事件。
-- 用户回答时，biz 检查记录仍是 `pending`，改为 `answered` 并写一条事件，提交后调用 platform 继续执行。多个窗口同时回答时，只有第一个成功。
+- platform 通过 sink 报告授权请求或提问时，biz 在同一个事务里写入 `pending` 记录和 `interaction.requested` 事件。
+- 用户回答时，biz 检查记录仍是 `pending`，改为结束状态（授权是 `approved`、`declined`，提问是 `answered`）并写一条 `interaction.resolved` 事件，提交后调用 platform 继续执行。多个窗口同时回答时，只有第一个成功。
 - 轮次正常结束或被用户取消时，仍是 `pending` 的记录改为 `cancelled`。
-- **重启后仍能回答**（2026-11-19 确认）。daemon 重启时，发起请求的 agent 进程已经退出，原生协议里的这个请求没法再收到回答。所以 biz 在 Starter 里把它的轮次改为 `interrupted`，记录保持 `pending`、`detached` 改为 1，界面照常显示，提示回答后会继续执行。
-- **回答 detached 记录。** biz 在一个事务里把记录改为 `answered`，写一条事件。同一轮的 detached 记录都回答完后，在同一个事务里开一个新轮次，`resume_turn_id` 记下它，`request_id` 由回答请求派生，保证重试不会开出第二轮。提交后调用 `Start` 恢复原生会话（Claude Code 用 `--resume`，Codex 用 `thread/resume`），把回答作为这一轮的输入：
+- **重启后仍能回答**（2026-11-19 确认，2026-11-21 再次确认）。daemon 重启时，发起请求的 agent 进程已经退出，原生协议里的这个请求没法再收到回答。所以 biz 在 Starter 里把它的轮次改为 `interrupted`，记录保持 `pending`、`detached` 改为 1，界面照常显示，提示回答后会继续执行。界面上的样子见 9.3.22。
+- **回答 detached 记录。** biz 在一个事务里把记录改为结束状态，写一条事件。同一轮的 detached 记录都回答完后，在同一个事务里开一个新轮次，`resume_turn_id` 记下它。提交后恢复原生会话（Claude Code 用 `--resume`，Codex 用 `thread/resume`），把回答作为这一轮的输入（开一轮和发出走 9.3.22 的同一条路径，由发出任务带着 `native_ref` 重新 `Start`）：
   - 授权：说明用户已同意或拒绝刚才被中断的哪个操作；同意时请 agent 重新执行，重新执行时可能再次请求授权。
   - 提问：附上原问题和用户的回答。
-- **只有最后一轮的记录能继续。** 会话里有比它更新的轮次，或者用户没回答就在这个会话里发了新消息，detached 记录改为 `cancelled`。
-- **恢复失败。** 原生会话已不存在或恢复出错时，新轮次记为 `failed`，写明原因，记录保持 `answered`。
-- **未验证**：Claude Code 恢复一个最后一条消息是没有结果的工具调用的会话、Codex 恢复一个在等待授权时中断的轮次，两者能否正常接受新一轮输入。
+- **只有最后一轮的记录能继续。** 会话里有比它更新的轮次，或者用户没回答就在这个会话里发了新消息，detached 记录改为 `cancelled`。 这一步在“开一轮”里做（9.3.22）。
+- **恢复失败。** 原生会话已不存在或恢复出错时，新轮次记为 `failed`，写明原因，记录保持已回答的状态。
+- **未验证**：Claude Code 恢复一个最后一条消息是没有结果的工具调用的会话、Codex 恢复一个在等待授权时中断的轮次，两者能否正常接受新一轮输入。动手前先验证；验证不通过时的做法见 9.3.22。
 
 **fork**（2026-11-19 确认）
 
 1. **来源**：`kind` 是 `main` 或 `fork`，`create_status = ready`，有 `native_ref`（9.3.19 需要注意的点第 2 条）。
-2. **边界只能是已完成的轮次。** 边界轮次的状态必须是 `completed`。不指定边界时取最新一轮，最新一轮正在运行、已中断或已失败都拒绝，返回 `FailedPrecondition`，`reason = fork_turn_not_completed`。边界轮次没有 `native_turn_ref` 时也拒绝，`reason = fork_turn_unbound`。来源会话正在运行时，可以 fork 到更早的已完成轮次。
-3. **事务一复制历史。** 按 `create_request_id` 写入 `kind = fork` 的会话，`source_turn_id` 记边界轮次。同一个事务里，把边界及之前的 `turn`、`message`、`message_attachment` 和 `event` 复制过去，ID 由 `idgen` 重新生成，`event` 的 `seq` 从 1 重新编号，`last_seq` 设为复制的事件数。待确认记录和排队消息不复制。历史在事务一复制，来源会话之后被删除也不影响。
-4. **发起 fork**：事务一写 `create_status = creating`，提交后调用 `Fork`，传来源的 `native_ref` 和边界轮次的 `native_turn_ref`，边界是最新一轮时留空。之后的事务二、失败、幂等和重启处理与 9.3.19 的创建流程相同，失败时已复制的历史保留。两家怎么执行由各自的 adapter 决定：
+2. **边界只能是已完成的轮次。** 边界轮次的状态必须是 `completed`。不指定边界时取最新一轮，最新一轮正在运行、已中断或已失败都拒绝；边界轮次没有 `native_turn_ref` 时也拒绝。两种情况各返回一个业务状态码（`201` 段，编号随模块登记）。来源会话正在运行时，可以 fork 到更早的已完成轮次。
+3. **事务一复制历史。** 写入 `kind = fork` 的会话，`source_turn_id` 记边界轮次。同一个事务里，把边界及之前的 `turn`、`message`、`message_file` 和 `event` 复制过去，ID 由 `idgen` 重新生成，`event` 的 `seq` 从 1 重新编号，`last_seq` 设为复制的事件数。交互记录和提交不复制。历史在事务一复制，来源会话之后被删除也不影响。
+4. **发起 fork**：事务一写 `create_status = creating`，提交后调用 `Fork`，传来源的 `native_ref` 和边界轮次的 `native_turn_ref`，边界是最新一轮时留空。之后的事务二、失败和重启处理与 9.3.19 的创建流程相同，失败时已复制的历史保留。两家怎么执行由各自的 adapter 决定：
    - Codex 调用 `thread/fork`，传 `lastTurnId`。
    - Claude 在第一次提问时启动进程：
 
@@ -3201,20 +3297,54 @@ CREATE TABLE queued_message (
 
 **删除会话**
 
-`source_conversation_id` 的外键不带 `ON DELETE`。删除主会话时，biz 在同一个事务里先删除它的 side，再把 fork 出的会话的 `source_conversation_id` 置空，最后删除主会话（9.3.19）。两种处理不同，单个外键的 `ON DELETE` 表达不了。其余表随会话级联删除。附件文件没有消息引用后由清理任务删除，第一期可以不做。
+`source_conversation_id` 的外键不带 `ON DELETE`。删除主会话时，biz 在同一个事务里先删除它的 side，再把 fork 出的会话的 `source_conversation_id` 置空，最后删除主会话（9.3.19）。两种处理不同，单个外键的 `ON DELETE` 表达不了。其余表随会话级联删除。删除会话时去掉它在 `platform/filestore` 登记的引用；没有引用的文件由清理任务删除，清理放在第一批之后（9.3.23）。
 
 **和 chovy-multica 的区别**
 
 - **合并的位置。** chovy-multica 在 service 层用 Batcher 攒片段，再交给单独的写入 goroutine。我们放在 `platform/agent`，biz 每次回调一个事务（上文“流式输出的写入”）。
-- **幂等。** chovy-multica 用通用的回执表。我们靠各表的请求 ID 唯一约束：`create_request_id`、`turn.request_id`、`queued_message.request_id`。
-- **排队消息只用一张表。** chovy-multica 后来扩成提交、尝试、墓碑、操作四张表。我们删除和发出的消息只改状态、不删行，重试的请求不会让删掉的消息复活，不需要墓碑表。
+- **不做幂等**（4.3）。chovy-multica 用通用的回执表和各处的 `request_id`。我们没有回执表，表里也没有请求 ID；一次提交的身份是 daemon 生成的 `submission.id`。
+- **提交和队列只用一张表。** chovy-multica 用六张表（队列、队列条目、墓碑、提交、尝试、队列操作），其中四张为幂等和重试服务。我们不做幂等，也不重试发出，只要一张 `submission` 表，队列的属性记在会话行上。
 - **外键。** chovy-multica 不用外键。我们的表都在一个模块里，用外键（9.3.4 只禁止跨模块外键）。
 - **side。** chovy-multica 的 side 新开一个原生会话，把来源最近 20 条消息转成文本放进第一条提示词。我们用原生 fork（9.3.19），能拿到完整上下文和缓存。
-- **第一期不做的**：多工作区的范围表、远程轮次、来源设备、后台任务、文件改动记录、已读状态、置顶、自动标题。会话列表第一期只有标题和归档（2026-11-19 确认）。
+- **单一范围。** 没有 chovy-multica 的 `scope` 表（API 地址、用户、工作区）。
+- **分批**（2026-11-21，取代原来“第一期不做”的清单；协议的分批见 9.3.21，行为上的区别见 9.3.22）：
+
+  | 批次     | 内容                                                                                                                                                |
+  | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | 第一批   | 完成一次对话：会话管理（含置顶、归档）、提交和队列、记录、交互（授权和提问）、列表摘要；标题取第一条消息的开头                                      |
+  | 第二批   | 队列的其余操作（暂停、停止、立即发送、重排）、fork、side、压缩、导航、标记已读（未读标记）、用量查询、模型生成标题、预热、后台任务和子 agent 的条目 |
+  | 第三批   | 导入历史会话、资源面板（含文件改动记录）、项目目录、预览                                                                                            |
+  | 不迁移   | 多工作区的范围表、远程轮次、来源设备、chovy-multica 自己的 MCP 工具、云端 agent                                                                     |
+  | 以后再定 | 耗时统计                                                                                                                                            |
+
+**2026-11-21 的改动**
+
+| 原来                                                                             | 现在                                                                                                | 依据                 |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------- |
+| `create_request_id`、`turn.request_id`、`queued_message.request_id` 和幂等的文字 | 删掉                                                                                                | 4.3                  |
+| 排队消息一张表 `queued_message`（`queued`、`reserved`、`dispatched`、`removed`） | `submission` 表（`queued`、`attached`、`removed`）；队列的版本号、暂停、错误记在会话行上            | 9.3.21、9.3.22       |
+| `*_error_reason` 加 `*_error` 两列；Connect 错误码加 `reason`                    | `*_error_code` 加 `*_error_msg`；业务状态码                                                         | 3.1、3.2             |
+| `message` 每个条目一行（`kind`、`content`）                                      | 只存用户和 agent 的文字消息；条目只在 `event` 表里                                                  | 用户 2026-11-21 确认 |
+| `event` 带 `message_id`                                                          | 换成 `item_id`，加 `turn_seq`、`final`；`first_seq`、`first_at` 读出时算                            | 9.3.21               |
+| `pending_request` 表，状态 `pending`、`answered`、`cancelled`；`request.created` | `interaction` 表，结束状态 `approved`、`declined`、`answered`、`cancelled`；`interaction.requested` | 9.8                  |
+| 没有置顶、摘要和列表序号                                                         | `pinned`、三列摘要、`list_seq`                                                                      | 9.3.21               |
+| 没有 agent session                                                               | `session_id`，启动时清空                                                                            | 9.3.22               |
+| 轮次的用量三列                                                                   | 五列，和 `agent.Usage` 一致                                                                         | `agent.go`           |
+| 提交有“正在发出”的状态 `starting`                                                | 去掉：决定发出时就建轮次，提交直接变成 `attached`                                                   | 9.3.22               |
+| `message` 没有 `steered`                                                         | 加 `steered` 一列，第一批就支持 steer；chovy-multica 的 `failed` 一列不加，发出失败记在轮次上       | 9.3.22               |
+| 没有服务档位                                                                     | `conversation.service_tier`                                                                         | 9.3.16               |
+| 列表序号的计数器没有地方放                                                       | `conversation_list_counter` 表，只有一行                                                            | 用户 2026-11-21 确认 |
+
+**待定**
+
+- 摘要的三列列名照 chovy-multica，计数表的名字 `conversation_list_counter` 是草案，实现时可以调整。
+- `interaction.id` 这里直接用 `platform/agent` 给的交互标识（阶段 14 起由 BatonAI 生成），所以去掉了原来的 `native_request_id` 一列。biz 是否另外生成一个 ID、再存对应关系，没有单独确认过。 评审发现（2026-11-21）：脚本化 adapter 直接用场景文件里写的 `id`，同一个场景跑两次、或两个对话用同一个场景，主键就会冲突；条目的 `item_id` 同样会重复。草案：脚本化 adapter 也每次生成标识（9.8）。
+- side 的预留（9.3.19）：预留的提交在主会话的队列里怎么显示、算不算进 100 条的上限、预留和移走时两边的队列版本号怎么变。side 在第二批，做的时候定。
+- 轮次的 `interrupt_requested_at` 一列是 2026-11-21 评审后加的，用法见 9.3.22“中断”。
 
 #### 9.3.21 会话协议（2026-11-20 确认）
 
-**背景**：把 chovy-multica 的本地会话完整迁移过来，从 daemon 的 `server/internal/localconversation` 到前端的会话界面，先迁移再改造。BatonAI 已有 platform 层，只接入上层业务。本节定渲染进程和 daemon 之间的协议：语义沿用 chovy-multica 的 `/local/v2`（2026-11-20 的 main），载体换成 4.3 的通道。存储、业务模块的划分和前端代码的放置另行讨论（第 13 节第 11 条）。
+**背景**：把 chovy-multica 的本地会话完整迁移过来，从 daemon 的 `server/internal/localconversation` 到前端的会话界面，先迁移再改造。BatonAI 已有 platform 层，只接入上层业务。本节定渲染进程和 daemon 之间的协议：语义沿用 chovy-multica 的 `/local/v2`（2026-11-20 的 main），载体换成 4.3 的通道。存储见 9.3.20，业务模块的划分和内部设计见 9.3.22（2026-11-21）；前端代码的放置另行讨论（第 13 节第 11 条）。
 
 **通道**
 
@@ -3229,12 +3359,12 @@ CREATE TABLE queued_message (
 形状不固定的内容不在 proto 里建模。它们在 proto 里是 `string`，内容是 JSON 对象的文本：
 
 - 事件的 `payload`；
-- 提交内容 `item`（文本、附件、引用、本条消息的设置覆盖）；
+- 提交内容 `item`（文本、文件、本地路径、引用、本条消息的设置覆盖；文件和本地路径见 9.3.23）；
 - 提问的 `request` 和回答的 `answer`。
 
 约定：
 
-- 定义是带 `json` 标签的 Go 结构体。存库、Connect 响应和推送用同一段 JSON，app 不解析。条目的结构由 `platform/agent` 定义，biz 原样存储和转发；biz 自己产生的事件由 `biz/conversation` 定义（9.8）。
+- 定义是带 `json` 标签的 Go 结构体。存库、Connect 响应和推送用同一段 JSON，app 不解析。条目的结构由 `platform/agent` 定义，biz 原样存储和转发；biz 自己产生的事件由 `biz/agentconversation` 定义（9.8）。
 - 字段名用下划线。用词以全局词汇表为准（9.8）：大部分和 chovy-multica 相同，不同的地方前端 model 跟着改。
 - 两端靠样例对齐：Go 测试生成样例文件，TS 测试用 zod 解析同一批文件。
 - `payload` 里工具的 `input`、`result` 由 provider 决定形状，原样透传，由界面上各工具的渲染组件读取。
@@ -3261,16 +3391,16 @@ message Event {
 
 **资源**
 
-| 资源           | proto 里的字段                                                                         | JSON 字段 |
-| -------------- | -------------------------------------------------------------------------------------- | --------- |
-| `Conversation` | id、agent 种类、标题、状态、目录、项目、置顶、归档、来源会话（fork、side）、计数、时间 | 无        |
-| `Turn`         | id、序号、状态、起止时间、错误（`code`、`msg`，3.2）、消息列表、事件列表               | 无        |
-| `Message`      | id、角色、文本、附件 id、时间                                                          | 无        |
-| `Event`        | 见上                                                                                   | `payload` |
-| `Settings`     | 模型、推理强度、服务档位、权限                                                         | 无        |
-| `Interaction`  | id、轮次、种类、时间                                                                   | `request` |
-| `Submission`   | id、状态、队列位置、对应的消息 id                                                      | `item`    |
-| `Queue`        | 版本号、是否暂停、错误、正在发出的提交、条目列表                                       | 无        |
+| 资源           | proto 里的字段                                                                                   | JSON 字段 |
+| -------------- | ------------------------------------------------------------------------------------------------ | --------- |
+| `Conversation` | id、agent 种类、标题、状态、目录、项目（第三批）、置顶、归档、来源会话（fork、side）、计数、时间 | 无        |
+| `Turn`         | id、序号、状态、起止时间、错误（`code`、`msg`，3.2）、消息列表、事件列表                         | 无        |
+| `Message`      | id、角色、文本、文件（`file_id`、文件名、类型、大小）、是否 steer、时间                          | 无        |
+| `Event`        | 见上                                                                                             | `payload` |
+| `Settings`     | 模型、推理强度、服务档位、权限                                                                   | 无        |
+| `Interaction`  | id、轮次、种类、状态、是否 detached、时间                                                        | `request` |
+| `Submission`   | id、状态、队列位置、对应的消息 id                                                                | `item`    |
+| `Queue`        | 版本号、是否暂停、错误、条目列表                                                                 | 无        |
 
 ID 都由 daemon 生成。
 
@@ -3310,39 +3440,41 @@ ID 都由 daemon 生成。
 
 chovy-multica 由服务端从库里补读，并用 `subscription.status` 报告订阅状态；这里改为客户端补读，`platform/stream` 不需要认识补读。
 
-没有推送、按需查询的数据：agent 列表和模型、附件、项目和目录、导入。
+没有推送、按需查询的数据：agent 列表和模型、项目和目录、导入。
 
 **service 和方法**
 
 proto 的 service 和 `app/<用例>` 一一对应。
 
-| service               | 方法                                                                                  | 类型         |
-| --------------------- | ------------------------------------------------------------------------------------- | ------------ |
-| `ConversationService` | `ListConversations`、`GetConversation`（快照）、`ListTurns`、`ListEvents`、`GetQueue` | 查询         |
-|                       | `CreateConversation`、`UpdateConversation`、`UpdateSettings`、`SetDirectory`          | 短操作       |
-|                       | `InterruptTurn`、`AnswerInteraction`                                                  | 短操作       |
-|                       | `Submit`                                                                              | 长任务       |
-| `AgentService`        | `ListAgents`、`ListModels`                                                            | 查询         |
-| `AttachmentService`   | `GetAttachment`、`DeleteAttachment`                                                   | 查询、短操作 |
+| service                    | 方法                                                                                               | 类型   |
+| -------------------------- | -------------------------------------------------------------------------------------------------- | ------ |
+| `AgentConversationService` | `ListConversations`、`GetConversation`（快照）、`ListTurns`、`ListEvents`、`GetQueue`              | 查询   |
+|                            | `CreateConversation`、`UpdateConversation`、`UpdateSettings`、`SetDirectory`、`DeleteConversation` | 短操作 |
+|                            | `InterruptTurn`、`AnswerInteraction`、`Steer`、`UpdateQueue`（恢复、移除）                         | 短操作 |
+|                            | `Submit`                                                                                           | 长任务 |
+| `AgentService`             | `ListAgents`、`ListModels`                                                                         | 查询   |
+| `FileService`              | `ImportFile`                                                                                       | 短操作 |
 
-- 上表是第一批，能完成一次对话的最小集合。
-- 第二批：`UpdateQueue`、`ReorderQueue`、`Fork`、`CreateSide`、压缩、导航、标记已读、`AgentService.GetUsage`。
+- 上表是第一批，能完成一次对话的最小集合。`Steer`、`UpdateQueue` 的恢复和移除、`DeleteConversation` 是 2026-11-21 提到第一批的，做法见 9.3.22“第一批的其他接口”。
+- `AgentConversationService` 原来写作 `ConversationService`（2026-11-21 改名，9.3.22），实现在 `app/agentconversation`。方法名、资源名和字段名不变，仍叫 conversation。
+- `FileService`（原来写作 `AttachmentService`）实现在 `app/file`，经 `biz/file` 调 `platform/filestore`（9.3.23）。第一批只有 `ImportFile`；上传和读取是下文的文件路由。
+- 第二批：`UpdateQueue` 的其余动作（暂停、停止、立即发送）、`ReorderQueue`、`Fork`、`CreateSide`、压缩、导航、标记已读、`AgentService.GetUsage`。
 - 第三批：`ImportService`（导入历史会话）、资源面板、`ProjectService`（项目目录）、预览。
-- 涉及 agent 模块的方法归 `AgentService`，实现在 `app/agent`，直接调用 `platform/agent`，中间不加 biz 模块。`ListAgents` 用 `Probe`，`ListModels` 用 `Models`；`GetUsage` 在 `platform/agent` 里还没有对应的方法，做的时候补。
-- 前端新增 `IConversationDataService` 等类型化的方法，迁移时把 chovy-multica 按路径字符串调用 transport 的地方（约 58 处）逐个改过来，不保留按路径转发的兼容层。
+- 涉及 agent 模块的方法归 `AgentService`，实现在 `app/agent`，经 `biz/agent` 调 `platform/agent`（2026-11-21 确认，原来写的是 app 直接调；见 9.3.22“`biz/agent`”）。`ListAgents` 用 `Probe`，`ListModels` 用 `Models`，返回的模型带推理强度和服务档位；`GetUsage` 在 `platform/agent` 里还没有对应的方法，做的时候补。
+- 前端新增 `IAgentConversationDataService`（data-service `agent-conversation-data`）等类型化的方法，迁移时把 chovy-multica 按路径字符串调用 transport 的地方（约 58 处）逐个改过来，不保留按路径转发的兼容层。
 
 **长任务**
 
 按 4.3 的标准，下面几个命令是长任务，其余都是短操作。
 
-| 命令                 | 创建的资源                           | 查询                                  |
-| -------------------- | ------------------------------------ | ------------------------------------- |
-| `Submit`             | `Submission`，进入轮次后是 `Turn`    | `GetQueue`、`ListTurns`、`ListEvents` |
-| 压缩上下文           | `Turn`                               | `ListTurns`                           |
-| `Fork`、`CreateSide` | `Conversation`（创建中、就绪、失败） | `GetConversation`                     |
+| 命令                 | 创建的资源                                | 查询                                  |
+| -------------------- | ----------------------------------------- | ------------------------------------- |
+| `Submit`             | `Submission`；能立即发出时同时建好 `Turn` | `GetQueue`、`ListTurns`、`ListEvents` |
+| 压缩上下文           | `Turn`                                    | `ListTurns`                           |
+| `Fork`、`CreateSide` | `Conversation`（创建中、就绪、失败）      | `GetConversation`                     |
 
-- `InterruptTurn` 和 `AnswerInteraction` 在指令送达 provider 后返回。轮次之后的变化是 `Turn` 的状态，本来就能查询。
-- 上传是一次带进度的 HTTP 请求，请求结束时文件已经存好，同步返回附件。
+- `InterruptTurn`、`AnswerInteraction` 和 `Steer` 在指令送达 provider 后返回。轮次之后的变化是 `Turn` 的状态，本来就能查询。
+- 上传是一次带进度的 HTTP 请求，请求结束时文件已经存好，同步返回文件（9.3.23）。
 
 **提交消息**
 
@@ -3354,7 +3486,7 @@ rpc Submit(SubmitRequest) returns (SubmitResponse);
 message SubmitRequest {
   string conversation_id = 1;
   string item = 2;      // JSON
-  bool paused = 3;      // 只入队，不发出
+  // 第二批加 bool paused = 3（只入队，不发出），和用户主动暂停一起做
 }
 
 message SubmitResponse {
@@ -3367,32 +3499,41 @@ message SubmitResponse {
 message SubmitData {
   Submission submission = 1;
   Queue queue = 2;
+  Turn turn = 3;        // 立即发出时是新建的轮次，否则为空（草案）
 }
 ```
 
 入队策略沿用 chovy-multica（`service/submission.go`、`service/queue.go`）：
 
 - **受理**：已归档的会话拒绝；队列满 100 条拒绝；单条超过 2 MB 拒绝。通过后追加到队尾，队列版本号加一。
-- **立即发出的条件**：会话没有在跑的轮次，没有达到全局并发轮次上限，队列没有暂停也没有错误，队列原本是空的。不满足时留在队列里。
-- **状态**：`queued`（排队中）→ `starting`（正在发出）→ `attached`（已进入轮次）；另有 `removed`（被移除）。
-- **出队**：一轮结束后自动发出队首那条；队列暂停或带错误时不发。
-- **暂停和恢复**：用户暂停后，新提交一条会自动恢复队列；队列因错误停下时，新提交不会恢复，要用户显式恢复。
-- **发出失败**：这条消息退回队列，队列暂停并带上错误原因。
-- **重启**：daemon 重启后，还留有消息的队列一律暂停，等用户恢复。
-- **设置覆盖**：`item` 里可以带模型、推理强度、服务档位、权限，在发出那一刻覆盖会话设置。不带表示沿用，`null` 表示清除。
-- **队列操作**（第二批）：`UpdateQueue` 有暂停、恢复、移除、停止、立即发送，其中停止和立即发送会中断当前轮次，立即发送还会把那条移到队首；`ReorderQueue` 带队列版本号，版本对不上就拒绝。
+- **立即发出的条件**：会话没有在跑的轮次，队列没有暂停也没有错误，队列原本是空的。不满足时留在队列里。全局并发轮次上限不在这里判断，达到上限时这一轮发出失败（9.3.22）。
+- **状态**：`queued`（排队中）→ `attached`（已进入轮次）；另有 `removed`（被移除）。没有“正在发出”这个状态：决定发出时就建轮次，提交直接变成 `attached`（2026-11-21 确认，9.3.22）。
+- **出队**：一轮正常结束后自动发出队首那条；队列暂停或带错误时不发。一轮失败或被中断后不接着发，队列里还有消息时暂停并带上原因（9.3.22）。
+- **暂停和恢复**：队列因错误停下时，新提交不会恢复，要用户用 `UpdateQueue` 的恢复（第一批）。用户主动暂停在第二批：用户暂停后，新提交一条会自动恢复队列。
+- **发出失败**：这一轮标成失败，消息留在对话里，不退回队列；队列里还有消息时暂停并带上错误原因（2026-11-21 确认，9.3.22）。
+- **重启**：daemon 重启后，还留有消息的队列一律暂停，等用户恢复。重启前正在跑的轮次标成 `interrupted`，其中还没来得及发给 agent 的也一样，不自动重发。
+- **设置覆盖**：`item` 里可以带模型、推理强度、服务档位、权限。给这条消息开一轮时，在同一个事务里写进会话设置。不带表示沿用，`null` 表示清除。
+- **队列操作**：第一批有 `UpdateQueue` 的恢复和移除（9.3.22）。第二批：暂停、停止、立即发送，其中停止和立即发送会中断当前轮次，立即发送还会把那条移到队首；`ReorderQueue`。队列操作都带队列版本号，版本对不上就拒绝。
+
+`Submit` 不等 agent（2026-11-21 确认，完整的路径见 9.3.22“发出消息的路径”）：
+
+- `Submit` 在一个事务里受理、入队。满足立即发出的条件时，同一个事务里建好轮次、写下用户消息，提交标成 `attached`，然后就返回。
+- 返回的 `submission` 状态是 `attached`（同时带回轮次）或 `queued`。之后的变化通过 `submission.updated`、`queue.updated` 和轮次的事件推送，也能用 `GetQueue`、`ListTurns` 查到。
+- 真正把消息发给 agent 的是事务提交后放进 `platform/asyncjobqueue` 的发出任务（9.3.16）。它失败时，按上面的“发出失败”处理。
+- 一轮结束后的出队、恢复队列后的发出走同一条路径。
 
 **文件路由**
 
 | 路由（路径暂定）                      | 用途                                  | 凭证                            |
 | ------------------------------------- | ------------------------------------- | ------------------------------- |
-| `POST /files/attachments`             | 上传附件，上限 25 MB，支持进度和取消  | `Authorization: Bearer <token>` |
-| `GET /files/attachments/{id}`         | 读附件内容                            | 查询参数里的 file key           |
+| `POST /files`                         | 上传文件，上限 25 MB，支持进度和取消  | `Authorization: Bearer <token>` |
+| `GET /files/{id}`                     | 读文件内容                            | 查询参数里的 file key           |
 | `GET /files/conversations/{id}/image` | 读 agent 在会话里产出或引用的本地图片 | 查询参数里的 file key           |
 
 - 不走 Connect 的原因：`<img>`、`<video>` 只认 URL，带不了请求头；Connect 普通调用整包收发，没有上传进度，不能边下边播；开发时的 JSON 编码会把二进制转成 base64。
 - file key 照 chovy-multica：从 daemon 的 token 派生，只对上表的 `GET` 路由有效，拿到它调不了其他接口。
-- 附件的元信息和删除走 `AttachmentService`。
+- 前两个路由属于文件模块，由 `app/file` 处理（9.3.23）；第三个属于 agent 对话。
+- 第三个路由不在第一批（2026-11-21）：它等于按路径读本机上的文件，路径怎么校验定了再做（9.3.23 待定）。
 - 文件预览的 `/preview/content` 随第三批的预览一起做。
 
 **选目录**
@@ -3410,29 +3551,552 @@ daemon 不验证路径是否来自选择框。chovy-multica 只允许主进程�
 - **不做能力协商**：去掉 `/hello` 的 `capabilities`。daemon 和 app 同版本，前端按能力分支的地方固定为支持。
 - **不迁移**：`subscription.status`、多设备相关的 `host.request` 和 `scope.presence`、设备转发、`drain` 和 `undrain`、`item` 里发给云端 agent 的 `agents`。
 - **沿用**：队列操作带 `revision` 做并发检查。
+- **授权**（2026-11-21 确认）：chovy-multica 没有授权，Codex 的授权请求自动拒绝。这里第一批就做 BatonAI 自己的授权（9.3.7），和提问一样走 `interaction.requested`、`AnswerInteraction`。
+- **提问**（2026-11-21 确认）：用 Claude Code 和 Codex 自带的提问（9.3.16），不迁移 chovy-multica 自己做的 MCP 提问工具。
+- **重启后待回答的交互**（2026-11-21 确认）：不作废，保留为待回答，仍然出现在快照里（9.3.20、9.3.22）。
+- **标题**（2026-11-21 确认）：第一批只用第一条消息的开头截一个标题，模型生成标题放第二批。
+- **side、预热**放第二批；side 用原生 fork（9.3.19），不用“引用最近 20 条消息”的做法。其余行为上的区别见 9.3.22。
+
+- **发出失败**（2026-11-21 确认）：chovy-multica 把消息退回队列。这里决定发出时就建轮次，失败的是这一轮，消息留在对话里。它用来表示“不确定 provider 是否收到”的 `recovery_required` 状态也就不需要了。
+- **steer**（2026-11-21 确认）：chovy-multica 的 steer 只给它自己的 side 工具用，只支持 Codex。这里第一批就提供给用户，两家都支持。
+- **并发上限**：chovy-multica 在达到上限时把消息留在队列里不提示。这里算发出失败，这一轮写明原因，用户能看到为什么没发出去。
 
 **对前端的影响**
 
 - `IDaemonStreamService` 的事件要带上 `payload`，订阅要能等到 `Subscribed`。
 - chovy-multica 的 `prompt-service` 用自己生成的 `request_id` 把本地回显和服务端的消息对上。改为：本地回显先用临时 key，`Submit` 返回后换成 `Submission.id`。
 - 订阅状态原来由 `subscription.status` 驱动，改为本地按序号判断。
+- 轮次运行中发送走 `Steer`（用户 2026-11-21 决定）；`Steer` 返回“没有正在运行的轮次”时改走 `Submit`。什么情况下改成排队，前端设计时定。
 
 **返回体和错误**
 
 chovy-multica 返回 `{error:{kind,message}}` 加 HTTP 状态码。这里按 3.1、3.2：
 
 - 所有方法的响应都是 `{code, msg, trace_id, data}`，本节列的响应内容都指 `data`。
-- 会话模块的业务状态码用 `201` 段，agent 用 `202` 段。chovy-multica 的 `kind` 逐个换成码表里的码，不保留 `kind`，也不需要对照表。
+- 会话模块的业务状态码用 `201` 段，`platform/agent` 用 `202` 段，`biz/agent` 用 `205` 段。chovy-multica 的 `kind` 逐个换成码表里的码，不保留 `kind`，也不需要对照表。
 - chovy-multica 前端按 `kind` 分支的地方很少（路径在目录之外、文件太大、对象不存在，以及把几种轮次失败当作“已中断”）。迁移时改成和生成的 TS 常量比较，其余只判断 `code` 是否为 `0`。
-- 轮次、提交、队列上的失败原因是 `{code, msg}`。
+- 轮次、队列上的失败原因是 `{code, msg}`。提交自己没有失败原因：发出失败记在轮次上（9.3.22）。
 - 文件路由的失败见 3.1“不走 Connect 的 HTTP 路由”。
+
+**原来的待定，2026-11-21 定了**
+
+- `recovery_required` 状态不保留。决定发出时就建轮次之后，没有“不确定 provider 是否收到”的提交；重启时还没发出去的那一轮标成 `interrupted`（9.3.22）。
+- `store_generation`（库被替换后让前端整体失效）不保留，以后做恢复备份时再看。
+- 会话获得焦点的通知（chovy-multica 的 `conversation.focus`，用于预热进程）随预热放第二批；到时改成 Connect 方法。
+- 导入放第三批。它在 chovy-multica 里是同步请求加取消，细化时核对耗时，决定是否建任务资源。
 
 **待定**
 
-- `recovery_required` 状态：chovy-multica 在不确定 provider 是否收到消息时使用。`platform/agent` 里是否还有这种情况，定业务层时再看；协议先保留这个状态值。
-- `store_generation`（库被替换后让前端整体失效）是否保留。
-- 会话获得焦点的通知（chovy-multica 的 `conversation.focus`，用于预热进程）是否保留；保留的话改成 Connect 方法。
-- 导入在 chovy-multica 里是同步请求加取消。细化时核对耗时，决定是否建任务资源。
+- `UpdateQueue` 请求的形状、`Conversation` 的“状态”取值、删除对话在列表推送里怎么表示，见 9.3.22 的待定。
+
+#### 9.3.22 agent 对话的接入（2026-11-21 确认）
+
+本节定 agent 对话怎么接进 daemon：模块叫什么、各层有哪些包、消息怎么发给 agent、业务模块内部怎么组织、哪些行为和 chovy-multica 不同。协议见 9.3.21，存储见 9.3.20，side 见 9.3.19。
+
+用词：本节把 `Conversation` 写作“对话”，把 `platform/agent` 里的会话写作 agent session，避免混淆。其他小节里的“会话”多数指 `Conversation`。
+
+**模块名和范围**
+
+- 会话迁移的第一批有三个业务模块：`biz/agentconversation`（对话，原来写作 `biz/conversation`）、`biz/agent`（agent 列表和模型，见下文“`biz/agent`”）、`biz/file`（文件，9.3.23）。三者互不引用。
+- 名字带 `agent` 的原因：它服务的是“agent 的对话模式”，即用户和一个 agent 一来一回地做事。以后会有“智能体执行”模块和“主控 / worker”的设计，它们不依赖这个模块；一条 agent 对话以后可能只是 worker 的一种。
+- 改名的范围：
+
+  | 对象              | 新名字                                                                              |
+  | ----------------- | ----------------------------------------------------------------------------------- |
+  | biz 模块          | `biz/agentconversation`，契约 `agentconversation.go`，实现 `agentconversationimpl/` |
+  | app 包            | `app/agentconversation`                                                             |
+  | proto service     | `AgentConversationService`（原 `ConversationService`）                              |
+  | 存储子目录        | `platform/store/agentconversation`                                                  |
+  | 前端 feature 包   | `features/agent-conversation`                                                       |
+  | 前端 data-service | `agent-conversation-data`                                                           |
+  | 业务状态码        | 前缀 `201` 归 `biz/agentconversation`（3.2）                                        |
+
+- 不改：对象和字段仍叫 conversation（`Conversation`、`conversation_id`、表名 `conversation`）；推送的 topic（`conversations`、`conversation/<id>`）和事件名（`conversation.updated` 等）。
+
+**主控 / worker**
+
+现在不做设计，只记一条约束：对话模块不假设“驱动它的是界面上的用户”。
+
+- 输入只走模块契约：`Submit`、`Steer`、`AnswerInteraction`、`InterruptTurn`。
+- 结果第一批只推送给界面。以后主控模块出现时，按 9.3.6 的规则由本模块定义通知接口、app 实现，再由 app 调用主控模块。
+- 只和人有关的东西（标题、置顶、未读）写成对话的属性和独立的步骤，不混进核心流程（提交、发出、记录、收尾）。
+- 到时要注意（2026-11-21 评审记下）：通知接口的实现如果回头调本模块的 `Submit`，构造时会成环，要由组合根在构造之后再接上。
+
+**整体结构**
+
+右边标的是现状：“已有”不用动，“新”是第一批新增，“要改”是小改。
+
+```
+渲染进程
+  apps/desktop/renderer                 要改：登记新服务
+  └─ features/agent-conversation        新
+     └─ data-service
+        ├─ agent-conversation-data      新
+        ├─ agent-data                   新
+        └─ file-data                    新（9.3.23）
+           └─ infra
+              ├─ daemon-transport       已有
+              └─ daemon-stream          要改：推送带 payload，订阅能等到 Subscribed
+  会话界面的组件放在哪个包                待定
+
+主进程
+  IDesktopBridge.chooseDirectory()      新：选目录（9.3.21）
+  IDesktopBridge 取拖入文件的本地路径    新（9.3.23）
+
+daemon
+  app
+  ├─ app/agentconversation              新：AgentConversationService 的 handler
+  ├─ app/agent                          新：AgentService 的 handler，经 biz/agent 调 platform/agent
+  ├─ app/file                           新：FileService 的 handler 和文件路由（9.3.23）
+  ├─ app/server                         要改：登记新 service；挂不走 Connect 的文件路由和它们的凭证（9.3.23）
+  ├─ app/ws                             要改：载荷按 JSON 序列化，回 Subscribed（4.4，代码还没做）
+  └─ app/common                         要改：不走 Connect 的路由的返回体写法（9.3.23）
+  biz
+  ├─ biz/agentconversation              新
+  ├─ biz/agent                          新：agent 列表和模型
+  └─ biz/file                           新（9.3.23）
+  platform
+  ├─ platform/agent                     已有；要改：接口改名、Send 带设置、服务档位，以及评审列出的几处（9.3.16、9.8）
+  ├─ platform/store                     已有；要改：加读事务（9.3.20）
+  │  ├─ store/agentconversation         新：SQL、sqlc 生成的查询和行结构
+  │  └─ store/filestore                 新（9.3.23）
+  ├─ platform/asyncjobqueue             新（9.3.16）
+  ├─ platform/filestore                 新（9.3.23）
+  ├─ platform/stream                    要改：Subscribed 帧，不进续传缓冲（4.4，代码还没做）
+  └─ platform/process、httpserver、ticket、native   已有
+```
+
+`biz/agentconversation` 用到的 platform 能力：
+
+| 能力                                                 | 用来做什么                                                                                         |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `platform/store`（子目录 `store/agentconversation`） | 事务、查询、行结构                                                                                 |
+| `platform/agent`                                     | `Start`、`Send`、`Steer`、`Respond`、`Interrupt`、`SetPermissionMode`、`Close`；经 `Sink` 接收事件 |
+| `platform/asyncjobqueue`                             | 执行发出任务                                                                                       |
+| `platform/filestore`                                 | 取文件的本机路径、存 agent 产出的图片、登记引用（9.3.23）                                          |
+| `platform/stream`                                    | 提交之后推送事件和摘要                                                                             |
+
+**对话和 agent session 的对应**
+
+一个对话有两个编号，作用不同：
+
+| 编号         | 谁给的               | 有效期                | 用来做什么                                                           |
+| ------------ | -------------------- | --------------------- | -------------------------------------------------------------------- |
+| `native_ref` | Claude Code 或 Codex | 一直有效              | provider 自己的对话编号，靠它接上原来的上下文                        |
+| `session_id` | `platform/agent`     | daemon 这一次运行期间 | 业务层调 `Send`、`Steer`、`Respond`、`Interrupt`、`Close` 时用的句柄 |
+
+- 两列都存在对话行上（9.3.20）。
+- session 按需开：第一次发消息时才调 `Start`。创建对话不启动 agent。
+- `Start` 带上库里的 `native_ref` 就是恢复（resume）原来的对话；`native_ref` 为空是新开。
+- daemon 重启后，platform 内存里的 session 全部消失，旧的 `session_id` 指不到任何东西。所以 biz 启动时清空所有对话的 `session_id`；下次发消息时带着 `native_ref` 重新 `Start`，拿到一个新的 `session_id`，上下文不丢。
+- agent 进程意外退出、空闲被回收时不用清：`platform/agent` 保留这个 session，下次 `Send` 时自己用 `native_ref` 重启进程（9.3.16）。
+- `Send` 返回 `ErrUnknownSession` 时（session 因为回调出错被 platform 关掉了），发出任务先确认对话和这一轮还在，再清掉 `session_id`，重新 `Start`，再发一次（“发出消息的路径”第 4 步）。
+
+**发出消息的路径**（2026-11-21 确认：决定发出时就建轮次）
+
+“开一轮”指在一个事务里做下面这些事，下文多处用到：
+
+- 把这条消息的设置覆盖写进对话的设置（9.3.21“提交消息”）；
+- 建轮次行，状态 `running`；
+- 写用户的 `message` 行和 `message_file`；
+- 写 `message.created`、`turn.started` 两条事件；
+- 对话里还是 `pending` 的 detached 交互改成 `cancelled`（9.3.20“只有最后一轮的记录能继续”）；
+- 对话的 `active_turn_id` 指向这一轮；
+- 提交标成 `attached`，记下 `message_id`。
+
+路径：
+
+1. `Submit` 在一个事务里受理、入队（规则见 9.3.21“提交消息”）。满足立即发出的条件时，同一个事务里给它开一轮。
+2. `Submit` 随即返回，不等 agent。返回的提交是 `attached`（同时带回新建的轮次）或 `queued`。
+3. 开了一轮的话，事务提交后往 `platform/asyncjobqueue` 放一个发出任务，key 是 `conversation/<id>`。
+4. 发出任务：
+   1. 从库里读对话和这一轮。对话已经被删除，或者这一轮已经不是 `running` 时，什么都不做。
+   2. 对话的 `session_id` 为空时先调 `Start`（带 `native_ref`、目录、权限档位等），把返回的 session ID 存库。存的时候对话已经不在（更新到 0 行）：调 `Close` 关掉刚开的 session，不再往下。
+   3. `session_id` 原来就有时，按库里当前的权限档位调一次 `SetPermissionMode`，让 session 和库里一致。
+   4. 调 `Send`，带上这一轮的文字和文件，以及对话当前的模型、推理强度、服务档位（9.3.16“每次 `Send` 带设置”）。
+   5. `Send` 返回 `ErrUnknownSession`：重新读库。对话还在、这一轮还是 `running` 时，清掉 `session_id`，重新 `Start`，再 `Send` 一次；否则不再发。
+   6. `Send` 成功：再读一次库。对话已经被删除时调 `Close` 关掉这个 session。其余情况什么都不写，之后的进展都从回调来。
+   7. `Start`、`SetPermissionMode` 或 `Send` 返回错误：在一个事务里把这一轮标成 `failed`（记下 `code`、`msg`），清掉 `active_turn_id`，写 `turn.completed` 事件；队列里还有消息时暂停队列并带上原因。用户的消息留在对话里，不退回队列。
+5. 回调里收到 `platform/agent` 的 `turn.started`：只把它带的原生轮次引用记到 `native_turn_ref`。不再写事件，`turn.started` 事件在开这一轮时已经写过。Claude 这时还没有引用，等 `turn.completed` 带来时再记。
+6. 回调里收到 `turn.completed`：收尾（见下文“各种情况的处理”）。这一轮正常结束、队列里有下一条并且满足发出条件时，在同一个事务里给它开一轮，提交后再放一个发出任务。
+
+说明：
+
+- 用户提交后发出、一轮结束后出队、恢复队列后发出、回答 detached 的交互后继续（9.3.20），都是同一套：事务里开一轮，提交后放发出任务。
+- **为什么决定发出时就建轮次**，而不是等 agent 确认收到再建：轮次在调 `Send` 之前就已存在，之后回调来的事件都找得到它；`Send` 返回和 `turn.started` 回调谁先到并不固定，这样写不依赖先后；重启时也不需要“可能已经发出”这样的中间状态。代价是发出失败时消息不退回队列，而是留在一个失败的轮次里，由用户重发。
+- 这条路径依赖 `platform/agent` 的一条保证：`Send` 返回 `nil` 之后一定会有一个 `turn.completed`；`Send` 返回错误则不会有轮次事件（9.3.16“轮次成对”）。
+- **达到全局并发上限**（默认 30，9.3.16）时 `Send` 返回 `ErrTurnLimit`，按第 4 步的错误处理：这一轮失败，原因写明同时运行的轮次太多。biz 不预先判断这个上限，这个数只有 `platform/agent` 知道。
+- 不在请求里直接 `Send`：它要等子进程启动或重开，可能几秒。不在回调里直接 `Send`：`agent.Sink` 的契约规定回调里不能等同一个 session 的调用。所以交给 `platform/asyncjobqueue`（9.3.16）。
+- 同一个对话的发出任务用同一个 key，按顺序执行，两次发出不会交错。
+- **为什么发出任务要反复读库**（2026-11-21 评审后补）：`Send` 要等命令行启动，可能几秒，这期间对话可能被删除。不重读的话，删除之后任务仍会重新 `Start` 并把消息发给 agent，agent 在用户的目录里执行，而这个 session 的 ID 没处存，关不掉。
+- 权限档位不随 `Send` 带，由发出任务在每次 `Send` 之前对一次（第 4 步的第 3 小步）；`Start` 时带对话当前的档位。一条消息的设置覆盖改了权限、或者之前有一次修改没送到 session，都在这里对上。`UpdateSettings` 改权限档位时（2026-11-21 评审后定）：对话有 session 就先调 `SetPermissionMode`，成功后再写库；调用失败就什么都不改，返回业务状态码。这样不会出现界面显示已经调低、agent 仍按原来的高权限运行的情况。调用成功而写库失败时，session 比库里新，下一次发出会按库里的值对回去，用户看到的是这次修改失败。对话没有 session 时只写库。
+
+**`biz/agentconversation` 的内部设计**
+
+外面只能从四个入口进到模块里：
+
+| 入口 | 从哪来                              | 在哪个 goroutine                                     | 做什么                                                                                                                                                         |
+| ---- | ----------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 请求 | `app/agentconversation` 调契约方法  | 请求的 goroutine                                     | 对话管理（创建、改名、归档、设置、目录、删除、列表、快照、分页读取）；提交；steer；队列的恢复和移除；回答交互；中断                                            |
+| 回调 | `agent.Sink.OnEvent`                | `platform/agent` 的 goroutine，一个 session 内按顺序 | 记录条目（条目事件原样写进事件表，图片换成文件的标识）；记下 `native_ref` 和原生轮次引用；登记交互（写一条待回答记录）；一轮收尾，需要时给队列里的下一条开一轮 |
+| 任务 | `platform/asyncjobqueue` 执行的任务 | 队列的 goroutine，同一个对话按顺序                   | 发出任务：`Start`、`Send`，失败时把这一轮标成失败，见“发出消息的路径”                                                                                          |
+| 启动 | daemon 启动时本模块的 Starter       | 启动流程                                             | 恢复，见“各种情况的处理”的最后一行                                                                                                                             |
+
+四个入口的每次改动都走同一套写入步骤：
+
+1. 在事务里读当前状态，按规则判断，改行。
+2. 在同一个事务里，从对话的 `last_seq` 往后分配 `seq`，写事件行，更新列表用的摘要。
+3. 提交之后才对外：推送事件和摘要；需要时放发出任务，或调用 `platform/agent`。
+
+三条规则：
+
+1. **实现里不保存内存状态，每次进来都从库里读。** 9.3.6 已有规定。chovy-multica 的 service 在内存里保存 runner、等待中的提问和定时器，并用锁保护；这里不照搬。
+2. **模块不自己加锁。** 不同 goroutine 上的入口会同时改同一个对话。SQLite 只有一个写连接，事务天然排队；每次都在事务里先读再判断，读到的就是最新的状态。
+3. **对外的调用都在事务提交之后。** 它们失败不影响已经写入的数据；失败的结果由下一步写回状态。例外有两个，都是先对外、成功后再写库：`Steer`，和对话有 session 时改权限档位，见下文。
+
+**各种情况的处理**（2026-11-21 逐条确认）
+
+| 发生了什么                   | 入口                                                                         | 处理                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 一轮正常结束                 | 回调：`turn.completed`（`completed`）                                        | 轮次记下状态、用量、结束时间和 `native_turn_ref`，清掉 `active_turn_id`，写 `turn.completed`；这一轮里还是 `pending` 的交互改成 `cancelled`；队列有下一条并且没暂停、没错误时给它开一轮，提交后放发出任务                                                                                                                                                          |
+| 一轮失败或被中断             | 回调：`turn.completed`（`failed`、`interrupted`）                            | 同样收尾，失败时记下 `code`、`msg`；不接着发；队列里还有消息时暂停并带上原因                                                                                                                                                                                                                                                                                       |
+| 发出失败                     | 任务                                                                         | 见“发出消息的路径”第 4 步：这一轮标成 `failed`；队列里还有消息时暂停并带上原因                                                                                                                                                                                                                                                                                     |
+| agent 进程意外退出           | 回调：`turn.completed`（Claude 是 `failed`，Codex 是 `interrupted`）         | 按“一轮失败或被中断”那一行处理；`session_id` 不清，下次 `Send` 时 platform 自己重开进程。随后的 `session.failed` 只记日志，不改轮次                                                                                                                                                                                                                                |
+| 回调自己出错                 | 回调                                                                         | 回调的事务失败（写库出错、存图片失败、panic）时，`platform/agent` 会关掉这个 session，不再送任何事件（9.3.6）。所以回调在返回错误之前，另开一个事务把正在跑的这一轮标成 `failed` 并收尾，清掉 `session_id`。这个事务也失败时只能记日志，留给下一行                                                                                                                 |
+| 轮次还在跑，session 已经不在 | 请求：`InterruptTurn`、`Steer`、`AnswerInteraction` 得到 `ErrUnknownSession` | 把这一轮标成 `failed` 并收尾，清掉 `session_id`；队列里还有消息时暂停并带上原因                                                                                                                                                                                                                                                                                    |
+| 用户点中断                   | 请求：`InterruptTurn`                                                        | 确认有正在跑的轮次，调 `Interrupt`，送达后返回；轮次的状态由随后的 `turn.completed`（`interrupted`）来写。完整的步骤见下文“中断”                                                                                                                                                                                                                                   |
+| 用户回答交互                 | 请求：`AnswerInteraction`                                                    | 先校验回答的内容；事务里确认记录还是 `pending`，改成结束状态，写 `interaction.resolved`；提交后调 `Respond`，用不随请求取消的 ctx（带超时）。`Respond` 失败时记日志并返回业务状态码，记录保持已回答：回答写不进去说明进程正在退出，这一轮由随后的 `turn.completed` 收尾。记录是 detached 时不调 `Respond`，按 9.3.20“回答 detached 记录”开新一轮，提交后放发出任务 |
+| daemon 启动                  | 启动                                                                         | 清空所有 `session_id`；`running` 的轮次标成 `interrupted` 并清掉 `active_turn_id`；`pending` 的交互保持 `pending`，`detached` 改为 1；还有消息的队列暂停                                                                                                                                                                                                           |
+
+- “一轮失败或被中断后不接着发、队列暂停”是我们自己的方案，没有核对过 chovy-multica 是不是这样。
+- **只在队列里还有消息时才暂停**（草案）。9.3.21 规定队列带着错误时新提交不会自动发出；如果空队列也标成暂停，用户在一轮失败或中断之后发的下一条消息就会卡在队列里。
+- **`session.failed` 不改轮次**（2026-11-21 评审后改）。一轮的结局只由两处决定：发出任务里 `Send` 的返回值，和回调里的 `turn.completed`（9.3.16“轮次成对”）。进程带着一轮退出时，Claude 发 `failed` 的 `turn.completed`，Codex 发 `interrupted` 的，都走“一轮失败或被中断”那一行。原来想拿 `session.failed` 兜底，但 `Start` 是立即返回、在后台打开进程的：打开失败会送来 `session.failed`，而发出任务随后的 `Send` 会再打开一次并可能成功，兜底就会把一轮实际在跑的轮次标成失败。第一批里收到 `session.failed` 只记日志；创建 fork 和 side 时才用它判断失败（9.3.19）。
+- **回调里的 `interaction.resolved`** 不只是 provider 撤回：`Respond` 成功后 `platform/agent` 也会发一次，带用户选的状态；Claude 被中断时对没回答的授权发 `declined`。所以收到它时，记录还是 `pending` 就按事件带的状态改并写事件，记录已经结束就忽略、不再写事件。
+- 回调到来时对话已经被删除，或者来了轮次事件而对话没有正在跑的轮次：丢弃这条事件，记一条 `Warn` 日志，回调返回 `nil`（返回错误会让 `platform/agent` 关掉这个 session，9.3.6）。
+- 每一行都走上面的写入步骤：事务里读、判断、改行、写事件和摘要，提交后推送和对外调用。
+
+**状态流转**
+
+每个对象的状态只在下表列出的入口里改。结束状态不再变。
+
+轮次（`turn.status`）：
+
+| 从        | 到                                   | 在哪个入口改                                                                     |
+| --------- | ------------------------------------ | -------------------------------------------------------------------------------- |
+| （新建）  | `running`                            | 开一轮：请求（`Submit`、恢复队列、回答 detached 的交互）或回调（一轮结束后出队） |
+| `running` | `completed`、`interrupted`、`failed` | 回调：`turn.completed`                                                           |
+| `running` | `failed`                             | 任务：发出失败；回调自己出错时的补救；请求：发现 session 已经不在                |
+| `running` | `interrupted`                        | 启动：恢复；任务：发出任务读到中断请求、收尾任务（“中断”）                       |
+
+提交（`submission.status`）：
+
+| 从       | 到         | 在哪个入口改                                    |
+| -------- | ---------- | ----------------------------------------------- |
+| （新建） | `queued`   | 请求：`Submit`                                  |
+| `queued` | `attached` | 开一轮时。`Submit` 能立即发出时在同一个事务里改 |
+| `queued` | `removed`  | 请求：`UpdateQueue` 的移除                      |
+
+交互（`interaction.status`，另有 `detached` 标记）：
+
+| 从           | 到                                 | 在哪个入口改                                                                                                            |
+| ------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| （新建）     | `pending`                          | 回调：`interaction.requested`                                                                                           |
+| `pending`    | `approved`、`declined`、`answered` | 请求：`AnswerInteraction`                                                                                               |
+| `pending`    | `cancelled`、`declined`            | 回调：`interaction.resolved`，按事件带的状态改（provider 撤回是 `cancelled`，Claude 被中断时没回答的授权是 `declined`） |
+| `pending`    | `cancelled`                        | 回调：`turn.completed`（这一轮结束时还没回答）；开一轮时对话里 detached 的记录（9.3.20）                                |
+| `detached` 0 | `detached` 1                       | 启动：恢复                                                                                                              |
+
+队列（对话行上的 `queue_paused`、`queue_error_code`、`queue_error_msg`）：
+
+| 从   | 到             | 在哪个入口改                                                                                              |
+| ---- | -------------- | --------------------------------------------------------------------------------------------------------- |
+| 运行 | 暂停并带上原因 | 任务：发出失败；回调：一轮失败或被中断；请求：发现 session 已经不在；启动：恢复。都只在队列里还有消息时做 |
+| 暂停 | 运行           | 请求：`UpdateQueue` 的恢复；移除后队列空了                                                                |
+
+- 队列每次改动（入队、出队、移除、暂停、恢复）`queue_revision` 加一，写一条 `queue.updated`。
+- 用户主动暂停在第二批。
+
+agent session（对话行上的 `session_id`）：
+
+| 从   | 到   | 在哪个入口改                                                                                                           |
+| ---- | ---- | ---------------------------------------------------------------------------------------------------------------------- |
+| 空   | 有值 | 任务：`Start` 之后；创建 side、fork 时 `Fork` 返回之后（第二批，9.3.19）                                               |
+| 有值 | 空   | 启动：恢复；任务：`Send` 返回 `ErrUnknownSession`（随后重新 `Start`）；请求或回调：发现 session 已经不在、回调自己出错 |
+
+**第一批的其他接口**（2026-11-21 确认）
+
+**中断**（2026-11-21 评审后定）
+
+发出任务的 `Send` 要等命令行启动，可能几秒。这期间 `platform/agent` 里还没有可以中断的轮次，所以中断不能只靠调一次 `Interrupt`。
+
+1. `InterruptTurn` 在事务里确认有正在跑的轮次，把中断请求记在这一轮上（`interrupt_requested_at`），提交后调 `Interrupt`。送达就返回，轮次的状态由随后的 `turn.completed` 来写。
+2. `Interrupt` 返回 `ErrNoRunningTurn` 或 `ErrUnknownSession`，或者对话还没有 `session_id`：往这个对话的 key（`conversation/<id>`）上放一个收尾任务，然后返回。它排在发出任务后面。
+3. 发出任务开头读到中断请求：不发，把这一轮标成 `interrupted` 并收尾。`Send` 成功后重读到中断请求：调 `Interrupt`。
+4. 收尾任务：这一轮已经不是 `running` 就什么都不做。还是 `running` 就再调一次 `Interrupt`；仍然返回 `ErrNoRunningTurn` 或 `ErrUnknownSession`，说明 agent 那边没有东西在跑，直接把这一轮标成 `interrupted` 并收尾（session 不在时同时清掉 `session_id`）。
+
+- 收尾和“一轮失败或被中断”那一行一样：清掉 `active_turn_id`，写 `turn.completed`，这一轮里没回答的交互改成 `cancelled`，队列里还有消息时暂停并带上原因。
+- 这样中断请求不会丢，轮次也不会永远停在 `running`：发出任务自己出错、没能把轮次标成失败时，用户点一次中断就能收尾。
+- 轮次上记了中断请求时，随后来的 `turn.completed` 是 `failed` 也记成 `interrupted`。中断 10 秒没结束时 `platform/agent` 会杀进程，Claude 的这一轮就是以 `failed` 结束的。
+- 命令行启动的那几秒里点中断，要等启动完才停下。要立刻停，需要 `Interrupt` 能取消正在进行的 `Send`，以后再加。
+- 界面在请求返回后显示“正在停止”，收到 `turn.completed` 才算停下。
+
+`Steer`：把一条消息加进正在跑的这一轮。
+
+1. 读对话。没有正在跑的轮次，或者还没有 `session_id` 时，返回一个业务状态码（`201` 段，“没有正在运行的轮次”），界面改走 `Submit`。
+2. 调 `platform/agent` 的 `Steer`，带上文字和文件。它报告没有正在运行的轮次时，同样返回那个业务状态码。
+3. 成功后在一个事务里记一条用户消息：`message` 行挂在第 1 步读到的那一轮上，`steered` 为 1；写 `message_file`、登记文件引用（9.3.23）；写 `message.created` 事件，`payload` 带 `steered: true`。
+
+- 短操作，送达 provider 后返回。不建提交，不经过队列，不带设置覆盖。
+- 这里先对外调用、后写库，是“对外的调用都在事务提交之后”的唯一例外：provider 接受了才算有这条消息，先写库再调用的话，失败还要撤销。
+- 第 2、3 步之间这一轮可能刚好结束，消息仍然记在那一轮上。
+- 第 2 步靠 `ErrNoRunningTurn` 识别“没有正在运行的轮次”（9.3.16）。
+- **未验证**：Claude Code 在一轮刚好结束时收到 steer 的消息，会不会把它当成新的一轮；那样的话这一轮没有对应的 `Send`，输出没处挂。Codex 的请求带 `expectedTurnId`，不会。动手前实测。
+- chovy-multica 的 steer 只给它自己的 side 工具用，只支持 Codex，没有给用户的入口。这里是给用户的，Claude Code 和 Codex 都支持（9.3.16）。
+- 界面（用户决定）：轮次运行中发送走 steer。什么情况下改成排队，前端设计时定。
+
+`UpdateQueue`：第一批只有恢复和移除两个动作。
+
+- 请求带对话 ID、动作和队列版本号，版本对不上就拒绝（9.3.21）。
+- **恢复**：清掉暂停和错误，写 `queue.updated`。对话没有正在跑的轮次、队列里有消息时，同一个事务里给队首开一轮，提交后放发出任务。
+- **移除**：把一条 `queued` 的提交改成 `removed`。已经 `attached` 的不能移除，返回业务状态码。移除后队列空了时，清掉暂停和错误：否则空队列带着错误，下一条 `Submit` 不会自动发出。
+- 第一批必须有恢复：队列会因为发出失败、一轮失败和重启而暂停，没有它就再也发不出去。
+- 暂停、停止、立即发送和 `ReorderQueue` 在第二批。
+
+`DeleteConversation`：
+
+1. 一个事务里：按 9.3.20“删除会话”处理它的 side 和 fork 出的会话；`Release` 这个对话在 `platform/filestore` 登记的引用（9.3.23）；删除对话的行，其余表级联删除。
+2. 提交后：对话有 `session_id` 时调 `Close`。`Close` 要保证正在跑的轮次停下来：Claude 的进程随之结束；Codex 现在只把线程从共用的 app-server 上摘掉，轮次还会继续跑，`platform/agent` 要改（9.8）。同一个事务里删掉的 side 各自的 session 也要关（第二批）。
+
+- 对话正在运行时也可以删除，不要求先中断（草案）。
+- 之后这个 session 再回调事件时对话已经不存在，按“各种情况的处理”丢弃。
+- 删除时发出任务正在 `Start` 或 `Send`：由发出任务的重读处理（“发出消息的路径”第 4 步）。
+
+`SetDirectory`：照 chovy-multica，只有还没开始的对话能改目录，也就是没有任何轮次的对话。已经开始的返回业务状态码。原因：目录在 `Start` 时交给 agent，之后 `platform/agent` 没有改目录的方法；Claude Code 的原生会话按目录存放，换了目录就恢复不了。
+
+**`biz/agent`**（2026-11-21 确认）
+
+- 用途：界面要知道本机装了哪些 agent、能不能用（没装、版本太旧、没登录），以及每个 agent 有哪些模型、推理强度和服务档位可选。新建对话和输入框里的模型选择用它。
+- 链路：`AgentService` → `app/agent` → `biz/agent` → `platform/agent`。app 不直接调 `platform/agent`，依赖方向和其他模块一样（GO-LAYER-04，9.3.13）。
+- 方法：`ListAgents` 对每个 provider 调 `Probe`，返回是否可用、版本和不可用的原因；`ListModels` 调 `Models`，返回模型和每个模型的推理强度、服务档位。
+- 没有表，不常驻。以后的用量查询（`GetUsage`，第二批）也放这里。
+- 业务状态码前缀 `205`（3.2）。
+- `biz/agentconversation` 不经过它，直接用 `platform/agent`：biz 模块之间不互相引用。
+
+chovy-multica 的代码到 BatonAI 各层的对应：
+
+| chovy-multica（`server/internal/localconversation`）          | BatonAI                                           |
+| ------------------------------------------------------------- | ------------------------------------------------- |
+| runner（`claude_runner.go`、`codex_runner.go`）和 `provider/` | 由 `platform/agent` 取代                          |
+| `hub.go`、`batcher.go`                                        | `platform/stream`，以及 `platform/agent` 里的合并 |
+| `store/`                                                      | `platform/store/agentconversation` 加 biz 的实现  |
+| 业务规则（提交、队列、记录、交互等，约 4000 行）              | `biz/agentconversation`                           |
+| HTTP 入口 `v2.go`                                             | `app/agentconversation`                           |
+| `catalog/`                                                    | `app/agent`、`biz/agent`                          |
+| MCP 工具、云端 agent、导入、耗时统计                          | 第一批不迁移                                      |
+
+**和 chovy-multica 行为不同的地方**（2026-11-21 逐条确认）
+
+| 项目                       | chovy-multica                           | BatonAI                                                            |
+| -------------------------- | --------------------------------------- | ------------------------------------------------------------------ |
+| 授权                       | 没有授权，Codex 的授权请求自动拒绝      | 第一批做 BatonAI 自己的授权（9.3.7 的模型）                        |
+| 提问                       | 自己做的 MCP 提问工具                   | 用 Claude Code 和 Codex 命令行自带的提问（9.3.16），不迁移那个工具 |
+| side                       | 新开原生会话，引用最近 20 条消息        | 按 9.3.19 用原生 fork；放第二批                                    |
+| 预热                       | 有                                      | 放第二批                                                           |
+| MCP 工具                   | 给 agent 提供一批自己的工具             | 这批工具不迁移；用户自己配置的 MCP server 保持可用                 |
+| 标题                       | 模型生成                                | 第一批只用第一条消息的开头截一个标题；模型生成放第二批             |
+| 重启后待回答的交互         | 重启时改为 `cancelled`                  | 不作废，保留为待回答（和 9.3.20 的 detached 设计一致）             |
+| 发出失败                   | 消息退回队列，队列暂停                  | 这一轮标成失败，消息留在对话里；队列里还有消息时暂停               |
+| 不确定是否发出             | 提交标成 `recovery_required`            | 没有这个状态；重启时没发出去的那一轮标成 `interrupted`             |
+| 一轮失败或被中断后         | 没有核对                                | 不接着发队列里的下一条，队列暂停并带上原因                         |
+| 达到并发上限               | 消息留在队列里，不提示                  | 算发出失败，这一轮写明原因；上限默认 30                            |
+| steer                      | 只给它自己的 side 工具用，只支持 Codex  | 第一批提供给用户，两家都支持                                       |
+| 改模型、推理强度、服务档位 | Claude 用控制请求推送，Codex 随每一轮带 | 每次 `Send` 带上，由 `platform/agent` 切换（9.3.16）               |
+
+- **模型生成标题**（第二批）需要 `platform/agent` 增加一个“一次性调用”：不建 session、不保存历史、关掉工具和 MCP、在空的临时目录里跑、返回一段文字。chovy-multica 的 `title/generate.go` 里有两家命令行的参数。方法名到时再定。
+- **重启后待回答的交互在界面上**：它留在对话流里原来的位置，显示成一个带按钮的节点。用户点按钮才展开回答的界面，回答后 agent 继续（9.3.20“回答 detached 记录”）。
+- 上一条依赖两处没验证过的命令行行为，9.3.20 已列在“未验证”里，动手前要先验证。验证不通过时，这个节点只显示当时的问题，用户的回答作为一条新消息发给 agent。
+
+**待定**
+
+- 中断 10 秒没结束时 `platform/agent` 会杀进程，而 Codex 的进程是所有 Codex 对话共用的，别的对话正在跑的轮次会一起被中断。这是 `platform/agent` 现有的行为，要不要改另定。
+- **从指定的模型改回默认**怎么表达。`Send` 的设置里空值表示沿用，不能表示“回到默认”。草案：业务层传 `Models` 里标了默认的那个模型的 ID。推理强度和服务档位同理。
+- `UpdateQueue` 请求的形状和两个动作的取值（草案 `resume`、`remove`）。
+- 对话被删除后列表怎么知道。草案：`conversations` 上推一条 `conversation.deleted`，带对话的 id；`ListConversations` 按 `list_seq` 补读时看不到已经删掉的行，所以客户端断线重连、或者发现推送有缺口时，把列表从头重读一遍，不做增量。`conversation.deleted` 是新词，实现时记进 9.8。
+- `Conversation` 资源里“状态”的取值。它不单独存，由 `active_turn_id` 算出（9.3.20）。草案照 chovy-multica：`idle`、`running` 两个值；待回答的交互数是另一个字段。
+- 重启造成的队列暂停记成什么原因（草案：一个专门的业务状态码，说明是 daemon 重启）。
+- 会话界面的组件放在哪个包（第 13 节第 11 条）。
+- 文件模块的待定见 9.3.23。
+- `platform/asyncjobqueue`、`platform/agent` 的待定见 9.3.16；存储的待定见 9.3.20。
+
+#### 9.3.23 文件模块（2026-11-21 确认）
+
+本节定文件的上传、存放和读取。这是一个基础能力：`platform/filestore` 把文件存到本机、记下位置、读出来，业务模块消费它。agent 对话是第一个使用者。
+
+用词：存进来的对象叫文件（`file`），标识是 `file_id`。原来的 `attachment`、`attachment_id` 不再使用；“附件”只指界面上一条消息带着的文件。
+
+**三个模块**
+
+依赖方向仍是 app → biz → platform，不为文件开例外（用户决定）。
+
+| 模块                 | 职责                                                              |
+| -------------------- | ----------------------------------------------------------------- |
+| `app/file`           | 上传、读取两个 HTTP 路由和 `FileService` 的 handler，只做协议转换 |
+| `biz/file`           | 面向界面的规则：大小上限、哪些文件可以复制进来                    |
+| `platform/filestore` | 存入、查询、读取、登记引用；自己管 `file`、`file_ref` 两张表      |
+
+- 调用链：`app/file` → `biz/file` → `platform/filestore` → SQL。
+- 其他业务模块（如 `biz/agentconversation`）直接用 `platform/filestore`，不经过 `biz/file`：biz 模块之间不互相引用。
+- `platform/filestore` 是第一个自己有表的 platform 模块。GO-MODEL-02 相应放开一处：platform 模块的实现可以引用和自己同名的 `platform/store/<模块>/`（9.3.13）。GO-LAYER-04 不改。
+
+**文件从哪来**
+
+daemon 和界面在同一台机器上，不必把所有文件都上传一遍。T3 Code 全部走上传，是因为它的服务端可能在远程。这里按来源分三种：
+
+| 来源                         | 例子                                   | 处理                                                    |
+| ---------------------------- | -------------------------------------- | ------------------------------------------------------- |
+| 内容没有本地路径             | 截图、从网页拖来的图片、粘贴的大段文字 | 界面用 `POST /files` 上传                               |
+| 有本地路径的图片             | 从访达拖入或选择的图片                 | 界面只传路径，daemon 自己从磁盘复制一份（`ImportFile`） |
+| 有本地路径的其他文件、文件夹 | 文档、压缩包、目录                     | 不复制，消息里只记路径；没有大小上限                    |
+
+- 图片要复制：历史里要一直能显示，原文件被移走或删掉也不受影响；发给模型时也要读它的内容。
+- 其他文件不复制：agent 自己按路径去读，文件多大都不影响发送。原文件之后被改动或删除，agent 读到的是当时磁盘上的样子。
+- 本地路径由 preload 用 Electron 的 `webUtils.getPathForFile` 取得，经 `IDesktopBridge` 交给渲染进程。渲染进程把路径传给 daemon，和选目录一样不加签名（9.3.21“选目录”）。
+- **粘贴的大段文字**照 T3 Code 做：粘贴的文字达到 32 KiB 时，界面把它变成一个名为 `pasted-text.txt` 的文件走上传，输入框里只留一个附件。agent 拿到的是文件位置，不是全文。第一批就做。
+- 上限：上传和复制进来的文件每个不超过 25 MB；一条消息最多带 20 个文件（沿用 chovy-multica）。
+
+**`platform/filestore` 的契约**（草案）
+
+```go
+// File 是存好的一个文件。
+type File struct {
+	ID        string
+	Path      string // 本机的绝对路径
+	Name      string
+	MimeType  string
+	Size      int64
+	CreatedAt time.Time
+}
+
+// Owner 是使用文件的一方，例如 {Kind: "agentconversation", ID: 对话的 id}。
+type Owner struct {
+	Kind string
+	ID   string
+}
+
+type Service interface {
+	// Put 把 in.Body 的内容存成一个文件。超过 in.MaxBytes 时停止，不留下文件。
+	Put(ctx context.Context, in PutInput) (File, error)
+	// Import 从本机的路径复制一份存进来，其余同 Put。
+	Import(ctx context.Context, in ImportInput) (File, error)
+	// Get 返回文件的信息和本机路径。
+	Get(ctx context.Context, id string) (File, error)
+	// Open 打开文件内容，供 HTTP 路由按范围读取。
+	Open(ctx context.Context, id string) (Content, error)
+	// Retain 登记 owner 在用这个文件，重复登记不报错。
+	Retain(ctx context.Context, id string, owner Owner) error
+	// Release 去掉 owner 的全部登记。
+	Release(ctx context.Context, owner Owner) error
+}
+```
+
+- **存入**：内容先写到数据目录下的临时文件，同时算出 `sha256`；写完后改名到 `data/files/` 下的正式位置（9.3.11），再写 `file` 行。中途失败或超过上限时删掉临时文件。
+- **同样的内容只存一份**（沿用 9.3.20 原来的设计）：`sha256` 已经存在时，丢掉刚写的临时文件，返回已有的那个文件。
+- **引用登记**：`Retain`、`Release` 可以在调用方的事务里调用，和业务数据一起提交。登记的粒度由使用方定，agent 对话按对话登记。
+- **`Put`、`Import` 不在调用方的事务里调用**（2026-11-21 评审后补）：它们要读写最多 25 MB 的文件，而库只有一个写连接；事务回滚时文件已经留在磁盘上。它们自己写 `file` 行。调用方先存文件，再在自己的事务里 `Retain`；业务事务失败时这个文件没有登记，由清理回收。
+- **清理**（第一批之后）：没有任何登记、并且存入超过一段时间的文件，连同磁盘上的内容一起删除。用户上传后没发出去的文件靠它回收。第一批只登记，不删文件。
+- 不常驻，不起 goroutine；以后的清理任务怎么触发，到时再定。
+
+```sql
+CREATE TABLE file (
+  id         TEXT PRIMARY KEY,
+  sha256     TEXT NOT NULL UNIQUE,
+  path       TEXT NOT NULL,                 -- 相对数据目录
+  name       TEXT NOT NULL,                 -- 第一次存入时的文件名
+  mime_type  TEXT NOT NULL,
+  size       INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE file_ref (
+  file_id    TEXT NOT NULL REFERENCES file(id) ON DELETE CASCADE,
+  owner_kind TEXT NOT NULL,                 -- 使用方，如 agentconversation
+  owner_id   TEXT NOT NULL,                 -- 使用方的对象，如对话的 id
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (file_id, owner_kind, owner_id)
+);
+CREATE INDEX file_ref_owner ON file_ref (owner_kind, owner_id);
+```
+
+这两张表放在 `platform/store/filestore/`，只有 `platform/filestore` 的实现读写。别的模块的表里可以存 `file_id`，但不对这两张表建外键。
+
+**`biz/file`**（草案）
+
+| 方法     | 做什么                                            |
+| -------- | ------------------------------------------------- |
+| `Upload` | 检查大小上限，调 `Put`                            |
+| `Import` | 检查路径指向的是图片、大小不超过上限，调 `Import` |
+| `Open`   | 调 `Open`，给读取路由用                           |
+
+- 上限 25 MB 是这里的规则，作为 `MaxBytes` 传给 `platform/filestore`，由它在写入过程中截断。
+- `Import` 只接受图片。其他类型返回一个业务状态码，界面改成只记路径。
+
+**接口**
+
+| 入口                     | 用途                                                          | 凭证                            |
+| ------------------------ | ------------------------------------------------------------- | ------------------------------- |
+| `POST /files`            | 上传。请求体是文件的原始字节，支持进度和取消，同步返回 `File` | `Authorization: Bearer <token>` |
+| `GET /files/{id}`        | 读文件内容，支持按范围读                                      | 查询参数里的 file key           |
+| `FileService.ImportFile` | 传本地路径，daemon 复制后返回 `File`                          | Connect 的常规凭证              |
+
+- 返回的 `File` 有 `file_id`、`name`、`mime_type`、`size`，不带本机路径。
+- 上传照 T3 Code：不用 multipart，不分片，不转 base64；文件名和类型放在请求头里（具体写法实现时定）。
+- file key 的规则不变（9.3.21“文件路由”）。
+- **两个路由怎么挂**（草案，2026-11-21 评审后补）：`app/server` 现在只有 Connect 和 `/stream` 两类入口，其余路径一律先过 Bearer 校验，带 file key 的 `GET` 会直接被拒绝。要加第三类入口：不走 Connect 的 HTTP 路由，由各 `app/<用例>` 提供、`app/server` 登记。`POST /files` 过 Bearer 校验，`GET /files/{id}` 改验 file key。访问日志和 `trace_id` 和 Connect 用同一套。`POST` 成功返回 3.1 的返回体，`GET` 成功直接返回文件内容；失败时是 HTTP 状态码加 3.1 的返回体，写法由 `app/common` 统一提供。
+- 第一批没有“查询文件”和“删除文件”的接口：消息里已经带着显示要用的信息；用户从输入框拿掉的文件不用通知 daemon，等清理回收。
+
+**agent 对话怎么用**
+
+提交内容 `item`（9.3.21）里和文件有关的两个字段（字段名是草案）：
+
+```json
+{
+  "text": "看一下这张图和这份报告",
+  "files": [{ "file_id": "…", "name": "截图.png", "mime_type": "image/png", "size": 48213 }],
+  "paths": [{ "path": "/Users/me/report.pdf", "kind": "file" }]
+}
+```
+
+- `files` 是存进 `platform/filestore` 的文件；`paths` 是只记路径的文件和文件夹，`kind` 是 `file` 或 `directory`。
+- `paths` 没有用 `references` 这个名字：chovy-multica 的 `references` 是 @ 提到的对话、任务、agent、成员，是另一回事。
+- **受理**（`Submit`）：检查每个 `file_id` 存在，在同一个事务里按对话 `Retain`。
+- **发出**：发出任务用 `Get` 取到本机路径，和 `paths` 一起放进 `agent.Input.Attachments`（`Path`、`MimeType`、`Name`）。怎么交给两家命令行由 `platform/agent` 处理。 Codex 的 adapter 现在只传图片，其他文件和目录被丢掉（粘贴的大段文字也在其中），要改成和 Claude 一样把路径写进正文（9.8）。
+- **steer**：`Steer` 带的文件同样用 `Get` 取路径交给 `platform/agent`，成功后和消息一起写 `message_file`、按对话 `Retain`（9.3.22）。
+- **进入轮次**：写 `message_file`（9.3.20），记下这条消息带了哪些文件和顺序。
+- **agent 产出的图片**：`image` 条目带着内存里的字节到 biz，biz 先用 `Put` 存好（在回调的事务之外），再在事务里 `Retain`，把条目里的内容换成 `file_id`（9.8）。界面用 `GET /files/{id}` 显示。
+- **fork**：给新对话把来源对话的文件再 `Retain` 一次。**删除对话**：同一个事务里 `Release`。
+
+**要新增的东西**
+
+| 位置     | 内容                                                                                  |
+| -------- | ------------------------------------------------------------------------------------- |
+| daemon   | `app/file`、`biz/file`、`platform/filestore`、`platform/store/filestore`              |
+| proto    | `FileService`（`ImportFile`）                                                         |
+| 主进程   | preload 增加“取拖入文件的本地路径”，经 `IDesktopBridge` 暴露                          |
+| 前端     | data-service `file-data`（`IFileDataService`：上传、从路径复制、拼读取地址）          |
+| 检查脚本 | `go-layers.mjs` 的 GO-MODEL-02 放开一处，补正反样例；AGENTS.md“daemon 数据”一条跟着改 |
+| 状态码   | `203` 归 `biz/file`，`204` 归 `platform/filestore`（3.2）                             |
+
+**待定**
+
+- 接口名 `filestore.Service`，以及契约里各方法的签名。
+- `item` 里两个字段的名字：`files`、`paths`。
+- 同样的内容用不同的文件名存两次时，`file` 行只记第一次的名字；消息里显示的名字由 `item` 和 `message_file` 自己记。
+- 清理的规则：多久算过期、由什么触发；内容相同的文件再次存入时要不要刷新时间，避免刚存入就被清掉。
+- 只记路径的文件在历史里怎么显示（原文件已经不在时）。
+- 图片的压缩：T3 Code 在界面上把图片压到最长边 2000 像素以内，这里要不要做。
+- file key 的做法（草案）：用 daemon 的 token 做密钥，对一个固定的标签算 HMAC-SHA256，取十六进制；`app/file` 的读取路由校验，比较时用固定时间的比较。渲染进程本来就有 token，用同样的算法自己算，不用另开接口。
+- `GET /files/conversations/{id}/image`（9.3.21）不在第一批：agent 产出的图片已经走 `GET /files/{id}`，它只剩“agent 引用的本地图片”，等于按路径读本机上的文件。归哪个业务方法、路径怎么校验，做之前定。
+- 检查脚本现在允许任何 biz 的实现引用任何 `platform/store/<模块>/`，所以“这两张表只有 `platform/filestore` 读写”脚本查不出来；以后的模块也能这样直接读对话的表。要不要把 biz 也收紧成只能引用同名目录，改规则要用户同意。
+- 契约缺“一次取多个文件”和“把一个 owner 的登记复制给另一个 owner”，第二批做 fork 时要用。
 
 ### 9.4 server 的设计（第一版）
 
@@ -3740,6 +4404,7 @@ agent：
 | `biz`            | `message.created`、`queue.updated`、`submission.updated`、`conversation.updated`、`conversation.resources_changed`（9.3.21） |
 
 - `session.*` 只在 `platform/agent` 和 biz 之间使用，不对外。会话没有“正常结束”的事件，所以失败单独是一个事件，不用 `completed` 加 `status`。
+- 上表说的是词从哪来。落库和推送的 `turn.started`、`turn.completed`、`interaction.resolved` 有几种情况是 biz 自己写的：开一轮、发出失败、重启恢复、用户回答（9.3.22）。这些事件的 `payload`，以及交互的 `request`、`answer` 的 JSON 结构由谁定义还没定：`agent.Interaction`、`Approval`、`Question`、`Usage` 现在没有 `json` 标签。草案：`request` 和用量照条目的做法，由 `platform/agent` 加 `json` 标签、biz 原样存；`answer` 和事件的 `payload` 由 `biz/agentconversation` 定义（2026-11-21 评审记下）。
 - 原来的 `session.ready`、`session.exited`、`turn.ended`、`request.created`、`request.withdrawn` 都改名。provider 撤回一个交互时，发 `interaction.resolved`，`status` 为 `cancelled`。
 
 **条目**
@@ -3786,7 +4451,7 @@ agent：
 |                   | `result`                                                                             | 否            | provider 的结构化结果，透传                                             |
 |                   | `elapsed_ms`                                                                         | 否            | 同 `command`                                                            |
 | `image`           | `mime_type`                                                                          | 是            |                                                                         |
-|                   | `attachment_id`                                                                      | 是            | biz 把图片存成附件后填                                                  |
+|                   | `file_id`                                                                            | 是            | biz 把图片存进 `platform/filestore` 后填（9.3.23）                      |
 | `error`           | `error`                                                                              | 是            | 由 biz 产生，没有其他字段                                               |
 | `compaction`      | 没有自己的字段                                                                       |               | 第二批                                                                  |
 | `background_task` | `task_id`、`description`                                                             | 是            | 第二批                                                                  |
@@ -3810,8 +4475,8 @@ agent：
 **条目的结构由 `platform/agent` 定义**（2026-11-20 确认）
 
 - `platform/agent` 为每种条目定义带 `json` 标签的结构体，键就是上面的词。biz 原样存储和转发，不另外定义一套再转换。
-- biz 只在一处改动条目：图片的内容存成附件后，换成 `attachment_id`。
-- biz 自己产生的事件（`message.created`、`queue.updated` 等）和 `error` 条目由 `biz/conversation` 定义。
+- biz 只在一处改动条目：图片的内容存进 `platform/filestore` 后，换成 `file_id`（9.3.23）。
+- biz 自己产生的事件（`message.created`、`queue.updated` 等）和 `error` 条目由 `biz/agentconversation` 定义。
 
 **词放在哪**
 
@@ -3827,6 +4492,39 @@ agent：
 - [process](../daemon/internal/platform/process/process.md) 用 UTC 的 `started_at` 保存 Darwin 子进程启动时间，保留微秒精度。[handshake](../shared/handshake/handshake.md) 是 fatal 原因的来源，lint 同时检查本文档的表和桌面端提示。
 - [stream](../daemon/internal/platform/stream/stream.md) 统一使用 `seq`。WebSocket JSON 帧使用 proto 字段名。lab 和桌面端用 `endpoint.json` schema 2 与 `BATONAI_DAEMON_ENDPOINT` 传递本机地址和凭证。
 - 失败的命令和普通工具用 `output` 保存 provider 文字。`file_change` 的失败用 `status` 表示，它的类型专属内容是 `changes`。`FailureReason` 和条目 `error` 中的业务码随 `202` 段实现。
+
+**2026-11-21 的补充**
+
+- **`agent.Manager` 改叫 `agent.Service`**（用户决定）。阶段 14 的 D6 把 `platform/agent` 契约里的接口从 `Provider` 改成了 `Manager`；`Manager` 容易被读成模块之外多出来的一层，所以再改一次。文档里的契约（9.3.16）已经按 `Service` 写。
+- **模块名**：会话的业务模块叫 `biz/agentconversation`，对象、字段、topic 和事件名仍叫 conversation（9.3.22）。
+- **存储里的旧词已改**（9.3.19、9.3.20）：表 `pending_request` → `interaction`，`request.created` → `interaction.requested`，`*_error_reason` 加 `*_error` → `*_error_code` 加 `*_error_msg`。附件的词随文件模块定了（9.3.23）：`attachment` → `file`，`attachment_id` → `file_id`，`media_type` → `mime_type`。
+- **新模块名** `platform/asyncjobqueue`（9.3.16）。没有用 `task`：和 `background_task`、`task_id` 冲突。
+- **服务档位**叫 `service_tier`（草案），值是模型给出的档位 ID，空表示默认（9.3.16）。
+- **steer** 保留英文原词：方法 `Steer`，消息上的标记 `steered`。
+
+要改的代码（除了标明已改好的，都还没做，等用户说开始）：
+
+| 位置                                                                              | 改动                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `daemon/internal/platform/agent/agent.go`                                         | 接口 `Manager` → `Service`；包注释、接口注释和 `go:generate` 那一行                                                                                                                                                              |
+| `daemon/internal/platform/agent/agent.go`                                         | 条目的 `AttachmentID`（`attachment_id`）→ `FileID`（`file_id`），连同校验和注释（9.3.23）                                                                                                                                        |
+| `daemon/internal/platform/agent/agenttest/mock.go`                                | `make mock` 重新生成                                                                                                                                                                                                             |
+| `daemon/internal/platform/agent/agentimpl/manager.go`                             | `wire.Bind`、`var _` 断言和各方法的注释；实现的类型名和文件名是否跟着改待定                                                                                                                                                      |
+| `daemon/cmd/daemon/dev_enabled_test.go`                                           | 参数类型 `agent.Manager`                                                                                                                                                                                                         |
+| `daemon/internal/platform/agent/agent.md`                                         | 正文里的 `Manager`                                                                                                                                                                                                               |
+| `shared/errs/prefixes.json`                                                       | `201` 的目录改成 `daemon/internal/biz/agentconversation`（随模块实现）                                                                                                                                                           |
+| `shared/errs/prefixes.json`                                                       | 登记 `203`（`biz/file`）、`204`（`platform/filestore`）、`205`（`biz/agent`），随各模块实现                                                                                                                                      |
+| `platform/agent` 的 `agent.go`、`agent.md`、`agentimpl/claude`、`agentimpl/codex` | 轮次成对（9.3.16）。已合入 `main`（PR #38）                                                                                                                                                                                      |
+| `daemon/internal/infra/config/config.go`                                          | `DefaultMaxRunningTurns` 20 → 30。已合入 `main`（PR #38）                                                                                                                                                                        |
+| `daemon/internal/platform/agent/agent.go`                                         | `Input` 加 `Model`、`ReasoningEffort`、`ServiceTier`；`Model` 加 `ServiceTiers`；新增 `ServiceTier` 类型（9.3.16）                                                                                                               |
+| `agentimpl/manager.go`、`adapter/adapter.go`、`claude/`、`codex/`、`scripted/`    | `Send` 时比较并切换设置；模型列表带服务档位；脚本化 adapter 的场景文件能声明档位、核对收到的设置                                                                                                                                 |
+| `proto/batonai/daemon/v1/stream.proto`                                            | `Event.payload` 从 `bytes` 改成 `string`，新增 `Subscribed` 帧（4.4 已定，代码还没改）。`pnpm breaking:proto` 只检查 `batonai/server/v1`，不拦这个改动；项目还没发布，直接改                                                     |
+| `daemon/internal/platform/stream`、`daemon/internal/app/ws`                       | 处理完 `Subscribe` 回一帧 `Subscribed`，不进续传缓冲；topic 载荷用 `encoding/json` 序列化（现在只接受 `[]byte`）                                                                                                                 |
+| `daemon/internal/app/server`、`daemon/internal/app/common`                        | 不走 Connect 的路由：登记、file key 校验、访问日志和返回体（9.3.23）                                                                                                                                                             |
+| `daemon/internal/platform/store`                                                  | 加读事务，给快照用（9.3.20）                                                                                                                                                                                                     |
+| `daemon/internal/platform/agent/agent.go`、`agentimpl/manager.go`                 | 新增 `ErrNoRunningTurn`（`Steer` 现在用 `ErrInvalid`，`Interrupt` 现在返回 `nil`）和 `ErrTurnLimit`（现在和“这个 session 正在跑一轮”共用 `ErrBusy`），见 9.3.16、9.3.22“中断”；`FailureReason` 对应的 `202` 段业务码第一批就要用 |
+| `agentimpl/codex`                                                                 | 非图片的文件和目录现在被丢掉，改成把路径写进正文（9.3.23）；`Close` 要结束正在跑的轮次（9.3.22）                                                                                                                                 |
+| `agentimpl/scripted`                                                              | 交互和条目的标识每次生成，不直接用场景文件里的 `id`（9.3.20 待定）                                                                                                                                                               |
 
 ## 10. 搭建计划
 
@@ -4598,6 +5296,8 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | D20  | `execution`                      | `platform/process` 的注释、报错文字、参数名和日志统一说 `execution`；`Handle.ID` 这个字段名不变（它就是这次执行的标识）                                                                                                                           |                                                                                                        |
 | D21  | `100007`                         | `reason` 改成 `cancelled`，变量改名 `ErrCancelled`，说明文字跟着改，`make gen-codes` 重新生成；Go 标准库和 Connect 自己的 `Canceled` 不动                                                                                                         | 码不变                                                                                                 |
 
+> 2026-11-21 注：D6 里的接口名 `Manager` 之后又改叫 `Service`（9.8“2026-11-21 的补充”），代码改动待实施。上表保留当时的原文。
+
 **各步骤可能遇到的问题**
 
 | 步骤 | 可能的问题                                           | 处理                                                                                                                                          |
@@ -4693,6 +5393,160 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 第二批的内容：后台任务、压缩、子 agent 的条目、Claude 自己开的轮次、触发压缩的方法、轮次结束时补发未完成的条目。
 - 生命周期用词里没有列进决策点的部分（前端的启动状态、连接状态本来就符合 9.8，不用改）。
 
+### 阶段 15：agent 对话的 daemon 一侧（第一批）
+
+把 9.3.21–9.3.23 的第一批在 daemon 里实现出来：文件模块、agent 列表和模型、agent 对话，以及它们依赖的 `platform` 改动。做完后，用 `batonctl` 能在一个隔离实例里走通一次完整的对话。
+
+**范围**
+
+- 做：daemon 的 `app`、`biz`、`platform` 三层和 proto；生成的 Go、TS 代码；检查脚本的一处改动；模块文档和索引。
+- 不做：渲染进程的 feature、data-service 和界面；主进程的选目录、取拖入文件路径。它们等前端设计定了再加阶段。
+- 例外：改了 `stream.proto` 之后，`packages/infra` 的 `daemon-stream` 和主进程里用到这些帧的地方要跟着改到能编译、测试通过，并且让订阅等到 `Subscribed`（4.4）。不加新的前端功能。
+- 第二批、第三批的内容（9.3.20 的分批表）不做。
+
+**前提和原则**
+
+- 设计以 9.3.16、9.3.19–9.3.23、9.8 为准，3.1、3.2、4.3、4.4 是协议的规则。实现和文档对不上时，以文档为准；确实要偏离时按“执行须知”处理。
+- 文档里标“草案”的名字和签名按草案做，实现时可以调整，调整后把文档改成实际的写法。
+- 各节“待定”里写了草案的，按草案做；没有草案、第一批又绕不开的，停下来问。
+- 一个分支、一个 PR：分支 `codex/agent-conversation-daemon`，从最新的 `main` 切出；按下面的步骤分提交，每个提交都能通过检查。
+- 新模块用 `make new-module` 生成，照 `daemon/internal/biz/example` 写。
+- 业务规则只写在 biz；app 只做协议转换；常驻工作和 goroutine 只在 platform。
+
+**依赖关系**
+
+```
+15.1 platform/agent 的改动 ─────────────┐
+15.2 推送、读事务、asyncjobqueue ───────┼─→ 15.5 agent 对话 ─→ 15.6 验证和文档
+15.3 文件模块 ─────────────────────────┤
+15.4 biz/agent ────────────────────────┘
+```
+
+按 15.1 至 15.6 的顺序提交。
+
+**执行须知（给执行本阶段的模型）**
+
+- **先读**：`AGENTS.md`；本文档 3.1–3.2、4.3–4.4、9.3.2–9.3.14、9.3.16、9.3.19–9.3.23、9.7、9.8 和本阶段。阶段 12–14 的“执行须知”里关于生成代码、lint 约束、测试写法的几条同样适用。
+- **每个提交结束前必须跑通**：`make check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`；改了 proto 再跑 `pnpm gen:proto`、`pnpm breaking:proto`；改了接口的 mock 再跑 `make mock`；改了组装再跑 `make wire`；改了业务状态码再跑 `make gen-codes`；新增契约后跑 `make gen-index`。
+- **用 batonctl 验证**：`make build-daemon build-devtools` 后按 9.7 起一个隔离实例，走“整体验收”里的流程。
+- **不新增依赖**。需要新依赖时停下来问。
+- **遇到以下情况停下来问用户**，不要自行决定：
+  - 需要改变文档里已确认的做法，或者发现两处已确认的内容互相冲突。
+  - 出现 9.8 没有覆盖、又会进协议、数据库、日志的新词（文档里已经写成草案的除外）。
+  - 需要调整 lint 规则、阈值或添加抑制，或者放宽架构检查。本阶段只允许 9.3.23 写明的那一处 GO-MODEL-02 改动。
+  - “未验证”的命令行行为实测后和文档写的不一样。
+- **偏离方案时**：在 PR 里说明原因，同一个 PR 里把对应的小节、本阶段和第 14 节改成实际的做法。
+- **仓库没有 CI**：PR 描述里贴出每条验证命令的结果。
+
+**执行前已核实的事实**（2026-11-21，`main` 在 PR #37 之后）
+
+| 项目                        | 结论                                                                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 轮次成对、并发上限 30       | 已经在 `main` 上（9.3.16）                                                                                                  |
+| `platform/agent` 的使用方   | 只有 `agentimpl`、`agenttest` 和 `daemon/cmd/daemon` 的 dev 组装，没有 biz、app 使用它                                      |
+| `pnpm breaking:proto`       | 只检查 `batonai/server/v1`，改 daemon 的 proto 不会被拦                                                                     |
+| 事务                        | 事务挂在 ctx 上，platform 模块在调用方的事务里写库能一起提交；写连接只有一个，`AfterCommit` 在提交后同步执行                |
+| `app/server`                | 只有 Connect 和 `/stream` 两类入口，其余路径一律先过 Bearer 校验                                                            |
+| `stream.proto`、`app/ws`    | `Event.payload` 还是 `bytes`，`app/ws` 只接受 `[]byte`；没有 `Subscribed` 帧                                                |
+| `platform/store`            | 没有读事务：事务外的读走只读连接池                                                                                          |
+| `go-layers.mjs`             | GO-LAYER-04 只让 app 引用 `platform/store`、`native`、`stream`、`ticket`；GO-MODEL-02 只让存储目录自己和 biz 的实现引用查询 |
+| `shared/errs/prefixes.json` | 已登记 `100`、`200`、`201`（`biz/conversation`）、`202`、`299`、`300`                                                       |
+
+**15.1 `platform/agent` 的改动**
+
+- 改动（清单见 9.8“要改的代码”）：
+  - 接口 `Manager` → `Service`；条目的 `AttachmentID` → `FileID`。
+  - `Input` 加 `Model`、`ReasoningEffort`、`ServiceTier`，`Model` 加 `ServiceTiers`；`Send` 时比较并切换（9.3.16“每次 `Send` 带设置”）。
+  - 新增 `ErrNoRunningTurn`、`ErrTurnLimit`；`Interrupt` 在没有轮次可中断时返回 `ErrNoRunningTurn`。
+  - `FailureReason` 和这几个错误对应的 `202` 段业务码。
+  - Codex：非图片的文件和目录把路径写进正文；`Close` 结束正在跑的轮次。
+  - 脚本化 adapter：交互和条目的标识每次生成；场景文件能声明服务档位、核对收到的设置。
+  - `Interaction`、`Approval`、`Question`、`Usage` 加 `json` 标签（9.8 的草案）。
+- 先验证再写：用真实的 Claude Code 和 Codex 各跑一次，确认一轮之间能切换模型、推理强度和服务档位（9.3.16“未验证”）。结果写进 `docs/bootstrap-validation.md`。和文档不一致时停下来问。
+- 验收：每一项都有测试；用脚本化 adapter 能演出“切换设置”“没有轮次时中断”“达到并发上限”三种情况；全仓库搜不到 `agent.Manager`、`AttachmentID`。
+
+**15.2 推送、读事务和 `platform/asyncjobqueue`**
+
+- 改动：
+  - `stream.proto`：`Event.payload` 改成 `string`，新增 `Subscribed` 帧；`platform/stream` 处理完 `Subscribe` 回一帧 `Subscribed`，不进续传缓冲；`app/ws` 用 `encoding/json` 序列化 topic 载荷（4.4、9.3.16）。
+  - `packages/infra` 的 `daemon-stream` 和主进程跟着改（见“范围”的例外）。
+  - `platform/store` 加读事务，契约和 `app` 能用的范围不变（`app` 仍只能用 `TxRunner`）。
+  - 新模块 `platform/asyncjobqueue`（9.3.16）：按 key 排队、全局并发上限、退出时等任务结束、没执行的任务记日志；启动顺序在 `platform/agent` 之后、`httpserver` 之前。
+- 验收：
+  - 订阅后能收到 `Subscribed`；发布一个带 `json` 标签的结构体，客户端收到的 `payload` 是 JSON 文本。
+  - 读事务里的几次读看到的是同一个时刻的数据（有一个并发写的测试）。
+  - `asyncjobqueue`：同一个 key 按顺序、不同 key 并发、达到上限时排队、任务 panic 不影响后面的任务、退出时在预算内等待，各有测试。
+
+**15.3 文件模块**
+
+- 改动（9.3.23）：
+  - `platform/store/filestore`（`file`、`file_ref` 两张表和迁移）、`platform/filestore`、`biz/file`、`app/file`。
+  - `go-layers.mjs` 的 GO-MODEL-02 放开一处，补正反样例；AGENTS.md“daemon 数据”一条跟着改。
+  - `app/server` 加“不走 Connect 的 HTTP 路由”这一类入口；`app/common` 提供这些路由的返回体写法；`POST /files` 过 Bearer 校验，`GET /files/{id}` 验 file key。
+  - proto `FileService`（`ImportFile`）；`prefixes.json` 登记 `203`、`204`。
+- 验收：
+  - 上传、从路径复制、按范围读取都能走通；超过 25 MB 时停止并且不留下文件；内容相同只存一份。
+  - `Import` 只接受图片，其他类型返回业务状态码。
+  - 不带凭证或 file key 不对的请求被拒绝；file key 调不了其他接口。
+  - `Retain`、`Release` 在调用方的事务里一起提交、一起回滚。
+  - 架构检查的反例（别的 platform 模块引用 `store/filestore`、app 直接引用 `platform/filestore`）会被拦住。
+
+**15.4 `biz/agent`**
+
+- 改动：`biz/agent`、`app/agent`、proto `AgentService`（`ListAgents`、`ListModels`）；`prefixes.json` 登记 `205`。
+- 验收：用脚本化 adapter 的实例调两个方法，能看到 agent 是否可用、不可用的原因，以及每个模型的推理强度和服务档位。
+
+**15.5 agent 对话**
+
+- 改动：
+  - `platform/store/agentconversation`：9.3.20 的表和迁移（含 `message_file`、`interaction`、`conversation_list_counter`、轮次的 `interrupt_requested_at`）。
+  - `biz/agentconversation`：契约和实现。四个入口、写入步骤和三条规则见 9.3.22“内部设计”；流程见“发出消息的路径”“各种情况的处理”“状态流转”“中断”“第一批的其他接口”。
+  - `app/agentconversation` 和 proto `AgentConversationService`：9.3.21 第一批的方法、资源和推送。
+  - `prefixes.json` 把 `201` 的目录改成 `daemon/internal/biz/agentconversation`。
+  - 组装：sink 由 biz 实现，每次 `Start` 传入；启动时的恢复写成本模块的 Starter。
+- 建议的提交顺序：存储和契约 → 对话管理、快照和读取 → 提交、队列和发出 → 回调（条目、交互、收尾）→ 中断、steer、回答交互、删除 → 启动恢复。
+- 验收（都用脚本化 adapter，写成测试）：
+  - 9.3.22“各种情况的处理”的每一行各有一个测试，断言库里的行、事件的顺序和推送。
+  - “状态流转”四张表里的每一条流转至少被一个测试走到；结束状态不会再变。
+  - 发出任务：`Start` 失败、`Send` 失败、达到并发上限、`ErrUnknownSession` 后重开、发出期间对话被删除，各有测试。
+  - 中断：轮次在跑时中断、发出之前中断、命令行启动期间中断、session 已经不在时中断，最后轮次都是 `interrupted`，不会停在 `running`。
+  - 重启：有正在跑的轮次、有没回答的交互、队列里有消息时重启，恢复后的状态和 9.3.22 一致；回答 detached 的交互能开出新的一轮。
+  - 回调的事务失败时，轮次被标成 `failed`，不会停在 `running`。
+  - 快照的 `last_seq` 和事件对得上；订阅后按 `seq` 补读不丢不重。
+- 先验证再写：9.3.20 标“未验证”的两处（恢复一个停在工具调用或等待授权的原生会话）和 9.3.22 的一处（Claude Code 在一轮刚结束时收到 steer）用真实命令行实测，结果写进 `docs/bootstrap-validation.md`。验证不通过时按 9.3.22 写的退路做，并在 PR 里说明。
+
+**15.6 验证和文档**
+
+- 改动：
+  - 每个新模块的模块文档；`make gen-index` 更新 AGENTS.md 的模块索引。
+  - 把本阶段里调整过的草案（名字、签名、字段）改回对应的小节；9.8 记下新词；第 14 节加决策记录。
+  - `docs/status-codes.md` 随 `make gen-codes` 更新。
+- 验收：五条检查命令全部通过；文档和代码里的名字一致。
+
+**整体验收**
+
+- 起一个用脚本化 adapter 的隔离实例，用 `batonctl call` 和 `watch` 走通：
+  1. `ListAgents`、`ListModels`。
+  2. `CreateConversation` → 订阅 `conversation/<id>` → `Submit`，看到 `message.created`、`turn.started`、条目事件和 `turn.completed`。
+  3. 一轮进行中再 `Submit` 两条，排进队列；这一轮结束后自动发出下一条。
+  4. 一轮里出现授权请求，`AnswerInteraction` 后继续。
+  5. 一轮进行中 `Steer`，再 `InterruptTurn`；队列暂停，`UpdateQueue` 恢复后继续。
+  6. 上传一张图片并带着它 `Submit`；`GET /files/{id}` 能读回来。
+  7. 重启实例后 `GetConversation`，状态和 9.3.22 一致。
+  8. `DeleteConversation` 后 agent 的进程和轮次都停了。
+- 每一步用 `logs --trace` 和 `db` 核对，证据用 `evidence` 留存（9.7）。
+- 用真实的 Claude Code 和 Codex 各走一遍第 2、4、5 步。
+- PR 描述里有：每条验证命令的结果、实测过的命令行行为、偏离方案的地方、调整过的草案。
+
+**不在本阶段**
+
+- 前端和主进程（见“范围”）。
+- 第二批：fork、side、队列的其余操作、压缩、导航、已读、用量、模型生成标题、预热。
+- 第三批：导入、资源面板、项目、预览；“agent 引用的本地图片”的读取路由。
+- 文件的清理任务（9.3.23）。
+- 把 biz 引用存储目录的规则收紧成只能引用同名目录（9.3.23 待定，要用户同意）。
+- Codex 中断超时会连带其他对话的问题（9.3.22 待定）。
+
 ## 11. 第一版范围
 
 **包含**
@@ -4742,13 +5596,14 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 10. 面向 agent 的验证能力（已确认的部分见 9.7），以后再定：
     - 上云：连接信息和证据是否一律以接口返回为准，以及远程传输和鉴权。
     - app 边界的请求录制和回放。
-11. 会话迁移（从 chovy-multica 完整迁移本地会话，协议已定，见 9.3.21），还要讨论：
-    - 9.3.21“待定”里的几条（词汇表和条目的结构已定，见 9.8）。
-    - biz 的后台工作（如生成标题）放在哪里：只有 platform 有常驻能力。
-    - 存储：按协议重写 9.3.19、9.3.20。
-    - 和 chovy-multica 行为不同的地方：提问、授权、side、进程预热、给 agent 用的 MCP 工具。
-    - `biz/conversation` 内部怎么划分。
-    - 前端：界面代码放在哪一层，现有检查规则怎么处理，样式 token 怎么对接。
+11. 会话迁移（从 chovy-multica 完整迁移本地会话）。协议见 9.3.21，存储见 9.3.20，模块的划分、内部设计和行为上的区别见 9.3.22（2026-11-21）。还要讨论：
+    - 文件模块的待定（9.3.23）。
+    - daemon 一侧的流程已定（9.3.22 的发出路径、各种情况的处理、状态流转、第一批的其他接口）；剩下的见 9.3.22 的待定。
+    - 动手前要验证的命令行行为：9.3.16、9.3.19、9.3.20 里标着“未验证”的几处。
+    - 对话迁移的实施计划：daemon 一侧见阶段 15；前端和主进程的阶段等前端设计定了再加。
+    - 前端的拆分，以及 chovy-multica 会话界面的组件放在哪里（要让以后的执行模式也能用）。
+    - 9.3.21“待定”里的几条，以及 9.3.16（`platform/asyncjobqueue`）、9.3.19、9.3.20、9.3.22 的待定。
+    - 主控 / worker：暂不考虑，现在只有 9.3.22 的一条约束。
 
 ## 14. 决策记录
 
@@ -4885,3 +5740,24 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-20 | 完成阶段 13。Go handler 用只返回响应的 `reply.Of`，server 在 Connect 调用上下文中设置 trace 响应头。码表常量放在 `status-codes.interface.ts` 并使用 camelCase。前端在 fetch 边界映射网络异常，在状态卡片提供「复制诊断信息」。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 返回值签名便于设置票据响应头。文件命名和属性大小写遵循现有架构检查与 Biome 规则。D5 实测 fetch 异常为 `Unknown` + `TypeError`。复制诊断按 `design.md` 保持错误正文易读。                                       |
 | 2026-11-20 | 细化全局词汇表的实施（阶段 14）：分六步，先改 `platform/agent` 的名字，再按 9.8 的字段表定义条目，然后是 daemon、devtools、前端和主进程的改名，最后写模块文档；默认做法：条目是一个带 `json` 标签的平铺结构加校验函数，工具失败的文字先放 `output`，第二批的类型只加常量，`connection.json` 连同类型、环境变量、proto 字段一起改名为 `endpoint`，TS 对象的字段名不改，fatal 的 `reason` 用检查脚本保证三处一致                                                                                                                                                                                                                                                                                                                           | 方案将由其他模型执行，容易有歧义的地方都要写明做法或默认值；默认做法实现时可调整，9.8 的词和规则不变                                                                                                           |
 | 2026-11-20 | 阶段 14 落地全局词汇表。真实 adapter 的 `item_id`、`interaction_id` 使用 BatonAI 生成的标识，原生引用留在 adapter 内关联。子进程身份文件的 `started_at` 使用 UTC 并保留微秒精度。WebSocket JSON 使用 proto 字段名。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 保持 9.8 的标识来源和时间字段约定。用户确认前两项。                                                                                                                                                            |
+| 2026-11-21 | 会话的业务模块叫 `biz/agentconversation`（原 `biz/conversation`）：app 包、proto service（`AgentConversationService`）、存储子目录、前端包跟着改；对象、字段、topic、事件名仍叫 conversation（9.3.22）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 它服务的是 agent 的对话模式；以后的“智能体执行”和主控 / worker 不依赖它；用户确认                                                                                                                              |
+| 2026-11-21 | 主控 / worker 暂不设计，只记一条约束：对话模块不假设驱动它的是界面上的用户，输入只走契约，只和人有关的东西写成属性和独立步骤（9.3.22）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 用户确认                                                                                                                                                                                                       |
+| 2026-11-21 | 新增 `platform/asyncjobqueue`（9.3.16）：`Enqueue(key, fn)`，同一个 key 按顺序、不同 key 并发，全局上限暂定 8；只在内存，不重试；第一批只用来把消息发给 agent                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | biz 有些工作不能在请求和 sink 回调里做，又不能自己起 goroutine；名字是用户定的，`task` 和词汇表冲突                                                                                                            |
+| 2026-11-21 | 发出消息的路径（9.3.22）：`Submit` 在事务里受理、入队后立即返回（`starting` 或 `queued`），提交后放一个发出任务，由它 `Start`、`Send`；一轮结束后的出队走同一条路径                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `Send` 可能要等几秒；回调里不能等同一个 session 的调用                                                                                                                                                         |
+| 2026-11-21 | `biz/agentconversation` 的内部设计（9.3.22）：四个入口（请求、回调、任务、启动）共用一套写入步骤；实现不保存内存状态，不自己加锁，对外的调用都在事务提交之后                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | SQLite 只有一个写连接，事务天然排队；不照搬 chovy-multica 在内存里保存状态并加锁的做法                                                                                                                         |
+| 2026-11-21 | 对话存 `session_id` 和 `native_ref`；session 第一次发消息时才 `Start`；daemon 启动时清空 `session_id`，下次发消息用 `native_ref` 重新 `Start`（9.3.22）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 重启后 platform 里的 session 全部消失                                                                                                                                                                          |
+| 2026-11-21 | 和 chovy-multica 行为不同的地方（9.3.22）：第一批做授权；用两家自带的提问；side、预热、模型生成标题放第二批；它自己的 MCP 工具不迁移；重启后待回答的交互保留为待回答                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 用户逐条确认                                                                                                                                                                                                   |
+| 2026-11-21 | `agent.Manager` 改叫 `agent.Service`（9.8、9.3.16），代码改动待实施                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `Manager` 容易被读成模块之外多出来的一层；用户决定                                                                                                                                                             |
+| 2026-11-21 | 9.3.19、9.3.20 按后来的决定对齐：去掉请求 ID 幂等；排队消息改为一张 `submission` 表，队列的属性记在会话行上；失败原因用 `*_error_code` 加 `*_error_msg`；`message` 只存文字消息；`event` 和事件外壳对齐；`pending_request` 改叫 `interaction`；会话加置顶、摘要、`list_seq`、`session_id`                                                                                                                                                                                                                                                                                                                                                                                                                                                | 4.3、3.2、9.3.21、9.8；存储的主体不变                                                                                                                                                                          |
+| 2026-11-21 | 附件和上传先不动：上传和文件存储将改由一个通用的基础模块提供，业务模块消费它，设计讨论中                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 用户确认                                                                                                                                                                                                       |
+| 2026-11-21 | 文件模块（9.3.23）：`platform/filestore` 负责存入、读取和引用登记，自己管 `file`、`file_ref` 两张表；`app/file` → `biz/file` → `platform/filestore`，不为文件放开 app 直接调 platform；GO-MODEL-02 放开一处，platform 模块的实现可以引用和自己同名的存储目录                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 用户决定：上传和文件存储是基础模块，其他业务消费它；依赖方向按规则走                                                                                                                                           |
+| 2026-11-21 | 文件的三种来源（9.3.23）：没有本地路径的内容走上传；有本地路径的图片由 daemon 从磁盘复制；有本地路径的其他文件和文件夹只记路径，不复制、没有大小上限                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 用户确认；daemon 和界面在同一台机器上，大文件不必上传一遍                                                                                                                                                      |
+| 2026-11-21 | 粘贴的文字达到 32 KiB 时自动变成文本文件走上传，第一批就做；上传和复制的上限 25 MB；`attachment_id` 改叫 `file_id`；引用登记从第一批就做，清理放后面（9.3.23）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 用户确认；大段文字的做法照 T3 Code                                                                                                                                                                             |
+| 2026-11-21 | 发出消息的路径改为“决定发出时就建轮次”（9.3.22，取代同日较早的一条）：`Submit` 能立即发出时在同一个事务里建轮次、写用户消息，提交标成 `attached`；提交后的发出任务只负责 `Start`、`Send`，失败时把这一轮标成失败，消息不退回队列。提交的状态只剩 `queued`、`attached`、`removed`，不保留 `starting` 和 `recovery_required`                                                                                                                                                                                                                                                                                                                                                                                                               | 用户确认；轮次在 `Send` 之前就存在，不依赖 `Send` 返回和回调的先后，重启时不需要“可能已发出”的状态                                                                                                             |
+| 2026-11-21 | 各种情况的处理（9.3.22）：一轮正常结束后接着发队列里的下一条；一轮失败或被中断后不接着发，队列暂停并带上原因；agent 进程意外退出不清 `session_id`；daemon 启动时清空所有 `session_id`、运行中的轮次标成 `interrupted`、待回答的交互保留、还有消息的队列暂停                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 用户逐条确认                                                                                                                                                                                                   |
+| 2026-11-21 | 第一批增加 `Steer`、`UpdateQueue` 的恢复和移除、`DeleteConversation`（9.3.21、9.3.22）；界面上轮次运行中发送走 steer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 用户确认；没有“恢复”的话，因错误或重启暂停的队列再也发不出去                                                                                                                                                   |
+| 2026-11-21 | `AgentService` 走 `app/agent` → `biz/agent` → `platform/agent`，新增 `biz/agent`（前缀 `205`）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 用户确认：依赖方向和其他模块一样                                                                                                                                                                               |
+| 2026-11-21 | `platform/agent`（9.3.16）：轮次成对（`Send` 返回 `nil` 就一定有一个 `turn.started` 和一个 `turn.completed`，已合入 `main`，PR #38）；全局并发上限 20 → 30；每次 `Send` 带模型、推理强度、服务档位；服务档位第一批就做                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 用户确认；两家命令行都支持在两轮之间切换，只是原来的契约没有开出来                                                                                                                                             |
+| 2026-11-21 | 按默认处理的小项：列表序号用一张只有一行的计数表；对话的运行状态不单独存；`store_generation` 不保留；焦点通知随预热放第二批；导入放第三批                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 用户没有异议                                                                                                                                                                                                   |
+| 2026-11-21 | 两个 subagent 评审了 9.3.16、9.3.19–9.3.23 的逻辑和架构，按结果改了：`session.failed` 不再改轮次；发出任务对外调用前后重读库，每次 `Send` 前对一次权限档位；回调出错、session 不在时把轮次收尾；开一轮时取消 detached 的交互；队列空了清掉暂停；只有没开始的对话能改目录；`Put`、`Import` 不进调用方的事务；`message_file` 加类型和大小；补全要改的代码（推送、文件路由、读事务、`platform/agent` 的几处）                                                                                                                                                                                                                                                                                                                               | 评审对照 `platform/agent` 的代码和检查脚本逐条核实过；需要用户定的留在各节待定                                                                                                                                 |
+| 2026-11-21 | 评审留下的几件事定了：中断请求记在轮次上，没有轮次可中断时由排在发出任务后面的收尾任务处理（9.3.22“中断”）；对话有 session 时改权限档位先送到 agent、成功后再写库；“agent 引用的本地图片”的读取路由不放第一批；`platform/agent` 新增 `ErrNoRunningTurn`、`ErrTurnLimit`；新增阶段 15（agent 对话的 daemon 一侧）                                                                                                                                                                                                                                                                                                                                                                                                                         | 用户说“review 完后帮我修正方案”，按评审时给出的建议定；biz 引用存储目录的规则收不收紧没有定，保持现状                                                                                                          |
