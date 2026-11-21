@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [storybookTest({ configDir: './.storybook' })],
+  optimizeDeps: { include: ['storybook/internal/core-events'] },
   test: {
     browser: {
       enabled: true,

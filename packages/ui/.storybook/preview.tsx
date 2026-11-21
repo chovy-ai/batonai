@@ -49,6 +49,7 @@ const preview: Preview = {
             'Button',
             'Primitives',
             'Forms',
+            'Agent 对话模块',
             'Overlays',
             'Feedback',
             'Lists and Search',

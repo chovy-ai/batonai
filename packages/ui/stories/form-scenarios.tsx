@@ -1,10 +1,10 @@
 import {
   Button,
   Checkbox,
+  ChoiceList,
   Dropzone,
   Field,
   type FileRejection,
-  RadioGroup,
   Switch,
 } from '@batonai/ui/components';
 import { useId, useRef, useState } from 'react';
@@ -107,11 +107,10 @@ function NotificationSettings() {
       <Field layout="inline" label="运行通知">
         {(control) => <Switch {...control} checked={enabled} onCheckedChange={setEnabled} />}
       </Field>
-      <RadioGroup
+      <ChoiceList
         label="通知规则"
         options={notificationOptions}
         defaultValue="failure"
-        orientation="horizontal"
         disabled={!enabled}
       />
     </section>

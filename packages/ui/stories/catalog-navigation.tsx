@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   ListChecks,
   LoaderCircle,
+  MessageSquare,
   Monitor,
   PanelLeftClose,
   PanelLeftOpen,
@@ -48,6 +49,11 @@ const sections: readonly {
     items: [
       { id: 'components-button--workbench', label: '按钮', icon: RectangleHorizontal },
       { id: 'components-forms--workbench', label: '表单控件', icon: ListChecks },
+      {
+        id: 'components-message-composer--workbench',
+        label: 'Agent 对话模块',
+        icon: MessageSquare,
+      },
       { id: 'components-overlays--workbench', label: '浮层与菜单', icon: LayoutGrid },
       { id: 'components-feedback--workbench', label: '状态与反馈', icon: TriangleAlert },
       { id: 'components-lists-and-search--workbench', label: '列表与搜索', icon: Table2 },

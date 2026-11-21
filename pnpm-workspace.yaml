@@ -15,3 +15,5 @@ catalog:
   vitest: 5.1.0
 onlyBuiltDependencies:
   - electron
+patchedDependencies:
+  storybook@10.6.7: patches/storybook@10.6.7.patch

@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Button } from '../button/button';
+import { Textarea } from '../textarea/textarea';
+import { MessageComposer } from './message-composer';
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  container = document.createElement('div');
+  document.body.append(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+function getEditor() {
+  const editor = container.querySelector('textarea');
+  assert(editor, 'Expected a textarea');
+  return editor;
+}
+
+function getButton(label: string) {
+  const button = [...container.querySelectorAll('button')].find(
+    (candidate) => candidate.textContent === label,
+  );
+  assert(button, `Expected a button with label ${label}`);
+  return button;
+}
+
+function pressEnter(target: HTMLElement, options: KeyboardEventInit = {}) {
+  const event = new KeyboardEvent('keydown', {
+    key: 'Enter',
+    bubbles: true,
+    cancelable: true,
+    ...options,
+  });
+  act(() => target.dispatchEvent(event));
+  return event;
+}
+
+describe('MessageComposer', () => {
+  it('renders a named group and sends one intent from each primary action', () => {
+    const submit = vi.fn();
+    const stop = vi.fn();
+    const submitForm = vi.fn();
+    act(() =>
+      root.render(
+        <form onSubmit={submitForm}>
+          <MessageComposer
+            label="撰写消息"
+            editor={<Textarea aria-label="消息" />}
+            attachments={<span>日志附件</span>}
+            tools={<Button>更多操作</Button>}
+            feedback={<p role="status">草稿已恢复</p>}
+            submitAction={{ label: '发送', onActivate: submit, status: 'ready' }}
+            secondaryAction={{ label: '停止本轮', onActivate: stop, status: 'ready' }}
+          />
+        </form>,
+      ),
+    );
+
+    const group = container.querySelector('fieldset');
+    assert(group, 'Expected a composer group');
+    expect(group.querySelector('legend')?.textContent).toBe('撰写消息');
+    expect(group.textContent).toContain('日志附件');
+    expect(group.querySelector('[role="status"]')?.textContent).toBe('草稿已恢复');
+
+    const sendButton = getButton('发送');
+    expect(sendButton.type).toBe('button');
+    expect(sendButton.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter');
+    act(() => sendButton.click());
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(pressEnter(getEditor(), { metaKey: true }).defaultPrevented).toBe(true);
+    expect(submit).toHaveBeenCalledTimes(2);
+    expect(pressEnter(getEditor(), { ctrlKey: true }).defaultPrevented).toBe(true);
+    expect(submit).toHaveBeenCalledTimes(3);
+
+    act(() => getButton('停止本轮').click());
+    expect(stop).toHaveBeenCalledOnce();
+    expect(submit).toHaveBeenCalledTimes(3);
+    expect(submitForm).not.toHaveBeenCalled();
+  });
+
+  it('keeps Enter and composition in the editor and scopes the shortcut to editing', () => {
+    const submit = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="撰写消息"
+          editor={<Textarea aria-label="消息" />}
+          tools={<Button>更多操作</Button>}
+          submitAction={{ label: '发送', onActivate: submit, status: 'ready' }}
+        />,
+      ),
+    );
+
+    const editor = getEditor();
+    expect(pressEnter(editor).defaultPrevented).toBe(false);
+    expect(pressEnter(editor, { ctrlKey: true, isComposing: true }).defaultPrevented).toBe(false);
+    pressEnter(editor, { ctrlKey: true, repeat: true });
+    pressEnter(editor, { ctrlKey: true, shiftKey: true });
+    pressEnter(editor, { ctrlKey: true, altKey: true });
+    pressEnter(getButton('更多操作'), { ctrlKey: true });
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('defers to an editor which consumes the shortcut', () => {
+    const submit = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="撰写消息"
+          editor={<Textarea aria-label="消息" onKeyDown={(event) => event.preventDefault()} />}
+          submitAction={{ label: '发送', onActivate: submit, status: 'ready' }}
+        />,
+      ),
+    );
+
+    pressEnter(getEditor(), { ctrlKey: true });
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('ignores the editor shortcut on a read-only textarea', () => {
+    const submit = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="撰写消息"
+          editor={<Textarea aria-label="消息" readOnly />}
+          submitAction={{ label: '发送', onActivate: submit, status: 'ready' }}
+        />,
+      ),
+    );
+
+    expect(pressEnter(getEditor(), { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it.each(['pending', 'disabled'] as const)('blocks a %s submit action', (status) => {
+    const submit = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="撰写消息"
+          editor={<Textarea aria-label="消息" />}
+          submitAction={{ label: '发送', onActivate: submit, status, disabledReason: '暂不可发送' }}
+        />,
+      ),
+    );
+
+    const sendButton = getButton('发送');
+    expect(sendButton.disabled).toBe(true);
+    expect(sendButton.getAttribute('aria-busy')).toBe(status === 'pending' ? 'true' : null);
+    const reasonId = sendButton.getAttribute('aria-describedby') ?? '';
+    expect(document.getElementById(reasonId)?.textContent).toBe('暂不可发送');
+
+    act(() => sendButton.click());
+    pressEnter(getEditor(), { ctrlKey: true });
+    expect(submit).not.toHaveBeenCalled();
+  });
+});

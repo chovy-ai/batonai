@@ -1,8 +1,8 @@
 import {
   Checkbox,
+  ChoiceList,
   Field,
   Input,
-  RadioGroup,
   Select,
   Switch,
   Table,
@@ -119,9 +119,9 @@ const choiceControls: readonly {
     ),
   },
   {
-    label: '单选组',
+    label: '列表选择',
     render: ({ selected, disabled }) => (
-      <RadioGroup
+      <ChoiceList
         label="运行方式"
         options={runModes}
         defaultValue={selected ? 'manual' : undefined}

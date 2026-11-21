@@ -1,0 +1,43 @@
+diff --git a/dist/manager/runtime.js b/dist/manager/runtime.js
+index 7ba934369e6b45fd9f7431111de173b7f87420ef..e383d558333893a7c4bdaee3835d075ca9a82b28 100644
+--- a/dist/manager/runtime.js
++++ b/dist/manager/runtime.js
+@@ -12962,7 +12962,6 @@ var fullScreenMapper = ({ api, state }) => ({
+     ));
+   }
+ }, ToolbarComp = react_default.memo(function({
+-  isShown,
+   tools,
+   toolsExtra,
+   tabs,
+@@ -12972,7 +12971,7 @@ var fullScreenMapper = ({ api, state }) => ({
+     { "aria-labelledby": "sb-preview-toolbar-title", role: "region" },
+     sectionRef
+   );
+-  return isShown && (tabs || tools || toolsExtra) ? react_default.createElement(
++  return react_default.createElement(
+     StyledSection,
+     {
+       className: "sb-bar",
+@@ -12984,7 +12983,7 @@ var fullScreenMapper = ({ api, state }) => ({
+     react_default.createElement("h2", { id: "sb-preview-toolbar-title", className: "sb-sr-only" }, "Toolbar"),
+     tabs.length > 1 ? react_default.createElement(react_default.Fragment, null, react_default.createElement(TabList, { state: tabState }), react_default.createElement(Separator, null)) : null,
+     react_default.createElement(StyledToolbar, null, react_default.createElement(Tools, { key: "left", list: tools }), react_default.createElement(Tools, { key: "right", list: toolsExtra }))
+-  ) : null;
++  );
+ }), Tools = react_default.memo(function({ list }) {
+   return react_default.createElement(ToolGroup, null, list.filter(Boolean).map(({ render: Render, id, ...t2 }, index) => (
+     // @ts-expect-error (Converted from ts-ignore)
+@@ -13362,11 +13361,10 @@ var canvasMapper = ({ state, api }) => ({
+     { "aria-labelledby": "main-preview-heading", role: "main" },
+     mainRef
+   );
+-  return react_default.createElement(Fragment, null, previewId === "main" && react_default.createElement(W, { key: "description" }, react_default.createElement("title", null, description)), react_default.createElement(ZoomProvider, { shouldScale }, react_default.createElement(PreviewContainer, null, customisedShowToolbar && isReviewCollectionStory ? react_default.createElement(ReviewToolbarHeader, null) : null, react_default.createElement(
++  return react_default.createElement(Fragment, null, previewId === "main" && react_default.createElement(W, { key: "description" }, react_default.createElement("title", null, description)), react_default.createElement(ZoomProvider, { shouldScale }, react_default.createElement(PreviewContainer, null, customisedShowToolbar && isReviewCollectionStory ? react_default.createElement(ReviewToolbarHeader, null) : null, customisedShowToolbar && react_default.createElement(
+     ToolbarComp,
+     {
+       key: "tools",
+-      isShown: customisedShowToolbar,
+       tabs,
+       tabState,
+       tools,
