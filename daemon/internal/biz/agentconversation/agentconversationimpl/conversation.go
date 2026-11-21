@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
 	"github.com/chovy-ai/batonai/shared/errs"
@@ -19,7 +19,7 @@ func (s *Service) CreateConversation(ctx context.Context, in biz.CreateInput) (b
 	if !validDirectory(in.Cwd) || !validProvider(in.Provider) {
 		return biz.Conversation{}, errs.ErrInvalidArgument
 	}
-	prefs, err := mergeSettings(biz.Settings{PermissionMode: agent.PermissionModeDefault}, in.Settings)
+	prefs, err := mergeSettings(biz.Settings{PermissionMode: agentrun.PermissionModeDefault}, in.Settings)
 	if err != nil {
 		return biz.Conversation{}, err
 	}
@@ -101,7 +101,7 @@ func (s *Service) applyPermission(ctx context.Context, id string, patch biz.Sett
 		return err
 	}
 	if err := s.agents.SetPermissionMode(ctx, row.SessionID.String, prefs.PermissionMode); err != nil {
-		return fmt.Errorf("apply permission mode: %w: %w", agent.FailureCode(err), err)
+		return fmt.Errorf("apply permission mode: %w: %w", agentrun.FailureCode(err), err)
 	}
 	return nil
 }
@@ -143,16 +143,16 @@ func mergeSettings(prefs biz.Settings, patch biz.SettingsPatch) (biz.Settings, e
 		prefs.ServiceTier = *patch.ServiceTier
 	}
 	if patch.PermissionMode != nil {
-		prefs.PermissionMode = agent.PermissionMode(*patch.PermissionMode)
+		prefs.PermissionMode = agentrun.PermissionMode(*patch.PermissionMode)
 		if prefs.PermissionMode == "" {
-			prefs.PermissionMode = agent.PermissionModeDefault
+			prefs.PermissionMode = agentrun.PermissionModeDefault
 		}
 	}
 	switch prefs.PermissionMode {
-	case agent.PermissionModeDefault, agent.PermissionModeAuto, agent.PermissionModeFullAccess:
+	case agentrun.PermissionModeDefault, agentrun.PermissionModeAuto, agentrun.PermissionModeFullAccess:
 		return prefs, nil
 	default:
-		return biz.Settings{}, agent.ErrInvalidPermission
+		return biz.Settings{}, agentrun.ErrInvalidPermission
 	}
 }
 
@@ -216,15 +216,15 @@ func (s *Service) DeleteConversation(ctx context.Context, id string) error {
 func (s *Service) closeSession(ctx context.Context, session string) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), commandTimeout)
 	defer cancel()
-	if err := s.agents.Close(ctx, session); err != nil && !errors.Is(err, agent.ErrUnknownSession) {
-		return fmt.Errorf("close conversation session: %w: %w", agent.FailureCode(err), err)
+	if err := s.agents.Close(ctx, session); err != nil && !errors.Is(err, agentrun.ErrUnknownSession) {
+		return fmt.Errorf("close conversation session: %w: %w", agentrun.FailureCode(err), err)
 	}
 	return nil
 }
 
-func validProvider(provider agent.Provider) bool {
+func validProvider(provider agentrun.Provider) bool {
 	switch provider {
-	case agent.ProviderClaude, agent.ProviderCodex, agent.ProviderScripted:
+	case agentrun.ProviderClaude, agentrun.ProviderCodex, agentrun.ProviderScripted:
 		return true
 	default:
 		return false

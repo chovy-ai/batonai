@@ -14,13 +14,13 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/app/server"
 	"github.com/chovy-ai/batonai/daemon/internal/app/system"
 	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
-	agentimpl2 "github.com/chovy-ai/batonai/daemon/internal/biz/agent/agentimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/biz/agent/agentimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation/agentconversationimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/biz/file/fileimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
@@ -47,23 +47,23 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*applica
 		cleanup()
 		return nil, nil, err
 	}
-	agentimplManager := agentimpl.NewManager(cfg, adapters, clock, generator, logger)
+	agentrunimplManager := agentrunimpl.NewManager(cfg, adapters, clock, generator, logger)
 	service := ticketimpl.New(clock, logger)
 	handler := system.New(service)
 	requester := nativeimpl.New(hub, logger)
 	wsHandler := ws.New(cfg, service, hub, requester, logger, tracer)
-	agentimplService := agentimpl2.New(agentimplManager)
+	agentimplService := agentimpl.New(agentrunimplManager)
 	agentHandler := agent.New(agentimplService)
 	asyncjobqueueimplService := asyncjobqueueimpl.New(logger)
 	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
-	agentconversationimplService := agentconversationimpl.New(store, clock, generator, agentimplManager, asyncjobqueueimplService, filestoreimplService, hub, logger)
+	agentconversationimplService := agentconversationimpl.New(store, clock, generator, agentrunimplManager, asyncjobqueueimplService, filestoreimplService, hub, logger)
 	agentconversationHandler := agentconversation.New(agentconversationimplService)
 	fileimplService := fileimpl.New(filestoreimplService)
 	fileHandler := file.New(fileimplService, logger)
 	routes := provideRoutes(handler, wsHandler, agentHandler, agentconversationHandler, fileHandler)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	httpserverimplServer := httpserverimpl.New(cfg, httpHandler, logger)
-	v := provideUnits(store, manager, hub, agentimplManager, httpserverimplServer, asyncjobqueueimplService, agentconversationimplService)
+	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, asyncjobqueueimplService, agentconversationimplService)
 	bootstrapApplication := bootstrap.New(v, clock, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, logger)
 	return mainApplication, func() {

@@ -16,7 +16,7 @@ import (
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store"
@@ -29,7 +29,7 @@ type Service struct {
 	store  store.Store
 	clock  clock.Clock
 	ids    idgen.Generator
-	agents agent.Service
+	agents agentrun.Service
 	jobs   asyncjobqueue.Service
 	files  filestore.Service
 	stream stream.Hub
@@ -42,7 +42,7 @@ var _ biz.Service = (*Service)(nil)
 var ProviderSet = wire.NewSet(New, wire.Bind(new(biz.Service), new(*Service)))
 
 // New assembles the conversation service without performing I/O.
-func New(storage store.Store, clk clock.Clock, ids idgen.Generator, agents agent.Service, jobs asyncjobqueue.Service,
+func New(storage store.Store, clk clock.Clock, ids idgen.Generator, agents agentrun.Service, jobs asyncjobqueue.Service,
 	files filestore.Service, hub stream.Hub, logger *slog.Logger,
 ) *Service {
 	return &Service{storage, clk, ids, agents, jobs, files, hub, logger.With("module", "agentconversation")}

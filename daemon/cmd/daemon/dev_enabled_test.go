@@ -15,8 +15,8 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
 )
 
 const devScenario = `{
@@ -33,15 +33,15 @@ const devScenario = `{
 
 type eventLog struct {
 	mu     sync.Mutex
-	events []agent.Event
+	events []agentrun.Event
 	ended  chan struct{}
 }
 
-func (l *eventLog) OnEvent(_ context.Context, ev *agent.Event) error {
+func (l *eventLog) OnEvent(_ context.Context, ev *agentrun.Event) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.events = append(l.events, *ev)
-	if ev.Type == agent.EventTurnCompleted {
+	if ev.Type == agentrun.EventTurnCompleted {
 		close(l.ended)
 	}
 	return nil
@@ -73,11 +73,11 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, ok := adapters[agent.ProviderScripted]; ok != tc.scripted {
+		if _, ok := adapters[agentrun.ProviderScripted]; ok != tc.scripted {
 			t.Fatalf("scripted adapter present = %v, want %v", ok, tc.scripted)
 		}
 		if tc.scripted {
-			runScriptedTurn(t, agentimpl.NewManager(cfg, adapters, clock.System{}, idgen.UUIDv7{}, logger))
+			runScriptedTurn(t, agentrunimpl.NewManager(cfg, adapters, clock.System{}, idgen.UUIDv7{}, logger))
 		}
 	}
 	if len(devRoutes()) != 1 {
@@ -85,14 +85,14 @@ func TestDevBuildSelectsScriptedAdapter(t *testing.T) {
 	}
 }
 
-func runScriptedTurn(t *testing.T, provider agent.Service) {
+func runScriptedTurn(t *testing.T, provider agentrun.Service) {
 	t.Helper()
 	log := &eventLog{ended: make(chan struct{})}
-	session, err := provider.Start(t.Context(), &agent.Spec{Provider: agent.ProviderScripted, Cwd: t.TempDir()}, log)
+	session, err := provider.Start(t.Context(), &agentrun.Spec{Provider: agentrun.ProviderScripted, Cwd: t.TempDir()}, log)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := provider.Send(t.Context(), session, &agent.Input{Text: "hello"}); err != nil {
+	if err := provider.Send(t.Context(), session, &agentrun.Input{Text: "hello"}); err != nil {
 		t.Fatal(err)
 	}
 	select {
@@ -102,8 +102,8 @@ func runScriptedTurn(t *testing.T, provider agent.Service) {
 	}
 	log.mu.Lock()
 	defer log.mu.Unlock()
-	want := []agent.EventType{
-		agent.EventSessionUpdated, agent.EventTurnStarted, agent.EventItemStarted, agent.EventItemCompleted, agent.EventTurnCompleted,
+	want := []agentrun.EventType{
+		agentrun.EventSessionUpdated, agentrun.EventTurnStarted, agentrun.EventItemStarted, agentrun.EventItemCompleted, agentrun.EventTurnCompleted,
 	}
 	if len(log.events) != len(want) {
 		t.Fatalf("events = %+v", log.events)
@@ -113,7 +113,7 @@ func runScriptedTurn(t *testing.T, provider agent.Service) {
 			t.Fatalf("event %d = %s, want %s", i, ev.Type, want[i])
 		}
 		if ev.Item != nil {
-			if err := agent.ValidateItem(ev.Item); err != nil {
+			if err := agentrun.ValidateItem(ev.Item); err != nil {
 				t.Fatalf("item %d: %v", i, err)
 			}
 		}

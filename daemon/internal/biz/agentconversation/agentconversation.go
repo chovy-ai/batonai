@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
@@ -64,12 +64,12 @@ const (
 )
 
 type (
-	// Provider selects a conversation agent.
-	Provider = agent.Provider
+	// Provider selects a conversation agentrun.
+	Provider = agentrun.Provider
 	// PermissionMode selects a provider permission level.
-	PermissionMode = agent.PermissionMode
+	PermissionMode = agentrun.PermissionMode
 	// InteractionStatus is the current interaction state.
-	InteractionStatus = agent.InteractionStatus
+	InteractionStatus = agentrun.InteractionStatus
 )
 
 // Reason is a persisted business failure.
@@ -149,31 +149,31 @@ type Message struct {
 }
 
 // Usage reports provider token usage when it is available.
-type Usage = agent.Usage
+type Usage = agentrun.Usage
 
 // Turn is the status resource for a single round of provider work.
 type Turn struct {
-	ID          string           `json:"turn_id"`
-	Index       int64            `json:"index"`
-	Status      agent.TurnStatus `json:"status"`
-	Reason      *Reason          `json:"reason,omitempty"`
-	Usage       *Usage           `json:"usage,omitempty"`
-	StartedAt   time.Time        `json:"started_at"`
-	CompletedAt *time.Time       `json:"completed_at,omitempty"`
+	ID          string              `json:"turn_id"`
+	Index       int64               `json:"index"`
+	Status      agentrun.TurnStatus `json:"status"`
+	Reason      *Reason             `json:"reason,omitempty"`
+	Usage       *Usage              `json:"usage,omitempty"`
+	StartedAt   time.Time           `json:"started_at"`
+	CompletedAt *time.Time          `json:"completed_at,omitempty"`
 }
 
 // Interaction holds the full request and its current answer when available.
 type Interaction struct {
-	ID         string                  `json:"interaction_id"`
-	TurnID     string                  `json:"turn_id"`
-	ItemID     string                  `json:"item_id"`
-	Kind       agent.InteractionKind   `json:"kind"`
-	Status     agent.InteractionStatus `json:"status"`
-	Detached   bool                    `json:"detached"`
-	CreatedAt  time.Time               `json:"created_at"`
-	ResolvedAt *time.Time              `json:"resolved_at"`
-	Request    json.RawMessage         `json:"request"`
-	Answer     json.RawMessage         `json:"answer"`
+	ID         string                     `json:"interaction_id"`
+	TurnID     string                     `json:"turn_id"`
+	ItemID     string                     `json:"item_id"`
+	Kind       agentrun.InteractionKind   `json:"kind"`
+	Status     agentrun.InteractionStatus `json:"status"`
+	Detached   bool                       `json:"detached"`
+	CreatedAt  time.Time                  `json:"created_at"`
+	ResolvedAt *time.Time                 `json:"resolved_at"`
+	Request    json.RawMessage            `json:"request"`
+	Answer     json.RawMessage            `json:"answer"`
 }
 
 // MarshalJSON writes the pending interaction's unresolved timestamp as an empty wire value.

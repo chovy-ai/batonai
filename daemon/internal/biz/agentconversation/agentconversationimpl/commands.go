@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 )
 
 // Steer passes input to a running turn, and records it only after provider acceptance.
@@ -32,7 +32,7 @@ func (s *Service) Steer(ctx context.Context, id, text string) (biz.Message, erro
 		return biz.Message{}, fmt.Errorf("steer agent turn: %w: %w", biz.ErrNoRunningTurn, err)
 	}
 	if err != nil {
-		return biz.Message{}, fmt.Errorf("steer agent turn: %w: %w", agent.FailureCode(err), err)
+		return biz.Message{}, fmt.Errorf("steer agent turn: %w: %w", agentrun.FailureCode(err), err)
 	}
 	return s.recordSteer(ctx, id, row.ActiveTurnID.String, &item)
 }
@@ -87,14 +87,14 @@ func (s *Service) stopTurn(ctx context.Context, id, turnID, session string) erro
 		return nil
 	}
 	if err != nil {
-		return fmt.Errorf("interrupt agent turn: %w: %w", agent.FailureCode(err), err)
+		return fmt.Errorf("interrupt agent turn: %w: %w", agentrun.FailureCode(err), err)
 	}
 	return nil
 }
 
 func (s *Service) tryInterrupt(ctx context.Context, session string) error {
 	if session == "" {
-		return agent.ErrUnknownSession
+		return agentrun.ErrUnknownSession
 	}
 	if err := s.agents.Interrupt(ctx, session); err != nil {
 		return fmt.Errorf("request provider interrupt: %w", err)
@@ -111,7 +111,7 @@ func (s *Service) finishInterrupt(ctx context.Context, id, turnID string) error 
 	if !noRunning(err) {
 		return err
 	}
-	missing := errors.Is(err, agent.ErrUnknownSession)
+	missing := errors.Is(err, agentrun.ErrUnknownSession)
 	err = s.change(ctx, id, func(tx *change) error {
 		if !active(&tx.row, turnID) {
 			return nil
@@ -123,7 +123,7 @@ func (s *Service) finishInterrupt(ctx context.Context, id, turnID string) error 
 		if missing {
 			tx.row.SessionID = sql.NullString{}
 		}
-		return s.completeTurn(tx, &turn, agent.TurnInterrupted, biz.ErrTurnInterrupted, false)
+		return s.completeTurn(tx, &turn, agentrun.TurnInterrupted, biz.ErrTurnInterrupted, false)
 	})
 	if isMissing(err) {
 		return nil
@@ -132,5 +132,5 @@ func (s *Service) finishInterrupt(ctx context.Context, id, turnID string) error 
 }
 
 func noRunning(err error) bool {
-	return errors.Is(err, agent.ErrUnknownSession) || errors.Is(err, agent.ErrNoRunningTurn)
+	return errors.Is(err, agentrun.ErrUnknownSession) || errors.Is(err, agentrun.ErrNoRunningTurn)
 }

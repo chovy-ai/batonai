@@ -8,7 +8,7 @@ import (
 	"slices"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -171,7 +171,7 @@ func readTurn(ctx context.Context, q *db.Queries, row *db.Turn) (biz.TurnContent
 		out.Messages = append(out.Messages, message)
 	}
 	events, err := q.TurnEvents(ctx, db.TurnEventsParams{
-		ConversationID: row.ConversationID, TurnID: stringValue(row.ID), FinalOnly: row.Status != string(agent.TurnRunning),
+		ConversationID: row.ConversationID, TurnID: stringValue(row.ID), FinalOnly: row.Status != string(agentrun.TurnRunning),
 	})
 	if err != nil {
 		return biz.TurnContent{}, fmt.Errorf("read turn events: %w", err)
@@ -244,7 +244,7 @@ func summary(row *db.Conversation) biz.Conversation {
 		state = biz.StatusRunning
 	}
 	return biz.Conversation{
-		ID: row.ID, ListSeq: row.ListSeq, Provider: agent.Provider(row.Provider), Title: row.Title,
+		ID: row.ID, ListSeq: row.ListSeq, Provider: agentrun.Provider(row.Provider), Title: row.Title,
 		Cwd: row.Cwd, Status: state, Archived: row.Archived != 0, QueueCount: count32(row.QueueCount),
 		PendingInteractionCount: count32(row.PendingInteractions), LastMessagePreview: row.LastMessagePreview,
 		CreatedAt: instant(row.CreatedAt), UpdatedAt: instant(row.UpdatedAt),
@@ -254,20 +254,20 @@ func summary(row *db.Conversation) biz.Conversation {
 func settings(row *db.Conversation) biz.Settings {
 	return biz.Settings{
 		Model: row.Model.String, ReasoningEffort: row.ReasoningEffort.String,
-		ServiceTier: row.ServiceTier.String, PermissionMode: agent.PermissionMode(row.PermissionMode),
+		ServiceTier: row.ServiceTier.String, PermissionMode: agentrun.PermissionMode(row.PermissionMode),
 	}
 }
 
 func turnResource(row *db.Turn) biz.Turn {
-	var usage *agent.Usage
+	var usage *agentrun.Usage
 	if row.InputTokens.Valid {
-		usage = &agent.Usage{
+		usage = &agentrun.Usage{
 			InputTokens: row.InputTokens.Int64, CachedInputTokens: row.CachedInputTokens.Int64,
 			OutputTokens: row.OutputTokens.Int64, ReasoningTokens: row.ReasoningTokens.Int64, CostUSD: row.CostUsd.Float64,
 		}
 	}
 	return biz.Turn{
-		ID: row.ID, Index: row.Seq, Status: agent.TurnStatus(row.Status),
+		ID: row.ID, Index: row.Seq, Status: agentrun.TurnStatus(row.Status),
 		Reason: reason(row.ErrorCode, row.ErrorMsg), Usage: usage,
 		StartedAt: instant(row.StartedAt), CompletedAt: optionalTime(row.EndedAt),
 	}
@@ -280,7 +280,7 @@ func interactionResource(row *db.Interaction) biz.Interaction {
 	}
 	return biz.Interaction{
 		ID: row.ID, TurnID: row.TurnID, ItemID: row.ItemID.String,
-		Kind: agent.InteractionKind(row.Kind), Status: agent.InteractionStatus(row.Status), Detached: row.Detached != 0,
+		Kind: agentrun.InteractionKind(row.Kind), Status: agentrun.InteractionStatus(row.Status), Detached: row.Detached != 0,
 		Request: json.RawMessage(row.Payload), Answer: answer,
 		CreatedAt: instant(row.CreatedAt), ResolvedAt: optionalTime(row.ResolvedAt),
 	}

@@ -15,11 +15,11 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl/claude"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl/codex"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl/scripted"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/claude"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/codex"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/scripted"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
 )
 
@@ -41,20 +41,20 @@ func (s scenarioSource) Scenario() (string, string) { return s.home, s.file }
 
 // provideAdapters builds all three adapters in dev. The scripted adapter is chosen by
 // daemon.json's dev.agent_provider = "scripted" (decision D11) when set.
-func provideAdapters(cfg config.Values, paths home.Paths, procs *processimpl.Manager, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) (agentimpl.Adapters, error) {
+func provideAdapters(cfg config.Values, paths home.Paths, procs *processimpl.Manager, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) (agentrunimpl.Adapters, error) {
 	agents := cfg.AgentSettings()
-	adapters := agentimpl.Adapters{
-		agent.ProviderClaude: claude.New(procs, clk, ids, agents, logger.With("module", "agent", "provider", agent.ProviderClaude)),
-		agent.ProviderCodex:  codex.New(procs, clk, ids, agents, logger.With("module", "agent", "provider", agent.ProviderCodex)),
+	adapters := agentrunimpl.Adapters{
+		agentrun.ProviderClaude: claude.New(procs, clk, ids, agents, logger.With("module", "agent", "provider", agentrun.ProviderClaude)),
+		agentrun.ProviderCodex:  codex.New(procs, clk, ids, agents, logger.With("module", "agent", "provider", agentrun.ProviderCodex)),
 	}
 	settings := cfg.DevSettings()
 	if settings != nil && settings.AgentProvider == "scripted" {
 		src := scenarioSource{home: paths.Root, file: settings.Scenario}
-		replay, err := scripted.New(src, clk, ids, logger.With("module", "agent", "provider", agent.ProviderScripted))
+		replay, err := scripted.New(src, clk, ids, logger.With("module", "agent", "provider", agentrun.ProviderScripted))
 		if err != nil {
 			return nil, fmt.Errorf("load scripted adapter: %w", err)
 		}
-		adapters[agent.ProviderScripted] = replay
+		adapters[agentrun.ProviderScripted] = replay
 	}
 	return adapters, nil
 }

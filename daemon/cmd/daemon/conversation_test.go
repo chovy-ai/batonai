@@ -20,9 +20,9 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agenttest"
+	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentruntest"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
@@ -55,7 +55,7 @@ type conversationFixture struct {
 	storage *storeimpl.Store
 	files   *filestoreimpl.Service
 	hub     *streamimpl.Hub
-	agents  *agentimpl.Manager
+	agents  *agentrunimpl.Manager
 	jobs    *asyncjobqueueimpl.Service
 	ctx     context.Context
 }
@@ -92,7 +92,7 @@ func newConversationFixture(t *testing.T, scenario string) *conversationFixture 
 	hub := streamimpl.New(clk, logger)
 	t.Cleanup(hub.Close)
 	jobs := asyncjobqueueimpl.New(logger)
-	agents := agentimpl.NewManager(cfg, adapters, clk, ids, logger)
+	agents := agentrunimpl.NewManager(cfg, adapters, clk, ids, logger)
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
 	f := &conversationFixture{agentconversationimpl.New(storage, clk, ids, agents, jobs, files, hub, logger), storage, files, hub, agents, jobs, ctx}
 	if err := jobs.Starting(ctx); err != nil {
@@ -287,7 +287,7 @@ func TestDevBuildConversationDispatchErrors(t *testing.T) {
 		t.Run(stage, func(t *testing.T) {
 			t.Parallel()
 			f := newConversationFixture(t, interactionScenario)
-			runner := agenttest.NewMockService(gomock.NewController(t))
+			runner := agentruntest.NewMockService(gomock.NewController(t))
 			f.useAgent(runner)
 			failure := &agent.FailureError{Reason: agent.FailureTransport, Err: errors.New("fixture refused input")}
 			start := runner.EXPECT().Start(gomock.Any(), gomock.Any(), gomock.Any())
@@ -314,7 +314,7 @@ func TestDevBuildConversationDispatchErrors(t *testing.T) {
 func TestDevBuildConversationReopensUnknownSession(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	runner := agenttest.NewMockService(gomock.NewController(t))
+	runner := agentruntest.NewMockService(gomock.NewController(t))
 	f.useAgent(runner)
 	id := f.create(t)
 	client := f.subscribe(t, id)
@@ -349,7 +349,7 @@ func TestDevBuildConversationReopensUnknownSession(t *testing.T) {
 func TestDevBuildConversationClosesSessionStartedAfterDeletion(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	runner := agenttest.NewMockService(gomock.NewController(t))
+	runner := agentruntest.NewMockService(gomock.NewController(t))
 	f.useAgent(runner)
 	started, allowStart, closed := make(chan struct{}), make(chan struct{}), make(chan struct{})
 	gomock.InOrder(

@@ -9,11 +9,11 @@ import (
 	"strings"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
 )
 
-func (tx *change) requestInteraction(turn *db.Turn, request *agent.Interaction) error {
+func (tx *change) requestInteraction(turn *db.Turn, request *agentrun.Interaction) error {
 	if request == nil || request.ID == "" {
 		return errors.New("missing agent interaction")
 	}
@@ -23,7 +23,7 @@ func (tx *change) requestInteraction(turn *db.Turn, request *agent.Interaction) 
 	}
 	row := db.Interaction{
 		ID: request.ID, ConversationID: tx.row.ID, TurnID: turn.ID, ItemID: stringValue(request.ItemID),
-		Kind: string(request.Kind), Payload: payload, Status: string(agent.InteractionPending), CreatedAt: tx.now,
+		Kind: string(request.Kind), Payload: payload, Status: string(agentrun.InteractionPending), CreatedAt: tx.now,
 	}
 	if err := tx.q.InsertInteraction(tx.ctx, db.InsertInteractionParams{
 		ID: row.ID, ConversationID: row.ConversationID, TurnID: row.TurnID, ItemID: row.ItemID, Kind: row.Kind,
@@ -34,37 +34,37 @@ func (tx *change) requestInteraction(turn *db.Turn, request *agent.Interaction) 
 	tx.row.PendingInteractions++
 	tx.summary = true
 	resource := interactionResource(&row)
-	return tx.event(turn, "", string(agent.EventInteractionRequested), true, &resource)
+	return tx.event(turn, "", string(agentrun.EventInteractionRequested), true, &resource)
 }
 
-func requestPayload(request *agent.Interaction) (string, error) {
-	if request.Kind == agent.InteractionApproval && request.Approval != nil {
+func requestPayload(request *agentrun.Interaction) (string, error) {
+	if request.Kind == agentrun.InteractionApproval && request.Approval != nil {
 		approval := *request.Approval
 		if approval.Paths == nil {
 			approval.Paths = []string{}
 		}
 		return encode(approval)
 	}
-	if request.Kind != agent.InteractionQuestion {
+	if request.Kind != agentrun.InteractionQuestion {
 		return "", errors.New("missing approval request")
 	}
-	questions := append([]agent.Question{}, request.Questions...)
+	questions := append([]agentrun.Question{}, request.Questions...)
 	for i := range questions {
 		if questions[i].Options == nil {
-			questions[i].Options = []agent.Option{}
+			questions[i].Options = []agentrun.Option{}
 		}
 	}
 	return encode(struct {
-		Questions []agent.Question `json:"questions"`
+		Questions []agentrun.Question `json:"questions"`
 	}{questions})
 }
 
-func (tx *change) providerResolved(request *agent.Interaction) error {
+func (tx *change) providerResolved(request *agentrun.Interaction) error {
 	if request == nil {
 		return errors.New("missing agent interaction resolution")
 	}
 	row, err := tx.q.GetInteraction(tx.ctx, db.GetInteractionParams{ID: request.ID, ConversationID: tx.row.ID})
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && row.Status != string(agent.InteractionPending)) {
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && row.Status != string(agentrun.InteractionPending)) {
 		return nil
 	}
 	if err != nil {
@@ -81,7 +81,7 @@ func (tx *change) cancelPending(turnID string, detached bool) error {
 	for index := range rows {
 		row := &rows[index]
 		if (detached && row.Detached != 0) || (!detached && row.TurnID == turnID) {
-			if err := tx.resolveInteraction(row, agent.InteractionCancelled, ""); err != nil {
+			if err := tx.resolveInteraction(row, agentrun.InteractionCancelled, ""); err != nil {
 				return err
 			}
 		}
@@ -89,7 +89,7 @@ func (tx *change) cancelPending(turnID string, detached bool) error {
 	return nil
 }
 
-func (tx *change) resolveInteraction(row *db.Interaction, status agent.InteractionStatus, answer string) error {
+func (tx *change) resolveInteraction(row *db.Interaction, status agentrun.InteractionStatus, answer string) error {
 	row.Status, row.Answer, row.ResolvedAt = string(status), stringValue(answer), intValue(tx.now)
 	if err := tx.saveInteraction(row); err != nil {
 		return err
@@ -101,7 +101,7 @@ func (tx *change) resolveInteraction(row *db.Interaction, status agent.Interacti
 		return fmt.Errorf("read resolved interaction turn: %w", err)
 	}
 	resource := interactionResource(row)
-	return tx.event(&turn, "", string(agent.EventInteractionResolved), true, &resource)
+	return tx.event(&turn, "", string(agentrun.EventInteractionResolved), true, &resource)
 }
 
 func (tx *change) detachInteraction(row *db.Interaction) error {
@@ -120,8 +120,8 @@ func (tx *change) saveInteraction(row *db.Interaction) error {
 }
 
 // AnswerInteraction records the user's response exactly once and then delivers it.
-func (s *Service) AnswerInteraction(ctx context.Context, id, interactionID string, status agent.InteractionStatus, jsonAnswer string) error {
-	response := agent.Response{Status: status}
+func (s *Service) AnswerInteraction(ctx context.Context, id, interactionID string, status agentrun.InteractionStatus, jsonAnswer string) error {
+	response := agentrun.Response{Status: status}
 	if err := json.Unmarshal([]byte(jsonAnswer), &response); err != nil {
 		return fmt.Errorf("decode interaction answer: %w: %w", biz.ErrInvalidAnswer, err)
 	}
@@ -135,7 +135,7 @@ func (s *Service) AnswerInteraction(ctx context.Context, id, interactionID strin
 	var session string
 	err = s.change(ctx, id, func(tx *change) error {
 		row, err := tx.q.GetInteraction(tx.ctx, db.GetInteractionParams{ID: interactionID, ConversationID: id})
-		if errors.Is(err, sql.ErrNoRows) || (err == nil && row.Status != string(agent.InteractionPending)) {
+		if errors.Is(err, sql.ErrNoRows) || (err == nil && row.Status != string(agentrun.InteractionPending)) {
 			return biz.ErrInteractionNotPending
 		}
 		if err != nil {
@@ -159,29 +159,29 @@ func (s *Service) AnswerInteraction(ctx context.Context, id, interactionID strin
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), commandTimeout)
 	defer cancel()
 	if err := s.agents.Respond(ctx, session, interactionID, response); err != nil {
-		return fmt.Errorf("deliver interaction answer: %w: %w", agent.FailureCode(err), err)
+		return fmt.Errorf("deliver interaction answer: %w: %w", agentrun.FailureCode(err), err)
 	}
 	return nil
 }
 
-func validateResponse(row *db.Interaction, response agent.Response) error {
-	kind := agent.InteractionKind(row.Kind)
+func validateResponse(row *db.Interaction, response agentrun.Response) error {
+	kind := agentrun.InteractionKind(row.Kind)
 	if !kind.Accepts(response.Status) {
 		return biz.ErrInvalidAnswer
 	}
-	if kind == agent.InteractionApproval {
-		if response.Scope != "" && response.Scope != agent.ScopeOnce && response.Scope != agent.ScopeSession {
+	if kind == agentrun.InteractionApproval {
+		if response.Scope != "" && response.Scope != agentrun.ScopeOnce && response.Scope != agentrun.ScopeSession {
 			return biz.ErrInvalidAnswer
 		}
 		return nil
 	}
 	var request struct {
-		Questions []agent.Question `json:"questions"`
+		Questions []agentrun.Question `json:"questions"`
 	}
 	if err := json.Unmarshal([]byte(row.Payload), &request); err != nil {
 		return fmt.Errorf("decode stored questions: %w", err)
 	}
-	questions := make(map[string]agent.Question, len(request.Questions))
+	questions := make(map[string]agentrun.Question, len(request.Questions))
 	for _, q := range request.Questions {
 		questions[q.ID] = q
 	}
@@ -205,7 +205,7 @@ func (s *Service) continueDetached(tx *change, turnID string) error {
 		if row.Detached == 0 {
 			continue
 		}
-		if row.Status == string(agent.InteractionPending) {
+		if row.Status == string(agentrun.InteractionPending) {
 			return nil
 		}
 		writeDetachedAnswer(&text, row)
@@ -232,11 +232,11 @@ func (s *Service) continueDetached(tx *change, turnID string) error {
 }
 
 func writeDetachedAnswer(text *strings.Builder, row *db.Interaction) {
-	switch agent.InteractionKind(row.Kind) {
-	case agent.InteractionApproval:
+	switch agentrun.InteractionKind(row.Kind) {
+	case agentrun.InteractionApproval:
 		fmt.Fprintf(text, "The interrupted action was %s. The user chose %s: %s. If approved, retry the action.\n",
 			row.Payload, row.Status, row.Answer.String)
-	case agent.InteractionQuestion:
+	case agentrun.InteractionQuestion:
 		fmt.Fprintf(text, "The interrupted questions were %s. The user's response was %s.\n", row.Payload, row.Answer.String)
 	}
 }

@@ -9,13 +9,13 @@ import (
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
-func (s *Service) onEvent(ctx context.Context, id string, event *agent.Event) (err error) {
+func (s *Service) onEvent(ctx context.Context, id string, event *agentrun.Event) (err error) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			err = safego.Recovered(recovered)
@@ -24,7 +24,7 @@ func (s *Service) onEvent(ctx context.Context, id string, event *agent.Event) (e
 			err = errors.Join(err, s.recoverCallback(ctx, id, err))
 		}
 	}()
-	if event.Type == agent.EventSessionFailed {
+	if event.Type == agentrun.EventSessionFailed {
 		s.logger.WarnContext(ctx, "agent session failed", "conversation_id", id, "error", event.Failure)
 		return nil
 	}
@@ -42,7 +42,7 @@ func (s *Service) onEvent(ctx context.Context, id string, event *agent.Event) (e
 	return err
 }
 
-func (s *Service) storeItemImage(ctx context.Context, item *agent.Item) (*agent.Item, error) {
+func (s *Service) storeItemImage(ctx context.Context, item *agentrun.Item) (*agentrun.Item, error) {
 	if item == nil || len(item.ImageData) == 0 {
 		return item, nil
 	}
@@ -58,8 +58,8 @@ func (s *Service) storeItemImage(ctx context.Context, item *agent.Item) (*agent.
 	return &stored, nil
 }
 
-func (s *Service) recordEvent(tx *change, ev *agent.Event, item *agent.Item) error {
-	if ev.Type == agent.EventSessionUpdated {
+func (s *Service) recordEvent(tx *change, ev *agentrun.Event, item *agentrun.Item) error {
+	if ev.Type == agentrun.EventSessionUpdated {
 		tx.row.NativeRef = stringValue(ev.NativeRef)
 		return nil
 	}
@@ -72,30 +72,30 @@ func (s *Service) recordEvent(tx *change, ev *agent.Event, item *agent.Item) err
 		return fmt.Errorf("read callback turn: %w", err)
 	}
 	switch ev.Type {
-	case agent.EventTurnStarted:
+	case agentrun.EventTurnStarted:
 		turn.NativeTurnRef = stringValue(ev.TurnRef)
 		return saveTurn(tx, &turn)
-	case agent.EventTurnCompleted:
+	case agentrun.EventTurnCompleted:
 		return s.recordCompletion(tx, &turn, ev)
-	case agent.EventItemStarted, agent.EventItemUpdated, agent.EventItemCompleted:
+	case agentrun.EventItemStarted, agentrun.EventItemUpdated, agentrun.EventItemCompleted:
 		return s.recordItem(tx, &turn, ev.Type, item)
-	case agent.EventItemDelta:
+	case agentrun.EventItemDelta:
 		return tx.event(&turn, ev.Delta.ID, string(ev.Type), false, struct {
-			Field agent.DeltaField `json:"field"`
-			Text  string           `json:"text"`
+			Field agentrun.DeltaField `json:"field"`
+			Text  string              `json:"text"`
 		}{ev.Delta.Field, ev.Delta.Text})
-	case agent.EventInteractionRequested:
+	case agentrun.EventInteractionRequested:
 		return tx.requestInteraction(&turn, ev.Interaction)
-	case agent.EventInteractionResolved:
+	case agentrun.EventInteractionResolved:
 		return tx.providerResolved(ev.Interaction)
-	case agent.EventSessionUpdated, agent.EventSessionFailed:
+	case agentrun.EventSessionUpdated, agentrun.EventSessionFailed:
 		return nil
 	default:
 		return fmt.Errorf("unsupported agent event %q", ev.Type)
 	}
 }
 
-func (s *Service) recordItem(tx *change, turn *db.Turn, typ agent.EventType, item *agent.Item) error {
+func (s *Service) recordItem(tx *change, turn *db.Turn, typ agentrun.EventType, item *agentrun.Item) error {
 	if item == nil {
 		return errors.New("missing agent item")
 	}
@@ -104,18 +104,18 @@ func (s *Service) recordItem(tx *change, turn *db.Turn, typ agent.EventType, ite
 			return fmt.Errorf("retain agent image: %w", err)
 		}
 	}
-	final := typ == agent.EventItemCompleted
+	final := typ == agentrun.EventItemCompleted
 	if err := tx.event(turn, item.ID, string(typ), final, item); err != nil {
 		return err
 	}
-	if final && item.Kind == agent.ItemAssistantText && item.Text != nil && *item.Text != "" {
+	if final && item.Kind == agentrun.ItemAssistantText && item.Text != nil && *item.Text != "" {
 		_, err := s.saveMessage(tx, turn, biz.RoleAssistant, "", &biz.SubmitItem{Text: *item.Text}, false)
 		return err
 	}
 	return nil
 }
 
-func (s *Service) recordCompletion(tx *change, turn *db.Turn, ev *agent.Event) error {
+func (s *Service) recordCompletion(tx *change, turn *db.Turn, ev *agentrun.Event) error {
 	if ev.TurnRef != "" {
 		turn.NativeTurnRef = stringValue(ev.TurnRef)
 	}
@@ -125,29 +125,29 @@ func (s *Service) recordCompletion(tx *change, turn *db.Turn, ev *agent.Event) e
 		turn.CostUsd = sql.NullFloat64{Float64: usage.CostUSD, Valid: true}
 	}
 	var reason *errs.Error
-	if ev.TurnStatus == agent.TurnFailed {
-		reason = agent.ErrProvider
+	if ev.TurnStatus == agentrun.TurnFailed {
+		reason = agentrun.ErrProvider
 		if ev.Failure != nil {
-			reason = agent.FailureCode(ev.Failure)
+			reason = agentrun.FailureCode(ev.Failure)
 			s.logger.WarnContext(tx.ctx, "agent turn failed", "turn_id", turn.ID, "error", ev.Failure)
 		}
 	}
 	return s.completeTurn(tx, turn, ev.TurnStatus, reason, false)
 }
 
-func (s *Service) completeTurn(tx *change, turn *db.Turn, status agent.TurnStatus, failure *errs.Error, restart bool) error {
-	if turn.Status != string(agent.TurnRunning) {
+func (s *Service) completeTurn(tx *change, turn *db.Turn, status agentrun.TurnStatus, failure *errs.Error, restart bool) error {
+	if turn.Status != string(agentrun.TurnRunning) {
 		return nil
 	}
-	if !restart && (status == agent.TurnInterrupted || (status == agent.TurnFailed && turn.InterruptRequestedAt.Valid)) {
-		status, failure = agent.TurnInterrupted, biz.ErrTurnInterrupted
+	if !restart && (status == agentrun.TurnInterrupted || (status == agentrun.TurnFailed && turn.InterruptRequestedAt.Valid)) {
+		status, failure = agentrun.TurnInterrupted, biz.ErrTurnInterrupted
 	}
 	turn.Status, turn.EndedAt = string(status), intValue(tx.now)
 	if failure != nil {
 		turn.ErrorCode, turn.ErrorMsg = intValue(int64(failure.Code())), stringValue(failure.Error())
 	}
 	tx.row.ActiveTurnID, tx.summary = sql.NullString{}, true
-	if err := tx.event(turn, "", string(agent.EventTurnCompleted), true, turnResource(turn)); err != nil {
+	if err := tx.event(turn, "", string(agentrun.EventTurnCompleted), true, turnResource(turn)); err != nil {
 		return err
 	}
 	if !restart {
@@ -155,7 +155,7 @@ func (s *Service) completeTurn(tx *change, turn *db.Turn, status agent.TurnStatu
 			return err
 		}
 	}
-	if status == agent.TurnCompleted {
+	if status == agentrun.TurnCompleted {
 		return s.sendNext(tx)
 	}
 	if restart {
@@ -177,7 +177,7 @@ func (s *Service) recoverCallback(ctx context.Context, id string, cause error) e
 		if err != nil {
 			return fmt.Errorf("read failed callback turn: %w", err)
 		}
-		return s.completeTurn(tx, &turn, agent.TurnFailed, errs.ErrInternal, false)
+		return s.completeTurn(tx, &turn, agentrun.TurnFailed, errs.ErrInternal, false)
 	})
 	if isMissing(err) {
 		return nil
@@ -217,5 +217,5 @@ func (s *Service) recoverConversation(tx *change) error {
 	if err != nil {
 		return fmt.Errorf("read interrupted turn to recover: %w", err)
 	}
-	return s.completeTurn(tx, &turn, agent.TurnInterrupted, biz.ErrDaemonRestarted, true)
+	return s.completeTurn(tx, &turn, agentrun.TurnInterrupted, biz.ErrDaemonRestarted, true)
 }

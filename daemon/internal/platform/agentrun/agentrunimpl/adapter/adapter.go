@@ -1,0 +1,73 @@
+// Package adapter holds what agentrunimpl and its provider subpackages share: the strategy
+// interfaces, the resident child process with line-delimited JSON stdio, and executable lookup.
+//
+// Only agentrunimpl and its subpackages import it. It never imports them, which keeps the manager
+// and the adapters free of import cycles.
+package adapter
+
+import (
+	"context"
+
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/process"
+)
+
+// Emit queues one event for the session. It blocks while the session's queue is full, which
+// stops the caller from reading its child's output (backpressure); it returns without queuing
+// once the session has stopped.
+type Emit func(*agentrun.Event)
+
+// OpenSpec asks an adapter to start, resume or fork a native session. Spec.NativeRef is the
+// latest reference reported through session.updated; Fork is set only for a Fork that has not yet
+// reported a reference.
+type OpenSpec struct {
+	agentrun.Spec
+	Session string
+	Fork    *ForkSource
+	// OnExit tells the manager that c's process ended and c must not be reused. The adapter
+	// calls it before emitting session.failed, and never after Close.
+	OnExit func(c Conn)
+}
+
+// ForkSource is the session and turn boundary a fork copies.
+type ForkSource struct{ Ref, TurnRef string }
+
+// Adapter is the per-provider strategy. Open errors that carry a reason are *agentrun.FailureError.
+type Adapter interface {
+	Models(ctx context.Context) ([]agentrun.Model, error)
+	Probe(ctx context.Context) (agentrun.Runtime, error)
+	Open(ctx context.Context, spec *OpenSpec, emit Emit) (Conn, error)
+}
+
+// ProcessPerSession marks adapters that run one process per open session, whose idle
+// connections count against the idle process limit.
+type ProcessPerSession interface {
+	ProcessPerSession()
+}
+
+// Stopper is implemented by adapters that hold shared resources, such as Codex's app-server.
+type Stopper interface {
+	Stop(ctx context.Context) error
+}
+
+// Conn is one open native session. Methods may be called concurrently. A Conn emits
+// session.failed when its process ends unexpectedly and never emits after Close returns.
+type Conn interface {
+	Send(ctx context.Context, in *agentrun.Input) error
+	Steer(ctx context.Context, in *agentrun.Input) error
+	Respond(ctx context.Context, interactionID string, r agentrun.Response) error
+	SetPermissionMode(ctx context.Context, p agentrun.PermissionMode) error
+	// Interrupt answers open questions with empty answers, then sends the protocol interrupt.
+	Interrupt(ctx context.Context) error
+	// Terminate signals the process group serving this session when an interrupt is ignored.
+	Terminate(ctx context.Context, sig process.Signal) error
+	Close(ctx context.Context) error
+}
+
+// Truncate shortens s to at most n bytes for log fields.
+func Truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "…"
+}

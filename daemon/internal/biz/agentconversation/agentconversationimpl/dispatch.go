@@ -9,7 +9,7 @@ import (
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -26,11 +26,11 @@ func (s *Service) enqueueSend(ctx context.Context, id string, job *sendJob) {
 	s.enqueue(ctx, id, func(ctx context.Context) error {
 		if err := s.send(ctx, id, job); err != nil {
 			s.logger.WarnContext(ctx, "deliver conversation turn", "turn_id", job.turnID, "error", err)
-			coded := agent.FailureCode(err)
-			if errors.Is(err, agent.ErrTurnLimit) {
+			coded := agentrun.FailureCode(err)
+			if errors.Is(err, agentrun.ErrTurnLimit) {
 				coded = biz.ErrTurnLimit
 			}
-			return errors.Join(err, s.finish(ctx, id, job.turnID, agent.TurnFailed, coded))
+			return errors.Join(err, s.finish(ctx, id, job.turnID, agentrun.TurnFailed, coded))
 		}
 		return nil
 	})
@@ -49,7 +49,7 @@ func (s *Service) send(ctx context.Context, id string, job *sendJob) error {
 		return err
 	}
 	err = s.deliver(ctx, &row, &turn, job)
-	if !errors.Is(err, agent.ErrUnknownSession) {
+	if !errors.Is(err, agentrun.ErrUnknownSession) {
 		return err
 	}
 	if err := s.clearSession(ctx, id, turn.ID, row.SessionID.String); err != nil {
@@ -64,7 +64,7 @@ func (s *Service) send(ctx context.Context, id string, job *sendJob) error {
 
 func (s *Service) deliver(ctx context.Context, row *db.Conversation, turn *db.Turn, job *sendJob) error {
 	if turn.InterruptRequestedAt.Valid {
-		return s.finish(ctx, row.ID, turn.ID, agent.TurnInterrupted, biz.ErrTurnInterrupted)
+		return s.finish(ctx, row.ID, turn.ID, agentrun.TurnInterrupted, biz.ErrTurnInterrupted)
 	}
 	session, err := s.sessionForTurn(ctx, row, turn.ID)
 	if err != nil || session == "" {
@@ -89,11 +89,11 @@ func (s *Service) sessionForTurn(ctx context.Context, row *db.Conversation, turn
 		return row.SessionID.String, nil
 	}
 	id := row.ID
-	session, err := s.agents.Start(ctx, &agent.Spec{
-		Provider: agent.Provider(row.Provider), Cwd: row.Cwd,
+	session, err := s.agents.Start(ctx, &agentrun.Spec{
+		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd,
 		NativeRef: row.NativeRef.String, Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, PermissionMode: prefs.PermissionMode,
 	},
-		agent.SinkFunc(func(ctx context.Context, evt *agent.Event) error { return s.onEvent(ctx, id, evt) }))
+		agentrun.SinkFunc(func(ctx context.Context, evt *agentrun.Event) error { return s.onEvent(ctx, id, evt) }))
 	if err != nil {
 		return "", fmt.Errorf("start agent session: %w", err)
 	}
@@ -161,10 +161,10 @@ func (s *Service) runningTurn(ctx context.Context, id, turnID string) (db.Conver
 	if err != nil {
 		return row, turn, false, fmt.Errorf("read active turn snapshot: %w", err)
 	}
-	return row, turn, turn.Status == string(agent.TurnRunning), nil
+	return row, turn, turn.Status == string(agentrun.TurnRunning), nil
 }
 
-func (s *Service) sendInput(ctx context.Context, job *sendJob, row *db.Conversation) (agent.Input, error) {
+func (s *Service) sendInput(ctx context.Context, job *sendJob, row *db.Conversation) (agentrun.Input, error) {
 	prefs := settings(row)
 	in, err := s.input(ctx, &job.item)
 	if err != nil {
@@ -172,23 +172,23 @@ func (s *Service) sendInput(ctx context.Context, job *sendJob, row *db.Conversat
 	}
 	in.Model, in.ReasoningEffort, in.ServiceTier = prefs.Model, prefs.ReasoningEffort, prefs.ServiceTier
 	if needsDefaults(job.reset, prefs) {
-		err := s.restoreDefaults(ctx, &in, agent.Provider(row.Provider), job.reset)
+		err := s.restoreDefaults(ctx, &in, agentrun.Provider(row.Provider), job.reset)
 		return in, err
 	}
 	return in, nil
 }
 
-func (s *Service) input(ctx context.Context, item *biz.SubmitItem) (agent.Input, error) {
-	in := agent.Input{Text: item.Text}
+func (s *Service) input(ctx context.Context, item *biz.SubmitItem) (agentrun.Input, error) {
+	in := agentrun.Input{Text: item.Text}
 	for _, ref := range item.Files {
 		file, err := s.files.Get(ctx, ref.ID)
 		if err != nil {
 			return in, fmt.Errorf("read agent input file: %w", err)
 		}
-		in.Attachments = append(in.Attachments, agent.Attachment{Path: file.Path, MimeType: file.MimeType, Name: ref.Name})
+		in.Attachments = append(in.Attachments, agentrun.Attachment{Path: file.Path, MimeType: file.MimeType, Name: ref.Name})
 	}
 	for _, path := range item.Paths {
-		in.Attachments = append(in.Attachments, agent.Attachment{Path: path.Path})
+		in.Attachments = append(in.Attachments, agentrun.Attachment{Path: path.Path})
 	}
 	return in, nil
 }
@@ -199,12 +199,12 @@ func needsDefaults(reset biz.SettingsPatch, prefs biz.Settings) bool {
 		(reset.ServiceTier != nil && prefs.ServiceTier == "")
 }
 
-func (s *Service) restoreDefaults(ctx context.Context, in *agent.Input, provider agent.Provider, reset biz.SettingsPatch) error {
+func (s *Service) restoreDefaults(ctx context.Context, in *agentrun.Input, provider agentrun.Provider, reset biz.SettingsPatch) error {
 	models, err := s.agents.Models(ctx, provider)
 	if err != nil {
 		return fmt.Errorf("read default agent settings: %w", err)
 	}
-	var selected *agent.Model
+	var selected *agentrun.Model
 	for i := range models {
 		model := &models[i]
 		if (in.Model == "" && model.Default) || (in.Model != "" && in.Model == model.ID) {
@@ -213,14 +213,14 @@ func (s *Service) restoreDefaults(ctx context.Context, in *agent.Input, provider
 		}
 	}
 	if selected == nil {
-		return fmt.Errorf("find provider default model: %w", agent.ErrUnavailable)
+		return fmt.Errorf("find provider default model: %w", agentrun.ErrUnavailable)
 	}
 	if reset.Model != nil && in.Model == "" {
 		in.Model = selected.ID
 	}
 	if reset.ReasoningEffort != nil && in.ReasoningEffort == "" {
 		in.ReasoningEffort = selected.DefaultReasoningEffort
-		if provider == agent.ProviderClaude && in.ReasoningEffort == "" {
+		if provider == agentrun.ProviderClaude && in.ReasoningEffort == "" {
 			in.ReasoningEffort = "default"
 		}
 	}
@@ -233,7 +233,7 @@ func (s *Service) restoreDefaults(ctx context.Context, in *agent.Input, provider
 	return nil
 }
 
-func (s *Service) finish(ctx context.Context, id, turnID string, status agent.TurnStatus, failure *errs.Error) error {
+func (s *Service) finish(ctx context.Context, id, turnID string, status agentrun.TurnStatus, failure *errs.Error) error {
 	err := s.change(ctx, id, func(tx *change) error {
 		if !active(&tx.row, turnID) {
 			return nil

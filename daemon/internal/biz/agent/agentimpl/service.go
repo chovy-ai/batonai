@@ -9,7 +9,7 @@ import (
 	"github.com/goforj/wire"
 
 	"github.com/chovy-ai/batonai/daemon/internal/biz/agent"
-	platform "github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	platform "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 )
 
 // Service reads the agent catalog from platform adapters.

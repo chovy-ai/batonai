@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -113,7 +113,7 @@ func itemPatch(item *biz.SubmitItem) (biz.SettingsPatch, error) {
 		}
 		*field.value = new(value)
 	}
-	if _, err := mergeSettings(biz.Settings{PermissionMode: agent.PermissionModeDefault}, patch); err != nil {
+	if _, err := mergeSettings(biz.Settings{PermissionMode: agentrun.PermissionModeDefault}, patch); err != nil {
 		return patch, err
 	}
 	return patch, nil
@@ -177,7 +177,7 @@ func (s *Service) openTurn(tx *change, submission *db.Submission, item *biz.Subm
 	if err != nil {
 		return db.Turn{}, err
 	}
-	if err := tx.event(&turn, "", string(agent.EventTurnStarted), false, turnResource(&turn)); err != nil {
+	if err := tx.event(&turn, "", string(agentrun.EventTurnStarted), false, turnResource(&turn)); err != nil {
 		return db.Turn{}, err
 	}
 	if err := tx.cancelPending("", true); err != nil {
@@ -212,7 +212,7 @@ func (s *Service) startTurn(tx *change) (db.Turn, error) {
 	if err != nil {
 		return db.Turn{}, fmt.Errorf("allocate turn index: %w", err)
 	}
-	turn := db.Turn{ID: id, ConversationID: tx.row.ID, Seq: index, Status: string(agent.TurnRunning), StartedAt: tx.now}
+	turn := db.Turn{ID: id, ConversationID: tx.row.ID, Seq: index, Status: string(agentrun.TurnRunning), StartedAt: tx.now}
 	if err := tx.q.InsertTurn(tx.ctx, db.InsertTurnParams{ID: id, ConversationID: tx.row.ID, Seq: index, StartedAt: tx.now}); err != nil {
 		return db.Turn{}, fmt.Errorf("insert turn: %w", err)
 	}
