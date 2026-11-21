@@ -23,8 +23,10 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	platformagentmemoryimpl "github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
 	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
+	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/platform/credential/credentialimpl"
 	platformfilestoreimpl "github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
@@ -36,7 +38,7 @@ import (
 )
 
 //go:generate go tool wire gen -generate_command="go tool wire"
-func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*application, func(), error) {
+func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executable string) (*application, func(), error) {
 	wire.Build(
 		platformasyncjobqueueimpl.ProviderSet,
 		platformfilestoreimpl.ProviderSet,
@@ -44,6 +46,8 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*applica
 		bizproviderimpl.ProviderSet,
 		bizagentconversationimpl.ProviderSet,
 		bizagentimpl.ProviderSet,
+		platformagentmemoryimpl.ProviderSet,
+		platformcredentialimpl.ProviderSet,
 		// new-module:providers
 		provider.New, agent.New, agentconversation.New, file.New,
 		wire.Bind(new(platformfilestoreimpl.Location), new(home.Paths)),

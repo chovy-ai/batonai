@@ -131,8 +131,9 @@ func newAgentDefinitions(t *testing.T) (*agentimpl.Service, filestore.Service, *
 	}
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
 	runtime := agentruntest.NewMockService(gomock.NewController(t))
+	runtime.EXPECT().Observe("agent", gomock.Any())
 	runtime.EXPECT().ValidateLaunch(agentrun.ProviderCodex, gomock.Any()).Return(nil).AnyTimes()
-	return agentimpl.New(storage, clk, ids, files, runtime), files, storage
+	return agentimpl.New(storage, clk, ids, files, runtime, nil, nil, nil, paths, nil, logger, ""), files, storage
 }
 
 func createTestSkill(t *testing.T, service agent.Service, name string) agent.Skill {

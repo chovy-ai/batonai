@@ -1,0 +1,281 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+service AgentMemoryService {
+  rpc ListMemory(ListMemoryRequest) returns (ListMemoryResponse);
+  rpc ReadMemory(ReadMemoryRequest) returns (ReadMemoryResponse);
+  rpc SearchMemory(SearchMemoryRequest) returns (SearchMemoryResponse);
+  rpc WriteMemory(WriteMemoryRequest) returns (WriteMemoryResponse);
+  rpc DeleteMemory(DeleteMemoryRequest) returns (DeleteMemoryResponse);
+  rpc ListTrash(ListTrashRequest) returns (ListTrashResponse);
+  rpc ReadTrash(ReadTrashRequest) returns (ReadTrashResponse);
+  rpc RestoreMemory(RestoreMemoryRequest) returns (RestoreMemoryResponse);
+  rpc ClearMemory(ClearMemoryRequest) returns (ClearMemoryResponse);
+}
+
+service MemoryToolService {
+  rpc List(ListRequest) returns (ListResponse);
+  rpc Read(ReadRequest) returns (ReadResponse);
+  rpc Search(SearchRequest) returns (SearchResponse);
+  rpc Write(WriteRequest) returns (WriteResponse);
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+}
+
+message MemoryEntry {
+  string path = 1;
+  string title = 2;
+  string description = 3;
+  string body = 4;
+  string source = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message MemoryHit {
+  string path = 1;
+  string title = 2;
+  string snippet = 3;
+}
+
+message MemoryTrashEntry {
+  string trash_path = 1;
+  string original_path = 2;
+  string title = 3;
+  google.protobuf.Timestamp deleted_at = 4;
+}
+
+message MemoryWrite {
+  string path = 1;
+  string title = 2;
+  string description = 3;
+  string body = 4;
+  bool update = 5;
+  google.protobuf.Timestamp expected_updated_at = 6;
+}
+
+message MemoryToolWrite {
+  string path = 1;
+  string title = 2;
+  string description = 3;
+  string body = 4;
+  bool update = 5;
+}
+
+message ListMemoryRequest {
+  string agent_id = 1;
+}
+
+message ListMemoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListMemoryData data = 4;
+}
+
+message ListMemoryData {
+  repeated MemoryEntry entries = 1;
+}
+
+message ReadMemoryRequest {
+  string agent_id = 1;
+  string path = 2;
+}
+
+message ReadMemoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ReadMemoryData data = 4;
+}
+
+message ReadMemoryData {
+  MemoryEntry entry = 1;
+}
+
+message SearchMemoryRequest {
+  string agent_id = 1;
+  string query = 2;
+}
+
+message SearchMemoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SearchMemoryData data = 4;
+}
+
+message SearchMemoryData {
+  repeated MemoryHit hits = 1;
+}
+
+message WriteMemoryRequest {
+  string agent_id = 1;
+  MemoryWrite entry = 2;
+}
+
+message WriteMemoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  WriteMemoryData data = 4;
+}
+
+message WriteMemoryData {
+  MemoryEntry entry = 1;
+}
+
+message DeleteMemoryRequest {
+  string agent_id = 1;
+  string path = 2;
+}
+
+message DeleteMemoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message ListTrashRequest {
+  string agent_id = 1;
+}
+
+message ListTrashResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListTrashData data = 4;
+}
+
+message ListTrashData {
+  repeated MemoryTrashEntry entries = 1;
+}
+
+message ReadTrashRequest {
+  string agent_id = 1;
+  string trash_path = 2;
+}
+
+message ReadTrashResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ReadTrashData data = 4;
+}
+
+message ReadTrashData {
+  MemoryEntry entry = 1;
+}
+
+message RestoreMemoryRequest {
+  string agent_id = 1;
+  string trash_path = 2;
+}
+
+message RestoreMemoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  RestoreMemoryData data = 4;
+}
+
+message RestoreMemoryData {
+  MemoryEntry entry = 1;
+}
+
+message ClearMemoryRequest {
+  string agent_id = 1;
+}
+
+message ClearMemoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}
+
+message ListRequest {
+  string agent_session_id = 1;
+  string token = 2;
+}
+
+message ListResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListData data = 4;
+}
+
+message ListData {
+  repeated MemoryEntry entries = 1;
+}
+
+message ReadRequest {
+  string agent_session_id = 1;
+  string token = 2;
+  string path = 3;
+}
+
+message ReadResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ReadData data = 4;
+}
+
+message ReadData {
+  MemoryEntry entry = 1;
+}
+
+message SearchRequest {
+  string agent_session_id = 1;
+  string token = 2;
+  string query = 3;
+}
+
+message SearchResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SearchData data = 4;
+}
+
+message SearchData {
+  repeated MemoryHit hits = 1;
+}
+
+message WriteRequest {
+  string agent_session_id = 1;
+  string token = 2;
+  MemoryToolWrite entry = 3;
+}
+
+message WriteResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  WriteData data = 4;
+}
+
+message WriteData {
+  MemoryEntry entry = 1;
+}
+
+message DeleteRequest {
+  string agent_session_id = 1;
+  string token = 2;
+  string path = 3;
+}
+
+message DeleteResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  google.protobuf.Empty data = 4;
+}

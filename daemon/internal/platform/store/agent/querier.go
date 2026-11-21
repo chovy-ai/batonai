@@ -11,15 +11,21 @@ import (
 
 type Querier interface {
 	AgentNameUsed(ctx context.Context, arg AgentNameUsedParams) (bool, error)
+	AgentSessionListSeq(ctx context.Context) (int64, error)
 	AttachSkill(ctx context.Context, arg AttachSkillParams) error
 	CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent, error)
+	CreateAgentSession(ctx context.Context, arg CreateAgentSessionParams) (AgentSession, error)
 	CreateSkill(ctx context.Context, arg CreateSkillParams) (Skill, error)
 	CreateSkillFile(ctx context.Context, arg CreateSkillFileParams) error
+	DeleteAgentSession(ctx context.Context, id string) error
 	DeleteSkill(ctx context.Context, id string) (int64, error)
 	DeleteSkillFile(ctx context.Context, id string) error
 	DetachSkill(ctx context.Context, arg DetachSkillParams) error
 	GetAgent(ctx context.Context, id string) (Agent, error)
+	GetAgentSession(ctx context.Context, arg GetAgentSessionParams) (AgentSession, error)
+	GetAgentSessionByID(ctx context.Context, id string) (AgentSession, error)
 	GetSkill(ctx context.Context, id string) (Skill, error)
+	ListAgentSessions(ctx context.Context, arg ListAgentSessionsParams) ([]AgentSession, error)
 	ListAgentSkills(ctx context.Context, agentID string) ([]AgentSkill, error)
 	ListAgentSkillsByArchived(ctx context.Context, archived sql.NullInt64) ([]AgentSkill, error)
 	ListAgents(ctx context.Context, archived sql.NullInt64) ([]Agent, error)
@@ -28,6 +34,8 @@ type Querier interface {
 	ListSkillAgents(ctx context.Context) ([]ListSkillAgentsRow, error)
 	ListSkillFiles(ctx context.Context, skillID string) ([]SkillFile, error)
 	ListSkills(ctx context.Context) ([]Skill, error)
+	NextAgentSessionListSeq(ctx context.Context) (int64, error)
+	SaveAgentSession(ctx context.Context, arg SaveAgentSessionParams) error
 	SetAgentArchivedAt(ctx context.Context, arg SetAgentArchivedAtParams) (Agent, error)
 	SetAgentSkillEnabled(ctx context.Context, arg SetAgentSkillEnabledParams) (int64, error)
 	SetDisabledRuntimeSkills(ctx context.Context, arg SetDisabledRuntimeSkillsParams) (Agent, error)

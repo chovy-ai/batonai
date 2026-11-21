@@ -270,7 +270,7 @@ message ReorderQueueResponse {
 | `203`    | daemon `biz/file`              | 文件过大、这种文件不能复制进来等（9.3.23）                                   |
 | `204`    | daemon `platform/filestore`    | 文件不存在等（9.3.23）                                                       |
 | `205`    | daemon `biz/provider`          | provider 列表和模型查询的错误（9.3.26）                                      |
-| `206`    | daemon `biz/agent`             | 智能体和技能的错误（9.3.26）                                                 |
+| `206`    | daemon `biz/agent`             | 智能体、技能、记忆和对话的错误（9.3.26）                                     |
 | `300`    | server 的基础设施              |                                                                              |
 | `301` 起 | server 的业务模块              | 以后加                                                                       |
 
@@ -4670,7 +4670,7 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
   - `.trash/`：删除的条目在这里保留 30 天；
   - `.batonai/index.db`：SQLite FTS5 的全文索引，可以从文件重建。
 - **一条记忆**：Markdown 文件，frontmatter 有 title、description、created_at、updated_at、source（写入它的对话，或 `user`）。和 multica 一样：title 1–100 个字符、description 1–200 个字符，都只能一行；正文不能为空，最多 8KB。slug 是 `^[a-z0-9][a-z0-9-]{0,63}$`。
-- **回收站的清理**：删除超过 30 天的条目，由 `platform/agentmemory` 的定时任务执行（常驻工作只在 platform）。
+- **回收站的清理**：删除超过 30 天的条目，由 `platform/agentmemory` 启动时及其后的每日清理执行（常驻工作只在 platform）。
 - **写入规则**：
   - 路径要校验，目录里的任何一层都不能是软链接；
   - `update` 为假时，路径已存在就拒绝；
@@ -4678,9 +4678,9 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
   - 同一个智能体的写入串行。
 - **交给模型**：
   - **记忆说明**：沿用 multica 的英文模板，命令换成下面的工具名。说明里有用法和索引快照，接在智能体的指令后面，作为 `Launch.Instructions`。
-  - **索引快照**：最多 8KB，超出时先去掉最旧的条目。对话第一次发送时生成，存到 `sessions/<agent_session_id>/memory_snapshot.json`；之后这个对话一直用这份，进程重启、恢复会话也不变，这样提示缓存不会失效。
+  - **索引快照**：最多 8KB，超出时先去掉最旧的条目。对话第一次发送时生成，存到 `sessions/<agent_session_id>/memory_snapshot.json`；之后这个对话一直用这份，进程重启、恢复会话也不变，这样提示缓存不会失效。首次发送回滚时，下次首次发送重新生成索引；之后缺失或读坏的快照按失败处理。
   - **指令**：智能体自己的指令总是用最新的，只有记忆快照固定（和 multica 一致）。
-  - **变更提醒**：每次发送时，算出快照文件里记下的“已告知”状态与当前索引的差别，渲染成 `<system-reminder>`（新增 `+`、修改 `~`、删除 `-`），放进 `Context`。`Send` 提交成功后才更新已告知的状态，发送失败时这次提醒留到下一次。
+  - **变更提醒**：每次发送时，算出快照文件里记下的“已告知”状态与按同样大小上限生成的当前索引的差别，渲染成 `<system-reminder>`（新增 `+`、修改 `~`、删除 `-`），放进 `Context`。`Send` 提交成功后才更新已告知的状态，发送失败时这次提醒留到下一次。
   - **失败时降级**：读不到记忆或快照时，和 multica 一样照常发送，记忆说明里的索引写成 `(unavailable)`，并记一条警告日志。
 - **关掉 CLI 自带的记忆**：Claude 用 `autoMemoryEnabled: false`，Codex 用 `features.memories = false`。
 - **界面的读写**走普通 RPC，来源记为 `user`。
@@ -4688,7 +4688,7 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 **记忆 MCP 服务**
 
 - **连接方式**：stdio。智能体启动时，`Launch.MCPServers` 里有一项 `batonai_memory`，命令是 daemon 程序自己的 `mcp memory` 子命令。
-  - 子命令从环境变量拿到 daemon 的地址（`BATONAI_ENDPOINT`，来自 `httpserver` 的 `Addr()`）、证书指纹（`BATONAI_CERT_SHA256`，来自 `Certificate()`）、对话 ID（`BATONAI_AGENT_SESSION`）和令牌（`BATONAI_TOKEN`），通过 HTTPS 连回 daemon，像 Electron 一样只信任这一张证书。
+  - 子命令从环境变量拿到 daemon 的地址（`BATONAI_ENDPOINT`，来自 `httpserver` 的 `Addr()`）、证书指纹（`BATONAI_CERT_SHA256`，来自 `Certificate()`）、对话 ID（`BATONAI_AGENT_SESSION`）和令牌（`BATONAI_TOKEN`），通过 HTTPS 连回 daemon，像 Electron 一样只信任这一张证书。子命令从未通过验证的首次 TLS 握手获取证书，核对指纹后将这张证书作为唯一信任根。令牌随通过验证的 HTTPS 请求发送。
   - daemon 的端口每次启动都会变。daemon 重启后 provider 进程都已退出，下次启动时会带上新的地址。
   - `main` 像现在的 supervisor 子命令一样，在解析参数之前分派 `mcp memory`：不拿数据目录的锁，也不要求 `BATONAI_DAEMON_TOKEN`。
   - `app/server` 给 `MemoryToolService` 单独注册一条路由，不经过 Bearer 中间件，只检查 Host；令牌由 `biz/agent` 校验（app 不直接调 platform，9.3.23）。
@@ -4740,7 +4740,7 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
      - 关掉的全局技能：`disabled_runtime_skills`。
   4. 调 `agentrun.Send`，提交后更新记忆的已告知状态；
   5. 如果是第一条消息，用消息开头生成标题，不调模型。
-- **回调**：构造时 `Observe("agent", …)`。在 agentrun 的事务里更新 `agent_session` 的 `last_message_preview` 和 `updated_at`，推进 `list_seq`，提交后推送对话列表的变化。这一轮的事件推到这个对话自己的主题（按 9.3.24，推送由使用方负责）。
+- **回调**：构造时 `Observe("agent", …)`。在 agentrun 的事务里更新 `agent_session` 的 `last_message_preview` 和 `updated_at`，推进 `list_seq`，提交后推送对话列表的变化。这一轮的事件推到 `agent-session:<agent_session_id>`，列表的更新和删除推到 `agent-sessions`（按 9.3.24，推送由使用方负责）。
 - **其他操作**：
   - 改标题、归档；
   - 改设置、改工作目录；
@@ -4749,7 +4749,7 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 - **删除**：
   - 在一个事务里删掉 agentrun 的 session 和 `agent_session` 这一行，提交后通过 `platform/agentmemory` 删掉这个对话的快照文件；
   - 它写过的记忆保留：记忆属于智能体，不属于对话。
-- **智能体归档后**：已有的对话只读，能看，不能再发送；也不能新建对话。
+- **智能体归档后**：定义、已有的对话和记忆可读。要编辑智能体及技能挂载、改写记忆、操作已有对话或新建对话，先恢复智能体。
 
 **接口（草案）**
 
@@ -4759,12 +4759,13 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
         SetAgentSkills / SetAgentSkillEnabled / SetDisabledRuntimeSkills / ListRuntimeSkills(provider)
 记忆    ListMemory / ReadMemory / SearchMemory / WriteMemory / DeleteMemory
         ListTrash / ReadTrash / RestoreMemory / ClearMemory
-对话    CreateSession(agent_id, cwd) / ListSessions(agent_id, archived) / GetSession / ListTurns / ListEvents
-        UpdateSession(title, archived) / UpdateSettings / SetDirectory / DeleteSession
-        Send / Steer / Interrupt / AnswerInteraction
+对话    CreateSession(agent_id, cwd) / ListSessions(agent_id, archived, after_list_seq) / GetSession
+        ListSessionTurns / ListSessionEvents / UpdateSession(title, archived)
+        UpdateSessionSettings / SetSessionDirectory / DeleteSession
+        Send / SteerSession / Interrupt / AnswerSessionInteraction
 ```
 
-- proto 分四个服务：`AgentService`、`SkillService`、`AgentMemoryService`、`AgentSessionService`。另有给子命令用的 `MemoryToolService`，只认 HMAC 令牌。18.2 注册前两个服务，沿用 daemon 的 Bearer 鉴权和业务响应体。
+- proto 分四个服务：`AgentService`、`SkillService`、`AgentMemoryService`、`AgentSessionService`。另有给子命令用的 `MemoryToolService`，只认 HMAC 令牌。四个客户端服务沿用 daemon 的 Bearer 鉴权和业务响应体。对话方法用 `Session` 限定与普通对话重名的 RPC，保持每个方法自己的 `XxxRequest`、`XxxResponse` 和 `XxxData`（3.1）。需要定位某个对话的客户端请求带上 `agent_id` 和 `agent_session_id`。
 - `UpdateAgent` 只修改传入的字段，空值可清空可选配置。名称去掉首尾空白后必须非空且全局唯一。头像更换时，定义和 `file_ref` 在同一事务里更新。
 - `ListSkills` 带使用该技能的智能体，包含已暂停的挂载；附属文件通过 `GetSkill` 读取。
 - 错误码用前缀 `206`，至少要有这些：
@@ -7129,7 +7130,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 **执行须知**
 
 - **先读**：沿用阶段 17 的代码和文档。做 18.3–18.5 时加读 multica 的 `server/internal/daemon/agentmemory/` 和 `memory_context.go`，记忆的规则和提示模板以 multica 为准。
-- **分支和 PR**：分两个 PR。第一个用 `codex/agent-module-definitions` 完成 18.1–18.2，迁移 `0006` 一次建完表（包括对话表和游标计数器）。第二个做 18.3–18.5，复用这些表。
+- **分支和 PR**：分两个 PR。第一个用 `codex/agent-module-definitions` 完成 18.1–18.2，迁移 `0006` 一次建完表（包括对话表和游标计数器）。第二个用 `codex/agent-module-sessions` 做 18.3–18.5，复用这些表。
 - **检查命令**：改了 proto 跑 `pnpm gen:proto`、`pnpm breaking:proto`；改了业务状态码跑 `make gen-codes`。
 - **停下来问用户的情况**：和阶段 17 相同；另外，出现 9.8 没有的新词时也要停下来问。
 
@@ -7168,7 +7169,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **18.5 记忆 MCP 服务**
 
-- `platform/credential` 的密钥文件和 HMAC；`MemoryToolService` 和它单独的路由（不经过 Bearer 中间件）；`mcp memory` 子命令（在解析参数之前分派，stdio MCP，按环境变量里的地址和指纹通过 HTTPS 连回 daemon）。
+- `platform/credential` 的密钥文件和 HMAC；`MemoryToolService` 和它单独的路由（不经过 Bearer 中间件）；`mcp memory` 子命令（在解析参数之前分派，使用官方 Go SDK 提供 stdio MCP，按环境变量里的地址和指纹通过 HTTPS 连回 daemon）。
 - 验收：
   - 错误的令牌被拒；
   - 一个令牌只能读写一个智能体的记忆；
@@ -7184,7 +7185,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
   4. 下一轮收到提醒；
   5. 改指令后重启进程；
   6. 归档后只读。
-- 第一个 PR 用隔离实例验收第 1 步、技能暂停和删除联动、智能体归档和恢复，并用测试验收 `SkillsForLaunch`。第二个 PR 再跑完整流程，并用真实的 Claude Code 和 Codex 各走一遍第 2–5 步。
+- 第一个 PR 用隔离实例验收第 1 步、技能暂停和删除联动、智能体归档和恢复，并用测试验收 `SkillsForLaunch`。第二个 PR 跑完整流程，并用真实的 Claude Code 和 Codex 各走一遍第 2–5 步。脚本化 adapter 用场景匹配提醒，测试客户端代表这个脚本化对话调用 stdio 工具。真实 CLI 的进程重启以 supervisor 执行记录及恢复后的原生会话引用验证。
 - PR 描述里有：每条验证命令的结果、偏离方案的地方。
 
 ## 11. 第一版范围

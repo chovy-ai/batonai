@@ -30,6 +30,18 @@ type Agent struct {
 	UpdatedAt             int64
 }
 
+type AgentSession struct {
+	ID                 string
+	AgentID            string
+	SessionID          string
+	Title              string
+	Archived           int64
+	LastMessagePreview string
+	CreatedAt          int64
+	ListSeq            int64
+	UpdatedAt          int64
+}
+
 type AgentSkill struct {
 	AgentID   string
 	SkillID   string

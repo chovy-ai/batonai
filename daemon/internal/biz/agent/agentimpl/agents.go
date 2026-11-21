@@ -55,7 +55,7 @@ func (s *Service) CreateAgent(ctx context.Context, input *agent.Input) (agent.Ag
 
 // UpdateAgent validates the merged definition and updates its avatar in the same transaction.
 func (s *Service) UpdateAgent(ctx context.Context, id string, input *agent.Input) (agent.Agent, error) {
-	return s.changeAgent(ctx, id, func(ctx context.Context, q *queries.Queries, row queries.Agent) (queries.Agent, error) {
+	return s.changeAgent(ctx, id, true, func(ctx context.Context, q *queries.Queries, row queries.Agent) (queries.Agent, error) {
 		value, err := agentFromRow(&row)
 		if err != nil {
 			return row, err
@@ -98,7 +98,7 @@ func (s *Service) RestoreAgent(ctx context.Context, id string) (agent.Agent, err
 }
 
 func (s *Service) setArchived(ctx context.Context, id string, archived bool) (agent.Agent, error) {
-	return s.changeAgent(ctx, id, func(ctx context.Context, q *queries.Queries, row queries.Agent) (queries.Agent, error) {
+	return s.changeAgent(ctx, id, false, func(ctx context.Context, q *queries.Queries, row queries.Agent) (queries.Agent, error) {
 		if row.ArchivedAt.Valid == archived {
 			return row, nil
 		}
@@ -166,13 +166,16 @@ func (s *Service) ListAgents(ctx context.Context, archived bool) ([]agent.Agent,
 	return result, nil
 }
 
-func (s *Service) changeAgent(ctx context.Context, id string, change func(context.Context, *queries.Queries, queries.Agent) (queries.Agent, error)) (agent.Agent, error) {
+func (s *Service) changeAgent(ctx context.Context, id string, requireActive bool, change func(context.Context, *queries.Queries, queries.Agent) (queries.Agent, error)) (agent.Agent, error) {
 	var result agent.Agent
 	err := s.store.InTx(ctx, func(ctx context.Context) error {
 		q := s.queries(ctx)
 		row, err := readAgentRow(ctx, q, id)
 		if err != nil {
 			return err
+		}
+		if requireActive && row.ArchivedAt.Valid {
+			return agent.ErrAgentArchived
 		}
 		row, err = change(ctx, q, row)
 		if err != nil {

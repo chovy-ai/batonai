@@ -1,0 +1,253 @@
+//go:build dev
+
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/netip"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/chovy-ai/batonai/daemon/internal/biz/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/biz/agent/agentimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory/agentmemoryimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/credential/credentialimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
+)
+
+const managedScenario = `{"version":1,"runtime":{"available":true,"version":"fixture"},"start":{"native_ref":"fixture-ref"},"turns":[
+ {"steps":[{"emit":"turn.completed","status":"completed"}]},
+ {"match":{"text_contains":"+ reference/guide.md"},"steps":[{"emit":"turn.completed","status":"completed"}]}
+]}`
+
+type launchCapture struct {
+	agentrun.Service
+	sent agentrun.SessionInput
+}
+
+func (c *launchCapture) Send(ctx context.Context, id string, in *agentrun.SessionInput) (agentrun.SendResult, error) {
+	c.sent = *in
+	result, err := c.Service.Send(ctx, id, in)
+	if err != nil {
+		return result, fmt.Errorf("capture fixture send: %w", err)
+	}
+	return result, nil
+}
+
+type fixtureEndpoint struct{}
+
+func (fixtureEndpoint) Addr() netip.AddrPort          { return netip.MustParseAddrPort("127.0.0.1:12345") }
+func (fixtureEndpoint) Certificate() (string, string) { return "fixture-fingerprint", "" }
+
+type managedFixture struct {
+	*agentimpl.Service
+	conversation *conversationFixture
+	capture      *launchCapture
+	key          agent.SessionKey
+}
+
+func newManagedFixture(t *testing.T, scenario string) *managedFixture {
+	t.Helper()
+	f := newConversationFixture(t, scenario)
+	paths := home.Paths{Root: t.TempDir()}
+	if err := os.MkdirAll(paths.Data(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	logger, clk := slog.New(slog.DiscardHandler), clock.System{}
+	keys := credentialimpl.New(paths)
+	if err := keys.Starting(f.ctx); err != nil {
+		t.Fatal(err)
+	}
+	capture := &launchCapture{Service: f.sessions}
+	s := agentimpl.New(f.storage, clk, idgen.UUIDv7{}, f.files, capture,
+		agentmemoryimpl.New(paths, clk, logger), keys, fixtureEndpoint{}, paths, f.hub, logger, "/test/daemon")
+	model, err := s.CreateAgent(f.ctx, &agent.Input{
+		Name: new("Fixture"), Provider: new("scripted"), Instructions: new("First instructions"),
+		CustomArgs: &[]string{"--fixture"}, CustomEnv: &map[string]string{"FIXTURE": "enabled"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	skill := createTestSkill(t, s, "managed-skill")
+	if _, err := s.SetAgentSkills(f.ctx, model.ID, []string{skill.ID}); err != nil {
+		t.Fatal(err)
+	}
+	session, err := s.CreateSession(f.ctx, model.ID, t.TempDir())
+	if err != nil || session.ActiveTurnID != "" {
+		t.Fatalf("lazy managed session: %+v, %v", session, err)
+	}
+	return &managedFixture{
+		Service: s, conversation: f, capture: capture, key: agent.SessionKey{AgentID: model.ID, SessionID: session.ID},
+	}
+}
+
+func TestDevBuildAgentSessionRetriesReminderAfterRejectedSend(t *testing.T) {
+	t.Parallel()
+	f := newManagedFixture(t, managedScenario)
+	ctx := f.conversation.ctx
+	client := f.conversation.subscribeTopics(t, []string{agent.TopicAgentSessions})
+	if _, err := f.Send(ctx, f.key, &agent.SessionInput{Text: "First message"}); err != nil {
+		t.Fatal(err)
+	}
+	launch := f.capture.sent.Launch
+	if !strings.Contains(launch.Instructions, "First instructions") || !strings.Contains(launch.Instructions, "## Memory") ||
+		len(launch.Args) != 1 || launch.Env["FIXTURE"] != "enabled" || len(launch.AllowedTools) != 5 ||
+		len(launch.Skills) != 1 || launch.Skills[0].Name != "managed-skill" {
+		t.Fatal("first send did not capture the agent definition and skills")
+	}
+	f.waitIdle(t, client)
+	tool := launch.MCPServers[len(launch.MCPServers)-1]
+	checkSessionMemoryToken(t, f, tool.Env["BATONAI_TOKEN"])
+	before := launch.Instructions
+	rejected := &agent.SessionInput{Text: "invalid file", Files: []agent.FileRef{{ID: "missing"}}}
+	if _, err := f.Send(ctx, f.key, rejected); err == nil {
+		t.Fatal("send with a missing attachment succeeded")
+	}
+	reminder := f.capture.sent.Context
+	if !strings.Contains(reminder, "+ reference/guide.md") {
+		t.Fatalf("rejected send did not prepare the reminder: %q", reminder)
+	}
+	if _, err := f.Send(ctx, f.key, &agent.SessionInput{Text: "Retry"}); err != nil {
+		t.Fatal(err)
+	}
+	if f.capture.sent.Context != reminder || f.capture.sent.Launch.Instructions != before {
+		t.Fatal("failed send advanced the told state or changed the frozen instructions")
+	}
+	f.waitIdle(t, client)
+}
+
+func (f *managedFixture) waitIdle(t *testing.T, client stream.Client) {
+	t.Helper()
+	f.waitSession(t, client, func(s *agent.Session) bool { return s.ActiveTurnID == "" })
+}
+
+func (f *managedFixture) waitSession(t *testing.T, client stream.Client, ready func(*agent.Session) bool) {
+	t.Helper()
+	ctx := f.conversation.ctx
+	for {
+		s, err := f.GetSession(ctx, f.key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ready(&s) {
+			return
+		}
+		select {
+		case <-client.Deliveries():
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+	}
+}
+
+func checkSessionMemoryToken(t *testing.T, f *managedFixture, token string) {
+	t.Helper()
+	ctx := f.conversation.ctx
+	input := &agent.MemoryWrite{Path: "reference/guide", Title: "Guide", Description: "Fixture memory", Body: "Content."}
+	tool := agent.MemoryAccess{Tool: true, Token: token, SessionID: f.key.SessionID}
+	entry, err := f.WriteMemory(ctx, tool, input)
+	if err != nil || entry.Source != f.key.SessionID {
+		t.Fatalf("memory source = %s, %v", entry.Source, err)
+	}
+	tool.SessionID = "other-session"
+	if _, err := f.ListMemory(ctx, tool); !errors.Is(err, agent.ErrInvalidMemoryToken) {
+		t.Fatalf("token accepted for the wrong session: %v", err)
+	}
+}
+
+func TestDevBuildAgentSessionOwnershipAndTokenRevocation(t *testing.T) {
+	t.Parallel()
+	f := newManagedFixture(t, managedScenario)
+	ctx := f.conversation.ctx
+	other, err := f.CreateAgent(ctx, &agent.Input{Name: new("Other"), Provider: new("scripted")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.GetSession(ctx, agent.SessionKey{AgentID: other.ID, SessionID: f.key.SessionID}); !errors.Is(err, agent.ErrSessionNotFound) {
+		t.Fatalf("cross-agent session read: %v", err)
+	}
+	client := f.conversation.subscribeTopics(t, []string{agent.TopicAgentSessions})
+	if _, err := f.Send(ctx, f.key, &agent.SessionInput{Text: "First"}); err != nil {
+		t.Fatal(err)
+	}
+	f.waitIdle(t, client)
+	tool := f.capture.sent.Launch.MCPServers[0]
+	token := tool.Env["BATONAI_TOKEN"]
+	checkSessionMemoryToken(t, f, token)
+	if err := f.DeleteSession(ctx, f.key); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.ListMemory(ctx, agent.MemoryAccess{Tool: true, Token: token, SessionID: f.key.SessionID}); !errors.Is(err, agent.ErrInvalidMemoryToken) {
+		t.Fatalf("deleted session's token was accepted: %v", err)
+	}
+	var rows int
+	if err := f.conversation.storage.DB(ctx).QueryRowContext(ctx, "SELECT count(*) FROM session WHERE owner_kind = 'agent'").Scan(&rows); err != nil || rows != 0 {
+		t.Fatalf("runtime session rows after deletion: %d, %v", rows, err)
+	}
+	if _, err := f.ReadMemory(ctx, agent.MemoryAccess{AgentID: f.key.AgentID}, "reference/guide"); err != nil {
+		t.Fatalf("deleting a session removed the agent's memory: %v", err)
+	}
+}
+
+const managedRecoveryScenario = `{"version":1,"runtime":{"available":true},"start":{"native_ref":"fixture-ref"},"turns":[
+ {"steps":[
+  {"emit":"turn.started","turn_ref":"first"},
+  {"emit":"interaction.requested","interaction":{"id":"approve","kind":"approval","payload":{"tool":"fixture","input":{}}}},
+  {"await_respond":"approve","declined":[]},
+  {"emit":"turn.completed","status":"completed"}
+ ]}
+]}`
+
+func TestDevBuildAgentSessionRecoversDetachedInteraction(t *testing.T) {
+	t.Parallel()
+	f := newManagedFixture(t, managedRecoveryScenario)
+	ctx := f.conversation.ctx
+	client := f.conversation.subscribeTopics(t, []string{agent.TopicAgentSessions})
+	first, err := f.Send(ctx, f.key, &agent.SessionInput{Text: "First"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Send(ctx, f.key, &agent.SessionInput{Text: "Busy"}); !errors.Is(err, agentrun.ErrBusy) {
+		t.Fatalf("send while running: %v", err)
+	}
+	f.waitSession(t, client, func(s *agent.Session) bool { return s.PendingInteractions == 1 })
+	assertRecoverAndResume(t, f, first.ID)
+}
+
+func assertRecoverAndResume(t *testing.T, f *managedFixture, firstID string) {
+	t.Helper()
+	ctx := f.conversation.ctx
+	tool := f.capture.sent.Launch.MCPServers[0]
+	checkSessionMemoryToken(t, f, tool.Env["BATONAI_TOKEN"])
+	if err := f.Starting(ctx); err != nil {
+		t.Fatal(err)
+	}
+	page, err := f.ListTurns(ctx, f.key, 0, 10)
+	if err != nil || len(page.Turns) != 1 {
+		t.Fatalf("recovered turns: %d, %v", len(page.Turns), err)
+	}
+	turn := &page.Turns[0]
+	if turn.Turn.ID != firstID || turn.Turn.Status == agentrun.TurnRunning || len(turn.Interactions) != 1 || !turn.Interactions[0].Detached {
+		t.Fatalf("turn did not recover with a detached interaction: %+v", turn)
+	}
+	if _, err := f.UpdateAgent(ctx, f.key.AgentID, &agent.Input{Provider: new("codex"), Instructions: new("Revised instructions")}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.AnswerInteraction(ctx, f.key, turn.Interactions[0].ID, "declined", `{}`); err != nil {
+		t.Fatal(err)
+	}
+	input := &f.capture.sent
+	if len(input.ResumesInteractions) != 1 || input.ResumesInteractions[0] != turn.Interactions[0].ID ||
+		input.Launch == nil || len(input.Launch.Args) != 0 ||
+		!strings.Contains(input.Launch.Instructions, "Revised instructions") || !strings.Contains(input.Context, "+ reference/guide.md") {
+		t.Fatal("detached send lacked the remembered context or used the wrong provider's launch configuration")
+	}
+}
