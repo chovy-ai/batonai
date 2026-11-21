@@ -21,7 +21,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
 	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
 	platformfilestoreimpl "github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
@@ -44,7 +44,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*applica
 		// new-module:providers
 		agentcatalog.New, agentconversation.New, file.New,
 		wire.Bind(new(platformfilestoreimpl.Location), new(home.Paths)),
-		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, provideAdapters, agentimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
+		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, provideAdapters, agentrunimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,
 		ticketimpl.ProviderSet, httpserverimpl.ProviderSet, provideUnits, bootstrap.New, newApplication)
 	return nil, nil, nil
 }

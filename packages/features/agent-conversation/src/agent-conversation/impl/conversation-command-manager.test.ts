@@ -40,7 +40,9 @@ it('falls back from steer to Submit, preserving overrides and reconciling a prio
     topics.get('c1')?.ready.resolve(true);
     await settle();
     topics.get('c1')?.receive(push({ ...envelope(1), type: 'turn.started', payload: turn }));
-    data.steer.mockRejectedValueOnce(new DaemonRequestError(StatusCode.noRunningTurn, 'ended'));
+    data.steer.mockRejectedValueOnce(
+      new DaemonRequestError(StatusCode.agentNoRunningTurn, 'ended'),
+    );
     const response = deferred<typeof attached>();
     data.submit.mockReturnValueOnce(response.promise);
     service.setText('c1', 'first');

@@ -11,7 +11,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent/agentimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
 	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
@@ -35,7 +35,7 @@ func provideUnits(
 	storage *storeimpl.Store,
 	processes *processimpl.Manager,
 	hub *streamimpl.Hub,
-	agents *agentimpl.Manager,
+	agents *agentrunimpl.Manager,
 	listener *httpserverimpl.Server,
 	platformasyncjobqueue *platformasyncjobqueueimpl.Service,
 	bizagentconversation *bizagentconversationimpl.Service,
@@ -45,7 +45,7 @@ func provideUnits(
 		{Name: "store", Service: storage},
 		{Name: "process", Service: processes},
 		{Name: "stream", Service: hub},
-		{Name: "agent", Service: agents},
+		{Name: "agentrun", Service: agents},
 		{Name: "platform/asyncjobqueue", Service: platformasyncjobqueue},
 		{Name: "biz/agentconversation", Service: bizagentconversation},
 		// new-module:units

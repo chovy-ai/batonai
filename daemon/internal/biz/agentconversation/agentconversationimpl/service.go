@@ -16,8 +16,7 @@ import (
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
@@ -29,23 +28,29 @@ type Service struct {
 	store  store.Store
 	clock  clock.Clock
 	ids    idgen.Generator
-	agents agent.Service
-	jobs   asyncjobqueue.Service
+	agents agentrun.Service
 	files  filestore.Service
 	stream stream.Hub
 	logger *slog.Logger
 }
 
-var _ biz.Service = (*Service)(nil)
+var (
+	_ biz.Service       = (*Service)(nil)
+	_ agentrun.Observer = (*Service)(nil)
+)
+
+const ownerKind = "agentconversation"
 
 // ProviderSet binds the business contract.
 var ProviderSet = wire.NewSet(New, wire.Bind(new(biz.Service), new(*Service)))
 
 // New assembles the conversation service without performing I/O.
-func New(storage store.Store, clk clock.Clock, ids idgen.Generator, agents agent.Service, jobs asyncjobqueue.Service,
+func New(storage store.Store, clk clock.Clock, ids idgen.Generator, agents agentrun.Service,
 	files filestore.Service, hub stream.Hub, logger *slog.Logger,
 ) *Service {
-	return &Service{storage, clk, ids, agents, jobs, files, hub, logger.With("module", "agentconversation")}
+	service := &Service{storage, clk, ids, agents, files, hub, logger.With("module", "agentconversation")}
+	agents.Observe(ownerKind, service)
+	return service
 }
 
 func (s *Service) queries(ctx context.Context) *db.Queries { return db.New(s.store.DB(ctx)) }
@@ -70,13 +75,14 @@ func (s *Service) read(ctx context.Context, id string) (db.Conversation, error) 
 }
 
 type change struct {
-	ctx     context.Context
-	q       *db.Queries
-	row     db.Conversation
-	now     int64
-	events  []biz.Event
-	summary bool
-	send    *sendJob
+	ctx      context.Context
+	q        *db.Queries
+	row      db.Conversation
+	now      int64
+	events   []biz.Event
+	summary  bool
+	dispatch agentrun.Followup
+	agents   agentrun.Service
 }
 
 func (s *Service) change(ctx context.Context, id string, apply func(*change) error) error {
@@ -85,11 +91,11 @@ func (s *Service) change(ctx context.Context, id string, apply func(*change) err
 		if err != nil {
 			return err
 		}
-		tx := &change{ctx: ctx, q: s.queries(ctx), row: row, now: s.clock.Now().UnixMilli()}
+		tx := &change{ctx: ctx, q: s.queries(ctx), row: row, agents: s.agents, now: s.clock.Now().UnixMilli()}
 		if err := apply(tx); err != nil {
 			return err
 		}
-		return s.commit(tx)
+		return s.commit(ctx, tx)
 	})
 	if err != nil {
 		return fmt.Errorf("write conversation transaction: %w", err)
@@ -97,9 +103,9 @@ func (s *Service) change(ctx context.Context, id string, apply func(*change) err
 	return nil
 }
 
-func (s *Service) commit(tx *change) error {
+func (s *Service) commit(ctx context.Context, tx *change) error {
 	if tx.summary {
-		seq, err := tx.q.NextListSeq(tx.ctx)
+		seq, err := tx.q.NextListSeq(ctx)
 		if err != nil {
 			return fmt.Errorf("allocate conversation list sequence: %w", err)
 		}
@@ -108,13 +114,23 @@ func (s *Service) commit(tx *change) error {
 	if err := saveConversation(tx); err != nil {
 		return err
 	}
-	s.store.AfterCommit(tx.ctx, func() {
-		s.publishEvents(tx.ctx, tx.row.ID, tx.events)
-		if tx.summary {
-			s.publish(tx.ctx, biz.TopicConversations, summariesPush{biz.PushSummaries, tx.row.ListSeq, []biz.Conversation{summary(&tx.row)}})
+	var updated biz.Conversation
+	if tx.summary {
+		session, err := s.agents.Get(ctx, tx.row.SessionID)
+		if err != nil {
+			return fmt.Errorf("read session for summary: %w", err)
 		}
-		if tx.send != nil {
-			s.enqueueSend(tx.ctx, tx.row.ID, tx.send)
+		updated = summary(&tx.row, &session)
+	}
+	s.store.AfterCommit(ctx, func() {
+		s.publishEvents(ctx, tx.row.ID, tx.events)
+		if tx.summary {
+			s.publish(ctx, biz.TopicConversations, summariesPush{biz.PushSummaries, tx.row.ListSeq, []biz.Conversation{updated}})
+		}
+		if tx.dispatch != nil {
+			if err := tx.dispatch(context.WithoutCancel(ctx)); err != nil {
+				s.logger.ErrorContext(ctx, "schedule conversation turn", "conversation_id", tx.row.ID, "error", err)
+			}
 		}
 	})
 	return nil
@@ -123,25 +139,11 @@ func (s *Service) commit(tx *change) error {
 func saveConversation(tx *change) error {
 	r := &tx.row
 	if err := tx.q.SaveConversation(tx.ctx, db.SaveConversationParams{
-		ID: r.ID, NativeRef: r.NativeRef, SessionID: r.SessionID, Cwd: r.Cwd, Model: r.Model, ReasoningEffort: r.ReasoningEffort,
-		ServiceTier: r.ServiceTier, PermissionMode: r.PermissionMode, Title: r.Title, Archived: r.Archived,
-		ActiveTurnID: r.ActiveTurnID, LastSeq: r.LastSeq, QueueRevision: r.QueueRevision, QueuePaused: r.QueuePaused,
+		ID: r.ID, Title: r.Title, Archived: r.Archived, QueueRevision: r.QueueRevision, QueuePaused: r.QueuePaused,
 		QueueErrorCode: r.QueueErrorCode, QueueErrorMsg: r.QueueErrorMsg, ListSeq: r.ListSeq,
-		LastMessagePreview: r.LastMessagePreview, QueueCount: r.QueueCount, PendingInteractions: r.PendingInteractions, UpdatedAt: r.UpdatedAt,
+		LastMessagePreview: r.LastMessagePreview, QueueCount: r.QueueCount, UpdatedAt: r.UpdatedAt,
 	}); err != nil {
 		return fmt.Errorf("save conversation: %w", err)
-	}
-	return nil
-}
-
-func saveTurn(tx *change, row *db.Turn) error {
-	if err := tx.q.SaveTurn(tx.ctx, db.SaveTurnParams{
-		ID: row.ID, Status: row.Status, NativeTurnRef: row.NativeTurnRef, ErrorCode: row.ErrorCode, ErrorMsg: row.ErrorMsg,
-		InputTokens: row.InputTokens, CachedInputTokens: row.CachedInputTokens, OutputTokens: row.OutputTokens,
-		ReasoningTokens: row.ReasoningTokens, CostUsd: row.CostUsd, LastTurnSeq: row.LastTurnSeq,
-		InterruptRequestedAt: row.InterruptRequestedAt, EndedAt: row.EndedAt,
-	}); err != nil {
-		return fmt.Errorf("save turn: %w", err)
 	}
 	return nil
 }
@@ -159,13 +161,6 @@ func flag(value bool) int64 {
 }
 
 func instant(value int64) time.Time { return time.UnixMilli(value).UTC() }
-
-func optionalTime(value sql.NullInt64) *time.Time {
-	if !value.Valid {
-		return nil
-	}
-	return new(instant(value.Int64))
-}
 
 func reason(code sql.NullInt64, msg sql.NullString) *biz.Reason {
 	if !code.Valid {

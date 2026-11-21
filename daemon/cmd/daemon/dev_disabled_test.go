@@ -10,7 +10,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 )
 
 func TestReleaseBuildHasNoDevAdapters(t *testing.T) {
@@ -27,7 +27,7 @@ func TestReleaseBuildHasNoDevAdapters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, scripted := adapters[agent.ProviderScripted]; devRoutes() != nil || scripted {
+	if _, scripted := adapters[agentrun.ProviderScripted]; devRoutes() != nil || scripted {
 		t.Fatal("release build exposes dev adapters")
 	}
 }

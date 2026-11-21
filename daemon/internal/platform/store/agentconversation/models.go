@@ -9,73 +9,21 @@ import (
 )
 
 type Conversation struct {
-	ID                   string
-	Kind                 string
-	SourceConversationID sql.NullString
-	SourceTurnID         sql.NullString
-	Provider             string
-	NativeRef            sql.NullString
-	SessionID            sql.NullString
-	Cwd                  string
-	Model                sql.NullString
-	ReasoningEffort      sql.NullString
-	ServiceTier          sql.NullString
-	PermissionMode       string
-	Title                string
-	Pinned               int64
-	Archived             int64
-	CreateStatus         string
-	CreateErrorCode      sql.NullInt64
-	CreateErrorMsg       sql.NullString
-	SideInstructions     sql.NullString
-	ActiveTurnID         sql.NullString
-	LastSeq              int64
-	QueueRevision        int64
-	QueuePaused          int64
-	QueueErrorCode       sql.NullInt64
-	QueueErrorMsg        sql.NullString
-	ListSeq              int64
-	LastMessagePreview   string
-	QueueCount           int64
-	PendingInteractions  int64
-	CreatedAt            int64
-	UpdatedAt            int64
-}
-
-type Event struct {
-	ConversationID string
-	Seq            int64
-	TurnID         sql.NullString
-	TurnSeq        sql.NullInt64
-	ItemID         sql.NullString
-	Type           string
-	Final          int64
-	Payload        string
-	CreatedAt      int64
-}
-
-type Interaction struct {
-	ID             string
-	ConversationID string
-	TurnID         string
-	ItemID         sql.NullString
-	Kind           string
-	Payload        string
-	Status         string
-	Detached       int64
-	Answer         sql.NullString
-	ResumeTurnID   sql.NullString
-	CreatedAt      int64
-	ResolvedAt     sql.NullInt64
-}
-
-type MessageFile struct {
-	MessageID string
-	FileID    string
-	Name      string
-	MimeType  string
-	Size      int64
-	Position  int64
+	ID                 string
+	SessionID          string
+	Kind               string
+	Title              string
+	Pinned             int64
+	Archived           int64
+	QueueRevision      int64
+	QueuePaused        int64
+	QueueErrorCode     sql.NullInt64
+	QueueErrorMsg      sql.NullString
+	QueueCount         int64
+	ListSeq            int64
+	LastMessagePreview string
+	CreatedAt          int64
+	UpdatedAt          int64
 }
 
 type Submission struct {
@@ -87,23 +35,4 @@ type Submission struct {
 	MessageID                 sql.NullString
 	ReservedForConversationID sql.NullString
 	CreatedAt                 int64
-}
-
-type Turn struct {
-	ID                   string
-	ConversationID       string
-	Seq                  int64
-	NativeTurnRef        sql.NullString
-	Status               string
-	ErrorCode            sql.NullInt64
-	ErrorMsg             sql.NullString
-	InputTokens          sql.NullInt64
-	CachedInputTokens    sql.NullInt64
-	OutputTokens         sql.NullInt64
-	ReasoningTokens      sql.NullInt64
-	CostUsd              sql.NullFloat64
-	LastTurnSeq          int64
-	InterruptRequestedAt sql.NullInt64
-	StartedAt            int64
-	EndedAt              sql.NullInt64
 }

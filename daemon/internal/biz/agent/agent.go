@@ -4,7 +4,7 @@ package agent
 import (
 	"context"
 
-	platform "github.com/chovy-ai/batonai/daemon/internal/platform/agent"
+	platform "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
