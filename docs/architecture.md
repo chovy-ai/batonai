@@ -6562,8 +6562,8 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 **16.3 契约、存储和迁移**
 
 - 契约按 9.3.24“契约（草案）”：session 一层的方法、`Followup`、`Observer`、`Session` 等资源类型（从 biz 移过来，带 `json` 标签）、三个哨兵错误。原来的 `Start`、`Send` 等运行时方法移进 `agentrunimpl` 内部，不再出现在契约里（这一步可以先保留，16.4 结束时删掉）。
-- `platform/store/agentrun`：`session`、`turn`、`message`、`message_file`、`event`、`interaction` 的查询；`daemon/sqlc.yaml` 加这一项；`platform/store/agentconversation` 只留 `conversation`、`submission`、`conversation_list_counter`。
-- 迁移 `0004`：按 9.3.24“迁移 `0004`”。
+- `platform/store/agentrun` 先生成 `session`、`turn`、`message`、`message_file`、`event`、`interaction` 的查询。切换读写时，`platform/store/agentconversation` 收归为 `conversation`、`submission`、`conversation_list_counter` 的查询。
+- 迁移 `0004` 按 9.3.24 编写，先放在迁移器未嵌入的 `migrations/pending/`，由独立升级测试和 sqlc 使用。切换读写的提交再把它移入正式迁移目录。
 - 验收：迁移测试在装了数据的 `0003` 库上跑 `0004`，每张表的行数对得上，`PRAGMA foreign_key_check` 没有结果，`conversation.session_id`、`session.owner_id`、`handle`、`instructions`、`message.submission_id`、`file_ref`、错误码都按 9.3.24 填好。
 
 **16.4 写入搬家**

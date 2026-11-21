@@ -23,6 +23,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -531,7 +532,7 @@ type Service interface {
 
 // Sink receives one session's events in order on a platform goroutine (§9.3.6).
 //
-//go:generate go tool mockgen -destination=agentruntest/mock.go -package=agentruntest github.com/chovy-ai/batonai/daemon/internal/platform/agentrun Service,Sink
+//go:generate go tool mockgen -destination=agentruntest/mock.go -package=agentruntest github.com/chovy-ai/batonai/daemon/internal/platform/agentrun Service,Sink,SessionService
 type Sink interface {
 	OnEvent(ctx context.Context, ev *Event) error
 }
@@ -597,4 +598,237 @@ func FailureCode(err error) *errs.Error {
 		return ErrProvider
 	}
 	return ErrProvider
+}
+
+var (
+	// ErrStarted reports that the session has an existing turn.
+	ErrStarted = errors.New("agent session has started")
+	// ErrInteractionClosed reports that the interaction is absent or no longer pending.
+	ErrInteractionClosed = errors.New("agent interaction is closed")
+	// ErrInvalidResponse reports that the response does not satisfy the interaction request.
+	ErrInvalidResponse = errors.New("invalid agent interaction response")
+)
+
+// Owner identifies the module and resource using a session.
+type Owner struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+// Session is persisted provider state and the cursor for its events.
+type Session struct {
+	ID                  string    `json:"session_id"`
+	Owner               Owner     `json:"owner"`
+	Provider            Provider  `json:"provider"`
+	Cwd                 string    `json:"cwd"`
+	Settings            Settings  `json:"settings"`
+	ActiveTurnID        string    `json:"active_turn_id"`
+	LastSeq             int64     `json:"last_seq"`
+	PendingInteractions int32     `json:"pending_interactions"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
+}
+
+// CreateInput supplies the session owner and provider configuration.
+type CreateInput struct {
+	Owner        Owner
+	Provider     Provider
+	Cwd          string
+	Settings     Settings
+	Instructions string
+}
+
+// SessionInput attaches caller-owned references and optional detached interactions to a turn.
+type SessionInput struct {
+	Text                string
+	Files               []FileRef
+	Paths               []PathRef
+	SubmissionID        string
+	ResumesInteractions []string
+}
+
+// AppendEvent adds an owner's event to the session cursor.
+type AppendEvent struct {
+	Type    string
+	Payload json.RawMessage
+}
+
+// SendResult is the durable outcome of opening a turn.
+type SendResult struct {
+	Turn     Turn
+	Message  Message
+	Session  Session
+	Events   []SessionEvent
+	Followup Followup
+}
+
+// AnswerResult is the durable outcome of answering a pending interaction.
+type AnswerResult struct {
+	Events              []SessionEvent
+	Interaction         SessionInteraction
+	AllDetachedAnswered bool
+	Followup            Followup
+}
+
+// Followup delivers commands or schedules dispatch after the caller commits and pushes.
+type Followup func(context.Context) error
+
+// Observer joins the session transaction to persist its owner's changes.
+type Observer interface {
+	OnEvents(context.Context, Session, []SessionEvent) error
+}
+
+// SessionService owns durable sessions. Transactional writes join the caller's
+// transaction and return followups to run after commit. Provider callbacks invoke
+// the owner observer as the last step of the session transaction.
+type SessionService interface {
+	Create(ctx context.Context, input CreateInput) (Session, error)
+	UpdateSettings(ctx context.Context, id string, patch SettingsPatch) (Session, SettingsPatch, error)
+	SetCwd(ctx context.Context, id, cwd string) error
+	Send(ctx context.Context, id string, input SessionInput) (SendResult, error)
+	Answer(ctx context.Context, id, interactionID string, response Response) (AnswerResult, error)
+	Interrupt(ctx context.Context, id, turnID string) (Followup, error)
+	Append(ctx context.Context, id string, events []AppendEvent) ([]SessionEvent, error)
+	Delete(ctx context.Context, id string) (Followup, error)
+	Recover(ctx context.Context, id string) ([]SessionEvent, error)
+	ListRecoverable(ctx context.Context, ownerKind string) ([]Session, error)
+
+	// Steer owns its write transaction. ApplyPermission only invokes the provider.
+	Steer(ctx context.Context, id, turnID string, input SessionInput) (Message, error)
+	ApplyPermission(ctx context.Context, id string, mode PermissionMode) error
+
+	Get(ctx context.Context, id string) (Session, error)
+	GetMany(ctx context.Context, ids []string) ([]Session, error)
+	ListTurns(ctx context.Context, id string, beforeIndex int64, limit int) (TurnPage, error)
+	ReadTurn(ctx context.Context, id, turnID string) (TurnContent, error)
+	ListEvents(ctx context.Context, id string, afterSeq int64, limit int) (EventPage, error)
+	Models(ctx context.Context, provider Provider) ([]Model, error)
+	Probe(ctx context.Context, provider Provider) (Runtime, error)
+
+	Observe(ownerKind string, observer Observer)
+}
+
+// Reason is a persisted business failure.
+type Reason struct {
+	Code int32  `json:"code"`
+	Msg  string `json:"msg"`
+}
+
+// Settings is the current provider configuration.
+type Settings struct {
+	Model           string         `json:"model"`
+	ReasoningEffort string         `json:"reasoning_effort"`
+	ServiceTier     string         `json:"service_tier"`
+	PermissionMode  PermissionMode `json:"permission_mode"`
+}
+
+// SettingsPatch updates only supplied settings.
+type SettingsPatch struct {
+	Model           *string
+	ReasoningEffort *string
+	ServiceTier     *string
+	PermissionMode  *string
+}
+
+// FileRef describes a stored file as attached to a message.
+type FileRef struct {
+	ID       string `json:"file_id"`
+	Name     string `json:"name"`
+	MimeType string `json:"mime_type"`
+	Size     int64  `json:"size"`
+}
+
+// PathRef describes a file or directory that remains at its local path.
+type PathRef struct {
+	Path string `json:"path"`
+	Kind string `json:"kind"`
+}
+
+// Message stores a user's text and references, or one completed assistant text item.
+type Message struct {
+	ID           string    `json:"message_id"`
+	TurnID       string    `json:"turn_id"`
+	Role         string    `json:"role"`
+	SubmissionID string    `json:"submission_id"`
+	Text         string    `json:"text"`
+	Files        []FileRef `json:"files"`
+	Paths        []PathRef `json:"paths"`
+	Steered      bool      `json:"steered"`
+	CreatedAt    time.Time `json:"created_at"`
+}
+
+// Turn is the status resource for a single round of provider work.
+type Turn struct {
+	ID          string     `json:"turn_id"`
+	Index       int64      `json:"index"`
+	Status      TurnStatus `json:"status"`
+	Reason      *Reason    `json:"reason,omitempty"`
+	Usage       *Usage     `json:"usage,omitempty"`
+	StartedAt   time.Time  `json:"started_at"`
+	CompletedAt *time.Time `json:"completed_at,omitempty"`
+}
+
+// SessionInteraction holds the full request and its current answer when available.
+type SessionInteraction struct {
+	ID         string            `json:"interaction_id"`
+	TurnID     string            `json:"turn_id"`
+	ItemID     string            `json:"item_id"`
+	Kind       InteractionKind   `json:"kind"`
+	Status     InteractionStatus `json:"status"`
+	Detached   bool              `json:"detached"`
+	CreatedAt  time.Time         `json:"created_at"`
+	ResolvedAt *time.Time        `json:"resolved_at"`
+	Request    json.RawMessage   `json:"request"`
+	Answer     json.RawMessage   `json:"answer"`
+}
+
+// MarshalJSON writes the pending interaction's unresolved timestamp as an empty wire value.
+func (i *SessionInteraction) MarshalJSON() ([]byte, error) {
+	type payload SessionInteraction
+	resolvedAt := ""
+	if i.ResolvedAt != nil {
+		resolvedAt = i.ResolvedAt.Format(time.RFC3339Nano)
+	}
+	data, err := json.Marshal(struct {
+		*payload
+		ResolvedAt string `json:"resolved_at"`
+	}{(*payload)(i), resolvedAt})
+	if err != nil {
+		return nil, fmt.Errorf("encode interaction payload: %w", err)
+	}
+	return data, nil
+}
+
+// SessionEvent carries the session cursor and its type-specific JSON payload.
+type SessionEvent struct {
+	Seq       int64           `json:"seq"`
+	TurnID    string          `json:"turn_id"`
+	TurnSeq   int64           `json:"turn_seq"`
+	ItemID    string          `json:"item_id"`
+	Type      string          `json:"type"`
+	Final     bool            `json:"final"`
+	CreatedAt time.Time       `json:"created_at"`
+	FirstSeq  int64           `json:"first_seq"`
+	FirstAt   *time.Time      `json:"first_at"`
+	Payload   json.RawMessage `json:"payload"`
+}
+
+// TurnContent includes the current interactions even for completed turns.
+type TurnContent struct {
+	Turn         Turn
+	Messages     []Message
+	Events       []SessionEvent
+	Interactions []SessionInteraction
+}
+
+// TurnPage contains results in ascending turn order.
+type TurnPage struct {
+	Turns         []TurnContent
+	HasOlderTurns bool
+}
+
+// EventPage carries a page and the cursor at the time it was read.
+type EventPage struct {
+	Events  []SessionEvent
+	LastSeq int64
 }

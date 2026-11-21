@@ -4,7 +4,6 @@ package agentconversation
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
@@ -72,27 +71,14 @@ type (
 	InteractionStatus = agentrun.InteractionStatus
 )
 
-// Reason is a persisted business failure.
-type Reason struct {
-	Code int32  `json:"code"`
-	Msg  string `json:"msg"`
-}
-
-// Settings is the current provider configuration.
-type Settings struct {
-	Model           string         `json:"model"`
-	ReasoningEffort string         `json:"reasoning_effort"`
-	ServiceTier     string         `json:"service_tier"`
-	PermissionMode  PermissionMode `json:"permission_mode"`
-}
-
-// SettingsPatch updates only supplied settings.
-type SettingsPatch struct {
-	Model           *string
-	ReasoningEffort *string
-	ServiceTier     *string
-	PermissionMode  *string
-}
+type (
+	// Reason is a persisted business failure.
+	Reason = agentrun.Reason
+	// Settings is the current provider configuration.
+	Settings = agentrun.Settings
+	// SettingsPatch updates only supplied settings.
+	SettingsPatch = agentrun.SettingsPatch
+)
 
 // Conversation is the summary shared by queries and list pushes.
 type Conversation struct {
@@ -110,19 +96,12 @@ type Conversation struct {
 	UpdatedAt               time.Time `json:"updated_at"`
 }
 
-// FileRef describes a stored file as attached to a message.
-type FileRef struct {
-	ID       string `json:"file_id"`
-	Name     string `json:"name"`
-	MimeType string `json:"mime_type"`
-	Size     int64  `json:"size"`
-}
-
-// PathRef describes a file or directory that remains at its local path.
-type PathRef struct {
-	Path string `json:"path"`
-	Kind string `json:"kind"`
-}
+type (
+	// FileRef describes a stored attachment.
+	FileRef = agentrun.FileRef
+	// PathRef describes a path at its original location.
+	PathRef = agentrun.PathRef
+)
 
 // SubmitItem is the persisted JSON input. Settings fields distinguish absent from null.
 type SubmitItem struct {
@@ -135,63 +114,16 @@ type SubmitItem struct {
 	PermissionMode  json.RawMessage `json:"permission_mode,omitempty"`
 }
 
-// Message stores a user's text and references, or one completed assistant text item.
-type Message struct {
-	ID           string    `json:"message_id"`
-	TurnID       string    `json:"turn_id"`
-	Role         string    `json:"role"`
-	SubmissionID string    `json:"submission_id"`
-	Text         string    `json:"text"`
-	Files        []FileRef `json:"files"`
-	Paths        []PathRef `json:"paths"`
-	Steered      bool      `json:"steered"`
-	CreatedAt    time.Time `json:"created_at"`
-}
-
-// Usage reports provider token usage when it is available.
-type Usage = agentrun.Usage
-
-// Turn is the status resource for a single round of provider work.
-type Turn struct {
-	ID          string              `json:"turn_id"`
-	Index       int64               `json:"index"`
-	Status      agentrun.TurnStatus `json:"status"`
-	Reason      *Reason             `json:"reason,omitempty"`
-	Usage       *Usage              `json:"usage,omitempty"`
-	StartedAt   time.Time           `json:"started_at"`
-	CompletedAt *time.Time          `json:"completed_at,omitempty"`
-}
-
-// Interaction holds the full request and its current answer when available.
-type Interaction struct {
-	ID         string                     `json:"interaction_id"`
-	TurnID     string                     `json:"turn_id"`
-	ItemID     string                     `json:"item_id"`
-	Kind       agentrun.InteractionKind   `json:"kind"`
-	Status     agentrun.InteractionStatus `json:"status"`
-	Detached   bool                       `json:"detached"`
-	CreatedAt  time.Time                  `json:"created_at"`
-	ResolvedAt *time.Time                 `json:"resolved_at"`
-	Request    json.RawMessage            `json:"request"`
-	Answer     json.RawMessage            `json:"answer"`
-}
-
-// MarshalJSON writes the pending interaction's unresolved timestamp as an empty wire value.
-func (i *Interaction) MarshalJSON() ([]byte, error) {
-	type payload Interaction
-	resolvedAt := ""
-	if i.ResolvedAt != nil {
-		resolvedAt = i.ResolvedAt.Format(time.RFC3339Nano)
-	}
-	data, err := json.Marshal(struct {
-		*payload
-		ResolvedAt string `json:"resolved_at"`
-	}{(*payload)(i), resolvedAt})
-	if err != nil {
-		return nil, fmt.Errorf("encode interaction payload: %w", err)
-	}
-	return data, nil
-}
+type (
+	// Message is a conversation message.
+	Message = agentrun.Message
+	// Usage reports provider token usage.
+	Usage = agentrun.Usage
+	// Turn is one round of provider work.
+	Turn = agentrun.Turn
+	// Interaction is the current state of a request for user input.
+	Interaction = agentrun.SessionInteraction
+)
 
 // Submission is the server-assigned identity and outcome of one queued input.
 type Submission struct {
@@ -210,27 +142,12 @@ type Queue struct {
 	SubmissionIDs []string `json:"submission_ids"`
 }
 
-// Event carries the conversation cursor and its type-specific JSON payload.
-type Event struct {
-	Seq       int64           `json:"seq"`
-	TurnID    string          `json:"turn_id"`
-	TurnSeq   int64           `json:"turn_seq"`
-	ItemID    string          `json:"item_id"`
-	Type      string          `json:"type"`
-	Final     bool            `json:"final"`
-	CreatedAt time.Time       `json:"created_at"`
-	FirstSeq  int64           `json:"first_seq"`
-	FirstAt   *time.Time      `json:"first_at"`
-	Payload   json.RawMessage `json:"payload"`
-}
-
-// TurnContent includes the current interactions even for completed turns.
-type TurnContent struct {
-	Turn         Turn
-	Messages     []Message
-	Events       []Event
-	Interactions []Interaction
-}
+type (
+	// Event carries a cursor and type-specific payload.
+	Event = agentrun.SessionEvent
+	// TurnContent contains a turn and its resources.
+	TurnContent = agentrun.TurnContent
+)
 
 // Snapshot describes a consistent read transaction.
 type Snapshot struct {
@@ -241,17 +158,12 @@ type Snapshot struct {
 	LastSeq      int64
 }
 
-// TurnPage contains results in ascending turn order.
-type TurnPage struct {
-	Turns         []TurnContent
-	HasOlderTurns bool
-}
-
-// EventPage carries a page and the cursor at the time it was read.
-type EventPage struct {
-	Events  []Event
-	LastSeq int64
-}
+type (
+	// TurnPage contains turns in ascending order.
+	TurnPage = agentrun.TurnPage
+	// EventPage contains events and their snapshot cursor.
+	EventPage = agentrun.EventPage
+)
 
 // QueueContent includes the resources referenced by Queue.
 type QueueContent struct {
