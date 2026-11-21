@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"go.uber.org/mock/gomock"
@@ -233,4 +234,44 @@ func TestDevBuildConversationInterruptWithMissingHandle(t *testing.T) {
 		return value.Turns.Turns[0].Turn.Status == agent.TurnInterrupted
 	})
 	checkConversationBaseline(t, f, summaries, id, "interrupt-missing-handle", &done)
+}
+
+func TestDevBuildConversationDrainsTwoQueuedSubmissions(t *testing.T) {
+	t.Parallel()
+	f := newConversationFixture(t, `{
+	  "version":1,
+	  "runtime":{"available":true,"version":"fixture"},
+	  "start":{"native_ref":"fixture"},
+	  "turns":[
+	    {"steps":[
+	      {"emit":"interaction.requested","interaction":{"id":"approval","kind":"approval","payload":{"tool":"Bash","input":{}}}},
+	      {"await_respond":"approval"},
+	      {"emit":"turn.completed","status":"completed"}
+	    ]},
+	    {"match":{"text_contains":"second"},"steps":[{"emit":"turn.completed","status":"completed"}]},
+	    {"match":{"text_contains":"third"},"steps":[{"emit":"turn.completed","status":"completed"}]}
+	  ]
+	}`)
+	id := f.create(t)
+	client := f.subscribe(t, id)
+	summaries := f.subscribeTopics(t, []string{"conversations"})
+	f.submit(t, id, `{"text":"first"}`)
+	pending := f.wait(t, id, client, func(value *biz.Snapshot) bool {
+		return value.Conversation.PendingInteractionCount == 1
+	})
+	second := f.submit(t, id, `{"text":"second"}`)
+	third := f.submit(t, id, `{"text":"third"}`)
+	if second.Turn != nil || third.Turn != nil ||
+		!slices.Equal(third.Queue.SubmissionIDs, []string{second.Submission.ID, third.Submission.ID}) {
+		t.Fatalf("queue after third submit = %+v", third)
+	}
+	approval := pending.Turns.Turns[0].Interactions[0]
+	if err := f.service.AnswerInteraction(f.ctx, id, approval.ID, agent.InteractionApproved, "{}"); err != nil {
+		t.Fatal(err)
+	}
+	done := f.wait(t, id, client, func(value *biz.Snapshot) bool {
+		turns := value.Turns.Turns
+		return len(turns) == 3 && turns[2].Turn.Status == agent.TurnCompleted
+	})
+	checkConversationBaseline(t, f, summaries, id, "drain-two-submissions", &done)
 }
