@@ -1,7 +1,7 @@
 -- name: InsertSession :exec
 INSERT INTO session (id, owner_kind, owner_id, provider, cwd, model, reasoning_effort,
-  service_tier, permission_mode, instructions, create_status, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?);
+  service_tier, permission_mode, instructions, home, create_status, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?);
 
 -- name: GetSession :one
 SELECT * FROM session WHERE id = ?;

@@ -79,6 +79,7 @@ type Session struct {
 	PendingInteractions int64
 	CreatedAt           int64
 	UpdatedAt           int64
+	Home                sql.NullString
 }
 
 type Turn struct {

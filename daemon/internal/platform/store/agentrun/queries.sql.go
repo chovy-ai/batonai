@@ -76,7 +76,7 @@ func (q *Queries) GetInteraction(ctx context.Context, arg GetInteractionParams) 
 }
 
 const getSession = `-- name: GetSession :one
-SELECT id, owner_kind, owner_id, source_session_id, source_turn_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at FROM session WHERE id = ?
+SELECT id, owner_kind, owner_id, source_session_id, source_turn_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home FROM session WHERE id = ?
 `
 
 func (q *Queries) GetSession(ctx context.Context, id string) (Session, error) {
@@ -105,12 +105,13 @@ func (q *Queries) GetSession(ctx context.Context, id string) (Session, error) {
 		&i.PendingInteractions,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Home,
 	)
 	return i, err
 }
 
 const getSessions = `-- name: GetSessions :many
-SELECT id, owner_kind, owner_id, source_session_id, source_turn_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at FROM session WHERE id IN (/*SLICE:ids*/?)
+SELECT id, owner_kind, owner_id, source_session_id, source_turn_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home FROM session WHERE id IN (/*SLICE:ids*/?)
 `
 
 func (q *Queries) GetSessions(ctx context.Context, ids []string) ([]Session, error) {
@@ -155,6 +156,7 @@ func (q *Queries) GetSessions(ctx context.Context, ids []string) ([]Session, err
 			&i.PendingInteractions,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Home,
 		); err != nil {
 			return nil, err
 		}
@@ -317,8 +319,8 @@ func (q *Queries) InsertMessageFile(ctx context.Context, arg InsertMessageFilePa
 
 const insertSession = `-- name: InsertSession :exec
 INSERT INTO session (id, owner_kind, owner_id, provider, cwd, model, reasoning_effort,
-  service_tier, permission_mode, instructions, create_status, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)
+  service_tier, permission_mode, instructions, home, create_status, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)
 `
 
 type InsertSessionParams struct {
@@ -332,6 +334,7 @@ type InsertSessionParams struct {
 	ServiceTier     sql.NullString
 	PermissionMode  string
 	Instructions    sql.NullString
+	Home            sql.NullString
 	CreatedAt       int64
 	UpdatedAt       int64
 }
@@ -348,6 +351,7 @@ func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) er
 		arg.ServiceTier,
 		arg.PermissionMode,
 		arg.Instructions,
+		arg.Home,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -419,7 +423,7 @@ func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event
 }
 
 const listRecoverable = `-- name: ListRecoverable :many
-SELECT id, owner_kind, owner_id, source_session_id, source_turn_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at FROM session WHERE owner_kind = ? AND (handle IS NOT NULL OR active_turn_id IS NOT NULL)
+SELECT id, owner_kind, owner_id, source_session_id, source_turn_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home FROM session WHERE owner_kind = ? AND (handle IS NOT NULL OR active_turn_id IS NOT NULL)
 ORDER BY created_at, id
 `
 
@@ -455,6 +459,7 @@ func (q *Queries) ListRecoverable(ctx context.Context, ownerKind string) ([]Sess
 			&i.PendingInteractions,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Home,
 		); err != nil {
 			return nil, err
 		}

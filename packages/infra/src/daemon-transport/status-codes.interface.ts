@@ -33,6 +33,7 @@ export const StatusCode = {
   agentTurnLimit: 202012,
   agentTurnInterrupted: 202013,
   agentDaemonRestarted: 202014,
+  agentSessionBusy: 202015,
   fileImageRequired: 203001,
   invalidFileUpload: 203002,
   fileTooLarge: 203003,

@@ -68,21 +68,27 @@ type Child struct {
 	exited  chan struct{}
 	done    chan struct{}
 	status  process.ExitStatus
+	stopped func()
 }
 
 // ChildHooks receives a child's output lines, its single exit, and reader panics.
 type ChildHooks struct {
-	OnLine  func(line []byte)
-	OnExit  func(ChildExit)
-	OnPanic func(error)
+	OnLine    func(line []byte)
+	OnExit    func(ChildExit)
+	OnPanic   func(error)
+	OnStopped func() // called on process exit or a failed start
+	Redact    Redactor
 }
 
 // StartChild starts spec with stdio and begins reading stdout and stderr.
 func StartChild(ctx context.Context, procs process.Manager, clk clock.Clock, spec *process.Spec, hooks ChildHooks) (*Child, error) {
-	c := &Child{procs: procs, clock: clk, exited: make(chan struct{}), done: make(chan struct{})}
+	c := &Child{procs: procs, clock: clk, exited: make(chan struct{}), done: make(chan struct{}), stopped: hooks.OnStopped}
 	spec.Stdio = true
 	handle, err := procs.Start(ctx, spec, c)
 	if err != nil {
+		if c.stopped != nil {
+			c.stopped()
+		}
 		return nil, fmt.Errorf("start %s: %w", spec.Path, err)
 	}
 	c.handle = handle
@@ -97,7 +103,7 @@ func StartChild(ctx context.Context, procs process.Manager, clk clock.Clock, spe
 		<-stderrDone
 		<-c.exited
 		close(c.done)
-		hooks.OnExit(ChildExit{Status: c.status, Stderr: c.stderr.String(), ReadErr: readErr, StreamErr: c.streamErr()})
+		hooks.OnExit(ChildExit{Status: c.status, Stderr: hooks.Redact.Text(c.stderr.String()), ReadErr: readErr, StreamErr: c.streamErr()})
 	}, func(recovered any) { hooks.OnPanic(safego.Recovered(recovered)) })
 	return c, nil
 }
@@ -105,6 +111,9 @@ func StartChild(ctx context.Context, procs process.Manager, clk clock.Clock, spe
 // OnExit implements process.Sink.
 func (c *Child) OnExit(_ context.Context, _ string, status process.ExitStatus) error {
 	c.status = status
+	if c.stopped != nil {
+		c.stopped()
+	}
 	close(c.exited)
 	return nil
 }

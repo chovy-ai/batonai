@@ -115,9 +115,6 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 	return c, nil
 }
 
-// ProcessPerSession implements adapter.ProcessPerSession so idle limits apply as for Claude.
-func (*Adapter) ProcessPerSession() {}
-
 // fork plays the scenario's fork step and returns the forked session's NativeRef.
 func (a *Adapter) fork(ctx context.Context) (string, error) {
 	fork := a.scenario.Fork

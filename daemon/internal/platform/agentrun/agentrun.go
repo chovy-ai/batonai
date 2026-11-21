@@ -165,7 +165,7 @@ const (
 
 var (
 	// ErrBusy means the session is running a turn.
-	ErrBusy = errors.New("agent: busy")
+	ErrBusy = errs.New(202015, "agent_session_busy", "agent session is running a turn")
 	// ErrNoRunningTurn means no active turn can receive the command.
 	ErrNoRunningTurn = errs.New(202011, "agent_no_running_turn", "no running agent turn")
 	// ErrTurnInterrupted reports an interrupted turn.
@@ -191,10 +191,35 @@ type MCPServer struct {
 	URL     string
 }
 
+// Launch configures a provider process. Callers supply the current configuration on each Send.
+type Launch struct {
+	Instructions          string
+	Env                   map[string]string
+	Args                  []string
+	MCPServers            []MCPServer
+	AllowedTools          []string
+	DisabledRuntimeSkills []string
+	Skills                []Skill
+}
+
+// Skill supplies a skill and its supporting files to the provider.
+type Skill struct {
+	Name, Description, Content string
+	Files                      []SkillFile
+}
+
+// SkillFile is a file relative to the skill directory.
+type SkillFile struct{ Path, Content string }
+
+// RuntimeSkill is a skill installed locally for the provider. Path points to SKILL.md.
+type RuntimeSkill struct{ Name, Description, Path string }
+
 // Spec opens a session: a new one when NativeRef is empty, otherwise the referenced one.
 type Spec struct {
 	Provider        Provider
 	Cwd             string
+	Home            string
+	Launch          *Launch
 	Model           string // a Model.ID; empty for the provider's default
 	ReasoningEffort string // a ReasoningEffort.ID of the model; empty for the default
 	PermissionMode  PermissionMode
@@ -220,6 +245,7 @@ type Attachment struct {
 // Input is one user message.
 type Input struct {
 	Text            string
+	Launch          *Launch
 	Attachments     []Attachment
 	Model           string
 	ReasoningEffort string
@@ -600,6 +626,7 @@ type Session struct {
 	Owner               Owner     `json:"owner"`
 	Provider            Provider  `json:"provider"`
 	Cwd                 string    `json:"cwd"`
+	Home                string    `json:"home,omitempty"`
 	Settings            Settings  `json:"settings"`
 	ActiveTurnID        string    `json:"active_turn_id"`
 	LastSeq             int64     `json:"last_seq"`
@@ -613,6 +640,7 @@ type CreateInput struct {
 	Owner        Owner
 	Provider     Provider
 	Cwd          string
+	Home         string // immutable provider configuration directory; empty uses the local default
 	Settings     Settings
 	Instructions string
 }
@@ -620,6 +648,8 @@ type CreateInput struct {
 // SessionInput attaches caller-owned references and optional detached interactions to a turn.
 type SessionInput struct {
 	Text                string
+	Context             string  // sent only to the provider
+	Launch              *Launch // used for this turn and kept out of daemon storage
 	Files               []FileRef
 	Paths               []PathRef
 	SubmissionID        string
@@ -684,6 +714,9 @@ type Service interface {
 	ListEvents(ctx context.Context, id string, afterSeq int64, limit int32) (EventPage, error)
 	Models(ctx context.Context, provider Provider) ([]Model, error)
 	Probe(ctx context.Context, provider Provider) (Runtime, error)
+
+	RuntimeSkills(ctx context.Context, provider Provider) ([]RuntimeSkill, error)
+	ValidateLaunch(provider Provider, launch *Launch) error
 
 	Observe(ownerKind string, observer Observer)
 }

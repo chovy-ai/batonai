@@ -61,7 +61,7 @@ func (s *Sessions) deliver(ctx context.Context, row *db.Session, turn *db.Turn, 
 	if turn.InterruptRequestedAt.Valid {
 		return s.finish(ctx, row.ID, turn.ID, agentrun.TurnInterrupted, agentrun.ErrTurnInterrupted)
 	}
-	session, err := s.sessionForTurn(ctx, row, turn.ID)
+	session, err := s.sessionForTurn(ctx, row, turn.ID, job.item.Launch)
 	if err != nil || session == "" {
 		return err
 	}
@@ -75,7 +75,7 @@ func (s *Sessions) deliver(ctx context.Context, row *db.Session, turn *db.Turn, 
 	return s.afterSend(ctx, row.ID, turn.ID, session)
 }
 
-func (s *Sessions) sessionForTurn(ctx context.Context, row *db.Session, turnID string) (string, error) {
+func (s *Sessions) sessionForTurn(ctx context.Context, row *db.Session, turnID string, launch *agentrun.Launch) (string, error) {
 	prefs := settings(row)
 	if row.Handle.Valid {
 		if err := s.runtime.SetPermissionMode(ctx, row.Handle.String, prefs.PermissionMode); err != nil {
@@ -85,7 +85,7 @@ func (s *Sessions) sessionForTurn(ctx context.Context, row *db.Session, turnID s
 	}
 	id := row.ID
 	session, err := s.runtime.Start(ctx, &agentrun.Spec{
-		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd,
+		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd, Home: row.Home.String, Launch: launch,
 		NativeRef: row.NativeRef.String, Instructions: row.Instructions.String, Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, PermissionMode: prefs.PermissionMode,
 	},
 		agentrun.SinkFunc(func(ctx context.Context, evt *agentrun.Event) error { return s.onEvent(ctx, id, evt) }))
@@ -174,7 +174,13 @@ func (s *Sessions) sendInput(ctx context.Context, job *sendJob, row *db.Session)
 }
 
 func (s *Sessions) input(ctx context.Context, item *agentrun.SessionInput) (agentrun.Input, error) {
-	in := agentrun.Input{Text: item.Text}
+	in := agentrun.Input{Text: item.Text, Launch: item.Launch}
+	if item.Context != "" {
+		if in.Text != "" {
+			in.Text += "\n\n"
+		}
+		in.Text += item.Context
+	}
 	for _, ref := range item.Files {
 		file, err := s.files.Get(ctx, ref.ID)
 		if err != nil {

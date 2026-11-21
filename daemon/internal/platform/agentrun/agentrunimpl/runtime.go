@@ -10,6 +10,7 @@ import (
 
 // Runtime drives provider processes for the durable session service.
 type Runtime interface {
+	RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error)
 	Models(ctx context.Context, provider agentrun.Provider) ([]agentrun.Model, error)
 	Probe(ctx context.Context, provider agentrun.Provider) (agentrun.Runtime, error)
 	Start(ctx context.Context, spec *agentrun.Spec, sink agentrun.Sink) (session string, err error)
