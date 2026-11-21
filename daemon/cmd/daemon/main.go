@@ -8,17 +8,20 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 
 	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
+	"github.com/chovy-ai/batonai/daemon/internal/app/memorymcp"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
 	"github.com/chovy-ai/batonai/shared/buildinfo"
 	"github.com/chovy-ai/batonai/shared/handshake"
@@ -30,7 +33,8 @@ type application struct {
 	logger    *slog.Logger
 }
 
-func newApplication(lifecycle *bootstrap.Application, server httpserver.Server, logger *slog.Logger) *application {
+func newApplication(lifecycle *bootstrap.Application, server *httpserverimpl.Server, routes http.Handler, logger *slog.Logger) *application {
+	server.SetHandler(routes)
 	return &application{bootstrap: lifecycle, server: server, logger: logger.With("module", "daemon")}
 }
 
@@ -40,6 +44,13 @@ func run() int {
 	if len(os.Args) == 4 && os.Args[1] == processimpl.SupervisorCommand {
 		return runSupervisor(os.Args[2], os.Args[3])
 	}
+	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "memory" {
+		return runMemoryMCP()
+	}
+	return runDaemon()
+}
+
+func runDaemon() int {
 	flags, err := config.ParseFlags(os.Args[1:])
 	token := os.Getenv("BATONAI_DAEMON_TOKEN")
 	if err != nil {
@@ -90,7 +101,11 @@ func run() int {
 		}
 	}()
 	logStartup(logger.With("module", "daemon"), paths, cfg)
-	app, cleanup, err := initApp(cfg, paths, logger)
+	executable, err := os.Executable()
+	if err != nil {
+		return writeFatal(handshake.RuntimeUnrecoverable, fmt.Errorf("find daemon executable: %w", err))
+	}
+	app, cleanup, err := initApp(cfg, paths, logger, executable)
 	if err != nil {
 		logger.With("module", "daemon").Error("assemble daemon failed", "error", err)
 		return writeFatal(handshake.RuntimeUnrecoverable, err)
@@ -243,4 +258,18 @@ func writeFatal(reason handshake.Reason, cause error) int {
 		fmt.Fprintf(os.Stderr, "write fatal handshake: %v\n", err)
 	}
 	return reason.ExitCode()
+}
+
+func runMemoryMCP() int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	cfg := memorymcp.Config{
+		Endpoint: os.Getenv("BATONAI_ENDPOINT"), Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
+		SessionID: os.Getenv("BATONAI_AGENT_SESSION"), Token: os.Getenv("BATONAI_TOKEN"),
+	}
+	if err := memorymcp.Run(ctx, cfg); err != nil && ctx.Err() == nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return 0
 }

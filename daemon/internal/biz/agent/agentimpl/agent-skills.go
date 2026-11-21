@@ -11,7 +11,7 @@ import (
 
 // SetAgentSkills replaces an agent's skill attachments. Retained skills keep their enabled state.
 func (s *Service) SetAgentSkills(ctx context.Context, id string, skillIDs []string) (agent.Agent, error) {
-	return s.changeAgent(ctx, id, func(ctx context.Context, q *queries.Queries, row queries.Agent) (queries.Agent, error) {
+	return s.changeAgent(ctx, id, true, func(ctx context.Context, q *queries.Queries, row queries.Agent) (queries.Agent, error) {
 		if err := replaceAgentSkills(ctx, q, id, skillIDs, s.clock.Now().UnixMilli()); err != nil {
 			return row, err
 		}
@@ -50,7 +50,7 @@ func replaceAgentSkills(ctx context.Context, q *queries.Queries, id string, desi
 
 // SetAgentSkillEnabled changes one attachment without replacing other links.
 func (s *Service) SetAgentSkillEnabled(ctx context.Context, id, skillID string, enabled bool) (agent.Agent, error) {
-	return s.changeAgent(ctx, id, func(ctx context.Context, q *queries.Queries, row queries.Agent) (queries.Agent, error) {
+	return s.changeAgent(ctx, id, true, func(ctx context.Context, q *queries.Queries, row queries.Agent) (queries.Agent, error) {
 		affected, err := q.SetAgentSkillEnabled(ctx, queries.SetAgentSkillEnabledParams{
 			AgentID: id, SkillID: skillID, Enabled: boolInt(enabled),
 		})
@@ -70,7 +70,7 @@ func (s *Service) SetDisabledRuntimeSkills(ctx context.Context, id string, names
 	if err != nil {
 		return agent.Agent{}, fmt.Errorf("encode disabled runtime skills: %w", err)
 	}
-	return s.changeAgent(ctx, id, func(ctx context.Context, q *queries.Queries, _ queries.Agent) (queries.Agent, error) {
+	return s.changeAgent(ctx, id, true, func(ctx context.Context, q *queries.Queries, _ queries.Agent) (queries.Agent, error) {
 		row, err := q.SetDisabledRuntimeSkills(ctx, queries.SetDisabledRuntimeSkillsParams{
 			ID: id, DisabledRuntimeSkills: data, UpdatedAt: s.clock.Now().UnixMilli(),
 		})

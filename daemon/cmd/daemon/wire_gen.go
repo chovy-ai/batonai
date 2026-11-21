@@ -22,8 +22,10 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
@@ -37,7 +39,7 @@ import (
 // Injectors from wire.go:
 
 //go:generate go tool wire gen -generate_command="go tool wire"
-func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*application, func(), error) {
+func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executable string) (*application, func(), error) {
 	clock := provideClock()
 	store, cleanup := storeimpl.New(paths, clock, logger)
 	generator := provideIDs()
@@ -50,27 +52,29 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger) (*applica
 		return nil, nil, err
 	}
 	agentrunimplManager := agentrunimpl.NewManager(cfg, adapters, clock, generator, logger)
-	service := ticketimpl.New(clock, logger)
-	handler := system.New(service)
-	requester := nativeimpl.New(hub, logger)
-	wsHandler := ws.New(cfg, service, hub, requester, logger, tracer)
-	asyncjobqueueimplService := asyncjobqueueimpl.New(logger)
+	httpserverimplServer := httpserverimpl.New(cfg, logger)
+	service := asyncjobqueueimpl.New(logger)
 	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
-	sessions := agentrunimpl.NewSessions(store, clock, generator, agentrunimplManager, asyncjobqueueimplService, filestoreimplService, logger)
+	sessions := agentrunimpl.NewSessions(store, clock, generator, agentrunimplManager, service, filestoreimplService, logger)
+	agentconversationimplService := agentconversationimpl.New(store, clock, generator, sessions, filestoreimplService, hub, logger)
+	agentmemoryimplService := agentmemoryimpl.New(paths, clock, logger)
+	credentialimplService := credentialimpl.New(paths)
+	agentimplService := agentimpl.New(store, clock, generator, filestoreimplService, sessions, agentmemoryimplService, credentialimplService, httpserverimplServer, paths, hub, logger, executable)
+	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, service, agentconversationimplService, agentimplService, agentmemoryimplService, credentialimplService)
+	bootstrapApplication := bootstrap.New(v, clock, logger)
+	ticketimplService := ticketimpl.New(clock, logger)
+	handler := system.New(ticketimplService)
+	requester := nativeimpl.New(hub, logger)
+	wsHandler := ws.New(cfg, ticketimplService, hub, requester, logger, tracer)
 	providerimplService := providerimpl.New(sessions)
 	providerHandler := provider.New(providerimplService)
-	agentimplService := agentimpl.New(store, clock, generator, filestoreimplService, sessions)
 	agentHandler := agent.New(agentimplService)
-	agentconversationimplService := agentconversationimpl.New(store, clock, generator, sessions, filestoreimplService, hub, logger)
 	agentconversationHandler := agentconversation.New(agentconversationimplService)
 	fileimplService := fileimpl.New(filestoreimplService)
 	fileHandler := file.New(fileimplService, logger)
 	routes := provideRoutes(handler, wsHandler, providerHandler, agentHandler, agentconversationHandler, fileHandler)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
-	httpserverimplServer := httpserverimpl.New(cfg, httpHandler, logger)
-	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, asyncjobqueueimplService, agentconversationimplService)
-	bootstrapApplication := bootstrap.New(v, clock, logger)
-	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, logger)
+	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {
 		cleanup()
 	}, nil

@@ -26,6 +26,17 @@ func (q *Queries) AgentNameUsed(ctx context.Context, arg AgentNameUsedParams) (b
 	return exists, err
 }
 
+const agentSessionListSeq = `-- name: AgentSessionListSeq :one
+SELECT last_seq FROM agent_session_list_counter WHERE id = 1
+`
+
+func (q *Queries) AgentSessionListSeq(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, agentSessionListSeq)
+	var last_seq int64
+	err := row.Scan(&last_seq)
+	return last_seq, err
+}
+
 const attachSkill = `-- name: AttachSkill :exec
 INSERT INTO agent_skill (agent_id, skill_id, created_at) VALUES (?, ?, ?)
 `
@@ -114,6 +125,44 @@ func (q *Queries) CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent
 	return i, err
 }
 
+const createAgentSession = `-- name: CreateAgentSession :one
+INSERT INTO agent_session (id, agent_id, session_id, created_at, updated_at, list_seq)
+VALUES (?, ?, ?, ?, ?, ?) RETURNING id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at
+`
+
+type CreateAgentSessionParams struct {
+	ID        string
+	AgentID   string
+	SessionID string
+	CreatedAt int64
+	UpdatedAt int64
+	ListSeq   int64
+}
+
+func (q *Queries) CreateAgentSession(ctx context.Context, arg CreateAgentSessionParams) (AgentSession, error) {
+	row := q.db.QueryRowContext(ctx, createAgentSession,
+		arg.ID,
+		arg.AgentID,
+		arg.SessionID,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+		arg.ListSeq,
+	)
+	var i AgentSession
+	err := row.Scan(
+		&i.ID,
+		&i.AgentID,
+		&i.SessionID,
+		&i.Title,
+		&i.Archived,
+		&i.LastMessagePreview,
+		&i.CreatedAt,
+		&i.ListSeq,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const createSkill = `-- name: CreateSkill :one
 INSERT INTO skill (id, name, description, created_at, updated_at)
 VALUES (?, ?, ?, ?, ?)
@@ -173,6 +222,15 @@ func (q *Queries) CreateSkillFile(ctx context.Context, arg CreateSkillFileParams
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
+	return err
+}
+
+const deleteAgentSession = `-- name: DeleteAgentSession :exec
+DELETE FROM agent_session WHERE id = ?
+`
+
+func (q *Queries) DeleteAgentSession(ctx context.Context, id string) error {
+	_, err := q.db.ExecContext(ctx, deleteAgentSession, id)
 	return err
 }
 
@@ -242,6 +300,53 @@ func (q *Queries) GetAgent(ctx context.Context, id string) (Agent, error) {
 	return i, err
 }
 
+const getAgentSession = `-- name: GetAgentSession :one
+SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at FROM agent_session WHERE id = ? AND agent_id = ?
+`
+
+type GetAgentSessionParams struct {
+	ID      string
+	AgentID string
+}
+
+func (q *Queries) GetAgentSession(ctx context.Context, arg GetAgentSessionParams) (AgentSession, error) {
+	row := q.db.QueryRowContext(ctx, getAgentSession, arg.ID, arg.AgentID)
+	var i AgentSession
+	err := row.Scan(
+		&i.ID,
+		&i.AgentID,
+		&i.SessionID,
+		&i.Title,
+		&i.Archived,
+		&i.LastMessagePreview,
+		&i.CreatedAt,
+		&i.ListSeq,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getAgentSessionByID = `-- name: GetAgentSessionByID :one
+SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at FROM agent_session WHERE id = ?
+`
+
+func (q *Queries) GetAgentSessionByID(ctx context.Context, id string) (AgentSession, error) {
+	row := q.db.QueryRowContext(ctx, getAgentSessionByID, id)
+	var i AgentSession
+	err := row.Scan(
+		&i.ID,
+		&i.AgentID,
+		&i.SessionID,
+		&i.Title,
+		&i.Archived,
+		&i.LastMessagePreview,
+		&i.CreatedAt,
+		&i.ListSeq,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getSkill = `-- name: GetSkill :one
 SELECT id, name, description, content, config, created_at, updated_at FROM skill WHERE id = ?
 `
@@ -259,6 +364,51 @@ func (q *Queries) GetSkill(ctx context.Context, id string) (Skill, error) {
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const listAgentSessions = `-- name: ListAgentSessions :many
+SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at FROM agent_session WHERE agent_id = ? AND archived = ?
+  AND list_seq > ?3
+ORDER BY list_seq DESC
+`
+
+type ListAgentSessionsParams struct {
+	AgentID  string
+	Archived int64
+	AfterSeq int64
+}
+
+func (q *Queries) ListAgentSessions(ctx context.Context, arg ListAgentSessionsParams) ([]AgentSession, error) {
+	rows, err := q.db.QueryContext(ctx, listAgentSessions, arg.AgentID, arg.Archived, arg.AfterSeq)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []AgentSession
+	for rows.Next() {
+		var i AgentSession
+		if err := rows.Scan(
+			&i.ID,
+			&i.AgentID,
+			&i.SessionID,
+			&i.Title,
+			&i.Archived,
+			&i.LastMessagePreview,
+			&i.CreatedAt,
+			&i.ListSeq,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listAgentSkills = `-- name: ListAgentSkills :many
@@ -550,6 +700,43 @@ func (q *Queries) ListSkills(ctx context.Context) ([]Skill, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const nextAgentSessionListSeq = `-- name: NextAgentSessionListSeq :one
+UPDATE agent_session_list_counter SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq
+`
+
+func (q *Queries) NextAgentSessionListSeq(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, nextAgentSessionListSeq)
+	var last_seq int64
+	err := row.Scan(&last_seq)
+	return last_seq, err
+}
+
+const saveAgentSession = `-- name: SaveAgentSession :exec
+UPDATE agent_session SET title = ?, archived = ?, last_message_preview = ?, updated_at = ?, list_seq = ?
+WHERE id = ?
+`
+
+type SaveAgentSessionParams struct {
+	Title              string
+	Archived           int64
+	LastMessagePreview string
+	UpdatedAt          int64
+	ListSeq            int64
+	ID                 string
+}
+
+func (q *Queries) SaveAgentSession(ctx context.Context, arg SaveAgentSessionParams) error {
+	_, err := q.db.ExecContext(ctx, saveAgentSession,
+		arg.Title,
+		arg.Archived,
+		arg.LastMessagePreview,
+		arg.UpdatedAt,
+		arg.ListSeq,
+		arg.ID,
+	)
+	return err
 }
 
 const setAgentArchivedAt = `-- name: SetAgentArchivedAt :one

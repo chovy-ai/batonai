@@ -1,10 +1,11 @@
-// Package agent defines user-created agents and the skills they can use.
+// Package agent defines user-created agents, skills, memory entries and managed sessions.
 package agent
 
 import (
 	"context"
 	"time"
 
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -141,6 +142,8 @@ type ListedSkill struct {
 //
 //go:generate go tool mockgen -destination=agenttest/mock.go -package=agenttest github.com/chovy-ai/batonai/daemon/internal/biz/agent Service
 type Service interface {
+	MemoryService
+	SessionService
 	CreateAgent(context.Context, *Input) (Agent, error)
 	UpdateAgent(context.Context, string, *Input) (Agent, error)
 	ArchiveAgent(context.Context, string) (Agent, error)
@@ -157,3 +160,165 @@ type Service interface {
 	SetDisabledRuntimeSkills(context.Context, string, []string) (Agent, error)
 	ListRuntimeSkills(context.Context, Provider) ([]RuntimeSkill, error)
 }
+
+var (
+	// ErrMemoryNotFound reports a missing entry.
+	ErrMemoryNotFound = errs.New(206012, "memory_not_found", "memory entry not found")
+	// ErrMemoryExists reports an occupied memory path.
+	ErrMemoryExists = errs.New(206013, "memory_exists", "memory entry already exists")
+	// ErrMemoryConflict requires a reload before saving.
+	ErrMemoryConflict = errs.New(206014, "memory_conflict", "memory entry conflict")
+	// ErrMemoryTooLarge rejects oversized bodies.
+	ErrMemoryTooLarge = errs.New(206015, "memory_too_large", "memory body exceeds 8KB")
+	// ErrInvalidMemoryPath rejects unsupported entry paths.
+	ErrInvalidMemoryPath = errs.New(206016, "invalid_memory_path", "invalid memory path")
+	// ErrInvalidMemory rejects malformed entry metadata or bodies.
+	ErrInvalidMemory = errs.New(206017, "invalid_memory", "invalid memory entry")
+	// ErrInvalidMemoryToken rejects a bad token or a removed session.
+	ErrInvalidMemoryToken = errs.New(206020, "invalid_memory_token", "invalid memory token")
+)
+
+// MemoryEntry describes a stored memory entry.
+type MemoryEntry = agentmemory.Entry
+
+// MemoryHit is a full-text search result.
+type MemoryHit = agentmemory.Hit
+
+// TrashEntry identifies a recoverable memory entry.
+type TrashEntry = agentmemory.TrashEntry
+
+// MemoryWrite supplies validated entry fields and the optional version read by an editor.
+type MemoryWrite struct {
+	Path, Title, Description, Body string
+	Update                         bool
+	ExpectedUpdatedAt              *time.Time
+}
+
+// MemoryAccess identifies an authenticated MCP session, or a local user request.
+type MemoryAccess struct {
+	AgentID, SessionID, Token string
+	Tool                      bool
+}
+
+// MemoryService handles memory rules for both local users and session-scoped tools.
+type MemoryService interface {
+	ListMemory(context.Context, MemoryAccess) ([]MemoryEntry, error)
+	ReadMemory(context.Context, MemoryAccess, string) (MemoryEntry, error)
+	SearchMemory(context.Context, MemoryAccess, string) ([]MemoryHit, error)
+	WriteMemory(context.Context, MemoryAccess, *MemoryWrite) (MemoryEntry, error)
+	DeleteMemory(context.Context, MemoryAccess, string) error
+	ListTrash(context.Context, string) ([]TrashEntry, error)
+	ReadTrash(context.Context, string, string) (MemoryEntry, error)
+	RestoreMemory(context.Context, string, string) (MemoryEntry, error)
+	ClearMemory(context.Context, string) error
+}
+
+var (
+	// ErrSessionNotFound reports a missing session or a session belonging to another agent.
+	ErrSessionNotFound = errs.New(206018, "agent_session_not_found", "agent session not found")
+	// ErrDirectoryLocked rejects changing the directory after a session starts.
+	ErrDirectoryLocked = errs.New(206019, "agent_session_directory_locked", "agent session directory is locked")
+	// ErrInteractionNotPending reports that the interaction cannot accept an answer.
+	ErrInteractionNotPending = errs.New(206021, "agent_session_interaction_not_pending", "interaction is no longer pending")
+	// ErrInvalidAnswer reports that the answer does not match the interaction.
+	ErrInvalidAnswer = errs.New(206022, "agent_session_invalid_interaction_answer", "interaction answer is invalid")
+)
+
+const (
+	// TopicAgentSessions publishes changes to agent session summaries.
+	TopicAgentSessions = "agent-sessions"
+	// PushAgentSessions identifies committed summary changes.
+	PushAgentSessions = "agent_sessions.updated"
+	// PushAgentSessionDeleted identifies committed deletions.
+	PushAgentSessionDeleted = "agent_session.deleted"
+	// PushAgentSessionEvents identifies committed events from a session.
+	PushAgentSessionEvents = "agent_session.events"
+)
+
+// SessionKey names a session in its owning agent.
+type SessionKey struct{ AgentID, SessionID string }
+
+// Session is the agent session summary and its current execution state.
+type Session struct {
+	ID                  string    `json:"agent_session_id"`
+	AgentID             string    `json:"agent_id"`
+	Title               string    `json:"title"`
+	Archived            bool      `json:"archived"`
+	LastMessagePreview  string    `json:"last_message_preview"`
+	ListSeq             int64     `json:"list_seq"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
+	Provider            Provider  `json:"provider"`
+	Cwd                 string    `json:"cwd"`
+	Settings            Settings  `json:"settings"`
+	ActiveTurnID        string    `json:"active_turn_id"`
+	LastSeq             int64     `json:"last_seq"`
+	PendingInteractions int32     `json:"pending_interactions"`
+}
+
+// SessionPatch updates the title or archived flag.
+type SessionPatch struct {
+	Title    *string
+	Archived *bool
+}
+
+// SessionPage contains a consistent view of summaries and the list cursor.
+type SessionPage struct {
+	Sessions []Session
+	ListSeq  int64
+}
+
+// Settings holds a session's provider configuration.
+type Settings = agentrun.Settings
+
+// TurnPage contains history in the provider-neutral session format.
+type TurnPage = agentrun.TurnPage
+
+// EventPage contains ordered session events.
+type EventPage = agentrun.EventPage
+
+// Turn is a session turn.
+type Turn = agentrun.Turn
+
+// Message is an input message recorded in the session.
+type Message = agentrun.Message
+
+// SessionEvent is a durable event in a session.
+type SessionEvent = agentrun.SessionEvent
+
+// FileRef identifies an uploaded file for a message.
+type FileRef = agentrun.FileRef
+
+// PathRef identifies a path for a message.
+type PathRef = agentrun.PathRef
+
+// SessionInput is the visible text and attachments submitted by a user.
+type SessionInput struct {
+	Text  string
+	Files []FileRef
+	Paths []PathRef
+}
+
+// SessionService owns the lazy sessions associated with an agent. Mutations
+// check ownership and archival and publish only after the transaction commits.
+type SessionService interface {
+	CreateSession(context.Context, string, string) (Session, error)
+	ListSessions(context.Context, string, bool, int64) (SessionPage, error)
+	GetSession(context.Context, SessionKey) (Session, error)
+	ListTurns(context.Context, SessionKey, int64, int32) (TurnPage, error)
+	ListEvents(context.Context, SessionKey, int64, int32) (EventPage, error)
+	UpdateSession(context.Context, SessionKey, SessionPatch) (Session, error)
+	UpdateSettings(context.Context, SessionKey, SettingsPatch) (Session, error)
+	SetDirectory(context.Context, SessionKey, string) (Session, error)
+	DeleteSession(context.Context, SessionKey) error
+	Send(context.Context, SessionKey, *SessionInput) (Turn, error)
+	Steer(context.Context, SessionKey, string, *SessionInput) (Message, error)
+	Interrupt(context.Context, SessionKey, string) error
+	AnswerInteraction(context.Context, SessionKey, string, string, string) error
+}
+
+// TurnContent includes a turn's messages, events and interactions.
+type TurnContent = agentrun.TurnContent
+
+// SessionInteraction is a pending or resolved interaction.
+type SessionInteraction = agentrun.SessionInteraction

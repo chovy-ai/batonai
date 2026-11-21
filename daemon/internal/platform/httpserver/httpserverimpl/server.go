@@ -27,6 +27,7 @@ type Server struct {
 	config    config.Values
 	server    *http.Server
 	listener  net.Listener
+	routes    http.Handler
 	addr      netip.AddrPort
 	identity  tlscert.Identity
 	accepting atomic.Bool
@@ -43,7 +44,7 @@ var (
 var ProviderSet = wire.NewSet(New, wire.Bind(new(httpserver.Server), new(*Server)))
 
 // New constructs the HTTP server without loading files or binding sockets.
-func New(cfg config.Values, routes http.Handler, logger *slog.Logger) *Server {
+func New(cfg config.Values, logger *slog.Logger) *Server {
 	s := &Server{config: cfg}
 	s.server = &http.Server{
 		Addr:              cfg.ListenAddress(),
@@ -55,14 +56,20 @@ func New(cfg config.Values, routes http.Handler, logger *slog.Logger) *Server {
 				http.Error(w, "daemon is shutting down", http.StatusServiceUnavailable)
 				return
 			}
-			routes.ServeHTTP(w, r)
+			s.routes.ServeHTTP(w, r)
 		}),
 	}
 	return s
 }
 
+// SetHandler attaches the routes during composition, before the listener starts.
+func (s *Server) SetHandler(routes http.Handler) { s.routes = routes }
+
 // Starting loads the TLS identity and binds the configured loopback address.
 func (s *Server) Starting(ctx context.Context) error {
+	if s.routes == nil {
+		return errors.New("daemon HTTP routes are not configured")
+	}
 	identity, err := tlscert.Load(s.config.TLSDirectory())
 	if err != nil {
 		return &handshake.ProcessError{Reason: handshake.TLSUnavailable, Err: fmt.Errorf("load TLS identity: %w", err)}

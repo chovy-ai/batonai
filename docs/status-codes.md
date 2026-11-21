@@ -2,59 +2,70 @@
 
 # Business status codes
 
-| Code     | Reason                          | Package                                 | Message                                |
-| -------- | ------------------------------- | --------------------------------------- | -------------------------------------- |
-| `100001` | `internal`                      | `shared/errs`                           | internal error                         |
-| `100002` | `invalid_argument`              | `shared/errs`                           | invalid argument                       |
-| `100003` | `unauthenticated`               | `shared/errs`                           | authentication required                |
-| `100004` | `forbidden`                     | `shared/errs`                           | origin or host is not allowed          |
-| `100005` | `method_not_found`              | `shared/errs`                           | method not found                       |
-| `100006` | `timeout`                       | `shared/errs`                           | request timed out                      |
-| `100007` | `cancelled`                     | `shared/errs`                           | request cancelled                      |
-| `100008` | `unavailable`                   | `shared/errs`                           | service unavailable                    |
-| `200001` | `database_busy`                 | `daemon/internal/infra/store/sqlite`    | database busy                          |
-| `201001` | `conversation_not_found`        | `daemon/internal/biz/agentconversation` | conversation not found                 |
-| `201002` | `conversation_archived`         | `daemon/internal/biz/agentconversation` | conversation is archived               |
-| `201003` | `invalid_submit_item`           | `daemon/internal/biz/agentconversation` | invalid submission content             |
-| `201004` | `queue_full`                    | `daemon/internal/biz/agentconversation` | queue is full                          |
-| `201005` | `queue_revision_mismatch`       | `daemon/internal/biz/agentconversation` | queue revision does not match          |
-| `201006` | `submission_not_queued`         | `daemon/internal/biz/agentconversation` | submission is no longer queued         |
-| `201007` | `conversation_directory_locked` | `daemon/internal/biz/agentconversation` | conversation has already started       |
-| `201008` | `interaction_not_pending`       | `daemon/internal/biz/agentconversation` | interaction is no longer pending       |
-| `201009` | `invalid_interaction_answer`    | `daemon/internal/biz/agentconversation` | interaction answer is invalid          |
-| `201040` | `queue_paused`                  | `daemon/internal/biz/agentconversation` | previous turn ended without completing |
-| `202001` | `agent_resume_rejected`         | `daemon/internal/platform/agentrun`     | agent rejected session resume          |
-| `202002` | `agent_fork_failed`             | `daemon/internal/platform/agentrun`     | agent could not fork the session       |
-| `202003` | `agent_fork_timeout`            | `daemon/internal/platform/agentrun`     | agent session fork timed out           |
-| `202004` | `agent_context_exhausted`       | `daemon/internal/platform/agentrun`     | agent context exhausted                |
-| `202005` | `agent_auth`                    | `daemon/internal/platform/agentrun`     | agent authentication failed            |
-| `202006` | `agent_rate_limit`              | `daemon/internal/platform/agentrun`     | agent rate limit reached               |
-| `202007` | `agent_transport`               | `daemon/internal/platform/agentrun`     | agent process communication failed     |
-| `202008` | `agent_protocol`                | `daemon/internal/platform/agentrun`     | agent returned an invalid response     |
-| `202009` | `agent_invalid_permission`      | `daemon/internal/platform/agentrun`     | agent rejected the permission mode     |
-| `202010` | `agent_provider_failure`        | `daemon/internal/platform/agentrun`     | agent failed                           |
-| `202011` | `agent_no_running_turn`         | `daemon/internal/platform/agentrun`     | no running agent turn                  |
-| `202012` | `agent_turn_limit`              | `daemon/internal/platform/agentrun`     | concurrent agent turn limit reached    |
-| `202013` | `agent_turn_interrupted`        | `daemon/internal/platform/agentrun`     | turn was interrupted                   |
-| `202014` | `agent_daemon_restarted`        | `daemon/internal/platform/agentrun`     | daemon restarted                       |
-| `202015` | `agent_session_busy`            | `daemon/internal/platform/agentrun`     | agent session is running a turn        |
-| `203001` | `file_image_required`           | `daemon/internal/biz/file`              | only images can be imported            |
-| `203002` | `invalid_file_upload`           | `daemon/internal/biz/file`              | invalid file upload                    |
-| `203003` | `file_too_large`                | `daemon/internal/biz/file`              | file exceeds the size limit            |
-| `203004` | `file_content_not_found`        | `daemon/internal/biz/file`              | stored file not found                  |
-| `204001` | `file_not_found`                | `daemon/internal/platform/filestore`    | stored file not found                  |
-| `204002` | `stored_file_too_large`         | `daemon/internal/platform/filestore`    | file exceeds the size limit            |
-| `204003` | `invalid_file_source`           | `daemon/internal/platform/filestore`    | path must point to a regular file      |
-| `205001` | `unsupported_agent_provider`    | `daemon/internal/biz/provider`          | unsupported agent provider             |
-| `206001` | `agent_not_found`               | `daemon/internal/biz/agent`             | agent not found                        |
-| `206002` | `agent_archived`                | `daemon/internal/biz/agent`             | agent is archived                      |
-| `206003` | `agent_name_used`               | `daemon/internal/biz/agent`             | agent name already in use              |
-| `206004` | `skill_not_found`               | `daemon/internal/biz/agent`             | skill not found                        |
-| `206005` | `skill_name_used`               | `daemon/internal/biz/agent`             | skill name already in use              |
-| `206006` | `invalid_skill_name`            | `daemon/internal/biz/agent`             | invalid skill name                     |
-| `206007` | `invalid_skill_path`            | `daemon/internal/biz/agent`             | invalid skill file path                |
-| `206008` | `invalid_agent_launch`          | `daemon/internal/biz/agent`             | invalid agent launch configuration     |
-| `206009` | `invalid_agent_name`            | `daemon/internal/biz/agent`             | invalid agent name                     |
-| `206010` | `invalid_agent_avatar`          | `daemon/internal/biz/agent`             | invalid agent avatar                   |
-| `206011` | `agent_skill_not_found`         | `daemon/internal/biz/agent`             | skill is not attached to the agent     |
-| `299001` | `example_not_found`             | `daemon/internal/biz/example`           | example record not found               |
+| Code     | Reason                                     | Package                                 | Message                                |
+| -------- | ------------------------------------------ | --------------------------------------- | -------------------------------------- |
+| `100001` | `internal`                                 | `shared/errs`                           | internal error                         |
+| `100002` | `invalid_argument`                         | `shared/errs`                           | invalid argument                       |
+| `100003` | `unauthenticated`                          | `shared/errs`                           | authentication required                |
+| `100004` | `forbidden`                                | `shared/errs`                           | origin or host is not allowed          |
+| `100005` | `method_not_found`                         | `shared/errs`                           | method not found                       |
+| `100006` | `timeout`                                  | `shared/errs`                           | request timed out                      |
+| `100007` | `cancelled`                                | `shared/errs`                           | request cancelled                      |
+| `100008` | `unavailable`                              | `shared/errs`                           | service unavailable                    |
+| `200001` | `database_busy`                            | `daemon/internal/infra/store/sqlite`    | database busy                          |
+| `201001` | `conversation_not_found`                   | `daemon/internal/biz/agentconversation` | conversation not found                 |
+| `201002` | `conversation_archived`                    | `daemon/internal/biz/agentconversation` | conversation is archived               |
+| `201003` | `invalid_submit_item`                      | `daemon/internal/biz/agentconversation` | invalid submission content             |
+| `201004` | `queue_full`                               | `daemon/internal/biz/agentconversation` | queue is full                          |
+| `201005` | `queue_revision_mismatch`                  | `daemon/internal/biz/agentconversation` | queue revision does not match          |
+| `201006` | `submission_not_queued`                    | `daemon/internal/biz/agentconversation` | submission is no longer queued         |
+| `201007` | `conversation_directory_locked`            | `daemon/internal/biz/agentconversation` | conversation has already started       |
+| `201008` | `interaction_not_pending`                  | `daemon/internal/biz/agentconversation` | interaction is no longer pending       |
+| `201009` | `invalid_interaction_answer`               | `daemon/internal/biz/agentconversation` | interaction answer is invalid          |
+| `201040` | `queue_paused`                             | `daemon/internal/biz/agentconversation` | previous turn ended without completing |
+| `202001` | `agent_resume_rejected`                    | `daemon/internal/platform/agentrun`     | agent rejected session resume          |
+| `202002` | `agent_fork_failed`                        | `daemon/internal/platform/agentrun`     | agent could not fork the session       |
+| `202003` | `agent_fork_timeout`                       | `daemon/internal/platform/agentrun`     | agent session fork timed out           |
+| `202004` | `agent_context_exhausted`                  | `daemon/internal/platform/agentrun`     | agent context exhausted                |
+| `202005` | `agent_auth`                               | `daemon/internal/platform/agentrun`     | agent authentication failed            |
+| `202006` | `agent_rate_limit`                         | `daemon/internal/platform/agentrun`     | agent rate limit reached               |
+| `202007` | `agent_transport`                          | `daemon/internal/platform/agentrun`     | agent process communication failed     |
+| `202008` | `agent_protocol`                           | `daemon/internal/platform/agentrun`     | agent returned an invalid response     |
+| `202009` | `agent_invalid_permission`                 | `daemon/internal/platform/agentrun`     | agent rejected the permission mode     |
+| `202010` | `agent_provider_failure`                   | `daemon/internal/platform/agentrun`     | agent failed                           |
+| `202011` | `agent_no_running_turn`                    | `daemon/internal/platform/agentrun`     | no running agent turn                  |
+| `202012` | `agent_turn_limit`                         | `daemon/internal/platform/agentrun`     | concurrent agent turn limit reached    |
+| `202013` | `agent_turn_interrupted`                   | `daemon/internal/platform/agentrun`     | turn was interrupted                   |
+| `202014` | `agent_daemon_restarted`                   | `daemon/internal/platform/agentrun`     | daemon restarted                       |
+| `202015` | `agent_session_busy`                       | `daemon/internal/platform/agentrun`     | agent session is running a turn        |
+| `203001` | `file_image_required`                      | `daemon/internal/biz/file`              | only images can be imported            |
+| `203002` | `invalid_file_upload`                      | `daemon/internal/biz/file`              | invalid file upload                    |
+| `203003` | `file_too_large`                           | `daemon/internal/biz/file`              | file exceeds the size limit            |
+| `203004` | `file_content_not_found`                   | `daemon/internal/biz/file`              | stored file not found                  |
+| `204001` | `file_not_found`                           | `daemon/internal/platform/filestore`    | stored file not found                  |
+| `204002` | `stored_file_too_large`                    | `daemon/internal/platform/filestore`    | file exceeds the size limit            |
+| `204003` | `invalid_file_source`                      | `daemon/internal/platform/filestore`    | path must point to a regular file      |
+| `205001` | `unsupported_agent_provider`               | `daemon/internal/biz/provider`          | unsupported agent provider             |
+| `206001` | `agent_not_found`                          | `daemon/internal/biz/agent`             | agent not found                        |
+| `206002` | `agent_archived`                           | `daemon/internal/biz/agent`             | agent is archived                      |
+| `206003` | `agent_name_used`                          | `daemon/internal/biz/agent`             | agent name already in use              |
+| `206004` | `skill_not_found`                          | `daemon/internal/biz/agent`             | skill not found                        |
+| `206005` | `skill_name_used`                          | `daemon/internal/biz/agent`             | skill name already in use              |
+| `206006` | `invalid_skill_name`                       | `daemon/internal/biz/agent`             | invalid skill name                     |
+| `206007` | `invalid_skill_path`                       | `daemon/internal/biz/agent`             | invalid skill file path                |
+| `206008` | `invalid_agent_launch`                     | `daemon/internal/biz/agent`             | invalid agent launch configuration     |
+| `206009` | `invalid_agent_name`                       | `daemon/internal/biz/agent`             | invalid agent name                     |
+| `206010` | `invalid_agent_avatar`                     | `daemon/internal/biz/agent`             | invalid agent avatar                   |
+| `206011` | `agent_skill_not_found`                    | `daemon/internal/biz/agent`             | skill is not attached to the agent     |
+| `206012` | `memory_not_found`                         | `daemon/internal/biz/agent`             | memory entry not found                 |
+| `206013` | `memory_exists`                            | `daemon/internal/biz/agent`             | memory entry already exists            |
+| `206014` | `memory_conflict`                          | `daemon/internal/biz/agent`             | memory entry conflict                  |
+| `206015` | `memory_too_large`                         | `daemon/internal/biz/agent`             | memory body exceeds 8KB                |
+| `206016` | `invalid_memory_path`                      | `daemon/internal/biz/agent`             | invalid memory path                    |
+| `206017` | `invalid_memory`                           | `daemon/internal/biz/agent`             | invalid memory entry                   |
+| `206018` | `agent_session_not_found`                  | `daemon/internal/biz/agent`             | agent session not found                |
+| `206019` | `agent_session_directory_locked`           | `daemon/internal/biz/agent`             | agent session directory is locked      |
+| `206020` | `invalid_memory_token`                     | `daemon/internal/biz/agent`             | invalid memory token                   |
+| `206021` | `agent_session_interaction_not_pending`    | `daemon/internal/biz/agent`             | interaction is no longer pending       |
+| `206022` | `agent_session_invalid_interaction_answer` | `daemon/internal/biz/agent`             | interaction answer is invalid          |
+| `299001` | `example_not_found`                        | `daemon/internal/biz/example`           | example record not found               |

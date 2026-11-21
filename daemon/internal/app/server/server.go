@@ -23,9 +23,10 @@ type Route func(...connect.HandlerOption) (string, http.Handler)
 
 // Routes contains the Connect and WebSocket handlers supplied by the daemon.
 type Routes struct {
-	Connect []Route
-	Stream  http.Handler
-	HTTP    []HTTPRoute
+	Connect    []Route
+	MemoryTool Route
+	Stream     http.Handler
+	HTTP       []HTTPRoute
 }
 
 // New assembles the HTTP transport without binding a listener.
@@ -41,7 +42,17 @@ func New(cfg config.Values, routes Routes, clock clock.Clock, ids idgen.Generato
 	connectHandler := credentials.Wrap(withCORS(cfg.AllowedOrigins(), mux))
 	httpRoutes := fileRoutes(routes.HTTP, credentials, cfg, &access)
 	streamHandler := auth.WrapHost(routes.Stream)
+	var memoryPath string
+	var memoryHandler http.Handler
+	if routes.MemoryTool != nil {
+		path, handler := routes.MemoryTool(options...)
+		memoryPath, memoryHandler = path, auth.WrapHost(handler)
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if memoryHandler != nil && strings.HasPrefix(r.URL.Path, memoryPath) {
+			memoryHandler.ServeHTTP(w, r)
+			return
+		}
 		if r.URL.Path == "/stream" {
 			streamHandler.ServeHTTP(w, r)
 			return

@@ -105,3 +105,31 @@ ORDER BY skill_file.skill_id, skill_file.path;
 -- name: TouchAgent :one
 UPDATE agent SET updated_at = ? WHERE id = ?
 RETURNING *;
+
+-- name: CreateAgentSession :one
+INSERT INTO agent_session (id, agent_id, session_id, created_at, updated_at, list_seq)
+VALUES (?, ?, ?, ?, ?, ?) RETURNING *;
+
+-- name: GetAgentSession :one
+SELECT * FROM agent_session WHERE id = ? AND agent_id = ?;
+
+-- name: GetAgentSessionByID :one
+SELECT * FROM agent_session WHERE id = ?;
+
+-- name: ListAgentSessions :many
+SELECT * FROM agent_session WHERE agent_id = ? AND archived = ?
+  AND list_seq > sqlc.arg(after_seq)
+ORDER BY list_seq DESC;
+
+-- name: AgentSessionListSeq :one
+SELECT last_seq FROM agent_session_list_counter WHERE id = 1;
+
+-- name: NextAgentSessionListSeq :one
+UPDATE agent_session_list_counter SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq;
+
+-- name: SaveAgentSession :exec
+UPDATE agent_session SET title = ?, archived = ?, last_message_preview = ?, updated_at = ?, list_seq = ?
+WHERE id = ?;
+
+-- name: DeleteAgentSession :exec
+DELETE FROM agent_session WHERE id = ?;

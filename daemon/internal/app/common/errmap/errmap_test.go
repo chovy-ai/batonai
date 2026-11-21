@@ -37,6 +37,9 @@ func TestClassifyAgentCodes(t *testing.T) {
 		agent.ErrAgentNotFound, agent.ErrAgentArchived, agent.ErrAgentNameUsed, agent.ErrSkillNotFound,
 		agent.ErrSkillNameUsed, agent.ErrInvalidSkillName, agent.ErrInvalidSkillPath, agent.ErrInvalidAgentLaunch,
 		agent.ErrInvalidAgentName, agent.ErrInvalidAgentAvatar, agent.ErrAgentSkillNotFound,
+		agent.ErrMemoryNotFound, agent.ErrMemoryExists, agent.ErrMemoryConflict, agent.ErrMemoryTooLarge,
+		agent.ErrInvalidMemoryPath, agent.ErrInvalidMemory, agent.ErrInvalidMemoryToken,
+		agent.ErrSessionNotFound, agent.ErrDirectoryLocked, agent.ErrInteractionNotPending, agent.ErrInvalidAnswer,
 	} {
 		err := fmt.Errorf("save definition: %w: %w", want, context.Canceled)
 		if got := Classify(err); got != want {

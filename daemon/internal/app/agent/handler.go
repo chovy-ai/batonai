@@ -25,3 +25,18 @@ func (h *Handler) AgentRoute(opts ...connect.HandlerOption) (string, http.Handle
 func (h *Handler) SkillRoute(opts ...connect.HandlerOption) (string, http.Handler) {
 	return daemonv1connect.NewSkillServiceHandler(h, opts...)
 }
+
+// MemoryRoute mounts the local user's memory service.
+func (h *Handler) MemoryRoute(opts ...connect.HandlerOption) (string, http.Handler) {
+	return daemonv1connect.NewAgentMemoryServiceHandler(h, opts...)
+}
+
+// SessionRoute mounts the managed agent session service.
+func (h *Handler) SessionRoute(opts ...connect.HandlerOption) (string, http.Handler) {
+	return daemonv1connect.NewAgentSessionServiceHandler(h, opts...)
+}
+
+// MemoryToolRoute mounts the session-authenticated memory tools.
+func (h *Handler) MemoryToolRoute(opts ...connect.HandlerOption) (string, http.Handler) {
+	return daemonv1connect.NewMemoryToolServiceHandler(&ToolHandler{service: h.service}, opts...)
+}
