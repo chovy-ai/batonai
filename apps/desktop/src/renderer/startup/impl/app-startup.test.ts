@@ -25,6 +25,8 @@ it('reports a named job failure and retries with a new container', async () => {
     }
   }
   const bridge: DesktopBridgeApi = {
+    chooseDirectory: async () => undefined,
+    getPathForFile: () => undefined,
     getDaemonEndpoint: async () => {
       throw new Error('No transport in this test');
     },

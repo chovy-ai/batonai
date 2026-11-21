@@ -1,0 +1,10 @@
+{
+  "tool": "Bash",
+  "command": "go test ./...",
+  "cwd": "/repo",
+  "paths": [],
+  "reason": "",
+  "input": {
+    "keep_this_key": true
+  }
+}

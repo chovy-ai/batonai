@@ -18,11 +18,14 @@ import (
 // claudeConn is one resident Claude Code process. Its reader goroutine translates stream-json
 // messages into events; other methods write control requests and user messages.
 type claudeConn struct {
-	adapter *Adapter
-	child   *adapter.Child
-	emit    adapter.Emit
-	onExit  func(adapter.Conn)
-	logger  *slog.Logger // carries the session ID
+	model       string
+	effort      string
+	serviceTier string
+	adapter     *Adapter
+	child       *adapter.Child
+	emit        adapter.Emit
+	onExit      func(adapter.Conn)
+	logger      *slog.Logger // carries the session ID
 
 	initResult json.RawMessage
 	ref        claudeRef
@@ -78,7 +81,7 @@ func (a *Adapter) launch(ctx context.Context, path, dir string, args []string, r
 // Send implements adapter.Conn. turn.started is emitted before the input is written so it
 // precedes the turn's output; a write that then fails ends the turn with turn.completed, and
 // Send returns nil because the outcome was reported by events.
-func (c *claudeConn) Send(_ context.Context, in agent.Input) error {
+func (c *claudeConn) Send(ctx context.Context, in *agent.Input) error {
 	content, err := claudeContent(in)
 	if err != nil {
 		return err
@@ -88,6 +91,11 @@ func (c *claudeConn) Send(_ context.Context, in agent.Input) error {
 		c.mu.Unlock()
 		return agent.ErrBusy
 	}
+	c.mu.Unlock()
+	if err := c.applySettings(ctx, in); err != nil {
+		return err
+	}
+	c.mu.Lock()
 	c.running = true
 	c.mu.Unlock()
 	c.emit(&agent.Event{Type: agent.EventTurnStarted, TurnStatus: agent.TurnRunning})
@@ -98,12 +106,11 @@ func (c *claudeConn) Send(_ context.Context, in agent.Input) error {
 }
 
 // Steer implements adapter.Conn: Claude reads a user message written during a turn as added input.
-func (c *claudeConn) Steer(_ context.Context, in agent.Input) error {
+func (c *claudeConn) Steer(_ context.Context, in *agent.Input) error {
 	c.mu.Lock()
-	running := c.running
-	c.mu.Unlock()
-	if !running {
-		return fmt.Errorf("%w: no running turn to steer", agent.ErrInvalid)
+	defer c.mu.Unlock()
+	if !c.running {
+		return agent.ErrNoRunningTurn
 	}
 	return c.writeUser(in)
 }
@@ -120,6 +127,10 @@ func (c *claudeConn) SetPermissionMode(ctx context.Context, p agent.PermissionMo
 // before the interrupt control request.
 func (c *claudeConn) Interrupt(ctx context.Context) error {
 	c.mu.Lock()
+	if !c.running {
+		c.mu.Unlock()
+		return agent.ErrNoRunningTurn
+	}
 	open := make(map[string]agent.InteractionStatus, len(c.interactions))
 	for id, interaction := range c.interactions {
 		status := agent.InteractionDeclined
@@ -157,6 +168,39 @@ func (c *claudeConn) Close(ctx context.Context) error {
 	c.mu.Unlock()
 	if err := c.child.Stop(ctx); err != nil {
 		return fmt.Errorf("close claude: %w", err)
+	}
+	return nil
+}
+
+func (c *claudeConn) applySettings(ctx context.Context, in *agent.Input) error {
+	settings := make(map[string]any)
+	if in.Model != "" && c.model != in.Model {
+		settings["model"] = in.Model
+	}
+	if in.ReasoningEffort != "" && c.effort != in.ReasoningEffort {
+		if in.ReasoningEffort == "default" {
+			settings["effortLevel"] = nil
+		} else {
+			settings["effortLevel"] = in.ReasoningEffort
+		}
+	}
+	if in.ServiceTier != "" && c.serviceTier != in.ServiceTier {
+		settings["fastMode"] = in.ServiceTier == "fast"
+	}
+	if len(settings) == 0 {
+		return nil
+	}
+	if _, err := c.control(ctx, map[string]any{"subtype": "apply_flag_settings", "settings": settings}); err != nil {
+		return fmt.Errorf("apply Claude turn settings: %w", err)
+	}
+	if in.Model != "" {
+		c.model = in.Model
+	}
+	if in.ReasoningEffort != "" {
+		c.effort = in.ReasoningEffort
+	}
+	if in.ServiceTier != "" {
+		c.serviceTier = in.ServiceTier
 	}
 	return nil
 }
@@ -208,7 +252,7 @@ func (c *claudeConn) failStartedTurn(err error) {
 	c.emit(&agent.Event{Type: agent.EventTurnCompleted, TurnStatus: agent.TurnFailed, Failure: failure})
 }
 
-func (c *claudeConn) writeUser(in agent.Input) error {
+func (c *claudeConn) writeUser(in *agent.Input) error {
 	content, err := claudeContent(in)
 	if err != nil {
 		return err

@@ -31,8 +31,10 @@ func TestServerFrameTranslatesPublishedPayloads(t *testing.T) {
 		},
 		{
 			"bytes",
-			stream.Frame{Seq: 2, Event: &stream.Event{Topic: "tasks"}, Payload: []byte("updated")},
-			&daemonv1.ServerFrame{Seq: 2, Kind: &daemonv1.ServerFrame_Event{Event: &daemonv1.Event{Topic: "tasks", Payload: []byte("updated")}}},
+			stream.Frame{Seq: 2, Event: &stream.Event{Topic: "tasks"}, Payload: struct {
+				State string `json:"state"`
+			}{"updated"}},
+			&daemonv1.ServerFrame{Seq: 2, Kind: &daemonv1.ServerFrame_Event{Event: &daemonv1.Event{Topic: "tasks", Payload: `{"state":"updated"}`}}},
 		},
 		{
 			"notification",
@@ -70,7 +72,7 @@ func TestServerFrameTranslatesPublishedPayloads(t *testing.T) {
 func TestServerFrameRejectsUnknownPayload(t *testing.T) {
 	t.Parallel()
 	for _, frame := range []stream.Frame{
-		{Event: &stream.Event{Topic: "tasks"}, Payload: "unsupported"},
+		{Event: &stream.Event{Topic: "tasks"}, Payload: make(chan struct{})},
 		{Payload: "unsupported"},
 	} {
 		if message, err := serverFrame(frame); err == nil || message != nil {

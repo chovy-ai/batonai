@@ -3,6 +3,7 @@ import { IDaemonStreamService } from './daemon-stream/daemon-stream.interface';
 import { DaemonStreamJob } from './daemon-stream/impl/daemon-stream-job';
 import { DaemonStreamService } from './daemon-stream/impl/daemon-stream-service';
 import { IDaemonTransportService } from './daemon-transport/daemon-transport.interface';
+import { DaemonTransportJob } from './daemon-transport/impl/daemon-transport-job';
 import { DaemonTransportService } from './daemon-transport/impl/daemon-transport-service';
 import { LifecycleService } from './lifecycle/impl/lifecycle-service';
 import {
@@ -41,4 +42,7 @@ export const infraServiceIds = [
   // new:service:ids
 ] as const;
 
-export const infraJobs: readonly JobContribution[] = [[LifecyclePhase.Ready, DaemonStreamJob]];
+export const infraJobs: readonly JobContribution[] = [
+  [LifecyclePhase.Starting, DaemonTransportJob],
+  [LifecyclePhase.Ready, DaemonStreamJob],
+];

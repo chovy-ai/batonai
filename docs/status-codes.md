@@ -2,15 +2,49 @@
 
 # Business status codes
 
-| Code     | Reason              | Package                              | Message                       |
-| -------- | ------------------- | ------------------------------------ | ----------------------------- |
-| `100001` | `internal`          | `shared/errs`                        | internal error                |
-| `100002` | `invalid_argument`  | `shared/errs`                        | invalid argument              |
-| `100003` | `unauthenticated`   | `shared/errs`                        | authentication required       |
-| `100004` | `forbidden`         | `shared/errs`                        | origin or host is not allowed |
-| `100005` | `method_not_found`  | `shared/errs`                        | method not found              |
-| `100006` | `timeout`           | `shared/errs`                        | request timed out             |
-| `100007` | `cancelled`         | `shared/errs`                        | request cancelled             |
-| `100008` | `unavailable`       | `shared/errs`                        | service unavailable           |
-| `200001` | `database_busy`     | `daemon/internal/infra/store/sqlite` | database busy                 |
-| `299001` | `example_not_found` | `daemon/internal/biz/example`        | example record not found      |
+| Code     | Reason                          | Package                                 | Message                                |
+| -------- | ------------------------------- | --------------------------------------- | -------------------------------------- |
+| `100001` | `internal`                      | `shared/errs`                           | internal error                         |
+| `100002` | `invalid_argument`              | `shared/errs`                           | invalid argument                       |
+| `100003` | `unauthenticated`               | `shared/errs`                           | authentication required                |
+| `100004` | `forbidden`                     | `shared/errs`                           | origin or host is not allowed          |
+| `100005` | `method_not_found`              | `shared/errs`                           | method not found                       |
+| `100006` | `timeout`                       | `shared/errs`                           | request timed out                      |
+| `100007` | `cancelled`                     | `shared/errs`                           | request cancelled                      |
+| `100008` | `unavailable`                   | `shared/errs`                           | service unavailable                    |
+| `200001` | `database_busy`                 | `daemon/internal/infra/store/sqlite`    | database busy                          |
+| `201001` | `conversation_not_found`        | `daemon/internal/biz/agentconversation` | conversation not found                 |
+| `201002` | `conversation_archived`         | `daemon/internal/biz/agentconversation` | conversation is archived               |
+| `201003` | `invalid_submit_item`           | `daemon/internal/biz/agentconversation` | invalid submission content             |
+| `201004` | `queue_full`                    | `daemon/internal/biz/agentconversation` | queue is full                          |
+| `201005` | `queue_revision_mismatch`       | `daemon/internal/biz/agentconversation` | queue revision does not match          |
+| `201006` | `submission_not_queued`         | `daemon/internal/biz/agentconversation` | submission is no longer queued         |
+| `201007` | `conversation_directory_locked` | `daemon/internal/biz/agentconversation` | conversation has already started       |
+| `201008` | `interaction_not_pending`       | `daemon/internal/biz/agentconversation` | interaction is no longer pending       |
+| `201009` | `invalid_interaction_answer`    | `daemon/internal/biz/agentconversation` | interaction answer is invalid          |
+| `201030` | `no_running_turn`               | `daemon/internal/biz/agentconversation` | conversation has no running turn       |
+| `201031` | `turn_limit`                    | `daemon/internal/biz/agentconversation` | concurrent turn limit reached          |
+| `201032` | `turn_interrupted`              | `daemon/internal/biz/agentconversation` | turn was interrupted                   |
+| `201040` | `queue_paused`                  | `daemon/internal/biz/agentconversation` | previous turn ended without completing |
+| `201041` | `daemon_restarted`              | `daemon/internal/biz/agentconversation` | daemon restarted                       |
+| `202001` | `agent_resume_rejected`         | `daemon/internal/platform/agent`        | agent rejected session resume          |
+| `202002` | `agent_fork_failed`             | `daemon/internal/platform/agent`        | agent could not fork the session       |
+| `202003` | `agent_fork_timeout`            | `daemon/internal/platform/agent`        | agent session fork timed out           |
+| `202004` | `agent_context_exhausted`       | `daemon/internal/platform/agent`        | agent context exhausted                |
+| `202005` | `agent_auth`                    | `daemon/internal/platform/agent`        | agent authentication failed            |
+| `202006` | `agent_rate_limit`              | `daemon/internal/platform/agent`        | agent rate limit reached               |
+| `202007` | `agent_transport`               | `daemon/internal/platform/agent`        | agent process communication failed     |
+| `202008` | `agent_protocol`                | `daemon/internal/platform/agent`        | agent returned an invalid response     |
+| `202009` | `agent_invalid_permission`      | `daemon/internal/platform/agent`        | agent rejected the permission mode     |
+| `202010` | `agent_provider_failure`        | `daemon/internal/platform/agent`        | agent failed                           |
+| `202011` | `agent_no_running_turn`         | `daemon/internal/platform/agent`        | no running agent turn                  |
+| `202012` | `agent_turn_limit`              | `daemon/internal/platform/agent`        | concurrent agent turn limit reached    |
+| `203001` | `file_image_required`           | `daemon/internal/biz/file`              | only images can be imported            |
+| `203002` | `invalid_file_upload`           | `daemon/internal/biz/file`              | invalid file upload                    |
+| `203003` | `file_too_large`                | `daemon/internal/biz/file`              | file exceeds the size limit            |
+| `203004` | `file_content_not_found`        | `daemon/internal/biz/file`              | stored file not found                  |
+| `204001` | `file_not_found`                | `daemon/internal/platform/filestore`    | stored file not found                  |
+| `204002` | `stored_file_too_large`         | `daemon/internal/platform/filestore`    | file exceeds the size limit            |
+| `204003` | `invalid_file_source`           | `daemon/internal/platform/filestore`    | path must point to a regular file      |
+| `205001` | `unsupported_agent_provider`    | `daemon/internal/biz/agent`             | unsupported agent provider             |
+| `299001` | `example_not_found`             | `daemon/internal/biz/example`           | example record not found               |

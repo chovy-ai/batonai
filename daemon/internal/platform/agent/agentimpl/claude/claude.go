@@ -269,11 +269,12 @@ func claudeEnv(path string) []string {
 }
 
 type claudeModelInfo struct {
-	Value          string   `json:"value"`
-	DisplayName    string   `json:"displayName"`
-	Description    string   `json:"description"`
-	SupportsEffort bool     `json:"supportsEffort"`
-	EffortLevels   []string `json:"supportedEffortLevels"`
+	Value            string   `json:"value"`
+	DisplayName      string   `json:"displayName"`
+	Description      string   `json:"description"`
+	SupportsFastMode bool     `json:"supportsFastMode"`
+	SupportsEffort   bool     `json:"supportsEffort"`
+	EffortLevels     []string `json:"supportedEffortLevels"`
 }
 
 func claudeModels(init json.RawMessage) []agent.Model {
@@ -286,6 +287,10 @@ func claudeModels(init json.RawMessage) []agent.Model {
 	models := make([]agent.Model, 0, len(resp.Models))
 	for _, m := range resp.Models {
 		model := agent.Model{ID: m.Value, Name: m.DisplayName, Description: m.Description, Default: m.Value == "default"}
+		if m.SupportsFastMode {
+			model.ServiceTiers = []agent.ServiceTier{{ID: "default", Name: "Default"}, {ID: "fast", Name: "Fast"}}
+			model.DefaultServiceTier = "default"
+		}
 		if m.SupportsEffort {
 			for _, level := range m.EffortLevels {
 				model.ReasoningEfforts = append(model.ReasoningEfforts, agent.ReasoningEffort{ID: level})

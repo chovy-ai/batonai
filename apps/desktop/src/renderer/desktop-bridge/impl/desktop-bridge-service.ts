@@ -9,6 +9,14 @@ export class DesktopBridgeService extends Disposable implements IDesktopBridgeSe
     super();
   }
 
+  chooseDirectory() {
+    return this.api.chooseDirectory();
+  }
+
+  getPathForFile(file: File) {
+    return this.api.getPathForFile(file);
+  }
+
   getDaemonEndpoint() {
     return this.api.getDaemonEndpoint();
   }

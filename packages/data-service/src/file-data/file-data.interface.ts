@@ -1,0 +1,18 @@
+import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
+import type { FileRef } from '../agent-conversation-data/agent-conversation-data.interface';
+
+export interface FileUploadOptions {
+  readonly name: string;
+  readonly mimeType: string;
+  readonly onProgress?: (fraction: number) => void;
+  readonly signal?: AbortSignal;
+}
+
+/** Stores files through the daemon and resolves renderer URLs for the stored content. */
+export interface IFileDataService extends BrandedService {
+  upload(blob: Blob, options: FileUploadOptions): Promise<FileRef>;
+  importFile(path: string): Promise<FileRef>;
+  fileUrl(fileId: string): string;
+}
+
+export const IFileDataService = createServiceId<IFileDataService>()('fileDataService');

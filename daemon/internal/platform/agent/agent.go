@@ -5,8 +5,8 @@
 // adapter) is an internal strategy of the implementation; callers only choose a Provider. Native
 // session and turn references are opaque: callers store them and pass them back unchanged.
 //
-// Concurrency: Manager methods are safe for concurrent use. Sink callbacks for one session run
-// sequentially on a platform goroutine; a callback must not wait for another Manager call on
+// Concurrency: Service methods are safe for concurrent use. Sink callbacks for one session run
+// sequentially on a platform goroutine; a callback must not wait for another Service call on
 // the same session to finish, because the session's output is not read while its queue is full.
 // Turns: a nil Send means a turn started, and its outcome arrives only as events: exactly one
 // turn.started followed by exactly one turn.completed, also when the input could not be delivered
@@ -23,6 +23,8 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+
+	"github.com/chovy-ai/batonai/shared/errs"
 )
 
 // Provider selects a provider.
@@ -171,8 +173,12 @@ const (
 )
 
 var (
-	// ErrBusy means the session is running a turn or the global turn limit is reached.
+	// ErrBusy means the session is running a turn.
 	ErrBusy = errors.New("agent: busy")
+	// ErrNoRunningTurn means no active turn can receive the command.
+	ErrNoRunningTurn = errs.New(202011, "agent_no_running_turn", "no running agent turn")
+	// ErrTurnLimit means the daemon reached its concurrent turn allowance.
+	ErrTurnLimit = errs.New(202012, "agent_turn_limit", "concurrent agent turn limit reached")
 	// ErrUnknownSession means the session ID was never issued or is closed.
 	ErrUnknownSession = errors.New("agent: unknown session")
 	// ErrUnavailable means the provider is not configured, not installed or has failed.
@@ -218,16 +224,19 @@ type Attachment struct {
 
 // Input is one user message.
 type Input struct {
-	Text        string
-	Attachments []Attachment
+	Text            string
+	Attachments     []Attachment
+	Model           string
+	ReasoningEffort string
+	ServiceTier     string
 }
 
 // Response answers an interaction.
 type Response struct {
-	Status  InteractionStatus   // a terminal response appropriate to the interaction kind
-	Scope   Scope               // empty means once
-	Answers map[string][]string // Question.ID to the selected labels or free text
-	Msg     string              // reason returned to the agent on denial
+	Status  InteractionStatus   `json:"-"`       // a terminal response appropriate to the interaction kind
+	Scope   Scope               `json:"scope"`   // empty means once
+	Answers map[string][]string `json:"answers"` // Question.ID to the selected labels or free text
+	Msg     string              `json:"msg"`     // reason returned to the agent on denial
 }
 
 // Event is one ordered session event; only the fields of its Type are set.
@@ -265,7 +274,7 @@ type Item struct {
 	Tool              string          `json:"tool,omitempty"`
 	Server            string          `json:"server,omitempty"`
 	MimeType          string          `json:"mime_type,omitempty"`
-	AttachmentID      string          `json:"attachment_id,omitempty"`
+	FileID            string          `json:"file_id,omitempty"`
 	ImageData         []byte          `json:"-"`
 }
 
@@ -317,7 +326,7 @@ func ValidateItem(item *Item) error {
 
 func (item *Item) validateContent() error {
 	if item.Kind == ItemImage {
-		if item.AttachmentID == "" && len(item.ImageData) == 0 {
+		if item.FileID == "" && len(item.ImageData) == 0 {
 			return fmt.Errorf("%w: image requires data or an attachment ID", ErrInvalid)
 		}
 	} else if len(item.ImageData) != 0 {
@@ -345,7 +354,7 @@ func itemFields(kind ItemKind) (required, optional []string) {
 	case ItemToolCall:
 		return []string{"tool"}, []string{"server", "input", "output", "result", "elapsed_ms"}
 	case ItemImage:
-		return []string{"mime_type"}, []string{"attachment_id"}
+		return []string{"mime_type"}, []string{"file_id"}
 	case ItemError:
 		return []string{"error"}, nil
 	case ItemCompaction:
@@ -410,48 +419,48 @@ func (change FileEdit) validate() error {
 
 // Interaction asks the user to approve an action or answer questions.
 type Interaction struct {
-	ID        string
-	Kind      InteractionKind
-	Status    InteractionStatus
-	ItemID    string // the related item, when known
-	Approval  *Approval
-	Questions []Question
+	ID        string            `json:"interaction_id"`
+	Kind      InteractionKind   `json:"kind"`
+	Status    InteractionStatus `json:"status"`
+	ItemID    string            `json:"item_id"` // the related item, when known
+	Approval  *Approval         `json:"approval"`
+	Questions []Question        `json:"questions"`
 }
 
 // Approval describes the action awaiting permission.
 type Approval struct {
-	Tool    string // tool name, e.g. Bash, or command | file_change | permissions for Codex
-	Command string
-	Cwd     string
-	Paths   []string
-	Reason  string
-	Input   []byte // the provider's JSON for the action
+	Tool    string          `json:"tool"` // tool name, e.g. Bash, or command | file_change | permissions for Codex
+	Command string          `json:"command"`
+	Cwd     string          `json:"cwd"`
+	Paths   []string        `json:"paths"`
+	Reason  string          `json:"reason"`
+	Input   json.RawMessage `json:"input"` // the provider's JSON for the action
 }
 
 // Question is one question; Options may be empty for free text.
 type Question struct {
-	ID          string
-	Header      string
-	Text        string
-	Options     []Option
-	MultiSelect bool
-	AllowOther  bool
-	Secret      bool
+	ID          string   `json:"id"`
+	Header      string   `json:"header"`
+	Text        string   `json:"text"`
+	Options     []Option `json:"options"`
+	MultiSelect bool     `json:"multi_select"`
+	AllowOther  bool     `json:"allow_other"`
+	Secret      bool     `json:"secret"`
 }
 
 // Option is one selectable answer.
 type Option struct {
-	Label       string
-	Description string
+	Label       string `json:"label"`
+	Description string `json:"description"`
 }
 
 // Usage is a turn's token usage as reported by the provider.
 type Usage struct {
-	InputTokens       int64
-	CachedInputTokens int64
-	OutputTokens      int64
-	ReasoningTokens   int64
-	CostUSD           float64
+	InputTokens       int64   `json:"input_tokens"`
+	CachedInputTokens int64   `json:"cached_input_tokens"`
+	OutputTokens      int64   `json:"output_tokens"`
+	ReasoningTokens   int64   `json:"reasoning_tokens"`
+	CostUSD           float64 `json:"cost_usd"`
 }
 
 // FailureError explains a failed turn or exited session. Manager methods also return it as an
@@ -480,6 +489,15 @@ type Model struct {
 	Default                bool
 	ReasoningEfforts       []ReasoningEffort
 	DefaultReasoningEffort string
+	ServiceTiers           []ServiceTier
+	DefaultServiceTier     string
+}
+
+// ServiceTier identifies a model's service level.
+type ServiceTier struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
 }
 
 // ReasoningEffort is a reasoning effort level of a model.
@@ -496,15 +514,15 @@ type Runtime struct {
 	Reason    RuntimeReason // set when unavailable
 }
 
-// Manager manages agent sessions. Start and Fork return the daemon's own session ID at once;
+// Service manages agent sessions. Start and Fork return the daemon's own session ID at once;
 // processes are started, reaped and restarted internally using the session's NativeRef.
-type Manager interface {
+type Service interface {
 	Models(ctx context.Context, provider Provider) ([]Model, error)
 	Probe(ctx context.Context, provider Provider) (Runtime, error)
 	Start(ctx context.Context, spec *Spec, sink Sink) (session string, err error)
 	Fork(ctx context.Context, spec *ForkSpec, sink Sink) (session string, err error)
-	Send(ctx context.Context, session string, in Input) error  // starts a turn when idle; ErrBusy otherwise
-	Steer(ctx context.Context, session string, in Input) error // adds input to the running turn
+	Send(ctx context.Context, session string, in *Input) error  // starts a turn when idle; ErrBusy otherwise
+	Steer(ctx context.Context, session string, in *Input) error // adds input to the running turn
 	Respond(ctx context.Context, session, interactionID string, r Response) error
 	SetPermissionMode(ctx context.Context, session string, p PermissionMode) error
 	Interrupt(ctx context.Context, session string) error // ends the running turn; the session stays open
@@ -513,7 +531,7 @@ type Manager interface {
 
 // Sink receives one session's events in order on a platform goroutine (§9.3.6).
 //
-//go:generate go tool mockgen -destination=agenttest/mock.go -package=agenttest github.com/chovy-ai/batonai/daemon/internal/platform/agent Manager,Sink
+//go:generate go tool mockgen -destination=agenttest/mock.go -package=agenttest github.com/chovy-ai/batonai/daemon/internal/platform/agent Service,Sink
 type Sink interface {
 	OnEvent(ctx context.Context, ev *Event) error
 }
@@ -523,3 +541,60 @@ type SinkFunc func(context.Context, *Event) error
 
 // OnEvent calls f.
 func (f SinkFunc) OnEvent(ctx context.Context, ev *Event) error { return f(ctx, ev) }
+
+var (
+	// ErrResumeRejected reports that agent rejected session resume.
+	ErrResumeRejected = errs.New(202001, "agent_resume_rejected", "agent rejected session resume")
+	// ErrForkFailed reports that agent could not fork the session.
+	ErrForkFailed = errs.New(202002, "agent_fork_failed", "agent could not fork the session")
+	// ErrForkTimeout reports that agent session fork timed out.
+	ErrForkTimeout = errs.New(202003, "agent_fork_timeout", "agent session fork timed out")
+	// ErrContextExhausted reports that agent context exhausted.
+	ErrContextExhausted = errs.New(202004, "agent_context_exhausted", "agent context exhausted")
+	// ErrAuth reports that agent authentication failed.
+	ErrAuth = errs.New(202005, "agent_auth", "agent authentication failed")
+	// ErrRateLimit reports that agent rate limit reached.
+	ErrRateLimit = errs.New(202006, "agent_rate_limit", "agent rate limit reached")
+	// ErrTransport reports that agent process communication failed.
+	ErrTransport = errs.New(202007, "agent_transport", "agent process communication failed")
+	// ErrProtocol reports that agent returned an invalid response.
+	ErrProtocol = errs.New(202008, "agent_protocol", "agent returned an invalid response")
+	// ErrInvalidPermission reports that agent rejected the permission mode.
+	ErrInvalidPermission = errs.New(202009, "agent_invalid_permission", "agent rejected the permission mode")
+	// ErrProvider reports that agent failed.
+	ErrProvider = errs.New(202010, "agent_provider_failure", "agent failed")
+)
+
+// FailureCode returns the daemon reason for an agent failure, preserving coded causes.
+func FailureCode(err error) *errs.Error {
+	if coded, ok := errs.Find(err); ok {
+		return coded
+	}
+	failure, ok := errors.AsType[*FailureError](err)
+	if !ok {
+		return ErrProvider
+	}
+	switch failure.Reason {
+	case FailureResumeRejected:
+		return ErrResumeRejected
+	case FailureForkFailed:
+		return ErrForkFailed
+	case FailureForkTimeout:
+		return ErrForkTimeout
+	case FailureContextExhausted:
+		return ErrContextExhausted
+	case FailureAuth:
+		return ErrAuth
+	case FailureRateLimit:
+		return ErrRateLimit
+	case FailureTransport:
+		return ErrTransport
+	case FailureProtocol:
+		return ErrProtocol
+	case FailureInvalidPermission:
+		return ErrInvalidPermission
+	case FailureProvider:
+		return ErrProvider
+	}
+	return ErrProvider
+}

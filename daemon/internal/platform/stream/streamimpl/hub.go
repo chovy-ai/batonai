@@ -170,10 +170,15 @@ var _ stream.Client = (*client)(nil)
 func (c *client) Subscribe(topics []string) {
 	c.hub.mu.Lock()
 	defer c.hub.mu.Unlock()
+	confirmed := make([]string, 0, len(topics))
 	for _, topic := range topics {
 		if topic != "" {
 			c.topics[topic] = true
+			confirmed = append(confirmed, topic)
 		}
+	}
+	if len(confirmed) > 0 {
+		c.enqueue(stream.Delivery{{Subscribed: confirmed}})
 	}
 }
 

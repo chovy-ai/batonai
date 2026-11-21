@@ -40,7 +40,7 @@ it('boots the status feature headlessly and refreshes and disposes its subscript
           },
         };
       },
-      subscribe: () => ({ dispose() {} }),
+      subscribe: () => ({ ready: Promise.resolve(true), dispose() {} }),
       start() {},
       dispose() {},
     });

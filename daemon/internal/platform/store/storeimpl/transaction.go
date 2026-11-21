@@ -10,7 +10,10 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store"
 )
 
-type txKey struct{ owner *Store }
+type (
+	txKey   struct{ owner *Store }
+	readKey struct{ owner *Store }
+)
 
 type writeTx struct {
 	tx    *sql.Tx
@@ -22,6 +25,9 @@ func (s *Store) DB(ctx context.Context) store.DBTX {
 	if tx, ok := ctx.Value(txKey{s}).(*writeTx); ok {
 		return tx.tx
 	}
+	if tx, ok := ctx.Value(readKey{s}).(*sql.Tx); ok {
+		return tx
+	}
 	return s.read
 }
 
@@ -30,6 +36,9 @@ func (s *Store) DB(ctx context.Context) store.DBTX {
 func (s *Store) InTx(ctx context.Context, fn func(context.Context) error) error {
 	if _, ok := ctx.Value(txKey{s}).(*writeTx); ok {
 		return fn(ctx)
+	}
+	if _, ok := ctx.Value(readKey{s}).(*sql.Tx); ok {
+		return errors.New("cannot write from a read transaction")
 	}
 	err := s.runTx(ctx, fn)
 	if err != nil && sqlite.Busy(err) {
@@ -69,4 +78,21 @@ func (s *Store) AfterCommit(ctx context.Context, fn func()) {
 		return
 	}
 	fn()
+}
+
+// InReadTx runs fn against a snapshot on the read-only connection pool.
+func (s *Store) InReadTx(ctx context.Context, fn func(context.Context) error) (err error) {
+	if s.DB(ctx) != s.read {
+		return fn(ctx)
+	}
+	tx, err := s.read.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return fmt.Errorf("begin read transaction: %w", err)
+	}
+	defer func() {
+		if rollback := tx.Rollback(); rollback != nil && !errors.Is(rollback, sql.ErrTxDone) {
+			err = errors.Join(err, fmt.Errorf("roll back read transaction: %w", rollback))
+		}
+	}()
+	return fn(context.WithValue(ctx, readKey{s}, tx))
 }

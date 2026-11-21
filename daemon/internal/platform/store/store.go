@@ -29,6 +29,8 @@ type TxRunner interface {
 type Store interface {
 	TxRunner
 	DB(context.Context) DBTX
+	// InReadTx reads one consistent snapshot and joins any existing transaction.
+	InReadTx(ctx context.Context, fn func(context.Context) error) error
 	// AfterCommit runs fn following a successful commit. Without a transaction it runs immediately.
 	AfterCommit(ctx context.Context, fn func())
 }

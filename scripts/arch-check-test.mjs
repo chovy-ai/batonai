@@ -619,6 +619,12 @@ export class ProbeModel implements IProbeModel {
   get updated() { return this.value + 1; }
 }
 `,
+      'packages/features/probe/src/probe/impl/readonly-probe-model.ts': `
+export class ReadonlyProbeModel implements IReadonlyProbeModel {
+  value = 1;
+  constructor() { makeAutoObservable(this, { value: observable.ref }); }
+}
+`,
     },
     bad: {
       'packages/features/probe/src/probe/impl/probe-model.ts': `

@@ -54,6 +54,12 @@ export class DisposableStore implements IDisposable {
     }
   }
 
+  delete(disposable: IDisposable): void {
+    if (this._toDispose.delete(disposable)) {
+      disposable.dispose();
+    }
+  }
+
   add<T extends IDisposable>(o: T): T {
     if (!o) {
       return o;

@@ -31,8 +31,17 @@ export type DaemonClient<Service extends DescService> = {
     : never;
 };
 
+export interface UploadOptions {
+  readonly headers?: HeadersInit;
+  readonly onProgress?: (fraction: number) => void;
+  readonly signal?: AbortSignal;
+}
+
 /** Creates authenticated unary clients that return payloads and reject with DaemonRequestError. */
 export interface IDaemonTransportService extends BrandedService {
+  start(): Promise<void>;
+  resourceUrl(path: string): string;
+  upload(path: string, blob: Blob, options: UploadOptions): Promise<unknown>;
   createClient<Service extends DescService>(service: Service): Promise<DaemonClient<Service>>;
   issueStreamTicket(signal?: AbortSignal): Promise<string>;
 }

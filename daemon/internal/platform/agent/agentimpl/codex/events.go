@@ -75,6 +75,7 @@ func (c *codexConn) onTurnCompleted(params json.RawMessage) {
 	clear(c.itemIDs)
 	clear(c.itemText)
 	clear(c.itemStarts)
+	clear(c.terminalItems)
 	ev := &agent.Event{Type: agent.EventTurnCompleted, TurnRef: n.Turn.ID, Usage: usage}
 	switch n.Turn.Status {
 	case "completed":
@@ -166,11 +167,13 @@ func (c *codexConn) request(id json.RawMessage, method string, params json.RawMe
 
 func (c *codexConn) onCommandApproval(id json.RawMessage, params json.RawMessage) {
 	var p struct {
-		ItemID  string   `json:"itemId"`
-		Command string   `json:"command"`
-		Cwd     string   `json:"cwd"`
-		Actions []string `json:"commandActions"`
-		Reason  string   `json:"reason"`
+		ItemID  string `json:"itemId"`
+		Command string `json:"command"`
+		Cwd     string `json:"cwd"`
+		Actions []struct {
+			Path string `json:"path"`
+		} `json:"commandActions"`
+		Reason string `json:"reason"`
 	}
 	if err := json.Unmarshal(params, &p); err != nil {
 		c.server.replyError(id, "parse command approval: "+err.Error())
@@ -183,8 +186,13 @@ func (c *codexConn) onCommandApproval(id json.RawMessage, params json.RawMessage
 	req := &agent.Interaction{
 		ID: key, Kind: agent.InteractionApproval, Status: agent.InteractionPending, ItemID: c.itemID(p.ItemID),
 		Approval: &agent.Approval{
-			Tool: "command", Command: p.Command, Cwd: p.Cwd, Paths: p.Actions, Reason: p.Reason, Input: params,
+			Tool: "command", Command: p.Command, Cwd: p.Cwd, Reason: p.Reason, Input: params,
 		},
+	}
+	for _, action := range p.Actions {
+		if action.Path != "" {
+			req.Approval.Paths = append(req.Approval.Paths, action.Path)
+		}
 	}
 	c.mu.Lock()
 	c.requests[req.ID] = &codexRequest{id: id, approval: "command"}
@@ -194,9 +202,9 @@ func (c *codexConn) onCommandApproval(id json.RawMessage, params json.RawMessage
 
 func (c *codexConn) onFileApproval(id json.RawMessage, params json.RawMessage) {
 	var p struct {
-		ItemID string   `json:"itemId"`
-		Root   []string `json:"grantRoot"`
-		Reason string   `json:"reason"`
+		ItemID string `json:"itemId"`
+		Root   string `json:"grantRoot"`
+		Reason string `json:"reason"`
 	}
 	if err := json.Unmarshal(params, &p); err != nil {
 		c.server.replyError(id, "parse file approval: "+err.Error())
@@ -208,7 +216,10 @@ func (c *codexConn) onFileApproval(id json.RawMessage, params json.RawMessage) {
 	}
 	req := &agent.Interaction{
 		ID: key, Kind: agent.InteractionApproval, Status: agent.InteractionPending, ItemID: c.itemID(p.ItemID),
-		Approval: &agent.Approval{Tool: "file_change", Paths: p.Root, Reason: p.Reason, Input: params},
+		Approval: &agent.Approval{Tool: "file_change", Reason: p.Reason, Input: params},
+	}
+	if p.Root != "" {
+		req.Approval.Paths = []string{p.Root}
 	}
 	c.mu.Lock()
 	c.requests[req.ID] = &codexRequest{id: id, approval: "file_change"}

@@ -28,7 +28,8 @@ type conn struct {
 	stop      chan struct{}                  // closed by Interrupt; nil while idle
 	done      chan struct{}                  // closed when the running turn's goroutine ends
 	responses map[string]chan agent.Response // interaction ID to its answer, created by either side
-	kinds     map[string]agent.ItemKind      // item key to kind, so item.completed may omit it
+	keys      map[string]string
+	kinds     map[string]agent.ItemKind // item key to kind, so item.completed may omit it
 	exited    bool
 }
 
@@ -38,13 +39,13 @@ var _ adapter.Conn = (*conn)(nil)
 func newConn(a *Adapter, spec *adapter.OpenSpec, emit adapter.Emit) *conn {
 	return &conn{
 		adapter: a, emit: emit, onExit: spec.OnExit, closed: make(chan struct{}),
-		responses: make(map[string]chan agent.Response), kinds: make(map[string]agent.ItemKind),
+		responses: make(map[string]chan agent.Response), kinds: make(map[string]agent.ItemKind), keys: make(map[string]string),
 	}
 }
 
 // Send takes the next scenario turn. A turn whose match does not fit the input, or no turn
 // left, is a protocol failure rather than a silent skip.
-func (c *conn) Send(ctx context.Context, in agent.Input) error {
+func (c *conn) Send(ctx context.Context, in *agent.Input) error {
 	if err := c.settle(ctx); err != nil {
 		return err
 	}
@@ -59,13 +60,16 @@ func (c *conn) Send(ctx context.Context, in agent.Input) error {
 		return &agent.FailureError{Reason: agent.FailureProtocol, Err: fmt.Errorf("no scripted turn %d", c.next)}
 	}
 	turn := c.adapter.scenario.Turns[c.next]
-	if turn.Match != nil && !strings.Contains(in.Text, turn.Match.TextContains) {
+	if !turn.matches(in) {
 		return &agent.FailureError{
 			Reason: agent.FailureProtocol,
-			Err:    fmt.Errorf("scripted turn %d expects text containing %q", c.next, turn.Match.TextContains),
+			Err:    fmt.Errorf("scripted turn %d did not match the input or settings", c.next),
 		}
 	}
 	c.next++
+	clear(c.keys)
+	clear(c.kinds)
+	clear(c.responses)
 	stop, done := make(chan struct{}), make(chan struct{})
 	c.stop, c.done = stop, done
 	safego.Go(func() { c.play(turn.Steps, stop, done) }, func(recovered any) {
@@ -81,11 +85,11 @@ func (c *conn) Send(ctx context.Context, in agent.Input) error {
 var errExited = errors.New("scripted session exited")
 
 // Steer accepts input for the running turn; the scenario does not react to it.
-func (c *conn) Steer(context.Context, agent.Input) error {
+func (c *conn) Steer(context.Context, *agent.Input) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.stop == nil {
-		return fmt.Errorf("steer scripted session: no running turn: %w", agent.ErrInvalid)
+		return agent.ErrNoRunningTurn
 	}
 	return nil
 }
@@ -117,12 +121,13 @@ func (*conn) SetPermissionMode(_ context.Context, p agent.PermissionMode) error 
 func (c *conn) Interrupt(context.Context) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.stop != nil {
-		select {
-		case <-c.stop:
-		default:
-			close(c.stop)
-		}
+	if c.stop == nil {
+		return agent.ErrNoRunningTurn
+	}
+	select {
+	case <-c.stop:
+	default:
+		close(c.stop)
 	}
 	return nil
 }
@@ -221,7 +226,11 @@ func (c *conn) run(steps []scenarioStep, stop <-chan struct{}) error {
 			c.exit(st.Exit)
 			return errExited
 		default:
-			c.emit(c.event(st))
+			var event *agent.Event
+			event, err = c.event(st)
+			if err == nil {
+				c.emit(event)
+			}
 		}
 		if err != nil {
 			return err
@@ -231,8 +240,12 @@ func (c *conn) run(steps []scenarioStep, stop <-chan struct{}) error {
 }
 
 func (c *conn) await(st *scenarioStep, stop <-chan struct{}) error {
+	id, err := c.eventID("interaction", st.AwaitRespond)
+	if err != nil {
+		return err
+	}
 	select {
-	case r := <-c.response(st.AwaitRespond):
+	case r := <-c.response(id):
 		var steps []scenarioStep
 		var kind agent.InteractionKind
 		switch r.Status {
@@ -248,7 +261,7 @@ func (c *conn) await(st *scenarioStep, stop <-chan struct{}) error {
 			return fmt.Errorf("await interaction %s: status %q: %w", st.AwaitRespond, r.Status, agent.ErrInvalid)
 		}
 		c.emit(&agent.Event{Type: agent.EventInteractionResolved, Interaction: &agent.Interaction{
-			ID: st.AwaitRespond, Kind: kind, Status: r.Status,
+			ID: id, Kind: kind, Status: r.Status,
 		}})
 		return c.run(steps, stop)
 	case <-stop:
@@ -276,4 +289,16 @@ func (c *conn) exit(f *scenarioFailure) {
 	c.mu.Unlock()
 	c.onExit(c)
 	c.emit(&agent.Event{Type: agent.EventSessionFailed, Failure: f.failure("scripted exit")})
+}
+
+func (turn *scenarioTurn) matches(in *agent.Input) bool {
+	match := turn.Match
+	return match == nil || (strings.Contains(in.Text, match.TextContains) &&
+		matchSetting(match.Model, in.Model) &&
+		matchSetting(match.ReasoningEffort, in.ReasoningEffort) &&
+		matchSetting(match.ServiceTier, in.ServiceTier))
+}
+
+func matchSetting(expected *string, actual string) bool {
+	return expected == nil || *expected == actual
 }

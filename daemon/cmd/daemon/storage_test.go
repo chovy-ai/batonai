@@ -41,6 +41,14 @@ func TestExampleTransaction(t *testing.T) {
 	}
 	defer client.Close()
 	client.Subscribe([]string{"example"})
+	select {
+	case confirm := <-client.Deliveries():
+		if len(confirm) != 1 || len(confirm[0].Subscribed) != 1 || confirm[0].Subscribed[0] != "example" {
+			t.Fatalf("unexpected subscription confirmation: %#v", confirm)
+		}
+	case <-t.Context().Done():
+		t.Fatal(t.Context().Err())
+	}
 	client.Resume(0)
 	records := exampleimpl.New(storage, idgen.UUIDv7{}, hub, logger)
 	record, err := app.New(storage, records).Save(ctx, "saved")

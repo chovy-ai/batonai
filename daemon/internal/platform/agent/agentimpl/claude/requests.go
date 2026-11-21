@@ -283,7 +283,7 @@ func claudeToolName(name string) (server, tool string) {
 
 // claudeContent builds the user message content: plain text, or blocks when images are attached.
 // Other attachments are referenced by path so the agent can read them with its own tools.
-func claudeContent(in agent.Input) (any, error) {
+func claudeContent(in *agent.Input) (any, error) {
 	if len(in.Attachments) == 0 {
 		return in.Text, nil
 	}

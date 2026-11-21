@@ -155,3 +155,23 @@ func TestCommandDeltaAndFinalOutput(t *testing.T) {
 	assertItemKeys(t, events[0].Item, "item_id kind status command cwd")
 	assertItemKeys(t, events[2].Item, "item_id kind status command cwd output exit_code duration_ms")
 }
+
+func TestTerminalContinuationKeepsTheOriginalCommand(t *testing.T) {
+	t.Parallel()
+	var events []*agent.Event
+	conn := &codexConn{
+		adapter: &Adapter{ids: idgen.UUIDv7{}}, logger: slog.New(slog.DiscardHandler),
+		emit: func(ev *agent.Event) { events = append(events, ev) }, itemIDs: make(map[string]string),
+	}
+	conn.notify("item/started", json.RawMessage(`{"item":{"type":"commandExecution","id":"original","processId":"42","command":"sleep 2; printf done","cwd":"/tmp"}}`))
+	conn.notify("item/started", json.RawMessage(`{"item":{"type":"commandExecution","id":"poll","processId":"42","command":"write_stdin"}}`))
+	conn.notify("item/commandExecution/outputDelta", json.RawMessage(`{"itemId":"poll","delta":"done"}`))
+	conn.notify("item/completed", json.RawMessage(`{"item":{"type":"commandExecution","id":"poll","processId":"42","command":"write_stdin","exitCode":0}}`))
+	if len(events) != 3 || events[1].Delta.ID != events[0].Item.ID || events[2].Item.ID != events[0].Item.ID {
+		t.Fatalf("terminal continuation was split into multiple items: %+v", events)
+	}
+	result := events[2].Item
+	if result.Command != events[0].Item.Command || result.Cwd != "/tmp" || result.Output != "done" {
+		t.Fatalf("terminal result = %+v", result)
+	}
+}

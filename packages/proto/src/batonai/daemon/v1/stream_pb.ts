@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file batonai/daemon/v1/stream.proto.
  */
 export const file_batonai_daemon_v1_stream: GenFile = /*@__PURE__*/
-  fileDesc("Ch5iYXRvbmFpL2RhZW1vbi92MS9zdHJlYW0ucHJvdG8SEWJhdG9uYWkuZGFlbW9uLnYxIo0CCgtDbGllbnRGcmFtZRIxCglzdWJzY3JpYmUYASABKAsyHC5iYXRvbmFpLmRhZW1vbi52MS5TdWJzY3JpYmVIABI1Cgt1bnN1YnNjcmliZRgCIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLlVuc3Vic2NyaWJlSAASKwoGcmVzdW1lGAMgASgLMhkuYmF0b25haS5kYWVtb24udjEuUmVzdW1lSAASJQoDYWNrGAQgASgLMhYuYmF0b25haS5kYWVtb24udjEuQWNrSAASOAoNbmF0aXZlX3Jlc3VsdBgFIAEoCzIfLmJhdG9uYWkuZGFlbW9uLnYxLk5hdGl2ZVJlc3VsdEgAQgYKBGtpbmQiqwIKC1NlcnZlckZyYW1lEgsKA3NlcRgBIAEoBBIpCgVldmVudBgCIAEoCzIYLmJhdG9uYWkuZGFlbW9uLnYxLkV2ZW50SAASMQoJaGVhcnRiZWF0GAMgASgLMhwuYmF0b25haS5kYWVtb24udjEuSGVhcnRiZWF0SAASPAoPcmVzeW5jX3JlcXVpcmVkGAQgASgLMiEuYmF0b25haS5kYWVtb24udjEuUmVzeW5jUmVxdWlyZWRIABIvCgVlcnJvchgFIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLlN0cmVhbUVycm9ySAASOgoObmF0aXZlX3JlcXVlc3QYBiABKAsyIC5iYXRvbmFpLmRhZW1vbi52MS5OYXRpdmVSZXF1ZXN0SABCBgoEa2luZCIbCglTdWJzY3JpYmUSDgoGdG9waWNzGAEgAygJIh0KC1Vuc3Vic2NyaWJlEg4KBnRvcGljcxgBIAMoCSIbCgZSZXN1bWUSEQoJYWZ0ZXJfc2VxGAEgASgEIhIKA0FjaxILCgNzZXEYASABKAQiOAoFRXZlbnQSDQoFdG9waWMYASABKAkSFAoHcGF5bG9hZBgCIAEoDEgAiAEBQgoKCF9wYXlsb2FkIgsKCUhlYXJ0YmVhdCIQCg5SZXN5bmNSZXF1aXJlZCIoCgtTdHJlYW1FcnJvchIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCSLUAQoNTmF0aXZlUmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJEkAKEXNob3dfbm90aWZpY2F0aW9uGAIgASgLMiMuYmF0b25haS5kYWVtb24udjEuU2hvd05vdGlmaWNhdGlvbkgAEjAKCXNldF9iYWRnZRgDIAEoCzIbLmJhdG9uYWkuZGFlbW9uLnYxLlNldEJhZGdlSAASLgoIc2V0X3RyYXkYBCABKAsyGi5iYXRvbmFpLmRhZW1vbi52MS5TZXRUcmF5SABCCwoJb3BlcmF0aW9uIkQKEFNob3dOb3RpZmljYXRpb24SDQoFdGl0bGUYASABKAkSDAoEYm9keRgCIAEoCRITCgtkZXN0aW5hdGlvbhgDIAEoCSIZCghTZXRCYWRnZRINCgVjb3VudBgBIAEoDSIrCgdTZXRUcmF5Eg8KB3Zpc2libGUYASABKAgSDwoHdG9vbHRpcBgCIAEoCSJACgxOYXRpdmVSZXN1bHQSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdzdWNjZXNzGAIgASgIEgsKA21zZxgDIAEoCUJDWkFnaXRodWIuY29tL2Nob3Z5LWFpL2JhdG9uYWkvc2hhcmVkL2dlbi9iYXRvbmFpL2RhZW1vbi92MTtkYWVtb252MWIGcHJvdG8z");
+  fileDesc("Ch5iYXRvbmFpL2RhZW1vbi92MS9zdHJlYW0ucHJvdG8SEWJhdG9uYWkuZGFlbW9uLnYxIo0CCgtDbGllbnRGcmFtZRIxCglzdWJzY3JpYmUYASABKAsyHC5iYXRvbmFpLmRhZW1vbi52MS5TdWJzY3JpYmVIABI1Cgt1bnN1YnNjcmliZRgCIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLlVuc3Vic2NyaWJlSAASKwoGcmVzdW1lGAMgASgLMhkuYmF0b25haS5kYWVtb24udjEuUmVzdW1lSAASJQoDYWNrGAQgASgLMhYuYmF0b25haS5kYWVtb24udjEuQWNrSAASOAoNbmF0aXZlX3Jlc3VsdBgFIAEoCzIfLmJhdG9uYWkuZGFlbW9uLnYxLk5hdGl2ZVJlc3VsdEgAQgYKBGtpbmQi4AIKC1NlcnZlckZyYW1lEgsKA3NlcRgBIAEoBBIpCgVldmVudBgCIAEoCzIYLmJhdG9uYWkuZGFlbW9uLnYxLkV2ZW50SAASMQoJaGVhcnRiZWF0GAMgASgLMhwuYmF0b25haS5kYWVtb24udjEuSGVhcnRiZWF0SAASPAoPcmVzeW5jX3JlcXVpcmVkGAQgASgLMiEuYmF0b25haS5kYWVtb24udjEuUmVzeW5jUmVxdWlyZWRIABIvCgVlcnJvchgFIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLlN0cmVhbUVycm9ySAASOgoObmF0aXZlX3JlcXVlc3QYBiABKAsyIC5iYXRvbmFpLmRhZW1vbi52MS5OYXRpdmVSZXF1ZXN0SAASMwoKc3Vic2NyaWJlZBgHIAEoCzIdLmJhdG9uYWkuZGFlbW9uLnYxLlN1YnNjcmliZWRIAEIGCgRraW5kIhsKCVN1YnNjcmliZRIOCgZ0b3BpY3MYASADKAkiHQoLVW5zdWJzY3JpYmUSDgoGdG9waWNzGAEgAygJIhsKBlJlc3VtZRIRCglhZnRlcl9zZXEYASABKAQiEgoDQWNrEgsKA3NlcRgBIAEoBCInCgVFdmVudBINCgV0b3BpYxgBIAEoCRIPCgdwYXlsb2FkGAIgASgJIhwKClN1YnNjcmliZWQSDgoGdG9waWNzGAEgAygJIgsKCUhlYXJ0YmVhdCIQCg5SZXN5bmNSZXF1aXJlZCIoCgtTdHJlYW1FcnJvchIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCSLUAQoNTmF0aXZlUmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJEkAKEXNob3dfbm90aWZpY2F0aW9uGAIgASgLMiMuYmF0b25haS5kYWVtb24udjEuU2hvd05vdGlmaWNhdGlvbkgAEjAKCXNldF9iYWRnZRgDIAEoCzIbLmJhdG9uYWkuZGFlbW9uLnYxLlNldEJhZGdlSAASLgoIc2V0X3RyYXkYBCABKAsyGi5iYXRvbmFpLmRhZW1vbi52MS5TZXRUcmF5SABCCwoJb3BlcmF0aW9uIkQKEFNob3dOb3RpZmljYXRpb24SDQoFdGl0bGUYASABKAkSDAoEYm9keRgCIAEoCRITCgtkZXN0aW5hdGlvbhgDIAEoCSIZCghTZXRCYWRnZRINCgVjb3VudBgBIAEoDSIrCgdTZXRUcmF5Eg8KB3Zpc2libGUYASABKAgSDwoHdG9vbHRpcBgCIAEoCSJACgxOYXRpdmVSZXN1bHQSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdzdWNjZXNzGAIgASgIEgsKA21zZxgDIAEoCUJDWkFnaXRodWIuY29tL2Nob3Z5LWFpL2JhdG9uYWkvc2hhcmVkL2dlbi9iYXRvbmFpL2RhZW1vbi92MTtkYWVtb252MWIGcHJvdG8z");
 
 /**
  * @generated from message batonai.daemon.v1.ClientFrame
@@ -101,6 +101,12 @@ export type ServerFrame = Message<"batonai.daemon.v1.ServerFrame"> & {
      */
     value: NativeRequest;
     case: "nativeRequest";
+  } | {
+    /**
+     * @generated from field: batonai.daemon.v1.Subscribed subscribed = 7;
+     */
+    value: Subscribed;
+    case: "subscribed";
   } | { case: undefined; value?: undefined };
 };
 
@@ -189,9 +195,9 @@ export type Event = Message<"batonai.daemon.v1.Event"> & {
   topic: string;
 
   /**
-   * @generated from field: optional bytes payload = 2;
+   * @generated from field: string payload = 2;
    */
-  payload?: Uint8Array | undefined;
+  payload: string;
 };
 
 /**
@@ -200,6 +206,23 @@ export type Event = Message<"batonai.daemon.v1.Event"> & {
  */
 export const EventSchema: GenMessage<Event> = /*@__PURE__*/
   messageDesc(file_batonai_daemon_v1_stream, 6);
+
+/**
+ * @generated from message batonai.daemon.v1.Subscribed
+ */
+export type Subscribed = Message<"batonai.daemon.v1.Subscribed"> & {
+  /**
+   * @generated from field: repeated string topics = 1;
+   */
+  topics: string[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.Subscribed.
+ * Use `create(SubscribedSchema)` to create a new message.
+ */
+export const SubscribedSchema: GenMessage<Subscribed> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_stream, 7);
 
 /**
  * @generated from message batonai.daemon.v1.Heartbeat
@@ -212,7 +235,7 @@ export type Heartbeat = Message<"batonai.daemon.v1.Heartbeat"> & {
  * Use `create(HeartbeatSchema)` to create a new message.
  */
 export const HeartbeatSchema: GenMessage<Heartbeat> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_stream, 7);
+  messageDesc(file_batonai_daemon_v1_stream, 8);
 
 /**
  * @generated from message batonai.daemon.v1.ResyncRequired
@@ -225,7 +248,7 @@ export type ResyncRequired = Message<"batonai.daemon.v1.ResyncRequired"> & {
  * Use `create(ResyncRequiredSchema)` to create a new message.
  */
 export const ResyncRequiredSchema: GenMessage<ResyncRequired> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_stream, 8);
+  messageDesc(file_batonai_daemon_v1_stream, 9);
 
 /**
  * @generated from message batonai.daemon.v1.StreamError
@@ -247,7 +270,7 @@ export type StreamError = Message<"batonai.daemon.v1.StreamError"> & {
  * Use `create(StreamErrorSchema)` to create a new message.
  */
 export const StreamErrorSchema: GenMessage<StreamError> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_stream, 9);
+  messageDesc(file_batonai_daemon_v1_stream, 10);
 
 /**
  * @generated from message batonai.daemon.v1.NativeRequest
@@ -287,7 +310,7 @@ export type NativeRequest = Message<"batonai.daemon.v1.NativeRequest"> & {
  * Use `create(NativeRequestSchema)` to create a new message.
  */
 export const NativeRequestSchema: GenMessage<NativeRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_stream, 10);
+  messageDesc(file_batonai_daemon_v1_stream, 11);
 
 /**
  * @generated from message batonai.daemon.v1.ShowNotification
@@ -314,7 +337,7 @@ export type ShowNotification = Message<"batonai.daemon.v1.ShowNotification"> & {
  * Use `create(ShowNotificationSchema)` to create a new message.
  */
 export const ShowNotificationSchema: GenMessage<ShowNotification> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_stream, 11);
+  messageDesc(file_batonai_daemon_v1_stream, 12);
 
 /**
  * @generated from message batonai.daemon.v1.SetBadge
@@ -331,7 +354,7 @@ export type SetBadge = Message<"batonai.daemon.v1.SetBadge"> & {
  * Use `create(SetBadgeSchema)` to create a new message.
  */
 export const SetBadgeSchema: GenMessage<SetBadge> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_stream, 12);
+  messageDesc(file_batonai_daemon_v1_stream, 13);
 
 /**
  * @generated from message batonai.daemon.v1.SetTray
@@ -353,7 +376,7 @@ export type SetTray = Message<"batonai.daemon.v1.SetTray"> & {
  * Use `create(SetTraySchema)` to create a new message.
  */
 export const SetTraySchema: GenMessage<SetTray> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_stream, 13);
+  messageDesc(file_batonai_daemon_v1_stream, 14);
 
 /**
  * @generated from message batonai.daemon.v1.NativeResult
@@ -380,5 +403,5 @@ export type NativeResult = Message<"batonai.daemon.v1.NativeResult"> & {
  * Use `create(NativeResultSchema)` to create a new message.
  */
 export const NativeResultSchema: GenMessage<NativeResult> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_stream, 14);
+  messageDesc(file_batonai_daemon_v1_stream, 15);
 

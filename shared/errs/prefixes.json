@@ -1,8 +1,11 @@
 {
   "100": ["shared/errs"],
   "200": ["daemon/internal/infra", "daemon/internal/app"],
-  "201": ["daemon/internal/biz/conversation"],
+  "201": ["daemon/internal/biz/agentconversation"],
   "202": ["daemon/internal/platform/agent"],
+  "203": ["daemon/internal/biz/file"],
+  "204": ["daemon/internal/platform/filestore"],
+  "205": ["daemon/internal/biz/agent"],
   "299": ["daemon/internal/biz/example"],
   "300": ["server/internal"]
 }

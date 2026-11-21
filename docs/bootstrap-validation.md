@@ -97,3 +97,16 @@ Go 测试包含缺失/错误 token、错误 Host 和端口、拒绝来源/方法
 - DMG 中的应用已实测直接运行，没有向系统 Applications 目录安装或替换现有应用；签名、公证、自动更新和其他平台仍不在第一版范围。
 - 没有实现账号、数据库、智能体业务、daemon-server 实际连接、Web 应用或 CI。
 - 性能与退出时延来自本机单次/少量实测，并非压力或长时间稳定性测试。
+
+## 阶段 15 的 agent 对话验证
+
+| 环境                | 操作                                                                                                       | 结果                                                                                                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scripted adapter    | 用 `batonctl up` 启动隔离实例，订阅列表和对话，上传并导入图片，提交、回答授权、排队、steer、中断、恢复队列 | 收到订阅确认和逐条资源事件。图片按内容去重，范围请求返回对应字节。无效 file key 返回 401，超出文件长度的 Range 返回 416。中断后队列暂停，恢复后发出队首。SQLite 中有两轮 `completed` 和一轮 `interrupted`。 |
+| Scripted adapter    | 在有空等授权和排队消息时停止实例，用同一 home 重新启动                                                     | 原轮次为 `interrupted`，交互继续为 `pending` 且带 `detached`，队列保持暂停。回答后创建新轮次。删除后对话行数为 0。查到中断请求的 trace，证据包含 manifest、daemon 日志、调用和 WebSocket 帧。               |
+| Claude Code 2.1.329 | stream-json 接连发送两轮，用 `apply_flag_settings` 在轮次间从 Sonnet/low 切到 Opus/high/fast               | 控制请求和两轮均成功，模型使用记录包含切换后的 Opus。初始化响应带 `supportedEffortLevels` 和 `supportsFastMode`。                                                                                           |
+| Codex 0.170.0       | app-server 在同一线程用 `turn/start` 从 gpt-6.2-sol/low/default 切到 gpt-6.2-astra/high/priority           | 两轮完成。模型列表返回对象形式的 `supportedReasoningEfforts` 和档位。后台命令轮询用 `terminalInteraction` 引用原条目和 `processId`，结束事件也沿用原条目。                                                  |
+| 两个真实 provider   | 在隔离目录发起需要授权的操作，在请求待回答时停止原生进程，然后恢复原会话                                   | Claude Code 的 `--resume` 和 Codex 的 `thread/resume` 均接受新一轮输入并完成。                                                                                                                              |
+| 两个真实 provider   | 在真实 daemon 实例走两个普通轮次、拒绝授权，随后在另一轮待授权时 steer 并中断                              | 两家普通轮次和拒绝授权后的轮次均完成，中断轮次均为 `interrupted`。本次 Codex 实例通过临时启动配置使用 `on-request` 和 `read-only`。                                                                         |
+
+Claude Code 在一轮已结束后收到普通 stream-json 用户消息会开始下一轮。BatonAI 在已处理结束事件时拒绝 steer 并允许前端回退到 `Submit`。CLI 结束与 daemon 读取结束通知之间的边界竞态未做确定性复现。

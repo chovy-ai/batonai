@@ -105,9 +105,12 @@ export class ConnectionManager extends Disposable {
       this.after = seq;
       this.resume();
     }
+    if (kind.case === 'subscribed') {
+      this.subscriptions.confirm(kind.value.topics);
+    }
     if (kind.case === 'event' && seq > this.after) {
-      const { topic } = kind.value;
-      this.subscriptions.deliver({ topic, seq });
+      const { topic, payload } = kind.value;
+      this.subscriptions.deliver({ topic, seq, payload });
       this.after = seq;
       this.send({ case: 'ack', value: { seq } });
     }
@@ -117,6 +120,9 @@ export class ConnectionManager extends Disposable {
     const socket = this.socket;
     if (socket?.readyState !== WebSocket.OPEN) {
       return;
+    }
+    if (kind?.case === 'subscribe') {
+      this.subscriptions.sent(kind.value.topics ?? []);
     }
     const frame = create(ClientFrameSchema, { kind });
     socket.send(
@@ -142,6 +148,7 @@ export class ConnectionManager extends Disposable {
     attempt.abort();
     clearTimeout(this.heartbeat);
     this.socket = undefined;
+    this.subscriptions.disconnected();
     this.setStatus('disconnected');
     const delay = Math.min(
       500 * 2 ** Math.min(this.failures++, 5) * (1 + Math.random() * 0.2),

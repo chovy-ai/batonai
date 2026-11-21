@@ -12,7 +12,7 @@ import (
 
 // event converts an emit step into the contract's event. item.completed may omit the kind
 // given by an earlier item.started for the same item ID.
-func (c *conn) event(st *scenarioStep) *agent.Event {
+func (c *conn) event(st *scenarioStep) (*agent.Event, error) {
 	ev := &agent.Event{Type: st.Emit, TurnRef: st.TurnRef, TurnStatus: st.Status}
 	switch st.Emit {
 	case agent.EventSessionUpdated:
@@ -45,7 +45,7 @@ func (c *conn) event(st *scenarioStep) *agent.Event {
 	case agent.EventSessionFailed:
 		// the type and TurnRef are all they carry; validate rejects session.failed steps
 	}
-	return ev
+	return ev, c.assignEventIDs(ev)
 }
 
 func (c *conn) item(st *scenarioStep) *agent.Item {
@@ -131,4 +131,39 @@ func (f *scenarioFailure) failure(fallback string) *agent.FailureError {
 		reason = agent.FailureProvider
 	}
 	return &agent.FailureError{Reason: reason, Err: errors.New(msg)}
+}
+
+func (c *conn) assignEventIDs(ev *agent.Event) error {
+	var err error
+	switch {
+	case ev.Item != nil:
+		ev.Item.ID, err = c.eventID("item", ev.Item.ID)
+		if err == nil {
+			ev.Item.ParentItemID, err = c.eventID("item", ev.Item.ParentItemID)
+		}
+	case ev.Delta != nil:
+		ev.Delta.ID, err = c.eventID("item", ev.Delta.ID)
+	case ev.Interaction != nil:
+		ev.Interaction.ID, err = c.eventID("interaction", ev.Interaction.ID)
+		if err == nil {
+			ev.Interaction.ItemID, err = c.eventID("item", ev.Interaction.ItemID)
+		}
+	}
+	return err
+}
+
+func (c *conn) eventID(kind, alias string) (string, error) {
+	if alias == "" {
+		return "", nil
+	}
+	key := kind + ":" + alias
+	if existing := c.keys[key]; existing != "" {
+		return existing, nil
+	}
+	id, err := c.adapter.ids.New()
+	if err != nil {
+		return "", fmt.Errorf("assign scripted %s ID: %w", kind, err)
+	}
+	c.keys[key] = id.String()
+	return id.String(), nil
 }

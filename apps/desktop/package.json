@@ -26,7 +26,8 @@
     "mobx-react-lite": "4.1.1",
     "@batonai/infra": "workspace:*",
     "@batonai/data-service": "workspace:*",
-    "@batonai/feature-daemon-status": "workspace:*"
+    "@batonai/feature-daemon-status": "workspace:*",
+    "@batonai/feature-agent-conversation": "workspace:*"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",
