@@ -1,4 +1,4 @@
-import { Alert, Button, Field, Input, Spinner, Toaster, toast } from '@batonai/ui/components';
+import { Banner, Button, Field, Input, Toaster, toast } from '@batonai/ui/components';
 import { RefreshCw, RotateCcw } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
@@ -29,34 +29,37 @@ function ConnectionExample() {
   const connected = connection === 'connected';
 
   return (
-    <div className="grid gap-3">
-      <p role="status" className={connected ? 'text-label' : 'sr-only'}>
-        {connected ? '本地服务已连接' : connecting ? '正在重新连接…' : ''}
-      </p>
+    <div className="overflow-hidden rounded-md border border-border bg-card">
       {!connected && (
-        <Alert
+        <Banner
           variant={connecting ? 'info' : 'destructive'}
+          loading={connecting}
+          announce={connecting ? 'none' : 'assertive'}
           title={connecting ? '正在重新连接…' : '本地服务已断开'}
+          description={connecting ? undefined : '草稿仍可编辑。'}
           action={
             <Button
               variant="outline"
-              size="sm"
+              size="xs"
               disabled={connecting}
-              aria-busy={connecting}
+              aria-busy={connecting || undefined}
               onClick={retry}
             >
-              {connecting ? <Spinner size="sm" /> : <RefreshCw aria-hidden="true" />}
+              <RefreshCw aria-hidden="true" />
               重新连接
             </Button>
           }
-        >
-          {connecting ? undefined : '断线期间仍可编辑草稿。'}
-        </Alert>
+        />
       )}
-      <div className="max-w-sm">
-        <Field label="任务草稿">
-          {(control) => <Input {...control} defaultValue="检查构建结果" />}
-        </Field>
+      <div className="grid gap-2 px-(--baton-page-padding-x) py-3">
+        <p role="status" className={connected ? 'text-label' : 'sr-only'}>
+          {connected ? '本地服务已连接' : connecting ? '正在重新连接…' : ''}
+        </p>
+        <div className="max-w-sm">
+          <Field label="任务草稿">
+            {(control) => <Input {...control} defaultValue="检查构建结果" />}
+          </Field>
+        </div>
       </div>
     </div>
   );

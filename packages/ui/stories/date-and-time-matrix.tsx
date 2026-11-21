@@ -9,7 +9,7 @@ import {
   TableRow,
   TimePicker,
 } from '@batonai/ui/components';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 interface PickerExample {
   label: string;
@@ -42,6 +42,7 @@ function PickerStateRow({
   defaultDate,
   defaultTime,
 }: PickerValues & { example: PickerExample }) {
+  const stateId = useId();
   const { label, filled, clearable, disabled, invalid, customPlaceholder } = example;
   const [date, setDate] = useState(filled ? defaultDate : undefined);
   const [time, setTime] = useState(filled ? defaultTime : undefined);
@@ -83,14 +84,16 @@ function PickerStateRow({
 
   return (
     <TableRow>
-      <TableHead scope="row">{label}</TableHead>
+      <TableHead id={stateId} scope="row">
+        {label}
+      </TableHead>
       <TableCell>
         {invalid ? (
           <Field label="截止日期" error={date ? undefined : '请选择截止日期。'}>
             {(control) => <DatePicker {...dateProps} {...control} />}
           </Field>
         ) : (
-          <DatePicker {...dateProps} aria-label={`${label}的日期选择器`} />
+          <DatePicker {...dateProps} aria-describedby={stateId} />
         )}
       </TableCell>
       <TableCell>
@@ -99,7 +102,7 @@ function PickerStateRow({
             {(control) => <TimePicker {...timeProps} {...control} />}
           </Field>
         ) : (
-          <TimePicker {...timeProps} aria-label={`${label}的时间选择器`} />
+          <TimePicker {...timeProps} aria-describedby={stateId} />
         )}
       </TableCell>
       <TableCell>
@@ -108,7 +111,7 @@ function PickerStateRow({
             {(control) => <DateRangePicker {...rangeProps} {...control} />}
           </Field>
         ) : (
-          <DateRangePicker {...rangeProps} aria-label={`${label}的日期范围选择器`} />
+          <DateRangePicker {...rangeProps} aria-describedby={stateId} />
         )}
       </TableCell>
     </TableRow>

@@ -26,7 +26,7 @@ export const runStatuses: Record<
   },
   failed: {
     status: 'failed',
-    detail: '发布凭据缺少部署权限。',
+    detail: '发布凭据缺少部署权限。请检查权限配置后重试。',
     actions: '重试、查看详情',
   },
   interrupted: {

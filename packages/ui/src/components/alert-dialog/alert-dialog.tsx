@@ -1,5 +1,5 @@
 import { AlertDialog as Primitive } from 'radix-ui';
-import { memo, type ReactElement } from 'react';
+import { memo, type ReactElement, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -41,6 +41,7 @@ export const AlertDialog = memo(function AlertDialog({
   busy = false,
   error,
 }: AlertDialogProps) {
+  const openerRef = useRef<HTMLElement | null>(null);
   const changeOpen = usePersistCallback((nextOpen: boolean) => {
     if (!busy || nextOpen) {
       onOpenChange(nextOpen);
@@ -52,6 +53,19 @@ export const AlertDialog = memo(function AlertDialog({
     }
   });
 
+  const rememberFocus = usePersistCallback(() => {
+    if (!trigger && document.activeElement instanceof HTMLElement) {
+      openerRef.current = document.activeElement;
+    }
+  });
+  const restoreFocus = usePersistCallback((event: Event) => {
+    const opener = openerRef.current;
+    if (!trigger && opener?.isConnected) {
+      event.preventDefault();
+      opener.focus({ preventScroll: true });
+    }
+  });
+
   return (
     <Primitive.Root open={open} onOpenChange={changeOpen}>
       {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
@@ -59,6 +73,8 @@ export const AlertDialog = memo(function AlertDialog({
         <Primitive.Overlay className={modalBackdropStyle} />
         <Primitive.Content
           onEscapeKeyDown={preventDismiss}
+          onOpenAutoFocus={rememberFocus}
+          onCloseAutoFocus={restoreFocus}
           data-slot="alert-dialog"
           className={cn(modalSurfaceStyle, centeredModalStyle)}
         >

@@ -10,10 +10,10 @@ import {
   defaultInspectorPanelWidth,
   InspectorResizeHandle,
 } from './inspector-resize-handle';
+import { useInspectorFocus } from './use-inspector-focus';
 
 const wideBreakpoint = 1200;
 const compactBreakpoint = 768;
-
 type DetailMode = 'wide' | 'medium' | 'compact';
 
 function getDetailMode(width: number): DetailMode {
@@ -67,10 +67,10 @@ export const DetailLayout = memo(function DetailLayout({
   initialWidth = 1280,
 }: DetailLayoutProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const inspectorFocus = useInspectorFocus(rootRef);
   const shell = useAppShellContext();
   const measuredWidth = useContainerWidth(rootRef, initialWidth);
   const mode = getDetailMode(shell ? shell.shellWidth : measuredWidth);
-
   const [wideOpen, setWideOpen] = useState(defaultInspectorOpen);
   const [transientOpen, setTransientOpen] = useState(false);
   const [uncontrolledWidth, setUncontrolledWidth] = useState(() =>
@@ -80,7 +80,6 @@ export const DetailLayout = memo(function DetailLayout({
 
   const open = controlledOpen ?? (mode === 'wide' ? wideOpen : transientOpen);
   const panelWidth = clampInspectorWidth(controlledWidth ?? uncontrolledWidth);
-
   const setOpen = usePersistCallback((next: boolean) => {
     if (controlledOpen === undefined) {
       if (mode === 'wide') {
@@ -121,6 +120,7 @@ export const DetailLayout = memo(function DetailLayout({
   return (
     <div
       ref={rootRef}
+      tabIndex={-1}
       data-slot="detail-layout"
       data-mode={mode}
       className="flex min-h-0 flex-1 flex-col overflow-hidden bg-card text-card-foreground"
@@ -147,7 +147,6 @@ export const DetailLayout = memo(function DetailLayout({
             </div>
           </div>
         </div>
-
         {hasInspector && mode === 'wide' && (
           <>
             {open && (
@@ -178,7 +177,6 @@ export const DetailLayout = memo(function DetailLayout({
             </aside>
           </>
         )}
-
         {hasInspector && mode === 'medium' && open && (
           <DetailInspectorOverlay
             title={inspectorTitle}
@@ -188,9 +186,8 @@ export const DetailLayout = memo(function DetailLayout({
             {inspector}
           </DetailInspectorOverlay>
         )}
-
         {hasInspector && mode === 'compact' && (
-          <Sheet side="right" open={open} onOpenChange={setOpen} title={inspectorTitle}>
+          <Sheet {...inspectorFocus} open={open} onOpenChange={setOpen} title={inspectorTitle}>
             {inspector}
           </Sheet>
         )}

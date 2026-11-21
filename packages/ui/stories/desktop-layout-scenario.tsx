@@ -1,16 +1,17 @@
+import { usePersistCallback } from '@batonai/ui';
 import {
-  Badge,
-  Breadcrumb,
   Button,
-  Collapsible,
+  EmptyState,
   Resizable,
   ResizableHandle,
   ResizablePanel,
   ScrollArea,
   Tooltip,
 } from '@batonai/ui/components';
-import { useRef, useState } from 'react';
+import { ChevronRight } from '@batonai/ui/icons';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { PanelImperativeHandle } from 'react-resizable-panels';
+import { DesktopRunDetail } from './desktop-run-detail';
 
 const runs = [
   { name: '桌面应用构建', branch: 'main', duration: '1 分 42 秒' },
@@ -22,122 +23,177 @@ const runs = [
   { name: '产物校验', branch: 'release', duration: '25 秒' },
   { name: '冒烟检查', branch: 'release', duration: '1 分 06 秒' },
 ] as const;
-const listTrail = [{ href: '#layout-run-list-heading', label: '全部运行' }];
+const compactBreakpoint = 768;
 const initialListWidth = 38;
 const minListWidth = 26;
 const maxListWidth = 65;
+type Run = (typeof runs)[number];
 
 export function DesktopLayoutScenario() {
+  const listId = useId();
+  const headingId = useId();
+  const frame = useRef<HTMLDivElement>(null);
   const listPane = useRef<PanelImperativeHandle>(null);
   const expandedWidth = useRef(initialListWidth);
-  const [selected, setSelected] = useState<(typeof runs)[number]>(runs[0]);
+  const listScroll = useRef(0);
+  const selectedRunButton = useRef<HTMLButtonElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef(false);
+  const [compact, setCompact] = useState(false);
+  const [selected, setSelected] = useState<Run>();
+  const [showDetail, setShowDetail] = useState(false);
   const [listWidth, setListWidth] = useState(initialListWidth);
   const collapsed = listWidth === 0;
 
-  return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Button
-          variant="outline"
-          size="sm"
-          aria-expanded={!collapsed}
-          aria-controls="layout-run-list-content"
-          onClick={() => {
-            if (collapsed) {
-              listPane.current?.resize(`${expandedWidth.current}%`);
-            } else {
-              listPane.current?.collapse();
-            }
-          }}
-        >
-          {collapsed ? '展开运行列表' : '收起运行列表'}
-        </Button>
-        <output className="text-caption text-muted-foreground tabular-nums">
-          {collapsed
-            ? ''
-            : `宽度 ${Math.round(listWidth)}% · 范围 ${minListWidth}–${maxListWidth}%`}
-        </output>
+  useLayoutEffect(() => {
+    const element = frame.current;
+    if (!element) {
+      return;
+    }
+    const measure = () => setCompact(element.clientWidth < compactBreakpoint);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (pendingFocus.current) {
+      pendingFocus.current = false;
+      (showDetail ? backButton.current : selectedRunButton.current)?.focus({ preventScroll: true });
+    }
+  }, [showDetail]);
+
+  const restoreListScroll = usePersistCallback((viewport: HTMLDivElement | null) => {
+    if (viewport) {
+      viewport.scrollTop = listScroll.current;
+    }
+  });
+
+  const list = (
+    <ScrollArea
+      label="运行列表"
+      viewportRef={restoreListScroll}
+      onScroll={(event) => {
+        listScroll.current = event.currentTarget.scrollTop;
+      }}
+    >
+      <div className="min-w-0 p-2.5">
+        <h3 id={headingId} tabIndex={-1} className="mb-2 text-label font-medium">
+          全部运行
+        </h3>
+        <ul className="grid gap-1">
+          {runs.map((run) => (
+            <li key={run.name} className="grid min-w-0">
+              <Tooltip content={run.name}>
+                <Button
+                  ref={selected === run ? selectedRunButton : undefined}
+                  size="sm"
+                  variant={selected === run ? 'selected' : 'ghost'}
+                  aria-pressed={selected === run}
+                  onClick={() => {
+                    setSelected(run);
+                    pendingFocus.current = compact;
+                    setShowDetail(true);
+                  }}
+                >
+                  <span className="min-w-0 flex-1 truncate text-start">{run.name}</span>
+                  {compact && <ChevronRight aria-hidden="true" className="text-muted-foreground" />}
+                </Button>
+              </Tooltip>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="h-64 overflow-hidden rounded-md border border-border bg-card">
-        <Resizable
-          orientation="horizontal"
-          onLayoutChanged={(layout) => {
-            const width = layout['layout-run-list'];
-            if (width === undefined) {
-              return;
+    </ScrollArea>
+  );
+
+  const detail = selected ? (
+    <DesktopRunDetail
+      run={selected}
+      backButton={backButton}
+      listHref={compact || collapsed ? undefined : `#${headingId}`}
+      onBack={
+        compact
+          ? () => {
+              pendingFocus.current = true;
+              setShowDetail(false);
             }
-            if (width > 0) {
-              expandedWidth.current = width;
-            }
-            setListWidth(width);
-          }}
-        >
-          <ResizablePanel
-            id="layout-run-list"
-            panelRef={listPane}
-            collapsible
-            defaultSize={`${initialListWidth}%`}
-            minSize={`${minListWidth}%`}
-            maxSize={`${maxListWidth}%`}
+          : undefined
+      }
+    />
+  ) : (
+    <div className="grid size-full place-items-center">
+      <EmptyState title="选择一项运行" description="查看构建分支、耗时和执行记录。" />
+    </div>
+  );
+
+  return (
+    <div className="grid min-w-0 gap-2">
+      {!compact && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Button
+            variant="outline"
+            size="sm"
+            aria-expanded={!collapsed}
+            aria-controls={`${listId}-content`}
+            onClick={() => {
+              if (collapsed) {
+                listPane.current?.resize(`${expandedWidth.current}%`);
+              } else {
+                listPane.current?.collapse();
+              }
+            }}
           >
-            <div id="layout-run-list-content" hidden={collapsed} className="h-full">
-              <ScrollArea label="运行列表">
-                <div className="min-w-0 p-2.5">
-                  <h3
-                    id="layout-run-list-heading"
-                    tabIndex={-1}
-                    className="mb-2 text-label font-medium"
-                  >
-                    全部运行
-                  </h3>
-                  <ul className="grid gap-1">
-                    {runs.map((run) => (
-                      <li key={run.name} className="grid min-w-0">
-                        <Tooltip content={run.name}>
-                          <Button
-                            size="sm"
-                            variant={selected === run ? 'selected' : 'ghost'}
-                            aria-pressed={selected === run}
-                            onClick={() => setSelected(run)}
-                          >
-                            <span className="min-w-0 flex-1 truncate text-start">{run.name}</span>
-                          </Button>
-                        </Tooltip>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </ScrollArea>
-            </div>
-          </ResizablePanel>
-          <ResizableHandle label="调整运行列表宽度" />
-          <ResizablePanel id="layout-run-detail">
-            <ScrollArea label="运行详情">
-              <div className="grid min-w-0 gap-3 p-3 pr-4">
-                <Breadcrumb items={collapsed ? [] : listTrail} current={selected.name} />
-                <dl className="grid gap-2 text-label">
-                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                    <dt className="text-muted-foreground">分支</dt>
-                    <dd className="min-w-0 break-all">{selected.branch}</dd>
-                  </div>
-                  <div className="flex flex-wrap items-baseline gap-x-2">
-                    <dt className="text-muted-foreground">耗时</dt>
-                    <dd>{selected.duration}</dd>
-                  </div>
-                </dl>
-                <Collapsible title="执行记录" summary={<Badge variant="success">成功</Badge>}>
-                  <ol className="grid list-inside list-decimal gap-2 text-caption">
-                    <li>读取工作区配置</li>
-                    <li>检出 {selected.branch}</li>
-                    <li>校验依赖</li>
-                    <li>执行「{selected.name}」</li>
-                    <li>写入运行结果</li>
-                  </ol>
-                </Collapsible>
+            {collapsed ? '展开运行列表' : '收起运行列表'}
+          </Button>
+          <output className="text-caption text-muted-foreground tabular-nums">
+            {collapsed
+              ? ''
+              : `宽度 ${Math.round(listWidth)}% · 范围 ${minListWidth}–${maxListWidth}%`}
+          </output>
+        </div>
+      )}
+      <div
+        ref={frame}
+        className="h-64 min-w-0 overflow-hidden rounded-md border border-border bg-card"
+      >
+        {compact ? (
+          showDetail ? (
+            detail
+          ) : (
+            list
+          )
+        ) : (
+          <Resizable
+            orientation="horizontal"
+            onLayoutChanged={(layout) => {
+              const width = layout[listId];
+              if (width === undefined) {
+                return;
+              }
+              if (width > 0) {
+                expandedWidth.current = width;
+              }
+              setListWidth(width);
+            }}
+          >
+            <ResizablePanel
+              id={listId}
+              panelRef={listPane}
+              collapsible
+              defaultSize={`${listWidth}%`}
+              minSize={`${minListWidth}%`}
+              maxSize={`${maxListWidth}%`}
+            >
+              <div id={`${listId}-content`} hidden={collapsed} className="h-full">
+                {list}
               </div>
-            </ScrollArea>
-          </ResizablePanel>
-        </Resizable>
+            </ResizablePanel>
+            <ResizableHandle label="调整运行列表宽度" />
+            <ResizablePanel>{detail}</ResizablePanel>
+          </Resizable>
+        )}
       </div>
     </div>
   );

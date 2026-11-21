@@ -91,14 +91,14 @@ function TaskRow({ title, elapsed, status }: TaskRowProps) {
             {elapsed}
           </span>
           <RunStatus status={status} />
-          <div className="pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100">
+          <div className="pointer-fine:opacity-0 pointer-fine:group-hover/row:opacity-100 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:has-[[data-state=open]]:opacity-100">
             <DropdownMenu
               align="end"
               items={menuItems}
               trigger={
-                <Button variant="ghost" size="icon-xs" aria-label={`${title}的更多操作`}>
+                <IconAction label="更多操作" size="icon-xs" accessibleLabel={`${title}的更多操作`}>
                   <Ellipsis aria-hidden="true" />
-                </Button>
+                </IconAction>
               }
             />
           </div>

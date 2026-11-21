@@ -21,8 +21,6 @@ import { TaskListScenario } from './task-list-scenario';
 const meta = {
   title: 'Components/Lists and Search',
   tags: ['catalog'],
-  // The workbench skips a heading level and its assignee picker labels omit the displayed value.
-  parameters: { a11y: { test: 'todo' } },
 } satisfies Meta;
 export default meta;
 
@@ -85,13 +83,13 @@ function ListsAndSearchWorkbench() {
           <div className="catalog-panel-body grid gap-4 @min-[40rem]:grid-cols-2">
             <div className="grid min-w-0 gap-3">
               <div>
-                <h3 className="mb-2 text-label font-medium">无筛选页头</h3>
+                <p className="mb-2 text-label font-medium">无筛选页头</p>
                 <div className="overflow-hidden rounded-lg border border-border">
                   <PageHeader title="运行记录" icon={<ListChecks />} />
                 </div>
               </div>
               <div>
-                <h3 className="mb-2 text-label font-medium">详情页面包屑页头与工具栏</h3>
+                <p className="mb-2 text-label font-medium">详情页面包屑页头与工具栏</p>
                 <div className="overflow-hidden rounded-lg border border-border">
                   <PageHeader
                     variant="detail"
@@ -160,7 +158,7 @@ function ListsAndSearchWorkbench() {
             </div>
             <div className="grid min-w-0 content-start gap-4">
               <div>
-                <h3 className="mb-2 text-label font-medium">快捷键跨平台呈现</h3>
+                <p className="mb-2 text-label font-medium">快捷键跨平台呈现</p>
                 <div className="grid gap-2 rounded-lg border border-border p-3 text-label">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-muted-foreground">macOS</span>
@@ -181,7 +179,7 @@ function ListsAndSearchWorkbench() {
                 </div>
               </div>
               <div>
-                <h3 className="mb-2 text-label font-medium">头像形状、尺寸与回退</h3>
+                <p className="mb-2 text-label font-medium">头像形状、尺寸与回退</p>
                 <div className="grid gap-3">
                   <div className="flex flex-wrap items-end gap-4">
                     <span className="w-10 text-caption text-muted-foreground">圆形</span>

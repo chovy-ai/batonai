@@ -1,4 +1,5 @@
 import { memo, type ReactNode, useEffect, useRef } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { X } from '../../icons';
 import { Button } from '../button/button';
 import { Tooltip } from '../tooltip/tooltip';
@@ -23,29 +24,29 @@ export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
+  const onKeyDown = usePersistCallback((event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
+      return;
+    }
+    if (document.querySelector(nestedOverlaySelector)) {
+      return;
+    }
+    event.preventDefault();
+    onClose();
+  });
+
   useEffect(() => {
     restoreFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     // Keep the overlay's first Escape available instead of opening the close button tooltip on mount.
     headingRef.current?.focus();
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) {
-        return;
-      }
-      if (document.querySelector(nestedOverlaySelector)) {
-        return;
-      }
-      event.preventDefault();
-      onClose();
-    };
-
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       restoreFocusRef.current?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   const closeLabel = `关闭${title}`;
 
@@ -53,6 +54,7 @@ export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
     <aside
       data-slot="detail-inspector-overlay"
       aria-label={title}
+      onKeyDown={(event) => onKeyDown(event.nativeEvent)}
       style={{ width }}
       className="absolute inset-y-0 right-0 z-30 flex max-w-full flex-col border-l border-border bg-popover text-popover-foreground shadow-floating motion-safe:animate-[baton-sheet-in-right_var(--baton-duration-panel)_var(--baton-ease-panel)]"
     >

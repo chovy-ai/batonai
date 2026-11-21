@@ -24,7 +24,7 @@ const progressStates = [
 
 function RunStatusMatrix() {
   return (
-    <Table aria-label="运行状态">
+    <Table aria-label="运行状态与可用操作对照表">
       <thead>
         <TableRow>
           <TableHead>状态</TableHead>
@@ -49,7 +49,7 @@ function RunStatusMatrix() {
 
 function ProgressMatrix() {
   return (
-    <Table aria-label="进度样式">
+    <Table aria-label="条状和环状进度样式对照表">
       <thead>
         <TableRow>
           <TableHead>状态</TableHead>

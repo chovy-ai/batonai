@@ -1,6 +1,9 @@
+import { fileURLToPath } from 'node:url';
 import type { StorybookConfig } from '@storybook/react-vite';
 import tailwindcss from '@tailwindcss/vite';
-import { mergeConfig } from 'vite';
+import { mergeConfig, normalizePath } from 'vite';
+
+const outputDirectory = normalizePath(fileURLToPath(new URL('../out', import.meta.url)));
 
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
@@ -13,7 +16,11 @@ const config: StorybookConfig = {
     changeDetection: false,
   },
   async viteFinal(config) {
-    return mergeConfig(config, { plugins: [tailwindcss()] });
+    return mergeConfig(config, {
+      plugins: [tailwindcss()],
+      // Static builds and test reports can be written while the preview is open.
+      server: { watch: { ignored: [outputDirectory, `${outputDirectory}/**`] } },
+    });
   },
 };
 

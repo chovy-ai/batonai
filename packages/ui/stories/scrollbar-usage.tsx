@@ -74,7 +74,7 @@ export function ScrollbarUsage() {
           <div className="justify-self-start">
             <TimePicker
               label="选择时间"
-              aria-label="选择时间"
+              aria-label={time ? `选择时间 ${time}` : '选择时间'}
               value={time}
               onValueChange={setTime}
               clearable

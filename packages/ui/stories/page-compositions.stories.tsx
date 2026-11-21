@@ -17,8 +17,6 @@ import { VirtualListDemo } from './virtual-list-demo';
 const meta = {
   title: 'Components/Page Compositions',
   tags: ['catalog'],
-  // The embedded app preview adds a main landmark inside the catalog page main.
-  parameters: { a11y: { test: 'todo' } },
 } satisfies Meta;
 export default meta;
 

@@ -29,6 +29,7 @@ export const KanbanDetailLoadExample = memo(function KanbanDetailLoadExample({
   const id = state === 'missing' ? 'BTN-999' : 'BTN-121';
   return (
     <div className="h-[min(50.75rem,calc(100dvh-3rem))]">
+      <h1 className="sr-only">{id} 任务详情</h1>
       {state === 'error' ? (
         <KanbanTaskDetail identifier={id} state="error" onBack={back} onRetry={retry} />
       ) : (

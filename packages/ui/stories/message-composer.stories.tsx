@@ -7,7 +7,7 @@ interface WorkbenchArgs {
 }
 
 const meta = {
-  title: 'Components/Agent 对话模块',
+  title: 'Components/智能体对话',
   id: 'components-message-composer',
   tags: ['catalog'],
   parameters: { controls: { disable: true } },

@@ -90,7 +90,9 @@ function DesktopLayoutWorkbench() {
     <ComponentWorkbench
       title="桌面布局"
       onReset={() => setRevision((value) => value + 1)}
-      preview={
+      preview={<DesktopLayoutScenario key={revision} />}
+      matrix={<DesktopLayoutMatrix key={revision} />}
+      scenario={
         <div key={revision} className="flex flex-wrap gap-2">
           <Sheet
             side="left"
@@ -113,8 +115,6 @@ function DesktopLayoutWorkbench() {
           <RunLogSheet />
         </div>
       }
-      matrix={<DesktopLayoutMatrix key={revision} />}
-      scenario={<DesktopLayoutScenario key={revision} />}
     />
   );
 }

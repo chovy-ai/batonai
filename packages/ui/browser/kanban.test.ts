@@ -53,6 +53,24 @@ test('keeps card open, preview, and property actions independent', async ({ page
   );
 });
 
+test('keeps board search available on a narrow canvas', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 720 });
+  const board = await showBoard(page, 'columns', 'dark');
+  const searchTrigger = page.getByRole('button', { name: '搜索任务', exact: true });
+
+  await searchTrigger.press('Enter');
+  const search = page.getByRole('dialog', { name: '搜索任务' }).getByRole('searchbox');
+  await expect(search).toBeFocused();
+  await search.fill('无匹配任务');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: '搜索任务（已筛选）' })).toBeFocused();
+  await expect(page.getByText('没有匹配的任务', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: '清除筛选' }).click();
+  await expect(searchTrigger).toBeVisible();
+  await expect(board.getByRole('article', { name: '整理本地服务重连方案' })).toBeVisible();
+});
+
 test('creates a task in its destination column and returns keyboard focus', async ({ page }) => {
   const board = await showBoard(page, 'columns');
   const column = board.getByRole('group', { name: '待办' });
@@ -64,6 +82,36 @@ test('creates a task in its destination column and returns keyboard focus', asyn
   await title.press('Enter');
   await expect(column.getByRole('article', { name: '检查看板拖放反馈' })).toBeVisible();
   await expect(create).toBeFocused();
+});
+
+test('composes inline task creation with a collapsible column', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/iframe.html?viewMode=story&id=components-kanban--workbench&globals=theme:dark');
+  const board = page.getByRole('region', { name: '列尾快速新建' });
+  const card = board.getByRole('article', { name: '审阅任务列表可用性' });
+  await expect(card.getByText('BTN-131')).toBeVisible();
+  await expect(card.getByText('用户体验')).toBeVisible();
+
+  const create = board.getByRole('button', { name: '新建任务', exact: true });
+  await create.click();
+  const title = board.getByRole('textbox', { name: '任务标题' });
+  await expect(title).toBeFocused();
+  await title.press('Enter');
+  await expect(board.getByRole('alert')).toHaveText('请输入标题后再创建。');
+  await title.fill('审阅移动端快捷操作');
+  await title.press('Enter');
+  const created = board.getByRole('article', { name: '审阅移动端快捷操作' });
+  await expect(created.getByText('BTN-132')).toBeVisible();
+  await expect(create).toBeFocused();
+
+  await create.press('Enter');
+  await title.press('Escape');
+  await expect(create).toBeFocused();
+  await board.getByRole('button', { name: '折叠列：待办' }).click();
+  await expect(create).toHaveCount(0);
+  await board.getByRole('button', { name: '展开列：待办' }).click();
+  await expect(created).toBeVisible();
+  await expect(create).toBeVisible();
 });
 
 test('moves a card to another column and swimlane with native drag and drop', async ({ page }) => {

@@ -37,6 +37,7 @@ export {
   GripVertical,
   Inbox,
   Info,
+  Layers,
   LayoutGrid,
   Link,
   ListChecks,

@@ -21,6 +21,8 @@ export interface AppShellProps {
   titleBarInset?: TitleBarInset;
   /** 'viewport' fills dvh for full app windows; 'container' fills parent height (e.g. previews). Default 'viewport'. */
   height?: 'viewport' | 'container';
+  /** Use 'div' when the shell is embedded inside an existing main landmark. */
+  contentElement?: 'main' | 'div';
   /** Fallback width before ResizeObserver runs (useful for SSR/tests). Default 1280. */
   initialWidth?: number;
 }
@@ -36,6 +38,7 @@ export const AppShell = memo(function AppShell({
   children,
   titleBarInset = 'none',
   height = 'viewport',
+  contentElement: ContentElement = 'main',
   initialWidth = 1280,
 }: AppShellProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -72,12 +75,12 @@ export const AppShell = memo(function AppShell({
           <div data-slot="app-shell-rail" className="flex min-h-0 justify-center">
             {rail}
           </div>
-          <main
+          <ContentElement
             data-slot="app-shell-panel"
             className="relative -mt-px mr-2 mb-2 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-card"
           >
             {children}
-          </main>
+          </ContentElement>
         </div>
       </AppShellContext.Provider>
     </TooltipProvider>

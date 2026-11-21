@@ -110,6 +110,22 @@ describe('TabBar', () => {
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 
+  it('focuses an adjacent tab when closing the focused tab from the keyboard', () => {
+    renderBar();
+
+    for (const [title, neighbor] of [
+      ['检查构建结果', '对话'],
+      ['对话', '检查构建结果'],
+    ] as const) {
+      const tab = getTab(title);
+      act(() => {
+        tab.focus();
+        tab.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Delete' }));
+      });
+      expect(document.activeElement).toBe(getTab(neighbor));
+    }
+  });
+
   it('never closes the last remaining tab', () => {
     const { onClose } = renderBar({ tabs: [tabs[0] as TabBarTab], activeId: 'chats' });
 

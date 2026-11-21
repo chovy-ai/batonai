@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EMPTY_VALUE,
+  formatCalendarDate,
   formatCompactNumber,
   formatDateRange,
   formatDuration,
@@ -36,6 +37,13 @@ describe('formatRelativeTime and formatFullDateTime', () => {
     expect(formatRelativeTime(null, { now })).toBe(EMPTY_VALUE);
     expect(formatRelativeTime('invalid', { now })).toBe(EMPTY_VALUE);
     expect(formatFullDateTime(undefined)).toBe(EMPTY_VALUE);
+  });
+});
+
+describe('formatCalendarDate', () => {
+  it('keeps the year and spaces between Chinese date units and digits', () => {
+    expect(formatCalendarDate(new Date(2026, 10, 24))).toBe('2026 年 11 月 24 日');
+    expect(formatCalendarDate('invalid')).toBe(EMPTY_VALUE);
   });
 });
 

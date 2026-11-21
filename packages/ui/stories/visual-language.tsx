@@ -11,34 +11,6 @@ const tasks: readonly { label: string; owner: string; status: RunStatusValue }[]
   { label: '定位启动超时原因', owner: '连接诊断', status: 'failed' },
 ];
 
-function PalettePrinciples() {
-  return (
-    <CatalogPanel title="配色和边界">
-      <div className="catalog-panel-body grid gap-4">
-        <div className="catalog-language-surfaces">
-          <div className="bg-background">画布</div>
-          <div className="bg-card">面板</div>
-          <div className="bg-selection font-semibold text-card-foreground">选中</div>
-        </div>
-        <dl className="catalog-language-rules">
-          <div>
-            <dt>中性色做底</dt>
-            <dd>页面用浅灰，面板用偏白；暗色版沿用同样的明度层级。</dd>
-          </div>
-          <div>
-            <dt>选中态与键盘焦点</dt>
-            <dd>选中使用中性灰底和正文色。蓝色用于链接和键盘焦点。</dd>
-          </div>
-          <div>
-            <dt>用细线分区</dt>
-            <dd>先用间距和边框划分内容。浮层需要和下方内容区分时才加阴影。</dd>
-          </div>
-        </dl>
-      </div>
-    </CatalogPanel>
-  );
-}
-
 function TaskListSpecimen() {
   const [unfinishedOnly, setUnfinishedOnly] = useState(false);
   const visible = unfinishedOnly ? tasks.filter(({ status }) => status !== 'completed') : tasks;
@@ -141,7 +113,7 @@ const specimenTokens = [
   ...typeExamples.flatMap(({ font, leading }) => [font, leading]),
   '--baton-space-unit',
 ];
-const spacingSteps = [1, 2, 3, 4, 6];
+const spacingSteps = [1, 2, 3, 4, 6, 8];
 
 export function VisualLanguagePreview() {
   const { values } = usePreviewTokens(specimenTokens);
@@ -149,8 +121,7 @@ export function VisualLanguagePreview() {
   const spacingLabel = (step: number) => (Number.isFinite(spacing) ? spacing * step : '—');
 
   return (
-    <CatalogPage title="BatonAI 视觉语言">
-      <PalettePrinciples />
+    <CatalogPage title="文字与间距">
       <TaskListSpecimen />
       <CatalogPanel title="文字层级">
         <dl className="catalog-language-type">
@@ -199,7 +170,9 @@ export function VisualLanguagePreview() {
               <dd>列表行、表单项和卡片内边距。</dd>
             </div>
             <div>
-              <dt>{spacingLabel(6)} px</dt>
+              <dt>
+                {spacingLabel(6)}–{spacingLabel(8)} px
+              </dt>
               <dd>分开主要内容区。对话正文保留舒适行高。</dd>
             </div>
           </dl>

@@ -10,10 +10,8 @@ import {
   TableCell,
   TableHead,
   TableRow,
-  Tooltip,
   TruncatedText,
 } from '@batonai/ui/components';
-import { Ellipsis } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { CatalogPanel } from './catalog-layout';
@@ -122,7 +120,7 @@ function PathAndCopyPreview({ onCopy }: { onCopy: (value: string) => void }) {
         <PathText value={null} />
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
-        <span className="text-caption text-muted-foreground">独立复制按钮：</span>
+        <span className="text-caption text-muted-foreground">复制操作</span>
         <CopyButton
           value="https://batonai.local/runs/run_8f3a2c1d9e0b47a1"
           label="复制链接"
@@ -216,7 +214,6 @@ function RunTableScenario() {
           <TableHead>用量</TableHead>
           <TableHead>耗时</TableHead>
           <TableHead>完成时间</TableHead>
-          <TableHead>操作</TableHead>
         </TableRow>
       </thead>
       <tbody>
@@ -249,13 +246,6 @@ function RunTableScenario() {
             <TableCell>
               <RelativeTime value={row.finishedAt} now={now} />
             </TableCell>
-            <TableCell>
-              <Tooltip content="更多操作">
-                <Button variant="ghost" size="icon-xs" aria-label="更多操作">
-                  <Ellipsis aria-hidden="true" />
-                </Button>
-              </Tooltip>
-            </TableCell>
           </TableRow>
         ))}
       </tbody>
@@ -280,26 +270,26 @@ function DataDisplayWorkbench() {
       scenario={<RunTableScenario key={revision} />}
     >
       <CatalogPanel title="单行截断对比">
-        <div className="catalog-panel-body grid max-w-sm gap-2">
-          <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
-            <TruncatedText text="这条说明超过容器宽度时会以省略号截断，悬停或键盘聚焦后显示全文" />
-            <Button size="xs" variant="ghost">
-              查看
-            </Button>
+        <dl className="catalog-panel-body max-w-sm divide-y divide-border">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2">
+            <dt className="col-start-2 row-start-1 text-caption text-muted-foreground">长文本</dt>
+            <dd className="col-start-1 row-start-1 min-w-0">
+              <TruncatedText text="发布前检查共享控件的键盘焦点与移动端布局" />
+            </dd>
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
-            <TruncatedText text="未溢出的短文案不会弹出多余提示" />
-            <Button size="xs" variant="ghost">
-              查看
-            </Button>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2">
+            <dt className="col-start-2 row-start-1 text-caption text-muted-foreground">短文本</dt>
+            <dd className="col-start-1 row-start-1 min-w-0">
+              <TruncatedText text="验收完成" />
+            </dd>
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
-            <TruncatedText text={null} />
-            <Button size="xs" variant="ghost">
-              查看
-            </Button>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2">
+            <dt className="col-start-2 row-start-1 text-caption text-muted-foreground">空值</dt>
+            <dd className="col-start-1 row-start-1 min-w-0">
+              <TruncatedText text={null} />
+            </dd>
           </div>
-        </div>
+        </dl>
       </CatalogPanel>
     </ComponentWorkbench>
   );
