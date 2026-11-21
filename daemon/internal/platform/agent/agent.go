@@ -8,6 +8,11 @@
 // Concurrency: Manager methods are safe for concurrent use. Sink callbacks for one session run
 // sequentially on a platform goroutine; a callback must not wait for another Manager call on
 // the same session to finish, because the session's output is not read while its queue is full.
+// Turns: a nil Send means a turn started, and its outcome arrives only as events: exactly one
+// turn.started followed by exactly one turn.completed, also when the input could not be delivered
+// or the process exits first. A Send error means no turn started and no turn events follow, unless
+// ctx ended while the provider was still accepting the input; callers pass a context that outlives
+// the call.
 // Errors: methods wrap the cause with context; ErrBusy, ErrUnknownSession, ErrUnavailable and
 // ErrInvalid identify conditions callers handle. A Sink error or panic fails only that session.
 package agent

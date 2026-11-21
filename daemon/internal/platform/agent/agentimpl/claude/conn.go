@@ -75,8 +75,14 @@ func (a *Adapter) launch(ctx context.Context, path, dir string, args []string, r
 	return c, nil
 }
 
-// Send implements adapter.Conn.
+// Send implements adapter.Conn. turn.started is emitted before the input is written so it
+// precedes the turn's output; a write that then fails ends the turn with turn.completed, and
+// Send returns nil because the outcome was reported by events.
 func (c *claudeConn) Send(_ context.Context, in agent.Input) error {
+	content, err := claudeContent(in)
+	if err != nil {
+		return err
+	}
 	c.mu.Lock()
 	if c.running {
 		c.mu.Unlock()
@@ -85,11 +91,8 @@ func (c *claudeConn) Send(_ context.Context, in agent.Input) error {
 	c.running = true
 	c.mu.Unlock()
 	c.emit(&agent.Event{Type: agent.EventTurnStarted, TurnStatus: agent.TurnRunning})
-	if err := c.writeUser(in); err != nil {
-		c.mu.Lock()
-		c.running = false
-		c.mu.Unlock()
-		return err
+	if err := c.writeContent(content); err != nil {
+		c.failStartedTurn(err)
 	}
 	return nil
 }
@@ -188,11 +191,32 @@ func (c *claudeConn) dropWaiter(id string) {
 	c.mu.Unlock()
 }
 
+// failStartedTurn ends a started turn whose input could not be written. exit may see the same
+// broken pipe; whichever clears running first emits the turn.completed.
+func (c *claudeConn) failStartedTurn(err error) {
+	c.mu.Lock()
+	running := c.running
+	c.running = false
+	c.mu.Unlock()
+	if !running {
+		return
+	}
+	failure, ok := errors.AsType[*agent.FailureError](err)
+	if !ok {
+		failure = &agent.FailureError{Reason: agent.FailureTransport, Err: err}
+	}
+	c.emit(&agent.Event{Type: agent.EventTurnCompleted, TurnStatus: agent.TurnFailed, Failure: failure})
+}
+
 func (c *claudeConn) writeUser(in agent.Input) error {
 	content, err := claudeContent(in)
 	if err != nil {
 		return err
 	}
+	return c.writeContent(content)
+}
+
+func (c *claudeConn) writeContent(content any) error {
 	if err := c.child.Write(map[string]any{
 		"type": "user", "message": map[string]any{"role": "user", "content": content},
 	}); err != nil {

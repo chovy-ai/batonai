@@ -335,6 +335,9 @@ func (c *codexConn) serverExited(err error) {
 	c.mu.Unlock()
 	c.logger.Warn("codex app-server exited", "thread_ref", c.thread, "error", err)
 	if turn.running {
+		if turn.id == "" { // accepted by Send but not yet announced: keep started and completed paired
+			c.emit(&agent.Event{Type: agent.EventTurnStarted, TurnStatus: agent.TurnRunning})
+		}
 		c.emit(&agent.Event{Type: agent.EventTurnCompleted, TurnRef: turn.id, TurnStatus: agent.TurnInterrupted, Usage: turn.usage})
 	}
 	if c.onExit != nil {
