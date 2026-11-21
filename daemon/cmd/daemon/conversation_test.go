@@ -22,7 +22,6 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentruntest"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
@@ -51,13 +50,14 @@ const interactionScenario = `{
 }`
 
 type conversationFixture struct {
-	service *agentconversationimpl.Service
-	storage *storeimpl.Store
-	files   *filestoreimpl.Service
-	hub     *streamimpl.Hub
-	agents  *agentrunimpl.Manager
-	jobs    *asyncjobqueueimpl.Service
-	ctx     context.Context
+	service  *agentconversationimpl.Service
+	sessions *agentrunimpl.Sessions
+	storage  *storeimpl.Store
+	files    *filestoreimpl.Service
+	hub      *streamimpl.Hub
+	agents   *agentrunimpl.Manager
+	jobs     *asyncjobqueueimpl.Service
+	ctx      context.Context
 }
 
 func newConversationFixture(t *testing.T, scenario string) *conversationFixture {
@@ -94,7 +94,11 @@ func newConversationFixture(t *testing.T, scenario string) *conversationFixture 
 	jobs := asyncjobqueueimpl.New(logger)
 	agents := agentrunimpl.NewManager(cfg, adapters, clk, ids, logger)
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
-	f := &conversationFixture{agentconversationimpl.New(storage, clk, ids, agents, jobs, files, hub, logger), storage, files, hub, agents, jobs, ctx}
+	sessions := agentrunimpl.NewSessions(storage, clk, ids, agents, jobs, files, logger)
+	f := &conversationFixture{
+		service:  agentconversationimpl.New(storage, clk, ids, sessions, files, hub, logger),
+		sessions: sessions, storage: storage, files: files, hub: hub, agents: agents, jobs: jobs, ctx: ctx,
+	}
 	if err := jobs.Starting(ctx); err != nil {
 		t.Fatal(err)
 	}
@@ -211,7 +215,7 @@ func TestDevBuildConversationInterruptAndRevisionErrors(t *testing.T) {
 	if err != nil || queue.Paused || len(queue.SubmissionIDs) > 0 {
 		t.Fatalf("remove ready queue = %+v, %v", queue, err)
 	}
-	if _, err := f.service.Steer(f.ctx, id, `{"text":"no running turn"}`); !errors.Is(err, biz.ErrNoRunningTurn) {
+	if _, err := f.service.Steer(f.ctx, id, `{"text":"no running turn"}`); !errors.Is(err, agent.ErrNoRunningTurn) {
 		t.Fatalf("steer idle turn = %v", err)
 	}
 	if err := f.service.SetDirectory(f.ctx, id, "/other"); !errors.Is(err, biz.ErrDirectoryLocked) {
@@ -236,7 +240,7 @@ func TestDevBuildConversationTurnLimitDoesNotDropAcceptedInput(t *testing.T) {
 	})
 	turn := &value.Turns.Turns[0]
 	checkConversationBaseline(t, f, summaries, id, "turn-limit", &value)
-	if turn.Turn.Reason == nil || turn.Turn.Reason.Code != biz.ErrTurnLimit.Code() ||
+	if turn.Turn.Reason == nil || turn.Turn.Reason.Code != agent.ErrTurnLimit.Code() ||
 		len(turn.Messages) != 1 || turn.Messages[0].Text != "over the limit" {
 		t.Fatalf("admitted turn failure = %+v", turn)
 	}
@@ -249,7 +253,7 @@ func TestDevBuildConversationInterruptBeforeDispatch(t *testing.T) {
 	client := f.subscribe(t, id)
 	summaries := f.subscribeTopics(t, []string{"conversations"})
 	begin := make(chan struct{})
-	f.jobs.Enqueue("conversation/"+id, func(ctx context.Context) error {
+	f.jobs.Enqueue("session/"+f.sessionID(t, id), func(ctx context.Context) error {
 		select {
 		case <-ctx.Done():
 		case <-begin:
@@ -299,7 +303,7 @@ func TestDevBuildConversationDispatchErrors(t *testing.T) {
 		t.Run(stage, func(t *testing.T) {
 			t.Parallel()
 			f := newConversationFixture(t, interactionScenario)
-			runner := agentruntest.NewMockService(gomock.NewController(t))
+			runner := NewMockRuntime(gomock.NewController(t))
 			f.useAgent(runner)
 			failure := &agent.FailureError{Reason: agent.FailureTransport, Err: errors.New("fixture refused input")}
 			start := runner.EXPECT().Start(gomock.Any(), gomock.Any(), gomock.Any())
@@ -328,12 +332,12 @@ func TestDevBuildConversationDispatchErrors(t *testing.T) {
 func TestDevBuildConversationReopensUnknownSession(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	runner := agentruntest.NewMockService(gomock.NewController(t))
+	runner := NewMockRuntime(gomock.NewController(t))
 	f.useAgent(runner)
 	id := f.create(t)
 	client := f.subscribe(t, id)
 	if err := f.storage.InTx(f.ctx, func(ctx context.Context) error {
-		_, err := f.storage.DB(ctx).ExecContext(ctx, "UPDATE conversation SET session_id = 'unknown' WHERE id = ?", id)
+		_, err := f.storage.DB(ctx).ExecContext(ctx, "UPDATE session SET handle = 'unknown' WHERE owner_id = ?", id)
 		return err
 	}); err != nil {
 		t.Fatal(err)
@@ -363,7 +367,7 @@ func TestDevBuildConversationReopensUnknownSession(t *testing.T) {
 func TestDevBuildConversationClosesSessionStartedAfterDeletion(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
-	runner := agentruntest.NewMockService(gomock.NewController(t))
+	runner := NewMockRuntime(gomock.NewController(t))
 	f.useAgent(runner)
 	started, allowStart, closed := make(chan struct{}), make(chan struct{}), make(chan struct{})
 	gomock.InOrder(
@@ -401,9 +405,21 @@ func TestDevBuildConversationClosesSessionStartedAfterDeletion(t *testing.T) {
 	}
 }
 
-func (f *conversationFixture) useAgent(agents agent.Service) {
-	f.service = agentconversationimpl.New(f.storage, clock.System{}, idgen.UUIDv7{}, agents,
-		f.jobs, f.files, f.hub, slog.New(slog.DiscardHandler))
+func (f *conversationFixture) useAgent(runtime agentrunimpl.Runtime) {
+	logger := slog.New(slog.DiscardHandler)
+	clk, ids := clock.System{}, idgen.UUIDv7{}
+	sessions := agentrunimpl.NewSessions(f.storage, clk, ids, runtime, f.jobs, f.files, logger)
+	f.sessions = sessions
+	f.service = agentconversationimpl.New(f.storage, clk, ids, sessions, f.files, f.hub, logger)
+}
+
+func (f *conversationFixture) sessionID(t *testing.T, id string) string {
+	t.Helper()
+	var session string
+	if err := f.storage.DB(f.ctx).QueryRowContext(f.ctx, "SELECT session_id FROM conversation WHERE id = ?", id).Scan(&session); err != nil {
+		t.Fatal(err)
+	}
+	return session
 }
 
 func (f *conversationFixture) create(t *testing.T) string {
@@ -461,5 +477,19 @@ func (f *conversationFixture) wait(t *testing.T, id string, client stream.Client
 		case <-f.ctx.Done():
 			t.Fatal(f.ctx.Err())
 		}
+	}
+}
+
+func (f *conversationFixture) waitForDispatch(t *testing.T, id string) {
+	t.Helper()
+	done := make(chan struct{})
+	f.jobs.Enqueue("session/"+f.sessionID(t, id), func(context.Context) error {
+		close(done)
+		return nil
+	})
+	select {
+	case <-done:
+	case <-f.ctx.Done():
+		t.Fatal(f.ctx.Err())
 	}
 }

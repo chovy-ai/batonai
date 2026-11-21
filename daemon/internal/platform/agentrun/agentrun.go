@@ -1,20 +1,10 @@
 // Package agentrun defines the provider-neutral contract for coding-agent sessions.
 //
-// Inputs are session specs, user input and responses to interactions; outputs are ordered events
-// delivered to one Sink per session. Each provider (Claude Code, Codex, the dev-only scripted
-// adapter) is an internal strategy of the implementation; callers only choose a Provider. Native
-// session and turn references are opaque: callers store them and pass them back unchanged.
-//
-// Concurrency: Service methods are safe for concurrent use. Sink callbacks for one session run
-// sequentially on a platform goroutine; a callback must not wait for another Service call on
-// the same session to finish, because the session's output is not read while its queue is full.
-// Turns: a nil Send means a turn started, and its outcome arrives only as events: exactly one
-// turn.started followed by exactly one turn.completed, also when the input could not be delivered
-// or the process exits first. A Send error means no turn started and no turn events follow, unless
-// ctx ended while the provider was still accepting the input; callers pass a context that outlives
-// the call.
-// Errors: methods wrap the cause with context; ErrBusy, ErrUnknownSession, ErrUnavailable and
-// ErrInvalid identify conditions callers handle. A Sink error or panic fails only that session.
+// Service writes durable turns, messages, events and interactions, and reads them by session
+// or cursor. Write methods join the owner's transaction and return followups for post-commit
+// delivery. Provider callbacks notify the registered Observer within the session transaction.
+// Concurrent calls are supported. An observer may join the transaction to write owner data
+// and must return before provider delivery continues. Errors wrap the cause with context.
 package agentrun
 
 import (
@@ -178,6 +168,10 @@ var (
 	ErrBusy = errors.New("agent: busy")
 	// ErrNoRunningTurn means no active turn can receive the command.
 	ErrNoRunningTurn = errs.New(202011, "agent_no_running_turn", "no running agent turn")
+	// ErrTurnInterrupted reports an interrupted turn.
+	ErrTurnInterrupted = errs.New(202013, "agent_turn_interrupted", "turn was interrupted")
+	// ErrDaemonRestarted reports an interrupted turn or queue during daemon recovery.
+	ErrDaemonRestarted = errs.New(202014, "agent_daemon_restarted", "daemon restarted")
 	// ErrTurnLimit means the daemon reached its concurrent turn allowance.
 	ErrTurnLimit = errs.New(202012, "agent_turn_limit", "concurrent agent turn limit reached")
 	// ErrUnknownSession means the session ID was never issued or is closed.
@@ -515,24 +509,9 @@ type Runtime struct {
 	Reason    RuntimeReason // set when unavailable
 }
 
-// Service manages agent sessions. Start and Fork return the daemon's own session ID at once;
-// processes are started, reaped and restarted internally using the session's NativeRef.
-type Service interface {
-	Models(ctx context.Context, provider Provider) ([]Model, error)
-	Probe(ctx context.Context, provider Provider) (Runtime, error)
-	Start(ctx context.Context, spec *Spec, sink Sink) (session string, err error)
-	Fork(ctx context.Context, spec *ForkSpec, sink Sink) (session string, err error)
-	Send(ctx context.Context, session string, in *Input) error  // starts a turn when idle; ErrBusy otherwise
-	Steer(ctx context.Context, session string, in *Input) error // adds input to the running turn
-	Respond(ctx context.Context, session, interactionID string, r Response) error
-	SetPermissionMode(ctx context.Context, session string, p PermissionMode) error
-	Interrupt(ctx context.Context, session string) error // ends the running turn; the session stays open
-	Close(ctx context.Context, session string) error
-}
-
 // Sink receives one session's events in order on a platform goroutine (§9.3.6).
 //
-//go:generate go tool mockgen -destination=agentruntest/mock.go -package=agentruntest github.com/chovy-ai/batonai/daemon/internal/platform/agentrun Service,Sink,SessionService
+//go:generate go tool mockgen -destination=agentruntest/mock.go -package=agentruntest github.com/chovy-ai/batonai/daemon/internal/platform/agentrun Service,Sink
 type Sink interface {
 	OnEvent(ctx context.Context, ev *Event) error
 }
@@ -645,6 +624,7 @@ type SessionInput struct {
 	Paths               []PathRef
 	SubmissionID        string
 	ResumesInteractions []string
+	ResetSettings       SettingsPatch
 }
 
 // AppendEvent adds an owner's event to the session cursor.
@@ -664,10 +644,10 @@ type SendResult struct {
 
 // AnswerResult is the durable outcome of answering a pending interaction.
 type AnswerResult struct {
-	Events              []SessionEvent
-	Interaction         SessionInteraction
-	AllDetachedAnswered bool
-	Followup            Followup
+	Events               []SessionEvent
+	Interaction          SessionInteraction
+	DetachedInteractions []SessionInteraction
+	Followup             Followup
 }
 
 // Followup delivers commands or schedules dispatch after the caller commits and pushes.
@@ -675,17 +655,17 @@ type Followup func(context.Context) error
 
 // Observer joins the session transaction to persist its owner's changes.
 type Observer interface {
-	OnEvents(context.Context, Session, []SessionEvent) error
+	OnEvents(context.Context, *Session, []SessionEvent) error
 }
 
-// SessionService owns durable sessions. Transactional writes join the caller's
+// Service owns durable sessions. Transactional writes join the caller's
 // transaction and return followups to run after commit. Provider callbacks invoke
 // the owner observer as the last step of the session transaction.
-type SessionService interface {
-	Create(ctx context.Context, input CreateInput) (Session, error)
+type Service interface {
+	Create(ctx context.Context, input *CreateInput) (Session, error)
 	UpdateSettings(ctx context.Context, id string, patch SettingsPatch) (Session, SettingsPatch, error)
-	SetCwd(ctx context.Context, id, cwd string) error
-	Send(ctx context.Context, id string, input SessionInput) (SendResult, error)
+	SetCwd(ctx context.Context, id, cwd string) (bool, error)
+	Send(ctx context.Context, id string, input *SessionInput) (SendResult, error)
 	Answer(ctx context.Context, id, interactionID string, response Response) (AnswerResult, error)
 	Interrupt(ctx context.Context, id, turnID string) (Followup, error)
 	Append(ctx context.Context, id string, events []AppendEvent) ([]SessionEvent, error)
@@ -694,19 +674,28 @@ type SessionService interface {
 	ListRecoverable(ctx context.Context, ownerKind string) ([]Session, error)
 
 	// Steer owns its write transaction. ApplyPermission only invokes the provider.
-	Steer(ctx context.Context, id, turnID string, input SessionInput) (Message, error)
+	Steer(ctx context.Context, id, turnID string, input *SessionInput) (Message, error)
 	ApplyPermission(ctx context.Context, id string, mode PermissionMode) error
 
 	Get(ctx context.Context, id string) (Session, error)
 	GetMany(ctx context.Context, ids []string) ([]Session, error)
-	ListTurns(ctx context.Context, id string, beforeIndex int64, limit int) (TurnPage, error)
+	ListTurns(ctx context.Context, id string, beforeIndex int64, limit int32) (TurnPage, error)
 	ReadTurn(ctx context.Context, id, turnID string) (TurnContent, error)
-	ListEvents(ctx context.Context, id string, afterSeq int64, limit int) (EventPage, error)
+	ListEvents(ctx context.Context, id string, afterSeq int64, limit int32) (EventPage, error)
 	Models(ctx context.Context, provider Provider) ([]Model, error)
 	Probe(ctx context.Context, provider Provider) (Runtime, error)
 
 	Observe(ownerKind string, observer Observer)
 }
+
+const (
+	// EventMessageCreated reports that a message was recorded in a session.
+	EventMessageCreated = "message.created"
+	// RoleUser identifies messages entered by the user.
+	RoleUser = "user"
+	// RoleAssistant identifies messages produced by the agent.
+	RoleAssistant = "assistant"
+)
 
 // Reason is a persisted business failure.
 type Reason struct {

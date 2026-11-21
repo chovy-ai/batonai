@@ -2,15 +2,13 @@ package agentconversationimpl
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"fmt"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 )
 
-// Steer passes input to a running turn, and records it only after provider acceptance.
+// Steer sends input to the running turn. The session observer publishes the accepted message.
 func (s *Service) Steer(ctx context.Context, id, text string) (biz.Message, error) {
 	item, err := decodeItem(text)
 	if err != nil {
@@ -20,117 +18,32 @@ func (s *Service) Steer(ctx context.Context, id, text string) (biz.Message, erro
 	if err != nil {
 		return biz.Message{}, err
 	}
-	if !row.ActiveTurnID.Valid || !row.SessionID.Valid {
-		return biz.Message{}, biz.ErrNoRunningTurn
-	}
-	in, err := s.input(ctx, &item)
+	session, err := s.agents.Get(ctx, row.SessionID)
 	if err != nil {
-		return biz.Message{}, err
+		return biz.Message{}, fmt.Errorf("read session for steer: %w", err)
 	}
-	err = s.agents.Steer(ctx, row.SessionID.String, &in)
-	if noRunning(err) {
-		return biz.Message{}, fmt.Errorf("steer agent turn: %w: %w", biz.ErrNoRunningTurn, err)
-	}
-	if err != nil {
-		return biz.Message{}, fmt.Errorf("steer agent turn: %w: %w", agentrun.FailureCode(err), err)
-	}
-	return s.recordSteer(ctx, id, row.ActiveTurnID.String, &item)
-}
-
-func (s *Service) recordSteer(ctx context.Context, id, turnID string, item *biz.SubmitItem) (biz.Message, error) {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), commandTimeout)
-	defer cancel()
-	var message biz.Message
-	err := s.change(ctx, id, func(tx *change) error {
-		turn, err := tx.q.GetTurn(tx.ctx, turnID)
-		if err != nil {
-			return fmt.Errorf("read steered turn: %w", err)
-		}
-		if err := s.retainFiles(tx, item); err != nil {
-			return err
-		}
-		message, err = s.saveMessage(tx, &turn, biz.RoleUser, "", item, true)
-		return err
+	message, err := s.agents.Steer(ctx, row.SessionID, session.ActiveTurnID, &agentrun.SessionInput{
+		Text: item.Text, Files: item.Files, Paths: item.Paths,
 	})
-	return message, err
+	if err != nil {
+		return biz.Message{}, fmt.Errorf("steer conversation turn: %w", err)
+	}
+	return message, nil
 }
 
-// InterruptTurn persists interrupt intent before asking the provider to stop.
+// InterruptTurn persists the request and delivers it after the commit.
 func (s *Service) InterruptTurn(ctx context.Context, id, turnID string) error {
-	var session string
+	var deliver agentrun.Followup
 	err := s.change(ctx, id, func(tx *change) error {
-		if turnID == "" || !active(&tx.row, turnID) {
-			return biz.ErrNoRunningTurn
-		}
-		turn, err := tx.q.GetTurn(tx.ctx, turnID)
+		var err error
+		deliver, err = s.agents.Interrupt(tx.ctx, tx.row.SessionID, turnID)
 		if err != nil {
-			return fmt.Errorf("read turn to interrupt: %w", err)
+			return fmt.Errorf("request session interrupt: %w", err)
 		}
-		turn.InterruptRequestedAt = intValue(tx.now)
-		session = tx.row.SessionID.String
-		return saveTurn(tx, &turn)
+		return nil
 	})
 	if err != nil {
 		return err
 	}
-	return s.stopTurn(ctx, id, turnID, session)
-}
-
-func (s *Service) stopTurn(ctx context.Context, id, turnID, session string) error {
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), commandTimeout)
-	defer cancel()
-	err := s.tryInterrupt(ctx, session)
-	if noRunning(err) {
-		s.enqueue(ctx, id, func(ctx context.Context) error {
-			return s.finishInterrupt(ctx, id, turnID)
-		})
-		return nil
-	}
-	if err != nil {
-		return fmt.Errorf("interrupt agent turn: %w: %w", agentrun.FailureCode(err), err)
-	}
-	return nil
-}
-
-func (s *Service) tryInterrupt(ctx context.Context, session string) error {
-	if session == "" {
-		return agentrun.ErrUnknownSession
-	}
-	if err := s.agents.Interrupt(ctx, session); err != nil {
-		return fmt.Errorf("request provider interrupt: %w", err)
-	}
-	return nil
-}
-
-func (s *Service) finishInterrupt(ctx context.Context, id, turnID string) error {
-	row, _, ok, err := s.runningTurn(ctx, id, turnID)
-	if err != nil || !ok {
-		return err
-	}
-	err = s.tryInterrupt(ctx, row.SessionID.String)
-	if !noRunning(err) {
-		return err
-	}
-	missing := errors.Is(err, agentrun.ErrUnknownSession)
-	err = s.change(ctx, id, func(tx *change) error {
-		if !active(&tx.row, turnID) {
-			return nil
-		}
-		turn, err := tx.q.GetTurn(tx.ctx, turnID)
-		if err != nil {
-			return fmt.Errorf("read turn to finish interrupt: %w", err)
-		}
-		if missing {
-			tx.row.SessionID = sql.NullString{}
-		}
-		return s.completeTurn(tx, &turn, agentrun.TurnInterrupted, biz.ErrTurnInterrupted, false)
-	})
-	if isMissing(err) {
-		return nil
-	}
-	return err
-}
-
-func noRunning(err error) bool {
-	return errors.Is(err, agentrun.ErrUnknownSession) || errors.Is(err, agentrun.ErrNoRunningTurn)
+	return deliver(ctx)
 }

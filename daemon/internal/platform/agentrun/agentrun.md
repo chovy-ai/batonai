@@ -1,13 +1,13 @@
 # Agent 词汇
 
-[agentrun.go](agentrun.go) 定义 provider 中性的会话契约。调用方通过 `Service` 管理会话，并通过 `Sink` 按顺序接收事件。
+[agentrun.go](agentrun.go) 定义 provider 中性的会话契约。调用方通过 `Service` 管理持久化会话。运行时通过 `Sink` 把 provider 事件按顺序交给本模块。
 
 | 词                 | 含义                                                 | 定义                                                                                        |
 | ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | `provider`         | 会话运行的 Claude Code、Codex 或开发用脚本实现。     | `Provider`、`ProviderClaude`、`ProviderCodex`、`ProviderScripted`                           |
 | `permission_mode`  | 权限档位 `default`、`auto` 或 `full_access`。        | `PermissionMode`、`PermissionModeDefault`、`PermissionModeAuto`、`PermissionModeFullAccess` |
 | `reasoning_effort` | 选定模型支持的推理强度。                             | `Spec.ReasoningEffort`、`Model.ReasoningEfforts`、`ReasoningEffort`                         |
-| `native_ref`       | adapter 提供的原生会话引用，供调用方原样保存和回传。 | `Spec.NativeRef`、`Event.NativeRef`                                                         |
+| `native_ref`       | adapter 提供的原生会话引用，由本模块原样保存和回传。 | `Spec.NativeRef`、`Event.NativeRef`                                                         |
 | `turn_ref`         | adapter 提供的原生轮次引用，可作为 fork 的边界。     | `Event.TurnRef`、`ForkSpec.SourceTurnRef`                                                   |
 | `cwd`              | agent 或执行命令的工作目录。                         | `Spec.Cwd`、`Item.Cwd`、`Approval.Cwd`                                                      |
 
@@ -26,7 +26,11 @@
 | `interaction.requested` | 等待用户回应一项授权或提问。            | `EventInteractionRequested`                  |
 | `interaction.resolved`  | 交互收到了回应或被 provider 撤回。      | `EventInteractionResolved`                   |
 
-`Send` 返回 `nil` 表示一轮已经开始，结果只通过事件给出：一个 `turn.started`，之后一定有一个 `turn.completed`，输入没能送达或进程先退出时也一样。`Send` 返回错误表示这一轮没有开始，不会有轮次事件。
+调用方在事务中使用 `Send` 写入用户消息、轮次和事件，提交并发布后再执行 `Followup`，以便按 `session/<id>` 排队发出。发出失败仍会收尾已经受理的轮次。
+
+调用方主动发起的写操作返回本次事件。运行时回调、异步收尾及 steer 在写入事务末尾调用 session 所属种类的 `Observer`。观察者可以在同一事务中更新自己的资源，或通过 `Send` 开下一轮。观察者失败时回滚本批写入；本模块再尝试把当前轮次标成失败。
+
+`Answer`、`Interrupt`、`Delete` 返回的 `Followup` 在提交后执行，送达错误交回调用方。`Recover` 加入调用方的启动恢复事务，清理旧句柄、结束正在运行的轮次并将未回答的交互标为 detached。
 
 `TurnStatus` 由 `TurnRunning`、`TurnCompleted`、`TurnFailed` 和 `TurnInterrupted` 定义。它们依次表示进行中、成功结束、失败和中途打断。
 
@@ -45,7 +49,7 @@
 | `command`         | `command` 是命令内容，`cwd` 是工作目录，`output` 是文本输出，`exit_code` 是退出码，`duration_ms` 是总耗时，`elapsed_ms` 是已耗时。可带原始 `input`、结构化 `result`、文件列表 `changes` 和不完整标记 `changes_incomplete`。 | `ItemCommand`        |
 | `file_change`     | `changes` 列出文件改动，开始时可以是空列表。                                                                                                                                                                                | `ItemFileChange`     |
 | `tool_call`       | `tool` 是工具名，`server` 是 MCP 服务名，`input` 是原始参数，`output` 是文本结果，`result` 是结构化结果，`elapsed_ms` 是已耗时。                                                                                            | `ItemToolCall`       |
-| `image`           | `mime_type` 标注图片格式，`file_id` 由调用方存储图片后填写。内存中的 `ImageData` 不写进 JSON。                                                                                                                              | `ItemImage`          |
+| `image`           | `mime_type` 标注图片格式，`file_id` 由 agentrun 存储图片后填写。内存中的 `ImageData` 不写进 JSON。                                                                                                                          | `ItemImage`          |
 | `compaction`      | 预留给压缩条目。                                                                                                                                                                                                            | `ItemCompaction`     |
 | `background_task` | 预留给后台任务条目。                                                                                                                                                                                                        | `ItemBackgroundTask` |
 | `error`           | 预留给 biz 创建的失败条目。                                                                                                                                                                                                 | `ItemError`          |

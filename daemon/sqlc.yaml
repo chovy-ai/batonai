@@ -28,9 +28,7 @@ sql:
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema:
-      - internal/platform/store/migrations/0003_agent_conversation.sql
-      - internal/platform/store/migrations/pending/0004_agent_session.sql
+    schema: internal/platform/store/migrations
     queries: internal/platform/store/agentrun/queries.sql
     gen:
       go:

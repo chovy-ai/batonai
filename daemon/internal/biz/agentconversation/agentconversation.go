@@ -1,4 +1,4 @@
-// Package agentconversation owns local conversations, their event log and the submission queue.
+// Package agentconversation owns local conversations, submission queues and conversation pushes.
 package agentconversation
 
 import (
@@ -29,21 +29,13 @@ var (
 	ErrInteractionNotPending = errs.New(201008, "interaction_not_pending", "interaction is no longer pending")
 	// ErrInvalidAnswer reports that interaction answer is invalid.
 	ErrInvalidAnswer = errs.New(201009, "invalid_interaction_answer", "interaction answer is invalid")
-	// ErrNoRunningTurn reports that conversation has no running turn.
-	ErrNoRunningTurn = errs.New(201030, "no_running_turn", "conversation has no running turn")
-	// ErrTurnLimit reports that concurrent turn limit reached.
-	ErrTurnLimit = errs.New(201031, "turn_limit", "concurrent turn limit reached")
-	// ErrTurnInterrupted reports that turn was interrupted.
-	ErrTurnInterrupted = errs.New(201032, "turn_interrupted", "turn was interrupted")
 	// ErrQueuePaused reports that previous turn ended without completing.
 	ErrQueuePaused = errs.New(201040, "queue_paused", "previous turn ended without completing")
-	// ErrDaemonRestarted reports that daemon restarted.
-	ErrDaemonRestarted = errs.New(201041, "daemon_restarted", "daemon restarted")
 )
 
 // Conversation topics, events and resource values.
 const (
-	EventMessageCreated      = "message.created"
+	EventMessageCreated      = agentrun.EventMessageCreated
 	EventQueueUpdated        = "queue.updated"
 	EventSubmissionUpdated   = "submission.updated"
 	EventConversationUpdated = "conversation.updated"
@@ -56,8 +48,8 @@ const (
 	SubmissionQueued         = "queued"
 	SubmissionAttached       = "attached"
 	SubmissionRemoved        = "removed"
-	RoleUser                 = "user"
-	RoleAssistant            = "assistant"
+	RoleUser                 = agentrun.RoleUser
+	RoleAssistant            = agentrun.RoleAssistant
 	QueueResume              = "resume"
 	QueueRemove              = "remove"
 )

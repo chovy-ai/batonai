@@ -53,7 +53,7 @@ export class ConversationCommandManager extends Disposable {
       });
       return true;
     } catch (error) {
-      if (error instanceof DaemonRequestError && error.code === StatusCode.noRunningTurn) {
+      if (error instanceof DaemonRequestError && error.code === StatusCode.agentNoRunningTurn) {
         return false;
       }
       throw error;

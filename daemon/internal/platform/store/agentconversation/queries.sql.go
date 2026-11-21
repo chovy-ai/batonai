@@ -10,6 +10,49 @@ import (
 	"database/sql"
 )
 
+const conversationsWithQueue = `-- name: ConversationsWithQueue :many
+SELECT id, session_id, kind, title, pinned, archived, queue_revision, queue_paused, queue_error_code, queue_error_msg, queue_count, list_seq, last_message_preview, created_at, updated_at FROM conversation WHERE queue_count > 0 ORDER BY id
+`
+
+func (q *Queries) ConversationsWithQueue(ctx context.Context) ([]Conversation, error) {
+	rows, err := q.db.QueryContext(ctx, conversationsWithQueue)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Conversation
+	for rows.Next() {
+		var i Conversation
+		if err := rows.Scan(
+			&i.ID,
+			&i.SessionID,
+			&i.Kind,
+			&i.Title,
+			&i.Pinned,
+			&i.Archived,
+			&i.QueueRevision,
+			&i.QueuePaused,
+			&i.QueueErrorCode,
+			&i.QueueErrorMsg,
+			&i.QueueCount,
+			&i.ListSeq,
+			&i.LastMessagePreview,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const deleteConversation = `-- name: DeleteConversation :exec
 DELETE FROM conversation WHERE id = ?
 `
@@ -19,34 +62,8 @@ func (q *Queries) DeleteConversation(ctx context.Context, id string) error {
 	return err
 }
 
-const firstItemEvent = `-- name: FirstItemEvent :one
-SELECT conversation_id, seq, turn_id, turn_seq, item_id, type, final, payload, created_at FROM event WHERE conversation_id = ? AND item_id = ? ORDER BY seq LIMIT 1
-`
-
-type FirstItemEventParams struct {
-	ConversationID string
-	ItemID         sql.NullString
-}
-
-func (q *Queries) FirstItemEvent(ctx context.Context, arg FirstItemEventParams) (Event, error) {
-	row := q.db.QueryRowContext(ctx, firstItemEvent, arg.ConversationID, arg.ItemID)
-	var i Event
-	err := row.Scan(
-		&i.ConversationID,
-		&i.Seq,
-		&i.TurnID,
-		&i.TurnSeq,
-		&i.ItemID,
-		&i.Type,
-		&i.Final,
-		&i.Payload,
-		&i.CreatedAt,
-	)
-	return i, err
-}
-
 const getConversation = `-- name: GetConversation :one
-SELECT id, kind, source_conversation_id, source_turn_id, provider, native_ref, session_id, cwd, model, reasoning_effort, service_tier, permission_mode, title, pinned, archived, create_status, create_error_code, create_error_msg, side_instructions, active_turn_id, last_seq, queue_revision, queue_paused, queue_error_code, queue_error_msg, list_seq, last_message_preview, queue_count, pending_interactions, created_at, updated_at FROM conversation WHERE id = ?
+SELECT id, session_id, kind, title, pinned, archived, queue_revision, queue_paused, queue_error_code, queue_error_msg, queue_count, list_seq, last_message_preview, created_at, updated_at FROM conversation WHERE id = ?
 `
 
 func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation, error) {
@@ -54,65 +71,20 @@ func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation,
 	var i Conversation
 	err := row.Scan(
 		&i.ID,
-		&i.Kind,
-		&i.SourceConversationID,
-		&i.SourceTurnID,
-		&i.Provider,
-		&i.NativeRef,
 		&i.SessionID,
-		&i.Cwd,
-		&i.Model,
-		&i.ReasoningEffort,
-		&i.ServiceTier,
-		&i.PermissionMode,
+		&i.Kind,
 		&i.Title,
 		&i.Pinned,
 		&i.Archived,
-		&i.CreateStatus,
-		&i.CreateErrorCode,
-		&i.CreateErrorMsg,
-		&i.SideInstructions,
-		&i.ActiveTurnID,
-		&i.LastSeq,
 		&i.QueueRevision,
 		&i.QueuePaused,
 		&i.QueueErrorCode,
 		&i.QueueErrorMsg,
+		&i.QueueCount,
 		&i.ListSeq,
 		&i.LastMessagePreview,
-		&i.QueueCount,
-		&i.PendingInteractions,
 		&i.CreatedAt,
 		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const getInteraction = `-- name: GetInteraction :one
-SELECT id, conversation_id, turn_id, item_id, kind, payload, status, detached, answer, resume_turn_id, created_at, resolved_at FROM interaction WHERE id = ? AND conversation_id = ?
-`
-
-type GetInteractionParams struct {
-	ID             string
-	ConversationID string
-}
-
-func (q *Queries) GetInteraction(ctx context.Context, arg GetInteractionParams) (Interaction, error) {
-	row := q.db.QueryRowContext(ctx, getInteraction, arg.ID, arg.ConversationID)
-	var i Interaction
-	err := row.Scan(
-		&i.ID,
-		&i.ConversationID,
-		&i.TurnID,
-		&i.ItemID,
-		&i.Kind,
-		&i.Payload,
-		&i.Status,
-		&i.Detached,
-		&i.Answer,
-		&i.ResumeTurnID,
-		&i.CreatedAt,
-		&i.ResolvedAt,
 	)
 	return i, err
 }
@@ -142,179 +114,24 @@ func (q *Queries) GetSubmission(ctx context.Context, arg GetSubmissionParams) (S
 	return i, err
 }
 
-const getTurn = `-- name: GetTurn :one
-SELECT id, conversation_id, seq, native_turn_ref, status, error_code, error_msg, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, last_turn_seq, interrupt_requested_at, started_at, ended_at FROM turn WHERE id = ?
-`
-
-func (q *Queries) GetTurn(ctx context.Context, id string) (Turn, error) {
-	row := q.db.QueryRowContext(ctx, getTurn, id)
-	var i Turn
-	err := row.Scan(
-		&i.ID,
-		&i.ConversationID,
-		&i.Seq,
-		&i.NativeTurnRef,
-		&i.Status,
-		&i.ErrorCode,
-		&i.ErrorMsg,
-		&i.InputTokens,
-		&i.CachedInputTokens,
-		&i.OutputTokens,
-		&i.ReasoningTokens,
-		&i.CostUsd,
-		&i.LastTurnSeq,
-		&i.InterruptRequestedAt,
-		&i.StartedAt,
-		&i.EndedAt,
-	)
-	return i, err
-}
-
 const insertConversation = `-- name: InsertConversation :exec
-INSERT INTO conversation (id, kind, provider, cwd, model, reasoning_effort, service_tier,
-                          permission_mode, create_status, created_at, updated_at)
-VALUES (?, 'main', ?, ?, ?, ?, ?, ?, 'ready', ?, ?)
+INSERT INTO conversation (id, session_id, kind, created_at, updated_at)
+VALUES (?, ?, 'main', ?, ?)
 `
 
 type InsertConversationParams struct {
-	ID              string
-	Provider        string
-	Cwd             string
-	Model           sql.NullString
-	ReasoningEffort sql.NullString
-	ServiceTier     sql.NullString
-	PermissionMode  string
-	CreatedAt       int64
-	UpdatedAt       int64
+	ID        string
+	SessionID string
+	CreatedAt int64
+	UpdatedAt int64
 }
 
 func (q *Queries) InsertConversation(ctx context.Context, arg InsertConversationParams) error {
 	_, err := q.db.ExecContext(ctx, insertConversation,
 		arg.ID,
-		arg.Provider,
-		arg.Cwd,
-		arg.Model,
-		arg.ReasoningEffort,
-		arg.ServiceTier,
-		arg.PermissionMode,
+		arg.SessionID,
 		arg.CreatedAt,
 		arg.UpdatedAt,
-	)
-	return err
-}
-
-const insertEvent = `-- name: InsertEvent :exec
-INSERT INTO event (conversation_id, seq, turn_id, turn_seq, item_id, type, final, payload, created_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-`
-
-type InsertEventParams struct {
-	ConversationID string
-	Seq            int64
-	TurnID         sql.NullString
-	TurnSeq        sql.NullInt64
-	ItemID         sql.NullString
-	Type           string
-	Final          int64
-	Payload        string
-	CreatedAt      int64
-}
-
-func (q *Queries) InsertEvent(ctx context.Context, arg InsertEventParams) error {
-	_, err := q.db.ExecContext(ctx, insertEvent,
-		arg.ConversationID,
-		arg.Seq,
-		arg.TurnID,
-		arg.TurnSeq,
-		arg.ItemID,
-		arg.Type,
-		arg.Final,
-		arg.Payload,
-		arg.CreatedAt,
-	)
-	return err
-}
-
-const insertInteraction = `-- name: InsertInteraction :exec
-INSERT INTO interaction (id, conversation_id, turn_id, item_id, kind, payload, status, created_at)
-VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
-`
-
-type InsertInteractionParams struct {
-	ID             string
-	ConversationID string
-	TurnID         string
-	ItemID         sql.NullString
-	Kind           string
-	Payload        string
-	CreatedAt      int64
-}
-
-func (q *Queries) InsertInteraction(ctx context.Context, arg InsertInteractionParams) error {
-	_, err := q.db.ExecContext(ctx, insertInteraction,
-		arg.ID,
-		arg.ConversationID,
-		arg.TurnID,
-		arg.ItemID,
-		arg.Kind,
-		arg.Payload,
-		arg.CreatedAt,
-	)
-	return err
-}
-
-const insertMessage = `-- name: InsertMessage :exec
-INSERT INTO message (id, conversation_id, turn_id, role, text, paths, steered, created_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-`
-
-type InsertMessageParams struct {
-	ID             string
-	ConversationID string
-	TurnID         string
-	Role           string
-	Text           string
-	Paths          string
-	Steered        int64
-	CreatedAt      int64
-}
-
-func (q *Queries) InsertMessage(ctx context.Context, arg InsertMessageParams) error {
-	_, err := q.db.ExecContext(ctx, insertMessage,
-		arg.ID,
-		arg.ConversationID,
-		arg.TurnID,
-		arg.Role,
-		arg.Text,
-		arg.Paths,
-		arg.Steered,
-		arg.CreatedAt,
-	)
-	return err
-}
-
-const insertMessageFile = `-- name: InsertMessageFile :exec
-INSERT INTO message_file (message_id, file_id, name, mime_type, size, position)
-VALUES (?, ?, ?, ?, ?, ?)
-`
-
-type InsertMessageFileParams struct {
-	MessageID string
-	FileID    string
-	Name      string
-	MimeType  string
-	Size      int64
-	Position  int64
-}
-
-func (q *Queries) InsertMessageFile(ctx context.Context, arg InsertMessageFileParams) error {
-	_, err := q.db.ExecContext(ctx, insertMessageFile,
-		arg.MessageID,
-		arg.FileID,
-		arg.Name,
-		arg.MimeType,
-		arg.Size,
-		arg.Position,
 	)
 	return err
 }
@@ -343,29 +160,8 @@ func (q *Queries) InsertSubmission(ctx context.Context, arg InsertSubmissionPara
 	return err
 }
 
-const insertTurn = `-- name: InsertTurn :exec
-INSERT INTO turn (id, conversation_id, seq, status, started_at) VALUES (?, ?, ?, 'running', ?)
-`
-
-type InsertTurnParams struct {
-	ID             string
-	ConversationID string
-	Seq            int64
-	StartedAt      int64
-}
-
-func (q *Queries) InsertTurn(ctx context.Context, arg InsertTurnParams) error {
-	_, err := q.db.ExecContext(ctx, insertTurn,
-		arg.ID,
-		arg.ConversationID,
-		arg.Seq,
-		arg.StartedAt,
-	)
-	return err
-}
-
 const listConversations = `-- name: ListConversations :many
-SELECT id, kind, source_conversation_id, source_turn_id, provider, native_ref, session_id, cwd, model, reasoning_effort, service_tier, permission_mode, title, pinned, archived, create_status, create_error_code, create_error_msg, side_instructions, active_turn_id, last_seq, queue_revision, queue_paused, queue_error_code, queue_error_msg, list_seq, last_message_preview, queue_count, pending_interactions, created_at, updated_at FROM conversation WHERE list_seq > ? ORDER BY list_seq
+SELECT id, session_id, kind, title, pinned, archived, queue_revision, queue_paused, queue_error_code, queue_error_msg, queue_count, list_seq, last_message_preview, created_at, updated_at FROM conversation WHERE list_seq > ? ORDER BY list_seq
 `
 
 func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conversation, error) {
@@ -379,79 +175,20 @@ func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conve
 		var i Conversation
 		if err := rows.Scan(
 			&i.ID,
-			&i.Kind,
-			&i.SourceConversationID,
-			&i.SourceTurnID,
-			&i.Provider,
-			&i.NativeRef,
 			&i.SessionID,
-			&i.Cwd,
-			&i.Model,
-			&i.ReasoningEffort,
-			&i.ServiceTier,
-			&i.PermissionMode,
+			&i.Kind,
 			&i.Title,
 			&i.Pinned,
 			&i.Archived,
-			&i.CreateStatus,
-			&i.CreateErrorCode,
-			&i.CreateErrorMsg,
-			&i.SideInstructions,
-			&i.ActiveTurnID,
-			&i.LastSeq,
 			&i.QueueRevision,
 			&i.QueuePaused,
 			&i.QueueErrorCode,
 			&i.QueueErrorMsg,
+			&i.QueueCount,
 			&i.ListSeq,
 			&i.LastMessagePreview,
-			&i.QueueCount,
-			&i.PendingInteractions,
 			&i.CreatedAt,
 			&i.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listEvents = `-- name: ListEvents :many
-SELECT conversation_id, seq, turn_id, turn_seq, item_id, type, final, payload, created_at FROM event WHERE conversation_id = ? AND seq > ? ORDER BY seq LIMIT ?
-`
-
-type ListEventsParams struct {
-	ConversationID string
-	Seq            int64
-	Limit          int64
-}
-
-func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event, error) {
-	rows, err := q.db.QueryContext(ctx, listEvents, arg.ConversationID, arg.Seq, arg.Limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Event
-	for rows.Next() {
-		var i Event
-		if err := rows.Scan(
-			&i.ConversationID,
-			&i.Seq,
-			&i.TurnID,
-			&i.TurnSeq,
-			&i.ItemID,
-			&i.Type,
-			&i.Final,
-			&i.Payload,
-			&i.CreatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -477,91 +214,6 @@ func (q *Queries) ListSeq(ctx context.Context) (int64, error) {
 	return last_seq, err
 }
 
-const listTurns = `-- name: ListTurns :many
-SELECT id, conversation_id, seq, native_turn_ref, status, error_code, error_msg, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, last_turn_seq, interrupt_requested_at, started_at, ended_at FROM turn WHERE conversation_id = ?1 AND seq < ?2
-ORDER BY seq DESC LIMIT ?3
-`
-
-type ListTurnsParams struct {
-	ConversationID string
-	BeforeIndex    int64
-	PageSize       int64
-}
-
-func (q *Queries) ListTurns(ctx context.Context, arg ListTurnsParams) ([]Turn, error) {
-	rows, err := q.db.QueryContext(ctx, listTurns, arg.ConversationID, arg.BeforeIndex, arg.PageSize)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Turn
-	for rows.Next() {
-		var i Turn
-		if err := rows.Scan(
-			&i.ID,
-			&i.ConversationID,
-			&i.Seq,
-			&i.NativeTurnRef,
-			&i.Status,
-			&i.ErrorCode,
-			&i.ErrorMsg,
-			&i.InputTokens,
-			&i.CachedInputTokens,
-			&i.OutputTokens,
-			&i.ReasoningTokens,
-			&i.CostUsd,
-			&i.LastTurnSeq,
-			&i.InterruptRequestedAt,
-			&i.StartedAt,
-			&i.EndedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const messageFiles = `-- name: MessageFiles :many
-SELECT message_id, file_id, name, mime_type, size, position FROM message_file WHERE message_id = ? ORDER BY position
-`
-
-func (q *Queries) MessageFiles(ctx context.Context, messageID string) ([]MessageFile, error) {
-	rows, err := q.db.QueryContext(ctx, messageFiles, messageID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []MessageFile
-	for rows.Next() {
-		var i MessageFile
-		if err := rows.Scan(
-			&i.MessageID,
-			&i.FileID,
-			&i.Name,
-			&i.MimeType,
-			&i.Size,
-			&i.Position,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const nextListSeq = `-- name: NextListSeq :one
 UPDATE conversation_list_counter SET last_seq = last_seq + 1 WHERE id = 1 RETURNING last_seq
 `
@@ -571,57 +223,6 @@ func (q *Queries) NextListSeq(ctx context.Context) (int64, error) {
 	var last_seq int64
 	err := row.Scan(&last_seq)
 	return last_seq, err
-}
-
-const nextTurnIndex = `-- name: NextTurnIndex :one
-SELECT CAST(COALESCE(MAX(seq), 0) + 1 AS INTEGER) FROM turn WHERE conversation_id = ?
-`
-
-func (q *Queries) NextTurnIndex(ctx context.Context, conversationID string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, nextTurnIndex, conversationID)
-	var column_1 int64
-	err := row.Scan(&column_1)
-	return column_1, err
-}
-
-const pendingInteractions = `-- name: PendingInteractions :many
-SELECT id, conversation_id, turn_id, item_id, kind, payload, status, detached, answer, resume_turn_id, created_at, resolved_at FROM interaction WHERE conversation_id = ? AND status = 'pending' ORDER BY created_at, id
-`
-
-func (q *Queries) PendingInteractions(ctx context.Context, conversationID string) ([]Interaction, error) {
-	rows, err := q.db.QueryContext(ctx, pendingInteractions, conversationID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Interaction
-	for rows.Next() {
-		var i Interaction
-		if err := rows.Scan(
-			&i.ID,
-			&i.ConversationID,
-			&i.TurnID,
-			&i.ItemID,
-			&i.Kind,
-			&i.Payload,
-			&i.Status,
-			&i.Detached,
-			&i.Answer,
-			&i.ResumeTurnID,
-			&i.CreatedAt,
-			&i.ResolvedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
 }
 
 const queuedSubmissions = `-- name: QueuedSubmissions :many
@@ -660,111 +261,31 @@ func (q *Queries) QueuedSubmissions(ctx context.Context, conversationID string) 
 	return items, nil
 }
 
-const recoveryConversations = `-- name: RecoveryConversations :many
-SELECT id, kind, source_conversation_id, source_turn_id, provider, native_ref, session_id, cwd, model, reasoning_effort, service_tier, permission_mode, title, pinned, archived, create_status, create_error_code, create_error_msg, side_instructions, active_turn_id, last_seq, queue_revision, queue_paused, queue_error_code, queue_error_msg, list_seq, last_message_preview, queue_count, pending_interactions, created_at, updated_at FROM conversation
-WHERE session_id IS NOT NULL OR active_turn_id IS NOT NULL OR queue_count > 0
-`
-
-func (q *Queries) RecoveryConversations(ctx context.Context) ([]Conversation, error) {
-	rows, err := q.db.QueryContext(ctx, recoveryConversations)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Conversation
-	for rows.Next() {
-		var i Conversation
-		if err := rows.Scan(
-			&i.ID,
-			&i.Kind,
-			&i.SourceConversationID,
-			&i.SourceTurnID,
-			&i.Provider,
-			&i.NativeRef,
-			&i.SessionID,
-			&i.Cwd,
-			&i.Model,
-			&i.ReasoningEffort,
-			&i.ServiceTier,
-			&i.PermissionMode,
-			&i.Title,
-			&i.Pinned,
-			&i.Archived,
-			&i.CreateStatus,
-			&i.CreateErrorCode,
-			&i.CreateErrorMsg,
-			&i.SideInstructions,
-			&i.ActiveTurnID,
-			&i.LastSeq,
-			&i.QueueRevision,
-			&i.QueuePaused,
-			&i.QueueErrorCode,
-			&i.QueueErrorMsg,
-			&i.ListSeq,
-			&i.LastMessagePreview,
-			&i.QueueCount,
-			&i.PendingInteractions,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const saveConversation = `-- name: SaveConversation :exec
-UPDATE conversation SET native_ref = ?, session_id = ?, cwd = ?, model = ?, reasoning_effort = ?,
-  service_tier = ?, permission_mode = ?, title = ?, archived = ?, active_turn_id = ?, last_seq = ?,
+UPDATE conversation SET title = ?, archived = ?,
   queue_revision = ?, queue_paused = ?, queue_error_code = ?, queue_error_msg = ?, list_seq = ?,
-  last_message_preview = ?, queue_count = ?, pending_interactions = ?, updated_at = ?
+  last_message_preview = ?, queue_count = ?, updated_at = ?
 WHERE id = ?
 `
 
 type SaveConversationParams struct {
-	NativeRef           sql.NullString
-	SessionID           sql.NullString
-	Cwd                 string
-	Model               sql.NullString
-	ReasoningEffort     sql.NullString
-	ServiceTier         sql.NullString
-	PermissionMode      string
-	Title               string
-	Archived            int64
-	ActiveTurnID        sql.NullString
-	LastSeq             int64
-	QueueRevision       int64
-	QueuePaused         int64
-	QueueErrorCode      sql.NullInt64
-	QueueErrorMsg       sql.NullString
-	ListSeq             int64
-	LastMessagePreview  string
-	QueueCount          int64
-	PendingInteractions int64
-	UpdatedAt           int64
-	ID                  string
+	Title              string
+	Archived           int64
+	QueueRevision      int64
+	QueuePaused        int64
+	QueueErrorCode     sql.NullInt64
+	QueueErrorMsg      sql.NullString
+	ListSeq            int64
+	LastMessagePreview string
+	QueueCount         int64
+	UpdatedAt          int64
+	ID                 string
 }
 
 func (q *Queries) SaveConversation(ctx context.Context, arg SaveConversationParams) error {
 	_, err := q.db.ExecContext(ctx, saveConversation,
-		arg.NativeRef,
-		arg.SessionID,
-		arg.Cwd,
-		arg.Model,
-		arg.ReasoningEffort,
-		arg.ServiceTier,
-		arg.PermissionMode,
 		arg.Title,
 		arg.Archived,
-		arg.ActiveTurnID,
-		arg.LastSeq,
 		arg.QueueRevision,
 		arg.QueuePaused,
 		arg.QueueErrorCode,
@@ -772,34 +293,7 @@ func (q *Queries) SaveConversation(ctx context.Context, arg SaveConversationPara
 		arg.ListSeq,
 		arg.LastMessagePreview,
 		arg.QueueCount,
-		arg.PendingInteractions,
 		arg.UpdatedAt,
-		arg.ID,
-	)
-	return err
-}
-
-const saveInteraction = `-- name: SaveInteraction :exec
-UPDATE interaction SET status = ?, detached = ?, answer = ?, resume_turn_id = ?, resolved_at = ?
-WHERE id = ?
-`
-
-type SaveInteractionParams struct {
-	Status       string
-	Detached     int64
-	Answer       sql.NullString
-	ResumeTurnID sql.NullString
-	ResolvedAt   sql.NullInt64
-	ID           string
-}
-
-func (q *Queries) SaveInteraction(ctx context.Context, arg SaveInteractionParams) error {
-	_, err := q.db.ExecContext(ctx, saveInteraction,
-		arg.Status,
-		arg.Detached,
-		arg.Answer,
-		arg.ResumeTurnID,
-		arg.ResolvedAt,
 		arg.ID,
 	)
 	return err
@@ -818,181 +312,4 @@ type SaveSubmissionParams struct {
 func (q *Queries) SaveSubmission(ctx context.Context, arg SaveSubmissionParams) error {
 	_, err := q.db.ExecContext(ctx, saveSubmission, arg.Status, arg.MessageID, arg.ID)
 	return err
-}
-
-const saveTurn = `-- name: SaveTurn :exec
-UPDATE turn SET status = ?, native_turn_ref = ?, error_code = ?, error_msg = ?, input_tokens = ?,
-  cached_input_tokens = ?, output_tokens = ?, reasoning_tokens = ?, cost_usd = ?, last_turn_seq = ?,
-  interrupt_requested_at = ?, ended_at = ?
-WHERE id = ?
-`
-
-type SaveTurnParams struct {
-	Status               string
-	NativeTurnRef        sql.NullString
-	ErrorCode            sql.NullInt64
-	ErrorMsg             sql.NullString
-	InputTokens          sql.NullInt64
-	CachedInputTokens    sql.NullInt64
-	OutputTokens         sql.NullInt64
-	ReasoningTokens      sql.NullInt64
-	CostUsd              sql.NullFloat64
-	LastTurnSeq          int64
-	InterruptRequestedAt sql.NullInt64
-	EndedAt              sql.NullInt64
-	ID                   string
-}
-
-func (q *Queries) SaveTurn(ctx context.Context, arg SaveTurnParams) error {
-	_, err := q.db.ExecContext(ctx, saveTurn,
-		arg.Status,
-		arg.NativeTurnRef,
-		arg.ErrorCode,
-		arg.ErrorMsg,
-		arg.InputTokens,
-		arg.CachedInputTokens,
-		arg.OutputTokens,
-		arg.ReasoningTokens,
-		arg.CostUsd,
-		arg.LastTurnSeq,
-		arg.InterruptRequestedAt,
-		arg.EndedAt,
-		arg.ID,
-	)
-	return err
-}
-
-const turnEvents = `-- name: TurnEvents :many
-SELECT conversation_id, seq, turn_id, turn_seq, item_id, type, final, payload, created_at FROM event WHERE conversation_id = ? AND turn_id = ? AND (NOT ?3 OR final = 1)
-ORDER BY seq
-`
-
-type TurnEventsParams struct {
-	ConversationID string
-	TurnID         sql.NullString
-	FinalOnly      interface{}
-}
-
-func (q *Queries) TurnEvents(ctx context.Context, arg TurnEventsParams) ([]Event, error) {
-	rows, err := q.db.QueryContext(ctx, turnEvents, arg.ConversationID, arg.TurnID, arg.FinalOnly)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Event
-	for rows.Next() {
-		var i Event
-		if err := rows.Scan(
-			&i.ConversationID,
-			&i.Seq,
-			&i.TurnID,
-			&i.TurnSeq,
-			&i.ItemID,
-			&i.Type,
-			&i.Final,
-			&i.Payload,
-			&i.CreatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const turnInteractions = `-- name: TurnInteractions :many
-SELECT id, conversation_id, turn_id, item_id, kind, payload, status, detached, answer, resume_turn_id, created_at, resolved_at FROM interaction WHERE turn_id = ? ORDER BY created_at, id
-`
-
-func (q *Queries) TurnInteractions(ctx context.Context, turnID string) ([]Interaction, error) {
-	rows, err := q.db.QueryContext(ctx, turnInteractions, turnID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Interaction
-	for rows.Next() {
-		var i Interaction
-		if err := rows.Scan(
-			&i.ID,
-			&i.ConversationID,
-			&i.TurnID,
-			&i.ItemID,
-			&i.Kind,
-			&i.Payload,
-			&i.Status,
-			&i.Detached,
-			&i.Answer,
-			&i.ResumeTurnID,
-			&i.CreatedAt,
-			&i.ResolvedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const turnMessages = `-- name: TurnMessages :many
-SELECT message.id, message.conversation_id, message.turn_id, message.role, message.text, message.paths, message.steered, message.created_at, CAST(COALESCE(submission.id, '') AS TEXT) AS submission_id
-FROM message LEFT JOIN submission ON message.id = submission.message_id
-WHERE message.turn_id = ? ORDER BY message.created_at, message.id
-`
-
-type TurnMessagesRow struct {
-	ID             string
-	ConversationID string
-	TurnID         string
-	Role           string
-	Text           string
-	Paths          string
-	Steered        int64
-	CreatedAt      int64
-	SubmissionID   string
-}
-
-func (q *Queries) TurnMessages(ctx context.Context, turnID string) ([]TurnMessagesRow, error) {
-	rows, err := q.db.QueryContext(ctx, turnMessages, turnID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []TurnMessagesRow
-	for rows.Next() {
-		var i TurnMessagesRow
-		if err := rows.Scan(
-			&i.ID,
-			&i.ConversationID,
-			&i.TurnID,
-			&i.Role,
-			&i.Text,
-			&i.Paths,
-			&i.Steered,
-			&i.CreatedAt,
-			&i.SubmissionID,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
 }

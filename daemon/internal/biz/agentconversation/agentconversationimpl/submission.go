@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
@@ -43,12 +42,16 @@ func (s *Service) Submit(ctx context.Context, id, jsonItem string) (biz.SubmitRe
 		if err != nil {
 			return err
 		}
-		if tx.row.QueueCount == 1 && canSend(&tx.row) {
-			turn, err := s.openTurn(tx, &row, &item)
+		ready, err := tx.canSend()
+		if err != nil {
+			return err
+		}
+		if tx.row.QueueCount == 1 && ready {
+			turn, err := s.openTurn(tx, &row, &item, nil)
 			if err != nil {
 				return err
 			}
-			out.Turn = new(turnResource(&turn))
+			out.Turn = new(turn)
 		}
 		out.Submission = submissionResource(&row)
 		queue, err := queueContent(tx.ctx, tx.q, &tx.row)
@@ -114,7 +117,7 @@ func itemPatch(item *biz.SubmitItem) (biz.SettingsPatch, error) {
 		*field.value = new(value)
 	}
 	if _, err := mergeSettings(biz.Settings{PermissionMode: agentrun.PermissionModeDefault}, patch); err != nil {
-		return patch, err
+		return patch, fmt.Errorf("validate submission settings: %w", err)
 	}
 	return patch, nil
 }
@@ -161,102 +164,41 @@ func (s *Service) enqueueSubmission(tx *change, item *biz.SubmitItem) (db.Submis
 	return row, tx.queueChanged()
 }
 
-func (s *Service) openTurn(tx *change, submission *db.Submission, item *biz.SubmitItem) (db.Turn, error) {
+func (s *Service) openTurn(tx *change, submission *db.Submission, item *biz.SubmitItem, resumes []string) (biz.Turn, error) {
 	patch, err := itemPatch(item)
 	if err != nil {
-		return db.Turn{}, err
+		return biz.Turn{}, err
 	}
 	if err := tx.updateSettings(patch); err != nil {
-		return db.Turn{}, err
+		return biz.Turn{}, err
 	}
-	turn, err := s.startTurn(tx)
+	result, err := s.agents.Send(tx.ctx, tx.row.SessionID, &agentrun.SessionInput{
+		Text: item.Text, Files: item.Files, Paths: item.Paths, SubmissionID: submission.ID,
+		ResumesInteractions: resumes, ResetSettings: patch,
+	})
 	if err != nil {
-		return db.Turn{}, err
+		return biz.Turn{}, fmt.Errorf("open session turn: %w", err)
 	}
-	message, err := s.saveMessage(tx, &turn, biz.RoleUser, submission.ID, item, false)
-	if err != nil {
-		return db.Turn{}, err
-	}
-	if err := tx.event(&turn, "", string(agentrun.EventTurnStarted), false, turnResource(&turn)); err != nil {
-		return db.Turn{}, err
-	}
-	if err := tx.cancelPending("", true); err != nil {
-		return db.Turn{}, err
-	}
-	submission.Status, submission.MessageID = biz.SubmissionAttached, stringValue(message.ID)
+	tx.events = append(tx.events, result.Events...)
+	tx.row.LastMessagePreview, tx.summary = preview(result.Message.Text, 160), true
+	submission.Status, submission.MessageID = biz.SubmissionAttached, stringValue(result.Message.ID)
 	if err := tx.saveSubmission(submission); err != nil {
-		return db.Turn{}, err
+		return biz.Turn{}, err
 	}
 	if err := tx.queueChanged(); err != nil {
-		return db.Turn{}, err
+		return biz.Turn{}, err
 	}
-	if turn.Seq == 1 && tx.row.Title == "" {
+	if result.Turn.Index == 1 && tx.row.Title == "" {
 		title := preview(item.Text, 60)
 		if title != "" {
 			tx.row.Title = title
-			if err := tx.event(nil, "", biz.EventConversationUpdated, true, biz.ConversationPatch{Title: &title}); err != nil {
-				return db.Turn{}, err
+			if err := tx.event(biz.EventConversationUpdated, biz.ConversationPatch{Title: &title}); err != nil {
+				return biz.Turn{}, err
 			}
 		}
 	}
-	tx.send = &sendJob{turnID: turn.ID, item: *item, reset: patch}
-	return turn, nil
-}
-
-func (s *Service) startTurn(tx *change) (db.Turn, error) {
-	id, err := s.id()
-	if err != nil {
-		return db.Turn{}, err
-	}
-	index, err := tx.q.NextTurnIndex(tx.ctx, tx.row.ID)
-	if err != nil {
-		return db.Turn{}, fmt.Errorf("allocate turn index: %w", err)
-	}
-	turn := db.Turn{ID: id, ConversationID: tx.row.ID, Seq: index, Status: string(agentrun.TurnRunning), StartedAt: tx.now}
-	if err := tx.q.InsertTurn(tx.ctx, db.InsertTurnParams{ID: id, ConversationID: tx.row.ID, Seq: index, StartedAt: tx.now}); err != nil {
-		return db.Turn{}, fmt.Errorf("insert turn: %w", err)
-	}
-	tx.row.ActiveTurnID, tx.summary = stringValue(id), true
-	return turn, nil
-}
-
-func (s *Service) saveMessage(tx *change, turn *db.Turn, role, submissionID string, item *biz.SubmitItem, steer bool) (biz.Message, error) {
-	id, err := s.id()
-	if err != nil {
-		return biz.Message{}, err
-	}
-	paths := slices.Concat([]biz.PathRef{}, item.Paths)
-	files := slices.Concat([]biz.FileRef{}, item.Files)
-	if paths == nil {
-		paths = []biz.PathRef{}
-	}
-	if files == nil {
-		files = []biz.FileRef{}
-	}
-	jsonPaths, err := encode(paths)
-	if err != nil {
-		return biz.Message{}, err
-	}
-	if err := tx.q.InsertMessage(tx.ctx, db.InsertMessageParams{
-		ID: id, ConversationID: tx.row.ID, TurnID: turn.ID,
-		Role: role, Text: item.Text, Paths: jsonPaths, Steered: flag(steer), CreatedAt: tx.now,
-	}); err != nil {
-		return biz.Message{}, fmt.Errorf("insert conversation message: %w", err)
-	}
-	for index, file := range files {
-		if err := tx.q.InsertMessageFile(tx.ctx, db.InsertMessageFileParams{
-			MessageID: id, FileID: file.ID, Name: file.Name,
-			MimeType: file.MimeType, Size: file.Size, Position: int64(index),
-		}); err != nil {
-			return biz.Message{}, fmt.Errorf("record message file: %w", err)
-		}
-	}
-	message := biz.Message{
-		ID: id, TurnID: turn.ID, Role: role, SubmissionID: submissionID, Text: item.Text,
-		Files: files, Paths: paths, Steered: steer, CreatedAt: instant(tx.now),
-	}
-	tx.row.LastMessagePreview, tx.summary = preview(item.Text, 160), true
-	return message, tx.event(turn, "", biz.EventMessageCreated, true, message)
+	tx.dispatch = result.Followup
+	return result.Turn, nil
 }
 
 func preview(text string, maxLength int) string {
@@ -271,7 +213,7 @@ func preview(text string, maxLength int) string {
 }
 
 func (tx *change) submission(row *db.Submission) error {
-	return tx.event(nil, "", biz.EventSubmissionUpdated, true, submissionResource(row))
+	return tx.event(biz.EventSubmissionUpdated, submissionResource(row))
 }
 
 func (tx *change) saveSubmission(row *db.Submission) error {
@@ -290,16 +232,27 @@ func (tx *change) queueChanged() error {
 	count := int64(len(content.Queue.SubmissionIDs))
 	tx.summary = tx.summary || tx.row.QueueCount != count
 	tx.row.QueueCount = count
-	return tx.event(nil, "", biz.EventQueueUpdated, true, content.Queue)
+	return tx.event(biz.EventQueueUpdated, content.Queue)
 }
 
-func canSend(row *db.Conversation) bool {
-	return !row.ActiveTurnID.Valid && row.QueuePaused == 0 && !row.QueueErrorCode.Valid && row.Archived == 0
+func (tx *change) canSend() (bool, error) {
+	if tx.row.QueuePaused != 0 || tx.row.QueueErrorCode.Valid || tx.row.Archived != 0 {
+		return false, nil
+	}
+	session, err := tx.agents.Get(tx.ctx, tx.row.SessionID)
+	if err != nil {
+		return false, fmt.Errorf("check session activity: %w", err)
+	}
+	return session.ActiveTurnID == "", nil
 }
 
 func (s *Service) sendNext(tx *change) error {
-	if tx.row.QueueCount == 0 || !canSend(&tx.row) {
+	if tx.row.QueueCount == 0 {
 		return nil
+	}
+	ready, err := tx.canSend()
+	if err != nil || !ready {
+		return err
 	}
 	rows, err := tx.q.QueuedSubmissions(tx.ctx, tx.row.ID)
 	if err != nil {
@@ -310,7 +263,7 @@ func (s *Service) sendNext(tx *change) error {
 	if err != nil {
 		return err
 	}
-	_, err = s.openTurn(tx, &next, &item)
+	_, err = s.openTurn(tx, &next, &item, nil)
 	return err
 }
 

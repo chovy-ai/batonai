@@ -4222,50 +4222,45 @@ CREATE INDEX        conversation_list_seq ON conversation (list_seq);
   | `session_id`（运行句柄）                            | platform 的 `handle`                                                            |
   | 标题、置顶、归档、队列四列、`queue_count`、摘要两列 | biz                                                                             |
 
-**契约（草案）**
+**契约**
+
+`agentrun.Service` 管理持久化的 session。provider 进程的启动、发出、回调和句柄管理由 `agentrunimpl` 内部的运行时负责。
 
 ```go
-package agentrun
+Create(ctx, *CreateInput) (Session, error)
+UpdateSettings(ctx, id string, patch SettingsPatch) (Session, SettingsPatch, error)
+SetCwd(ctx, id, cwd string) (changed bool, err error)
+Send(ctx, id string, in *SessionInput) (SendResult, error)
+Answer(ctx, id, interactionID string, r Response) (AnswerResult, error)
+Interrupt(ctx, id, turnID string) (Followup, error)
+Append(ctx, id string, events []AppendEvent) ([]SessionEvent, error)
+Delete(ctx, id string) (Followup, error)
+Recover(ctx, id string) ([]SessionEvent, error)
+ListRecoverable(ctx, ownerKind string) ([]Session, error)
 
-type Owner struct{ Kind, ID string }
+Steer(ctx, id, turnID string, in *SessionInput) (Message, error)
+ApplyPermission(ctx, id string, mode PermissionMode) error
 
-// 加入调用方事务的写方法：只写库。返回本次写入的事件和更新后的 Session；
-// 要碰 agent 的动作不自己登记，作为 Followup 交给调用方（见“提交之后的动作”）。
-Create(ctx, CreateInput{Owner, Provider, Cwd, Settings, Instructions}) (Session, error)
-UpdateSettings(ctx, id string, patch SettingsPatch) (Session, SettingsChanges, error) // 只写库
-SetCwd(ctx, id, cwd string) error                       // 已有轮次时返回 ErrStarted
-Send(ctx, id string, in Input) (SendResult, error)      // 建轮次、用户消息和事件；Followup 放发出任务
-Answer(ctx, id, interactionID string, r Response) (AnswerResult, error) // 记下回答；Followup 送达，detached 时没有
-Interrupt(ctx, id, turnID string) (Followup, error)     // 记中断请求；Followup 送达，必要时排收尾任务
-Append(ctx, id string, events []AppendEvent) ([]Event, error) // 使用方自己的事件，进同一串 seq
-Delete(ctx, id string) (Followup, error)                // Followup 关掉运行中的 agent
-Recover(ctx, id string) ([]Event, error)                // 启动时由使用方调用，见“启动恢复”
-ListRecoverable(ctx, kind string) ([]Session, error)    // 有 handle 或正在跑的轮次的 session
+Get(ctx, id string) (Session, error)
+GetMany(ctx, ids []string) ([]Session, error)
+ListTurns(ctx, id string, beforeIndex int64, limit int32) (TurnPage, error)
+ReadTurn(ctx, id, turnID string) (TurnContent, error)
+ListEvents(ctx, id string, afterSeq int64, limit int32) (EventPage, error)
+Models(ctx, provider Provider) ([]Model, error)
+Probe(ctx, provider Provider) (Runtime, error)
 
-type Followup func(ctx context.Context) error           // 调用方在提交之后、推送之后同步执行
-
-// 先对外、再自己开事务写库：不能在调用方的事务里调用。
-Steer(ctx, id, turnID string, in Input) (Message, error) // 事件经 Observer 交给使用方
-
-// 只对外、不写库：不能在调用方的事务里调用。
-ApplyPermission(ctx, id string, mode PermissionMode) error // 有运行中的 agent 时送到 agent；库里的值由随后的 UpdateSettings 写
-
-// 读：在调用方的读事务里执行，快照一致（9.3.20）。
-Get(ctx, id) / GetMany(ctx, ids) / ListTurns / ReadTurn / ListEvents
-Models(ctx, provider) / Probe(ctx, provider)            // 原 platform/agent
-
-// 使用方实现。
+type Followup func(context.Context) error
 type Observer interface {
-    OnEvents(ctx context.Context, s Session, events []Event) error
+    OnEvents(context.Context, *Session, []SessionEvent) error
 }
-Observe(kind string, o Observer)                        // biz 在构造函数里登记，不做 IO，避免 wire 成环
+Observe(ownerKind string, observer Observer)
 ```
 
-- `Session`、`Turn`、`Message`、`Interaction`、`Event`、`Usage` 带 `json` 标签，由 agentrun 定义，biz 用类型别名原样转发（9.8“条目的结构”同一个原则）。线上的 JSON 不变。
-- `Input` 带文字、文件（`file_id`）、路径、`SubmissionID`，以及 detached 交互续上的那一轮要记的 `ResumesInteractions`。设置覆盖不随 `Send` 带，由 biz 先调 `UpdateSettings`（见“事件归谁写”）。
-- `SendResult` 带新建的轮次、用户消息、写入的事件、更新后的 `Session` 和 `Followup`；`AnswerResult` 带写入的事件、是否 detached、同一轮的 detached 交互是否都已回答，以及 `Followup`。
-- 业务含义的拒绝由 agentrun 返回不带业务码的哨兵错误，biz 换成自己的码，号码不变：`ErrStarted` → `201007` `conversation_directory_locked`；`ErrInteractionClosed` → `201008` `interaction_not_pending`；`ErrInvalidResponse` → `201009` `invalid_interaction_answer`。
-- 签名是草案，实现时可以调整，调整后改回本节。
+- 写方法加入调用方的事务。调用方在提交和推送后执行 `Followup`。`Steer` 先与 provider 交互，再开自己的写事务并通知 `Observer`。`ApplyPermission` 只与 provider 交互，调用方再用 `UpdateSettings` 持久化设置。读方法可以加入调用方的读事务。
+- `Session`、`Turn`、`Message`、`SessionInteraction`、`SessionEvent`、`Usage` 由 agentrun 定义，biz 用类型别名转发。已有的 JSON 字段和事件 payload 保持原样。
+- `SessionInput` 携带文字、文件、路径、`SubmissionID`、需要关联到新轮次的 `ResumesInteractions`，以及 `ResetSettings`。biz 先用 `UpdateSettings` 保存提交覆盖项。发出任务用 `ResetSettings` 判断哪些被清空的字段需要恢复到 provider 默认值。
+- `SendResult` 包含轮次、用户消息、session 快照、事件和发出动作。`AnswerResult` 包含已回答的交互、事件和送达动作。同一轮的 detached 交互全部结束时，还返回这些交互，供使用方组装续接输入。
+- biz 把 `ErrStarted`、`ErrInteractionClosed` 和 `ErrInvalidResponse` 分别映射成 `201007`、`201008` 和 `201009`。这些业务码保持原有编号。
 
 **和 9.3.4、9.3.6 的关系**（用户确认的例外）
 
@@ -4283,7 +4278,7 @@ Observe(kind string, o Observer)                        // biz 在构造函数�
 
 - **为什么使用方自己调的不回调**：biz 在 `change` 里持有对话行，嵌套回调会改同一行，外层再保存就覆盖了回调的修改。返回值已经带着事件，不需要回调。
 - **`OnEvents` 是事务里的最后一步**：agentrun 先保存 session 行和这批事件，再调回调。回调里可以调加入事务的方法（例如一轮结束后 `Send` 下一条），agentrun 在这些方法里重新读 session 行，不用内存里的旧值。
-- **参数 `s` 只代表回调开始时的状态**。回调里调过 `Send` 等方法之后，要用它们返回的 `Session`，或者重新 `Get`；摘要（运行状态、待回答数）在 biz 的 `change` 收尾时按事务里最新的 session 算，不能用参数 `s` 算。现在的代码也是在 `commit` 时才算摘要，结束和下一轮在同一个事务里时，推送的状态是“运行中”。
+- **参数 `*Session` 只代表回调开始时的状态**。回调里调过 `Send` 等方法之后，要用它们返回的 `Session`，或者重新 `Get`；摘要（运行状态、待回答数）在 biz 的 `change` 收尾时按事务里最新的 session 算，不能用参数 `s` 算。现在的代码也是在 `commit` 时才算摘要，结束和下一轮在同一个事务里时，推送的状态是“运行中”。
 - **回调只写库，不等待别的调用**（沿用 9.3.6 对 `Sink` 的规定）。回调返回错误时整个事务回滚，agentrun 按 9.3.22“回调自己出错”的做法另开事务把这一轮标成 `failed`，这次也调 `OnEvents`。
 - 使用方的 `OnEvents` 按 `events` 里的类型做事。`biz/agentconversation` 的处理：
   - `turn.completed`：`completed` 时队列有下一条就 `Send`（开一轮）；`failed`、`interrupted` 时队列里还有消息就暂停，原因和现在一样：轮次的原因是 `202014`（daemon 重启）时用 `202014`，其他情况一律用 `201040` `queue_paused`；
@@ -4350,7 +4345,6 @@ Observe(kind string, o Observer)                        // biz 在构造函数�
 - biz 删掉这四个，直接返回 platform 的错误。重启造成的队列暂停，原因用 `202014`；`201040` `queue_paused` 留在 biz。
 - `201007`、`201008`、`201009` 的号码不变，由 biz 从 agentrun 的哨兵错误换过来（见“契约”）。
 - 号码变了，`make gen-codes` 重新生成 `shared/errs`、`docs/status-codes.md` 和 `packages/infra` 的 `status-codes`。前端有一处业务代码用到：`features/agent-conversation` 的 `conversation-command-manager.ts` 用 `StatusCode.noRunningTurn` 判断 steer 失败后改走提交，它和对应的测试要改成新名字。
-- **库里已经存的旧号码**：迁移 `0004` 把 `turn.error_code`、`conversation.queue_error_code` 里的 `201031`、`201032`、`201041` 改成新号码，`event` 里 `turn.completed`、`queue.updated` 的 `payload` 按同样的对应替换 `"code":<旧号码>`。`201030` 只作为请求的返回值，没有存进库。
 - 旧号码 `201030`、`201031`、`201032`、`201041` 不再分配给别的意思（生成器没有保留号码的机制，靠这里记着）。
 
 **启动恢复**（2026-11-21 修订：保持阶段 15 的单个事务）
@@ -4360,24 +4354,14 @@ Observe(kind string, o Observer)                        // biz 在构造函数�
 - agentrun 的 Starter 不写库，也不回调。session 的 `handle` 留到 `Recover` 时清空；运行时在内存里本来就是空的，没恢复的 session 再 `Send` 会得到 `ErrUnknownSession`，按 9.3.22 重开。
 - `ListRecoverable(kind)`：这个种类里有 `handle` 或有正在跑的轮次的 session，对应现在 `RecoveryConversations` 里 `session_id IS NOT NULL OR active_turn_id IS NOT NULL` 这一半。
 - `Recover(id)` 是加入调用方事务的方法，不调 `Observer`：清空 `handle`；`pending` 的交互 `detached` 改为 1；有正在跑的轮次时标成 `interrupted`（原因 `202014`），清掉 `active_turn_id`，写 `turn.completed`，不取消交互。返回写入的事件。
-- biz 的 Starter：取 `ListRecoverable("agentconversation")` 对应的对话，加上自己 `queue_count > 0` 的对话。每个对话一个 `change` 事务：先 `Recover`，再暂停还有消息的队列（原因 `202014`，覆盖原来的原因，推进版本，写 `queue.updated`）。提交时按现在的规则算摘要、推进一次 `list_seq`、推送。事件的种类、先后和 `list_seq` 都和阶段 15 一样。
+- biz 的 Starter 取 `ListRecoverable("agentconversation")` 对应的对话和 `queue_count > 0` 的对话。每个对话一个 `change` 事务，先 `Recover`，再以 `202014` 暂停非空队列、推进队列版本并写 `queue.updated`。只有结束了运行中的轮次或暂停了非空队列，才推进一次 `list_seq` 并推送一条摘要。仅清理空闲对话的旧 `handle` 时保留原来的 `list_seq`。
 - 启动顺序仍是 agentrun 在 biz 之前；以后的使用方（智能体）同样在自己的 Starter 里调 `Recover`。每个种类都要这样做，agentrun 不替使用方兜底。
 
-**迁移 `0004`**
+**数据库切换 `0004`**
 
-已提交的迁移不能改（GO-MIGRATE），用一个新迁移改表：
+阶段 16 落地时尚无用户。正式目录的 `0004_agent_session.sql` 先删除旧对话子表和父表，再创建 session、对话及各自的子表，清理旧对话的文件引用并重置对话列表游标。已有开发库的旧对话、历史和提交队列会清空。其余模块的表保留。新建对话时，对话和 session 分配各自的 ID。
 
-1. 用临时名新建 `session` 和新的 `turn`、`message`、`message_file`、`event`、`interaction`、`submission`、`conversation`，从旧表复制数据：
-   - 新表之间的外键写临时表名（例如 `REFERENCES session_new(id)`），最后由改名自动改写。不能直接写正式名：那样外键指向的是旧表，删除旧表时隐式的 `DELETE` 会级联删掉新表的数据。
-   - 已有对话的 session ID 就用原来的对话 ID，`conversation.session_id` 填同一个值；以后新建的对话两个 ID 不同。
-   - `owner_kind = 'agentconversation'`、`owner_id` 为对话 ID；`handle` 取原来的 `session_id`；`instructions` 取原来的 `side_instructions`。
-   - `message.submission_id` 从 `submission.message_id` 回填。
-   - 旧错误码按“错误码”一节换成新号码。
-2. 先删旧的子表（`event`、`message_file`、`interaction`、`message`、`submission`、`turn`），最后删旧的 `conversation`。迁移在事务里执行，连接开着外键（`foreign_keys(1)`），事务里关不掉；先删父表会触发 `ON DELETE CASCADE` 把子表的数据删掉。
-3. 临时名改成正式名，建索引。
-4. `file_ref`：给 `message_file` 里的文件和条目里的图片补一条 session 名下的引用，`owner_kind` 固定写 `session`（不用暂定的模块名），用 `INSERT OR IGNORE`：主键是 `(file_id, owner_kind, owner_id)`，同一张图片在 `item.started`、`item.updated`、`item.completed` 里都出现。原来对话名下的引用保留，删除对话时释放。
-5. `daemon/sqlc.yaml` 加 `store/agentrun` 一项。
-6. 有一个测试：在装了数据的 `0003` 库上跑 `0004`，核对每张表的行数、外键检查（`PRAGMA foreign_key_check`）、错误码和样例数据。
+已提交的 `0003` 和早期暂存的 SQL 受 `GO-MIGRATE` 保护。暂存目录的脚本保留为分阶段提交记录，迁移器和 sqlc 都只读取正式目录。
 
 **以后**
 
@@ -4796,27 +4780,27 @@ agent：
 
 要改的代码（除了标明已改好的，都还没做，等用户说开始）：
 
-| 位置                                                                              | 改动                                                                                                                                                                                                                             |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `daemon/internal/platform/agent/agent.go`                                         | 接口 `Manager` → `Service`；包注释、接口注释和 `go:generate` 那一行                                                                                                                                                              |
-| `daemon/internal/platform/agent/agent.go`                                         | 条目的 `AttachmentID`（`attachment_id`）→ `FileID`（`file_id`），连同校验和注释（9.3.23）                                                                                                                                        |
-| `daemon/internal/platform/agent/agenttest/mock.go`                                | `make mock` 重新生成                                                                                                                                                                                                             |
-| `daemon/internal/platform/agent/agentimpl/manager.go`                             | `wire.Bind`、`var _` 断言和各方法的注释；实现的类型名和文件名是否跟着改待定                                                                                                                                                      |
-| `daemon/cmd/daemon/dev_enabled_test.go`                                           | 参数类型 `agent.Manager`                                                                                                                                                                                                         |
-| `daemon/internal/platform/agent/agent.md`                                         | 正文里的 `Manager`                                                                                                                                                                                                               |
-| `shared/errs/prefixes.json`                                                       | `201` 的目录改成 `daemon/internal/biz/agentconversation`（随模块实现）                                                                                                                                                           |
-| `shared/errs/prefixes.json`                                                       | 登记 `203`（`biz/file`）、`204`（`platform/filestore`）、`205`（`biz/agent`），随各模块实现                                                                                                                                      |
-| `platform/agent` 的 `agent.go`、`agent.md`、`agentimpl/claude`、`agentimpl/codex` | 轮次成对（9.3.16）。已合入 `main`（PR #38）                                                                                                                                                                                      |
-| `daemon/internal/infra/config/config.go`                                          | `DefaultMaxRunningTurns` 20 → 30。已合入 `main`（PR #38）                                                                                                                                                                        |
-| `daemon/internal/platform/agent/agent.go`                                         | `Input` 加 `Model`、`ReasoningEffort`、`ServiceTier`；`Model` 加 `ServiceTiers`；新增 `ServiceTier` 类型（9.3.16）                                                                                                               |
-| `agentimpl/manager.go`、`adapter/adapter.go`、`claude/`、`codex/`、`scripted/`    | `Send` 时比较并切换设置；模型列表带服务档位；脚本化 adapter 的场景文件能声明档位、核对收到的设置                                                                                                                                 |
-| `proto/batonai/daemon/v1/stream.proto`                                            | `Event.payload` 从 `bytes` 改成 `string`，新增 `Subscribed` 帧（4.4 已定，代码还没改）。`pnpm breaking:proto` 只检查 `batonai/server/v1`，不拦这个改动；项目还没发布，直接改                                                     |
-| `daemon/internal/platform/stream`、`daemon/internal/app/ws`                       | 处理完 `Subscribe` 回一帧 `Subscribed`，不进续传缓冲；topic 载荷用 `encoding/json` 序列化（现在只接受 `[]byte`）                                                                                                                 |
-| `daemon/internal/app/server`、`daemon/internal/app/common`                        | 不走 Connect 的路由：登记、file key 校验、访问日志和返回体（9.3.23）                                                                                                                                                             |
-| `daemon/internal/platform/store`                                                  | 加读事务，给快照用（9.3.20）                                                                                                                                                                                                     |
-| `daemon/internal/platform/agent/agent.go`、`agentimpl/manager.go`                 | 新增 `ErrNoRunningTurn`（`Steer` 现在用 `ErrInvalid`，`Interrupt` 现在返回 `nil`）和 `ErrTurnLimit`（现在和“这个 session 正在跑一轮”共用 `ErrBusy`），见 9.3.16、9.3.22“中断”；`FailureReason` 对应的 `202` 段业务码第一批就要用 |
-| `agentimpl/codex`                                                                 | 非图片的文件和目录现在被丢掉，改成把路径写进正文（9.3.23）；`Close` 要结束正在跑的轮次（9.3.22）                                                                                                                                 |
-| `agentimpl/scripted`                                                              | 交互和条目的标识每次生成，不直接用场景文件里的 `id`（9.3.20 待定）                                                                                                                                                               |
+| 位置                                                                                 | 改动                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `daemon/internal/platform/agent/agent.go`                                            | 接口 `Manager` → `Service`；包注释、接口注释和 `go:generate` 那一行                                                                                                                                                              |
+| `daemon/internal/platform/agent/agent.go`                                            | 条目的 `AttachmentID`（`attachment_id`）→ `FileID`（`file_id`），连同校验和注释（9.3.23）                                                                                                                                        |
+| `daemon/internal/platform/agent/agenttest/mock.go`                                   | `make mock` 重新生成                                                                                                                                                                                                             |
+| `daemon/internal/platform/agentrun/agentrunimpl/manager.go`                          | `wire.Bind`、`var _` 断言和各方法的注释；实现的类型名和文件名是否跟着改待定                                                                                                                                                      |
+| `daemon/cmd/daemon/dev_enabled_test.go`                                              | 参数类型 `agent.Manager`                                                                                                                                                                                                         |
+| `daemon/internal/platform/agent/agent.md`                                            | 正文里的 `Manager`                                                                                                                                                                                                               |
+| `shared/errs/prefixes.json`                                                          | `201` 的目录改成 `daemon/internal/biz/agentconversation`（随模块实现）                                                                                                                                                           |
+| `shared/errs/prefixes.json`                                                          | 登记 `203`（`biz/file`）、`204`（`platform/filestore`）、`205`（`biz/agent`），随各模块实现                                                                                                                                      |
+| `platform/agentrun` 的 `agent.go`、`agent.md`、`agentimpl/claude`、`agentimpl/codex` | 轮次成对（9.3.16）。已合入 `main`（PR #38）                                                                                                                                                                                      |
+| `daemon/internal/infra/config/config.go`                                             | `DefaultMaxRunningTurns` 20 → 30。已合入 `main`（PR #38）                                                                                                                                                                        |
+| `daemon/internal/platform/agent/agent.go`                                            | `Input` 加 `Model`、`ReasoningEffort`、`ServiceTier`；`Model` 加 `ServiceTiers`；新增 `ServiceTier` 类型（9.3.16）                                                                                                               |
+| `agentimpl/manager.go`、`adapter/adapter.go`、`claude/`、`codex/`、`scripted/`       | `Send` 时比较并切换设置；模型列表带服务档位；脚本化 adapter 的场景文件能声明档位、核对收到的设置                                                                                                                                 |
+| `proto/batonai/daemon/v1/stream.proto`                                               | `Event.payload` 从 `bytes` 改成 `string`，新增 `Subscribed` 帧（4.4 已定，代码还没改）。`pnpm breaking:proto` 只检查 `batonai/server/v1`，不拦这个改动；项目还没发布，直接改                                                     |
+| `daemon/internal/platform/stream`、`daemon/internal/app/ws`                          | 处理完 `Subscribe` 回一帧 `Subscribed`，不进续传缓冲；topic 载荷用 `encoding/json` 序列化（现在只接受 `[]byte`）                                                                                                                 |
+| `daemon/internal/app/server`、`daemon/internal/app/common`                           | 不走 Connect 的路由：登记、file key 校验、访问日志和返回体（9.3.23）                                                                                                                                                             |
+| `daemon/internal/platform/store`                                                     | 加读事务，给快照用（9.3.20）                                                                                                                                                                                                     |
+| `daemon/internal/platform/agent/agent.go`、`agentimpl/manager.go`                    | 新增 `ErrNoRunningTurn`（`Steer` 现在用 `ErrInvalid`，`Interrupt` 现在返回 `nil`）和 `ErrTurnLimit`（现在和“这个 session 正在跑一轮”共用 `ErrBusy`），见 9.3.16、9.3.22“中断”；`FailureReason` 对应的 `202` 段业务码第一批就要用 |
+| `agentimpl/codex`                                                                    | 非图片的文件和目录现在被丢掉，改成把路径写进正文（9.3.23）；`Close` 要结束正在跑的轮次（9.3.22）                                                                                                                                 |
+| `agentimpl/scripted`                                                                 | 交互和条目的标识每次生成，不直接用场景文件里的 `id`（9.3.20 待定）                                                                                                                                                               |
 
 ### 9.9 agent 对话的前端（2026-11-21 确认）
 
@@ -6535,7 +6519,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - **每个提交结束前必须跑通**：`make check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`；改了 mock 跑 `make mock`，改了组装跑 `make wire`，改了业务状态码跑 `make gen-codes`，改了契约跑 `make gen-index`，改了 SQL 跑 sqlc 的生成。
 - **用 batonctl 验证**：`make build-daemon build-devtools` 后按 9.7 起一个隔离实例，走“整体验收”。
 - **不新增依赖**。
-- **遇到以下情况停下来问用户**：需要改变 9.3.24 或其他已确认的做法；出现 9.8 没有的新词；需要调整 lint 规则或放宽架构检查（9.3.23 已放开的 GO-MODEL-02 之外）；现有测试或基线测试的断言必须改（错误码号码、import 和测试夹具的构造除外）。
+- **遇到以下情况停下来问用户**：需要改变 9.3.24 或其他已确认的做法；出现 9.8 没有的新词；需要调整 lint 规则或放宽架构检查（9.3.23 已放开的 GO-MODEL-02 之外）；现有测试或基线测试的断言必须改（已确认的错误码和文案替换、import 和测试夹具的构造除外）。
 - **偏离方案时**：在 PR 里说明原因，同一个 PR 里把 9.3.24 和本阶段改成实际的做法。
 - **仓库没有 CI**：PR 描述里贴出每条验证命令的结果。
 
@@ -6557,20 +6541,19 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 - 用脚本化 adapter 跑这些场景：提交并完成一轮；一轮进行中再提交两条、结束后自动发下一条；带设置覆盖的提交；一轮失败；发出失败（含达到并发上限）；中断（轮次在跑、发出之前、session 已经不在）；steer；授权和提问的回答；重启后回答 detached 的交互；有排队消息时重启；删除正在运行的对话；带图片的提交和 agent 产出的图片。
 - 每个场景记下：推送到 `conversation/<id>` 和 `conversations` 的每一条（类型、`seq`、去掉 ID 和时间之后的 `payload`）、`seq` 是否连续、队列的版本和暂停原因、请求的返回值或错误码。存成测试里的期望值（golden）。
-- 验收：在现有代码上全部通过。之后每个提交都不能改这些期望值，只有 16.6 可以按 9.3.24 的对应表替换错误码号码。
+- 验收：在现有代码上全部通过。之后每个提交都不能改这些期望值，只有 16.6 可以按 9.3.24 的对应表替换错误码和对应文案。
 
-**16.3 契约、存储和迁移**
+**16.3 契约、存储和数据库切换**
 
-- 契约按 9.3.24“契约（草案）”：session 一层的方法、`Followup`、`Observer`、`Session` 等资源类型（从 biz 移过来，带 `json` 标签）、三个哨兵错误。原来的 `Start`、`Send` 等运行时方法移进 `agentrunimpl` 内部，不再出现在契约里（这一步可以先保留，16.4 结束时删掉）。
-- `platform/store/agentrun` 先生成 `session`、`turn`、`message`、`message_file`、`event`、`interaction` 的查询。切换读写时，`platform/store/agentconversation` 收归为 `conversation`、`submission`、`conversation_list_counter` 的查询。
-- 迁移 `0004` 按 9.3.24 编写，先放在迁移器未嵌入的 `migrations/pending/`，由独立升级测试和 sqlc 使用。切换读写的提交再把它移入正式迁移目录。
-- 验收：迁移测试在装了数据的 `0003` 库上跑 `0004`，每张表的行数对得上，`PRAGMA foreign_key_check` 没有结果，`conversation.session_id`、`session.owner_id`、`handle`、`instructions`、`message.submission_id`、`file_ref`、错误码都按 9.3.24 填好。
+- `agentrun.Service` 暴露 session 契约。`agentrunimpl` 内部的 Runtime 管理 provider 进程。
+- 先生成 `platform/store/agentrun` 查询。读写统一切换时，`platform/store/agentconversation` 只保留对话、提交和列表游标的查询，并同时启用重建表的 `0004`。
+- 验收使用新数据库，检查 session 和 conversation 各一行、对话的 `session_id` 正确关联 session，以及 `PRAGMA foreign_key_check` 返回空结果。
 
 **16.4 写入搬家**
 
 - 按 9.3.24“原来 biz 里的代码去哪”把发出、回调、事件、steer、中断、交互、设置、改目录、删除 session、`Recover` 移进 `agentrunimpl`，启动恢复的流程留在 biz 的 Starter；发出任务和收尾任务的 key 改成 `session/<id>`。
 - `biz/agentconversation` 实现 `Observer`，在构造函数里 `Observe("agentconversation", s)`；创建和删除按 9.3.24 的先后；提交后先推送、再执行 `Followup`；`continueDetached` 用 `Send` 带 `ResumesInteractions`；不再依赖 `platform/asyncjobqueue`。
-- 建议的提交顺序：创建、设置、目录 → 开一轮和发出 → 回调和收尾（含 `OnEvents`）→ steer、中断、交互 → 删除 → 启动恢复。
+- 写入、读取、错误码和建表在同一提交中切换，确保每次构建使用一套表结构和错误码。
 - 验收：
   - 16.2 的基线测试全部通过，期望值不改。
   - `agentrunimpl` 有自己的测试（脚本化 adapter 加临时库），覆盖 9.3.22“各种情况的处理”里归 agentrun 的每一行、轮次和交互的状态流转、回调出错的补救、`Recover`。
@@ -6588,18 +6571,17 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 **16.6 错误码**
 
 - 按 9.3.24“错误码”：biz 删掉四个码，agentrun 新增 `202013`、`202014`；`201007`–`201009` 由 biz 从哨兵错误换过来，号码不变；`make gen-codes` 更新生成文件；前端那一处改成新名字。
-- 验收：基线测试只有错误码号码按对应表变了；`pnpm typecheck`、`pnpm test` 通过。
+- 验收：基线测试只有错误码和相应文案按对应表变了；`pnpm typecheck`、`pnpm test` 通过。
 
 **16.7 验证和文档**
 
 - 模块文档 `agentrun.md`（接替 `agent.md`，加上 session、`Observer`、`Followup` 和事务的规则）、`agentconversation` 的模块文档；`make gen-index`。
-- 本文档：9.3.24 改成实际的签名；9.8 的“要改的代码”里和 `platform/agent` 有关的路径改成新名字；第 14 节加一条决策记录。
+- 本文档：9.3.24 改成实际的签名；9.8 的“要改的代码”里和 `platform/agentrun` 有关的路径使用新名字；第 14 节加一条决策记录。
 - 验收：五条检查命令全部通过；文档和代码里的名字一致。
 
 **整体验收**
 
 - 起一个用脚本化 adapter 的隔离实例，按阶段 15“整体验收”的第 2–8 步走一遍，结果和阶段 15 一致；`db` 里能看到 `session` 和 `conversation` 各一行、`conversation.session_id` 指向 session。
-- 用阶段 15 的 daemon 造一个数据目录（有对话、有排队、有待回答的交互、有失败的轮次），再用本阶段的 daemon 启动：启动成功；`GetConversation` 读出的内容和升级前一致，只有错误码按 9.3.24 的对应表换了；能继续发消息。
 - 用真实的 Claude Code 和 Codex 各走一遍第 2、4、5 步。
 - PR 描述里有：每条验证命令的结果、基线测试的期望值在 16.6 的 diff、偏离方案的地方、调整过的草案。
 
@@ -6832,3 +6814,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-21 | 两个 subagent 评审 9.9（架构、逻辑），核实后改进：`Message` 加 `role`、`paths`；资源类事件带完整资源；交互事件标 `final`、批量取消逐条写事件、每一轮带交互的当前记录；列表按行比较 `list_seq`；刷新函数不拖住推送；去掉 30 毫秒写入节拍；设置的 `dirty` 收到相同的设置才清；轮次只来自事件；对话的持有者是标签页的服务；文件地址和上传放进 `daemon-transport`，file key 由渲染进程自己算；补上 `IComposerService` 的契约（9.9.18）                                                                                                                                                                                                                                                                                                       | 用户要求评审并改进；每条都对照文档和代码核实过                                                                                                                                                                 |
 | 2026-11-21 | session 下沉到 platform（9.3.24）：`platform/agent` 改名 `platform/agentrun`（暂定）并接管 session、轮次、消息、事件、交互的存储和流程；`biz/agentconversation` 只留对话管理、队列、标题、列表和推送，实现 `Observer`；platform 的表叫 `session`，运行句柄改叫 `handle`，`side_instructions` 改成通用的 `instructions`；对话用自己的 ID 加 `session_id` 列，跨模块不建外键；轮次相关的四个错误码移到 `202`；`Observer` 按种类登记、在 agentrun 的事务里回调，作为 9.3.4、9.3.6 的例外；先做阶段 16（只迁移），再做智能体                                                                                                                                                                                                                 | 一次智能体任务就是 session 上的一轮，下沉后智能体不用再写一套轮次、事件和交互；跑和记在一个模块里，轮次只有一个写入方；用户逐条确认了表的划分、ID、外键、错误码和顺序                                          |
 | 2026-11-21 | 9.3.24 的启动恢复改成由使用方驱动：agentrun 提供加入事务的 `Recover` 和 `ListRecoverable`，biz 的 Starter 对每个对话在一个事务里先 `Recover` 再暂停队列；agentrun 的 Starter 不写库、不回调。重启恢复不再是 9.3.6 的例外                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 实施阶段 16 时 Codex 发现原写法拆成两个事务，会推进两次 `list_seq` 并多推一条队列没暂停的摘要，和阶段 15 不一致；目标是行为不变                                                                                |
+| 2026-11-21 | 阶段 16 将读写和建表一次切换。迁移 `0004` 重建对话及 session 的表。启动恢复只在结束运行轮次或暂停非空队列时推进列表游标。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 产品尚无用户，用户确认无需升级旧数据。启动恢复维持单次业务提交。                                                                                                                                               |

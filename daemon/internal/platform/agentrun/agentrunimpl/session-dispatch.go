@@ -1,4 +1,4 @@
-package agentconversationimpl
+package agentrunimpl
 
 import (
 	"context"
@@ -7,10 +7,9 @@ import (
 	"fmt"
 	"time"
 
-	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
-	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
+	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentrun"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
@@ -18,32 +17,28 @@ const commandTimeout = 10 * time.Second
 
 type sendJob struct {
 	turnID string
-	item   biz.SubmitItem
-	reset  biz.SettingsPatch
+	item   agentrun.SessionInput
+	reset  agentrun.SettingsPatch
 }
 
-func (s *Service) enqueueSend(ctx context.Context, id string, job *sendJob) {
+func (s *Sessions) enqueueSend(ctx context.Context, id string, job *sendJob) {
 	s.enqueue(ctx, id, func(ctx context.Context) error {
 		if err := s.send(ctx, id, job); err != nil {
-			s.logger.WarnContext(ctx, "deliver conversation turn", "turn_id", job.turnID, "error", err)
-			coded := agentrun.FailureCode(err)
-			if errors.Is(err, agentrun.ErrTurnLimit) {
-				coded = biz.ErrTurnLimit
-			}
-			return errors.Join(err, s.finish(ctx, id, job.turnID, agentrun.TurnFailed, coded))
+			s.logger.WarnContext(ctx, "deliver session turn", "turn_id", job.turnID, "error", err)
+			return errors.Join(err, s.finish(ctx, id, job.turnID, agentrun.TurnFailed, agentrun.FailureCode(err)))
 		}
 		return nil
 	})
 }
 
-func (s *Service) enqueue(ctx context.Context, id string, fn func(context.Context) error) {
+func (s *Sessions) enqueue(ctx context.Context, id string, fn func(context.Context) error) {
 	parent := trace.Parent(ctx)
-	s.jobs.Enqueue(topic(id), func(ctx context.Context) error {
+	s.jobs.Enqueue("session/"+id, func(ctx context.Context) error {
 		return fn(trace.WithParent(ctx, parent))
 	})
 }
 
-func (s *Service) send(ctx context.Context, id string, job *sendJob) error {
+func (s *Sessions) send(ctx context.Context, id string, job *sendJob) error {
 	row, turn, ok, err := s.runningTurn(ctx, id, job.turnID)
 	if err != nil || !ok {
 		return err
@@ -52,7 +47,7 @@ func (s *Service) send(ctx context.Context, id string, job *sendJob) error {
 	if !errors.Is(err, agentrun.ErrUnknownSession) {
 		return err
 	}
-	if err := s.clearSession(ctx, id, turn.ID, row.SessionID.String); err != nil {
+	if err := s.clearSession(ctx, id, turn.ID, row.Handle.String); err != nil {
 		return err
 	}
 	row, turn, ok, err = s.runningTurn(ctx, id, job.turnID)
@@ -62,9 +57,9 @@ func (s *Service) send(ctx context.Context, id string, job *sendJob) error {
 	return s.deliver(ctx, &row, &turn, job)
 }
 
-func (s *Service) deliver(ctx context.Context, row *db.Conversation, turn *db.Turn, job *sendJob) error {
+func (s *Sessions) deliver(ctx context.Context, row *db.Session, turn *db.Turn, job *sendJob) error {
 	if turn.InterruptRequestedAt.Valid {
-		return s.finish(ctx, row.ID, turn.ID, agentrun.TurnInterrupted, biz.ErrTurnInterrupted)
+		return s.finish(ctx, row.ID, turn.ID, agentrun.TurnInterrupted, agentrun.ErrTurnInterrupted)
 	}
 	session, err := s.sessionForTurn(ctx, row, turn.ID)
 	if err != nil || session == "" {
@@ -74,33 +69,33 @@ func (s *Service) deliver(ctx context.Context, row *db.Conversation, turn *db.Tu
 	if err != nil {
 		return err
 	}
-	if err := s.agents.Send(ctx, session, &in); err != nil {
+	if err := s.runtime.Send(ctx, session, &in); err != nil {
 		return fmt.Errorf("send agent input: %w", err)
 	}
 	return s.afterSend(ctx, row.ID, turn.ID, session)
 }
 
-func (s *Service) sessionForTurn(ctx context.Context, row *db.Conversation, turnID string) (string, error) {
+func (s *Sessions) sessionForTurn(ctx context.Context, row *db.Session, turnID string) (string, error) {
 	prefs := settings(row)
-	if row.SessionID.Valid {
-		if err := s.agents.SetPermissionMode(ctx, row.SessionID.String, prefs.PermissionMode); err != nil {
+	if row.Handle.Valid {
+		if err := s.runtime.SetPermissionMode(ctx, row.Handle.String, prefs.PermissionMode); err != nil {
 			return "", fmt.Errorf("reconcile agent permission mode: %w", err)
 		}
-		return row.SessionID.String, nil
+		return row.Handle.String, nil
 	}
 	id := row.ID
-	session, err := s.agents.Start(ctx, &agentrun.Spec{
+	session, err := s.runtime.Start(ctx, &agentrun.Spec{
 		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd,
-		NativeRef: row.NativeRef.String, Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, PermissionMode: prefs.PermissionMode,
+		NativeRef: row.NativeRef.String, Instructions: row.Instructions.String, Model: prefs.Model, ReasoningEffort: prefs.ReasoningEffort, PermissionMode: prefs.PermissionMode,
 	},
 		agentrun.SinkFunc(func(ctx context.Context, evt *agentrun.Event) error { return s.onEvent(ctx, id, evt) }))
 	if err != nil {
 		return "", fmt.Errorf("start agent session: %w", err)
 	}
 	stored := false
-	err = s.change(ctx, id, func(tx *change) error {
+	err = s.change(ctx, id, false, func(tx *change) error {
 		if active(&tx.row, turnID) {
-			tx.row.SessionID, stored = stringValue(session), true
+			tx.row.Handle, stored = stringValue(session), true
 		}
 		return nil
 	})
@@ -113,10 +108,10 @@ func (s *Service) sessionForTurn(ctx context.Context, row *db.Conversation, turn
 	return session, nil
 }
 
-func (s *Service) clearSession(ctx context.Context, id, turnID, session string) error {
-	err := s.change(ctx, id, func(tx *change) error {
-		if active(&tx.row, turnID) && tx.row.SessionID.String == session {
-			tx.row.SessionID = sql.NullString{}
+func (s *Sessions) clearSession(ctx context.Context, id, turnID, session string) error {
+	err := s.change(ctx, id, false, func(tx *change) error {
+		if active(&tx.row, turnID) && tx.row.Handle.String == session {
+			tx.row.Handle = sql.NullString{}
 		}
 		return nil
 	})
@@ -126,7 +121,7 @@ func (s *Service) clearSession(ctx context.Context, id, turnID, session string) 
 	return err
 }
 
-func (s *Service) afterSend(ctx context.Context, id, turnID, session string) error {
+func (s *Sessions) afterSend(ctx context.Context, id, turnID, session string) error {
 	row, turn, ok, err := s.runningTurn(ctx, id, turnID)
 	if err != nil {
 		return err
@@ -140,8 +135,8 @@ func (s *Service) afterSend(ctx context.Context, id, turnID, session string) err
 	return nil
 }
 
-func (s *Service) runningTurn(ctx context.Context, id, turnID string) (db.Conversation, db.Turn, bool, error) {
-	var row db.Conversation
+func (s *Sessions) runningTurn(ctx context.Context, id, turnID string) (db.Session, db.Turn, bool, error) {
+	var row db.Session
 	var turn db.Turn
 	err := s.store.InReadTx(ctx, func(ctx context.Context) error {
 		var err error
@@ -164,7 +159,7 @@ func (s *Service) runningTurn(ctx context.Context, id, turnID string) (db.Conver
 	return row, turn, turn.Status == string(agentrun.TurnRunning), nil
 }
 
-func (s *Service) sendInput(ctx context.Context, job *sendJob, row *db.Conversation) (agentrun.Input, error) {
+func (s *Sessions) sendInput(ctx context.Context, job *sendJob, row *db.Session) (agentrun.Input, error) {
 	prefs := settings(row)
 	in, err := s.input(ctx, &job.item)
 	if err != nil {
@@ -178,7 +173,7 @@ func (s *Service) sendInput(ctx context.Context, job *sendJob, row *db.Conversat
 	return in, nil
 }
 
-func (s *Service) input(ctx context.Context, item *biz.SubmitItem) (agentrun.Input, error) {
+func (s *Sessions) input(ctx context.Context, item *agentrun.SessionInput) (agentrun.Input, error) {
 	in := agentrun.Input{Text: item.Text}
 	for _, ref := range item.Files {
 		file, err := s.files.Get(ctx, ref.ID)
@@ -193,14 +188,14 @@ func (s *Service) input(ctx context.Context, item *biz.SubmitItem) (agentrun.Inp
 	return in, nil
 }
 
-func needsDefaults(reset biz.SettingsPatch, prefs biz.Settings) bool {
+func needsDefaults(reset agentrun.SettingsPatch, prefs agentrun.Settings) bool {
 	return (reset.Model != nil && prefs.Model == "") ||
 		(reset.ReasoningEffort != nil && prefs.ReasoningEffort == "") ||
 		(reset.ServiceTier != nil && prefs.ServiceTier == "")
 }
 
-func (s *Service) restoreDefaults(ctx context.Context, in *agentrun.Input, provider agentrun.Provider, reset biz.SettingsPatch) error {
-	models, err := s.agents.Models(ctx, provider)
+func (s *Sessions) restoreDefaults(ctx context.Context, in *agentrun.Input, provider agentrun.Provider, reset agentrun.SettingsPatch) error {
+	models, err := s.runtime.Models(ctx, provider)
 	if err != nil {
 		return fmt.Errorf("read default agent settings: %w", err)
 	}
@@ -233,8 +228,8 @@ func (s *Service) restoreDefaults(ctx context.Context, in *agentrun.Input, provi
 	return nil
 }
 
-func (s *Service) finish(ctx context.Context, id, turnID string, status agentrun.TurnStatus, failure *errs.Error) error {
-	err := s.change(ctx, id, func(tx *change) error {
+func (s *Sessions) finish(ctx context.Context, id, turnID string, status agentrun.TurnStatus, failure *errs.Error) error {
+	err := s.change(ctx, id, true, func(tx *change) error {
 		if !active(&tx.row, turnID) {
 			return nil
 		}

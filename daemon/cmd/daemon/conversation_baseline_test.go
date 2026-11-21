@@ -17,7 +17,6 @@ import (
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentruntest"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 )
@@ -100,7 +99,7 @@ func TestDevBuildConversationAnswersAfterRecovery(t *testing.T) {
 	})
 	waitForConversationSummary(t, f, summaries, before.Conversation.ListSeq)
 	var handle string
-	if err := f.storage.DB(f.ctx).QueryRowContext(f.ctx, "SELECT session_id FROM conversation WHERE id = ?", id).Scan(&handle); err != nil {
+	if err := f.storage.DB(f.ctx).QueryRowContext(f.ctx, "SELECT handle FROM session WHERE owner_id = ?", id).Scan(&handle); err != nil {
 		t.Fatal(err)
 	}
 	if err := f.service.Starting(f.ctx); err != nil {
@@ -169,7 +168,7 @@ func TestDevBuildConversationDeletesRunningTurn(t *testing.T) {
 func TestDevBuildConversationImageInputAndOutput(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, answerScenario)
-	runner := agentruntest.NewMockService(gomock.NewController(t))
+	runner := NewMockRuntime(gomock.NewController(t))
 	f.useAgent(runner)
 	png, err := base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9J8AAAAASUVORK5CYII=")
 	if err != nil {
@@ -224,7 +223,8 @@ func TestDevBuildConversationInterruptWithMissingHandle(t *testing.T) {
 		return value.Conversation.PendingInteractionCount == 2
 	})
 	waitForConversationSummary(t, f, summaries, running.Conversation.ListSeq)
-	runner := agentruntest.NewMockService(gomock.NewController(t))
+	f.waitForDispatch(t, id)
+	runner := NewMockRuntime(gomock.NewController(t))
 	runner.EXPECT().Interrupt(gomock.Any(), gomock.Any()).Return(agent.ErrUnknownSession).Times(2)
 	f.useAgent(runner)
 	if err := f.service.InterruptTurn(f.ctx, id, started.Turn.ID); err != nil {
