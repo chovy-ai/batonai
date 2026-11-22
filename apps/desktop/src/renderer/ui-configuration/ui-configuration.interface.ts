@@ -36,6 +36,10 @@ export interface UIPageRegistration {
     params: PageParams,
     services: IInstantiationService,
   ) => string | undefined;
+  readonly resolveIcon?: (
+    params: PageParams,
+    services: IInstantiationService,
+  ) => ComponentType | undefined;
   /** A hold retained while the tab displays this route, including in the background. */
   readonly retain?: (
     params: PageParams,

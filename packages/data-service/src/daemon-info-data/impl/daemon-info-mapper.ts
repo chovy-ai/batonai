@@ -6,7 +6,7 @@ export function mapDaemonInfo(data: GetInfoData | undefined): DaemonInfo {
   if (!info) {
     throw new DaemonInfoDataError('invalid-response', 'Invalid daemon process information');
   }
-  const { pid, startedAt, version } = info;
+  const { hostname, pid, startedAt, version } = info;
   const timestamp = startedAt && new Date(Number(startedAt.seconds) * 1000 + startedAt.nanos / 1e6);
   if (
     !timestamp ||
@@ -16,5 +16,5 @@ export function mapDaemonInfo(data: GetInfoData | undefined): DaemonInfo {
   ) {
     throw new DaemonInfoDataError('invalid-response', 'Invalid daemon process information');
   }
-  return { version, pid: Number(pid), startedAt: timestamp };
+  return { hostname, version, pid: Number(pid), startedAt: timestamp };
 }

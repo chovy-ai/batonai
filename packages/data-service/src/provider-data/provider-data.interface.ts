@@ -5,6 +5,7 @@ export interface ProviderRuntime {
   provider: Provider;
   available: boolean;
   version: string;
+  command: string;
   reason?: string;
 }
 

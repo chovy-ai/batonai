@@ -5986,12 +5986,12 @@ apps/desktop                  registrations/agent/：页面、图标栏入口、
 
 #### 9.10.3 数据
 
-data-service 把下划线键名改成驼峰并用 zod 校验，其余结构跟协议一致（7.1）。领域类型（草案）：
+data-service 把下划线键名改成驼峰并用 zod 校验，其余结构跟协议一致（7.1）。以下为领域类型。
 
 | 类型                               | 字段                                                                                                                                                                                                                                                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Agent`                            | `agentId`、`name`、`description`、`avatar`、`provider`、`instructions`、`model`、`reasoningEffort`、`serviceTier`、`permissionMode`、`customEnv`、`customArgs`、`mcpConfig`、`conversationStarters`、`disabledRuntimeSkills`、`skills`（`skillId`、`enabled`）、`archivedAt`、`createdAt`、`updatedAt` |
-| `AgentInput`                       | `Agent` 里可写的字段，都可选；创建时 `name`、`provider` 必填                                                                                                                                                                                                                                           |
+| `AgentInput`                       | `Agent` 里可写的字段，都可选；`CreateAgentInput` 要求 `name`、`provider`                                                                                                                                                                                                                               |
 | `ConversationStarter`              | `label`、`prompt`（9.10.10）                                                                                                                                                                                                                                                                           |
 | `McpConfig`                        | `mcpServers`：名字到 `{ command, args, env, url }`                                                                                                                                                                                                                                                     |
 | `Skill`                            | `skillId`、`name`、`description`、`content`、`files`（`path`、`content`）、`createdAt`、`updatedAt`                                                                                                                                                                                                    |
@@ -6003,13 +6003,13 @@ data-service 把下划线键名改成驼峰并用 zod 校验，其余结构跟�
 | `MemoryHit`                        | `path`、`title`、`snippet`                                                                                                                                                                                                                                                                             |
 | `MemoryIndex`                      | `index`（`MEMORY.md` 的全文）、`root`（记忆目录的绝对路径）（9.10.10）                                                                                                                                                                                                                                 |
 | `ProviderRuntime`、`ProviderModel` | provider-data 已有；`ProviderRuntime` 加 `command`（9.10.10）                                                                                                                                                                                                                                          |
-| `ListDisplay`                      | `sort`（字段和方向）、`columns`（可见列）、`filters`（按列表分别定义）。搜索词不在这里，离开页面就清空（design.md「状态记忆」）                                                                                                                                                                        |
+| `ListDisplay`                      | `sort`（字段和方向）、`columns`（可见列）、`filters`（按列表分别定义），智能体列表还有 `scope`（当前范围）。搜索词离开列表时清空（design.md「状态记忆」）                                                                                                                                              |
 
 - 条目所在的分类（feedback、project、reference）由路径的第一段得出，用 getter，不另存。
 - 头像是 `file_id` 或 `emoji:<字符>`。创建时随机给一个 emoji，和 multica 一样；换成图片时先经 file-data 上传，再把 `file_id` 写进智能体。
 - 智能体和技能没有推送（9.3.26 只推送对话）。每个命令成功后用返回的对象替换 model 里的那一份。挂载、取下、暂停技能会改变技能列表的「被谁使用」，这类命令成功后重新读一次技能列表。
 
-#### 9.10.4 data-service（草案）
+#### 9.10.4 data-service
 
 每个 RPC 一个类型化方法，失败时抛 `DaemonRequestError`（带业务状态码），返回的数据解析失败时抛各自的 `XxxDataError`（照 `daemon-info-data`）。
 
@@ -6017,7 +6017,7 @@ data-service 把下划线键名改成驼峰并用 zod 校验，其余结构跟�
 interface IAgentDataService {
   listAgents(archived: boolean, signal?: AbortSignal): Promise<Agent[]>;
   getAgent(agentId: string, signal?: AbortSignal): Promise<Agent>;
-  createAgent(input: AgentInput): Promise<Agent>;
+  createAgent(input: CreateAgentInput): Promise<Agent>;
   updateAgent(agentId: string, input: AgentInput): Promise<Agent>; // 只带要改的字段
   archiveAgent(agentId: string): Promise<Agent>;
   restoreAgent(agentId: string): Promise<Agent>;
@@ -6032,7 +6032,7 @@ interface ISkillDataService {
   setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<Agent>;
   setAgentSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<Agent>;
   setDisabledRuntimeSkills(agentId: string, names: readonly string[]): Promise<Agent>;
-  listRuntimeSkills(provider: string, signal?: AbortSignal): Promise<RuntimeSkill[]>;
+  listRuntimeSkills(provider: AgentProvider, signal?: AbortSignal): Promise<RuntimeSkill[]>;
 }
 
 interface IAgentMemoryDataService {
@@ -6040,6 +6040,7 @@ interface IAgentMemoryDataService {
   listMemory(agentId: string, signal?: AbortSignal): Promise<MemoryEntry[]>;
   readMemory(agentId: string, path: string, signal?: AbortSignal): Promise<MemoryEntry>;
   searchMemory(agentId: string, query: string, signal?: AbortSignal): Promise<MemoryHit[]>;
+  writeMemory(agentId: string, entry: MemoryWrite): Promise<MemoryEntry>;
   writeMemoryDocument(
     agentId: string,
     path: string,
@@ -6055,93 +6056,114 @@ interface IAgentMemoryDataService {
 
 interface IAgentPresentationDataService {
   // 照 conversation-presentation-data，同步读写
-  readListDisplay(list: 'agents' | 'skills'): ListDisplay | undefined;
-  writeListDisplay(list: 'agents' | 'skills', display: ListDisplay): void;
+  readListDisplay<K extends keyof ListDisplay>(list: K): ListDisplay[K] | undefined;
+  writeListDisplay<K extends keyof ListDisplay>(list: K, display: ListDisplay[K]): void;
 }
 
 interface IAgentDraftDataService {
   // 照 conversation-draft-data，同步读写，失败抛给调用方
   readDraft(key: string): AgentDraft | undefined;
-  writeDraft(key: string, draft: AgentDraft): void; // step、provider、AgentInput、skillIds
+  writeDraft(key: string, draft: AgentDraft): void; // step、provider、input、skillIds 和复制的停用项
   deleteDraft(key: string): void;
 }
 ```
+
+日期用 RFC 3339 字符串。记忆文档的版本保留 protobuf 时间戳的纳秒精度，写入时按原精度还原。带全文的读写方法校验 `document`，列表、结构化写入和恢复的结果可携带空的 `document`。字段映射覆盖消息的结构键，MCP 服务名和环境变量键由用户定义。
 
 #### 9.10.5 model
 
 model 是贫血的（7.6），直接持有领域对象，用性能最高的写法。
 
-| Model                  | 字段                                                                                                                                                                           | 要点                                                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `AgentListModel`       | `agents: Map<id, Agent>`（含已归档）、`status`、`error`、`display`（`ListDisplay`）、`query`（搜索词）                                                                         | 排序筛选后的 id 列表、两个范围的数量是 getter；`Agent` 整条替换，Map 用 `observable.shallow`                               |
-| `AgentDraftModel`      | `key`、`step`、`provider`、`input`、`skillIds`、`errors`、`creating`、`error`                                                                                                  | 一个创建标签一份；改动写进 agent-draft-data；「复制一个」用已有智能体初始化（9.10.6）                                      |
-| `AgentEditModel`       | 显式保存的分区各一份草稿：`instructions`、`customEnv`、`customArgs`、`mcpServer`（正在编辑的那一个）；每份带 `dirty`、`saving`、`error`。另有 `autosave`（「通用」的排队状态） | 打开智能体详情时建，关掉标签时释放；离开确认读 `dirty`。开场建议在设置弹窗里逐条编辑，点「完成」时走自动保存，不单独存草稿 |
-| `AgentMemoryModel`     | `index`、`entries`、`trash`、`selected`（路径或回收站路径）、`document`（编辑中的完整文本）、`baseUpdatedAt`、`dirty`、`saving`、`conflict`、`query`、`hits`、`status`         | 每个智能体一份，打开记忆分区时读取，切回来时重读                                                                           |
-| `SkillListModel`       | `skills: Map<id, ListedSkill>`、`status`、`error`、`display`、`query`                                                                                                          | 同 `AgentListModel`                                                                                                        |
-| `SkillModel`           | `skill`、`status`、`error`；编辑中的 `files: Map<path, string>`、`added`、`removed`、`saving`                                                                                  | getter `dirtyCount` 给「已修改：n 个文件」用                                                                               |
-| `ProviderCatalogModel` | `providers`、`hostname`、`models: Map<provider, ProviderModel[]>`、各自的加载状态                                                                                              | 启动 job 读 Provider 列表和主机名；模型在第一次用到某个 Provider 时读                                                      |
-| `RuntimeSkillsModel`   | `skills: Map<provider, RuntimeSkill[]>`、加载状态                                                                                                                              | 打开设置的技能分区时读，「刷新」重读                                                                                       |
+| Model                  | 字段                                                                                                                                                                            | 要点                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `AgentListModel`       | `agents: Map<id, Agent>`（含已归档）、`status`、`error`、`display`（`ListDisplay`）、`query`（搜索词）                                                                          | 排序筛选后的 id 列表、两个范围的数量是 getter；`Agent` 整条替换，Map 用 `observable.shallow`                               |
+| `AgentDraftModel`      | `key`、`draft`、`step`、`dirty`、`errors`、`creating`、`uploadingAvatar`、`createdAgentId`、`skillError`、`error`                                                               | 一个创建标签一份；改动写进 agent-draft-data；「复制一个」用已有智能体初始化（9.10.6）                                      |
+| `AgentEditModel`       | 显式保存的分区各一份草稿：`instructions`、`customEnv`、`customArgs`、`mcpServer`（正在编辑的那一个）；每份带 `dirty`、`saving`、`error`。另有 `autosave`（「通用」的排队状态）  | 打开智能体详情时建，关掉标签时释放；离开确认读 `dirty`。开场建议在设置弹窗里逐条编辑，点「完成」时走自动保存，不单独存草稿 |
+| `AgentMemoryModel`     | `index`、`entries`、`trash`、`selected`（路径或回收站路径）、`document`（完整文本）、`documentBytes`、`baseUpdatedAt`、`dirty`、`saving`、`conflict`、`query`、`hits`、`status` | 每个智能体一份，打开记忆分区时读取，切回来时重读                                                                           |
+| `SkillListModel`       | `skills: Map<id, ListedSkill>`、`status`、`error`、`display`、`query`                                                                                                           | 同 `AgentListModel`                                                                                                        |
+| `SkillModel`           | `skill`、`status`、`error`；编辑中的 `files: Map<path, string>`、`added`、`removed`、`saving`                                                                                   | getter `dirtyCount` 给「已修改：n 个文件」用                                                                               |
+| `ProviderCatalogModel` | `providers`、`hostname`、`models: Map<provider, ProviderModel[]>`、各自的加载状态                                                                                               | 启动 job 读 Provider 列表和主机名；模型在第一次用到某个 Provider 时读                                                      |
+| `RuntimeSkillsModel`   | 每个 Provider 一个 model，含 `skills`、`status`、`error`                                                                                                                        | 打开设置的技能分区时读，「刷新」重读                                                                                       |
 
 #### 9.10.6 规则
 
 - **校验**：daemon 的规则是名称必填且不重名；描述最多 255 字；开场建议最多 3 条、标题 1–80 字、内容 1–4000 字；技能名是小写字母、数字和连字符，1–64 个字符；技能文件路径按 9.3.26；记忆的标题 1–100 字、描述 1–200 字、正文不为空且最多 8 KB。前端在能提前判断的地方先提示，最终以 daemon 返回的状态码为准。
 - **错误提示**：返回体不带错误详情（3.2），界面按状态码显示中文。对照表放在 feature 里，覆盖 `206` 段的所有码和 `202015`；没有对照的码显示通用的「操作失败」加 `trace_id`。保留的参数和环境变量只有一个码 `206008`，提示「包含 BatonAI 保留的参数或环境变量」，不指出具体哪一项。
-- **自动保存**：设置弹窗「通用」的文本在输入停顿 500ms 后保存，选择类在变更时保存；同一个智能体的保存排队，后一次带上最新的值。失败时保留输入，Toast 说明原因。
+- **自动保存**：设置弹窗「通用」的文本在输入停顿 500ms 后保存，选择类和完成的开场建议立即保存。同一个智能体的写入按 ID 排队，读取每个字段最新待保存的值。失败时保留在 `autosave.input` 并发出错误，支持手动重试。
 - **显式保存**：指令、环境变量、自定义参数、MCP、技能文件、记忆。保存时整组提交；有改动时离开要确认。
 - **记忆文档**：编辑器里是完整的文件（YAML 头加正文），原样交给 daemon 的 `WriteMemoryDocument`，由 daemon 解析和校验（9.10.10）。daemon 报冲突（`206014`）时设 `conflict`，提示「这条记忆已被智能体更新」，可以选择重新读取或覆盖。
 - **创建时挂技能**：`CreateAgent` 不带技能，创建成功后再调 `SetAgentSkills`。挂技能失败时智能体已经建好，照样进入第 3 步，并提示「技能没有挂上」和原因，可以在详情页重试；草稿在创建成功时删除。
 - **复制一个**：打开一个新的创建标签，从第 2 步开始，复制名称（加「副本」）、描述、头像、Provider、指令、模型、推理强度、速度、权限、环境变量、自定义参数、MCP、开场建议、技能（含暂停状态）和关掉的 Provider 技能。创建成功后依次调 `SetAgentSkills`、`SetAgentSkillEnabled`、`SetDisabledRuntimeSkills`，失败的处理同上。
 - **从技能添加到多个智能体**：对每个选中的智能体读出现有技能、加上这个技能再调 `SetAgentSkills`，逐个执行。部分失败时 Toast 写明成功几个、失败的是哪几个。列表不显示已归档的智能体。
-- **归档的智能体**：所有修改命令在 feature 里直接拒绝，不发请求；页面按 design.md 显示成只读。
+- **归档的智能体**：已知归档状态时，feature 在本地拒绝修改命令。恢复命令可用。
 
-#### 9.10.7 契约（草案）
+#### 9.10.7 契约
 
-对外服务，视图只通过它取数据和发命令：
+[`IAgentService`](../packages/features/agent/src/agent/agent.interface.ts) 是 feature 唯一的对外服务。以下方法配合只读 model 使用。
 
 ```ts
-interface IAgentService {
+interface IAgentService extends BrandedService {
   readonly agents: IAgentListModel;
   readonly skills: ISkillListModel;
   readonly providers: IProviderCatalogModel;
+  readonly onError: Event<[AgentNotice]>;
+  readonly onDidAutosave: Event<[agentId: string]>;
 
-  // 智能体
+  loadProviderCatalog(): Promise<void>;
+  loadProviderModels(provider: Provider): Promise<void>;
+  runtimeSkills(provider: AgentProvider): IRuntimeSkillsModel;
+  refreshRuntimeSkills(provider: AgentProvider): Promise<void>;
+
+  openList(list: keyof ListDisplay): IDisposable;
+  refreshList(list: keyof ListDisplay): Promise<void>;
+  setAgentScope(scope: IAgentListModel['scope']): void;
+  setListDisplay<K extends keyof ListDisplay>(list: K, display: ListDisplay[K]): void;
+  setListQuery(list: keyof ListDisplay, query: string): void;
+
   agent(agentId: string): Agent | undefined;
-  openAgent(agentId: string): IDisposable; // 页面注册的 retain 调用：读取并持有详情、编辑草稿
-  edit(agentId: string): IAgentEditModel;
-  update(agentId: string, input: AgentInput): void; // 自动保存，排队
-  saveInstructions(agentId: string): Promise<void>; // 显式保存的分区各一个
+  openAgent(agentId: string): IDisposable;
+  edit(agentId: string): IAgentEditModel | undefined;
+  update(agentId: string, input: AgentAutosaveInput): void;
+  retryUpdate(agentId: string): void;
+  setEditDraft<K extends keyof AgentEditValues>(
+    agentId: string,
+    field: K,
+    value: AgentEditValues[K],
+  ): void;
+  discardEditDraft(agentId: string, field: keyof AgentEditValues): void;
+  saveInstructions(agentId: string): Promise<void>;
   saveCustomEnv(agentId: string): Promise<void>;
   saveCustomArgs(agentId: string): Promise<void>;
   saveMcpServer(agentId: string): Promise<void>;
   removeMcpServer(agentId: string, name: string): Promise<void>;
   archive(agentId: string): Promise<void>;
   restore(agentId: string): Promise<void>;
-  setAvatar(agentId: string, avatar: { emoji: string } | { file: File }): Promise<void>;
+  avatarUrl(avatar: string): string | undefined;
+  setAvatar(agentId: string, avatar: AvatarInput): Promise<void>;
   setSkills(agentId: string, skillIds: readonly string[]): Promise<void>;
   setSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<void>;
   setRuntimeSkillEnabled(agentId: string, name: string, enabled: boolean): Promise<void>;
-  runtimeSkills(provider: string): IRuntimeSkillsModel;
-  refreshRuntimeSkills(provider: string): void;
 
-  // 创建
-  createDraft(from?: { agentId: string }): string; // 返回 key；from 用于「复制一个」
+  createDraft(from?: { agentId: string }): string;
+  restoreDraft(key: string): IAgentDraftModel;
   draft(key: string): IAgentDraftModel | undefined;
   updateDraft(key: string, patch: Partial<AgentDraft>): void;
-  submitDraft(key: string): Promise<string>; // 返回 agentId
+  advanceDraft(key: string): boolean;
+  setDraftAvatar(key: string, avatar: AvatarInput): Promise<void>;
+  submitDraft(key: string): Promise<string>;
   discardDraft(key: string): void;
 
-  // 记忆
-  memory(agentId: string): IAgentMemoryModel;
-  openMemory(agentId: string): IDisposable; // 打开记忆分区时调用
-  selectMemory(agentId: string, path: string): void;
+  memory(agentId: string): IAgentMemoryModel | undefined;
+  openMemory(agentId: string): IDisposable;
+  selectMemory(agentId: string, selection: MemorySelection): Promise<void>;
+  reloadMemory(agentId: string): Promise<void>;
   setMemoryDocument(agentId: string, document: string): void;
   saveMemory(agentId: string, overwrite?: boolean): Promise<void>;
   deleteMemory(agentId: string, path: string): Promise<void>;
   restoreMemory(agentId: string, trashPath: string): Promise<void>;
   clearMemory(agentId: string): Promise<void>;
-  searchMemory(agentId: string, query: string): void;
+  searchMemory(agentId: string, query: string): Promise<void>;
 
-  // 技能
   skill(skillId: string): ISkillModel | undefined;
   openSkill(skillId: string): IDisposable;
   createSkill(name: string, description: string): Promise<string>;
@@ -6151,16 +6173,14 @@ interface IAgentService {
   saveSkill(skillId: string): Promise<void>;
   discardSkill(skillId: string): void;
   deleteSkill(skillId: string): Promise<void>;
-  addSkillToAgents(skillId: string, agentIds: readonly string[]): Promise<{ failed: string[] }>;
-
-  // 列表
-  setListDisplay(list: 'agents' | 'skills', display: ListDisplay): void;
-  setListQuery(list: 'agents' | 'skills', query: string): void;
+  addSkillToAgents(skillId: string, agentIds: readonly string[]): Promise<AddSkillResult>;
 }
 ```
 
-- 命令失败时，model 里记下错误，同时通过一个 Emitter 发出给视图弹 Toast；`Promise` 只用于视图要等结果再跳转的场合。
-- 启动 job：读 Provider 目录和主机名（登记在 7.11 的对应阶段）。智能体和技能列表在入口页第一次打开时读取，之后常驻。
+- 持有对象由页面注册方释放。列表首次持有时还原显示设置并加载数据，之后数据常驻。最后一个列表持有释放时清空搜索词。详情和记忆分区用各自的持有对象管理编辑器。
+- 创建标签按 key 恢复草稿。第 1 步通过 `advanceDraft` 验证 Provider 后进入第 2 步。第 3 步由本次创建的结果派生。复制只初始化第 2 步的草稿，提交才创建智能体。
+- `onError` 发出有作用域的错误，包含状态码和可用的 trace id。写命令失败保留输入，调用方可等待 Promise。创建后的技能失败通过 `skillError` 显示，批量添加通过 `AddSkillResult` 返回结果。`onDidAutosave` 发出保存成功的智能体 ID。
+- `load-agent-catalog` 在 Ready 阶段读取 Provider 目录和主机名。失败写入相应加载状态，可通过 `loadProviderCatalog` 重试。模型在首次需要时读取，Provider 自带技能在进入分区或刷新时读取。
 
 #### 9.10.8 页面和入口
 
@@ -6174,7 +6194,7 @@ interface IAgentService {
 | `agent`     | `/agents/:agentId`       | 对象标签，所属入口 `agents` | —                  |
 | `skill`     | `/skills/:skillId`       | 对象标签，所属入口 `skills` | —                  |
 
-- 智能体标签的图标用它的头像。`UIPageRegistration` 现在只有静态的 `icon` 和动态的 `resolveTitle`，要在 ui-configuration 里加一个 `resolveIcon`（和 `resolveTitle` 同样的写法）。
+- 智能体标签的图标用它的头像。`UIPageRegistration` 的可选方法 `resolveIcon(params, services)` 从状态派生标签图标。解析结果为空时使用注册的静态图标，写法同 `resolveTitle`。
 - `agent-new` 的标签恢复时，从 agent-draft-data 读回草稿；草稿已经不存在（例如已创建）时显示第 1 步的空白表单。
 - 技能的图标在 `@batonai/ui/icons` 里选最接近 multica 的一个，没有就加进白名单。
 
@@ -6216,10 +6236,10 @@ interface IAgentService {
 
 #### 9.10.11 测试和验收
 
-- **data-service**：在 `samples/agent/` 放样例，测解析和键名转换（照 `samples/agent-conversation/`）。
+- **data-service**：从 `samples/agent/` 读取 protobuf JSON 样例测试解析和键名转换，覆盖写入字段的存在性、记忆版本的精确回传以及本地设置和草稿的读写。
 - **feature**：不挂界面测完整流程——列表的范围、筛选、排序和显示设置的保存；创建的三步、校验、草稿的保存和恢复、失败后保留输入；复制一个；自动保存的排队；显式保存和离开确认；归档后拒绝修改；技能文件的增删改和丢弃；挂载技能后技能列表刷新；添加到多个智能体的部分失败；记忆的编辑、冲突、删除、恢复和清空；状态码到文案的对照。
 - **ui**：每个新组件的单测、Storybook 示例、浏览器测试和视觉基线。
-- **无界面启动测试**：新服务和 job 都能组装。
+- **无界面启动测试**：桌面端组装五个数据服务、智能体服务和 Ready job。feature 用假的数据服务执行 job，确认 Provider 和主机名已加载，列表仍等待首次打开。
 - **对照验收**：在隔离实例（9.7）里造出和截图相同的数据，窗口 1280×800、浅色，逐张截图，只比对内容卡片（design.md「智能体页面」的比对范围），版式、尺寸、间距、文案和交互要一致，颜色、字体和圆角按本项目的 token。预期的差异先列出来：multica 的「团队」侧栏和「AI 会话」按钮、「不做」和「以后再做」的内容、「可用」对应 multica 的「在线」、归档后不显示编辑按钮、Skills 写成技能、运行时写成 Provider。其余差异修掉，或在 PR 里说明原因。再检查一遍深色主题。
 
 #### 9.10.12 multica 有、这里不做的
