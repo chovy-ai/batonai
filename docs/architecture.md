@@ -4412,7 +4412,7 @@ Observe(ownerKind string, observer Observer)
 
 #### 9.3.26 智能体（第一批，2026-11-22 确认）
 
-本节细化 9.3.25 的前两层：agentrun 的扩展和智能体。智能体是用户自己建的实体，带指令、技能、MCP、记忆和模型设置，用户直接和它聊天。系统不预置智能体。数据结构对齐 multica，去掉云端和多人协作的字段（逐项见“和 multica 的不同”）。界面另行讨论，不在本节。
+本节细化 9.3.25 的前两层：agentrun 的扩展和智能体。智能体是用户自己建的实体，带指令、技能、MCP、记忆和模型设置，用户直接和它聊天。系统不预置智能体。数据结构对齐 multica，去掉云端和多人协作的字段（逐项见“和 multica 的不同”）。界面见 9.10 和 design.md 的「智能体页面」。
 
 **范围**
 
@@ -4635,6 +4635,8 @@ CREATE TABLE agent_session_list_counter (
 INSERT INTO agent_session_list_counter (id) VALUES (1);
 ```
 
+`conversation_starters` 的元素在阶段 19 改成 `{"label", "prompt"}`（迁移 `0007`，见 9.10.8）。
+
 - 对话列表照 `conversation` 的做法：每次变化推进一次 `list_seq` 再推送，断线后按游标补齐。
 
 - 同一个模块的表之间建外键，跨模块只存 ID。
@@ -4819,7 +4821,7 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 
 **以后**
 
-- 界面（另行讨论）。
+- 界面：见 9.10（第一批，不含和智能体对话的界面）。
 - 委派、助理、团队、任务（9.3.25 的第 3、4 层）。
 - 项目，以及记忆的项目一层。
 - MCP 库（`agent_mcp_server`）。
@@ -5116,6 +5118,11 @@ agent：
 | provider 的配置目录              | `home`                                       | `config_dir`、`profile`        |
 | 启动 provider 进程时用的配置     | `launch`                                     | `runtime config`               |
 | 只发给模型、不存的一段输入       | `context`                                    | `hidden_text`、`reminder`      |
+| 对话开场建议的一条               | `conversation starter`：`label`（标题）、`prompt`（内容） | `starter.title`、`text` |
+| 记忆文件的完整文本（YAML 头加正文） | `document`                                   | `raw`、`content`               |
+| 记忆的索引文件 `MEMORY.md`       | `index`；记忆目录是 `root`                   | `summary`、`dir`               |
+| 给人看的 provider 启动命令       | `command`（`ProviderRuntime.command`）       | `launch_header`                |
+| 本机的主机名                     | `hostname`                                   | `device_name`、`machine`       |
 
 - 新的名字里，`agent` 只用来指智能体；Claude Code、Codex 这一层叫 `provider`。
 - 例外：已有的 `agentrun`、`agentconversation` 等模块名，以及本表“agent：”一节、“子 agent”“agent 输出的文字”里的 agent，指的是 provider 这一层，保留不改。
@@ -5942,6 +5949,322 @@ interface IComposerService {
 | 同步的 `fileUrl` 在无状态的 data-service 里做不到；file key 的来源前后矛盾                                                                                                                                                                                   | 放到 infra 的 `daemon-transport`；渲染进程自己算 file key               |
 | `IComposerService` 没有契约                                                                                                                                                                                                                                  | 补上（9.9.13）                                                          |
 | 其他：`ready` 释放后 reject；有状态的类不以 `-manager` 结尾；`item.updated` 整条替换会清掉文本；启动 job 等列表；`DaemonRequestError` 的字段名；`zod` 依赖；`queue_count` 的名字；`ItemModel` 的拆分；摘要字段两处存；发出失败和中途失败的区分；中断请求失败 | 逐条改在对应小节                                                        |
+
+### 9.10 智能体的界面（第一批，2026-11-22 确认）
+
+本节定智能体和技能页面的逻辑层、数据，以及 ui、daemon 要补的东西。页面长什么样、怎么交互，见 design.md 的「智能体页面」；后端见 9.3.26。标“草案”的名字和签名实现时可以调整，调整后把这里改成实际的写法。本节经过一个 subagent 评审，按评审结果改过（9.10.13）。
+
+#### 9.10.1 参考和原则
+
+- **1:1 复刻**：参考 chovy-multica 2026-11-21 的 main（`6503e9f55`）桌面端的智能体和技能页面。截图在 `docs/reference/multica-agent-ui/`，源码在 multica 的 `packages/views/agents`、`packages/views/skills`、`packages/views/layout`、`packages/core/agents`。
+- **照着画，不搬代码**：multica 用 TanStack Query、zustand、base-ui 和大量任意值的 Tailwind 类，这些在本项目都不允许（7.6–7.12、design.md）。照搬的是结构、尺寸、文案和交互，代码按本项目的分层重写：数据走 data-service，状态和逻辑在 feature 的 MobX 服务里，控件从 `@batonai/ui` 取，缺的先补到 `packages/ui`。
+- **尽量少转换**（7.1）、**规则只在 daemon**：前端只有 data-service 一处转换；记忆文件的解析、各字段的校验都在 daemon，前端只做能提前做的提示，以 daemon 的结果为准。
+- **逻辑先行**（7.10）：不挂载界面也能完整跑通和测试所有命令；页面只读 model、调用服务的方法。
+- **范围**：design.md「智能体页面」列出的内容。和对话有关的部分以后随智能体对话的界面一起做。
+
+#### 9.10.2 分层和目录
+
+```
+daemon      AgentService  SkillService  AgentMemoryService  ProviderService  DaemonService  FileService
+                 │             │               │                   │               │              │
+data-service  agent-data    skill-data   agent-memory-data     provider-data   daemon-info-data  file-data
+              （新）         （新）        （新）               （已有）         （已有）           （已有）
+              agent-presentation-data（新）：列表的显示设置和筛选，存在渲染进程本地
+              agent-draft-data（新）：创建智能体的草稿，存在渲染进程本地
+                 └─────────────┴───────┬───────┴───────────────────┴───────────────┴──────────────┘
+features                      packages/features/agent（新，用 pnpm new:feature 生成）
+                              对外只有 IAgentService（9.10.7）；内部可以拆 manager 和内部服务
+                              views：智能体列表、创建、详情（含设置弹窗和记忆）、技能列表、技能详情
+                                       │
+ui                            packages/ui：补齐 9.10.9 的组件和 Storybook 示例
+                                       │
+apps/desktop                  registrations/agent/：页面、图标栏入口、对象标签；删掉 planned-pages 里的智能体
+```
+
+- 智能体、技能、记忆在 daemon 是同一个 biz 模块，前端也放在同一个 feature：技能详情要列出智能体，智能体详情要挂技能，拆开就要互相引用。
+- Provider 目录（列表、版本、模型）由 provider-data 提供，主机名由 daemon-info-data 提供。feature 自己持有这些 model，不复用 agent-conversation 的（feature 之间不互相引用）。
+
+#### 9.10.3 数据
+
+data-service 把下划线键名改成驼峰并用 zod 校验，其余结构跟协议一致（7.1）。领域类型（草案）：
+
+| 类型                               | 字段                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Agent`                            | `agentId`、`name`、`description`、`avatar`、`provider`、`instructions`、`model`、`reasoningEffort`、`serviceTier`、`permissionMode`、`customEnv`、`customArgs`、`mcpConfig`、`conversationStarters`、`disabledRuntimeSkills`、`skills`（`skillId`、`enabled`）、`archivedAt`、`createdAt`、`updatedAt` |
+| `AgentInput`                       | `Agent` 里可写的字段，都可选；创建时 `name`、`provider` 必填                                                                                                                                                                                                                                           |
+| `ConversationStarter`              | `label`、`prompt`（9.10.10）                                                                                                                                                                                                                                                                           |
+| `McpConfig`                        | `mcpServers`：名字到 `{ command, args, env, url }`                                                                                                                                                                                                                                                     |
+| `Skill`                            | `skillId`、`name`、`description`、`content`、`files`（`path`、`content`）、`createdAt`、`updatedAt`                                                                                                                                                                                                    |
+| `SkillPatch`                       | `name`、`description`、`content`、`files`，都可选；带 `files` 时整组替换                                                                                                                                                                                                                               |
+| `ListedSkill`                      | `skill`、`agents`（`agentId`、`name`）                                                                                                                                                                                                                                                                 |
+| `RuntimeSkill`                     | `name`、`description`、`path`                                                                                                                                                                                                                                                                          |
+| `MemoryEntry`                      | `path`、`title`、`description`、`body`、`source`、`createdAt`、`updatedAt`、`document`（9.10.10）                                                                                                                                                                                                      |
+| `MemoryTrashEntry`                 | `trashPath`、`originalPath`、`title`、`deletedAt`                                                                                                                                                                                                                                                      |
+| `MemoryHit`                        | `path`、`title`、`snippet`                                                                                                                                                                                                                                                                             |
+| `MemoryIndex`                      | `index`（`MEMORY.md` 的全文）、`root`（记忆目录的绝对路径）（9.10.10）                                                                                                                                                                                                                                 |
+| `ProviderRuntime`、`ProviderModel` | provider-data 已有；`ProviderRuntime` 加 `command`（9.10.10）                                                                                                                                                                                                                                          |
+| `ListDisplay`                      | `sort`（字段和方向）、`columns`（可见列）、`filters`（按列表分别定义）。搜索词不在这里，离开页面就清空（design.md「状态记忆」）                                                                                                                                                                        |
+
+- 条目所在的分类（feedback、project、reference）由路径的第一段得出，用 getter，不另存。
+- 头像是 `file_id` 或 `emoji:<字符>`。创建时随机给一个 emoji，和 multica 一样；换成图片时先经 file-data 上传，再把 `file_id` 写进智能体。
+- 智能体和技能没有推送（9.3.26 只推送对话）。每个命令成功后用返回的对象替换 model 里的那一份。挂载、取下、暂停技能会改变技能列表的「被谁使用」，这类命令成功后重新读一次技能列表。
+
+#### 9.10.4 data-service（草案）
+
+每个 RPC 一个类型化方法，失败时抛 `DaemonRequestError`（带业务状态码），返回的数据解析失败时抛各自的 `XxxDataError`（照 `daemon-info-data`）。
+
+```ts
+interface IAgentDataService {
+  listAgents(archived: boolean, signal?: AbortSignal): Promise<Agent[]>;
+  getAgent(agentId: string, signal?: AbortSignal): Promise<Agent>;
+  createAgent(input: AgentInput): Promise<Agent>;
+  updateAgent(agentId: string, input: AgentInput): Promise<Agent>; // 只带要改的字段
+  archiveAgent(agentId: string): Promise<Agent>;
+  restoreAgent(agentId: string): Promise<Agent>;
+}
+
+interface ISkillDataService {
+  listSkills(signal?: AbortSignal): Promise<ListedSkill[]>;
+  getSkill(skillId: string, signal?: AbortSignal): Promise<Skill>;
+  createSkill(name: string, description: string): Promise<Skill>;
+  updateSkill(skillId: string, patch: SkillPatch): Promise<Skill>;
+  deleteSkill(skillId: string): Promise<void>;
+  setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<Agent>;
+  setAgentSkillEnabled(
+    agentId: string,
+    skillId: string,
+    enabled: boolean,
+  ): Promise<Agent>;
+  setDisabledRuntimeSkills(
+    agentId: string,
+    names: readonly string[],
+  ): Promise<Agent>;
+  listRuntimeSkills(
+    provider: string,
+    signal?: AbortSignal,
+  ): Promise<RuntimeSkill[]>;
+}
+
+interface IAgentMemoryDataService {
+  getMemoryIndex(agentId: string, signal?: AbortSignal): Promise<MemoryIndex>;
+  listMemory(agentId: string, signal?: AbortSignal): Promise<MemoryEntry[]>;
+  readMemory(
+    agentId: string,
+    path: string,
+    signal?: AbortSignal,
+  ): Promise<MemoryEntry>;
+  searchMemory(
+    agentId: string,
+    query: string,
+    signal?: AbortSignal,
+  ): Promise<MemoryHit[]>;
+  writeMemoryDocument(
+    agentId: string,
+    path: string,
+    document: string,
+    expectedUpdatedAt: string,
+  ): Promise<MemoryEntry>;
+  deleteMemory(agentId: string, path: string): Promise<void>;
+  listTrash(agentId: string, signal?: AbortSignal): Promise<MemoryTrashEntry[]>;
+  readTrash(
+    agentId: string,
+    trashPath: string,
+    signal?: AbortSignal,
+  ): Promise<MemoryEntry>;
+  restoreMemory(agentId: string, trashPath: string): Promise<MemoryEntry>;
+  clearMemory(agentId: string): Promise<void>;
+}
+
+interface IAgentPresentationDataService {
+  // 照 conversation-presentation-data，同步读写
+  readListDisplay(list: "agents" | "skills"): ListDisplay | undefined;
+  writeListDisplay(list: "agents" | "skills", display: ListDisplay): void;
+}
+
+interface IAgentDraftDataService {
+  // 照 conversation-draft-data，同步读写，失败抛给调用方
+  readDraft(key: string): AgentDraft | undefined;
+  writeDraft(key: string, draft: AgentDraft): void; // step、provider、AgentInput、skillIds
+  deleteDraft(key: string): void;
+}
+```
+
+#### 9.10.5 model
+
+model 是贫血的（7.6），直接持有领域对象，用性能最高的写法。
+
+| Model                  | 字段                                                                                                                                                                           | 要点                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `AgentListModel`       | `agents: Map<id, Agent>`（含已归档）、`status`、`error`、`display`（`ListDisplay`）、`query`（搜索词）                                                                         | 排序筛选后的 id 列表、两个范围的数量是 getter；`Agent` 整条替换，Map 用 `observable.shallow`                               |
+| `AgentDraftModel`      | `key`、`step`、`provider`、`input`、`skillIds`、`errors`、`creating`、`error`                                                                                                  | 一个创建标签一份；改动写进 agent-draft-data；「复制一个」用已有智能体初始化（9.10.6）                                      |
+| `AgentEditModel`       | 显式保存的分区各一份草稿：`instructions`、`customEnv`、`customArgs`、`mcpServer`（正在编辑的那一个）；每份带 `dirty`、`saving`、`error`。另有 `autosave`（「通用」的排队状态） | 打开智能体详情时建，关掉标签时释放；离开确认读 `dirty`。开场建议在设置弹窗里逐条编辑，点「完成」时走自动保存，不单独存草稿 |
+| `AgentMemoryModel`     | `index`、`entries`、`trash`、`selected`（路径或回收站路径）、`document`（编辑中的完整文本）、`baseUpdatedAt`、`dirty`、`saving`、`conflict`、`query`、`hits`、`status`         | 每个智能体一份，打开记忆分区时读取，切回来时重读                                                                           |
+| `SkillListModel`       | `skills: Map<id, ListedSkill>`、`status`、`error`、`display`、`query`                                                                                                          | 同 `AgentListModel`                                                                                                        |
+| `SkillModel`           | `skill`、`status`、`error`；编辑中的 `files: Map<path, string>`、`added`、`removed`、`saving`                                                                                  | getter `dirtyCount` 给「已修改：n 个文件」用                                                                               |
+| `ProviderCatalogModel` | `providers`、`hostname`、`models: Map<provider, ProviderModel[]>`、各自的加载状态                                                                                              | 启动 job 读 Provider 列表和主机名；模型在第一次用到某个 Provider 时读                                                      |
+| `RuntimeSkillsModel`   | `skills: Map<provider, RuntimeSkill[]>`、加载状态                                                                                                                              | 打开设置的技能分区时读，「刷新」重读                                                                                       |
+
+#### 9.10.6 规则
+
+- **校验**：daemon 的规则是名称必填且不重名；描述最多 255 字；开场建议最多 3 条、标题 1–80 字、内容 1–4000 字；技能名是小写字母、数字和连字符，1–64 个字符；技能文件路径按 9.3.26；记忆的标题 1–100 字、描述 1–200 字、正文不为空且最多 8 KB。前端在能提前判断的地方先提示，最终以 daemon 返回的状态码为准。
+- **错误提示**：返回体不带错误详情（3.2），界面按状态码显示中文。对照表放在 feature 里，覆盖 `206` 段的所有码和 `202015`；没有对照的码显示通用的「操作失败」加 `trace_id`。保留的参数和环境变量只有一个码 `206008`，提示「包含 BatonAI 保留的参数或环境变量」，不指出具体哪一项。
+- **自动保存**：设置弹窗「通用」的文本在输入停顿 500ms 后保存，选择类在变更时保存；同一个智能体的保存排队，后一次带上最新的值。失败时保留输入，Toast 说明原因。
+- **显式保存**：指令、环境变量、自定义参数、MCP、技能文件、记忆。保存时整组提交；有改动时离开要确认。
+- **记忆文档**：编辑器里是完整的文件（YAML 头加正文），原样交给 daemon 的 `WriteMemoryDocument`，由 daemon 解析和校验（9.10.10）。daemon 报冲突（`206014`）时设 `conflict`，提示「这条记忆已被智能体更新」，可以选择重新读取或覆盖。
+- **创建时挂技能**：`CreateAgent` 不带技能，创建成功后再调 `SetAgentSkills`。挂技能失败时智能体已经建好，照样进入第 3 步，并提示「技能没有挂上」和原因，可以在详情页重试；草稿在创建成功时删除。
+- **复制一个**：打开一个新的创建标签，从第 2 步开始，复制名称（加「副本」）、描述、头像、Provider、指令、模型、推理强度、速度、权限、环境变量、自定义参数、MCP、开场建议、技能（含暂停状态）和关掉的 Provider 技能。创建成功后依次调 `SetAgentSkills`、`SetAgentSkillEnabled`、`SetDisabledRuntimeSkills`，失败的处理同上。
+- **从技能添加到多个智能体**：对每个选中的智能体读出现有技能、加上这个技能再调 `SetAgentSkills`，逐个执行。部分失败时 Toast 写明成功几个、失败的是哪几个。列表不显示已归档的智能体。
+- **归档的智能体**：所有修改命令在 feature 里直接拒绝，不发请求；页面按 design.md 显示成只读。
+
+#### 9.10.7 契约（草案）
+
+对外服务，视图只通过它取数据和发命令：
+
+```ts
+interface IAgentService {
+  readonly agents: IAgentListModel;
+  readonly skills: ISkillListModel;
+  readonly providers: IProviderCatalogModel;
+
+  // 智能体
+  agent(agentId: string): Agent | undefined;
+  openAgent(agentId: string): IDisposable; // 页面注册的 retain 调用：读取并持有详情、编辑草稿
+  edit(agentId: string): IAgentEditModel;
+  update(agentId: string, input: AgentInput): void; // 自动保存，排队
+  saveInstructions(agentId: string): Promise<void>; // 显式保存的分区各一个
+  saveCustomEnv(agentId: string): Promise<void>;
+  saveCustomArgs(agentId: string): Promise<void>;
+  saveMcpServer(agentId: string): Promise<void>;
+  removeMcpServer(agentId: string, name: string): Promise<void>;
+  archive(agentId: string): Promise<void>;
+  restore(agentId: string): Promise<void>;
+  setAvatar(
+    agentId: string,
+    avatar: { emoji: string } | { file: File },
+  ): Promise<void>;
+  setSkills(agentId: string, skillIds: readonly string[]): Promise<void>;
+  setSkillEnabled(
+    agentId: string,
+    skillId: string,
+    enabled: boolean,
+  ): Promise<void>;
+  setRuntimeSkillEnabled(
+    agentId: string,
+    name: string,
+    enabled: boolean,
+  ): Promise<void>;
+  runtimeSkills(provider: string): IRuntimeSkillsModel;
+  refreshRuntimeSkills(provider: string): void;
+
+  // 创建
+  createDraft(from?: { agentId: string }): string; // 返回 key；from 用于「复制一个」
+  draft(key: string): IAgentDraftModel | undefined;
+  updateDraft(key: string, patch: Partial<AgentDraft>): void;
+  submitDraft(key: string): Promise<string>; // 返回 agentId
+  discardDraft(key: string): void;
+
+  // 记忆
+  memory(agentId: string): IAgentMemoryModel;
+  openMemory(agentId: string): IDisposable; // 打开记忆分区时调用
+  selectMemory(agentId: string, path: string): void;
+  setMemoryDocument(agentId: string, document: string): void;
+  saveMemory(agentId: string, overwrite?: boolean): Promise<void>;
+  deleteMemory(agentId: string, path: string): Promise<void>;
+  restoreMemory(agentId: string, trashPath: string): Promise<void>;
+  clearMemory(agentId: string): Promise<void>;
+  searchMemory(agentId: string, query: string): void;
+
+  // 技能
+  skill(skillId: string): ISkillModel | undefined;
+  openSkill(skillId: string): IDisposable;
+  createSkill(name: string, description: string): Promise<string>;
+  editSkillFile(skillId: string, path: string, content: string): void;
+  addSkillFile(skillId: string, path: string): void;
+  removeSkillFile(skillId: string, path: string): void;
+  saveSkill(skillId: string): Promise<void>;
+  discardSkill(skillId: string): void;
+  deleteSkill(skillId: string): Promise<void>;
+  addSkillToAgents(
+    skillId: string,
+    agentIds: readonly string[],
+  ): Promise<{ failed: string[] }>;
+
+  // 列表
+  setListDisplay(list: "agents" | "skills", display: ListDisplay): void;
+  setListQuery(list: "agents" | "skills", query: string): void;
+}
+```
+
+- 命令失败时，model 里记下错误，同时通过一个 Emitter 发出给视图弹 Toast；`Promise` 只用于视图要等结果再跳转的场合。
+- 启动 job：读 Provider 目录和主机名（登记在 7.11 的对应阶段）。智能体和技能列表在入口页第一次打开时读取，之后常驻。
+
+#### 9.10.8 页面和入口
+
+`apps/desktop/src/renderer/ui-configuration/registrations/agent/` 照 `agent-conversation/` 写，并删掉 `planned-pages.ts` 里的智能体：
+
+| 页面 id     | 路径                     | 类型                        | 图标栏             |
+| ----------- | ------------------------ | --------------------------- | ------------------ |
+| `agents`    | `/agents`                | 入口                        | 智能体，`order` 40 |
+| `skills`    | `/skills`                | 入口                        | 技能，`order` 45   |
+| `agent-new` | `/agents/new/:key/:step` | 对象标签，所属入口 `agents` | —                  |
+| `agent`     | `/agents/:agentId`       | 对象标签，所属入口 `agents` | —                  |
+| `skill`     | `/skills/:skillId`       | 对象标签，所属入口 `skills` | —                  |
+
+- 智能体标签的图标用它的头像。`UIPageRegistration` 现在只有静态的 `icon` 和动态的 `resolveTitle`，要在 ui-configuration 里加一个 `resolveIcon`（和 `resolveTitle` 同样的写法）。
+- `agent-new` 的标签恢复时，从 agent-draft-data 读回草稿；草稿已经不存在（例如已创建）时显示第 1 步的空白表单。
+- 技能的图标在 `@batonai/ui/icons` 里选最接近 multica 的一个，没有就加进白名单。
+
+#### 9.10.9 ui 要补的组件
+
+先查 `packages/ui` 已有的组合（`PageHeader`、`DetailLayout`、`PropertyList`、`SettingsSection`、`SelectionBar`、`EmptyState`、`ChoiceList`、`MultiSelect`、`Combobox`、`Dialog`、`Tabs`、`Textarea`、`Table`、`VirtualList`、`Avatar`、`ConversationMarkdown`），能扩展的扩展，不另起一套。可能要补的（名字是草案）：
+
+| 组件                          | 用在哪里                 | 要点                                                                                                           |
+| ----------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `CollectionList`              | 智能体和技能的列表       | 列定义、可见列、表头排序、行选择、行尾和右键菜单、骨架行；行高 36px，sticky 表头                               |
+| `GuideEmptyState`、`Carousel` | 两个列表的首次为空       | 左文右卡片，卡片可左右切换，背后是骨架行                                                                       |
+| `FlowShell`、`Stepper`        | 创建智能体               | 页头步骤条、贴底的底栏                                                                                         |
+| `SettingsDialog`              | 智能体设置               | 左侧分组导航，按分区名定位；切换分区前询问有没有未保存的改动                                                   |
+| `AvatarPicker`                | 头像                     | 预览、换图片（上传加裁剪）、emoji                                                                              |
+| `MarkdownEditor`              | 指令、技能文件           | 「编辑 / 预览」切换、字数、底部操作区                                                                          |
+| `CodeEditor`                  | 记忆                     | Monaco，Markdown 加 YAML 头的高亮，行号，YAML 语法检查，状态栏；Monaco 和它的 worker 只在 `packages/ui` 里配置 |
+| `FileTree`                    | 记忆的目录树             | 文件夹折叠、计数、锁形和回收站图标、键盘上下选择                                                               |
+| `KeyValueEditor`              | 环境变量、MCP 的环境变量 | 逐行和 `.env` 批量两种模式，值可隐藏                                                                           |
+| `ListEditor`                  | 自定义参数、MCP 的参数   | 有序列表，行内添加、编辑、删除                                                                                 |
+| `UnsavedBar`                  | 技能文件                 | 底部浮出「已修改：n 个文件」「丢弃」「保存修改」                                                               |
+| `ClampedContent`              | 详情页的指令             | 限高、渐隐、「查看详情」展开                                                                                   |
+
+每个组件写单测、Storybook 示例、浏览器测试和视觉基线；可复用的组合加进 design.md「共享组合」，并链接到示例。
+
+#### 9.10.10 daemon 要补的
+
+- **开场建议改成两部分**：multica 的开场建议是 `{label, prompt}`，阶段 18 存成了字符串，按「数据结构对齐 multica」改：
+  - proto 加 `ConversationStarter { label, prompt }`，`Agent.conversation_starters` 和 `AgentInput` 里的开场建议换成它（允许的破坏性改动，前端和 daemon 一起发布，`pnpm breaking:proto` 的报错在 PR 里说明）；
+  - biz 校验最多 3 条，标题 1–80 字、内容 1–4000 字，去掉首尾空白后为空的报错；
+  - 新的迁移（用下一个空号）把已有的字符串改成 `{"label": 前 80 字, "prompt": 原文}`。
+- **校验的状态码**：开场建议和描述长度现在报的是通用的 `ErrInvalidArgument`，各加一个 `206` 段的码（`invalid_conversation_starter`、`invalid_agent_description`），跑 `make gen-codes`。
+- **记忆文件**：
+  - `ReadMemory`、`ReadTrash` 返回的 `MemoryEntry` 加 `document`：完整的文件文本（YAML 头加正文）；
+  - 加 `WriteMemoryDocument(agent_id, path, document, expected_updated_at)`：daemon 解析 YAML 头里的标题和描述，按记忆的规则校验，YAML 头里的时间和来源以 daemon 为准；解析失败报 `206017`；
+  - 加 `GetMemoryIndex(agent_id)`：返回 `MEMORY.md` 的全文和记忆目录的绝对路径。
+- **Provider 的启动命令**：`ProviderRuntime` 加 `command`，是给人看的启动命令（例如 `claude`、`codex app-server`），用于「命令预览」。
+- **主机名**：`DaemonInfo` 加 `hostname`，创建流程第 1 步显示。
+- 新增的词已登记在 9.8 的智能体一节。
+
+#### 9.10.11 测试和验收
+
+- **data-service**：在 `samples/agent/` 放样例，测解析和键名转换（照 `samples/agent-conversation/`）。
+- **feature**：不挂界面测完整流程——列表的范围、筛选、排序和显示设置的保存；创建的三步、校验、草稿的保存和恢复、失败后保留输入；复制一个；自动保存的排队；显式保存和离开确认；归档后拒绝修改；技能文件的增删改和丢弃；挂载技能后技能列表刷新；添加到多个智能体的部分失败；记忆的编辑、冲突、删除、恢复和清空；状态码到文案的对照。
+- **ui**：每个新组件的单测、Storybook 示例、浏览器测试和视觉基线。
+- **无界面启动测试**：新服务和 job 都能组装。
+- **对照验收**：在隔离实例（9.7）里造出和截图相同的数据，窗口 1280×800、浅色，逐张截图，只比对内容卡片（design.md「智能体页面」的比对范围），版式、尺寸、间距、文案和交互要一致，颜色、字体和圆角按本项目的 token。预期的差异先列出来：multica 的「团队」侧栏和「AI 会话」按钮、「不做」和「以后再做」的内容、「可用」对应 multica 的「在线」、归档后不显示编辑按钮、Skills 写成技能、运行时写成 Provider。其余差异修掉，或在 PR 里说明原因。再检查一遍深色主题。
+
+#### 9.10.12 multica 有、这里不做的
+
+见 design.md「智能体页面」的「不做」和「以后再做」。
+
+#### 9.10.13 评审记录（2026-11-22）
+
+subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁移编号改成下一个空号；记忆文件交给 daemon 解析（加 `document` 和 `WriteMemoryDocument`）；补上对外契约（9.10.7）；补 Provider 的启动命令和主机名的来源；开场建议和描述长度加状态码，界面按状态码出文案；标签图标要加 `resolveIcon`，创建流程每一步有地址，草稿按「状态记忆」保存；和 design.md 冲突的地方逐条改了条款或写明例外；文案统一用「创建」；新词登记到 9.8；验收写明比对范围和预期差异；阶段 19 补了依赖关系、脚手架和生成命令；写清「复制一个」和「添加到多个智能体」的做法；补齐类型和默认排序。
 
 ## 10. 搭建计划
 
@@ -7124,7 +7447,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 ### 阶段 18：智能体模块（后端）
 
-按 9.3.26 做 `biz/agent`：智能体、技能、记忆、记忆 MCP 服务、对话，以及对应的 RPC。界面另行讨论。
+按 9.3.26 做 `biz/agent`：智能体、技能、记忆、记忆 MCP 服务、对话，以及对应的 RPC。界面见阶段 19。
 
 **范围**
 
@@ -7198,6 +7521,74 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 第一个 PR 用隔离实例验收第 1 步、技能暂停和删除联动、智能体归档和恢复，并用测试验收 `SkillsForLaunch`。第二个 PR 跑完整流程，并用真实的 Claude Code 和 Codex 各走一遍第 2–5 步。脚本化 adapter 用场景匹配提醒，测试客户端代表这个脚本化对话调用 stdio 工具。真实 CLI 的进程重启以 supervisor 执行记录及恢复后的原生会话引用验证。
 - PR 描述里有：每条验证命令的结果、偏离方案的地方。
 
+### 阶段 19：智能体的界面
+
+按 design.md 的「智能体页面」和本文 9.10，1:1 复刻 chovy-multica 的智能体和技能页面。和智能体对话的界面不在本阶段。
+
+**范围**
+
+- 做：
+  - daemon 的补充（9.10.10）；
+  - `packages/ui` 的新组件（9.10.9）；
+  - 五个 data-service（9.10.4）；
+  - `packages/features/agent`；
+  - ui-configuration 的 `resolveIcon` 和桌面端的页面注册（9.10.8）；
+  - 模块文档、索引、design.md「共享组合」和本文档。
+- 不做：和对话有关的部分（design.md「智能体页面」的「以后再做」）；multica 里只有云端才有的内容。
+
+**依赖关系**
+
+19.1 和 19.2 互不依赖，可以并行。19.3 等 19.1（要用新的 proto）。19.4 等 19.2 和 19.3。19.5 等 19.4（复用列表、详情和弹窗的写法）。
+
+**执行须知**
+
+- **先读**：`AGENTS.md`；design.md 全文，重点是「智能体页面」「页面模式」「容器与浮层选型」「共享组合」「状态记忆」；本文 7.6–7.12、9.3.26、9.8、9.9（写法参照）、9.10；`docs/reference/multica-agent-ui/` 的截图；multica 的 `packages/views/agents`、`packages/views/skills`、`packages/views/layout`、`packages/views/locales/zh-Hans`（只读，在 `/Users/zhengweibin/Desktop/chovy-multica/.worktrees/batonai-agent-definition-study`，`origin/main` 6503e9f55）。
+- **照着画，不搬代码**：尺寸、间距、字号从 multica 的类名换算成本项目的 token；没有对应档位的，先在 `packages/ui` 加档位。
+- **脚手架**：新 feature 用 `pnpm new:feature`，新服务（含 data-service）用 `pnpm new:service`。
+- **分支和 PR**：每个小节一个分支、一个 PR，按依赖顺序合入；分支名 `codex/agent-ui-<小节>`。
+- **检查命令**：
+  - 改 Go：`make check`；新增 Go 契约后 `make gen-index`；新增业务状态码后 `make gen-codes`。
+  - 改 proto：`pnpm gen:proto`、`pnpm breaking:proto`（19.1 的破坏性改动在 PR 里说明）。
+  - 改 TS：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`；改 `packages/ui` 再跑 `pnpm build:storybook`、`pnpm test:browser`。
+- **停下来问用户的情况**：要改 design.md「智能体页面」或 9.10 已确认的做法；出现 9.8 和 design.md「术语」里没有的新词；要调整 lint 规则或加抑制。
+
+**19.1 daemon 的补充**
+
+- 开场建议改成 `{label, prompt}`（proto、biz 校验、新迁移）；开场建议和描述长度的状态码；`ReadMemory`、`ReadTrash` 的 `document`，`WriteMemoryDocument`，`GetMemoryIndex`；`ProviderRuntime.command`；`DaemonInfo.hostname`。
+- 验收：
+  - 开场建议的条数、长度和空白校验有测试，报新的状态码；
+  - 新迁移的升级测试覆盖旧的字符串数据；
+  - `WriteMemoryDocument` 对合法、缺字段、YAML 写坏、篡改时间和来源、冲突各有测试；
+  - `GetMemoryIndex` 返回的索引和智能体运行时看到的一致。
+
+**19.2 ui 组件**
+
+- 9.10.9 的组件，每个都有单测、Storybook 示例、浏览器测试和视觉基线；可复用的组合写进 design.md「共享组合」并链接示例。
+- Monaco 加进 `packages/ui` 的依赖，worker 在桌面端的打包里能加载（Electron 的 `app://` 协议）。
+- 验收：Storybook 里逐个对照参考截图里同一个控件，版式、尺寸、间距一致，颜色按 token；`pnpm test:boundaries` 通过。
+
+**19.3 data-service 和 feature 的逻辑**
+
+- 五个 data-service，`packages/features/agent` 的服务、manager、model 和 job，ui-configuration 的 `resolveIcon`。先不写视图。
+- 验收：9.10.11 里 data-service 和 feature 的测试全部通过；无界面启动测试能组装新服务和 job。
+
+**19.4 智能体的页面**
+
+- 智能体列表、创建流程、详情页、设置弹窗（含记忆），以及页面注册；删掉 `planned-pages.ts` 里的智能体。
+- 验收：在隔离实例里走一遍——创建（含挂技能和草稿恢复）、改资料和执行配置、编辑指令、环境变量、自定义参数、MCP、暂停技能、关掉 Provider 自带的技能、记忆的编辑、冲突、删除、恢复和清空、复制一个、归档和恢复；截图 01–32、43–53 按 9.10.11 逐张比对。
+
+**19.5 技能的页面**
+
+- 技能列表、创建弹窗、详情、文件编辑、添加到智能体、删除。
+- 验收：同 19.4，比对截图 33–42。
+
+**整体验收**
+
+- 全部检查命令通过。
+- 参考截图逐张比对完：每张都有对应的 BatonAI 截图，差异修掉或在 PR 里写明原因；深色主题检查一遍。
+- 最后一个 PR 删除 `docs/reference/multica-agent-ui/`，并改掉 design.md 和本文里指向它的说明和截图编号（例如「智能体列表（01、43–45…）」的括号）。
+- PR 描述里有：每条检查命令的结果、比对截图、偏离方案的地方。
+
 ## 11. 第一版范围
 
 **包含**
@@ -7238,7 +7629,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 1. daemon 和 server 通信的细节（已定 HTTPS + WebSocket，HTTPS 部分用 Connect，见 9.4）：可靠性设计、系统代理等，第一期不实现，实现时再讨论。
 2. 账号和登录：由以后单独的 account 服务负责，第一期不做。待定：用户在哪里登录、凭证是否由 daemon 保存、存在系统钥匙串还是文件里。
 3. 数据存储：daemon 需要本地存储，使用 SQLite，表结构变更通过迁移完成（2026-11-19 确认，存储设计见 9.3.10）。第一期的会话存储已确认，见 9.3.20（2026-11-19）。任务、主智能体、子智能体的数据随第 4 条再定。server 的数据库第一期不涉及。
-4. 核心业务模型：第一期 agent 在 daemon 本地执行（2026-11-19 确认，见 9.3）。助理和智能体的方向见 9.3.25（2026-11-21）；智能体第一批已细化，见 9.3.26（2026-11-22），界面另行讨论；待定：任务、助理的具体划分。
+4. 核心业务模型：第一期 agent 在 daemon 本地执行（2026-11-19 确认，见 9.3）。助理和智能体的方向见 9.3.25（2026-11-21）；智能体第一批已细化，见 9.3.26（2026-11-22），界面见 9.10（第一批，和智能体对话的界面另外做）；待定：任务、助理的具体划分。
 5. 工程配套：CI、版本号管理、自动更新、代码签名。
 6. Web 端框架（Vite + React SPA 还是 Next.js 等）。
 7. daemon 运行中意外退出时，是否自动重启、最多重启几次（第一版是弹窗后退出 app）。退出码已区分能否重启：`1` 可以重启，`3` 不要重启，原因由 fatal 行给出（9.3.8）。
@@ -7424,3 +7815,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-21 | 记下以后的设想（9.3.25）：用户只对接助理，助理是编排者，带一个由智能体组成的团队；对话框模式是默认助理。助理派活后结束本轮，智能体完成后回调通知；智能体的授权和提问交给助理；用户能在智能体原来的 session 里续聊，和派活互斥；助理验收产出。先打基础（agentrun 扩展、智能体、任务树）再叠助理                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 降低用户对智能体的理解成本，让活干得更好；用户要求先打好基础能力再叠加功能                                                                                                                                                                                                                            |
 | 2026-11-22 | 智能体第一批（9.3.26）：智能体是用户建的实体，不预置；定义、技能、记忆对齐 multica，去掉云端和多人字段，推理强度用 `reasoning_effort`，头像一列 `avatar`；新的 `biz/agent` 管智能体、技能、记忆的规则和智能体的对话，现在的 `biz/agent` 连同 proto、app、前端的 provider 目录改名 provider；文件和密钥放在 `platform/agentmemory`、`platform/credential`，技能随 `Launch` 由 agentrun 落盘；和智能体聊天不经过 `biz/agentconversation`；agentrun 加 session 的 `home`、每次发送带上的 `Launch`（指纹变了就恢复启动）、不存的 `Context`，`Send` 在运行中拒绝；每个智能体按 provider 有自己的 HOME，本机配置按白名单继承，全局技能也继承，重名时智能体的优先；带 HOME 的 Codex 对话各用一个 app-server；记忆存成文件，智能体通过 stdio 的 MCP 子命令读写，鉴权用 HMAC 令牌，快照在一个对话里固定；界面、项目、委派以后再定 | 用户逐条确认；自定义 HOME、按路径禁用 Codex 技能、stdio MCP 免确认、Codex 的 `env_vars` 都在本机实测过；智能体的对话放在自己的模块里，普通对话保持纯粹；子代理两轮评审后补了运行中拒绝、按对话的 Codex 进程、技能的原子落盘和指纹、子命令连回 daemon 的方式、文件归 platform、provider 目录的整体改名 |
 | 2026-11-22 | 智能体恢复启动后的指令（9.3.26）：支持的 Claude Code 用 `--system-prompt-snapshot off` 重新生成提示，旧版沿用原有行为并记日志；Codex 在恢复或 fork 后需要更新指令时通过 `thread/inject_items` 追加 developer 消息，成功后在 `native_ref` 记录指令摘要。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 真实 CLI 验证了 Claude 的快照复用和 Codex 历史里的旧指令。重启或 fork 后能使用新指令、保留历史，只改技能再次恢复时 Codex 不重复追加。                                                                                                                                                                 |
+| 2026-11-22 | 智能体的界面（9.10、design.md「智能体页面」）：按 chovy-multica 1:1 复刻版式、交互和文案结构，代码按本项目分层重写；和 design.md 冲突的条款改 design.md；Provider 在界面上直接写 Provider；技能在图标栏单独一个入口；和对话有关的部分随对话界面再做；开场建议改成 `{label, prompt}`；参考截图先放进仓库，验收后删除；记忆文件由 daemon 解析 | 用户要求界面和 multica 一致；截图是比对验收的标准；业务规则只在 daemon |
