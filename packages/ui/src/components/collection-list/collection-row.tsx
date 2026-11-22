@@ -48,7 +48,12 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
         </TableCell>
       )}
       {columns.map((column, index) => (
-        <TableCell singleLine key={column.id} priority={index === 0 ? 'primary' : column.priority}>
+        <TableCell
+          singleLine
+          width={index === 0 ? 'grow' : undefined}
+          key={column.id}
+          priority={index === 0 ? 'primary' : column.priority}
+        >
           {index === 0 && onOpen ? (
             <button
               type="button"
@@ -57,6 +62,8 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
             >
               {column.render(row)}
             </button>
+          ) : index === 0 ? (
+            <div className="min-w-0 truncate">{column.render(row)}</div>
           ) : (
             column.render(row)
           )}

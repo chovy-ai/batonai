@@ -68,6 +68,18 @@ test('sorts and selects rows, shares menu actions and keeps the header sticky', 
   await expect(page.getByRole('menuitem', { name: '打开' })).toBeVisible();
 });
 
+test('keeps primary columns visible when the collection narrows', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await openAgentUiStory(page, 'layout', 'collection-list');
+  const table = page.getByRole('table', { name: '智能体' });
+  await expect(table.getByRole('columnheader', { name: 'Provider' })).toBeHidden();
+  await expect(table.getByRole('columnheader', { name: '状态' })).toBeInViewport();
+  const scrollport = page.getByRole('region', { name: '智能体', exact: true });
+  await expect
+    .poll(() => scrollport.evaluate((element) => element.scrollWidth <= element.clientWidth))
+    .toBe(true);
+});
+
 test('shows table-shaped loading rows', async ({ page }) => {
   await openAgentUiStory(page, 'layout', 'collection-loading');
   const table = page.getByRole('table');
