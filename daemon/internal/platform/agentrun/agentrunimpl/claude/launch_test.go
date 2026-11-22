@@ -28,13 +28,14 @@ func TestClaudeLaunchArgumentsAndLoginWhitelist(t *testing.T) {
 		MCPServers: []agentrun.MCPServer{{Name: "fixture", Command: "tool", Env: map[string]string{"BATONAI_SESSION_ID": "fixture"}}},
 		Launch:     &agentrun.Launch{AllowedTools: []string{"mcp__fixture__check", "Read"}, Args: []string{"--max-turns", "4"}},
 	}
-	args, err := claudeArgs(spec, claudeRef{Session: "native-ref"})
+	args, err := claudeArgs(spec, claudeRef{Session: "native-ref"}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, pair := range [][2]string{
 		{"--allowedTools", "mcp__fixture__check,Read"},
 		{"--append-system-prompt", "instructions"},
+		{"--system-prompt-snapshot", "off"},
 		{"--resume", "native-ref"},
 		{"--max-turns", "4"},
 	} {
@@ -45,5 +46,16 @@ func TestClaudeLaunchArgumentsAndLoginWhitelist(t *testing.T) {
 	}
 	if !slices.Contains(args, "--strict-mcp-config") || !slices.Contains(args, "--mcp-config") {
 		t.Fatal("managed MCP settings are missing")
+	}
+}
+
+func TestClaudeLaunchOmitsUnsupportedSnapshotFlag(t *testing.T) {
+	t.Parallel()
+	args, err := claudeArgs(&agentrun.Spec{Instructions: "instructions"}, claudeRef{Session: "native-ref"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.Contains(args, "--system-prompt-snapshot") {
+		t.Fatal("unsupported snapshot flag was passed to Claude")
 	}
 }

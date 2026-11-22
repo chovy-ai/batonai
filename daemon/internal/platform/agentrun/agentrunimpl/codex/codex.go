@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"log/slog"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
 
@@ -170,10 +169,8 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 	if err := a.attachThread(ctx, s, c); err != nil {
 		return nil, err
 	}
-	if spec.Fork != nil {
-		emit(&agentrun.Event{Type: agentrun.EventSessionUpdated, NativeRef: ref.encode()})
-	} else if spec.NativeRef == "" {
-		emit(&agentrun.Event{Type: agentrun.EventSessionUpdated, NativeRef: ref.encode()})
+	if encoded := ref.encode(); spec.Fork != nil || encoded != spec.NativeRef {
+		emit(&agentrun.Event{Type: agentrun.EventSessionUpdated, NativeRef: encoded})
 	}
 	return c, nil
 }
@@ -201,7 +198,11 @@ func (a *Adapter) start(ctx context.Context, s *codexServer, spec *adapter.OpenS
 	if err := json.Unmarshal(raw, &resp); err != nil {
 		return codexRef{}, fmt.Errorf("parse codex thread/start: %w", err)
 	}
-	return codexRef{Thread: resp.Thread.ID}, nil
+	ref := codexRef{Thread: resp.Thread.ID}
+	if _, configured := params["developerInstructions"]; configured {
+		ref.InstructionsHash = codexInstructionsHash(spec.Instructions)
+	}
+	return ref, nil
 }
 
 func (a *Adapter) resume(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
@@ -209,19 +210,7 @@ func (a *Adapter) resume(ctx context.Context, s *codexServer, spec *adapter.Open
 	if err != nil {
 		return codexRef{}, err
 	}
-	params := map[string]any{"threadId": ref.Thread}
-	codexApplySettings(params, &spec.Spec)
-	raw, err := s.call(ctx, "thread/resume", params)
-	if err != nil {
-		return codexRef{}, &agentrun.FailureError{Reason: agentrun.FailureResumeRejected, Err: fmt.Errorf("resume codex thread: %w", err)}
-	}
-	var resp struct {
-		Thread codexThreadInfo `json:"thread"`
-	}
-	if err := json.Unmarshal(raw, &resp); err != nil {
-		return codexRef{}, fmt.Errorf("parse codex thread/resume: %w", err)
-	}
-	return codexRef{Thread: resp.Thread.ID}, nil
+	return openInheritedThread(ctx, s, spec, ref, map[string]any{"threadId": ref.Thread})
 }
 
 func (a *Adapter) fork(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
@@ -233,18 +222,7 @@ func (a *Adapter) fork(ctx context.Context, s *codexServer, spec *adapter.OpenSp
 	if spec.Fork.TurnRef != "" {
 		params["lastTurnId"] = spec.Fork.TurnRef
 	}
-	codexApplySettings(params, &spec.Spec)
-	raw, err := s.call(ctx, "thread/fork", params)
-	if err != nil {
-		return codexRef{}, &agentrun.FailureError{Reason: agentrun.FailureForkFailed, Err: fmt.Errorf("fork codex thread: %w", err)}
-	}
-	var resp struct {
-		Thread codexThreadInfo `json:"thread"`
-	}
-	if err := json.Unmarshal(raw, &resp); err != nil {
-		return codexRef{}, fmt.Errorf("parse codex thread/fork: %w", err)
-	}
-	return codexRef{Thread: resp.Thread.ID}, nil
+	return openInheritedThread(ctx, s, spec, source, params)
 }
 
 type codexThreadInfo struct {
@@ -312,10 +290,17 @@ func codexCwd(dir string) string {
 }
 
 type codexRef struct {
-	Thread string `json:"t"`
+	Thread           string `json:"t"`
+	InstructionsHash string `json:"instructions_hash,omitempty"`
 }
 
-func (r codexRef) encode() string { return `{"t":` + strconv.Quote(r.Thread) + `}` }
+func (r codexRef) encode() string {
+	data, err := json.Marshal(r)
+	if err != nil {
+		panic(fmt.Sprintf("encode codex ref: %v", err)) // unreachable: strings always encode
+	}
+	return string(data)
+}
 
 func decodeCodexRef(ref string) (codexRef, error) {
 	var r codexRef

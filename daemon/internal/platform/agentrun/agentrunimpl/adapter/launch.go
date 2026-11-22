@@ -58,6 +58,7 @@ func reservedArg(provider agentrun.Provider, flag string) bool {
 			"--disallowedTools", "--disallowed-tools", "--permission-mode",
 			"--dangerously-skip-permissions", "--allow-dangerously-skip-permissions",
 			"--system-prompt", "--system-prompt-file", "--append-system-prompt", "--append-system-prompt-file",
+			"--system-prompt-snapshot",
 			"--settings", "--setting-sources", "--model", "--effort",
 		}, flag)
 	case agentrun.ProviderCodex:

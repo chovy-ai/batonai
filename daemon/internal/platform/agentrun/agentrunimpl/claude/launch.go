@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/adapter"
@@ -36,8 +37,7 @@ func (a *Adapter) openProcess(ctx context.Context, proc *process.Spec, spec *ada
 	var c *claudeConn
 	start := func(release func()) error {
 		var err error
-		hooks := launchHooks{release: release, redact: adapter.ProviderRedactor(proc.Env, spec.MCPServers)}
-		c, err = a.launch(ctx, proc, ref, emit, spec.OnExit, spec.Session, hooks)
+		c, err = a.launchSession(ctx, proc, spec, ref, emit, release)
 		return err
 	}
 	var custom map[string]string
@@ -80,6 +80,54 @@ func (a *Adapter) openProcess(ctx context.Context, proc *process.Spec, spec *ada
 		return nil, fmt.Errorf("open managed claude process: %w", err)
 	}
 	return c, nil
+}
+
+func (a *Adapter) launchSession(ctx context.Context, proc *process.Spec, spec *adapter.OpenSpec, ref claudeRef, emit adapter.Emit, release func()) (*claudeConn, error) {
+	args, err := a.sessionArgs(ctx, proc, &spec.Spec, ref)
+	if err != nil {
+		if release != nil {
+			release()
+		}
+		return nil, err
+	}
+	proc.Args = args
+	hooks := launchHooks{release: release, redact: adapter.ProviderRedactor(proc.Env, spec.MCPServers)}
+	return a.launch(ctx, proc, ref, emit, spec.OnExit, spec.Session, hooks)
+}
+
+func (a *Adapter) sessionArgs(ctx context.Context, proc *process.Spec, spec *agentrun.Spec, ref claudeRef) ([]string, error) {
+	snapshotOff := false
+	if spec.Home != "" || spec.Launch != nil {
+		var err error
+		snapshotOff, err = a.supportsSnapshotOff(ctx, proc)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return claudeArgs(spec, ref, snapshotOff)
+}
+
+// supportsSnapshotOff caches a successful help probe for the resolved executable.
+func (a *Adapter) supportsSnapshotOff(ctx context.Context, proc *process.Spec) (bool, error) {
+	a.snapshotMu.Lock()
+	defer a.snapshotMu.Unlock()
+	if a.snapshotPath == proc.Path {
+		return a.snapshotOff, nil
+	}
+	help := &process.Spec{Path: proc.Path, Dir: proc.Dir, Env: proc.Env, Args: []string{"--help"}}
+	out, err := adapter.RunOnce(ctx, a.procs, a.clock, help, 10*time.Second)
+	if err != nil {
+		return false, fmt.Errorf("check claude system prompt snapshot support: %w", err)
+	}
+	if out.Status.Code != 0 || out.Status.Signal != 0 {
+		return false, fmt.Errorf("check claude system prompt snapshot support: exit code %d signal %d", out.Status.Code, out.Status.Signal)
+	}
+	a.snapshotPath = proc.Path
+	a.snapshotOff = strings.Contains(out.Stdout, snapshotFlag+" ")
+	if !a.snapshotOff {
+		a.logger.WarnContext(ctx, "claude system prompt snapshots remain enabled: CLI help does not list the snapshot flag", "path", proc.Path)
+	}
+	return a.snapshotOff, nil
 }
 
 func claudeLoginEnv(path string) (map[string]string, error) {
