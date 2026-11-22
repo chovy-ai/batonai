@@ -14,6 +14,8 @@ it('creates every renderer service and job and forwards calls to preload', async
   };
   const api: DesktopBridgeApi = {
     chooseDirectory: async () => undefined,
+    chooseWorkspaceResource: async () => undefined,
+    updateWebPreview: async () => undefined,
     getPathForFile: () => undefined,
     getDaemonEndpoint: async () => config,
     onNativeNavigation: () => () => {},

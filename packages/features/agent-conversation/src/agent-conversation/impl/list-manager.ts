@@ -5,8 +5,11 @@ import {
   setDisposableTimeout,
 } from '@batonai/bedrock/dispose';
 import {
+  type CompletionPosition,
+  type ConversationListSnapshot,
   type ConversationSummary,
   IAgentConversationDataService,
+  IConversationPresentationDataService,
   type ListPush,
 } from '@batonai/data-service';
 import { IDaemonStreamService } from '@batonai/infra';
@@ -15,7 +18,11 @@ import { describeError } from '../../common/conversation-error';
 import { ConversationListModel } from './conversation-list-model';
 
 export class ListManager extends Disposable {
-  static readonly deps = [IAgentConversationDataService, IDaemonStreamService] as const;
+  static readonly deps = [
+    IAgentConversationDataService,
+    IDaemonStreamService,
+    IConversationPresentationDataService,
+  ] as const;
   readonly model = new ConversationListModel();
   private readonly retryTimer = this._register(new MutableDisposable<IDisposable>());
   private readonly lifetime = new AbortController();
@@ -25,11 +32,14 @@ export class ListManager extends Disposable {
   private confirmed = false;
   private failures = 0;
   private refreshPending = false;
+  private readonly completionReads = new Map<string, number>();
 
   constructor(
     private readonly onDelete: (id: string) => void,
+    private readonly onSnapshot: (snapshot: ConversationListSnapshot) => void,
     private readonly data: IAgentConversationDataService,
     private readonly stream: IDaemonStreamService,
+    private readonly presentation: IConversationPresentationDataService,
   ) {
     super();
   }
@@ -39,6 +49,7 @@ export class ListManager extends Disposable {
       return;
     }
     this.started = true;
+    this.restoreHiddenProjects();
     const subscription = this._register(
       this.data.subscribeConversations((push) => this.receive(push)),
     );
@@ -51,7 +62,45 @@ export class ListManager extends Disposable {
     });
   }
 
-  private refresh(): void {
+  private restoreHiddenProjects(): void {
+    try {
+      const ids = this.presentation.readHiddenProjects();
+      runInAction(() => {
+        this.model.hiddenProjectIds = new Set(ids.filter((id) => id !== 'unassigned'));
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.model.error = describeError(error);
+      });
+    }
+  }
+
+  setProjectHidden(id: string, hidden: boolean): boolean {
+    if (!this.model.projects.some((project) => project.id === id && !project.isDefault)) {
+      return false;
+    }
+    const next = new Set(this.model.hiddenProjectIds);
+    if (hidden) {
+      next.add(id);
+    } else {
+      next.delete(id);
+    }
+    try {
+      this.presentation.saveHiddenProjects([...next]);
+      runInAction(() => {
+        this.model.hiddenProjectIds = next;
+        this.model.error = undefined;
+      });
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        this.model.error = describeError(error);
+      });
+      return false;
+    }
+  }
+
+  refresh(): void {
     if (!this.confirmed) {
       return;
     }
@@ -60,6 +109,52 @@ export class ListManager extends Disposable {
     } else {
       void this.read();
     }
+  }
+
+  receiveCreated(row: ConversationSummary): void {
+    runInAction(() => {
+      this.mergeSummary(row);
+      this.model.listSeq = Math.max(this.model.listSeq, row.listSeq);
+    });
+  }
+
+  async markCompletionRead(id: string, shown: CompletionPosition): Promise<void> {
+    const summary = this.model.summaries.get(id);
+    if (
+      !summary?.completion ||
+      shown.seq > summary.completion.seq ||
+      shown.seq <= Math.max(summary.readCompletionSeq, this.completionReads.get(id) ?? 0)
+    ) {
+      return;
+    }
+    this.completionReads.set(id, shown.seq);
+    try {
+      await this.data.markCompletionRead(id, shown);
+    } catch {
+      if (!this.lifetime.signal.aborted && !this.model.deleted.has(id)) {
+        this.refresh();
+      }
+    } finally {
+      if (this.completionReads.get(id) === shown.seq) {
+        this.completionReads.delete(id);
+      }
+    }
+  }
+
+  async addFolderProject(path: string): Promise<void> {
+    const project = await this.data.addFolderProject(path);
+    runInAction(() => {
+      const projects = this.model.projects;
+      if (!projects.some(({ id }) => id === project.id)) {
+        this.model.projects = [
+          ...projects.filter(({ isDefault }) => !isDefault),
+          project,
+          ...projects.filter(({ isDefault }) => isDefault),
+        ];
+      }
+      this.model.error = undefined;
+    });
+    this.refresh();
   }
 
   private async read(): Promise<void> {
@@ -86,9 +181,11 @@ export class ListManager extends Disposable {
           this.mergeSummary(row);
         }
         this.model.listSeq = Math.max(this.model.listSeq, result.listSeq);
+        this.model.projects = result.projects;
         this.model.status = 'ready';
         this.model.error = undefined;
       });
+      this.onSnapshot(result);
       this.failures = 0;
       for (const id of removed) {
         this.onDelete(id);

@@ -13,6 +13,69 @@ export interface Settings {
   serviceTier: string;
   permissionMode: PermissionMode;
 }
+export interface CompletionPosition {
+  turnId: string;
+  seq: number;
+}
+
+export interface SideLineage {
+  sourceConversationId: string;
+  sourceTurnId?: string;
+  quote?: string;
+}
+
+export interface CreateSideConversationInput extends SideLineage {
+  clientRequestId: string;
+  queueTransfer?: { submissionId: string; queueRevision: number };
+}
+
+export interface ForkLineage {
+  sourceConversationId: string;
+  sourceTurnId: string;
+}
+
+export interface ForkConversationInput {
+  sourceConversationId: string;
+  sourceTurnId?: string;
+  clientRequestId: string;
+}
+
+export interface FolderProject {
+  id: string;
+  path: string;
+  title: string;
+  isDefault: boolean;
+}
+
+export interface NativeImportCandidate {
+  sourceId: string;
+  provider: Provider;
+  title: string;
+  cwd: string;
+  createdAt: string;
+  updatedAt: string;
+  importedId?: string;
+}
+
+export interface NativeImportPage {
+  candidates: NativeImportCandidate[];
+  nextCursor?: string;
+}
+
+export interface NativeImportOutcome {
+  sourceId: string;
+  conversationId?: string;
+  status: 'imported' | 'skipped' | 'failed';
+  message: string;
+}
+
+export interface ConversationListSnapshot {
+  listSeq: number;
+  conversations: ConversationSummary[];
+  projects: FolderProject[];
+  providerPermissions?: Readonly<Partial<Record<Provider, PermissionMode>>>;
+}
+
 export interface ConversationSummary {
   conversationId: string;
   listSeq: number;
@@ -21,11 +84,19 @@ export interface ConversationSummary {
   cwd: string;
   status: 'idle' | 'running';
   archived: boolean;
+  pinned: boolean;
   queueCount: number;
   pendingInteractionCount: number;
+  backgroundTasks?: number;
   lastMessagePreview: string;
   createdAt: string;
   updatedAt: string;
+  lastTurnSentAt?: string;
+  completion?: CompletionPosition;
+  readCompletionSeq: number;
+  side?: SideLineage;
+  fork?: ForkLineage;
+  projectId?: string;
 }
 export interface FileRef {
   fileId: string;
@@ -103,6 +174,7 @@ export interface Answer {
 }
 export interface Submission {
   submissionId: string;
+  clientRequestId?: string;
   status: 'queued' | 'attached' | 'removed';
   messageId?: string;
   item: SubmitItem;
@@ -113,11 +185,20 @@ export interface Queue {
   paused: boolean;
   reason?: Reason;
   submissionIds: string[];
+  prioritySubmissionId?: string;
 }
+export interface ConversationReference {
+  kind: 'session';
+  id: string;
+  label: string;
+  offset: number;
+}
+
 export interface SubmitItem {
   text: string;
   files: FileRef[];
   paths: PathRef[];
+  references?: readonly ConversationReference[];
   model?: string | null;
   reasoningEffort?: string | null;
   serviceTier?: string | null;
@@ -138,7 +219,40 @@ export interface FileEdit {
   path: string;
   kind: 'add' | 'delete' | 'update' | 'move';
   movePath?: string;
+  evidence?: string;
   diff?: string;
+}
+export interface FileChangeRevision extends Omit<FileEdit, 'diff'> {
+  index: number;
+  hasDiff: boolean;
+  status: ItemStatus;
+}
+
+export interface ConversationUsage {
+  context?: {
+    usedTokens: number;
+    limitTokens?: number;
+    model?: string;
+  };
+  plan?: string;
+  windows: readonly {
+    id: string;
+    label: string;
+    usedPercent: number;
+    resetsAt?: string;
+  }[];
+  accountUpdatedAt?: string;
+  accountUnavailable?: boolean;
+  stale: boolean;
+}
+export type ConversationResource = { seq: number; turnId: string } & (
+  | { kind: 'file'; file: FileRef }
+  | { kind: 'change'; change: FileChangeRevision }
+);
+export interface ConversationResourcePage {
+  entries: ConversationResource[];
+  nextBefore?: number;
+  incomplete?: boolean;
 }
 export interface Item {
   itemId: string;
@@ -182,7 +296,13 @@ export type ConversationEvent = {
   | { type: 'submission.updated'; payload: Submission }
   | {
       type: 'conversation.updated';
-      payload: { title?: string; cwd?: string; archived?: boolean; settings?: Partial<Settings> };
+      payload: {
+        title?: string;
+        cwd?: string;
+        archived?: boolean;
+        pinned?: boolean;
+        settings?: Partial<Settings>;
+      };
     }
   | { type: 'conversation.resources_changed'; payload: unknown }
 );
@@ -236,12 +356,69 @@ export interface EventPage {
   lastSeq: number;
 }
 
+export interface TurnNavigationQuery {
+  beforeIndex?: number;
+  afterIndex?: number;
+  aroundIndex?: number;
+  limit?: number;
+  includeTurns?: boolean;
+}
+
+export interface TurnNavigationEntry {
+  turnId: string;
+  index: number;
+  preview: string;
+}
+
+export interface TurnNavigationPage {
+  count: number;
+  entries: readonly TurnNavigationEntry[];
+  turns: readonly TurnContent[];
+  hasEarlier: boolean;
+  hasLater: boolean;
+}
+
+export interface WorkspaceEntry {
+  name: string;
+  path: string;
+  kind: 'file' | 'directory';
+}
+
+export interface WorkspaceDirectory {
+  path: string;
+  entries: readonly WorkspaceEntry[];
+  truncated: boolean;
+}
+
+export interface WorkspacePreviewGrant {
+  grantId: string;
+  root: string;
+  path: string;
+  kind: 'file' | 'directory';
+}
+
+export type WorkspaceLookupResult =
+  | { location: WorkspacePreviewGrant }
+  | { problem: 'missing' | 'denied' | 'ambiguous' | 'incomplete' };
+
+export type WorkspacePreview =
+  | { kind: 'text' | 'html'; path: string; text: string; truncated?: boolean }
+  | { kind: 'image'; path: string; image: Blob }
+  | { kind: 'pdf'; path: string; document: Blob };
+
+/** Updates exactly the waiting queue revision observed by the caller. */
+export type QueueAction =
+  | { type: 'resume' | 'pause' }
+  | { type: 'remove'; submissionId: string }
+  | { type: 'send_now'; submissionId: string; expectedTurnId?: string }
+  | { type: 'reorder'; submissionIds: readonly string[] };
+
 /** Queries daemon resources and validates topic payloads. Request failures propagate unchanged. */
 export interface IAgentConversationDataService extends BrandedService {
-  listConversations(
-    afterListSeq?: number,
-    signal?: AbortSignal,
-  ): Promise<{ listSeq: number; conversations: ConversationSummary[] }>;
+  listConversations(afterListSeq?: number, signal?: AbortSignal): Promise<ConversationListSnapshot>;
+  stopBackgroundTasks(id: string): Promise<void>;
+  readUsage(provider: Provider, id: string, force: boolean): Promise<ConversationUsage>;
+  addFolderProject(path: string): Promise<FolderProject>;
   getConversation(
     conversationId: string,
     turnLimit: number,
@@ -253,6 +430,35 @@ export interface IAgentConversationDataService extends BrandedService {
     limit: number,
     signal?: AbortSignal,
   ): Promise<TurnPage>;
+  getTurnNavigation(
+    conversationId: string,
+    query: TurnNavigationQuery,
+    signal?: AbortSignal,
+  ): Promise<TurnNavigationPage>;
+  listWorkspaceDirectory(
+    conversationId: string,
+    path: string,
+    signal?: AbortSignal,
+    grantId?: string,
+  ): Promise<WorkspaceDirectory>;
+  readWorkspaceFile(
+    conversationId: string,
+    path: string,
+    signal?: AbortSignal,
+    grantId?: string,
+  ): Promise<WorkspacePreview>;
+  locateWorkspaceResource(
+    conversationId: string,
+    path: string,
+    kind: WorkspacePreviewGrant['kind'],
+    hints?: readonly string[],
+    incomplete?: boolean,
+  ): Promise<WorkspaceLookupResult>;
+  grantWorkspacePreview(
+    id: string,
+    path: string,
+    kind: WorkspacePreviewGrant['kind'],
+  ): Promise<WorkspacePreviewGrant>;
   listEvents(
     conversationId: string,
     afterSeq: number,
@@ -267,17 +473,50 @@ export interface IAgentConversationDataService extends BrandedService {
     provider: Provider;
     cwd: string;
     settings: Partial<Settings>;
+    clientRequestId?: string;
   }): Promise<ConversationSummary>;
+  createSideConversation(input: CreateSideConversationInput): Promise<ConversationSummary>;
+  forkConversation(input: ForkConversationInput): Promise<ConversationSummary>;
+  compactConversation(conversationId: string, clientRequestId: string): Promise<string>;
+  listNativeHistory(
+    provider: Provider,
+    cursor?: string,
+    signal?: AbortSignal,
+  ): Promise<NativeImportPage>;
+  importNativeHistory(
+    provider: Provider,
+    sourceIds: readonly string[],
+    projectId: string,
+    signal?: AbortSignal,
+  ): Promise<NativeImportOutcome[]>;
+  listResources(
+    conversationId: string,
+    before?: number,
+    signal?: AbortSignal,
+  ): Promise<ConversationResourcePage>;
+  readChange(
+    conversationId: string,
+    seq: number,
+    index: number,
+    signal?: AbortSignal,
+  ): Promise<FileEdit>;
   updateConversation(
     conversationId: string,
-    patch: { title?: string; archived?: boolean },
+    patch: { title?: string; archived?: boolean; pinned?: boolean },
   ): Promise<void>;
+  markCompletionRead(conversationId: string, shown: CompletionPosition): Promise<void>;
   updateSettings(conversationId: string, patch: Partial<Settings>): Promise<void>;
+  saveProviderPermission(
+    provider: Provider,
+    mode: PermissionMode,
+    conversationId?: string,
+  ): Promise<void>;
   setDirectory(conversationId: string, cwd: string): Promise<void>;
   deleteConversation(conversationId: string): Promise<void>;
   submit(
     conversationId: string,
     item: SubmitItem,
+    clientRequestId?: string,
   ): Promise<{ submission: Submission; queue: Queue; turn?: Turn }>;
   steer(
     conversationId: string,
@@ -285,11 +524,7 @@ export interface IAgentConversationDataService extends BrandedService {
   ): Promise<{ message: Message }>;
   interruptTurn(conversationId: string, turnId: string): Promise<void>;
   answerInteraction(conversationId: string, interactionId: string, answer: Answer): Promise<void>;
-  updateQueue(
-    conversationId: string,
-    action: { type: 'resume' } | { type: 'remove'; submissionId: string },
-    revision: number,
-  ): Promise<Queue>;
+  updateQueue(conversationId: string, action: QueueAction, revision: number): Promise<Queue>;
   subscribeConversations(receive: (push: ListPush) => void): IDaemonSubscription;
   subscribeConversation(
     conversationId: string,

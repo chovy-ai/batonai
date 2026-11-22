@@ -1,8 +1,10 @@
 import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import { type JobContribution, LifecyclePhase } from '@batonai/infra';
 import { IAgentConversationService } from './agent-conversation/agent-conversation.interface';
-import { AgentConversationJob } from './agent-conversation/impl/agent-conversation-job';
 import { AgentConversationService } from './agent-conversation/impl/agent-conversation-service';
+import { LoadProviderCatalogJob } from './agent-conversation/impl/load-provider-catalog-job';
+import { RestoreModelPreferencesJob } from './agent-conversation/impl/restore-model-preferences-job';
+import { StartConversationListJob } from './agent-conversation/impl/start-conversation-list-job';
 import { IComposerService } from './composer/composer.interface';
 import { ComposerService } from './composer/impl/composer-service';
 
@@ -10,9 +12,12 @@ type RequiredServices =
   | 'instantiation'
   | 'providerDataService'
   | 'agentConversationDataService'
+  | 'conversationDraftDataService'
+  | 'conversationPresentationDataService'
   | 'fileDataService'
   | 'daemonStreamService'
-  | 'hostFileService';
+  | 'hostFileService'
+  | 'hostWebPreviewService';
 type FeatureServices = (typeof agentConversationServiceIds)[number]['name'];
 type FeatureRegistration = ReturnType<
   typeof defineModule<RequiredServices, RequiredServices | FeatureServices, FeatureServices>
@@ -32,5 +37,7 @@ export const agentConversationServiceIds = [
   IComposerService,
 ] as const;
 export const agentConversationJobs: readonly JobContribution[] = [
-  [LifecyclePhase.Ready, AgentConversationJob],
+  [LifecyclePhase.Starting, RestoreModelPreferencesJob],
+  [LifecyclePhase.Ready, StartConversationListJob],
+  [LifecyclePhase.Ready, LoadProviderCatalogJob],
 ];

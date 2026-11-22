@@ -25,6 +25,8 @@ func (c *conn) event(st *scenarioStep) (*agentrun.Event, error) {
 			field = agentrun.DeltaText
 		}
 		ev.Delta = &agentrun.Delta{ID: st.ID, Field: field, Text: st.Text}
+	case agentrun.EventBackgroundTask:
+		ev.Task = st.Task
 	case agentrun.EventInteractionRequested:
 		ev.Interaction = st.Interaction.interaction()
 	case agentrun.EventInteractionResolved:

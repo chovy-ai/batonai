@@ -2,6 +2,7 @@ package agentconversationimpl
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -14,41 +15,44 @@ import (
 )
 
 // CreateConversation persists a new conversation without starting an agent session.
-func (s *Service) CreateConversation(ctx context.Context, in biz.CreateInput) (biz.Conversation, error) {
+func (s *Service) CreateConversation(ctx context.Context, request *biz.CreateInput) (biz.Conversation, error) {
+	in := *request
 	if !validDirectory(in.Cwd) || !validProvider(in.Provider) {
 		return biz.Conversation{}, errs.ErrInvalidArgument
+	}
+	if in.Cwd == "" {
+		folder, err := s.defaultFolderProject()
+		if err != nil {
+			return biz.Conversation{}, err
+		}
+		in.Cwd = folder.Path
 	}
 	prefs, err := mergeSettings(biz.Settings{PermissionMode: agentrun.PermissionModeDefault}, in.Settings)
 	if err != nil {
 		return biz.Conversation{}, fmt.Errorf("validate conversation settings: %w", err)
 	}
-	id, err := s.id()
+	receipt, err := newRequestReceipt(in.RequestID, struct {
+		Provider biz.Provider
+		Cwd      string
+		Settings biz.Settings
+	}{in.Provider, in.Cwd, prefs})
 	if err != nil {
 		return biz.Conversation{}, err
 	}
 	var result biz.Conversation
 	err = s.store.InTx(ctx, func(ctx context.Context) error {
 		q := s.queries(ctx)
-		now := s.clock.Now().UnixMilli()
-		session, err := s.agents.Create(ctx, &agentrun.CreateInput{
-			Owner: agentrun.Owner{Kind: ownerKind, ID: id}, Provider: in.Provider, Cwd: in.Cwd, Settings: prefs,
-		})
-		if err != nil {
-			return fmt.Errorf("create conversation session: %w", err)
+		if receipt.id.Valid {
+			var found bool
+			var readErr error
+			result, found, readErr = s.createdConversation(ctx, q, receipt)
+			if readErr != nil || found {
+				return readErr
+			}
 		}
-		if err := q.InsertConversation(ctx, db.InsertConversationParams{ID: id, SessionID: session.ID, CreatedAt: now, UpdatedAt: now}); err != nil {
-			return fmt.Errorf("insert conversation: %w", err)
-		}
-		row, err := s.read(ctx, id)
-		if err != nil {
-			return err
-		}
-		tx := &change{ctx: ctx, q: q, row: row, agents: s.agents, now: now, summary: true}
-		if err := s.commit(ctx, tx); err != nil {
-			return err
-		}
-		result = summary(&tx.row, &session)
-		return nil
+		var createErr error
+		result, createErr = s.createStoredConversation(ctx, q, &in, prefs, receipt, nil)
+		return createErr
 	})
 	if err != nil {
 		return result, fmt.Errorf("create conversation: %w", err)
@@ -56,9 +60,97 @@ func (s *Service) CreateConversation(ctx context.Context, in biz.CreateInput) (b
 	return result, nil
 }
 
-// UpdateConversation changes title or archive state and publishes the changed fields.
+func (s *Service) createStoredConversation(ctx context.Context, q *db.Queries, in *biz.CreateInput, prefs biz.Settings, receipt requestReceipt, side *sideCreation) (biz.Conversation, error) {
+	id, err := s.id()
+	if err != nil {
+		return biz.Conversation{}, err
+	}
+	now := s.clock.Now().UnixMilli()
+	session, err := s.agents.Create(ctx, &agentrun.CreateInput{
+		Owner: agentrun.Owner{Kind: ownerKind, ID: id}, Provider: in.Provider, Cwd: in.Cwd, Settings: prefs,
+	})
+	if err != nil {
+		return biz.Conversation{}, fmt.Errorf("create conversation session: %w", err)
+	}
+	if err := insertConversation(ctx, q, id, session.ID, now, side); err != nil {
+		return biz.Conversation{}, fmt.Errorf("insert conversation: %w", err)
+	}
+	if err := recordConversationCreation(ctx, q, id, receipt); err != nil {
+		return biz.Conversation{}, err
+	}
+	row, err := s.read(ctx, id)
+	if err != nil {
+		return biz.Conversation{}, err
+	}
+	tx := &change{ctx: ctx, q: q, row: row, agents: s.agents, now: now, summary: true}
+	if err := s.commit(ctx, tx); err != nil {
+		return biz.Conversation{}, err
+	}
+	return summary(&tx.row, &session), nil
+}
+
+func insertConversation(ctx context.Context, q *db.Queries, id, sessionID string, now int64, side *sideCreation) error {
+	if side == nil {
+		if err := q.InsertConversation(ctx, db.InsertConversationParams{ID: id, SessionID: sessionID, CreatedAt: now, UpdatedAt: now}); err != nil {
+			return fmt.Errorf("persist conversation: %w", err)
+		}
+		return nil
+	}
+	if err := q.InsertSideConversation(ctx, db.InsertSideConversationParams{
+		ID: id, SessionID: sessionID, Title: side.title, CreatedAt: now, UpdatedAt: now,
+		SideSourceID: stringValue(side.source.SourceID), SideSourceTurnID: stringValue(side.source.SourceTurnID),
+		SideQuote: stringValue(side.source.Quote), SideContext: stringValue(side.history),
+	}); err != nil {
+		return fmt.Errorf("persist conversation side reference: %w", err)
+	}
+	return nil
+}
+
+func (s *Service) createdConversation(ctx context.Context, q *db.Queries, receipt requestReceipt) (biz.Conversation, bool, error) {
+	record, err := q.ConversationCreation(ctx, receipt.id.String)
+	if errors.Is(err, sql.ErrNoRows) {
+		return biz.Conversation{}, false, nil
+	}
+	if err != nil {
+		return biz.Conversation{}, false, fmt.Errorf("read creation receipt: %w", err)
+	}
+	if err := receipt.verify(stringValue(record.RequestFingerprint)); err != nil {
+		return biz.Conversation{}, false, err
+	}
+	item, err := s.readConversationSummary(ctx, record.ConversationID)
+	return item, err == nil, err
+}
+
+func (s *Service) readConversationSummary(ctx context.Context, id string) (biz.Conversation, error) {
+	row, err := s.read(ctx, id)
+	if err != nil {
+		return biz.Conversation{}, err
+	}
+	session, err := s.agents.Get(ctx, row.SessionID)
+	if err != nil {
+		return biz.Conversation{}, fmt.Errorf("read conversation summary session: %w", err)
+	}
+	return summary(&row, &session), nil
+}
+
+func recordConversationCreation(ctx context.Context, q *db.Queries, id string, receipt requestReceipt) error {
+	if !receipt.id.Valid {
+		return nil
+	}
+	if err := q.RecordConversationCreation(ctx, db.RecordConversationCreationParams{
+		ClientRequestID: receipt.id.String, ConversationID: id, RequestFingerprint: receipt.fingerprint.String,
+	}); err != nil {
+		return fmt.Errorf("record conversation creation receipt: %w", err)
+	}
+	return nil
+}
+
+// UpdateConversation changes list metadata and publishes the changed fields.
 func (s *Service) UpdateConversation(ctx context.Context, id string, patch biz.ConversationPatch) error {
 	return s.change(ctx, id, func(tx *change) error {
+		if patch.Title != nil {
+			tx.row.TitleState = titleManual
+		}
 		if patch.Title != nil && *patch.Title != tx.row.Title {
 			tx.row.Title = *patch.Title
 			tx.summary = true
@@ -70,6 +162,12 @@ func (s *Service) UpdateConversation(ctx context.Context, id string, patch biz.C
 			tx.summary = true
 		} else {
 			patch.Archived = nil
+		}
+		if patch.Pinned != nil && flag(*patch.Pinned) != tx.row.Pinned {
+			tx.row.Pinned = flag(*patch.Pinned)
+			tx.summary = true
+		} else {
+			patch.Pinned = nil
 		}
 		if !tx.summary {
 			return nil

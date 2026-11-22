@@ -9,18 +9,38 @@ import (
 )
 
 type Querier interface {
+	ConversationCreation(ctx context.Context, clientRequestID string) (ConversationCreationReceipt, error)
 	ConversationsWithQueue(ctx context.Context) ([]Conversation, error)
 	DeleteConversation(ctx context.Context, id string) error
+	FindCompaction(ctx context.Context, arg FindCompactionParams) (string, error)
+	FolderProjectByID(ctx context.Context, id string) (string, error)
+	FolderProjectByPath(ctx context.Context, path string) (ConversationProject, error)
 	GetConversation(ctx context.Context, id string) (Conversation, error)
 	GetSubmission(ctx context.Context, arg GetSubmissionParams) (Submission, error)
+	ImportedConversation(ctx context.Context, arg ImportedConversationParams) (string, error)
 	InsertConversation(ctx context.Context, arg InsertConversationParams) error
+	InsertFolderProject(ctx context.Context, arg InsertFolderProjectParams) error
+	InsertForkConversation(ctx context.Context, arg InsertForkConversationParams) error
+	InsertImportedConversation(ctx context.Context, arg InsertImportedConversationParams) error
+	InsertSideConversation(ctx context.Context, arg InsertSideConversationParams) error
 	InsertSubmission(ctx context.Context, arg InsertSubmissionParams) error
 	ListConversations(ctx context.Context, listSeq int64) ([]Conversation, error)
+	ListFolderProjects(ctx context.Context) ([]ConversationProject, error)
+	ListProviderPermissions(ctx context.Context) ([]ConversationProviderPermission, error)
 	ListSeq(ctx context.Context) (int64, error)
+	ListWorkspaceGrants(ctx context.Context, conversationID string) ([]WorkspacePreviewGrant, error)
 	NextListSeq(ctx context.Context) (int64, error)
 	QueuedSubmissions(ctx context.Context, conversationID string) ([]Submission, error)
+	RecordCompaction(ctx context.Context, arg RecordCompactionParams) error
+	RecordConversationCreation(ctx context.Context, arg RecordConversationCreationParams) error
+	RecordImport(ctx context.Context, arg RecordImportParams) error
 	SaveConversation(ctx context.Context, arg SaveConversationParams) error
+	SaveProviderPermission(ctx context.Context, arg SaveProviderPermissionParams) error
 	SaveSubmission(ctx context.Context, arg SaveSubmissionParams) error
+	SetQueuedPosition(ctx context.Context, arg SetQueuedPositionParams) error
+	SubmissionForRequest(ctx context.Context, arg SubmissionForRequestParams) (Submission, error)
+	UpsertWorkspaceGrant(ctx context.Context, arg UpsertWorkspaceGrantParams) (WorkspacePreviewGrant, error)
+	WorkspaceGrantByID(ctx context.Context, arg WorkspaceGrantByIDParams) (WorkspacePreviewGrant, error)
 }
 
 var _ Querier = (*Queries)(nil)

@@ -1,5 +1,6 @@
-import type { Message, Submission } from '@batonai/data-service';
+import type { ConversationDraftRecord, Message, Submission } from '@batonai/data-service';
 import { DaemonRequestError, StatusCode } from '@batonai/infra';
+import { autorun } from 'mobx';
 import { expect, it } from 'vitest';
 import {
   createHarness,
@@ -32,6 +33,193 @@ const submission: Submission = {
 };
 const attached = { submission, queue: { ...snapshot.queue, revision: 2 }, turn };
 
+it('uses the submission receipt to display a committed message once before the RPC returns', async () => {
+  const harness = createHarness();
+  const { service, data, topics } = harness;
+  const hold = service.open('c1');
+  const request = deferred<typeof attached>();
+  try {
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    data.submit.mockReturnValueOnce(request.promise);
+    service.setText('c1', 'first');
+    service.send('c1');
+    const clientRequestId = data.submit.mock.calls[0]?.[2];
+    expect(clientRequestId).toEqual(expect.any(String));
+    topics.get('c1')?.receive(
+      push(
+        { ...envelope(1), type: 'message.created', payload: message },
+        {
+          ...envelope(2),
+          type: 'submission.updated',
+          payload: { ...submission, clientRequestId },
+        },
+      ),
+    );
+    expect(service.conversation('c1')?.pending.size).toBe(0);
+    expect(service.conversation('c1')?.messages.has(message.messageId)).toBe(true);
+    request.reject(new Error('Response lost'));
+    await settle();
+    expect(service.conversation('c1')?.pending.size).toBe(0);
+  } finally {
+    hold.dispose();
+    harness.dispose();
+  }
+});
+
+it('refreshes a stale queue without replaying a reorder or restoring a queued draft', async () => {
+  const harness = createHarness();
+  const { service, data, topics } = harness;
+  const hold = service.open('c1');
+  const queued = { ...submission, status: 'queued' as const, item: { ...item, model: 'fixture' } };
+  const next = { ...queued, submissionId: 'next' };
+  const queue = {
+    revision: 4,
+    paused: true,
+    submissionIds: [queued.submissionId, next.submissionId],
+  };
+  const stale = new DaemonRequestError(StatusCode.queueRevisionMismatch, 'queue changed');
+  try {
+    data.getConversation.mockResolvedValueOnce({
+      ...snapshot,
+      queue,
+      submissions: [queued, next],
+    });
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    service.setText('c1', 'draft');
+    data.updateQueue.mockRejectedValueOnce(stale);
+    data.getQueue.mockResolvedValueOnce({
+      queue: { ...queue, revision: 5 },
+      submissions: [queued, next],
+    });
+    service.moveQueued('c1', queued.submissionId, next.submissionId, 4);
+    await settle();
+    expect(data.updateQueue).toHaveBeenCalledExactlyOnceWith(
+      'c1',
+      { type: 'reorder', submissionIds: [next.submissionId, queued.submissionId] },
+      4,
+    );
+    expect(service.conversation('c1')?.queue.revision).toBe(5);
+    data.updateQueue.mockRejectedValueOnce(stale);
+    data.getQueue.mockResolvedValueOnce({
+      queue: { ...queue, revision: 6 },
+      submissions: [queued, next],
+    });
+    await expect(service.editQueued('c1', queued.submissionId, 5)).resolves.toBe(false);
+    expect(service.composer('c1').text).toBe('draft');
+    expect(data.updateQueue).toHaveBeenCalledTimes(2);
+    data.updateQueue.mockResolvedValueOnce({
+      ...queue,
+      revision: 7,
+      submissionIds: [next.submissionId],
+    });
+    await expect(service.editQueued('c1', queued.submissionId, 6)).resolves.toBe(true);
+    expect(service.composer('c1')).toMatchObject({
+      text: 'first\ndraft',
+      settings: { model: 'fixture' },
+    });
+  } finally {
+    hold.dispose();
+    harness.dispose();
+  }
+});
+
+it('submits the selected quote with the message while keeping quote-only drafts unsendable', async () => {
+  const harness = createHarness();
+  const { service, data, topics } = harness;
+  const hold = service.open('c1');
+  const observed: (string | undefined)[] = [];
+  const observeQuote = autorun(() => {
+    observed.push(service.composer('c1').quote);
+  });
+  try {
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    data.submit.mockResolvedValueOnce(attached);
+    service.setQuote('c1', 'first line\nsecond line');
+    expect(service.canSend('c1')).toBe(false);
+    service.setText('c1', 'explain');
+    expect(service.composer('c1').text).toBe('explain');
+    service.send('c1');
+    await settle();
+    expect(data.submit).toHaveBeenCalledExactlyOnceWith(
+      'c1',
+      {
+        ...item,
+        text: '> first line\n> second line\n\nexplain',
+      },
+      expect.any(String),
+    );
+    expect(service.composer('c1').quote).toBeUndefined();
+    expect(observed).toEqual([undefined, 'first line\nsecond line', undefined]);
+  } finally {
+    observeQuote();
+    hold.dispose();
+    harness.dispose();
+  }
+});
+
+it('switches the draft provider with the model while keeping the existing conversation provider', async () => {
+  const harness = createHarness([
+    { provider: 'claude', available: true, version: 'fixture' },
+    { provider: 'codex', available: true, version: 'fixture' },
+  ]);
+  const { service, topics } = harness;
+  const hold = service.open('c1');
+  try {
+    service.loadProviders();
+    await settle();
+    const key = service.createDraft();
+    expect(service.draft(key)?.provider).toBe('claude');
+    service.setText(key, 'keep the draft');
+    service.setSettings(key, { serviceTier: 'fast' });
+    service.selectModel(key, 'codex', 'model-a', 'high');
+    expect(service.draft(key)?.provider).toBe('codex');
+    expect(service.composer(key)).toMatchObject({
+      text: 'keep the draft',
+      settings: { model: 'model-a', reasoningEffort: 'high', serviceTier: '' },
+    });
+
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    service.selectModel('c1', 'claude', 'model-b', 'low');
+    expect(service.composer('c1').settings).toEqual(snapshot.settings);
+  } finally {
+    hold.dispose();
+    harness.dispose();
+  }
+});
+
+it('restores each provider’s model settings when the draft provider changes', async () => {
+  const harness = createHarness([
+    { provider: 'claude', available: true, version: 'fixture' },
+    { provider: 'codex', available: true, version: 'fixture' },
+  ]);
+  const { service } = harness;
+  try {
+    service.loadProviders();
+    await settle();
+    const key = service.createDraft();
+    service.setText(key, '保留草稿');
+    service.selectModel(key, 'claude', 'claude-model', 'medium');
+    expect(service.selectDraftProvider(key, 'codex')).toBe(true);
+    service.selectModel(key, 'codex', 'codex-model', 'high');
+    expect(service.selectDraftProvider(key, 'claude')).toBe(true);
+    expect(service.composer(key)).toMatchObject({
+      text: '保留草稿',
+      settings: { model: 'claude-model', reasoningEffort: 'medium' },
+    });
+    expect(service.selectDraftProvider(key, 'codex')).toBe(true);
+    expect(service.composer(key).settings).toMatchObject({
+      model: 'codex-model',
+      reasoningEffort: 'high',
+    });
+  } finally {
+    harness.dispose();
+  }
+});
+
 it('falls back from steer to Submit, preserving overrides and reconciling a prior push', async () => {
   const harness = createHarness();
   const { data, service, topics } = harness;
@@ -47,10 +235,14 @@ it('falls back from steer to Submit, preserving overrides and reconciling a prio
     data.submit.mockReturnValueOnce(response.promise);
     service.setText('c1', 'first');
     service.setSettings('c1', { reasoningEffort: 'high' });
-    service.send('c1');
+    service.send('c1', 'steer');
     await settle();
     expect(data.steer).toHaveBeenCalledWith('c1', item);
-    expect(data.submit).toHaveBeenCalledWith('c1', { ...item, reasoningEffort: 'high' });
+    expect(data.submit).toHaveBeenCalledWith(
+      'c1',
+      { ...item, reasoningEffort: 'high' },
+      expect.any(String),
+    );
     expect(service.conversation('c1')?.pending.size).toBe(1);
     topics
       .get('c1')
@@ -100,7 +292,7 @@ it.each(['snapshot', 'replay'] as const)(
             { ...envelope(2), type: 'turn.started', payload: turn },
           ],
         });
-        await harness.resync();
+        topic?.receive(push({ ...envelope(2), type: 'turn.started', payload: turn }));
         await settle();
       }
       expect(service.conversation('c1')?.pending.size).toBe(1);
@@ -122,15 +314,15 @@ it('retains failed sends, retries with the original content and leaves unresolve
     topics.get('c1')?.ready.resolve(true);
     await settle();
     data.submit.mockRejectedValueOnce(
-      new DaemonRequestError(StatusCode.unavailable, 'disconnected', 'trace'),
+      new DaemonRequestError(StatusCode.invalidSubmitItem, 'invalid input', 'trace'),
     );
     service.setText('c1', 'first');
     service.send('c1');
     await settle();
     const pending = [...(service.conversation('c1')?.pending.values() ?? [])][0];
     expect(pending?.error).toEqual({
-      code: StatusCode.unavailable,
-      message: 'disconnected',
+      code: StatusCode.invalidSubmitItem,
+      message: 'invalid input',
       traceId: 'trace',
     });
     data.submit.mockResolvedValueOnce({
@@ -151,7 +343,8 @@ it('retains failed sends, retries with the original content and leaves unresolve
       ),
     );
     await settle();
-    expect(data.submit).toHaveBeenLastCalledWith('c1', item);
+    expect(data.submit).toHaveBeenLastCalledWith('c1', item, pending?.key);
+    expect(data.submit).toHaveBeenCalledTimes(2);
     expect(service.conversation('c1')?.pending.size).toBe(1);
   } finally {
     hold.dispose();
@@ -191,7 +384,7 @@ it('keeps dirty settings for queued, removed and steered sends, and retries queu
     topics.get('c1')?.receive(push({ ...envelope(1), type: 'turn.started', payload: turn }));
     data.steer.mockResolvedValueOnce({ message: { ...message, steered: true, submissionId: '' } });
     service.setText('c1', 'steer');
-    service.send('c1');
+    service.send('c1', 'steer');
     await settle();
     expect(data.steer).toHaveBeenCalledWith('c1', { text: 'steer', files: [], paths: [] });
     expect(service.composer('c1').dirty).toEqual({ model: 'chosen' });
@@ -226,7 +419,7 @@ it('resubmits a dispatch failure but never a failed turn with output', async () 
         ),
       );
     service.resend('c1', { turnId: 't1' });
-    expect(data.submit).toHaveBeenCalledExactlyOnceWith('c1', item);
+    expect(data.submit).toHaveBeenCalledExactlyOnceWith('c1', item, expect.any(String));
     topics.get('c1')?.receive(
       push({
         ...envelope(3, 'item'),
@@ -243,6 +436,26 @@ it('resubmits a dispatch failure but never a failed turn with output', async () 
   }
 });
 
+it('persists the selected project directory and uses it for the first submission', async () => {
+  const stored = new Map<string, ConversationDraftRecord>();
+  const { service, data, dispose } = createHarness([], stored);
+  try {
+    const key = service.createDraft('/previous');
+    service.setText(key, '保留草稿');
+    service.setDraftDirectory(key, '/project');
+    expect(stored.get(key)?.newConversation?.cwd).toBe('/project');
+    expect(service.composer(key).text).toBe('保留草稿');
+    data.createConversation.mockRejectedValueOnce(new Error('fixture stops at creation'));
+    service.send(key);
+    await settle();
+    expect(data.createConversation).toHaveBeenCalledWith(
+      expect.objectContaining({ cwd: '/project' }),
+    );
+  } finally {
+    dispose();
+  }
+});
+
 it('keeps the draft on creation failure and moves it into the real conversation after confirmation', async () => {
   const harness = createHarness();
   const { service, data, topics } = harness;
@@ -255,11 +468,11 @@ it('keeps the draft on creation failure and moves it into the real conversation 
     await service.chooseDirectory(key);
     service.setText(key, 'first');
     data.createConversation
-      .mockRejectedValueOnce(new Error('unavailable'))
+      .mockRejectedValueOnce(new DaemonRequestError(StatusCode.invalidArgument, 'invalid cwd'))
       .mockResolvedValueOnce(summary);
     service.send(key);
     await settle();
-    expect(service.draft(key)?.error?.message).toBe('unavailable');
+    expect(service.draft(key)?.error?.message).toBe('invalid cwd');
     expect(service.composer(key).text).toBe('first');
     data.submit.mockResolvedValueOnce(attached);
     service.send(key);
@@ -269,9 +482,121 @@ it('keeps the draft on creation failure and moves it into the real conversation 
     await settle();
     expect(created).toEqual([[key, 'c1']]);
     expect(service.draft(key)).toBeUndefined();
-    expect(data.submit).toHaveBeenCalledExactlyOnceWith('c1', item);
+    expect(data.submit).toHaveBeenCalledExactlyOnceWith('c1', item, expect.any(String));
   } finally {
     listener.dispose();
+    harness.dispose();
+  }
+});
+
+it('releases a closed draft after an in-flight creation fails', async () => {
+  const harness = createHarness();
+  const { service, data } = harness;
+  const request = deferred<typeof summary>();
+  const key = service.createDraft();
+  try {
+    data.createConversation.mockReturnValueOnce(request.promise);
+    service.setText(key, 'first');
+    service.send(key);
+    service.discardDraft(key);
+    expect(service.draft(key)?.creating).toBe(true);
+    request.reject(new Error('Could not create the conversation'));
+    await settle();
+    expect(service.draft(key)).toBeUndefined();
+    expect(service.canSend(key)).toBe(false);
+  } finally {
+    harness.dispose();
+  }
+});
+
+it('retries creation with the original directory, settings and client identity', async () => {
+  const harness = createHarness();
+  const { service, data, topics } = harness;
+  const key = service.createDraft('/chosen');
+  try {
+    service.setText(key, 'first');
+    data.createConversation.mockRejectedValueOnce(new Error('Response lost'));
+    service.send(key);
+    await settle();
+    expect(service.draft(key)).toMatchObject({ uncertain: true, firstText: 'first' });
+    expect(service.canSend(key)).toBe(true);
+    data.submit.mockResolvedValueOnce(attached);
+    service.send(key);
+    await settle();
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    expect(data.createConversation).toHaveBeenCalledTimes(2);
+    expect(data.createConversation.mock.calls[1]).toEqual(data.createConversation.mock.calls[0]);
+    const requestId = data.createConversation.mock.calls[0]?.[0].clientRequestId;
+    expect(requestId).toEqual(expect.any(String));
+    expect(data.submit).toHaveBeenCalledExactlyOnceWith('c1', item, requestId);
+  } finally {
+    harness.dispose();
+  }
+});
+
+it('reuses a confirmed conversation after the first snapshot fails and leaves the formal input intact', async () => {
+  const harness = createHarness();
+  const { service, data, topics } = harness;
+  const key = service.createDraft();
+  const formal = service.open('c1');
+  try {
+    data.getConversation.mockRejectedValueOnce(new Error('Snapshot unavailable'));
+    service.setText('c1', 'other tab');
+    service.setText(key, 'first');
+    service.send(key);
+    await settle();
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    expect(service.draft(key)).toMatchObject({ conversationId: 'c1', firstText: 'first' });
+    expect(data.submit).not.toHaveBeenCalled();
+
+    data.submit.mockResolvedValueOnce(attached);
+    service.send(key);
+    await settle();
+    expect(data.createConversation).toHaveBeenCalledTimes(1);
+    expect(service.draft(key)).toBeUndefined();
+    expect(data.submit).toHaveBeenCalledExactlyOnceWith('c1', item, expect.any(String));
+    expect(service.composer('c1').text).toBe('other tab');
+  } finally {
+    formal.dispose();
+    harness.dispose();
+  }
+});
+
+it('retries an unconfirmed send beyond eviction with the original identity', async () => {
+  const harness = createHarness();
+  const { service, data, topics } = harness;
+  const hold = service.open('c1');
+  try {
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    const request = deferred<typeof attached>();
+    data.submit.mockReturnValueOnce(request.promise);
+    service.setText('c1', 'first');
+    service.send('c1');
+    hold.dispose();
+    expect(topics.has('c1')).toBe(true);
+    request.reject(new Error('Response lost'));
+    await settle();
+    expect(topics.has('c1')).toBe(false);
+    for (let index = 0; index < 21; index++) {
+      service.open(`inactive-${index}`).dispose();
+    }
+    expect(service.conversation('c1')).toBeUndefined();
+    const reopened = service.open('c1');
+    const pending = [...(service.conversation('c1')?.pending.values() ?? [])][0];
+    expect(pending).toMatchObject({ status: 'uncertain', content: item });
+    if (pending) {
+      data.submit.mockResolvedValueOnce(attached);
+      service.resend('c1', { pendingKey: pending.key });
+    }
+    await settle();
+    expect(data.submit).toHaveBeenCalledTimes(2);
+    expect(data.submit.mock.calls[1]).toEqual(data.submit.mock.calls[0]);
+    reopened.dispose();
+  } finally {
+    hold.dispose();
     harness.dispose();
   }
 });

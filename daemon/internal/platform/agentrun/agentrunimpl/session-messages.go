@@ -86,15 +86,8 @@ func (s *Sessions) Send(ctx context.Context, id string, request *agentrun.Sessio
 		if err := s.retainFiles(tx, &input); err != nil {
 			return err
 		}
-		turn, err := s.startTurn(tx)
+		turn, message, err := s.startRequestedTurn(tx, &input)
 		if err != nil {
-			return err
-		}
-		message, err := s.saveMessage(tx, &turn, agentrun.RoleUser, input.SubmissionID, &input, false)
-		if err != nil {
-			return err
-		}
-		if err := tx.event(&turn, "", string(agentrun.EventTurnStarted), false, turnResource(&turn)); err != nil {
 			return err
 		}
 		if err := tx.cancelPending("", true); err != nil {
@@ -110,12 +103,34 @@ func (s *Sessions) Send(ctx context.Context, id string, request *agentrun.Sessio
 	if err != nil {
 		return agentrun.SendResult{}, err
 	}
+	if input.ReferencePrefix != "" && !out.Session.HasNativeState {
+		input.Text = input.ReferencePrefix + input.Text
+	}
+	input.ReferencePrefix = ""
 	job := &sendJob{turnID: out.Turn.ID, item: input, reset: input.ResetSettings}
 	out.Followup = func(ctx context.Context) error {
 		s.enqueueSend(ctx, id, job)
 		return nil
 	}
 	return out, nil
+}
+
+func (s *Sessions) startRequestedTurn(tx *change, input *agentrun.SessionInput) (db.Turn, agentrun.Message, error) {
+	turn, err := s.startTurn(tx)
+	if err != nil {
+		return db.Turn{}, agentrun.Message{}, err
+	}
+	var message agentrun.Message
+	if !input.Compact {
+		message, err = s.saveMessage(tx, &turn, agentrun.RoleUser, input.SubmissionID, input, false)
+		if err != nil {
+			return db.Turn{}, message, err
+		}
+	}
+	if err := tx.event(&turn, "", string(agentrun.EventTurnStarted), false, turnResource(&turn)); err != nil {
+		return db.Turn{}, agentrun.Message{}, err
+	}
+	return turn, message, nil
 }
 
 func (s *Sessions) retainFiles(tx *change, input *agentrun.SessionInput) error {

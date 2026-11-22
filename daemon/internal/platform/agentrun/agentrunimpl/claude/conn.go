@@ -40,6 +40,7 @@ type claudeConn struct {
 	closing      bool
 	exited       bool
 	interrupted  bool
+	compacting   bool
 	turn         claudeTurn // owned by the reader goroutine
 }
 
@@ -98,6 +99,7 @@ func (c *claudeConn) Send(ctx context.Context, in *agentrun.Input) error {
 	}
 	c.mu.Lock()
 	c.running = true
+	c.compacting = in.Compact
 	c.mu.Unlock()
 	c.emit(&agentrun.Event{Type: agentrun.EventTurnStarted, TurnStatus: agentrun.TurnRunning})
 	if err := c.writeContent(content); err != nil {

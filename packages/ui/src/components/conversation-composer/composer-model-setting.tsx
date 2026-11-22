@@ -19,6 +19,7 @@ export const ComposerModelSetting = memo(function ComposerModelSetting({
       selection={selection}
       readOnly={readOnly}
       optionIcon="leading"
+      compact
     />
   );
 });

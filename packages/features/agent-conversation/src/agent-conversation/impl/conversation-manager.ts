@@ -9,14 +9,20 @@ import {
   type ConversationEvent,
   type ConversationPush,
   IAgentConversationDataService,
+  type Provider,
+  type TurnNavigationQuery,
 } from '@batonai/data-service';
 import { IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
+import { defaultSettings } from '../../common/settings';
 import { IComposerService } from '../../composer/composer.interface';
-import { applyEvent, applyTurnContent, reconcilePending } from './apply-event';
+import type { NavigationResult } from '../agent-conversation.interface';
+import { applyEvent, applyTurnContent, reconcilePending, writeSubmission } from './apply-event';
 import { ConversationCommandManager } from './conversation-command-manager';
 import { ConversationModel } from './conversation-model';
+import { ConversationResourcesManager } from './conversation-resources-manager';
+import { ConversationWorkspaceManager } from './conversation-workspace-manager';
 
 export class ConversationManager extends Disposable {
   static readonly deps = [
@@ -27,18 +33,23 @@ export class ConversationManager extends Disposable {
   ] as const;
   readonly model = new ConversationModel();
   readonly commands: ConversationCommandManager;
+  readonly workspace: ConversationWorkspaceManager;
+  readonly resources: ConversationResourcesManager;
   private readonly connection = this._register(new MutableDisposable<IDisposable>());
   private signal?: AbortSignal;
   private buffered: ConversationPush[] = [];
   private reading = false;
   private confirmed = false;
   private refreshPending = false;
+  private refreshSnapshot = false;
+  private syncing?: Promise<void>;
   private loaded = false;
   private older?: Promise<void>;
   private initialRead?: Promise<void>;
 
   constructor(
     readonly id: string,
+    private readonly onSnapshot: (provider: Provider) => void,
     private readonly data: IAgentConversationDataService,
     private readonly composer: IComposerService,
     stream: IDaemonStreamService,
@@ -48,9 +59,16 @@ export class ConversationManager extends Disposable {
     this.commands = this._register(
       instantiation.createInstance(ConversationCommandManager, id, this.model),
     );
+    this.workspace = this._register(instantiation.createInstance(ConversationWorkspaceManager, id));
+    this.resources = this._register(instantiation.createInstance(ConversationResourcesManager, id));
     this._register(
       stream.onDidChangeStatus((status) => {
-        if (status === 'connected' && this.model.sync.status === 'error') {
+        if (status !== 'connected') {
+          return;
+        }
+        if (this.loaded && this.confirmed) {
+          this.refresh(true);
+        } else {
           this.retry();
         }
       }),
@@ -58,20 +76,30 @@ export class ConversationManager extends Disposable {
   }
 
   start(): void {
+    this.composer.init(this.id, defaultSettings);
+    this.commands.restorePending();
     const controller = new AbortController();
     this.signal = controller.signal;
     this.confirmed = false;
+    runInAction(() => {
+      this.model.sync = { status: this.loaded ? 'catching_up' : 'loading' };
+    });
     const sub = this.data.subscribeConversation(this.id, (push) => this.receive(push));
     this.connection.value = makeSafeDisposable(() => {
       controller.abort();
       sub.dispose();
     });
     this.initialRead = sub.ready.then((ready) => {
-      if (ready && this.isCurrent(controller.signal)) {
-        this.confirmed = true;
-        if (this.model.sync.status !== 'error') {
-          return this.sync(controller.signal);
-        }
+      if (!this.isCurrent(controller.signal)) {
+        return;
+      }
+      if (!ready) {
+        this.fail(new Error('无法订阅对话'));
+        return;
+      }
+      this.confirmed = true;
+      if (this.canApply(controller.signal)) {
+        return this.beginSync(controller.signal, true);
       }
     });
   }
@@ -82,35 +110,57 @@ export class ConversationManager extends Disposable {
     this.confirmed = false;
     this.reading = false;
     this.refreshPending = false;
+    this.refreshSnapshot = false;
+    this.syncing = undefined;
+    this.initialRead = undefined;
     this.buffered = [];
     this.older = undefined;
   }
 
-  ready(): Promise<void> {
-    return this.initialRead ?? Promise.resolve();
+  async ready(retry = false): Promise<boolean> {
+    await this.initialRead;
+    if (retry && this.model.sync.status === 'error') {
+      this.retry();
+      await this.initialRead;
+    }
+    await this.syncing;
+    return this.model.sync.status === 'live';
   }
 
-  refresh(): void {
-    if (this.signal && this.confirmed) {
-      if (this.reading) {
-        this.refreshPending = true;
-      } else {
-        void this.sync(this.signal);
-      }
+  refresh(authoritative = false): void {
+    if (!this.signal || !this.confirmed) {
+      return;
+    }
+    if (this.reading) {
+      this.refreshPending = true;
+      this.refreshSnapshot ||= authoritative;
+    } else {
+      void this.beginSync(this.signal, authoritative);
     }
   }
 
   retry(): void {
-    if (this.model.sync.status === 'error') {
-      this.refresh();
+    if (this.model.sync.status !== 'error' || !this.signal) {
+      return;
     }
+    if (this.confirmed) {
+      this.refresh(true);
+    } else {
+      this.stop();
+      this.start();
+    }
+  }
+
+  private beginSync(signal: AbortSignal, authoritative: boolean): Promise<void> {
+    this.syncing = this.sync(signal, authoritative);
+    return this.syncing;
   }
 
   loadOlder(): Promise<void> {
     if (!this.signal || !this.model.hasOlderTurns) {
       return Promise.resolve();
     }
-    const id = this.model.turnIds[0];
+    const id = this.model.recentTurnIds[0];
     const index = id ? this.model.turns.get(id)?.turn.index : undefined;
     if (index === undefined) {
       return Promise.resolve();
@@ -128,6 +178,7 @@ export class ConversationManager extends Disposable {
             applyTurnContent(this.model, turn);
           }
           this.model.hasOlderTurns = page.hasOlderTurns;
+          this.model.recentTurnStart = page.turns[0]?.turn.index ?? this.model.recentTurnStart;
           this.model.olderError = undefined;
           this.commands.updateInterruptState();
           reconcilePending(this.model);
@@ -143,6 +194,32 @@ export class ConversationManager extends Disposable {
       if (this.isCurrent(signal)) {
         this.older = undefined;
       }
+    }
+  }
+
+  async readTurnNavigation(query: TurnNavigationQuery): Promise<NavigationResult | undefined> {
+    const signal = this.signal;
+    if (!signal) {
+      return undefined;
+    }
+    try {
+      const { turns, ...page } = await this.data.getTurnNavigation(this.id, query, signal);
+      if (!this.isCurrent(signal)) {
+        return undefined;
+      }
+      runInAction(() => {
+        for (const entry of page.entries) {
+          this.model.navigationEntries.set(entry.index, entry);
+        }
+        for (const turn of turns) {
+          applyTurnContent(this.model, turn);
+        }
+        this.commands.updateInterruptState();
+        reconcilePending(this.model);
+      });
+      return { page };
+    } catch (error) {
+      return this.isCurrent(signal) ? { error: describeError(error) } : undefined;
     }
   }
 
@@ -164,13 +241,13 @@ export class ConversationManager extends Disposable {
     }
   }
 
-  private async sync(signal: AbortSignal): Promise<void> {
+  private async sync(signal: AbortSignal, authoritative: boolean): Promise<void> {
     this.reading = true;
     runInAction(() => {
       this.model.sync = { status: this.loaded ? 'catching_up' : 'loading' };
     });
     try {
-      if (this.loaded) {
+      if (this.loaded && !authoritative) {
         await this.catchUp(signal);
       } else {
         await this.snapshot(signal);
@@ -189,8 +266,10 @@ export class ConversationManager extends Disposable {
       if (this.isCurrent(signal)) {
         this.reading = false;
         if (this.refreshPending && this.model.sync.status !== 'error') {
+          const snapshot = this.refreshSnapshot;
           this.refreshPending = false;
-          this.refresh();
+          this.refreshSnapshot = false;
+          this.refresh(snapshot);
         }
       }
     }
@@ -213,18 +292,49 @@ export class ConversationManager extends Disposable {
     if (!this.canApply(signal)) {
       return;
     }
+    if (snapshot.lastSeq < this.model.seq) {
+      throw new Error('对话快照早于已读取的事件');
+    }
+    const refreshed = new Set(snapshot.turns.map(({ turn }) => turn.turnId));
+    const pending = new Set<number>();
+    if (this.loaded) {
+      for (const { interaction } of this.model.interactions.values()) {
+        if (interaction.status !== 'pending' || refreshed.has(interaction.turnId)) {
+          continue;
+        }
+        const index = this.model.turns.get(interaction.turnId)?.turn.index;
+        if (index !== undefined) {
+          pending.add(index);
+        }
+      }
+    }
+    const older = await Promise.all(
+      [...pending].map((index) => this.data.listTurns(this.id, index + 1, 1, signal)),
+    );
+    if (!this.canApply(signal)) {
+      return;
+    }
     runInAction(() => {
+      for (const page of older) {
+        for (const turn of page.turns) {
+          applyTurnContent(this.model, turn);
+        }
+      }
       for (const turn of snapshot.turns) {
         applyTurnContent(this.model, turn);
       }
+      this.model.summary = snapshot.conversation;
       this.model.settings = snapshot.settings;
       if (snapshot.queue.revision >= this.model.queue.revision) {
         this.model.queue = snapshot.queue;
         for (const submission of snapshot.submissions) {
-          this.model.submissions.set(submission.submissionId, submission);
+          writeSubmission(this.model, submission);
         }
       }
-      this.model.hasOlderTurns = snapshot.hasOlderTurns;
+      if (!this.loaded) {
+        this.model.hasOlderTurns = snapshot.hasOlderTurns;
+        this.model.recentTurnStart = snapshot.turns[0]?.turn.index ?? 0;
+      }
       this.model.seq = snapshot.lastSeq;
       this.composer.init(this.id, snapshot.settings);
       this.composer.receiveSettings(this.id, snapshot.settings);
@@ -232,6 +342,7 @@ export class ConversationManager extends Disposable {
       reconcilePending(this.model);
     });
     this.loaded = true;
+    this.onSnapshot(snapshot.conversation.provider);
   }
 
   private async catchUp(signal: AbortSignal): Promise<void> {
@@ -284,6 +395,9 @@ export class ConversationManager extends Disposable {
       this.commands.updateInterruptState();
       reconcilePending(this.model);
     });
+    if (events.some(changesResources)) {
+      this.resources.refreshIfOpened();
+    }
   }
 
   private isCurrent(signal: AbortSignal): boolean {
@@ -306,6 +420,16 @@ export class ConversationManager extends Disposable {
     this.composer.release(this.id);
     super.dispose();
   }
+}
+
+function changesResources(event: ConversationEvent): boolean {
+  if (event.type === 'message.created') {
+    return event.payload.files.length > 0;
+  }
+  if (event.type === 'item.completed') {
+    return Boolean(event.payload.fileId || event.payload.changes?.length);
+  }
+  return false;
 }
 
 function contiguous(events: readonly ConversationEvent[], from: number, to: number): boolean {

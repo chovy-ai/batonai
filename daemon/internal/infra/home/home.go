@@ -45,6 +45,15 @@ func resolve(override, channel string, userHomeDir func() (string, error)) (Path
 // Data returns the directory for SQLite files, backup files, and attachments.
 func (p Paths) Data() string { return filepath.Join(p.Root, "data") }
 
+// DefaultWorkspace creates the private directory new local conversations use by default.
+func (p Paths) DefaultWorkspace() (string, error) {
+	path := filepath.Join(p.Root, "workspace")
+	if err := ensurePrivate(path); err != nil {
+		return "", fmt.Errorf("prepare default workspace: %w", err)
+	}
+	return path, nil
+}
+
 // TLS returns the certificate directory.
 func (p Paths) TLS() string { return filepath.Join(p.Root, "tls") }
 

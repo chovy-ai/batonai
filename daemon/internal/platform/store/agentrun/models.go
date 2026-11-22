@@ -8,6 +8,16 @@ import (
 	"database/sql"
 )
 
+type AgentBackgroundTask struct {
+	SessionID   string
+	NativeID    string
+	TurnID      string
+	ItemID      string
+	Description string
+	Summary     string
+	Status      string
+}
+
 type Event struct {
 	SessionID string
 	Seq       int64
@@ -80,6 +90,7 @@ type Session struct {
 	CreatedAt           int64
 	UpdatedAt           int64
 	Home                sql.NullString
+	BackgroundTasks     int64
 }
 
 type Turn struct {
@@ -99,4 +110,7 @@ type Turn struct {
 	InterruptRequestedAt sql.NullInt64
 	StartedAt            int64
 	EndedAt              sql.NullInt64
+	ContextTokens        sql.NullInt64
+	ContextLimit         sql.NullInt64
+	ContextModel         sql.NullString
 }

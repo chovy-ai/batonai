@@ -36,12 +36,39 @@ const (
 	// AgentConversationServiceListConversationsProcedure is the fully-qualified name of the
 	// AgentConversationService's ListConversations RPC.
 	AgentConversationServiceListConversationsProcedure = "/batonai.daemon.v1.AgentConversationService/ListConversations"
+	// AgentConversationServiceAddFolderProjectProcedure is the fully-qualified name of the
+	// AgentConversationService's AddFolderProject RPC.
+	AgentConversationServiceAddFolderProjectProcedure = "/batonai.daemon.v1.AgentConversationService/AddFolderProject"
 	// AgentConversationServiceGetConversationProcedure is the fully-qualified name of the
 	// AgentConversationService's GetConversation RPC.
 	AgentConversationServiceGetConversationProcedure = "/batonai.daemon.v1.AgentConversationService/GetConversation"
 	// AgentConversationServiceListTurnsProcedure is the fully-qualified name of the
 	// AgentConversationService's ListTurns RPC.
 	AgentConversationServiceListTurnsProcedure = "/batonai.daemon.v1.AgentConversationService/ListTurns"
+	// AgentConversationServiceGetTurnNavigationProcedure is the fully-qualified name of the
+	// AgentConversationService's GetTurnNavigation RPC.
+	AgentConversationServiceGetTurnNavigationProcedure = "/batonai.daemon.v1.AgentConversationService/GetTurnNavigation"
+	// AgentConversationServiceListWorkspaceDirectoryProcedure is the fully-qualified name of the
+	// AgentConversationService's ListWorkspaceDirectory RPC.
+	AgentConversationServiceListWorkspaceDirectoryProcedure = "/batonai.daemon.v1.AgentConversationService/ListWorkspaceDirectory"
+	// AgentConversationServiceReadWorkspaceFileProcedure is the fully-qualified name of the
+	// AgentConversationService's ReadWorkspaceFile RPC.
+	AgentConversationServiceReadWorkspaceFileProcedure = "/batonai.daemon.v1.AgentConversationService/ReadWorkspaceFile"
+	// AgentConversationServiceLocateWorkspaceResourceProcedure is the fully-qualified name of the
+	// AgentConversationService's LocateWorkspaceResource RPC.
+	AgentConversationServiceLocateWorkspaceResourceProcedure = "/batonai.daemon.v1.AgentConversationService/LocateWorkspaceResource"
+	// AgentConversationServiceGrantWorkspacePreviewProcedure is the fully-qualified name of the
+	// AgentConversationService's GrantWorkspacePreview RPC.
+	AgentConversationServiceGrantWorkspacePreviewProcedure = "/batonai.daemon.v1.AgentConversationService/GrantWorkspacePreview"
+	// AgentConversationServiceListResourcesProcedure is the fully-qualified name of the
+	// AgentConversationService's ListResources RPC.
+	AgentConversationServiceListResourcesProcedure = "/batonai.daemon.v1.AgentConversationService/ListResources"
+	// AgentConversationServiceReadUsageProcedure is the fully-qualified name of the
+	// AgentConversationService's ReadUsage RPC.
+	AgentConversationServiceReadUsageProcedure = "/batonai.daemon.v1.AgentConversationService/ReadUsage"
+	// AgentConversationServiceReadChangeProcedure is the fully-qualified name of the
+	// AgentConversationService's ReadChange RPC.
+	AgentConversationServiceReadChangeProcedure = "/batonai.daemon.v1.AgentConversationService/ReadChange"
 	// AgentConversationServiceListEventsProcedure is the fully-qualified name of the
 	// AgentConversationService's ListEvents RPC.
 	AgentConversationServiceListEventsProcedure = "/batonai.daemon.v1.AgentConversationService/ListEvents"
@@ -51,12 +78,33 @@ const (
 	// AgentConversationServiceCreateConversationProcedure is the fully-qualified name of the
 	// AgentConversationService's CreateConversation RPC.
 	AgentConversationServiceCreateConversationProcedure = "/batonai.daemon.v1.AgentConversationService/CreateConversation"
+	// AgentConversationServiceCreateSideConversationProcedure is the fully-qualified name of the
+	// AgentConversationService's CreateSideConversation RPC.
+	AgentConversationServiceCreateSideConversationProcedure = "/batonai.daemon.v1.AgentConversationService/CreateSideConversation"
+	// AgentConversationServiceForkConversationProcedure is the fully-qualified name of the
+	// AgentConversationService's ForkConversation RPC.
+	AgentConversationServiceForkConversationProcedure = "/batonai.daemon.v1.AgentConversationService/ForkConversation"
+	// AgentConversationServiceCompactConversationProcedure is the fully-qualified name of the
+	// AgentConversationService's CompactConversation RPC.
+	AgentConversationServiceCompactConversationProcedure = "/batonai.daemon.v1.AgentConversationService/CompactConversation"
+	// AgentConversationServiceListNativeHistoryProcedure is the fully-qualified name of the
+	// AgentConversationService's ListNativeHistory RPC.
+	AgentConversationServiceListNativeHistoryProcedure = "/batonai.daemon.v1.AgentConversationService/ListNativeHistory"
+	// AgentConversationServiceImportNativeHistoryProcedure is the fully-qualified name of the
+	// AgentConversationService's ImportNativeHistory RPC.
+	AgentConversationServiceImportNativeHistoryProcedure = "/batonai.daemon.v1.AgentConversationService/ImportNativeHistory"
 	// AgentConversationServiceUpdateConversationProcedure is the fully-qualified name of the
 	// AgentConversationService's UpdateConversation RPC.
 	AgentConversationServiceUpdateConversationProcedure = "/batonai.daemon.v1.AgentConversationService/UpdateConversation"
+	// AgentConversationServiceMarkCompletionReadProcedure is the fully-qualified name of the
+	// AgentConversationService's MarkCompletionRead RPC.
+	AgentConversationServiceMarkCompletionReadProcedure = "/batonai.daemon.v1.AgentConversationService/MarkCompletionRead"
 	// AgentConversationServiceUpdateSettingsProcedure is the fully-qualified name of the
 	// AgentConversationService's UpdateSettings RPC.
 	AgentConversationServiceUpdateSettingsProcedure = "/batonai.daemon.v1.AgentConversationService/UpdateSettings"
+	// AgentConversationServiceSaveProviderPermissionProcedure is the fully-qualified name of the
+	// AgentConversationService's SaveProviderPermission RPC.
+	AgentConversationServiceSaveProviderPermissionProcedure = "/batonai.daemon.v1.AgentConversationService/SaveProviderPermission"
 	// AgentConversationServiceSetDirectoryProcedure is the fully-qualified name of the
 	// AgentConversationService's SetDirectory RPC.
 	AgentConversationServiceSetDirectoryProcedure = "/batonai.daemon.v1.AgentConversationService/SetDirectory"
@@ -72,6 +120,9 @@ const (
 	// AgentConversationServiceInterruptTurnProcedure is the fully-qualified name of the
 	// AgentConversationService's InterruptTurn RPC.
 	AgentConversationServiceInterruptTurnProcedure = "/batonai.daemon.v1.AgentConversationService/InterruptTurn"
+	// AgentConversationServiceStopBackgroundTasksProcedure is the fully-qualified name of the
+	// AgentConversationService's StopBackgroundTasks RPC.
+	AgentConversationServiceStopBackgroundTasksProcedure = "/batonai.daemon.v1.AgentConversationService/StopBackgroundTasks"
 	// AgentConversationServiceAnswerInteractionProcedure is the fully-qualified name of the
 	// AgentConversationService's AnswerInteraction RPC.
 	AgentConversationServiceAnswerInteractionProcedure = "/batonai.daemon.v1.AgentConversationService/AnswerInteraction"
@@ -84,18 +135,35 @@ const (
 // service.
 type AgentConversationServiceClient interface {
 	ListConversations(context.Context, *connect.Request[v1.ListConversationsRequest]) (*connect.Response[v1.ListConversationsResponse], error)
+	AddFolderProject(context.Context, *connect.Request[v1.AddFolderProjectRequest]) (*connect.Response[v1.AddFolderProjectResponse], error)
 	GetConversation(context.Context, *connect.Request[v1.GetConversationRequest]) (*connect.Response[v1.GetConversationResponse], error)
 	ListTurns(context.Context, *connect.Request[v1.ListTurnsRequest]) (*connect.Response[v1.ListTurnsResponse], error)
+	GetTurnNavigation(context.Context, *connect.Request[v1.GetTurnNavigationRequest]) (*connect.Response[v1.GetTurnNavigationResponse], error)
+	ListWorkspaceDirectory(context.Context, *connect.Request[v1.ListWorkspaceDirectoryRequest]) (*connect.Response[v1.ListWorkspaceDirectoryResponse], error)
+	ReadWorkspaceFile(context.Context, *connect.Request[v1.ReadWorkspaceFileRequest]) (*connect.Response[v1.ReadWorkspaceFileResponse], error)
+	LocateWorkspaceResource(context.Context, *connect.Request[v1.LocateWorkspaceResourceRequest]) (*connect.Response[v1.LocateWorkspaceResourceResponse], error)
+	GrantWorkspacePreview(context.Context, *connect.Request[v1.GrantWorkspacePreviewRequest]) (*connect.Response[v1.GrantWorkspacePreviewResponse], error)
+	ListResources(context.Context, *connect.Request[v1.ListResourcesRequest]) (*connect.Response[v1.ListResourcesResponse], error)
+	ReadUsage(context.Context, *connect.Request[v1.ReadUsageRequest]) (*connect.Response[v1.ReadUsageResponse], error)
+	ReadChange(context.Context, *connect.Request[v1.ReadChangeRequest]) (*connect.Response[v1.ReadChangeResponse], error)
 	ListEvents(context.Context, *connect.Request[v1.ListEventsRequest]) (*connect.Response[v1.ListEventsResponse], error)
 	GetQueue(context.Context, *connect.Request[v1.GetQueueRequest]) (*connect.Response[v1.GetQueueResponse], error)
 	CreateConversation(context.Context, *connect.Request[v1.CreateConversationRequest]) (*connect.Response[v1.CreateConversationResponse], error)
+	CreateSideConversation(context.Context, *connect.Request[v1.CreateSideConversationRequest]) (*connect.Response[v1.CreateSideConversationResponse], error)
+	ForkConversation(context.Context, *connect.Request[v1.ForkConversationRequest]) (*connect.Response[v1.ForkConversationResponse], error)
+	CompactConversation(context.Context, *connect.Request[v1.CompactConversationRequest]) (*connect.Response[v1.CompactConversationResponse], error)
+	ListNativeHistory(context.Context, *connect.Request[v1.ListNativeHistoryRequest]) (*connect.Response[v1.ListNativeHistoryResponse], error)
+	ImportNativeHistory(context.Context, *connect.Request[v1.ImportNativeHistoryRequest]) (*connect.Response[v1.ImportNativeHistoryResponse], error)
 	UpdateConversation(context.Context, *connect.Request[v1.UpdateConversationRequest]) (*connect.Response[v1.UpdateConversationResponse], error)
+	MarkCompletionRead(context.Context, *connect.Request[v1.MarkCompletionReadRequest]) (*connect.Response[v1.MarkCompletionReadResponse], error)
 	UpdateSettings(context.Context, *connect.Request[v1.UpdateSettingsRequest]) (*connect.Response[v1.UpdateSettingsResponse], error)
+	SaveProviderPermission(context.Context, *connect.Request[v1.SaveProviderPermissionRequest]) (*connect.Response[v1.SaveProviderPermissionResponse], error)
 	SetDirectory(context.Context, *connect.Request[v1.SetDirectoryRequest]) (*connect.Response[v1.SetDirectoryResponse], error)
 	DeleteConversation(context.Context, *connect.Request[v1.DeleteConversationRequest]) (*connect.Response[v1.DeleteConversationResponse], error)
 	Submit(context.Context, *connect.Request[v1.SubmitRequest]) (*connect.Response[v1.SubmitResponse], error)
 	Steer(context.Context, *connect.Request[v1.SteerRequest]) (*connect.Response[v1.SteerResponse], error)
 	InterruptTurn(context.Context, *connect.Request[v1.InterruptTurnRequest]) (*connect.Response[v1.InterruptTurnResponse], error)
+	StopBackgroundTasks(context.Context, *connect.Request[v1.StopBackgroundTasksRequest]) (*connect.Response[v1.StopBackgroundTasksResponse], error)
 	AnswerInteraction(context.Context, *connect.Request[v1.AnswerInteractionRequest]) (*connect.Response[v1.AnswerInteractionResponse], error)
 	UpdateQueue(context.Context, *connect.Request[v1.UpdateQueueRequest]) (*connect.Response[v1.UpdateQueueResponse], error)
 }
@@ -117,6 +185,12 @@ func NewAgentConversationServiceClient(httpClient connect.HTTPClient, baseURL st
 			connect.WithSchema(agentConversationServiceMethods.ByName("ListConversations")),
 			connect.WithClientOptions(opts...),
 		),
+		addFolderProject: connect.NewClient[v1.AddFolderProjectRequest, v1.AddFolderProjectResponse](
+			httpClient,
+			baseURL+AgentConversationServiceAddFolderProjectProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("AddFolderProject")),
+			connect.WithClientOptions(opts...),
+		),
 		getConversation: connect.NewClient[v1.GetConversationRequest, v1.GetConversationResponse](
 			httpClient,
 			baseURL+AgentConversationServiceGetConversationProcedure,
@@ -127,6 +201,54 @@ func NewAgentConversationServiceClient(httpClient connect.HTTPClient, baseURL st
 			httpClient,
 			baseURL+AgentConversationServiceListTurnsProcedure,
 			connect.WithSchema(agentConversationServiceMethods.ByName("ListTurns")),
+			connect.WithClientOptions(opts...),
+		),
+		getTurnNavigation: connect.NewClient[v1.GetTurnNavigationRequest, v1.GetTurnNavigationResponse](
+			httpClient,
+			baseURL+AgentConversationServiceGetTurnNavigationProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("GetTurnNavigation")),
+			connect.WithClientOptions(opts...),
+		),
+		listWorkspaceDirectory: connect.NewClient[v1.ListWorkspaceDirectoryRequest, v1.ListWorkspaceDirectoryResponse](
+			httpClient,
+			baseURL+AgentConversationServiceListWorkspaceDirectoryProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("ListWorkspaceDirectory")),
+			connect.WithClientOptions(opts...),
+		),
+		readWorkspaceFile: connect.NewClient[v1.ReadWorkspaceFileRequest, v1.ReadWorkspaceFileResponse](
+			httpClient,
+			baseURL+AgentConversationServiceReadWorkspaceFileProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("ReadWorkspaceFile")),
+			connect.WithClientOptions(opts...),
+		),
+		locateWorkspaceResource: connect.NewClient[v1.LocateWorkspaceResourceRequest, v1.LocateWorkspaceResourceResponse](
+			httpClient,
+			baseURL+AgentConversationServiceLocateWorkspaceResourceProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("LocateWorkspaceResource")),
+			connect.WithClientOptions(opts...),
+		),
+		grantWorkspacePreview: connect.NewClient[v1.GrantWorkspacePreviewRequest, v1.GrantWorkspacePreviewResponse](
+			httpClient,
+			baseURL+AgentConversationServiceGrantWorkspacePreviewProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("GrantWorkspacePreview")),
+			connect.WithClientOptions(opts...),
+		),
+		listResources: connect.NewClient[v1.ListResourcesRequest, v1.ListResourcesResponse](
+			httpClient,
+			baseURL+AgentConversationServiceListResourcesProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("ListResources")),
+			connect.WithClientOptions(opts...),
+		),
+		readUsage: connect.NewClient[v1.ReadUsageRequest, v1.ReadUsageResponse](
+			httpClient,
+			baseURL+AgentConversationServiceReadUsageProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("ReadUsage")),
+			connect.WithClientOptions(opts...),
+		),
+		readChange: connect.NewClient[v1.ReadChangeRequest, v1.ReadChangeResponse](
+			httpClient,
+			baseURL+AgentConversationServiceReadChangeProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("ReadChange")),
 			connect.WithClientOptions(opts...),
 		),
 		listEvents: connect.NewClient[v1.ListEventsRequest, v1.ListEventsResponse](
@@ -147,16 +269,58 @@ func NewAgentConversationServiceClient(httpClient connect.HTTPClient, baseURL st
 			connect.WithSchema(agentConversationServiceMethods.ByName("CreateConversation")),
 			connect.WithClientOptions(opts...),
 		),
+		createSideConversation: connect.NewClient[v1.CreateSideConversationRequest, v1.CreateSideConversationResponse](
+			httpClient,
+			baseURL+AgentConversationServiceCreateSideConversationProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("CreateSideConversation")),
+			connect.WithClientOptions(opts...),
+		),
+		forkConversation: connect.NewClient[v1.ForkConversationRequest, v1.ForkConversationResponse](
+			httpClient,
+			baseURL+AgentConversationServiceForkConversationProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("ForkConversation")),
+			connect.WithClientOptions(opts...),
+		),
+		compactConversation: connect.NewClient[v1.CompactConversationRequest, v1.CompactConversationResponse](
+			httpClient,
+			baseURL+AgentConversationServiceCompactConversationProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("CompactConversation")),
+			connect.WithClientOptions(opts...),
+		),
+		listNativeHistory: connect.NewClient[v1.ListNativeHistoryRequest, v1.ListNativeHistoryResponse](
+			httpClient,
+			baseURL+AgentConversationServiceListNativeHistoryProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("ListNativeHistory")),
+			connect.WithClientOptions(opts...),
+		),
+		importNativeHistory: connect.NewClient[v1.ImportNativeHistoryRequest, v1.ImportNativeHistoryResponse](
+			httpClient,
+			baseURL+AgentConversationServiceImportNativeHistoryProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("ImportNativeHistory")),
+			connect.WithClientOptions(opts...),
+		),
 		updateConversation: connect.NewClient[v1.UpdateConversationRequest, v1.UpdateConversationResponse](
 			httpClient,
 			baseURL+AgentConversationServiceUpdateConversationProcedure,
 			connect.WithSchema(agentConversationServiceMethods.ByName("UpdateConversation")),
 			connect.WithClientOptions(opts...),
 		),
+		markCompletionRead: connect.NewClient[v1.MarkCompletionReadRequest, v1.MarkCompletionReadResponse](
+			httpClient,
+			baseURL+AgentConversationServiceMarkCompletionReadProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("MarkCompletionRead")),
+			connect.WithClientOptions(opts...),
+		),
 		updateSettings: connect.NewClient[v1.UpdateSettingsRequest, v1.UpdateSettingsResponse](
 			httpClient,
 			baseURL+AgentConversationServiceUpdateSettingsProcedure,
 			connect.WithSchema(agentConversationServiceMethods.ByName("UpdateSettings")),
+			connect.WithClientOptions(opts...),
+		),
+		saveProviderPermission: connect.NewClient[v1.SaveProviderPermissionRequest, v1.SaveProviderPermissionResponse](
+			httpClient,
+			baseURL+AgentConversationServiceSaveProviderPermissionProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("SaveProviderPermission")),
 			connect.WithClientOptions(opts...),
 		),
 		setDirectory: connect.NewClient[v1.SetDirectoryRequest, v1.SetDirectoryResponse](
@@ -189,6 +353,12 @@ func NewAgentConversationServiceClient(httpClient connect.HTTPClient, baseURL st
 			connect.WithSchema(agentConversationServiceMethods.ByName("InterruptTurn")),
 			connect.WithClientOptions(opts...),
 		),
+		stopBackgroundTasks: connect.NewClient[v1.StopBackgroundTasksRequest, v1.StopBackgroundTasksResponse](
+			httpClient,
+			baseURL+AgentConversationServiceStopBackgroundTasksProcedure,
+			connect.WithSchema(agentConversationServiceMethods.ByName("StopBackgroundTasks")),
+			connect.WithClientOptions(opts...),
+		),
 		answerInteraction: connect.NewClient[v1.AnswerInteractionRequest, v1.AnswerInteractionResponse](
 			httpClient,
 			baseURL+AgentConversationServiceAnswerInteractionProcedure,
@@ -206,26 +376,48 @@ func NewAgentConversationServiceClient(httpClient connect.HTTPClient, baseURL st
 
 // agentConversationServiceClient implements AgentConversationServiceClient.
 type agentConversationServiceClient struct {
-	listConversations  *connect.Client[v1.ListConversationsRequest, v1.ListConversationsResponse]
-	getConversation    *connect.Client[v1.GetConversationRequest, v1.GetConversationResponse]
-	listTurns          *connect.Client[v1.ListTurnsRequest, v1.ListTurnsResponse]
-	listEvents         *connect.Client[v1.ListEventsRequest, v1.ListEventsResponse]
-	getQueue           *connect.Client[v1.GetQueueRequest, v1.GetQueueResponse]
-	createConversation *connect.Client[v1.CreateConversationRequest, v1.CreateConversationResponse]
-	updateConversation *connect.Client[v1.UpdateConversationRequest, v1.UpdateConversationResponse]
-	updateSettings     *connect.Client[v1.UpdateSettingsRequest, v1.UpdateSettingsResponse]
-	setDirectory       *connect.Client[v1.SetDirectoryRequest, v1.SetDirectoryResponse]
-	deleteConversation *connect.Client[v1.DeleteConversationRequest, v1.DeleteConversationResponse]
-	submit             *connect.Client[v1.SubmitRequest, v1.SubmitResponse]
-	steer              *connect.Client[v1.SteerRequest, v1.SteerResponse]
-	interruptTurn      *connect.Client[v1.InterruptTurnRequest, v1.InterruptTurnResponse]
-	answerInteraction  *connect.Client[v1.AnswerInteractionRequest, v1.AnswerInteractionResponse]
-	updateQueue        *connect.Client[v1.UpdateQueueRequest, v1.UpdateQueueResponse]
+	listConversations       *connect.Client[v1.ListConversationsRequest, v1.ListConversationsResponse]
+	addFolderProject        *connect.Client[v1.AddFolderProjectRequest, v1.AddFolderProjectResponse]
+	getConversation         *connect.Client[v1.GetConversationRequest, v1.GetConversationResponse]
+	listTurns               *connect.Client[v1.ListTurnsRequest, v1.ListTurnsResponse]
+	getTurnNavigation       *connect.Client[v1.GetTurnNavigationRequest, v1.GetTurnNavigationResponse]
+	listWorkspaceDirectory  *connect.Client[v1.ListWorkspaceDirectoryRequest, v1.ListWorkspaceDirectoryResponse]
+	readWorkspaceFile       *connect.Client[v1.ReadWorkspaceFileRequest, v1.ReadWorkspaceFileResponse]
+	locateWorkspaceResource *connect.Client[v1.LocateWorkspaceResourceRequest, v1.LocateWorkspaceResourceResponse]
+	grantWorkspacePreview   *connect.Client[v1.GrantWorkspacePreviewRequest, v1.GrantWorkspacePreviewResponse]
+	listResources           *connect.Client[v1.ListResourcesRequest, v1.ListResourcesResponse]
+	readUsage               *connect.Client[v1.ReadUsageRequest, v1.ReadUsageResponse]
+	readChange              *connect.Client[v1.ReadChangeRequest, v1.ReadChangeResponse]
+	listEvents              *connect.Client[v1.ListEventsRequest, v1.ListEventsResponse]
+	getQueue                *connect.Client[v1.GetQueueRequest, v1.GetQueueResponse]
+	createConversation      *connect.Client[v1.CreateConversationRequest, v1.CreateConversationResponse]
+	createSideConversation  *connect.Client[v1.CreateSideConversationRequest, v1.CreateSideConversationResponse]
+	forkConversation        *connect.Client[v1.ForkConversationRequest, v1.ForkConversationResponse]
+	compactConversation     *connect.Client[v1.CompactConversationRequest, v1.CompactConversationResponse]
+	listNativeHistory       *connect.Client[v1.ListNativeHistoryRequest, v1.ListNativeHistoryResponse]
+	importNativeHistory     *connect.Client[v1.ImportNativeHistoryRequest, v1.ImportNativeHistoryResponse]
+	updateConversation      *connect.Client[v1.UpdateConversationRequest, v1.UpdateConversationResponse]
+	markCompletionRead      *connect.Client[v1.MarkCompletionReadRequest, v1.MarkCompletionReadResponse]
+	updateSettings          *connect.Client[v1.UpdateSettingsRequest, v1.UpdateSettingsResponse]
+	saveProviderPermission  *connect.Client[v1.SaveProviderPermissionRequest, v1.SaveProviderPermissionResponse]
+	setDirectory            *connect.Client[v1.SetDirectoryRequest, v1.SetDirectoryResponse]
+	deleteConversation      *connect.Client[v1.DeleteConversationRequest, v1.DeleteConversationResponse]
+	submit                  *connect.Client[v1.SubmitRequest, v1.SubmitResponse]
+	steer                   *connect.Client[v1.SteerRequest, v1.SteerResponse]
+	interruptTurn           *connect.Client[v1.InterruptTurnRequest, v1.InterruptTurnResponse]
+	stopBackgroundTasks     *connect.Client[v1.StopBackgroundTasksRequest, v1.StopBackgroundTasksResponse]
+	answerInteraction       *connect.Client[v1.AnswerInteractionRequest, v1.AnswerInteractionResponse]
+	updateQueue             *connect.Client[v1.UpdateQueueRequest, v1.UpdateQueueResponse]
 }
 
 // ListConversations calls batonai.daemon.v1.AgentConversationService.ListConversations.
 func (c *agentConversationServiceClient) ListConversations(ctx context.Context, req *connect.Request[v1.ListConversationsRequest]) (*connect.Response[v1.ListConversationsResponse], error) {
 	return c.listConversations.CallUnary(ctx, req)
+}
+
+// AddFolderProject calls batonai.daemon.v1.AgentConversationService.AddFolderProject.
+func (c *agentConversationServiceClient) AddFolderProject(ctx context.Context, req *connect.Request[v1.AddFolderProjectRequest]) (*connect.Response[v1.AddFolderProjectResponse], error) {
+	return c.addFolderProject.CallUnary(ctx, req)
 }
 
 // GetConversation calls batonai.daemon.v1.AgentConversationService.GetConversation.
@@ -236,6 +428,46 @@ func (c *agentConversationServiceClient) GetConversation(ctx context.Context, re
 // ListTurns calls batonai.daemon.v1.AgentConversationService.ListTurns.
 func (c *agentConversationServiceClient) ListTurns(ctx context.Context, req *connect.Request[v1.ListTurnsRequest]) (*connect.Response[v1.ListTurnsResponse], error) {
 	return c.listTurns.CallUnary(ctx, req)
+}
+
+// GetTurnNavigation calls batonai.daemon.v1.AgentConversationService.GetTurnNavigation.
+func (c *agentConversationServiceClient) GetTurnNavigation(ctx context.Context, req *connect.Request[v1.GetTurnNavigationRequest]) (*connect.Response[v1.GetTurnNavigationResponse], error) {
+	return c.getTurnNavigation.CallUnary(ctx, req)
+}
+
+// ListWorkspaceDirectory calls batonai.daemon.v1.AgentConversationService.ListWorkspaceDirectory.
+func (c *agentConversationServiceClient) ListWorkspaceDirectory(ctx context.Context, req *connect.Request[v1.ListWorkspaceDirectoryRequest]) (*connect.Response[v1.ListWorkspaceDirectoryResponse], error) {
+	return c.listWorkspaceDirectory.CallUnary(ctx, req)
+}
+
+// ReadWorkspaceFile calls batonai.daemon.v1.AgentConversationService.ReadWorkspaceFile.
+func (c *agentConversationServiceClient) ReadWorkspaceFile(ctx context.Context, req *connect.Request[v1.ReadWorkspaceFileRequest]) (*connect.Response[v1.ReadWorkspaceFileResponse], error) {
+	return c.readWorkspaceFile.CallUnary(ctx, req)
+}
+
+// LocateWorkspaceResource calls batonai.daemon.v1.AgentConversationService.LocateWorkspaceResource.
+func (c *agentConversationServiceClient) LocateWorkspaceResource(ctx context.Context, req *connect.Request[v1.LocateWorkspaceResourceRequest]) (*connect.Response[v1.LocateWorkspaceResourceResponse], error) {
+	return c.locateWorkspaceResource.CallUnary(ctx, req)
+}
+
+// GrantWorkspacePreview calls batonai.daemon.v1.AgentConversationService.GrantWorkspacePreview.
+func (c *agentConversationServiceClient) GrantWorkspacePreview(ctx context.Context, req *connect.Request[v1.GrantWorkspacePreviewRequest]) (*connect.Response[v1.GrantWorkspacePreviewResponse], error) {
+	return c.grantWorkspacePreview.CallUnary(ctx, req)
+}
+
+// ListResources calls batonai.daemon.v1.AgentConversationService.ListResources.
+func (c *agentConversationServiceClient) ListResources(ctx context.Context, req *connect.Request[v1.ListResourcesRequest]) (*connect.Response[v1.ListResourcesResponse], error) {
+	return c.listResources.CallUnary(ctx, req)
+}
+
+// ReadUsage calls batonai.daemon.v1.AgentConversationService.ReadUsage.
+func (c *agentConversationServiceClient) ReadUsage(ctx context.Context, req *connect.Request[v1.ReadUsageRequest]) (*connect.Response[v1.ReadUsageResponse], error) {
+	return c.readUsage.CallUnary(ctx, req)
+}
+
+// ReadChange calls batonai.daemon.v1.AgentConversationService.ReadChange.
+func (c *agentConversationServiceClient) ReadChange(ctx context.Context, req *connect.Request[v1.ReadChangeRequest]) (*connect.Response[v1.ReadChangeResponse], error) {
+	return c.readChange.CallUnary(ctx, req)
 }
 
 // ListEvents calls batonai.daemon.v1.AgentConversationService.ListEvents.
@@ -253,14 +485,49 @@ func (c *agentConversationServiceClient) CreateConversation(ctx context.Context,
 	return c.createConversation.CallUnary(ctx, req)
 }
 
+// CreateSideConversation calls batonai.daemon.v1.AgentConversationService.CreateSideConversation.
+func (c *agentConversationServiceClient) CreateSideConversation(ctx context.Context, req *connect.Request[v1.CreateSideConversationRequest]) (*connect.Response[v1.CreateSideConversationResponse], error) {
+	return c.createSideConversation.CallUnary(ctx, req)
+}
+
+// ForkConversation calls batonai.daemon.v1.AgentConversationService.ForkConversation.
+func (c *agentConversationServiceClient) ForkConversation(ctx context.Context, req *connect.Request[v1.ForkConversationRequest]) (*connect.Response[v1.ForkConversationResponse], error) {
+	return c.forkConversation.CallUnary(ctx, req)
+}
+
+// CompactConversation calls batonai.daemon.v1.AgentConversationService.CompactConversation.
+func (c *agentConversationServiceClient) CompactConversation(ctx context.Context, req *connect.Request[v1.CompactConversationRequest]) (*connect.Response[v1.CompactConversationResponse], error) {
+	return c.compactConversation.CallUnary(ctx, req)
+}
+
+// ListNativeHistory calls batonai.daemon.v1.AgentConversationService.ListNativeHistory.
+func (c *agentConversationServiceClient) ListNativeHistory(ctx context.Context, req *connect.Request[v1.ListNativeHistoryRequest]) (*connect.Response[v1.ListNativeHistoryResponse], error) {
+	return c.listNativeHistory.CallUnary(ctx, req)
+}
+
+// ImportNativeHistory calls batonai.daemon.v1.AgentConversationService.ImportNativeHistory.
+func (c *agentConversationServiceClient) ImportNativeHistory(ctx context.Context, req *connect.Request[v1.ImportNativeHistoryRequest]) (*connect.Response[v1.ImportNativeHistoryResponse], error) {
+	return c.importNativeHistory.CallUnary(ctx, req)
+}
+
 // UpdateConversation calls batonai.daemon.v1.AgentConversationService.UpdateConversation.
 func (c *agentConversationServiceClient) UpdateConversation(ctx context.Context, req *connect.Request[v1.UpdateConversationRequest]) (*connect.Response[v1.UpdateConversationResponse], error) {
 	return c.updateConversation.CallUnary(ctx, req)
 }
 
+// MarkCompletionRead calls batonai.daemon.v1.AgentConversationService.MarkCompletionRead.
+func (c *agentConversationServiceClient) MarkCompletionRead(ctx context.Context, req *connect.Request[v1.MarkCompletionReadRequest]) (*connect.Response[v1.MarkCompletionReadResponse], error) {
+	return c.markCompletionRead.CallUnary(ctx, req)
+}
+
 // UpdateSettings calls batonai.daemon.v1.AgentConversationService.UpdateSettings.
 func (c *agentConversationServiceClient) UpdateSettings(ctx context.Context, req *connect.Request[v1.UpdateSettingsRequest]) (*connect.Response[v1.UpdateSettingsResponse], error) {
 	return c.updateSettings.CallUnary(ctx, req)
+}
+
+// SaveProviderPermission calls batonai.daemon.v1.AgentConversationService.SaveProviderPermission.
+func (c *agentConversationServiceClient) SaveProviderPermission(ctx context.Context, req *connect.Request[v1.SaveProviderPermissionRequest]) (*connect.Response[v1.SaveProviderPermissionResponse], error) {
+	return c.saveProviderPermission.CallUnary(ctx, req)
 }
 
 // SetDirectory calls batonai.daemon.v1.AgentConversationService.SetDirectory.
@@ -288,6 +555,11 @@ func (c *agentConversationServiceClient) InterruptTurn(ctx context.Context, req 
 	return c.interruptTurn.CallUnary(ctx, req)
 }
 
+// StopBackgroundTasks calls batonai.daemon.v1.AgentConversationService.StopBackgroundTasks.
+func (c *agentConversationServiceClient) StopBackgroundTasks(ctx context.Context, req *connect.Request[v1.StopBackgroundTasksRequest]) (*connect.Response[v1.StopBackgroundTasksResponse], error) {
+	return c.stopBackgroundTasks.CallUnary(ctx, req)
+}
+
 // AnswerInteraction calls batonai.daemon.v1.AgentConversationService.AnswerInteraction.
 func (c *agentConversationServiceClient) AnswerInteraction(ctx context.Context, req *connect.Request[v1.AnswerInteractionRequest]) (*connect.Response[v1.AnswerInteractionResponse], error) {
 	return c.answerInteraction.CallUnary(ctx, req)
@@ -302,18 +574,35 @@ func (c *agentConversationServiceClient) UpdateQueue(ctx context.Context, req *c
 // batonai.daemon.v1.AgentConversationService service.
 type AgentConversationServiceHandler interface {
 	ListConversations(context.Context, *connect.Request[v1.ListConversationsRequest]) (*connect.Response[v1.ListConversationsResponse], error)
+	AddFolderProject(context.Context, *connect.Request[v1.AddFolderProjectRequest]) (*connect.Response[v1.AddFolderProjectResponse], error)
 	GetConversation(context.Context, *connect.Request[v1.GetConversationRequest]) (*connect.Response[v1.GetConversationResponse], error)
 	ListTurns(context.Context, *connect.Request[v1.ListTurnsRequest]) (*connect.Response[v1.ListTurnsResponse], error)
+	GetTurnNavigation(context.Context, *connect.Request[v1.GetTurnNavigationRequest]) (*connect.Response[v1.GetTurnNavigationResponse], error)
+	ListWorkspaceDirectory(context.Context, *connect.Request[v1.ListWorkspaceDirectoryRequest]) (*connect.Response[v1.ListWorkspaceDirectoryResponse], error)
+	ReadWorkspaceFile(context.Context, *connect.Request[v1.ReadWorkspaceFileRequest]) (*connect.Response[v1.ReadWorkspaceFileResponse], error)
+	LocateWorkspaceResource(context.Context, *connect.Request[v1.LocateWorkspaceResourceRequest]) (*connect.Response[v1.LocateWorkspaceResourceResponse], error)
+	GrantWorkspacePreview(context.Context, *connect.Request[v1.GrantWorkspacePreviewRequest]) (*connect.Response[v1.GrantWorkspacePreviewResponse], error)
+	ListResources(context.Context, *connect.Request[v1.ListResourcesRequest]) (*connect.Response[v1.ListResourcesResponse], error)
+	ReadUsage(context.Context, *connect.Request[v1.ReadUsageRequest]) (*connect.Response[v1.ReadUsageResponse], error)
+	ReadChange(context.Context, *connect.Request[v1.ReadChangeRequest]) (*connect.Response[v1.ReadChangeResponse], error)
 	ListEvents(context.Context, *connect.Request[v1.ListEventsRequest]) (*connect.Response[v1.ListEventsResponse], error)
 	GetQueue(context.Context, *connect.Request[v1.GetQueueRequest]) (*connect.Response[v1.GetQueueResponse], error)
 	CreateConversation(context.Context, *connect.Request[v1.CreateConversationRequest]) (*connect.Response[v1.CreateConversationResponse], error)
+	CreateSideConversation(context.Context, *connect.Request[v1.CreateSideConversationRequest]) (*connect.Response[v1.CreateSideConversationResponse], error)
+	ForkConversation(context.Context, *connect.Request[v1.ForkConversationRequest]) (*connect.Response[v1.ForkConversationResponse], error)
+	CompactConversation(context.Context, *connect.Request[v1.CompactConversationRequest]) (*connect.Response[v1.CompactConversationResponse], error)
+	ListNativeHistory(context.Context, *connect.Request[v1.ListNativeHistoryRequest]) (*connect.Response[v1.ListNativeHistoryResponse], error)
+	ImportNativeHistory(context.Context, *connect.Request[v1.ImportNativeHistoryRequest]) (*connect.Response[v1.ImportNativeHistoryResponse], error)
 	UpdateConversation(context.Context, *connect.Request[v1.UpdateConversationRequest]) (*connect.Response[v1.UpdateConversationResponse], error)
+	MarkCompletionRead(context.Context, *connect.Request[v1.MarkCompletionReadRequest]) (*connect.Response[v1.MarkCompletionReadResponse], error)
 	UpdateSettings(context.Context, *connect.Request[v1.UpdateSettingsRequest]) (*connect.Response[v1.UpdateSettingsResponse], error)
+	SaveProviderPermission(context.Context, *connect.Request[v1.SaveProviderPermissionRequest]) (*connect.Response[v1.SaveProviderPermissionResponse], error)
 	SetDirectory(context.Context, *connect.Request[v1.SetDirectoryRequest]) (*connect.Response[v1.SetDirectoryResponse], error)
 	DeleteConversation(context.Context, *connect.Request[v1.DeleteConversationRequest]) (*connect.Response[v1.DeleteConversationResponse], error)
 	Submit(context.Context, *connect.Request[v1.SubmitRequest]) (*connect.Response[v1.SubmitResponse], error)
 	Steer(context.Context, *connect.Request[v1.SteerRequest]) (*connect.Response[v1.SteerResponse], error)
 	InterruptTurn(context.Context, *connect.Request[v1.InterruptTurnRequest]) (*connect.Response[v1.InterruptTurnResponse], error)
+	StopBackgroundTasks(context.Context, *connect.Request[v1.StopBackgroundTasksRequest]) (*connect.Response[v1.StopBackgroundTasksResponse], error)
 	AnswerInteraction(context.Context, *connect.Request[v1.AnswerInteractionRequest]) (*connect.Response[v1.AnswerInteractionResponse], error)
 	UpdateQueue(context.Context, *connect.Request[v1.UpdateQueueRequest]) (*connect.Response[v1.UpdateQueueResponse], error)
 }
@@ -331,6 +620,12 @@ func NewAgentConversationServiceHandler(svc AgentConversationServiceHandler, opt
 		connect.WithSchema(agentConversationServiceMethods.ByName("ListConversations")),
 		connect.WithHandlerOptions(opts...),
 	)
+	agentConversationServiceAddFolderProjectHandler := connect.NewUnaryHandler(
+		AgentConversationServiceAddFolderProjectProcedure,
+		svc.AddFolderProject,
+		connect.WithSchema(agentConversationServiceMethods.ByName("AddFolderProject")),
+		connect.WithHandlerOptions(opts...),
+	)
 	agentConversationServiceGetConversationHandler := connect.NewUnaryHandler(
 		AgentConversationServiceGetConversationProcedure,
 		svc.GetConversation,
@@ -341,6 +636,54 @@ func NewAgentConversationServiceHandler(svc AgentConversationServiceHandler, opt
 		AgentConversationServiceListTurnsProcedure,
 		svc.ListTurns,
 		connect.WithSchema(agentConversationServiceMethods.ByName("ListTurns")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceGetTurnNavigationHandler := connect.NewUnaryHandler(
+		AgentConversationServiceGetTurnNavigationProcedure,
+		svc.GetTurnNavigation,
+		connect.WithSchema(agentConversationServiceMethods.ByName("GetTurnNavigation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceListWorkspaceDirectoryHandler := connect.NewUnaryHandler(
+		AgentConversationServiceListWorkspaceDirectoryProcedure,
+		svc.ListWorkspaceDirectory,
+		connect.WithSchema(agentConversationServiceMethods.ByName("ListWorkspaceDirectory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceReadWorkspaceFileHandler := connect.NewUnaryHandler(
+		AgentConversationServiceReadWorkspaceFileProcedure,
+		svc.ReadWorkspaceFile,
+		connect.WithSchema(agentConversationServiceMethods.ByName("ReadWorkspaceFile")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceLocateWorkspaceResourceHandler := connect.NewUnaryHandler(
+		AgentConversationServiceLocateWorkspaceResourceProcedure,
+		svc.LocateWorkspaceResource,
+		connect.WithSchema(agentConversationServiceMethods.ByName("LocateWorkspaceResource")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceGrantWorkspacePreviewHandler := connect.NewUnaryHandler(
+		AgentConversationServiceGrantWorkspacePreviewProcedure,
+		svc.GrantWorkspacePreview,
+		connect.WithSchema(agentConversationServiceMethods.ByName("GrantWorkspacePreview")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceListResourcesHandler := connect.NewUnaryHandler(
+		AgentConversationServiceListResourcesProcedure,
+		svc.ListResources,
+		connect.WithSchema(agentConversationServiceMethods.ByName("ListResources")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceReadUsageHandler := connect.NewUnaryHandler(
+		AgentConversationServiceReadUsageProcedure,
+		svc.ReadUsage,
+		connect.WithSchema(agentConversationServiceMethods.ByName("ReadUsage")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceReadChangeHandler := connect.NewUnaryHandler(
+		AgentConversationServiceReadChangeProcedure,
+		svc.ReadChange,
+		connect.WithSchema(agentConversationServiceMethods.ByName("ReadChange")),
 		connect.WithHandlerOptions(opts...),
 	)
 	agentConversationServiceListEventsHandler := connect.NewUnaryHandler(
@@ -361,16 +704,58 @@ func NewAgentConversationServiceHandler(svc AgentConversationServiceHandler, opt
 		connect.WithSchema(agentConversationServiceMethods.ByName("CreateConversation")),
 		connect.WithHandlerOptions(opts...),
 	)
+	agentConversationServiceCreateSideConversationHandler := connect.NewUnaryHandler(
+		AgentConversationServiceCreateSideConversationProcedure,
+		svc.CreateSideConversation,
+		connect.WithSchema(agentConversationServiceMethods.ByName("CreateSideConversation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceForkConversationHandler := connect.NewUnaryHandler(
+		AgentConversationServiceForkConversationProcedure,
+		svc.ForkConversation,
+		connect.WithSchema(agentConversationServiceMethods.ByName("ForkConversation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceCompactConversationHandler := connect.NewUnaryHandler(
+		AgentConversationServiceCompactConversationProcedure,
+		svc.CompactConversation,
+		connect.WithSchema(agentConversationServiceMethods.ByName("CompactConversation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceListNativeHistoryHandler := connect.NewUnaryHandler(
+		AgentConversationServiceListNativeHistoryProcedure,
+		svc.ListNativeHistory,
+		connect.WithSchema(agentConversationServiceMethods.ByName("ListNativeHistory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceImportNativeHistoryHandler := connect.NewUnaryHandler(
+		AgentConversationServiceImportNativeHistoryProcedure,
+		svc.ImportNativeHistory,
+		connect.WithSchema(agentConversationServiceMethods.ByName("ImportNativeHistory")),
+		connect.WithHandlerOptions(opts...),
+	)
 	agentConversationServiceUpdateConversationHandler := connect.NewUnaryHandler(
 		AgentConversationServiceUpdateConversationProcedure,
 		svc.UpdateConversation,
 		connect.WithSchema(agentConversationServiceMethods.ByName("UpdateConversation")),
 		connect.WithHandlerOptions(opts...),
 	)
+	agentConversationServiceMarkCompletionReadHandler := connect.NewUnaryHandler(
+		AgentConversationServiceMarkCompletionReadProcedure,
+		svc.MarkCompletionRead,
+		connect.WithSchema(agentConversationServiceMethods.ByName("MarkCompletionRead")),
+		connect.WithHandlerOptions(opts...),
+	)
 	agentConversationServiceUpdateSettingsHandler := connect.NewUnaryHandler(
 		AgentConversationServiceUpdateSettingsProcedure,
 		svc.UpdateSettings,
 		connect.WithSchema(agentConversationServiceMethods.ByName("UpdateSettings")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentConversationServiceSaveProviderPermissionHandler := connect.NewUnaryHandler(
+		AgentConversationServiceSaveProviderPermissionProcedure,
+		svc.SaveProviderPermission,
+		connect.WithSchema(agentConversationServiceMethods.ByName("SaveProviderPermission")),
 		connect.WithHandlerOptions(opts...),
 	)
 	agentConversationServiceSetDirectoryHandler := connect.NewUnaryHandler(
@@ -403,6 +788,12 @@ func NewAgentConversationServiceHandler(svc AgentConversationServiceHandler, opt
 		connect.WithSchema(agentConversationServiceMethods.ByName("InterruptTurn")),
 		connect.WithHandlerOptions(opts...),
 	)
+	agentConversationServiceStopBackgroundTasksHandler := connect.NewUnaryHandler(
+		AgentConversationServiceStopBackgroundTasksProcedure,
+		svc.StopBackgroundTasks,
+		connect.WithSchema(agentConversationServiceMethods.ByName("StopBackgroundTasks")),
+		connect.WithHandlerOptions(opts...),
+	)
 	agentConversationServiceAnswerInteractionHandler := connect.NewUnaryHandler(
 		AgentConversationServiceAnswerInteractionProcedure,
 		svc.AnswerInteraction,
@@ -419,20 +810,52 @@ func NewAgentConversationServiceHandler(svc AgentConversationServiceHandler, opt
 		switch r.URL.Path {
 		case AgentConversationServiceListConversationsProcedure:
 			agentConversationServiceListConversationsHandler.ServeHTTP(w, r)
+		case AgentConversationServiceAddFolderProjectProcedure:
+			agentConversationServiceAddFolderProjectHandler.ServeHTTP(w, r)
 		case AgentConversationServiceGetConversationProcedure:
 			agentConversationServiceGetConversationHandler.ServeHTTP(w, r)
 		case AgentConversationServiceListTurnsProcedure:
 			agentConversationServiceListTurnsHandler.ServeHTTP(w, r)
+		case AgentConversationServiceGetTurnNavigationProcedure:
+			agentConversationServiceGetTurnNavigationHandler.ServeHTTP(w, r)
+		case AgentConversationServiceListWorkspaceDirectoryProcedure:
+			agentConversationServiceListWorkspaceDirectoryHandler.ServeHTTP(w, r)
+		case AgentConversationServiceReadWorkspaceFileProcedure:
+			agentConversationServiceReadWorkspaceFileHandler.ServeHTTP(w, r)
+		case AgentConversationServiceLocateWorkspaceResourceProcedure:
+			agentConversationServiceLocateWorkspaceResourceHandler.ServeHTTP(w, r)
+		case AgentConversationServiceGrantWorkspacePreviewProcedure:
+			agentConversationServiceGrantWorkspacePreviewHandler.ServeHTTP(w, r)
+		case AgentConversationServiceListResourcesProcedure:
+			agentConversationServiceListResourcesHandler.ServeHTTP(w, r)
+		case AgentConversationServiceReadUsageProcedure:
+			agentConversationServiceReadUsageHandler.ServeHTTP(w, r)
+		case AgentConversationServiceReadChangeProcedure:
+			agentConversationServiceReadChangeHandler.ServeHTTP(w, r)
 		case AgentConversationServiceListEventsProcedure:
 			agentConversationServiceListEventsHandler.ServeHTTP(w, r)
 		case AgentConversationServiceGetQueueProcedure:
 			agentConversationServiceGetQueueHandler.ServeHTTP(w, r)
 		case AgentConversationServiceCreateConversationProcedure:
 			agentConversationServiceCreateConversationHandler.ServeHTTP(w, r)
+		case AgentConversationServiceCreateSideConversationProcedure:
+			agentConversationServiceCreateSideConversationHandler.ServeHTTP(w, r)
+		case AgentConversationServiceForkConversationProcedure:
+			agentConversationServiceForkConversationHandler.ServeHTTP(w, r)
+		case AgentConversationServiceCompactConversationProcedure:
+			agentConversationServiceCompactConversationHandler.ServeHTTP(w, r)
+		case AgentConversationServiceListNativeHistoryProcedure:
+			agentConversationServiceListNativeHistoryHandler.ServeHTTP(w, r)
+		case AgentConversationServiceImportNativeHistoryProcedure:
+			agentConversationServiceImportNativeHistoryHandler.ServeHTTP(w, r)
 		case AgentConversationServiceUpdateConversationProcedure:
 			agentConversationServiceUpdateConversationHandler.ServeHTTP(w, r)
+		case AgentConversationServiceMarkCompletionReadProcedure:
+			agentConversationServiceMarkCompletionReadHandler.ServeHTTP(w, r)
 		case AgentConversationServiceUpdateSettingsProcedure:
 			agentConversationServiceUpdateSettingsHandler.ServeHTTP(w, r)
+		case AgentConversationServiceSaveProviderPermissionProcedure:
+			agentConversationServiceSaveProviderPermissionHandler.ServeHTTP(w, r)
 		case AgentConversationServiceSetDirectoryProcedure:
 			agentConversationServiceSetDirectoryHandler.ServeHTTP(w, r)
 		case AgentConversationServiceDeleteConversationProcedure:
@@ -443,6 +866,8 @@ func NewAgentConversationServiceHandler(svc AgentConversationServiceHandler, opt
 			agentConversationServiceSteerHandler.ServeHTTP(w, r)
 		case AgentConversationServiceInterruptTurnProcedure:
 			agentConversationServiceInterruptTurnHandler.ServeHTTP(w, r)
+		case AgentConversationServiceStopBackgroundTasksProcedure:
+			agentConversationServiceStopBackgroundTasksHandler.ServeHTTP(w, r)
 		case AgentConversationServiceAnswerInteractionProcedure:
 			agentConversationServiceAnswerInteractionHandler.ServeHTTP(w, r)
 		case AgentConversationServiceUpdateQueueProcedure:
@@ -460,12 +885,48 @@ func (UnimplementedAgentConversationServiceHandler) ListConversations(context.Co
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ListConversations is not implemented"))
 }
 
+func (UnimplementedAgentConversationServiceHandler) AddFolderProject(context.Context, *connect.Request[v1.AddFolderProjectRequest]) (*connect.Response[v1.AddFolderProjectResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.AddFolderProject is not implemented"))
+}
+
 func (UnimplementedAgentConversationServiceHandler) GetConversation(context.Context, *connect.Request[v1.GetConversationRequest]) (*connect.Response[v1.GetConversationResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.GetConversation is not implemented"))
 }
 
 func (UnimplementedAgentConversationServiceHandler) ListTurns(context.Context, *connect.Request[v1.ListTurnsRequest]) (*connect.Response[v1.ListTurnsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ListTurns is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) GetTurnNavigation(context.Context, *connect.Request[v1.GetTurnNavigationRequest]) (*connect.Response[v1.GetTurnNavigationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.GetTurnNavigation is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) ListWorkspaceDirectory(context.Context, *connect.Request[v1.ListWorkspaceDirectoryRequest]) (*connect.Response[v1.ListWorkspaceDirectoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ListWorkspaceDirectory is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) ReadWorkspaceFile(context.Context, *connect.Request[v1.ReadWorkspaceFileRequest]) (*connect.Response[v1.ReadWorkspaceFileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ReadWorkspaceFile is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) LocateWorkspaceResource(context.Context, *connect.Request[v1.LocateWorkspaceResourceRequest]) (*connect.Response[v1.LocateWorkspaceResourceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.LocateWorkspaceResource is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) GrantWorkspacePreview(context.Context, *connect.Request[v1.GrantWorkspacePreviewRequest]) (*connect.Response[v1.GrantWorkspacePreviewResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.GrantWorkspacePreview is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) ListResources(context.Context, *connect.Request[v1.ListResourcesRequest]) (*connect.Response[v1.ListResourcesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ListResources is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) ReadUsage(context.Context, *connect.Request[v1.ReadUsageRequest]) (*connect.Response[v1.ReadUsageResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ReadUsage is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) ReadChange(context.Context, *connect.Request[v1.ReadChangeRequest]) (*connect.Response[v1.ReadChangeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ReadChange is not implemented"))
 }
 
 func (UnimplementedAgentConversationServiceHandler) ListEvents(context.Context, *connect.Request[v1.ListEventsRequest]) (*connect.Response[v1.ListEventsResponse], error) {
@@ -480,12 +941,40 @@ func (UnimplementedAgentConversationServiceHandler) CreateConversation(context.C
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.CreateConversation is not implemented"))
 }
 
+func (UnimplementedAgentConversationServiceHandler) CreateSideConversation(context.Context, *connect.Request[v1.CreateSideConversationRequest]) (*connect.Response[v1.CreateSideConversationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.CreateSideConversation is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) ForkConversation(context.Context, *connect.Request[v1.ForkConversationRequest]) (*connect.Response[v1.ForkConversationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ForkConversation is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) CompactConversation(context.Context, *connect.Request[v1.CompactConversationRequest]) (*connect.Response[v1.CompactConversationResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.CompactConversation is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) ListNativeHistory(context.Context, *connect.Request[v1.ListNativeHistoryRequest]) (*connect.Response[v1.ListNativeHistoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ListNativeHistory is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) ImportNativeHistory(context.Context, *connect.Request[v1.ImportNativeHistoryRequest]) (*connect.Response[v1.ImportNativeHistoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.ImportNativeHistory is not implemented"))
+}
+
 func (UnimplementedAgentConversationServiceHandler) UpdateConversation(context.Context, *connect.Request[v1.UpdateConversationRequest]) (*connect.Response[v1.UpdateConversationResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.UpdateConversation is not implemented"))
 }
 
+func (UnimplementedAgentConversationServiceHandler) MarkCompletionRead(context.Context, *connect.Request[v1.MarkCompletionReadRequest]) (*connect.Response[v1.MarkCompletionReadResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.MarkCompletionRead is not implemented"))
+}
+
 func (UnimplementedAgentConversationServiceHandler) UpdateSettings(context.Context, *connect.Request[v1.UpdateSettingsRequest]) (*connect.Response[v1.UpdateSettingsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.UpdateSettings is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) SaveProviderPermission(context.Context, *connect.Request[v1.SaveProviderPermissionRequest]) (*connect.Response[v1.SaveProviderPermissionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.SaveProviderPermission is not implemented"))
 }
 
 func (UnimplementedAgentConversationServiceHandler) SetDirectory(context.Context, *connect.Request[v1.SetDirectoryRequest]) (*connect.Response[v1.SetDirectoryResponse], error) {
@@ -506,6 +995,10 @@ func (UnimplementedAgentConversationServiceHandler) Steer(context.Context, *conn
 
 func (UnimplementedAgentConversationServiceHandler) InterruptTurn(context.Context, *connect.Request[v1.InterruptTurnRequest]) (*connect.Response[v1.InterruptTurnResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.InterruptTurn is not implemented"))
+}
+
+func (UnimplementedAgentConversationServiceHandler) StopBackgroundTasks(context.Context, *connect.Request[v1.StopBackgroundTasksRequest]) (*connect.Response[v1.StopBackgroundTasksResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentConversationService.StopBackgroundTasks is not implemented"))
 }
 
 func (UnimplementedAgentConversationServiceHandler) AnswerInteraction(context.Context, *connect.Request[v1.AnswerInteractionRequest]) (*connect.Response[v1.AnswerInteractionResponse], error) {

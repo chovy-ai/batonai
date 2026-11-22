@@ -9,21 +9,55 @@ import (
 )
 
 type Conversation struct {
-	ID                 string
-	SessionID          string
-	Kind               string
-	Title              string
-	Pinned             int64
-	Archived           int64
-	QueueRevision      int64
-	QueuePaused        int64
-	QueueErrorCode     sql.NullInt64
-	QueueErrorMsg      sql.NullString
-	QueueCount         int64
-	ListSeq            int64
-	LastMessagePreview string
-	CreatedAt          int64
-	UpdatedAt          int64
+	ID                  string
+	SessionID           string
+	Kind                string
+	Title               string
+	Pinned              int64
+	Archived            int64
+	QueueRevision       int64
+	QueuePaused         int64
+	QueueErrorCode      sql.NullInt64
+	QueueErrorMsg       sql.NullString
+	QueueCount          int64
+	ListSeq             int64
+	LastMessagePreview  string
+	CreatedAt           int64
+	UpdatedAt           int64
+	LastTurnSentAt      sql.NullInt64
+	CompletedTurnID     sql.NullString
+	CompletionSeq       int64
+	ReadCompletionSeq   int64
+	QueuePriorityTarget sql.NullString
+	QueuePriorityTurn   sql.NullString
+	QueuePriorityReady  int64
+	QueuePriorityResume int64
+	SideSourceID        sql.NullString
+	SideSourceTurnID    sql.NullString
+	SideQuote           sql.NullString
+	SideContext         sql.NullString
+	ForkSourceID        sql.NullString
+	ForkSourceTurnID    sql.NullString
+	ProjectID           sql.NullString
+	TitleState          string
+}
+
+type ConversationCreationReceipt struct {
+	ClientRequestID    string
+	ConversationID     string
+	RequestFingerprint string
+}
+
+type ConversationProject struct {
+	ID        string
+	Path      string
+	Title     string
+	CreatedAt int64
+}
+
+type ConversationProviderPermission struct {
+	Provider       string
+	PermissionMode string
 }
 
 type Submission struct {
@@ -35,4 +69,14 @@ type Submission struct {
 	MessageID                 sql.NullString
 	ReservedForConversationID sql.NullString
 	CreatedAt                 int64
+	ClientRequestID           sql.NullString
+	RequestFingerprint        sql.NullString
+}
+
+type WorkspacePreviewGrant struct {
+	GrantID        string
+	ConversationID string
+	RootPath       string
+	RootIdentity   string
+	FileName       string
 }

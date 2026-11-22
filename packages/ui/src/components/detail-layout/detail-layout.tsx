@@ -5,6 +5,8 @@ import { cn } from '../../lib/cn';
 import { useAppShellContext } from '../app-shell/app-shell-context';
 import { Sheet } from '../sheet/sheet';
 import { DetailInspectorOverlay } from './detail-inspector-overlay';
+import { DetailInspectorPane } from './detail-inspector-pane';
+import { DetailReadingBody } from './detail-reading-body';
 import {
   clampInspectorWidth,
   defaultInspectorPanelWidth,
@@ -14,6 +16,10 @@ import { useInspectorFocus } from './use-inspector-focus';
 
 const wideBreakpoint = 1200;
 const compactBreakpoint = 768;
+const bodyBehavior = {
+  fill: 'flex flex-col overflow-hidden',
+  reading: 'baton-scrollbar overflow-y-auto overscroll-contain',
+};
 type DetailMode = 'wide' | 'medium' | 'compact';
 
 function getDetailMode(width: number): DetailMode {
@@ -36,17 +42,17 @@ export interface DetailLayoutProps {
   inspector?: ReactNode;
   inspectorTitle?: string;
   inspectorOpen?: boolean;
+  inspectorExpanded?: boolean;
   defaultInspectorOpen?: boolean;
   onInspectorOpenChange?: (open: boolean) => void;
   inspectorWidth?: number;
   defaultInspectorWidth?: number;
   onInspectorWidthChange?: (width: number) => void;
-  /** Optional header slot rendered above the split body (e.g. PageHeader + Banner). */
   header?: ReactNode | ((controls: DetailHeaderControls) => ReactNode);
   headerPlacement?: 'above' | 'content';
   readingSpacing?: 'default' | 'roomy';
   bodyAlignment?: 'start' | 'center';
-  /** Fallback width before ResizeObserver runs (useful for SSR/tests). Default 1280. */
+  bodyLayout?: 'reading' | 'fill';
   initialWidth?: number;
 }
 
@@ -55,6 +61,7 @@ export const DetailLayout = memo(function DetailLayout({
   inspector,
   inspectorTitle = '属性',
   inspectorOpen: controlledOpen,
+  inspectorExpanded = false,
   defaultInspectorOpen = true,
   onInspectorOpenChange,
   inspectorWidth: controlledWidth,
@@ -64,13 +71,14 @@ export const DetailLayout = memo(function DetailLayout({
   headerPlacement = 'above',
   readingSpacing = 'default',
   bodyAlignment = 'start',
+  bodyLayout = 'reading',
   initialWidth = 1280,
 }: DetailLayoutProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inspectorFocus = useInspectorFocus(rootRef);
   const shell = useAppShellContext();
   const measuredWidth = useContainerWidth(rootRef, initialWidth);
-  const mode = getDetailMode(shell ? shell.shellWidth : measuredWidth);
+  const mode = getDetailMode(shell?.shellWidth ?? measuredWidth);
   const [wideOpen, setWideOpen] = useState(defaultInspectorOpen);
   const [transientOpen, setTransientOpen] = useState(false);
   const [uncontrolledWidth, setUncontrolledWidth] = useState(() =>
@@ -112,11 +120,13 @@ export const DetailLayout = memo(function DetailLayout({
   }, [mode]);
 
   const hasInspector = Boolean(inspector);
+  const expanded = hasInspector && open && inspectorExpanded;
+  const width = expanded ? '100%' : panelWidth;
   const pageHeader =
     typeof header === 'function'
       ? header({ inspectorOpen: open, setInspectorOpen: setOpen })
       : header;
-  const headerBesideInspector = headerPlacement === 'content' && mode === 'wide';
+  const headerBesideInspector = headerPlacement === 'content' && mode === 'wide' && !expanded;
   return (
     <div
       ref={rootRef}
@@ -127,62 +137,40 @@ export const DetailLayout = memo(function DetailLayout({
     >
       {!headerBesideInspector && pageHeader}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className={cn('flex min-w-0 flex-1 flex-col', expanded && 'hidden')} inert={expanded}>
           {headerBesideInspector && pageHeader}
           <div
             data-slot="detail-body"
             className={cn(
-              'baton-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain',
+              'min-h-0 min-w-0 flex-1',
+              bodyBehavior[bodyLayout],
               bodyAlignment === 'center' && 'grid place-items-center',
               readingSpacing === 'roomy' && 'px-4 py-6 md:px-8 md:py-8',
             )}
           >
-            <div
-              className={cn(
-                'mx-auto w-full max-w-(--baton-reading-width)',
-                readingSpacing === 'default' && 'px-(--baton-page-padding-x) py-6',
-              )}
-            >
-              {children}
-            </div>
+            {bodyLayout === 'fill' ? (
+              children
+            ) : (
+              <DetailReadingBody spacing={readingSpacing}>{children}</DetailReadingBody>
+            )}
           </div>
         </div>
         {hasInspector && mode === 'wide' && (
           <>
-            {open && (
+            {open && !expanded && (
               <InspectorResizeHandle
                 width={panelWidth}
                 label={`调整${inspectorTitle}面板宽度`}
                 onWidthChange={setPanelWidth}
               />
             )}
-            <aside
-              data-slot="detail-inspector"
-              data-collapsed={!open || undefined}
-              aria-label={inspectorTitle}
-              aria-hidden={!open || undefined}
-              inert={!open}
-              style={{ width: open ? panelWidth : 0 }}
-              className={cn(
-                'flex h-full shrink-0 flex-col overflow-hidden bg-card motion-safe:transition-[width,opacity] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
-                open ? 'opacity-100' : 'opacity-0',
-              )}
-            >
-              <div
-                style={{ width: panelWidth }}
-                className="baton-scrollbar flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain p-3"
-              >
-                {inspector}
-              </div>
-            </aside>
+            <DetailInspectorPane title={inspectorTitle} width={width} open={open}>
+              {inspector}
+            </DetailInspectorPane>
           </>
         )}
         {hasInspector && mode === 'medium' && open && (
-          <DetailInspectorOverlay
-            title={inspectorTitle}
-            width={panelWidth}
-            onClose={closeInspector}
-          >
+          <DetailInspectorOverlay title={inspectorTitle} width={width} onClose={closeInspector}>
             {inspector}
           </DetailInspectorOverlay>
         )}

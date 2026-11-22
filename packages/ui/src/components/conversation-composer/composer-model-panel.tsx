@@ -16,7 +16,7 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
   model?: ComposerModelOption;
   effort?: string;
 }) {
-  const { providers, value, onValueChange } = selection;
+  const { providers, value, onValueChange, onBrowseProvider } = selection;
   const [providerFilter, setProviderFilter] = useState<string>();
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -56,8 +56,12 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
     [activeKey, expanded, provider, providerModels, searching],
   );
   const selectProvider = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    setProviderFilter(event.currentTarget.dataset.providerId);
+    const providerId = event.currentTarget.dataset.providerId;
+    setProviderFilter(providerId);
     setExpanded(false);
+    if (providerId) {
+      onBrowseProvider?.(providerId);
+    }
   });
   const toggleExpanded = usePersistCallback(() => setExpanded((current) => !current));
   const selectModel = usePersistCallback((key: string) => {

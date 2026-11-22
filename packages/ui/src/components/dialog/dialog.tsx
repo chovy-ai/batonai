@@ -20,7 +20,7 @@ export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>,
   children: ReactNode;
   busy?: boolean;
   placement?: 'center' | 'left' | 'right';
-  width?: 'default' | 'wide';
+  width?: 'default' | 'wide' | 'viewport';
   backdrop?: 'default' | 'blur';
   /** Body padding: 'none' removes modal body padding/scroll wrapper for custom layouts like drawers. */
   padding?: 'default' | 'none';
@@ -80,6 +80,7 @@ export const Dialog = memo(function Dialog({
             modalSurfaceStyle,
             placements[placement],
             placement === 'center' && width === 'wide' && 'max-w-2xl',
+            placement === 'center' && width === 'viewport' && 'max-w-none',
           )}
           onOpenAutoFocus={onOpenAutoFocus}
           onCloseAutoFocus={onCloseAutoFocus}

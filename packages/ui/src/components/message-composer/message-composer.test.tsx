@@ -143,6 +143,37 @@ describe('MessageComposer', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it('routes the editing shortcut to queueing while the primary button stops the turn', () => {
+    const queue = vi.fn();
+    const stop = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="撰写消息"
+          editor={<Textarea aria-label="消息" />}
+          submitAction={{ label: '停止', onActivate: stop, status: 'ready', intent: 'stop' }}
+          secondaryAction={{
+            label: '排队发送',
+            onActivate: queue,
+            status: 'ready',
+            intent: 'send',
+          }}
+        />,
+      ),
+    );
+
+    const stopButton = getButton('停止');
+    expect(stopButton.hasAttribute('aria-keyshortcuts')).toBe(false);
+    expect(getButton('排队发送').getAttribute('aria-keyshortcuts')).toBe(
+      'Meta+Enter Control+Enter',
+    );
+    expect(pressEnter(getEditor(), { metaKey: true }).defaultPrevented).toBe(true);
+    expect(queue).toHaveBeenCalledOnce();
+    expect(stop).not.toHaveBeenCalled();
+    act(() => stopButton.click());
+    expect(stop).toHaveBeenCalledOnce();
+  });
+
   it.each(['pending', 'disabled'] as const)('blocks a %s submit action', (status) => {
     const submit = vi.fn();
     act(() =>

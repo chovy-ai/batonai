@@ -39,6 +39,7 @@ type session struct {
 	launch     [32]byte
 	cancelOpen context.CancelCauseFunc
 	busy       bool
+	tasks      map[string]bool
 	seq        uint64 // turn generation, for interrupt escalation
 	lastUsed   time.Time
 	turned     bool // a turn has completed on the current connection
@@ -199,6 +200,8 @@ func (m *Manager) observe(s *session, connection uint64, ev *agentrun.Event) {
 		s.fork = nil
 	case agentrun.EventTurnCompleted:
 		m.endTurnLocked(s)
+	case agentrun.EventBackgroundTask:
+		s.observeBackgroundTask(ev.Task)
 	case agentrun.EventSessionFailed, agentrun.EventTurnStarted, agentrun.EventItemStarted, agentrun.EventItemDelta,
 		agentrun.EventItemCompleted, agentrun.EventItemUpdated, agentrun.EventInteractionRequested, agentrun.EventInteractionResolved:
 		// no session state to update
@@ -216,6 +219,7 @@ func (m *Manager) connExited(s *session, c adapter.Conn) {
 	defer m.mu.Unlock()
 	if s.conn == c {
 		s.conn = nil
+		clear(s.tasks)
 		m.endTurnLocked(s)
 	}
 }
@@ -363,7 +367,7 @@ func (m *Manager) reapIdle(ctx context.Context) {
 	var reap []adapter.Conn
 	var resident []*session
 	for _, s := range m.sessions {
-		if s.conn == nil || s.busy {
+		if s.conn == nil || s.busy || len(s.tasks) > 0 {
 			continue
 		}
 		if s.turned && now.Sub(s.lastUsed) >= limit {

@@ -11,6 +11,7 @@ interface CollapsibleProps
   title: string;
   icon?: ReactNode;
   summary?: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
   appearance?: 'card' | 'inline' | 'plain';
 }
@@ -37,36 +38,48 @@ export const Collapsible = memo(function Collapsible({
   title,
   icon,
   summary,
+  actions,
   children,
   appearance = 'card',
   ...props
 }: CollapsibleProps) {
   const inline = appearance === 'inline';
   const styles = appearanceStyles[appearance];
+  const trigger = (
+    <Primitive.Trigger
+      className={cn(
+        'group flex min-w-0 items-center gap-2 text-start hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
+        styles.trigger,
+        actions && 'flex-1',
+      )}
+    >
+      <ChevronRight
+        size={14}
+        aria-hidden="true"
+        className={cn(
+          'shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel group-data-[state=open]:rotate-90',
+          inline && 'order-last size-3',
+        )}
+      />
+      {icon && (
+        <span aria-hidden="true" className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5">
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{title}</span>
+      {summary}
+    </Primitive.Trigger>
+  );
   return (
     <Primitive.Root {...props} data-slot="collapsible" className={styles.root}>
-      <Primitive.Trigger
-        className={cn(
-          'group flex min-w-0 items-center gap-2 text-start hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
-          styles.trigger,
-        )}
-      >
-        <ChevronRight
-          size={14}
-          aria-hidden="true"
-          className={cn(
-            'shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel group-data-[state=open]:rotate-90',
-            inline && 'order-last size-3',
-          )}
-        />
-        {icon && (
-          <span aria-hidden="true" className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5">
-            {icon}
-          </span>
-        )}
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{title}</span>
-        {summary}
-      </Primitive.Trigger>
+      {actions ? (
+        <div className="flex min-w-0 items-center gap-1">
+          {trigger}
+          <div className="shrink-0 pe-1">{actions}</div>
+        </div>
+      ) : (
+        trigger
+      )}
       <Primitive.Content
         className={cn(
           'min-w-0 text-body motion-safe:animate-[baton-panel-in_var(--baton-duration-panel)_var(--baton-ease-panel)]',

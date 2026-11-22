@@ -7,6 +7,7 @@ import type { LifecycleJob } from '../lifecycle-job/lifecycle-job';
 export const LifecyclePhase = {
   Starting: 100,
   Ready: 200,
+  Render: 250,
   Restored: 300,
   Eventually: 400,
 } as const;

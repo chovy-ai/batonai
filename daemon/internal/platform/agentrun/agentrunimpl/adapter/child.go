@@ -253,6 +253,10 @@ type RunResult struct {
 // RunOnce runs a short command with stdin closed. After timeout it sends SIGTERM, and SIGKILL
 // KillGrace later; it then returns an error wrapping context.DeadlineExceeded.
 func RunOnce(ctx context.Context, procs process.Manager, clk clock.Clock, spec *process.Spec, timeout time.Duration) (RunResult, error) {
+	return runCommand(ctx, procs, clk, spec, timeout, nil)
+}
+
+func runCommand(ctx context.Context, procs process.Manager, clk clock.Clock, spec *process.Spec, timeout time.Duration, input json.RawMessage) (RunResult, error) {
 	var stdout tailBuffer
 	exit := make(chan ChildExit, 2)
 	c, err := StartChild(ctx, procs, clk, spec, ChildHooks{
@@ -263,8 +267,13 @@ func RunOnce(ctx context.Context, procs process.Manager, clk clock.Clock, spec *
 	if err != nil {
 		return RunResult{}, err
 	}
+	if len(input) > 0 {
+		if err := c.Write(input); err != nil {
+			return RunResult{}, errors.Join(fmt.Errorf("write command input: %w", err), c.Stop(context.WithoutCancel(ctx)))
+		}
+	}
 	if err := c.handle.Stdin.Close(); err != nil {
-		return RunResult{}, fmt.Errorf("close command stdin: %w", err)
+		return RunResult{}, errors.Join(fmt.Errorf("close command stdin: %w", err), c.Stop(context.WithoutCancel(ctx)))
 	}
 	timer := clk.NewTimer(timeout)
 	defer timer.Stop()

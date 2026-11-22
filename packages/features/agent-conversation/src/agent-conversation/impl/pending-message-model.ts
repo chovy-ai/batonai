@@ -11,6 +11,7 @@ export class PendingMessageModel implements IPendingMessageModel {
   constructor(
     readonly key: string,
     readonly content: SubmitItem,
+    public submitOnly: boolean,
   ) {
     makeAutoObservable(this, { key: false, content: false, error: observable.ref });
   }

@@ -13,6 +13,8 @@ export interface CommandDialogProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Allows controlled callers without a trigger to restore focus when closing. */
+  onCloseAutoFocus?: (event: Event) => void;
   trigger?: ReactElement;
   /** Accessible dialog title (visually hidden). Default '命令面板'. */
   title?: string;
@@ -38,6 +40,7 @@ export const CommandDialog = memo(function CommandDialog({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  onCloseAutoFocus,
   trigger,
   title = '命令面板',
   description,
@@ -103,6 +106,7 @@ export const CommandDialog = memo(function CommandDialog({
         <Primitive.Overlay className={modalBackdropStyle} />
         <Primitive.Content
           {...descriptionProps}
+          onCloseAutoFocus={onCloseAutoFocus}
           data-slot="command-dialog"
           className={cn(modalSurfaceStyle, centeredModalStyle, 'overflow-hidden p-0')}
         >

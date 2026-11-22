@@ -1,0 +1,132 @@
+import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { GitFork, Quote } from '../../icons';
+import { Button } from '../button/button';
+import { CopyButton } from '../copy-button/copy-button';
+import { Popover } from '../popover/popover';
+
+function selectedMessage(root: HTMLElement, selection: Selection | null) {
+  if (!selection || selection.isCollapsed || !selection.rangeCount) {
+    return undefined;
+  }
+  const range = selection.getRangeAt(0);
+  const element = (node: Node) => (node instanceof Element ? node : node.parentElement);
+  const selector = '[data-slot="conversation-message"]';
+  const start = element(range.startContainer)?.closest(selector);
+  const end = element(range.endContainer)?.closest(selector);
+  return start && start === end && root.contains(start)
+    ? { range, contextElement: start }
+    : undefined;
+}
+
+export const ConversationSelection = memo(function ConversationSelection({
+  children,
+  onQuote,
+  onSide,
+}: {
+  children: ReactNode;
+  onQuote?: (text: string) => void;
+  onSide?: (text: string, contextElement: Element) => void;
+}) {
+  const transcript = useRef<HTMLDivElement>(null);
+  const toolbar = useRef<HTMLDivElement>(null);
+  const anchor = useRef<{ getBoundingClientRect(): DOMRect; contextElement: Element }>(null);
+  const [text, setText] = useState('');
+  const close = usePersistCallback(() => setText(''));
+  const read = usePersistCallback((event: Event) => {
+    if (event.target instanceof Node && toolbar.current?.contains(event.target)) {
+      return;
+    }
+    const root = transcript.current;
+    const selection = root?.ownerDocument.getSelection() ?? null;
+    const match = root && selectedMessage(root, selection);
+    if (!match) {
+      close();
+      return;
+    }
+    anchor.current = {
+      contextElement: match.contextElement,
+      getBoundingClientRect: () => match.range.getBoundingClientRect(),
+    };
+    setText(selection?.toString().trim() ?? '');
+  });
+  const watchKeyboard = usePersistCallback((event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      close();
+    } else if (event.shiftKey) {
+      read(event);
+    }
+  });
+  const confirm = usePersistCallback(() => {
+    transcript.current?.ownerDocument.getSelection()?.removeAllRanges();
+    close();
+    onQuote?.(text);
+  });
+  const openSide = usePersistCallback(() => {
+    const element = anchor.current?.contextElement;
+    transcript.current?.ownerDocument.getSelection()?.removeAllRanges();
+    close();
+    if (element) {
+      onSide?.(text, element);
+    }
+  });
+  const keepFocus = usePersistCallback((event: Event) => event.preventDefault());
+  const preserveSelection = usePersistCallback((event: { preventDefault(): void }) => {
+    event.preventDefault();
+  });
+  useEffect(() => {
+    const doc = transcript.current?.ownerDocument;
+    if (!doc) {
+      return;
+    }
+    doc.addEventListener('pointerup', read);
+    doc.addEventListener('keyup', watchKeyboard);
+    doc.addEventListener('scroll', close, true);
+    return () => {
+      doc.removeEventListener('pointerup', read);
+      doc.removeEventListener('keyup', watchKeyboard);
+      doc.removeEventListener('scroll', close, true);
+    };
+  }, []);
+
+  return (
+    <div ref={transcript} className="flex size-full min-h-0 min-w-0 flex-col">
+      {children}
+      <Popover
+        label="选中文字操作"
+        open={Boolean(text)}
+        onOpenChange={close}
+        anchorRef={anchor}
+        trigger={<span hidden />}
+        side="top"
+        align="center"
+        sideOffset={8}
+        padding="none"
+        onOpenAutoFocus={keepFocus}
+        onCloseAutoFocus={keepFocus}
+      >
+        <div
+          ref={toolbar}
+          role="toolbar"
+          aria-label="选中文字操作"
+          className="flex items-center gap-1 p-0.5"
+          onPointerDown={preserveSelection}
+        >
+          <CopyButton value={text} label="复制选中文字" onCopied={close} />
+          {onQuote && (
+            <Button size="xs" variant="ghost" onClick={confirm}>
+              <Quote aria-hidden="true" />
+              添加到输入框
+            </Button>
+          )}
+          {onSide && (
+            <Button size="xs" variant="ghost" onClick={openSide}>
+              <GitFork aria-hidden="true" />
+              在旁支中讨论
+            </Button>
+          )}
+        </div>
+      </Popover>
+    </div>
+  );
+});

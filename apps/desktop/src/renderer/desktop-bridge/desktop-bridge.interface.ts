@@ -1,4 +1,5 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
+import type { WebPreviewCommand } from '@batonai/infra/host-web-preview';
 /** Ephemeral daemon credentials, scoped to one running desktop application. */
 export interface DaemonEndpoint {
   readonly baseUrl: string;
@@ -9,6 +10,8 @@ export interface DaemonEndpoint {
 /** Function-only API exposed from the isolated preload context. */
 export interface DesktopBridgeApi {
   chooseDirectory(): Promise<string | undefined>;
+  chooseWorkspaceResource(kind: 'file' | 'directory'): Promise<string | undefined>;
+  updateWebPreview(command: WebPreviewCommand): Promise<void>;
   getPathForFile(file: File): string | undefined;
   getDaemonEndpoint(): Promise<DaemonEndpoint>;
   /** Receives a destination from a clicked native notification. Returns an unsubscribe function. */

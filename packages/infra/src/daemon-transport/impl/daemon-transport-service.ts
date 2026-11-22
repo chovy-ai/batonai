@@ -55,6 +55,22 @@ export class DaemonTransportService extends Disposable implements IDaemonTranspo
     return url.href;
   }
 
+  async readResource(path: string, signal: AbortSignal): Promise<Blob> {
+    const url = this.resourceUrl(path);
+    const response = await fetchDaemon(url, {
+      signal,
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
+    }).catch((cause: unknown) => {
+      throw toDaemonRequestError(cause);
+    });
+    if (!response.ok) {
+      const code = response.status === 404 ? StatusCode.fileNotFound : StatusCode.unavailable;
+      throw new DaemonRequestError(code, '无法读取文件');
+    }
+    return response.blob();
+  }
+
   async upload(path: string, blob: Blob, options: UploadOptions): Promise<unknown> {
     try {
       const { baseUrl, token } = await this.endpoint.resolve();

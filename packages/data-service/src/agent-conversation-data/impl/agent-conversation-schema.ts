@@ -21,6 +21,8 @@ export const submissionStatus = z.enum(['queued', 'attached', 'removed']);
 export const interactionKind = z.enum(['approval', 'question']);
 export const answerStatus = z.enum(['approved', 'declined', 'answered', 'cancelled']);
 export const interactionStatus = z.union([z.literal('pending'), answerStatus]);
+export const workspaceLookupProblem = z.enum(['missing', 'denied', 'ambiguous', 'incomplete']);
+
 export const pathKind = z.enum(['file', 'directory']);
 const itemKind = z.enum([
   'assistant_text',
@@ -75,11 +77,30 @@ export const summarySchema = z
     cwd: string,
     status: conversationStatus,
     archived: bool,
+    pinned: bool.default(false),
+    [conversationFields.projectId]: string.optional(),
     [conversationFields.queueCount]: sequence,
     [conversationFields.pendingInteractionCount]: sequence,
+    [conversationFields.backgroundTasks]: sequence.optional(),
     [conversationFields.lastMessagePreview]: string,
     [conversationFields.createdAt]: timestamp,
     [conversationFields.updatedAt]: timestamp,
+    [conversationFields.lastTurnSentAt]: optionalTime,
+    completion: z.object({ [conversationFields.turnId]: string, seq: sequence }).optional(),
+    [conversationFields.readCompletionSeq]: sequence.default(0),
+    side: z
+      .object({
+        [conversationFields.sourceConversationId]: string,
+        [conversationFields.sourceTurnId]: string.optional(),
+        quote: string.optional(),
+      })
+      .optional(),
+    fork: z
+      .object({
+        [conversationFields.sourceConversationId]: string,
+        [conversationFields.sourceTurnId]: string,
+      })
+      .optional(),
   })
   .transform((value) => ({
     conversationId: value.conversation_id,
@@ -89,11 +110,30 @@ export const summarySchema = z
     cwd: value.cwd,
     status: value.status,
     archived: value.archived,
+    pinned: value.pinned,
+    projectId: value.project_id || undefined,
     queueCount: value.queue_count,
     pendingInteractionCount: value.pending_interaction_count,
+    ...(value.background_tasks && { backgroundTasks: value.background_tasks }),
     lastMessagePreview: value.last_message_preview,
     createdAt: value.created_at,
     updatedAt: value.updated_at,
+    lastTurnSentAt: value.last_turn_sent_at,
+    completion: value.completion
+      ? { turnId: value.completion.turn_id, seq: value.completion.seq }
+      : undefined,
+    readCompletionSeq: value.read_completion_seq,
+    side: value.side
+      ? {
+          sourceConversationId: value.side.source_conversation_id,
+          sourceTurnId: value.side.source_turn_id || undefined,
+          quote: value.side.quote || undefined,
+        }
+      : undefined,
+    fork: value.fork && {
+      sourceConversationId: value.fork.source_conversation_id,
+      sourceTurnId: value.fork.source_turn_id,
+    },
   }));
 
 export const messageSchema = z
@@ -215,11 +255,19 @@ export const interactionSchema = z
         : undefined,
   }));
 
+export const conversationReferenceSchema = z.object({
+  kind: z.literal('session'),
+  id: z.string(),
+  label: z.string(),
+  offset: z.number().int().nonnegative(),
+});
+
 export const submitItemSchema = z
   .object({
     text: string,
     files: z.array(fileRefSchema),
     paths: z.array(pathRef),
+    references: z.array(conversationReferenceSchema).optional(),
     model: string.nullish(),
     [conversationFields.reasoningEffort]: string.nullish(),
     [conversationFields.serviceTier]: string.nullish(),
@@ -229,6 +277,7 @@ export const submitItemSchema = z
     text: value.text,
     files: value.files,
     paths: value.paths,
+    ...(value.references?.length && { references: value.references }),
     ...(value.model !== undefined && { model: value.model }),
     ...(value.reasoning_effort !== undefined && { reasoningEffort: value.reasoning_effort }),
     ...(value.service_tier !== undefined && { serviceTier: value.service_tier }),
@@ -238,6 +287,7 @@ export const submitItemSchema = z
 const submission = z
   .object({
     [conversationFields.submissionId]: string,
+    [conversationFields.clientRequestId]: string.optional(),
     status: submissionStatus,
     [conversationFields.messageId]: string,
     item: submitItemSchema,
@@ -245,6 +295,7 @@ const submission = z
   })
   .transform((value) => ({
     submissionId: value.submission_id,
+    clientRequestId: value.client_request_id || undefined,
     status: value.status,
     messageId: value.message_id || undefined,
     item: value.item,
@@ -257,18 +308,24 @@ const queue = z
     paused: bool,
     reason: optionalReason,
     [conversationFields.submissionIds]: z.array(string),
+    [conversationFields.prioritySubmissionId]: string.optional(),
   })
   .transform((value) => ({
     revision: value.revision,
     paused: value.paused,
     reason: value.reason,
     submissionIds: value.submission_ids,
+    prioritySubmissionId: value.priority_submission_id || undefined,
   }));
+
+export const itemStatus = z.enum(['in_progress', 'completed', 'failed', 'declined', 'cancelled']);
+export const importStatus = z.enum(['imported', 'skipped', 'failed']);
+export const fileEditKind = z.enum(['add', 'delete', 'update', 'move']);
 
 const item = z.object({
   [conversationFields.itemId]: string,
   kind: itemKind,
-  status: z.enum(['in_progress', 'completed', 'failed', 'declined', 'cancelled']),
+  status: itemStatus,
   [conversationFields.parentItemId]: string.optional(),
   text: string.optional(),
   command: string.optional(),
@@ -284,9 +341,10 @@ const item = z.object({
       z
         .object({
           path: string,
-          kind: z.enum(['add', 'delete', 'update', 'move']),
+          kind: fileEditKind,
           [conversationFields.movePath]: string.optional(),
           diff: string.optional(),
+          evidence: string.optional(),
         })
         .transform(({ move_path: movePath, ...change }) => ({ ...change, movePath })),
     )
@@ -354,6 +412,7 @@ const eventPayload = z.discriminatedUnion('type', [
       title: string.optional(),
       cwd: string.optional(),
       archived: bool.optional(),
+      pinned: bool.optional(),
       settings: settingsPatch.optional(),
     }),
   }),

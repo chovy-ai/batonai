@@ -16,9 +16,10 @@ import (
 const commandTimeout = 10 * time.Second
 
 type sendJob struct {
-	turnID string
-	item   agentrun.SessionInput
-	reset  agentrun.SettingsPatch
+	turnID           string
+	item             agentrun.SessionInput
+	reset            agentrun.SettingsPatch
+	workspaceStarted bool
 }
 
 func (s *Sessions) enqueueSend(ctx context.Context, id string, job *sendJob) {
@@ -68,6 +69,10 @@ func (s *Sessions) deliver(ctx context.Context, row *db.Session, turn *db.Turn, 
 	in, err := s.sendInput(ctx, job, row)
 	if err != nil {
 		return err
+	}
+	if job.item.ObserveWorkspace && !job.workspaceStarted {
+		s.beginWorkspaceObservation(ctx, row.ID, row.Cwd, turn.ID)
+		job.workspaceStarted = true
 	}
 	if err := s.runtime.Send(ctx, session, &in); err != nil {
 		return fmt.Errorf("send agent input: %w", err)
@@ -174,7 +179,7 @@ func (s *Sessions) sendInput(ctx context.Context, job *sendJob, row *db.Session)
 }
 
 func (s *Sessions) input(ctx context.Context, item *agentrun.SessionInput) (agentrun.Input, error) {
-	in := agentrun.Input{Text: item.Text, Launch: item.Launch}
+	in := agentrun.Input{Text: item.PromptPrefix + item.Text, Compact: item.Compact, Launch: item.Launch}
 	if item.Context != "" {
 		if in.Text != "" {
 			in.Text += "\n\n"
@@ -235,6 +240,7 @@ func (s *Sessions) restoreDefaults(ctx context.Context, in *agentrun.Input, prov
 }
 
 func (s *Sessions) finish(ctx context.Context, id, turnID string, status agentrun.TurnStatus, failure *errs.Error) error {
+	observed := s.endWorkspaceObservation(ctx, id, turnID)
 	err := s.change(ctx, id, true, func(tx *change) error {
 		if !active(&tx.row, turnID) {
 			return nil
@@ -242,6 +248,9 @@ func (s *Sessions) finish(ctx context.Context, id, turnID string, status agentru
 		turn, err := tx.q.GetTurn(tx.ctx, turnID)
 		if err != nil {
 			return fmt.Errorf("read turn to finish: %w", err)
+		}
+		if err := s.recordWorkspaceObservation(tx, &turn, observed); err != nil {
+			return err
 		}
 		return s.completeTurn(tx, &turn, status, failure, false)
 	})

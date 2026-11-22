@@ -41,6 +41,7 @@ export interface UploadOptions {
 export interface IDaemonTransportService extends BrandedService {
   start(): Promise<void>;
   resourceUrl(path: string): string;
+  readResource(path: string, signal: AbortSignal): Promise<Blob>;
   upload(path: string, blob: Blob, options: UploadOptions): Promise<unknown>;
   createClient<Service extends DescService>(service: Service): Promise<DaemonClient<Service>>;
   issueStreamTicket(signal?: AbortSignal): Promise<string>;

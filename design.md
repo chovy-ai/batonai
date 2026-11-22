@@ -26,7 +26,7 @@
 
 | 部分     | 设计规则                                                                                                                                                                                                 |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 图标栏   | 宽 52px，始终显示，不能收起。自上而下为搜索、收件箱、对话、任务、智能体、项目，底部为设置和账号。只显示图标，悬停显示带快捷键的 Tooltip。当前标签所属的入口使用选中底色                                  |
+| 图标栏   | 宽 52px，始终显示，不能收起。自上而下为搜索、对话、收件箱、任务、智能体、项目，底部为设置和账号。只显示图标，悬停显示带快捷键的 Tooltip。当前标签所属的入口使用选中底色                                  |
 | 入口提示 | 收件箱显示未读数量。对话或任务中有「等待你处理」的条目时，在对应图标右上角显示警告色圆点                                                                                                                 |
 | 入口标签 | 每个图标对应一个入口页，例如「对话」是对话列表。点击图标时切到该入口的标签，没有就新建，同一入口最多一个标签。项目等范围筛选放在入口页的页头，不放在图标栏                                               |
 | 对象标签 | 打开一条对话、一个任务或一个智能体时，已经打开就切过去，否则在当前标签右侧新建。所有标签排成一行，不按项目分组                                                                                           |
@@ -444,6 +444,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 | `SettingsSection` / `SettingsRow`                                                                                                                         | 设置页单列分区标题 + 无阴影卡片内分隔行                | 标题旁通过 `saveStatus` 显示保存中…/已保存/保存失败与重试；防抖与提交由业务层控制                                                                 | 卡片无阴影、内部用分隔线隔行；窄容器下标签与控件不溢出                                                             |
 | `CommandDialog`                                                                                                                                           | 全局或页面级命令面板（`⌘ K` / `Ctrl K`）               | 默认绑定 `⌘ K` / `Ctrl K` 且忽略输入法组合态；需要远程搜索时传入受控 `searchValue` 与 `loading`                                                   | 打开自动聚焦搜索框，选中默认关闭并归还焦点，`Esc` 关闭                                                             |
 | `VirtualList`                                                                                                                                             | 长对象列表、消息流或日志需要虚拟滚动                   | 默认 36px 行高对齐 `--baton-row-height`，变高行开启 `dynamicHeight`；通过 `ref` 恢复滚动位置或跳转到目标项                                        | 万级数据只渲染视口附近节点，滚动条复用 `baton-scrollbar`，列表项提供位置与总数语义                                 |
+| `ConversationSplitLayout` / `ConversationListItem`                                                                                                        | 本机会话列表与详情                                     | 传入列表、详情和选中状态。列表行提供双行摘要、主操作与独立行操作入口                                                                              | 宽容器可调列表宽度，窄容器切换列表和详情。列表行与行操作均可通过键盘选择                                           |
 | `ConversationLayout`                                                                                                                                      | 同一面板布局对话流与输入区                             | 调用方提供两个插槽和外层可用高度                                                                                                                  | 对话流独立滚动，输入区固定在底部。宽容器内正文与输入区对齐到同一列                                                 |
 | `ConversationViewport`、`ConversationTurnNavigator`                                                                                                       | 对话滚动、虚拟化与回合定位                             | 视口接收稳定行 ID 和行渲染函数，由调用方选择何时虚拟化。导航器接收 ID 和摘要                                                                      | 动态行高、定位、跟随底部与悬停预览可组合                                                                           |
 | `ConversationMessage`、`ConversationMessageActions`、`ConversationMarkdown`、`ConversationWorkToggle`、`ConversationToolGroup`、`ConversationToolDetails` | 对话消息与工作过程的展示                               | 调用方传正文、操作插槽和展开状态，决定工具分组及其内容                                                                                            | 可单独使用，也可放入虚拟行                                                                                         |
@@ -457,7 +458,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 每个组合接入共享 UI 时，用真实组件添加可独立查看的 Storybook 场景。页头覆盖有筛选、无筛选和窄屏。空状态分别展示首次为空和筛选无结果，并演示创建入口和清除筛选后的结果。将示例链接到本节。组件可用性以公开入口为准。[公共组件入口](packages/ui/src/components.ts)
 
-[页面骨架与共享组合工作台](packages/ui/stories/page-compositions.stories.tsx) · [列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx) · [智能体对话工作台](packages/ui/stories/message-composer.stories.tsx) · [任务看板工作台](packages/ui/stories/kanban.stories.tsx)
+[页面骨架与共享组合工作台](packages/ui/stories/page-compositions.stories.tsx) · [列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx) · [智能体对话工作台](packages/ui/stories/message-composer.stories.tsx) · [本机会话布局](packages/ui/stories/local-conversation.stories.tsx) · [任务看板工作台](packages/ui/stories/kanban.stories.tsx)
 
 ## Storybook
 

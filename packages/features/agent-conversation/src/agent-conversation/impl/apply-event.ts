@@ -4,6 +4,7 @@ import type {
   Item,
   Message,
   Queue,
+  Submission,
   Turn,
   TurnContent,
 } from '@batonai/data-service';
@@ -53,7 +54,7 @@ export function applyEvent(model: ConversationModel, event: ConversationEvent): 
       writeInteraction(model, event.payload, event.seq, event.type === 'interaction.resolved');
       break;
     case 'submission.updated':
-      model.submissions.set(event.payload.submissionId, event.payload);
+      writeSubmission(model, event.payload);
       break;
     case 'queue.updated':
       writeQueue(model, event.payload);
@@ -90,6 +91,18 @@ export function writeQueue(model: ConversationModel, queue: Queue): void {
   }
 }
 
+export function writeSubmission(model: ConversationModel, submission: Submission): void {
+  model.submissions.set(submission.submissionId, submission);
+  const pending = submission.clientRequestId && model.pending.get(submission.clientRequestId);
+  if (pending) {
+    pending.submissionId = submission.submissionId;
+    pending.messageId = submission.messageId;
+    if (submission.status === 'removed') {
+      model.pending.delete(pending.key);
+    }
+  }
+}
+
 export function reconcilePending(model: ConversationModel): void {
   const submissionIds = new Set<string>();
   if (model.pending.size === 0) {
@@ -103,7 +116,9 @@ export function reconcilePending(model: ConversationModel): void {
   for (const [key, pending] of model.pending) {
     if (
       (pending.messageId && model.messages.has(pending.messageId)) ||
-      (pending.submissionId && submissionIds.has(pending.submissionId))
+      (pending.submissionId &&
+        (submissionIds.has(pending.submissionId) ||
+          model.queue.submissionIds.includes(pending.submissionId)))
     ) {
       model.pending.delete(key);
     }
@@ -116,7 +131,7 @@ function writeTurn(model: ConversationModel, resource: Turn): TurnModel {
     turn = new TurnModel(resource, model.items);
     model.turns.set(resource.turnId, turn);
     model.turnIds.push(resource.turnId);
-  } else {
+  } else if (turn.turn.status === 'running' || resource.status !== 'running') {
     turn.turn = resource;
   }
   model.turnIds.sort(
@@ -164,8 +179,15 @@ function writeInteraction(
   if (!existing && turn) {
     model.interactions.set(interaction.interactionId, new InteractionModel(interaction));
     turn.interactionIds.push(interaction.interactionId);
-  } else if (existing && replace) {
-    existing.interaction = interaction;
+  } else if (
+    existing &&
+    replace &&
+    (existing.interaction.status === 'pending' || interaction.status !== 'pending')
+  ) {
+    existing.interaction =
+      interaction.detached || !existing.interaction.detached
+        ? interaction
+        : { ...interaction, detached: true };
     if (interaction.status !== 'pending') {
       existing.answering = false;
       existing.error = undefined;
@@ -173,13 +195,16 @@ function writeInteraction(
   }
   if (
     turn &&
-    interaction.kind === 'question' &&
-    seq !== undefined &&
+    ((interaction.kind === 'question' && seq !== undefined) || interaction.detached) &&
     !turn.entries.some(
       (entry) => entry.type === 'interaction' && entry.id === interaction.interactionId,
     )
   ) {
-    insertEntry(turn, { type: 'interaction', id: interaction.interactionId, seq });
+    insertEntry(turn, {
+      type: 'interaction',
+      id: interaction.interactionId,
+      seq: seq ?? Number.MAX_SAFE_INTEGER,
+    });
   }
 }
 

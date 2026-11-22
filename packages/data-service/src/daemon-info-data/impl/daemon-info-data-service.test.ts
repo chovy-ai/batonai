@@ -17,6 +17,7 @@ it('uses the injected transport and sends the deadline and abort signal', async 
     issueStreamTicket: async () => 'unused',
     start: async () => {},
     resourceUrl: () => '',
+    readResource: async () => new Blob(),
     upload: async () => undefined,
   };
   const data = new DaemonInfoDataService(transport);

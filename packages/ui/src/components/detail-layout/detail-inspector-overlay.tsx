@@ -10,7 +10,7 @@ const nestedOverlaySelector =
 
 interface DetailInspectorOverlayProps {
   title: string;
-  width: number;
+  width: number | '100%';
   onClose: () => void;
   children: ReactNode;
 }

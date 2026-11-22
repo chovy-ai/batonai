@@ -26,6 +26,8 @@ export interface MessageComposerProps {
   endTools?: ReactNode;
   appearance?: 'default' | 'dock';
   surfaceRef?: Ref<HTMLDivElement>;
+  /** Auxiliary controls directly beneath the bordered editor surface. */
+  accessory?: ReactNode;
   feedback?: ReactNode;
   submitAction: ComposerAction;
   secondaryAction?: ComposerAction;
@@ -47,6 +49,7 @@ export const MessageComposer = memo(function MessageComposer({
   endTools,
   appearance = 'default',
   surfaceRef,
+  accessory,
   feedback,
   submitAction,
   secondaryAction,
@@ -57,11 +60,13 @@ export const MessageComposer = memo(function MessageComposer({
   const submitReason = submitAction.status !== 'ready' && submitAction.disabledReason;
   const secondaryReason = secondaryAction?.status !== 'ready' && secondaryAction?.disabledReason;
   const dock = appearance === 'dock';
+  const queueAction = secondaryAction?.intent === 'send' ? secondaryAction : undefined;
+  const shortcutAction = submitAction.intent === 'stop' ? queueAction : submitAction;
 
   function handleEditorKeyDown(event: KeyboardEvent<HTMLFieldSetElement>) {
     if (
       event.defaultPrevented ||
-      submitAction.intent === 'stop' ||
+      !shortcutAction ||
       event.key !== 'Enter' ||
       !(event.metaKey || event.ctrlKey) ||
       event.altKey ||
@@ -80,8 +85,8 @@ export const MessageComposer = memo(function MessageComposer({
 
     event.preventDefault();
     event.stopPropagation();
-    if (!event.repeat && submitAction.status === 'ready') {
-      submitAction.onActivate();
+    if (!event.repeat && shortcutAction.status === 'ready') {
+      shortcutAction.onActivate();
     }
   }
 
@@ -94,60 +99,67 @@ export const MessageComposer = memo(function MessageComposer({
       <legend className={dock ? 'sr-only' : 'mb-1.5 text-label font-medium text-foreground'}>
         {label}
       </legend>
-      <div
-        ref={surfaceRef}
-        data-slot="message-composer-surface"
-        className={cn(
-          'grid min-w-0 border border-border bg-card text-card-foreground',
-          dock ? 'gap-1.5 rounded-xl px-2.5 pt-2.5 pb-2' : 'gap-2 rounded-lg p-2',
-        )}
-      >
-        {attachments && <div className="min-w-0">{attachments}</div>}
-        <div ref={editorRef} data-slot="message-composer-editor" className="min-w-0">
-          {editor}
-        </div>
+      <div data-slot="message-composer-input-group" className="min-w-0">
         <div
-          data-slot="message-composer-toolbar"
+          ref={surfaceRef}
+          data-slot="message-composer-surface"
           className={cn(
-            'flex min-w-0 justify-end',
-            dock ? 'items-start border-t border-border/60 pt-1.5' : 'flex-wrap items-center gap-2',
+            'grid min-w-0 border border-border bg-card text-card-foreground',
+            dock ? 'gap-1.5 rounded-xl px-2.5 pt-2.5 pb-2' : 'gap-2 rounded-lg p-2',
           )}
         >
-          {tools && (
-            <div
-              className={
-                dock ? 'min-w-0 flex-1' : 'mr-auto flex min-w-0 flex-wrap items-center gap-1'
-              }
-            >
-              {tools}
-            </div>
-          )}
+          {attachments && <div className="min-w-0">{attachments}</div>}
+          <div ref={editorRef} data-slot="message-composer-editor" className="min-w-0">
+            {editor}
+          </div>
           <div
+            data-slot="message-composer-toolbar"
             className={cn(
-              'flex min-w-0 flex-wrap items-center justify-end gap-1.5',
-              dock && 'mb-1 shrink-0 self-end',
+              'flex min-w-0 justify-end',
+              dock
+                ? 'items-start border-t border-border/60 pt-1.5'
+                : 'flex-wrap items-center gap-2',
             )}
           >
-            {!dock && submitAction.intent !== 'stop' && (
-              <span aria-hidden="true">
-                <Kbd keys={composerSubmitKeys} />
-              </span>
+            {tools && (
+              <div
+                className={
+                  dock ? 'min-w-0 flex-1' : 'mr-auto flex min-w-0 flex-wrap items-center gap-1'
+                }
+              >
+                {tools}
+              </div>
             )}
-            {endTools}
-            {secondaryAction && (
+            <div
+              className={cn(
+                'flex min-w-0 flex-wrap items-center justify-end gap-1.5',
+                dock && 'mb-1 shrink-0 self-end',
+              )}
+            >
+              {!dock && shortcutAction && (
+                <span aria-hidden="true">
+                  <Kbd keys={composerSubmitKeys} />
+                </span>
+              )}
+              {endTools}
+              {secondaryAction && (
+                <ComposerActionButton
+                  action={secondaryAction}
+                  descriptionId={secondaryDescriptionId}
+                  shortcut={secondaryAction === shortcutAction}
+                />
+              )}
               <ComposerActionButton
-                action={secondaryAction}
-                descriptionId={secondaryDescriptionId}
+                action={submitAction}
+                descriptionId={submitDescriptionId}
+                primary
+                iconOnly={dock}
+                shortcut={submitAction === shortcutAction}
               />
-            )}
-            <ComposerActionButton
-              action={submitAction}
-              descriptionId={submitDescriptionId}
-              primary
-              iconOnly={dock}
-            />
+            </div>
           </div>
         </div>
+        {accessory}
       </div>
       {submitReason && (
         <p id={submitDescriptionId} className="text-caption text-muted-foreground">

@@ -27,15 +27,7 @@ func (s *Service) OnEvents(ctx context.Context, session *agentrun.Session, event
 func (s *Service) applySessionEvent(tx *change, event *agentrun.SessionEvent) error {
 	switch event.Type {
 	case string(agentrun.EventTurnCompleted):
-		tx.summary = true
-		var turn biz.Turn
-		if err := json.Unmarshal(event.Payload, &turn); err != nil {
-			return fmt.Errorf("decode completed turn: %w", err)
-		}
-		if turn.Status == agentrun.TurnCompleted {
-			return s.sendNext(tx)
-		}
-		return tx.pauseQueue(biz.ErrQueuePaused)
+		return s.finishConversationTurn(tx, event)
 	case biz.EventMessageCreated:
 		tx.summary = true
 		var message biz.Message
@@ -45,8 +37,42 @@ func (s *Service) applySessionEvent(tx *change, event *agentrun.SessionEvent) er
 		tx.row.LastMessagePreview = preview(message.Text, 160)
 	case string(agentrun.EventInteractionRequested), string(agentrun.EventInteractionResolved):
 		tx.summary = true
+	case string(agentrun.EventItemStarted), string(agentrun.EventItemCompleted):
+		var item struct {
+			Kind agentrun.ItemKind `json:"kind"`
+		}
+		if err := json.Unmarshal(event.Payload, &item); err != nil {
+			return fmt.Errorf("read item kind for conversation summary: %w", err)
+		}
+		tx.summary = tx.summary || item.Kind == agentrun.ItemBackgroundTask
 	}
 	return nil
+}
+
+func (s *Service) finishConversationTurn(tx *change, event *agentrun.SessionEvent) error {
+	tx.summary = true
+	var turn biz.Turn
+	if err := json.Unmarshal(event.Payload, &turn); err != nil {
+		return fmt.Errorf("decode completed turn: %w", err)
+	}
+	if turn.Status == agentrun.TurnCompleted {
+		tx.row.CompletedTurnID = stringValue(turn.ID)
+		tx.row.CompletionSeq = event.Seq
+	}
+	if tx.row.QueuePriorityTarget.Valid {
+		if tx.row.QueuePriorityReady != 0 && tx.row.QueuePriorityTurn.String == turn.ID {
+			return s.dispatchPriority(tx)
+		}
+		return nil
+	}
+	if turn.Status == agentrun.TurnCompleted {
+		if err := s.sendNext(tx); err != nil {
+			return err
+		}
+		tx.generateTitle = tx.dispatch == nil && automaticTitlePending(&tx.row)
+		return nil
+	}
+	return tx.pauseQueue(biz.ErrQueuePaused)
 }
 
 // Starting recovers each conversation and its queue in a single transaction.
@@ -92,5 +118,9 @@ func (s *Service) recoverConversation(tx *change) error {
 	}
 	tx.events = append(tx.events, events...)
 	tx.summary = len(events) > 0 || tx.row.QueueCount > 0
+	if tx.row.QueuePriorityTarget.Valid {
+		tx.clearPriority()
+		tx.row.QueuePaused = 0
+	}
 	return tx.pauseQueue(agentrun.ErrDaemonRestarted)
 }

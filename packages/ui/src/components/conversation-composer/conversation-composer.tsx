@@ -1,20 +1,22 @@
-import { type ChangeEvent, type ClipboardEvent, type DragEvent, memo, useRef } from 'react';
-import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { memo, useRef } from 'react';
 import { Plus, ShieldCheck } from '../../icons';
 import { Button } from '../button/button';
 import { MessageComposer } from '../message-composer/message-composer';
 import { Textarea } from '../textarea/textarea';
 import { ComposerAttachments } from './composer-attachments';
 import { ComposerModelSetting } from './composer-model-setting';
+import { ComposerQuotePreview } from './composer-quote-preview';
 import { ComposerReferenceMenu } from './composer-reference-menu';
 import { ComposerSetting } from './composer-setting';
 import { ComposerUsage } from './composer-usage';
 import type { ConversationComposerProps } from './conversation-composer-types';
+import { useComposerFileInput } from './use-composer-file-input';
 import { useComposerReferences } from './use-composer-references';
 
 /** Composes a controlled draft with file, reference, conversation settings and submit controls. */
 export const ConversationComposer = memo(function ConversationComposer({
   label,
+  editorRef: externalEditorRef,
   value,
   onValueChange,
   placeholder,
@@ -22,60 +24,51 @@ export const ConversationComposer = memo(function ConversationComposer({
   submitAction,
   secondaryAction,
   attachments,
+  quote,
+  quoteSource,
+  onRemoveQuote,
   onFilesAdded,
   onRemoveAttachment,
+  onFoldPaste,
+  onRestorePaste,
   references,
+  onReferenceSelect,
   permission,
   model,
   agent,
+  serviceTier,
   usage,
+  accessory,
   feedback,
 }: ConversationComposerProps) {
-  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const localEditorRef = useRef<HTMLTextAreaElement>(null);
+  const editorRef = externalEditorRef ?? localEditorRef;
   const surfaceRef = useRef<HTMLDivElement>(null);
-  const pickerRef = useRef<HTMLInputElement>(null);
   const referencePicker = useComposerReferences({
     editorRef,
     references,
+    onReferenceSelect,
     value,
     onValueChange,
     readOnly,
   });
   const hasReferences = referencePicker.categories.length > 0;
-  const canAddFiles = !readOnly && onFilesAdded !== undefined;
-
-  const openPicker = usePersistCallback(() => pickerRef.current?.click());
-  const handleFileSelection = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.currentTarget.files ?? []);
-    event.currentTarget.value = '';
-    if (canAddFiles && files.length > 0) {
-      onFilesAdded(files);
-    }
-  });
-  const addDroppedFiles = usePersistCallback((event: DragEvent<HTMLTextAreaElement>) => {
-    if (event.dataTransfer.files.length > 0) {
-      event.preventDefault();
-      if (canAddFiles) {
-        onFilesAdded(Array.from(event.dataTransfer.files));
-      }
-    }
-  });
-  const allowFileDrop = usePersistCallback((event: DragEvent<HTMLTextAreaElement>) => {
-    if (event.dataTransfer.types.includes('Files')) {
-      event.preventDefault();
-    }
-  });
-  const addPastedFiles = usePersistCallback((event: ClipboardEvent<HTMLTextAreaElement>) => {
-    if (canAddFiles && event.clipboardData.files.length > 0) {
-      event.preventDefault();
-      onFilesAdded(Array.from(event.clipboardData.files));
-    }
-  });
+  const { open, groups, listId, activeOptionId } = referencePicker;
+  const {
+    pickerRef,
+    canAddFiles,
+    openPicker,
+    handleFileSelection,
+    addDroppedFiles,
+    allowFileDrop,
+    handlePaste,
+  } = useComposerFileInput({ readOnly, onFilesAdded, onFoldPaste });
   return (
     <MessageComposer
       label={label}
       appearance="dock"
       surfaceRef={surfaceRef}
+      accessory={accessory}
       editor={
         <Textarea
           ref={editorRef}
@@ -85,30 +78,39 @@ export const ConversationComposer = memo(function ConversationComposer({
           value={value}
           readOnly={readOnly}
           aria-autocomplete={hasReferences ? 'list' : undefined}
-          aria-controls={
-            referencePicker.open && referencePicker.groups.length > 0
-              ? referencePicker.listId
-              : undefined
-          }
-          aria-activedescendant={referencePicker.open ? referencePicker.activeOptionId : undefined}
+          aria-controls={open && groups.length > 0 ? listId : undefined}
+          aria-activedescendant={open ? activeOptionId : undefined}
           onChange={referencePicker.onChange}
           onSelect={referencePicker.onSelect}
           onKeyDown={referencePicker.onKeyDown}
           onCompositionStart={referencePicker.onCompositionStart}
           onCompositionEnd={referencePicker.onCompositionEnd}
-          onPaste={addPastedFiles}
+          onPaste={handlePaste}
           onDragOver={allowFileDrop}
           onDrop={addDroppedFiles}
         />
       }
       attachments={
-        attachments && attachments.length > 0 ? (
-          <ComposerAttachments
-            items={attachments}
-            onRemove={onRemoveAttachment}
-            readOnly={readOnly}
-          />
-        ) : undefined
+        (quote || Boolean(attachments?.length)) && (
+          <>
+            {quote && (
+              <ComposerQuotePreview
+                key={quote}
+                text={quote}
+                source={quoteSource}
+                onRemove={readOnly ? undefined : onRemoveQuote}
+              />
+            )}
+            {attachments && (
+              <ComposerAttachments
+                items={attachments}
+                onRemove={onRemoveAttachment}
+                onRestorePaste={onRestorePaste}
+                readOnly={readOnly}
+              />
+            )}
+          </>
+        )
       }
       tools={
         <div className="flex min-w-0 items-start gap-1 py-1">
@@ -152,15 +154,17 @@ export const ConversationComposer = memo(function ConversationComposer({
                 selection={permission}
                 readOnly={readOnly}
                 icon={<ShieldCheck aria-hidden="true" className="size-4 shrink-0" />}
+                optionIcon="leading"
               />
             </div>
           )}
-          {(usage || model || agent) && (
+          {(usage || model || agent || serviceTier) && (
             <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-y-1">
               <div className="flex min-w-0 max-w-full items-center empty:hidden">
                 {usage && <ComposerUsage {...usage} />}
                 <ComposerModelSetting selection={model} readOnly={readOnly} />
               </div>
+              <ComposerSetting label="服务档位" selection={serviceTier} readOnly={readOnly} />
               <ComposerSetting
                 label="智能体"
                 selection={agent}

@@ -1,3 +1,4 @@
+import { usePersistCallback } from '@batonai/ui';
 import { AttentionDot, Button, Link, Tooltip } from '@batonai/ui/components';
 import {
   BookOpen,
@@ -21,7 +22,7 @@ import {
   TriangleAlert,
   Type,
 } from '@batonai/ui/icons';
-import { type ReactNode, useEffect, useId, useState } from 'react';
+import { type MouseEvent, type ReactNode, useEffect, useId, useState } from 'react';
 import { SELECT_STORY, SET_CURRENT_STORY } from 'storybook/internal/core-events';
 import { addons } from 'storybook/preview-api';
 import { CatalogThemeSwitch, CatalogThemeToggle } from './catalog-theme-switch';
@@ -178,16 +179,18 @@ export function CatalogNavigation({
   const globals = theme === 'system' ? '' : `&globals=theme:${theme}`;
   const [expanded, setExpanded] = useState(readExpanded);
   const [collapsedSections, setCollapsedSections] = useState(readCollapsedSections);
-  const toggleSection = (label: string, open: boolean) => {
-    if (collapsedSections.includes(label) === !open) {
+  const toggleSection = usePersistCallback((event: MouseEvent<HTMLElement>) => {
+    event.preventDefault();
+    const label = event.currentTarget.dataset.section;
+    if (!label) {
       return;
     }
-    const next = open
+    const next = collapsedSections.includes(label)
       ? collapsedSections.filter((section) => section !== label)
       : [...collapsedSections, label];
     window.localStorage.setItem(collapsedSectionsKey, next.join('|'));
     setCollapsedSections(next);
-  };
+  });
   const toggleExpanded = () => {
     const next = !expanded;
     window.localStorage.setItem(navigationKey, next ? 'open' : 'closed');
@@ -267,17 +270,19 @@ export function CatalogNavigation({
             {overview.label}
           </StoryLink>
           {sections.map(({ label, items }) => (
-            <details
-              open={!collapsedSections.includes(label)}
-              key={label}
-              className="catalog-sidebar-section"
-              onToggle={(event) => toggleSection(label, event.currentTarget.open)}
-            >
-              <summary>
+            <div key={label} className="catalog-sidebar-section">
+              <Button
+                variant="ghost"
+                size="sm"
+                data-section={label}
+                aria-expanded={!collapsedSections.includes(label)}
+                aria-controls={`${navId}-${items[0]?.id}`}
+                onClick={toggleSection}
+              >
                 <span>{label}</span>
                 <ChevronDown size={13} aria-hidden="true" className="catalog-sidebar-chevron" />
-              </summary>
-              <ul>
+              </Button>
+              <ul id={`${navId}-${items[0]?.id}`} hidden={collapsedSections.includes(label)}>
                 {items.map((item) => (
                   <li key={item.id}>
                     <StoryLink
@@ -292,7 +297,7 @@ export function CatalogNavigation({
                   </li>
                 ))}
               </ul>
-            </details>
+            </div>
           ))}
         </nav>
         <footer className="catalog-sidebar-footer">

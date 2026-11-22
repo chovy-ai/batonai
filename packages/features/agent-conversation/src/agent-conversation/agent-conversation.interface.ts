@@ -3,24 +3,101 @@ import type { IDisposable } from '@batonai/bedrock/dispose';
 import type { Event } from '@batonai/bedrock/event';
 import type {
   Answer,
+  CompletionPosition,
+  ConversationReference,
+  ConversationResource,
   ConversationSummary,
+  ConversationUsage,
+  CreateSideConversationInput,
+  FileEdit,
+  FolderProject,
   Interaction,
   Item,
   ItemKind,
   ItemStatus,
   Message,
+  NativeImportCandidate,
+  NativeImportOutcome,
   Provider,
   ProviderModel,
   ProviderRuntime,
   Queue,
   Settings,
+  SideLayout,
+  SideTab,
   Submission,
   SubmitItem,
   Turn,
+  TurnNavigationEntry,
+  TurnNavigationPage,
+  TurnNavigationQuery,
+  WorkspaceDirectory,
+  WorkspacePreview,
 } from '@batonai/data-service';
+import type {
+  PreviewArea,
+  PreviewContent,
+  WebPreviewCommand,
+} from '@batonai/infra/host-web-preview';
 import type { IComposerModel } from '../composer/composer.interface';
 
 export type { IComposerModel } from '../composer/composer.interface';
+export type {
+  CompletionPosition,
+  ConversationReference,
+  CreateSideConversationInput,
+  PreviewArea,
+  PreviewContent,
+  SideTab,
+  TurnNavigationQuery,
+  WorkspacePreview,
+};
+
+export type WorkspaceResource<T> =
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly value: T }
+  | { readonly status: 'error'; readonly error: ConversationError };
+
+export function workspaceResourceKey(path: string, grantId?: string): string {
+  return grantId ? JSON.stringify([grantId, path]) : path;
+}
+
+export interface IConversationWorkspaceModel {
+  readonly directories: ReadonlyMap<string, WorkspaceResource<WorkspaceDirectory>>;
+  readonly files: ReadonlyMap<string, WorkspaceResource<WorkspacePreview>>;
+}
+
+export interface IConversationResourcesModel {
+  readonly incomplete: boolean;
+  readonly entries: readonly ConversationResource[];
+  readonly changes: ReadonlyMap<string, WorkspaceResource<FileEdit>>;
+  readonly loading: boolean;
+  readonly nextBefore?: number;
+  readonly error?: ConversationError;
+}
+
+export interface ConversationUsageState {
+  readonly data?: ConversationUsage;
+  readonly loading: boolean;
+  readonly error?: ConversationError;
+}
+
+export interface IConversationImportModel {
+  readonly provider: Provider;
+  readonly candidates: readonly NativeImportCandidate[];
+  readonly nextCursor?: string;
+  readonly selected: ReadonlySet<string>;
+  readonly outcomes: readonly NativeImportOutcome[];
+  readonly loading: boolean;
+  readonly importing: boolean;
+  readonly error?: ConversationError;
+  readonly cancelled: boolean;
+}
+
+export type NavigationPage = Omit<TurnNavigationPage, 'turns'>;
+export type NavigationResult =
+  | { readonly page: NavigationPage }
+  | { readonly error: ConversationError };
 
 export interface ConversationError {
   readonly code?: number;
@@ -33,18 +110,33 @@ export type SyncState =
   | { readonly status: 'error'; readonly error: ConversationError };
 
 export interface IConversationListModel {
+  readonly projects: readonly FolderProject[];
+  readonly hiddenProjects: readonly FolderProject[];
+  readonly referenceConversations: readonly ConversationSummary[];
   readonly summaries: ReadonlyMap<string, ConversationSummary>;
   readonly deleted: ReadonlyMap<string, number>;
   readonly listSeq: number;
   readonly status: 'loading' | 'ready' | 'error';
   readonly error?: ConversationError;
   readonly ids: readonly string[];
+  readonly defaultDirectory: string | undefined;
+  readonly groups: readonly ConversationGroup[];
+  readonly archivedGroups: readonly ConversationGroup[];
+}
+
+export interface ConversationGroup {
+  readonly project: FolderProject;
+  readonly conversationIds: readonly string[];
 }
 
 export interface IConversationModel {
+  readonly summary?: ConversationSummary;
   readonly settings: Settings;
   readonly seq: number;
   readonly turnIds: readonly string[];
+  readonly orderedTurnIds: readonly string[];
+  readonly recentTurnIds: readonly string[];
+  readonly navigationEntries: ReadonlyMap<number, TurnNavigationEntry>;
   readonly turns: ReadonlyMap<string, ITurnModel>;
   readonly items: ReadonlyMap<string, IItemModel>;
   readonly messages: ReadonlyMap<string, IMessageModel>;
@@ -63,7 +155,8 @@ export type TurnRow =
   | { type: 'user_message'; id: string }
   | { type: 'assistant_text'; id: string; reasoningIds: string[] }
   | { type: 'tool_group'; ids: string[] }
-  | { type: 'interaction'; id: string };
+  | { type: 'interaction'; id: string }
+  | { type: 'compaction'; id: string };
 
 export interface ITurnModel {
   readonly turn: Turn;
@@ -101,7 +194,8 @@ export interface IInteractionModel {
 export interface IPendingMessageModel {
   readonly key: string;
   readonly content: SubmitItem;
-  readonly status: 'sending' | 'failed';
+  readonly status: 'sending' | 'failed' | 'uncertain';
+  readonly submitOnly: boolean;
   readonly error?: ConversationError;
   readonly submissionId?: string;
   readonly messageId?: string;
@@ -112,6 +206,10 @@ export interface INewConversationModel {
   readonly provider: Provider;
   readonly cwd: string;
   readonly creating: boolean;
+  readonly uncertain: boolean;
+  readonly sidePending: boolean;
+  readonly conversationId?: string;
+  readonly firstText?: string;
   readonly error?: ConversationError;
 }
 
@@ -125,34 +223,103 @@ export interface IProviderCatalogModel {
   readonly modelErrors: ReadonlyMap<Provider, ConversationError>;
 }
 
-/** Provides observable conversation state and starts commands. Holds from open must be disposed. */
+export type ConversationImageState =
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly url: string }
+  | { readonly status: 'error'; readonly error: ConversationError };
+
+/** Provides observable conversations and commands. Callers release holds from open and holdImage. */
 export interface IAgentConversationService extends BrandedService {
   readonly list: IConversationListModel;
   readonly providers: IProviderCatalogModel;
+  readonly nativeHistory: IConversationImportModel;
+  restoreModelPreferences(): void;
+  loadNativeHistory(older?: boolean): void;
+  selectHistoryProvider(provider: Provider): void;
+  selectHistoryEntry(id: string, checked: boolean): void;
+  importHistory(projectId: string): Promise<void>;
+  cancelHistoryImport(): void;
+  startListSync(): void;
+  image(fileId: string): ConversationImageState | undefined;
+  holdImage(fileId: string): IDisposable;
+  retryImage(fileId: string): void;
+  retryList(): void;
   readonly onDidCreateConversation: Event<[key: string, conversationId: string]>;
   readonly onDidDeleteConversation: Event<[conversationId: string]>;
   conversation(id: string): IConversationModel | undefined;
+  isMissing(id: string): boolean;
   open(id: string): IDisposable;
   loadOlder(id: string): Promise<void>;
+  readTurnNavigation(id: string, query: TurnNavigationQuery): Promise<NavigationResult | undefined>;
+  workspace(id: string): IConversationWorkspaceModel | undefined;
+  resources(id: string): IConversationResourcesModel | undefined;
+  loadResources(id: string, older?: boolean): void;
+  usage(provider: Provider, conversationId: string): ConversationUsageState | undefined;
+  loadUsage(provider: Provider, conversationId: string, force?: boolean): void;
+  previewChange(id: string, seq: number, index: number): void;
+  browseWorkspace(id: string, path: string, grantId?: string): void;
+  previewWorkspaceFile(id: string, path: string, grantId?: string): void;
+  chooseSidePreview(id: string, kind: 'file' | 'directory'): Promise<void>;
+  sideLayout(id: string): SideLayout;
+  sideLayoutError(id: string): string | undefined;
+  setSideOpen(id: string, open: boolean): void;
+  setSideExpanded(id: string, expanded: boolean): void;
+  activateSideTab(id: string, tab: SideTab): void;
+  openTranscriptResource(id: string, href: string): Promise<ConversationError | undefined>;
+  openSideWebTab(id: string, address: string): boolean;
+  updateWebPreview(command: WebPreviewCommand): Promise<void>;
+  closeSideTab(id: string, key: string): void;
+  openAttachment(id: string, fileId: string, name: string): void;
+  attachment(fileId: string): WorkspaceResource<Blob> | undefined;
+  loadAttachment(fileId: string, reload?: boolean): void;
+  createSideFromDraft(key: string): void;
+  createSideConversation(
+    input: CreateSideConversationInput,
+  ): Promise<{ id: string } | { error: ConversationError }>;
+  forkConversation(
+    sourceId: string,
+    turnId?: string,
+  ): Promise<{ id: string } | { error: ConversationError }>;
   retry(id: string): void;
-  createDraft(): string;
+  createDraft(directory?: string, key?: string): string;
+  landingDraftKey(scope: object): string | undefined;
+  renewLandingDraft(scope: object & { readonly persistenceKey?: string }): void;
+  releaseLandingDraft(scope: object & { readonly persistenceKey?: string }): void;
+  chooseProjectFolder(): Promise<void>;
+  setProjectHidden(id: string, hidden: boolean): boolean;
   draft(key: string): INewConversationModel | undefined;
   discardDraft(key: string): void;
+  selectDraftProvider(key: string, provider: Provider): boolean;
+  selectModel(idOrKey: string, provider: Provider, model: string, reasoningEffort: string): void;
   chooseDirectory(idOrKey: string): Promise<void>;
+  setDraftDirectory(key: string, cwd: string): void;
   composer(idOrKey: string): IComposerModel;
+  canSend(idOrKey: string): boolean;
   setText(idOrKey: string, text: string): void;
+  foldPastedText(idOrKey: string, text: string): boolean;
+  restorePastedText(idOrKey: string, key: string): Promise<boolean>;
+  insertReference(id: string, text: string, reference: ConversationReference): void;
+  setQuote(idOrKey: string, quote?: string): void;
   addFiles(idOrKey: string, files: readonly File[]): void;
   removeAttachment(idOrKey: string, key: string): void;
   setSettings(idOrKey: string, patch: Partial<Settings>): void;
-  send(idOrKey: string): void;
+  send(idOrKey: string, intent?: 'send' | 'steer'): void;
   resend(id: string, target: { pendingKey: string } | { turnId: string }): void;
   interrupt(id: string): void;
+  stopBackgroundTasks(id: string): Promise<ConversationError | undefined>;
+  compact(id: string): Promise<boolean>;
   answer(id: string, interactionId: string, answer: Answer): void;
   resumeQueue(id: string): void;
+  pauseQueue(id: string): void;
+  sendQueuedNow(id: string, submissionId: string, revision: number): void;
   removeQueued(id: string, submissionId: string): void;
+  editQueued(id: string, submissionId: string, revision: number): Promise<boolean>;
+  moveQueued(id: string, submissionId: string, targetId: string, revision: number): void;
   setDirectory(id: string, cwd: string): void;
-  rename(id: string, title: string): void;
+  rename(id: string, title: string): Promise<ConversationError | undefined>;
   archive(id: string, archived: boolean): void;
+  pin(id: string, pinned: boolean): void;
+  markCompletionRead(id: string, shown: CompletionPosition): void;
   remove(id: string): void;
   loadProviders(): void;
   loadModels(provider: Provider): void;

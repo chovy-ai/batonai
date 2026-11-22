@@ -2,7 +2,11 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
 export default defineConfig(({ command }) => ({
-  main: { build: { externalizeDeps: { exclude: ['@batonai/bedrock', '@batonai/proto'] } } },
+  main: {
+    build: {
+      externalizeDeps: { exclude: ['@batonai/bedrock', '@batonai/infra', '@batonai/proto'] },
+    },
+  },
   preload: { build: { rollupOptions: { output: { format: 'cjs', entryFileNames: 'index.cjs' } } } },
   renderer: {
     plugins: [

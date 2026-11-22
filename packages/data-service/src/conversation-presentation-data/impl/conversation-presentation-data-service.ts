@@ -1,0 +1,86 @@
+import { Disposable } from '@batonai/bedrock/dispose';
+import { IAppStorageService } from '@batonai/infra';
+import { z } from 'zod';
+import type {
+  IConversationPresentationDataService,
+  ModelPreferences,
+  SideLayout,
+} from '../conversation-presentation-data.interface';
+
+const provider = z.enum(['codex', 'claude']);
+const modelPreference = z.object({
+  model: z.string(),
+  reasoningEffort: z.string(),
+  serviceTier: z.string(),
+});
+const preferences = z.object({
+  lastProvider: provider.optional(),
+  byProvider: z.partialRecord(provider, modelPreference),
+});
+const key = z.string();
+const layout = z.object({
+  open: z.boolean(),
+  expanded: z.boolean().optional(),
+  active: key.optional(),
+  tabs: z.array(
+    z.discriminatedUnion('kind', [
+      z.object({ kind: z.enum(['resources', 'sides']), key }),
+      z.object({ kind: z.literal('changes'), key, path: z.string().optional() }),
+      z.object({ kind: z.literal('side'), key, conversationId: z.string() }),
+      z.object({ kind: z.literal('attachment'), key, fileId: z.string(), name: z.string() }),
+      z.object({ kind: z.literal('web'), key, url: z.string().url() }),
+      z.object({
+        kind: z.enum(['folder', 'file']),
+        key,
+        root: z.string(),
+        grantId: z.string().optional(),
+        path: z.string(),
+        line: z.number().int().positive().optional(),
+      }),
+    ]),
+  ),
+});
+
+export class ConversationPresentationDataService
+  extends Disposable
+  implements IConversationPresentationDataService
+{
+  static readonly deps = [IAppStorageService] as const;
+  declare readonly _serviceBrand: undefined;
+
+  constructor(private readonly storage: IAppStorageService) {
+    super();
+  }
+
+  readHiddenProjects(): readonly string[] {
+    const value = this.storage.read('conversation-hidden-projects:v1');
+    return value === null ? [] : z.array(z.string()).parse(JSON.parse(value));
+  }
+
+  saveHiddenProjects(ids: readonly string[]): void {
+    this.storage.write('conversation-hidden-projects:v1', JSON.stringify(ids));
+  }
+
+  readModels(): ModelPreferences {
+    const value = this.storage.read('conversation-model-preferences:v1');
+    return value === null ? { byProvider: {} } : preferences.parse(JSON.parse(value));
+  }
+
+  saveModels(value: ModelPreferences): void {
+    this.storage.write('conversation-model-preferences:v1', JSON.stringify(value));
+  }
+
+  readSideLayout(id: string): SideLayout | undefined {
+    const value = this.storage.read(`conversation-side-layout:v1:${id}`);
+    return value === null ? undefined : layout.parse(JSON.parse(value));
+  }
+
+  saveSideLayout(id: string, value?: SideLayout): void {
+    const key = `conversation-side-layout:v1:${id}`;
+    if (value) {
+      this.storage.write(key, JSON.stringify(value));
+    } else {
+      this.storage.remove(key);
+    }
+  }
+}

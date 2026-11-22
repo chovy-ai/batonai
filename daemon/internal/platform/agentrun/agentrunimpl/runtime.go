@@ -13,7 +13,10 @@ type Runtime interface {
 	RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error)
 	Models(ctx context.Context, provider agentrun.Provider) ([]agentrun.Model, error)
 	Probe(ctx context.Context, provider agentrun.Provider) (agentrun.Runtime, error)
+	ListHistory(ctx context.Context, provider agentrun.Provider, cursor string) (agentrun.NativeHistoryPage, error)
+	ForkHistory(ctx context.Context, provider agentrun.Provider, id string) (agentrun.NativeHistory, error)
 	Start(ctx context.Context, spec *agentrun.Spec, sink agentrun.Sink) (session string, err error)
+	Fork(ctx context.Context, spec *agentrun.ForkSpec, sink agentrun.Sink) (session string, err error)
 	Send(ctx context.Context, session string, in *agentrun.Input) error  // starts a turn when idle; ErrBusy otherwise
 	Steer(ctx context.Context, session string, in *agentrun.Input) error // adds input to the running turn
 	Respond(ctx context.Context, session, interactionID string, r agentrun.Response) error

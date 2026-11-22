@@ -1,0 +1,78 @@
+import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
+import type {
+  ConversationReference,
+  FileRef,
+  PathRef,
+  Provider,
+  Settings,
+  SubmitItem,
+} from '../agent-conversation-data/agent-conversation-data.interface';
+
+export interface ComposerDraft {
+  readonly text: string;
+  readonly quote?: string;
+  readonly files: readonly FileRef[];
+  readonly paths: readonly PathRef[];
+  readonly references?: readonly ConversationReference[];
+  readonly pastedFileIds?: readonly string[];
+  readonly dirty: Readonly<Pick<Partial<Settings>, 'model' | 'reasoningEffort' | 'serviceTier'>>;
+}
+
+export interface PendingSubmissionDraft {
+  readonly requestId: string;
+  readonly item: SubmitItem;
+  readonly submitOnly: boolean;
+}
+
+export interface NewConversationDraft {
+  readonly provider: Provider;
+  readonly cwd: string;
+  readonly awaitingProvider?: boolean;
+}
+
+export interface FirstSubmissionDraft {
+  readonly creation: {
+    readonly provider: Provider;
+    readonly cwd: string;
+    readonly settings: Settings;
+    readonly clientRequestId: string;
+  };
+  readonly submission: {
+    readonly content: SubmitItem;
+    readonly sentSettings: ComposerDraft['dirty'];
+    readonly quote?: string;
+  };
+  readonly conversationId?: string;
+}
+
+export interface ConversationDraftRecord {
+  readonly editor?: ComposerDraft;
+  readonly pending: readonly PendingSubmissionDraft[];
+  readonly newConversation?: NewConversationDraft;
+  readonly first?: FirstSubmissionDraft;
+  readonly sideActivation?: FirstSubmissionDraft['creation'];
+}
+
+/**
+ * Stores per-conversation input in the renderer profile. Each mutation replaces one record
+ * synchronously, including moving editor content to the outbox before a send. Storage failures
+ * reach the caller so a failed write cannot silently consume input.
+ */
+export interface IConversationDraftDataService extends BrandedService {
+  read(key: string): ConversationDraftRecord;
+  saveEditor(key: string, editor: ComposerDraft): void;
+  stage(key: string, submission: PendingSubmissionDraft, consumeEditor: boolean): void;
+  acknowledge(key: string, requestId: string): void;
+  saveNewConversation(key: string, draft: NewConversationDraft): void;
+  saveFirstSubmission(
+    key: string,
+    first: FirstSubmissionDraft | undefined,
+    consumeEditor?: boolean,
+  ): void;
+  restoreRejectedFirst(key: string, editor: ComposerDraft): void;
+  saveSideActivation(key: string, activation?: FirstSubmissionDraft['creation']): void;
+  remove(key: string): void;
+}
+export const IConversationDraftDataService = createServiceId<IConversationDraftDataService>()(
+  'conversationDraftDataService',
+);
