@@ -29,7 +29,7 @@ message Agent {
   map<string, string> custom_env = 11;
   repeated string custom_args = 12;
   McpConfig mcp_config = 13;
-  repeated string conversation_starters = 14;
+  repeated ConversationStarter conversation_starters = 14;
   repeated string disabled_runtime_skills = 15;
   google.protobuf.Timestamp archived_at = 16;
   google.protobuf.Timestamp created_at = 17;
@@ -78,8 +78,15 @@ message AgentCustomArgs {
   repeated string values = 1;
 }
 
+// ConversationStarter pairs the visible label with the prompt sent to the agent.
+message ConversationStarter {
+  string label = 1;
+  string prompt = 2;
+}
+
+// An absent wrapper preserves the starters. An empty wrapper clears them.
 message ConversationStarters {
-  repeated string values = 1;
+  repeated ConversationStarter values = 1;
 }
 
 message CreateAgentRequest {

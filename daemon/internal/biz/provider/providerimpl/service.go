@@ -25,17 +25,22 @@ func New(runtime platform.Service) *Service { return &Service{runtime} }
 
 // ListProviders returns availability for the supported providers.
 func (s *Service) ListProviders(ctx context.Context) ([]catalog.Runtime, error) {
-	providers := []platform.Provider{platform.ProviderClaude, platform.ProviderCodex, platform.ProviderScripted}
+	providers := []catalog.Runtime{
+		{Provider: platform.ProviderClaude, Command: "claude"},
+		{Provider: platform.ProviderCodex, Command: "codex app-server"},
+		{Provider: platform.ProviderScripted},
+	}
 	out := make([]catalog.Runtime, 0, len(providers))
 	for _, provider := range providers {
-		runtime, err := s.runtime.Probe(ctx, provider)
-		if provider == platform.ProviderScripted && errors.Is(err, platform.ErrUnavailable) {
+		runtime, err := s.runtime.Probe(ctx, provider.Provider)
+		if provider.Provider == platform.ProviderScripted && errors.Is(err, platform.ErrUnavailable) {
 			continue
 		}
 		if err != nil {
-			return nil, fmt.Errorf("probe %s runtime: %w", provider, err)
+			return nil, fmt.Errorf("probe %s runtime: %w", provider.Provider, err)
 		}
-		out = append(out, catalog.Runtime{Provider: provider, Available: runtime.Available, Version: runtime.Version, Reason: runtime.Reason})
+		provider.Available, provider.Version, provider.Reason = runtime.Available, runtime.Version, runtime.Reason
+		out = append(out, provider)
 	}
 	return out, nil
 }

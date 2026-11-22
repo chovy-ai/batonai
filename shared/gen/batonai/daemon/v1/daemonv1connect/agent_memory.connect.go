@@ -35,6 +35,9 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// AgentMemoryServiceGetMemoryIndexProcedure is the fully-qualified name of the AgentMemoryService's
+	// GetMemoryIndex RPC.
+	AgentMemoryServiceGetMemoryIndexProcedure = "/batonai.daemon.v1.AgentMemoryService/GetMemoryIndex"
 	// AgentMemoryServiceListMemoryProcedure is the fully-qualified name of the AgentMemoryService's
 	// ListMemory RPC.
 	AgentMemoryServiceListMemoryProcedure = "/batonai.daemon.v1.AgentMemoryService/ListMemory"
@@ -47,6 +50,9 @@ const (
 	// AgentMemoryServiceWriteMemoryProcedure is the fully-qualified name of the AgentMemoryService's
 	// WriteMemory RPC.
 	AgentMemoryServiceWriteMemoryProcedure = "/batonai.daemon.v1.AgentMemoryService/WriteMemory"
+	// AgentMemoryServiceWriteMemoryDocumentProcedure is the fully-qualified name of the
+	// AgentMemoryService's WriteMemoryDocument RPC.
+	AgentMemoryServiceWriteMemoryDocumentProcedure = "/batonai.daemon.v1.AgentMemoryService/WriteMemoryDocument"
 	// AgentMemoryServiceDeleteMemoryProcedure is the fully-qualified name of the AgentMemoryService's
 	// DeleteMemory RPC.
 	AgentMemoryServiceDeleteMemoryProcedure = "/batonai.daemon.v1.AgentMemoryService/DeleteMemory"
@@ -78,10 +84,14 @@ const (
 
 // AgentMemoryServiceClient is a client for the batonai.daemon.v1.AgentMemoryService service.
 type AgentMemoryServiceClient interface {
+	// GetMemoryIndex returns the current MEMORY.md document and its directory.
+	GetMemoryIndex(context.Context, *connect.Request[v1.GetMemoryIndexRequest]) (*connect.Response[v1.GetMemoryIndexResponse], error)
 	ListMemory(context.Context, *connect.Request[v1.ListMemoryRequest]) (*connect.Response[v1.ListMemoryResponse], error)
 	ReadMemory(context.Context, *connect.Request[v1.ReadMemoryRequest]) (*connect.Response[v1.ReadMemoryResponse], error)
 	SearchMemory(context.Context, *connect.Request[v1.SearchMemoryRequest]) (*connect.Response[v1.SearchMemoryResponse], error)
 	WriteMemory(context.Context, *connect.Request[v1.WriteMemoryRequest]) (*connect.Response[v1.WriteMemoryResponse], error)
+	// WriteMemoryDocument edits an existing entry using its Markdown document.
+	WriteMemoryDocument(context.Context, *connect.Request[v1.WriteMemoryDocumentRequest]) (*connect.Response[v1.WriteMemoryDocumentResponse], error)
 	DeleteMemory(context.Context, *connect.Request[v1.DeleteMemoryRequest]) (*connect.Response[v1.DeleteMemoryResponse], error)
 	ListTrash(context.Context, *connect.Request[v1.ListTrashRequest]) (*connect.Response[v1.ListTrashResponse], error)
 	ReadTrash(context.Context, *connect.Request[v1.ReadTrashRequest]) (*connect.Response[v1.ReadTrashResponse], error)
@@ -100,6 +110,12 @@ func NewAgentMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, 
 	baseURL = strings.TrimRight(baseURL, "/")
 	agentMemoryServiceMethods := v1.File_batonai_daemon_v1_agent_memory_proto.Services().ByName("AgentMemoryService").Methods()
 	return &agentMemoryServiceClient{
+		getMemoryIndex: connect.NewClient[v1.GetMemoryIndexRequest, v1.GetMemoryIndexResponse](
+			httpClient,
+			baseURL+AgentMemoryServiceGetMemoryIndexProcedure,
+			connect.WithSchema(agentMemoryServiceMethods.ByName("GetMemoryIndex")),
+			connect.WithClientOptions(opts...),
+		),
 		listMemory: connect.NewClient[v1.ListMemoryRequest, v1.ListMemoryResponse](
 			httpClient,
 			baseURL+AgentMemoryServiceListMemoryProcedure,
@@ -122,6 +138,12 @@ func NewAgentMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, 
 			httpClient,
 			baseURL+AgentMemoryServiceWriteMemoryProcedure,
 			connect.WithSchema(agentMemoryServiceMethods.ByName("WriteMemory")),
+			connect.WithClientOptions(opts...),
+		),
+		writeMemoryDocument: connect.NewClient[v1.WriteMemoryDocumentRequest, v1.WriteMemoryDocumentResponse](
+			httpClient,
+			baseURL+AgentMemoryServiceWriteMemoryDocumentProcedure,
+			connect.WithSchema(agentMemoryServiceMethods.ByName("WriteMemoryDocument")),
 			connect.WithClientOptions(opts...),
 		),
 		deleteMemory: connect.NewClient[v1.DeleteMemoryRequest, v1.DeleteMemoryResponse](
@@ -159,15 +181,22 @@ func NewAgentMemoryServiceClient(httpClient connect.HTTPClient, baseURL string, 
 
 // agentMemoryServiceClient implements AgentMemoryServiceClient.
 type agentMemoryServiceClient struct {
-	listMemory    *connect.Client[v1.ListMemoryRequest, v1.ListMemoryResponse]
-	readMemory    *connect.Client[v1.ReadMemoryRequest, v1.ReadMemoryResponse]
-	searchMemory  *connect.Client[v1.SearchMemoryRequest, v1.SearchMemoryResponse]
-	writeMemory   *connect.Client[v1.WriteMemoryRequest, v1.WriteMemoryResponse]
-	deleteMemory  *connect.Client[v1.DeleteMemoryRequest, v1.DeleteMemoryResponse]
-	listTrash     *connect.Client[v1.ListTrashRequest, v1.ListTrashResponse]
-	readTrash     *connect.Client[v1.ReadTrashRequest, v1.ReadTrashResponse]
-	restoreMemory *connect.Client[v1.RestoreMemoryRequest, v1.RestoreMemoryResponse]
-	clearMemory   *connect.Client[v1.ClearMemoryRequest, v1.ClearMemoryResponse]
+	getMemoryIndex      *connect.Client[v1.GetMemoryIndexRequest, v1.GetMemoryIndexResponse]
+	listMemory          *connect.Client[v1.ListMemoryRequest, v1.ListMemoryResponse]
+	readMemory          *connect.Client[v1.ReadMemoryRequest, v1.ReadMemoryResponse]
+	searchMemory        *connect.Client[v1.SearchMemoryRequest, v1.SearchMemoryResponse]
+	writeMemory         *connect.Client[v1.WriteMemoryRequest, v1.WriteMemoryResponse]
+	writeMemoryDocument *connect.Client[v1.WriteMemoryDocumentRequest, v1.WriteMemoryDocumentResponse]
+	deleteMemory        *connect.Client[v1.DeleteMemoryRequest, v1.DeleteMemoryResponse]
+	listTrash           *connect.Client[v1.ListTrashRequest, v1.ListTrashResponse]
+	readTrash           *connect.Client[v1.ReadTrashRequest, v1.ReadTrashResponse]
+	restoreMemory       *connect.Client[v1.RestoreMemoryRequest, v1.RestoreMemoryResponse]
+	clearMemory         *connect.Client[v1.ClearMemoryRequest, v1.ClearMemoryResponse]
+}
+
+// GetMemoryIndex calls batonai.daemon.v1.AgentMemoryService.GetMemoryIndex.
+func (c *agentMemoryServiceClient) GetMemoryIndex(ctx context.Context, req *connect.Request[v1.GetMemoryIndexRequest]) (*connect.Response[v1.GetMemoryIndexResponse], error) {
+	return c.getMemoryIndex.CallUnary(ctx, req)
 }
 
 // ListMemory calls batonai.daemon.v1.AgentMemoryService.ListMemory.
@@ -188,6 +217,11 @@ func (c *agentMemoryServiceClient) SearchMemory(ctx context.Context, req *connec
 // WriteMemory calls batonai.daemon.v1.AgentMemoryService.WriteMemory.
 func (c *agentMemoryServiceClient) WriteMemory(ctx context.Context, req *connect.Request[v1.WriteMemoryRequest]) (*connect.Response[v1.WriteMemoryResponse], error) {
 	return c.writeMemory.CallUnary(ctx, req)
+}
+
+// WriteMemoryDocument calls batonai.daemon.v1.AgentMemoryService.WriteMemoryDocument.
+func (c *agentMemoryServiceClient) WriteMemoryDocument(ctx context.Context, req *connect.Request[v1.WriteMemoryDocumentRequest]) (*connect.Response[v1.WriteMemoryDocumentResponse], error) {
+	return c.writeMemoryDocument.CallUnary(ctx, req)
 }
 
 // DeleteMemory calls batonai.daemon.v1.AgentMemoryService.DeleteMemory.
@@ -218,10 +252,14 @@ func (c *agentMemoryServiceClient) ClearMemory(ctx context.Context, req *connect
 // AgentMemoryServiceHandler is an implementation of the batonai.daemon.v1.AgentMemoryService
 // service.
 type AgentMemoryServiceHandler interface {
+	// GetMemoryIndex returns the current MEMORY.md document and its directory.
+	GetMemoryIndex(context.Context, *connect.Request[v1.GetMemoryIndexRequest]) (*connect.Response[v1.GetMemoryIndexResponse], error)
 	ListMemory(context.Context, *connect.Request[v1.ListMemoryRequest]) (*connect.Response[v1.ListMemoryResponse], error)
 	ReadMemory(context.Context, *connect.Request[v1.ReadMemoryRequest]) (*connect.Response[v1.ReadMemoryResponse], error)
 	SearchMemory(context.Context, *connect.Request[v1.SearchMemoryRequest]) (*connect.Response[v1.SearchMemoryResponse], error)
 	WriteMemory(context.Context, *connect.Request[v1.WriteMemoryRequest]) (*connect.Response[v1.WriteMemoryResponse], error)
+	// WriteMemoryDocument edits an existing entry using its Markdown document.
+	WriteMemoryDocument(context.Context, *connect.Request[v1.WriteMemoryDocumentRequest]) (*connect.Response[v1.WriteMemoryDocumentResponse], error)
 	DeleteMemory(context.Context, *connect.Request[v1.DeleteMemoryRequest]) (*connect.Response[v1.DeleteMemoryResponse], error)
 	ListTrash(context.Context, *connect.Request[v1.ListTrashRequest]) (*connect.Response[v1.ListTrashResponse], error)
 	ReadTrash(context.Context, *connect.Request[v1.ReadTrashRequest]) (*connect.Response[v1.ReadTrashResponse], error)
@@ -236,6 +274,12 @@ type AgentMemoryServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewAgentMemoryServiceHandler(svc AgentMemoryServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	agentMemoryServiceMethods := v1.File_batonai_daemon_v1_agent_memory_proto.Services().ByName("AgentMemoryService").Methods()
+	agentMemoryServiceGetMemoryIndexHandler := connect.NewUnaryHandler(
+		AgentMemoryServiceGetMemoryIndexProcedure,
+		svc.GetMemoryIndex,
+		connect.WithSchema(agentMemoryServiceMethods.ByName("GetMemoryIndex")),
+		connect.WithHandlerOptions(opts...),
+	)
 	agentMemoryServiceListMemoryHandler := connect.NewUnaryHandler(
 		AgentMemoryServiceListMemoryProcedure,
 		svc.ListMemory,
@@ -258,6 +302,12 @@ func NewAgentMemoryServiceHandler(svc AgentMemoryServiceHandler, opts ...connect
 		AgentMemoryServiceWriteMemoryProcedure,
 		svc.WriteMemory,
 		connect.WithSchema(agentMemoryServiceMethods.ByName("WriteMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentMemoryServiceWriteMemoryDocumentHandler := connect.NewUnaryHandler(
+		AgentMemoryServiceWriteMemoryDocumentProcedure,
+		svc.WriteMemoryDocument,
+		connect.WithSchema(agentMemoryServiceMethods.ByName("WriteMemoryDocument")),
 		connect.WithHandlerOptions(opts...),
 	)
 	agentMemoryServiceDeleteMemoryHandler := connect.NewUnaryHandler(
@@ -292,6 +342,8 @@ func NewAgentMemoryServiceHandler(svc AgentMemoryServiceHandler, opts ...connect
 	)
 	return "/batonai.daemon.v1.AgentMemoryService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case AgentMemoryServiceGetMemoryIndexProcedure:
+			agentMemoryServiceGetMemoryIndexHandler.ServeHTTP(w, r)
 		case AgentMemoryServiceListMemoryProcedure:
 			agentMemoryServiceListMemoryHandler.ServeHTTP(w, r)
 		case AgentMemoryServiceReadMemoryProcedure:
@@ -300,6 +352,8 @@ func NewAgentMemoryServiceHandler(svc AgentMemoryServiceHandler, opts ...connect
 			agentMemoryServiceSearchMemoryHandler.ServeHTTP(w, r)
 		case AgentMemoryServiceWriteMemoryProcedure:
 			agentMemoryServiceWriteMemoryHandler.ServeHTTP(w, r)
+		case AgentMemoryServiceWriteMemoryDocumentProcedure:
+			agentMemoryServiceWriteMemoryDocumentHandler.ServeHTTP(w, r)
 		case AgentMemoryServiceDeleteMemoryProcedure:
 			agentMemoryServiceDeleteMemoryHandler.ServeHTTP(w, r)
 		case AgentMemoryServiceListTrashProcedure:
@@ -319,6 +373,10 @@ func NewAgentMemoryServiceHandler(svc AgentMemoryServiceHandler, opts ...connect
 // UnimplementedAgentMemoryServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAgentMemoryServiceHandler struct{}
 
+func (UnimplementedAgentMemoryServiceHandler) GetMemoryIndex(context.Context, *connect.Request[v1.GetMemoryIndexRequest]) (*connect.Response[v1.GetMemoryIndexResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentMemoryService.GetMemoryIndex is not implemented"))
+}
+
 func (UnimplementedAgentMemoryServiceHandler) ListMemory(context.Context, *connect.Request[v1.ListMemoryRequest]) (*connect.Response[v1.ListMemoryResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentMemoryService.ListMemory is not implemented"))
 }
@@ -333,6 +391,10 @@ func (UnimplementedAgentMemoryServiceHandler) SearchMemory(context.Context, *con
 
 func (UnimplementedAgentMemoryServiceHandler) WriteMemory(context.Context, *connect.Request[v1.WriteMemoryRequest]) (*connect.Response[v1.WriteMemoryResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentMemoryService.WriteMemory is not implemented"))
+}
+
+func (UnimplementedAgentMemoryServiceHandler) WriteMemoryDocument(context.Context, *connect.Request[v1.WriteMemoryDocumentRequest]) (*connect.Response[v1.WriteMemoryDocumentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentMemoryService.WriteMemoryDocument is not implemented"))
 }
 
 func (UnimplementedAgentMemoryServiceHandler) DeleteMemory(context.Context, *connect.Request[v1.DeleteMemoryRequest]) (*connect.Response[v1.DeleteMemoryResponse], error) {

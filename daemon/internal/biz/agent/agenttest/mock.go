@@ -12,6 +12,7 @@ package agenttest
 import (
 	context "context"
 	reflect "reflect"
+	time "time"
 
 	agent "github.com/chovy-ai/batonai/daemon/internal/biz/agent"
 	gomock "go.uber.org/mock/gomock"
@@ -184,6 +185,21 @@ func (m *MockService) GetAgent(arg0 context.Context, arg1 string) (agent.Agent, 
 func (mr *MockServiceMockRecorder) GetAgent(arg0, arg1 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAgent", reflect.TypeOf((*MockService)(nil).GetAgent), arg0, arg1)
+}
+
+// GetMemoryIndex mocks base method.
+func (m *MockService) GetMemoryIndex(ctx context.Context, agentID string) (agent.MemoryIndex, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetMemoryIndex", ctx, agentID)
+	ret0, _ := ret[0].(agent.MemoryIndex)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetMemoryIndex indicates an expected call of GetMemoryIndex.
+func (mr *MockServiceMockRecorder) GetMemoryIndex(ctx, agentID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMemoryIndex", reflect.TypeOf((*MockService)(nil).GetMemoryIndex), ctx, agentID)
 }
 
 // GetSession mocks base method.
@@ -588,4 +604,19 @@ func (m *MockService) WriteMemory(arg0 context.Context, arg1 agent.MemoryAccess,
 func (mr *MockServiceMockRecorder) WriteMemory(arg0, arg1, arg2 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WriteMemory", reflect.TypeOf((*MockService)(nil).WriteMemory), arg0, arg1, arg2)
+}
+
+// WriteMemoryDocument mocks base method.
+func (m *MockService) WriteMemoryDocument(ctx context.Context, agentID, path, document string, expectedUpdatedAt *time.Time) (agent.MemoryEntry, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "WriteMemoryDocument", ctx, agentID, path, document, expectedUpdatedAt)
+	ret0, _ := ret[0].(agent.MemoryEntry)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// WriteMemoryDocument indicates an expected call of WriteMemoryDocument.
+func (mr *MockServiceMockRecorder) WriteMemoryDocument(ctx, agentID, path, document, expectedUpdatedAt any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WriteMemoryDocument", reflect.TypeOf((*MockService)(nil).WriteMemoryDocument), ctx, agentID, path, document, expectedUpdatedAt)
 }

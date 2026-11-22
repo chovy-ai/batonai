@@ -71,4 +71,6 @@
 | `206020` | `invalid_memory_token`                     | `daemon/internal/biz/agent`             | invalid memory token                                      |
 | `206021` | `agent_session_interaction_not_pending`    | `daemon/internal/biz/agent`             | interaction is no longer pending                          |
 | `206022` | `agent_session_invalid_interaction_answer` | `daemon/internal/biz/agent`             | interaction answer is invalid                             |
+| `206023` | `invalid_conversation_starter`             | `daemon/internal/biz/agent`             | invalid conversation starter                              |
+| `206024` | `invalid_agent_description`                | `daemon/internal/biz/agent`             | invalid agent description                                 |
 | `299001` | `example_not_found`                        | `daemon/internal/biz/example`           | example record not found                                  |

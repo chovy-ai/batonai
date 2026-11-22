@@ -24,14 +24,17 @@ const (
 )
 
 type MemoryEntry struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	Body          string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
-	Source        string                 `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Path        string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Title       string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Body        string                 `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
+	Source      string                 `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
+	CreatedAt   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Full Markdown file including the YAML header, returned by ReadMemory,
+	// ReadTrash and WriteMemoryDocument.
+	Document      string `protobuf:"bytes,8,opt,name=document,proto3" json:"document,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -113,6 +116,13 @@ func (x *MemoryEntry) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *MemoryEntry) GetDocument() string {
+	if x != nil {
+		return x.Document
+	}
+	return ""
 }
 
 type MemoryHit struct {
@@ -403,6 +413,172 @@ func (x *MemoryToolWrite) GetUpdate() bool {
 	return false
 }
 
+type GetMemoryIndexRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AgentId       string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMemoryIndexRequest) Reset() {
+	*x = GetMemoryIndexRequest{}
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMemoryIndexRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMemoryIndexRequest) ProtoMessage() {}
+
+func (x *GetMemoryIndexRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMemoryIndexRequest.ProtoReflect.Descriptor instead.
+func (*GetMemoryIndexRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetMemoryIndexRequest) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+type GetMemoryIndexResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *GetMemoryIndexData    `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMemoryIndexResponse) Reset() {
+	*x = GetMemoryIndexResponse{}
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMemoryIndexResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMemoryIndexResponse) ProtoMessage() {}
+
+func (x *GetMemoryIndexResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMemoryIndexResponse.ProtoReflect.Descriptor instead.
+func (*GetMemoryIndexResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetMemoryIndexResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *GetMemoryIndexResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *GetMemoryIndexResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *GetMemoryIndexResponse) GetData() *GetMemoryIndexData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type GetMemoryIndexData struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Full text of the current MEMORY.md file.
+	Index string `protobuf:"bytes,1,opt,name=index,proto3" json:"index,omitempty"`
+	// Absolute path of the agent's memory directory.
+	Root          string `protobuf:"bytes,2,opt,name=root,proto3" json:"root,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMemoryIndexData) Reset() {
+	*x = GetMemoryIndexData{}
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMemoryIndexData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMemoryIndexData) ProtoMessage() {}
+
+func (x *GetMemoryIndexData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMemoryIndexData.ProtoReflect.Descriptor instead.
+func (*GetMemoryIndexData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *GetMemoryIndexData) GetIndex() string {
+	if x != nil {
+		return x.Index
+	}
+	return ""
+}
+
+func (x *GetMemoryIndexData) GetRoot() string {
+	if x != nil {
+		return x.Root
+	}
+	return ""
+}
+
 type ListMemoryRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	AgentId       string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
@@ -412,7 +588,7 @@ type ListMemoryRequest struct {
 
 func (x *ListMemoryRequest) Reset() {
 	*x = ListMemoryRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[5]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -424,7 +600,7 @@ func (x *ListMemoryRequest) String() string {
 func (*ListMemoryRequest) ProtoMessage() {}
 
 func (x *ListMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[5]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -437,7 +613,7 @@ func (x *ListMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryRequest.ProtoReflect.Descriptor instead.
 func (*ListMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{5}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListMemoryRequest) GetAgentId() string {
@@ -459,7 +635,7 @@ type ListMemoryResponse struct {
 
 func (x *ListMemoryResponse) Reset() {
 	*x = ListMemoryResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[6]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -471,7 +647,7 @@ func (x *ListMemoryResponse) String() string {
 func (*ListMemoryResponse) ProtoMessage() {}
 
 func (x *ListMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[6]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -484,7 +660,7 @@ func (x *ListMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryResponse.ProtoReflect.Descriptor instead.
 func (*ListMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{6}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListMemoryResponse) GetCode() int32 {
@@ -524,7 +700,7 @@ type ListMemoryData struct {
 
 func (x *ListMemoryData) Reset() {
 	*x = ListMemoryData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[7]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -536,7 +712,7 @@ func (x *ListMemoryData) String() string {
 func (*ListMemoryData) ProtoMessage() {}
 
 func (x *ListMemoryData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[7]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -549,7 +725,7 @@ func (x *ListMemoryData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryData.ProtoReflect.Descriptor instead.
 func (*ListMemoryData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{7}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListMemoryData) GetEntries() []*MemoryEntry {
@@ -569,7 +745,7 @@ type ReadMemoryRequest struct {
 
 func (x *ReadMemoryRequest) Reset() {
 	*x = ReadMemoryRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[8]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -581,7 +757,7 @@ func (x *ReadMemoryRequest) String() string {
 func (*ReadMemoryRequest) ProtoMessage() {}
 
 func (x *ReadMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[8]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -594,7 +770,7 @@ func (x *ReadMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadMemoryRequest.ProtoReflect.Descriptor instead.
 func (*ReadMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{8}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ReadMemoryRequest) GetAgentId() string {
@@ -623,7 +799,7 @@ type ReadMemoryResponse struct {
 
 func (x *ReadMemoryResponse) Reset() {
 	*x = ReadMemoryResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[9]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -635,7 +811,7 @@ func (x *ReadMemoryResponse) String() string {
 func (*ReadMemoryResponse) ProtoMessage() {}
 
 func (x *ReadMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[9]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -648,7 +824,7 @@ func (x *ReadMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadMemoryResponse.ProtoReflect.Descriptor instead.
 func (*ReadMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{9}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ReadMemoryResponse) GetCode() int32 {
@@ -688,7 +864,7 @@ type ReadMemoryData struct {
 
 func (x *ReadMemoryData) Reset() {
 	*x = ReadMemoryData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -700,7 +876,7 @@ func (x *ReadMemoryData) String() string {
 func (*ReadMemoryData) ProtoMessage() {}
 
 func (x *ReadMemoryData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[10]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -713,7 +889,7 @@ func (x *ReadMemoryData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadMemoryData.ProtoReflect.Descriptor instead.
 func (*ReadMemoryData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{10}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ReadMemoryData) GetEntry() *MemoryEntry {
@@ -733,7 +909,7 @@ type SearchMemoryRequest struct {
 
 func (x *SearchMemoryRequest) Reset() {
 	*x = SearchMemoryRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[11]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -745,7 +921,7 @@ func (x *SearchMemoryRequest) String() string {
 func (*SearchMemoryRequest) ProtoMessage() {}
 
 func (x *SearchMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[11]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -758,7 +934,7 @@ func (x *SearchMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMemoryRequest.ProtoReflect.Descriptor instead.
 func (*SearchMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{11}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SearchMemoryRequest) GetAgentId() string {
@@ -787,7 +963,7 @@ type SearchMemoryResponse struct {
 
 func (x *SearchMemoryResponse) Reset() {
 	*x = SearchMemoryResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[12]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -799,7 +975,7 @@ func (x *SearchMemoryResponse) String() string {
 func (*SearchMemoryResponse) ProtoMessage() {}
 
 func (x *SearchMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[12]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -812,7 +988,7 @@ func (x *SearchMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMemoryResponse.ProtoReflect.Descriptor instead.
 func (*SearchMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{12}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SearchMemoryResponse) GetCode() int32 {
@@ -852,7 +1028,7 @@ type SearchMemoryData struct {
 
 func (x *SearchMemoryData) Reset() {
 	*x = SearchMemoryData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -864,7 +1040,7 @@ func (x *SearchMemoryData) String() string {
 func (*SearchMemoryData) ProtoMessage() {}
 
 func (x *SearchMemoryData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[13]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -877,7 +1053,7 @@ func (x *SearchMemoryData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchMemoryData.ProtoReflect.Descriptor instead.
 func (*SearchMemoryData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{13}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SearchMemoryData) GetHits() []*MemoryHit {
@@ -897,7 +1073,7 @@ type WriteMemoryRequest struct {
 
 func (x *WriteMemoryRequest) Reset() {
 	*x = WriteMemoryRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[14]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -909,7 +1085,7 @@ func (x *WriteMemoryRequest) String() string {
 func (*WriteMemoryRequest) ProtoMessage() {}
 
 func (x *WriteMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[14]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -922,7 +1098,7 @@ func (x *WriteMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteMemoryRequest.ProtoReflect.Descriptor instead.
 func (*WriteMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{14}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *WriteMemoryRequest) GetAgentId() string {
@@ -951,7 +1127,7 @@ type WriteMemoryResponse struct {
 
 func (x *WriteMemoryResponse) Reset() {
 	*x = WriteMemoryResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[15]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -963,7 +1139,7 @@ func (x *WriteMemoryResponse) String() string {
 func (*WriteMemoryResponse) ProtoMessage() {}
 
 func (x *WriteMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[15]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -976,7 +1152,7 @@ func (x *WriteMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteMemoryResponse.ProtoReflect.Descriptor instead.
 func (*WriteMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{15}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *WriteMemoryResponse) GetCode() int32 {
@@ -1016,7 +1192,7 @@ type WriteMemoryData struct {
 
 func (x *WriteMemoryData) Reset() {
 	*x = WriteMemoryData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[16]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1028,7 +1204,7 @@ func (x *WriteMemoryData) String() string {
 func (*WriteMemoryData) ProtoMessage() {}
 
 func (x *WriteMemoryData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[16]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1041,10 +1217,193 @@ func (x *WriteMemoryData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteMemoryData.ProtoReflect.Descriptor instead.
 func (*WriteMemoryData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{16}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *WriteMemoryData) GetEntry() *MemoryEntry {
+	if x != nil {
+		return x.Entry
+	}
+	return nil
+}
+
+type WriteMemoryDocumentRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	AgentId string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	Path    string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	// YAML frontmatter with title and description, followed by the Markdown body.
+	// The daemon sets the timestamps and source.
+	Document string `protobuf:"bytes,3,opt,name=document,proto3" json:"document,omitempty"`
+	// Omit to overwrite the current version of the existing entry.
+	ExpectedUpdatedAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expected_updated_at,json=expectedUpdatedAt,proto3" json:"expected_updated_at,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *WriteMemoryDocumentRequest) Reset() {
+	*x = WriteMemoryDocumentRequest{}
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WriteMemoryDocumentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WriteMemoryDocumentRequest) ProtoMessage() {}
+
+func (x *WriteMemoryDocumentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WriteMemoryDocumentRequest.ProtoReflect.Descriptor instead.
+func (*WriteMemoryDocumentRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *WriteMemoryDocumentRequest) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *WriteMemoryDocumentRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *WriteMemoryDocumentRequest) GetDocument() string {
+	if x != nil {
+		return x.Document
+	}
+	return ""
+}
+
+func (x *WriteMemoryDocumentRequest) GetExpectedUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpectedUpdatedAt
+	}
+	return nil
+}
+
+type WriteMemoryDocumentResponse struct {
+	state         protoimpl.MessageState   `protogen:"open.v1"`
+	Code          int32                    `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                   `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                   `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *WriteMemoryDocumentData `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WriteMemoryDocumentResponse) Reset() {
+	*x = WriteMemoryDocumentResponse{}
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WriteMemoryDocumentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WriteMemoryDocumentResponse) ProtoMessage() {}
+
+func (x *WriteMemoryDocumentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WriteMemoryDocumentResponse.ProtoReflect.Descriptor instead.
+func (*WriteMemoryDocumentResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *WriteMemoryDocumentResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *WriteMemoryDocumentResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *WriteMemoryDocumentResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *WriteMemoryDocumentResponse) GetData() *WriteMemoryDocumentData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type WriteMemoryDocumentData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entry         *MemoryEntry           `protobuf:"bytes,1,opt,name=entry,proto3" json:"entry,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WriteMemoryDocumentData) Reset() {
+	*x = WriteMemoryDocumentData{}
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WriteMemoryDocumentData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WriteMemoryDocumentData) ProtoMessage() {}
+
+func (x *WriteMemoryDocumentData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WriteMemoryDocumentData.ProtoReflect.Descriptor instead.
+func (*WriteMemoryDocumentData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *WriteMemoryDocumentData) GetEntry() *MemoryEntry {
 	if x != nil {
 		return x.Entry
 	}
@@ -1061,7 +1420,7 @@ type DeleteMemoryRequest struct {
 
 func (x *DeleteMemoryRequest) Reset() {
 	*x = DeleteMemoryRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[17]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1073,7 +1432,7 @@ func (x *DeleteMemoryRequest) String() string {
 func (*DeleteMemoryRequest) ProtoMessage() {}
 
 func (x *DeleteMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[17]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1086,7 +1445,7 @@ func (x *DeleteMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMemoryRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{17}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *DeleteMemoryRequest) GetAgentId() string {
@@ -1115,7 +1474,7 @@ type DeleteMemoryResponse struct {
 
 func (x *DeleteMemoryResponse) Reset() {
 	*x = DeleteMemoryResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[18]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1127,7 +1486,7 @@ func (x *DeleteMemoryResponse) String() string {
 func (*DeleteMemoryResponse) ProtoMessage() {}
 
 func (x *DeleteMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[18]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1140,7 +1499,7 @@ func (x *DeleteMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMemoryResponse.ProtoReflect.Descriptor instead.
 func (*DeleteMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{18}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *DeleteMemoryResponse) GetCode() int32 {
@@ -1180,7 +1539,7 @@ type ListTrashRequest struct {
 
 func (x *ListTrashRequest) Reset() {
 	*x = ListTrashRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[19]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1192,7 +1551,7 @@ func (x *ListTrashRequest) String() string {
 func (*ListTrashRequest) ProtoMessage() {}
 
 func (x *ListTrashRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[19]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1205,7 +1564,7 @@ func (x *ListTrashRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTrashRequest.ProtoReflect.Descriptor instead.
 func (*ListTrashRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{19}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListTrashRequest) GetAgentId() string {
@@ -1227,7 +1586,7 @@ type ListTrashResponse struct {
 
 func (x *ListTrashResponse) Reset() {
 	*x = ListTrashResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[20]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1239,7 +1598,7 @@ func (x *ListTrashResponse) String() string {
 func (*ListTrashResponse) ProtoMessage() {}
 
 func (x *ListTrashResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[20]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1252,7 +1611,7 @@ func (x *ListTrashResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTrashResponse.ProtoReflect.Descriptor instead.
 func (*ListTrashResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{20}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ListTrashResponse) GetCode() int32 {
@@ -1292,7 +1651,7 @@ type ListTrashData struct {
 
 func (x *ListTrashData) Reset() {
 	*x = ListTrashData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[21]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1304,7 +1663,7 @@ func (x *ListTrashData) String() string {
 func (*ListTrashData) ProtoMessage() {}
 
 func (x *ListTrashData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[21]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1317,7 +1676,7 @@ func (x *ListTrashData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTrashData.ProtoReflect.Descriptor instead.
 func (*ListTrashData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{21}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ListTrashData) GetEntries() []*MemoryTrashEntry {
@@ -1337,7 +1696,7 @@ type ReadTrashRequest struct {
 
 func (x *ReadTrashRequest) Reset() {
 	*x = ReadTrashRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[22]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1349,7 +1708,7 @@ func (x *ReadTrashRequest) String() string {
 func (*ReadTrashRequest) ProtoMessage() {}
 
 func (x *ReadTrashRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[22]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1362,7 +1721,7 @@ func (x *ReadTrashRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTrashRequest.ProtoReflect.Descriptor instead.
 func (*ReadTrashRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{22}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ReadTrashRequest) GetAgentId() string {
@@ -1391,7 +1750,7 @@ type ReadTrashResponse struct {
 
 func (x *ReadTrashResponse) Reset() {
 	*x = ReadTrashResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[23]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1403,7 +1762,7 @@ func (x *ReadTrashResponse) String() string {
 func (*ReadTrashResponse) ProtoMessage() {}
 
 func (x *ReadTrashResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[23]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1416,7 +1775,7 @@ func (x *ReadTrashResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTrashResponse.ProtoReflect.Descriptor instead.
 func (*ReadTrashResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{23}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ReadTrashResponse) GetCode() int32 {
@@ -1456,7 +1815,7 @@ type ReadTrashData struct {
 
 func (x *ReadTrashData) Reset() {
 	*x = ReadTrashData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[24]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1468,7 +1827,7 @@ func (x *ReadTrashData) String() string {
 func (*ReadTrashData) ProtoMessage() {}
 
 func (x *ReadTrashData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[24]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1481,7 +1840,7 @@ func (x *ReadTrashData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadTrashData.ProtoReflect.Descriptor instead.
 func (*ReadTrashData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{24}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ReadTrashData) GetEntry() *MemoryEntry {
@@ -1501,7 +1860,7 @@ type RestoreMemoryRequest struct {
 
 func (x *RestoreMemoryRequest) Reset() {
 	*x = RestoreMemoryRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[25]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1513,7 +1872,7 @@ func (x *RestoreMemoryRequest) String() string {
 func (*RestoreMemoryRequest) ProtoMessage() {}
 
 func (x *RestoreMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[25]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1526,7 +1885,7 @@ func (x *RestoreMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreMemoryRequest.ProtoReflect.Descriptor instead.
 func (*RestoreMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{25}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RestoreMemoryRequest) GetAgentId() string {
@@ -1555,7 +1914,7 @@ type RestoreMemoryResponse struct {
 
 func (x *RestoreMemoryResponse) Reset() {
 	*x = RestoreMemoryResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[26]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1567,7 +1926,7 @@ func (x *RestoreMemoryResponse) String() string {
 func (*RestoreMemoryResponse) ProtoMessage() {}
 
 func (x *RestoreMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[26]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1580,7 +1939,7 @@ func (x *RestoreMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreMemoryResponse.ProtoReflect.Descriptor instead.
 func (*RestoreMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{26}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RestoreMemoryResponse) GetCode() int32 {
@@ -1620,7 +1979,7 @@ type RestoreMemoryData struct {
 
 func (x *RestoreMemoryData) Reset() {
 	*x = RestoreMemoryData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[27]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1632,7 +1991,7 @@ func (x *RestoreMemoryData) String() string {
 func (*RestoreMemoryData) ProtoMessage() {}
 
 func (x *RestoreMemoryData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[27]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1645,7 +2004,7 @@ func (x *RestoreMemoryData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreMemoryData.ProtoReflect.Descriptor instead.
 func (*RestoreMemoryData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{27}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RestoreMemoryData) GetEntry() *MemoryEntry {
@@ -1664,7 +2023,7 @@ type ClearMemoryRequest struct {
 
 func (x *ClearMemoryRequest) Reset() {
 	*x = ClearMemoryRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[28]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1676,7 +2035,7 @@ func (x *ClearMemoryRequest) String() string {
 func (*ClearMemoryRequest) ProtoMessage() {}
 
 func (x *ClearMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[28]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1689,7 +2048,7 @@ func (x *ClearMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearMemoryRequest.ProtoReflect.Descriptor instead.
 func (*ClearMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{28}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ClearMemoryRequest) GetAgentId() string {
@@ -1711,7 +2070,7 @@ type ClearMemoryResponse struct {
 
 func (x *ClearMemoryResponse) Reset() {
 	*x = ClearMemoryResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[29]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1723,7 +2082,7 @@ func (x *ClearMemoryResponse) String() string {
 func (*ClearMemoryResponse) ProtoMessage() {}
 
 func (x *ClearMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[29]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1736,7 +2095,7 @@ func (x *ClearMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearMemoryResponse.ProtoReflect.Descriptor instead.
 func (*ClearMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{29}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ClearMemoryResponse) GetCode() int32 {
@@ -1777,7 +2136,7 @@ type ListRequest struct {
 
 func (x *ListRequest) Reset() {
 	*x = ListRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[30]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1789,7 +2148,7 @@ func (x *ListRequest) String() string {
 func (*ListRequest) ProtoMessage() {}
 
 func (x *ListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[30]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1802,7 +2161,7 @@ func (x *ListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRequest.ProtoReflect.Descriptor instead.
 func (*ListRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{30}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListRequest) GetAgentSessionId() string {
@@ -1831,7 +2190,7 @@ type ListResponse struct {
 
 func (x *ListResponse) Reset() {
 	*x = ListResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[31]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1843,7 +2202,7 @@ func (x *ListResponse) String() string {
 func (*ListResponse) ProtoMessage() {}
 
 func (x *ListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[31]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1856,7 +2215,7 @@ func (x *ListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListResponse.ProtoReflect.Descriptor instead.
 func (*ListResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{31}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ListResponse) GetCode() int32 {
@@ -1896,7 +2255,7 @@ type ListData struct {
 
 func (x *ListData) Reset() {
 	*x = ListData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[32]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1908,7 +2267,7 @@ func (x *ListData) String() string {
 func (*ListData) ProtoMessage() {}
 
 func (x *ListData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[32]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1921,7 +2280,7 @@ func (x *ListData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListData.ProtoReflect.Descriptor instead.
 func (*ListData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{32}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ListData) GetEntries() []*MemoryEntry {
@@ -1942,7 +2301,7 @@ type ReadRequest struct {
 
 func (x *ReadRequest) Reset() {
 	*x = ReadRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[33]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1954,7 +2313,7 @@ func (x *ReadRequest) String() string {
 func (*ReadRequest) ProtoMessage() {}
 
 func (x *ReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[33]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1967,7 +2326,7 @@ func (x *ReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadRequest.ProtoReflect.Descriptor instead.
 func (*ReadRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{33}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ReadRequest) GetAgentSessionId() string {
@@ -2003,7 +2362,7 @@ type ReadResponse struct {
 
 func (x *ReadResponse) Reset() {
 	*x = ReadResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[34]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2015,7 +2374,7 @@ func (x *ReadResponse) String() string {
 func (*ReadResponse) ProtoMessage() {}
 
 func (x *ReadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[34]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2028,7 +2387,7 @@ func (x *ReadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadResponse.ProtoReflect.Descriptor instead.
 func (*ReadResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{34}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ReadResponse) GetCode() int32 {
@@ -2068,7 +2427,7 @@ type ReadData struct {
 
 func (x *ReadData) Reset() {
 	*x = ReadData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[35]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2080,7 +2439,7 @@ func (x *ReadData) String() string {
 func (*ReadData) ProtoMessage() {}
 
 func (x *ReadData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[35]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2093,7 +2452,7 @@ func (x *ReadData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadData.ProtoReflect.Descriptor instead.
 func (*ReadData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{35}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ReadData) GetEntry() *MemoryEntry {
@@ -2114,7 +2473,7 @@ type SearchRequest struct {
 
 func (x *SearchRequest) Reset() {
 	*x = SearchRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[36]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2126,7 +2485,7 @@ func (x *SearchRequest) String() string {
 func (*SearchRequest) ProtoMessage() {}
 
 func (x *SearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[36]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2139,7 +2498,7 @@ func (x *SearchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchRequest.ProtoReflect.Descriptor instead.
 func (*SearchRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{36}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *SearchRequest) GetAgentSessionId() string {
@@ -2175,7 +2534,7 @@ type SearchResponse struct {
 
 func (x *SearchResponse) Reset() {
 	*x = SearchResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[37]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2187,7 +2546,7 @@ func (x *SearchResponse) String() string {
 func (*SearchResponse) ProtoMessage() {}
 
 func (x *SearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[37]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2200,7 +2559,7 @@ func (x *SearchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResponse.ProtoReflect.Descriptor instead.
 func (*SearchResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{37}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *SearchResponse) GetCode() int32 {
@@ -2240,7 +2599,7 @@ type SearchData struct {
 
 func (x *SearchData) Reset() {
 	*x = SearchData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[38]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2252,7 +2611,7 @@ func (x *SearchData) String() string {
 func (*SearchData) ProtoMessage() {}
 
 func (x *SearchData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[38]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2265,7 +2624,7 @@ func (x *SearchData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchData.ProtoReflect.Descriptor instead.
 func (*SearchData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{38}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *SearchData) GetHits() []*MemoryHit {
@@ -2286,7 +2645,7 @@ type WriteRequest struct {
 
 func (x *WriteRequest) Reset() {
 	*x = WriteRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[39]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2298,7 +2657,7 @@ func (x *WriteRequest) String() string {
 func (*WriteRequest) ProtoMessage() {}
 
 func (x *WriteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[39]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2311,7 +2670,7 @@ func (x *WriteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteRequest.ProtoReflect.Descriptor instead.
 func (*WriteRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{39}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *WriteRequest) GetAgentSessionId() string {
@@ -2347,7 +2706,7 @@ type WriteResponse struct {
 
 func (x *WriteResponse) Reset() {
 	*x = WriteResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[40]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2359,7 +2718,7 @@ func (x *WriteResponse) String() string {
 func (*WriteResponse) ProtoMessage() {}
 
 func (x *WriteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[40]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2372,7 +2731,7 @@ func (x *WriteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteResponse.ProtoReflect.Descriptor instead.
 func (*WriteResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{40}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *WriteResponse) GetCode() int32 {
@@ -2412,7 +2771,7 @@ type WriteData struct {
 
 func (x *WriteData) Reset() {
 	*x = WriteData{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[41]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2424,7 +2783,7 @@ func (x *WriteData) String() string {
 func (*WriteData) ProtoMessage() {}
 
 func (x *WriteData) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[41]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2437,7 +2796,7 @@ func (x *WriteData) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteData.ProtoReflect.Descriptor instead.
 func (*WriteData) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{41}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *WriteData) GetEntry() *MemoryEntry {
@@ -2458,7 +2817,7 @@ type DeleteRequest struct {
 
 func (x *DeleteRequest) Reset() {
 	*x = DeleteRequest{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[42]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2470,7 +2829,7 @@ func (x *DeleteRequest) String() string {
 func (*DeleteRequest) ProtoMessage() {}
 
 func (x *DeleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[42]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2483,7 +2842,7 @@ func (x *DeleteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRequest) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{42}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *DeleteRequest) GetAgentSessionId() string {
@@ -2519,7 +2878,7 @@ type DeleteResponse struct {
 
 func (x *DeleteResponse) Reset() {
 	*x = DeleteResponse{}
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[43]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2531,7 +2890,7 @@ func (x *DeleteResponse) String() string {
 func (*DeleteResponse) ProtoMessage() {}
 
 func (x *DeleteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[43]
+	mi := &file_batonai_daemon_v1_agent_memory_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2544,7 +2903,7 @@ func (x *DeleteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteResponse.ProtoReflect.Descriptor instead.
 func (*DeleteResponse) Descriptor() ([]byte, []int) {
-	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{43}
+	return file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *DeleteResponse) GetCode() int32 {
@@ -2579,7 +2938,7 @@ var File_batonai_daemon_v1_agent_memory_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_agent_memory_proto_rawDesc = "" +
 	"\n" +
-	"$batonai/daemon/v1/agent_memory.proto\x12\x11batonai.daemon.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfb\x01\n" +
+	"$batonai/daemon/v1/agent_memory.proto\x12\x11batonai.daemon.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x97\x02\n" +
 	"\vMemoryEntry\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -2589,7 +2948,8 @@ const file_batonai_daemon_v1_agent_memory_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"O\n" +
+	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1a\n" +
+	"\bdocument\x18\b \x01(\tR\bdocument\"O\n" +
 	"\tMemoryHit\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n" +
@@ -2613,7 +2973,17 @@ const file_batonai_daemon_v1_agent_memory_proto_rawDesc = "" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x12\n" +
 	"\x04body\x18\x04 \x01(\tR\x04body\x12\x16\n" +
-	"\x06update\x18\x05 \x01(\bR\x06update\".\n" +
+	"\x06update\x18\x05 \x01(\bR\x06update\"2\n" +
+	"\x15GetMemoryIndexRequest\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\"\x94\x01\n" +
+	"\x16GetMemoryIndexResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x129\n" +
+	"\x04data\x18\x04 \x01(\v2%.batonai.daemon.v1.GetMemoryIndexDataR\x04data\">\n" +
+	"\x12GetMemoryIndexData\x12\x14\n" +
+	"\x05index\x18\x01 \x01(\tR\x05index\x12\x12\n" +
+	"\x04root\x18\x02 \x01(\tR\x04root\".\n" +
 	"\x11ListMemoryRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\"\x8c\x01\n" +
 	"\x12ListMemoryResponse\x12\x12\n" +
@@ -2652,6 +3022,18 @@ const file_batonai_daemon_v1_agent_memory_proto_rawDesc = "" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x126\n" +
 	"\x04data\x18\x04 \x01(\v2\".batonai.daemon.v1.WriteMemoryDataR\x04data\"G\n" +
 	"\x0fWriteMemoryData\x124\n" +
+	"\x05entry\x18\x01 \x01(\v2\x1e.batonai.daemon.v1.MemoryEntryR\x05entry\"\xb3\x01\n" +
+	"\x1aWriteMemoryDocumentRequest\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1a\n" +
+	"\bdocument\x18\x03 \x01(\tR\bdocument\x12J\n" +
+	"\x13expected_updated_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x11expectedUpdatedAt\"\x9e\x01\n" +
+	"\x1bWriteMemoryDocumentResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12>\n" +
+	"\x04data\x18\x04 \x01(\v2*.batonai.daemon.v1.WriteMemoryDocumentDataR\x04data\"O\n" +
+	"\x17WriteMemoryDocumentData\x124\n" +
 	"\x05entry\x18\x01 \x01(\v2\x1e.batonai.daemon.v1.MemoryEntryR\x05entry\"D\n" +
 	"\x13DeleteMemoryRequest\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x12\n" +
@@ -2751,14 +3133,16 @@ const file_batonai_daemon_v1_agent_memory_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
-	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data2\xdc\x06\n" +
-	"\x12AgentMemoryService\x12Y\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data2\xb9\b\n" +
+	"\x12AgentMemoryService\x12e\n" +
+	"\x0eGetMemoryIndex\x12(.batonai.daemon.v1.GetMemoryIndexRequest\x1a).batonai.daemon.v1.GetMemoryIndexResponse\x12Y\n" +
 	"\n" +
 	"ListMemory\x12$.batonai.daemon.v1.ListMemoryRequest\x1a%.batonai.daemon.v1.ListMemoryResponse\x12Y\n" +
 	"\n" +
 	"ReadMemory\x12$.batonai.daemon.v1.ReadMemoryRequest\x1a%.batonai.daemon.v1.ReadMemoryResponse\x12_\n" +
 	"\fSearchMemory\x12&.batonai.daemon.v1.SearchMemoryRequest\x1a'.batonai.daemon.v1.SearchMemoryResponse\x12\\\n" +
-	"\vWriteMemory\x12%.batonai.daemon.v1.WriteMemoryRequest\x1a&.batonai.daemon.v1.WriteMemoryResponse\x12_\n" +
+	"\vWriteMemory\x12%.batonai.daemon.v1.WriteMemoryRequest\x1a&.batonai.daemon.v1.WriteMemoryResponse\x12t\n" +
+	"\x13WriteMemoryDocument\x12-.batonai.daemon.v1.WriteMemoryDocumentRequest\x1a..batonai.daemon.v1.WriteMemoryDocumentResponse\x12_\n" +
 	"\fDeleteMemory\x12&.batonai.daemon.v1.DeleteMemoryRequest\x1a'.batonai.daemon.v1.DeleteMemoryResponse\x12V\n" +
 	"\tListTrash\x12#.batonai.daemon.v1.ListTrashRequest\x1a$.batonai.daemon.v1.ListTrashResponse\x12V\n" +
 	"\tReadTrash\x12#.batonai.daemon.v1.ReadTrashRequest\x1a$.batonai.daemon.v1.ReadTrashResponse\x12b\n" +
@@ -2783,120 +3167,134 @@ func file_batonai_daemon_v1_agent_memory_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_agent_memory_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_agent_memory_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
+var file_batonai_daemon_v1_agent_memory_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
 var file_batonai_daemon_v1_agent_memory_proto_goTypes = []any{
-	(*MemoryEntry)(nil),           // 0: batonai.daemon.v1.MemoryEntry
-	(*MemoryHit)(nil),             // 1: batonai.daemon.v1.MemoryHit
-	(*MemoryTrashEntry)(nil),      // 2: batonai.daemon.v1.MemoryTrashEntry
-	(*MemoryWrite)(nil),           // 3: batonai.daemon.v1.MemoryWrite
-	(*MemoryToolWrite)(nil),       // 4: batonai.daemon.v1.MemoryToolWrite
-	(*ListMemoryRequest)(nil),     // 5: batonai.daemon.v1.ListMemoryRequest
-	(*ListMemoryResponse)(nil),    // 6: batonai.daemon.v1.ListMemoryResponse
-	(*ListMemoryData)(nil),        // 7: batonai.daemon.v1.ListMemoryData
-	(*ReadMemoryRequest)(nil),     // 8: batonai.daemon.v1.ReadMemoryRequest
-	(*ReadMemoryResponse)(nil),    // 9: batonai.daemon.v1.ReadMemoryResponse
-	(*ReadMemoryData)(nil),        // 10: batonai.daemon.v1.ReadMemoryData
-	(*SearchMemoryRequest)(nil),   // 11: batonai.daemon.v1.SearchMemoryRequest
-	(*SearchMemoryResponse)(nil),  // 12: batonai.daemon.v1.SearchMemoryResponse
-	(*SearchMemoryData)(nil),      // 13: batonai.daemon.v1.SearchMemoryData
-	(*WriteMemoryRequest)(nil),    // 14: batonai.daemon.v1.WriteMemoryRequest
-	(*WriteMemoryResponse)(nil),   // 15: batonai.daemon.v1.WriteMemoryResponse
-	(*WriteMemoryData)(nil),       // 16: batonai.daemon.v1.WriteMemoryData
-	(*DeleteMemoryRequest)(nil),   // 17: batonai.daemon.v1.DeleteMemoryRequest
-	(*DeleteMemoryResponse)(nil),  // 18: batonai.daemon.v1.DeleteMemoryResponse
-	(*ListTrashRequest)(nil),      // 19: batonai.daemon.v1.ListTrashRequest
-	(*ListTrashResponse)(nil),     // 20: batonai.daemon.v1.ListTrashResponse
-	(*ListTrashData)(nil),         // 21: batonai.daemon.v1.ListTrashData
-	(*ReadTrashRequest)(nil),      // 22: batonai.daemon.v1.ReadTrashRequest
-	(*ReadTrashResponse)(nil),     // 23: batonai.daemon.v1.ReadTrashResponse
-	(*ReadTrashData)(nil),         // 24: batonai.daemon.v1.ReadTrashData
-	(*RestoreMemoryRequest)(nil),  // 25: batonai.daemon.v1.RestoreMemoryRequest
-	(*RestoreMemoryResponse)(nil), // 26: batonai.daemon.v1.RestoreMemoryResponse
-	(*RestoreMemoryData)(nil),     // 27: batonai.daemon.v1.RestoreMemoryData
-	(*ClearMemoryRequest)(nil),    // 28: batonai.daemon.v1.ClearMemoryRequest
-	(*ClearMemoryResponse)(nil),   // 29: batonai.daemon.v1.ClearMemoryResponse
-	(*ListRequest)(nil),           // 30: batonai.daemon.v1.ListRequest
-	(*ListResponse)(nil),          // 31: batonai.daemon.v1.ListResponse
-	(*ListData)(nil),              // 32: batonai.daemon.v1.ListData
-	(*ReadRequest)(nil),           // 33: batonai.daemon.v1.ReadRequest
-	(*ReadResponse)(nil),          // 34: batonai.daemon.v1.ReadResponse
-	(*ReadData)(nil),              // 35: batonai.daemon.v1.ReadData
-	(*SearchRequest)(nil),         // 36: batonai.daemon.v1.SearchRequest
-	(*SearchResponse)(nil),        // 37: batonai.daemon.v1.SearchResponse
-	(*SearchData)(nil),            // 38: batonai.daemon.v1.SearchData
-	(*WriteRequest)(nil),          // 39: batonai.daemon.v1.WriteRequest
-	(*WriteResponse)(nil),         // 40: batonai.daemon.v1.WriteResponse
-	(*WriteData)(nil),             // 41: batonai.daemon.v1.WriteData
-	(*DeleteRequest)(nil),         // 42: batonai.daemon.v1.DeleteRequest
-	(*DeleteResponse)(nil),        // 43: batonai.daemon.v1.DeleteResponse
-	(*timestamppb.Timestamp)(nil), // 44: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),         // 45: google.protobuf.Empty
+	(*MemoryEntry)(nil),                 // 0: batonai.daemon.v1.MemoryEntry
+	(*MemoryHit)(nil),                   // 1: batonai.daemon.v1.MemoryHit
+	(*MemoryTrashEntry)(nil),            // 2: batonai.daemon.v1.MemoryTrashEntry
+	(*MemoryWrite)(nil),                 // 3: batonai.daemon.v1.MemoryWrite
+	(*MemoryToolWrite)(nil),             // 4: batonai.daemon.v1.MemoryToolWrite
+	(*GetMemoryIndexRequest)(nil),       // 5: batonai.daemon.v1.GetMemoryIndexRequest
+	(*GetMemoryIndexResponse)(nil),      // 6: batonai.daemon.v1.GetMemoryIndexResponse
+	(*GetMemoryIndexData)(nil),          // 7: batonai.daemon.v1.GetMemoryIndexData
+	(*ListMemoryRequest)(nil),           // 8: batonai.daemon.v1.ListMemoryRequest
+	(*ListMemoryResponse)(nil),          // 9: batonai.daemon.v1.ListMemoryResponse
+	(*ListMemoryData)(nil),              // 10: batonai.daemon.v1.ListMemoryData
+	(*ReadMemoryRequest)(nil),           // 11: batonai.daemon.v1.ReadMemoryRequest
+	(*ReadMemoryResponse)(nil),          // 12: batonai.daemon.v1.ReadMemoryResponse
+	(*ReadMemoryData)(nil),              // 13: batonai.daemon.v1.ReadMemoryData
+	(*SearchMemoryRequest)(nil),         // 14: batonai.daemon.v1.SearchMemoryRequest
+	(*SearchMemoryResponse)(nil),        // 15: batonai.daemon.v1.SearchMemoryResponse
+	(*SearchMemoryData)(nil),            // 16: batonai.daemon.v1.SearchMemoryData
+	(*WriteMemoryRequest)(nil),          // 17: batonai.daemon.v1.WriteMemoryRequest
+	(*WriteMemoryResponse)(nil),         // 18: batonai.daemon.v1.WriteMemoryResponse
+	(*WriteMemoryData)(nil),             // 19: batonai.daemon.v1.WriteMemoryData
+	(*WriteMemoryDocumentRequest)(nil),  // 20: batonai.daemon.v1.WriteMemoryDocumentRequest
+	(*WriteMemoryDocumentResponse)(nil), // 21: batonai.daemon.v1.WriteMemoryDocumentResponse
+	(*WriteMemoryDocumentData)(nil),     // 22: batonai.daemon.v1.WriteMemoryDocumentData
+	(*DeleteMemoryRequest)(nil),         // 23: batonai.daemon.v1.DeleteMemoryRequest
+	(*DeleteMemoryResponse)(nil),        // 24: batonai.daemon.v1.DeleteMemoryResponse
+	(*ListTrashRequest)(nil),            // 25: batonai.daemon.v1.ListTrashRequest
+	(*ListTrashResponse)(nil),           // 26: batonai.daemon.v1.ListTrashResponse
+	(*ListTrashData)(nil),               // 27: batonai.daemon.v1.ListTrashData
+	(*ReadTrashRequest)(nil),            // 28: batonai.daemon.v1.ReadTrashRequest
+	(*ReadTrashResponse)(nil),           // 29: batonai.daemon.v1.ReadTrashResponse
+	(*ReadTrashData)(nil),               // 30: batonai.daemon.v1.ReadTrashData
+	(*RestoreMemoryRequest)(nil),        // 31: batonai.daemon.v1.RestoreMemoryRequest
+	(*RestoreMemoryResponse)(nil),       // 32: batonai.daemon.v1.RestoreMemoryResponse
+	(*RestoreMemoryData)(nil),           // 33: batonai.daemon.v1.RestoreMemoryData
+	(*ClearMemoryRequest)(nil),          // 34: batonai.daemon.v1.ClearMemoryRequest
+	(*ClearMemoryResponse)(nil),         // 35: batonai.daemon.v1.ClearMemoryResponse
+	(*ListRequest)(nil),                 // 36: batonai.daemon.v1.ListRequest
+	(*ListResponse)(nil),                // 37: batonai.daemon.v1.ListResponse
+	(*ListData)(nil),                    // 38: batonai.daemon.v1.ListData
+	(*ReadRequest)(nil),                 // 39: batonai.daemon.v1.ReadRequest
+	(*ReadResponse)(nil),                // 40: batonai.daemon.v1.ReadResponse
+	(*ReadData)(nil),                    // 41: batonai.daemon.v1.ReadData
+	(*SearchRequest)(nil),               // 42: batonai.daemon.v1.SearchRequest
+	(*SearchResponse)(nil),              // 43: batonai.daemon.v1.SearchResponse
+	(*SearchData)(nil),                  // 44: batonai.daemon.v1.SearchData
+	(*WriteRequest)(nil),                // 45: batonai.daemon.v1.WriteRequest
+	(*WriteResponse)(nil),               // 46: batonai.daemon.v1.WriteResponse
+	(*WriteData)(nil),                   // 47: batonai.daemon.v1.WriteData
+	(*DeleteRequest)(nil),               // 48: batonai.daemon.v1.DeleteRequest
+	(*DeleteResponse)(nil),              // 49: batonai.daemon.v1.DeleteResponse
+	(*timestamppb.Timestamp)(nil),       // 50: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),               // 51: google.protobuf.Empty
 }
 var file_batonai_daemon_v1_agent_memory_proto_depIdxs = []int32{
-	44, // 0: batonai.daemon.v1.MemoryEntry.created_at:type_name -> google.protobuf.Timestamp
-	44, // 1: batonai.daemon.v1.MemoryEntry.updated_at:type_name -> google.protobuf.Timestamp
-	44, // 2: batonai.daemon.v1.MemoryTrashEntry.deleted_at:type_name -> google.protobuf.Timestamp
-	44, // 3: batonai.daemon.v1.MemoryWrite.expected_updated_at:type_name -> google.protobuf.Timestamp
-	7,  // 4: batonai.daemon.v1.ListMemoryResponse.data:type_name -> batonai.daemon.v1.ListMemoryData
-	0,  // 5: batonai.daemon.v1.ListMemoryData.entries:type_name -> batonai.daemon.v1.MemoryEntry
-	10, // 6: batonai.daemon.v1.ReadMemoryResponse.data:type_name -> batonai.daemon.v1.ReadMemoryData
-	0,  // 7: batonai.daemon.v1.ReadMemoryData.entry:type_name -> batonai.daemon.v1.MemoryEntry
-	13, // 8: batonai.daemon.v1.SearchMemoryResponse.data:type_name -> batonai.daemon.v1.SearchMemoryData
-	1,  // 9: batonai.daemon.v1.SearchMemoryData.hits:type_name -> batonai.daemon.v1.MemoryHit
-	3,  // 10: batonai.daemon.v1.WriteMemoryRequest.entry:type_name -> batonai.daemon.v1.MemoryWrite
-	16, // 11: batonai.daemon.v1.WriteMemoryResponse.data:type_name -> batonai.daemon.v1.WriteMemoryData
-	0,  // 12: batonai.daemon.v1.WriteMemoryData.entry:type_name -> batonai.daemon.v1.MemoryEntry
-	45, // 13: batonai.daemon.v1.DeleteMemoryResponse.data:type_name -> google.protobuf.Empty
-	21, // 14: batonai.daemon.v1.ListTrashResponse.data:type_name -> batonai.daemon.v1.ListTrashData
-	2,  // 15: batonai.daemon.v1.ListTrashData.entries:type_name -> batonai.daemon.v1.MemoryTrashEntry
-	24, // 16: batonai.daemon.v1.ReadTrashResponse.data:type_name -> batonai.daemon.v1.ReadTrashData
-	0,  // 17: batonai.daemon.v1.ReadTrashData.entry:type_name -> batonai.daemon.v1.MemoryEntry
-	27, // 18: batonai.daemon.v1.RestoreMemoryResponse.data:type_name -> batonai.daemon.v1.RestoreMemoryData
-	0,  // 19: batonai.daemon.v1.RestoreMemoryData.entry:type_name -> batonai.daemon.v1.MemoryEntry
-	45, // 20: batonai.daemon.v1.ClearMemoryResponse.data:type_name -> google.protobuf.Empty
-	32, // 21: batonai.daemon.v1.ListResponse.data:type_name -> batonai.daemon.v1.ListData
-	0,  // 22: batonai.daemon.v1.ListData.entries:type_name -> batonai.daemon.v1.MemoryEntry
-	35, // 23: batonai.daemon.v1.ReadResponse.data:type_name -> batonai.daemon.v1.ReadData
-	0,  // 24: batonai.daemon.v1.ReadData.entry:type_name -> batonai.daemon.v1.MemoryEntry
-	38, // 25: batonai.daemon.v1.SearchResponse.data:type_name -> batonai.daemon.v1.SearchData
-	1,  // 26: batonai.daemon.v1.SearchData.hits:type_name -> batonai.daemon.v1.MemoryHit
-	4,  // 27: batonai.daemon.v1.WriteRequest.entry:type_name -> batonai.daemon.v1.MemoryToolWrite
-	41, // 28: batonai.daemon.v1.WriteResponse.data:type_name -> batonai.daemon.v1.WriteData
-	0,  // 29: batonai.daemon.v1.WriteData.entry:type_name -> batonai.daemon.v1.MemoryEntry
-	45, // 30: batonai.daemon.v1.DeleteResponse.data:type_name -> google.protobuf.Empty
-	5,  // 31: batonai.daemon.v1.AgentMemoryService.ListMemory:input_type -> batonai.daemon.v1.ListMemoryRequest
-	8,  // 32: batonai.daemon.v1.AgentMemoryService.ReadMemory:input_type -> batonai.daemon.v1.ReadMemoryRequest
-	11, // 33: batonai.daemon.v1.AgentMemoryService.SearchMemory:input_type -> batonai.daemon.v1.SearchMemoryRequest
-	14, // 34: batonai.daemon.v1.AgentMemoryService.WriteMemory:input_type -> batonai.daemon.v1.WriteMemoryRequest
-	17, // 35: batonai.daemon.v1.AgentMemoryService.DeleteMemory:input_type -> batonai.daemon.v1.DeleteMemoryRequest
-	19, // 36: batonai.daemon.v1.AgentMemoryService.ListTrash:input_type -> batonai.daemon.v1.ListTrashRequest
-	22, // 37: batonai.daemon.v1.AgentMemoryService.ReadTrash:input_type -> batonai.daemon.v1.ReadTrashRequest
-	25, // 38: batonai.daemon.v1.AgentMemoryService.RestoreMemory:input_type -> batonai.daemon.v1.RestoreMemoryRequest
-	28, // 39: batonai.daemon.v1.AgentMemoryService.ClearMemory:input_type -> batonai.daemon.v1.ClearMemoryRequest
-	30, // 40: batonai.daemon.v1.MemoryToolService.List:input_type -> batonai.daemon.v1.ListRequest
-	33, // 41: batonai.daemon.v1.MemoryToolService.Read:input_type -> batonai.daemon.v1.ReadRequest
-	36, // 42: batonai.daemon.v1.MemoryToolService.Search:input_type -> batonai.daemon.v1.SearchRequest
-	39, // 43: batonai.daemon.v1.MemoryToolService.Write:input_type -> batonai.daemon.v1.WriteRequest
-	42, // 44: batonai.daemon.v1.MemoryToolService.Delete:input_type -> batonai.daemon.v1.DeleteRequest
-	6,  // 45: batonai.daemon.v1.AgentMemoryService.ListMemory:output_type -> batonai.daemon.v1.ListMemoryResponse
-	9,  // 46: batonai.daemon.v1.AgentMemoryService.ReadMemory:output_type -> batonai.daemon.v1.ReadMemoryResponse
-	12, // 47: batonai.daemon.v1.AgentMemoryService.SearchMemory:output_type -> batonai.daemon.v1.SearchMemoryResponse
-	15, // 48: batonai.daemon.v1.AgentMemoryService.WriteMemory:output_type -> batonai.daemon.v1.WriteMemoryResponse
-	18, // 49: batonai.daemon.v1.AgentMemoryService.DeleteMemory:output_type -> batonai.daemon.v1.DeleteMemoryResponse
-	20, // 50: batonai.daemon.v1.AgentMemoryService.ListTrash:output_type -> batonai.daemon.v1.ListTrashResponse
-	23, // 51: batonai.daemon.v1.AgentMemoryService.ReadTrash:output_type -> batonai.daemon.v1.ReadTrashResponse
-	26, // 52: batonai.daemon.v1.AgentMemoryService.RestoreMemory:output_type -> batonai.daemon.v1.RestoreMemoryResponse
-	29, // 53: batonai.daemon.v1.AgentMemoryService.ClearMemory:output_type -> batonai.daemon.v1.ClearMemoryResponse
-	31, // 54: batonai.daemon.v1.MemoryToolService.List:output_type -> batonai.daemon.v1.ListResponse
-	34, // 55: batonai.daemon.v1.MemoryToolService.Read:output_type -> batonai.daemon.v1.ReadResponse
-	37, // 56: batonai.daemon.v1.MemoryToolService.Search:output_type -> batonai.daemon.v1.SearchResponse
-	40, // 57: batonai.daemon.v1.MemoryToolService.Write:output_type -> batonai.daemon.v1.WriteResponse
-	43, // 58: batonai.daemon.v1.MemoryToolService.Delete:output_type -> batonai.daemon.v1.DeleteResponse
-	45, // [45:59] is the sub-list for method output_type
-	31, // [31:45] is the sub-list for method input_type
-	31, // [31:31] is the sub-list for extension type_name
-	31, // [31:31] is the sub-list for extension extendee
-	0,  // [0:31] is the sub-list for field type_name
+	50, // 0: batonai.daemon.v1.MemoryEntry.created_at:type_name -> google.protobuf.Timestamp
+	50, // 1: batonai.daemon.v1.MemoryEntry.updated_at:type_name -> google.protobuf.Timestamp
+	50, // 2: batonai.daemon.v1.MemoryTrashEntry.deleted_at:type_name -> google.protobuf.Timestamp
+	50, // 3: batonai.daemon.v1.MemoryWrite.expected_updated_at:type_name -> google.protobuf.Timestamp
+	7,  // 4: batonai.daemon.v1.GetMemoryIndexResponse.data:type_name -> batonai.daemon.v1.GetMemoryIndexData
+	10, // 5: batonai.daemon.v1.ListMemoryResponse.data:type_name -> batonai.daemon.v1.ListMemoryData
+	0,  // 6: batonai.daemon.v1.ListMemoryData.entries:type_name -> batonai.daemon.v1.MemoryEntry
+	13, // 7: batonai.daemon.v1.ReadMemoryResponse.data:type_name -> batonai.daemon.v1.ReadMemoryData
+	0,  // 8: batonai.daemon.v1.ReadMemoryData.entry:type_name -> batonai.daemon.v1.MemoryEntry
+	16, // 9: batonai.daemon.v1.SearchMemoryResponse.data:type_name -> batonai.daemon.v1.SearchMemoryData
+	1,  // 10: batonai.daemon.v1.SearchMemoryData.hits:type_name -> batonai.daemon.v1.MemoryHit
+	3,  // 11: batonai.daemon.v1.WriteMemoryRequest.entry:type_name -> batonai.daemon.v1.MemoryWrite
+	19, // 12: batonai.daemon.v1.WriteMemoryResponse.data:type_name -> batonai.daemon.v1.WriteMemoryData
+	0,  // 13: batonai.daemon.v1.WriteMemoryData.entry:type_name -> batonai.daemon.v1.MemoryEntry
+	50, // 14: batonai.daemon.v1.WriteMemoryDocumentRequest.expected_updated_at:type_name -> google.protobuf.Timestamp
+	22, // 15: batonai.daemon.v1.WriteMemoryDocumentResponse.data:type_name -> batonai.daemon.v1.WriteMemoryDocumentData
+	0,  // 16: batonai.daemon.v1.WriteMemoryDocumentData.entry:type_name -> batonai.daemon.v1.MemoryEntry
+	51, // 17: batonai.daemon.v1.DeleteMemoryResponse.data:type_name -> google.protobuf.Empty
+	27, // 18: batonai.daemon.v1.ListTrashResponse.data:type_name -> batonai.daemon.v1.ListTrashData
+	2,  // 19: batonai.daemon.v1.ListTrashData.entries:type_name -> batonai.daemon.v1.MemoryTrashEntry
+	30, // 20: batonai.daemon.v1.ReadTrashResponse.data:type_name -> batonai.daemon.v1.ReadTrashData
+	0,  // 21: batonai.daemon.v1.ReadTrashData.entry:type_name -> batonai.daemon.v1.MemoryEntry
+	33, // 22: batonai.daemon.v1.RestoreMemoryResponse.data:type_name -> batonai.daemon.v1.RestoreMemoryData
+	0,  // 23: batonai.daemon.v1.RestoreMemoryData.entry:type_name -> batonai.daemon.v1.MemoryEntry
+	51, // 24: batonai.daemon.v1.ClearMemoryResponse.data:type_name -> google.protobuf.Empty
+	38, // 25: batonai.daemon.v1.ListResponse.data:type_name -> batonai.daemon.v1.ListData
+	0,  // 26: batonai.daemon.v1.ListData.entries:type_name -> batonai.daemon.v1.MemoryEntry
+	41, // 27: batonai.daemon.v1.ReadResponse.data:type_name -> batonai.daemon.v1.ReadData
+	0,  // 28: batonai.daemon.v1.ReadData.entry:type_name -> batonai.daemon.v1.MemoryEntry
+	44, // 29: batonai.daemon.v1.SearchResponse.data:type_name -> batonai.daemon.v1.SearchData
+	1,  // 30: batonai.daemon.v1.SearchData.hits:type_name -> batonai.daemon.v1.MemoryHit
+	4,  // 31: batonai.daemon.v1.WriteRequest.entry:type_name -> batonai.daemon.v1.MemoryToolWrite
+	47, // 32: batonai.daemon.v1.WriteResponse.data:type_name -> batonai.daemon.v1.WriteData
+	0,  // 33: batonai.daemon.v1.WriteData.entry:type_name -> batonai.daemon.v1.MemoryEntry
+	51, // 34: batonai.daemon.v1.DeleteResponse.data:type_name -> google.protobuf.Empty
+	5,  // 35: batonai.daemon.v1.AgentMemoryService.GetMemoryIndex:input_type -> batonai.daemon.v1.GetMemoryIndexRequest
+	8,  // 36: batonai.daemon.v1.AgentMemoryService.ListMemory:input_type -> batonai.daemon.v1.ListMemoryRequest
+	11, // 37: batonai.daemon.v1.AgentMemoryService.ReadMemory:input_type -> batonai.daemon.v1.ReadMemoryRequest
+	14, // 38: batonai.daemon.v1.AgentMemoryService.SearchMemory:input_type -> batonai.daemon.v1.SearchMemoryRequest
+	17, // 39: batonai.daemon.v1.AgentMemoryService.WriteMemory:input_type -> batonai.daemon.v1.WriteMemoryRequest
+	20, // 40: batonai.daemon.v1.AgentMemoryService.WriteMemoryDocument:input_type -> batonai.daemon.v1.WriteMemoryDocumentRequest
+	23, // 41: batonai.daemon.v1.AgentMemoryService.DeleteMemory:input_type -> batonai.daemon.v1.DeleteMemoryRequest
+	25, // 42: batonai.daemon.v1.AgentMemoryService.ListTrash:input_type -> batonai.daemon.v1.ListTrashRequest
+	28, // 43: batonai.daemon.v1.AgentMemoryService.ReadTrash:input_type -> batonai.daemon.v1.ReadTrashRequest
+	31, // 44: batonai.daemon.v1.AgentMemoryService.RestoreMemory:input_type -> batonai.daemon.v1.RestoreMemoryRequest
+	34, // 45: batonai.daemon.v1.AgentMemoryService.ClearMemory:input_type -> batonai.daemon.v1.ClearMemoryRequest
+	36, // 46: batonai.daemon.v1.MemoryToolService.List:input_type -> batonai.daemon.v1.ListRequest
+	39, // 47: batonai.daemon.v1.MemoryToolService.Read:input_type -> batonai.daemon.v1.ReadRequest
+	42, // 48: batonai.daemon.v1.MemoryToolService.Search:input_type -> batonai.daemon.v1.SearchRequest
+	45, // 49: batonai.daemon.v1.MemoryToolService.Write:input_type -> batonai.daemon.v1.WriteRequest
+	48, // 50: batonai.daemon.v1.MemoryToolService.Delete:input_type -> batonai.daemon.v1.DeleteRequest
+	6,  // 51: batonai.daemon.v1.AgentMemoryService.GetMemoryIndex:output_type -> batonai.daemon.v1.GetMemoryIndexResponse
+	9,  // 52: batonai.daemon.v1.AgentMemoryService.ListMemory:output_type -> batonai.daemon.v1.ListMemoryResponse
+	12, // 53: batonai.daemon.v1.AgentMemoryService.ReadMemory:output_type -> batonai.daemon.v1.ReadMemoryResponse
+	15, // 54: batonai.daemon.v1.AgentMemoryService.SearchMemory:output_type -> batonai.daemon.v1.SearchMemoryResponse
+	18, // 55: batonai.daemon.v1.AgentMemoryService.WriteMemory:output_type -> batonai.daemon.v1.WriteMemoryResponse
+	21, // 56: batonai.daemon.v1.AgentMemoryService.WriteMemoryDocument:output_type -> batonai.daemon.v1.WriteMemoryDocumentResponse
+	24, // 57: batonai.daemon.v1.AgentMemoryService.DeleteMemory:output_type -> batonai.daemon.v1.DeleteMemoryResponse
+	26, // 58: batonai.daemon.v1.AgentMemoryService.ListTrash:output_type -> batonai.daemon.v1.ListTrashResponse
+	29, // 59: batonai.daemon.v1.AgentMemoryService.ReadTrash:output_type -> batonai.daemon.v1.ReadTrashResponse
+	32, // 60: batonai.daemon.v1.AgentMemoryService.RestoreMemory:output_type -> batonai.daemon.v1.RestoreMemoryResponse
+	35, // 61: batonai.daemon.v1.AgentMemoryService.ClearMemory:output_type -> batonai.daemon.v1.ClearMemoryResponse
+	37, // 62: batonai.daemon.v1.MemoryToolService.List:output_type -> batonai.daemon.v1.ListResponse
+	40, // 63: batonai.daemon.v1.MemoryToolService.Read:output_type -> batonai.daemon.v1.ReadResponse
+	43, // 64: batonai.daemon.v1.MemoryToolService.Search:output_type -> batonai.daemon.v1.SearchResponse
+	46, // 65: batonai.daemon.v1.MemoryToolService.Write:output_type -> batonai.daemon.v1.WriteResponse
+	49, // 66: batonai.daemon.v1.MemoryToolService.Delete:output_type -> batonai.daemon.v1.DeleteResponse
+	51, // [51:67] is the sub-list for method output_type
+	35, // [35:51] is the sub-list for method input_type
+	35, // [35:35] is the sub-list for extension type_name
+	35, // [35:35] is the sub-list for extension extendee
+	0,  // [0:35] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_agent_memory_proto_init() }
@@ -2910,7 +3308,7 @@ func file_batonai_daemon_v1_agent_memory_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_agent_memory_proto_rawDesc), len(file_batonai_daemon_v1_agent_memory_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   44,
+			NumMessages:   50,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

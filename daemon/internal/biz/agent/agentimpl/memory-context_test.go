@@ -53,6 +53,10 @@ func TestFrozenSnapshotDropsOldestAndDiffsContentVersions(t *testing.T) {
 	if len(snap.Index) > memoryLimit || strings.Contains(snap.Index, "entry-00.md") || !strings.Contains(snap.Index, "entry-59.md") {
 		t.Fatalf("snapshot did not retain the newest entries, length %d", len(snap.Index))
 	}
+	full, _ := agentmemory.FormatIndex(entries, 0)
+	if !strings.HasPrefix(full, snap.Index) || !strings.Contains(full, "entry-00.md") {
+		t.Fatal("the bounded snapshot is not a prefix of the complete index")
+	}
 	previous := map[string]memoryLine{"reference/remain.md": {Title: "Remaining", UpdatedAt: now}, "feedback/old.md": {Title: "Old"}}
 	current := map[string]memoryLine{
 		"reference/remain.md":    {Title: "Remaining", UpdatedAt: now.Add(time.Millisecond)},

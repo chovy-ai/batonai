@@ -114,6 +114,21 @@ func (mr *MockServiceMockRecorder) ListTrash(arg0, arg1 any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListTrash", reflect.TypeOf((*MockService)(nil).ListTrash), arg0, arg1)
 }
 
+// ParseDocument mocks base method.
+func (m *MockService) ParseDocument(document string) (agentmemory.Entry, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ParseDocument", document)
+	ret0, _ := ret[0].(agentmemory.Entry)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ParseDocument indicates an expected call of ParseDocument.
+func (mr *MockServiceMockRecorder) ParseDocument(document any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ParseDocument", reflect.TypeOf((*MockService)(nil).ParseDocument), document)
+}
+
 // Read mocks base method.
 func (m *MockService) Read(arg0 context.Context, arg1, arg2 string) (agentmemory.Entry, error) {
 	m.ctrl.T.Helper()
@@ -127,6 +142,21 @@ func (m *MockService) Read(arg0 context.Context, arg1, arg2 string) (agentmemory
 func (mr *MockServiceMockRecorder) Read(arg0, arg1, arg2 any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Read", reflect.TypeOf((*MockService)(nil).Read), arg0, arg1, arg2)
+}
+
+// ReadIndex mocks base method.
+func (m *MockService) ReadIndex(arg0 context.Context, arg1 string) (string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ReadIndex", arg0, arg1)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ReadIndex indicates an expected call of ReadIndex.
+func (mr *MockServiceMockRecorder) ReadIndex(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReadIndex", reflect.TypeOf((*MockService)(nil).ReadIndex), arg0, arg1)
 }
 
 // ReadSnapshot mocks base method.

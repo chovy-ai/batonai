@@ -108,29 +108,13 @@ func (s *Service) freezeMemory(ctx context.Context, row *db.AgentSession, index 
 }
 
 func newSnapshot(entries []agentmemory.Entry) memorySnapshot {
-	slices.SortStableFunc(entries, func(a, b agentmemory.Entry) int {
-		return b.UpdatedAt.Compare(a.UpdatedAt)
-	})
-	current := make(map[string]memoryLine)
-	var index strings.Builder
-	for i := range entries {
-		entry := &entries[i]
-		line := snapshotLine(entry)
-		text := fmt.Sprintf("- %s\n", lineText(entry.Path, line))
-		if index.Len()+len(text) > memoryLimit {
-			break
-		}
-		index.WriteString(text)
-		current[entry.Path] = line
+	index, included := agentmemory.FormatIndex(entries, memoryLimit)
+	current := make(map[string]memoryLine, len(included))
+	for i := range included {
+		entry := &included[i]
+		current[entry.Path] = memoryLine{Title: entry.Title, Description: entry.Description, UpdatedAt: entry.UpdatedAt}
 	}
-	if index.Len() == 0 {
-		index.WriteString("- (empty)\n")
-	}
-	return memorySnapshot{Index: index.String(), Told: current}
-}
-
-func snapshotLine(entry *agentmemory.Entry) memoryLine {
-	return memoryLine{Title: entry.Title, Description: entry.Description, UpdatedAt: entry.UpdatedAt}
+	return memorySnapshot{Index: index, Told: current}
 }
 
 func lineText(path string, line memoryLine) string {

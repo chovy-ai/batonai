@@ -171,10 +171,12 @@ func (x *GetInfoData) GetInfo() *DaemonInfo {
 }
 
 type DaemonInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Version       string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
-	Pid           int64                  `protobuf:"varint,2,opt,name=pid,proto3" json:"pid,omitempty"`
-	StartedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Version   string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
+	Pid       int64                  `protobuf:"varint,2,opt,name=pid,proto3" json:"pid,omitempty"`
+	StartedAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	// Hostname reported by the daemon host's operating system.
+	Hostname      string `protobuf:"bytes,4,opt,name=hostname,proto3" json:"hostname,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -228,6 +230,13 @@ func (x *DaemonInfo) GetStartedAt() *timestamppb.Timestamp {
 		return x.StartedAt
 	}
 	return nil
+}
+
+func (x *DaemonInfo) GetHostname() string {
+	if x != nil {
+		return x.Hostname
+	}
+	return ""
 }
 
 type IssueStreamTicketRequest struct {
@@ -390,13 +399,14 @@ const file_batonai_daemon_v1_daemon_proto_rawDesc = "" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x122\n" +
 	"\x04data\x18\x04 \x01(\v2\x1e.batonai.daemon.v1.GetInfoDataR\x04data\"@\n" +
 	"\vGetInfoData\x121\n" +
-	"\x04info\x18\x01 \x01(\v2\x1d.batonai.daemon.v1.DaemonInfoR\x04info\"s\n" +
+	"\x04info\x18\x01 \x01(\v2\x1d.batonai.daemon.v1.DaemonInfoR\x04info\"\x8f\x01\n" +
 	"\n" +
 	"DaemonInfo\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x10\n" +
 	"\x03pid\x18\x02 \x01(\x03R\x03pid\x129\n" +
 	"\n" +
-	"started_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\"\x1a\n" +
+	"started_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12\x1a\n" +
+	"\bhostname\x18\x04 \x01(\tR\bhostname\"\x1a\n" +
 	"\x18IssueStreamTicketRequest\"\x9a\x01\n" +
 	"\x19IssueStreamTicketResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +

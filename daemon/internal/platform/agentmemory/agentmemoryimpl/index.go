@@ -15,6 +15,30 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory"
 )
 
+// ReadIndex returns the complete index from the current entries and repairs the derived file.
+func (s *Service) ReadIndex(ctx context.Context, id string) (string, error) {
+	defer s.lock(id)()
+	entries, err := s.entries(ctx, id)
+	if err != nil {
+		return "", err
+	}
+	indexPath, err := s.memoryPath(id, "MEMORY.md")
+	if err != nil {
+		return "", err
+	}
+	index, _ := agentmemory.FormatIndex(entries, 0)
+	current, err := readFile(indexPath)
+	if err != nil && !errors.Is(err, agentmemory.ErrNotFound) {
+		return "", err
+	}
+	if string(current) != index {
+		if err := atomicWrite(indexPath, []byte(index)); err != nil {
+			return "", err
+		}
+	}
+	return index, nil
+}
+
 func (s *Service) refresh(ctx context.Context, id string) {
 	ctx = context.WithoutCancel(ctx)
 	if err := s.refreshIndexes(ctx, id); err != nil {
@@ -31,13 +55,8 @@ func (s *Service) refreshIndexes(ctx context.Context, id string) error {
 	if err != nil {
 		return err
 	}
-	var out strings.Builder
-	out.WriteString("# Memory\n\n")
-	for i := range entries {
-		entry := &entries[i]
-		fmt.Fprintf(&out, "- [%s](%s) — %s (%s)\n", entry.Title, entry.Path, entry.Description, entry.UpdatedAt.Format("2006-01-02"))
-	}
-	if err := atomicWrite(index, []byte(out.String())); err != nil {
+	document, _ := agentmemory.FormatIndex(entries, 0)
+	if err := atomicWrite(index, []byte(document)); err != nil {
 		return err
 	}
 	db, err := s.indexDB(id)

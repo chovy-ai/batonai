@@ -67,5 +67,7 @@ export const StatusCode = {
   invalidMemoryToken: 206020,
   agentSessionInteractionNotPending: 206021,
   agentSessionInvalidInteractionAnswer: 206022,
+  invalidConversationStarter: 206023,
+  invalidAgentDescription: 206024,
   exampleNotFound: 299001,
 } as const;

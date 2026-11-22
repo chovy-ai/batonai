@@ -326,11 +326,13 @@ func (x *ListModelsData) GetModels() []*ProviderModel {
 }
 
 type ProviderRuntime struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Provider      string                 `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
-	Available     bool                   `protobuf:"varint,2,opt,name=available,proto3" json:"available,omitempty"`
-	Version       string                 `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
-	Reason        *string                `protobuf:"bytes,4,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Provider  string                 `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
+	Available bool                   `protobuf:"varint,2,opt,name=available,proto3" json:"available,omitempty"`
+	Version   string                 `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
+	Reason    *string                `protobuf:"bytes,4,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
+	// Human-readable launch command, such as "codex app-server".
+	Command       string `protobuf:"bytes,5,opt,name=command,proto3" json:"command,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -389,6 +391,13 @@ func (x *ProviderRuntime) GetVersion() string {
 func (x *ProviderRuntime) GetReason() string {
 	if x != nil && x.Reason != nil {
 		return *x.Reason
+	}
+	return ""
+}
+
+func (x *ProviderRuntime) GetCommand() string {
+	if x != nil {
+		return x.Command
 	}
 	return ""
 }
@@ -618,12 +627,13 @@ const file_batonai_daemon_v1_provider_proto_rawDesc = "" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x125\n" +
 	"\x04data\x18\x04 \x01(\v2!.batonai.daemon.v1.ListModelsDataR\x04data\"J\n" +
 	"\x0eListModelsData\x128\n" +
-	"\x06models\x18\x01 \x03(\v2 .batonai.daemon.v1.ProviderModelR\x06models\"\x8d\x01\n" +
+	"\x06models\x18\x01 \x03(\v2 .batonai.daemon.v1.ProviderModelR\x06models\"\xa7\x01\n" +
 	"\x0fProviderRuntime\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12\x1c\n" +
 	"\tavailable\x18\x02 \x01(\bR\tavailable\x12\x18\n" +
 	"\aversion\x18\x03 \x01(\tR\aversion\x12\x1b\n" +
-	"\x06reason\x18\x04 \x01(\tH\x00R\x06reason\x88\x01\x01B\t\n" +
+	"\x06reason\x18\x04 \x01(\tH\x00R\x06reason\x88\x01\x01\x12\x18\n" +
+	"\acommand\x18\x05 \x01(\tR\acommandB\t\n" +
 	"\a_reason\"\xc4\x02\n" +
 	"\rProviderModel\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
