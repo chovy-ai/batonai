@@ -35,10 +35,12 @@ func (s *Service) applyAgentInput(config *agent.Config, input *agent.Input) erro
 		return agent.ErrInvalidAgentName
 	}
 	if !utf8.ValidString(config.Description) || utf8.RuneCountInString(config.Description) > 255 {
-		return fmt.Errorf("agent description must contain at most 255 characters: %w", errs.ErrInvalidArgument)
+		return agent.ErrInvalidAgentDescription
 	}
-	if len(config.ConversationStarters) > 3 {
-		return fmt.Errorf("agent can have at most three conversation starters: %w", errs.ErrInvalidArgument)
+	if starters := input.ConversationStarters; starters != nil {
+		if err := validateConversationStarters(*starters); err != nil {
+			return err
+		}
 	}
 	switch config.Provider {
 	case agentrun.ProviderClaude, agentrun.ProviderCodex, agentrun.ProviderScripted:
@@ -62,6 +64,25 @@ func (s *Service) applyAgentInput(config *agent.Config, input *agent.Input) erro
 		return fmt.Errorf("validate agent launch: %w: %w", agent.ErrInvalidAgentLaunch, err)
 	}
 	return nil
+}
+
+func validateConversationStarters(starters []agent.ConversationStarter) error {
+	if len(starters) > 3 {
+		return fmt.Errorf("agent can have at most three conversation starters: %w", agent.ErrInvalidConversationStarter)
+	}
+	for i, starter := range starters {
+		if !validStarterField(starter.Label, 80) {
+			return fmt.Errorf("conversation starter %d label must contain 1–80 characters: %w", i+1, agent.ErrInvalidConversationStarter)
+		}
+		if !validStarterField(starter.Prompt, 4000) {
+			return fmt.Errorf("conversation starter %d prompt must contain 1–4000 characters: %w", i+1, agent.ErrInvalidConversationStarter)
+		}
+	}
+	return nil
+}
+
+func validStarterField(value string, limit int) bool {
+	return utf8.ValidString(value) && strings.TrimSpace(value) != "" && utf8.RuneCountInString(value) <= limit
 }
 
 // validEmoji accepts symbol emoji, flags, keycaps and joined emoji sequences.

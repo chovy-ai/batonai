@@ -35,7 +35,11 @@ func agentInput(input *v1.AgentInput) *biz.Input {
 		out.MCPConfig = &biz.MCPConfig{Servers: servers}
 	}
 	if starters := input.GetConversationStarters(); starters != nil {
-		out.ConversationStarters = new(starters.GetValues())
+		value := make([]biz.ConversationStarter, 0, len(starters.GetValues()))
+		for _, starter := range starters.GetValues() {
+			value = append(value, biz.ConversationStarter{Label: starter.GetLabel(), Prompt: starter.GetPrompt()})
+		}
+		out.ConversationStarters = &value
 	}
 	return &out
 }
@@ -47,8 +51,8 @@ func agentView(value *biz.Agent) *v1.Agent {
 		Provider: string(config.Provider), Instructions: config.Instructions, Model: optionalString(config.Settings.Model),
 		ReasoningEffort: optionalString(config.Settings.ReasoningEffort), ServiceTier: optionalString(config.Settings.ServiceTier),
 		PermissionMode: string(config.Settings.PermissionMode), CustomEnv: config.CustomEnv, CustomArgs: config.CustomArgs,
-		ConversationStarters: config.ConversationStarters, DisabledRuntimeSkills: value.DisabledRuntimeSkills,
-		CreatedAt: timestamppb.New(value.CreatedAt), UpdatedAt: timestamppb.New(value.UpdatedAt),
+		DisabledRuntimeSkills: value.DisabledRuntimeSkills,
+		CreatedAt:             timestamppb.New(value.CreatedAt), UpdatedAt: timestamppb.New(value.UpdatedAt),
 	}
 	if value.ArchivedAt != nil {
 		out.ArchivedAt = timestamppb.New(*value.ArchivedAt)
@@ -61,6 +65,9 @@ func agentView(value *biz.Agent) *v1.Agent {
 			}
 		}
 	}
+	out.ConversationStarters = mapSlice(config.ConversationStarters, func(starter *biz.ConversationStarter) *v1.ConversationStarter {
+		return &v1.ConversationStarter{Label: starter.Label, Prompt: starter.Prompt}
+	})
 	for _, link := range value.Skills {
 		out.Skills = append(out.Skills, &v1.AgentSkill{SkillId: link.SkillID, Enabled: link.Enabled})
 	}

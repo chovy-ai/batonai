@@ -1,7 +1,10 @@
 package storeimpl
 
 import (
+	"encoding/json"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/migrate"
@@ -69,5 +72,58 @@ func verifyMigrationHistory(t *testing.T, history, files []migrate.File) {
 	}
 	if err := applyMigrations(ctx, db, version, files); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestUpgradeConversationStarters(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	files, err := migrate.Read(migrations.Files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	db, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "starters.sqlite3"), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := db.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	const previousVersion = 21
+	if err := migrate.Apply(ctx, db, 0, files[:previousVersion]); err != nil {
+		t.Fatal(err)
+	}
+	longPrompt := strings.Repeat("界", 81) + " with a newline\nand \"quotes\""
+	nulPrompt := "before\x00" + strings.Repeat("🙂", 80)
+	legacy, err := json.Marshal([]string{" Explain this ", longPrompt, nulPrompt})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(ctx, `INSERT INTO agent
+		(id, name, provider, conversation_starters, created_at, updated_at)
+		VALUES ('with-starters', 'With starters', 'codex', ?, 1, 2),
+		       ('without-starters', 'Without starters', 'codex', '[]', 1, 2)`, string(legacy)); err != nil {
+		t.Fatal(err)
+	}
+	if err := applyMigrations(ctx, db, previousVersion, files); err != nil {
+		t.Fatal(err)
+	}
+	var encoded, empty string
+	if err := db.QueryRowContext(ctx, `SELECT
+		(SELECT conversation_starters FROM agent WHERE id = 'with-starters'),
+		(SELECT conversation_starters FROM agent WHERE id = 'without-starters')`).Scan(&encoded, &empty); err != nil {
+		t.Fatal(err)
+	}
+	type starter struct{ Label, Prompt string }
+	var got []starter
+	want := []starter{
+		{Label: " Explain this ", Prompt: " Explain this "},
+		{Label: strings.Repeat("界", 80), Prompt: longPrompt},
+		{Label: "before\x00" + strings.Repeat("🙂", 73), Prompt: nulPrompt},
+	}
+	if err := json.Unmarshal([]byte(encoded), &got); err != nil || !slices.Equal(got, want) || empty != "[]" {
+		t.Fatalf("migrated starters = %q, empty = %q, error = %v", encoded, empty, err)
 	}
 }

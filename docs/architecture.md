@@ -4635,7 +4635,7 @@ CREATE TABLE agent_session_list_counter (
 INSERT INTO agent_session_list_counter (id) VALUES (1);
 ```
 
-`conversation_starters` 的元素在阶段 19 改成 `{"label", "prompt"}`（迁移 `0007`，见 9.10.8）。
+`conversation_starters` 的元素在阶段 19 改成 `{"label", "prompt"}`（迁移 `0022`，见 9.10.10）。
 
 - 对话列表照 `conversation` 的做法：每次变化推进一次 `list_seq` 再推送，断线后按游标补齐。
 
@@ -5108,21 +5108,21 @@ agent：
 
 智能体（9.3.26）：
 
-| 意思                             | 统一的词                                     | 不再用的说法                   |
-| -------------------------------- | -------------------------------------------- | ------------------------------ |
-| 用户建的、带指令技能记忆的执行者 | `agent`（智能体）                            | `worker`                       |
-| 和智能体的一段对话               | `agent_session`                              | `chat_session`、`conversation` |
-| 技能                             | `skill`；`SKILL.md` 的正文是 `content`       |                                |
-| 本机 CLI 自带的全局技能          | `runtime skill`（`disabled_runtime_skills`） | `global skill`、`local skill`  |
-| 一条记忆                         | `memory entry`；被删除的在 `trash` 里        | `memory item`、`memory file`   |
-| provider 的配置目录              | `home`                                       | `config_dir`、`profile`        |
-| 启动 provider 进程时用的配置     | `launch`                                     | `runtime config`               |
-| 只发给模型、不存的一段输入       | `context`                                    | `hidden_text`、`reminder`      |
-| 对话开场建议的一条               | `conversation starter`：`label`（标题）、`prompt`（内容） | `starter.title`、`text` |
-| 记忆文件的完整文本（YAML 头加正文） | `document`                                   | `raw`、`content`               |
-| 记忆的索引文件 `MEMORY.md`       | `index`；记忆目录是 `root`                   | `summary`、`dir`               |
-| 给人看的 provider 启动命令       | `command`（`ProviderRuntime.command`）       | `launch_header`                |
-| 本机的主机名                     | `hostname`                                   | `device_name`、`machine`       |
+| 意思                                | 统一的词                                                  | 不再用的说法                   |
+| ----------------------------------- | --------------------------------------------------------- | ------------------------------ |
+| 用户建的、带指令技能记忆的执行者    | `agent`（智能体）                                         | `worker`                       |
+| 和智能体的一段对话                  | `agent_session`                                           | `chat_session`、`conversation` |
+| 技能                                | `skill`；`SKILL.md` 的正文是 `content`                    |                                |
+| 本机 CLI 自带的全局技能             | `runtime skill`（`disabled_runtime_skills`）              | `global skill`、`local skill`  |
+| 一条记忆                            | `memory entry`；被删除的在 `trash` 里                     | `memory item`、`memory file`   |
+| provider 的配置目录                 | `home`                                                    | `config_dir`、`profile`        |
+| 启动 provider 进程时用的配置        | `launch`                                                  | `runtime config`               |
+| 只发给模型、不存的一段输入          | `context`                                                 | `hidden_text`、`reminder`      |
+| 对话开场建议的一条                  | `conversation starter`：`label`（标题）、`prompt`（内容） | `starter.title`、`text`        |
+| 记忆文件的完整文本（YAML 头加正文） | `document`                                                | `raw`、`content`               |
+| 记忆的索引文件 `MEMORY.md`          | `index`；记忆目录是 `root`                                | `summary`、`dir`               |
+| 给人看的 provider 启动命令          | `command`（`ProviderRuntime.command`）                    | `launch_header`                |
+| 本机的主机名                        | `hostname`                                                | `device_name`、`machine`       |
 
 - 新的名字里，`agent` 只用来指智能体；Claude Code、Codex 这一层叫 `provider`。
 - 例外：已有的 `agentrun`、`agentconversation` 等模块名，以及本表“agent：”一节、“子 agent”“agent 输出的文字”里的 agent，指的是 provider 这一层，保留不改。
@@ -6030,34 +6030,16 @@ interface ISkillDataService {
   updateSkill(skillId: string, patch: SkillPatch): Promise<Skill>;
   deleteSkill(skillId: string): Promise<void>;
   setAgentSkills(agentId: string, skillIds: readonly string[]): Promise<Agent>;
-  setAgentSkillEnabled(
-    agentId: string,
-    skillId: string,
-    enabled: boolean,
-  ): Promise<Agent>;
-  setDisabledRuntimeSkills(
-    agentId: string,
-    names: readonly string[],
-  ): Promise<Agent>;
-  listRuntimeSkills(
-    provider: string,
-    signal?: AbortSignal,
-  ): Promise<RuntimeSkill[]>;
+  setAgentSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<Agent>;
+  setDisabledRuntimeSkills(agentId: string, names: readonly string[]): Promise<Agent>;
+  listRuntimeSkills(provider: string, signal?: AbortSignal): Promise<RuntimeSkill[]>;
 }
 
 interface IAgentMemoryDataService {
   getMemoryIndex(agentId: string, signal?: AbortSignal): Promise<MemoryIndex>;
   listMemory(agentId: string, signal?: AbortSignal): Promise<MemoryEntry[]>;
-  readMemory(
-    agentId: string,
-    path: string,
-    signal?: AbortSignal,
-  ): Promise<MemoryEntry>;
-  searchMemory(
-    agentId: string,
-    query: string,
-    signal?: AbortSignal,
-  ): Promise<MemoryHit[]>;
+  readMemory(agentId: string, path: string, signal?: AbortSignal): Promise<MemoryEntry>;
+  searchMemory(agentId: string, query: string, signal?: AbortSignal): Promise<MemoryHit[]>;
   writeMemoryDocument(
     agentId: string,
     path: string,
@@ -6066,19 +6048,15 @@ interface IAgentMemoryDataService {
   ): Promise<MemoryEntry>;
   deleteMemory(agentId: string, path: string): Promise<void>;
   listTrash(agentId: string, signal?: AbortSignal): Promise<MemoryTrashEntry[]>;
-  readTrash(
-    agentId: string,
-    trashPath: string,
-    signal?: AbortSignal,
-  ): Promise<MemoryEntry>;
+  readTrash(agentId: string, trashPath: string, signal?: AbortSignal): Promise<MemoryEntry>;
   restoreMemory(agentId: string, trashPath: string): Promise<MemoryEntry>;
   clearMemory(agentId: string): Promise<void>;
 }
 
 interface IAgentPresentationDataService {
   // 照 conversation-presentation-data，同步读写
-  readListDisplay(list: "agents" | "skills"): ListDisplay | undefined;
-  writeListDisplay(list: "agents" | "skills", display: ListDisplay): void;
+  readListDisplay(list: 'agents' | 'skills'): ListDisplay | undefined;
+  writeListDisplay(list: 'agents' | 'skills', display: ListDisplay): void;
 }
 
 interface IAgentDraftDataService {
@@ -6138,21 +6116,10 @@ interface IAgentService {
   removeMcpServer(agentId: string, name: string): Promise<void>;
   archive(agentId: string): Promise<void>;
   restore(agentId: string): Promise<void>;
-  setAvatar(
-    agentId: string,
-    avatar: { emoji: string } | { file: File },
-  ): Promise<void>;
+  setAvatar(agentId: string, avatar: { emoji: string } | { file: File }): Promise<void>;
   setSkills(agentId: string, skillIds: readonly string[]): Promise<void>;
-  setSkillEnabled(
-    agentId: string,
-    skillId: string,
-    enabled: boolean,
-  ): Promise<void>;
-  setRuntimeSkillEnabled(
-    agentId: string,
-    name: string,
-    enabled: boolean,
-  ): Promise<void>;
+  setSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<void>;
+  setRuntimeSkillEnabled(agentId: string, name: string, enabled: boolean): Promise<void>;
   runtimeSkills(provider: string): IRuntimeSkillsModel;
   refreshRuntimeSkills(provider: string): void;
 
@@ -6184,14 +6151,11 @@ interface IAgentService {
   saveSkill(skillId: string): Promise<void>;
   discardSkill(skillId: string): void;
   deleteSkill(skillId: string): Promise<void>;
-  addSkillToAgents(
-    skillId: string,
-    agentIds: readonly string[],
-  ): Promise<{ failed: string[] }>;
+  addSkillToAgents(skillId: string, agentIds: readonly string[]): Promise<{ failed: string[] }>;
 
   // 列表
-  setListDisplay(list: "agents" | "skills", display: ListDisplay): void;
-  setListQuery(list: "agents" | "skills", query: string): void;
+  setListDisplay(list: 'agents' | 'skills', display: ListDisplay): void;
+  setListQuery(list: 'agents' | 'skills', query: string): void;
 }
 ```
 
@@ -6238,9 +6202,9 @@ interface IAgentService {
 #### 9.10.10 daemon 要补的
 
 - **开场建议改成两部分**：multica 的开场建议是 `{label, prompt}`，阶段 18 存成了字符串，按「数据结构对齐 multica」改：
-  - proto 加 `ConversationStarter { label, prompt }`，`Agent.conversation_starters` 和 `AgentInput` 里的开场建议换成它（允许的破坏性改动，前端和 daemon 一起发布，`pnpm breaking:proto` 的报错在 PR 里说明）；
+  - proto 加 `ConversationStarter { label, prompt }`，`Agent.conversation_starters` 和 `AgentInput` 的 `ConversationStarters.values` 使用该类型（允许的破坏性改动，前端和 daemon 一起发布，`pnpm breaking:proto` 的报错在 PR 里说明）；
   - biz 校验最多 3 条，标题 1–80 字、内容 1–4000 字，去掉首尾空白后为空的报错；
-  - 新的迁移（用下一个空号）把已有的字符串改成 `{"label": 前 80 字, "prompt": 原文}`。
+  - 迁移 `0022` 把已有的字符串改成 `{"label": 前 80 字, "prompt": 原文}`。
 - **校验的状态码**：开场建议和描述长度现在报的是通用的 `ErrInvalidArgument`，各加一个 `206` 段的码（`invalid_conversation_starter`、`invalid_agent_description`），跑 `make gen-codes`。
 - **记忆文件**：
   - `ReadMemory`、`ReadTrash` 返回的 `MemoryEntry` 加 `document`：完整的文件文本（YAML 头加正文）；
@@ -7815,4 +7779,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-21 | 记下以后的设想（9.3.25）：用户只对接助理，助理是编排者，带一个由智能体组成的团队；对话框模式是默认助理。助理派活后结束本轮，智能体完成后回调通知；智能体的授权和提问交给助理；用户能在智能体原来的 session 里续聊，和派活互斥；助理验收产出。先打基础（agentrun 扩展、智能体、任务树）再叠助理                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 降低用户对智能体的理解成本，让活干得更好；用户要求先打好基础能力再叠加功能                                                                                                                                                                                                                            |
 | 2026-11-22 | 智能体第一批（9.3.26）：智能体是用户建的实体，不预置；定义、技能、记忆对齐 multica，去掉云端和多人字段，推理强度用 `reasoning_effort`，头像一列 `avatar`；新的 `biz/agent` 管智能体、技能、记忆的规则和智能体的对话，现在的 `biz/agent` 连同 proto、app、前端的 provider 目录改名 provider；文件和密钥放在 `platform/agentmemory`、`platform/credential`，技能随 `Launch` 由 agentrun 落盘；和智能体聊天不经过 `biz/agentconversation`；agentrun 加 session 的 `home`、每次发送带上的 `Launch`（指纹变了就恢复启动）、不存的 `Context`，`Send` 在运行中拒绝；每个智能体按 provider 有自己的 HOME，本机配置按白名单继承，全局技能也继承，重名时智能体的优先；带 HOME 的 Codex 对话各用一个 app-server；记忆存成文件，智能体通过 stdio 的 MCP 子命令读写，鉴权用 HMAC 令牌，快照在一个对话里固定；界面、项目、委派以后再定 | 用户逐条确认；自定义 HOME、按路径禁用 Codex 技能、stdio MCP 免确认、Codex 的 `env_vars` 都在本机实测过；智能体的对话放在自己的模块里，普通对话保持纯粹；子代理两轮评审后补了运行中拒绝、按对话的 Codex 进程、技能的原子落盘和指纹、子命令连回 daemon 的方式、文件归 platform、provider 目录的整体改名 |
 | 2026-11-22 | 智能体恢复启动后的指令（9.3.26）：支持的 Claude Code 用 `--system-prompt-snapshot off` 重新生成提示，旧版沿用原有行为并记日志；Codex 在恢复或 fork 后需要更新指令时通过 `thread/inject_items` 追加 developer 消息，成功后在 `native_ref` 记录指令摘要。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 真实 CLI 验证了 Claude 的快照复用和 Codex 历史里的旧指令。重启或 fork 后能使用新指令、保留历史，只改技能再次恢复时 Codex 不重复追加。                                                                                                                                                                 |
-| 2026-11-22 | 智能体的界面（9.10、design.md「智能体页面」）：按 chovy-multica 1:1 复刻版式、交互和文案结构，代码按本项目分层重写；和 design.md 冲突的条款改 design.md；Provider 在界面上直接写 Provider；技能在图标栏单独一个入口；和对话有关的部分随对话界面再做；开场建议改成 `{label, prompt}`；参考截图先放进仓库，验收后删除；记忆文件由 daemon 解析 | 用户要求界面和 multica 一致；截图是比对验收的标准；业务规则只在 daemon |
+| 2026-11-22 | 智能体的界面（9.10、design.md「智能体页面」）：按 chovy-multica 1:1 复刻版式、交互和文案结构，代码按本项目分层重写；和 design.md 冲突的条款改 design.md；Provider 在界面上直接写 Provider；技能在图标栏单独一个入口；和对话有关的部分随对话界面再做；开场建议改成 `{label, prompt}`；参考截图先放进仓库，验收后删除；记忆文件由 daemon 解析                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 用户要求界面和 multica 一致；截图是比对验收的标准；业务规则只在 daemon                                                                                                                                                                                                                                |

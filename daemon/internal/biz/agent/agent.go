@@ -33,6 +33,10 @@ var (
 	ErrInvalidAgentAvatar = errs.New(206010, "invalid_agent_avatar", "invalid agent avatar")
 	// ErrAgentSkillNotFound reports that the skill is missing from the agent.
 	ErrAgentSkillNotFound = errs.New(206011, "agent_skill_not_found", "skill is not attached to the agent")
+	// ErrInvalidConversationStarter rejects an invalid label, prompt or starter count.
+	ErrInvalidConversationStarter = errs.New(206023, "invalid_conversation_starter", "invalid conversation starter")
+	// ErrInvalidAgentDescription rejects invalid descriptions and descriptions over 255 characters.
+	ErrInvalidAgentDescription = errs.New(206024, "invalid_agent_description", "invalid agent description")
 )
 
 // Provider selects the runtime used by an agent.
@@ -57,6 +61,12 @@ type MCPConfig struct {
 	Servers map[string]MCPServer `json:"mcpServers"`
 }
 
+// ConversationStarter pairs the displayed label with the prompt sent to the agent.
+type ConversationStarter struct {
+	Label  string `json:"label"`
+	Prompt string `json:"prompt"`
+}
+
 // Config contains the editable definition shared by an agent's sessions.
 type Config struct {
 	Name                 string
@@ -68,7 +78,7 @@ type Config struct {
 	CustomEnv            map[string]string
 	CustomArgs           []string
 	MCPConfig            MCPConfig
-	ConversationStarters []string
+	ConversationStarters []ConversationStarter
 }
 
 // Input applies supplied fields. Empty values clear optional settings. Create requires Name and Provider.
@@ -82,7 +92,7 @@ type Input struct {
 	CustomEnv            *map[string]string
 	CustomArgs           *[]string
 	MCPConfig            *MCPConfig
-	ConversationStarters *[]string
+	ConversationStarters *[]ConversationStarter
 }
 
 // Agent is a stored definition with its attached skills.

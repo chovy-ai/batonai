@@ -94,7 +94,7 @@ func encodeAgent(config *agent.Config, id string, now int64) (queries.UpdateAgen
 	}{
 		{"custom_env", env, &result.CustomEnv},
 		{"custom_args", append([]string{}, config.CustomArgs...), &result.CustomArgs},
-		{"conversation_starters", append([]string{}, config.ConversationStarters...), &result.ConversationStarters},
+		{"conversation_starters", append([]agent.ConversationStarter{}, config.ConversationStarters...), &result.ConversationStarters},
 	}
 	for _, field := range fields {
 		data, err := encode(field.value)
