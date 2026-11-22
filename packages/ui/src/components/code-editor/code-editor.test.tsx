@@ -13,7 +13,7 @@ vi.mock('./code-editor-runtime', () => ({
 it('reports UTF-8 byte size, position and diagnostics', async () => {
   const { container } = await renderUi(<CodeEditor label="记忆" value="记忆" maxBytes={8192} />);
   expect(container.textContent).toContain('6 B / 8 KB');
-  expect(container.textContent).toContain('第 3 行，第 7 列');
+  expect(container.textContent).toContain('行 3，列 7');
   expect(container.textContent).toMatch(/YAML 错误\s*1/u);
 });
 

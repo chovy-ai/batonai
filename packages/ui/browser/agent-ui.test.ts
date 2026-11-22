@@ -1,49 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { openAgentUiStory } from './agent-ui-story';
 
-const controls = [
-  { group: 'layout', name: 'collection-list', slot: 'collection-list' },
-  { group: 'layout', name: 'guide-empty-state-story', slot: 'guide-empty-state' },
-  { group: 'layout', name: 'carousel-story', slot: 'carousel' },
-  { group: 'layout', name: 'flow-shell', slot: 'flow-shell' },
-  { group: 'layout', name: 'stepper-story', slot: 'stepper' },
-  { group: 'layout', name: 'clamped-content-story', slot: 'clamped-content' },
-  { group: 'settings', name: 'settings-dialog', slot: 'dialog' },
-  { group: 'settings', name: 'avatar-picker', slot: 'avatar-picker' },
-  { group: 'settings', name: 'key-value-editor', slot: 'key-value-editor' },
-  { group: 'settings', name: 'list-editor', slot: 'list-editor' },
-  { group: 'documents', name: 'markdown-editor', slot: 'markdown-editor' },
-  { group: 'documents', name: 'code-editor', slot: 'code-editor' },
-  { group: 'documents', name: 'file-tree', slot: 'file-tree' },
-  { group: 'documents', name: 'unsaved-bar', slot: 'unsaved-bar' },
-] as const;
-
-test.describe('agent controls visual baselines', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-  for (const theme of ['light', 'dark']) {
-    for (const { group, name, slot } of controls) {
-      test(`${name} in ${theme}`, async ({ page }) => {
-        await openAgentUiStory(page, group, name, theme);
-        const component = page.locator(`[data-slot="${slot}"]`);
-        await expect(component).toBeVisible();
-        if (slot === 'code-editor') {
-          await expect(component).toHaveAttribute('data-state', 'ready');
-          await expect(
-            component.getByText('使用测试校验改动', { exact: false }).first(),
-          ).toBeVisible();
-        }
-        await expect(component).toHaveScreenshot(`agent-${name}-${theme}.png`, {
-          caret: 'hide',
-        });
-      });
-    }
-  }
-});
-
 test('sorts and selects rows, shares menu actions and keeps the header sticky', async ({
   page,
 }) => {
-  await openAgentUiStory(page, 'layout', 'collection-list');
+  await openAgentUiStory(page, 'layout', 'collection-interaction');
   const table = page.getByRole('table', { name: '智能体' });
   const heading = table.getByRole('columnheader', { name: '智能体' });
   const first = table.getByRole('row').nth(1);
@@ -74,7 +35,7 @@ test('keeps primary columns visible when the collection narrows', async ({ page 
   const table = page.getByRole('table', { name: '智能体' });
   await expect(table.getByRole('columnheader', { name: 'Provider' })).toBeHidden();
   await expect(table.getByRole('columnheader', { name: '状态' })).toBeInViewport();
-  const scrollport = page.getByRole('region', { name: '智能体', exact: true });
+  const scrollport = table.locator('..');
   await expect
     .poll(() => scrollport.evaluate((element) => element.scrollWidth <= element.clientWidth))
     .toBe(true);
@@ -90,13 +51,15 @@ test('shows table-shaped loading rows', async ({ page }) => {
 
 test('operates the guide carousel with buttons and arrows', async ({ page }) => {
   await openAgentUiStory(page, 'layout', 'guide-empty-state-story');
-  await expect(page.getByRole('button', { name: '创建智能体' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '新建智能体' })).toBeVisible();
   const carousel = page.getByRole('region', { name: '智能体示例' });
   await carousel.getByRole('button', { name: '下一张' }).click();
-  await expect(carousel.getByText('分配给智能体', { exact: true })).toBeVisible();
+  await expect(carousel.getByRole('heading', { name: '分配给智能体' })).toBeVisible();
   await carousel.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(carousel.getByText('审查代码', { exact: true })).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(carousel.getByRole('heading', { name: '一句话说清它做什么' })).toBeVisible();
+  await carousel.getByRole('button', { name: '转到第 3 张' }).click();
+  await expect(carousel.getByRole('button', { name: '下一张' })).toBeDisabled();
 });
 
 test('updates the current step and preserves the footer position', async ({ page }) => {
@@ -119,7 +82,7 @@ test('clamps instructions until the expansion action is used', async ({ page }) 
   ).toBe(96);
   await more.click();
   await expect(page.getByRole('button', { name: '收起' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('把结果交给需要继续处理的人。')).toBeInViewport();
+  await expect(page.getByText('在 PR 评论里按严重程度列出问题。')).toBeInViewport();
 });
 
 test('preserves dirty settings on cancellation and locates the confirmed section', async ({
@@ -132,6 +95,9 @@ test('preserves dirty settings on cancellation and locates the confirmed section
   expect((await outer.boundingBox())?.height).toBe(612);
   const nav = outer.getByRole('navigation', { name: '设置' });
   expect((await nav.boundingBox())?.width).toBe(192);
+  const general = nav.getByRole('button', { name: '通用' });
+  await expect(general).toHaveAttribute('aria-current', 'true');
+  await expect(general).toHaveCSS('outline-style', 'none');
   const memory = nav.getByRole('button', { name: '记忆' });
   await memory.click();
   const prompt = page.getByRole('alertdialog');
@@ -153,7 +119,10 @@ test('uploads a raster image and crops it before returning the file', async ({ p
     canvas.getContext('2d')?.fillRect(0, 0, 32, 48);
     return canvas.toDataURL('image/png').split(',')[1] ?? '';
   });
-  await page.locator('input[type=file]').setInputFiles({
+  await page.getByRole('button', { name: '更换头像' }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: '上传图片' }).click();
+  await (await chooser).setFiles({
     name: 'avatar.png',
     mimeType: 'image/png',
     buffer: Buffer.from(picture, 'base64'),
@@ -168,23 +137,23 @@ test('uploads a raster image and crops it before returning the file', async ({ p
 });
 
 test('hides environment values and keeps invalid bulk text for correction', async ({ page }) => {
-  await openAgentUiStory(page, 'settings', 'key-value-editor');
+  await openAgentUiStory(page, 'settings', 'key-value-interaction');
   await expect(page.getByLabel('值 1')).toHaveAttribute('type', 'password');
   await page.getByRole('button', { name: '显示值' }).click();
   await expect(page.getByLabel('值 1')).toHaveAttribute('type', 'text');
   await page.getByRole('button', { name: '批量编辑' }).click();
   const draft = page.getByRole('textbox', { name: '环境变量（.env）' });
   await draft.fill('EDITOR=baton\nEDITOR=other');
-  await page.getByRole('button', { name: '完成' }).click();
+  await page.getByRole('button', { name: '逐条编辑' }).click();
   await expect(draft).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByRole('alert')).toContainText('第 2 行');
   await draft.fill('EDITOR="baton # text"');
-  await page.getByRole('button', { name: '完成' }).click();
+  await page.getByRole('button', { name: '逐条编辑' }).click();
   await expect(page.getByLabel('值 1')).toHaveValue('baton # text');
 });
 
 test('adds an argument inline with the keyboard and removes another', async ({ page }) => {
-  await openAgentUiStory(page, 'settings', 'list-editor');
+  await openAgentUiStory(page, 'settings', 'list-interaction');
   await page.getByRole('button', { name: '添加参数' }).click();
   const item = page.getByRole('textbox', { name: '自定义参数' });
   await item.fill('--quiet');
@@ -201,7 +170,7 @@ test('previews controlled Markdown edits while preserving the character count', 
   await page.getByRole('textbox', { name: '指令' }).fill('# 检查测试');
   await page.getByRole('tab', { name: '预览' }).click();
   await expect(page.getByRole('heading', { name: '检查测试' })).toBeVisible();
-  await expect(page.getByText('6 / 4000')).toBeVisible();
+  await expect(page.getByText('6 个字符')).toBeVisible();
   await page.getByRole('tab', { name: '编辑' }).click();
   await expect(page.getByRole('textbox', { name: '指令' })).toHaveValue('# 检查测试');
 });

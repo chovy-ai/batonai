@@ -39,7 +39,7 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
   );
   const open = usePersistCallback(() => onOpen?.(row));
   const items = (
-    <TableRow selected={selected}>
+    <TableRow selected={selected} separator={false}>
       {onSelect && (
         <TableCell>
           <TableRowActions align="start" visible={selected}>

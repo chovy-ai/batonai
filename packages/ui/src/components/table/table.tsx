@@ -4,9 +4,14 @@ import type { WithoutStyleOverrides } from '../../lib/component-props';
 
 interface TableProps extends WithoutStyleOverrides<ComponentProps<'table'>> {
   scroll?: 'horizontal' | 'contained';
+  layout?: 'auto' | 'fixed';
 }
 
-export const Table = memo(function Table({ scroll = 'horizontal', ...props }: TableProps) {
+export const Table = memo(function Table({
+  scroll = 'horizontal',
+  layout = 'auto',
+  ...props
+}: TableProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   const label = props['aria-label'];
@@ -53,6 +58,7 @@ export const Table = memo(function Table({ scroll = 'horizontal', ...props }: Ta
         data-slot="table"
         className={cn(
           'w-full text-left text-body',
+          layout === 'fixed' && '@xl:table-fixed',
           scroll === 'contained' ? 'border-separate border-spacing-0' : 'border-collapse',
         )}
       />

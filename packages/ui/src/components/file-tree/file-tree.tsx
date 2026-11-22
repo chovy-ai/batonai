@@ -2,6 +2,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   memo,
+  type ReactNode,
   useId,
   useLayoutEffect,
   useMemo,
@@ -9,7 +10,7 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ChevronRight, FileText, Folder, Lock, Trash } from '../../icons';
+import { FileTreeItem } from './file-tree-item';
 import type { FileTreeNode, FileTreeRow } from './file-tree-types';
 import { fileTreeKeyCommand, visibleFileTreeRows } from './file-tree-types';
 
@@ -19,6 +20,10 @@ export interface FileTreeProps {
   selectedId?: string;
   onSelect: (id: string) => void;
   defaultExpanded?: readonly string[];
+  header?: ReactNode;
+  search?: ReactNode;
+  searchResults?: ReactNode;
+  footer?: ReactNode;
 }
 
 function rowId(prefix: string, id: string): string {
@@ -31,6 +36,10 @@ export const FileTree = memo(function FileTree({
   selectedId,
   onSelect,
   defaultExpanded,
+  header,
+  search,
+  searchResults,
+  footer,
 }: FileTreeProps) {
   const id = useId();
   const tree = useRef<HTMLDivElement>(null);
@@ -102,7 +111,7 @@ export const FileTree = memo(function FileTree({
     event.preventDefault();
   });
 
-  return (
+  const treeContent = (
     <div
       ref={tree}
       role="tree"
@@ -110,52 +119,33 @@ export const FileTree = memo(function FileTree({
       aria-label={label}
       aria-activedescendant={activeId}
       data-slot="file-tree"
-      className="baton-scrollbar group min-h-0 overflow-auto p-1.5 focus:outline-none"
+      className="baton-scrollbar group min-h-0 flex-1 overflow-auto px-4 focus:outline-none"
       onKeyDown={keyDown}
     >
-      {rows.map(({ node, level, index, total }) => {
-        const folder = node.kind === 'folder';
-        const open = folder && expanded.has(node.id);
-        const Icon =
-          node.icon === 'lock' ? Lock : node.icon === 'trash' ? Trash : folder ? Folder : FileText;
-        return (
-          <button
-            key={node.id}
-            type="button"
-            tabIndex={-1}
-            role="treeitem"
-            id={rowId(id, node.id)}
-            data-node={node.id}
-            data-active={active?.node.id === node.id || undefined}
-            aria-level={level}
-            aria-posinset={index + 1}
-            aria-setsize={total}
-            aria-expanded={folder ? open : undefined}
-            aria-selected={!folder ? node.id === selectedId : undefined}
-            style={{ paddingInlineStart: `calc(var(--baton-space-unit) * ${2 + (level - 1) * 4})` }}
-            onClick={click}
-            className="flex h-8 w-full min-w-0 cursor-default text-left items-center gap-2 rounded-md pr-2 text-label hover:bg-muted aria-selected:bg-selection group-focus-visible:data-active:outline-2 group-focus-visible:data-active:-outline-offset-2 group-focus-visible:data-active:outline-ring"
-          >
-            <span className="w-3 shrink-0 text-muted-foreground">
-              {folder && (
-                <ChevronRight
-                  size={12}
-                  aria-hidden="true"
-                  className={open ? 'rotate-90' : undefined}
-                />
-              )}
-            </span>
-            <Icon size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-            <span className="truncate">{node.label}</span>
-            {folder && node.count !== undefined && (
-              <span className="ml-auto text-caption text-muted-foreground tabular-nums">
-                {node.count}
-              </span>
-            )}
-            {node.icon === 'lock' && <span className="sr-only">只读</span>}
-          </button>
-        );
-      })}
+      {rows.map((row) => (
+        <FileTreeItem
+          key={row.node.id}
+          row={row}
+          id={rowId(id, row.node.id)}
+          active={active?.node.id === row.node.id}
+          selected={row.node.id === selectedId}
+          open={expanded.has(row.node.id)}
+          onClick={click}
+        />
+      ))}
     </div>
+  );
+  return header || search || footer ? (
+    <aside
+      className="flex h-full min-h-0 w-full max-w-64 flex-col gap-3 border-r border-border bg-muted p-3"
+      data-slot="file-tree-panel"
+    >
+      {header}
+      {search}
+      {searchResults ?? treeContent}
+      {footer && <div className="mt-auto shrink-0 border-t border-border pt-3">{footer}</div>}
+    </aside>
+  ) : (
+    treeContent
   );
 });

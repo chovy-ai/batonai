@@ -6,6 +6,8 @@ export interface CollectionColumn<Row> {
   label: string;
   render: (row: Row) => ReactNode;
   sortable?: boolean;
+  /** Optional column width for wide containers. The default lets the first column fill the table. */
+  width?: 'grow' | 'lg' | 'xl' | '2xl';
   priority?: 'primary' | 'secondary';
 }
 

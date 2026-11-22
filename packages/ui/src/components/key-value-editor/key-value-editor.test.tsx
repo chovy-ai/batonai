@@ -17,7 +17,7 @@ it('hides values until explicitly revealed and initializes the bulk draft', asyn
   expect(container.querySelector('input[aria-label="值 1"]')?.getAttribute('type')).toBe('text');
   await clickButton('批量编辑');
   expect(container.querySelector('textarea')?.value).toBe(formatEnvText(rows));
-  await clickButton('完成');
+  await clickButton('逐条编辑');
   expect(onChange).not.toHaveBeenCalled();
 });
 

@@ -34,6 +34,7 @@ export interface SearchInputProps
   clearLabel?: string;
   size?: keyof typeof searchHeights;
   shortcut?: boolean;
+  surface?: 'card' | 'transparent';
   disabled?: boolean;
   readOnly?: boolean;
   autoFocus?: boolean;
@@ -49,6 +50,7 @@ export const SearchInput = memo(function SearchInput({
   clearLabel = '清除搜索',
   size = 'default',
   shortcut = false,
+  surface = 'card',
   disabled,
   readOnly,
   autoFocus,
@@ -134,8 +136,9 @@ export const SearchInput = memo(function SearchInput({
       data-slot="search-input"
       data-disabled={disabled ? '' : undefined}
       className={cn(
-        'flex w-full min-w-0 items-center gap-1.5 border border-border bg-card px-[var(--baton-control-padding-standard)] text-foreground has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:outline-offset-1 has-[>input:focus-visible]:outline-ring has-[input[aria-invalid=true]]:border-danger data-disabled:bg-muted data-disabled:text-muted-foreground',
+        'flex w-full min-w-0 items-center gap-1.5 border border-border px-[var(--baton-control-padding-standard)] text-foreground has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:outline-offset-1 has-[>input:focus-visible]:outline-ring has-[input[aria-invalid=true]]:border-danger data-disabled:bg-muted data-disabled:text-muted-foreground',
         searchHeights[size],
+        surface === 'card' && 'bg-card',
       )}
     >
       <Search size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />

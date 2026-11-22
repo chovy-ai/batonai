@@ -33,7 +33,7 @@ export const ClampedContent = memo(function ClampedContent({ children }: Clamped
   }, [expanded]);
 
   return (
-    <div data-slot="clamped-content">
+    <div data-slot="clamped-content" className="rounded-lg border border-border bg-card px-4 py-3">
       <div
         id={id}
         ref={viewport}

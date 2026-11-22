@@ -15,7 +15,10 @@ it('previews the supplied emoji and returns a new selection', async () => {
       onChange={onChange}
     />,
   );
-  expect(document.querySelector('[data-slot=avatar]')?.textContent).toContain('🤖');
+  expect(document.querySelector('[data-slot=avatar-picker] [role=img]')?.textContent).toContain(
+    '🤖',
+  );
+  await clickButton('更换头像');
   await clickButton('🦊');
   expect(onChange).toHaveBeenCalledExactlyOnceWith({ kind: 'emoji', emoji: '🦊' });
   expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);

@@ -243,3 +243,34 @@
   ) {
   -webkit-app-region: no-drag;
 }
+
+@utility baton-carousel-art {
+  background-color: var(--baton-surface-illustration);
+  background-image: radial-gradient(var(--baton-border-subtle) 1px, transparent 1px);
+  background-size: calc(var(--baton-space-unit) * 4) calc(var(--baton-space-unit) * 4);
+}
+
+@utility baton-tree-guides {
+  background-image: linear-gradient(to right, var(--baton-border-subtle) 1px, transparent 1px);
+  background-size: calc(var(--baton-space-unit) * 4.75) 100%;
+}
+
+@utility baton-markdown-document {
+  & h1 {
+    font-size: var(--baton-type-display);
+    line-height: var(--baton-leading-display);
+  }
+
+  & h2 {
+    margin-block-start: calc(var(--baton-space-unit) * 6);
+    font-size: var(--baton-type-title);
+    line-height: var(--baton-leading-title);
+  }
+
+  & [data-slot="conversation-list"] {
+    border: 0;
+    background-color: transparent;
+    padding-block: 0;
+    padding-inline-start: calc(var(--baton-space-unit) * 5);
+  }
+}

@@ -99,11 +99,11 @@ export function mountCodeEditor(
     overviewRulerLanes: 0,
     renderValidationDecorations: 'on',
     scrollBeyondLastLine: false,
-    padding: { top: 16, bottom: 16 },
+    padding: { top: 24, bottom: 32 },
     stickyScroll: { enabled: false },
-    scrollbar: { alwaysConsumeMouseWheel: false },
+    scrollbar: { alwaysConsumeMouseWheel: false, horizontalScrollbarSize: 8 },
     tabFocusMode: true,
-    wordWrap: 'on',
+    wordWrap: 'off',
   });
   let syncing = false;
   let errors = 0;

@@ -9,15 +9,18 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Pencil, Plus, Trash } from '../../icons';
+import { Plus } from '../../icons';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
+import { ListEditorRow } from './list-editor-row';
 
 export interface ListEditorProps {
   label: string;
   items: readonly string[];
   onChange: (items: readonly string[]) => void;
   addLabel?: string;
+  title?: string;
+  description?: ReactNode;
   placeholder?: string;
   empty?: ReactNode;
   readOnly?: boolean;
@@ -30,6 +33,8 @@ export const ListEditor = memo(function ListEditor({
   items,
   onChange,
   addLabel = '添加',
+  title,
+  description,
   placeholder,
   empty,
   readOnly = false,
@@ -90,9 +95,10 @@ export const ListEditor = memo(function ListEditor({
     }
   }, [editIndex]);
   const editor = editing && (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <div className="grid min-w-0 flex-1 gap-2 rounded-lg border border-border bg-card p-2.5">
       <div className="min-w-28 flex-1">
         <Input
+          appearance="code"
           ref={input}
           aria-label={label}
           value={draft.value}
@@ -102,78 +108,79 @@ export const ListEditor = memo(function ListEditor({
           autoComplete="off"
         />
       </div>
-      <Button size="xs" variant="outline" onClick={cancel}>
-        取消
-      </Button>
-      <Button size="xs" onClick={save} disabled={!draft.value.trim()}>
-        完成
-      </Button>
+      <div className="flex justify-end gap-2">
+        <Button size="sm" variant="ghost" onClick={cancel}>
+          取消
+        </Button>
+        <Button size="sm" onClick={save} disabled={!draft.value.trim()}>
+          完成
+        </Button>
+      </div>
     </div>
   );
   const occurrences = new Map<string, number>();
 
   return (
-    <section aria-label={label} data-slot="list-editor" className="space-y-2">
-      {items.length > 0 ? (
-        <ol className="divide-y divide-border rounded-lg border border-border bg-card">
-          {items.map((item, index) => {
-            const occurrence = (occurrences.get(item) ?? 0) + 1;
-            occurrences.set(item, occurrence);
-            return (
-              <li
-                key={JSON.stringify([item, occurrence])}
-                className="flex min-h-10 items-center gap-2 px-2 py-1"
-              >
-                <span className="w-5 text-center text-caption text-muted-foreground tabular-nums">
-                  {index + 1}
-                </span>
-                {editing && draft.index === index ? (
-                  editor
-                ) : (
-                  <>
-                    <code className="min-w-0 flex-1 font-mono text-label wrap-anywhere">
-                      {item}
-                    </code>
-                    {!readOnly && (
-                      <>
-                        <Button
-                          aria-label={`编辑第 ${index + 1} 项`}
-                          size="icon-xs"
-                          variant="ghost"
-                          data-index={index}
-                          onClick={edit}
-                          disabled={Boolean(editing)}
-                        >
-                          <Pencil aria-hidden="true" />
-                        </Button>
-                        <Button
-                          aria-label={`删除第 ${index + 1} 项`}
-                          size="icon-xs"
-                          variant="ghost"
-                          data-index={index}
-                          onClick={remove}
-                          disabled={Boolean(editing)}
-                        >
-                          <Trash aria-hidden="true" />
-                        </Button>
-                      </>
-                    )}
-                  </>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        empty
+    <fieldset aria-label={label} data-slot="list-editor" className="min-w-0 space-y-4">
+      {(title || description || !readOnly) && (
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          {(title || description) && (
+            <div className="grid gap-1">
+              {title && <h3 className="text-body font-medium">{title}</h3>}
+              {description && (
+                <div className="text-caption text-muted-foreground">{description}</div>
+              )}
+            </div>
+          )}
+          {!readOnly && (
+            <Button
+              size="sm"
+              variant="outline"
+              data-index={items.length}
+              onClick={edit}
+              disabled={Boolean(editing)}
+            >
+              <Plus aria-hidden="true" />
+              {addLabel}
+            </Button>
+          )}
+        </div>
       )}
-      {editing && draft.original === undefined && editor}
-      {!readOnly && !editing && (
-        <Button size="sm" variant="outline" data-index={items.length} onClick={edit}>
-          <Plus aria-hidden="true" />
-          {addLabel}
-        </Button>
-      )}
-    </section>
+      <div className="grid gap-2 rounded-xl border border-border bg-card p-3">
+        {items.length > 0 ? (
+          <ol className="grid gap-2">
+            {items.map((item, index) => {
+              const occurrence = (occurrences.get(item) ?? 0) + 1;
+              occurrences.set(item, occurrence);
+              return (
+                <li
+                  key={JSON.stringify([item, occurrence])}
+                  className="flex min-w-0 items-center gap-3 rounded-lg bg-muted/50 px-3 py-2.5 hover:bg-muted/70"
+                >
+                  <span className="w-5 text-center text-micro font-medium text-muted-foreground tabular-nums">
+                    {index + 1}
+                  </span>
+                  {editing && draft.index === index ? (
+                    editor
+                  ) : (
+                    <ListEditorRow
+                      item={item}
+                      index={index}
+                      readOnly={readOnly}
+                      disabled={Boolean(editing)}
+                      onEdit={edit}
+                      onRemove={remove}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        ) : (
+          empty
+        )}
+        {editing && draft.original === undefined && editor}
+      </div>
+    </fieldset>
   );
 });

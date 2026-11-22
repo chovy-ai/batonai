@@ -1,9 +1,16 @@
-import { type MouseEvent, memo, type ReactElement, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ChangeEvent,
+  memo,
+  type ReactElement,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Avatar } from '../avatar/avatar';
-import { Button } from '../button/button';
+import { Bot } from '../../icons';
 import { Dialog } from '../dialog/dialog';
-import { Dropzone } from '../dropzone/dropzone';
+import { Image } from '../image/image';
+import { AvatarChangeButton } from './avatar-change-button';
 import { AvatarCrop } from './avatar-crop';
 
 export type AvatarPickerSelection =
@@ -58,6 +65,7 @@ export const AvatarPicker = memo(function AvatarPicker({
   const [loading, setLoading] = useState(false);
   const request = useRef(0);
   const opener = useRef<HTMLElement | null>(null);
+  const input = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(
     () => () => {
@@ -85,23 +93,23 @@ export const AvatarPicker = memo(function AvatarPicker({
     }
     onOpenChange(next);
   });
-  const selectEmoji = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const next = event.currentTarget.dataset.emoji;
-    if (!next) {
-      return;
-    }
+  const selectEmoji = usePersistCallback((next: string) => {
     onChange({ kind: 'emoji', emoji: next });
     changeOpen(false);
   });
+  const chooseImage = usePersistCallback(() => input.current?.click());
   const applyCrop = usePersistCallback((file: File) => {
     onChange({ kind: 'image', file });
     changeOpen(false);
   });
-  const rejectImage = usePersistCallback(() => {
-    setError('请选择不超过 10 MB 的图片。');
-  });
-  const load = usePersistCallback(async ([file]: File[]) => {
+  const load = usePersistCallback(async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
     if (!file) {
+      return;
+    }
+    if (!imageTypes.includes(file.type) || file.size > 10 * 1024 * 1024) {
+      setError('请选择不超过 10 MB 的图片。');
       return;
     }
     const ticket = ++request.current;
@@ -138,52 +146,53 @@ export const AvatarPicker = memo(function AvatarPicker({
 
   return (
     <Dialog
-      title="编辑头像"
+      title="头像"
+      width="avatar"
+      backdrop="blur"
+      initialFocus="dialog"
       open={open}
       onOpenChange={changeOpen}
       trigger={trigger}
       onOpenAutoFocus={rememberFocus}
       onCloseAutoFocus={restoreFocus}
+      footer={
+        !bitmap && (
+          <AvatarChangeButton
+            emoji={emoji}
+            emojis={emojis}
+            loading={loading}
+            onChooseImage={chooseImage}
+            onChooseEmoji={selectEmoji}
+          />
+        )
+      }
     >
-      <div data-slot="avatar-picker" className="space-y-4 pb-2">
+      <div data-slot="avatar-picker">
         {bitmap ? (
           <AvatarCrop bitmap={bitmap} onBack={reset} onCrop={applyCrop} />
         ) : (
-          <>
-            <div className="flex justify-center py-3">
-              <Avatar name={name} src={src} fallback={emoji} size="preview" />
-            </div>
-            <Dropzone
-              title={loading ? '正在打开图片…' : '上传图片'}
-              description="选择图片后可以裁剪。"
-              accept={imageTypes}
-              maxSizeBytes={10 * 1024 * 1024}
-              multiple={false}
-              disabled={loading}
-              error={error}
-              size="compact"
-              onFilesAccepted={load}
-              onFilesRejected={rejectImage}
-            />
-            <div>
-              <p className="mb-2 text-label font-medium">Emoji</p>
-              <div className="grid grid-cols-6 gap-1">
-                {emojis.map((option) => (
-                  <Button
-                    key={option}
-                    data-emoji={option}
-                    aria-pressed={emoji === option}
-                    variant={emoji === option ? 'selected' : 'ghost'}
-                    size="icon"
-                    onClick={selectEmoji}
-                  >
-                    <span className="text-title">{option}</span>
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </>
+          <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground">
+            {src ? (
+              <Image alt={name} src={src} className="size-full object-contain" />
+            ) : emoji ? (
+              <span
+                role="img"
+                aria-label={name}
+                className="text-(length:--baton-avatar-preview-emoji-size) leading-none"
+              >
+                {emoji}
+              </span>
+            ) : (
+              <Bot className="size-24" aria-hidden="true" />
+            )}
+          </div>
         )}
+        {error && (
+          <p role="alert" className="mt-2 text-label text-destructive">
+            {error}
+          </p>
+        )}
+        <input ref={input} type="file" accept={imageTypes.join(',')} hidden onChange={load} />
       </div>
     </Dialog>
   );

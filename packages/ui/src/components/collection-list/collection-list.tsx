@@ -38,6 +38,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
       ),
     [columns, visibleColumnIds],
   );
+  const fixedColumns = shown.some(({ width }) => width && width !== 'grow');
   const ids = useMemo(() => rows.map(getRowId), [rows, getRowId]);
   const selectedCount = ids.filter((id) => selectedIds.has(id)).length;
   const toggle = usePersistCallback((id: string, checked: boolean) => {
@@ -66,19 +67,32 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
     <div
       data-slot="collection-list"
       data-sticky-table
+      data-fixed-columns={fixedColumns || undefined}
       className="group relative flex h-full min-h-0 flex-col"
     >
-      <Table aria-label={label} aria-busy={loading || undefined} scroll="contained">
-        <thead className="sticky top-0 z-10 h-(--baton-row-height) border-b border-border bg-card">
+      <Table
+        aria-label={label}
+        aria-busy={loading || undefined}
+        scroll="contained"
+        layout={fixedColumns ? 'fixed' : 'auto'}
+      >
+        <thead className="group/header sticky top-0 z-10 h-(--baton-row-height) bg-card">
           <tr>
             {onSelectionChange && (
               <TableHead width="compact">
-                <Checkbox
-                  aria-label="选择全部"
-                  disabled={loading || rows.length === 0}
-                  checked={selectedCount > 0 && (selectedCount === rows.length || 'indeterminate')}
-                  onCheckedChange={toggleAll}
-                />
+                <span
+                  className="inline-flex align-middle opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 data-selected:opacity-100 pointer-coarse:opacity-100"
+                  data-selected={selectedCount > 0 || undefined}
+                >
+                  <Checkbox
+                    aria-label="选择全部"
+                    disabled={loading || rows.length === 0}
+                    checked={
+                      selectedCount > 0 && (selectedCount === rows.length || 'indeterminate')
+                    }
+                    onCheckedChange={toggleAll}
+                  />
+                </span>
               </TableHead>
             )}
             {shown.map((column, index) => (
@@ -87,7 +101,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
                 id={column.id}
                 label={column.label}
                 priority={index === 0 ? 'primary' : column.priority}
-                grow={index === 0}
+                width={column.width ?? (index === 0 ? 'grow' : 'compact')}
                 sort={sort}
                 onSortChange={column.sortable ? onSortChange : undefined}
               />
@@ -102,7 +116,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
         <tbody>
           {loading
             ? Array.from({ length: skeletonRows }, (_, index) => (
-                <TableRow aria-hidden="true" key={index}>
+                <TableRow aria-hidden="true" key={index} separator={false}>
                   {onSelectionChange && <TableCell />}
                   {shown.map((column, columnIndex) => (
                     <TableCell

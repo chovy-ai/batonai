@@ -1,13 +1,13 @@
 import { memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { TableHead } from '../table/table-head';
-import type { CollectionSort } from './collection-list-types';
+import type { CollectionColumn, CollectionSort } from './collection-list-types';
 
 interface CollectionHeaderCellProps {
   id: string;
   label: string;
   priority?: 'primary' | 'secondary';
-  grow?: boolean;
+  width: CollectionColumn<unknown>['width'] | 'compact';
   sort?: CollectionSort;
   onSortChange?: (sort: CollectionSort) => void;
 }
@@ -16,7 +16,7 @@ export const CollectionHeaderCell = memo(function CollectionHeaderCell({
   id,
   label,
   priority,
-  grow,
+  width,
   sort,
   onSortChange,
 }: CollectionHeaderCellProps) {
@@ -30,7 +30,7 @@ export const CollectionHeaderCell = memo(function CollectionHeaderCell({
   return (
     <TableHead
       priority={priority}
-      width={grow ? 'grow' : 'compact'}
+      width={width}
       sort={direction}
       onSort={onSortChange ? change : undefined}
     >

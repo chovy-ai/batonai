@@ -23,7 +23,7 @@ export const MarkdownEditor = memo(function MarkdownEditor({
   actions,
   maxLength,
   readOnly,
-  rows = 8,
+  rows = 18,
   defaultMode = 'edit',
   showCount = true,
 }: MarkdownEditorProps) {
@@ -44,7 +44,8 @@ export const MarkdownEditor = memo(function MarkdownEditor({
             readOnly={readOnly}
             maxLength={maxLength}
             rows={rows}
-            variant="code"
+            variant="markdown"
+            spellCheck={false}
           />
         ),
       },
@@ -52,8 +53,8 @@ export const MarkdownEditor = memo(function MarkdownEditor({
         value: 'preview',
         label: '预览',
         content: (
-          <div className="min-h-20 px-3 py-2">
-            <ConversationMarkdown text={value} />
+          <div className="min-h-112 px-4 py-3">
+            <ConversationMarkdown text={value} appearance="document" />
           </div>
         ),
       },
@@ -62,17 +63,28 @@ export const MarkdownEditor = memo(function MarkdownEditor({
   );
 
   return (
-    <div data-slot="markdown-editor">
-      <Tabs label={label} items={items} value={mode} onValueChange={setMode} />
-      {(showCount || actions) && (
-        <div className="flex min-h-8 flex-wrap items-center justify-end gap-2">
-          {showCount && (
-            <span className="mr-auto text-caption text-muted-foreground tabular-nums">
+    <div
+      data-slot="markdown-editor"
+      className="rounded-xl border border-border bg-card has-focus-visible:border-ring"
+    >
+      <Tabs
+        label={label}
+        items={items}
+        value={mode}
+        onValueChange={setMode}
+        appearance="segmented"
+        toolbarEnd={
+          showCount && (
+            <span className="pr-1 text-caption text-muted-foreground tabular-nums">
               {maxLength === undefined
-                ? `${value.length} 个字符`
+                ? `${[...value].length} 个字符`
                 : `${value.length} / ${maxLength}`}
             </span>
-          )}
+          )
+        }
+      />
+      {actions && (
+        <div className="sticky bottom-0 flex min-h-12 flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-border bg-card px-2 py-2">
           {actions}
         </div>
       )}

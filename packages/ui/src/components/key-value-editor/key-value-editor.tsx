@@ -1,6 +1,6 @@
 import { type ChangeEvent, memo, type ReactNode, useId, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Plus } from '../../icons';
+import { List, Plus, WrapText } from '../../icons';
 import { Button } from '../button/button';
 import { Textarea } from '../textarea/textarea';
 import { formatEnvText, type KeyValueRow, parseEnvText } from './env-text';
@@ -16,6 +16,8 @@ export interface KeyValueEditorProps {
   readOnly?: boolean;
   empty?: ReactNode;
   allowBulk?: boolean;
+  description?: ReactNode;
+  actions?: ReactNode;
 }
 
 export const KeyValueEditor = memo(function KeyValueEditor({
@@ -27,6 +29,8 @@ export const KeyValueEditor = memo(function KeyValueEditor({
   readOnly = false,
   empty,
   allowBulk = true,
+  description,
+  actions,
 }: KeyValueEditorProps) {
   const prefix = useId();
   const nextId = useRef(0);
@@ -77,50 +81,59 @@ export const KeyValueEditor = memo(function KeyValueEditor({
   });
 
   return (
-    <section aria-label={label} data-slot="key-value-editor" className="space-y-3">
-      {!readOnly && !bulk && (
-        <div className="flex flex-wrap justify-end gap-2">
-          {allowBulk && (
-            <Button size="sm" variant="outline" onClick={start}>
-              批量编辑
-            </Button>
+    <fieldset aria-label={label} data-slot="key-value-editor" className="min-w-0 space-y-4">
+      {(description || !readOnly) && (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          {description && (
+            <div className="min-w-0 flex-1 text-caption text-muted-foreground">{description}</div>
           )}
-          <Button size="sm" variant="outline" onClick={add}>
-            <Plus aria-hidden="true" />
-            添加
-          </Button>
+          {!readOnly && (
+            <div className="ml-auto flex shrink-0 gap-2">
+              {allowBulk &&
+                (bulk ? (
+                  <Button size="sm" variant="outline" onClick={apply}>
+                    <List aria-hidden="true" />
+                    逐条编辑
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="outline" onClick={start}>
+                    <WrapText aria-hidden="true" />
+                    批量编辑
+                  </Button>
+                ))}
+              {!bulk && (
+                <Button size="sm" variant="outline" onClick={add}>
+                  <Plus aria-hidden="true" />
+                  添加
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       )}
       {bulk && !readOnly ? (
-        <>
-          <p id={noteId} className="text-caption text-muted-foreground">
-            批量编辑时，值以明文显示。
-          </p>
+        <div className="space-y-2">
           <Textarea
             aria-label={`${label}（.env）`}
             aria-describedby={errorLine ? `${noteId} ${errorId}` : noteId}
             aria-invalid={Boolean(errorLine)}
             value={bulk.text}
             onChange={edit}
-            rows={7}
-            variant="code"
+            rows={8}
+            placeholder={'API_KEY=值\nBASE_URL=https://example.com'}
+            variant="env"
             spellCheck={false}
             autoComplete="off"
           />
+          <p id={noteId} className="text-caption text-muted-foreground">
+            批量编辑时，值以明文显示。
+          </p>
           {errorLine && (
             <p id={errorId} role="alert" className="text-label text-destructive">
               {`检查第 ${errorLine} 行。每行需要一个不重复的键和一个值，例如 KEY=value。`}
             </p>
           )}
-          <div className="flex justify-end gap-2">
-            <Button size="sm" variant="outline" onClick={closeBulk}>
-              取消
-            </Button>
-            <Button size="sm" onClick={apply}>
-              完成
-            </Button>
-          </div>
-        </>
+        </div>
       ) : rows.length > 0 ? (
         <ul className="space-y-2">
           {rows.map((row, index) => (
@@ -138,6 +151,16 @@ export const KeyValueEditor = memo(function KeyValueEditor({
       ) : (
         empty
       )}
-    </section>
+      {(actions || bulk?.text !== bulk?.initial) && !readOnly && (
+        <div className="flex justify-end gap-2">
+          {bulk && bulk.text !== bulk.initial && (
+            <Button size="sm" variant="ghost" onClick={closeBulk}>
+              取消
+            </Button>
+          )}
+          {actions}
+        </div>
+      )}
+    </fieldset>
   );
 });

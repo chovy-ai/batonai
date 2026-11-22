@@ -29,13 +29,14 @@ export const FlowShell = memo(function FlowShell({
           </Button>
         )}
         <h1 className="text-body font-medium">{title}</h1>
+        <span aria-hidden="true" className="h-4 w-px bg-border" />
         <Stepper steps={steps} current={current} />
       </header>
       <div className="baton-scrollbar min-h-0 flex-1 overflow-auto overscroll-contain">
         <div className="mx-auto w-full max-w-3xl px-(--baton-page-padding-x) py-8">{children}</div>
       </div>
       <footer className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border px-(--baton-page-padding-x) py-2">
-        <span className="text-label text-muted-foreground">{`第 ${current + 1} 步，共 ${steps.length} 步`}</span>
+        <span className="text-caption text-muted-foreground">{`第 ${current + 1} 步，共 ${steps.length} 步`}</span>
         <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>
       </footer>
     </div>

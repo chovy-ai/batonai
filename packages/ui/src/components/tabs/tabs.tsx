@@ -29,7 +29,8 @@ interface TabsProps
   > {
   label: string;
   items: readonly TabItem[];
-  appearance?: 'default' | 'underline';
+  appearance?: 'default' | 'underline' | 'segmented';
+  toolbarEnd?: ReactNode;
   onTabClick?: ComponentProps<typeof Primitive.Trigger>['onClick'];
   onClose?: (value: string) => void;
   keepMounted?: boolean;
@@ -39,6 +40,7 @@ export const Tabs = memo(function Tabs({
   label,
   items,
   appearance = 'default',
+  toolbarEnd,
   onTabClick,
   onClose,
   keepMounted,
@@ -65,50 +67,72 @@ export const Tabs = memo(function Tabs({
       }
     }
   }, [selected]);
+  const segmented = appearance === 'segmented';
+  const tabList = (
+    <Primitive.List
+      ref={strip}
+      aria-label={label}
+      className={
+        segmented
+          ? 'inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-muted p-0.5'
+          : 'baton-scrollbar flex overflow-x-auto overscroll-x-contain border-b border-border'
+      }
+    >
+      {items.map(({ value, label, disabled, needsAttention, closable }) => (
+        <div role="presentation" className="flex shrink-0 items-center" key={value}>
+          <Primitive.Trigger
+            value={value}
+            disabled={disabled}
+            onClick={onTabClick}
+            aria-description={needsAttention ? '需要关注' : undefined}
+            className={cn(
+              'inline-flex shrink-0 items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50',
+              segmented
+                ? 'h-7 rounded-md px-2.5 text-caption data-[state=active]:bg-card data-[state=active]:text-foreground'
+                : 'h-9 border-b-2 border-transparent px-3 text-label hover:bg-muted',
+              appearance === 'underline'
+                ? 'data-[state=active]:border-link data-[state=active]:text-link'
+                : !segmented &&
+                    'data-[state=active]:border-foreground data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
+            )}
+          >
+            <span className="max-w-44 truncate">{label}</span>
+            {needsAttention && <AttentionDot />}
+          </Primitive.Trigger>
+          {closable && onClose && (
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={`关闭 ${label}`}
+              data-tab-value={value}
+              onClick={close}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      ))}
+    </Primitive.List>
+  );
   return (
     <Primitive.Root {...props} data-slot="tabs">
-      <Primitive.List
-        ref={strip}
-        aria-label={label}
-        className="baton-scrollbar flex overflow-x-auto overscroll-x-contain border-b border-border"
-      >
-        {items.map(({ value, label, disabled, needsAttention, closable }) => (
-          <div role="presentation" className="flex shrink-0 items-center" key={value}>
-            <Primitive.Trigger
-              value={value}
-              disabled={disabled}
-              onClick={onTabClick}
-              aria-description={needsAttention ? '需要关注' : undefined}
-              className={cn(
-                'inline-flex h-9 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-label font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50',
-                appearance === 'underline'
-                  ? 'data-[state=active]:border-link data-[state=active]:text-link'
-                  : 'data-[state=active]:border-foreground data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
-              )}
-            >
-              <span className="max-w-44 truncate">{label}</span>
-              {needsAttention && <AttentionDot />}
-            </Primitive.Trigger>
-            {closable && onClose && (
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                aria-label={`关闭 ${label}`}
-                data-tab-value={value}
-                onClick={close}
-              >
-                <X aria-hidden="true" />
-              </Button>
-            )}
-          </div>
-        ))}
-      </Primitive.List>
+      {segmented ? (
+        <div className="flex h-11 items-center justify-between gap-3 border-b border-border px-2">
+          {tabList}
+          {toolbarEnd}
+        </div>
+      ) : (
+        tabList
+      )}
       {items.map(({ value, content }) => (
         <Primitive.Content
           key={value}
           value={value}
           forceMount={keepMounted ? true : undefined}
-          className="py-3 text-body focus-visible:outline-2 focus-visible:outline-ring data-[state=inactive]:hidden"
+          className={cn(
+            'text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[state=inactive]:hidden',
+            !segmented && 'py-3',
+          )}
         >
           {content}
         </Primitive.Content>

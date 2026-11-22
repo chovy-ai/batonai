@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { Fragment, memo } from 'react';
 import { Check } from '../../icons';
 import { cn } from '../../lib/cn';
 
@@ -14,27 +14,32 @@ export const Stepper = memo(function Stepper({ steps, current, label = '步骤' 
     <ol
       data-slot="stepper"
       aria-label={label}
-      className="flex min-w-0 items-center gap-2 text-caption"
+      className="flex min-w-0 items-center gap-2 text-body"
     >
       {steps.map((step, index) => (
-        <li
-          key={step}
-          aria-current={index === current ? 'step' : undefined}
-          className="flex min-w-0 items-center gap-1.5 text-muted-foreground aria-current:text-foreground"
-        >
-          <span
-            aria-hidden="true"
+        <Fragment key={step}>
+          {index > 0 && <li aria-hidden="true" className="hidden h-px w-8 bg-border md:block" />}
+          <li
+            aria-current={index === current ? 'step' : undefined}
             className={cn(
-              'flex size-5 shrink-0 items-center justify-center rounded-full border border-border font-medium',
-              index < current && 'border-transparent bg-success text-success-foreground',
-              index === current && 'border-transparent bg-primary text-primary-foreground',
+              'min-w-0 items-center gap-1.5 text-muted-foreground',
+              index === current ? 'flex font-medium text-foreground' : 'hidden md:flex',
             )}
           >
-            {index < current ? <Check size={12} /> : index + 1}
-          </span>
-          <span className="truncate">{step}</span>
-          {index < steps.length - 1 && <span className="h-px w-3 shrink-0 bg-border" />}
-        </li>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex size-4.5 shrink-0 items-center justify-center rounded-full border border-border text-micro tabular-nums',
+                index < current &&
+                  'border-success-foreground/30 bg-success text-success-foreground',
+                index === current && 'border-transparent bg-primary text-primary-foreground',
+              )}
+            >
+              {index < current ? <Check size={12} /> : index + 1}
+            </span>
+            <span className="truncate">{step}</span>
+          </li>
+        </Fragment>
       ))}
     </ol>
   );

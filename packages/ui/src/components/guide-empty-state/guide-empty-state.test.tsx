@@ -16,5 +16,5 @@ it('names the region by its heading and hides the background skeleton', async ()
   const heading = container.querySelector('h2');
   expect(region?.getAttribute('aria-labelledby')).toBe(heading?.id);
   expect(region?.textContent).toContain('配置示例');
-  expect(region?.querySelector('[data-slot=skeleton]')?.getAttribute('aria-hidden')).toBe('true');
+  expect(region?.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
 });

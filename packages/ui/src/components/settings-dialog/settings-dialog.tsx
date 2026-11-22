@@ -57,7 +57,8 @@ export const SettingsDialog = memo(function SettingsDialog({
       setPending(undefined);
     }
   }, [open]);
-  const current = groups.flatMap((group) => group.sections).find((item) => item.id === section);
+  const heading =
+    groups.flatMap((group) => group.sections).find((item) => item.id === section)?.label ?? title;
 
   const requestOpen = usePersistCallback((nextOpen: boolean) => {
     if (!nextOpen && dirty) {
@@ -78,11 +79,7 @@ export const SettingsDialog = memo(function SettingsDialog({
       onSectionChange(target);
     }
   });
-  const cancel = usePersistCallback((nextOpen: boolean) => {
-    if (!nextOpen) {
-      setPending(undefined);
-    }
-  });
+  const cancel = usePersistCallback(() => setPending(undefined));
   const discard = usePersistCallback(() => {
     setPending(undefined);
     if (!transition) {
@@ -120,22 +117,24 @@ export const SettingsDialog = memo(function SettingsDialog({
         onCloseAutoFocus={restoreFocus}
         trigger={trigger}
         width="settings"
+        initialFocus="dialog"
         padding="none"
+        backdrop="blur"
       >
         <div
           data-slot="settings-dialog"
-          className="flex min-h-0 flex-1 flex-col border-t border-border sm:flex-row"
+          className="flex min-h-0 flex-1 flex-col border-t border-border md:flex-row"
         >
           <nav
             aria-label={title}
-            className="baton-scrollbar flex max-h-32 shrink-0 gap-2 overflow-auto border-b border-border bg-background p-2 sm:block sm:max-h-none sm:w-48 sm:border-r sm:border-b-0 sm:p-3"
+            className="baton-scrollbar flex max-h-32 shrink-0 gap-2 overflow-auto border-b border-border bg-popover px-3 py-2 md:block md:max-h-none md:w-48 md:border-r md:border-b-0 md:py-3"
           >
             {groups.map((group) => (
-              <div key={group.id} className="shrink-0 sm:mb-4">
-                <p className="px-2 py-1 text-caption font-medium text-muted-foreground">
+              <div key={group.id} className="shrink-0 md:mb-4">
+                <p className="hidden px-2.5 pb-1 text-micro font-medium md:block text-muted-foreground">
                   {group.label}
                 </p>
-                <ul className="flex gap-0.5 sm:flex-col">
+                <ul className="flex gap-0.5 md:flex-col">
                   {group.sections.map((item) => (
                     <li key={item.id}>
                       <button
@@ -143,7 +142,7 @@ export const SettingsDialog = memo(function SettingsDialog({
                         data-section={item.id}
                         aria-current={section === item.id ? 'true' : undefined}
                         onClick={select}
-                        className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-label whitespace-nowrap hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-current:bg-selection aria-current:font-medium"
+                        className="flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-left text-caption whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:bg-muted aria-current:text-foreground"
                       >
                         {item.icon}
                         {item.label}
@@ -165,19 +164,19 @@ export const SettingsDialog = memo(function SettingsDialog({
             {contentWidth === 'split' ? (
               <>
                 <h2 id={headingId} className="sr-only">
-                  {current?.label ?? title}
+                  {heading}
                 </h2>
                 {children}
               </>
             ) : (
               <div
                 className={cn(
-                  'mx-auto w-full p-5 sm:p-6',
+                  'w-full p-5 sm:p-6',
                   contentWidth === 'standard' ? 'max-w-3xl' : 'max-w-5xl',
                 )}
               >
-                <h2 id={headingId} className="mb-4 text-section font-semibold">
-                  {current?.label ?? title}
+                <h2 id={headingId} className="mb-6 text-section font-medium">
+                  {heading}
                 </h2>
                 {children}
               </div>

@@ -16,7 +16,7 @@ test('loads Monaco and its worker, renders highlighting and reports YAML syntax'
     tokens.filter({ hasText: 'title:' }).locator('span[class^=mtk]').first(),
   ).toBeVisible();
   await expect(
-    tokens.filter({ hasText: '使用测试校验改动' }).last().locator('span[class^=mtk]').first(),
+    tokens.filter({ hasText: '按严重程度排序问题' }).last().locator('span[class^=mtk]').first(),
   ).toBeVisible();
   const input = code.getByRole('textbox', { name: /记忆文档/ });
   await input.focus();
@@ -27,7 +27,7 @@ test('loads Monaco and its worker, renders highlighting and reports YAML syntax'
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.insertText('---\ntitle: [\n---\n# 标题');
   await expect(code.getByText('YAML 错误').locator('..')).toContainText('1');
-  await expect(code).toContainText('第 4 行，第 5 列');
+  await expect(code).toContainText('行 4，列 5');
   await expect(code).toContainText(/\d+ B \/ 8 KB/u);
 });
 
@@ -36,13 +36,18 @@ test('navigates memory folders with arrows and retains visible selection', async
   const tree = page.getByRole('tree');
   await tree.focus();
   await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowLeft');
+  await expect(tree.getByRole('treeitem', { name: /feedback/ })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
   await page.keyboard.press('ArrowRight');
   await expect(tree.getByRole('treeitem', { name: /feedback/ })).toHaveAttribute(
     'aria-expanded',
     'true',
   );
   await page.keyboard.press('ArrowDown');
-  await expect(tree.getByRole('treeitem', { name: 'verify-tests.md' })).toHaveAttribute(
+  await expect(tree.getByRole('treeitem', { name: 'no-nitpick-format.md' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
@@ -50,7 +55,7 @@ test('navigates memory folders with arrows and retains visible selection', async
 
 test('hides the floating action bar after its save action', async ({ page }) => {
   await openAgentUiStory(page, 'documents', 'unsaved-bar');
-  await expect(page.getByRole('status')).toHaveText('已修改：2 个文件');
+  await expect(page.getByRole('status')).toHaveText('已修改：1 个文件');
   await page.getByRole('button', { name: '保存修改' }).click();
   await expect(page.getByRole('region', { name: '未保存的改动' })).toHaveCount(0);
 });

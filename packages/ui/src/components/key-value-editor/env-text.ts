@@ -51,6 +51,7 @@ export function parseEnvText(text: string): ParseResult {
 
 export function formatEnvText(rows: readonly KeyValueRow[]): string {
   return rows
+    .filter(({ key, value }) => key !== '' || value !== '')
     .map(
       ({ key, value }) => `${key}=${/^[\w./:@-]*$/u.test(value) ? value : JSON.stringify(value)}`,
     )

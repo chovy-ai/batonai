@@ -100,7 +100,7 @@ export const CodeEditor = memo(function CodeEditor({
           </div>
         )}
       </div>
-      <footer className="flex min-h-7 flex-wrap items-center gap-x-3 border-t border-border px-3 py-1 text-caption text-muted-foreground tabular-nums">
+      <footer className="flex min-h-8 flex-wrap items-center gap-x-2 border-t border-border px-3 py-1 text-micro text-muted-foreground tabular-nums">
         <span>Markdown</span>
         <span className="inline-flex items-center gap-1">
           <CircleX size={12} aria-hidden="true" /> <span className="sr-only">YAML 错误</span>{' '}
@@ -110,7 +110,7 @@ export const CodeEditor = memo(function CodeEditor({
           <TriangleAlert size={12} aria-hidden="true" /> <span className="sr-only">YAML 警告</span>{' '}
           {status.warnings}
         </span>
-        <span className="ml-auto">{`第 ${status.line} 行，第 ${status.column} 列`}</span>
+        <span className="ml-auto">{`行 ${status.line}，列 ${status.column}`}</span>
         <span
           data-over-limit={(maxBytes !== undefined && bytes > maxBytes) || undefined}
           className="data-over-limit:text-destructive"

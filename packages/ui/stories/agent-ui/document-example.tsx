@@ -1,74 +1,54 @@
 import { usePersistCallback } from '@batonai/ui';
-import {
-  Button,
-  CodeEditor,
-  ConversationMarkdown,
-  FileTree,
-  type FileTreeNode,
-  MarkdownEditor,
-  UnsavedBar,
-} from '@batonai/ui/components';
+import { Button, MarkdownEditor, Textarea, UnsavedBar } from '@batonai/ui/components';
+import { Save } from '@batonai/ui/icons';
 import { memo, useState } from 'react';
-
-const documentText =
-  '---\ntitle: 使用测试校验改动\ndescription: 提交前检查测试结果。\n---\n\n# 使用测试校验改动\n\n运行与本次修改相关的测试，并记录结果。';
-const instructions = '# 检查代码\n\n阅读改动和相关测试。\n\n- 确认改动的行为。\n- 说明验证结果。';
-const files: readonly FileTreeNode[] = [
-  { kind: 'file', id: 'index', label: 'MEMORY.md', icon: 'lock' },
-  {
-    id: 'feedback',
-    kind: 'folder',
-    label: 'feedback',
-    count: 1,
-    children: [{ kind: 'file', id: 'test', label: 'verify-tests.md' }],
-  },
-  { id: 'project', kind: 'folder', label: 'project', count: 0, children: [] },
-  { id: 'trash', kind: 'folder', label: '.trash', icon: 'trash', count: 0, children: [] },
-];
+import { instructions, skill } from './sample-documents';
 
 export const DocumentExample = memo(function DocumentExample({
   variant,
 }: {
-  variant: 'code' | 'markdown' | 'tree' | 'unsaved';
+  variant: 'markdown' | 'unsaved';
 }) {
-  const [value, setValue] = useState(variant === 'code' ? documentText : instructions);
-  const [selected, setSelected] = useState('index');
-  const [count, setCount] = useState(2);
+  const [value, setValue] = useState(instructions);
+  const [saved, setSaved] = useState(instructions);
+  const [count, setCount] = useState(1);
+  const save = usePersistCallback(() => setSaved(value));
   const clear = usePersistCallback(() => setCount(0));
   if (variant === 'markdown') {
+    const dirty = value !== saved;
     return (
-      <MarkdownEditor
-        label="指令"
-        value={value}
-        maxLength={4000}
-        onChange={setValue}
-        actions={<Button>保存</Button>}
-      />
-    );
-  }
-  if (variant === 'tree') {
-    return (
-      <div className="min-h-56 w-64 rounded-lg border border-border bg-background p-2">
-        <FileTree label="记忆" nodes={files} selectedId={selected} onSelect={setSelected} />
+      <div className="baton-scrollbar h-77 overflow-auto">
+        <MarkdownEditor
+          label="指令"
+          value={value}
+          onChange={setValue}
+          actions={
+            <Button
+              variant={dirty ? 'default' : 'outline'}
+              size="sm"
+              disabled={!dirty}
+              onClick={save}
+            >
+              <Save aria-hidden="true" />
+              保存
+            </Button>
+          }
+        />
       </div>
     );
   }
-  if (variant === 'unsaved') {
-    return (
-      <section
-        aria-label="SKILL.md"
-        className="flex min-h-48 flex-col justify-between rounded-lg border border-border bg-card"
-      >
-        <div className="p-4">
-          <ConversationMarkdown text={instructions} />
-        </div>
-        <UnsavedBar count={count} onDiscard={clear} onSave={clear} />
-      </section>
-    );
-  }
   return (
-    <div className="h-96 overflow-hidden rounded-lg border border-border">
-      <CodeEditor label="记忆文档" value={value} maxBytes={8192} onChange={setValue} />
-    </div>
+    <section aria-label="SKILL.md" className="flex h-170 flex-col bg-card">
+      <header className="flex h-10 items-center justify-between border-b border-border px-4 text-caption text-muted-foreground">
+        <code>SKILL.md</code>
+        <span className="rounded-lg bg-muted p-1">预览　编辑</span>
+      </header>
+      <div className="flex-1 px-4 py-3">
+        <Textarea aria-label="SKILL.md" variant="markdown" defaultValue={skill} />
+      </div>
+      <div className="pb-6">
+        <UnsavedBar count={count} onDiscard={clear} onSave={clear} />
+      </div>
+    </section>
   );
 });
