@@ -5,7 +5,7 @@ import { fieldStyle, plainFieldStyle } from '../shared/field-style';
 
 type TextareaProps = WithoutStyleOverrides<ComponentProps<'textarea'>> & {
   /** Embedded fields grow within their composite control and scroll at their height limit. */
-  variant?: 'default' | 'embedded' | 'dock' | 'plain';
+  variant?: 'default' | 'embedded' | 'dock' | 'plain' | 'code';
 };
 
 const embeddedStyle =
@@ -13,6 +13,7 @@ const embeddedStyle =
 
 const variantStyle = {
   default: `${fieldStyle} py-2`,
+  code: cn(fieldStyle, 'baton-scrollbar block resize-y py-2 font-mono'),
   embedded: cn(fieldStyle, 'py-2', embeddedStyle, 'leading-relaxed'),
   dock: cn(
     fieldStyle,

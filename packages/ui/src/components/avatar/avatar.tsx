@@ -6,12 +6,14 @@ const sizes = {
   sm: 'size-6 text-micro',
   default: 'size-8 text-caption',
   lg: 'size-10 text-label',
+  preview: 'size-20 text-display',
 };
 
 const squareRadii = {
   sm: 'rounded-md',
   default: 'rounded-lg',
   lg: 'rounded-lg',
+  preview: 'rounded-xl',
 };
 
 interface AvatarProps {

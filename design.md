@@ -467,6 +467,16 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 [页面骨架与共享组合工作台](packages/ui/stories/page-compositions.stories.tsx) · [列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx) · [智能体对话工作台](packages/ui/stories/message-composer.stories.tsx) · [本机会话布局](packages/ui/stories/local-conversation.stories.tsx) · [任务看板工作台](packages/ui/stories/kanban.stories.tsx)
 
+| 组合                                     | 用法与验收                                                                                                             | Storybook 示例                                                                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `CollectionList`                         | 页面传入列、可见列、排序、选中项和行菜单。验证 36px 行高、滚动时表头固定、行尾与右键菜单操作一致、加载时显示同形骨架。 | [对象列表](packages/ui/stories/agent-ui/layout.stories.tsx)                                                                    |
+| `GuideEmptyState` / `Carousel`           | 首次为空时可用骨架背景、创建操作和可切换的示例卡。验证方向键和前后按钮，以及窄宽度时的纵向排布。                       | [首次为空](packages/ui/stories/agent-ui/layout.stories.tsx)                                                                    |
+| `FlowShell` / `Stepper`                  | 整页流程传入当前步骤、正文、取消和提交操作。验证完成、当前和未开始的状态，以及正文滚动时底栏位置。                     | [多步流程](packages/ui/stories/agent-ui/layout.stories.tsx)                                                                    |
+| `SettingsDialog` / `AvatarPicker`        | 设置弹窗按分区定位并确认丢弃改动。头像支持 Emoji 和上传后裁剪。验证导航、弹窗焦点和修改的结果。                        | [设置与头像](packages/ui/stories/agent-ui/settings.stories.tsx)                                                                |
+| `KeyValueEditor` / `ListEditor`          | 环境变量可切换隐藏值或用 `.env` 批量编辑。有序参数可在原位添加、编辑和删除。验证无效批量输入得到提示并保留内容。       | [环境变量与参数](packages/ui/stories/agent-ui/settings.stories.tsx)                                                            |
+| `MarkdownEditor` / `ClampedContent`      | 文本可编辑、预览和计数，操作由调用方传入。较长的只读正文限高 96px，溢出时可展开。                                      | [编辑和预览](packages/ui/stories/agent-ui/documents.stories.tsx) · [限高正文](packages/ui/stories/agent-ui/layout.stories.tsx) |
+| `FileTree` / `CodeEditor` / `UnsavedBar` | 文件树支持键盘导航和计数。编辑器显示 Markdown、YAML 头、诊断、位置和字节数。文件有改动时可在悬浮条保存或丢弃。         | [文件与编辑器](packages/ui/stories/agent-ui/documents.stories.tsx)                                                             |
+
 ## 智能体页面
 
 智能体和技能的页面按 chovy-multica 1:1 复刻（2026-11-22 确认）：版式、尺寸、交互和文案的结构照 multica，用词、token、共享组件和代码写法按本文和架构文档。和本文其他规则冲突的地方，照 multica 并已改了对应条款；仍然不同的，在本节写明是例外。逻辑层见[架构文档 9.10](docs/architecture.md#910-智能体的界面第一批2026-11-22-确认)。
