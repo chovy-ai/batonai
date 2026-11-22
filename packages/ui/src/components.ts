@@ -12,6 +12,11 @@ export { AppShell } from './components/app-shell/app-shell';
 export type { TitleBarInset } from './components/app-shell/app-shell-context';
 export { AttentionDot } from './components/attention-dot/attention-dot';
 export { Avatar } from './components/avatar/avatar';
+export {
+  AvatarPicker,
+  type AvatarPickerProps,
+  type AvatarPickerSelection,
+} from './components/avatar-picker/avatar-picker';
 export { Badge } from './components/badge/badge';
 export { Banner, type BannerVariant } from './components/banner/banner';
 export { Breadcrumb, type BreadcrumbItem } from './components/breadcrumb/breadcrumb';
@@ -22,10 +27,22 @@ export { CardAction } from './components/card/card-action';
 export { CardContent } from './components/card/card-content';
 export { CardHeader } from './components/card/card-header';
 export { CardTitle } from './components/card/card-title';
+export { Carousel, type CarouselProps } from './components/carousel/carousel';
 export { Checkbox } from './components/checkbox/checkbox';
 export { ChoiceList } from './components/choice-list/choice-list';
+export {
+  ClampedContent,
+  type ClampedContentProps,
+} from './components/clamped-content/clamped-content';
 export { CodeBlock } from './components/code-block/code-block';
+export { CodeEditor, type CodeEditorProps } from './components/code-editor/code-editor';
 export { Collapsible } from './components/collapsible/collapsible';
+export { CollectionList } from './components/collection-list/collection-list';
+export type {
+  CollectionColumn,
+  CollectionListProps,
+  CollectionSort,
+} from './components/collection-list/collection-list-types';
 export { Combobox } from './components/combobox/combobox';
 export { Command, type CommandOption } from './components/command/command';
 export { CommandDialog } from './components/command-dialog/command-dialog';
@@ -105,11 +122,18 @@ export { DurationText, type DurationTextProps } from './components/duration-text
 export { Empty } from './components/empty/empty';
 export { EmptyState } from './components/empty-state/empty-state';
 export { Field } from './components/field/field';
+export { FileTree, type FileTreeProps } from './components/file-tree/file-tree';
+export type { FileTreeNode } from './components/file-tree/file-tree-types';
 export { FilterChip, type FilterChipProps } from './components/filter-chip/filter-chip';
+export { FlowShell, type FlowShellProps } from './components/flow-shell/flow-shell';
 export {
   FormattedNumber,
   type FormattedNumberProps,
 } from './components/formatted-number/formatted-number';
+export {
+  GuideEmptyState,
+  type GuideEmptyStateProps,
+} from './components/guide-empty-state/guide-empty-state';
 export { HoverCard } from './components/hover-card/hover-card';
 export { IconRail, type IconRailProps } from './components/icon-rail/icon-rail';
 export { IconRailItem, type IconRailItemProps } from './components/icon-rail/icon-rail-item';
@@ -179,8 +203,18 @@ export type {
   KanbanVerticalEdge,
 } from './components/kanban/kanban-types';
 export { Kbd } from './components/kbd/kbd';
+export type { KeyValueRow } from './components/key-value-editor/env-text';
+export {
+  KeyValueEditor,
+  type KeyValueEditorProps,
+} from './components/key-value-editor/key-value-editor';
 export { Label } from './components/label/label';
 export { Link } from './components/link/link';
+export { ListEditor, type ListEditorProps } from './components/list-editor/list-editor';
+export {
+  MarkdownEditor,
+  type MarkdownEditorProps,
+} from './components/markdown-editor/markdown-editor';
 export type { MenuEntry } from './components/menu-items/menu-items';
 export {
   type ComposerAction,
@@ -210,6 +244,11 @@ export { SearchInput, type SearchInputProps } from './components/search-input/se
 export { Select } from './components/select/select';
 export { SelectionBar } from './components/selection-bar/selection-bar';
 export { Separator } from './components/separator/separator';
+export {
+  SettingsDialog,
+  type SettingsDialogProps,
+  type SettingsSectionLink,
+} from './components/settings-dialog/settings-dialog';
 export { SettingsRow } from './components/settings-row/settings-row';
 export {
   type SettingsSaveStatus,
@@ -219,6 +258,7 @@ export type { FieldSize } from './components/shared/field-style';
 export { Sheet } from './components/sheet/sheet';
 export { Skeleton } from './components/skeleton/skeleton';
 export { Spinner } from './components/spinner/spinner';
+export { Stepper, type StepperProps } from './components/stepper/stepper';
 export { Switch } from './components/switch/switch';
 export {
   TabBar,
@@ -238,6 +278,7 @@ export { Toaster } from './components/toaster/toaster';
 export { Tooltip } from './components/tooltip/tooltip';
 export { TooltipProvider } from './components/tooltip/tooltip-provider';
 export { TruncatedText, type TruncatedTextProps } from './components/truncated-text/truncated-text';
+export { UnsavedBar, type UnsavedBarProps } from './components/unsaved-bar/unsaved-bar';
 export {
   VirtualList,
   type VirtualListHandle,

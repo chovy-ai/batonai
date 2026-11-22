@@ -1,5 +1,6 @@
 import { memo, type ReactNode, useId } from 'react';
 import { CircleAlert, CircleCheck } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Spinner } from '../spinner/spinner';
 
@@ -8,6 +9,7 @@ export type SettingsSaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 export interface SettingsSectionProps {
   title: string;
   description?: string;
+  headingSize?: 'default' | 'compact';
   saveStatus?: SettingsSaveStatus;
   /** Optional custom status text override (defaults: '保存中…' / '已保存' / '保存失败'). */
   saveMessage?: string;
@@ -21,6 +23,7 @@ export interface SettingsSectionProps {
 export const SettingsSection = memo(function SettingsSection({
   title,
   description,
+  headingSize = 'default',
   saveStatus = 'idle',
   saveMessage,
   onRetry,
@@ -38,7 +41,13 @@ export const SettingsSection = memo(function SettingsSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="grid min-w-0 gap-0.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 id={headingId} className="text-title font-medium text-foreground">
+            <h2
+              id={headingId}
+              className={cn(
+                'font-medium text-foreground',
+                headingSize === 'compact' ? 'text-body' : 'text-title',
+              )}
+            >
               {title}
             </h2>
             <div

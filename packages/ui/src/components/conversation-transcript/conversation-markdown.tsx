@@ -2,6 +2,7 @@ import { type MouseEvent, memo, useMemo } from 'react';
 import ReactMarkdown, { type Components, defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { cn } from '../../lib/cn';
 import { CodeBlock } from '../code-block/code-block';
 import { Link } from '../link/link';
 import { remarkResourcePaths } from './remark-resource-paths';
@@ -79,11 +80,13 @@ const markdownComponents: Components = {
 
 export interface ConversationMarkdownProps {
   text: string;
+  appearance?: 'message' | 'document';
   onOpenResource?: (path: string) => void;
 }
 
 export const ConversationMarkdown = memo(function ConversationMarkdown({
   text,
+  appearance = 'message',
   onOpenResource,
 }: ConversationMarkdownProps) {
   const open = usePersistCallback((event: MouseEvent<HTMLAnchorElement>) => {
@@ -113,7 +116,10 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
   return (
     <div
       data-slot="conversation-markdown"
-      className="min-w-0 space-y-2 text-body text-foreground [overflow-wrap:anywhere] [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_hr]:border-border"
+      className={cn(
+        'min-w-0 space-y-2 text-body text-foreground wrap-anywhere [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_hr]:border-border',
+        appearance === 'document' && 'baton-markdown-document',
+      )}
     >
       <ReactMarkdown
         components={components}

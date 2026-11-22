@@ -11,7 +11,7 @@ import {
 
 type InputProps = Omit<WithoutStyleOverrides<ComponentProps<'input'>>, 'size'> & {
   size?: FieldSize;
-  appearance?: FieldAppearance;
+  appearance?: FieldAppearance | 'code' | 'code-with-action';
 };
 
 export const Input = memo(function Input({
@@ -26,6 +26,10 @@ export const Input = memo(function Input({
       className={cn(
         appearance === 'plain' ? `${plainFieldStyle} text-section font-medium` : fieldStyle,
         fieldSizeStyle[size],
+        appearance === 'code' || appearance === 'code-with-action'
+          ? 'font-mono text-caption'
+          : undefined,
+        appearance === 'code-with-action' && 'pr-8',
       )}
     />
   );

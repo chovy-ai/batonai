@@ -34,6 +34,15 @@
   --baton-page-padding-x: 16px;
   --baton-reading-width: 760px;
   --baton-row-height: 36px;
+  --baton-settings-dialog-height: 85dvh;
+  --baton-settings-dialog-max-height: 832px;
+  --baton-code-editor-line-height: 25px;
+  --baton-avatar-preview-emoji-size: 36px;
+  --baton-surface-illustration: color-mix(
+    in srgb,
+    var(--baton-link) 5%,
+    var(--baton-surface-panel)
+  );
   --baton-titlebar-height: 40px;
   --baton-rail-width: 52px;
   --baton-inspector-width: 300px;

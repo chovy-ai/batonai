@@ -1,9 +1,17 @@
 import { type ComponentProps, memo, useLayoutEffect, useRef, useState } from 'react';
+import { cn } from '../../lib/cn';
 import type { WithoutStyleOverrides } from '../../lib/component-props';
 
-type TableProps = WithoutStyleOverrides<ComponentProps<'table'>>;
+interface TableProps extends WithoutStyleOverrides<ComponentProps<'table'>> {
+  scroll?: 'horizontal' | 'contained';
+  layout?: 'auto' | 'fixed';
+}
 
-export const Table = memo(function Table(props: TableProps) {
+export const Table = memo(function Table({
+  scroll = 'horizontal',
+  layout = 'auto',
+  ...props
+}: TableProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   const label = props['aria-label'];
@@ -20,7 +28,11 @@ export const Table = memo(function Table(props: TableProps) {
       return;
     }
 
-    const measure = () => setOverflows(viewport.scrollWidth > viewport.clientWidth);
+    const measure = () =>
+      setOverflows(
+        viewport.scrollWidth > viewport.clientWidth ||
+          (scroll === 'contained' && viewport.scrollHeight > viewport.clientHeight),
+      );
     measure();
     if (typeof ResizeObserver === 'undefined') {
       return;
@@ -29,16 +41,27 @@ export const Table = memo(function Table(props: TableProps) {
     observer.observe(viewport);
     observer.observe(table);
     return () => observer.disconnect();
-  }, []);
+  }, [scroll]);
 
   return (
     <div
       ref={scrollRef}
       {...region}
       tabIndex={overflows ? 0 : undefined}
-      className="baton-scrollbar @container relative w-full overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      className={cn(
+        'baton-scrollbar @container relative w-full overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+        scroll === 'contained' && 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+      )}
     >
-      <table {...props} data-slot="table" className="w-full border-collapse text-left text-body" />
+      <table
+        {...props}
+        data-slot="table"
+        className={cn(
+          'w-full text-left text-body',
+          layout === 'fixed' && '@xl:table-fixed',
+          scroll === 'contained' ? 'border-separate border-spacing-0' : 'border-collapse',
+        )}
+      />
     </div>
   );
 });

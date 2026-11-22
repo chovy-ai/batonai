@@ -7,6 +7,7 @@ export type TableSortDirection = 'ascending' | 'descending' | 'none';
 
 interface TableHeadProps extends Omit<WithoutStyleOverrides<ComponentProps<'th'>>, 'aria-sort'> {
   priority?: 'primary' | 'secondary';
+  width?: 'grow' | 'compact' | 'lg' | 'xl' | '2xl';
   /** Current sort direction for this column; renders aria-sort and a sort icon. */
   sort?: TableSortDirection;
   /** Makes the header interactive to cycle or toggle column sorting. */
@@ -35,6 +36,7 @@ function renderSortIcon(direction: TableSortDirection) {
 export const TableHead = memo(function TableHead({
   scope = 'col',
   priority,
+  width,
   sort,
   onSort,
   sortLabel,
@@ -50,7 +52,14 @@ export const TableHead = memo(function TableHead({
       scope={scope}
       aria-sort={sortState}
       data-priority={priority}
-      className="px-3 py-1 text-start text-label font-medium whitespace-nowrap text-muted-foreground @max-[30rem]:data-[priority=secondary]:hidden"
+      className={cn(
+        'px-3 py-1 text-start text-label font-medium whitespace-nowrap text-muted-foreground group-data-sticky-table:text-caption group-data-sticky-table:font-normal @max-[30rem]:data-[priority=secondary]:hidden',
+        width === 'grow' && 'w-full @xl:group-data-fixed-columns:w-auto',
+        width === 'compact' && 'w-px @xl:group-data-fixed-columns:w-10',
+        width === 'lg' && '@xl:w-36',
+        width === 'xl' && '@xl:w-41',
+        width === '2xl' && '@xl:w-60',
+      )}
     >
       {onSort && sortState ? (
         <button
