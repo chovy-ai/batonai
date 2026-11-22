@@ -5,6 +5,7 @@ import type {
   Agent,
   AgentDraft,
   AgentInput,
+  AgentInspectorLayout,
   AgentProvider,
   AgentStatus,
   ListDisplay,
@@ -35,6 +36,7 @@ export interface ILoadModel {
 
 export interface IAgentListModel extends ILoadModel {
   readonly agents: ReadonlyMap<string, Agent>;
+  readonly catalog: readonly Agent[];
   readonly scope: ListDisplay['agents']['scope'];
   readonly display: ListDisplay['agents'];
   readonly query: string;
@@ -46,6 +48,7 @@ export interface IAgentListModel extends ILoadModel {
 
 export interface ISkillListModel extends ILoadModel {
   readonly skills: ReadonlyMap<string, ListedSkill>;
+  readonly catalog: readonly ListedSkill[];
   readonly display: ListDisplay['skills'];
   readonly query: string;
   readonly ids: readonly string[];
@@ -93,6 +96,16 @@ export type AgentAutosaveInput = Pick<
   | 'permissionMode'
   | 'conversationStarters'
 >;
+export type AgentExecutionField =
+  | 'provider'
+  | 'model'
+  | 'reasoningEffort'
+  | 'serviceTier'
+  | 'permissionMode';
+export type AgentExecutionChange = {
+  [Field in AgentExecutionField]: readonly [Field, NonNullable<AgentAutosaveInput[Field]>];
+}[AgentExecutionField];
+
 export interface IAutosaveModel {
   readonly input: AgentAutosaveInput;
   readonly saving: boolean;
@@ -182,6 +195,7 @@ export interface IAgentService extends BrandedService {
   readonly agents: IAgentListModel;
   readonly skills: ISkillListModel;
   readonly providers: IProviderCatalogModel;
+  readonly inspectorLayout: AgentInspectorLayout;
   readonly onError: Event<[AgentNotice]>;
   readonly onDidAutosave: Event<[agentId: string]>;
 
@@ -197,9 +211,15 @@ export interface IAgentService extends BrandedService {
   setListQuery(list: keyof ListDisplay, query: string): void;
 
   agent(agentId: string): Agent | undefined;
+  setInspectorLayout(change: Partial<AgentInspectorLayout>): void;
   openAgent(agentId: string): IDisposable;
   edit(agentId: string): IAgentEditModel | undefined;
   update(agentId: string, input: AgentAutosaveInput): void;
+  updateExecution(
+    target: { agentId: string } | { draftKey: string },
+    change: AgentExecutionChange,
+    quiet?: boolean,
+  ): void;
   retryUpdate(agentId: string): void;
   setEditDraft<K extends keyof AgentEditValues>(
     agentId: string,
@@ -208,6 +228,14 @@ export interface IAgentService extends BrandedService {
   ): void;
   discardEditDraft(agentId: string, field: keyof AgentEditValues): void;
   saveInstructions(agentId: string): Promise<void>;
+  stageCustomEnv(
+    agentId: string,
+    rows: readonly { key: string; value: string }[],
+  ): string | undefined;
+  parseEnvironment(
+    rows: readonly { key: string; value: string }[],
+  ): Readonly<Record<string, string>> | string;
+  parseMcpServer(json: string): { server: McpServer } | { error: string };
   saveCustomEnv(agentId: string): Promise<void>;
   saveCustomArgs(agentId: string): Promise<void>;
   saveMcpServer(agentId: string): Promise<void>;
@@ -216,6 +244,7 @@ export interface IAgentService extends BrandedService {
   restore(agentId: string): Promise<void>;
   avatarUrl(avatar: string): string | undefined;
   setAvatar(agentId: string, avatar: AvatarInput): Promise<void>;
+  addSkills(agentId: string, skillIds: readonly string[]): Promise<void>;
   setSkills(agentId: string, skillIds: readonly string[]): Promise<void>;
   setSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<void>;
   setRuntimeSkillEnabled(agentId: string, name: string, enabled: boolean): Promise<void>;
@@ -232,8 +261,10 @@ export interface IAgentService extends BrandedService {
   memory(agentId: string): IAgentMemoryModel | undefined;
   openMemory(agentId: string): IDisposable;
   selectMemory(agentId: string, selection: MemorySelection): Promise<void>;
+  refreshMemory(agentId: string): Promise<void>;
   reloadMemory(agentId: string): Promise<void>;
   setMemoryDocument(agentId: string, document: string): void;
+  discardMemoryDocument(agentId: string): void;
   saveMemory(agentId: string, overwrite?: boolean): Promise<void>;
   deleteMemory(agentId: string, path: string): Promise<void>;
   restoreMemory(agentId: string, trashPath: string): Promise<void>;
@@ -253,3 +284,15 @@ export interface IAgentService extends BrandedService {
 }
 
 export const IAgentService = createServiceId<IAgentService>()('agentService');
+
+export type {
+  AgentProvider,
+  AgentStatus,
+  ConversationStarter,
+  ListDisplay,
+  McpServer,
+  MemoryEntry,
+  MemoryTrashEntry,
+  Provider,
+  ProviderModel,
+} from '@batonai/data-service';

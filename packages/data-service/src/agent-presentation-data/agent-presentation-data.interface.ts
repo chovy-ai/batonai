@@ -22,8 +22,15 @@ export interface ListDisplay {
   };
 }
 
-/** Reads and replaces each list's display settings synchronously in the desktop profile. Storage and parse failures reach the caller. */
+export interface AgentInspectorLayout {
+  readonly open: boolean;
+  readonly width: number;
+}
+
+/** Reads and replaces presentation settings synchronously in the desktop profile. Storage and parse failures reach the caller. */
 export interface IAgentPresentationDataService extends BrandedService {
+  readInspectorLayout(): AgentInspectorLayout | undefined;
+  writeInspectorLayout(layout: AgentInspectorLayout): void;
   readListDisplay<K extends keyof ListDisplay>(list: K): ListDisplay[K] | undefined;
   writeListDisplay<K extends keyof ListDisplay>(list: K, display: ListDisplay[K]): void;
 }

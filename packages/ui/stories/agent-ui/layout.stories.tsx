@@ -1,4 +1,10 @@
-import { ClampedContent, ConversationMarkdown, Stepper } from '@batonai/ui/components';
+import {
+  Avatar,
+  ClampedContent,
+  ConversationMarkdown,
+  PageHeader,
+  Stepper,
+} from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CollectionExample } from './collection-example';
 import { FlowExample, flowSteps } from './flow-example';
@@ -67,6 +73,24 @@ export const ClampedContentStory: Story = {
       <ClampedContent>
         <ConversationMarkdown text={instructions} appearance="document" />
       </ClampedContent>
+    </div>
+  ),
+};
+
+const agentTrail = [{ label: '智能体', href: '/agents' }];
+export const AgentDetailHeader: Story = {
+  render: () => (
+    <div className="w-full max-w-244 space-y-6 bg-card">
+      <PageHeader
+        variant="detail"
+        breadcrumbs={agentTrail}
+        title="代码审查员"
+        currentIcon={<Avatar name="代码审查员" fallback="🌈" size="xs" decorative />}
+      />
+      <div className="flex items-center gap-3 px-6 pb-6">
+        <Avatar name="代码审查员" fallback="🌈" size="detail" decorative />
+        <h1 className="text-title font-semibold">代码审查员</h1>
+      </div>
     </div>
   ),
 };

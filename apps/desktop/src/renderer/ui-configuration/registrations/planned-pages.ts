@@ -1,4 +1,4 @@
-import { Bot, Folder, Inbox, ListChecks, User } from '@batonai/ui/icons';
+import { Folder, Inbox, ListChecks, User } from '@batonai/ui/icons';
 import type { UIPageRegistration } from '../ui-configuration.interface';
 import { UnavailablePage } from './unavailable-page';
 
@@ -17,14 +17,6 @@ export const plannedPages = [
     title: '任务',
     icon: ListChecks,
     navigation: { area: 'primary', order: 30 },
-    component: UnavailablePage,
-  },
-  {
-    id: 'agents',
-    path: '/agents',
-    title: '智能体',
-    icon: Bot,
-    navigation: { area: 'primary', order: 40 },
     component: UnavailablePage,
   },
   {

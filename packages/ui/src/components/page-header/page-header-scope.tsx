@@ -38,7 +38,7 @@ export const PageHeaderScopeSwitcher = memo(function PageHeaderScopeSwitcher({
             type="button"
             aria-label={triggerLabel}
             data-slot="page-header-scope"
-            className="-ml-1.5 inline-flex h-(--baton-control-height-sm) max-w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-section font-medium text-foreground motion-safe:transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-muted"
+            className="-ml-1.5 inline-flex h-(--baton-control-height-sm) min-w-0 items-center gap-1.5 rounded-md px-1.5 text-section font-medium text-foreground motion-safe:transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-muted"
           >
             {icon && (
               <span aria-hidden="true" className="shrink-0 [&>svg]:size-4">

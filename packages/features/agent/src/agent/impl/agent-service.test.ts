@@ -149,3 +149,40 @@ it('reports the generated agent status codes and carries diagnostic traces', asy
     h.dispose();
   }
 });
+
+it('merges skill additions in order and validates environment and MCP editor input', async () => {
+  const h = createHarness();
+  const { feature } = h;
+  try {
+    h.holds.add(feature.openAgent(agent.agentId));
+    await vi.waitFor(() => expect(feature.edit(agent.agentId)?.status).toBe('ready'));
+    expect(
+      feature.stageCustomEnv(agent.agentId, [
+        { key: 'VALID', value: '' },
+        { key: 'VALID', value: 'duplicate' },
+      ]),
+    ).toBeTruthy();
+    expect(feature.edit(agent.agentId)?.customEnv.dirty).toBe(false);
+    expect(feature.stageCustomEnv(agent.agentId, [{ key: 'VALID', value: '' }])).toBeUndefined();
+    expect(feature.edit(agent.agentId)?.customEnv.value).toEqual({ VALID: '' });
+
+    expect(feature.parseMcpServer('{"url":"https://example.com","command":"npx"}')).toHaveProperty(
+      'error',
+    );
+    expect(feature.parseMcpServer('{"command":"npx","args":["-y"]}')).toEqual({
+      server: { command: 'npx', args: ['-y'], env: {}, url: '' },
+    });
+
+    await Promise.all([
+      feature.addSkills(agent.agentId, ['added-1']),
+      feature.addSkills(agent.agentId, ['added-2', 'added-1']),
+    ]);
+    expect(feature.agent(agent.agentId)?.skills.map(({ skillId }) => skillId)).toEqual([
+      ...agent.skills.map(({ skillId }) => skillId),
+      'added-1',
+      'added-2',
+    ]);
+  } finally {
+    h.dispose();
+  }
+});

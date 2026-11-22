@@ -65,10 +65,10 @@ export class AgentEditManager extends Disposable {
     return this.editors.get(agentId);
   }
 
-  update(agentId: string, input: AgentAutosaveInput): void {
+  update(agentId: string, input: AgentAutosaveInput, quiet = false): void {
     const editor = this.editors.get(agentId);
     if (editor) {
-      editor.autosave.update(input);
+      editor.autosave.update(input, quiet);
       return;
     }
     try {

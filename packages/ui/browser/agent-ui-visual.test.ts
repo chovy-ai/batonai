@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openAgentUiStory } from './agent-ui-story';
 
 const controls = [
+  { group: 'layout', name: 'agent-detail-header', slot: 'page-header' },
   { group: 'layout', name: 'collection-list', slot: 'collection-list' },
   { group: 'layout', name: 'guide-empty-state-story', slot: 'guide-empty-state' },
   { group: 'layout', name: 'carousel-story', slot: 'carousel' },
@@ -53,7 +54,9 @@ test.describe('agent controls visual baselines', () => {
           ).toBeVisible();
         }
         await expect(
-          slot === 'markdown-editor' ? component.locator('..') : component,
+          slot === 'markdown-editor' || slot === 'page-header'
+            ? component.locator('..')
+            : component,
         ).toHaveScreenshot(`agent-${name}-${theme}.png`, {
           caret: 'hide',
         });

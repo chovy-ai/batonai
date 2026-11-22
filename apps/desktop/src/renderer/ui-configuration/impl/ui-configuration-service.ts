@@ -4,6 +4,7 @@ import { runInAction } from 'mobx';
 import { generatePath, matchRoutes, type RouteObject } from 'react-router';
 import type {
   IUiConfigurationService,
+  PageLeaveConfirmation,
   PageParams,
   TabStorage,
   UIConfiguration,
@@ -34,6 +35,7 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
   private routes: RouteObject[] = [];
   private tabs: OpenTab[] = [];
   private nextId = 1;
+  private pendingLeave?: () => void;
 
   constructor(
     private readonly configuration: UIConfiguration,
@@ -78,7 +80,7 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
     }
     const saved = loadSavedTabs(this.getStorage, (path) => this.isRestorable(path));
     if (saved) {
-      this.tabs = saved.tabs.map((tab) => this.createTab(tab));
+      this.tabs = saved.tabs.map((tab) => this.createTab(this.restoreHistory(tab)));
       this.publish(this.tabs[saved.active]?.id);
       return;
     }
@@ -113,7 +115,7 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
     return true;
   }
 
-  replacePage(tabId: string, pageId: string, params: PageParams = {}): void {
+  replacePage(tabId: string, pageId: string, params: PageParams = {}, clearHistory = false): void {
     const tab = this.tabs.find((entry) => entry.id === tabId);
     const path = this.pagePath(pageId, params);
     if (tab && path && this.match(path)) {
@@ -124,6 +126,8 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
         if (wasActive) {
           this.selectTab(existing.id);
         }
+      } else if (clearHistory) {
+        tab.route.reset(path);
       } else {
         tab.route.navigate(path, true);
       }
@@ -148,6 +152,14 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
     const path = this.pagePath(pageId, params);
     if (path) {
       this.navigate(path);
+    }
+  }
+
+  navigateTab(tabId: string, pageId: string, params: PageParams = {}): void {
+    const tab = this.tabs.find(({ id }) => id === tabId);
+    const path = this.pagePath(pageId, params);
+    if (tab && path && this.match(path) && tab.route.path !== path) {
+      this.leave([this.leaveConfirmation(tab)], () => tab.route.navigate(path));
     }
   }
 
@@ -180,7 +192,10 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
 
   navigate(path: string): void {
     if (this.match(path)) {
-      this.activeTab?.route.navigate(path);
+      const tab = this.activeTab;
+      if (tab && tab.route.path !== path) {
+        this.leave([this.leaveConfirmation(tab)], () => tab.route.navigate(path));
+      }
     }
   }
 
@@ -193,17 +208,23 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
   closeTab(tabId: string): void {
     const index = this.tabs.findIndex((tab) => tab.id === tabId);
     const tab = this.tabs[index];
-    if (!tab || this.tabs.length === 1) {
+    if (!tab || this.tabs.length === 1 || !this.canClose(tab)) {
       return;
     }
-    this.tabs.splice(index, 1);
-    tab.onClose();
-    this.resources.delete(tab.resources);
-    const active =
-      tabId === this.current.activeTabId
-        ? (this.tabs[index - 1] ?? this.tabs[index])?.id
-        : this.current.activeTabId;
-    this.publish(active);
+    this.leave(this.closeConfirmations(tab), () => {
+      const currentIndex = this.tabs.indexOf(tab);
+      if (currentIndex === -1) {
+        return;
+      }
+      this.tabs.splice(currentIndex, 1);
+      tab.onClose();
+      this.resources.delete(tab.resources);
+      const active =
+        tabId === this.current.activeTabId
+          ? (this.tabs[currentIndex - 1] ?? this.tabs[currentIndex])?.id
+          : this.current.activeTabId;
+      this.publish(active);
+    });
   }
 
   closeOtherTabs(tabId: string): void {
@@ -211,22 +232,112 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
     if (!target || this.tabs.length === 1) {
       return;
     }
-    for (const tab of this.tabs) {
-      if (tab !== target) {
-        tab.onClose();
-        this.resources.delete(tab.resources);
-      }
+    const others = this.tabs.filter((tab) => tab !== target);
+    if (others.some((tab) => !this.canClose(tab))) {
+      return;
     }
-    this.tabs = [target];
-    this.publish(target.id);
+    this.leave(
+      others.flatMap((tab) => this.closeConfirmations(tab)),
+      () => {
+        for (const tab of others) {
+          tab.onClose();
+          this.resources.delete(tab.resources);
+        }
+        const closing = new Set(others);
+        this.tabs = this.tabs.filter((tab) => !closing.has(tab));
+        this.publish(target.id);
+      },
+    );
+  }
+
+  resolveLeave(confirmed: boolean): void {
+    const proceed = this.pendingLeave;
+    this.pendingLeave = undefined;
+    runInAction(() => {
+      this.current.leaveConfirmation = undefined;
+    });
+    if (confirmed) {
+      proceed?.();
+    }
   }
 
   goBack(): void {
-    this.activeTab?.route.go(-1);
+    this.go(-1);
   }
 
   goForward(): void {
-    this.activeTab?.route.go(1);
+    this.go(1);
+  }
+
+  private go(delta: -1 | 1): void {
+    const tab = this.activeTab;
+    if (tab?.route.snapshot.entries[tab.route.snapshot.index + delta]) {
+      this.leave([this.leaveConfirmation(tab)], () => tab.route.go(delta));
+    }
+  }
+
+  private leaveConfirmation(tab: OpenTab): PageLeaveConfirmation | undefined {
+    return this.pages.get(tab.route.pageId ?? '')?.confirmLeave?.(tab.route.params, this.services);
+  }
+
+  private canClose(tab: OpenTab): boolean {
+    return tab.route.snapshot.entries.every((path) => {
+      const match = this.match(path);
+      return (
+        !match?.route.id ||
+        (this.pages.get(match.route.id)?.canClose?.(match.params, this.services) ?? true)
+      );
+    });
+  }
+
+  private closeConfirmations(tab: OpenTab): readonly (PageLeaveConfirmation | undefined)[] {
+    const confirmations = [...new Set(tab.route.snapshot.entries)].map((entry) => {
+      const match = this.match(entry);
+      return match?.route.id
+        ? this.pages.get(match.route.id)?.confirmClose?.(match.params, this.services)
+        : undefined;
+    });
+    return [this.leaveConfirmation(tab), ...confirmations];
+  }
+
+  private leave(
+    confirmations: readonly (PageLeaveConfirmation | undefined)[],
+    proceed: () => void,
+  ): void {
+    if (this.pendingLeave) {
+      return;
+    }
+    const required = confirmations.filter((item) => item !== undefined);
+    if (!required.length) {
+      proceed();
+      return;
+    }
+    const descriptions = [...new Set(required.map(({ description }) => description))];
+    this.pendingLeave = () => {
+      for (const { discard } of required) {
+        discard?.();
+      }
+      proceed();
+    };
+    runInAction(() => {
+      this.current.leaveConfirmation = descriptions.join(' ');
+    });
+  }
+
+  private restoreHistory(history: TabHistory): TabHistory {
+    const entries = [...history.entries];
+    const entry = entries[history.index];
+    if (!entry) {
+      return history;
+    }
+    const match = this.match(entry);
+    if (match?.route.id) {
+      const params = this.pages.get(match.route.id)?.restoreParams?.(match.params, this.services);
+      if (params) {
+        entries[history.index] = this.pagePath(match.route.id, params) ?? entry;
+      }
+    }
+    return { ...history, entries };
   }
 
   private get activeTab(): OpenTab | undefined {

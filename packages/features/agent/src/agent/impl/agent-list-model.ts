@@ -15,15 +15,19 @@ export class AgentListModel implements IAgentListModel {
   };
   query = '';
 
-  constructor(readonly catalog: { readonly providers: readonly ProviderRuntime[] }) {
+  constructor(readonly providerCatalog: { readonly providers: readonly ProviderRuntime[] }) {
     makeAutoObservable(this, {
       agents: observable.shallow,
       display: observable.ref,
       error: observable.ref,
       activeIds: computed.struct,
       ids: computed.struct,
-      catalog: false,
+      providerCatalog: false,
     });
+  }
+
+  get catalog(): readonly Agent[] {
+    return [...this.agents.values()];
   }
 
   get scope(): IAgentListModel['scope'] {
@@ -42,7 +46,7 @@ export class AgentListModel implements IAgentListModel {
 
   get statuses(): ReadonlyMap<string, AgentStatus> {
     const installed = new Set<string>(
-      this.catalog.providers
+      this.providerCatalog.providers
         .filter((provider) => provider.available)
         .map((provider) => provider.provider),
     );

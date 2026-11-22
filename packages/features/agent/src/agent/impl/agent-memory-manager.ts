@@ -38,11 +38,11 @@ export class AgentMemoryManager extends Disposable {
     return this.editors.get(agentId)?.model;
   }
 
-  open(agentId: string): IDisposable {
+  open(agentId: string, load = true): IDisposable {
     const editor = this.editors.get(agentId) ?? { model: new AgentMemoryModel(), holds: 0 };
     this.editors.set(agentId, editor);
     editor.holds += 1;
-    if (editor.holds === 1) {
+    if (load && editor.model.status === 'idle') {
       void this.refresh(agentId, editor);
     }
     return makeSafeDisposable(() => {
@@ -98,6 +98,14 @@ export class AgentMemoryManager extends Disposable {
     }
   }
 
+  refreshOnOpen(agentId: string): Promise<void> {
+    const editor = this.editors.get(agentId);
+    if (editor?.model.dirty || editor?.model.saving) {
+      return this.refresh(agentId, editor);
+    }
+    return this.reload(agentId);
+  }
+
   reload(agentId: string): Promise<void> {
     const editor = this.editors.get(agentId);
     if (!editor) {
@@ -106,7 +114,9 @@ export class AgentMemoryManager extends Disposable {
     const selection = editor.model.selected;
     return selection.kind === 'index'
       ? this.refresh(agentId, editor)
-      : this.select(agentId, selection, true);
+      : Promise.all([this.refresh(agentId, editor), this.select(agentId, selection, true)]).then(
+          () => undefined,
+        );
   }
 
   setDocument(agentId: string, document: string): void {
@@ -121,6 +131,17 @@ export class AgentMemoryManager extends Disposable {
       });
     } catch (cause) {
       this.fail(agentId, model.selectionLoad, cause);
+    }
+  }
+
+  discardDocument(agentId: string): void {
+    const model = this.get(agentId);
+    if (model?.selectedEntry && !model.saving) {
+      runInAction(() => {
+        model.document = model.selectedEntry?.document ?? '';
+        model.conflict = false;
+        model.selectionLoad.error = undefined;
+      });
     }
   }
 

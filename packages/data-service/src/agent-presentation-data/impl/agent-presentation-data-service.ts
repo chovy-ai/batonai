@@ -3,10 +3,13 @@ import { IAppStorageService } from '@batonai/infra';
 import { z } from 'zod';
 import { agentProvider } from '../../common/agent-response';
 import type {
+  AgentInspectorLayout,
   IAgentPresentationDataService,
   ListDisplay,
 } from '../agent-presentation-data.interface';
 
+const inspectorKey = 'agent-inspector-layout:v1';
+const inspector = z.object({ open: z.boolean(), width: z.number() });
 const direction = z.enum(['asc', 'desc']);
 const schemas: { [List in keyof ListDisplay]: z.ZodType<ListDisplay[List]> } = {
   agents: z.object({
@@ -34,6 +37,15 @@ export class AgentPresentationDataService
 
   constructor(private readonly storage: IAppStorageService) {
     super();
+  }
+
+  readInspectorLayout(): AgentInspectorLayout | undefined {
+    const value = this.storage.read(inspectorKey);
+    return value === null ? undefined : inspector.parse(JSON.parse(value));
+  }
+
+  writeInspectorLayout(layout: AgentInspectorLayout): void {
+    this.storage.write(inspectorKey, JSON.stringify(inspector.parse(layout)));
   }
 
   readListDisplay<K extends keyof ListDisplay>(list: K): ListDisplay[K] | undefined {

@@ -1,8 +1,14 @@
 import { IInstantiationService } from '@batonai/bedrock/di';
-import { Disposable, type IDisposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
+import {
+  Disposable,
+  DisposableStore,
+  type IDisposable,
+  makeSafeDisposable,
+} from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
 import {
   type AgentDraft,
+  type AgentInspectorLayout,
   type AgentProvider,
   IAgentPresentationDataService,
   IFileDataService,
@@ -11,11 +17,12 @@ import {
   type Provider,
 } from '@batonai/data-service';
 import { StatusCode } from '@batonai/infra';
-import { runInAction } from 'mobx';
+import { observable, runInAction } from 'mobx';
 import type {
   AddSkillResult,
   AgentAutosaveInput,
   AgentEditValues,
+  AgentExecutionChange,
   AgentNotice,
   AvatarInput,
   IAgentListModel,
@@ -27,6 +34,7 @@ import type {
 import { AgentDraftManager } from './agent-draft-manager';
 import { AgentEditManager } from './agent-edit-manager';
 import { AgentInputError, agentError } from './agent-error';
+import { environmentEntries, parseMcpServer } from './agent-form-input';
 import { AgentListManager } from './agent-list-manager';
 import { AgentListModel } from './agent-list-model';
 import { AgentMemoryManager } from './agent-memory-manager';
@@ -56,6 +64,11 @@ export class AgentService extends Disposable implements IAgentService {
   private readonly memories: AgentMemoryManager;
   private readonly listModels: { [K in List]: { display: ListDisplay[K]; query: string } };
   private readonly holds = { agents: 0, skills: 0 };
+  private readonly inspector = observable.box<AgentInspectorLayout>(
+    { open: true, width: 300 },
+    { deep: false },
+  );
+  private restoredInspector = false;
   private readonly opened = new Set<List>();
   readonly agents: IAgentListModel;
   readonly skills: ISkillListModel;
@@ -156,8 +169,36 @@ export class AgentService extends Disposable implements IAgentService {
   agent(agentId: string) {
     return this.agents.agents.get(agentId);
   }
+  get inspectorLayout(): AgentInspectorLayout {
+    return this.inspector.get();
+  }
+
+  setInspectorLayout(change: Partial<AgentInspectorLayout>): void {
+    const layout = { ...this.inspectorLayout, ...change };
+    runInAction(() => this.inspector.set(layout));
+    try {
+      this.presentation.writeInspectorLayout(layout);
+    } catch (cause) {
+      this.errors.fire({ error: agentError(cause) });
+    }
+  }
+
   openAgent(agentId: string) {
-    return this.editors.open(agentId);
+    if (!this.restoredInspector) {
+      this.restoredInspector = true;
+      try {
+        const layout = this.presentation.readInspectorLayout();
+        if (layout) {
+          runInAction(() => this.inspector.set(layout));
+        }
+      } catch (cause) {
+        this.errors.fire({ error: agentError(cause) });
+      }
+    }
+    const holds = new DisposableStore();
+    holds.add(this.editors.open(agentId));
+    holds.add(this.memories.open(agentId, false));
+    return holds;
   }
   edit(agentId: string) {
     return this.editors.get(agentId)?.model;
@@ -165,6 +206,31 @@ export class AgentService extends Disposable implements IAgentService {
 
   update(agentId: string, input: AgentAutosaveInput): void {
     this.editors.update(agentId, input);
+  }
+
+  updateExecution(
+    target: { agentId: string } | { draftKey: string },
+    [field, value]: AgentExecutionChange,
+    quiet = false,
+  ): void {
+    const reset =
+      field === 'provider'
+        ? { model: '', reasoningEffort: '', serviceTier: '' }
+        : field === 'model'
+          ? { reasoningEffort: '', serviceTier: '' }
+          : {};
+    if ('draftKey' in target) {
+      if (field === 'provider') {
+        this.updateDraft(target.draftKey, { provider: value, input: reset });
+      } else {
+        this.updateDraft(target.draftKey, { input: { ...reset, [field]: value } });
+      }
+    } else {
+      this.editors.update(target.agentId, { ...reset, [field]: value }, quiet);
+    }
+    if (field === 'provider' && value !== 'scripted') {
+      void this.loadProviderModels(value);
+    }
   }
 
   retryUpdate(agentId: string): void {
@@ -186,6 +252,26 @@ export class AgentService extends Disposable implements IAgentService {
   saveInstructions(agentId: string) {
     return this.editors.save(agentId, 'instructions');
   }
+  stageCustomEnv(
+    agentId: string,
+    rows: readonly { key: string; value: string }[],
+  ): string | undefined {
+    const env = this.parseEnvironment(rows);
+    if (typeof env === 'string') {
+      return env;
+    }
+    this.setEditDraft(agentId, 'customEnv', env);
+    return undefined;
+  }
+
+  parseEnvironment(rows: readonly { key: string; value: string }[]) {
+    return environmentEntries(rows);
+  }
+
+  parseMcpServer(json: string) {
+    return parseMcpServer(json);
+  }
+
   saveCustomEnv(agentId: string) {
     return this.editors.save(agentId, 'customEnv');
   }
@@ -216,6 +302,17 @@ export class AgentService extends Disposable implements IAgentService {
     return this.command(agentId, () =>
       this.editors.saveAvatar(agentId, () => this.resolveAvatar(avatar)),
     );
+  }
+
+  async addSkills(agentId: string, skillIds: readonly string[]): Promise<void> {
+    await this.command(agentId, () =>
+      this.agentList.write(agentId, (agent) =>
+        this.skillData.setAgentSkills(agentId, [
+          ...new Set([...agent.skills.map(({ skillId }) => skillId), ...skillIds]),
+        ]),
+      ),
+    );
+    await this.skillList.refresh();
   }
 
   async setSkills(agentId: string, skillIds: readonly string[]): Promise<void> {
@@ -282,11 +379,18 @@ export class AgentService extends Disposable implements IAgentService {
   selectMemory(agentId: string, selection: MemorySelection) {
     return this.memories.select(agentId, selection);
   }
+  refreshMemory(agentId: string) {
+    return this.memories.refreshOnOpen(agentId);
+  }
+
   reloadMemory(agentId: string) {
     return this.memories.reload(agentId);
   }
   setMemoryDocument(agentId: string, document: string) {
     this.memories.setDocument(agentId, document);
+  }
+  discardMemoryDocument(agentId: string): void {
+    this.memories.discardDocument(agentId);
   }
   saveMemory(agentId: string, overwrite?: boolean) {
     return this.memories.save(agentId, overwrite);
