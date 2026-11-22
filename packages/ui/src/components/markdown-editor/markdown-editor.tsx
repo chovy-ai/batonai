@@ -14,6 +14,9 @@ export interface MarkdownEditorProps {
   rows?: number;
   defaultMode?: 'edit' | 'preview';
   showCount?: boolean;
+  variant?: 'card' | 'file';
+  fileActions?: ReactNode;
+  previewFormat?: 'markdown' | 'text';
 }
 
 export const MarkdownEditor = memo(function MarkdownEditor({
@@ -26,46 +29,56 @@ export const MarkdownEditor = memo(function MarkdownEditor({
   rows = 18,
   defaultMode = 'edit',
   showCount = true,
+  variant = 'card',
+  fileActions,
+  previewFormat = 'markdown',
 }: MarkdownEditorProps) {
   const [mode, setMode] = useState<string>(defaultMode);
+  const file = variant === 'file';
   const change = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) =>
     onChange(event.currentTarget.value),
   );
-  const items = useMemo(
-    () => [
-      {
-        value: 'edit',
-        label: '编辑',
-        content: (
-          <Textarea
-            aria-label={label}
-            value={value}
-            onChange={change}
-            readOnly={readOnly}
-            maxLength={maxLength}
-            rows={rows}
-            variant="markdown"
-            spellCheck={false}
-          />
-        ),
-      },
-      {
-        value: 'preview',
-        label: '预览',
-        content: (
-          <div className="min-h-112 px-4 py-3">
+  const items = useMemo(() => {
+    const edit = {
+      value: 'edit',
+      label: '编辑',
+      content: (
+        <Textarea
+          aria-label={label}
+          value={value}
+          onChange={change}
+          readOnly={readOnly}
+          maxLength={maxLength}
+          rows={rows}
+          variant={file ? 'markdown-file' : 'markdown'}
+          spellCheck={false}
+        />
+      ),
+    };
+    const preview = {
+      value: 'preview',
+      label: '预览',
+      content: (
+        <div className={file ? 'px-4 py-3' : 'min-h-112 px-4 py-3'}>
+          {previewFormat === 'text' ? (
+            <pre className="whitespace-pre-wrap break-all font-mono text-label/6">{value}</pre>
+          ) : (
             <ConversationMarkdown text={value} appearance="document" />
-          </div>
-        ),
-      },
-    ],
-    [label, value, readOnly, maxLength, rows],
-  );
+          )}
+        </div>
+      ),
+    };
+    return file ? [preview, edit] : [edit, preview];
+  }, [label, value, readOnly, maxLength, rows, file, previewFormat]);
 
   return (
     <div
       data-slot="markdown-editor"
-      className="rounded-xl border border-border bg-card has-focus-visible:border-ring"
+      className={
+        file
+          ? 'flex min-h-0 flex-1 flex-col'
+          : 'rounded-xl border border-border bg-card has-focus-visible:border-ring'
+      }
     >
       <Tabs
         label={label}
@@ -73,14 +86,20 @@ export const MarkdownEditor = memo(function MarkdownEditor({
         value={mode}
         onValueChange={setMode}
         appearance="segmented"
+        layout={file ? 'fill' : undefined}
+        toolbarStart={
+          file && <code className="block truncate text-caption text-muted-foreground">{label}</code>
+        }
         toolbarEnd={
-          showCount && (
-            <span className="pr-1 text-caption text-muted-foreground tabular-nums">
-              {maxLength === undefined
-                ? `${[...value].length} 个字符`
-                : `${value.length} / ${maxLength}`}
-            </span>
-          )
+          file
+            ? fileActions
+            : showCount && (
+                <span className="pr-1 text-caption text-muted-foreground tabular-nums">
+                  {maxLength === undefined
+                    ? `${[...value].length} 个字符`
+                    : `${value.length} / ${maxLength}`}
+                </span>
+              )
         }
       />
       {actions && (

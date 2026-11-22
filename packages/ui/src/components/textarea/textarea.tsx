@@ -5,7 +5,16 @@ import { fieldStyle, plainFieldStyle } from '../shared/field-style';
 
 type TextareaProps = WithoutStyleOverrides<ComponentProps<'textarea'>> & {
   /** Embedded fields grow within their composite control and scroll at their height limit. */
-  variant?: 'default' | 'embedded' | 'dock' | 'plain' | 'code' | 'markdown' | 'env' | 'description';
+  variant?:
+    | 'default'
+    | 'embedded'
+    | 'dock'
+    | 'plain'
+    | 'code'
+    | 'markdown'
+    | 'markdown-file'
+    | 'env'
+    | 'description';
 };
 
 const embeddedStyle =
@@ -18,6 +27,10 @@ const variantStyle = {
   markdown: cn(
     plainFieldStyle,
     'block resize-none rounded-none px-4 py-3 font-mono text-label/6 focus-visible:outline-none',
+  ),
+  'markdown-file': cn(
+    plainFieldStyle,
+    'baton-scrollbar block h-full resize-none rounded-none px-4 py-3 font-mono text-label/6 focus-visible:-outline-offset-2',
   ),
   code: cn(fieldStyle, 'baton-scrollbar block resize-y py-2 font-mono'),
   embedded: cn(fieldStyle, 'py-2', embeddedStyle, 'leading-relaxed'),

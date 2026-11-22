@@ -2,11 +2,11 @@ import { Disposable, type IDisposable, makeSafeDisposable } from '@batonai/bedro
 import { ISkillDataService, type Skill } from '@batonai/data-service';
 import { StatusCode } from '@batonai/infra';
 import { runInAction } from 'mobx';
-import type { AgentError } from '../agent.interface';
+import { type AgentError, mainSkillFile } from '../agent.interface';
 import { agentError, agentFailure, type ReportError } from './agent-error';
 import { validSkillPath } from './agent-validation';
 import type { SkillListModel } from './skill-list-model';
-import { mainSkillFile, SkillModel, skillFiles } from './skill-model';
+import { SkillModel, skillFiles } from './skill-model';
 
 interface SkillEditor {
   readonly model: SkillModel;
@@ -112,6 +112,15 @@ export class SkillManager extends Disposable {
     }
   }
 
+  selectFile(skillId: string, path?: string): void {
+    const model = this.get(skillId);
+    if (model && (path === undefined || model.files.has(path))) {
+      runInAction(() => {
+        model.activePath = path;
+      });
+    }
+  }
+
   addFile(skillId: string, path: string): void {
     const model = this.get(skillId);
     if (!model?.skill) {
@@ -123,6 +132,7 @@ export class SkillManager extends Disposable {
     }
     runInAction(() => {
       model.files.set(path, '');
+      model.activePath = path;
       model.error = undefined;
     });
   }
@@ -141,6 +151,9 @@ export class SkillManager extends Disposable {
     if (model && path !== mainSkillFile) {
       runInAction(() => {
         model.files.delete(path);
+        if (path === model.activePath) {
+          model.activePath = mainSkillFile;
+        }
       });
     }
   }
@@ -150,6 +163,7 @@ export class SkillManager extends Disposable {
     if (model?.skill && !model.saving) {
       runInAction(() => {
         this.replaceFiles(model, model.skill);
+        model.activePath = model.selectedFile;
         model.error = undefined;
       });
     }
@@ -214,6 +228,7 @@ export class SkillManager extends Disposable {
         if (model) {
           this.replaceFiles(model, undefined);
           model.skill = undefined;
+          model.activePath = undefined;
           model.status = 'idle';
         }
       });

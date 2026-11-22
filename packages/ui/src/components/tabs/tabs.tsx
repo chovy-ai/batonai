@@ -30,6 +30,8 @@ interface TabsProps
   label: string;
   items: readonly TabItem[];
   appearance?: 'default' | 'underline' | 'segmented';
+  layout?: 'default' | 'fill';
+  toolbarStart?: ReactNode;
   toolbarEnd?: ReactNode;
   onTabClick?: ComponentProps<typeof Primitive.Trigger>['onClick'];
   onClose?: (value: string) => void;
@@ -40,6 +42,8 @@ export const Tabs = memo(function Tabs({
   label,
   items,
   appearance = 'default',
+  layout = 'default',
+  toolbarStart,
   toolbarEnd,
   onTabClick,
   onClose,
@@ -115,9 +119,20 @@ export const Tabs = memo(function Tabs({
     </Primitive.List>
   );
   return (
-    <Primitive.Root {...props} data-slot="tabs">
+    <Primitive.Root
+      {...props}
+      data-slot="tabs"
+      className={layout === 'fill' ? 'flex min-h-0 flex-1 flex-col' : undefined}
+    >
       {segmented ? (
-        <div className="flex h-11 items-center justify-between gap-3 border-b border-border px-2">
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-3 border-b border-border',
+            layout === 'fill' ? 'h-10 px-3 sm:px-4' : 'h-11 px-2',
+            toolbarStart ? 'justify-end' : 'justify-between',
+          )}
+        >
+          {toolbarStart && <div className="mr-auto min-w-0">{toolbarStart}</div>}
           {tabList}
           {toolbarEnd}
         </div>
@@ -132,6 +147,7 @@ export const Tabs = memo(function Tabs({
           className={cn(
             'text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[state=inactive]:hidden',
             !segmented && 'py-3',
+            layout === 'fill' && 'baton-scrollbar min-h-0 flex-1 overflow-auto',
           )}
         >
           {content}

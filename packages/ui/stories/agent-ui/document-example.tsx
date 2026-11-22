@@ -7,13 +7,16 @@ import { instructions, skill } from './sample-documents';
 export const DocumentExample = memo(function DocumentExample({
   variant,
 }: {
-  variant: 'markdown' | 'unsaved';
+  variant: 'markdown' | 'unsaved' | 'file';
 }) {
-  const [value, setValue] = useState(instructions);
+  const [value, setValue] = useState(variant === 'file' ? skill : instructions);
   const [saved, setSaved] = useState(instructions);
   const [count, setCount] = useState(1);
   const save = usePersistCallback(() => setSaved(value));
   const clear = usePersistCallback(() => setCount(0));
+  if (variant === 'file') {
+    return <MarkdownEditor variant="file" label="SKILL.md" value={value} onChange={setValue} />;
+  }
   if (variant === 'markdown') {
     const dirty = value !== saved;
     return (

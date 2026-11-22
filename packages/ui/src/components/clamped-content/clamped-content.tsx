@@ -5,9 +5,13 @@ import { Button } from '../button/button';
 
 export interface ClampedContentProps {
   children: ReactNode;
+  height?: 'compact' | 'document';
 }
 
-export const ClampedContent = memo(function ClampedContent({ children }: ClampedContentProps) {
+export const ClampedContent = memo(function ClampedContent({
+  children,
+  height = 'compact',
+}: ClampedContentProps) {
   const id = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -38,7 +42,8 @@ export const ClampedContent = memo(function ClampedContent({ children }: Clamped
         id={id}
         ref={viewport}
         className={cn(
-          !expanded && 'max-h-24 overflow-clip',
+          !expanded &&
+            (height === 'document' ? 'max-h-80 overflow-clip' : 'max-h-24 overflow-clip'),
           overflow && !expanded && 'mask-b-from-65%',
         )}
       >

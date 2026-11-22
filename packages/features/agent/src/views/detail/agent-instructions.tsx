@@ -90,11 +90,9 @@ export const AgentInstructions = observer(function AgentInstructions({
           )}
         </>
       ) : agent?.instructions ? (
-        <div className="rounded-lg border border-border p-4">
-          <ClampedContent>
-            <ConversationMarkdown text={agent.instructions} appearance="document" />
-          </ClampedContent>
-        </div>
+        <ClampedContent>
+          <ConversationMarkdown text={agent.instructions} appearance="document" />
+        </ClampedContent>
       ) : (
         <p className="text-caption text-muted-foreground">尚未填写指令</p>
       )}

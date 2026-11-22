@@ -5956,7 +5956,7 @@ interface IComposerService {
 
 #### 9.10.1 参考和原则
 
-- **1:1 复刻**：参考 chovy-multica 2026-11-21 的 main（`6503e9f55`）桌面端的智能体和技能页面。截图在 `docs/reference/multica-agent-ui/`，源码在 multica 的 `packages/views/agents`、`packages/views/skills`、`packages/views/layout`、`packages/core/agents`。
+- **1:1 复刻**：参考 chovy-multica 2026-11-21 的 main（`6503e9f55`）桌面端的智能体和技能页面。源码见 `packages/views/agents`、`packages/views/skills`、`packages/views/layout`、`packages/core/agents`。
 - **照着画，不搬代码**：multica 用 TanStack Query、zustand、base-ui 和大量任意值的 Tailwind 类，这些在本项目都不允许（7.6–7.12、design.md）。照搬的是结构、尺寸、文案和交互，代码按本项目的分层重写：数据走 data-service，状态和逻辑在 feature 的 MobX 服务里，控件从 `@batonai/ui` 取，缺的先补到 `packages/ui`。
 - **尽量少转换**（7.1）、**规则只在 daemon**：前端只有 data-service 一处转换；记忆文件的解析、各字段的校验都在 daemon，前端只做能提前做的提示，以 daemon 的结果为准。
 - **逻辑先行**（7.10）：不挂载界面也能完整跑通和测试所有命令；页面只读 model、调用服务的方法。
@@ -6185,6 +6185,7 @@ interface IAgentService extends BrandedService {
   skill(skillId: string): ISkillModel | undefined;
   openSkill(skillId: string): IDisposable;
   createSkill(name: string, description: string): Promise<string>;
+  selectSkillFile(skillId: string, path?: string): void;
   editSkillFile(skillId: string, path: string, content: string): void;
   addSkillFile(skillId: string, path: string): void;
   removeSkillFile(skillId: string, path: string): void;
@@ -6196,6 +6197,7 @@ interface IAgentService extends BrandedService {
 ```
 
 - 持有对象由页面注册方释放。列表首次持有时还原显示设置并加载数据，之后数据常驻。最后一个列表持有释放时清空搜索词。详情持有编辑器和记忆模型，进入记忆分区时通过 `refreshMemory` 读取。已有编辑时保留未保存的文档。属性面板宽度和开关通过 agent-presentation-data 保存。
+- 技能文件编辑沿用技能的对象标签。选中的文件与草稿由技能模型持有，切换标签时可继续编辑。删除当前文件时选中 `SKILL.md`，离开编辑区或关闭有改动的标签时确认丢弃。
 - 创建标签按 key 恢复草稿。第 1 步通过 `advanceDraft` 验证 Provider 后进入第 2 步。第 3 步由本次创建的结果派生。复制只初始化第 2 步的草稿，提交才创建智能体。
 - `onError` 发出有作用域的错误，包含状态码和可用的 trace id。写命令失败保留输入，调用方可等待 Promise。创建后的技能失败通过 `skillError` 显示，批量添加通过 `AddSkillResult` 返回结果。`onDidAutosave` 发出保存成功的智能体 ID。
 - `load-agent-catalog` 在 Ready 阶段读取 Provider 目录和主机名。失败写入相应加载状态，可通过 `loadProviderCatalog` 重试。`updateExecution` 在切换 Provider 或模型时清除依赖选项，属性面板的自动保存只在失败时提示。模型在首次需要时读取，Provider 自带技能在进入分区或刷新时读取。
@@ -6259,7 +6261,7 @@ interface IAgentService extends BrandedService {
 - **feature**：不挂界面测完整流程——列表的范围、筛选、排序和显示设置的保存；创建的三步、校验、草稿的保存和恢复、失败后保留输入；复制一个；自动保存的排队；显式保存和离开确认；归档后拒绝修改；技能文件的增删改和丢弃；挂载技能后技能列表刷新；添加到多个智能体的部分失败；记忆的编辑、冲突、删除、恢复和清空；状态码到文案的对照。
 - **ui**：每个新组件的单测、Storybook 示例、浏览器测试和视觉基线。
 - **无界面启动测试**：桌面端组装五个数据服务、智能体服务和 Ready job。feature 用假的数据服务执行 job，确认 Provider 和主机名已加载，列表仍等待首次打开。
-- **对照验收**：在隔离实例（9.7）里造出和截图相同的数据，窗口 1280×800、浅色，逐张截图，只比对内容卡片（design.md「智能体页面」的比对范围），版式、尺寸、间距、文案和交互要一致，颜色、字体和圆角按本项目的 token。预期的差异先列出来：multica 的「团队」侧栏和「AI 会话」按钮、「不做」和「以后再做」的内容、「可用」对应 multica 的「在线」、归档后不显示编辑按钮、Skills 写成技能、运行时写成 Provider。其余差异修掉，或在 PR 里说明原因。再检查一遍深色主题。
+- **对照验收**：在隔离实例（9.7）中准备相应的样例数据，以 1280×800 的浅色窗口验证各个页面和交互状态，只比对内容卡片（design.md「智能体页面」的比对范围），版式、尺寸、间距、文案和交互要一致，颜色、字体和圆角按本项目的 token。预期的差异先列出来：multica 的「团队」侧栏和「AI 会话」按钮、「不做」和「以后再做」的内容、「可用」对应 multica 的「在线」、归档后不显示编辑按钮、Skills 写成技能、运行时写成 Provider。其余差异修掉，或在 PR 里说明原因。再检查一遍深色主题。
 
 #### 9.10.12 multica 有、这里不做的
 
@@ -7524,7 +7526,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 第一个 PR 用隔离实例验收第 1 步、技能暂停和删除联动、智能体归档和恢复，并用测试验收 `SkillsForLaunch`。第二个 PR 跑完整流程，并用真实的 Claude Code 和 Codex 各走一遍第 2–5 步。脚本化 adapter 用场景匹配提醒，测试客户端代表这个脚本化对话调用 stdio 工具。真实 CLI 的进程重启以 supervisor 执行记录及恢复后的原生会话引用验证。
 - PR 描述里有：每条验证命令的结果、偏离方案的地方。
 
-### 阶段 19：智能体的界面
+### 阶段 19：智能体的界面（已实施）
 
 按 design.md 的「智能体页面」和本文 9.10，1:1 复刻 chovy-multica 的智能体和技能页面。和智能体对话的界面不在本阶段。
 
@@ -7545,7 +7547,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 **执行须知**
 
-- **先读**：`AGENTS.md`；design.md 全文，重点是「智能体页面」「页面模式」「容器与浮层选型」「共享组合」「状态记忆」；本文 7.6–7.12、9.3.26、9.8、9.9（写法参照）、9.10；`docs/reference/multica-agent-ui/` 的截图；multica 的 `packages/views/agents`、`packages/views/skills`、`packages/views/layout`、`packages/views/locales/zh-Hans`（只读，在 `/Users/zhengweibin/Desktop/chovy-multica/.worktrees/batonai-agent-definition-study`，`origin/main` 6503e9f55）。
+- **先读**：`AGENTS.md`；design.md 全文，重点是「智能体页面」「页面模式」「容器与浮层选型」「共享组合」「状态记忆」；本文 7.6–7.12、9.3.26、9.8、9.9（写法参照）、9.10；chovy-multica `6503e9f55` 的 `packages/views/agents`、`packages/views/skills`、`packages/views/layout` 和 `packages/views/locales/zh-Hans`。
 - **照着画，不搬代码**：尺寸、间距、字号从 multica 的类名换算成本项目的 token；没有对应档位的，先在 `packages/ui` 加档位。
 - **脚手架**：新 feature 用 `pnpm new:feature`，新服务（含 data-service）用 `pnpm new:service`。
 - **分支和 PR**：每个小节一个分支、一个 PR，按依赖顺序合入；分支名 `codex/agent-ui-<小节>`。
@@ -7578,19 +7580,18 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 **19.4 智能体的页面**
 
 - 智能体列表、创建流程、详情页、设置弹窗（含记忆），以及页面注册；删掉 `planned-pages.ts` 里的智能体。
-- 验收：在隔离实例里走一遍——创建（含挂技能和草稿恢复）、改资料和执行配置、编辑指令、环境变量、自定义参数、MCP、暂停技能、关掉 Provider 自带的技能、记忆的编辑、冲突、删除、恢复和清空、复制一个、归档和恢复；截图 01–32、43–53 按 9.10.11 逐张比对。
+- 验收：在隔离实例里走一遍——创建（含挂技能和草稿恢复）、改资料和执行配置、编辑指令、环境变量、自定义参数、MCP、暂停技能、关掉 Provider 自带的技能、记忆的编辑、冲突、删除、恢复和清空、复制一个、归档和恢复。按 9.10.11 对照各页面和交互状态。
 
 **19.5 技能的页面**
 
 - 技能列表、创建弹窗、详情、文件编辑、添加到智能体、删除。
-- 验收：同 19.4，比对截图 33–42。
+- 验收：在隔离实例中走完创建技能、编辑主文件、增删附属文件、丢弃和保存修改、分配给多个智能体（含部分失败）及删除。按 9.10.11 对照各页面和交互状态。
 
 **整体验收**
 
 - 全部检查命令通过。
-- 参考截图逐张比对完：每张都有对应的 BatonAI 截图，差异修掉或在 PR 里写明原因；深色主题检查一遍。
-- 最后一个 PR 删除 `docs/reference/multica-agent-ui/`，并改掉 design.md 和本文里指向它的说明和截图编号（例如「智能体列表（01、43–45…）」的括号）。
-- PR 描述里有：每条检查命令的结果、比对截图、偏离方案的地方。
+- 所有参考场景均有对应的 BatonAI 截图。浅色主题按 9.10.11 逐项比对，另行检查深色主题。
+- PR 记录检查命令、截图归档、比对结果和偏离方案的地方。
 
 ## 11. 第一版范围
 

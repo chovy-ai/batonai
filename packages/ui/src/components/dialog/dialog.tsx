@@ -20,7 +20,7 @@ export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>,
   children: ReactNode;
   busy?: boolean;
   placement?: 'center' | 'left' | 'right';
-  width?: 'default' | 'wide' | 'viewport' | 'settings' | 'avatar';
+  width?: 'default' | 'compact' | 'wide' | 'viewport' | 'settings' | 'avatar';
   backdrop?: 'default' | 'blur';
   /** Body padding: 'none' removes modal body padding/scroll wrapper for custom layouts like drawers. */
   padding?: 'default' | 'none';
@@ -49,6 +49,7 @@ const defaultLayout = {
 };
 const layouts: Record<NonNullable<DialogProps['width']>, typeof defaultLayout> = {
   default: defaultLayout,
+  compact: { ...defaultLayout, surface: 'max-w-md' },
   wide: { ...defaultLayout, surface: 'max-w-2xl' },
   viewport: { ...defaultLayout, surface: 'max-w-none' },
   settings: {

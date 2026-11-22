@@ -1,23 +1,33 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { usePersistCallback } from '@batonai/ui';
 import { Button } from '@batonai/ui/components';
 import { BookOpenText, Plus, Settings } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
+import type { MouseEvent } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
 
 interface AgentSkillsSectionProps {
   agentId: string;
   onManage: () => void;
   onAdd: () => void;
+  onOpenSkill: (skillId: string) => void;
 }
 
 export const AgentSkillsSection = observer(function AgentSkillsSection({
   agentId,
   onManage,
   onAdd,
+  onOpenSkill,
 }: AgentSkillsSectionProps) {
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const assigned = agent?.skills;
+  const open = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const skillId = event.currentTarget.dataset.skillId;
+    if (skillId) {
+      onOpenSkill(skillId);
+    }
+  });
   return (
     <section className="grid gap-2">
       <header className="flex items-center justify-between gap-2">
@@ -42,13 +52,12 @@ export const AgentSkillsSection = observer(function AgentSkillsSection({
           {assigned.map(({ skillId, enabled }) => {
             const skill = service.skills.skills.get(skillId)?.skill;
             return (
-              <li
-                key={skillId}
-                className="flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-label"
-              >
-                <BookOpenText size={14} className="text-muted-foreground" />
-                {skill?.name ?? skillId}
-                {!enabled && <span className="text-caption text-muted-foreground">已暂停</span>}
+              <li key={skillId}>
+                <Button size="sm" variant="outline" data-skill-id={skillId} onClick={open}>
+                  <BookOpenText className="text-muted-foreground" />
+                  {skill?.name ?? skillId}
+                  {!enabled && <span className="text-caption text-muted-foreground">已暂停</span>}
+                </Button>
               </li>
             );
           })}

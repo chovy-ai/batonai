@@ -14,6 +14,7 @@ import { AgentFeedbackJob } from './agent-feedback-job';
 import { AgentRoute } from './agent-route';
 import { agentRoutes } from './agent-routes';
 import { AgentTabIcon } from './agent-tab-icon';
+import { skillPages } from './skill-pages';
 
 const editFields: readonly (keyof AgentEditValues)[] = [
   'instructions',
@@ -145,5 +146,6 @@ export const agentModule = {
       },
       confirmLeave: confirmAgentLeave,
     },
+    ...skillPages,
   ] satisfies readonly UIPageRegistration[],
 };

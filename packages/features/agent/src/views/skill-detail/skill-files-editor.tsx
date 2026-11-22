@@ -1,0 +1,122 @@
+import { useService } from '@batonai/bedrock/di/react';
+import { usePersistCallback } from '@batonai/ui';
+import {
+  AlertDialog,
+  Button,
+  MarkdownEditor,
+  Tooltip,
+  toast,
+  UnsavedBar,
+} from '@batonai/ui/components';
+import { Trash } from '@batonai/ui/icons';
+import { observer } from 'mobx-react-lite';
+import { useState } from 'react';
+import { IAgentService, mainSkillFile } from '../../agent/agent.interface';
+import { SkillFileSidebar } from './skill-file-sidebar';
+
+interface SkillFilesEditorProps {
+  skillId: string;
+  startAdding: boolean;
+  mode: 'edit' | 'preview';
+  onSelect: (path: string, edit?: boolean) => void;
+}
+
+export const SkillFilesEditor = observer(function SkillFilesEditor({
+  skillId,
+  startAdding,
+  mode,
+  onSelect,
+}: SkillFilesEditorProps) {
+  const service = useService(IAgentService);
+  const model = service.skill(skillId);
+  const path = model?.selectedFile ?? mainSkillFile;
+  const [deletePath, setDeletePath] = useState<string>();
+  const [saveError, setSaveError] = useState<string>();
+  const change = usePersistCallback((value: string) => {
+    service.editSkillFile(skillId, path, value);
+  });
+  const askDelete = usePersistCallback(() => setDeletePath(path));
+  const cancelDelete = usePersistCallback((open: boolean) => {
+    if (!open) {
+      setDeletePath(undefined);
+    }
+  });
+  const remove = usePersistCallback(() => {
+    if (deletePath) {
+      service.removeSkillFile(skillId, deletePath);
+      setDeletePath(undefined);
+    }
+  });
+  const discard = usePersistCallback(() => {
+    service.discardSkill(skillId);
+    setSaveError(undefined);
+  });
+  const save = usePersistCallback(async () => {
+    setSaveError(undefined);
+    try {
+      await service.saveSkill(skillId);
+      toast.success('已保存修改');
+    } catch {
+      setSaveError(service.skill(skillId)?.error?.message ?? '无法保存修改');
+    }
+  });
+
+  return (
+    <div className="@container flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col @2xl:flex-row">
+        <SkillFileSidebar skillId={skillId} startAdding={startAdding} onSelect={onSelect} />
+        <section aria-label={path} className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+          <MarkdownEditor
+            key={path}
+            variant="file"
+            label={path}
+            value={model?.files.get(path) ?? ''}
+            onChange={change}
+            readOnly={model?.saving}
+            defaultMode={mode}
+            previewFormat={/\.md$/i.test(path) ? 'markdown' : 'text'}
+            fileActions={
+              path !== mainSkillFile && (
+                <Tooltip content="删除文件">
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label="删除文件"
+                    onClick={askDelete}
+                    disabled={model?.saving}
+                  >
+                    <Trash />
+                  </Button>
+                </Tooltip>
+              )
+            }
+          />
+          {saveError && (
+            <p className="px-4 pb-2 text-caption text-destructive" role="alert">
+              {saveError}
+            </p>
+          )}
+          {Boolean(model?.dirtyCount) && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20">
+              <UnsavedBar
+                count={model?.dirtyCount ?? 0}
+                busy={model?.saving}
+                onDiscard={discard}
+                onSave={save}
+              />
+            </div>
+          )}
+        </section>
+      </div>
+      <AlertDialog
+        open={Boolean(deletePath)}
+        onOpenChange={cancelDelete}
+        onConfirm={remove}
+        variant="destructive"
+        title="删除文件"
+        description={`保存修改后将删除「${deletePath ?? ''}」。`}
+        confirmLabel="删除文件"
+      />
+    </div>
+  );
+});
