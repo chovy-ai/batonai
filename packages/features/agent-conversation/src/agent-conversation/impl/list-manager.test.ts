@@ -105,7 +105,9 @@ it('starts without waiting for the list, buffers pushes and retains deletion seq
 });
 
 it('keeps empty projects, groups unmatched history, and initializes drafts created before project loading', async () => {
-  const harness = createHarness([{ provider: 'codex', available: true, version: 'fixture' }]);
+  const harness = createHarness([
+    { provider: 'codex', available: true, version: 'fixture', command: '' },
+  ]);
   const { service, data } = harness;
   const defaultProject = { id: 'unassigned', path: '/workspace', title: '', isDefault: true };
   const project = { id: 'p1', path: '/chosen', title: 'Chosen', isDefault: false };

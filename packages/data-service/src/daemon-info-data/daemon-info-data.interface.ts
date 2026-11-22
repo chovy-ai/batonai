@@ -2,6 +2,7 @@ import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 
 export interface DaemonInfo {
   readonly version: string;
+  readonly hostname: string;
   readonly pid: number;
   readonly startedAt: Date;
 }

@@ -1,0 +1,15 @@
+{
+  "trace_id": "trace-memory",
+  "data": {
+    "entry": {
+      "path": "feedback/review.md",
+      "title": "评审",
+      "description": "评审变更的偏好",
+      "body": "检查行为变更。\n",
+      "source": "user",
+      "created_at": "2026-11-22T12:00:00Z",
+      "updated_at": "2026-11-22T12:01:00.123456789Z",
+      "document": "---\ntitle: 评审\ndescription: 评审变更的偏好\n---\n检查行为变更。\n"
+    }
+  }
+}

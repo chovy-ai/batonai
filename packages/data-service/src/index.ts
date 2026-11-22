@@ -1,8 +1,13 @@
 // new:service:exports
 
 export * from './agent-conversation-data/agent-conversation-data.interface';
+export * from './agent-data/agent-data.interface';
+export * from './agent-draft-data/agent-draft-data.interface';
+export * from './agent-memory-data/agent-memory-data.interface';
+export * from './agent-presentation-data/agent-presentation-data.interface';
 export * from './conversation-draft-data/conversation-draft-data.interface';
 export * from './conversation-presentation-data/conversation-presentation-data.interface';
 export * from './daemon-info-data/daemon-info-data.interface';
 export * from './file-data/file-data.interface';
 export * from './provider-data/provider-data.interface';
+export * from './skill-data/skill-data.interface';

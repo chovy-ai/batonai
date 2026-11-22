@@ -22,10 +22,11 @@ export class ProviderDataService extends Disposable implements IProviderDataServ
     const { providers } = required(await client.listProviders({}));
     return providers
       .filter(({ provider }) => provider !== 'scripted')
-      .map(({ provider, available, version, reason }) => ({
+      .map(({ provider, available, version, command, reason }) => ({
         provider: parse(providerSchema, provider),
         available,
         version,
+        command,
         reason,
       }));
   }

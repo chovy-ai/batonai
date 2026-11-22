@@ -162,8 +162,8 @@ it('submits the selected quote with the message while keeping quote-only drafts 
 
 it('switches the draft provider with the model while keeping the existing conversation provider', async () => {
   const harness = createHarness([
-    { provider: 'claude', available: true, version: 'fixture' },
-    { provider: 'codex', available: true, version: 'fixture' },
+    { provider: 'claude', available: true, version: 'fixture', command: '' },
+    { provider: 'codex', available: true, version: 'fixture', command: '' },
   ]);
   const { service, topics } = harness;
   const hold = service.open('c1');
@@ -193,8 +193,8 @@ it('switches the draft provider with the model while keeping the existing conver
 
 it('restores each provider’s model settings when the draft provider changes', async () => {
   const harness = createHarness([
-    { provider: 'claude', available: true, version: 'fixture' },
-    { provider: 'codex', available: true, version: 'fixture' },
+    { provider: 'claude', available: true, version: 'fixture', command: '' },
+    { provider: 'codex', available: true, version: 'fixture', command: '' },
   ]);
   const { service } = harness;
   try {

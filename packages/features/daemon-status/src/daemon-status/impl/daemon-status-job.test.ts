@@ -20,6 +20,7 @@ it('boots the status feature headlessly and refreshes and disposes its subscript
   const changes = new Emitter<[DaemonStreamStatus]>();
   const getInfo = vi.fn(async (_signal?: AbortSignal) => ({
     version: 'test',
+    hostname: 'localhost',
     pid: 42,
     startedAt: new Date(0),
   }));
