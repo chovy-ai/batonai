@@ -29,7 +29,7 @@ func (h *Handler) ListProviders(ctx context.Context, _ *connect.Request[v1.ListP
 	values, err := h.service.ListProviders(ctx)
 	out := make([]*v1.ProviderRuntime, 0, len(values))
 	for _, value := range values {
-		runtime := &v1.ProviderRuntime{Provider: string(value.Provider), Available: value.Available, Version: value.Version}
+		runtime := &v1.ProviderRuntime{Provider: string(value.Provider), Available: value.Available, Version: value.Version, Command: value.Command}
 		if value.Reason != "" {
 			runtime.Reason = new(string(value.Reason))
 		}

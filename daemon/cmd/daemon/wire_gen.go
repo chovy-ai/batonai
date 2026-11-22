@@ -63,7 +63,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, service, agentconversationimplService, agentimplService, agentmemoryimplService, credentialimplService)
 	bootstrapApplication := bootstrap.New(v, clock, logger)
 	ticketimplService := ticketimpl.New(clock, logger)
-	handler := system.New(ticketimplService)
+	handler := system.New(ticketimplService, logger)
 	requester := nativeimpl.New(hub, logger)
 	wsHandler := ws.New(cfg, ticketimplService, hub, requester, logger, tracer)
 	providerimplService := providerimpl.New(sessions)

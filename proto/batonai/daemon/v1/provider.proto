@@ -43,6 +43,8 @@ message ProviderRuntime {
   bool available = 2;
   string version = 3;
   optional string reason = 4;
+  // Human-readable launch command, such as "codex app-server".
+  string command = 5;
 }
 
 message ProviderModel {

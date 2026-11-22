@@ -14,11 +14,12 @@ var ErrUnsupportedProvider = errs.New(205001, "unsupported_agent_provider", "uns
 // Provider is the platform provider kind used by the catalog.
 type Provider = platform.Provider
 
-// Runtime reports a provider's availability and version.
+// Runtime reports a provider's availability, version and launch command.
 type Runtime struct {
 	Provider  platform.Provider
 	Available bool
 	Version   string
+	Command   string
 	Reason    platform.RuntimeReason
 }
 

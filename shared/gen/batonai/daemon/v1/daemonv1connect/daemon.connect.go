@@ -42,7 +42,7 @@ const (
 
 // DaemonServiceClient is a client for the batonai.daemon.v1.DaemonService service.
 type DaemonServiceClient interface {
-	// GetInfo returns the running process version and start time.
+	// GetInfo returns the running process metadata and hostname.
 	GetInfo(context.Context, *connect.Request[v1.GetInfoRequest]) (*connect.Response[v1.GetInfoResponse], error)
 	// IssueStreamTicket returns a credential for one renderer WebSocket handshake.
 	IssueStreamTicket(context.Context, *connect.Request[v1.IssueStreamTicketRequest]) (*connect.Response[v1.IssueStreamTicketResponse], error)
@@ -92,7 +92,7 @@ func (c *daemonServiceClient) IssueStreamTicket(ctx context.Context, req *connec
 
 // DaemonServiceHandler is an implementation of the batonai.daemon.v1.DaemonService service.
 type DaemonServiceHandler interface {
-	// GetInfo returns the running process version and start time.
+	// GetInfo returns the running process metadata and hostname.
 	GetInfo(context.Context, *connect.Request[v1.GetInfoRequest]) (*connect.Response[v1.GetInfoResponse], error)
 	// IssueStreamTicket returns a credential for one renderer WebSocket handshake.
 	IssueStreamTicket(context.Context, *connect.Request[v1.IssueStreamTicketRequest]) (*connect.Response[v1.IssueStreamTicketResponse], error)
