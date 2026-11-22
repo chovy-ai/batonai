@@ -4,6 +4,9 @@ package agentmemory
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -18,7 +21,7 @@ var (
 	ErrPath = errors.New("unsafe memory path")
 )
 
-// Entry contains the Markdown body and its frontmatter.
+// Entry contains the Markdown body, its frontmatter and the full file text.
 type Entry struct {
 	Path        string    `yaml:"-" json:"path"`
 	Title       string    `yaml:"title" json:"title"`
@@ -27,6 +30,7 @@ type Entry struct {
 	UpdatedAt   time.Time `yaml:"updated_at" json:"updated_at"`
 	Source      string    `yaml:"source" json:"source"`
 	Body        string    `yaml:"-" json:"body,omitempty"`
+	Document    string    `yaml:"-" json:"-"`
 }
 
 // Write specifies the replacement entry and an optional optimistic version check.
@@ -57,6 +61,10 @@ type TrashEntry struct {
 //go:generate go tool mockgen -destination=agentmemorytest/mock.go -package=agentmemorytest github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory Service
 type Service interface {
 	Root(agentID string) string
+	// ReadIndex returns the current, complete MEMORY.md text, repairing the derived file if needed.
+	ReadIndex(context.Context, string) (string, error)
+	// ParseDocument reads editable metadata and body without trusting stored timestamps or source.
+	ParseDocument(document string) (Entry, error)
 	List(context.Context, string) ([]Entry, error)
 	Read(context.Context, string, string) (Entry, error)
 	Search(context.Context, string, string) ([]Hit, error)
@@ -70,4 +78,24 @@ type Service interface {
 	WriteSnapshot(context.Context, string, string, []byte) error
 	ReplaceSnapshot(context.Context, string, string, []byte) error
 	DeleteSnapshot(context.Context, string, string) error
+}
+
+// FormatIndex renders the Markdown index, most recently updated entries first.
+// A positive byte limit stops at a complete line and returns the entries it included.
+// A zero limit renders the full index. It sorts entries in place.
+func FormatIndex(entries []Entry, limit int) (string, []Entry) {
+	slices.SortStableFunc(entries, func(a, b Entry) int {
+		return b.UpdatedAt.Compare(a.UpdatedAt)
+	})
+	var out strings.Builder
+	out.WriteString("# Memory\n\n")
+	for i := range entries {
+		entry := &entries[i]
+		line := fmt.Sprintf("- [%s](%s) — %s (%s)\n", entry.Title, entry.Path, entry.Description, entry.UpdatedAt.Format("2006-01-02"))
+		if limit > 0 && out.Len()+len(line) > limit {
+			return out.String(), entries[:i]
+		}
+		out.WriteString(line)
+	}
+	return out.String(), entries
 }

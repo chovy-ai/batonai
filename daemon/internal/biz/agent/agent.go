@@ -197,6 +197,12 @@ type MemoryHit = agentmemory.Hit
 // TrashEntry identifies a recoverable memory entry.
 type TrashEntry = agentmemory.TrashEntry
 
+// MemoryIndex contains the complete current MEMORY.md text and its absolute directory.
+type MemoryIndex struct {
+	Index string
+	Root  string
+}
+
 // MemoryWrite supplies validated entry fields and the optional version read by an editor.
 type MemoryWrite struct {
 	Path, Title, Description, Body string
@@ -212,6 +218,8 @@ type MemoryAccess struct {
 
 // MemoryService handles memory rules for both local users and session-scoped tools.
 type MemoryService interface {
+	GetMemoryIndex(ctx context.Context, agentID string) (MemoryIndex, error)
+	WriteMemoryDocument(ctx context.Context, agentID, path, document string, expectedUpdatedAt *time.Time) (MemoryEntry, error)
 	ListMemory(context.Context, MemoryAccess) ([]MemoryEntry, error)
 	ReadMemory(context.Context, MemoryAccess, string) (MemoryEntry, error)
 	SearchMemory(context.Context, MemoryAccess, string) ([]MemoryHit, error)

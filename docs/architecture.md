@@ -4769,7 +4769,7 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 智能体  CreateAgent / UpdateAgent / ArchiveAgent / RestoreAgent / GetAgent / ListAgents(archived)
 技能    CreateSkill / UpdateSkill（正文和文件的增删改）/ DeleteSkill / GetSkill / ListSkills（带使用它的智能体）
         SetAgentSkills / SetAgentSkillEnabled / SetDisabledRuntimeSkills / ListRuntimeSkills(provider)
-记忆    ListMemory / ReadMemory / SearchMemory / WriteMemory / DeleteMemory
+记忆    GetMemoryIndex / ListMemory / ReadMemory / SearchMemory / WriteMemory / WriteMemoryDocument / DeleteMemory
         ListTrash / ReadTrash / RestoreMemory / ClearMemory
 对话    CreateSession(agent_id, cwd) / ListSessions(agent_id, archived, after_list_seq) / GetSession
         ListSessionTurns / ListSessionEvents / UpdateSession(title, archived)
@@ -6044,7 +6044,7 @@ interface IAgentMemoryDataService {
     agentId: string,
     path: string,
     document: string,
-    expectedUpdatedAt: string,
+    expectedUpdatedAt?: string,
   ): Promise<MemoryEntry>;
   deleteMemory(agentId: string, path: string): Promise<void>;
   listTrash(agentId: string, signal?: AbortSignal): Promise<MemoryTrashEntry[]>;
@@ -6208,8 +6208,8 @@ interface IAgentService {
 - **校验的状态码**：开场建议和描述长度现在报的是通用的 `ErrInvalidArgument`，各加一个 `206` 段的码（`invalid_conversation_starter`、`invalid_agent_description`），跑 `make gen-codes`。
 - **记忆文件**：
   - `ReadMemory`、`ReadTrash` 返回的 `MemoryEntry` 加 `document`：完整的文件文本（YAML 头加正文）；
-  - 加 `WriteMemoryDocument(agent_id, path, document, expected_updated_at)`：daemon 解析 YAML 头里的标题和描述，按记忆的规则校验，YAML 头里的时间和来源以 daemon 为准；解析失败报 `206017`；
-  - 加 `GetMemoryIndex(agent_id)`：返回 `MEMORY.md` 的全文和记忆目录的绝对路径。
+  - 加 `WriteMemoryDocument(agent_id, path, document, expected_updated_at)`：编辑已有条目，daemon 解析 YAML 头里的标题和描述，按记忆的规则校验，YAML 头里的时间和来源以 daemon 为准。解析失败报 `206017`，版本不匹配报 `206014`，省略版本时覆盖当前条目；
+  - 加 `GetMemoryIndex(agent_id)`：返回当前 `MEMORY.md` 的全文和记忆目录的绝对路径。索引和新对话的快照使用相同的格式和排序，新对话的快照按 9.3.26 保留 8 KB 以内的最新条目，已生成的快照继续冻结。
 - **Provider 的启动命令**：`ProviderRuntime` 加 `command`，是给人看的启动命令（例如 `claude`、`codex app-server`），用于「命令预览」。
 - **主机名**：`DaemonInfo` 加 `hostname`，创建流程第 1 步显示。
 - 新增的词已登记在 9.8 的智能体一节。

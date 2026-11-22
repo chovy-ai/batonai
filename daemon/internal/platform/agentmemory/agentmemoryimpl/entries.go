@@ -1,7 +1,6 @@
 package agentmemoryimpl
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -35,15 +34,13 @@ func readEntry(target, path string) (agentmemory.Entry, error) {
 	if err != nil {
 		return agentmemory.Entry{}, err
 	}
-	if !bytes.HasPrefix(data, []byte("---\n")) {
-		return agentmemory.Entry{}, errors.New("memory entry lacks frontmatter")
+	document := string(data)
+	header, body, err := splitDocument(document)
+	if err != nil {
+		return agentmemory.Entry{}, err
 	}
-	header, body, found := bytes.Cut(data[4:], []byte("\n---\n"))
-	if !found {
-		return agentmemory.Entry{}, errors.New("memory entry has incomplete frontmatter")
-	}
-	entry := agentmemory.Entry{Path: path, Body: string(body)}
-	if err := yaml.Unmarshal(header, &entry); err != nil {
+	entry := agentmemory.Entry{Path: path, Body: body, Document: document}
+	if err := yaml.Unmarshal([]byte(header), &entry); err != nil {
 		return agentmemory.Entry{}, fmt.Errorf("decode memory frontmatter: %w", err)
 	}
 	return entry, nil
@@ -149,7 +146,8 @@ func (s *Service) Write(ctx context.Context, id string, request *agentmemory.Wri
 	if err != nil {
 		return agentmemory.Entry{}, fmt.Errorf("encode memory frontmatter: %w", err)
 	}
-	if err := atomicWrite(target, []byte("---\n"+string(header)+"---\n"+entry.Body)); err != nil {
+	entry.Document = "---\n" + string(header) + "---\n" + entry.Body
+	if err := atomicWrite(target, []byte(entry.Document)); err != nil {
 		return agentmemory.Entry{}, err
 	}
 	s.refresh(ctx, id)

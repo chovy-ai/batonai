@@ -15,6 +15,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentruntest"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
@@ -133,7 +134,8 @@ func newAgentDefinitions(t *testing.T) (*agentimpl.Service, filestore.Service, *
 	runtime := agentruntest.NewMockService(gomock.NewController(t))
 	runtime.EXPECT().Observe("agent", gomock.Any())
 	runtime.EXPECT().ValidateLaunch(agentrun.ProviderCodex, gomock.Any()).Return(nil).AnyTimes()
-	return agentimpl.New(storage, clk, ids, files, runtime, nil, nil, nil, paths, nil, logger, ""), files, storage
+	memory := agentmemoryimpl.New(paths, clk, logger)
+	return agentimpl.New(storage, clk, ids, files, runtime, memory, nil, nil, paths, nil, logger, ""), files, storage
 }
 
 func createTestSkill(t *testing.T, service agent.Service, name string) agent.Skill {

@@ -9,9 +9,13 @@ import (
 	"log/slog"
 	"net/netip"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"connectrpc.com/connect"
+
+	agentapp "github.com/chovy-ai/batonai/daemon/internal/app/agent"
 	"github.com/chovy-ai/batonai/daemon/internal/biz/agent"
 	"github.com/chovy-ai/batonai/daemon/internal/biz/agent/agentimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
@@ -21,6 +25,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
+	v1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
 )
 
 const managedScenario = `{"version":1,"runtime":{"available":true,"version":"fixture"},"start":{"native_ref":"fixture-ref"},"turns":[
@@ -249,5 +254,46 @@ func assertRecoverAndResume(t *testing.T, f *managedFixture, firstID string) {
 		input.Launch == nil || len(input.Launch.Args) != 0 ||
 		!strings.Contains(input.Launch.Instructions, "Revised instructions") || !strings.Contains(input.Context, "+ reference/guide.md") {
 		t.Fatal("detached send lacked the remembered context or used the wrong provider's launch configuration")
+	}
+}
+
+func TestDevBuildMemoryIndexMatchesAgentView(t *testing.T) {
+	t.Parallel()
+	f := newManagedFixture(t, managedScenario)
+	ctx := f.conversation.ctx
+	handler := agentapp.New(f.Service)
+	request := connect.NewRequest(&v1.GetMemoryIndexRequest{AgentId: f.key.AgentID})
+	empty, err := handler.GetMemoryIndex(ctx, request)
+	if err != nil || empty.Msg.GetCode() != 0 || empty.Msg.GetData().GetIndex() != "# Memory\n\n" {
+		t.Fatalf("GetMemoryIndex before writes = %v, %v", empty, err)
+	}
+	if _, err := f.WriteMemory(ctx, agent.MemoryAccess{AgentID: f.key.AgentID}, &agent.MemoryWrite{
+		Path: "reference/guide", Title: "Guide", Description: "Fixture memory", Body: "Content.",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	response, err := handler.GetMemoryIndex(ctx, request)
+	if err != nil || response.Msg.GetCode() != 0 {
+		t.Fatalf("GetMemoryIndex = %v, %v", response, err)
+	}
+	data := response.Msg.GetData()
+	root, index := data.GetRoot(), data.GetIndex()
+	if !filepath.IsAbs(root) || !strings.Contains(index, "[Guide](reference/guide.md)") {
+		t.Fatalf("GetMemoryIndex = %v", data)
+	}
+	dir, err := os.OpenRoot(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	disk, err := dir.ReadFile("MEMORY.md")
+	if err := errors.Join(err, dir.Close()); err != nil || string(disk) != index {
+		t.Fatalf("MEMORY.md = %q, %v, want %q", disk, err, index)
+	}
+	if _, err := f.Send(ctx, f.key, &agent.SessionInput{Text: "First"}); err != nil {
+		t.Fatal(err)
+	}
+	instructions := f.capture.sent.Launch.Instructions
+	if !strings.Contains(instructions, fmt.Sprintf("lives at %q", root)) || !strings.HasSuffix(instructions, index) {
+		t.Fatalf("agent memory instructions do not match GetMemoryIndex: %q", instructions)
 	}
 }

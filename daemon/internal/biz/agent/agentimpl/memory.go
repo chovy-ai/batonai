@@ -87,6 +87,7 @@ func (s *Service) ListMemory(ctx context.Context, access agent.MemoryAccess) ([]
 	entries, err := s.memory.List(ctx, id)
 	for i := range entries {
 		entries[i].Body = ""
+		entries[i].Document = ""
 	}
 	return entries, memoryFault(err)
 }
@@ -125,6 +126,10 @@ func (s *Service) WriteMemory(ctx context.Context, access agent.MemoryAccess, in
 	if err != nil {
 		return agent.MemoryEntry{}, err
 	}
+	return s.writeMemory(ctx, id, source, input)
+}
+
+func (s *Service) writeMemory(ctx context.Context, id, source string, input *agent.MemoryWrite) (agent.MemoryEntry, error) {
 	write, err := memoryWrite(source, input)
 	if err != nil {
 		return agent.MemoryEntry{}, err

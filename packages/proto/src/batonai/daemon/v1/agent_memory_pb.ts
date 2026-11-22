@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file batonai/daemon/v1/agent_memory.proto.
  */
 export const file_batonai_daemon_v1_agent_memory: GenFile = /*@__PURE__*/
-  fileDesc("CiRiYXRvbmFpL2RhZW1vbi92MS9hZ2VudF9tZW1vcnkucHJvdG8SEWJhdG9uYWkuZGFlbW9uLnYxIr0BCgtNZW1vcnlFbnRyeRIMCgRwYXRoGAEgASgJEg0KBXRpdGxlGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEgwKBGJvZHkYBCABKAkSDgoGc291cmNlGAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIjkKCU1lbW9yeUhpdBIMCgRwYXRoGAEgASgJEg0KBXRpdGxlGAIgASgJEg8KB3NuaXBwZXQYAyABKAkifAoQTWVtb3J5VHJhc2hFbnRyeRISCgp0cmFzaF9wYXRoGAEgASgJEhUKDW9yaWdpbmFsX3BhdGgYAiABKAkSDQoFdGl0bGUYAyABKAkSLgoKZGVsZXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAilgEKC01lbW9yeVdyaXRlEgwKBHBhdGgYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDAoEYm9keRgEIAEoCRIOCgZ1cGRhdGUYBSABKAgSNwoTZXhwZWN0ZWRfdXBkYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiYQoPTWVtb3J5VG9vbFdyaXRlEgwKBHBhdGgYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDAoEYm9keRgEIAEoCRIOCgZ1cGRhdGUYBSABKAgiJQoRTGlzdE1lbW9yeVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkicgoSTGlzdE1lbW9yeVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi8KBGRhdGEYBCABKAsyIS5iYXRvbmFpLmRhZW1vbi52MS5MaXN0TWVtb3J5RGF0YSJBCg5MaXN0TWVtb3J5RGF0YRIvCgdlbnRyaWVzGAEgAygLMh4uYmF0b25haS5kYWVtb24udjEuTWVtb3J5RW50cnkiMwoRUmVhZE1lbW9yeVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSDAoEcGF0aBgCIAEoCSJyChJSZWFkTWVtb3J5UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSLwoEZGF0YRgEIAEoCzIhLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWRNZW1vcnlEYXRhIj8KDlJlYWRNZW1vcnlEYXRhEi0KBWVudHJ5GAEgASgLMh4uYmF0b25haS5kYWVtb24udjEuTWVtb3J5RW50cnkiNgoTU2VhcmNoTWVtb3J5UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRINCgVxdWVyeRgCIAEoCSJ2ChRTZWFyY2hNZW1vcnlSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIxCgRkYXRhGAQgASgLMiMuYmF0b25haS5kYWVtb24udjEuU2VhcmNoTWVtb3J5RGF0YSI+ChBTZWFyY2hNZW1vcnlEYXRhEioKBGhpdHMYASADKAsyHC5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlIaXQiVQoSV3JpdGVNZW1vcnlSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEi0KBWVudHJ5GAIgASgLMh4uYmF0b25haS5kYWVtb24udjEuTWVtb3J5V3JpdGUidAoTV3JpdGVNZW1vcnlSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIwCgRkYXRhGAQgASgLMiIuYmF0b25haS5kYWVtb24udjEuV3JpdGVNZW1vcnlEYXRhIkAKD1dyaXRlTWVtb3J5RGF0YRItCgVlbnRyeRgBIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLk1lbW9yeUVudHJ5IjUKE0RlbGV0ZU1lbW9yeVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSDAoEcGF0aBgCIAEoCSJpChREZWxldGVNZW1vcnlSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIkCgRkYXRhGAQgASgLMhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IiQKEExpc3RUcmFzaFJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkicAoRTGlzdFRyYXNoUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSLgoEZGF0YRgEIAEoCzIgLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RUcmFzaERhdGEiRQoNTGlzdFRyYXNoRGF0YRI0CgdlbnRyaWVzGAEgAygLMiMuYmF0b25haS5kYWVtb24udjEuTWVtb3J5VHJhc2hFbnRyeSI4ChBSZWFkVHJhc2hSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhIKCnRyYXNoX3BhdGgYAiABKAkicAoRUmVhZFRyYXNoUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSLgoEZGF0YRgEIAEoCzIgLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWRUcmFzaERhdGEiPgoNUmVhZFRyYXNoRGF0YRItCgVlbnRyeRgBIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLk1lbW9yeUVudHJ5IjwKFFJlc3RvcmVNZW1vcnlSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEhIKCnRyYXNoX3BhdGgYAiABKAkieAoVUmVzdG9yZU1lbW9yeVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjIKBGRhdGEYBCABKAsyJC5iYXRvbmFpLmRhZW1vbi52MS5SZXN0b3JlTWVtb3J5RGF0YSJCChFSZXN0b3JlTWVtb3J5RGF0YRItCgVlbnRyeRgBIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLk1lbW9yeUVudHJ5IiYKEkNsZWFyTWVtb3J5UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCSJoChNDbGVhck1lbW9yeVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEiQKBGRhdGEYBCABKAsyFi5nb29nbGUucHJvdG9idWYuRW1wdHkiNgoLTGlzdFJlcXVlc3QSGAoQYWdlbnRfc2Vzc2lvbl9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCSJmCgxMaXN0UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSKQoEZGF0YRgEIAEoCzIbLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3REYXRhIjsKCExpc3REYXRhEi8KB2VudHJpZXMYASADKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlFbnRyeSJECgtSZWFkUmVxdWVzdBIYChBhZ2VudF9zZXNzaW9uX2lkGAEgASgJEg0KBXRva2VuGAIgASgJEgwKBHBhdGgYAyABKAkiZgoMUmVhZFJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEikKBGRhdGEYBCABKAsyGy5iYXRvbmFpLmRhZW1vbi52MS5SZWFkRGF0YSI5CghSZWFkRGF0YRItCgVlbnRyeRgBIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLk1lbW9yeUVudHJ5IkcKDVNlYXJjaFJlcXVlc3QSGAoQYWdlbnRfc2Vzc2lvbl9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCRINCgVxdWVyeRgDIAEoCSJqCg5TZWFyY2hSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIrCgRkYXRhGAQgASgLMh0uYmF0b25haS5kYWVtb24udjEuU2VhcmNoRGF0YSI4CgpTZWFyY2hEYXRhEioKBGhpdHMYASADKAsyHC5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlIaXQiagoMV3JpdGVSZXF1ZXN0EhgKEGFnZW50X3Nlc3Npb25faWQYASABKAkSDQoFdG9rZW4YAiABKAkSMQoFZW50cnkYAyABKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlUb29sV3JpdGUiaAoNV3JpdGVSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIqCgRkYXRhGAQgASgLMhwuYmF0b25haS5kYWVtb24udjEuV3JpdGVEYXRhIjoKCVdyaXRlRGF0YRItCgVlbnRyeRgBIAEoCzIeLmJhdG9uYWkuZGFlbW9uLnYxLk1lbW9yeUVudHJ5IkYKDURlbGV0ZVJlcXVlc3QSGAoQYWdlbnRfc2Vzc2lvbl9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCRIMCgRwYXRoGAMgASgJImMKDkRlbGV0ZVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEiQKBGRhdGEYBCABKAsyFi5nb29nbGUucHJvdG9idWYuRW1wdHky3AYKEkFnZW50TWVtb3J5U2VydmljZRJZCgpMaXN0TWVtb3J5EiQuYmF0b25haS5kYWVtb24udjEuTGlzdE1lbW9yeVJlcXVlc3QaJS5iYXRvbmFpLmRhZW1vbi52MS5MaXN0TWVtb3J5UmVzcG9uc2USWQoKUmVhZE1lbW9yeRIkLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWRNZW1vcnlSZXF1ZXN0GiUuYmF0b25haS5kYWVtb24udjEuUmVhZE1lbW9yeVJlc3BvbnNlEl8KDFNlYXJjaE1lbW9yeRImLmJhdG9uYWkuZGFlbW9uLnYxLlNlYXJjaE1lbW9yeVJlcXVlc3QaJy5iYXRvbmFpLmRhZW1vbi52MS5TZWFyY2hNZW1vcnlSZXNwb25zZRJcCgtXcml0ZU1lbW9yeRIlLmJhdG9uYWkuZGFlbW9uLnYxLldyaXRlTWVtb3J5UmVxdWVzdBomLmJhdG9uYWkuZGFlbW9uLnYxLldyaXRlTWVtb3J5UmVzcG9uc2USXwoMRGVsZXRlTWVtb3J5EiYuYmF0b25haS5kYWVtb24udjEuRGVsZXRlTWVtb3J5UmVxdWVzdBonLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGV0ZU1lbW9yeVJlc3BvbnNlElYKCUxpc3RUcmFzaBIjLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RUcmFzaFJlcXVlc3QaJC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0VHJhc2hSZXNwb25zZRJWCglSZWFkVHJhc2gSIy5iYXRvbmFpLmRhZW1vbi52MS5SZWFkVHJhc2hSZXF1ZXN0GiQuYmF0b25haS5kYWVtb24udjEuUmVhZFRyYXNoUmVzcG9uc2USYgoNUmVzdG9yZU1lbW9yeRInLmJhdG9uYWkuZGFlbW9uLnYxLlJlc3RvcmVNZW1vcnlSZXF1ZXN0GiguYmF0b25haS5kYWVtb24udjEuUmVzdG9yZU1lbW9yeVJlc3BvbnNlElwKC0NsZWFyTWVtb3J5EiUuYmF0b25haS5kYWVtb24udjEuQ2xlYXJNZW1vcnlSZXF1ZXN0GiYuYmF0b25haS5kYWVtb24udjEuQ2xlYXJNZW1vcnlSZXNwb25zZTKPAwoRTWVtb3J5VG9vbFNlcnZpY2USRwoETGlzdBIeLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RSZXF1ZXN0Gh8uYmF0b25haS5kYWVtb24udjEuTGlzdFJlc3BvbnNlEkcKBFJlYWQSHi5iYXRvbmFpLmRhZW1vbi52MS5SZWFkUmVxdWVzdBofLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWRSZXNwb25zZRJNCgZTZWFyY2gSIC5iYXRvbmFpLmRhZW1vbi52MS5TZWFyY2hSZXF1ZXN0GiEuYmF0b25haS5kYWVtb24udjEuU2VhcmNoUmVzcG9uc2USSgoFV3JpdGUSHy5iYXRvbmFpLmRhZW1vbi52MS5Xcml0ZVJlcXVlc3QaIC5iYXRvbmFpLmRhZW1vbi52MS5Xcml0ZVJlc3BvbnNlEk0KBkRlbGV0ZRIgLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGV0ZVJlcXVlc3QaIS5iYXRvbmFpLmRhZW1vbi52MS5EZWxldGVSZXNwb25zZUJDWkFnaXRodWIuY29tL2Nob3Z5LWFpL2JhdG9uYWkvc2hhcmVkL2dlbi9iYXRvbmFpL2RhZW1vbi92MTtkYWVtb252MWIGcHJvdG8z", [file_google_protobuf_empty, file_google_protobuf_timestamp]);
+  fileDesc("CiRiYXRvbmFpL2RhZW1vbi92MS9hZ2VudF9tZW1vcnkucHJvdG8SEWJhdG9uYWkuZGFlbW9uLnYxIs8BCgtNZW1vcnlFbnRyeRIMCgRwYXRoGAEgASgJEg0KBXRpdGxlGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEgwKBGJvZHkYBCABKAkSDgoGc291cmNlGAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGRvY3VtZW50GAggASgJIjkKCU1lbW9yeUhpdBIMCgRwYXRoGAEgASgJEg0KBXRpdGxlGAIgASgJEg8KB3NuaXBwZXQYAyABKAkifAoQTWVtb3J5VHJhc2hFbnRyeRISCgp0cmFzaF9wYXRoGAEgASgJEhUKDW9yaWdpbmFsX3BhdGgYAiABKAkSDQoFdGl0bGUYAyABKAkSLgoKZGVsZXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAilgEKC01lbW9yeVdyaXRlEgwKBHBhdGgYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDAoEYm9keRgEIAEoCRIOCgZ1cGRhdGUYBSABKAgSNwoTZXhwZWN0ZWRfdXBkYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiYQoPTWVtb3J5VG9vbFdyaXRlEgwKBHBhdGgYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDAoEYm9keRgEIAEoCRIOCgZ1cGRhdGUYBSABKAgiKQoVR2V0TWVtb3J5SW5kZXhSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJInoKFkdldE1lbW9yeUluZGV4UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSMwoEZGF0YRgEIAEoCzIlLmJhdG9uYWkuZGFlbW9uLnYxLkdldE1lbW9yeUluZGV4RGF0YSIxChJHZXRNZW1vcnlJbmRleERhdGESDQoFaW5kZXgYASABKAkSDAoEcm9vdBgCIAEoCSIlChFMaXN0TWVtb3J5UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCSJyChJMaXN0TWVtb3J5UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSLwoEZGF0YRgEIAEoCzIhLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RNZW1vcnlEYXRhIkEKDkxpc3RNZW1vcnlEYXRhEi8KB2VudHJpZXMYASADKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlFbnRyeSIzChFSZWFkTWVtb3J5UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRIMCgRwYXRoGAIgASgJInIKElJlYWRNZW1vcnlSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIvCgRkYXRhGAQgASgLMiEuYmF0b25haS5kYWVtb24udjEuUmVhZE1lbW9yeURhdGEiPwoOUmVhZE1lbW9yeURhdGESLQoFZW50cnkYASABKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlFbnRyeSI2ChNTZWFyY2hNZW1vcnlSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEg0KBXF1ZXJ5GAIgASgJInYKFFNlYXJjaE1lbW9yeVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjEKBGRhdGEYBCABKAsyIy5iYXRvbmFpLmRhZW1vbi52MS5TZWFyY2hNZW1vcnlEYXRhIj4KEFNlYXJjaE1lbW9yeURhdGESKgoEaGl0cxgBIAMoCzIcLmJhdG9uYWkuZGFlbW9uLnYxLk1lbW9yeUhpdCJVChJXcml0ZU1lbW9yeVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkSLQoFZW50cnkYAiABKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlXcml0ZSJ0ChNXcml0ZU1lbW9yeVJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjAKBGRhdGEYBCABKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5Xcml0ZU1lbW9yeURhdGEiQAoPV3JpdGVNZW1vcnlEYXRhEi0KBWVudHJ5GAEgASgLMh4uYmF0b25haS5kYWVtb24udjEuTWVtb3J5RW50cnkihwEKGldyaXRlTWVtb3J5RG9jdW1lbnRSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEgwKBHBhdGgYAiABKAkSEAoIZG9jdW1lbnQYAyABKAkSNwoTZXhwZWN0ZWRfdXBkYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAihAEKG1dyaXRlTWVtb3J5RG9jdW1lbnRSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRI4CgRkYXRhGAQgASgLMiouYmF0b25haS5kYWVtb24udjEuV3JpdGVNZW1vcnlEb2N1bWVudERhdGEiSAoXV3JpdGVNZW1vcnlEb2N1bWVudERhdGESLQoFZW50cnkYASABKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlFbnRyeSI1ChNEZWxldGVNZW1vcnlSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJEgwKBHBhdGgYAiABKAkiaQoURGVsZXRlTWVtb3J5UmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSJAoEZGF0YRgEIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIkChBMaXN0VHJhc2hSZXF1ZXN0EhAKCGFnZW50X2lkGAEgASgJInAKEUxpc3RUcmFzaFJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi4KBGRhdGEYBCABKAsyIC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0VHJhc2hEYXRhIkUKDUxpc3RUcmFzaERhdGESNAoHZW50cmllcxgBIAMoCzIjLmJhdG9uYWkuZGFlbW9uLnYxLk1lbW9yeVRyYXNoRW50cnkiOAoQUmVhZFRyYXNoUmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRISCgp0cmFzaF9wYXRoGAIgASgJInAKEVJlYWRUcmFzaFJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi4KBGRhdGEYBCABKAsyIC5iYXRvbmFpLmRhZW1vbi52MS5SZWFkVHJhc2hEYXRhIj4KDVJlYWRUcmFzaERhdGESLQoFZW50cnkYASABKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlFbnRyeSI8ChRSZXN0b3JlTWVtb3J5UmVxdWVzdBIQCghhZ2VudF9pZBgBIAEoCRISCgp0cmFzaF9wYXRoGAIgASgJIngKFVJlc3RvcmVNZW1vcnlSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIyCgRkYXRhGAQgASgLMiQuYmF0b25haS5kYWVtb24udjEuUmVzdG9yZU1lbW9yeURhdGEiQgoRUmVzdG9yZU1lbW9yeURhdGESLQoFZW50cnkYASABKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlFbnRyeSImChJDbGVhck1lbW9yeVJlcXVlc3QSEAoIYWdlbnRfaWQYASABKAkiaAoTQ2xlYXJNZW1vcnlSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIkCgRkYXRhGAQgASgLMhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IjYKC0xpc3RSZXF1ZXN0EhgKEGFnZW50X3Nlc3Npb25faWQYASABKAkSDQoFdG9rZW4YAiABKAkiZgoMTGlzdFJlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEikKBGRhdGEYBCABKAsyGy5iYXRvbmFpLmRhZW1vbi52MS5MaXN0RGF0YSI7CghMaXN0RGF0YRIvCgdlbnRyaWVzGAEgAygLMh4uYmF0b25haS5kYWVtb24udjEuTWVtb3J5RW50cnkiRAoLUmVhZFJlcXVlc3QSGAoQYWdlbnRfc2Vzc2lvbl9pZBgBIAEoCRINCgV0b2tlbhgCIAEoCRIMCgRwYXRoGAMgASgJImYKDFJlYWRSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIpCgRkYXRhGAQgASgLMhsuYmF0b25haS5kYWVtb24udjEuUmVhZERhdGEiOQoIUmVhZERhdGESLQoFZW50cnkYASABKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlFbnRyeSJHCg1TZWFyY2hSZXF1ZXN0EhgKEGFnZW50X3Nlc3Npb25faWQYASABKAkSDQoFdG9rZW4YAiABKAkSDQoFcXVlcnkYAyABKAkiagoOU2VhcmNoUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSKwoEZGF0YRgEIAEoCzIdLmJhdG9uYWkuZGFlbW9uLnYxLlNlYXJjaERhdGEiOAoKU2VhcmNoRGF0YRIqCgRoaXRzGAEgAygLMhwuYmF0b25haS5kYWVtb24udjEuTWVtb3J5SGl0ImoKDFdyaXRlUmVxdWVzdBIYChBhZ2VudF9zZXNzaW9uX2lkGAEgASgJEg0KBXRva2VuGAIgASgJEjEKBWVudHJ5GAMgASgLMiIuYmF0b25haS5kYWVtb24udjEuTWVtb3J5VG9vbFdyaXRlImgKDVdyaXRlUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSKgoEZGF0YRgEIAEoCzIcLmJhdG9uYWkuZGFlbW9uLnYxLldyaXRlRGF0YSI6CglXcml0ZURhdGESLQoFZW50cnkYASABKAsyHi5iYXRvbmFpLmRhZW1vbi52MS5NZW1vcnlFbnRyeSJGCg1EZWxldGVSZXF1ZXN0EhgKEGFnZW50X3Nlc3Npb25faWQYASABKAkSDQoFdG9rZW4YAiABKAkSDAoEcGF0aBgDIAEoCSJjCg5EZWxldGVSZXNwb25zZRIMCgRjb2RlGAEgASgFEgsKA21zZxgCIAEoCRIQCgh0cmFjZV9pZBgDIAEoCRIkCgRkYXRhGAQgASgLMhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5MrkIChJBZ2VudE1lbW9yeVNlcnZpY2USZQoOR2V0TWVtb3J5SW5kZXgSKC5iYXRvbmFpLmRhZW1vbi52MS5HZXRNZW1vcnlJbmRleFJlcXVlc3QaKS5iYXRvbmFpLmRhZW1vbi52MS5HZXRNZW1vcnlJbmRleFJlc3BvbnNlElkKCkxpc3RNZW1vcnkSJC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0TWVtb3J5UmVxdWVzdBolLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RNZW1vcnlSZXNwb25zZRJZCgpSZWFkTWVtb3J5EiQuYmF0b25haS5kYWVtb24udjEuUmVhZE1lbW9yeVJlcXVlc3QaJS5iYXRvbmFpLmRhZW1vbi52MS5SZWFkTWVtb3J5UmVzcG9uc2USXwoMU2VhcmNoTWVtb3J5EiYuYmF0b25haS5kYWVtb24udjEuU2VhcmNoTWVtb3J5UmVxdWVzdBonLmJhdG9uYWkuZGFlbW9uLnYxLlNlYXJjaE1lbW9yeVJlc3BvbnNlElwKC1dyaXRlTWVtb3J5EiUuYmF0b25haS5kYWVtb24udjEuV3JpdGVNZW1vcnlSZXF1ZXN0GiYuYmF0b25haS5kYWVtb24udjEuV3JpdGVNZW1vcnlSZXNwb25zZRJ0ChNXcml0ZU1lbW9yeURvY3VtZW50Ei0uYmF0b25haS5kYWVtb24udjEuV3JpdGVNZW1vcnlEb2N1bWVudFJlcXVlc3QaLi5iYXRvbmFpLmRhZW1vbi52MS5Xcml0ZU1lbW9yeURvY3VtZW50UmVzcG9uc2USXwoMRGVsZXRlTWVtb3J5EiYuYmF0b25haS5kYWVtb24udjEuRGVsZXRlTWVtb3J5UmVxdWVzdBonLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGV0ZU1lbW9yeVJlc3BvbnNlElYKCUxpc3RUcmFzaBIjLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RUcmFzaFJlcXVlc3QaJC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0VHJhc2hSZXNwb25zZRJWCglSZWFkVHJhc2gSIy5iYXRvbmFpLmRhZW1vbi52MS5SZWFkVHJhc2hSZXF1ZXN0GiQuYmF0b25haS5kYWVtb24udjEuUmVhZFRyYXNoUmVzcG9uc2USYgoNUmVzdG9yZU1lbW9yeRInLmJhdG9uYWkuZGFlbW9uLnYxLlJlc3RvcmVNZW1vcnlSZXF1ZXN0GiguYmF0b25haS5kYWVtb24udjEuUmVzdG9yZU1lbW9yeVJlc3BvbnNlElwKC0NsZWFyTWVtb3J5EiUuYmF0b25haS5kYWVtb24udjEuQ2xlYXJNZW1vcnlSZXF1ZXN0GiYuYmF0b25haS5kYWVtb24udjEuQ2xlYXJNZW1vcnlSZXNwb25zZTKPAwoRTWVtb3J5VG9vbFNlcnZpY2USRwoETGlzdBIeLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RSZXF1ZXN0Gh8uYmF0b25haS5kYWVtb24udjEuTGlzdFJlc3BvbnNlEkcKBFJlYWQSHi5iYXRvbmFpLmRhZW1vbi52MS5SZWFkUmVxdWVzdBofLmJhdG9uYWkuZGFlbW9uLnYxLlJlYWRSZXNwb25zZRJNCgZTZWFyY2gSIC5iYXRvbmFpLmRhZW1vbi52MS5TZWFyY2hSZXF1ZXN0GiEuYmF0b25haS5kYWVtb24udjEuU2VhcmNoUmVzcG9uc2USSgoFV3JpdGUSHy5iYXRvbmFpLmRhZW1vbi52MS5Xcml0ZVJlcXVlc3QaIC5iYXRvbmFpLmRhZW1vbi52MS5Xcml0ZVJlc3BvbnNlEk0KBkRlbGV0ZRIgLmJhdG9uYWkuZGFlbW9uLnYxLkRlbGV0ZVJlcXVlc3QaIS5iYXRvbmFpLmRhZW1vbi52MS5EZWxldGVSZXNwb25zZUJDWkFnaXRodWIuY29tL2Nob3Z5LWFpL2JhdG9uYWkvc2hhcmVkL2dlbi9iYXRvbmFpL2RhZW1vbi92MTtkYWVtb252MWIGcHJvdG8z", [file_google_protobuf_empty, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message batonai.daemon.v1.MemoryEntry
@@ -52,6 +52,14 @@ export type MemoryEntry = Message<"batonai.daemon.v1.MemoryEntry"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 7;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * Full Markdown file including the YAML header, returned by ReadMemory,
+   * ReadTrash and WriteMemoryDocument.
+   *
+   * @generated from field: string document = 8;
+   */
+  document: string;
 };
 
 /**
@@ -200,6 +208,81 @@ export const MemoryToolWriteSchema: GenMessage<MemoryToolWrite> = /*@__PURE__*/
   messageDesc(file_batonai_daemon_v1_agent_memory, 4);
 
 /**
+ * @generated from message batonai.daemon.v1.GetMemoryIndexRequest
+ */
+export type GetMemoryIndexRequest = Message<"batonai.daemon.v1.GetMemoryIndexRequest"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetMemoryIndexRequest.
+ * Use `create(GetMemoryIndexRequestSchema)` to create a new message.
+ */
+export const GetMemoryIndexRequestSchema: GenMessage<GetMemoryIndexRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_memory, 5);
+
+/**
+ * @generated from message batonai.daemon.v1.GetMemoryIndexResponse
+ */
+export type GetMemoryIndexResponse = Message<"batonai.daemon.v1.GetMemoryIndexResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.GetMemoryIndexData data = 4;
+   */
+  data?: GetMemoryIndexData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetMemoryIndexResponse.
+ * Use `create(GetMemoryIndexResponseSchema)` to create a new message.
+ */
+export const GetMemoryIndexResponseSchema: GenMessage<GetMemoryIndexResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_memory, 6);
+
+/**
+ * @generated from message batonai.daemon.v1.GetMemoryIndexData
+ */
+export type GetMemoryIndexData = Message<"batonai.daemon.v1.GetMemoryIndexData"> & {
+  /**
+   * Full text of the current MEMORY.md file.
+   *
+   * @generated from field: string index = 1;
+   */
+  index: string;
+
+  /**
+   * Absolute path of the agent's memory directory.
+   *
+   * @generated from field: string root = 2;
+   */
+  root: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.GetMemoryIndexData.
+ * Use `create(GetMemoryIndexDataSchema)` to create a new message.
+ */
+export const GetMemoryIndexDataSchema: GenMessage<GetMemoryIndexData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_memory, 7);
+
+/**
  * @generated from message batonai.daemon.v1.ListMemoryRequest
  */
 export type ListMemoryRequest = Message<"batonai.daemon.v1.ListMemoryRequest"> & {
@@ -214,7 +297,7 @@ export type ListMemoryRequest = Message<"batonai.daemon.v1.ListMemoryRequest"> &
  * Use `create(ListMemoryRequestSchema)` to create a new message.
  */
 export const ListMemoryRequestSchema: GenMessage<ListMemoryRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 5);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 8);
 
 /**
  * @generated from message batonai.daemon.v1.ListMemoryResponse
@@ -246,7 +329,7 @@ export type ListMemoryResponse = Message<"batonai.daemon.v1.ListMemoryResponse">
  * Use `create(ListMemoryResponseSchema)` to create a new message.
  */
 export const ListMemoryResponseSchema: GenMessage<ListMemoryResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 6);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 9);
 
 /**
  * @generated from message batonai.daemon.v1.ListMemoryData
@@ -263,7 +346,7 @@ export type ListMemoryData = Message<"batonai.daemon.v1.ListMemoryData"> & {
  * Use `create(ListMemoryDataSchema)` to create a new message.
  */
 export const ListMemoryDataSchema: GenMessage<ListMemoryData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 7);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 10);
 
 /**
  * @generated from message batonai.daemon.v1.ReadMemoryRequest
@@ -285,7 +368,7 @@ export type ReadMemoryRequest = Message<"batonai.daemon.v1.ReadMemoryRequest"> &
  * Use `create(ReadMemoryRequestSchema)` to create a new message.
  */
 export const ReadMemoryRequestSchema: GenMessage<ReadMemoryRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 8);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 11);
 
 /**
  * @generated from message batonai.daemon.v1.ReadMemoryResponse
@@ -317,7 +400,7 @@ export type ReadMemoryResponse = Message<"batonai.daemon.v1.ReadMemoryResponse">
  * Use `create(ReadMemoryResponseSchema)` to create a new message.
  */
 export const ReadMemoryResponseSchema: GenMessage<ReadMemoryResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 9);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 12);
 
 /**
  * @generated from message batonai.daemon.v1.ReadMemoryData
@@ -334,7 +417,7 @@ export type ReadMemoryData = Message<"batonai.daemon.v1.ReadMemoryData"> & {
  * Use `create(ReadMemoryDataSchema)` to create a new message.
  */
 export const ReadMemoryDataSchema: GenMessage<ReadMemoryData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 10);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 13);
 
 /**
  * @generated from message batonai.daemon.v1.SearchMemoryRequest
@@ -356,7 +439,7 @@ export type SearchMemoryRequest = Message<"batonai.daemon.v1.SearchMemoryRequest
  * Use `create(SearchMemoryRequestSchema)` to create a new message.
  */
 export const SearchMemoryRequestSchema: GenMessage<SearchMemoryRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 11);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 14);
 
 /**
  * @generated from message batonai.daemon.v1.SearchMemoryResponse
@@ -388,7 +471,7 @@ export type SearchMemoryResponse = Message<"batonai.daemon.v1.SearchMemoryRespon
  * Use `create(SearchMemoryResponseSchema)` to create a new message.
  */
 export const SearchMemoryResponseSchema: GenMessage<SearchMemoryResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 12);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 15);
 
 /**
  * @generated from message batonai.daemon.v1.SearchMemoryData
@@ -405,7 +488,7 @@ export type SearchMemoryData = Message<"batonai.daemon.v1.SearchMemoryData"> & {
  * Use `create(SearchMemoryDataSchema)` to create a new message.
  */
 export const SearchMemoryDataSchema: GenMessage<SearchMemoryData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 13);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 16);
 
 /**
  * @generated from message batonai.daemon.v1.WriteMemoryRequest
@@ -427,7 +510,7 @@ export type WriteMemoryRequest = Message<"batonai.daemon.v1.WriteMemoryRequest">
  * Use `create(WriteMemoryRequestSchema)` to create a new message.
  */
 export const WriteMemoryRequestSchema: GenMessage<WriteMemoryRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 14);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 17);
 
 /**
  * @generated from message batonai.daemon.v1.WriteMemoryResponse
@@ -459,7 +542,7 @@ export type WriteMemoryResponse = Message<"batonai.daemon.v1.WriteMemoryResponse
  * Use `create(WriteMemoryResponseSchema)` to create a new message.
  */
 export const WriteMemoryResponseSchema: GenMessage<WriteMemoryResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 15);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 18);
 
 /**
  * @generated from message batonai.daemon.v1.WriteMemoryData
@@ -476,7 +559,93 @@ export type WriteMemoryData = Message<"batonai.daemon.v1.WriteMemoryData"> & {
  * Use `create(WriteMemoryDataSchema)` to create a new message.
  */
 export const WriteMemoryDataSchema: GenMessage<WriteMemoryData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 16);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 19);
+
+/**
+ * @generated from message batonai.daemon.v1.WriteMemoryDocumentRequest
+ */
+export type WriteMemoryDocumentRequest = Message<"batonai.daemon.v1.WriteMemoryDocumentRequest"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+
+  /**
+   * @generated from field: string path = 2;
+   */
+  path: string;
+
+  /**
+   * YAML frontmatter with title and description, followed by the Markdown body.
+   * The daemon sets the timestamps and source.
+   *
+   * @generated from field: string document = 3;
+   */
+  document: string;
+
+  /**
+   * Omit to overwrite the current version of the existing entry.
+   *
+   * @generated from field: google.protobuf.Timestamp expected_updated_at = 4;
+   */
+  expectedUpdatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.WriteMemoryDocumentRequest.
+ * Use `create(WriteMemoryDocumentRequestSchema)` to create a new message.
+ */
+export const WriteMemoryDocumentRequestSchema: GenMessage<WriteMemoryDocumentRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_memory, 20);
+
+/**
+ * @generated from message batonai.daemon.v1.WriteMemoryDocumentResponse
+ */
+export type WriteMemoryDocumentResponse = Message<"batonai.daemon.v1.WriteMemoryDocumentResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.WriteMemoryDocumentData data = 4;
+   */
+  data?: WriteMemoryDocumentData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.WriteMemoryDocumentResponse.
+ * Use `create(WriteMemoryDocumentResponseSchema)` to create a new message.
+ */
+export const WriteMemoryDocumentResponseSchema: GenMessage<WriteMemoryDocumentResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_memory, 21);
+
+/**
+ * @generated from message batonai.daemon.v1.WriteMemoryDocumentData
+ */
+export type WriteMemoryDocumentData = Message<"batonai.daemon.v1.WriteMemoryDocumentData"> & {
+  /**
+   * @generated from field: batonai.daemon.v1.MemoryEntry entry = 1;
+   */
+  entry?: MemoryEntry | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.WriteMemoryDocumentData.
+ * Use `create(WriteMemoryDocumentDataSchema)` to create a new message.
+ */
+export const WriteMemoryDocumentDataSchema: GenMessage<WriteMemoryDocumentData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_agent_memory, 22);
 
 /**
  * @generated from message batonai.daemon.v1.DeleteMemoryRequest
@@ -498,7 +667,7 @@ export type DeleteMemoryRequest = Message<"batonai.daemon.v1.DeleteMemoryRequest
  * Use `create(DeleteMemoryRequestSchema)` to create a new message.
  */
 export const DeleteMemoryRequestSchema: GenMessage<DeleteMemoryRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 17);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 23);
 
 /**
  * @generated from message batonai.daemon.v1.DeleteMemoryResponse
@@ -530,7 +699,7 @@ export type DeleteMemoryResponse = Message<"batonai.daemon.v1.DeleteMemoryRespon
  * Use `create(DeleteMemoryResponseSchema)` to create a new message.
  */
 export const DeleteMemoryResponseSchema: GenMessage<DeleteMemoryResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 18);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 24);
 
 /**
  * @generated from message batonai.daemon.v1.ListTrashRequest
@@ -547,7 +716,7 @@ export type ListTrashRequest = Message<"batonai.daemon.v1.ListTrashRequest"> & {
  * Use `create(ListTrashRequestSchema)` to create a new message.
  */
 export const ListTrashRequestSchema: GenMessage<ListTrashRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 19);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 25);
 
 /**
  * @generated from message batonai.daemon.v1.ListTrashResponse
@@ -579,7 +748,7 @@ export type ListTrashResponse = Message<"batonai.daemon.v1.ListTrashResponse"> &
  * Use `create(ListTrashResponseSchema)` to create a new message.
  */
 export const ListTrashResponseSchema: GenMessage<ListTrashResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 20);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 26);
 
 /**
  * @generated from message batonai.daemon.v1.ListTrashData
@@ -596,7 +765,7 @@ export type ListTrashData = Message<"batonai.daemon.v1.ListTrashData"> & {
  * Use `create(ListTrashDataSchema)` to create a new message.
  */
 export const ListTrashDataSchema: GenMessage<ListTrashData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 21);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 27);
 
 /**
  * @generated from message batonai.daemon.v1.ReadTrashRequest
@@ -618,7 +787,7 @@ export type ReadTrashRequest = Message<"batonai.daemon.v1.ReadTrashRequest"> & {
  * Use `create(ReadTrashRequestSchema)` to create a new message.
  */
 export const ReadTrashRequestSchema: GenMessage<ReadTrashRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 22);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 28);
 
 /**
  * @generated from message batonai.daemon.v1.ReadTrashResponse
@@ -650,7 +819,7 @@ export type ReadTrashResponse = Message<"batonai.daemon.v1.ReadTrashResponse"> &
  * Use `create(ReadTrashResponseSchema)` to create a new message.
  */
 export const ReadTrashResponseSchema: GenMessage<ReadTrashResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 23);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 29);
 
 /**
  * @generated from message batonai.daemon.v1.ReadTrashData
@@ -667,7 +836,7 @@ export type ReadTrashData = Message<"batonai.daemon.v1.ReadTrashData"> & {
  * Use `create(ReadTrashDataSchema)` to create a new message.
  */
 export const ReadTrashDataSchema: GenMessage<ReadTrashData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 24);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 30);
 
 /**
  * @generated from message batonai.daemon.v1.RestoreMemoryRequest
@@ -689,7 +858,7 @@ export type RestoreMemoryRequest = Message<"batonai.daemon.v1.RestoreMemoryReque
  * Use `create(RestoreMemoryRequestSchema)` to create a new message.
  */
 export const RestoreMemoryRequestSchema: GenMessage<RestoreMemoryRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 25);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 31);
 
 /**
  * @generated from message batonai.daemon.v1.RestoreMemoryResponse
@@ -721,7 +890,7 @@ export type RestoreMemoryResponse = Message<"batonai.daemon.v1.RestoreMemoryResp
  * Use `create(RestoreMemoryResponseSchema)` to create a new message.
  */
 export const RestoreMemoryResponseSchema: GenMessage<RestoreMemoryResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 26);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 32);
 
 /**
  * @generated from message batonai.daemon.v1.RestoreMemoryData
@@ -738,7 +907,7 @@ export type RestoreMemoryData = Message<"batonai.daemon.v1.RestoreMemoryData"> &
  * Use `create(RestoreMemoryDataSchema)` to create a new message.
  */
 export const RestoreMemoryDataSchema: GenMessage<RestoreMemoryData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 27);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 33);
 
 /**
  * @generated from message batonai.daemon.v1.ClearMemoryRequest
@@ -755,7 +924,7 @@ export type ClearMemoryRequest = Message<"batonai.daemon.v1.ClearMemoryRequest">
  * Use `create(ClearMemoryRequestSchema)` to create a new message.
  */
 export const ClearMemoryRequestSchema: GenMessage<ClearMemoryRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 28);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 34);
 
 /**
  * @generated from message batonai.daemon.v1.ClearMemoryResponse
@@ -787,7 +956,7 @@ export type ClearMemoryResponse = Message<"batonai.daemon.v1.ClearMemoryResponse
  * Use `create(ClearMemoryResponseSchema)` to create a new message.
  */
 export const ClearMemoryResponseSchema: GenMessage<ClearMemoryResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 29);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 35);
 
 /**
  * @generated from message batonai.daemon.v1.ListRequest
@@ -809,7 +978,7 @@ export type ListRequest = Message<"batonai.daemon.v1.ListRequest"> & {
  * Use `create(ListRequestSchema)` to create a new message.
  */
 export const ListRequestSchema: GenMessage<ListRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 30);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 36);
 
 /**
  * @generated from message batonai.daemon.v1.ListResponse
@@ -841,7 +1010,7 @@ export type ListResponse = Message<"batonai.daemon.v1.ListResponse"> & {
  * Use `create(ListResponseSchema)` to create a new message.
  */
 export const ListResponseSchema: GenMessage<ListResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 31);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 37);
 
 /**
  * @generated from message batonai.daemon.v1.ListData
@@ -858,7 +1027,7 @@ export type ListData = Message<"batonai.daemon.v1.ListData"> & {
  * Use `create(ListDataSchema)` to create a new message.
  */
 export const ListDataSchema: GenMessage<ListData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 32);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 38);
 
 /**
  * @generated from message batonai.daemon.v1.ReadRequest
@@ -885,7 +1054,7 @@ export type ReadRequest = Message<"batonai.daemon.v1.ReadRequest"> & {
  * Use `create(ReadRequestSchema)` to create a new message.
  */
 export const ReadRequestSchema: GenMessage<ReadRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 33);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 39);
 
 /**
  * @generated from message batonai.daemon.v1.ReadResponse
@@ -917,7 +1086,7 @@ export type ReadResponse = Message<"batonai.daemon.v1.ReadResponse"> & {
  * Use `create(ReadResponseSchema)` to create a new message.
  */
 export const ReadResponseSchema: GenMessage<ReadResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 34);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 40);
 
 /**
  * @generated from message batonai.daemon.v1.ReadData
@@ -934,7 +1103,7 @@ export type ReadData = Message<"batonai.daemon.v1.ReadData"> & {
  * Use `create(ReadDataSchema)` to create a new message.
  */
 export const ReadDataSchema: GenMessage<ReadData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 35);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 41);
 
 /**
  * @generated from message batonai.daemon.v1.SearchRequest
@@ -961,7 +1130,7 @@ export type SearchRequest = Message<"batonai.daemon.v1.SearchRequest"> & {
  * Use `create(SearchRequestSchema)` to create a new message.
  */
 export const SearchRequestSchema: GenMessage<SearchRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 36);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 42);
 
 /**
  * @generated from message batonai.daemon.v1.SearchResponse
@@ -993,7 +1162,7 @@ export type SearchResponse = Message<"batonai.daemon.v1.SearchResponse"> & {
  * Use `create(SearchResponseSchema)` to create a new message.
  */
 export const SearchResponseSchema: GenMessage<SearchResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 37);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 43);
 
 /**
  * @generated from message batonai.daemon.v1.SearchData
@@ -1010,7 +1179,7 @@ export type SearchData = Message<"batonai.daemon.v1.SearchData"> & {
  * Use `create(SearchDataSchema)` to create a new message.
  */
 export const SearchDataSchema: GenMessage<SearchData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 38);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 44);
 
 /**
  * @generated from message batonai.daemon.v1.WriteRequest
@@ -1037,7 +1206,7 @@ export type WriteRequest = Message<"batonai.daemon.v1.WriteRequest"> & {
  * Use `create(WriteRequestSchema)` to create a new message.
  */
 export const WriteRequestSchema: GenMessage<WriteRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 39);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 45);
 
 /**
  * @generated from message batonai.daemon.v1.WriteResponse
@@ -1069,7 +1238,7 @@ export type WriteResponse = Message<"batonai.daemon.v1.WriteResponse"> & {
  * Use `create(WriteResponseSchema)` to create a new message.
  */
 export const WriteResponseSchema: GenMessage<WriteResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 40);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 46);
 
 /**
  * @generated from message batonai.daemon.v1.WriteData
@@ -1086,7 +1255,7 @@ export type WriteData = Message<"batonai.daemon.v1.WriteData"> & {
  * Use `create(WriteDataSchema)` to create a new message.
  */
 export const WriteDataSchema: GenMessage<WriteData> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 41);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 47);
 
 /**
  * @generated from message batonai.daemon.v1.DeleteRequest
@@ -1113,7 +1282,7 @@ export type DeleteRequest = Message<"batonai.daemon.v1.DeleteRequest"> & {
  * Use `create(DeleteRequestSchema)` to create a new message.
  */
 export const DeleteRequestSchema: GenMessage<DeleteRequest> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 42);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 48);
 
 /**
  * @generated from message batonai.daemon.v1.DeleteResponse
@@ -1145,12 +1314,22 @@ export type DeleteResponse = Message<"batonai.daemon.v1.DeleteResponse"> & {
  * Use `create(DeleteResponseSchema)` to create a new message.
  */
 export const DeleteResponseSchema: GenMessage<DeleteResponse> = /*@__PURE__*/
-  messageDesc(file_batonai_daemon_v1_agent_memory, 43);
+  messageDesc(file_batonai_daemon_v1_agent_memory, 49);
 
 /**
  * @generated from service batonai.daemon.v1.AgentMemoryService
  */
 export const AgentMemoryService: GenService<{
+  /**
+   * GetMemoryIndex returns the current MEMORY.md document and its directory.
+   *
+   * @generated from rpc batonai.daemon.v1.AgentMemoryService.GetMemoryIndex
+   */
+  getMemoryIndex: {
+    methodKind: "unary";
+    input: typeof GetMemoryIndexRequestSchema;
+    output: typeof GetMemoryIndexResponseSchema;
+  },
   /**
    * @generated from rpc batonai.daemon.v1.AgentMemoryService.ListMemory
    */
@@ -1182,6 +1361,16 @@ export const AgentMemoryService: GenService<{
     methodKind: "unary";
     input: typeof WriteMemoryRequestSchema;
     output: typeof WriteMemoryResponseSchema;
+  },
+  /**
+   * WriteMemoryDocument edits an existing entry using its Markdown document.
+   *
+   * @generated from rpc batonai.daemon.v1.AgentMemoryService.WriteMemoryDocument
+   */
+  writeMemoryDocument: {
+    methodKind: "unary";
+    input: typeof WriteMemoryDocumentRequestSchema;
+    output: typeof WriteMemoryDocumentResponseSchema;
   },
   /**
    * @generated from rpc batonai.daemon.v1.AgentMemoryService.DeleteMemory
