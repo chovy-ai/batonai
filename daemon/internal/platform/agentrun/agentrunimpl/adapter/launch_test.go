@@ -18,6 +18,7 @@ func TestValidateLaunchProtectsProviderOwnedInputs(t *testing.T) {
 	}{
 		{name: "claude resume", provider: agentrun.ProviderClaude, args: []string{"--resume=ref"}},
 		{name: "claude prompt", provider: agentrun.ProviderClaude, args: []string{"--append-system-prompt", "custom"}},
+		{name: "claude snapshot", provider: agentrun.ProviderClaude, args: []string{"--system-prompt-snapshot=on"}},
 		{name: "claude home", provider: agentrun.ProviderClaude, env: map[string]string{"CLAUDE_CONFIG_DIR": "custom"}},
 		{name: "codex transport", provider: agentrun.ProviderCodex, args: []string{"--listen", "stdio://"}},
 		{name: "codex config", provider: agentrun.ProviderCodex, args: []string{"-c", "mcp_servers.one.command='custom'"}},

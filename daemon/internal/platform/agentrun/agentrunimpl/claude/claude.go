@@ -35,6 +35,10 @@ type Adapter struct {
 
 	mu   sync.Mutex
 	path string // the last available adapter.Executable
+
+	snapshotMu   sync.Mutex
+	snapshotPath string
+	snapshotOff  bool
 }
 
 // New constructs the adapter; it starts no process until Probe, Models or Open.
@@ -89,11 +93,7 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 	if err != nil {
 		return nil, err
 	}
-	args, err := claudeArgs(&spec.Spec, ref)
-	if err != nil {
-		return nil, err
-	}
-	proc := &process.Spec{Path: path, Dir: spec.Cwd, Args: args, Env: claudeEnv(path)}
+	proc := &process.Spec{Path: path, Dir: spec.Cwd, Env: claudeEnv(path)}
 	c, err := a.openProcess(ctx, proc, spec, ref, emit)
 	if err != nil {
 		if ref.resumes() && spec.Home == "" {
@@ -183,8 +183,13 @@ func claudeBaseArgs() []string {
 	}
 }
 
-func claudeArgs(spec *agentrun.Spec, ref claudeRef) ([]string, error) {
+const snapshotFlag = "--system-prompt-snapshot"
+
+func claudeArgs(spec *agentrun.Spec, ref claudeRef, snapshotOff bool) ([]string, error) {
 	args := append(claudeBaseArgs(), "--allow-dangerously-skip-permissions")
+	if snapshotOff {
+		args = append(args, snapshotFlag, "off")
+	}
 	if spec.Model != "" && spec.Model != "default" {
 		args = append(args, "--model", spec.Model)
 	}
