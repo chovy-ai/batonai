@@ -1,5 +1,6 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { configureDataServices, dataServiceIds } from '@batonai/data-service/register';
+import { agentJobs, agentServiceIds, configureAgentFeature } from '@batonai/feature-agent/register';
 import { IDaemonEndpointService, IHostFileService, type JobContribution } from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { configureInfraServices, infraJobs, infraServiceIds } from '@batonai/infra/register';
@@ -52,7 +53,8 @@ export function createRendererServices(
   const withData = configureDataServices(withInfra);
   const withDaemonStatus = daemonStatusModule.configureServices(withData);
   const withAgentConversation = agentConversationModule.configureServices(withDaemonStatus);
-  return new InstantiationService(withAgentConversation);
+  const withAgent = configureAgentFeature(withAgentConversation);
+  return new InstantiationService(withAgent);
 }
 
 export const rendererServiceIds = [
@@ -63,6 +65,7 @@ export const rendererServiceIds = [
   ...dataServiceIds,
   ...daemonStatusServiceIds,
   // new:feature:ids
+  ...agentServiceIds,
   ...agentConversationServiceIds,
   // new:service:ids
   IHostWebPreviewService,
@@ -74,5 +77,6 @@ export const rendererJobs = [
   ...daemonStatusJobs,
   ...appStartupJobs,
   // new:feature:jobs
+  ...agentJobs,
   ...agentConversationJobs,
 ] as const satisfies readonly JobContribution[];

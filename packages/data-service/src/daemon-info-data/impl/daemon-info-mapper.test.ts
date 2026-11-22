@@ -6,10 +6,20 @@ import { mapDaemonInfo } from './daemon-info-mapper';
 it('maps the wire timestamp and PID to frontend metadata', () => {
   const result = mapDaemonInfo(
     create(GetInfoDataSchema, {
-      info: { startedAt: { seconds: 1n, nanos: 2_000_000 }, pid: 42n, version: 'test' },
+      info: {
+        startedAt: { seconds: 1n, nanos: 2_000_000 },
+        pid: 42n,
+        version: 'test',
+        hostname: 'baton-dev',
+      },
     }),
   );
-  expect(result).toEqual({ startedAt: new Date(1002), pid: 42, version: 'test' });
+  expect(result).toEqual({
+    startedAt: new Date(1002),
+    pid: 42,
+    version: 'test',
+    hostname: 'baton-dev',
+  });
 });
 
 it('rejects missing info, missing timestamps, and unsafe PIDs', () => {

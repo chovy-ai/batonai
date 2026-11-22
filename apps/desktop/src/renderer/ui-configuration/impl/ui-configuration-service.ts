@@ -343,7 +343,7 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
         ownerPageId: page.ownerPageId ?? pageId,
         params,
         resolveTitle: () => page.resolveTitle?.(params, this.services) || page.title,
-        icon: page.icon,
+        resolveIcon: () => page.resolveIcon?.(params, this.services) ?? page.icon,
         canGoBack: index > 0,
         canGoForward: index < entries.length - 1,
       };

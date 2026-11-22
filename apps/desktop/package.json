@@ -28,7 +28,8 @@
     "@batonai/data-service": "workspace:*",
     "@batonai/feature-daemon-status": "workspace:*",
     "@batonai/feature-agent-conversation": "workspace:*",
-    "react-router": "7.18.6"
+    "react-router": "7.18.6",
+    "@batonai/feature-agent": "workspace:*"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",

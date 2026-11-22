@@ -1,0 +1,30 @@
+{
+  "name": "@batonai/feature-agent",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./register": "./src/register.ts",
+    "./views": "./src/views/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@batonai/bedrock": "workspace:*",
+    "@batonai/infra": "workspace:*",
+    "mobx": "6.16.1",
+    "@batonai/data-service": "workspace:*"
+  },
+  "devDependencies": {
+    "@batonai/tsconfig": "workspace:*",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/node": "catalog:",
+    "vite": "8.3.8"
+  }
+}

@@ -1,6 +1,7 @@
 import { requireNonNil } from '@batonai/bedrock/assert';
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
-import { afterAll, describe, expect, it } from 'vitest';
+import { autorun, observable, runInAction } from 'mobx';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import type { UIConfiguration } from '../ui-configuration.interface';
 import { UiConfigurationService } from './ui-configuration-service';
 
@@ -290,4 +291,34 @@ describe('UiConfigurationService', () => {
       service.dispose();
     }
   });
+});
+
+it('resolves a tab icon from route params and observes changes with a static fallback', () => {
+  const Avatar = () => null;
+  const hasAvatar = observable.box(false);
+  const seen = vi.fn();
+  const resolveIcon = vi.fn(() => (hasAvatar.get() ? Avatar : undefined));
+  const config = {
+    ...configuration,
+    pages: configuration.pages.map((page) =>
+      page.id === 'conversation' ? { ...page, resolveIcon } : page,
+    ),
+  };
+  const service = start(undefined, config);
+  try {
+    service.openPath('/conversations/first');
+    const stop = autorun(() => seen(active(service).tab.icon));
+    try {
+      expect(resolveIcon).toHaveBeenCalledWith({ conversationId: 'first' }, services);
+      expect(seen).toHaveBeenLastCalledWith(Empty);
+      runInAction(() => hasAvatar.set(true));
+      expect(seen).toHaveBeenLastCalledWith(Avatar);
+      runInAction(() => hasAvatar.set(false));
+      expect(seen).toHaveBeenLastCalledWith(Empty);
+    } finally {
+      stop();
+    }
+  } finally {
+    service.dispose();
+  }
 });
