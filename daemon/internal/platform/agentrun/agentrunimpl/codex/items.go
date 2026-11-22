@@ -200,6 +200,8 @@ func codexToItem(it *codexItem, completed bool) *agentrun.Item {
 		}
 	case "fileChange":
 		item.Kind, item.Changes = agentrun.ItemFileChange, new(codexChanges(it.Changes))
+	case "contextCompaction":
+		item.Kind = agentrun.ItemCompaction
 	case "mcpToolCall", "dynamicToolCall":
 		if it.Tool == "" {
 			return nil
@@ -222,6 +224,11 @@ func codexToItem(it *codexItem, completed bool) *agentrun.Item {
 }
 
 func (c *codexConn) finishItem(item *agentrun.Item, native *codexItem, raw json.RawMessage) {
+	if item.Kind == agentrun.ItemCompaction && item.Status == agentrun.ItemCompleted {
+		c.mu.Lock()
+		c.turn.compacted = true
+		c.mu.Unlock()
+	}
 	buf := c.itemText[item.ID]
 	delete(c.itemText, item.ID)
 	if buf != nil {

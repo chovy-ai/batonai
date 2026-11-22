@@ -9,30 +9,43 @@ import (
 )
 
 type Querier interface {
+	ActiveBackgroundTasks(ctx context.Context, sessionID string) ([]AgentBackgroundTask, error)
+	BackgroundTask(ctx context.Context, arg BackgroundTaskParams) (AgentBackgroundTask, error)
+	ConversationReferenceMessages(ctx context.Context, arg ConversationReferenceMessagesParams) ([]ConversationReferenceMessagesRow, error)
 	DeleteSession(ctx context.Context, id string) error
 	FirstItemEvent(ctx context.Context, arg FirstItemEventParams) (Event, error)
+	FirstUserMessage(ctx context.Context, sessionID string) (string, error)
+	ForkTurns(ctx context.Context, arg ForkTurnsParams) ([]Turn, error)
 	GetInteraction(ctx context.Context, arg GetInteractionParams) (Interaction, error)
 	GetSession(ctx context.Context, id string) (Session, error)
 	GetSessions(ctx context.Context, ids []string) ([]Session, error)
 	GetTurn(ctx context.Context, id string) (Turn, error)
+	IncompleteWorkspaceChanges(ctx context.Context, sessionID string) (bool, error)
 	InsertEvent(ctx context.Context, arg InsertEventParams) error
 	InsertInteraction(ctx context.Context, arg InsertInteractionParams) error
 	InsertMessage(ctx context.Context, arg InsertMessageParams) error
 	InsertMessageFile(ctx context.Context, arg InsertMessageFileParams) error
 	InsertSession(ctx context.Context, arg InsertSessionParams) error
 	InsertTurn(ctx context.Context, arg InsertTurnParams) error
+	LatestContextUsage(ctx context.Context, sessionID string) (LatestContextUsageRow, error)
 	ListEvents(ctx context.Context, arg ListEventsParams) ([]Event, error)
 	ListRecoverable(ctx context.Context, ownerKind string) ([]Session, error)
 	ListTurns(ctx context.Context, arg ListTurnsParams) ([]Turn, error)
 	MessageFiles(ctx context.Context, messageID string) ([]MessageFile, error)
+	NavigationAfter(ctx context.Context, arg NavigationAfterParams) ([]NavigationAfterRow, error)
+	NavigationBefore(ctx context.Context, arg NavigationBeforeParams) ([]NavigationBeforeRow, error)
 	NextTurnIndex(ctx context.Context, sessionID string) (int64, error)
 	PendingInteractions(ctx context.Context, sessionID string) ([]Interaction, error)
+	ResourceEvent(ctx context.Context, arg ResourceEventParams) (Event, error)
+	ResourceEvents(ctx context.Context, arg ResourceEventsParams) ([]Event, error)
 	SaveInteraction(ctx context.Context, arg SaveInteractionParams) error
 	SaveSession(ctx context.Context, arg SaveSessionParams) error
 	SaveTurn(ctx context.Context, arg SaveTurnParams) error
 	TurnEvents(ctx context.Context, arg TurnEventsParams) ([]Event, error)
+	TurnIndexBounds(ctx context.Context, sessionID string) (TurnIndexBoundsRow, error)
 	TurnInteractions(ctx context.Context, turnID string) ([]Interaction, error)
 	TurnMessages(ctx context.Context, turnID string) ([]Message, error)
+	WriteBackgroundTask(ctx context.Context, arg WriteBackgroundTaskParams) error
 }
 
 var _ Querier = (*Queries)(nil)

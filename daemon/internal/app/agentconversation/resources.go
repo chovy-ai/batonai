@@ -17,16 +17,77 @@ func snapshot(in *biz.Snapshot) *v1.GetConversationData {
 }
 
 func summary(in *biz.Conversation) *v1.Conversation {
-	return &v1.Conversation{
+	out := &v1.Conversation{
 		ConversationId: in.ID, ListSeq: in.ListSeq, Provider: string(in.Provider), Title: in.Title,
-		Cwd: in.Cwd, Status: in.Status, Archived: in.Archived, QueueCount: in.QueueCount,
-		PendingInteractionCount: in.PendingInteractionCount, LastMessagePreview: in.LastMessagePreview,
+		Cwd: in.Cwd, Status: in.Status, Archived: in.Archived, Pinned: in.Pinned, QueueCount: in.QueueCount,
+		PendingInteractionCount: in.PendingInteractionCount, BackgroundTasks: in.BackgroundTasks, LastMessagePreview: in.LastMessagePreview,
+		CreatedAt: timestamppb.New(in.CreatedAt), UpdatedAt: timestamppb.New(in.UpdatedAt),
+		ProjectId: in.ProjectID,
+	}
+	if in.LastTurnSentAt != nil {
+		out.LastTurnSentAt = timestamppb.New(*in.LastTurnSentAt)
+	}
+	if in.Completion != nil {
+		out.Completion = &v1.CompletionPosition{TurnId: in.Completion.TurnID, Seq: in.Completion.Seq}
+	}
+	out.ReadCompletionSeq = in.ReadCompletionSeq
+	if in.Side != nil {
+		out.Side = &v1.SideLineage{
+			SourceConversationId: in.Side.SourceID, SourceTurnId: in.Side.SourceTurnID, Quote: in.Side.Quote,
+		}
+	}
+	if in.Fork != nil {
+		out.Fork = &v1.ForkLineage{SourceConversationId: in.Fork.SourceID, SourceTurnId: in.Fork.SourceTurnID}
+	}
+	return out
+}
+
+func nativeCandidate(in *biz.ImportCandidate) *v1.NativeHistoryCandidate {
+	return &v1.NativeHistoryCandidate{
+		SourceId: in.ID, Provider: string(in.Provider), Title: in.Title, Cwd: in.Cwd, ImportedId: in.ImportedID,
 		CreatedAt: timestamppb.New(in.CreatedAt), UpdatedAt: timestamppb.New(in.UpdatedAt),
 	}
 }
 
 func settings(in biz.Settings) *v1.Settings {
 	return &v1.Settings{Model: in.Model, ReasoningEffort: in.ReasoningEffort, ServiceTier: in.ServiceTier, PermissionMode: string(in.PermissionMode)}
+}
+
+func sessionResource(in *biz.SessionResource) *v1.ConversationResource {
+	out := &v1.ConversationResource{Seq: in.Seq, TurnId: in.TurnID}
+	if in.File != nil {
+		out.File = fileReference(in.File)
+	}
+	if change := in.Change; change != nil {
+		out.Change = &v1.ChangeRevision{
+			Index: change.Index, Path: change.Path, MovePath: change.MovePath,
+			Kind: string(change.Kind), HasDiff: change.HasDiff, Status: string(change.Status), Evidence: change.Evidence,
+		}
+	}
+	return out
+}
+
+func providerUsage(in *biz.ProviderUsage) *v1.ReadUsageData {
+	out := &v1.ReadUsageData{
+		Plan: in.Account.Plan, Stale: in.Account.Stale, AccountUnavailable: in.Account.Unavailable, AccountUpdatedAt: optionalTime(in.Account.UpdatedAt),
+		Windows: mapSlice(in.Account.Windows, func(window *biz.UsageWindow) *v1.ProviderUsageWindow {
+			return &v1.ProviderUsageWindow{
+				Id: window.ID, Label: window.Label, UsedPercent: window.UsedPercent, ResetsAt: optionalTime(window.ResetsAt),
+			}
+		}),
+	}
+	if context := in.Context; context != nil {
+		out.Context = &v1.ContextUsage{UsedTokens: context.UsedTokens, LimitTokens: context.LimitTokens, Model: context.Model}
+	}
+	return out
+}
+
+func fileReference(ref *biz.FileRef) *v1.FileRef {
+	return &v1.FileRef{FileId: ref.ID, Name: ref.Name, MimeType: ref.MimeType, Size: ref.Size}
+}
+
+func folderProject(in *biz.FolderProject) *v1.FolderProject {
+	return &v1.FolderProject{ProjectId: in.ID, Path: in.Path, Title: in.Title, DefaultProject: in.Default}
 }
 
 func settingsPatch(in *v1.SettingsPatch) biz.SettingsPatch {
@@ -40,6 +101,15 @@ func turnContent(in *biz.TurnContent) *v1.TurnContent {
 	return &v1.TurnContent{
 		Turn: turn(&in.Turn), Events: mapSlice(in.Events, event),
 		Messages: mapSlice(in.Messages, message), Interactions: mapSlice(in.Interactions, interaction),
+	}
+}
+
+func turnNavigation(in *biz.TurnNavigationPage) *v1.GetTurnNavigationData {
+	return &v1.GetTurnNavigationData{
+		Count: in.Count, HasEarlier: in.HasEarlier, HasLater: in.HasLater, Turns: mapSlice(in.Turns, turnContent),
+		Entries: mapSlice(in.Entries, func(entry *biz.TurnNavigationEntry) *v1.TurnNavigationEntry {
+			return &v1.TurnNavigationEntry{TurnId: entry.TurnID, Index: entry.Index, Preview: entry.Preview}
+		}),
 	}
 }
 
@@ -77,9 +147,7 @@ func message(in *biz.Message) *v1.Message {
 	return &v1.Message{
 		MessageId: in.ID, TurnId: in.TurnID, Role: in.Role, SubmissionId: in.SubmissionID, Text: in.Text,
 		Steered: in.Steered, CreatedAt: timestamppb.New(in.CreatedAt),
-		Files: mapSlice(in.Files, func(ref *biz.FileRef) *v1.FileRef {
-			return &v1.FileRef{FileId: ref.ID, Name: ref.Name, MimeType: ref.MimeType, Size: ref.Size}
-		}),
+		Files: mapSlice(in.Files, fileReference),
 		Paths: mapSlice(in.Paths, func(ref *biz.PathRef) *v1.PathRef {
 			return &v1.PathRef{Path: ref.Path, Kind: ref.Kind}
 		}),
@@ -87,13 +155,16 @@ func message(in *biz.Message) *v1.Message {
 }
 
 func queue(in biz.Queue) *v1.Queue {
-	return &v1.Queue{Revision: in.Revision, Paused: in.Paused, Reason: reason(in.Reason), SubmissionIds: in.SubmissionIDs}
+	return &v1.Queue{
+		Revision: in.Revision, Paused: in.Paused, Reason: reason(in.Reason),
+		SubmissionIds: in.SubmissionIDs, PrioritySubmissionId: in.PrioritySubmissionID,
+	}
 }
 
 func submission(in *biz.Submission) *v1.Submission {
 	return &v1.Submission{
 		SubmissionId: in.ID, Status: in.Status, MessageId: in.MessageID,
-		Item: string(in.Item), CreatedAt: timestamppb.New(in.CreatedAt),
+		Item: string(in.Item), CreatedAt: timestamppb.New(in.CreatedAt), ClientRequestId: in.RequestID,
 	}
 }
 

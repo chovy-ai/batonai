@@ -3,14 +3,20 @@ import { makeAutoObservable, observable } from 'mobx';
 import type { ConversationError, INewConversationModel } from '../agent-conversation.interface';
 
 export class NewConversationModel implements INewConversationModel {
-  cwd = '';
+  provider: Provider;
   creating = false;
+  uncertain = false;
+  sidePending = false;
+  conversationId?: string;
+  firstText?: string;
   error?: ConversationError;
 
   constructor(
     readonly key: string,
-    readonly provider: Provider,
+    provider: Provider,
+    public cwd: string,
   ) {
-    makeAutoObservable(this, { key: false, provider: false, error: observable.ref });
+    this.provider = provider;
+    makeAutoObservable(this, { key: false, error: observable.ref });
   }
 }

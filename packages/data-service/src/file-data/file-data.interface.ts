@@ -13,6 +13,8 @@ export interface IFileDataService extends BrandedService {
   upload(blob: Blob, options: FileUploadOptions): Promise<FileRef>;
   importFile(path: string): Promise<FileRef>;
   fileUrl(fileId: string): string;
+  readFile(fileId: string, signal: AbortSignal): Promise<Blob>;
+  readImage(fileId: string, signal: AbortSignal): Promise<Blob>;
 }
 
 export const IFileDataService = createServiceId<IFileDataService>()('fileDataService');

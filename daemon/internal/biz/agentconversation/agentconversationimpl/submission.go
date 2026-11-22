@@ -22,43 +22,66 @@ const (
 )
 
 // Submit durably accepts a message and schedules delivery if the queue can run.
-func (s *Service) Submit(ctx context.Context, id, jsonItem string) (biz.SubmitResult, error) {
-	item, err := decodeItem(jsonItem)
+func (s *Service) Submit(ctx context.Context, id string, input biz.SubmitInput) (biz.SubmitResult, error) {
+	item, err := decodeItem(input.Item)
+	if err != nil {
+		return biz.SubmitResult{}, err
+	}
+	receipt, err := newRequestReceipt(input.RequestID, &item)
 	if err != nil {
 		return biz.SubmitResult{}, err
 	}
 	var out biz.SubmitResult
 	err = s.change(ctx, id, func(tx *change) error {
-		if tx.row.Archived != 0 {
-			return biz.ErrArchived
-		}
-		if tx.row.QueueCount >= maxQueued {
-			return biz.ErrQueueFull
-		}
-		if err := s.retainFiles(tx, &item); err != nil {
-			return err
-		}
-		row, err := s.enqueueSubmission(tx, &item)
+		row, turn, err := s.acceptSubmission(tx, &item, receipt)
 		if err != nil {
 			return err
-		}
-		ready, err := tx.canSend()
-		if err != nil {
-			return err
-		}
-		if tx.row.QueueCount == 1 && ready {
-			turn, err := s.openTurn(tx, &row, &item, nil)
-			if err != nil {
-				return err
-			}
-			out.Turn = new(turn)
 		}
 		out.Submission = submissionResource(&row)
+		out.Turn = turn
 		queue, err := queueContent(tx.ctx, tx.q, &tx.row)
 		out.Queue = queue.Queue
 		return err
 	})
 	return out, err
+}
+
+func (s *Service) acceptSubmission(tx *change, item *biz.SubmitItem, receipt requestReceipt) (db.Submission, *biz.Turn, error) {
+	if receipt.id.Valid {
+		row, err := tx.existingSubmission(receipt)
+		if !errors.Is(err, sql.ErrNoRows) {
+			return row, nil, err
+		}
+	}
+	if tx.row.Archived != 0 {
+		return db.Submission{}, nil, biz.ErrArchived
+	}
+	if tx.row.QueueCount >= maxQueued {
+		return db.Submission{}, nil, biz.ErrQueueFull
+	}
+	if err := s.retainFiles(tx, item); err != nil {
+		return db.Submission{}, nil, err
+	}
+	row, err := s.enqueueSubmission(tx, item, receipt)
+	if err != nil {
+		return db.Submission{}, nil, err
+	}
+	ready, err := tx.canSend()
+	if err != nil || !ready || tx.row.QueueCount != 1 {
+		return row, nil, err
+	}
+	turn, err := s.openTurn(tx, &row, item, nil)
+	return row, &turn, err
+}
+
+func (tx *change) existingSubmission(receipt requestReceipt) (db.Submission, error) {
+	row, err := tx.q.SubmissionForRequest(tx.ctx, db.SubmissionForRequestParams{
+		ConversationID: tx.row.ID, ClientRequestID: receipt.id,
+	})
+	if err != nil {
+		return row, fmt.Errorf("read submission receipt: %w", err)
+	}
+	return row, receipt.verify(row.RequestFingerprint)
 }
 
 func decodeItem(text string) (biz.SubmitItem, error) {
@@ -83,6 +106,9 @@ func decodeItem(text string) (biz.SubmitItem, error) {
 		if !filepath.IsAbs(path.Path) || (path.Kind != "file" && path.Kind != "directory") {
 			return item, biz.ErrInvalidItem
 		}
+	}
+	if err := validateReferences(&item); err != nil {
+		return item, err
 	}
 	if _, err := itemPatch(&item); err != nil {
 		return item, err
@@ -140,7 +166,7 @@ func (s *Service) retainFiles(tx *change, item *biz.SubmitItem) error {
 	return nil
 }
 
-func (s *Service) enqueueSubmission(tx *change, item *biz.SubmitItem) (db.Submission, error) {
+func (s *Service) enqueueSubmission(tx *change, item *biz.SubmitItem, receipt requestReceipt) (db.Submission, error) {
 	id, err := s.id()
 	if err != nil {
 		return db.Submission{}, err
@@ -152,9 +178,11 @@ func (s *Service) enqueueSubmission(tx *change, item *biz.SubmitItem) (db.Submis
 	row := db.Submission{
 		ID: id, ConversationID: tx.row.ID, Position: tx.row.QueueRevision + 1,
 		Item: text, Status: biz.SubmissionQueued, CreatedAt: tx.now,
+		ClientRequestID: receipt.id,
 	}
 	if err := tx.q.InsertSubmission(tx.ctx, db.InsertSubmissionParams{
 		ID: row.ID, ConversationID: row.ConversationID, Position: row.Position, Item: row.Item, CreatedAt: tx.now,
+		ClientRequestID: receipt.id, RequestFingerprint: receipt.fingerprint,
 	}); err != nil {
 		return db.Submission{}, fmt.Errorf("insert queued submission: %w", err)
 	}
@@ -172,15 +200,25 @@ func (s *Service) openTurn(tx *change, submission *db.Submission, item *biz.Subm
 	if err := tx.updateSettings(patch); err != nil {
 		return biz.Turn{}, err
 	}
+	reference, err := sideReferencePrefix(&tx.row)
+	if err != nil {
+		return biz.Turn{}, err
+	}
+	contextPrefix, err := s.conversationReferencePrefix(tx.ctx, item.References)
+	if err != nil {
+		return biz.Turn{}, err
+	}
 	result, err := s.agents.Send(tx.ctx, tx.row.SessionID, &agentrun.SessionInput{
 		Text: item.Text, Files: item.Files, Paths: item.Paths, SubmissionID: submission.ID,
 		ResumesInteractions: resumes, ResetSettings: patch,
+		ReferencePrefix: reference, PromptPrefix: contextPrefix, ObserveWorkspace: true,
 	})
 	if err != nil {
 		return biz.Turn{}, fmt.Errorf("open session turn: %w", err)
 	}
 	tx.events = append(tx.events, result.Events...)
 	tx.row.LastMessagePreview, tx.summary = preview(result.Message.Text, 160), true
+	tx.row.LastTurnSentAt = intValue(result.Message.CreatedAt.UnixMilli())
 	submission.Status, submission.MessageID = biz.SubmissionAttached, stringValue(result.Message.ID)
 	if err := tx.saveSubmission(submission); err != nil {
 		return biz.Turn{}, err
@@ -188,10 +226,10 @@ func (s *Service) openTurn(tx *change, submission *db.Submission, item *biz.Subm
 	if err := tx.queueChanged(); err != nil {
 		return biz.Turn{}, err
 	}
-	if result.Turn.Index == 1 && tx.row.Title == "" {
+	if result.Turn.Index == 1 && tx.row.Title == "" && tx.row.TitleState == "" {
 		title := preview(item.Text, 60)
 		if title != "" {
-			tx.row.Title = title
+			tx.row.Title, tx.row.TitleState = title, titleInitial
 			if err := tx.event(biz.EventConversationUpdated, biz.ConversationPatch{Title: &title}); err != nil {
 				return biz.Turn{}, err
 			}
@@ -258,37 +296,21 @@ func (s *Service) sendNext(tx *change) error {
 	if err != nil {
 		return fmt.Errorf("read next queued submission: %w", err)
 	}
-	next := rows[0]
-	item, err := decodeItem(next.Item)
-	if err != nil {
-		return err
-	}
-	_, err = s.openTurn(tx, &next, &item, nil)
-	return err
+	return s.dispatchQueued(tx, &rows[0])
 }
 
-// UpdateQueue applies a revision-checked restore or removal.
-func (s *Service) UpdateQueue(ctx context.Context, id string, action biz.QueueAction) (biz.Queue, error) {
+// UpdateQueue applies a revision-checked action to the waiting submissions.
+func (s *Service) UpdateQueue(ctx context.Context, id string, action *biz.QueueAction) (biz.Queue, error) {
+	if action.Type == biz.QueueSendNow {
+		return s.sendQueuedNow(ctx, id, action)
+	}
 	var queue biz.Queue
 	err := s.change(ctx, id, func(tx *change) error {
-		if tx.row.QueueRevision != action.Revision {
-			return biz.ErrQueueRevisionMismatch
+		if err := tx.checkQueueRevision(action.Revision); err != nil {
+			return err
 		}
-		switch action.Type {
-		case biz.QueueResume:
-			tx.clearQueuePause()
-			if err := tx.queueChanged(); err != nil {
-				return err
-			}
-			if err := s.sendNext(tx); err != nil {
-				return err
-			}
-		case biz.QueueRemove:
-			if err := tx.removeQueued(action.SubmissionID); err != nil {
-				return err
-			}
-		default:
-			return errs.ErrInvalidArgument
+		if err := s.applyQueueAction(tx, action); err != nil {
+			return err
 		}
 		result, err := queueContent(tx.ctx, tx.q, &tx.row)
 		queue = result.Queue
@@ -297,22 +319,101 @@ func (s *Service) UpdateQueue(ctx context.Context, id string, action biz.QueueAc
 	return queue, err
 }
 
-func (tx *change) removeQueued(id string) error {
-	row, err := tx.q.GetSubmission(tx.ctx, db.GetSubmissionParams{ConversationID: tx.row.ID, ID: id})
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && row.Status != biz.SubmissionQueued) {
-		return biz.ErrSubmissionNotQueued
+func (tx *change) checkQueueRevision(revision int64) error {
+	if tx.row.QueueRevision != revision {
+		return biz.ErrQueueRevisionMismatch
 	}
+	if tx.row.QueuePriorityTarget.Valid {
+		return biz.ErrQueueTransition
+	}
+	return nil
+}
+
+func (s *Service) applyQueueAction(tx *change, action *biz.QueueAction) error {
+	switch action.Type {
+	case biz.QueuePause:
+		return tx.holdQueue()
+	case biz.QueueResume:
+		tx.clearQueuePause()
+		if err := tx.queueChanged(); err != nil {
+			return err
+		}
+		return s.sendNext(tx)
+	case biz.QueueRemove:
+		return tx.removeQueued(action.SubmissionID)
+	case biz.QueueReorder:
+		return tx.reorderQueue(action.SubmissionIDs)
+	default:
+		return errs.ErrInvalidArgument
+	}
+}
+
+func (tx *change) holdQueue() error {
+	if tx.row.QueuePaused != 0 {
+		return nil
+	}
+	tx.row.QueuePaused = 1
+	return tx.queueChanged()
+}
+
+func (tx *change) reorderQueue(ids []string) error {
+	if int64(len(ids)) != tx.row.QueueCount {
+		return biz.ErrQueueRevisionMismatch
+	}
+	rows, err := tx.q.QueuedSubmissions(tx.ctx, tx.row.ID)
 	if err != nil {
-		return fmt.Errorf("read queued submission: %w", err)
+		return fmt.Errorf("load submissions for reorder: %w", err)
+	}
+	positions := make(map[string]int, len(rows))
+	for i := range rows {
+		positions[rows[i].ID] = i
+	}
+	sameOrder := true
+	for i, id := range ids {
+		index, found := positions[id]
+		if !found {
+			return biz.ErrQueueRevisionMismatch
+		}
+		delete(positions, id)
+		sameOrder = sameOrder && index == i
+	}
+	if sameOrder {
+		return nil
+	}
+	for i, id := range ids {
+		if err := tx.q.SetQueuedPosition(tx.ctx, db.SetQueuedPositionParams{
+			Position: int64(i), ConversationID: tx.row.ID, ID: id,
+		}); err != nil {
+			return fmt.Errorf("save queued position: %w", err)
+		}
+	}
+	return tx.queueChanged()
+}
+
+func (tx *change) removeQueued(id string) error {
+	row, err := tx.queuedSubmission(id)
+	if err != nil {
+		return err
 	}
 	row.Status = biz.SubmissionRemoved
 	if err := tx.saveSubmission(&row); err != nil {
 		return err
 	}
-	if tx.row.QueueCount == 1 {
+	if tx.row.QueueCount == 1 && tx.row.QueueErrorCode.Valid {
 		tx.clearQueuePause()
 	}
 	return tx.queueChanged()
+}
+
+func (tx *change) queuedSubmission(id string) (db.Submission, error) {
+	row, err := tx.q.GetSubmission(tx.ctx, db.GetSubmissionParams{ConversationID: tx.row.ID, ID: id})
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && row.Status != biz.SubmissionQueued) {
+		return row, biz.ErrSubmissionNotQueued
+	}
+	if err != nil {
+		return row, fmt.Errorf("read queued submission: %w", err)
+	}
+	return row, nil
 }
 
 func (tx *change) clearQueuePause() {
@@ -320,7 +421,7 @@ func (tx *change) clearQueuePause() {
 }
 
 func (tx *change) pauseQueue(reason *errs.Error) error {
-	if tx.row.QueueCount == 0 {
+	if tx.row.QueueCount == 0 || tx.row.QueuePaused != 0 {
 		return nil
 	}
 	tx.row.QueuePaused = 1

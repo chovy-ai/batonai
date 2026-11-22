@@ -1515,12 +1515,13 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 
 #### 阶段
 
-阶段定义在 infra，与平台无关。下面四个是**基础阶段，不是固定的**：需要时可以新增。阶段用留有间隔的数字表示，新阶段可以插在已有阶段之间，新增时同步更新本表。
+阶段定义在 infra，与平台无关。阶段编号留有间隔，新增阶段时可以插在已有阶段之间，并同步更新本表。
 
 | 阶段         | 值  | 逻辑里程碑                                       | 例子                                      |
 | ------------ | --- | ------------------------------------------------ | ----------------------------------------- |
 | `Starting`   | 100 | 必要的本地状态已恢复                             | 读取设置、主题                            |
 | `Ready`      | 200 | 需要启动的服务都已初始化，连接开始建立           | daemon stream 开始连接；各 feature 初始化 |
+| `Render`     | 250 | 应用已发出主界面的挂载请求                       | 桌面端 AppRenderJob 调用渲染适配器        |
 | `Restored`   | 300 | 首屏需要的数据已加载                             | 最近的会话列表                            |
 | `Eventually` | 400 | 空闲时（bedrock 的 scheduler）执行，没有人等待它 | 预加载、预热、清理                        |
 
@@ -1534,6 +1535,7 @@ return new InstantiationService(configureDaemonStatusFeature(withData));
 export const LifecyclePhase = {
   Starting: 100,
   Ready: 200,
+  Render: 250,
   Restored: 300,
   Eventually: 400,
 } as const;
@@ -1623,17 +1625,22 @@ export const conversationJobs = [[LifecyclePhase.Ready, ConversationJob]] as con
 容器会因为重试被替换，所以由容器之外的 `AppStartup`（`apps/desktop/src/renderer/startup/`，app 的逻辑，不注册到容器）持有它：
 
 ```ts
-// apps/desktop/src/renderer/src.tsx
+// apps/desktop/src/renderer/src.ts
 configure({ enforceActions: 'always' });
-const startup = new AppStartup(() => createRendererServices(window.desktopBridge), rendererJobs, import.meta.env.DEV);
-startup.start();                                         // 创建容器 → registerJobs(rendererJobs) → boot()
-createRoot(element).render(<AppShell startup={startup} />);
+const startup = new AppStartup(
+  () => createRendererServices(window.desktopBridge),
+  rendererJobs,
+  import.meta.env.DEV,
+  () => createStartupView(element),
+);
+startup.start();
 ```
 
 - `AppStartup` 的 model 有当前容器和启动状态（由 `onDidChangeState` 更新）；`restart()` 释放旧容器，按同样步骤重新开始。
-- `AppShell` 只按 model 渲染：`starting` 显示启动画面；`failed` 显示错误页，重试按钮调用 `startup.restart()`；`running` 用当前容器渲染 `<InstantiationContext>` 和页面。各 feature 的内容是否加载完成，由各自的 model 显示，`AppShell` 不等 `Ready` 之后的阶段。
+- `AppStartup` 创建并持有本轮启动的视图适配器。开始启动时显示启动画面，失败时交给适配器显示错误页。应用级 `AppRenderJob` 在 `Render` 阶段调用适配器，用当前容器渲染 `<InstantiationContext>` 和 `<App />`。重试先卸载视图，再释放旧容器。
+- UI 配置任务在 `Starting` 初始化页面注册表，导航任务在 `Ready` 恢复标签。页面注册方提供完整页面组件并组合页头、正文和需要的侧栏。应用外框提供页面挂载区域，按当前路由传入页面参数。业务模块完成内容加载后，通过各自的 model 更新界面。
 - `services.ts` 在服务列表旁边导出 `rendererJobs`（infra、各 feature 和 app 自己的 job）。组装测试除了逐个创建服务，也逐个创建静态登记的 job。
-- 系统通知点击后的跳转改为 app 自己的 job 在 `Ready` 阶段订阅；统一的路由跳转服务以后再定（第 13 节）。
+- 系统通知点击由 app 的 job 在 `Ready` 阶段订阅，通过 `IUiConfigurationService` 打开已注册的应用内路由。
 - 开发模式下，`Restored` 完成后打印各 job 在各阶段的耗时。
 
 #### bedrock 要改的地方
@@ -1668,7 +1675,7 @@ createRoot(element).render(<AppShell startup={startup} />);
 | MobX          | 只用 `mobx-react-lite` 的 `observer`                                       | 不用                                   |
 | 单测          | 不写（2026-11-19 修订）；逻辑由服务、model 的测试和无界面启动测试覆盖      | 写 `<组件>.test.tsx`                   |
 
-- 例外：app 的 `AppShell`（7.11）在服务容器之外，容器还没建好或会因重试被替换，所以它通过 props 拿 `AppStartup`、读 `startup.model`，同样用 `observer` 包住。容器建好后，页面里的组件照常 `useService`。
+- 启动反馈由 `AppStartup` 的视图适配器按启动状态渲染。应用根组件 `App` 在 `Render` 阶段挂载，和页面组件一样通过 `useService` 读取服务。
 
 #### 状态和逻辑
 
@@ -7235,7 +7242,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 5. 工程配套：CI、版本号管理、自动更新、代码签名。
 6. Web 端框架（Vite + React SPA 还是 Next.js 等）。
 7. daemon 运行中意外退出时，是否自动重启、最多重启几次（第一版是弹窗后退出 app）。退出码已区分能否重启：`1` 可以重启，`3` 不要重启，原因由 fatal 行给出（9.3.8）。
-8. 统一的路由跳转服务：feature 怎么请求跳转、路由状态放在哪一层（7.11 之前，系统通知的跳转由 app 的 job 处理）。
+8. feature 请求跨页面跳转的对外契约。桌面端入口与系统通知通过 `IUiConfigurationService` 管理路由和标签。
 9. daemon 分层的细节：已全部确认，见 9.3（2026-11-19）；迁移步骤见第 10 节阶段 12。
 10. 面向 agent 的验证能力（已确认的部分见 9.7），以后再定：
     - 上云：连接信息和证据是否一律以接口返回为准，以及远程传输和鉴权。
@@ -7416,4 +7423,4 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 | 2026-11-21 | 阶段 16 将读写和建表一次切换。迁移 `0004` 重建对话及 session 的表。启动恢复只在结束运行轮次或暂停非空队列时推进列表游标。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 产品尚无用户，用户确认无需升级旧数据。启动恢复维持单次业务提交。                                                                                                                                                                                                                                      |
 | 2026-11-21 | 记下以后的设想（9.3.25）：用户只对接助理，助理是编排者，带一个由智能体组成的团队；对话框模式是默认助理。助理派活后结束本轮，智能体完成后回调通知；智能体的授权和提问交给助理；用户能在智能体原来的 session 里续聊，和派活互斥；助理验收产出。先打基础（agentrun 扩展、智能体、任务树）再叠助理                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 降低用户对智能体的理解成本，让活干得更好；用户要求先打好基础能力再叠加功能                                                                                                                                                                                                                            |
 | 2026-11-22 | 智能体第一批（9.3.26）：智能体是用户建的实体，不预置；定义、技能、记忆对齐 multica，去掉云端和多人字段，推理强度用 `reasoning_effort`，头像一列 `avatar`；新的 `biz/agent` 管智能体、技能、记忆的规则和智能体的对话，现在的 `biz/agent` 连同 proto、app、前端的 provider 目录改名 provider；文件和密钥放在 `platform/agentmemory`、`platform/credential`，技能随 `Launch` 由 agentrun 落盘；和智能体聊天不经过 `biz/agentconversation`；agentrun 加 session 的 `home`、每次发送带上的 `Launch`（指纹变了就恢复启动）、不存的 `Context`，`Send` 在运行中拒绝；每个智能体按 provider 有自己的 HOME，本机配置按白名单继承，全局技能也继承，重名时智能体的优先；带 HOME 的 Codex 对话各用一个 app-server；记忆存成文件，智能体通过 stdio 的 MCP 子命令读写，鉴权用 HMAC 令牌，快照在一个对话里固定；界面、项目、委派以后再定 | 用户逐条确认；自定义 HOME、按路径禁用 Codex 技能、stdio MCP 免确认、Codex 的 `env_vars` 都在本机实测过；智能体的对话放在自己的模块里，普通对话保持纯粹；子代理两轮评审后补了运行中拒绝、按对话的 Codex 进程、技能的原子落盘和指纹、子命令连回 daemon 的方式、文件归 platform、provider 目录的整体改名 |
-| 2026-11-22 | 智能体恢复启动后的指令（9.3.26）：支持的 Claude Code 用 `--system-prompt-snapshot off` 重新生成提示，旧版沿用原有行为并记日志；Codex 在恢复或 fork 后需要更新指令时通过 `thread/inject_items` 追加 developer 消息，成功后在 `native_ref` 记录指令摘要。 | 真实 CLI 验证了 Claude 的快照复用和 Codex 历史里的旧指令。重启或 fork 后能使用新指令、保留历史，只改技能再次恢复时 Codex 不重复追加。 |
+| 2026-11-22 | 智能体恢复启动后的指令（9.3.26）：支持的 Claude Code 用 `--system-prompt-snapshot off` 重新生成提示，旧版沿用原有行为并记日志；Codex 在恢复或 fork 后需要更新指令时通过 `thread/inject_items` 追加 developer 消息，成功后在 `native_ref` 记录指令摘要。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 真实 CLI 验证了 Claude 的快照复用和 Codex 历史里的旧指令。重启或 fork 后能使用新指令、保留历史，只改技能再次恢复时 Codex 不重复追加。                                                                                                                                                                 |

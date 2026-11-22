@@ -15,11 +15,14 @@ import { NativeService } from './services/native/impl/native-service';
 import { INativeService } from './services/native/native.interface';
 import { ProtocolService } from './services/protocol/impl/protocol-service';
 import { IProtocolService } from './services/protocol/protocol.interface';
+import { WebPreviewService } from './services/web-preview/impl/web-preview-service';
+import { IWebPreviewService } from './services/web-preview/web-preview.interface';
 import { WindowService } from './services/window/impl/window-service';
 import { IWindowService } from './services/window/window.interface';
 export function createMainServices(entryDirectory: string) {
   const registry = new ServiceRegistry()
     // new:service:register
+    .register(IWebPreviewService, WebPreviewService)
     .registerWithArgs(IDesktopEnvironmentService, DesktopEnvironmentService, [entryDirectory])
     .register(ICertificateService, CertificateService)
     .register(IDaemonProcessService, DaemonProcessService)
@@ -42,4 +45,5 @@ export const mainServiceIds = [
   IDaemonChannelService,
   ILifecycleService,
   // new:service:ids
+  IWebPreviewService,
 ] as const;

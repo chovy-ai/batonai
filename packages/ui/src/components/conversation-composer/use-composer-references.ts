@@ -56,10 +56,14 @@ function groupMatches(options: readonly CommandOption[], search: string) {
 export function useComposerReferences({
   editorRef,
   references,
+  onReferenceSelect,
   value,
   onValueChange,
   readOnly,
-}: Pick<ConversationComposerProps, 'references' | 'value' | 'onValueChange' | 'readOnly'> & {
+}: Pick<
+  ConversationComposerProps,
+  'references' | 'value' | 'onValueChange' | 'onReferenceSelect' | 'readOnly'
+> & {
   editorRef: RefObject<HTMLTextAreaElement | null>;
 }) {
   const [query, setQuery] = useState<ReferenceQuery | null>(null);
@@ -171,7 +175,16 @@ export function useComposerReferences({
     const separator = /^\s/.test(after) ? '' : ' ';
     close();
     focusEditor();
-    applyEdit(inserted + separator + after, inserted.length + 1);
+    const text = inserted + separator + after;
+    const offset = inserted.length + 1;
+    if (onReferenceSelect) {
+      if (text !== value) {
+        nextCaret.current = { value: text, offset };
+      }
+      onReferenceSelect({ id, label: option.label, offset: start, text });
+    } else {
+      applyEdit(text, offset);
+    }
   });
   function moveCategory(direction: number) {
     const index = categories.findIndex((item) => item.value === activeCategory?.value);

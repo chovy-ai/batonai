@@ -9,11 +9,11 @@ import {
   ConversationComposer,
   type ConversationComposerProps,
   ConversationLayout,
+  conversationPermissionOptions,
+  conversationProviderIcons,
 } from '@batonai/ui/components';
-import { ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
 import { useMemo, useRef, useState } from 'react';
 import { CatalogPage } from './catalog-layout';
-import { composerPermissionExamples } from './composer-permission-examples';
 import { composerReferenceExamples } from './composer-reference-examples';
 import type { ConversationTurn } from './conversation/preview-conversation-types';
 import { PreviewTranscript } from './conversation/preview-transcript';
@@ -30,7 +30,7 @@ const modelProviders = [
   {
     id: 'claude',
     label: 'Claude Code',
-    icon: <ClaudeLogo size={16} aria-hidden="true" />,
+    icon: conversationProviderIcons.claude,
     models: [
       { id: 'opus-5.5', label: 'Claude Opus 5.5', efforts: claudeEfforts, defaultEffort: 'medium' },
       {
@@ -58,11 +58,7 @@ const modelProviders = [
   {
     id: 'codex',
     label: 'Codex',
-    icon: (
-      <span className="flex size-4 shrink-0 items-center justify-center overflow-hidden">
-        <OpenAIBlossom size={32} aria-hidden="true" />
-      </span>
-    ),
+    icon: conversationProviderIcons.codex,
     models: [
       {
         id: 'gpt-5.4',
@@ -142,9 +138,7 @@ export function MessageComposerWorkbench({
   const permissionSelection = useMemo(
     () => ({
       value: permission,
-      options: composerPermissionExamples,
-      selectedLabel: composerPermissionExamples.find((option) => option.value === permission)
-        ?.selectedLabel,
+      options: conversationPermissionOptions,
       onValueChange: setPermission,
     }),
     [permission],

@@ -262,6 +262,7 @@ test('uses files, references, settings and usage in a single composer', async ({
   await permission.click();
   await page.getByRole('option', { name: '帮我批准', exact: true }).click();
   await expect(permission).toHaveText('帮我批准');
+  await expect(permission.locator('svg.lucide-bot')).toBeVisible();
   await permission.click();
   const permissionOptions = page.getByRole('listbox').getByRole('option');
   await expect(permissionOptions).toHaveText(['请求批准', '帮我批准', '完全访问权限']);
@@ -276,6 +277,7 @@ test('uses files, references, settings and usage in a single composer', async ({
   ).toBeVisible();
   await page.getByRole('option', { name: '完全访问权限', exact: true }).click();
   await expect(permission).toHaveText('完全访问');
+  await expect(permission.locator('svg.lucide-lock-open')).toBeVisible();
   const quota = composer.getByRole('button', { name: '额度', exact: true });
   const details = page.getByRole('dialog', { name: '额度' });
   await expect(quota.locator('svg')).toHaveCount(1);

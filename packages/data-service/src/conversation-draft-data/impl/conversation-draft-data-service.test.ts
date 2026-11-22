@@ -1,0 +1,44 @@
+import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
+import { IAppStorageService } from '@batonai/infra';
+import { expect, it, vi } from 'vitest';
+import { IConversationDraftDataService } from '../conversation-draft-data.interface';
+import { ConversationDraftDataService } from './conversation-draft-data-service';
+
+it('keeps the editor intact if staging fails and restores an admitted record independently', () => {
+  const contents = new Map<string, string>();
+  const write = vi.fn((key: string, value: string) => {
+    contents.set(key, value);
+  });
+  const container = new InstantiationService(
+    new ServiceRegistry()
+      .registerInstance(IAppStorageService, {
+        _serviceBrand: undefined,
+        read: (key) => contents.get(key) ?? null,
+        write,
+        remove: (key) => contents.delete(key),
+      })
+      .register(IConversationDraftDataService, ConversationDraftDataService),
+  );
+  try {
+    const service = getService(container, IConversationDraftDataService);
+    const item = { text: 'First line\nSecond line', files: [], paths: [] };
+    const editor = { ...item, quote: 'Reference', dirty: { reasoningEffort: 'high' } };
+    const submission = { requestId: 'request-01', item, submitOnly: true };
+    service.saveEditor('conversation', editor);
+    write.mockImplementationOnce(() => {
+      throw new Error('local disk is full');
+    });
+    expect(() => service.stage('conversation', submission, true)).toThrow('local disk is full');
+    expect(service.read('conversation')).toEqual({ editor, pending: [] });
+    service.stage('conversation', submission, true);
+    expect(service.read('conversation')).toEqual({ pending: [submission] });
+    service.saveEditor('conversation', { ...editor, text: 'Next draft' });
+    service.acknowledge('conversation', submission.requestId);
+    expect(service.read('conversation')).toEqual({
+      editor: { ...editor, text: 'Next draft' },
+      pending: [],
+    });
+  } finally {
+    container.dispose();
+  }
+});

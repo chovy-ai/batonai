@@ -1,18 +1,29 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import { BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain } from 'electron';
-import { chooseDirectoryChannel, daemonEndpointChannel } from '../../../../ipc-channels';
+import {
+  chooseDirectoryChannel,
+  chooseWorkspaceResourceChannel,
+  daemonEndpointChannel,
+  webPreviewChannel,
+} from '../../../../ipc-channels';
 import { IDaemonProcessService } from '../../daemon-process/daemon-process.interface';
 import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-environment.interface';
+import { IWebPreviewService } from '../../web-preview/web-preview.interface';
 import type { IIpcService } from '../ipc.interface';
 
 import { isTrustedFrame } from './trusted-frame';
 
 export class IpcService extends Disposable implements IIpcService {
-  static readonly deps = [IDesktopEnvironmentService, IDaemonProcessService] as const;
+  static readonly deps = [
+    IDesktopEnvironmentService,
+    IDaemonProcessService,
+    IWebPreviewService,
+  ] as const;
   declare readonly _serviceBrand: undefined;
   constructor(
     private readonly environment: IDesktopEnvironmentService,
     private readonly daemon: IDaemonProcessService,
+    private readonly preview: IWebPreviewService,
   ) {
     super();
   }
@@ -21,15 +32,30 @@ export class IpcService extends Disposable implements IIpcService {
       this.assertTrusted(event);
       return this.daemon.getDaemonEndpoint();
     });
+    ipcMain.handle(webPreviewChannel, (event, command: unknown) => {
+      this.assertTrusted(event);
+      return this.preview.update(event.sender, command);
+    });
     ipcMain.handle(chooseDirectoryChannel, async (event) => {
       this.assertTrusted(event);
-      const parent = BrowserWindow.fromWebContents(event.sender);
-      const options = { properties: ['openDirectory'] } satisfies Electron.OpenDialogOptions;
-      const selection = parent
-        ? await dialog.showOpenDialog(parent, options)
-        : await dialog.showOpenDialog(options);
-      return selection.canceled ? undefined : selection.filePaths[0];
+      return this.choosePath(event, 'openDirectory');
     });
+    ipcMain.handle(chooseWorkspaceResourceChannel, (event, kind: unknown) => {
+      this.assertTrusted(event);
+      if (kind !== 'file' && kind !== 'directory') {
+        throw new Error('Invalid workspace preview selection');
+      }
+      return this.choosePath(event, kind === 'file' ? 'openFile' : 'openDirectory');
+    });
+  }
+
+  private async choosePath(event: IpcMainInvokeEvent, kind: 'openFile' | 'openDirectory') {
+    const parent = BrowserWindow.fromWebContents(event.sender);
+    const options = { properties: [kind] } satisfies Electron.OpenDialogOptions;
+    const selection = parent
+      ? await dialog.showOpenDialog(parent, options)
+      : await dialog.showOpenDialog(options);
+    return selection.canceled ? undefined : selection.filePaths[0];
   }
 
   private assertTrusted(event: IpcMainInvokeEvent): void {
@@ -46,6 +72,8 @@ export class IpcService extends Disposable implements IIpcService {
   override dispose(): void {
     ipcMain.removeHandler(daemonEndpointChannel);
     ipcMain.removeHandler(chooseDirectoryChannel);
+    ipcMain.removeHandler(chooseWorkspaceResourceChannel);
+    ipcMain.removeHandler(webPreviewChannel);
     super.dispose();
   }
 }

@@ -15,6 +15,8 @@ export interface TabBarProps {
   /** Open tabs in display order. */
   tabs: readonly TabBarTab[];
   activeId: string;
+  /** ID of the panel showing the current tab's content. */
+  panelId?: string;
   onSelect: (id: string) => void;
   /** Never called for the last remaining tab. */
   onClose: (id: string) => void;
@@ -37,6 +39,7 @@ const focusKeys = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 export const TabBar = memo(function TabBar({
   tabs,
   activeId,
+  panelId,
   onSelect,
   onClose,
   onCloseOthers,
@@ -101,6 +104,7 @@ export const TabBar = memo(function TabBar({
             key={tab.id}
             tab={tab}
             active={index === activeIndex}
+            panelId={index === activeIndex ? panelId : undefined}
             closable={closable && tab.closable !== false}
             separator={index > 0 && index !== activeIndex && index - 1 !== activeIndex}
             onSelect={select}

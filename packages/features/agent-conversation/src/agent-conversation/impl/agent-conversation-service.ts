@@ -1,23 +1,47 @@
 import { IInstantiationService } from '@batonai/bedrock/di';
-import { Disposable, EmptyDispose, type IDisposable } from '@batonai/bedrock/dispose';
+import {
+  Disposable,
+  EmptyDispose,
+  type IDisposable,
+  makeSafeDisposable,
+} from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
 import {
   type Answer,
+  type CompletionPosition,
+  type ConversationReference,
+  type ConversationSummary,
+  type CreateSideConversationInput,
   IAgentConversationDataService,
   type Provider,
   type Settings,
+  type SideTab,
+  type TurnNavigationQuery,
 } from '@batonai/data-service';
-import { IHostFileService } from '@batonai/infra';
-import { runInAction } from 'mobx';
+import { IHostFileService, StatusCode } from '@batonai/infra';
+import {
+  IHostWebPreviewService,
+  type WebPreviewCommand,
+  webPreviewAddress,
+} from '@batonai/infra/host-web-preview';
+import { observable, runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
+import { workspaceLink } from '../../common/workspace-link';
+import { workspaceLinkHints, workspaceLookupMessage } from '../../common/workspace-link-hints';
 import { IComposerService } from '../../composer/composer.interface';
 import type {
+  ConversationError,
+  ConversationUsageState,
   IAgentConversationService,
   IConversationListModel,
   IConversationModel,
   INewConversationModel,
   IProviderCatalogModel,
 } from '../agent-conversation.interface';
+import { ConversationAttachmentManager } from './conversation-attachment-manager';
+import { ConversationImageManager } from './conversation-image-manager';
+import { ConversationImportManager } from './conversation-import-manager';
+import { ConversationSideLayoutManager } from './conversation-side-layout-manager';
 import { ListManager } from './list-manager';
 import { NewConversationManager } from './new-conversation-manager';
 import { ProviderCatalogManager } from './provider-catalog-manager';
@@ -29,70 +53,503 @@ export class AgentConversationService extends Disposable implements IAgentConver
     IComposerService,
     IAgentConversationDataService,
     IHostFileService,
+    IHostWebPreviewService,
   ] as const;
   declare readonly _serviceBrand: undefined;
 
   private readonly catalog: ProviderCatalogManager;
+  private readonly images: ConversationImageManager;
+  private readonly attachments: ConversationAttachmentManager;
+  private readonly history: ConversationImportManager;
   private readonly listing: ListManager;
   private readonly retention: RetentionManager;
   private readonly drafts: NewConversationManager;
+  private readonly side: ConversationSideLayoutManager;
+  private readonly landingDrafts = observable.map<object, string>();
+  private readonly forkRequests = new Map<string, string>();
+  private readonly usageByScope = observable.map<string, ConversationUsageState>(
+    {},
+    { deep: false },
+  );
   private readonly didCreate = this._register(new Emitter<[string, string]>());
   private readonly didDelete = this._register(new Emitter<[string]>());
   readonly onDidCreateConversation = this.didCreate.event;
   readonly onDidDeleteConversation = this.didDelete.event;
   readonly list: IConversationListModel;
   readonly providers: IProviderCatalogModel;
+  readonly nativeHistory: IAgentConversationService['nativeHistory'];
 
   constructor(
     instantiation: IInstantiationService,
     private readonly input: IComposerService,
     private readonly data: IAgentConversationDataService,
     private readonly host: IHostFileService,
+    private readonly webPreview: IHostWebPreviewService,
   ) {
     super();
-    this.retention = this._register(instantiation.createInstance(RetentionManager));
+    this.retention = this._register(
+      instantiation.createInstance(RetentionManager, (provider) => this.loadModels(provider)),
+    );
     this.drafts = this._register(
       instantiation.createInstance(NewConversationManager, this.retention, (key, id) =>
         this.didCreate.fire(key, id),
       ),
     );
     this.catalog = this._register(instantiation.createInstance(ProviderCatalogManager));
+    this.images = this._register(instantiation.createInstance(ConversationImageManager));
+    this.attachments = this._register(instantiation.createInstance(ConversationAttachmentManager));
+    this.side = this._register(
+      instantiation.createInstance(ConversationSideLayoutManager, (id) =>
+        this.list.deleted.has(id) ? EmptyDispose : this.retention.open(id),
+      ),
+    );
+    this.history = this._register(instantiation.createInstance(ConversationImportManager));
+    this.nativeHistory = this.history.model;
     this.listing = this._register(
-      instantiation.createInstance(ListManager, (id) => {
-        this.retention.remove(id);
-        this.input.release(id);
-        this.didDelete.fire(id);
-      }),
+      instantiation.createInstance(
+        ListManager,
+        (id) => {
+          this.retention.remove(id);
+          this.input.discard(id);
+          this.side.remove(id);
+          this.didDelete.fire(id);
+        },
+        ({ projects, providerPermissions }) => {
+          const directory = projects.find(({ isDefault }) => isDefault)?.path;
+          if (directory) {
+            this.drafts.supplyDefaultDirectory(directory);
+          }
+          this.drafts.supplyPermissionDefaults(providerPermissions);
+        },
+      ),
     );
     this.list = this.listing.model;
     this.providers = this.catalog.model;
   }
 
-  start(): void {
+  startListSync(): void {
     this.listing.start();
+  }
+
+  restoreModelPreferences(): void {
+    try {
+      this.drafts.restoreModelDefaults();
+    } catch (error) {
+      runInAction(() => {
+        this.listing.model.error = describeError(error);
+      });
+    }
+  }
+
+  loadNativeHistory(older = false): void {
+    void this.history.load(older);
+  }
+
+  selectHistoryProvider(provider: Provider): void {
+    this.history.selectProvider(provider);
+  }
+
+  selectHistoryEntry(id: string, checked: boolean): void {
+    this.history.select(id, checked);
+  }
+
+  async importHistory(projectId: string): Promise<void> {
+    await this.history.import(projectId);
+    this.listing.refresh();
+  }
+
+  cancelHistoryImport(): void {
+    this.history.cancel();
+  }
+
+  image(fileId: string) {
+    return this.images.images.get(fileId);
+  }
+
+  holdImage(fileId: string): IDisposable {
+    return this.images.hold(fileId);
+  }
+
+  retryImage(fileId: string): void {
+    this.images.retry(fileId);
+  }
+
+  retryList(): void {
+    this.listing.refresh();
   }
 
   conversation(id: string): IConversationModel | undefined {
     return this.retention.get(id)?.model;
   }
 
+  isMissing(id: string): boolean {
+    const sync = this.conversation(id)?.sync;
+    return (
+      this.list.deleted.has(id) ||
+      (sync?.status === 'error' && sync.error.code === StatusCode.conversationNotFound)
+    );
+  }
+
   open(id: string): IDisposable {
-    return this.list.deleted.has(id) ? EmptyDispose : this.retention.open(id);
+    if (this.list.deleted.has(id)) {
+      return EmptyDispose;
+    }
+    const hold = this.retention.open(id);
+    const panel = this.side.retain(id);
+    this.loadSideTab(id);
+    return makeSafeDisposable(() => {
+      panel.dispose();
+      hold.dispose();
+    });
   }
 
   loadOlder(id: string): Promise<void> {
     return this.retention.get(id)?.loadOlder() ?? Promise.resolve();
   }
 
+  async readTurnNavigation(id: string, query: TurnNavigationQuery) {
+    return this.retention.get(id)?.readTurnNavigation(query);
+  }
+
+  workspace(id: string) {
+    return this.retention.get(id)?.workspace.model;
+  }
+
+  resources(id: string) {
+    return this.retention.get(id)?.resources.model;
+  }
+
+  loadResources(id: string, older = false): void {
+    void this.retention.get(id)?.resources.load(older);
+  }
+
+  usage(provider: Provider, conversationId: string) {
+    return this.usageByScope.get(`${provider}:${conversationId}`);
+  }
+
+  loadUsage(provider: Provider, conversationId: string, force = false): void {
+    const key = `${provider}:${conversationId}`;
+    const previous = this.usageByScope.get(key);
+    if (previous?.loading) {
+      return;
+    }
+    const update = (state: ConversationUsageState) =>
+      runInAction(() => {
+        this.usageByScope.delete(key);
+        this.usageByScope.set(key, state);
+        if (this.usageByScope.size > 64) {
+          const oldest = this.usageByScope.keys().next();
+          if (!oldest.done) {
+            this.usageByScope.delete(oldest.value);
+          }
+        }
+      });
+    update({ data: previous?.data, loading: true });
+    void this.data.readUsage(provider, conversationId, force).then(
+      (data) => update({ data, loading: false }),
+      (error: unknown) =>
+        update({ data: previous?.data, loading: false, error: describeError(error) }),
+    );
+  }
+
+  previewChange(id: string, seq: number, index: number): void {
+    void this.retention.get(id)?.resources.preview(seq, index);
+  }
+
+  browseWorkspace(id: string, path: string, grantId?: string): void {
+    const manager = this.retention.get(id);
+    const cwd = this.list.summaries.get(id)?.cwd ?? manager?.model.summary?.cwd;
+    if (manager && (cwd || grantId)) {
+      manager.workspace.list(cwd ?? '', path, grantId);
+    }
+  }
+
+  previewWorkspaceFile(id: string, path: string, grantId?: string): void {
+    const manager = this.retention.get(id);
+    const cwd = this.list.summaries.get(id)?.cwd ?? manager?.model.summary?.cwd;
+    if (manager && (cwd || grantId)) {
+      manager.workspace.preview(cwd ?? '', path, grantId);
+    }
+  }
+
+  async chooseSidePreview(id: string, kind: 'file' | 'directory'): Promise<void> {
+    try {
+      const chosen = await this.host.chooseWorkspaceResource(kind);
+      if (!chosen) {
+        return;
+      }
+      const { path, root, grantId } = await this.data.grantWorkspacePreview(id, chosen, kind);
+      this.activateSideTab(id, {
+        key: `grant:${grantId}:${path}`,
+        kind: kind === 'file' ? 'file' : 'folder',
+        path,
+        grantId,
+        root,
+      });
+    } catch (error) {
+      this.side.report(id, error);
+    }
+  }
+
+  sideLayout(id: string) {
+    return this.side.get(id);
+  }
+
+  sideLayoutError(id: string) {
+    return this.side.error(id);
+  }
+
+  setSideOpen(id: string, open: boolean): void {
+    this.side.setOpen(id, open);
+    this.loadSideTab(id);
+  }
+
+  setSideExpanded(id: string, expanded: boolean): void {
+    this.side.setExpanded(id, expanded);
+  }
+
+  activateSideTab(id: string, tab: SideTab): void {
+    this.side.activate(id, tab);
+    this.loadSideTab(id);
+  }
+
+  closeSideTab(id: string, key: string): void {
+    this.side.close(id, key);
+    this.loadSideTab(id);
+  }
+
+  openAttachment(id: string, fileId: string, name: string): void {
+    const row = this.list.summaries.get(id) ?? this.conversation(id)?.summary;
+    const owner = row?.side?.sourceConversationId ?? id;
+    this.activateSideTab(owner, { kind: 'attachment', key: `attachment:${fileId}`, fileId, name });
+  }
+
+  attachment(fileId: string) {
+    return this.attachments.get(fileId);
+  }
+
+  loadAttachment(fileId: string, reload = false): void {
+    void this.attachments.load(fileId, reload);
+  }
+
+  async openTranscriptResource(id: string, href: string): Promise<ConversationError | undefined> {
+    const origin = this.list.summaries.get(id) ?? this.conversation(id)?.summary;
+    const owner = origin?.side?.sourceConversationId ?? id;
+    if (/^https?:\/\//i.test(href)) {
+      return this.openSideWebTab(owner, href) ? undefined : { message: '网页地址无效' };
+    }
+    try {
+      const root = origin?.cwd;
+      if (!root || (owner !== id && root !== this.list.summaries.get(owner)?.cwd)) {
+        throw new Error('此文件不在当前工作目录中');
+      }
+      const target = workspaceLink(href, root);
+      const kind = target.kind === 'file' ? 'file' : 'directory';
+      let resolved = await this.data.locateWorkspaceResource(owner, target.path, kind);
+      if (
+        'problem' in resolved &&
+        resolved.problem === 'missing' &&
+        kind === 'file' &&
+        !target.path.startsWith('/')
+      ) {
+        const hints = workspaceLinkHints(this.conversation(id), root, target.path);
+        if (hints.values.length || hints.incomplete) {
+          resolved = await this.data.locateWorkspaceResource(
+            owner,
+            target.path,
+            kind,
+            hints.values,
+            hints.incomplete,
+          );
+        }
+      }
+      if ('problem' in resolved) {
+        return { message: workspaceLookupMessage[resolved.problem] };
+      }
+      const location = resolved.location;
+      this.activateSideTab(owner, {
+        ...target,
+        path: location.path,
+        root: location.root,
+        grantId: location.grantId || undefined,
+        key: location.grantId
+          ? `grant:${location.grantId}:${location.path}`
+          : `${target.kind}:${location.root}:${location.path}`,
+      });
+    } catch (error) {
+      return describeError(error);
+    }
+    return undefined;
+  }
+
+  openSideWebTab(id: string, address: string): boolean {
+    const url = webPreviewAddress(address);
+    if (url && address.length <= 4096) {
+      this.activateSideTab(id, { kind: 'web', key: `web:${url.href}`, url: url.href });
+      return true;
+    }
+    return false;
+  }
+
+  updateWebPreview(command: WebPreviewCommand): Promise<void> {
+    return this.webPreview.updateWebPreview(command);
+  }
+
+  private loadSideTab(id: string): void {
+    const { active, open, tabs } = this.side.get(id);
+    const tab = open ? tabs.find(({ key }) => key === active) : undefined;
+    const manager = this.retention.get(id);
+    if (!tab || !manager) {
+      return;
+    }
+    if (tab.kind === 'resources') {
+      this.loadResources(id);
+    }
+    if (tab.kind === 'changes') {
+      void manager.resources.load(false).then(() => {
+        const selected = this.side.get(id).active;
+        if (selected === tab.key) {
+          const current = this.side.get(id).tabs.find((entry) => entry.key === selected);
+          if (current?.kind === 'changes') {
+            this.loadSelectedChange(id, current.path);
+          }
+        }
+      });
+      this.loadSelectedChange(id, tab.path);
+    }
+    if (tab.kind === 'attachment') {
+      this.loadAttachment(tab.fileId);
+    }
+    if (tab.kind === 'folder' || tab.kind === 'file') {
+      const cwd = this.list.summaries.get(id)?.cwd ?? manager.model.summary?.cwd;
+      if (cwd && tab.root && cwd !== tab.root && !tab.grantId) {
+        return;
+      }
+      const root = cwd ?? tab.root;
+      if (root && tab.kind === 'folder') {
+        manager.workspace.list(cwd ?? '', tab.path, tab.grantId);
+      } else if (root) {
+        manager.workspace.preview(cwd ?? '', tab.path, tab.grantId);
+      }
+    }
+  }
+
+  private loadSelectedChange(id: string, path?: string): void {
+    const resources = this.retention.get(id)?.resources;
+    const entry = resources?.model.entries.find(
+      (entry) => entry.kind === 'change' && (!path || entry.change.path === path),
+    );
+    if (
+      entry?.kind === 'change' &&
+      entry.change.hasDiff &&
+      !resources?.model.changes.has(`${entry.seq}:${entry.change.index}`)
+    ) {
+      this.previewChange(id, entry.seq, entry.change.index);
+    }
+  }
+
+  createSideFromDraft(key: string): void {
+    void this.drafts.activateForSide(key, async (parent, clientRequestId) => {
+      this.listing.receiveCreated(parent);
+      const child = await this.data.createSideConversation({
+        sourceConversationId: parent.conversationId,
+        clientRequestId,
+      });
+      this.openCreatedSide(parent.conversationId, child);
+    });
+  }
+
+  async createSideConversation(input: CreateSideConversationInput) {
+    try {
+      const row = await this.data.createSideConversation(input);
+      this.openCreatedSide(input.sourceConversationId, row);
+      return { id: row.conversationId };
+    } catch (error) {
+      return { error: describeError(error) };
+    }
+  }
+
+  private openCreatedSide(parentId: string, row: ConversationSummary): void {
+    this.listing.receiveCreated(row);
+    this.activateSideTab(parentId, {
+      key: `side:${row.conversationId}`,
+      kind: 'side',
+      conversationId: row.conversationId,
+    });
+  }
+
+  async forkConversation(sourceId: string, turnId?: string) {
+    const key = JSON.stringify([sourceId, turnId]);
+    const clientRequestId = this.forkRequests.get(key) ?? crypto.randomUUID();
+    this.forkRequests.set(key, clientRequestId);
+    try {
+      const created = await this.data.forkConversation({
+        sourceConversationId: sourceId,
+        sourceTurnId: turnId,
+        clientRequestId,
+      });
+      this.forkRequests.delete(key);
+      this.listing.receiveCreated(created);
+      return { id: created.conversationId };
+    } catch (error) {
+      return { error: describeError(error) };
+    }
+  }
+
   retry(id: string): void {
     this.retention.get(id)?.retry();
   }
 
-  createDraft(): string {
+  createDraft(directory?: string, storageKey?: string): string {
     this.loadProviders();
-    return this.drafts.create(
-      this.providers.providers.find(({ available }) => available)?.provider ?? 'claude',
+    const key = this.drafts.create(
+      this.providers.providers.find(({ available }) => available)?.provider,
+      directory || this.list.defaultDirectory,
+      storageKey,
     );
+    const draft = this.drafts.get(key);
+    if (draft) {
+      this.loadModels(draft.provider);
+    }
+    return key;
+  }
+
+  landingDraftKey(scope: object): string | undefined {
+    return this.landingDrafts.get(scope);
+  }
+
+  renewLandingDraft(scope: object & { readonly persistenceKey?: string }): void {
+    const previous = this.landingDrafts.get(scope);
+    if (previous) {
+      this.drafts.discard(previous);
+    }
+    const next = this.createDraft(undefined, landingKey(scope.persistenceKey));
+    runInAction(() => this.landingDrafts.set(scope, next));
+  }
+
+  releaseLandingDraft(scope: object & { readonly persistenceKey?: string }): void {
+    const key = this.landingDrafts.get(scope) ?? landingKey(scope.persistenceKey);
+    if (key) {
+      this.drafts.discard(key);
+      runInAction(() => this.landingDrafts.delete(scope));
+    }
+  }
+
+  async chooseProjectFolder(): Promise<void> {
+    try {
+      const directory = await this.host.chooseDirectory();
+      if (directory) {
+        await this.listing.addFolderProject(directory);
+      }
+    } catch (error) {
+      runInAction(() => {
+        this.listing.model.error = describeError(error);
+      });
+    }
+  }
+
+  setProjectHidden(id: string, hidden: boolean): boolean {
+    return this.listing.setProjectHidden(id, hidden);
   }
 
   draft(key: string): INewConversationModel | undefined {
@@ -101,6 +558,39 @@ export class AgentConversationService extends Disposable implements IAgentConver
 
   discardDraft(key: string): void {
     this.drafts.discard(key);
+  }
+
+  selectDraftProvider(key: string, provider: Provider): boolean {
+    if (
+      !this.providers.providers.some((agent) => agent.provider === provider && agent.available) ||
+      !this.drafts.setProvider(key, provider)
+    ) {
+      return false;
+    }
+    this.loadModels(provider);
+    return true;
+  }
+
+  selectModel(id: string, provider: Provider, model: string, reasoningEffort: string): void {
+    const draft = this.drafts.get(id);
+    if (
+      draft?.creating ||
+      draft?.uncertain ||
+      draft?.conversationId ||
+      this.input.composer(id).savingPermission
+    ) {
+      return;
+    }
+    const currentProvider = draft?.provider ?? this.conversation(id)?.summary?.provider;
+    if (provider !== currentProvider && !this.selectDraftProvider(id, provider)) {
+      return;
+    }
+    const changedModel = model !== this.input.composer(id).settings.model;
+    this.setSettings(id, {
+      model,
+      reasoningEffort,
+      ...(changedModel ? { serviceTier: '' } : {}),
+    });
   }
 
   async chooseDirectory(id: string): Promise<void> {
@@ -116,11 +606,37 @@ export class AgentConversationService extends Disposable implements IAgentConver
     });
   }
 
+  setDraftDirectory(key: string, cwd: string): void {
+    this.drafts.setDirectory(key, cwd);
+  }
+
   composer(id: string) {
     return this.input.composer(id);
   }
+
+  canSend(id: string): boolean {
+    return this.drafts.get(id) ? this.drafts.canSend(id) : this.input.canSend(id);
+  }
   setText(id: string, text: string): void {
     this.input.setText(id, text);
+  }
+
+  foldPastedText(id: string, text: string): boolean {
+    return this.input.foldPastedText(id, text);
+  }
+
+  restorePastedText(id: string, key: string): Promise<boolean> {
+    return this.input.restorePastedText(id, key);
+  }
+  insertReference(id: string, text: string, reference: ConversationReference): void {
+    if (this.list.summaries.has(reference.id)) {
+      this.input.insertReference(id, text, reference);
+      return;
+    }
+    this.input.setText(id, text);
+  }
+  setQuote(id: string, quote?: string): void {
+    this.input.setQuote(id, quote);
   }
   addFiles(id: string, files: readonly File[]): void {
     this.input.addFiles(id, files);
@@ -130,10 +646,50 @@ export class AgentConversationService extends Disposable implements IAgentConver
   }
 
   setSettings(id: string, patch: Partial<Settings>): void {
-    this.input.setSettings(id, patch, this.drafts.get(id) ? undefined : id);
+    const { permissionMode, ...modelSettings } = patch;
+    if (Object.keys(modelSettings).length) {
+      this.saveModelSettings(id, modelSettings);
+    }
+    if (permissionMode) {
+      void this.savePermission(id, permissionMode);
+    }
   }
 
-  send(id: string): void {
+  private saveModelSettings(id: string, patch: Partial<Omit<Settings, 'permissionMode'>>): void {
+    const provider =
+      this.drafts.get(id)?.provider ??
+      this.list.summaries.get(id)?.provider ??
+      this.conversation(id)?.summary?.provider;
+    try {
+      if (provider) {
+        this.drafts.remember(provider, { ...this.input.composer(id).settings, ...patch }, true);
+      }
+      this.input.setSettings(id, patch);
+    } catch (error) {
+      this.input.reportSettingsError(id, error);
+    }
+  }
+
+  private async savePermission(id: string, mode: Settings['permissionMode']): Promise<void> {
+    const draft = this.drafts.get(id);
+    const summary = this.list.summaries.get(id) ?? this.conversation(id)?.summary;
+    const provider = draft?.provider ?? summary?.provider;
+    if (
+      !provider ||
+      draft?.creating ||
+      draft?.uncertain ||
+      draft?.conversationId ||
+      summary?.status === 'running' ||
+      summary?.archived
+    ) {
+      return;
+    }
+    if (await this.input.savePermission(id, provider, mode, Boolean(draft))) {
+      this.drafts.rememberPermission(provider, mode);
+    }
+  }
+
+  send(id: string, intent: 'send' | 'steer' = 'send'): void {
     if (this.drafts.get(id)) {
       void this.drafts.send(id);
       return;
@@ -142,20 +698,70 @@ export class AgentConversationService extends Disposable implements IAgentConver
     if (!manager || !this.input.canSend(id)) {
       return;
     }
-    const provider = this.list.summaries.get(id)?.provider;
+    const composer = this.input.composer(id);
+    const command = composer.text;
+    if (
+      intent === 'send' &&
+      command.trim() === '/compact' &&
+      !composer.quote &&
+      !composer.attachments.size &&
+      !composer.paths.size
+    ) {
+      void this.compact(id).then((accepted) => {
+        if (accepted && this.input.composer(id).text === command) {
+          this.input.setText(id, '');
+        }
+      });
+      return;
+    }
+    const provider = this.list.summaries.get(id)?.provider ?? manager.model.summary?.provider;
     if (provider) {
       this.drafts.remember(provider, this.input.composer(id).settings);
     }
-    const { content, sentSettings } = this.input.take(id);
-    void manager.commands.send({ ...content, ...sentSettings });
+    const requestId = crypto.randomUUID();
+    const submitOnly = intent === 'send';
+    const submission = this.input.stage(id, requestId, submitOnly);
+    if (!submission) {
+      return;
+    }
+    const hold = this.retention.open(id);
+    void manager.commands
+      .send(submission, submitOnly, requestId, true)
+      .finally(() => hold.dispose());
   }
 
   resend(id: string, target: { pendingKey: string } | { turnId: string }): void {
-    this.retention.get(id)?.commands.resend(target);
+    const manager = this.retention.get(id);
+    if (manager) {
+      const hold = this.retention.open(id);
+      void manager.commands.resend(target).finally(() => hold.dispose());
+    }
+  }
+
+  async stopBackgroundTasks(id: string): Promise<ConversationError | undefined> {
+    try {
+      await this.data.stopBackgroundTasks(id);
+      return undefined;
+    } catch (error) {
+      return describeError(error);
+    }
   }
 
   interrupt(id: string): void {
     void this.retention.get(id)?.commands.interrupt();
+  }
+
+  async compact(id: string): Promise<boolean> {
+    const manager = this.retention.get(id);
+    if (!manager) {
+      return false;
+    }
+    const hold = this.retention.open(id);
+    try {
+      return await manager.commands.compact();
+    } finally {
+      hold.dispose();
+    }
   }
 
   answer(id: string, interactionId: string, answer: Answer): void {
@@ -166,20 +772,74 @@ export class AgentConversationService extends Disposable implements IAgentConver
     void this.retention.get(id)?.commands.updateQueue({ type: 'resume' });
   }
 
+  pauseQueue(id: string): void {
+    const manager = this.retention.get(id);
+    void manager?.commands.updateQueue({ type: 'pause' }, manager.model.queue.revision);
+  }
+
+  sendQueuedNow(id: string, submissionId: string, revision: number): void {
+    this.retention.get(id)?.commands.sendQueuedNow(submissionId, revision);
+  }
+
   removeQueued(id: string, submissionId: string): void {
     void this.retention.get(id)?.commands.updateQueue({ type: 'remove', submissionId });
+  }
+
+  async editQueued(id: string, submissionId: string, revision: number): Promise<boolean> {
+    const manager = this.retention.get(id);
+    const item = manager?.model.submissions.get(submissionId)?.item;
+    if (!manager || !item) {
+      return false;
+    }
+    const hold = this.retention.open(id);
+    try {
+      const removed = await manager.commands.updateQueue(
+        { type: 'remove', submissionId },
+        revision,
+      );
+      if (removed) {
+        this.input.restore(id, item);
+        const patch: Partial<Settings> = {};
+        for (const field of ['model', 'reasoningEffort', 'serviceTier'] as const) {
+          if (item[field] !== undefined) {
+            patch[field] = item[field] ?? '';
+          }
+        }
+        this.input.setSettings(id, patch);
+      }
+      return removed;
+    } finally {
+      hold.dispose();
+    }
+  }
+
+  moveQueued(id: string, submissionId: string, targetId: string, revision: number): void {
+    this.retention.get(id)?.commands.moveQueued(submissionId, targetId, revision);
   }
 
   setDirectory(id: string, cwd: string): void {
     void this.run(id, () => this.data.setDirectory(id, cwd));
   }
 
-  rename(id: string, title: string): void {
-    void this.run(id, () => this.data.updateConversation(id, { title }));
+  async rename(id: string, title: string): Promise<ConversationError | undefined> {
+    try {
+      await this.data.updateConversation(id, { title });
+    } catch (error) {
+      return describeError(error);
+    }
+    return undefined;
   }
 
   archive(id: string, archived: boolean): void {
     void this.run(id, () => this.data.updateConversation(id, { archived }));
+  }
+
+  pin(id: string, pinned: boolean): void {
+    void this.run(id, () => this.data.updateConversation(id, { pinned }));
+  }
+
+  markCompletionRead(id: string, shown: CompletionPosition): void {
+    void this.listing.markCompletionRead(id, shown);
   }
 
   remove(id: string): void {
@@ -187,7 +847,12 @@ export class AgentConversationService extends Disposable implements IAgentConver
   }
 
   loadProviders(): void {
-    void this.catalog.loadProviders();
+    void this.catalog.loadProviders().then(() => {
+      const provider = this.providers.providers.find(({ available }) => available)?.provider;
+      if (provider && this.drafts.supplyDefaultProvider(provider)) {
+        this.loadModels(provider);
+      }
+    });
   }
   loadModels(provider: Provider): void {
     void this.catalog.loadModels(provider);
@@ -207,4 +872,8 @@ export class AgentConversationService extends Disposable implements IAgentConver
       });
     }
   }
+}
+
+function landingKey(key: string | undefined): string | undefined {
+  return key && `landing:${key}`;
 }

@@ -1,17 +1,21 @@
 import { getService, InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { Emitter } from '@batonai/bedrock/event';
 import {
+  type ConversationDraftRecord,
   type ConversationEvent,
   type ConversationPush,
   type ConversationSnapshot,
   type ConversationSummary,
   IAgentConversationDataService,
+  IConversationDraftDataService,
+  IConversationPresentationDataService,
   IFileDataService,
   IProviderDataService,
   type ListPush,
   type Turn,
 } from '@batonai/data-service';
 import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
+import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { vi } from 'vitest';
 import { IAgentConversationService } from '../agent-conversation/agent-conversation.interface';
 import { defaultSettings } from '../common/settings';
@@ -28,6 +32,8 @@ export const summary: ConversationSummary = {
   cwd: '/repo',
   status: 'idle',
   archived: false,
+  pinned: false,
+  readCompletionSeq: 0,
   queueCount: 0,
   pendingInteractionCount: 0,
   lastMessagePreview: '',
@@ -74,7 +80,10 @@ interface Topic<T> {
   dispose: () => void;
 }
 
-export function createHarness() {
+export function createHarness(
+  providers: Awaited<ReturnType<IProviderDataService['listProviders']>> = [],
+  storedDrafts = new Map<string, ConversationDraftRecord>(),
+) {
   let list: Topic<ListPush> | undefined;
   const topics = new Map<string, Topic<ConversationPush>>();
   const status = new Emitter<[DaemonStreamStatus]>();
@@ -83,13 +92,23 @@ export function createHarness() {
     _serviceBrand: undefined,
     listConversations: vi
       .fn<IAgentConversationDataService['listConversations']>()
-      .mockResolvedValue({ listSeq: 1, conversations: [summary] }),
+      .mockResolvedValue({ listSeq: 1, conversations: [summary], projects: [] }),
+    addFolderProject: vi.fn<IAgentConversationDataService['addFolderProject']>(),
+    stopBackgroundTasks: vi.fn<IAgentConversationDataService['stopBackgroundTasks']>(),
+    readUsage: vi.fn<IAgentConversationDataService['readUsage']>(),
     getConversation: vi
       .fn<IAgentConversationDataService['getConversation']>()
       .mockResolvedValue(snapshot),
     listTurns: vi
       .fn<IAgentConversationDataService['listTurns']>()
       .mockResolvedValue({ turns: [], hasOlderTurns: false }),
+    getTurnNavigation: vi
+      .fn<IAgentConversationDataService['getTurnNavigation']>()
+      .mockResolvedValue({ count: 0, entries: [], turns: [], hasEarlier: false, hasLater: false }),
+    listWorkspaceDirectory: vi.fn<IAgentConversationDataService['listWorkspaceDirectory']>(),
+    readWorkspaceFile: vi.fn<IAgentConversationDataService['readWorkspaceFile']>(),
+    locateWorkspaceResource: vi.fn<IAgentConversationDataService['locateWorkspaceResource']>(),
+    grantWorkspacePreview: vi.fn<IAgentConversationDataService['grantWorkspacePreview']>(),
     listEvents: vi
       .fn<IAgentConversationDataService['listEvents']>()
       .mockResolvedValue({ events: [], lastSeq: 0 }),
@@ -99,11 +118,30 @@ export function createHarness() {
     createConversation: vi
       .fn<IAgentConversationDataService['createConversation']>()
       .mockResolvedValue(summary),
+    createSideConversation: vi.fn<IAgentConversationDataService['createSideConversation']>(),
+    forkConversation: vi.fn<IAgentConversationDataService['forkConversation']>(),
+    compactConversation: vi.fn<IAgentConversationDataService['compactConversation']>(),
+    listNativeHistory: vi
+      .fn<IAgentConversationDataService['listNativeHistory']>()
+      .mockResolvedValue({ candidates: [] }),
+    importNativeHistory: vi
+      .fn<IAgentConversationDataService['importNativeHistory']>()
+      .mockResolvedValue([]),
+    listResources: vi
+      .fn<IAgentConversationDataService['listResources']>()
+      .mockResolvedValue({ entries: [] }),
+    readChange: vi.fn<IAgentConversationDataService['readChange']>(),
     updateConversation: vi
       .fn<IAgentConversationDataService['updateConversation']>()
       .mockResolvedValue(undefined),
+    markCompletionRead: vi
+      .fn<IAgentConversationDataService['markCompletionRead']>()
+      .mockResolvedValue(undefined),
     updateSettings: vi
       .fn<IAgentConversationDataService['updateSettings']>()
+      .mockResolvedValue(undefined),
+    saveProviderPermission: vi
+      .fn<IAgentConversationDataService['saveProviderPermission']>()
       .mockResolvedValue(undefined),
     setDirectory: vi
       .fn<IAgentConversationDataService['setDirectory']>()
@@ -163,22 +201,78 @@ export function createHarness() {
     upload: vi.fn<IFileDataService['upload']>(),
     importFile: vi.fn<IFileDataService['importFile']>(),
     fileUrl: vi.fn<IFileDataService['fileUrl']>(),
+    readImage: vi.fn<IFileDataService['readImage']>(),
+    readFile: vi.fn<IFileDataService['readFile']>(),
   };
   const host = {
     _serviceBrand: undefined,
+    chooseWorkspaceResource: vi.fn<IHostFileService['chooseWorkspaceResource']>(),
     chooseDirectory: vi.fn<IHostFileService['chooseDirectory']>().mockResolvedValue('/chosen'),
     getPathForFile: vi.fn<IHostFileService['getPathForFile']>(),
   };
+  const readDraft = (key: string) => storedDrafts.get(key) ?? { pending: [] };
+  const drafts: IConversationDraftDataService = {
+    _serviceBrand: undefined,
+    read: readDraft,
+    saveEditor: (key, editor) => storedDrafts.set(key, { ...readDraft(key), editor }),
+    stage(key, submission, consumeEditor) {
+      const record = readDraft(key);
+      storedDrafts.set(key, {
+        ...record,
+        editor: consumeEditor ? undefined : record.editor,
+        pending: [
+          ...record.pending.filter(({ requestId }) => requestId !== submission.requestId),
+          submission,
+        ],
+      });
+    },
+    saveNewConversation: (key, newConversation) =>
+      storedDrafts.set(key, { ...readDraft(key), newConversation }),
+    saveFirstSubmission(key, first, consumeEditor) {
+      const record = readDraft(key);
+      storedDrafts.set(key, {
+        ...record,
+        first,
+        editor: consumeEditor ? undefined : record.editor,
+      });
+    },
+    restoreRejectedFirst: (key, editor) =>
+      storedDrafts.set(key, { ...readDraft(key), editor, first: undefined }),
+    saveSideActivation: (key, sideActivation) =>
+      storedDrafts.set(key, { ...readDraft(key), sideActivation }),
+    acknowledge(key, requestId) {
+      const record = readDraft(key);
+      storedDrafts.set(key, {
+        ...record,
+        pending: record.pending.filter((entry) => entry.requestId !== requestId),
+      });
+    },
+    remove: (key) => storedDrafts.delete(key),
+  };
   const registry = new ServiceRegistry()
     .registerInstance(IAgentConversationDataService, data)
+    .registerInstance(IConversationDraftDataService, drafts)
+    .registerInstance(IConversationPresentationDataService, {
+      _serviceBrand: undefined,
+      readHiddenProjects: () => [],
+      saveHiddenProjects() {},
+      readModels: () => ({ byProvider: {} }),
+      saveModels() {},
+      readSideLayout: () => undefined,
+      saveSideLayout() {},
+    })
     .registerInstance(IProviderDataService, {
       _serviceBrand: undefined,
-      listProviders: async () => [],
+      listProviders: async () => providers,
       listModels: async () => [],
     })
     .registerInstance(IDaemonStreamService, stream)
     .registerInstance(IFileDataService, files)
-    .registerInstance(IHostFileService, host);
+    .registerInstance(IHostFileService, host)
+    .registerInstance(IHostWebPreviewService, {
+      _serviceBrand: undefined,
+      updateWebPreview: async () => undefined,
+    });
   const container = new InstantiationService(configureAgentConversationFeature(registry));
   const service = getService(container, IAgentConversationService);
   const composer = getService(container, IComposerService);
@@ -209,8 +303,10 @@ export async function settle(): Promise<void> {
 
 export function deferred<T>() {
   let resolve!: (value: T | PromiseLike<T>) => void;
-  const promise = new Promise<T>((finish) => {
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((finish, fail) => {
     resolve = finish;
+    reject = fail;
   });
-  return { promise, resolve };
+  return { promise, resolve, reject };
 }

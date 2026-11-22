@@ -70,6 +70,7 @@ func (c *codexConn) onTurnCompleted(params json.RawMessage) {
 	}
 	c.mu.Lock()
 	usage := c.turn.usage
+	compactionMissing := c.turn.compacting && !c.turn.compacted
 	c.turn = codexTurn{seq: c.turn.seq + 1}
 	c.mu.Unlock()
 	clear(c.itemIDs)
@@ -80,6 +81,10 @@ func (c *codexConn) onTurnCompleted(params json.RawMessage) {
 	switch n.Turn.Status {
 	case "completed":
 		ev.TurnStatus = agentrun.TurnCompleted
+		if compactionMissing {
+			ev.TurnStatus = agentrun.TurnFailed
+			ev.Failure = &agentrun.FailureError{Reason: agentrun.FailureProvider, Err: errors.New("codex did not confirm context compaction")}
+		}
 	case "interrupted":
 		ev.TurnStatus = agentrun.TurnInterrupted
 	default:
@@ -120,11 +125,13 @@ func (c *codexConn) onTokenUsage(params json.RawMessage) {
 	var n struct {
 		TokenUsage struct {
 			Last struct {
-				Input     int64 `json:"inputTokens"`
-				Cached    int64 `json:"cachedInputTokens"`
-				Output    int64 `json:"outputTokens"`
-				Reasoning int64 `json:"reasoningOutputTokens"`
+				Input     int64  `json:"inputTokens"`
+				Cached    int64  `json:"cachedInputTokens"`
+				Output    int64  `json:"outputTokens"`
+				Reasoning int64  `json:"reasoningOutputTokens"`
+				Total     *int64 `json:"totalTokens"`
 			} `json:"last"`
+			ContextWindow *int64 `json:"modelContextWindow"`
 		} `json:"tokenUsage"`
 	}
 	if err := json.Unmarshal(params, &n); err != nil {
@@ -136,6 +143,9 @@ func (c *codexConn) onTokenUsage(params json.RawMessage) {
 	c.turn.usage = &agentrun.Usage{
 		InputTokens: last.Input, CachedInputTokens: last.Cached,
 		OutputTokens: last.Output, ReasoningTokens: last.Reasoning,
+	}
+	if last.Total != nil && *last.Total >= 0 {
+		c.turn.usage.Context = &agentrun.ContextUsage{UsedTokens: *last.Total, LimitTokens: n.TokenUsage.ContextWindow}
 	}
 	c.mu.Unlock()
 }

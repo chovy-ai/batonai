@@ -1,21 +1,7 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { configureDataServices, dataServiceIds } from '@batonai/data-service/register';
-import {
-  agentConversationJobs,
-  agentConversationServiceIds,
-  configureAgentConversationFeature,
-} from '@batonai/feature-agent-conversation/register';
-import {
-  configureDaemonStatusFeature,
-  daemonStatusJobs,
-  daemonStatusServiceIds,
-} from '@batonai/feature-daemon-status/register';
-import {
-  IDaemonEndpointService,
-  IHostFileService,
-  type JobContribution,
-  LifecyclePhase,
-} from '@batonai/infra';
+import { IDaemonEndpointService, IHostFileService, type JobContribution } from '@batonai/infra';
+import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { configureInfraServices, infraJobs, infraServiceIds } from '@batonai/infra/register';
 import { DaemonEndpointService } from './daemon-endpoint/impl/daemon-endpoint-service';
 import {
@@ -24,7 +10,29 @@ import {
 } from './desktop-bridge/desktop-bridge.interface';
 import { DesktopBridgeService } from './desktop-bridge/impl/desktop-bridge-service';
 import { HostFileService } from './host-file/impl/host-file-service';
-import { NativeNavigationJob } from './startup/impl/native-navigation-job';
+import { HostWebPreviewService } from './host-web-preview/impl/host-web-preview-service';
+import { appStartupJobs } from './startup';
+import { UiConfigurationService } from './ui-configuration/impl/ui-configuration-service';
+import { agentConversationModule } from './ui-configuration/registrations/agent-conversation/register';
+import { daemonStatusModule } from './ui-configuration/registrations/daemon-status';
+import { plannedPages } from './ui-configuration/registrations/planned-pages';
+import {
+  IUiConfigurationService,
+  type UIConfiguration,
+} from './ui-configuration/ui-configuration.interface';
+
+const uiConfiguration: UIConfiguration = {
+  defaultPageId: 'settings',
+  pages: [...daemonStatusModule.pages, ...agentConversationModule.pages, ...plannedPages],
+  createTab: agentConversationModule.createTab,
+};
+const { serviceIds: daemonStatusServiceIds, jobs: daemonStatusJobs } = daemonStatusModule;
+const { serviceIds: agentConversationServiceIds, jobs: agentConversationJobs } =
+  agentConversationModule;
+
+function getTabStorage() {
+  return typeof window === 'undefined' ? undefined : window.localStorage;
+}
 
 export function createRendererServices(
   api: DesktopBridgeApi,
@@ -32,13 +40,18 @@ export function createRendererServices(
 ) {
   const registry = new ServiceRegistry()
     // new:service:register
+    .registerWithArgs(IUiConfigurationService, UiConfigurationService, [
+      uiConfiguration,
+      getTabStorage,
+    ])
     .registerWithArgs(IDesktopBridgeService, DesktopBridgeService, [api])
+    .register(IHostWebPreviewService, HostWebPreviewService)
     .register(IDaemonEndpointService, DaemonEndpointService)
     .register(IHostFileService, HostFileService);
   const withInfra = configureInfraServices(useBinaryFormat)(registry);
   const withData = configureDataServices(withInfra);
-  const withDaemonStatus = configureDaemonStatusFeature(withData);
-  const withAgentConversation = configureAgentConversationFeature(withDaemonStatus);
+  const withDaemonStatus = daemonStatusModule.configureServices(withData);
+  const withAgentConversation = agentConversationModule.configureServices(withDaemonStatus);
   return new InstantiationService(withAgentConversation);
 }
 
@@ -52,12 +65,14 @@ export const rendererServiceIds = [
   // new:feature:ids
   ...agentConversationServiceIds,
   // new:service:ids
+  IHostWebPreviewService,
+  IUiConfigurationService,
 ] as const;
 
 export const rendererJobs = [
   ...infraJobs,
   ...daemonStatusJobs,
-  [LifecyclePhase.Ready, NativeNavigationJob],
+  ...appStartupJobs,
   // new:feature:jobs
   ...agentConversationJobs,
 ] as const satisfies readonly JobContribution[];

@@ -205,15 +205,16 @@ type scenarioTurn struct {
 
 // scenarioStep is exactly one of emit, wait_ms, await_respond or exit.
 type scenarioStep struct {
-	Emit        agentrun.EventType   `json:"emit"`
-	TurnRef     string               `json:"turn_ref"`
-	Status      agentrun.TurnStatus  `json:"status"`
-	Item        *agentrun.Item       `json:"item"`
-	ID          string               `json:"item_id"`
-	Field       agentrun.DeltaField  `json:"field"`
-	Text        string               `json:"text"`
-	Interaction *scenarioInteraction `json:"interaction"`
-	Failure     *scenarioFailure     `json:"failure"`
+	Emit        agentrun.EventType       `json:"emit"`
+	TurnRef     string                   `json:"turn_ref"`
+	Status      agentrun.TurnStatus      `json:"status"`
+	Item        *agentrun.Item           `json:"item"`
+	Task        *agentrun.BackgroundTask `json:"task"`
+	ID          string                   `json:"item_id"`
+	Field       agentrun.DeltaField      `json:"field"`
+	Text        string                   `json:"text"`
+	Interaction *scenarioInteraction     `json:"interaction"`
+	Failure     *scenarioFailure         `json:"failure"`
 
 	WaitMS int `json:"wait_ms"`
 
@@ -300,6 +301,11 @@ func (st *scenarioStep) validate() error {
 	switch st.Emit {
 	case agentrun.EventSessionUpdated, agentrun.EventTurnStarted, agentrun.EventItemStarted, agentrun.EventItemDelta,
 		agentrun.EventItemUpdated, agentrun.EventItemCompleted, agentrun.EventTurnCompleted:
+		return nil
+	case agentrun.EventBackgroundTask:
+		if st.Task == nil || st.Task.NativeID == "" || st.Task.Status == "" {
+			return errors.New("background_task.changed needs task.native_id and task.status")
+		}
 		return nil
 	case agentrun.EventInteractionRequested, agentrun.EventInteractionResolved:
 		if st.Interaction == nil || st.Interaction.ID == "" {

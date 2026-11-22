@@ -1,25 +1,37 @@
 import { Disposable } from '@batonai/bedrock/dispose';
 import {
+  type ComposerDraft,
+  type ConversationReference,
   type FileRef,
+  type FirstSubmissionDraft,
   IAgentConversationDataService,
+  IConversationDraftDataService,
   IFileDataService,
+  type Provider,
   type Settings,
   type SubmitItem,
 } from '@batonai/data-service';
 import { IHostFileService } from '@batonai/infra';
-import { runInAction } from 'mobx';
+import { comparer, type IReactionDisposer, reaction, runInAction } from 'mobx';
+import { composeSubmission } from '../../common/compose-submission';
 import { describeError } from '../../common/conversation-error';
 import { defaultSettings } from '../../common/settings';
-import type { ComposerAttachment, IComposerModel, IComposerService } from '../composer.interface';
+import type {
+  ComposerAttachment,
+  ComposerSubmission,
+  IComposerModel,
+  IComposerService,
+} from '../composer.interface';
 import { ComposerModel } from './composer-model';
+import { moveReferences } from './conversation-reference-edits';
 
 interface ComposerEntry {
   model: ComposerModel;
-  received: Settings;
   uploads: Map<string, AbortController>;
-  permission?: Promise<void>;
+  stopSaving: IReactionDisposer;
 }
 
+const pastedFilename = '粘贴文本.txt';
 const editableSettings = ['model', 'reasoningEffort', 'serviceTier'] as const;
 
 export class ComposerService extends Disposable implements IComposerService {
@@ -27,6 +39,7 @@ export class ComposerService extends Disposable implements IComposerService {
     IAgentConversationDataService,
     IFileDataService,
     IHostFileService,
+    IConversationDraftDataService,
   ] as const;
   declare readonly _serviceBrand: undefined;
   private readonly entries = new Map<string, ComposerEntry>();
@@ -35,6 +48,7 @@ export class ComposerService extends Disposable implements IComposerService {
     private readonly data: IAgentConversationDataService,
     private readonly files: IFileDataService,
     private readonly host: IHostFileService,
+    private readonly drafts: IConversationDraftDataService,
   ) {
     super();
   }
@@ -44,37 +58,162 @@ export class ComposerService extends Disposable implements IComposerService {
   }
 
   init(id: string, settings: Settings): void {
-    if (!this.entries.has(id)) {
-      this.entries.set(id, {
-        model: new ComposerModel(settings),
-        received: settings,
-        uploads: new Map(),
+    this.entry(id, settings);
+  }
+
+  private entry(id: string, settings = defaultSettings): ComposerEntry {
+    const retained = this.entries.get(id);
+    if (retained) {
+      return retained;
+    }
+    const model = new ComposerModel(settings);
+    this.restoreDraft(id, model);
+    const entry = { model, uploads: new Map(), stopSaving: this.observeDraft(id, model) };
+    this.entries.set(id, entry);
+    return entry;
+  }
+
+  private restoreDraft(id: string, model: ComposerModel): void {
+    try {
+      const { editor } = this.drafts.read(id);
+      if (!editor) {
+        return;
+      }
+      runInAction(() => {
+        model.text = editor.text;
+        model.references = editor.references ?? [];
+        model.quote = editor.quote;
+        model.dirty = editor.dirty;
+        model.settings = { ...model.settings, ...editor.dirty };
+        for (const file of editor.files) {
+          this.restoreFile(model, file, editor.pastedFileIds?.includes(file.fileId));
+        }
+        for (const path of editor.paths) {
+          model.paths.set(crypto.randomUUID(), path);
+        }
+      });
+    } catch (error) {
+      runInAction(() => {
+        model.draftError = describeError(error);
       });
     }
   }
 
-  private entry(id: string): ComposerEntry {
-    const entry = this.entries.get(id);
-    if (entry) {
-      return entry;
-    }
-    const created = {
-      model: new ComposerModel(defaultSettings),
-      received: defaultSettings,
-      uploads: new Map(),
+  private observeDraft(id: string, model: ComposerModel): IReactionDisposer {
+    return reaction(
+      () => this.captureDraft(model),
+      (draft) => this.saveDraft(id, model, draft),
+      { equals: comparer.structural },
+    );
+  }
+
+  private captureDraft(model: ComposerModel): ComposerDraft {
+    const { text, quote, dirty, attachments, paths, references } = model;
+    const saved = [...attachments.values()];
+    const pastedFileIds = saved.flatMap(({ file, foldedPaste }) =>
+      file && foldedPaste ? [file.fileId] : [],
+    );
+    return {
+      text,
+      quote,
+      dirty,
+      files: saved.flatMap(({ file }) => (file ? [file] : [])),
+      paths: [...paths.values()],
+      ...(references.length && { references }),
+      ...(pastedFileIds.length && { pastedFileIds }),
     };
-    this.entries.set(id, created);
-    return created;
+  }
+
+  private saveDraft(id: string, model: ComposerModel, draft: ComposerDraft): void {
+    try {
+      this.drafts.saveEditor(id, draft);
+      runInAction(() => {
+        model.draftError = undefined;
+      });
+    } catch (error) {
+      runInAction(() => {
+        model.draftError = describeError(error);
+      });
+    }
   }
 
   setText(id: string, text: string): void {
     const entry = this.entry(id);
-    if (new TextEncoder().encode(text).length >= 32 * 1024) {
-      this.addFiles(id, [new File([text], 'pasted-text.txt', { type: 'text/plain' })]);
-      return;
-    }
     runInAction(() => {
+      entry.model.references = moveReferences(entry.model.references, entry.model.text, text);
       entry.model.text = text;
+    });
+  }
+
+  foldPastedText(id: string, clipboard: string): boolean {
+    const trimmed = clipboard.trim();
+    if (!trimmed) {
+      return false;
+    }
+    const text = clipboard.replace(/\r\n?/g, '\n');
+    if (trimmed.length < 5000 && text.split('\n', 1001).length <= 1000) {
+      return false;
+    }
+    const entry = this.entry(id);
+    const file = new File([text], pastedFilename, { type: 'text/plain' });
+    void this.addAttachment(entry, crypto.randomUUID(), file, undefined, text);
+    return true;
+  }
+
+  async restorePastedText(id: string, key: string): Promise<boolean> {
+    const entry = this.entry(id);
+    const attachment = entry.model.attachments.get(key);
+    if (!attachment?.foldedPaste) {
+      return false;
+    }
+    try {
+      const text =
+        attachment.pastedText ??
+        (attachment.file ? await this.readPastedText(entry, key, attachment.file.fileId) : '');
+      if (
+        !text ||
+        this.entries.get(id) !== entry ||
+        entry.model.attachments.get(key) !== attachment
+      ) {
+        return false;
+      }
+      runInAction(() => {
+        this.setText(id, [entry.model.text, text].filter(Boolean).join('\n'));
+        this.removeAttachment(id, key);
+      });
+      return true;
+    } catch (error) {
+      this.updateAttachment(entry, key, { error: describeError(error) });
+      return false;
+    }
+  }
+
+  private async readPastedText(entry: ComposerEntry, key: string, fileId: string): Promise<string> {
+    if (entry.uploads.has(key)) {
+      return '';
+    }
+    const controller = new AbortController();
+    entry.uploads.set(key, controller);
+    try {
+      return await (await this.files.readFile(fileId, controller.signal)).text();
+    } finally {
+      entry.uploads.delete(key);
+    }
+  }
+
+  insertReference(id: string, text: string, reference: ConversationReference): void {
+    const { model } = this.entry(id);
+    runInAction(() => {
+      const moved = moveReferences(model.references, model.text, text);
+      model.references = [...moved.filter(({ offset }) => offset !== reference.offset), reference];
+      model.text = text;
+    });
+  }
+
+  setQuote(id: string, quote?: string): void {
+    const { model } = this.entry(id);
+    runInAction(() => {
+      model.quote = quote?.trim() || undefined;
     });
   }
 
@@ -119,7 +258,12 @@ export class ComposerService extends Disposable implements IComposerService {
     entry.uploads.delete(key);
   }
 
-  private beginAttachment(entry: ComposerEntry, key: string, file: File): AbortController {
+  private beginAttachment(
+    entry: ComposerEntry,
+    key: string,
+    file: File,
+    pastedText?: string,
+  ): AbortController {
     const controller = new AbortController();
     entry.uploads.set(key, controller);
     runInAction(() => {
@@ -130,6 +274,8 @@ export class ComposerService extends Disposable implements IComposerService {
         size: file.size,
         status: 'uploading',
         progress: 0,
+        foldedPaste: pastedText !== undefined,
+        pastedText,
       });
     });
     return controller;
@@ -140,8 +286,9 @@ export class ComposerService extends Disposable implements IComposerService {
     key: string,
     file: File,
     path?: string,
+    pastedText?: string,
   ): Promise<void> {
-    const controller = this.beginAttachment(entry, key, file);
+    const controller = this.beginAttachment(entry, key, file, pastedText);
     const update = (patch: Partial<ComposerAttachment>) => {
       if (!controller.signal.aborted) {
         this.updateAttachment(entry, key, patch);
@@ -156,7 +303,12 @@ export class ComposerService extends Disposable implements IComposerService {
             signal: controller.signal,
             onProgress: (progress) => update({ progress }),
           });
-      update({ status: 'ready', progress: 1, file: { ...stored, name: file.name } });
+      update({
+        status: 'ready',
+        progress: 1,
+        pastedText: undefined,
+        file: { ...stored, name: file.name },
+      });
     } catch (error) {
       update({ status: 'error', error: describeError(error) });
     } finally {
@@ -186,7 +338,7 @@ export class ComposerService extends Disposable implements IComposerService {
     });
   }
 
-  setSettings(id: string, patch: Partial<Settings>, conversationId?: string): void {
+  setSettings(id: string, patch: Partial<Settings>): void {
     const entry = this.entry(id);
     const prior = entry.model.settings;
     runInAction(() => {
@@ -201,70 +353,144 @@ export class ComposerService extends Disposable implements IComposerService {
       entry.model.settings = { ...prior, ...patch };
       entry.model.settingsError = undefined;
     });
-    const mode = patch.permissionMode;
-    if (conversationId && mode && mode !== prior.permissionMode) {
-      this.updatePermission(conversationId, entry, mode);
+  }
+
+  reportSettingsError(id: string, error: unknown): void {
+    const { model } = this.entry(id);
+    runInAction(() => {
+      model.settingsError = describeError(error);
+    });
+  }
+
+  async savePermission(
+    id: string,
+    provider: Provider,
+    mode: Settings['permissionMode'],
+    draft: boolean,
+  ): Promise<boolean> {
+    const entry = this.entry(id);
+    if (entry.model.savingPermission || mode === entry.model.settings.permissionMode) {
+      return false;
+    }
+    runInAction(() => {
+      entry.model.savingPermission = true;
+      entry.model.settingsError = undefined;
+    });
+    try {
+      await this.data.saveProviderPermission(provider, mode, draft ? undefined : id);
+      if (this.entries.get(id) === entry) {
+        this.setSettings(id, { permissionMode: mode });
+      }
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        entry.model.settingsError = describeError(error);
+      });
+      return false;
+    } finally {
+      runInAction(() => {
+        entry.model.savingPermission = false;
+      });
     }
   }
 
-  private updatePermission(
-    id: string,
-    entry: ComposerEntry,
-    mode: Settings['permissionMode'],
-  ): void {
-    const write = (entry.permission ?? Promise.resolve()).then(async () => {
-      if (this.entries.get(id) !== entry) {
-        return;
-      }
-      try {
-        await this.data.updateSettings(id, { permissionMode: mode });
-        entry.received = { ...entry.received, permissionMode: mode };
-      } catch (error) {
-        if (entry.model.settings.permissionMode === mode) {
-          runInAction(() => {
-            entry.model.settings = {
-              ...entry.model.settings,
-              permissionMode: entry.received.permissionMode,
-            };
-            entry.model.settingsError = describeError(error);
-          });
-        }
-      }
-    });
-    entry.permission = write;
-    void write.then(() => {
-      if (entry.permission === write) {
-        entry.permission = undefined;
-      }
-    });
-  }
-
   canSend(id: string): boolean {
-    const { text, attachments, paths } = this.entry(id).model;
+    const { text, attachments, paths, savingPermission, references } = this.entry(id).model;
     return (
+      !savingPermission &&
       Boolean(text.trim() || attachments.size > 0 || paths.size > 0) &&
       attachments.size <= 20 &&
+      new Set(references.map(({ id }) => id)).size <= 5 &&
       [...attachments.values()].every(({ status }) => status === 'ready')
     );
   }
 
-  take(id: string): { content: SubmitItem; sentSettings: Partial<Settings> } {
+  take(id: string): ComposerSubmission {
     const { model } = this.entry(id);
-    const { text, dirty } = model;
-    const files = [...model.attachments.values()].flatMap(({ file }) => (file ? [file] : []));
-    const paths = [...model.paths.values()];
+    const submission = this.captureSubmission(model);
+    this.clearEditor(model);
+    return submission;
+  }
+
+  stage(id: string, requestId: string, submitOnly: boolean): SubmitItem | undefined {
+    const { model } = this.entry(id);
+    const item = composeSubmission(this.captureSubmission(model));
+    try {
+      this.drafts.stage(id, { requestId, item, submitOnly }, true);
+      this.clearEditor(model);
+      return item;
+    } catch (error) {
+      runInAction(() => {
+        model.draftError = describeError(error);
+      });
+      return undefined;
+    }
+  }
+
+  stageFirst(
+    id: string,
+    creation: FirstSubmissionDraft['creation'],
+  ): FirstSubmissionDraft | undefined {
+    const { model } = this.entry(id);
+    const first = { creation, submission: this.captureSubmission(model) };
+    try {
+      this.drafts.saveFirstSubmission(id, first, true);
+      this.clearEditor(model);
+      return first;
+    } catch (error) {
+      runInAction(() => {
+        model.draftError = describeError(error);
+      });
+      return undefined;
+    }
+  }
+
+  private captureSubmission(model: ComposerModel): ComposerSubmission {
+    const { text, quote, dirty, files, paths, references } = this.captureDraft(model);
+    return {
+      content: { text, files: [...files], paths: [...paths], ...(references && { references }) },
+      sentSettings: dirty,
+      quote,
+    };
+  }
+
+  private clearEditor(model: ComposerModel): void {
     runInAction(() => {
       model.text = '';
+      model.references = [];
+      model.quote = undefined;
       model.attachments.clear();
       model.paths.clear();
     });
-    return { content: { text, files, paths }, sentSettings: dirty };
   }
 
-  restore(id: string, content: SubmitItem): void {
+  restoreRejectedFirst(id: string, first: FirstSubmissionDraft): void {
+    const { model } = this.entry(id);
+    const { content, quote } = first.submission;
+    runInAction(() => {
+      this.restore(id, content, quote);
+      try {
+        this.drafts.restoreRejectedFirst(id, this.captureDraft(model));
+      } catch (error) {
+        model.draftError = describeError(error);
+      }
+    });
+  }
+
+  restore(id: string, content: SubmitItem, quote?: string): void {
     const { model } = this.entry(id);
     runInAction(() => {
-      model.text = [content.text, model.text].filter(Boolean).join('\n');
+      const merged = [content.text, model.text].filter(Boolean).join('\n');
+      const shift = merged.length - model.text.length;
+      model.references = [
+        ...(content.references ?? []),
+        ...model.references.map((reference) => ({
+          ...reference,
+          offset: reference.offset + shift,
+        })),
+      ];
+      model.text = merged;
+      model.quote ??= quote;
       for (const file of content.files) {
         this.restoreFile(model, file);
       }
@@ -274,14 +500,17 @@ export class ComposerService extends Disposable implements IComposerService {
     });
   }
 
-  private restoreFile(model: ComposerModel, file: FileRef): void {
+  private restoreFile(
+    model: ComposerModel,
+    file: FileRef,
+    foldedPaste = file.name === pastedFilename,
+  ): void {
     const key = crypto.randomUUID();
-    model.attachments.set(key, { key, ...file, file, status: 'ready', progress: 1 });
+    model.attachments.set(key, { key, ...file, file, foldedPaste, status: 'ready', progress: 1 });
   }
 
   receiveSettings(id: string, settings: Settings): void {
     const entry = this.entry(id);
-    entry.received = settings;
     runInAction(() => {
       const dirty = { ...entry.model.dirty };
       for (const field of editableSettings) {
@@ -290,19 +519,18 @@ export class ComposerService extends Disposable implements IComposerService {
         }
       }
       entry.model.dirty = dirty;
-      const permissionMode =
-        entry.permission !== undefined
-          ? entry.model.settings.permissionMode
-          : settings.permissionMode;
-      entry.model.settings = { ...settings, ...dirty, permissionMode };
+      entry.model.settings = { ...settings, ...dirty };
     });
   }
 
   move(from: string, to: string): void {
     const entry = this.entries.get(from);
     if (entry) {
+      this.drafts.saveEditor(to, this.captureDraft(entry.model));
       this.release(to);
       this.entries.delete(from);
+      entry.stopSaving();
+      entry.stopSaving = this.observeDraft(to, entry.model);
       this.entries.set(to, entry);
     }
   }
@@ -310,8 +538,23 @@ export class ComposerService extends Disposable implements IComposerService {
   release(id: string): void {
     const entry = this.entries.get(id);
     this.entries.delete(id);
+    entry?.stopSaving();
     for (const controller of entry?.uploads.values() ?? []) {
       controller.abort();
+    }
+  }
+
+  discard(id: string): void {
+    const entry = this.entries.get(id);
+    this.release(id);
+    try {
+      this.drafts.remove(id);
+    } catch (error) {
+      if (entry) {
+        runInAction(() => {
+          entry.model.draftError = describeError(error);
+        });
+      }
     }
   }
 

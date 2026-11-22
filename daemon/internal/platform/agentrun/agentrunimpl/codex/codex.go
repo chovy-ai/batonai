@@ -221,6 +221,7 @@ func (a *Adapter) fork(ctx context.Context, s *codexServer, spec *adapter.OpenSp
 	params := map[string]any{"threadId": source.Thread, "excludeTurns": true}
 	if spec.Fork.TurnRef != "" {
 		params["lastTurnId"] = spec.Fork.TurnRef
+		params["excludeTurns"] = false
 	}
 	return openInheritedThread(ctx, s, spec, source, params)
 }
@@ -375,10 +376,12 @@ type codexConn struct {
 var _ codexThreadHandler = (*codexConn)(nil)
 
 type codexTurn struct {
-	seq     uint64
-	id      string
-	running bool
-	usage   *agentrun.Usage // the latest thread/tokenUsage/updated for this turn
+	seq        uint64
+	id         string
+	running    bool
+	compacting bool
+	compacted  bool
+	usage      *agentrun.Usage // the latest thread/tokenUsage/updated for this turn
 }
 
 type codexRequest struct {
@@ -396,33 +399,20 @@ func (c *codexConn) Send(ctx context.Context, in *agentrun.Input) error {
 		return agentrun.ErrBusy
 	}
 	c.turn.running = true
+	c.turn.compacting = in.Compact
 	seq := c.turn.seq
 	c.mu.Unlock()
-	content, err := codexContent(in)
+	err := c.startNativeTurn(ctx, in)
 	if err != nil {
 		c.mu.Lock()
-		c.turn.running = false
-		c.mu.Unlock()
-		return err
-	}
-	params := map[string]any{"threadId": c.thread, "input": content}
-	for key, value := range map[string]string{"model": in.Model, "effort": in.ReasoningEffort, "serviceTier": in.ServiceTier} {
-		if value != "" {
-			params[key] = value
-		}
-	}
-	_, err = c.server.call(ctx, "turn/start", params)
-	if err != nil {
-		c.mu.Lock()
-		reported := c.turn.seq != seq // the turn already ended through events, e.g. the app-server exited
+		reported := c.turn.seq != seq // the turn already ended through provider events
 		if !reported {
-			c.turn.running = false
+			c.turn.running, c.turn.compacting = false, false
 		}
 		c.mu.Unlock()
-		if reported {
-			return nil
+		if !reported {
+			return err
 		}
-		return fmt.Errorf("start codex turn: %w", err)
 	}
 	return nil
 }
@@ -650,4 +640,28 @@ func codexQuestionResponse(r agentrun.Response, texts map[string]string) map[str
 		answers[id] = map[string][]string{"answers": labels}
 	}
 	return map[string]any{"answers": answers}
+}
+
+func (c *codexConn) startNativeTurn(ctx context.Context, in *agentrun.Input) error {
+	if in.Compact {
+		if _, err := c.server.call(ctx, "thread/compact/start", map[string]any{"threadId": c.thread}); err != nil {
+			return fmt.Errorf("compact codex thread: %w", err)
+		}
+		return nil
+	}
+	content, err := codexContent(in)
+	if err != nil {
+		return err
+	}
+	params := map[string]any{"threadId": c.thread, "input": content}
+	for key, value := range map[string]string{"model": in.Model, "effort": in.ReasoningEffort, "serviceTier": in.ServiceTier} {
+		if value != "" {
+			params[key] = value
+		}
+	}
+	_, err = c.server.call(ctx, "turn/start", params)
+	if err != nil {
+		return fmt.Errorf("start codex turn: %w", err)
+	}
+	return nil
 }

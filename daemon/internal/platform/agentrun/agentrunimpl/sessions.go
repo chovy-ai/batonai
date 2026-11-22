@@ -16,19 +16,23 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/process"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentrun"
 )
 
 // Sessions owns the database state and dispatch for durable agent sessions.
 type Sessions struct {
-	store   store.Store
-	clock   clock.Clock
-	ids     idgen.Generator
-	runtime Runtime
-	jobs    asyncjobqueue.Service
-	files   filestore.Service
-	logger  *slog.Logger
+	store         store.Store
+	clock         clock.Clock
+	ids           idgen.Generator
+	runtime       Runtime
+	jobs          asyncjobqueue.Service
+	files         filestore.Service
+	logger        *slog.Logger
+	workspaceMu   sync.Mutex
+	workspaceRuns map[string]*workspaceRun
+	processes     process.Manager
 
 	mu        sync.RWMutex
 	observers map[string]agentrun.Observer
@@ -37,10 +41,11 @@ type Sessions struct {
 var _ agentrun.Service = (*Sessions)(nil)
 
 // NewSessions assembles the durable service from its runtime and storage dependencies.
-func NewSessions(storage store.Store, clk clock.Clock, ids idgen.Generator, runtime Runtime, jobs asyncjobqueue.Service, files filestore.Service, logger *slog.Logger) *Sessions {
+func NewSessions(storage store.Store, clk clock.Clock, ids idgen.Generator, runtime Runtime, jobs asyncjobqueue.Service, files filestore.Service, processes process.Manager, logger *slog.Logger) *Sessions {
 	return &Sessions{
-		store: storage, clock: clk, ids: ids, runtime: runtime, jobs: jobs, files: files,
-		logger: logger.With("module", "agentrun"), observers: make(map[string]agentrun.Observer),
+		store: storage, clock: clk, ids: ids, runtime: runtime, jobs: jobs, files: files, processes: processes,
+		workspaceRuns: make(map[string]*workspaceRun),
+		logger:        logger.With("module", "agentrun"), observers: make(map[string]agentrun.Observer),
 	}
 }
 
@@ -161,6 +166,7 @@ func (s *Sessions) Delete(ctx context.Context, id string) (agentrun.Followup, er
 		return nil, fmt.Errorf("delete session: %w", err)
 	}
 	return func(ctx context.Context) error {
+		s.takeWorkspaceRun(id, "")
 		if handle == "" {
 			return nil
 		}
@@ -255,7 +261,7 @@ func saveSession(tx *change) error {
 	if err := tx.q.SaveSession(tx.ctx, db.SaveSessionParams{
 		ID: r.ID, NativeRef: r.NativeRef, Handle: r.Handle, Cwd: r.Cwd, Model: r.Model,
 		ReasoningEffort: r.ReasoningEffort, ServiceTier: r.ServiceTier, PermissionMode: r.PermissionMode,
-		ActiveTurnID: r.ActiveTurnID, LastSeq: r.LastSeq, PendingInteractions: r.PendingInteractions, UpdatedAt: r.UpdatedAt,
+		ActiveTurnID: r.ActiveTurnID, LastSeq: r.LastSeq, PendingInteractions: r.PendingInteractions, BackgroundTasks: r.BackgroundTasks, UpdatedAt: r.UpdatedAt,
 	}); err != nil {
 		return fmt.Errorf("save session: %w", err)
 	}
@@ -266,7 +272,8 @@ func sessionResource(row *db.Session) agentrun.Session {
 	return agentrun.Session{
 		ID: row.ID, Owner: agentrun.Owner{Kind: row.OwnerKind, ID: row.OwnerID},
 		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd, Home: row.Home.String, Settings: settings(row), ActiveTurnID: row.ActiveTurnID.String,
-		LastSeq: row.LastSeq, PendingInteractions: count32(row.PendingInteractions), CreatedAt: instant(row.CreatedAt), UpdatedAt: instant(row.UpdatedAt),
+		LastSeq: row.LastSeq, PendingInteractions: count32(row.PendingInteractions), BackgroundTasks: count32(row.BackgroundTasks), CreatedAt: instant(row.CreatedAt), UpdatedAt: instant(row.UpdatedAt),
+		HasNativeState: row.NativeRef.Valid,
 	}
 }
 
@@ -279,6 +286,7 @@ func saveTurn(tx *change, row *db.Turn) error {
 		ID: row.ID, Status: row.Status, NativeTurnRef: row.NativeTurnRef, ErrorCode: row.ErrorCode, ErrorMsg: row.ErrorMsg,
 		InputTokens: row.InputTokens, CachedInputTokens: row.CachedInputTokens, OutputTokens: row.OutputTokens,
 		ReasoningTokens: row.ReasoningTokens, CostUsd: row.CostUsd, LastTurnSeq: row.LastTurnSeq,
+		ContextTokens: row.ContextTokens, ContextLimit: row.ContextLimit, ContextModel: row.ContextModel,
 		InterruptRequestedAt: row.InterruptRequestedAt, EndedAt: row.EndedAt,
 	}); err != nil {
 		return fmt.Errorf("save turn: %w", err)

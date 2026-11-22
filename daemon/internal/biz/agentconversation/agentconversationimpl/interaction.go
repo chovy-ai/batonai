@@ -43,6 +43,9 @@ func (s *Service) AnswerInteraction(ctx context.Context, id, interactionID strin
 }
 
 func (s *Service) continueDetached(tx *change, interactions []agentrun.SessionInteraction) error {
+	if tx.row.QueuePriorityTarget.Valid {
+		return biz.ErrQueueTransition
+	}
 	var text strings.Builder
 	ids := make([]string, 0, len(interactions))
 	for i := range interactions {
@@ -58,7 +61,7 @@ func (s *Service) continueDetached(tx *change, interactions []agentrun.SessionIn
 		}
 	}
 	item := biz.SubmitItem{Text: text.String(), Files: []biz.FileRef{}, Paths: []biz.PathRef{}}
-	submission, err := s.enqueueSubmission(tx, &item)
+	submission, err := s.enqueueSubmission(tx, &item, requestReceipt{})
 	if err != nil {
 		return err
 	}

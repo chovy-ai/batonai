@@ -36,6 +36,12 @@ it('decodes Go push and Connect fixtures into the same conversation resources', 
   const listed = required(
     fromJsonString(ListConversationsResponseSchema, sample('list-conversations-response')).data,
   );
+  expect(mapSummary(listed.conversations[0])).toMatchObject({
+    pinned: true,
+    lastTurnSentAt: '2026-11-21T10:00:00Z',
+    completion: { turnId: 't3', seq: 10 },
+    readCompletionSeq: 10,
+  });
   expect(pushedList).toEqual({
     type: 'conversation.summaries',
     listSeq: sequence(listed.listSeq),

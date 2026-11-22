@@ -27,12 +27,14 @@ type runtimeCache struct {
 }
 
 type kindCache struct {
-	fetch    sync.Mutex // one probe or model fetch at a time per kind
-	runtime  *agentrun.Runtime
-	stamp    fileStamp
-	probedAt time.Time
-	models   []agentrun.Model
-	modelsOf agentrun.Runtime
+	accountMu sync.Mutex
+	accounts  map[string]agentrun.AccountUsage
+	fetch     sync.Mutex // one probe or model fetch at a time per kind
+	runtime   *agentrun.Runtime
+	stamp     fileStamp
+	probedAt  time.Time
+	models    []agentrun.Model
+	modelsOf  agentrun.Runtime
 }
 
 type fileStamp struct {

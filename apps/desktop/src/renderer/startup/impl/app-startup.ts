@@ -8,6 +8,8 @@ import {
   type LifecycleState,
 } from '@batonai/infra';
 import { observable, runInAction } from 'mobx';
+import type { StartupView } from '../startup-view';
+import { AppRenderJob } from './jobs/app-render-job';
 
 interface RendererContainer extends IInstantiationService, IDisposable {}
 
@@ -29,18 +31,24 @@ export class AppStartup implements IDisposable {
   );
   readonly model: AppStartupModel = this.current;
   private listener?: IDisposable;
+  private view?: StartupView;
+  private readonly retry = () => this.restart();
 
   constructor(
     private readonly createContainer: () => RendererContainer,
     private readonly jobs: readonly JobContribution[],
     private readonly reportCost: boolean,
+    private readonly createView?: () => StartupView,
   ) {}
 
   start(): void {
-    if (this.current.container) {
+    if (this.current.container || this.view) {
       return;
     }
     try {
+      const view = this.createView?.();
+      this.view = view;
+      view?.showStarting();
       const container = this.createContainer();
       runInAction(() => {
         this.current.container = container;
@@ -52,7 +60,7 @@ export class AppStartup implements IDisposable {
           this.current.state = state;
         });
         if (state.status === 'failed') {
-          logStartupFailure(state.job, state.phase, state.error);
+          this.showFailure(state);
         }
         if (
           this.reportCost &&
@@ -63,6 +71,9 @@ export class AppStartup implements IDisposable {
         }
       });
       lifecycle.registerJobs(this.jobs);
+      if (view) {
+        lifecycle.addJob(new AppRenderJob(() => view.render(container)));
+      }
       void lifecycle.boot().catch((cause: unknown) => {
         if (this.current.container === container) {
           this.fail(cause);
@@ -86,22 +97,34 @@ export class AppStartup implements IDisposable {
     this.listener?.dispose();
     this.listener = undefined;
     const { container } = this.current;
+    const view = this.view;
+    this.view = undefined;
     runInAction(() => {
       this.current.container = undefined;
     });
-    container?.dispose();
+    try {
+      view?.dispose();
+    } finally {
+      container?.dispose();
+    }
   }
 
   private fail(cause: unknown): void {
     const error = cause instanceof Error ? cause : new Error(String(cause));
-    logStartupFailure('renderer-startup', LifecyclePhase.Starting, error);
+    const state = {
+      status: 'failed',
+      phase: LifecyclePhase.Starting,
+      job: 'renderer-startup',
+      error,
+    } as const;
     runInAction(() => {
-      this.current.state = {
-        status: 'failed',
-        phase: LifecyclePhase.Starting,
-        job: 'renderer-startup',
-        error,
-      };
+      this.current.state = state;
     });
+    this.showFailure(state);
+  }
+
+  private showFailure(state: Extract<LifecycleState, { status: 'failed' }>): void {
+    logStartupFailure(state.job, state.phase, state.error);
+    this.view?.showFailure(state, this.retry);
   }
 }

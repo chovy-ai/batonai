@@ -17,6 +17,9 @@ export class WindowService extends Disposable implements IWindowService {
     const window = new BrowserWindow({
       width: 960,
       height: 680,
+      minWidth: 960,
+      minHeight: 640,
+      titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
       show: false,
       title: 'BatonAI',
       webPreferences: {

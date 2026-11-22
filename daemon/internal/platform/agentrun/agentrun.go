@@ -43,7 +43,8 @@ type EventType string
 
 // Event types.
 const (
-	EventSessionUpdated       EventType = "session.updated" // NativeRef is known or changed
+	EventSessionUpdated       EventType = "session.updated"         // NativeRef is known or changed
+	EventBackgroundTask       EventType = "background_task.changed" // Task describes one provider task
 	EventTurnStarted          EventType = "turn.started"
 	EventItemStarted          EventType = "item.started"
 	EventItemUpdated          EventType = "item.updated"
@@ -246,6 +247,7 @@ type Attachment struct {
 type Input struct {
 	Text            string
 	Launch          *Launch
+	Compact         bool
 	Attachments     []Attachment
 	Model           string
 	ReasoningEffort string
@@ -263,14 +265,24 @@ type Response struct {
 // Event is one ordered session event; only the fields of its Type are set.
 type Event struct {
 	Type        EventType
-	NativeRef   string        // session.updated
-	TurnRef     string        // turn.started (may be empty until the provider assigns it), turn.completed
-	Item        *Item         // item.started, item.updated, item.completed
-	Delta       *Delta        // item.delta
-	Interaction *Interaction  // interaction.requested, interaction.resolved
-	TurnStatus  TurnStatus    // turn.completed
-	Usage       *Usage        // turn.completed
-	Failure     *FailureError // turn.completed when failed, session.failed
+	NativeRef   string          // session.updated
+	TurnRef     string          // turn.started (may be empty until the provider assigns it), turn.completed
+	Item        *Item           // item.started, item.updated, item.completed
+	Task        *BackgroundTask // background_task.changed
+	Delta       *Delta          // item.delta
+	Interaction *Interaction    // interaction.requested, interaction.resolved
+	TurnStatus  TurnStatus      // turn.completed
+	Usage       *Usage          // turn.completed
+	Failure     *FailureError   // turn.completed when failed, session.failed
+}
+
+// BackgroundTask reports a provider job that can outlive the foreground turn.
+type BackgroundTask struct {
+	NativeID    string     `json:"native_id"`
+	Description string     `json:"description,omitempty"`
+	Summary     string     `json:"summary,omitempty"`
+	Status      ItemStatus `json:"status"`
+	Started     bool       `json:"started,omitempty"`
 }
 
 // Item is one unit of turn output. Its ID is unique within a session. Only fields for its
@@ -381,7 +393,7 @@ func itemFields(kind ItemKind) (required, optional []string) {
 	case ItemCompaction:
 		return []string{}, nil
 	case ItemBackgroundTask:
-		// Background tasks are defined when their provider support is introduced.
+		return []string{"text"}, nil
 	}
 	return nil, nil
 }
@@ -419,9 +431,10 @@ type FileEdit struct {
 	Kind     FileEditKind `json:"kind"`
 	MovePath string       `json:"move_path,omitempty"`
 	Diff     string       `json:"diff,omitempty"`
+	Evidence string       `json:"evidence,omitempty"`
 }
 
-func (change FileEdit) validate() error {
+func (change *FileEdit) validate() error {
 	if change.Path == "" {
 		return fmt.Errorf("%w: change path is required", ErrInvalid)
 	}
@@ -477,11 +490,49 @@ type Option struct {
 
 // Usage is a turn's token usage as reported by the provider.
 type Usage struct {
-	InputTokens       int64   `json:"input_tokens"`
-	CachedInputTokens int64   `json:"cached_input_tokens"`
-	OutputTokens      int64   `json:"output_tokens"`
-	ReasoningTokens   int64   `json:"reasoning_tokens"`
-	CostUSD           float64 `json:"cost_usd"`
+	InputTokens       int64         `json:"input_tokens"`
+	CachedInputTokens int64         `json:"cached_input_tokens"`
+	OutputTokens      int64         `json:"output_tokens"`
+	ReasoningTokens   int64         `json:"reasoning_tokens"`
+	CostUSD           float64       `json:"cost_usd"`
+	Context           *ContextUsage `json:"context,omitempty"`
+}
+
+// ContextUsage is the provider's most recent context measurement, separately from a turn's billing totals.
+type ContextUsage struct {
+	UsedTokens  int64  `json:"used_tokens"`
+	LimitTokens *int64 `json:"limit_tokens,omitempty"`
+	Model       string `json:"model,omitempty"`
+}
+
+// UsageWindow describes one provider-reported account limit.
+type UsageWindow struct {
+	ID          string
+	Label       string
+	UsedPercent float64
+	ResetsAt    *time.Time
+}
+
+// AccountUsage contains sanitized limits reported by the current local CLI account.
+type AccountUsage struct {
+	Plan        string
+	Windows     []UsageWindow
+	ModelLimits map[string]int64
+	UpdatedAt   *time.Time
+	Stale       bool
+	Unavailable bool
+}
+
+// ProviderUsage combines one conversation's measured context and the local account's quotas.
+type ProviderUsage struct {
+	Context *ContextUsage
+	Account AccountUsage
+}
+
+// UsageScope selects the existing native session for providers that scope context limits by session.
+type UsageScope struct {
+	NativeRef string
+	Cwd       string
 }
 
 // FailureError explains a failed turn or exited session. Manager methods also return it as an
@@ -631,8 +682,10 @@ type Session struct {
 	ActiveTurnID        string    `json:"active_turn_id"`
 	LastSeq             int64     `json:"last_seq"`
 	PendingInteractions int32     `json:"pending_interactions"`
+	BackgroundTasks     int32     `json:"background_tasks,omitempty"`
 	CreatedAt           time.Time `json:"created_at"`
 	UpdatedAt           time.Time `json:"updated_at"`
+	HasNativeState      bool      `json:"-"`
 }
 
 // CreateInput supplies the session owner and provider configuration.
@@ -645,16 +698,36 @@ type CreateInput struct {
 	Instructions string
 }
 
+// ForkInput binds a new owner to a native fork of a saved session.
+type ForkInput struct {
+	Owner         Owner
+	SourceID      string
+	ThroughTurnID string
+}
+
+// ForkResult identifies the new session and the source boundary that was copied.
+type ForkResult struct {
+	Session      Session
+	SourceTurnID string
+	LastPrompt   string
+}
+
 // SessionInput attaches caller-owned references and optional detached interactions to a turn.
 type SessionInput struct {
 	Text                string
 	Context             string  // sent only to the provider
 	Launch              *Launch // used for this turn and kept out of daemon storage
+	Compact             bool
+	ObserveWorkspace    bool
 	Files               []FileRef
 	Paths               []PathRef
 	SubmissionID        string
 	ResumesInteractions []string
 	ResetSettings       SettingsPatch
+	// ReferencePrefix is presented to a new provider session as user context.
+	ReferencePrefix string
+	// PromptPrefix gives a provider contextual data for this request without adding it to the saved user message.
+	PromptPrefix string
 }
 
 // AppendEvent adds an owner's event to the session cursor.
@@ -683,6 +756,14 @@ type AnswerResult struct {
 // Followup delivers commands or schedules dispatch after the caller commits and pushes.
 type Followup func(context.Context) error
 
+// TitleJob generates a label from the first saved user message in a separate provider execution.
+// Eligible and Complete run with the daemon job context. Complete receives an empty title on failure.
+type TitleJob struct {
+	SessionID string
+	Eligible  func(context.Context) (bool, error)
+	Complete  func(context.Context, string) error
+}
+
 // Observer joins the session transaction to persist its owner's changes.
 type Observer interface {
 	OnEvents(context.Context, *Session, []SessionEvent) error
@@ -692,7 +773,12 @@ type Observer interface {
 // transaction and return followups to run after commit. Provider callbacks invoke
 // the owner observer as the last step of the session transaction.
 type Service interface {
+	ScheduleTitle(context.Context, *TitleJob)
 	Create(ctx context.Context, input *CreateInput) (Session, error)
+	// Fork opens the native branch before writing, then copies its history and calls commit in one transaction.
+	Fork(ctx context.Context, input *ForkInput, commit func(context.Context, *ForkResult) error) error
+	ListHistory(ctx context.Context, provider Provider, cursor string) (NativeHistoryPage, error)
+	Import(ctx context.Context, input *ImportInput, commit func(context.Context, *ImportResult) error) error
 	UpdateSettings(ctx context.Context, id string, patch SettingsPatch) (Session, SettingsPatch, error)
 	SetCwd(ctx context.Context, id, cwd string) (bool, error)
 	Send(ctx context.Context, id string, input *SessionInput) (SendResult, error)
@@ -710,6 +796,12 @@ type Service interface {
 	Get(ctx context.Context, id string) (Session, error)
 	GetMany(ctx context.Context, ids []string) ([]Session, error)
 	ListTurns(ctx context.Context, id string, beforeIndex int64, limit int32) (TurnPage, error)
+	TurnNavigation(ctx context.Context, id string, query TurnNavigationQuery) (TurnNavigationPage, error)
+	ReferenceMessages(ctx context.Context, id, throughTurnID string) (ReferenceHistory, error)
+	ListResources(ctx context.Context, id string, before int64, limit int32) (ResourcePage, error)
+	ReadChange(ctx context.Context, id string, seq int64, index int32) (FileEdit, error)
+	ReadUsage(ctx context.Context, provider Provider, id string, force bool) (ProviderUsage, error)
+	StopBackgroundTasks(ctx context.Context, id string) error
 	ReadTurn(ctx context.Context, id, turnID string) (TurnContent, error)
 	ListEvents(ctx context.Context, id string, afterSeq int64, limit int32) (EventPage, error)
 	Models(ctx context.Context, provider Provider) ([]Model, error)
@@ -719,6 +811,32 @@ type Service interface {
 	ValidateLaunch(provider Provider, launch *Launch) error
 
 	Observe(ownerKind string, observer Observer)
+}
+
+// ResourcePage contains file references and provider-reported revisions independent of transcript paging.
+type ResourcePage struct {
+	Entries    []SessionResource
+	NextBefore int64
+	Incomplete bool
+}
+
+// SessionResource points to one attachment or one revision within a provider output event.
+type SessionResource struct {
+	Seq    int64
+	TurnID string
+	File   *FileRef
+	Change *ChangeRevision
+}
+
+// ChangeRevision identifies a file in a final provider event without sending the patch.
+type ChangeRevision struct {
+	Index    int32
+	Path     string
+	MovePath string
+	Kind     FileEditKind
+	HasDiff  bool
+	Status   ItemStatus
+	Evidence string
 }
 
 const (
@@ -874,8 +992,95 @@ type TurnPage struct {
 	HasOlderTurns bool
 }
 
+// TurnNavigationQuery selects a bounded page at one position in the turn index.
+type TurnNavigationQuery struct {
+	BeforeIndex  int64
+	AfterIndex   int64
+	AroundIndex  int64
+	Limit        int32
+	IncludeTurns bool
+}
+
+// TurnNavigationEntry is a lightweight reference that can locate a turn.
+type TurnNavigationEntry struct {
+	TurnID  string
+	Index   int64
+	Preview string
+}
+
+// TurnNavigationPage returns directory entries separately from the optional transcript page.
+type TurnNavigationPage struct {
+	Count      int64
+	Entries    []TurnNavigationEntry
+	Turns      []TurnContent
+	HasEarlier bool
+	HasLater   bool
+}
+
+// ReferenceMessageLimit bounds the inherited prompt context.
+const ReferenceMessageLimit = 20
+
+// ReferenceMessage is a bounded message excerpt for an independent conversation.
+type ReferenceMessage struct {
+	Role      string `json:"role"`
+	Text      string `json:"text"`
+	Truncated bool   `json:"truncated,omitempty"`
+}
+
+// ReferenceHistory records the previously visible messages at a chosen boundary.
+type ReferenceHistory struct {
+	Messages []ReferenceMessage `json:"messages"`
+	Omitted  bool               `json:"omitted,omitempty"`
+}
+
 // EventPage carries a page and the cursor at the time it was read.
 type EventPage struct {
 	Events  []SessionEvent
 	LastSeq int64
+}
+
+// NativeCandidate describes a provider-owned conversation available to import.
+type NativeCandidate struct {
+	ID        string
+	Provider  Provider
+	Title     string
+	Cwd       string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+// NativeHistoryPage has provider-owned cursor semantics.
+type NativeHistoryPage struct {
+	Sessions   []NativeCandidate
+	NextCursor string
+}
+
+// NativeTurn is the normalized record of a settled or interrupted historical provider turn.
+type NativeTurn struct {
+	Ref       string
+	Status    TurnStatus
+	StartedAt time.Time
+	Prompt    string
+	Items     []Item
+}
+
+// NativeHistory carries a separate resumable branch and the transcript captured from it.
+type NativeHistory struct {
+	Source    NativeCandidate
+	Reference string
+	Turns     []NativeTurn
+}
+
+// ImportInput binds an explicit provider history selection to its new owner.
+type ImportInput struct {
+	Owner    Owner
+	Provider Provider
+	SourceID string
+}
+
+// ImportResult reports a durable session and its original provider metadata.
+type ImportResult struct {
+	Session    Session
+	Source     NativeCandidate
+	LastPrompt string
 }

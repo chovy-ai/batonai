@@ -44,6 +44,17 @@ type RuntimeSkillLister interface {
 	RuntimeSkills(ctx context.Context) ([]agentrun.RuntimeSkill, error)
 }
 
+// History reads provider records and creates a separate native branch without sending any prompt.
+type History interface {
+	ListHistory(ctx context.Context, cursor string) (agentrun.NativeHistoryPage, error)
+	ForkHistory(ctx context.Context, id string) (agentrun.NativeHistory, error)
+}
+
+// TitleGenerator runs a single maintenance request without opening a conversation session.
+type TitleGenerator interface {
+	GenerateTitle(context.Context, string, string) (string, error)
+}
+
 // Stopper is implemented by adapters that hold shared resources, such as Codex's app-server.
 type Stopper interface {
 	Stop(ctx context.Context) error
@@ -71,4 +82,9 @@ func Truncate(s string, n int) string {
 		return s
 	}
 	return s[:n] + "…"
+}
+
+// BackgroundTasks controls provider jobs that can remain active after the foreground turn.
+type BackgroundTasks interface {
+	StopTasks(ctx context.Context, ids []string) error
 }

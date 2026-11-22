@@ -58,11 +58,13 @@ type claudeBlock struct {
 
 // claudeTurn is the reader goroutine's view of the running turn.
 type claudeTurn struct {
-	blocks   map[int]*claudeStreamBlock // streamed text and thinking blocks by index
-	streamed map[string]bool            // API message IDs whose text was streamed
-	tools    map[string]*agentrun.Item  // started tool items by native tool reference
-	toolIDs  map[string]string          // native tool references to BatonAI item IDs
-	lastRef  string                     // UUID of the last assistant message, for --resume-session-at
+	blocks    map[int]*claudeStreamBlock // streamed text and thinking blocks by index
+	streamed  map[string]bool            // API message IDs whose text was streamed
+	tools     map[string]*agentrun.Item  // started tool items by native tool reference
+	toolIDs   map[string]string          // native tool references to BatonAI item IDs
+	lastRef   string                     // UUID of the last assistant message, for --resume-session-at
+	context   *agentrun.ContextUsage
+	compacted bool
 }
 
 type claudeStreamBlock struct {
@@ -94,8 +96,14 @@ func (c *claudeConn) dispatch(line []byte) {
 	case "control_cancel_request":
 		c.withdraw(m.RequestID)
 	case "system":
-		if m.Subtype == "init" {
+		switch m.Subtype {
+		case "init":
 			c.onInit(m.SessionID)
+		case "compact_boundary":
+			c.onCompaction(&m)
+		case "task_started", "task_progress", "task_updated", "task_notification":
+			c.onBackgroundTask(line)
+		default:
 		}
 	case "stream_event":
 		if m.Parent == nil {
@@ -201,19 +209,32 @@ func (c *claudeConn) onStreamEvent(messageID string, raw json.RawMessage) {
 	}
 }
 
+func (turn *claudeTurn) observeAssistant(message *claudeMessage, model string, usage *claudeUsage) {
+	if message.UUID != "" {
+		turn.lastRef = message.UUID
+	}
+	if usage == nil || message.Parent != nil {
+		return
+	}
+	used := usage.Input + usage.CacheCreate + usage.CacheRead
+	if used >= 0 {
+		turn.context = &agentrun.ContextUsage{UsedTokens: used, Model: model}
+	}
+}
+
 // onAssistant starts tool items and reports text that was not streamed.
 func (c *claudeConn) onAssistant(m *claudeMessage) {
 	var msg struct {
 		ID      string        `json:"id"`
 		Content []claudeBlock `json:"content"`
+		Model   string        `json:"model"`
+		Usage   *claudeUsage  `json:"usage"`
 	}
 	if err := json.Unmarshal(m.Message, &msg); err != nil {
 		c.logger.Warn("skip malformed claude assistant message", "error", err)
 		return
 	}
-	if m.UUID != "" {
-		c.turn.lastRef = m.UUID
-	}
+	c.turn.observeAssistant(m, msg.Model, msg.Usage)
 	for i := range msg.Content {
 		b := &msg.Content[i]
 		switch b.Type {
@@ -295,10 +316,26 @@ func (c *claudeConn) onToolResults(raw, result json.RawMessage) {
 }
 
 // onResult ends the turn. An error_during_execution after Interrupt is an interruption.
+func (c *claudeConn) onCompaction(m *claudeMessage) {
+	c.turn.compacted = true
+	if m.UUID != "" {
+		c.turn.lastRef = m.UUID
+	}
+	id, err := c.adapter.ids.New()
+	if err != nil {
+		c.logger.Error("assign claude compaction item ID", "error", err)
+		return
+	}
+	c.emit(&agentrun.Event{Type: agentrun.EventItemCompleted, Item: &agentrun.Item{
+		ID: id.String(), Kind: agentrun.ItemCompaction, Status: agentrun.ItemCompleted,
+	}})
+}
+
 func (c *claudeConn) onResult(m *claudeMessage) {
 	c.mu.Lock()
 	running, interrupted := c.running, c.interrupted
-	c.running, c.interrupted = false, false
+	compacting := c.compacting
+	c.running, c.interrupted, c.compacting = false, false, false
 	c.mu.Unlock()
 	turn := c.turn
 	c.turn = newClaudeTurn()
@@ -311,6 +348,12 @@ func (c *claudeConn) onResult(m *claudeMessage) {
 		return
 	}
 	ev := &agentrun.Event{Type: agentrun.EventTurnCompleted, TurnRef: turn.lastRef, TurnStatus: agentrun.TurnCompleted, Usage: claudeTurnUsage(m)}
+	if turn.context != nil {
+		if ev.Usage == nil {
+			ev.Usage = &agentrun.Usage{}
+		}
+		ev.Usage.Context = turn.context
+	}
 	switch {
 	case interrupted:
 		ev.TurnStatus = agentrun.TurnInterrupted
@@ -318,6 +361,9 @@ func (c *claudeConn) onResult(m *claudeMessage) {
 		ev.TurnStatus = agentrun.TurnFailed
 		detail := strings.Join(append([]string{m.Result}, m.Errors...), "; ")
 		ev.Failure = &agentrun.FailureError{Reason: claudeFailureReason(detail), Err: fmt.Errorf("claude turn %s: %s", m.Subtype, c.redact.Text(detail))}
+	case compacting && !turn.compacted:
+		ev.TurnStatus = agentrun.TurnFailed
+		ev.Failure = &agentrun.FailureError{Reason: agentrun.FailureProvider, Err: fmt.Errorf("claude did not confirm context compaction: %s", c.redact.Text(m.Result))}
 	default:
 	}
 	c.emit(ev)

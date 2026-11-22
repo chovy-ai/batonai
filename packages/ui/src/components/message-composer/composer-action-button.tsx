@@ -11,7 +11,7 @@ export interface ComposerAction {
   onActivate: () => void;
   status: 'ready' | 'pending' | 'disabled';
   disabledReason?: string;
-  intent?: 'stop';
+  intent?: 'send' | 'stop';
 }
 
 export const composerSubmitKeys = ['Mod', 'Enter'] as const;
@@ -21,11 +21,13 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   descriptionId,
   primary = false,
   iconOnly = false,
+  shortcut = false,
 }: {
   action: ComposerAction;
   descriptionId: string;
   primary?: boolean;
   iconOnly?: boolean;
+  shortcut?: boolean;
 }) {
   const ready = action.status === 'ready';
   const pending = action.status === 'pending';
@@ -44,7 +46,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
       aria-label={iconOnly ? action.label : undefined}
       aria-busy={pending || undefined}
       aria-describedby={!ready && action.disabledReason ? descriptionId : undefined}
-      aria-keyshortcuts={primary && ready && !stopping ? 'Meta+Enter Control+Enter' : undefined}
+      aria-keyshortcuts={shortcut && ready ? 'Meta+Enter Control+Enter' : undefined}
       onClick={action.onActivate}
     >
       {pending ? (
@@ -65,7 +67,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
         content={
           <span className="inline-flex items-center gap-2">
             {action.label}
-            {!stopping && <Kbd keys={composerSubmitKeys} />}
+            {shortcut && <Kbd keys={composerSubmitKeys} />}
           </span>
         }
       >

@@ -3,6 +3,9 @@ export {
   ConversationLayout,
   type ConversationLayoutProps,
 } from './components/agent-conversation/conversation-layout';
+export { ConversationWelcome } from './components/agent-conversation/conversation-welcome';
+export { ConversationWelcomeSuggestions } from './components/agent-conversation/conversation-welcome-suggestions';
+export { ConversationWelcomeTray } from './components/agent-conversation/conversation-welcome-tray';
 export { Alert } from './components/alert/alert';
 export { AlertDialog } from './components/alert-dialog/alert-dialog';
 export { AppShell } from './components/app-shell/app-shell';
@@ -28,6 +31,10 @@ export { Command, type CommandOption } from './components/command/command';
 export { CommandDialog } from './components/command-dialog/command-dialog';
 export { ContextMenu } from './components/context-menu/context-menu';
 export { ConversationComposer } from './components/conversation-composer/conversation-composer';
+export {
+  conversationPermissionOptions,
+  conversationProviderIcons,
+} from './components/conversation-composer/conversation-composer-presets';
 export type {
   ComposerAttachment,
   ComposerModelOption,
@@ -39,40 +46,43 @@ export type {
   ComposerUsageDetails,
   ConversationComposerProps,
 } from './components/conversation-composer/conversation-composer-types';
+export { ConversationListItem } from './components/conversation-list-item/conversation-list-item';
+export { ConversationSplitLayout } from './components/conversation-split-layout/conversation-split-layout';
 export {
   ConversationMarkdown,
   type ConversationMarkdownProps,
-} from './components/conversation-timeline/conversation-markdown';
+} from './components/conversation-transcript/conversation-markdown';
 export {
   ConversationMessage,
   type ConversationMessageProps,
-} from './components/conversation-timeline/conversation-message';
+} from './components/conversation-transcript/conversation-message';
 export {
   ConversationMessageActions,
   type ConversationMessageActionsProps,
-} from './components/conversation-timeline/conversation-message-actions';
-export type { ConversationLocatorItem } from './components/conversation-timeline/conversation-navigator-list';
+} from './components/conversation-transcript/conversation-message-actions';
+export type { ConversationLocatorItem } from './components/conversation-transcript/conversation-navigator-list';
+export { ConversationSelection } from './components/conversation-transcript/conversation-selection';
 export {
   ConversationToolDetails,
   type ConversationToolDetailsProps,
-} from './components/conversation-timeline/conversation-tool-details';
+} from './components/conversation-transcript/conversation-tool-details';
 export {
   ConversationToolGroup,
   type ConversationToolGroupProps,
-} from './components/conversation-timeline/conversation-tool-group';
+} from './components/conversation-transcript/conversation-tool-group';
 export {
   ConversationTurnNavigator,
   type ConversationTurnNavigatorProps,
-} from './components/conversation-timeline/conversation-turn-navigator';
+} from './components/conversation-transcript/conversation-turn-navigator';
 export {
   ConversationViewport,
   type ConversationViewportHandle,
   type ConversationViewportProps,
-} from './components/conversation-timeline/conversation-viewport';
+} from './components/conversation-transcript/conversation-viewport';
 export {
   ConversationWorkToggle,
   type ConversationWorkToggleProps,
-} from './components/conversation-timeline/conversation-work-toggle';
+} from './components/conversation-transcript/conversation-work-toggle';
 export { CopyButton, type CopyButtonProps } from './components/copy-button/copy-button';
 export { DatePicker } from './components/date-picker/date-picker';
 export {
@@ -83,6 +93,7 @@ export {
 } from './components/date-range-picker/date-range-picker';
 export { type DetailHeaderControls, DetailLayout } from './components/detail-layout/detail-layout';
 export { Dialog } from './components/dialog/dialog';
+export { DiffViewer } from './components/diff-viewer/diff-viewer';
 export { DropdownMenu } from './components/dropdown-menu/dropdown-menu';
 export {
   Dropzone,
@@ -103,6 +114,7 @@ export { HoverCard } from './components/hover-card/hover-card';
 export { IconRail, type IconRailProps } from './components/icon-rail/icon-rail';
 export { IconRailItem, type IconRailItemProps } from './components/icon-rail/icon-rail-item';
 export { Image } from './components/image/image';
+export { ImagePreview } from './components/image/image-preview';
 export { Input } from './components/input/input';
 export { KanbanBoard, type KanbanBoardProps } from './components/kanban/kanban-board';
 export { KanbanCard, type KanbanCardProps } from './components/kanban/kanban-card';

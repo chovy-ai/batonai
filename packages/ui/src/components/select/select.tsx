@@ -28,7 +28,7 @@ interface SelectProps
   /** Displays a decorative icon for the current value. Include the value in the accessible label. */
   selectedIcon?: ReactNode;
   size?: FieldSize;
-  appearance?: 'field' | 'toolbar';
+  appearance?: 'field' | 'toolbar' | 'heading' | 'directory';
   leadingIcon?: ReactNode;
 }
 
@@ -61,6 +61,10 @@ export const Select = memo(function Select({
         'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
         appearance === 'toolbar' &&
           'gap-1.5 rounded-md border-transparent bg-transparent px-1.5 hover:bg-muted aria-expanded:bg-muted',
+        appearance === 'heading' &&
+          'inline-flex h-auto w-auto max-w-full justify-center gap-0.5 rounded-none border-0 bg-transparent p-0 align-baseline text-heading font-medium disabled:bg-transparent',
+        appearance === 'directory' &&
+          'w-auto max-w-full gap-2 rounded-md border-0 bg-transparent px-2 text-caption text-muted-foreground hover:bg-secondary aria-expanded:bg-secondary',
       )}
     >
       {leadingIcon}
@@ -73,9 +77,17 @@ export const Select = memo(function Select({
           selectedLabel
         )}
       </Primitive.Value>
-      {appearance === 'field' && (
+      {appearance !== 'toolbar' && (
         <Primitive.Icon asChild>
-          <ChevronDown size={14} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          <ChevronDown
+            size={appearance === 'heading' ? 20 : 14}
+            className={cn(
+              'shrink-0',
+              appearance === 'heading' ? 'mt-px ml-0.5 opacity-75' : 'text-muted-foreground',
+            )}
+            strokeWidth={appearance === 'heading' ? 3 : undefined}
+            aria-hidden="true"
+          />
         </Primitive.Icon>
       )}
     </Primitive.Trigger>

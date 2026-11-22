@@ -1,5 +1,10 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import { chooseDirectoryChannel, daemonEndpointChannel } from '../ipc-channels';
+import {
+  chooseDirectoryChannel,
+  chooseWorkspaceResourceChannel,
+  daemonEndpointChannel,
+  webPreviewChannel,
+} from '../ipc-channels';
 import type { DesktopBridgeApi } from '../renderer/desktop-bridge/desktop-bridge.interface';
 
 let navigationListener: ((destination: string) => void) | undefined;
@@ -17,6 +22,8 @@ ipcRenderer.on('native:navigate', (_event, destination: unknown) => {
 
 const bridge: DesktopBridgeApi = {
   chooseDirectory: () => ipcRenderer.invoke(chooseDirectoryChannel),
+  chooseWorkspaceResource: (kind) => ipcRenderer.invoke(chooseWorkspaceResourceChannel, kind),
+  updateWebPreview: (command) => ipcRenderer.invoke(webPreviewChannel, command),
   getPathForFile: (file) => webUtils.getPathForFile(file) || undefined,
   getDaemonEndpoint: () => ipcRenderer.invoke(daemonEndpointChannel),
   onNativeNavigation: (listener) => {

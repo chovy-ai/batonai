@@ -4,6 +4,8 @@ import type {
   ConversationEvent as WireEvent,
   Interaction as WireInteraction,
   Message as WireMessage,
+  NativeHistoryCandidate as WireNativeHistory,
+  FolderProject as WireProject,
   Queue as WireQueue,
   Settings as WireSettings,
   Submission as WireSubmission,
@@ -25,8 +27,10 @@ import type {
   ConversationEvent,
   ConversationSnapshot,
   ConversationSummary,
+  FolderProject,
   Interaction,
   Message,
+  NativeImportCandidate,
   Queue,
   Settings,
   Submission,
@@ -67,11 +71,19 @@ export function mapSummary(wire: Conversation | undefined): ConversationSummary 
     cwd,
     status,
     archived,
+    pinned,
+    projectId,
     queueCount,
     pendingInteractionCount,
+    backgroundTasks,
     lastMessagePreview,
     createdAt,
     updatedAt,
+    lastTurnSentAt,
+    completion,
+    readCompletionSeq,
+    side,
+    fork,
   } = required(wire);
   return {
     conversationId,
@@ -81,12 +93,48 @@ export function mapSummary(wire: Conversation | undefined): ConversationSummary 
     cwd,
     status: parse(conversationStatus, status),
     archived,
+    pinned,
+    projectId: projectId || undefined,
     queueCount,
     pendingInteractionCount,
+    ...(backgroundTasks && { backgroundTasks }),
     lastMessagePreview,
     createdAt: time(createdAt),
     updatedAt: time(updatedAt),
+    lastTurnSentAt: lastTurnSentAt ? time(lastTurnSentAt) : undefined,
+    completion: completion
+      ? { turnId: completion.turnId, seq: sequence(completion.seq) }
+      : undefined,
+    readCompletionSeq: sequence(readCompletionSeq),
+    side: side
+      ? {
+          sourceConversationId: side.sourceConversationId,
+          sourceTurnId: side.sourceTurnId || undefined,
+          quote: side.quote || undefined,
+        }
+      : undefined,
+    fork: fork && {
+      sourceConversationId: fork.sourceConversationId,
+      sourceTurnId: fork.sourceTurnId,
+    },
   };
+}
+
+export function mapNativeHistory(wire: WireNativeHistory): NativeImportCandidate {
+  return {
+    sourceId: wire.sourceId,
+    provider: parse(providerSchema, wire.provider),
+    title: wire.title,
+    cwd: wire.cwd,
+    createdAt: time(wire.createdAt),
+    updatedAt: time(wire.updatedAt),
+    importedId: wire.importedId || undefined,
+  };
+}
+
+export function mapProject(wire: WireProject | undefined): FolderProject {
+  const { projectId, path, title, defaultProject } = required(wire);
+  return { id: projectId, path, title, isDefault: defaultProject };
 }
 
 function mapSettings(wire: WireSettings | undefined): Settings {
@@ -184,9 +232,10 @@ export function mapInteraction(wire: WireInteraction): Interaction {
 }
 
 export function mapSubmission(wire: WireSubmission | undefined): Submission {
-  const { submissionId, status, messageId, item, createdAt } = required(wire);
+  const { submissionId, status, messageId, item, createdAt, clientRequestId } = required(wire);
   return {
     submissionId,
+    clientRequestId: clientRequestId || undefined,
     status: parse(submissionStatus, status),
     messageId: messageId || undefined,
     item: parse(submitItemSchema, decodeJson(item)),
@@ -195,12 +244,13 @@ export function mapSubmission(wire: WireSubmission | undefined): Submission {
 }
 
 export function mapQueue(wire: WireQueue | undefined): Queue {
-  const { revision, paused, reason, submissionIds } = required(wire);
+  const { revision, paused, reason, submissionIds, prioritySubmissionId } = required(wire);
   return {
     revision: sequence(revision),
     paused,
     reason: reason && { code: reason.code, msg: reason.msg },
     submissionIds,
+    prioritySubmissionId: prioritySubmissionId || undefined,
   };
 }
 
@@ -237,6 +287,7 @@ export function encodeItem(item: SubmitItem): string {
       size,
     })),
     paths: item.paths,
+    references: item.references?.length ? item.references : undefined,
     model: item.model,
     [conversationFields.reasoningEffort]: item.reasoningEffort,
     [conversationFields.serviceTier]: item.serviceTier,

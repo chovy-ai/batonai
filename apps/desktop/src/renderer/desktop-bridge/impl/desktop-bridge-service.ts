@@ -1,4 +1,5 @@
 import { Disposable } from '@batonai/bedrock/dispose';
+import type { WebPreviewCommand } from '@batonai/infra/host-web-preview';
 import type { DesktopBridgeApi, IDesktopBridgeService } from '../desktop-bridge.interface';
 
 export class DesktopBridgeService extends Disposable implements IDesktopBridgeService {
@@ -11,6 +12,14 @@ export class DesktopBridgeService extends Disposable implements IDesktopBridgeSe
 
   chooseDirectory() {
     return this.api.chooseDirectory();
+  }
+
+  chooseWorkspaceResource(kind: 'file' | 'directory') {
+    return this.api.chooseWorkspaceResource(kind);
+  }
+
+  updateWebPreview(command: WebPreviewCommand) {
+    return this.api.updateWebPreview(command);
   }
 
   getPathForFile(file: File) {

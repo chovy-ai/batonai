@@ -14,7 +14,7 @@ export const StartupError = memo(function StartupError({
 }: StartupErrorProps) {
   return (
     <section className="flex flex-col items-start gap-3 break-words" role="alert">
-      <h2 className="text-lg font-semibold">BatonAI 启动失败</h2>
+      <h1 className="text-title font-semibold">BatonAI 启动失败</h1>
       <p className="text-sm">启动任务：{job}</p>
       <p className="text-sm text-destructive">{message}</p>
       <p className="text-sm text-muted-foreground">

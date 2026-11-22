@@ -20,7 +20,8 @@ func TestProtocolSamples(t *testing.T) {
 	at := time.Date(2026, time.November, 21, 10, 0, 0, 0, time.UTC)
 	conversation := biz.Conversation{
 		ID: "c1", ListSeq: 12, Provider: "codex", Title: "Check tests", Cwd: "/repo",
-		Status: "idle", QueueCount: 1, LastMessagePreview: "Done", CreatedAt: at, UpdatedAt: at,
+		Status: "idle", Pinned: true, QueueCount: 1, LastMessagePreview: "Done", CreatedAt: at, UpdatedAt: at, LastTurnSentAt: &at,
+		Completion: &biz.CompletionPosition{TurnID: "t3", Seq: 10}, ReadCompletionSeq: 10,
 	}
 	settings := biz.Settings{Model: "fixture", ReasoningEffort: "high", ServiceTier: "default", PermissionMode: "auto"}
 	started := biz.Turn{ID: "t3", Index: 3, Status: "running", StartedAt: at}
@@ -45,7 +46,7 @@ func TestProtocolSamples(t *testing.T) {
 		ResolvedAt: new(at), Request: question, Answer: answer,
 	}
 	submission := biz.Submission{
-		ID: "s4", Status: "queued", CreatedAt: at,
+		ID: "s4", Status: "queued", CreatedAt: at, RequestID: "fixture-submit-4",
 		Item: json.RawMessage(`{"text":"Check more tests","files":[],"paths":[],"reasoning_effort":null}`),
 	}
 	queue := biz.Queue{Revision: 7, Paused: true, Reason: &biz.Reason{Code: 201040, Msg: "Previous turn failed"}, SubmissionIDs: []string{"s4"}}
@@ -96,7 +97,10 @@ func protocolFixtures(t *testing.T, sample *sampleResources) map[string]any {
 		"get-conversation-response":    &v1.GetConversationResponse{Msg: "ok", Data: snapshot(&resource)},
 		"list-turns-response":          &v1.ListTurnsResponse{Msg: "ok", Data: &v1.ListTurnsData{Turns: []*v1.TurnContent{turnContent(&content)}, HasOlderTurns: true}},
 		"list-events-response":         &v1.ListEventsResponse{Msg: "ok", Data: &v1.ListEventsData{Events: mapSlice(events, event), LastSeq: seq}},
-		"list-conversations-response":  &v1.ListConversationsResponse{Msg: "ok", Data: &v1.ListConversationsData{ListSeq: 12, Conversations: []*v1.Conversation{summary(&sample.conversation)}}},
+		"list-conversations-response": &v1.ListConversationsResponse{Msg: "ok", Data: &v1.ListConversationsData{
+			ListSeq: 12, Conversations: []*v1.Conversation{summary(&sample.conversation)},
+			Projects: []*v1.FolderProject{folderProject(&biz.FolderProject{ID: "unassigned", Path: "/workspace", Default: true})},
+		}},
 	}
 	return fixtures
 }

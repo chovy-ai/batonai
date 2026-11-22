@@ -18,7 +18,7 @@ func TestDevBuildConversationSessionSharesTransaction(t *testing.T) {
 	f := newConversationFixture(t, answerScenario)
 	f.exec(t, `CREATE TRIGGER reject_conversation BEFORE INSERT ON conversation
 		BEGIN SELECT RAISE(ABORT, 'reject conversation'); END`)
-	if _, err := f.service.CreateConversation(f.ctx, biz.CreateInput{Provider: agent.ProviderScripted}); err == nil {
+	if _, err := f.service.CreateConversation(f.ctx, &biz.CreateInput{Provider: agent.ProviderScripted}); err == nil {
 		t.Fatal("create succeeded despite rejected conversation insert")
 	}
 	f.checkOwnerRows(t, 0)

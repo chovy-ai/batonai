@@ -57,6 +57,36 @@ func (mr *MockRuntimeMockRecorder) Close(ctx, session any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Close", reflect.TypeOf((*MockRuntime)(nil).Close), ctx, session)
 }
 
+// Fork mocks base method.
+func (m *MockRuntime) Fork(ctx context.Context, spec *agentrun.ForkSpec, sink agentrun.Sink) (string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Fork", ctx, spec, sink)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Fork indicates an expected call of Fork.
+func (mr *MockRuntimeMockRecorder) Fork(ctx, spec, sink any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Fork", reflect.TypeOf((*MockRuntime)(nil).Fork), ctx, spec, sink)
+}
+
+// ForkHistory mocks base method.
+func (m *MockRuntime) ForkHistory(ctx context.Context, provider agentrun.Provider, id string) (agentrun.NativeHistory, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ForkHistory", ctx, provider, id)
+	ret0, _ := ret[0].(agentrun.NativeHistory)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ForkHistory indicates an expected call of ForkHistory.
+func (mr *MockRuntimeMockRecorder) ForkHistory(ctx, provider, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ForkHistory", reflect.TypeOf((*MockRuntime)(nil).ForkHistory), ctx, provider, id)
+}
+
 // Interrupt mocks base method.
 func (m *MockRuntime) Interrupt(ctx context.Context, session string) error {
 	m.ctrl.T.Helper()
@@ -69,6 +99,21 @@ func (m *MockRuntime) Interrupt(ctx context.Context, session string) error {
 func (mr *MockRuntimeMockRecorder) Interrupt(ctx, session any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Interrupt", reflect.TypeOf((*MockRuntime)(nil).Interrupt), ctx, session)
+}
+
+// ListHistory mocks base method.
+func (m *MockRuntime) ListHistory(ctx context.Context, provider agentrun.Provider, cursor string) (agentrun.NativeHistoryPage, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListHistory", ctx, provider, cursor)
+	ret0, _ := ret[0].(agentrun.NativeHistoryPage)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListHistory indicates an expected call of ListHistory.
+func (mr *MockRuntimeMockRecorder) ListHistory(ctx, provider, cursor any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListHistory", reflect.TypeOf((*MockRuntime)(nil).ListHistory), ctx, provider, cursor)
 }
 
 // Models mocks base method.

@@ -103,7 +103,7 @@ func (s *Store) upgrade(ctx context.Context, write *sql.DB, existing bool) error
 			return &handshake.ProcessError{Reason: handshake.BackupFailed, Err: err}
 		}
 	}
-	if err := migrate.Apply(ctx, write, current, files); err != nil {
+	if err := applyMigrations(ctx, write, current, files); err != nil {
 		if sqlite.Corrupt(err) {
 			return databaseError(err)
 		}

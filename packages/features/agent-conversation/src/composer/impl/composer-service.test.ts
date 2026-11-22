@@ -42,15 +42,15 @@ it('uploads files and large text, imports local images and stores local paths', 
       { path: '/home/local.txt', kind: 'file' },
       { path: '/home/repo', kind: 'directory' },
     ]);
-    composer.setText('c1', '中'.repeat(11_000));
+    expect(composer.foldPastedText('c1', '中'.repeat(11_000))).toBe(true);
     await settle();
-    expect(files.upload.mock.calls.at(-1)?.[1].name).toBe('pasted-text.txt');
+    expect(files.upload.mock.calls.at(-1)?.[1].name).toBe('粘贴文本.txt');
     expect(composer.canSend('c1')).toBe(true);
     composer.move('c1', 'moved');
     expect(composer.composer('moved')).toBe(state);
     expect(composer.take('moved').content.files.map(({ name }) => name)).toEqual([
       'local.png',
-      'pasted-text.txt',
+      '粘贴文本.txt',
     ]);
     composer.release('moved');
     expect(composer.composer('moved')).not.toBe(state);
@@ -71,13 +71,43 @@ it('preserves dirty values through unrelated updates and rolls back a rejected p
     expect(state.dirty).toEqual({ model: 'chosen', reasoningEffort: 'high' });
     composer.receiveSettings('c1', { ...defaultSettings, model: 'chosen' });
     expect(state.dirty).toEqual({ reasoningEffort: 'high' });
-    data.updateSettings.mockRejectedValueOnce(new Error('Provider rejected mode'));
-    composer.setSettings('c1', { permissionMode: 'auto' }, 'c1');
-    expect(state.settings.permissionMode).toBe('auto');
-    await settle();
-    expect(data.updateSettings).toHaveBeenCalledWith('c1', { permissionMode: 'auto' });
+    data.saveProviderPermission.mockRejectedValueOnce(new Error('Provider rejected mode'));
+    const saving = composer.savePermission('c1', 'codex', 'auto', false);
+    expect(state.settings.permissionMode).toBe('default');
+    expect(state.savingPermission).toBe(true);
+    await expect(saving).resolves.toBe(false);
+    expect(data.saveProviderPermission).toHaveBeenCalledWith('codex', 'auto', 'c1');
     expect(state.settings.permissionMode).toBe('default');
     expect(state.settingsError?.message).toBe('Provider rejected mode');
+    await expect(composer.savePermission('c1', 'codex', 'auto', false)).resolves.toBe(true);
+    expect(state.settings.permissionMode).toBe('auto');
+  } finally {
+    harness.dispose();
+  }
+});
+
+it('restores all short lines after a folded paste fails to upload', async () => {
+  const harness = createHarness();
+  const { composer, files } = harness;
+  const clipboard = `${'甲\r\n'.repeat(1000)}末行`;
+  const normalized = clipboard.replaceAll('\r\n', '\n');
+  try {
+    files.upload.mockRejectedValueOnce(new Error('remote upload refused'));
+    composer.setText('c1', '原有说明');
+    expect(composer.foldPastedText('c1', '短文本')).toBe(false);
+    expect(composer.foldPastedText('c1', clipboard)).toBe(true);
+    await settle();
+    const draft = composer.composer('c1');
+    const attachment = draft.attachmentList[0];
+    if (!attachment) {
+      throw new Error('expected a folded paste');
+    }
+    expect(attachment.status).toBe('error');
+    expect(composer.canSend('c1')).toBe(false);
+    await expect(composer.restorePastedText('c1', attachment.key)).resolves.toBe(true);
+    expect(draft.text).toBe(`原有说明\n${normalized}`);
+    expect(draft.attachmentList).toEqual([]);
+    expect(composer.canSend('c1')).toBe(true);
   } finally {
     harness.dispose();
   }

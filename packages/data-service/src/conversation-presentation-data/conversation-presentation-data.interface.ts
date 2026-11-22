@@ -1,0 +1,50 @@
+import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
+import type {
+  Provider,
+  Settings,
+} from '../agent-conversation-data/agent-conversation-data.interface';
+
+export type ModelPreference = Pick<Settings, 'model' | 'reasoningEffort' | 'serviceTier'>;
+export interface ModelPreferences {
+  readonly lastProvider?: Provider;
+  readonly byProvider: Readonly<Partial<Record<Provider, ModelPreference>>>;
+}
+
+export type SideTab =
+  | { readonly kind: 'resources' | 'sides'; readonly key: string }
+  | { readonly kind: 'changes'; readonly key: string; readonly path?: string }
+  | { readonly kind: 'side'; readonly key: string; readonly conversationId: string }
+  | {
+      readonly kind: 'attachment';
+      readonly key: string;
+      readonly fileId: string;
+      readonly name: string;
+    }
+  | { readonly kind: 'web'; readonly key: string; readonly url: string }
+  | {
+      readonly kind: 'folder' | 'file';
+      readonly key: string;
+      readonly root: string;
+      readonly grantId?: string;
+      readonly path: string;
+      readonly line?: number;
+    };
+
+export interface SideLayout {
+  readonly open: boolean;
+  readonly expanded?: boolean;
+  readonly active?: string;
+  readonly tabs: readonly SideTab[];
+}
+
+/** Saves presentation preferences in the current desktop profile. Reads and writes are synchronous. */
+export interface IConversationPresentationDataService extends BrandedService {
+  readHiddenProjects(): readonly string[];
+  saveHiddenProjects(ids: readonly string[]): void;
+  readModels(): ModelPreferences;
+  saveModels(preferences: ModelPreferences): void;
+  readSideLayout(id: string): SideLayout | undefined;
+  saveSideLayout(id: string, layout?: SideLayout): void;
+}
+export const IConversationPresentationDataService =
+  createServiceId<IConversationPresentationDataService>()('conversationPresentationDataService');

@@ -32,7 +32,7 @@ export function projectTurnRows(
     }
     appendReasoning(rows, reasoning);
     reasoning = [];
-    if (type === 'user_message' || type === 'interaction') {
+    if (type === 'user_message' || type === 'interaction' || type === 'compaction') {
       rows.push({ type, id });
     } else if (isTool(type)) {
       rows.push({ type: 'tool_group', ids: [id] });
@@ -56,7 +56,12 @@ function visibleEntries(
     if (!item || item.parentItemId) {
       continue;
     }
-    if (item.kind === 'assistant_text' || item.kind === 'reasoning' || isTool(item.kind)) {
+    if (
+      item.kind === 'assistant_text' ||
+      item.kind === 'reasoning' ||
+      item.kind === 'compaction' ||
+      isTool(item.kind)
+    ) {
       result.push({ type: item.kind, id: entry.id });
     }
   }
@@ -75,7 +80,6 @@ function isTool(kind: VisibleEntry['type']): boolean {
     kind === 'file_change' ||
     kind === 'tool_call' ||
     kind === 'image' ||
-    kind === 'compaction' ||
     kind === 'error'
   );
 }

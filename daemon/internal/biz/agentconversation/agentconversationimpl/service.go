@@ -9,12 +9,14 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"sync"
 	"time"
 
 	"github.com/goforj/wire"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
@@ -23,15 +25,18 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
 )
 
-// Service owns the persisted conversation, with no in-memory conversation state.
+// Service owns persisted conversations and serializes each in-flight native fork.
 type Service struct {
-	store  store.Store
-	clock  clock.Clock
-	ids    idgen.Generator
-	agents agentrun.Service
-	files  filestore.Service
-	stream stream.Hub
-	logger *slog.Logger
+	store   store.Store
+	clock   clock.Clock
+	ids     idgen.Generator
+	agents  agentrun.Service
+	files   filestore.Service
+	stream  stream.Hub
+	logger  *slog.Logger
+	paths   home.Paths
+	forks   sync.Map
+	imports sync.Mutex
 }
 
 var (
@@ -46,9 +51,12 @@ var ProviderSet = wire.NewSet(New, wire.Bind(new(biz.Service), new(*Service)))
 
 // New assembles the conversation service without performing I/O.
 func New(storage store.Store, clk clock.Clock, ids idgen.Generator, agents agentrun.Service,
-	files filestore.Service, hub stream.Hub, logger *slog.Logger,
+	files filestore.Service, hub stream.Hub, logger *slog.Logger, paths home.Paths,
 ) *Service {
-	service := &Service{storage, clk, ids, agents, files, hub, logger.With("module", "agentconversation")}
+	service := &Service{
+		store: storage, clock: clk, ids: ids, agents: agents, files: files,
+		stream: hub, logger: logger.With("module", "agentconversation"), paths: paths,
+	}
 	agents.Observe(ownerKind, service)
 	return service
 }
@@ -75,14 +83,16 @@ func (s *Service) read(ctx context.Context, id string) (db.Conversation, error) 
 }
 
 type change struct {
-	ctx      context.Context
-	q        *db.Queries
-	row      db.Conversation
-	now      int64
-	events   []biz.Event
-	summary  bool
-	dispatch agentrun.Followup
-	agents   agentrun.Service
+	ctx           context.Context
+	q             *db.Queries
+	row           db.Conversation
+	now           int64
+	events        []biz.Event
+	summary       bool
+	keepRecency   bool
+	generateTitle bool
+	dispatch      agentrun.Followup
+	agents        agentrun.Service
 }
 
 func (s *Service) change(ctx context.Context, id string, apply func(*change) error) error {
@@ -109,7 +119,10 @@ func (s *Service) commit(ctx context.Context, tx *change) error {
 		if err != nil {
 			return fmt.Errorf("allocate conversation list sequence: %w", err)
 		}
-		tx.row.ListSeq, tx.row.UpdatedAt = seq, tx.now
+		tx.row.ListSeq = seq
+		if !tx.keepRecency {
+			tx.row.UpdatedAt = tx.now
+		}
 	}
 	if err := saveConversation(tx); err != nil {
 		return err
@@ -127,6 +140,9 @@ func (s *Service) commit(ctx context.Context, tx *change) error {
 		if tx.summary {
 			s.publish(ctx, biz.TopicConversations, summariesPush{biz.PushSummaries, tx.row.ListSeq, []biz.Conversation{updated}})
 		}
+		if tx.generateTitle {
+			s.scheduleTitle(ctx, tx.row.ID, tx.row.SessionID)
+		}
 		if tx.dispatch != nil {
 			if err := tx.dispatch(context.WithoutCancel(ctx)); err != nil {
 				s.logger.ErrorContext(ctx, "schedule conversation turn", "conversation_id", tx.row.ID, "error", err)
@@ -139,9 +155,13 @@ func (s *Service) commit(ctx context.Context, tx *change) error {
 func saveConversation(tx *change) error {
 	r := &tx.row
 	if err := tx.q.SaveConversation(tx.ctx, db.SaveConversationParams{
-		ID: r.ID, Title: r.Title, Archived: r.Archived, QueueRevision: r.QueueRevision, QueuePaused: r.QueuePaused,
+		ID: r.ID, Title: r.Title, TitleState: r.TitleState, Archived: r.Archived, Pinned: r.Pinned, QueueRevision: r.QueueRevision, QueuePaused: r.QueuePaused,
 		QueueErrorCode: r.QueueErrorCode, QueueErrorMsg: r.QueueErrorMsg, ListSeq: r.ListSeq,
 		LastMessagePreview: r.LastMessagePreview, QueueCount: r.QueueCount, UpdatedAt: r.UpdatedAt,
+		LastTurnSentAt:  r.LastTurnSentAt,
+		CompletedTurnID: r.CompletedTurnID, CompletionSeq: r.CompletionSeq, ReadCompletionSeq: r.ReadCompletionSeq,
+		QueuePriorityTarget: r.QueuePriorityTarget, QueuePriorityTurn: r.QueuePriorityTurn,
+		QueuePriorityReady: r.QueuePriorityReady, QueuePriorityResume: r.QueuePriorityResume,
 	}); err != nil {
 		return fmt.Errorf("save conversation: %w", err)
 	}

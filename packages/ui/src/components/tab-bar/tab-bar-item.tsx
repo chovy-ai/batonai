@@ -14,6 +14,7 @@ const titleStyle = { maskImage: titleFade, WebkitMaskImage: titleFade };
 interface TabBarItemProps {
   tab: TabBarTab;
   active: boolean;
+  panelId?: string;
   /** False for the last remaining tab, which cannot be closed. */
   closable: boolean;
   /** Draw the hairline separator on the left edge. */
@@ -26,6 +27,7 @@ interface TabBarItemProps {
 export const TabBarItem = memo(function TabBarItem({
   tab,
   active,
+  panelId,
   closable,
   separator,
   onSelect,
@@ -96,6 +98,7 @@ export const TabBarItem = memo(function TabBarItem({
           type="button"
           role="tab"
           aria-selected={active}
+          aria-controls={panelId}
           tabIndex={active ? 0 : -1}
           onClick={select}
           onMouseDown={handleMouseDown}
