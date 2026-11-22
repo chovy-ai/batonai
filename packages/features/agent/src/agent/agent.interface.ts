@@ -165,13 +165,17 @@ export interface IAgentMemoryModel extends ILoadModel {
   readonly searchLoad: ILoadModel;
 }
 
+export const mainSkillFile = 'SKILL.md';
+
 export interface ISkillModel extends ILoadModel {
   readonly skill?: Skill;
   readonly files: ReadonlyMap<string, string>;
+  readonly attachmentPaths: readonly string[];
   readonly added: ReadonlySet<string>;
   readonly removed: ReadonlySet<string>;
   readonly saving: boolean;
   readonly dirtyCount: number;
+  readonly selectedFile?: string;
 }
 
 export interface AddSkillResult {
@@ -274,6 +278,7 @@ export interface IAgentService extends BrandedService {
   skill(skillId: string): ISkillModel | undefined;
   openSkill(skillId: string): IDisposable;
   createSkill(name: string, description: string): Promise<string>;
+  selectSkillFile(skillId: string, path?: string): void;
   editSkillFile(skillId: string, path: string, content: string): void;
   addSkillFile(skillId: string, path: string): void;
   removeSkillFile(skillId: string, path: string): void;

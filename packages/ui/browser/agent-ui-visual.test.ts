@@ -28,6 +28,7 @@ const controls = [
   { group: 'settings', name: 'settings-skills', slot: 'dialog' },
   { group: 'settings', name: 'list-editor', slot: 'list-editor' },
   { group: 'documents', name: 'markdown-editor', slot: 'markdown-editor' },
+  { group: 'documents', name: 'skill-file-editor', slot: 'markdown-editor' },
   { group: 'documents', name: 'code-editor', slot: 'code-editor' },
   { group: 'documents', name: 'file-tree', slot: 'file-tree-panel' },
   { group: 'documents', name: 'unsaved-bar', slot: 'unsaved-bar' },

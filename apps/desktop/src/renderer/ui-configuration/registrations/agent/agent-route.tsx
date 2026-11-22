@@ -4,7 +4,7 @@ import { AgentCreatePage, AgentDetailPage, AgentListPage } from '@batonai/featur
 import { usePersistCallback } from '@batonai/ui';
 import { observer } from 'mobx-react-lite';
 import { IUiConfigurationService, type PageSlotProps } from '../../ui-configuration.interface';
-import { agentRoutes } from './agent-routes';
+import { agentRoutes, skillRoutes } from './agent-routes';
 
 export const AgentRoute = observer(function AgentRoute({
   pageId,
@@ -24,6 +24,9 @@ export const AgentRoute = observer(function AgentRoute({
   const createBlank = usePersistCallback(() => create());
   const list = usePersistCallback(() => ui.openPage(agentRoutes.list));
   const open = usePersistCallback((id: string) => ui.openPage(agentRoutes.detail, { agentId: id }));
+  const openSkill = usePersistCallback((skillId: string) =>
+    ui.openPage(skillRoutes.detail, { skillId }),
+  );
   const step = usePersistCallback((target: 1 | 2 | 3) => {
     const tab = findTab();
     if (tab && key) {
@@ -66,7 +69,13 @@ export const AgentRoute = observer(function AgentRoute({
   }
   if (pageId === agentRoutes.detail && agentId) {
     return (
-      <AgentDetailPage key={agentId} agentId={agentId} onOpenList={list} onDuplicate={create} />
+      <AgentDetailPage
+        key={agentId}
+        agentId={agentId}
+        onOpenList={list}
+        onDuplicate={create}
+        onOpenSkill={openSkill}
+      />
     );
   }
   return <AgentListPage onCreate={createBlank} onOpen={open} onDuplicate={create} />;

@@ -1,8 +1,12 @@
 import type { Skill } from '@batonai/data-service';
-import { makeAutoObservable, observable } from 'mobx';
-import type { AgentError, ISkillModel, LoadStatus } from '../agent.interface';
+import { computed, makeAutoObservable, observable } from 'mobx';
+import {
+  type AgentError,
+  type ISkillModel,
+  type LoadStatus,
+  mainSkillFile,
+} from '../agent.interface';
 
-export const mainSkillFile = 'SKILL.md';
 export function skillFiles(skill: Skill): Map<string, string> {
   return new Map([
     [mainSkillFile, skill.content],
@@ -16,13 +20,26 @@ export class SkillModel implements ISkillModel {
   error: AgentError | undefined = undefined;
   readonly files = new Map<string, string>();
   saving = false;
+  activePath: string | undefined = undefined;
 
   constructor() {
     makeAutoObservable(this, {
       skill: observable.ref,
       error: observable.ref,
       files: observable.shallow,
+      attachmentPaths: computed.struct,
     });
+  }
+
+  get selectedFile(): string | undefined {
+    if (this.activePath === undefined) {
+      return undefined;
+    }
+    return this.files.has(this.activePath) ? this.activePath : mainSkillFile;
+  }
+
+  get attachmentPaths(): readonly string[] {
+    return Array.from(this.files.keys()).filter((path) => path !== mainSkillFile);
   }
 
   get added(): ReadonlySet<string> {

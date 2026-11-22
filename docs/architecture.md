@@ -6185,6 +6185,7 @@ interface IAgentService extends BrandedService {
   skill(skillId: string): ISkillModel | undefined;
   openSkill(skillId: string): IDisposable;
   createSkill(name: string, description: string): Promise<string>;
+  selectSkillFile(skillId: string, path?: string): void;
   editSkillFile(skillId: string, path: string, content: string): void;
   addSkillFile(skillId: string, path: string): void;
   removeSkillFile(skillId: string, path: string): void;
@@ -6196,6 +6197,7 @@ interface IAgentService extends BrandedService {
 ```
 
 - 持有对象由页面注册方释放。列表首次持有时还原显示设置并加载数据，之后数据常驻。最后一个列表持有释放时清空搜索词。详情持有编辑器和记忆模型，进入记忆分区时通过 `refreshMemory` 读取。已有编辑时保留未保存的文档。属性面板宽度和开关通过 agent-presentation-data 保存。
+- 技能文件编辑沿用技能的对象标签。选中的文件与草稿由技能模型持有，切换标签时可继续编辑。删除当前文件时选中 `SKILL.md`，离开编辑区或关闭有改动的标签时确认丢弃。
 - 创建标签按 key 恢复草稿。第 1 步通过 `advanceDraft` 验证 Provider 后进入第 2 步。第 3 步由本次创建的结果派生。复制只初始化第 2 步的草稿，提交才创建智能体。
 - `onError` 发出有作用域的错误，包含状态码和可用的 trace id。写命令失败保留输入，调用方可等待 Promise。创建后的技能失败通过 `skillError` 显示，批量添加通过 `AddSkillResult` 返回结果。`onDidAutosave` 发出保存成功的智能体 ID。
 - `load-agent-catalog` 在 Ready 阶段读取 Provider 目录和主机名。失败写入相应加载状态，可通过 `loadProviderCatalog` 重试。`updateExecution` 在切换 Provider 或模型时清除依赖选项，属性面板的自动保存只在失败时提示。模型在首次需要时读取，Provider 自带技能在进入分区或刷新时读取。

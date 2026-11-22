@@ -18,3 +18,21 @@ it('switches to rendered Markdown and retains the count and save action', async 
   expect(container.textContent).toContain('6 / 100');
   expect(container.textContent).toContain('保存');
 });
+
+it('shows a file toolbar and preserves whitespace in a plain text preview', async () => {
+  const { container } = await renderUi(
+    <MarkdownEditor
+      label="notes.txt"
+      value={'# Text\n  indented'}
+      onChange={vi.fn()}
+      variant="file"
+      previewFormat="text"
+      fileActions={<button type="button">删除文件</button>}
+    />,
+  );
+  expect(container.querySelector('code')?.textContent).toBe('notes.txt');
+  expect(container.querySelector('textarea')?.value).toBe('# Text\n  indented');
+  await keyDown(container.querySelector('[role=tab]'), 'Enter');
+  expect(container.querySelector('pre')?.textContent).toBe('# Text\n  indented');
+  expect(container.textContent).toContain('删除文件');
+});

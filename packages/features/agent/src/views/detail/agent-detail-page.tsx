@@ -28,12 +28,14 @@ interface AgentDetailPageProps {
   agentId: string;
   onOpenList: () => void;
   onDuplicate: (agentId: string) => void;
+  onOpenSkill: (skillId: string) => void;
 }
 
 export const AgentDetailPage = observer(function AgentDetailPage({
   agentId,
   onOpenList,
   onDuplicate,
+  onOpenSkill,
 }: AgentDetailPageProps) {
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
@@ -164,7 +166,12 @@ export const AgentDetailPage = observer(function AgentDetailPage({
           />
         )}
         <AgentInstructions agentId={agentId} />
-        <AgentSkillsSection agentId={agentId} onManage={manage} onAdd={add} />
+        <AgentSkillsSection
+          agentId={agentId}
+          onManage={manage}
+          onAdd={add}
+          onOpenSkill={onOpenSkill}
+        />
       </div>
       {section && (
         <AgentSettingsDialog

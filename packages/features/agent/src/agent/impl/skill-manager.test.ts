@@ -18,7 +18,10 @@ it('edits, adds and removes skill files, protects SKILL.md, discards and replace
     expect(model?.error?.code).toBe(StatusCode.invalidSkillPath);
     feature.addSkillFile(skill.skillId, 'references/Checklist.md');
     expect(model?.error?.code).toBe(StatusCode.invalidSkillPath);
+    feature.selectSkillFile(skill.skillId, 'SKILL.md');
+    expect(model?.selectedFile).toBe('SKILL.md');
     feature.addSkillFile(skill.skillId, 'references/new.md');
+    expect(model?.selectedFile).toBe('references/new.md');
     feature.editSkillFile(skill.skillId, 'references/new.md', 'New notes');
     feature.editSkillFile(skill.skillId, 'SKILL.md', 'Rewritten');
     feature.removeSkillFile(skill.skillId, 'SKILL.md');
@@ -28,6 +31,7 @@ it('edits, adds and removes skill files, protects SKILL.md, discards and replace
     expect([...(model?.removed ?? [])]).toEqual(['references/checklist.md']);
     feature.discardSkill(skill.skillId);
     expect(model?.dirtyCount).toBe(0);
+    expect(model?.selectedFile).toBe('SKILL.md');
 
     feature.editSkillFile(skill.skillId, 'SKILL.md', 'Saved');
     feature.removeSkillFile(skill.skillId, 'references/checklist.md');
@@ -107,6 +111,24 @@ it('refreshes skill usage after assignment, preserves other assignments, and rep
       error: {
         message: '已添加到 1 个智能体。添加失败：Two',
       },
+    });
+  } finally {
+    h.dispose();
+  }
+});
+
+it('reports an agent archived after selection as a named assignment failure', async () => {
+  const active = { ...agent, skills: [] };
+  const h = createHarness(undefined, [active]);
+  try {
+    await h.feature.refreshList('agents');
+    h.rows.set(agent.agentId, { ...active, archivedAt: instant });
+    const result = await h.feature.addSkillToAgents(skill.skillId, [agent.agentId]);
+    expect(result).toMatchObject({
+      succeeded: [],
+      failed: [
+        { agentId: agent.agentId, name: agent.name, error: { code: StatusCode.agentArchived } },
+      ],
     });
   } finally {
     h.dispose();

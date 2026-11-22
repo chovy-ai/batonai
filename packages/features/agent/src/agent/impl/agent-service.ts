@@ -16,7 +16,6 @@ import {
   type ListDisplay,
   type Provider,
 } from '@batonai/data-service';
-import { StatusCode } from '@batonai/infra';
 import { observable, runInAction } from 'mobx';
 import type {
   AddSkillResult,
@@ -417,6 +416,9 @@ export class AgentService extends Disposable implements IAgentService {
   createSkill(name: string, description: string) {
     return this.skillList.create(name, description);
   }
+  selectSkillFile(skillId: string, path?: string) {
+    this.skillList.selectFile(skillId, path);
+  }
   editSkillFile(skillId: string, path: string, content: string) {
     this.skillList.editFile(skillId, path, content);
   }
@@ -448,14 +450,15 @@ export class AgentService extends Disposable implements IAgentService {
     const succeeded: string[] = [];
     const failed: AddSkillResult['failed'][number][] = [];
     for (const agentId of new Set(agentIds)) {
+      if (this.agent(agentId)?.archivedAt) {
+        continue;
+      }
       try {
         await this.editors.addSkill(agentId, skillId);
         succeeded.push(agentId);
       } catch (cause) {
         const error = agentError(cause);
-        if (error.code !== StatusCode.agentArchived) {
-          failed.push({ agentId, name: this.agent(agentId)?.name ?? agentId, error });
-        }
+        failed.push({ agentId, name: this.agent(agentId)?.name ?? agentId, error });
       }
     }
     if (succeeded.length) {

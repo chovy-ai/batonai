@@ -14,6 +14,13 @@ export const MarkdownEditor: Story = {
     </div>
   ),
 };
+export const SkillFileEditor: Story = {
+  render: () => (
+    <div className="flex h-112 w-full max-w-157 flex-col overflow-hidden rounded-lg border border-border">
+      <DocumentExample variant="file" />
+    </div>
+  ),
+};
 export const CodeEditor: Story = {
   render: () => (
     <div className="w-full max-w-180">
