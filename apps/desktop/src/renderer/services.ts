@@ -1,6 +1,5 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { configureDataServices, dataServiceIds } from '@batonai/data-service/register';
-import { agentJobs, agentServiceIds, configureAgentFeature } from '@batonai/feature-agent/register';
 import { IDaemonEndpointService, IHostFileService, type JobContribution } from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { configureInfraServices, infraJobs, infraServiceIds } from '@batonai/infra/register';
@@ -14,6 +13,7 @@ import { HostFileService } from './host-file/impl/host-file-service';
 import { HostWebPreviewService } from './host-web-preview/impl/host-web-preview-service';
 import { appStartupJobs } from './startup';
 import { UiConfigurationService } from './ui-configuration/impl/ui-configuration-service';
+import { agentModule } from './ui-configuration/registrations/agent/register';
 import { agentConversationModule } from './ui-configuration/registrations/agent-conversation/register';
 import { daemonStatusModule } from './ui-configuration/registrations/daemon-status';
 import { plannedPages } from './ui-configuration/registrations/planned-pages';
@@ -24,9 +24,15 @@ import {
 
 const uiConfiguration: UIConfiguration = {
   defaultPageId: 'settings',
-  pages: [...daemonStatusModule.pages, ...agentConversationModule.pages, ...plannedPages],
+  pages: [
+    ...daemonStatusModule.pages,
+    ...agentConversationModule.pages,
+    ...agentModule.pages,
+    ...plannedPages,
+  ],
   createTab: agentConversationModule.createTab,
 };
+const { serviceIds: agentServiceIds, jobs: agentJobs } = agentModule;
 const { serviceIds: daemonStatusServiceIds, jobs: daemonStatusJobs } = daemonStatusModule;
 const { serviceIds: agentConversationServiceIds, jobs: agentConversationJobs } =
   agentConversationModule;
@@ -53,7 +59,7 @@ export function createRendererServices(
   const withData = configureDataServices(withInfra);
   const withDaemonStatus = daemonStatusModule.configureServices(withData);
   const withAgentConversation = agentConversationModule.configureServices(withDaemonStatus);
-  const withAgent = configureAgentFeature(withAgentConversation);
+  const withAgent = agentModule.configureServices(withAgentConversation);
   return new InstantiationService(withAgent);
 }
 

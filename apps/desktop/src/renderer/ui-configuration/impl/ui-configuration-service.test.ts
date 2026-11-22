@@ -322,3 +322,65 @@ it('resolves a tab icon from route params and observes changes with a static fal
     service.dispose();
   }
 });
+
+it('restores the current draft step, confirms closing it, and clears completed step history', () => {
+  const onCloseTab = vi.fn();
+  const storage = new Map<string, string>();
+  const config: UIConfiguration = {
+    ...configuration,
+    pages: [
+      ...configuration.pages,
+      {
+        id: 'draft',
+        path: '/draft/:key/:step',
+        title: '创建智能体',
+        ownerPageId: 'conversations',
+        component: Empty,
+        icon: Empty,
+        restoreParams: (params) => ({ ...params, step: '1' }),
+        confirmClose: () => ({ description: '放弃后将删除草稿。' }),
+        onCloseTab,
+      },
+    ],
+  };
+  const service = start(storage, config);
+  service.openPage('draft', { key: 'test', step: '2' });
+  service.dispose();
+
+  const restored = start(storage, config);
+  try {
+    const { tab, router } = active(restored);
+    expect(tab.params.step).toBe('1');
+    restored.navigateTab(tab.id, 'draft', { key: 'test', step: '2' });
+    expect(router.state.location.pathname).toBe('/draft/test/2');
+
+    restored.closeTab(tab.id);
+    expect(restored.model.leaveConfirmation).toBe('放弃后将删除草稿。');
+    restored.resolveLeave(false);
+    expect(active(restored).tab.id).toBe(tab.id);
+    expect(onCloseTab).not.toHaveBeenCalled();
+
+    restored.replacePage(tab.id, 'conversation', { conversationId: 'created' }, true);
+    expect(active(restored).tab).toMatchObject({
+      id: tab.id,
+      pageId: 'conversation',
+      canGoBack: false,
+    });
+    restored.goBack();
+    expect(router.state.location.pathname).toBe('/conversations/created');
+    expect(storage.get('batonai.ui.tabs.v1')).not.toContain('/draft/');
+
+    restored.openPage('draft', { key: 'next', step: '1' });
+    const next = active(restored).tab;
+    restored.closeTab(next.id);
+    restored.resolveLeave(true);
+    expect(restored.getRouter(next.id)).toBeUndefined();
+    expect(onCloseTab).toHaveBeenCalledWith(
+      { key: 'next', step: '1' },
+      expect.anything(),
+      expect.anything(),
+    );
+  } finally {
+    restored.dispose();
+  }
+});

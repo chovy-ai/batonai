@@ -217,6 +217,8 @@ export function createHarness(
   };
   const presentation: IAgentPresentationDataService = {
     _serviceBrand: undefined,
+    readInspectorLayout: vi.fn(),
+    writeInspectorLayout: vi.fn(),
     readListDisplay: (list) => storage.display[list],
     writeListDisplay: (list, display) => {
       storage.display[list] = display;

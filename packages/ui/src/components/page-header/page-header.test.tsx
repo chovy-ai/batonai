@@ -85,6 +85,7 @@ describe('PageHeader', () => {
             { label: '任务', href: '#', onClick: onNavigate },
           ]}
           title="检查构建结果"
+          currentIcon={<span data-test="avatar" />}
           actions={<button type="button">再次运行</button>}
           toolbar={<span>工具栏内容</span>}
         />,
@@ -94,7 +95,11 @@ describe('PageHeader', () => {
     expect(container.querySelector('h1')).toBeNull();
     const nav = container.querySelector('nav[aria-label="页面路径"]');
     assert(nav, 'Expected breadcrumb navigation');
-    expect(nav.querySelector('[aria-current="page"]')?.textContent).toBe('检查构建结果');
+    const current = nav.querySelector('[aria-current="page"]');
+    expect(current?.textContent).toBe('检查构建结果');
+    expect(
+      current?.querySelector('[data-test="avatar"]')?.parentElement?.getAttribute('aria-hidden'),
+    ).toBe('true');
 
     const links = [...nav.querySelectorAll('a')];
     expect(links).toHaveLength(2);

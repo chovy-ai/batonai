@@ -13,6 +13,7 @@ export interface TabDescription extends Omit<UITab, 'title' | 'icon'> {
 
 export class UIConfigurationModel implements IUIConfigurationModel {
   navigation: readonly UIPageRegistration[] = [];
+  leaveConfirmation: string | undefined = undefined;
   entries: readonly TabDescription[] = [];
   activeTabId: string | undefined = undefined;
 

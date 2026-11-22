@@ -6106,6 +6106,7 @@ interface IAgentService extends BrandedService {
   readonly agents: IAgentListModel;
   readonly skills: ISkillListModel;
   readonly providers: IProviderCatalogModel;
+  readonly inspectorLayout: AgentInspectorLayout;
   readonly onError: Event<[AgentNotice]>;
   readonly onDidAutosave: Event<[agentId: string]>;
 
@@ -6121,9 +6122,15 @@ interface IAgentService extends BrandedService {
   setListQuery(list: keyof ListDisplay, query: string): void;
 
   agent(agentId: string): Agent | undefined;
+  setInspectorLayout(change: Partial<AgentInspectorLayout>): void;
   openAgent(agentId: string): IDisposable;
   edit(agentId: string): IAgentEditModel | undefined;
   update(agentId: string, input: AgentAutosaveInput): void;
+  updateExecution(
+    target: { agentId: string } | { draftKey: string },
+    change: AgentExecutionChange,
+    quiet?: boolean,
+  ): void;
   retryUpdate(agentId: string): void;
   setEditDraft<K extends keyof AgentEditValues>(
     agentId: string,
@@ -6132,6 +6139,14 @@ interface IAgentService extends BrandedService {
   ): void;
   discardEditDraft(agentId: string, field: keyof AgentEditValues): void;
   saveInstructions(agentId: string): Promise<void>;
+  stageCustomEnv(
+    agentId: string,
+    rows: readonly { key: string; value: string }[],
+  ): string | undefined;
+  parseEnvironment(
+    rows: readonly { key: string; value: string }[],
+  ): Readonly<Record<string, string>> | string;
+  parseMcpServer(json: string): { server: McpServer } | { error: string };
   saveCustomEnv(agentId: string): Promise<void>;
   saveCustomArgs(agentId: string): Promise<void>;
   saveMcpServer(agentId: string): Promise<void>;
@@ -6140,6 +6155,7 @@ interface IAgentService extends BrandedService {
   restore(agentId: string): Promise<void>;
   avatarUrl(avatar: string): string | undefined;
   setAvatar(agentId: string, avatar: AvatarInput): Promise<void>;
+  addSkills(agentId: string, skillIds: readonly string[]): Promise<void>;
   setSkills(agentId: string, skillIds: readonly string[]): Promise<void>;
   setSkillEnabled(agentId: string, skillId: string, enabled: boolean): Promise<void>;
   setRuntimeSkillEnabled(agentId: string, name: string, enabled: boolean): Promise<void>;
@@ -6156,8 +6172,10 @@ interface IAgentService extends BrandedService {
   memory(agentId: string): IAgentMemoryModel | undefined;
   openMemory(agentId: string): IDisposable;
   selectMemory(agentId: string, selection: MemorySelection): Promise<void>;
+  refreshMemory(agentId: string): Promise<void>;
   reloadMemory(agentId: string): Promise<void>;
   setMemoryDocument(agentId: string, document: string): void;
+  discardMemoryDocument(agentId: string): void;
   saveMemory(agentId: string, overwrite?: boolean): Promise<void>;
   deleteMemory(agentId: string, path: string): Promise<void>;
   restoreMemory(agentId: string, trashPath: string): Promise<void>;
@@ -6177,10 +6195,11 @@ interface IAgentService extends BrandedService {
 }
 ```
 
-- 持有对象由页面注册方释放。列表首次持有时还原显示设置并加载数据，之后数据常驻。最后一个列表持有释放时清空搜索词。详情和记忆分区用各自的持有对象管理编辑器。
+- 持有对象由页面注册方释放。列表首次持有时还原显示设置并加载数据，之后数据常驻。最后一个列表持有释放时清空搜索词。详情持有编辑器和记忆模型，进入记忆分区时通过 `refreshMemory` 读取。已有编辑时保留未保存的文档。属性面板宽度和开关通过 agent-presentation-data 保存。
 - 创建标签按 key 恢复草稿。第 1 步通过 `advanceDraft` 验证 Provider 后进入第 2 步。第 3 步由本次创建的结果派生。复制只初始化第 2 步的草稿，提交才创建智能体。
 - `onError` 发出有作用域的错误，包含状态码和可用的 trace id。写命令失败保留输入，调用方可等待 Promise。创建后的技能失败通过 `skillError` 显示，批量添加通过 `AddSkillResult` 返回结果。`onDidAutosave` 发出保存成功的智能体 ID。
-- `load-agent-catalog` 在 Ready 阶段读取 Provider 目录和主机名。失败写入相应加载状态，可通过 `loadProviderCatalog` 重试。模型在首次需要时读取，Provider 自带技能在进入分区或刷新时读取。
+- `load-agent-catalog` 在 Ready 阶段读取 Provider 目录和主机名。失败写入相应加载状态，可通过 `loadProviderCatalog` 重试。`updateExecution` 在切换 Provider 或模型时清除依赖选项，属性面板的自动保存只在失败时提示。模型在首次需要时读取，Provider 自带技能在进入分区或刷新时读取。
+- `addSkills` 在同一个智能体的写入队列里合并选中的技能。环境变量和 MCP 的编辑输入由 feature 校验，继续使用现有的写入字段。
 
 #### 9.10.8 页面和入口
 
@@ -6195,7 +6214,7 @@ interface IAgentService extends BrandedService {
 | `skill`     | `/skills/:skillId`       | 对象标签，所属入口 `skills` | —                  |
 
 - 智能体标签的图标用它的头像。`UIPageRegistration` 的可选方法 `resolveIcon(params, services)` 从状态派生标签图标。解析结果为空时使用注册的静态图标，写法同 `resolveTitle`。
-- `agent-new` 的标签恢复时，从 agent-draft-data 读回草稿；草稿已经不存在（例如已创建）时显示第 1 步的空白表单。
+- `agent-new` 的标签恢复时，从 agent-draft-data 读回草稿；草稿已经不存在（例如已创建）时显示第 1 步的空白表单。关闭有改动的草稿标签前确认放弃；在第 3 步打开智能体时，用详情替换此标签的创建步骤历史。
 - 技能的图标在 `@batonai/ui/icons` 里选最接近 multica 的一个，没有就加进白名单。
 
 #### 9.10.9 ui 要补的组件

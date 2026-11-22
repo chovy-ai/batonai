@@ -35,6 +35,7 @@ interface DetailPageHeaderProps extends PageHeaderBaseProps {
   title: string;
   /** Accessible label for the breadcrumb navigation landmark. */
   breadcrumbLabel?: string;
+  currentIcon?: ReactNode;
   icon?: never;
   scope?: never;
   filters?: never;
@@ -59,6 +60,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
             <Breadcrumb
               items={props.breadcrumbs}
               current={props.title}
+              currentIcon={props.currentIcon}
               label={props.breadcrumbLabel}
               singleLine
             />

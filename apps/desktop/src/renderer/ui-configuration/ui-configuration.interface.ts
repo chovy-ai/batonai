@@ -57,8 +57,23 @@ export interface UIPageRegistration {
     services: IInstantiationService,
     tabScope: UITabScope,
   ) => void;
+  readonly restoreParams?: (params: PageParams, services: IInstantiationService) => PageParams;
+  readonly canClose?: (params: PageParams, services: IInstantiationService) => boolean;
+  readonly confirmClose?: (
+    params: PageParams,
+    services: IInstantiationService,
+  ) => PageLeaveConfirmation | undefined;
+  readonly confirmLeave?: (
+    params: PageParams,
+    services: IInstantiationService,
+  ) => PageLeaveConfirmation | undefined;
   /** The entire page inside the application shell, including its header and scrolling regions. */
   readonly component: ComponentType<PageSlotProps>;
+}
+
+export interface PageLeaveConfirmation {
+  readonly description: string;
+  readonly discard?: () => void;
 }
 
 export interface UIPageTarget {
@@ -88,6 +103,7 @@ export interface UITab {
 
 export interface IUIConfigurationModel {
   readonly navigation: readonly UIPageRegistration[];
+  readonly leaveConfirmation: string | undefined;
   readonly tabs: readonly UITab[];
   readonly activeTabId: string | undefined;
 }
@@ -109,15 +125,17 @@ export interface IUiConfigurationService extends BrandedService {
   getTabScope(tabId: string): UITabScope | undefined;
   openPage(pageId: string, params?: PageParams): void;
   openNewTab(): boolean;
-  replacePage(tabId: string, pageId: string, params?: PageParams): void;
+  replacePage(tabId: string, pageId: string, params?: PageParams, clearHistory?: boolean): void;
   remapPage(tabId: string, from: UIPageTarget, to: UIPageTarget): void;
   openNativePath(path: string): void;
   openPath(path: string): void;
+  navigateTab(tabId: string, pageId: string, params?: PageParams): void;
   navigatePage(pageId: string, params?: PageParams): void;
   navigate(path: string): void;
   selectTab(tabId: string): void;
   closeTab(tabId: string): void;
   closeOtherTabs(tabId: string): void;
+  resolveLeave(confirmed: boolean): void;
   goBack(): void;
   goForward(): void;
 }

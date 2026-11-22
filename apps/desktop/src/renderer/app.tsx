@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { detectShortcutPlatform, usePersistCallback } from '@batonai/ui';
 import {
+  AlertDialog,
   AppShell,
   CommandDialog,
   type CommandOption,
@@ -23,7 +24,7 @@ const searchShortcut = ['Mod', 'K'] as const;
 
 export const App = observer(function App() {
   const configuration = useService(IUiConfigurationService);
-  const { navigation, tabs, activeTabId } = configuration.model;
+  const { navigation, tabs, activeTabId, leaveConfirmation } = configuration.model;
   const active = tabs.find(({ id }) => id === activeTabId);
   const [searchOpen, setSearchOpen] = useState(false);
   const panelId = useId();
@@ -51,6 +52,12 @@ export const App = observer(function App() {
   const selectTab = usePersistCallback((tabId: string) => configuration.selectTab(tabId));
   const closeTab = usePersistCallback((tabId: string) => configuration.closeTab(tabId));
   const closeOthers = usePersistCallback((tabId: string) => configuration.closeOtherTabs(tabId));
+  const confirmLeave = usePersistCallback(() => configuration.resolveLeave(true));
+  const cancelLeave = usePersistCallback((open: boolean) => {
+    if (!open) {
+      configuration.resolveLeave(false);
+    }
+  });
   const openNewTab = usePersistCallback(() => configuration.openNewTab());
   const goBack = usePersistCallback(() => configuration.goBack());
   const goForward = usePersistCallback(() => configuration.goForward());
@@ -118,6 +125,14 @@ export const App = observer(function App() {
     >
       <PageContainer panelId={panelId} />
       <Toaster />
+      <AlertDialog
+        open={Boolean(leaveConfirmation)}
+        title="放弃未保存的改动？"
+        description={leaveConfirmation ?? ''}
+        confirmLabel="放弃"
+        onConfirm={confirmLeave}
+        onOpenChange={cancelLeave}
+      />
       <CommandDialog
         open={searchOpen}
         onOpenChange={changeSearch}

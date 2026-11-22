@@ -7,6 +7,7 @@ const sizes = {
   sm: 'size-6 text-micro',
   default: 'size-8 text-caption',
   lg: 'size-10 text-label',
+  detail: 'size-12 text-heading',
   profile: 'size-14 text-display',
   preview: 'size-20 text-display',
 };
@@ -16,6 +17,7 @@ const squareRadii = {
   sm: 'rounded-md',
   default: 'rounded-lg',
   lg: 'rounded-lg',
+  detail: 'rounded-lg',
   profile: 'rounded-lg',
   preview: 'rounded-xl',
 };

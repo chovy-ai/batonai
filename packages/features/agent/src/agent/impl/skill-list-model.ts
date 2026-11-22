@@ -23,6 +23,10 @@ export class SkillListModel implements ISkillListModel {
     });
   }
 
+  get catalog(): readonly ListedSkill[] {
+    return [...this.skills.values()];
+  }
+
   get ids(): readonly string[] {
     const { agentIds } = this.display.filters;
     const query = this.query.trim().toLowerCase();

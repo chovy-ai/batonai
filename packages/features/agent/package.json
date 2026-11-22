@@ -14,9 +14,13 @@
   },
   "dependencies": {
     "@batonai/bedrock": "workspace:*",
+    "@batonai/data-service": "workspace:*",
     "@batonai/infra": "workspace:*",
+    "@batonai/ui": "workspace:*",
     "mobx": "6.16.1",
-    "@batonai/data-service": "workspace:*"
+    "mobx-react-lite": "4.1.1",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",

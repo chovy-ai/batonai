@@ -93,6 +93,16 @@ export class TabRouter extends Disposable {
     }
   }
 
+  reset(path: string): void {
+    this.remappedPaths.clear();
+    this.history = { entries: [this.path], index: 0 };
+    if (path === this.path) {
+      this.onChange();
+    } else {
+      void this.router.navigate(path, { replace: true, state: 0 });
+    }
+  }
+
   remap(previous: string, next: string): void {
     if (
       previous === next ||

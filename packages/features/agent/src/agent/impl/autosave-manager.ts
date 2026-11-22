@@ -23,6 +23,7 @@ const fields = [
 export class AutosaveManager extends Disposable {
   static readonly deps = [IAgentDataService] as const;
   private readonly revisions = new Map<Field, number>();
+  private readonly quiet = new Set<Field>();
   private readonly waiting = new Set<Field>();
   private timer: ReturnType<typeof setTimeout> | undefined;
   private lastWrite: Promise<void> | undefined;
@@ -40,13 +41,18 @@ export class AutosaveManager extends Disposable {
     this._register(makeSafeDisposable(() => clearTimeout(this.timer)));
   }
 
-  update(input: AgentAutosaveInput): void {
+  update(input: AgentAutosaveInput, quiet = false): void {
     try {
       this.agents.requireEditable(this.id);
       const immediate = new Set<Field>();
       const changed = fields.filter((field) => input[field] !== undefined);
       const patch = Object.fromEntries(changed.map((field) => [field, input[field]]));
       for (const field of changed) {
+        if (quiet) {
+          this.quiet.add(field);
+        } else {
+          this.quiet.delete(field);
+        }
         this.revisions.set(field, (this.revisions.get(field) ?? 0) + 1);
         if (field === 'name' || field === 'description') {
           this.waiting.add(field);
@@ -108,6 +114,7 @@ export class AutosaveManager extends Disposable {
   }
 
   private async write(fields: ReadonlySet<Field>): Promise<void> {
+    const silent = new Set(this.quiet);
     const revisions = new Map([...fields].map((field) => [field, this.revisions.get(field)]));
     if (!revisions.size) {
       return;
@@ -149,7 +156,9 @@ export class AutosaveManager extends Disposable {
             this.model.error = undefined;
           }
         });
-        this.didAutosave(this.id);
+        if (Object.keys(input).some((field) => !silent.has(field as Field))) {
+          this.didAutosave(this.id);
+        }
       });
     } catch (cause) {
       this.fail(cause);

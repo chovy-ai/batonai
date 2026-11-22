@@ -1,4 +1,4 @@
-import { type MouseEventHandler, memo } from 'react';
+import { type MouseEventHandler, memo, type ReactNode } from 'react';
 import { ChevronRight } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Link } from '../link/link';
@@ -15,6 +15,7 @@ export interface BreadcrumbItem {
 interface BreadcrumbProps {
   items: readonly BreadcrumbItem[];
   current: string;
+  currentIcon?: ReactNode;
   label?: string;
   /** Prevents wrapping so the breadcrumb stays on a single row (for example inside PageHeader). */
   singleLine?: boolean;
@@ -23,6 +24,7 @@ interface BreadcrumbProps {
 export const Breadcrumb = memo(function Breadcrumb({
   items,
   current,
+  currentIcon,
   label = '页面路径',
   singleLine = false,
 }: BreadcrumbProps) {
@@ -55,8 +57,17 @@ export const Breadcrumb = memo(function Breadcrumb({
           ))}
           <li
             aria-current="page"
-            className={cn('min-w-0 truncate font-medium text-foreground', singleLine && 'flex-1')}
+            className={cn(
+              'min-w-0 truncate font-medium text-foreground',
+              singleLine && 'flex-1',
+              currentIcon && 'flex items-center gap-1.5',
+            )}
           >
+            {currentIcon && (
+              <span className="flex shrink-0 items-center" aria-hidden="true">
+                {currentIcon}
+              </span>
+            )}
             <TruncatedText text={current} />
           </li>
         </ol>
