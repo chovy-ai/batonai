@@ -18,6 +18,8 @@ const config: StorybookConfig = {
   async viteFinal(config) {
     return mergeConfig(config, {
       plugins: [tailwindcss()],
+      // The lazy Monaco worker is otherwise discovered after Storybook has mounted.
+      optimizeDeps: { include: ['monaco-editor/esm/vs/editor/editor.worker.js'] },
       // Static builds and test reports can be written while the preview is open.
       server: { watch: { ignored: [outputDirectory, `${outputDirectory}/**`] } },
     });
