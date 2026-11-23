@@ -180,12 +180,14 @@ test('previews each turn on the rail and jumps only on selection', async ({ page
   const timeline = page.getByRole('region', { name: 'Agent 对话流' });
   const rail = page.getByRole('list', { name: '回合标记' });
   const first = rail.getByRole('button', { name: '搜索功能的验证情况怎么样？' });
+  const delegatedPrompt = '把排序改好，测试让 Codex 去补。';
+  const delegated = rail.getByRole('button', { name: delegatedPrompt });
   const latest = rail.getByRole('button', {
     name: '帮我检查搜索结果为空时的提示，并补一条回归测试。',
   });
   const preview = page.getByRole('list', { name: '回合预览' });
   const scrollTop = () => timeline.evaluate((element) => element.scrollTop);
-  await expect(rail.getByRole('button')).toHaveCount(2);
+  await expect(rail.getByRole('button')).toHaveCount(3);
   await expect(latest).toHaveAttribute('aria-current', 'true');
   await expect(preview).toBeHidden();
   const initial = await scrollTop();
@@ -200,6 +202,14 @@ test('previews each turn on the rail and jumps only on selection', async ({ page
   await expect(first).toHaveAttribute('aria-current', 'true');
   await expect.poll(scrollTop).toBeLessThan(initial);
   await expect(preview).toBeVisible();
+
+  const beforeDelegation = await scrollTop();
+  await delegated.hover();
+  const delegatedSummary = preview.getByRole('button', { name: delegatedPrompt });
+  await expect(delegatedSummary).toHaveAttribute('data-previewed', 'true');
+  expect(await scrollTop()).toBe(beforeDelegation);
+  await delegatedSummary.click();
+  await expect(delegated).toHaveAttribute('aria-current', 'true');
 
   await latest.click();
   await expect(latest).toHaveAttribute('aria-current', 'true');

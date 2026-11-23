@@ -1,5 +1,6 @@
 import type { Turn } from '@batonai/data-service';
 import { computed, makeAutoObservable, observable } from 'mobx';
+import { turnErrorMessage } from '../../common/conversation-error';
 import type { ConversationError, ITurnModel } from '../agent-conversation.interface';
 import type { ItemModel } from './item-model';
 import { projectTurnRows, type TurnEntry } from './project-turn-rows';
@@ -30,6 +31,10 @@ export class TurnModel implements ITurnModel {
 
   get rows() {
     return projectTurnRows(this.entries, this.items);
+  }
+
+  get errorMessage(): string | undefined {
+    return turnErrorMessage(this.turn);
   }
 
   get showProcessing(): boolean {

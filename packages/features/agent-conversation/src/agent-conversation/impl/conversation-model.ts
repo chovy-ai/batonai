@@ -5,6 +5,7 @@ import type {
   TurnNavigationEntry,
 } from '@batonai/data-service';
 import { makeAutoObservable, observable } from 'mobx';
+import { queueErrorMessage } from '../../common/conversation-error';
 import { defaultSettings } from '../../common/settings';
 import type {
   ConversationError,
@@ -62,6 +63,10 @@ export class ConversationModel implements IConversationModel {
         ({ interaction }) => interaction.kind === 'approval' && interaction.status === 'pending',
       )
       .map(({ interaction }) => interaction.interactionId);
+  }
+
+  get queueErrorMessage(): string | undefined {
+    return this.queue.reason && queueErrorMessage(this.queue.reason.code);
   }
 
   get delegationSources(): ReadonlyMap<string, string> {

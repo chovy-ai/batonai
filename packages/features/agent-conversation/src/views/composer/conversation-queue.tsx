@@ -57,13 +57,14 @@ export const ConversationQueue = observer(function ConversationQueue({
     return null;
   }
 
-  const { paused, reason, submissionIds, prioritySubmissionId } = conversation.queue;
+  const { paused, submissionIds, prioritySubmissionId } = conversation.queue;
+  const { queueErrorMessage } = conversation;
   return (
     <section
       aria-label="消息队列"
       className="min-w-0 overflow-hidden rounded-lg border border-border"
     >
-      {reason?.msg && <Alert variant="destructive" title={reason.msg} announce />}
+      {queueErrorMessage && <Alert variant="destructive" title={queueErrorMessage} announce />}
       <div className="grid min-w-0">
         <div className="flex min-w-0 items-start gap-2 px-2">
           <div className="min-w-0 flex-1">

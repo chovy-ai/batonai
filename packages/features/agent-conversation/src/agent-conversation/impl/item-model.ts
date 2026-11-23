@@ -1,5 +1,6 @@
 import type { Item } from '@batonai/data-service';
 import { makeAutoObservable, observable } from 'mobx';
+import { toolErrorMessage } from '../../common/conversation-error';
 import type { IItemModel } from '../agent-conversation.interface';
 
 export class ItemModel implements IItemModel {
@@ -23,5 +24,9 @@ export class ItemModel implements IItemModel {
     this.data = data;
     this.lastSeq = lastSeq;
     makeAutoObservable(this, { firstSeq: false, lastSeq: false, data: observable.ref });
+  }
+
+  get errorMessage(): string | undefined {
+    return this.data.error && toolErrorMessage(this.data.error.code);
   }
 }

@@ -159,7 +159,11 @@ export class ConversationImportManager extends Disposable {
 
   private applyOutcomes(outcomes: readonly NativeImportOutcome[]): void {
     runInAction(() => {
-      this.state.outcomes = outcomes;
+      this.state.outcomes = outcomes.map((outcome) =>
+        outcome.status === 'failed'
+          ? { ...outcome, message: '无法导入这段对话。请重试。' }
+          : outcome,
+      );
       const imported = new Map(
         outcomes.map(({ sourceId, conversationId }) => [sourceId, conversationId]),
       );
