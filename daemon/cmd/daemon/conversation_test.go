@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -24,6 +25,7 @@ import (
 	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
@@ -53,6 +55,7 @@ const interactionScenario = `{
 
 type conversationFixture struct {
 	service  *agentconversationimpl.Service
+	keys     *credentialimpl.Service
 	sessions *agentrunimpl.Sessions
 	storage  *storeimpl.Store
 	files    *filestoreimpl.Service
@@ -64,6 +67,11 @@ type conversationFixture struct {
 }
 
 func newConversationFixture(t *testing.T, scenario string) *conversationFixture {
+	t.Helper()
+	return newConversationFixtureWithTurns(t, scenario, 1)
+}
+
+func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int) *conversationFixture {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 8*time.Second)
 	t.Cleanup(cancel)
@@ -78,7 +86,7 @@ func newConversationFixture(t *testing.T, scenario string) *conversationFixture 
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := config.Resolve(flags, "fixture-token", "tls", []byte(`{"agents":{"max_running_turns":1},"dev":{"agent_provider":"scripted","scenario":"scenario.json"}}`))
+	cfg, err := config.Resolve(flags, "fixture-token", "tls", fmt.Appendf(nil, `{"agents":{"max_running_turns":%d},"dev":{"agent_provider":"scripted","scenario":"scenario.json"}}`, maxTurns))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,9 +106,13 @@ func newConversationFixture(t *testing.T, scenario string) *conversationFixture 
 	agents := agentrunimpl.NewManager(cfg, adapters, clk, ids, logger)
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
 	sessions := agentrunimpl.NewSessions(storage, clk, ids, agents, jobs, files, nil, logger)
+	keys := credentialimpl.New(paths)
+	if err := keys.Starting(ctx); err != nil {
+		t.Fatal(err)
+	}
 	f := &conversationFixture{
-		service:  agentconversationimpl.New(storage, clk, ids, sessions, files, hub, logger, paths),
-		sessions: sessions, storage: storage, files: files, hub: hub, agents: agents, jobs: jobs, ctx: ctx, paths: paths,
+		service:  agentconversationimpl.New(storage, clk, ids, sessions, files, hub, logger, paths, keys, fixtureEndpoint{}, "/test/daemon"),
+		sessions: sessions, storage: storage, files: files, hub: hub, agents: agents, jobs: jobs, ctx: ctx, paths: paths, keys: keys,
 	}
 	if err := jobs.Starting(ctx); err != nil {
 		t.Fatal(err)
@@ -612,7 +624,7 @@ func (f *conversationFixture) useAgent(runtime agentrunimpl.Runtime) {
 	clk, ids := clock.System{}, idgen.UUIDv7{}
 	sessions := agentrunimpl.NewSessions(f.storage, clk, ids, runtime, f.jobs, f.files, nil, logger)
 	f.sessions = sessions
-	f.service = agentconversationimpl.New(f.storage, clk, ids, sessions, f.files, f.hub, logger, f.paths)
+	f.service = agentconversationimpl.New(f.storage, clk, ids, sessions, f.files, f.hub, logger, f.paths, f.keys, fixtureEndpoint{}, "/test/daemon")
 }
 
 func (f *conversationFixture) sessionID(t *testing.T, id string) string {

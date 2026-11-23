@@ -129,7 +129,7 @@ func (s *Service) Steer(ctx context.Context, key agent.SessionKey, turn string, 
 // Interrupt records the user's intent and interrupts the provider after commit.
 func (s *Service) Interrupt(ctx context.Context, key agent.SessionKey, turn string) error {
 	return s.changeSession(ctx, key, func(ctx context.Context, row *db.AgentSession, _ *db.Agent) error {
-		followup, err := s.runtime.Interrupt(ctx, row.SessionID, turn)
+		followup, err := s.runtime.Interrupt(ctx, row.SessionID, turn, false)
 		if err != nil {
 			return fmt.Errorf("interrupt agent session turn: %w", err)
 		}

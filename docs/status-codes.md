@@ -25,6 +25,10 @@
 | `201010` | `queue_transition`                         | `daemon/internal/biz/agentconversation` | the queue is switching to a selected submission           |
 | `201011` | `compaction_unavailable`                   | `daemon/internal/biz/agentconversation` | context compaction requires a settled native conversation |
 | `201012` | `conversation_import_running`              | `daemon/internal/biz/agentconversation` | another history import is running                         |
+| `201013` | `delegation_not_found`                     | `daemon/internal/biz/agentconversation` | delegated conversation not found                          |
+| `201014` | `delegation_not_allowed`                   | `daemon/internal/biz/agentconversation` | this conversation cannot delegate now                     |
+| `201015` | `invalid_delegation_token`                 | `daemon/internal/biz/agentconversation` | delegation token is invalid                               |
+| `201016` | `delegation_delete_not_allowed`            | `daemon/internal/biz/agentconversation` | a delegated conversation follows its parent               |
 | `201040` | `queue_paused`                             | `daemon/internal/biz/agentconversation` | previous turn ended without completing                    |
 | `202001` | `agent_resume_rejected`                    | `daemon/internal/platform/agentrun`     | agent rejected session resume                             |
 | `202002` | `agent_fork_failed`                        | `daemon/internal/platform/agentrun`     | agent could not fork the session                          |
@@ -41,6 +45,7 @@
 | `202013` | `agent_turn_interrupted`                   | `daemon/internal/platform/agentrun`     | turn was interrupted                                      |
 | `202014` | `agent_daemon_restarted`                   | `daemon/internal/platform/agentrun`     | daemon restarted                                          |
 | `202015` | `agent_session_busy`                       | `daemon/internal/platform/agentrun`     | agent session is running a turn                           |
+| `202016` | `agent_cancelled_by_parent`                | `daemon/internal/platform/agentrun`     | child session was cancelled by its parent                 |
 | `203001` | `file_image_required`                      | `daemon/internal/biz/file`              | only images can be imported                               |
 | `203002` | `invalid_file_upload`                      | `daemon/internal/biz/file`              | invalid file upload                                       |
 | `203003` | `file_too_large`                           | `daemon/internal/biz/file`              | file exceeds the size limit                               |

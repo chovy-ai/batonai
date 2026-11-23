@@ -23,7 +23,7 @@ const (
 
 // Submit durably accepts a message and schedules delivery if the queue can run.
 func (s *Service) Submit(ctx context.Context, id string, input biz.SubmitInput) (biz.SubmitResult, error) {
-	item, err := decodeItem(input.Item)
+	item, err := decodeUserItem(input.Item)
 	if err != nil {
 		return biz.SubmitResult{}, err
 	}
@@ -84,6 +84,16 @@ func (tx *change) existingSubmission(receipt requestReceipt) (db.Submission, err
 	return row, receipt.verify(row.RequestFingerprint)
 }
 
+// decodeUserItem decodes input from a client, which cannot submit wake messages.
+func decodeUserItem(text string) (biz.SubmitItem, error) {
+	item, err := decodeItem(text)
+	if err == nil && (item.Kind != "" || item.ChildConversationID != "") {
+		return item, biz.ErrInvalidItem // only the daemon submits wake messages
+	}
+	return item, err
+}
+
+// decodeItem decodes stored submission content, including the daemon's wake messages.
 func decodeItem(text string) (biz.SubmitItem, error) {
 	var item biz.SubmitItem
 	if len(text) > maxItemSize {
@@ -208,10 +218,21 @@ func (s *Service) openTurn(tx *change, submission *db.Submission, item *biz.Subm
 	if err != nil {
 		return biz.Turn{}, err
 	}
+	session, err := s.agents.Get(tx.ctx, tx.row.SessionID)
+	if err != nil {
+		return biz.Turn{}, fmt.Errorf("read session for launch: %w", err)
+	}
+	var wake string
+	if item.Kind == biz.KindDelegation {
+		if wake, err = s.wakeContext(tx.ctx, item); err != nil {
+			return biz.Turn{}, fmt.Errorf("read delegation result: %w", err)
+		}
+	}
 	result, err := s.agents.Send(tx.ctx, tx.row.SessionID, &agentrun.SessionInput{
-		Text: item.Text, Files: item.Files, Paths: item.Paths, SubmissionID: submission.ID,
-		ResumesInteractions: resumes, ResetSettings: patch,
+		Text: item.Text, Files: item.Files, Paths: item.Paths, SubmissionID: submission.ID, Kind: item.Kind,
+		ResumesInteractions: resumes, ResetSettings: patch, Context: wake,
 		ReferencePrefix: reference, PromptPrefix: contextPrefix, ObserveWorkspace: true,
+		Launch: s.delegationLaunch(&tx.row, &session),
 	})
 	if err != nil {
 		return biz.Turn{}, fmt.Errorf("open session turn: %w", err)

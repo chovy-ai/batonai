@@ -41,6 +41,8 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
 }: ConversationQueueItemProps) {
   const service = useService(IAgentConversationService);
   const item = service.conversation(conversationId)?.submissions.get(id)?.item;
+  // A wake message from a finished task is the daemon's, not the user's input.
+  const editable = Boolean(item) && item?.kind !== 'delegation';
   const sendNow = usePersistCallback(() => service.sendQueuedNow(conversationId, id, revision));
   const edit = usePersistCallback(async () => {
     if (await service.editQueued(conversationId, id, revision)) {
@@ -62,13 +64,18 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
   const actions = useMemo<MenuEntry[]>(
     () => [
       { id: 'send-now', label: '立即发送', onSelect: sendNow },
-      { id: 'edit', label: '移回输入框编辑', onSelect: edit, disabled: !item },
-      { id: 'side', label: '移到旁支并发送', onSelect: transfer, disabled: !onTransfer },
+      { id: 'edit', label: '移回输入框编辑', onSelect: edit, disabled: !editable },
+      {
+        id: 'side',
+        label: '移到旁支并发送',
+        onSelect: transfer,
+        disabled: !onTransfer || !editable,
+      },
       { id: 'up', label: '上移', onSelect: moveUp, disabled: !previousId },
       { id: 'down', label: '下移', onSelect: moveDown, disabled: !nextId },
       { id: 'remove', label: '取消排队', onSelect: remove, variant: 'destructive' },
     ],
-    [item, previousId, nextId, onTransfer],
+    [editable, previousId, nextId, onTransfer],
   );
   return (
     <li

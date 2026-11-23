@@ -7,3 +7,13 @@
 启动时，每个对话用一个事务完成 session 恢复和队列暂停。结束运行中的轮次或暂停非空队列时推进一次列表游标并推送一条摘要。只清除空闲对话的运行句柄时保留列表游标。
 
 `GetConversation`、`ListTurns`、`ListEvents` 在读事务中使用 agentrun 提供的资源。`conversations` 主题推送 `conversation.summaries` 和 `conversation.deleted`，`conversation/<id>` 推送 `conversation.events`。批次过大时，客户端用最新游标补读事件。参见 [JSON 样例](../../../../samples/agent-conversation)。
+
+## 委派
+
+主对话（不含 side 和子对话）每次发出都带 `Launch`：`batonai_delegation` MCP 服务（daemon 自己的 `mcp delegation` 子命令）、四个免确认工具和委派说明。令牌是 `credential.Sign("delegation:" + 对话 ID)`。委派工具的请求由本模块校验令牌和规则：调用方是没有归档的主对话、有一轮正在运行。
+
+`CreateDelegation` 在父对话的一个事务里调 `agentrun.CreateChild`（权限复制父 session），插入带 `parent_conversation_id` 的子对话行，并把任务作为子对话的第一条提交。子任务的 ID 就是子对话 ID。
+
+父对话的 `OnEvents` 收到 `delegation` 条目的 `item.completed` 时提交唤醒消息（`kind` 为 `delegation`，带 `child_conversation_id`），原因是 `202016` 时不提交。发出唤醒消息时才读子对话第一轮的最终回答，放进只发给 provider 的 `Context`。启动阶段产生的唤醒只入队，并用 `202014` 暂停父对话的队列。
+
+子对话不能单独删除或归档（`201016`）。删除父对话时一起删除它的子对话。设计见架构文档 9.3.27。

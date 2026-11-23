@@ -10,7 +10,7 @@ import (
 
 // Steer sends input to the running turn. The session observer publishes the accepted message.
 func (s *Service) Steer(ctx context.Context, id, text string) (biz.Message, error) {
-	item, err := decodeItem(text)
+	item, err := decodeUserItem(text)
 	if err != nil {
 		return biz.Message{}, err
 	}
@@ -55,7 +55,7 @@ func (s *Service) InterruptTurn(ctx context.Context, id, turnID string) error {
 			return biz.ErrQueueTransition
 		}
 		var err error
-		deliver, err = s.agents.Interrupt(tx.ctx, tx.row.SessionID, turnID)
+		deliver, err = s.agents.Interrupt(tx.ctx, tx.row.SessionID, turnID, true) // the user stop also stops running delegations (9.3.27)
 		if err != nil {
 			return fmt.Errorf("request session interrupt: %w", err)
 		}

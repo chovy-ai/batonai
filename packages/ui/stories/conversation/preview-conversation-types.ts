@@ -17,12 +17,15 @@ export type ConversationPart =
       status: RunStatusValue;
       command?: string;
       output?: string;
-    };
+    }
+  | { id: string; kind: 'delegation'; title: string; provider: string; status: RunStatusValue };
 
 /** A rendered turn with a stable ID and parts in display order. Replace snapshots as output arrives. */
 export interface ConversationTurn {
   id: string;
   prompt?: string;
+  /** A message the app sent, such as a finished task, shown as a notice instead of a bubble. */
+  notice?: string;
   attachments?: readonly string[];
   parts: readonly ConversationPart[];
   status: RunStatusValue;

@@ -97,7 +97,7 @@ func readMessage(ctx context.Context, q *db.Queries, row *db.Message) (agentrun.
 		return agentrun.Message{}, fmt.Errorf("read message files: %w", err)
 	}
 	message := agentrun.Message{
-		ID: row.ID, TurnID: row.TurnID, Role: row.Role, SubmissionID: row.SubmissionID,
+		ID: row.ID, TurnID: row.TurnID, Role: row.Role, SubmissionID: row.SubmissionID, Kind: row.Kind,
 		Text: row.Text, Files: make([]agentrun.FileRef, 0, len(files)), Steered: row.Steered != 0, CreatedAt: instant(row.CreatedAt),
 	}
 	if err := json.Unmarshal([]byte(row.Paths), &message.Paths); err != nil {

@@ -163,7 +163,8 @@ func (a *Adapter) Open(ctx context.Context, spec *adapter.OpenSpec, emit adapter
 	}
 	c := &codexConn{
 		adapter: a, server: s, owned: spec.Home != "", thread: ref.Thread, session: spec.Session, emit: emit, onExit: spec.OnExit,
-		logger: a.logger, requests: make(map[string]*codexRequest), itemIDs: make(map[string]string),
+		persisted: spec.NativeRef != "" || spec.Fork != nil,
+		logger:    a.logger, requests: make(map[string]*codexRequest), itemIDs: make(map[string]string),
 		turn: codexTurn{seq: 1}, // the first Send issues turn 1
 	}
 	if err := a.attachThread(ctx, s, c); err != nil {
@@ -188,6 +189,9 @@ func (a *Adapter) open(ctx context.Context, s *codexServer, spec *adapter.OpenSp
 func (a *Adapter) start(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
 	params := map[string]any{"cwd": codexCwd(spec.Cwd)}
 	codexApplySettings(params, &spec.Spec)
+	if err := applyThreadMCP(params, spec); err != nil {
+		return codexRef{}, err
+	}
 	raw, err := s.call(ctx, "thread/start", params)
 	if err != nil {
 		return codexRef{}, fmt.Errorf("start codex thread: %w", err)
@@ -371,6 +375,9 @@ type codexConn struct {
 	turn          codexTurn
 	closing       bool
 	exited        bool
+	// persisted is false for a thread/start thread until its first turn: Codex has no rollout to
+	// reload such a thread from, so closing it must keep it loaded.
+	persisted bool
 }
 
 var _ codexThreadHandler = (*codexConn)(nil)
@@ -559,6 +566,17 @@ func (c *codexConn) Close(ctx context.Context) error {
 			return fmt.Errorf("stop closed codex turn: %w", err)
 		}
 	}
+	c.mu.Lock()
+	persisted := c.persisted
+	c.mu.Unlock()
+	if !persisted {
+		return nil
+	}
+	// A loaded thread ignores the config of a later thread/resume (V20.1), so the next open could
+	// not apply a changed launch. Unloading is best effort: a failure only keeps the old config.
+	if _, err := c.server.call(ctx, "thread/unsubscribe", map[string]any{"threadId": c.thread}); err != nil {
+		c.logger.WarnContext(ctx, "unsubscribe closed codex thread", "thread", c.thread, "error", err)
+	}
 	return nil
 }
 
@@ -663,5 +681,8 @@ func (c *codexConn) startNativeTurn(ctx context.Context, in *agentrun.Input) err
 	if err != nil {
 		return fmt.Errorf("start codex turn: %w", err)
 	}
+	c.mu.Lock()
+	c.persisted = true
+	c.mu.Unlock()
 	return nil
 }

@@ -23,14 +23,16 @@ type Route func(...connect.HandlerOption) (string, http.Handler)
 
 // Routes contains the Connect and WebSocket handlers supplied by the daemon.
 type Routes struct {
-	Connect    []Route
-	MemoryTool Route
-	Stream     http.Handler
-	HTTP       []HTTPRoute
+	Connect []Route
+	// Tools are Connect services for daemon subcommands such as `mcp memory`. They skip the
+	// renderer's Bearer token and check only Host; each request carries its own HMAC token.
+	Tools  []Route
+	Stream http.Handler
+	HTTP   []HTTPRoute
 }
 
 // New assembles the HTTP transport without binding a listener.
-func New(cfg config.Values, routes Routes, clock clock.Clock, ids idgen.Generator, tracer trace.Tracer, logger *slog.Logger) http.Handler {
+func New(cfg config.Values, routes *Routes, clock clock.Clock, ids idgen.Generator, tracer trace.Tracer, logger *slog.Logger) http.Handler {
 	access := accessLog{clock: clock, ids: ids, tracer: tracer, logger: logger.With("module", "rpc"), token: cfg.Token()}
 	options := []connect.HandlerOption{connect.WithInterceptors(connect.UnaryInterceptorFunc(access.wrap)), envelope.JSONCodec()}
 	mux := http.NewServeMux()
@@ -42,16 +44,17 @@ func New(cfg config.Values, routes Routes, clock clock.Clock, ids idgen.Generato
 	connectHandler := credentials.Wrap(withCORS(cfg.AllowedOrigins(), mux))
 	httpRoutes := fileRoutes(routes.HTTP, credentials, cfg, &access)
 	streamHandler := auth.WrapHost(routes.Stream)
-	var memoryPath string
-	var memoryHandler http.Handler
-	if routes.MemoryTool != nil {
-		path, handler := routes.MemoryTool(options...)
-		memoryPath, memoryHandler = path, auth.WrapHost(handler)
+	tools := make(map[string]http.Handler, len(routes.Tools))
+	for _, route := range routes.Tools {
+		path, handler := route(options...)
+		tools[path] = auth.WrapHost(handler)
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if memoryHandler != nil && strings.HasPrefix(r.URL.Path, memoryPath) {
-			memoryHandler.ServeHTTP(w, r)
-			return
+		for path, handler := range tools {
+			if strings.HasPrefix(r.URL.Path, path) {
+				handler.ServeHTTP(w, r)
+				return
+			}
 		}
 		if r.URL.Path == "/stream" {
 			streamHandler.ServeHTTP(w, r)

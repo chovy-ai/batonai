@@ -5,6 +5,7 @@ import { IAgentConversationService } from '../../agent-conversation/agent-conver
 import { AgentMessageComposer } from '../composer/agent-message-composer';
 import { ConversationQueue } from '../composer/conversation-queue';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
+import { ConversationDelegationStatus } from './conversation-delegation-status';
 
 interface ConversationDockProps {
   readonly conversationId: string;
@@ -41,6 +42,7 @@ export const ConversationDock = observer(function ConversationDock({
           ))}
         </section>
       )}
+      <ConversationDelegationStatus conversationId={conversationId} />
       <ConversationQueue
         conversationId={conversationId}
         editorRef={editorRef}

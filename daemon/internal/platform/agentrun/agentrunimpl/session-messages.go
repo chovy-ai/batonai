@@ -46,7 +46,7 @@ func (s *Sessions) saveMessage(tx *change, turn *db.Turn, role, submissionID str
 	}
 	if err := tx.q.InsertMessage(tx.ctx, db.InsertMessageParams{
 		ID: id, SessionID: tx.row.ID, TurnID: turn.ID,
-		Role: role, Text: item.Text, Paths: jsonPaths, Steered: flag(steer), SubmissionID: submissionID, CreatedAt: tx.now,
+		Role: role, Text: item.Text, Paths: jsonPaths, Steered: flag(steer), SubmissionID: submissionID, Kind: item.Kind, CreatedAt: tx.now,
 	}); err != nil {
 		return agentrun.Message{}, fmt.Errorf("insert session message: %w", err)
 	}
@@ -59,7 +59,7 @@ func (s *Sessions) saveMessage(tx *change, turn *db.Turn, role, submissionID str
 		}
 	}
 	message := agentrun.Message{
-		ID: id, TurnID: turn.ID, Role: role, SubmissionID: submissionID, Text: item.Text,
+		ID: id, TurnID: turn.ID, Role: role, SubmissionID: submissionID, Kind: item.Kind, Text: item.Text,
 		Files: files, Paths: paths, Steered: steer, CreatedAt: instant(tx.now),
 	}
 	return message, tx.event(turn, "", agentrun.EventMessageCreated, true, message)

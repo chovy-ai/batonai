@@ -3,6 +3,7 @@ import {
   Alert,
   ConversationMessage,
   ConversationMessageActions,
+  ConversationNotice,
   ConversationWorkToggle,
   RunStatus,
 } from '@batonai/ui/components';
@@ -44,6 +45,8 @@ function splitTurnParts(parts: readonly ConversationPart[], canGroupReplies: boo
   return { sections, hasFinalReply: finalReply !== undefined };
 }
 
+function noop() {}
+
 export const PreviewTurn = memo(function PreviewTurn({
   turn,
   disclosures,
@@ -79,6 +82,9 @@ export const PreviewTurn = memo(function PreviewTurn({
   return (
     <PreviewDisclosureContext.Provider value={scope}>
       <div className="grid min-w-0 gap-4">
+        {turn.notice && (
+          <ConversationNotice text={turn.notice} actionLabel="查看" onAction={noop} />
+        )}
         {(Boolean(turn.prompt) || Boolean(turn.attachments?.length)) && (
           <ConversationMessage
             label="用户消息"

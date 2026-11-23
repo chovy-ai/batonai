@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"math"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/goforj/wire"
@@ -19,7 +20,9 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/credential"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/store"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
 	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
@@ -37,6 +40,12 @@ type Service struct {
 	paths   home.Paths
 	forks   sync.Map
 	imports sync.Mutex
+
+	// Delegation tools connect back through the daemon listener with a per-conversation token.
+	credentials credential.Service
+	listener    httpserver.Server
+	executable  string
+	starting    atomic.Bool // recovery runs; wake messages wait in a paused queue
 }
 
 var (
@@ -52,10 +61,12 @@ var ProviderSet = wire.NewSet(New, wire.Bind(new(biz.Service), new(*Service)))
 // New assembles the conversation service without performing I/O.
 func New(storage store.Store, clk clock.Clock, ids idgen.Generator, agents agentrun.Service,
 	files filestore.Service, hub stream.Hub, logger *slog.Logger, paths home.Paths,
+	credentials credential.Service, listener httpserver.Server, executable string,
 ) *Service {
 	service := &Service{
 		store: storage, clock: clk, ids: ids, agents: agents, files: files,
 		stream: hub, logger: logger.With("module", "agentconversation"), paths: paths,
+		credentials: credentials, listener: listener, executable: executable,
 	}
 	agents.Observe(ownerKind, service)
 	return service

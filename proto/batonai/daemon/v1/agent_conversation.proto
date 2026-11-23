@@ -685,6 +685,10 @@ message Conversation {
   ForkLineage fork = 18;
   string project_id = 19;
   int32 background_tasks = 20;
+  // The conversation that delegated this one (9.3.27); the list hides such conversations.
+  string parent_conversation_id = 21;
+  // Delegated children whose task is still running.
+  int32 running_delegations = 22;
 }
 
 message ForkLineage {
@@ -757,6 +761,8 @@ message Message {
   repeated PathRef paths = 7;
   bool steered = 8;
   google.protobuf.Timestamp created_at = 9;
+  // Empty for user input; "delegation" for the message that wakes a parent after its delegation.
+  string kind = 10;
 }
 
 message PathRef {

@@ -157,6 +157,9 @@ func (s *Service) UpdateConversation(ctx context.Context, id string, patch biz.C
 		} else {
 			patch.Title = nil
 		}
+		if patch.Archived != nil && tx.row.ParentConversationID.Valid {
+			return biz.ErrDelegationDeleteNotAllowed
+		}
 		if patch.Archived != nil && flag(*patch.Archived) != tx.row.Archived {
 			tx.row.Archived = flag(*patch.Archived)
 			tx.summary = true
@@ -261,11 +264,20 @@ func (s *Service) SetDirectory(ctx context.Context, id, cwd string) error {
 	})
 }
 
-// DeleteConversation removes the conversation and releases its agent session after commit.
+// DeleteConversation removes the conversation and its delegated children and releases their
+// agent sessions after commit. A child is deleted only with its parent.
 func (s *Service) DeleteConversation(ctx context.Context, id string) error {
 	var closeProvider agentrun.Followup
+	var closeChildren []agentrun.Followup
 	err := s.store.InTx(ctx, func(ctx context.Context) error {
 		row, err := s.read(ctx, id)
+		if err != nil {
+			return err
+		}
+		if row.ParentConversationID.Valid {
+			return biz.ErrDelegationDeleteNotAllowed
+		}
+		closeChildren, err = s.deleteChildren(ctx, s.queries(ctx), id)
 		if err != nil {
 			return err
 		}
@@ -293,9 +305,9 @@ func (s *Service) DeleteConversation(ctx context.Context, id string) error {
 		return fmt.Errorf("delete conversation: %w", err)
 	}
 	if closeProvider != nil {
-		return closeProvider(ctx)
+		closeChildren = append(closeChildren, closeProvider)
 	}
-	return nil
+	return runFollowups(ctx, closeChildren)
 }
 
 func validProvider(provider agentrun.Provider) bool {

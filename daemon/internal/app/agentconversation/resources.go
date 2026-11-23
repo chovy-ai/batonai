@@ -22,7 +22,7 @@ func summary(in *biz.Conversation) *v1.Conversation {
 		Cwd: in.Cwd, Status: in.Status, Archived: in.Archived, Pinned: in.Pinned, QueueCount: in.QueueCount,
 		PendingInteractionCount: in.PendingInteractionCount, BackgroundTasks: in.BackgroundTasks, LastMessagePreview: in.LastMessagePreview,
 		CreatedAt: timestamppb.New(in.CreatedAt), UpdatedAt: timestamppb.New(in.UpdatedAt),
-		ProjectId: in.ProjectID,
+		ProjectId: in.ProjectID, ParentConversationId: in.ParentConversationID, RunningDelegations: in.RunningDelegations,
 	}
 	if in.LastTurnSentAt != nil {
 		out.LastTurnSentAt = timestamppb.New(*in.LastTurnSentAt)
@@ -146,7 +146,7 @@ func interaction(in *biz.Interaction) *v1.Interaction {
 func message(in *biz.Message) *v1.Message {
 	return &v1.Message{
 		MessageId: in.ID, TurnId: in.TurnID, Role: in.Role, SubmissionId: in.SubmissionID, Text: in.Text,
-		Steered: in.Steered, CreatedAt: timestamppb.New(in.CreatedAt),
+		Steered: in.Steered, CreatedAt: timestamppb.New(in.CreatedAt), Kind: in.Kind,
 		Files: mapSlice(in.Files, fileReference),
 		Paths: mapSlice(in.Paths, func(ref *biz.PathRef) *v1.PathRef {
 			return &v1.PathRef{Path: ref.Path, Kind: ref.Kind}

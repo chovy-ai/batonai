@@ -63,7 +63,7 @@ func (s *Service) moveQueuedToSide(ctx context.Context, q *db.Queries, input *bi
 		if err != nil {
 			return err
 		}
-		item, err := decodeItem(waiting.Item)
+		item, err := decodeUserItem(waiting.Item) // a wake message stays with its parent
 		if err != nil {
 			return err
 		}

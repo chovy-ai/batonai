@@ -14,6 +14,7 @@ import (
 	"syscall"
 
 	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
+	"github.com/chovy-ai/batonai/daemon/internal/app/delegationmcp"
 	"github.com/chovy-ai/batonai/daemon/internal/app/memorymcp"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
@@ -46,6 +47,9 @@ func run() int {
 	}
 	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "memory" {
 		return runMemoryMCP()
+	}
+	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "delegation" {
+		return runDelegationMCP()
 	}
 	return runDaemon()
 }
@@ -268,6 +272,20 @@ func runMemoryMCP() int {
 		SessionID: os.Getenv("BATONAI_AGENT_SESSION"), Token: os.Getenv("BATONAI_TOKEN"),
 	}
 	if err := memorymcp.Run(ctx, cfg); err != nil && ctx.Err() == nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return 0
+}
+
+func runDelegationMCP() int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	cfg := delegationmcp.Config{
+		Endpoint: os.Getenv("BATONAI_ENDPOINT"), Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
+		ConversationID: os.Getenv("BATONAI_CONVERSATION"), Token: os.Getenv("BATONAI_TOKEN"),
+	}
+	if err := delegationmcp.Run(ctx, cfg); err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}

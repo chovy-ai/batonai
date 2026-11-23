@@ -19,6 +19,51 @@ export const conversationHistory: readonly ConversationTurn[] = [
     status: 'completed',
   },
   {
+    id: 'example-delegation',
+    prompt: '把排序改好，测试让 Codex 去补。',
+    elapsedMs: 18_000,
+    submittedAt: '2026-11-21T06:09:00+08:00',
+    completedAt: '2026-11-21T06:09:18+08:00',
+    parts: [
+      {
+        id: 'delegation-read',
+        kind: 'tool',
+        title: '读取排序实现',
+        status: 'completed',
+        output: 'src/search/sort.ts',
+      },
+      {
+        id: 'delegation-card',
+        kind: 'delegation',
+        title: '补齐排序的单测',
+        provider: 'Codex',
+        status: 'completed',
+      },
+      {
+        id: 'delegation-reply',
+        kind: 'reply',
+        final: true,
+        markdown: '排序已经改好，测试交给了 Codex，完成后我再验收。',
+      },
+    ],
+    status: 'completed',
+  },
+  {
+    id: 'example-delegation-result',
+    notice: '子任务「补齐排序的单测」已完成',
+    elapsedMs: 9_000,
+    completedAt: '2026-11-21T06:09:40+08:00',
+    parts: [
+      {
+        id: 'delegation-result',
+        kind: 'reply',
+        final: true,
+        markdown: 'Codex 加了 3 条测试，我看过了，都通过。',
+      },
+    ],
+    status: 'completed',
+  },
+  {
     id: 'example-1',
     prompt: '帮我检查搜索结果为空时的提示，并补一条回归测试。',
     elapsedMs: 613_000,

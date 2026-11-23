@@ -6161,8 +6161,12 @@ type Conversation struct {
 	Fork                    *ForkLineage           `protobuf:"bytes,18,opt,name=fork,proto3" json:"fork,omitempty"`
 	ProjectId               string                 `protobuf:"bytes,19,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	BackgroundTasks         int32                  `protobuf:"varint,20,opt,name=background_tasks,json=backgroundTasks,proto3" json:"background_tasks,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// The conversation that delegated this one (9.3.27); the list hides such conversations.
+	ParentConversationId string `protobuf:"bytes,21,opt,name=parent_conversation_id,json=parentConversationId,proto3" json:"parent_conversation_id,omitempty"`
+	// Delegated children whose task is still running.
+	RunningDelegations int32 `protobuf:"varint,22,opt,name=running_delegations,json=runningDelegations,proto3" json:"running_delegations,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Conversation) Reset() {
@@ -6331,6 +6335,20 @@ func (x *Conversation) GetProjectId() string {
 func (x *Conversation) GetBackgroundTasks() int32 {
 	if x != nil {
 		return x.BackgroundTasks
+	}
+	return 0
+}
+
+func (x *Conversation) GetParentConversationId() string {
+	if x != nil {
+		return x.ParentConversationId
+	}
+	return ""
+}
+
+func (x *Conversation) GetRunningDelegations() int32 {
+	if x != nil {
+		return x.RunningDelegations
 	}
 	return 0
 }
@@ -6924,16 +6942,18 @@ func (x *TurnContent) GetInteractions() []*Interaction {
 }
 
 type Message struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	MessageId     string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
-	TurnId        string                 `protobuf:"bytes,2,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
-	Role          string                 `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
-	SubmissionId  string                 `protobuf:"bytes,4,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"`
-	Text          string                 `protobuf:"bytes,5,opt,name=text,proto3" json:"text,omitempty"`
-	Files         []*FileRef             `protobuf:"bytes,6,rep,name=files,proto3" json:"files,omitempty"`
-	Paths         []*PathRef             `protobuf:"bytes,7,rep,name=paths,proto3" json:"paths,omitempty"`
-	Steered       bool                   `protobuf:"varint,8,opt,name=steered,proto3" json:"steered,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	MessageId    string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	TurnId       string                 `protobuf:"bytes,2,opt,name=turn_id,json=turnId,proto3" json:"turn_id,omitempty"`
+	Role         string                 `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
+	SubmissionId string                 `protobuf:"bytes,4,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"`
+	Text         string                 `protobuf:"bytes,5,opt,name=text,proto3" json:"text,omitempty"`
+	Files        []*FileRef             `protobuf:"bytes,6,rep,name=files,proto3" json:"files,omitempty"`
+	Paths        []*PathRef             `protobuf:"bytes,7,rep,name=paths,proto3" json:"paths,omitempty"`
+	Steered      bool                   `protobuf:"varint,8,opt,name=steered,proto3" json:"steered,omitempty"`
+	CreatedAt    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// Empty for user input; "delegation" for the message that wakes a parent after its delegation.
+	Kind          string `protobuf:"bytes,10,opt,name=kind,proto3" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7029,6 +7049,13 @@ func (x *Message) GetCreatedAt() *timestamppb.Timestamp {
 		return x.CreatedAt
 	}
 	return nil
+}
+
+func (x *Message) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
 }
 
 type PathRef struct {
@@ -7926,7 +7953,7 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x126\n" +
 	"\x04data\x18\x04 \x01(\v2\".batonai.daemon.v1.UpdateQueueDataR\x04data\"A\n" +
 	"\x0fUpdateQueueData\x12.\n" +
-	"\x05queue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\"\xd7\x06\n" +
+	"\x05queue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.QueueR\x05queue\"\xbe\a\n" +
 	"\fConversation\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x19\n" +
 	"\blist_seq\x18\x02 \x01(\x03R\alistSeq\x12\x1a\n" +
@@ -7954,7 +7981,9 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04fork\x18\x12 \x01(\v2\x1e.batonai.daemon.v1.ForkLineageR\x04fork\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x13 \x01(\tR\tprojectId\x12)\n" +
-	"\x10background_tasks\x18\x14 \x01(\x05R\x0fbackgroundTasks\"i\n" +
+	"\x10background_tasks\x18\x14 \x01(\x05R\x0fbackgroundTasks\x124\n" +
+	"\x16parent_conversation_id\x18\x15 \x01(\tR\x14parentConversationId\x12/\n" +
+	"\x13running_delegations\x18\x16 \x01(\x05R\x12runningDelegations\"i\n" +
 	"\vForkLineage\x124\n" +
 	"\x16source_conversation_id\x18\x01 \x01(\tR\x14sourceConversationId\x12$\n" +
 	"\x0esource_turn_id\x18\x02 \x01(\tR\fsourceTurnId\"\x7f\n" +
@@ -8001,7 +8030,7 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04turn\x18\x01 \x01(\v2\x17.batonai.daemon.v1.TurnR\x04turn\x126\n" +
 	"\bmessages\x18\x02 \x03(\v2\x1a.batonai.daemon.v1.MessageR\bmessages\x12<\n" +
 	"\x06events\x18\x03 \x03(\v2$.batonai.daemon.v1.ConversationEventR\x06events\x12B\n" +
-	"\finteractions\x18\x04 \x03(\v2\x1e.batonai.daemon.v1.InteractionR\finteractions\"\xc7\x02\n" +
+	"\finteractions\x18\x04 \x03(\v2\x1e.batonai.daemon.v1.InteractionR\finteractions\"\xdb\x02\n" +
 	"\aMessage\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tR\tmessageId\x12\x17\n" +
@@ -8013,7 +8042,9 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x05paths\x18\a \x03(\v2\x1a.batonai.daemon.v1.PathRefR\x05paths\x12\x18\n" +
 	"\asteered\x18\b \x01(\bR\asteered\x129\n" +
 	"\n" +
-	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"1\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x12\n" +
+	"\x04kind\x18\n" +
+	" \x01(\tR\x04kind\"1\n" +
 	"\aPathRef\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\"\xc5\x02\n" +

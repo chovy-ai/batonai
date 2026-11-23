@@ -7,19 +7,21 @@ export type { RunStatusValue };
 
 interface RunStatusProps {
   status: RunStatusValue;
+  /** Replaces the shared label where a surface words the status for its own context. */
+  label?: string;
 }
 
 /** Shared status label, color, and icon for agent runs across lists, details, and logs. */
-export const RunStatus = memo(function RunStatus({ status }: RunStatusProps) {
-  const { label, color } = runStatusConfig[status];
+export const RunStatus = memo(function RunStatus({ status, label }: RunStatusProps) {
+  const config = runStatusConfig[status];
   return (
     <span
       data-slot="run-status"
       data-status={status}
-      className={cn('inline-flex items-center gap-1.5 text-label whitespace-nowrap', color)}
+      className={cn('inline-flex items-center gap-1.5 text-label whitespace-nowrap', config.color)}
     >
       <RunStatusIcon status={status} decorative />
-      {label}
+      {label ?? config.label}
     </span>
   );
 });

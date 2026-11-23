@@ -19,6 +19,9 @@ func openInheritedThread(ctx context.Context, s *codexServer, spec *adapter.Open
 		boundedFork = spec.Fork.TurnRef != ""
 	}
 	codexApplySettings(params, &spec.Spec)
+	if err := applyThreadMCP(params, spec); err != nil {
+		return codexRef{}, err
+	}
 	hash, inject := codexInstructionUpdate(params, spec.Instructions, source.InstructionsHash, boundedFork)
 	raw, err := s.call(ctx, method, params)
 	if err != nil {

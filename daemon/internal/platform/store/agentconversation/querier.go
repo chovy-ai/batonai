@@ -6,9 +6,11 @@ package agentconversation
 
 import (
 	"context"
+	"database/sql"
 )
 
 type Querier interface {
+	ChildConversations(ctx context.Context, parentConversationID sql.NullString) ([]Conversation, error)
 	ConversationCreation(ctx context.Context, clientRequestID string) (ConversationCreationReceipt, error)
 	ConversationsWithQueue(ctx context.Context) ([]Conversation, error)
 	DeleteConversation(ctx context.Context, id string) error
@@ -18,6 +20,7 @@ type Querier interface {
 	GetConversation(ctx context.Context, id string) (Conversation, error)
 	GetSubmission(ctx context.Context, arg GetSubmissionParams) (Submission, error)
 	ImportedConversation(ctx context.Context, arg ImportedConversationParams) (string, error)
+	InsertChildConversation(ctx context.Context, arg InsertChildConversationParams) error
 	InsertConversation(ctx context.Context, arg InsertConversationParams) error
 	InsertFolderProject(ctx context.Context, arg InsertFolderProjectParams) error
 	InsertForkConversation(ctx context.Context, arg InsertForkConversationParams) error

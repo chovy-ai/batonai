@@ -1,6 +1,7 @@
 import {
   Button,
   Collapsible,
+  ConversationDelegationCard,
   ConversationMarkdown,
   ConversationMessage,
   ConversationMessageActions,
@@ -13,6 +14,8 @@ import { GitFork } from '@batonai/ui/icons';
 import { memo } from 'react';
 import type { ConversationPart } from './preview-conversation-types';
 import { usePreviewDisclosure } from './preview-disclosure';
+
+function noop() {}
 
 export const PreviewPart = memo(function PreviewPart({
   part,
@@ -66,6 +69,15 @@ export const PreviewPart = memo(function PreviewPart({
             {part.text}
           </p>
         </Collapsible>
+      );
+    case 'delegation':
+      return (
+        <ConversationDelegationCard
+          title={part.title}
+          provider={part.provider}
+          status={part.status}
+          onOpen={noop}
+        />
       );
     case 'tool':
       return (

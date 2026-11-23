@@ -25,6 +25,9 @@ function turnScore(turn: ConversationTurn) {
       case 'tool':
         score += 2 + ((part.command?.length ?? 0) + (part.output?.length ?? 0)) / 1200;
         break;
+      case 'delegation':
+        score += 1;
+        break;
     }
   }
   turnScores.set(turn, score);

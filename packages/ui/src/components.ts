@@ -66,6 +66,10 @@ export type {
 export { ConversationListItem } from './components/conversation-list-item/conversation-list-item';
 export { ConversationSplitLayout } from './components/conversation-split-layout/conversation-split-layout';
 export {
+  ConversationDelegationCard,
+  type ConversationDelegationCardProps,
+} from './components/conversation-transcript/conversation-delegation-card';
+export {
   ConversationMarkdown,
   type ConversationMarkdownProps,
 } from './components/conversation-transcript/conversation-markdown';
@@ -78,6 +82,10 @@ export {
   type ConversationMessageActionsProps,
 } from './components/conversation-transcript/conversation-message-actions';
 export type { ConversationLocatorItem } from './components/conversation-transcript/conversation-navigator-list';
+export {
+  ConversationNotice,
+  type ConversationNoticeProps,
+} from './components/conversation-transcript/conversation-notice';
 export { ConversationSelection } from './components/conversation-transcript/conversation-selection';
 export {
   ConversationToolDetails,

@@ -44,6 +44,7 @@ import {
   conversationStatus,
   interactionKind,
   interactionStatus,
+  messageKind,
   messageRole,
   parseEventPayload,
   pathKind,
@@ -76,6 +77,8 @@ export function mapSummary(wire: Conversation | undefined): ConversationSummary 
     queueCount,
     pendingInteractionCount,
     backgroundTasks,
+    runningDelegations,
+    parentConversationId,
     lastMessagePreview,
     createdAt,
     updatedAt,
@@ -98,6 +101,8 @@ export function mapSummary(wire: Conversation | undefined): ConversationSummary 
     queueCount,
     pendingInteractionCount,
     ...(backgroundTasks && { backgroundTasks }),
+    ...(runningDelegations && { runningDelegations }),
+    parentConversationId: parentConversationId || undefined,
     lastMessagePreview,
     createdAt: time(createdAt),
     updatedAt: time(updatedAt),
@@ -148,7 +153,7 @@ function mapSettings(wire: WireSettings | undefined): Settings {
 }
 
 export function mapMessage(wire: WireMessage | undefined): Message {
-  const { messageId, turnId, role, submissionId, text, files, paths, steered, createdAt } =
+  const { messageId, turnId, role, submissionId, text, files, paths, steered, createdAt, kind } =
     required(wire);
   return {
     messageId,
@@ -160,6 +165,7 @@ export function mapMessage(wire: WireMessage | undefined): Message {
     steered,
     paths: paths.map(({ path, kind }) => ({ path, kind: parse(pathKind, kind) })),
     createdAt: time(createdAt),
+    ...(kind && { kind: parse(messageKind, kind) }),
   };
 }
 

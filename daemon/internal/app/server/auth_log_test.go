@@ -38,7 +38,7 @@ func TestLogsOmitToken(t *testing.T) {
 		}, opts...)
 	}
 	logger := slog.New(trace.WithContext(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
-	handler := New(cfg, Routes{Connect: []Route{route}, Stream: http.NotFoundHandler()}, clock.System{}, idgen.UUIDv7{}, trace.New(), logger)
+	handler := New(cfg, &Routes{Connect: []Route{route}, Stream: http.NotFoundHandler()}, clock.System{}, idgen.UUIDv7{}, trace.New(), logger)
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
 	for _, tc := range []struct {

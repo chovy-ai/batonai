@@ -87,9 +87,10 @@ func (s *Sessions) copyForkMessage(tx *change, row *db.Message, turnID string) (
 	if err != nil {
 		return "", err
 	}
-	target := *row
-	target.ID, target.SessionID, target.TurnID, target.SubmissionID = id, tx.row.ID, turnID, ""
-	if err := tx.q.InsertMessage(tx.ctx, db.InsertMessageParams(target)); err != nil {
+	if err := tx.q.InsertMessage(tx.ctx, db.InsertMessageParams{
+		ID: id, SessionID: tx.row.ID, TurnID: turnID, Role: row.Role, Text: row.Text, Paths: row.Paths,
+		Steered: row.Steered, Kind: row.Kind, CreatedAt: row.CreatedAt,
+	}); err != nil {
 		return "", fmt.Errorf("insert fork message: %w", err)
 	}
 	files, err := tx.q.MessageFiles(tx.ctx, row.ID)

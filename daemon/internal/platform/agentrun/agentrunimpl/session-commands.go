@@ -108,9 +108,11 @@ func (s *Sessions) Steer(ctx context.Context, id, turnID string, request *agentr
 	return out, err
 }
 
-// Interrupt records interrupt intent before delivering it to the provider.
-func (s *Sessions) Interrupt(ctx context.Context, id, turnID string) (agentrun.Followup, error) {
+// Interrupt records interrupt intent before delivering it to the provider. With stopChildren it
+// also stops delegated children whose task turn is still running.
+func (s *Sessions) Interrupt(ctx context.Context, id, turnID string, stopChildren bool) (agentrun.Followup, error) {
 	var handle string
+	var children []childStop
 	err := s.change(ctx, id, false, func(tx *change) error {
 		if turnID == "" || !active(&tx.row, turnID) {
 			return agentrun.ErrNoRunningTurn
@@ -121,10 +123,19 @@ func (s *Sessions) Interrupt(ctx context.Context, id, turnID string) (agentrun.F
 		}
 		turn.InterruptRequestedAt = intValue(tx.now)
 		handle = tx.row.Handle.String
-		return saveTurn(tx, &turn)
+		if err := saveTurn(tx, &turn); err != nil {
+			return err
+		}
+		if !stopChildren {
+			return nil
+		}
+		children, err = s.markChildren(tx)
+		return err
 	})
 	if err != nil {
 		return nil, err
 	}
-	return func(ctx context.Context) error { return s.stopTurn(ctx, id, turnID, handle) }, nil
+	return func(ctx context.Context) error {
+		return errors.Join(s.stopTurn(ctx, id, turnID, handle), s.stopChildren(ctx, children))
+	}, nil
 }

@@ -55,6 +55,7 @@ type Message struct {
 	Steered      int64
 	SubmissionID string
 	CreatedAt    int64
+	Kind         string
 }
 
 type MessageFile struct {
@@ -70,8 +71,6 @@ type Session struct {
 	ID                  string
 	OwnerKind           string
 	OwnerID             string
-	SourceSessionID     sql.NullString
-	SourceTurnID        sql.NullString
 	Provider            string
 	NativeRef           sql.NullString
 	Handle              sql.NullString
@@ -91,6 +90,10 @@ type Session struct {
 	UpdatedAt           int64
 	Home                sql.NullString
 	BackgroundTasks     int64
+	Kind                string
+	ParentSessionID     sql.NullString
+	ParentItemID        sql.NullString
+	RunningDelegations  int64
 }
 
 type Turn struct {
@@ -113,4 +116,5 @@ type Turn struct {
 	ContextTokens        sql.NullInt64
 	ContextLimit         sql.NullInt64
 	ContextModel         sql.NullString
+	InterruptCode        sql.NullInt64
 }

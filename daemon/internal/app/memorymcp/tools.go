@@ -10,6 +10,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/chovy-ai/batonai/daemon/internal/app/common/daemonclient"
 	v1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
 	"github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1/daemonv1connect"
 )
@@ -19,9 +20,9 @@ func Run(ctx context.Context, config Config) error {
 	if config.SessionID == "" || config.Token == "" {
 		return errors.New("missing memory session credentials")
 	}
-	httpClient, err := pinnedClient(ctx, config.Endpoint, config.Fingerprint)
+	httpClient, err := daemonclient.Pinned(ctx, config.Endpoint, config.Fingerprint)
 	if err != nil {
-		return err
+		return fmt.Errorf("connect memory tools to the daemon: %w", err)
 	}
 	defer httpClient.CloseIdleConnections()
 	tools := memoryTools{client: daemonv1connect.NewMemoryToolServiceClient(httpClient, config.Endpoint), config: config}

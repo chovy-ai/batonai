@@ -64,6 +64,7 @@ Codex 的恢复和 fork 会保留旧的 developer 消息。指令变更时，适
 | `image`           | `mime_type` 标注图片格式，`file_id` 由 agentrun 存储图片后填写。内存中的 `ImageData` 不写进 JSON。                                                                                                                          | `ItemImage`          |
 | `compaction`      | 预留给压缩条目。                                                                                                                                                                                                            | `ItemCompaction`     |
 | `background_task` | 预留给后台任务条目。                                                                                                                                                                                                        | `ItemBackgroundTask` |
+| `delegation`      | 父 session 里委派出的子 session 的入口。`text` 是标题，`session_id` 是子 session，`owner` 是子 session 的 owner，`provider` 是它的 provider，结束时 `error` 是原因。由 agentrun 写入，不来自 provider。                     | `ItemDelegation`     |
 | `error`           | 预留给 biz 创建的失败条目。                                                                                                                                                                                                 | `ItemError`          |
 
 `ItemStatus` 由 `ItemInProgress`、`ItemCompleted`、`ItemFailed`、`ItemCancelled` 和 `ItemDeclined` 定义，分别表示进行中、成功完成、失败、取消、用户拒绝。真实 adapter 暂不产出取消状态和预留类型。
@@ -71,3 +72,15 @@ Codex 的恢复和 fork 会保留旧的 developer 消息。指令变更时，适
 `FileEdit` 的 `path` 是改动文件，`kind` 通过 `FileAdd`、`FileDelete`、`FileUpdate`、`FileMove` 区分新增、删除、修改、移动。`move_path` 是移动目标，`diff` 是 provider 给出的补丁。
 
 `Delta` 通过 `item_id` 定位条目，`field` 通过 `DeltaText` 和 `DeltaOutput` 定位字段，`text` 是要追加的片段。相同条目和字段的连续增量可合并。
+
+## 子 session
+
+session 的 `kind` 由 `SessionKind` 定义：`main` 是普通 session，`subagent` 是 provider 自己开的子 agent（尚未产出），`delegation` 是委派出的子 session。子 session 带 `parent_session_id` 和 `parent_item_id`：后者指向父 session 里的入口条目。父 session 删除时子 session 级联删除，只有一层。设计见架构文档 9.3.27。
+
+`CreateChild` 在调用方的事务里建委派子 session，要求父 session 是 `main`、正在运行一轮且没有中断请求，否则返回 `ErrNoRunningTurn` 或 `ErrInvalid`。它在父 session 的这一轮写入口条目的 `item.started`（标为 `final`），父 session 的 `running_delegations` 加一，并在 `CreateResult.ParentEvents` 里返回这些事件：调用方自己开的写入不回调 `Observer`。权限等设置由调用方给出。
+
+子 session 的第一轮结束后，提交后另开任务（key 是父 session）写入口条目的 `item.completed` 并回调父 session 的 owner。状态按轮次换算：完成是 `completed`，失败是 `failed`，中断是 `cancelled`。任务可重复执行，入口已结束时不做事。`SettleDelegations` 在所有 `Recover` 之后补做重启前没收尾的入口。
+
+`Interrupt(stopChildren = true)`、`StopBackgroundTasks` 和 `CancelChild` 停下第一轮仍在运行的委派子 session，并在那一轮记下 `interrupt_code`。轮次收尾时用它代替通常的原因，入口条目的 `error` 是 `ErrCancelledByParent`（`202016`）。使用方据此区分“父 session 一方停的”和其他结束。
+
+`SessionInput.Kind` 原样存进 `message.kind`，写进 `message.created`。取值由使用方定义，agentrun 不解释。

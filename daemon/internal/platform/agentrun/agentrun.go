@@ -69,6 +69,7 @@ const (
 	ItemImage          ItemKind = "image"
 	ItemCompaction     ItemKind = "compaction"
 	ItemBackgroundTask ItemKind = "background_task"
+	ItemDelegation     ItemKind = "delegation" // a parent's entry for a delegated child session
 	ItemError          ItemKind = "error"
 )
 
@@ -173,6 +174,8 @@ var (
 	ErrTurnInterrupted = errs.New(202013, "agent_turn_interrupted", "turn was interrupted")
 	// ErrDaemonRestarted reports an interrupted turn or queue during daemon recovery.
 	ErrDaemonRestarted = errs.New(202014, "agent_daemon_restarted", "daemon restarted")
+	// ErrCancelledByParent reports a child session stopped by its parent's stop or cancel.
+	ErrCancelledByParent = errs.New(202016, "agent_cancelled_by_parent", "child session was cancelled by its parent")
 	// ErrTurnLimit means the daemon reached its concurrent turn allowance.
 	ErrTurnLimit = errs.New(202012, "agent_turn_limit", "concurrent agent turn limit reached")
 	// ErrUnknownSession means the session ID was never issued or is closed.
@@ -306,6 +309,9 @@ type Item struct {
 	ChangesIncomplete bool            `json:"changes_incomplete,omitempty"`
 	Tool              string          `json:"tool,omitempty"`
 	Server            string          `json:"server,omitempty"`
+	SessionID         string          `json:"session_id,omitempty"` // delegation: the child session
+	Owner             *Owner          `json:"owner,omitempty"`      // delegation: the child session's owner
+	Provider          Provider        `json:"provider,omitempty"`   // delegation: the child session's provider
 	MimeType          string          `json:"mime_type,omitempty"`
 	FileID            string          `json:"file_id,omitempty"`
 	ImageData         []byte          `json:"-"`
@@ -394,6 +400,8 @@ func itemFields(kind ItemKind) (required, optional []string) {
 		return []string{}, nil
 	case ItemBackgroundTask:
 		return []string{"text"}, nil
+	case ItemDelegation:
+		return []string{"text", "session_id", "owner", "provider"}, nil
 	}
 	return nil, nil
 }
@@ -671,21 +679,36 @@ type Owner struct {
 	ID   string `json:"id"`
 }
 
+// SessionKind tells a main session from the two kinds of child session (9.3.27).
+type SessionKind string
+
+// Session kinds.
+const (
+	SessionMain       SessionKind = "main"
+	SessionSubagent   SessionKind = "subagent"   // opened by the provider itself
+	SessionDelegation SessionKind = "delegation" // opened by BatonAI for a parent session
+)
+
 // Session is persisted provider state and the cursor for its events.
 type Session struct {
-	ID                  string    `json:"session_id"`
-	Owner               Owner     `json:"owner"`
-	Provider            Provider  `json:"provider"`
-	Cwd                 string    `json:"cwd"`
-	Home                string    `json:"home,omitempty"`
-	Settings            Settings  `json:"settings"`
-	ActiveTurnID        string    `json:"active_turn_id"`
-	LastSeq             int64     `json:"last_seq"`
-	PendingInteractions int32     `json:"pending_interactions"`
-	BackgroundTasks     int32     `json:"background_tasks,omitempty"`
-	CreatedAt           time.Time `json:"created_at"`
-	UpdatedAt           time.Time `json:"updated_at"`
-	HasNativeState      bool      `json:"-"`
+	ID                  string      `json:"session_id"`
+	Owner               Owner       `json:"owner"`
+	Kind                SessionKind `json:"kind"`
+	ParentSessionID     string      `json:"parent_session_id,omitempty"`
+	ParentItemID        string      `json:"parent_item_id,omitempty"`
+	RunningDelegations  int32       `json:"running_delegations,omitempty"`
+	Provider            Provider    `json:"provider"`
+	Cwd                 string      `json:"cwd"`
+	Home                string      `json:"home,omitempty"`
+	Settings            Settings    `json:"settings"`
+	ActiveTurnID        string      `json:"active_turn_id"`
+	LastSeq             int64       `json:"last_seq"`
+	PendingInteractions int32       `json:"pending_interactions"`
+	BackgroundTasks     int32       `json:"background_tasks,omitempty"`
+	Instructions        string      `json:"-"` // stored instructions; a Launch replaces them for its process
+	CreatedAt           time.Time   `json:"created_at"`
+	UpdatedAt           time.Time   `json:"updated_at"`
+	HasNativeState      bool        `json:"-"`
 }
 
 // CreateInput supplies the session owner and provider configuration.
@@ -696,6 +719,19 @@ type CreateInput struct {
 	Home         string // immutable provider configuration directory; empty uses the local default
 	Settings     Settings
 	Instructions string
+	Parent       *ParentInput // CreateChild only
+}
+
+// ParentInput names the running parent session of a delegated child and the title of its entry item.
+type ParentInput struct {
+	SessionID string
+	Title     string
+}
+
+// CreateResult is a new child session and the entry events written on its parent.
+type CreateResult struct {
+	Session      Session
+	ParentEvents []SessionEvent
 }
 
 // ForkInput binds a new owner to a native fork of a saved session.
@@ -722,6 +758,7 @@ type SessionInput struct {
 	Files               []FileRef
 	Paths               []PathRef
 	SubmissionID        string
+	Kind                string // stored in message.kind unchanged; owners define the values
 	ResumesInteractions []string
 	ResetSettings       SettingsPatch
 	// ReferencePrefix is presented to a new provider session as user context.
@@ -775,6 +812,8 @@ type Observer interface {
 type Service interface {
 	ScheduleTitle(context.Context, *TitleJob)
 	Create(ctx context.Context, input *CreateInput) (Session, error)
+	// CreateChild writes a delegated child of a parent with a running turn, plus the parent's entry item.
+	CreateChild(ctx context.Context, input *CreateInput) (CreateResult, error)
 	// Fork opens the native branch before writing, then copies its history and calls commit in one transaction.
 	Fork(ctx context.Context, input *ForkInput, commit func(context.Context, *ForkResult) error) error
 	ListHistory(ctx context.Context, provider Provider, cursor string) (NativeHistoryPage, error)
@@ -783,11 +822,16 @@ type Service interface {
 	SetCwd(ctx context.Context, id, cwd string) (bool, error)
 	Send(ctx context.Context, id string, input *SessionInput) (SendResult, error)
 	Answer(ctx context.Context, id, interactionID string, response Response) (AnswerResult, error)
-	Interrupt(ctx context.Context, id, turnID string) (Followup, error)
+	// Interrupt stops a running turn. With stopChildren it also stops delegated children whose entry is still in progress.
+	Interrupt(ctx context.Context, id, turnID string, stopChildren bool) (Followup, error)
+	// CancelChild stops one delegated child's first turn on behalf of its parent.
+	CancelChild(ctx context.Context, parentID, childID string) (Followup, error)
 	Append(ctx context.Context, id string, events []AppendEvent) ([]SessionEvent, error)
 	Delete(ctx context.Context, id string) (Followup, error)
 	Recover(ctx context.Context, id string) ([]SessionEvent, error)
 	ListRecoverable(ctx context.Context, ownerKind string) ([]Session, error)
+	// SettleDelegations completes parent entries whose child finished before a restart. Call after every Recover.
+	SettleDelegations(ctx context.Context) error
 
 	// Steer owns its write transaction. ApplyPermission only invokes the provider.
 	Steer(ctx context.Context, id, turnID string, input *SessionInput) (Message, error)
@@ -801,6 +845,7 @@ type Service interface {
 	ListResources(ctx context.Context, id string, before int64, limit int32) (ResourcePage, error)
 	ReadChange(ctx context.Context, id string, seq int64, index int32) (FileEdit, error)
 	ReadUsage(ctx context.Context, provider Provider, id string, force bool) (ProviderUsage, error)
+	// StopBackgroundTasks stops provider background tasks and delegated children whose entry is still in progress.
 	StopBackgroundTasks(ctx context.Context, id string) error
 	ReadTurn(ctx context.Context, id, turnID string) (TurnContent, error)
 	ListEvents(ctx context.Context, id string, afterSeq int64, limit int32) (EventPage, error)
@@ -915,6 +960,7 @@ type Message struct {
 	TurnID       string    `json:"turn_id"`
 	Role         string    `json:"role"`
 	SubmissionID string    `json:"submission_id"`
+	Kind         string    `json:"kind,omitempty"`
 	Text         string    `json:"text"`
 	Files        []FileRef `json:"files"`
 	Paths        []PathRef `json:"paths"`

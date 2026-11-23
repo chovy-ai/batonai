@@ -16,6 +16,8 @@ const optionalTime = z
 export const permissionSchema = z.enum(['default', 'auto', 'full_access']);
 export const conversationStatus = z.enum(['idle', 'running']);
 export const messageRole = z.enum(['user', 'assistant']);
+export const messageKind = z.enum(['delegation']);
+const optionalMessageKind = z.union([messageKind, z.literal('')]).optional();
 export const turnStatus = z.enum(['running', 'completed', 'interrupted', 'failed']);
 export const submissionStatus = z.enum(['queued', 'attached', 'removed']);
 export const interactionKind = z.enum(['approval', 'question']);
@@ -33,6 +35,7 @@ const itemKind = z.enum([
   'image',
   'compaction',
   'background_task',
+  'delegation',
   'error',
 ]);
 
@@ -82,6 +85,8 @@ export const summarySchema = z
     [conversationFields.queueCount]: sequence,
     [conversationFields.pendingInteractionCount]: sequence,
     [conversationFields.backgroundTasks]: sequence.optional(),
+    [conversationFields.runningDelegations]: sequence.optional(),
+    [conversationFields.parentConversationId]: string.optional(),
     [conversationFields.lastMessagePreview]: string,
     [conversationFields.createdAt]: timestamp,
     [conversationFields.updatedAt]: timestamp,
@@ -115,6 +120,8 @@ export const summarySchema = z
     queueCount: value.queue_count,
     pendingInteractionCount: value.pending_interaction_count,
     ...(value.background_tasks && { backgroundTasks: value.background_tasks }),
+    ...(value.running_delegations && { runningDelegations: value.running_delegations }),
+    parentConversationId: value.parent_conversation_id || undefined,
     lastMessagePreview: value.last_message_preview,
     createdAt: value.created_at,
     updatedAt: value.updated_at,
@@ -147,6 +154,7 @@ export const messageSchema = z
     paths: z.array(pathRef),
     steered: bool,
     [conversationFields.createdAt]: timestamp,
+    kind: optionalMessageKind,
   })
   .transform((value) => ({
     messageId: value.message_id,
@@ -158,6 +166,7 @@ export const messageSchema = z
     paths: value.paths,
     steered: value.steered,
     createdAt: value.created_at,
+    ...(value.kind && { kind: value.kind }),
   }));
 
 export const turnSchema = z
@@ -272,6 +281,8 @@ export const submitItemSchema = z
     [conversationFields.reasoningEffort]: string.nullish(),
     [conversationFields.serviceTier]: string.nullish(),
     [conversationFields.permissionMode]: permissionSchema.nullish(),
+    kind: optionalMessageKind,
+    [conversationFields.childConversationId]: string.optional(),
   })
   .transform((value) => ({
     text: value.text,
@@ -282,6 +293,8 @@ export const submitItemSchema = z
     ...(value.reasoning_effort !== undefined && { reasoningEffort: value.reasoning_effort }),
     ...(value.service_tier !== undefined && { serviceTier: value.service_tier }),
     ...(value.permission_mode !== undefined && { permissionMode: value.permission_mode }),
+    ...(value.kind && { kind: value.kind }),
+    ...(value.child_conversation_id && { childConversationId: value.child_conversation_id }),
   }));
 
 const submission = z
@@ -355,6 +368,9 @@ const item = z.object({
   [conversationFields.mimeType]: string.optional(),
   [conversationFields.fileId]: string.optional(),
   error: reason.optional(),
+  [conversationFields.sessionId]: string.optional(),
+  owner: z.object({ kind: string, id: string }).optional(),
+  provider: string.optional(),
 });
 
 type WireItem = Partial<z.output<typeof item>>;
@@ -368,6 +384,7 @@ function itemFields(value: WireItem) {
     [conversationFields.changesIncomplete]: changesIncomplete,
     [conversationFields.mimeType]: mimeType,
     [conversationFields.fileId]: fileId,
+    [conversationFields.sessionId]: sessionId,
     ...unchanged
   } = value;
   return {
@@ -380,6 +397,7 @@ function itemFields(value: WireItem) {
     ...(changesIncomplete !== undefined && { changesIncomplete }),
     ...(mimeType !== undefined && { mimeType }),
     ...(fileId !== undefined && { fileId }),
+    ...(sessionId !== undefined && { sessionId }),
   };
 }
 

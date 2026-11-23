@@ -207,7 +207,8 @@ func summary(row *db.Conversation, session *agentrun.Session) biz.Conversation {
 		Cwd: session.Cwd, Status: state, Archived: row.Archived != 0, Pinned: row.Pinned != 0, QueueCount: count32(row.QueueCount),
 		PendingInteractionCount: session.PendingInteractions, BackgroundTasks: session.BackgroundTasks, LastMessagePreview: row.LastMessagePreview,
 		CreatedAt: instant(row.CreatedAt), UpdatedAt: instant(row.UpdatedAt),
-		ProjectID: row.ProjectID.String,
+		ProjectID: row.ProjectID.String, ParentConversationID: row.ParentConversationID.String,
+		RunningDelegations: session.RunningDelegations,
 	}
 	if row.LastTurnSentAt.Valid {
 		sentAt := instant(row.LastTurnSentAt.Int64)

@@ -68,6 +68,7 @@ pnpm dev:attach
 ## 代码入口
 
 - [架构方案](docs/architecture.md)：能力边界、协议、模块与依赖注入约定。
+- [搭建计划](docs/build-plan.md)：各阶段的任务、验收和完成记录。
 - [实施与验收记录](docs/bootstrap-validation.md)：实际工具验证、迁移映射、测试结果与限制。
 - [模块导航](AGENTS.md)：先读契约，再按需读实现。
 - Go：`daemon/`、`server/`、`shared/`；前端：`apps/desktop/`、`packages/`；协议唯一来源：`proto/`。

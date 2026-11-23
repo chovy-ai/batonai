@@ -24,11 +24,11 @@ import (
 	// new-module:imports
 )
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, providers *provider.Handler, definitions *agent.Handler, conversations *agentconversation.Handler, files *file.Handler) server.Routes {
-	return server.Routes{
-		Connect:    append([]server.Route{system.Route, providers.Route, definitions.AgentRoute, definitions.SkillRoute, definitions.MemoryRoute, definitions.SessionRoute, conversations.Route, files.Route}, devRoutes()...),
-		Stream:     socket,
-		MemoryTool: definitions.MemoryToolRoute,
+func provideRoutes(system *system.Handler, socket *ws.Handler, providers *provider.Handler, definitions *agent.Handler, conversations *agentconversation.Handler, files *file.Handler) *server.Routes {
+	return &server.Routes{
+		Connect: append([]server.Route{system.Route, providers.Route, definitions.AgentRoute, definitions.SkillRoute, definitions.MemoryRoute, definitions.SessionRoute, conversations.Route, files.Route}, devRoutes()...),
+		Stream:  socket,
+		Tools:   []server.Route{definitions.MemoryToolRoute, conversations.DelegationToolRoute},
 		HTTP: []server.HTTPRoute{
 			{Pattern: "POST /files", Handler: files.Upload},
 			{Pattern: "GET /files/{id}", Handler: files.Read, FileKey: true},

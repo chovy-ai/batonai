@@ -12,6 +12,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { useRef } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationTitle } from '../conversation-presentation';
 import { ConversationSidePanel } from '../side/conversation-side-panel';
 import { useConversationSide } from '../side/use-conversation-side';
 import { ConversationTranscript } from '../transcript/conversation-transcript';
@@ -65,6 +66,12 @@ export const ConversationDetail = observer(function ConversationDetail({
       onOpenConversation(forkOrigin.sourceConversationId);
     }
   });
+  const parentId = summary?.parentConversationId;
+  const openParent = usePersistCallback(() => {
+    if (parentId) {
+      onOpenConversation(parentId);
+    }
+  });
   return (
     <DetailLayout
       bodyLayout="fill"
@@ -99,6 +106,17 @@ export const ConversationDetail = observer(function ConversationDetail({
               action={
                 <Button size="xs" variant="outline" onClick={openForkSource}>
                   打开来源对话
+                </Button>
+              }
+            />
+          )}
+          {parentId && (
+            <Banner
+              variant="info"
+              title={`由「${conversationTitle(service.list.summaries.get(parentId)?.title)}」派出`}
+              action={
+                <Button size="xs" variant="outline" onClick={openParent}>
+                  打开父对话
                 </Button>
               }
             />

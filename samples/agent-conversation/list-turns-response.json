@@ -41,7 +41,8 @@
               }
             ],
             "steered": false,
-            "created_at": "2026-11-21T10:00:00Z"
+            "created_at": "2026-11-21T10:00:00Z",
+            "kind": ""
           },
           {
             "message_id": "m2",
@@ -52,7 +53,8 @@
             "files": [],
             "paths": [],
             "steered": false,
-            "created_at": "2026-11-21T10:00:00Z"
+            "created_at": "2026-11-21T10:00:00Z",
+            "kind": ""
           }
         ],
         "events": [
