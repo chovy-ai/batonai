@@ -17,4 +17,5 @@ catalog:
 onlyBuiltDependencies:
   - electron
 patchedDependencies:
+  "@radix-ui/react-dismissable-layer@1.2.1": patches/@radix-ui__react-dismissable-layer@1.2.1.patch
   storybook@10.6.7: patches/storybook@10.6.7.patch

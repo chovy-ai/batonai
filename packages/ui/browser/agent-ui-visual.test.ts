@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { openAgentUiStory } from './agent-ui-story';
 
 const controls = [
@@ -34,9 +34,22 @@ const controls = [
   { group: 'documents', name: 'unsaved-bar', slot: 'unsaved-bar' },
 ] as const;
 
+async function prepareCodeEditorScreenshot(page: Page, editor: Locator, theme: 'light' | 'dark') {
+  await expect(editor).toHaveAttribute('data-state', 'ready');
+  const line = editor.locator('.view-line').filter({ hasText: '按严重程度排序问题' }).first();
+  const scrollbar = editor.locator('.editor-scrollable > .scrollbar.horizontal');
+  await line.hover();
+  await expect(scrollbar).toHaveCSS('opacity', '1');
+  // The light baseline shows the scrollbar, while the dark baseline shows the idle editor.
+  if (theme === 'dark') {
+    await page.mouse.move(0, 0);
+    await expect(scrollbar).toHaveCSS('opacity', '0');
+  }
+}
+
 test.describe('agent controls visual baselines', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
-  for (const theme of ['light', 'dark']) {
+  for (const theme of ['light', 'dark'] as const) {
     for (const control of controls) {
       const { group, name, slot } = control;
       test(`${name} in ${theme}`, async ({ page }) => {
@@ -49,10 +62,7 @@ test.describe('agent controls visual baselines', () => {
         const component = page.locator(`[data-slot="${slot}"]`);
         await expect(component).toBeVisible();
         if (slot === 'code-editor') {
-          await expect(component).toHaveAttribute('data-state', 'ready');
-          await expect(
-            component.getByText('按严重程度排序问题', { exact: false }).first(),
-          ).toBeVisible();
+          await prepareCodeEditorScreenshot(page, component, theme);
         }
         await expect(
           slot === 'markdown-editor' || slot === 'page-header'

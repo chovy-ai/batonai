@@ -1,0 +1,88 @@
+diff --git a/dist/index.js b/dist/index.js
+index 402fee19053394d5a404bc818d9dff4348cc1e21..0d482918ec9c0815ca6baa03ccb438739dd78e86 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -125,9 +125,9 @@ var DismissableLayer = /* @__PURE__ */ React.forwardRef(
+       onInteractOutside?.(event);
+       if (!event.defaultPrevented) onDismiss?.();
+     }, ownerDocument);
+-    const isHighestLayer = node ? index === layers.length - 1 : false;
+     const handleKeyDown = (0, import_react_use_callback_ref.useCallbackRef)((event) => {
+-      if (event.key !== "Escape") {
++      // Focus can enter a new layer before the old layer has re-rendered.
++      if (event.key !== "Escape" || event.defaultPrevented || Array.from(context.layers).at(-1) !== node) {
+         return;
+       }
+       onEscapeKeyDown?.(event);
+@@ -136,14 +136,12 @@ var DismissableLayer = /* @__PURE__ */ React.forwardRef(
+         onDismiss();
+       }
+     });
+-    React.useEffect(() => {
+-      if (!isHighestLayer) {
+-        return;
+-      }
++    React.useLayoutEffect(() => {
++      if (!node) return;
+       ownerDocument.addEventListener("keydown", handleKeyDown, { capture: true });
+       return () => ownerDocument.removeEventListener("keydown", handleKeyDown, { capture: true });
+-    }, [ownerDocument, isHighestLayer, handleKeyDown]);
+-    React.useEffect(() => {
++    }, [ownerDocument, node, handleKeyDown]);
++    React.useLayoutEffect(() => {
+       if (!node) return;
+       if (disableOutsidePointerEvents) {
+         if (context.layersWithOutsidePointerEventsDisabled.size === 0) {
+@@ -163,7 +161,7 @@ var DismissableLayer = /* @__PURE__ */ React.forwardRef(
+         }
+       };
+     }, [node, ownerDocument, disableOutsidePointerEvents, context]);
+-    React.useEffect(() => {
++    React.useLayoutEffect(() => {
+       return () => {
+         if (!node) return;
+         context.layers.delete(node);
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 8b8b80f54b3b11264b3156f13a537e3d7d534490..65e23207f6ffe99b6192112c9cc2fce04b1802a2 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -87,9 +87,9 @@ var DismissableLayer = /* @__PURE__ */ React.forwardRef(
+       onInteractOutside?.(event);
+       if (!event.defaultPrevented) onDismiss?.();
+     }, ownerDocument);
+-    const isHighestLayer = node ? index === layers.length - 1 : false;
+     const handleKeyDown = useCallbackRef((event) => {
+-      if (event.key !== "Escape") {
++      // Focus can enter a new layer before the old layer has re-rendered.
++      if (event.key !== "Escape" || event.defaultPrevented || Array.from(context.layers).at(-1) !== node) {
+         return;
+       }
+       onEscapeKeyDown?.(event);
+@@ -98,14 +98,12 @@ var DismissableLayer = /* @__PURE__ */ React.forwardRef(
+         onDismiss();
+       }
+     });
+-    React.useEffect(() => {
+-      if (!isHighestLayer) {
+-        return;
+-      }
++    React.useLayoutEffect(() => {
++      if (!node) return;
+       ownerDocument.addEventListener("keydown", handleKeyDown, { capture: true });
+       return () => ownerDocument.removeEventListener("keydown", handleKeyDown, { capture: true });
+-    }, [ownerDocument, isHighestLayer, handleKeyDown]);
+-    React.useEffect(() => {
++    }, [ownerDocument, node, handleKeyDown]);
++    React.useLayoutEffect(() => {
+       if (!node) return;
+       if (disableOutsidePointerEvents) {
+         if (context.layersWithOutsidePointerEventsDisabled.size === 0) {
+@@ -125,7 +123,7 @@ var DismissableLayer = /* @__PURE__ */ React.forwardRef(
+         }
+       };
+     }, [node, ownerDocument, disableOutsidePointerEvents, context]);
+-    React.useEffect(() => {
++    React.useLayoutEffect(() => {
+       return () => {
+         if (!node) return;
+         context.layers.delete(node);
