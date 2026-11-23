@@ -18,7 +18,7 @@ const messages = new Map<number, string>([
   [StatusCode.agentInvalidPermission, 'Provider 不支持当前权限设置。请调整权限后重试。'],
   [StatusCode.agentTurnLimit, '同时运行的回合已达上限。请稍后重试。'],
   [StatusCode.agentDaemonRestarted, '本地服务已重启。请重试。'],
-  [StatusCode.agentSessionBusy, '智能体正在运行，请稍后重试'],
+  [StatusCode.agentSessionBusy, '智能体正在运行。请稍后重试。'],
 ]);
 
 export function describeError(error: unknown): ConversationError {
