@@ -322,7 +322,7 @@ it('retains failed sends, retries with the original content and leaves unresolve
     const pending = [...(service.conversation('c1')?.pending.values() ?? [])][0];
     expect(pending?.error).toEqual({
       code: StatusCode.invalidSubmitItem,
-      message: 'invalid input',
+      message: '消息内容无效。请检查后重试。',
       traceId: 'trace',
     });
     data.submit.mockResolvedValueOnce({
@@ -472,7 +472,7 @@ it('keeps the draft on creation failure and moves it into the real conversation 
       .mockResolvedValueOnce(summary);
     service.send(key);
     await settle();
-    expect(service.draft(key)?.error?.message).toBe('invalid cwd');
+    expect(service.draft(key)?.error?.message).toBe('无法完成请求。请重试。');
     expect(service.composer(key).text).toBe('first');
     data.submit.mockResolvedValueOnce(attached);
     service.send(key);

@@ -162,8 +162,8 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
       {(turn.turn.status === 'failed' || turn.turn.status === 'interrupted') && (
         <div className="flex flex-wrap items-center gap-2">
           <RunStatus status={turn.turn.status} />
-          {turn.turn.reason?.msg && (
-            <span className="text-caption text-muted-foreground">{turn.turn.reason.msg}</span>
+          {turn.errorMessage && (
+            <span className="text-caption text-muted-foreground">{turn.errorMessage}</span>
           )}
         </div>
       )}

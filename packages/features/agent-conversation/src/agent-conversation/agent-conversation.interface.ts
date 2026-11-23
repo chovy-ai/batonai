@@ -143,6 +143,7 @@ export interface IConversationModel {
   readonly interactions: ReadonlyMap<string, IInteractionModel>;
   readonly submissions: ReadonlyMap<string, Submission>;
   readonly queue: Queue;
+  readonly queueErrorMessage?: string;
   readonly hasOlderTurns: boolean;
   readonly sync: SyncState;
   readonly pending: ReadonlyMap<string, IPendingMessageModel>;
@@ -187,6 +188,7 @@ export interface ITurnModel {
   readonly interactionIds: readonly string[];
   readonly stopping: boolean;
   readonly stopError?: ConversationError;
+  readonly errorMessage?: string;
   readonly rows: readonly TurnRow[];
   readonly showProcessing: boolean;
   readonly finalItemId?: string;
@@ -201,6 +203,7 @@ export interface IItemModel {
   readonly text: string;
   readonly output: string;
   readonly data: Omit<Item, 'itemId' | 'kind' | 'status' | 'parentItemId' | 'text' | 'output'>;
+  readonly errorMessage?: string;
   readonly lastSeq: number;
 }
 

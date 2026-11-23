@@ -1,4 +1,5 @@
 import type { ConversationEvent } from '@batonai/data-service';
+import { StatusCode } from '@batonai/infra';
 import { autorun, runInAction } from 'mobx';
 import { expect, it, vi } from 'vitest';
 import { envelope, instant, turn } from '../../test-support/conversation-fixture.test';
@@ -15,6 +16,33 @@ function write(model: ConversationModel, ...events: ConversationEvent[]) {
     }
   });
 }
+
+it.each([
+  { status: 'interrupted', code: StatusCode.agentTurnInterrupted, message: undefined },
+  {
+    status: 'interrupted',
+    code: StatusCode.agentDaemonRestarted,
+    message: '本地服务已重启。请重试。',
+  },
+  {
+    status: 'failed',
+    code: StatusCode.agentAuth,
+    message: 'Provider 登录失败。请重新登录后重试。',
+  },
+  { status: 'failed', code: 999999, message: '无法完成这次运行。请重试。' },
+] as const)('displays feedback for a $status turn with code $code', ({ status, code, message }) => {
+  const model = new ConversationModel();
+  write(
+    model,
+    { ...envelope(1), type: 'turn.started', payload: turn },
+    {
+      ...envelope(2),
+      type: 'turn.completed',
+      payload: { ...turn, status, reason: { code, msg: 'provider diagnostics' } },
+    },
+  );
+  expect(model.turns.get('t1')?.errorMessage).toBe(message);
+});
 
 it('keeps item deltas and sparse updates ordered, and accepts final-only history', () => {
   const model = new ConversationModel();

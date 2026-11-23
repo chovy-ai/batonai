@@ -34,7 +34,7 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
   if (!item) {
     return null;
   }
-  const { data, kind, output, text } = item;
+  const { data, errorMessage, kind, output, text } = item;
   if (kind === 'image' && data.fileId) {
     return <ConversationImage fileId={data.fileId} label="智能体生成的图片" />;
   }
@@ -45,8 +45,7 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
       </p>
     );
   }
-  const result =
-    output || text || data.error?.msg || data.changes?.map(({ path }) => path).join('\n');
+  const result = output || text || errorMessage || data.changes?.map(({ path }) => path).join('\n');
   return (
     <ConversationToolDetails
       title={data.tool || toolLabels.get(kind) || '工作过程'}
