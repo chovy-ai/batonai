@@ -147,6 +147,8 @@ export interface IConversationModel {
   readonly sync: SyncState;
   readonly pending: ReadonlyMap<string, IPendingMessageModel>;
   readonly pendingApprovalIds: readonly string[];
+  /** Wake message ID → the delegated conversation it reports, when it can be identified. */
+  readonly delegationSources: ReadonlyMap<string, string>;
   readonly commandError?: ConversationError;
   readonly olderError?: ConversationError;
 }
@@ -156,7 +158,27 @@ export type TurnRow =
   | { type: 'assistant_text'; id: string; reasoningIds: string[] }
   | { type: 'tool_group'; ids: string[] }
   | { type: 'interaction'; id: string }
-  | { type: 'compaction'; id: string };
+  | { type: 'compaction'; id: string }
+  | { type: 'delegation'; id: string };
+
+/** Card state of a delegation: the item's status, or "pending" while its conversation waits for you. */
+export type DelegationStatus = 'running' | 'pending' | 'completed' | 'failed' | 'interrupted';
+
+export function delegationStatus(
+  status: ItemStatus,
+  child: ConversationSummary | undefined,
+): DelegationStatus {
+  switch (status) {
+    case 'in_progress':
+      return child?.pendingInteractionCount ? 'pending' : 'running';
+    case 'completed':
+    case 'failed':
+      return status;
+    case 'cancelled':
+    case 'declined':
+      return 'interrupted';
+  }
+}
 
 export interface ITurnModel {
   readonly turn: Turn;

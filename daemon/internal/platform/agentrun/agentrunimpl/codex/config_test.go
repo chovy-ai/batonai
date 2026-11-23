@@ -10,6 +10,7 @@ import (
 	"github.com/pelletier/go-toml/v2"
 
 	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/adapter"
 )
 
 func TestManagedConfigInheritsWhitelistAndKeepsSessionEnvOutOfTOML(t *testing.T) {
@@ -129,5 +130,36 @@ func TestCodexBundledSkillsUseManagedPaths(t *testing.T) {
 	if len(linked) != 1 || linked[0] != custom || len(bundled) != 1 ||
 		bundled[0].Path != filepath.Join(managed, "skills", ".system", "builtin", "SKILL.md") {
 		t.Fatalf("linked = %+v, bundled = %+v", linked, bundled)
+	}
+}
+
+func TestSharedServerTakesLaunchMCPPerThread(t *testing.T) {
+	t.Parallel()
+	launch := &agentrun.Launch{
+		MCPServers: []agentrun.MCPServer{{
+			Name: "batonai_delegation", Command: "/bin/batonai", Args: []string{"mcp", "delegation"},
+			Env: map[string]string{"BATONAI_TOKEN": "t1"},
+		}},
+		AllowedTools: []string{"mcp__batonai_delegation__delegation_create"},
+	}
+	params := map[string]any{}
+	if err := applyThreadMCP(params, &adapter.OpenSpec{Launch: launch}); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{"mcp_servers.batonai_delegation": map[string]any{
+		"command": "/bin/batonai", "args": []string{"mcp", "delegation"},
+		"env":   map[string]string{"BATONAI_TOKEN": "t1"},
+		"tools": map[string]any{"delegation_create": map[string]string{"approval_mode": "approve"}},
+	}}
+	if !reflect.DeepEqual(params["config"], want) {
+		t.Fatalf("thread config = %#v, want %#v", params["config"], want)
+	}
+
+	managed := map[string]any{}
+	if err := applyThreadMCP(managed, &adapter.OpenSpec{Home: "/home", Launch: launch}); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := managed["config"]; ok {
+		t.Fatal("a managed home keeps MCP servers in config.toml, not in the thread config")
 	}
 }

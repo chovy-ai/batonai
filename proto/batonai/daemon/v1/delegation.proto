@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+import "batonai/daemon/v1/agent_conversation.proto";
+import "batonai/daemon/v1/provider.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+// DelegationToolService serves the `mcp delegation` subcommand (9.3.27). Each request carries the
+// calling conversation and its HMAC token instead of the renderer's Bearer token.
+service DelegationToolService {
+  // ListTargets lists the providers and models a conversation can delegate to.
+  rpc ListTargets(ListTargetsRequest) returns (ListTargetsResponse);
+  // CreateDelegation starts a child conversation whose first turn runs the task.
+  rpc CreateDelegation(CreateDelegationRequest) returns (CreateDelegationResponse);
+  // ReadDelegation reports a child's status and, once it ended, its final answer.
+  rpc ReadDelegation(ReadDelegationRequest) returns (ReadDelegationResponse);
+  // CancelDelegation stops a child's task turn without waking the caller.
+  rpc CancelDelegation(CancelDelegationRequest) returns (CancelDelegationResponse);
+}
+
+message DelegationCaller {
+  string conversation_id = 1;
+  string token = 2;
+}
+
+message DelegationTarget {
+  string provider = 1;
+  repeated ProviderModel models = 2;
+}
+
+message Delegation {
+  string conversation_id = 1;
+  string title = 2;
+  string provider = 3;
+  // in_progress, completed, failed or cancelled, as the parent's delegation item.
+  string status = 4;
+  string result = 5;
+  Reason error = 6;
+}
+
+message ListTargetsRequest {
+  DelegationCaller caller = 1;
+}
+
+message ListTargetsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListTargetsData data = 4;
+}
+
+message ListTargetsData {
+  repeated DelegationTarget targets = 1;
+}
+
+message CreateDelegationRequest {
+  DelegationCaller caller = 1;
+  string provider = 2;
+  string task = 3;
+  string title = 4;
+  string model = 5;
+  string reasoning_effort = 6;
+}
+
+message CreateDelegationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CreateDelegationData data = 4;
+}
+
+message CreateDelegationData {
+  Delegation delegation = 1;
+}
+
+message ReadDelegationRequest {
+  DelegationCaller caller = 1;
+  string conversation_id = 2;
+}
+
+message ReadDelegationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ReadDelegationData data = 4;
+}
+
+message ReadDelegationData {
+  Delegation delegation = 1;
+}
+
+message CancelDelegationRequest {
+  DelegationCaller caller = 1;
+  string conversation_id = 2;
+}
+
+message CancelDelegationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CancelDelegationData data = 4;
+}
+
+message CancelDelegationData {
+  Delegation delegation = 1;
+}

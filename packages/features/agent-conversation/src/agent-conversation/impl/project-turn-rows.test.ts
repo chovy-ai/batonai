@@ -1,6 +1,6 @@
-import type { ItemKind } from '@batonai/data-service';
+import { delegationToolServer, type ItemKind } from '@batonai/data-service';
 import { expect, it } from 'vitest';
-import { projectTurnRows, type TurnEntry } from './project-turn-rows';
+import { type ProjectedItem, projectTurnRows, type TurnEntry } from './project-turn-rows';
 
 it('groups adjacent tools, attaches reasoning to an answer and keeps questions in timeline order', () => {
   const ids = ['m1', 'r1', 'a1', 'c1', 'r2', 'f1', 'c2', 'a2', 'q1', 'child', 'r3'];
@@ -29,5 +29,28 @@ it('groups adjacent tools, attaches reasoning to an answer and keeps questions i
     { type: 'assistant_text', id: 'a2', reasoningIds: [] },
     { type: 'interaction', id: 'q1' },
     { type: 'assistant_text', id: 'r3', reasoningIds: [] },
+  ]);
+});
+
+it('gives delegations their own row and hides delegation tool calls unless they failed', () => {
+  const ids = ['m1', 'c1', 'call', 'd1', 'c2', 'failed', 'a1'];
+  const entries = ids.map(
+    (id, seq): TurnEntry => ({ id, seq, type: id === 'm1' ? 'user_message' : 'item' }),
+  );
+  const server = { server: delegationToolServer };
+  const items = new Map<string, ProjectedItem>([
+    ['c1', { kind: 'command', status: 'completed' }],
+    ['call', { kind: 'tool_call', status: 'completed', data: server }],
+    ['d1', { kind: 'delegation', status: 'in_progress' }],
+    ['c2', { kind: 'tool_call', status: 'completed', data: { server: 'other' } }],
+    ['failed', { kind: 'tool_call', status: 'failed', data: server }],
+    ['a1', { kind: 'assistant_text', status: 'completed' }],
+  ]);
+  expect(projectTurnRows(entries, items)).toEqual([
+    { type: 'user_message', id: 'm1' },
+    { type: 'tool_group', ids: ['c1'] },
+    { type: 'delegation', id: 'd1' },
+    { type: 'tool_group', ids: ['c2', 'failed'] },
+    { type: 'assistant_text', id: 'a1', reasoningIds: [] },
   ]);
 });

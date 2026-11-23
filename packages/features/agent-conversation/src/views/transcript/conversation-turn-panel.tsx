@@ -16,9 +16,10 @@ import {
 } from '../../agent-conversation/agent-conversation.interface';
 import { ConversationForkAction } from '../detail/conversation-fork-action';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
-import { ConversationAttachment } from './conversation-attachment';
+import { ConversationDelegationEntry } from './conversation-delegation-entry';
 import { ConversationMessageMarkdown } from './conversation-message-markdown';
 import { ConversationToolEntry } from './conversation-tool-entry';
+import { ConversationUserMessage } from './conversation-user-message';
 import { useCompletionVisibility } from './use-completion-visibility';
 
 interface ConversationTurnPanelProps {
@@ -76,7 +77,22 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   );
   function renderRow(row: TurnRow) {
     if (row.type === 'user_message') {
-      return renderUser(row.id);
+      return (
+        <ConversationUserMessage
+          conversationId={conversationId}
+          messageId={row.id}
+          onOpenConversation={onOpenConversation}
+        />
+      );
+    }
+    if (row.type === 'delegation') {
+      return (
+        <ConversationDelegationEntry
+          conversationId={conversationId}
+          itemId={row.id}
+          onOpenConversation={onOpenConversation}
+        />
+      );
     }
     if (row.type === 'interaction') {
       return <ConversationInteraction conversationId={conversationId} interactionId={row.id} />;
@@ -118,46 +134,6 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
             <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
           ))}
         {item?.text && markdown(item.text)}
-      </ConversationMessage>
-    );
-  }
-
-  function renderUser(id: string) {
-    const message = conversation?.messages.get(id)?.message;
-    if (!message) {
-      return null;
-    }
-    return (
-      <ConversationMessage
-        key={id}
-        label="你的消息"
-        variant="bubble"
-        footer={
-          <ConversationMessageActions
-            copyText={message.text}
-            copyLabel="复制消息"
-            timestamp={message.createdAt}
-            align="end"
-          />
-        }
-      >
-        {message.text.startsWith('> ')
-          ? markdown(message.text)
-          : message.text && <p className="whitespace-pre-wrap wrap-anywhere">{message.text}</p>}
-        {message.files.map(({ fileId, name, mimeType }) => (
-          <ConversationAttachment
-            key={fileId}
-            conversationId={conversationId}
-            fileId={fileId}
-            name={name}
-            mimeType={mimeType}
-          />
-        ))}
-        {message.paths.map(({ path }) => (
-          <p className="wrap-anywhere" key={path}>
-            {path}
-          </p>
-        ))}
       </ConversationMessage>
     );
   }

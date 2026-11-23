@@ -149,3 +149,27 @@ func linkAuth(root *os.Root, local string) error {
 	}
 	return nil
 }
+
+// applyThreadMCP configures launch MCP servers for one thread on the shared app-server. A managed
+// home writes them to config.toml instead. Values go in env directly: one process can hold only one
+// value per variable, and threads of different sessions carry different credentials (9.3.27, V20.1).
+func applyThreadMCP(params map[string]any, spec *adapter.OpenSpec) error {
+	if spec.Home != "" || spec.Launch == nil || len(spec.Launch.MCPServers) == 0 {
+		return nil
+	}
+	config := make(map[string]any, len(spec.Launch.MCPServers))
+	for i := range spec.Launch.MCPServers {
+		server := &spec.Launch.MCPServers[i]
+		cfg, err := mcpConfig(map[string]string{}, server, spec.Launch.AllowedTools)
+		if err != nil {
+			return err
+		}
+		if len(server.Env) != 0 {
+			delete(cfg, "env_vars")
+			cfg["env"] = maps.Clone(server.Env)
+		}
+		config["mcp_servers."+server.Name] = cfg
+	}
+	params["config"] = config
+	return nil
+}

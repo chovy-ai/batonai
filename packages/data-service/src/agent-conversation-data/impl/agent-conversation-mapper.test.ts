@@ -21,7 +21,9 @@ import {
   approvalSchema,
   conversationPush,
   listPush,
+  parseEventPayload,
   questionSchema,
+  submitItemSchema,
 } from './agent-conversation-schema';
 
 function sample(name: string): string {
@@ -120,6 +122,79 @@ it('preserves provider-owned keys and encodes settings, files and answers with w
       '{"text":"files","reasoning_effort":null,"service_tier":"default","permission_mode":"auto","files":[{"file_id":"f1","name":"image.png","mime_type":"image/png","size":10}],"paths":[{"path":"/repo","kind":"directory"}]}',
     ),
   );
+});
+
+it('maps delegation summaries, wake messages and delegation items', () => {
+  const listed = required(
+    fromJsonString(
+      ListConversationsResponseSchema,
+      sample('list-conversations-response')
+        .replace('"parent_conversation_id": ""', '"parent_conversation_id": "parent"')
+        .replace('"running_delegations": 0', '"running_delegations": 2'),
+    ).data,
+  );
+  const summary = mapSummary(listed.conversations[0]);
+  expect(summary).toMatchObject({ parentConversationId: 'parent', runningDelegations: 2 });
+  const pushed = parse(
+    listPush,
+    decodeJson(
+      sample('conversation-summaries').replace(
+        '"queue_count"',
+        '"parent_conversation_id":"parent","running_delegations":2,"queue_count"',
+      ),
+    ),
+  );
+  expect(pushed.type === 'conversation.summaries' && pushed.conversations[0]).toMatchObject({
+    parentConversationId: 'parent',
+    runningDelegations: 2,
+  });
+  expect(
+    mapSummary(
+      fromJsonString(ListConversationsResponseSchema, sample('list-conversations-response')).data
+        ?.conversations[0],
+    ),
+  ).not.toHaveProperty('runningDelegations');
+
+  const turns = required(
+    fromJsonString(
+      ListTurnsResponseSchema,
+      sample('list-turns-response').replace('"kind": ""', '"kind": "delegation"'),
+    ).data,
+  );
+  const messages = turns.turns.map(mapTurnContent)[0]?.messages;
+  expect(messages?.[0]?.kind).toBe('delegation');
+  expect(messages?.[1]).not.toHaveProperty('kind');
+
+  expect(
+    parseEventPayload(
+      'item.started',
+      decodeJson(
+        '{"item_id":"d1","kind":"delegation","status":"in_progress","text":"补齐单测","session_id":"s2","owner":{"kind":"agentconversation","id":"child"},"provider":"codex"}',
+      ),
+    ).payload,
+  ).toEqual({
+    itemId: 'd1',
+    kind: 'delegation',
+    status: 'in_progress',
+    text: '补齐单测',
+    sessionId: 's2',
+    owner: { kind: 'agentconversation', id: 'child' },
+    provider: 'codex',
+  });
+  expect(
+    parse(
+      submitItemSchema,
+      decodeJson(
+        '{"text":"子任务「补齐单测」已完成","files":[],"paths":[],"kind":"delegation","child_conversation_id":"child"}',
+      ),
+    ),
+  ).toEqual({
+    text: '子任务「补齐单测」已完成',
+    files: [],
+    paths: [],
+    kind: 'delegation',
+    childConversationId: 'child',
+  });
 });
 
 it('fails unknown event types and malformed JSON', () => {

@@ -35,9 +35,9 @@ export const ConversationListRow = observer(function ConversationListRow({
   const service = useService(IAgentConversationService);
   const row = service.list.summaries.get(conversationId);
   const title = conversationTitle(row?.title);
-  const archived = row?.archived ?? false;
-  const pinned = row?.pinned ?? false;
-  const background = row?.backgroundTasks ?? 0;
+  const archived = row?.archived === true;
+  const pinned = row?.pinned === true;
+  const background = (row?.backgroundTasks ?? 0) + (row?.runningDelegations ?? 0);
   const unread = Boolean(row?.completion && row.completion.seq > row.readCompletionSeq);
   const [rename, setRename] = useState(false);
   const [remove, setRemove] = useState(false);

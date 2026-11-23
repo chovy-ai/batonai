@@ -1,6 +1,6 @@
 # 初始化实施与验收记录
 
-2026-11-18，在 macOS arm64 上实施 `docs/architecture.md` 的阶段 0–6。分支：`codex/bootstrap-batonai`。
+2026-11-18，在 macOS arm64 上实施 `docs/build-plan.md`（当时是 `docs/architecture.md` 第 10 节）的阶段 0–6。分支：`codex/bootstrap-batonai`。
 
 ## 已实现的范围
 
@@ -110,3 +110,21 @@ Go 测试包含缺失/错误 token、错误 Host 和端口、拒绝来源/方法
 | 两个真实 provider   | 在真实 daemon 实例走两个普通轮次、拒绝授权，随后在另一轮待授权时 steer 并中断                              | 两家普通轮次和拒绝授权后的轮次均完成，中断轮次均为 `interrupted`。本次 Codex 实例通过临时启动配置使用 `on-request` 和 `read-only`。                                                                         |
 
 Claude Code 在一轮已结束后收到普通 stream-json 用户消息会开始下一轮。BatonAI 在已处理结束事件时拒绝 steer 并允许前端回退到 `Submit`。CLI 结束与 daemon 读取结束通知之间的边界竞态未做确定性复现。
+
+## 阶段 20 的实测（2026-11-23）
+
+用一个最小的 stdio MCP 探针（工具 `whoami` 返回环境变量 `PROBE_ID`，工具 `fail` 返回 `isError: true`）验证 9.3.27 的前提。
+
+| 编号  | 环境                | 操作                                                                                                                                                     | 结果                                                                                                                                                                                                      |
+| ----- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V20.1 | Codex 0.170.0       | 同一个 app-server 上 `thread/start` 两个线程，`config` 分别传 `mcp_servers.probe`（`env` 直接写 `PROBE_ID=A`、`B`），用 `mcpServer/tool/call` 按线程调用 | 两个线程分别拿到 `A`、`B`，按线程的 MCP 配置可用。                                                                                                                                                        |
+| V20.1 | Codex 0.170.0       | 线程 A 跑完一轮后 `thread/fork`：不带 `config`；带 `config`（`D`）；不带 `config` fork 后 `thread/unsubscribe` 再带 `config`（`C`）`thread/resume`       | 不带 `config` 的 fork 没有这个 MCP 服务（`unknown MCP server`），不会继承源线程的令牌；带 `config` 的 fork 拿到 `D`；resume 后拿到 `C`；源线程仍是 `A`。没有 turn 的线程不能 fork（`no rollout found`）。 |
+| V20.1 | Codex 0.170.0       | `tools.<tool>.approval_mode = "approve"` 只配给其中一个工具，默认授权策略下让模型调用                                                                    | 配了的工具直接调用；没配的需要授权（策略为 `never` 时失败：`MCP tool call requires approval`）。                                                                                                          |
+| V20.2 | Claude Code 2.1.329 | 没有 HOME 的 `claude -p` 加 `--mcp-config` 一项探针                                                                                                      | `init` 里同时有用户本机的 `multica-verification` 和 `probe`，都是 `connected`。                                                                                                                           |
+| V20.4 | Codex 0.170.0       | 模型调用返回 `isError: true` 的工具                                                                                                                      | `mcpToolCall` 条目 `status: failed`，`error` 为空，`result` 带原文。现有映射（`codexItemStatus`）记成 `failed`。                                                                                          |
+| V20.4 | Claude Code 2.1.329 | 同上，`--allowedTools` 放行两个工具                                                                                                                      | `tool_result` 带 `is_error: true`。MCP 工具先经 ToolSearch 查到再调用（`tool_reference`），和 9.3.26 的“工具延迟加载”一致。                                                                               |
+
+V20.3 在 20.5 的端到端验证里做（2026-11-23，隔离的 batonlab 实例，真实 provider）：
+
+- Claude Code 父对话派 Codex 子任务：父对话派出后结束本轮；子任务完成后唤醒消息开新的一轮，父对话读附上的结果并验收文件内容，通过。
+- Codex 父对话派 Claude（haiku）子任务写 `hello.txt`：父对话回复“交给 Claude Haiku”后结束本轮；唤醒消息“子任务「…」已完成”开第二轮，父对话检查文件内容为 `hi from claude` 后结束。子 session 只有第一轮，状态 completed。日志没有新增的错误。

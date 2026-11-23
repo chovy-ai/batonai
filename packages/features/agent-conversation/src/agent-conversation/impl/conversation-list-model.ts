@@ -40,7 +40,7 @@ export class ConversationListModel implements IConversationListModel {
 
   get referenceConversations(): readonly ConversationSummary[] {
     return [...this.summaries.values()]
-      .filter(({ side }) => !side)
+      .filter(({ side, parentConversationId }) => !side && !parentConversationId)
       .sort(
         (a, b) =>
           Date.parse(b.lastTurnSentAt ?? b.createdAt) -
@@ -86,7 +86,8 @@ function groupsFor(
   }
   for (const id of ids) {
     const row = summaries.get(id);
-    if (!row || row.archived !== archived || row.side) {
+    // Side and delegated conversations open from their source, not from the list.
+    if (!row || row.archived !== archived || row.side || row.parentConversationId) {
       continue;
     }
     const assigned = row.projectId && byId.get(row.projectId);

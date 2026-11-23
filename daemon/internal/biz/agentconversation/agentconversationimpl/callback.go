@@ -44,7 +44,10 @@ func (s *Service) applySessionEvent(tx *change, event *agentrun.SessionEvent) er
 		if err := json.Unmarshal(event.Payload, &item); err != nil {
 			return fmt.Errorf("read item kind for conversation summary: %w", err)
 		}
-		tx.summary = tx.summary || item.Kind == agentrun.ItemBackgroundTask
+		tx.summary = tx.summary || item.Kind == agentrun.ItemBackgroundTask || item.Kind == agentrun.ItemDelegation
+		if entry, ok := decodeEntry(event.Payload); ok && event.Type == string(agentrun.EventItemCompleted) {
+			return s.wakeParent(tx, &entry)
+		}
 	}
 	return nil
 }
@@ -75,8 +78,11 @@ func (s *Service) finishConversationTurn(tx *change, event *agentrun.SessionEven
 	return tx.pauseQueue(biz.ErrQueuePaused)
 }
 
-// Starting recovers each conversation and its queue in a single transaction.
+// Starting recovers each conversation and its queue in a single transaction, then settles the
+// entries of delegations that ended before the restart (9.3.27).
 func (s *Service) Starting(ctx context.Context) error {
+	s.starting.Store(true)
+	defer s.starting.Store(false)
 	ids, err := s.recoveryIDs(ctx)
 	if err != nil {
 		return err
@@ -85,6 +91,9 @@ func (s *Service) Starting(ctx context.Context) error {
 		if err := s.change(ctx, id, s.recoverConversation); err != nil {
 			return fmt.Errorf("recover conversation: %w", err)
 		}
+	}
+	if err := s.agents.SettleDelegations(ctx); err != nil {
+		return fmt.Errorf("settle delegations after restart: %w", err)
 	}
 	return nil
 }

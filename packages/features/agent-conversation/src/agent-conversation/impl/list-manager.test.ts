@@ -132,3 +132,36 @@ it('keeps empty projects, groups unmatched history, and initializes drafts creat
     harness.dispose();
   }
 });
+
+it('lists neither side nor delegated conversations', async () => {
+  const harness = createHarness();
+  const { data, service } = harness;
+  const project = { id: 'p1', path: summary.cwd, title: 'Repo', isDefault: true };
+  const child = {
+    ...summary,
+    conversationId: 'child',
+    parentConversationId: summary.conversationId,
+  };
+  const side = {
+    ...summary,
+    conversationId: 'side',
+    side: { sourceConversationId: summary.conversationId },
+  };
+  data.listConversations.mockResolvedValueOnce({
+    listSeq: 1,
+    conversations: [summary, child, side],
+    projects: [project],
+  });
+  try {
+    service.startListSync();
+    harness.list()?.ready.resolve(true);
+    await settle();
+    expect(service.list.groups).toEqual([{ project, conversationIds: [summary.conversationId] }]);
+    expect(service.list.referenceConversations.map(({ conversationId }) => conversationId)).toEqual(
+      [summary.conversationId],
+    );
+    expect(service.list.summaries.get('child')?.parentConversationId).toBe(summary.conversationId);
+  } finally {
+    harness.dispose();
+  }
+});

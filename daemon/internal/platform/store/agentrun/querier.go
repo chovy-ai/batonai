@@ -6,14 +6,18 @@ package agentrun
 
 import (
 	"context"
+	"database/sql"
 )
 
 type Querier interface {
 	ActiveBackgroundTasks(ctx context.Context, sessionID string) ([]AgentBackgroundTask, error)
 	BackgroundTask(ctx context.Context, arg BackgroundTaskParams) (AgentBackgroundTask, error)
+	ChildSessions(ctx context.Context, parentSessionID sql.NullString) ([]Session, error)
 	ConversationReferenceMessages(ctx context.Context, arg ConversationReferenceMessagesParams) ([]ConversationReferenceMessagesRow, error)
 	DeleteSession(ctx context.Context, id string) error
+	EntryCompleted(ctx context.Context, arg EntryCompletedParams) (bool, error)
 	FirstItemEvent(ctx context.Context, arg FirstItemEventParams) (Event, error)
+	FirstTurn(ctx context.Context, sessionID string) (Turn, error)
 	FirstUserMessage(ctx context.Context, sessionID string) (string, error)
 	ForkTurns(ctx context.Context, arg ForkTurnsParams) ([]Turn, error)
 	GetInteraction(ctx context.Context, arg GetInteractionParams) (Interaction, error)
@@ -45,6 +49,7 @@ type Querier interface {
 	TurnIndexBounds(ctx context.Context, sessionID string) (TurnIndexBoundsRow, error)
 	TurnInteractions(ctx context.Context, turnID string) ([]Interaction, error)
 	TurnMessages(ctx context.Context, turnID string) ([]Message, error)
+	UnsettledDelegations(ctx context.Context) ([]Session, error)
 	WriteBackgroundTask(ctx context.Context, arg WriteBackgroundTaskParams) error
 }
 

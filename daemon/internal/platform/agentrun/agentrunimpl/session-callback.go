@@ -161,7 +161,11 @@ func (s *Sessions) completeTurn(tx *change, turn *db.Turn, status agentrun.TurnS
 	if turn.Status != string(agentrun.TurnRunning) {
 		return nil
 	}
-	if !restart && (status == agentrun.TurnInterrupted || (status == agentrun.TurnFailed && turn.InterruptRequestedAt.Valid)) {
+	recorded := interruptReason(turn)
+	switch {
+	case recorded != nil && (restart || status == agentrun.TurnInterrupted || (status == agentrun.TurnFailed && turn.InterruptRequestedAt.Valid)):
+		status, failure = agentrun.TurnInterrupted, recorded
+	case !restart && (status == agentrun.TurnInterrupted || (status == agentrun.TurnFailed && turn.InterruptRequestedAt.Valid)):
 		status, failure = agentrun.TurnInterrupted, agentrun.ErrTurnInterrupted
 	}
 	turn.Status, turn.EndedAt = string(status), intValue(tx.now)
@@ -176,6 +180,7 @@ func (s *Sessions) completeTurn(tx *change, turn *db.Turn, status agentrun.TurnS
 		if err := tx.cancelPending(turn.ID, false); err != nil {
 			return err
 		}
+		s.afterTaskTurn(tx, turn)
 	}
 	return nil
 }

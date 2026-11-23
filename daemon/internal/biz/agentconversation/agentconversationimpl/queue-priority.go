@@ -58,7 +58,7 @@ func (s *Service) reservePriority(tx *change, action *biz.QueueAction) (agentrun
 	if session.ActiveTurnID == "" {
 		return nil, s.dispatchQueued(tx, &row)
 	}
-	deliver, err := s.agents.Interrupt(tx.ctx, tx.row.SessionID, session.ActiveTurnID)
+	deliver, err := s.agents.Interrupt(tx.ctx, tx.row.SessionID, session.ActiveTurnID, false) // a queue handoff leaves delegations running
 	if err != nil {
 		return nil, fmt.Errorf("request turn interrupt for queue handoff: %w", err)
 	}

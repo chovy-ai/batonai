@@ -69,7 +69,7 @@ func (s *Sessions) Create(ctx context.Context, input *agentrun.CreateInput) (age
 			ID: id, OwnerKind: input.Owner.Kind, OwnerID: input.Owner.ID, Provider: string(input.Provider),
 			Cwd: input.Cwd, Home: stringValue(input.Home), Model: stringValue(input.Settings.Model), ReasoningEffort: stringValue(input.Settings.ReasoningEffort),
 			ServiceTier: stringValue(input.Settings.ServiceTier), PermissionMode: string(input.Settings.PermissionMode),
-			Instructions: stringValue(input.Instructions), CreatedAt: now, UpdatedAt: now,
+			Instructions: stringValue(input.Instructions), Kind: string(agentrun.SessionMain), CreatedAt: now, UpdatedAt: now,
 		}); err != nil {
 			return fmt.Errorf("insert session: %w", err)
 		}
@@ -261,7 +261,8 @@ func saveSession(tx *change) error {
 	if err := tx.q.SaveSession(tx.ctx, db.SaveSessionParams{
 		ID: r.ID, NativeRef: r.NativeRef, Handle: r.Handle, Cwd: r.Cwd, Model: r.Model,
 		ReasoningEffort: r.ReasoningEffort, ServiceTier: r.ServiceTier, PermissionMode: r.PermissionMode,
-		ActiveTurnID: r.ActiveTurnID, LastSeq: r.LastSeq, PendingInteractions: r.PendingInteractions, BackgroundTasks: r.BackgroundTasks, UpdatedAt: r.UpdatedAt,
+		ActiveTurnID: r.ActiveTurnID, LastSeq: r.LastSeq, PendingInteractions: r.PendingInteractions, BackgroundTasks: r.BackgroundTasks,
+		RunningDelegations: r.RunningDelegations, UpdatedAt: r.UpdatedAt,
 	}); err != nil {
 		return fmt.Errorf("save session: %w", err)
 	}
@@ -270,10 +271,11 @@ func saveSession(tx *change) error {
 
 func sessionResource(row *db.Session) agentrun.Session {
 	return agentrun.Session{
-		ID: row.ID, Owner: agentrun.Owner{Kind: row.OwnerKind, ID: row.OwnerID},
+		ID: row.ID, Owner: agentrun.Owner{Kind: row.OwnerKind, ID: row.OwnerID}, Kind: agentrun.SessionKind(row.Kind),
+		ParentSessionID: row.ParentSessionID.String, ParentItemID: row.ParentItemID.String, RunningDelegations: count32(row.RunningDelegations),
 		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd, Home: row.Home.String, Settings: settings(row), ActiveTurnID: row.ActiveTurnID.String,
 		LastSeq: row.LastSeq, PendingInteractions: count32(row.PendingInteractions), BackgroundTasks: count32(row.BackgroundTasks), CreatedAt: instant(row.CreatedAt), UpdatedAt: instant(row.UpdatedAt),
-		HasNativeState: row.NativeRef.Valid,
+		HasNativeState: row.NativeRef.Valid, Instructions: row.Instructions.String,
 	}
 }
 
@@ -287,7 +289,7 @@ func saveTurn(tx *change, row *db.Turn) error {
 		InputTokens: row.InputTokens, CachedInputTokens: row.CachedInputTokens, OutputTokens: row.OutputTokens,
 		ReasoningTokens: row.ReasoningTokens, CostUsd: row.CostUsd, LastTurnSeq: row.LastTurnSeq,
 		ContextTokens: row.ContextTokens, ContextLimit: row.ContextLimit, ContextModel: row.ContextModel,
-		InterruptRequestedAt: row.InterruptRequestedAt, EndedAt: row.EndedAt,
+		InterruptRequestedAt: row.InterruptRequestedAt, InterruptCode: row.InterruptCode, EndedAt: row.EndedAt,
 	}); err != nil {
 		return fmt.Errorf("save turn: %w", err)
 	}

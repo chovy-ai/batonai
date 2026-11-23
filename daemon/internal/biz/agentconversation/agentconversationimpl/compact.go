@@ -27,7 +27,7 @@ func (s *Service) CompactConversation(ctx context.Context, id, requestID string)
 		if !errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("read compact request receipt: %w", err)
 		}
-		result, err := startCompaction(tx)
+		result, err := s.startCompaction(tx)
 		if err != nil {
 			return err
 		}
@@ -40,7 +40,7 @@ func (s *Service) CompactConversation(ctx context.Context, id, requestID string)
 	return turnID, err
 }
 
-func startCompaction(tx *change) (agentrun.SendResult, error) {
+func (s *Service) startCompaction(tx *change) (agentrun.SendResult, error) {
 	if tx.row.Archived != 0 {
 		return agentrun.SendResult{}, biz.ErrArchived
 	}
@@ -51,7 +51,10 @@ func startCompaction(tx *change) (agentrun.SendResult, error) {
 	if !session.HasNativeState || session.ActiveTurnID != "" || tx.row.QueuePriorityTarget.Valid {
 		return agentrun.SendResult{}, biz.ErrCompactionUnavailable
 	}
-	started, err := tx.agents.Send(tx.ctx, tx.row.SessionID, &agentrun.SessionInput{Text: "/compact", Compact: true})
+	// The same launch as ordinary turns, or the changed fingerprint would restart the provider.
+	started, err := tx.agents.Send(tx.ctx, tx.row.SessionID, &agentrun.SessionInput{
+		Text: "/compact", Compact: true, Launch: s.delegationLaunch(&tx.row, &session),
+	})
 	if err != nil {
 		return agentrun.SendResult{}, fmt.Errorf("start context compaction: %w", err)
 	}

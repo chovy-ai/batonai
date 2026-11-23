@@ -21,4 +21,13 @@ describe('RunStatus', () => {
     expect(root?.textContent).toBe(expectedLabel);
     expect(Boolean(root?.querySelector('[data-slot="spinner"]'))).toBe(expectedSpinner);
   });
+
+  it('shows a surface-specific label without changing the status', () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderToStaticMarkup(<RunStatus status="pending" label="等你确认" />);
+
+    const root = container.querySelector('[data-slot="run-status"]');
+    expect(root?.getAttribute('data-status')).toBe('pending');
+    expect(root?.textContent).toBe('等你确认');
+  });
 });

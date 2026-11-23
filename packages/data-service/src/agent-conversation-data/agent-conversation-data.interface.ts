@@ -88,6 +88,8 @@ export interface ConversationSummary {
   queueCount: number;
   pendingInteractionCount: number;
   backgroundTasks?: number;
+  /** Delegated children whose task is still running; absent when none. */
+  runningDelegations?: number;
   lastMessagePreview: string;
   createdAt: string;
   updatedAt: string;
@@ -97,6 +99,8 @@ export interface ConversationSummary {
   side?: SideLineage;
   fork?: ForkLineage;
   projectId?: string;
+  /** The conversation that delegated this one; absent for normal conversations. */
+  parentConversationId?: string;
 }
 export interface FileRef {
   fileId: string;
@@ -108,6 +112,8 @@ export interface PathRef {
   path: string;
   kind: 'file' | 'directory';
 }
+/** Marks a message the daemon submitted to wake a parent after its delegation ended. */
+export type MessageKind = 'delegation';
 export interface Message {
   messageId: string;
   turnId: string;
@@ -118,6 +124,8 @@ export interface Message {
   paths: PathRef[];
   steered: boolean;
   createdAt: string;
+  /** Absent for user input. */
+  kind?: MessageKind;
 }
 export interface Usage {
   inputTokens: number;
@@ -203,6 +211,10 @@ export interface SubmitItem {
   reasoningEffort?: string | null;
   serviceTier?: string | null;
   permissionMode?: PermissionMode | null;
+  /** Set by the daemon on wake messages; never sent by the renderer. */
+  kind?: MessageKind;
+  /** The finished delegation a wake message reports. */
+  childConversationId?: string;
 }
 export type ItemKind =
   | 'assistant_text'
@@ -213,7 +225,10 @@ export type ItemKind =
   | 'image'
   | 'compaction'
   | 'background_task'
+  | 'delegation'
   | 'error';
+/** The daemon's MCP server name for delegation tool calls. */
+export const delegationToolServer = 'batonai_delegation';
 export type ItemStatus = 'in_progress' | 'completed' | 'failed' | 'declined' | 'cancelled';
 export interface FileEdit {
   path: string;
@@ -275,6 +290,16 @@ export interface Item {
   mimeType?: string;
   fileId?: string;
   error?: Reason;
+  /** delegation: the child session. */
+  sessionId?: string;
+  /** delegation: the child session's owner; `id` is the child conversation. */
+  owner?: ItemOwner;
+  /** delegation: the child session's provider. */
+  provider?: string;
+}
+export interface ItemOwner {
+  kind: string;
+  id: string;
 }
 export type ConversationEvent = {
   seq: number;

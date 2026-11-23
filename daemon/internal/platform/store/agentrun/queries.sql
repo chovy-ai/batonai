@@ -1,7 +1,8 @@
 -- name: InsertSession :exec
 INSERT INTO session (id, owner_kind, owner_id, provider, cwd, model, reasoning_effort,
-  service_tier, permission_mode, instructions, home, create_status, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?);
+  service_tier, permission_mode, instructions, home, kind, parent_session_id, parent_item_id,
+  create_status, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?);
 
 -- name: GetSession :one
 SELECT * FROM session WHERE id = ?;
@@ -16,7 +17,7 @@ ORDER BY created_at, id;
 -- name: SaveSession :exec
 UPDATE session SET native_ref = ?, handle = ?, cwd = ?, model = ?, reasoning_effort = ?,
   service_tier = ?, permission_mode = ?, active_turn_id = ?, last_seq = ?, pending_interactions = ?, background_tasks = ?,
-  updated_at = ?
+  running_delegations = ?, updated_at = ?
 WHERE id = ?;
 
 -- name: DeleteSession :exec
@@ -69,7 +70,7 @@ ORDER BY t.seq LIMIT sqlc.arg(page_size);
 UPDATE turn SET status = ?, native_turn_ref = ?, error_code = ?, error_msg = ?, input_tokens = ?,
   cached_input_tokens = ?, output_tokens = ?, reasoning_tokens = ?, cost_usd = ?, last_turn_seq = ?,
   context_tokens = ?, context_limit = ?, context_model = ?,
-  interrupt_requested_at = ?, ended_at = ?
+  interrupt_requested_at = ?, interrupt_code = ?, ended_at = ?
 WHERE id = ?;
 
 -- name: LatestContextUsage :one
@@ -77,8 +78,8 @@ SELECT context_tokens, context_limit, context_model FROM turn
 WHERE session_id = ? AND context_tokens IS NOT NULL ORDER BY seq DESC LIMIT 1;
 
 -- name: InsertMessage :exec
-INSERT INTO message (id, session_id, turn_id, role, text, paths, steered, submission_id, created_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO message (id, session_id, turn_id, role, text, paths, steered, submission_id, kind, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- name: TurnMessages :many
 SELECT * FROM message WHERE turn_id = ? ORDER BY created_at, id;
@@ -170,3 +171,24 @@ ORDER BY item_id;
 SELECT m.text FROM message m JOIN turn t ON t.id = m.turn_id
 WHERE m.session_id = ? AND m.role = 'user' AND m.steered = 0
 ORDER BY t.seq, m.created_at, m.id LIMIT 1;
+
+-- name: ChildSessions :many
+SELECT * FROM session WHERE parent_session_id = ? ORDER BY created_at, id;
+
+-- name: FirstTurn :one
+SELECT * FROM turn WHERE session_id = ? ORDER BY seq LIMIT 1;
+
+-- name: EntryCompleted :one
+SELECT EXISTS (
+  SELECT 1 FROM event WHERE session_id = ? AND item_id = ? AND type = 'item.completed'
+);
+
+-- name: UnsettledDelegations :many
+SELECT child.* FROM session child
+WHERE child.kind = 'delegation' AND child.parent_session_id IS NOT NULL AND child.parent_item_id IS NOT NULL
+AND EXISTS (SELECT 1 FROM turn t WHERE t.session_id = child.id AND t.status <> 'running')
+AND NOT EXISTS (
+  SELECT 1 FROM event e
+  WHERE e.session_id = child.parent_session_id AND e.item_id = child.parent_item_id AND e.type = 'item.completed'
+)
+ORDER BY child.created_at, child.id;
