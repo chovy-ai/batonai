@@ -59,12 +59,13 @@ export const Select = memo(function Select({
         fieldStyle,
         fieldSizeStyle[size],
         'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
+        appearance === 'field' && 'aria-expanded:bg-selection',
         appearance === 'toolbar' &&
           'gap-1.5 rounded-md border-transparent bg-transparent px-1.5 hover:bg-muted aria-expanded:bg-muted',
         appearance === 'heading' &&
           'inline-flex h-auto w-auto max-w-full justify-center gap-0.5 rounded-none border-0 bg-transparent p-0 align-baseline text-heading font-medium disabled:bg-transparent',
         appearance === 'directory' &&
-          'w-auto max-w-full gap-2 rounded-md border-0 bg-transparent px-2 text-caption text-muted-foreground hover:bg-secondary aria-expanded:bg-secondary',
+          'w-auto max-w-full gap-2 rounded-md border-0 bg-transparent px-2 text-caption text-muted-foreground hover:bg-secondary aria-expanded:bg-secondary max-sm:text-caption',
       )}
     >
       {leadingIcon}
@@ -132,7 +133,7 @@ export const Select = memo(function Select({
                   </span>
                 )}
                 <Primitive.ItemText>{label}</Primitive.ItemText>
-                <Primitive.ItemIndicator className="ml-auto">
+                <Primitive.ItemIndicator className="ml-auto text-link">
                   <Check size={14} aria-hidden="true" />
                 </Primitive.ItemIndicator>
               </Primitive.Item>

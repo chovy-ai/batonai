@@ -43,7 +43,7 @@ export const ChoiceList = memo(function ChoiceList({ label, options, ...props }:
               className="flex min-h-8 min-w-0 cursor-default items-center gap-2 rounded-md px-2 py-1 text-left text-label focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring enabled:hover:bg-muted disabled:opacity-50 data-[state=checked]:bg-selection data-[state=checked]:font-medium enabled:data-[state=checked]:hover:bg-selection-hover"
             >
               <TruncatedText text={label} focusable={false} />
-              <span aria-hidden="true" className="ms-auto w-4 shrink-0">
+              <span aria-hidden="true" className="ms-auto w-4 shrink-0 text-link">
                 <Primitive.Indicator asChild>
                   <Check size={14} />
                 </Primitive.Indicator>

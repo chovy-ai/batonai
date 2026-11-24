@@ -33,7 +33,7 @@ export const Breadcrumb = memo(function Breadcrumb({
       <nav aria-label={label} data-slot="breadcrumb" className="min-w-0">
         <ol
           className={cn(
-            'flex min-w-0 items-center gap-1.5 text-label text-muted-foreground',
+            'flex min-w-0 items-center gap-1.5 text-body font-medium text-muted-foreground',
             singleLine ? '-m-1 flex-nowrap overflow-hidden p-1' : 'flex-wrap',
           )}
         >
@@ -58,7 +58,7 @@ export const Breadcrumb = memo(function Breadcrumb({
           <li
             aria-current="page"
             className={cn(
-              'min-w-0 truncate font-medium text-foreground',
+              'min-w-0 truncate text-foreground',
               singleLine && 'flex-1',
               currentIcon && 'flex items-center gap-1.5',
             )}

@@ -5,32 +5,34 @@ import { cn } from '../../lib/cn';
 import type { WithoutStyleOverrides } from '../../lib/component-props';
 
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-[var(--baton-control-icon-gap)] whitespace-nowrap rounded-lg text-[length:var(--baton-type-label)] font-medium motion-safe:transition-colors motion-safe:active:not-disabled:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 disabled:aria-busy:opacity-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex shrink-0 items-center justify-center gap-(--baton-control-icon-gap) rounded-md text-body font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 max-sm:text-section [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
-        destructive: 'bg-destructive-muted text-destructive hover:bg-destructive-hover',
-        outline: 'border border-border bg-card text-foreground hover:bg-muted',
-        ghost: 'text-foreground hover:bg-muted',
+          'border border-primary bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:outline-primary-foreground disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:aria-busy:bg-primary disabled:aria-busy:text-primary-foreground',
+        secondary:
+          'bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-selection-pressed',
+        destructive:
+          'border border-destructive/20 bg-destructive-muted text-destructive hover:bg-destructive-hover active:border-destructive/40 active:bg-destructive-hover',
+        outline:
+          'border border-control bg-input text-foreground hover:bg-muted active:bg-secondary',
+        ghost: 'text-foreground hover:bg-selection active:bg-selection-hover',
         selected:
           'border border-transparent bg-selection font-semibold text-foreground hover:bg-selection-hover active:bg-selection-pressed',
-        accent: 'bg-muted text-foreground hover:bg-secondary active:bg-secondary-hover',
+        accent: 'bg-muted text-foreground hover:bg-secondary-hover active:bg-selection',
         link: 'text-link underline-offset-4 hover:underline',
       },
       size: {
-        inline:
-          'h-4 gap-1 rounded-sm px-0.5 text-[length:var(--baton-type-caption)] [&_svg]:size-3',
-        xs: 'h-[var(--baton-control-height-xs)] gap-[var(--baton-control-icon-gap-compact)] rounded-md px-[var(--baton-control-padding-compact)] text-[length:var(--baton-type-caption)] [&_svg]:size-3',
+        inline: 'h-4 gap-1 rounded-sm px-0.5 text-caption max-sm:text-caption [&_svg]:size-3',
+        xs: 'h-[var(--baton-control-height-xs)] gap-(--baton-control-icon-gap-compact) px-[var(--baton-control-padding-compact)] text-caption max-sm:text-body [&_svg]:size-3',
         default: 'h-[var(--baton-control-height-md)] px-[var(--baton-control-padding-standard)]',
-        sm: 'h-[var(--baton-control-height-sm)] gap-[var(--baton-control-icon-gap-compact)] rounded-md px-[var(--baton-control-padding-standard)] [&_svg]:size-3.5',
-        lg: 'h-[var(--baton-control-height-lg)] px-[var(--baton-control-padding-wide)]',
-        'icon-xs': 'size-[var(--baton-control-height-xs)] rounded-md [&_svg]:size-3',
-        'icon-sm': 'size-[var(--baton-control-height-sm)] rounded-md [&_svg]:size-3.5',
+        sm: 'h-[var(--baton-control-height-sm)] gap-1.5 px-(--baton-control-padding-compact) [&_svg]:size-3.5',
+        lg: 'h-[var(--baton-control-height-lg)] rounded-lg px-[var(--baton-control-padding-wide)]',
+        'icon-xs': 'size-[var(--baton-control-height-xs)] [&_svg]:size-3',
+        'icon-sm': 'size-[var(--baton-control-height-sm)] [&_svg]:size-3.5',
         icon: 'size-[var(--baton-control-height-md)]',
-        'icon-lg': 'size-[var(--baton-control-height-lg)]',
+        'icon-lg': 'size-[var(--baton-control-height-lg)] rounded-lg',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

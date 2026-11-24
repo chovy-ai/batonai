@@ -90,7 +90,7 @@ export function mountCodeEditor(
     automaticLayout: true,
     editContext: false,
     fontFamily: style.getPropertyValue('--baton-font-mono').trim(),
-    fontSize: Number.parseFloat(style.getPropertyValue('--baton-type-label')),
+    fontSize: Number.parseFloat(style.getPropertyValue('--baton-code-editor-font-size')),
     lineHeight: Number.parseFloat(style.getPropertyValue('--baton-code-editor-line-height')),
     minimap: { enabled: false },
     folding: false,

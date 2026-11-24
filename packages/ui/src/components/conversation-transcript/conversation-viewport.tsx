@@ -91,9 +91,9 @@ export const ConversationViewport = memo(function ConversationViewport({
           <div
             ref={contentRef}
             className={cn(
-              'min-w-0 px-2 pb-4 @xl:group-data-[docked]/conversation:pb-16',
-              renderNavigation && 'pe-10',
+              'min-w-0 pb-4 @xl:group-data-[docked]/conversation:pb-16',
               conversationColumnInset,
+              renderNavigation && 'pe-10',
             )}
           >
             {itemIds.length > 0 ? (

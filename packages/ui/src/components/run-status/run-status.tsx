@@ -18,7 +18,10 @@ export const RunStatus = memo(function RunStatus({ status, label }: RunStatusPro
     <span
       data-slot="run-status"
       data-status={status}
-      className={cn('inline-flex items-center gap-1.5 text-label whitespace-nowrap', config.color)}
+      className={cn(
+        'inline-flex items-center gap-1.5 text-caption font-medium whitespace-nowrap',
+        config.color,
+      )}
     >
       <RunStatusIcon status={status} decorative />
       {label ?? config.label}

@@ -114,13 +114,13 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
           {icon}
         </span>
       )}
-      <h2 className="min-w-0 truncate text-caption font-medium text-kanban-foreground">{title}</h2>
+      <h2 className="min-w-0 truncate text-label font-medium text-kanban-foreground">{title}</h2>
       {resolvedCount !== undefined && (
         <span
           className={cn(
-            'shrink-0 text-caption font-medium tabular-nums',
+            'shrink-0 text-micro font-medium tabular-nums',
             isWipExceeded
-              ? 'rounded-full bg-warning px-1.5 py-0.5 text-micro text-warning-foreground'
+              ? 'rounded-sm bg-warning px-1.5 py-0.5 text-warning-foreground'
               : 'text-kanban-muted',
           )}
         >

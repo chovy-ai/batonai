@@ -14,7 +14,7 @@ import {
   Switch,
   Tooltip,
 } from '@batonai/ui/components';
-import { PanelRightClose, PanelRightOpen, User } from '@batonai/ui/icons';
+import { ListChecks, PanelRightClose, PanelRightOpen, User } from '@batonai/ui/icons';
 import { useEffect, useRef, useState } from 'react';
 
 const assigneeOptions: readonly CommandOption[] = [
@@ -42,7 +42,8 @@ const saveStatusOptions: readonly { value: SettingsSaveStatus; label: string }[]
   { value: 'error', label: '保存失败' },
 ];
 
-const taskTrail = [{ href: '#tasks', label: '任务' }];
+const taskTrail = [{ href: '#workbench-tasks', label: '任务' }];
+const taskTitle = '校验构建产物与依赖边界';
 
 export function DetailAndSettingsDemo() {
   const [widthPreset, setWidthPreset] = useState<'wide' | 'medium' | 'compact'>('wide');
@@ -54,6 +55,7 @@ export function DetailAndSettingsDemo() {
   const [saveStatus, setSaveStatus] = useState<SettingsSaveStatus>('saved');
   const [workspaceName, setWorkspaceName] = useState('BatonAI 工作区');
   const [autoUpdate, setAutoUpdate] = useState(true);
+  const workspaceNameRef = useRef<HTMLInputElement>(null);
   const fieldTimerRef = useRef<number>(undefined);
   const settingsTimerRef = useRef<number>(undefined);
 
@@ -83,31 +85,44 @@ export function DetailAndSettingsDemo() {
   };
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {detailWidthPresets.map((item) => (
+    <>
+      <section
+        aria-labelledby="workbench-detail"
+        className="grid min-w-0 gap-3 border-t border-divider pt-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="workbench-detail" className="text-section font-medium">
+            任务详情
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {detailWidthPresets.map((item) => (
+              <Button
+                key={item.id}
+                size="sm"
+                variant={widthPreset === item.id ? 'selected' : 'ghost'}
+                aria-pressed={widthPreset === item.id}
+                onClick={() => setWidthPreset(item.id)}
+              >
+                {item.label}
+              </Button>
+            ))}
             <Button
-              key={item.id}
               size="sm"
-              variant={widthPreset === item.id ? 'selected' : 'outline'}
-              onClick={() => setWidthPreset(item.id)}
+              variant={readOnly ? 'selected' : 'ghost'}
+              aria-pressed={readOnly}
+              onClick={() => setReadOnly((previous) => !previous)}
             >
-              {item.label}
+              切换只读模式
             </Button>
-          ))}
-          <Button
-            size="sm"
-            variant={readOnly ? 'selected' : 'outline'}
-            aria-pressed={readOnly}
-            onClick={() => setReadOnly((previous) => !previous)}
-          >
-            切换只读模式
-          </Button>
+          </div>
         </div>
 
+        <p className="hidden text-caption text-muted-foreground @min-[40rem]:block @min-[75rem]:hidden">
+          收起目录可为详情预览留出更多空间。宽屏下可以拖动属性面板的分隔线。
+        </p>
+
         <div
-          className="flex h-88 flex-col overflow-hidden rounded-xl border border-border"
+          className="isolate flex h-80 flex-col overflow-hidden rounded-lg border border-border"
           style={{ maxWidth: currentWidthPreset.maxWidth }}
         >
           <DetailLayout
@@ -120,7 +135,7 @@ export function DetailAndSettingsDemo() {
                   <PageHeader
                     variant="detail"
                     breadcrumbs={taskTrail}
-                    title="梳理共享页面骨架与组件边界"
+                    title={taskTitle}
                     actions={
                       <Tooltip content={inspectorActionLabel}>
                         <Button
@@ -205,68 +220,80 @@ export function DetailAndSettingsDemo() {
             }
           >
             <div className="grid gap-2">
-              <h2 className="text-heading font-medium">梳理共享页面骨架</h2>
+              <h3 className="flex items-center gap-2 text-heading font-medium">
+                <ListChecks aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                {taskTitle}
+              </h3>
               <p className="text-body text-muted-foreground">
-                右侧属性面板在宽屏下支持 260–420px
-                拖拽或方向键调宽，中等宽度浮盖、窄屏转为侧边抽屉；点击属性值打开 Popover
-                选择后立即保存。
+                核对桌面端产物，定位跨包的内部引用。
               </p>
             </div>
           </DetailLayout>
         </div>
-      </div>
+      </section>
 
-      <div className="grid gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {saveStatusOptions.map((option) => (
-            <Button
-              key={option.value}
-              size="sm"
-              variant={saveStatus === option.value ? 'selected' : 'outline'}
-              onClick={() => {
-                window.clearTimeout(settingsTimerRef.current);
-                setSaveStatus(option.value);
-              }}
-            >
-              {option.label}
-            </Button>
-          ))}
-        </div>
-
-        <SettingsSection
-          title="通用设置"
-          description="文本修改在停顿后自动保存，开关在变更时立即保存。"
-          saveStatus={saveStatus}
-          onRetry={scheduleSettingsSave}
-        >
-          <SettingsRow
-            label="工作区名称"
-            description="显示在侧栏顶部与系统通知中。"
-            htmlFor="demo-workspace-name"
+      <div className="min-w-0 border-t border-divider pt-4">
+        <div className="mx-auto max-w-3xl">
+          <SettingsSection
+            title="工作区设置"
+            saveStatus={saveStatus}
+            saveMessage={saveStatus === 'error' ? '连接中断，设置未保存' : undefined}
+            onRetry={() => {
+              scheduleSettingsSave();
+              workspaceNameRef.current?.focus({ preventScroll: true });
+            }}
+            action={
+              <fieldset
+                aria-label="保存状态示例"
+                className="flex min-w-0 flex-wrap items-center gap-2"
+              >
+                {saveStatusOptions.map((option) => (
+                  <Button
+                    key={option.value}
+                    size="sm"
+                    variant={saveStatus === option.value ? 'selected' : 'ghost'}
+                    aria-pressed={saveStatus === option.value}
+                    onClick={() => {
+                      window.clearTimeout(settingsTimerRef.current);
+                      setSaveStatus(option.value);
+                    }}
+                  >
+                    {option.label}
+                  </Button>
+                ))}
+              </fieldset>
+            }
           >
-            <div className="w-56 max-w-full">
-              <Input
-                id="demo-workspace-name"
-                value={workspaceName}
-                onChange={(event) => {
-                  setWorkspaceName(event.target.value);
+            <SettingsRow
+              label="工作区名称"
+              description="显示在侧栏顶部与系统通知中。"
+              htmlFor="demo-workspace-name"
+            >
+              <div className="w-56 max-w-full">
+                <Input
+                  ref={workspaceNameRef}
+                  id="demo-workspace-name"
+                  value={workspaceName}
+                  onChange={(event) => {
+                    setWorkspaceName(event.target.value);
+                    scheduleSettingsSave();
+                  }}
+                />
+              </div>
+            </SettingsRow>
+            <SettingsRow label="自动检查更新" description="桌面端启动时在后台检查新版本。">
+              <Switch
+                aria-label="自动检查更新"
+                checked={autoUpdate}
+                onCheckedChange={(checked) => {
+                  setAutoUpdate(checked);
                   scheduleSettingsSave();
                 }}
               />
-            </div>
-          </SettingsRow>
-          <SettingsRow label="自动检查更新" description="桌面端启动时在后台检查新版本。">
-            <Switch
-              aria-label="自动检查更新"
-              checked={autoUpdate}
-              onCheckedChange={(checked) => {
-                setAutoUpdate(checked);
-                scheduleSettingsSave();
-              }}
-            />
-          </SettingsRow>
-        </SettingsSection>
+            </SettingsRow>
+          </SettingsSection>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

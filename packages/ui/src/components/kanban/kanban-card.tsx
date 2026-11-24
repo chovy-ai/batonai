@@ -67,6 +67,7 @@ export const KanbanCard = memo(function KanbanCard({
   const sortingDisabled = board?.cardSortingDisabled ?? false;
   const dropDisabled = column?.dropDisabled ?? false;
   const isJustDropped = board?.lastDroppedItemId === itemId;
+  const isHighlighted = selected || active;
 
   useEffect(() => {
     const element = cardRef.current;
@@ -143,11 +144,11 @@ export const KanbanCard = memo(function KanbanCard({
       data-just-dropped={isJustDropped ? 'true' : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        'group/kanban-card relative flex flex-col rounded-lg border border-kanban-card bg-kanban-card px-2.5 font-kanban antialiased py-3 text-body text-kanban-foreground shadow-card outline-none motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+        'group/kanban-card relative flex flex-col rounded-lg border border-border bg-card px-2.5 py-3 text-body text-card-foreground antialiased outline-none motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-ring',
         canDrag && 'cursor-grab active:cursor-grabbing',
-        !selected && 'hover:border-foreground/15 hover:bg-muted/40',
-        selected && 'border-foreground/25 bg-selection hover:bg-selection-hover',
-        active && 'ring-2 ring-ring/50',
+        isHighlighted
+          ? 'border-control bg-selection hover:bg-selection-hover'
+          : 'hover:border-control hover:bg-muted',
         isJustDropped && 'ring-2 ring-ring',
         isDragging && 'opacity-50 shadow-floating ring-1 ring-ring',
         className,

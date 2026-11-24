@@ -10,10 +10,9 @@ interface ScrollAreaProps {
   onScroll?: ComponentProps<'div'>['onScroll'];
 }
 
-const scrollbar =
-  'flex touch-none select-none p-0.5 data-[orientation=horizontal]:h-(--baton-scrollbar-size) data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-(--baton-scrollbar-size)';
+const scrollbar = 'flex touch-none select-none';
 const thumb =
-  'relative flex-1 rounded-full bg-(--baton-scrollbar-thumb) hover:bg-(--baton-scrollbar-thumb-hover)';
+  'relative flex-1 rounded-full bg-(--baton-scrollbar-thumb) bg-clip-content hover:bg-(--baton-scrollbar-thumb-hover) forced-colors:bg-[CanvasText] forced-colors:hover:bg-[CanvasText]';
 
 export const ScrollArea = memo(function ScrollArea({
   children,
@@ -40,13 +39,19 @@ export const ScrollArea = memo(function ScrollArea({
         {children}
       </Primitive.Viewport>
       {direction !== 'horizontal' && (
-        <Primitive.Scrollbar orientation="vertical" className={scrollbar}>
-          <Primitive.Thumb data-slot="scroll-area-thumb" className={thumb} />
+        <Primitive.Scrollbar
+          orientation="vertical"
+          className={`${scrollbar} w-[max(8px,var(--baton-scrollbar-size))] py-0.5`}
+        >
+          <Primitive.Thumb data-slot="scroll-area-thumb" className={`${thumb} px-0.5`} />
         </Primitive.Scrollbar>
       )}
       {direction !== 'vertical' && (
-        <Primitive.Scrollbar orientation="horizontal" className={scrollbar}>
-          <Primitive.Thumb data-slot="scroll-area-thumb" className={thumb} />
+        <Primitive.Scrollbar
+          orientation="horizontal"
+          className={`${scrollbar} h-[max(8px,var(--baton-scrollbar-size))] flex-col px-0.5`}
+        >
+          <Primitive.Thumb data-slot="scroll-area-thumb" className={`${thumb} py-0.5`} />
         </Primitive.Scrollbar>
       )}
       <Primitive.Corner />

@@ -127,7 +127,7 @@ export const SettingsDialog = memo(function SettingsDialog({
         >
           <nav
             aria-label={title}
-            className="baton-scrollbar flex max-h-32 shrink-0 gap-2 overflow-auto border-b border-border bg-popover px-3 py-2 md:block md:max-h-none md:w-48 md:border-r md:border-b-0 md:py-3"
+            className="baton-scrollbar flex max-h-32 shrink-0 gap-2 overflow-auto border-b border-border bg-sidebar px-3 py-2 md:block md:max-h-none md:w-48 md:border-r md:border-b-0 md:py-3"
           >
             {groups.map((group) => (
               <div key={group.id} className="shrink-0 md:mb-4">
@@ -142,7 +142,7 @@ export const SettingsDialog = memo(function SettingsDialog({
                         data-section={item.id}
                         aria-current={section === item.id ? 'true' : undefined}
                         onClick={select}
-                        className="flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-left text-caption whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:bg-muted aria-current:text-foreground"
+                        className="flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-left text-body whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:bg-selection aria-current:font-medium aria-current:text-foreground aria-current:hover:bg-selection-hover"
                       >
                         {item.icon}
                         {item.label}
@@ -157,7 +157,7 @@ export const SettingsDialog = memo(function SettingsDialog({
             key={section}
             aria-labelledby={headingId}
             className={cn(
-              'baton-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain',
+              'baton-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-card',
               contentWidth === 'split' && 'flex flex-col',
             )}
           >
@@ -171,7 +171,7 @@ export const SettingsDialog = memo(function SettingsDialog({
             ) : (
               <div
                 className={cn(
-                  'w-full p-5 sm:p-6',
+                  'mx-auto w-full p-5 sm:p-6',
                   contentWidth === 'standard' ? 'max-w-3xl' : 'max-w-5xl',
                 )}
               >

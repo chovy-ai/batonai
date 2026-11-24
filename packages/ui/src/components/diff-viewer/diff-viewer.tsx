@@ -2,21 +2,40 @@ import { memo, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Button } from '../button/button';
 import { CopyButton } from '../copy-button/copy-button';
+import { useTextRowWindow, widestRow } from '../virtual-list/use-text-row-window';
 import { type DiffLine, pairChanges, parseDiff } from './parse-diff';
 
 const lineColor = {
   added: 'bg-success text-success-foreground',
   removed: 'bg-destructive-muted text-destructive',
-  context: 'bg-background',
-  header: 'bg-muted text-muted-foreground',
+  context: '',
+  header: 'text-muted-foreground',
 };
 
 export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: string }) {
   const lines = useMemo(() => parseDiff(patch), [patch]);
   const [mode, setMode] = useState<'unified' | 'split'>('unified');
   const [canSplit, setCanSplit] = useState(false);
+  const [overflows, setOverflows] = useState(false);
   const split = canSplit && mode === 'split';
-  const rows = useMemo(() => (split ? pairChanges(lines) : []), [lines, split]);
+  const rows = useMemo(
+    () =>
+      split
+        ? pairChanges(lines)
+        : lines.map((line) => ({ id: line.id, left: line, right: undefined })),
+    [lines, split],
+  );
+  const { viewport, enabled, virtualizer } = useTextRowWindow<HTMLElement>(rows.length);
+  const widest = useMemo(
+    () =>
+      enabled
+        ? widestRow(rows, ({ left, right }) => `${left?.text ?? ''}${right?.text ?? ''}`)
+        : undefined,
+    [rows, enabled],
+  );
+  const visible = enabled
+    ? virtualizer.getVirtualItems()
+    : rows.map((_, index) => ({ index, start: 0 }));
   const count = useMemo(
     () => ({
       added: lines.filter(({ kind }) => kind === 'added').length,
@@ -27,25 +46,32 @@ export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: 
   const unifiedMode = usePersistCallback(() => setMode('unified'));
   const splitMode = usePersistCallback(() => setMode('split'));
   const mount = usePersistCallback((node: HTMLElement | null) => {
-    if (!node || typeof ResizeObserver === 'undefined') {
+    viewport.current = node;
+    if (!node) {
       return;
     }
-    const size = new ResizeObserver(([entry]) => {
-      if (entry) {
-        setCanSplit(entry.contentRect.width >= 640);
-      }
-    });
+    const measure = () => {
+      setCanSplit(node.offsetWidth >= 640);
+      setOverflows(node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const size = new ResizeObserver(measure);
     size.observe(node);
-    return () => size.disconnect();
+    if (node.firstElementChild) {
+      size.observe(node.firstElementChild);
+    }
+    return () => {
+      size.disconnect();
+      viewport.current = null;
+    };
   });
   return (
-    <section
-      ref={mount}
-      aria-label="查看差异"
-      className="min-w-0 overflow-hidden rounded-md border border-border"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-2 py-1">
-        <span className="text-caption text-muted-foreground">
+    <section aria-label="查看差异" className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1">
+        <span className="text-meta text-muted-foreground">
           只读 ·{' '}
           <span className="sr-only">
             增加 {count.added} 行，删除 {count.removed} 行
@@ -58,12 +84,17 @@ export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: 
           </span>
         </span>
         <div className="flex items-center gap-1">
-          <Button size="xs" variant="ghost" aria-pressed={!split} onClick={unifiedMode}>
+          <Button
+            size="xs"
+            variant={split ? 'ghost' : 'selected'}
+            aria-pressed={!split}
+            onClick={unifiedMode}
+          >
             统一
           </Button>
           <Button
             size="xs"
-            variant="ghost"
+            variant={split ? 'selected' : 'ghost'}
             aria-pressed={split}
             disabled={!canSplit}
             onClick={splitMode}
@@ -73,26 +104,55 @@ export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: 
           <CopyButton size="icon-xs" label="复制差异" value={patch} />
         </div>
       </div>
-      <div className="baton-scrollbar max-h-144 overflow-auto overscroll-contain bg-background font-mono text-caption">
-        <div className="min-w-max">
-          {split
-            ? rows.map(({ id, left, right }) => (
+      <section
+        ref={mount}
+        aria-label="差异内容"
+        tabIndex={overflows ? 0 : undefined}
+        className="baton-scrollbar max-h-144 overflow-auto overscroll-contain rounded-md bg-muted py-1.5 font-mono text-code leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <div
+          className="relative min-w-max"
+          style={enabled ? { height: virtualizer.getTotalSize() } : undefined}
+        >
+          {widest && (
+            <div aria-hidden="true" className="invisible h-0 overflow-hidden">
+              {diffRow(widest.left, widest.right, split)}
+            </div>
+          )}
+          {visible.map(({ index, start }) => {
+            const row = rows[index];
+            return (
+              row && (
                 <div
-                  key={id}
-                  className={
-                    left?.kind === 'header' ? '' : 'grid grid-cols-2 divide-x divide-border'
-                  }
+                  key={row.id}
+                  className={enabled ? 'absolute inset-x-0 top-0' : undefined}
+                  style={enabled ? { transform: `translateY(${start}px)` } : undefined}
                 >
-                  {lineContent(left, 'before')}
-                  {left?.kind !== 'header' && lineContent(right, 'after')}
+                  {diffRow(row.left, row.right, split)}
                 </div>
-              ))
-            : lines.map((line) => <div key={line.id}>{lineContent(line, 'both')}</div>)}
+              )
+            );
+          })}
         </div>
-      </div>
+      </section>
     </section>
   );
 });
+
+function diffRow(left: DiffLine | undefined, right: DiffLine | undefined, split: boolean) {
+  if (!split) {
+    return lineContent(left, 'both');
+  }
+  if (left?.kind === 'header') {
+    return lineContent(left, 'before');
+  }
+  return (
+    <div className="grid grid-cols-2 divide-x divide-border">
+      {lineContent(left, 'before')}
+      {lineContent(right, 'after')}
+    </div>
+  );
+}
 
 function lineContent(line: DiffLine | undefined, side: 'before' | 'after' | 'both') {
   return (

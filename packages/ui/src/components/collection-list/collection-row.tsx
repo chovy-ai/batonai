@@ -21,6 +21,8 @@ interface CollectionRowProps<Row> {
   onOpen?: (row: Row) => void;
   menu?: readonly MenuEntry[];
   menuColumn: boolean;
+  virtualIndex?: number;
+  measure?: (node: HTMLTableRowElement | null) => void;
 }
 
 const MemoizedCollectionRow = memo(function CollectionRow<Row>({
@@ -33,13 +35,21 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
   onOpen,
   menu,
   menuColumn,
+  virtualIndex,
+  measure,
 }: CollectionRowProps<Row>) {
   const toggle = usePersistCallback((checked: boolean | 'indeterminate') =>
     onSelect?.(id, checked === true),
   );
   const open = usePersistCallback(() => onOpen?.(row));
   const items = (
-    <TableRow selected={selected} separator={false}>
+    <TableRow
+      selected={selected}
+      separator={false}
+      ref={measure}
+      data-index={virtualIndex}
+      aria-rowindex={virtualIndex === undefined ? undefined : virtualIndex + 2}
+    >
       {onSelect && (
         <TableCell>
           <TableRowActions align="start" visible={selected}>

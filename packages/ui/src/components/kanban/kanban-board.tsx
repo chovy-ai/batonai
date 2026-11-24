@@ -183,7 +183,7 @@ export const KanbanBoard = memo(function KanbanBoard({
         data-slot="kanban-board"
         data-layout={layout}
         className={cn(
-          'baton-scrollbar relative flex h-full w-full min-w-0 bg-kanban font-kanban antialiased overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+          'baton-scrollbar relative flex h-full w-full min-w-0 bg-kanban antialiased overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
           layout === 'swimlanes'
             ? 'flex-col overflow-auto pt-4'
             : 'flex-row items-stretch gap-4 overflow-x-auto overflow-y-hidden p-2',

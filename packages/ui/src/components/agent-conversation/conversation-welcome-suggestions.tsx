@@ -20,20 +20,21 @@ export const ConversationWelcomeSuggestions = memo(function ConversationWelcomeS
   return (
     <div
       data-slot="conversation-welcome-suggestions"
-      className="mt-3 flex min-w-0 flex-wrap justify-center gap-2 [&>button]:h-7.5 [&>button]:gap-1.5 [&>button]:rounded-lg [&>button]:border-border/60 [&>button]:bg-transparent [&>button]:px-3.5 [&>button]:text-caption [&>button]:font-normal [&>button]:text-muted-foreground [&>button:hover]:bg-muted [&>button>svg]:opacity-80"
+      className="mt-3 grid min-w-0 grid-cols-1 gap-x-4 @sm:grid-cols-2"
     >
+      <p className="col-span-full mb-1 px-2 text-caption font-medium text-muted-foreground">
+        快捷提示
+      </p>
       {items.map(({ label, prompt, icon }) => (
-        <Button
-          key={icon}
-          variant="outline"
-          size="sm"
-          value={prompt}
-          onClick={select}
-          disabled={disabled}
+        <div
+          key={prompt}
+          className="min-w-0 border-b border-border [&>button]:w-full [&>button]:justify-start [&>button]:gap-2 [&>button]:px-2 [&>button]:text-caption [&>button]:font-normal [&>button]:focus-visible:-outline-offset-2 [&>button>svg]:text-muted-foreground"
         >
-          <WelcomeSuggestionIcon name={icon} />
-          {label}
-        </Button>
+          <Button variant="ghost" size="sm" value={prompt} onClick={select} disabled={disabled}>
+            <WelcomeSuggestionIcon name={icon} />
+            <span className="min-w-0 truncate">{label}</span>
+          </Button>
+        </div>
       ))}
     </div>
   );

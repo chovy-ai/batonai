@@ -6,16 +6,14 @@ import { Tooltip } from '../tooltip/tooltip';
 
 const chipSizes = {
   sm: {
-    container:
-      'h-[var(--baton-control-height-sm)] rounded-md text-[length:var(--baton-type-label)]',
+    container: 'h-(--baton-control-height-sm)',
     trigger: 'px-[var(--baton-control-padding-compact)]',
-    clear: 'w-6 rounded-r-md',
+    clear: 'w-6',
   },
   default: {
-    container:
-      'h-[var(--baton-control-height-md)] rounded-lg text-[length:var(--baton-type-label)]',
+    container: 'h-(--baton-control-height-md)',
     trigger: 'px-[var(--baton-control-padding-standard)]',
-    clear: 'w-7 rounded-r-lg',
+    clear: 'w-7',
   },
 } as const;
 
@@ -92,11 +90,11 @@ export const FilterChip = memo(function FilterChip({
       data-active={isActive ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={cn(
-        'inline-flex max-w-full min-w-0 shrink-0 items-stretch border whitespace-nowrap motion-safe:transition-colors',
+        'inline-flex max-w-full min-w-0 shrink-0 items-stretch rounded-md border text-label whitespace-nowrap motion-safe:transition-colors has-[>button[aria-invalid=true]]:border-danger',
         styles.container,
         isActive
           ? 'border-transparent bg-selection text-foreground'
-          : 'border-border bg-card text-foreground',
+          : 'border-control bg-input text-foreground',
         disabled && 'opacity-50',
       )}
     >
@@ -111,13 +109,7 @@ export const FilterChip = memo(function FilterChip({
         className={cn(
           'inline-flex min-w-0 items-center gap-[var(--baton-control-icon-gap-compact)] text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0',
           styles.trigger,
-          size === 'sm'
-            ? showClear
-              ? 'rounded-l-md'
-              : 'rounded-md'
-            : showClear
-              ? 'rounded-l-lg'
-              : 'rounded-lg',
+          showClear ? 'rounded-l-md' : 'rounded-md',
           isActive
             ? 'hover:bg-selection-hover active:bg-selection-pressed'
             : 'hover:bg-muted active:bg-secondary',
@@ -151,7 +143,7 @@ export const FilterChip = memo(function FilterChip({
             onClick={handleClear}
             aria-label={resolvedClearLabel}
             className={cn(
-              'inline-flex shrink-0 items-center justify-center border-l border-foreground/15 text-foreground hover:bg-selection-hover active:bg-selection-pressed focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+              'inline-flex shrink-0 items-center justify-center rounded-r-md border-l border-foreground/15 text-foreground hover:bg-selection-hover active:bg-selection-pressed focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
               styles.clear,
             )}
           >

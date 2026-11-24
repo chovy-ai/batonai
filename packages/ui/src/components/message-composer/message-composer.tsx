@@ -104,8 +104,10 @@ export const MessageComposer = memo(function MessageComposer({
           ref={surfaceRef}
           data-slot="message-composer-surface"
           className={cn(
-            'grid min-w-0 border border-border bg-card text-card-foreground',
-            dock ? 'gap-1.5 rounded-xl px-2.5 pt-2.5 pb-2' : 'gap-2 rounded-lg p-2',
+            'grid min-w-0 border text-foreground',
+            dock
+              ? 'gap-2 rounded-(--baton-radius-composer) border-border bg-composer px-3 pt-3 pb-2'
+              : 'gap-2 rounded-md border-control bg-input p-2',
           )}
         >
           {attachments && <div className="min-w-0">{attachments}</div>}
@@ -116,9 +118,7 @@ export const MessageComposer = memo(function MessageComposer({
             data-slot="message-composer-toolbar"
             className={cn(
               'flex min-w-0 justify-end',
-              dock
-                ? 'items-start border-t border-border/60 pt-1.5'
-                : 'flex-wrap items-center gap-2',
+              dock ? 'items-start pt-1.5' : 'flex-wrap items-center gap-2',
             )}
           >
             {tools && (

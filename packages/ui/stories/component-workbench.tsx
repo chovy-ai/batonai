@@ -6,7 +6,6 @@ import { CatalogPage, CatalogPanel } from './catalog-layout';
 interface ComponentWorkbenchProps {
   title: string;
   preview: ReactNode;
-  status?: string;
   onReset: () => void;
   matrix: ReactNode;
   scenario: ReactNode;
@@ -16,7 +15,6 @@ interface ComponentWorkbenchProps {
 export function ComponentWorkbench({
   title,
   preview,
-  status,
   onReset,
   matrix,
   scenario,
@@ -32,24 +30,16 @@ export function ComponentWorkbench({
         </Button>
       }
     >
-      <p
-        role="status"
-        className={status ? 'min-w-0 text-label wrap-break-word text-muted-foreground' : 'sr-only'}
-      >
-        {status}
-      </p>
       <CatalogPanel title="交互预览">
         <div className="catalog-panel-body">{preview}</div>
       </CatalogPanel>
-      <div className="grid min-w-0 gap-4">
-        <CatalogPanel title="状态对照">
-          <div className="catalog-panel-body">{matrix}</div>
-        </CatalogPanel>
-        {children}
-        <CatalogPanel title="实际场景">
-          <div className="catalog-panel-body">{scenario}</div>
-        </CatalogPanel>
-      </div>
+      <CatalogPanel title="状态对照">
+        <div className="catalog-panel-flow">{matrix}</div>
+      </CatalogPanel>
+      {children}
+      <CatalogPanel title="实际场景">
+        <div className="catalog-panel-flow">{scenario}</div>
+      </CatalogPanel>
     </CatalogPage>
   );
 }
@@ -60,9 +50,9 @@ export function WorkbenchMatrix({
   examples: readonly { label: string; sample: ReactNode }[];
 }) {
   return (
-    <dl className="grid gap-3 @min-[32rem]:grid-cols-2 @min-[48rem]:grid-cols-3">
+    <dl className="catalog-matrix grid gap-px @min-[32rem]:grid-cols-2 @min-[48rem]:grid-cols-3">
       {examples.map(({ label, sample }) => (
-        <div key={label} className="min-w-0 rounded-lg border border-border bg-card p-3">
+        <div key={label} className="min-w-0 bg-background p-3">
           <dt className="mb-2 text-caption text-muted-foreground">{label}</dt>
           <dd className="min-w-0">{sample}</dd>
         </div>

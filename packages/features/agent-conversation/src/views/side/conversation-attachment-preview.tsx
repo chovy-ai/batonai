@@ -1,8 +1,9 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { useCopyFeedback, usePersistCallback } from '@batonai/ui';
 import {
   Alert,
   Button,
+  CopyFeedbackIcon,
   Empty,
   ImagePreview,
   Link,
@@ -10,7 +11,7 @@ import {
   TruncatedText,
   toast,
 } from '@batonai/ui/components';
-import { Copy, Download, RefreshCw } from '@batonai/ui/icons';
+import { Download, RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -71,16 +72,14 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
     };
   }, [blob, name]);
   const retry = usePersistCallback(() => service.loadAttachment(fileId, true));
-  const copy = usePersistCallback(async () => {
-    if (!blob || !image) {
-      return;
-    }
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png(blob) })]);
-      toast.success('已复制图片');
-    } catch {
-      toast.error('无法复制图片');
-    }
+  const feedback = useCopyFeedback(fileId, {
+    copiedLabel: '已复制图片',
+    errorLabel: '无法复制图片，请重试',
+    write: async () => {
+      if (blob && image) {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png(blob) })]);
+      }
+    },
   });
   return (
     <section className="grid min-w-0 gap-3" aria-label="附件预览">
@@ -96,9 +95,19 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
           </Button>
         )}
         {file && image && (
-          <Button variant="ghost" size="icon-xs" aria-label="复制图片" onClick={copy}>
-            <Copy aria-hidden="true" />
-          </Button>
+          <>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={feedback.announcement || '复制图片'}
+              onClick={feedback.copy}
+            >
+              <CopyFeedbackIcon status={feedback.status} />
+            </Button>
+            <span role="status" className="sr-only">
+              {feedback.announcement}
+            </span>
+          </>
         )}
         <Button variant="ghost" size="icon-xs" aria-label="重新读取附件" onClick={retry}>
           <RefreshCw aria-hidden="true" />
@@ -112,7 +121,15 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
           {resource.error.message}
         </Alert>
       )}
-      {file && image && <ImagePreview src={file.url} name={name} onCopy={copy} />}
+      {file && image && (
+        <ImagePreview
+          src={file.url}
+          name={name}
+          onCopy={feedback.copy}
+          copyStatus={feedback.status}
+          copyAnnouncement={feedback.announcement}
+        />
+      )}
       {file?.text !== undefined &&
         (file.blob.type === 'text/html' || /\.html?$/i.test(name) ? (
           <SideHtmlPreview source={file.text} active />

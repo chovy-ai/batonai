@@ -1,6 +1,7 @@
 import {
   Button,
   Dialog,
+  ScrollArea,
   Table,
   TableCell,
   TableHead,
@@ -8,6 +9,7 @@ import {
   TimePicker,
 } from '@batonai/ui/components';
 import { useState } from 'react';
+import { CatalogPanel } from './catalog-layout';
 
 const columns = ['构建产物', '运行分支', '构建环境', '完成时间'];
 const artifacts = [
@@ -34,15 +36,11 @@ export function ScrollbarUsage() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="component-preview-group" aria-labelledby="scrollbar-usage-heading">
-      <h2 id="scrollbar-usage-heading">使用示例</h2>
-      <div className="component-preview-context">
-        <article className="component-preview-frame component-preview-sample content-start">
-          <h3>宽表格</h3>
-          <p className="text-caption text-muted-foreground">
-            横向移动表格查看构建分支、环境和完成时间。
-          </p>
-          <div className="max-w-80">
+    <CatalogPanel title="实际场景">
+      <div className="catalog-panel-flow grid gap-4 @2xl:grid-cols-3">
+        <article className="grid min-w-0 grid-cols-1 content-start gap-2">
+          <h3 className="text-label font-medium">宽表格</h3>
+          <div className="w-full max-w-80">
             <Table aria-label="构建产物">
               <thead>
                 <tr>
@@ -66,12 +64,9 @@ export function ScrollbarUsage() {
           </div>
         </article>
 
-        <article className="component-preview-frame component-preview-sample content-start">
-          <h3>浮层选项</h3>
-          <p className="text-caption text-muted-foreground">
-            小时和分钟各自滚动，滚到末端时页面留在原位。
-          </p>
-          <div className="justify-self-start">
+        <article className="grid min-w-0 content-start justify-items-start gap-2">
+          <h3 className="text-label font-medium">浮层选项</h3>
+          <div className="w-36">
             <TimePicker
               label="选择时间"
               aria-label={time ? `选择时间 ${time}` : '选择时间'}
@@ -82,35 +77,35 @@ export function ScrollbarUsage() {
           </div>
         </article>
 
-        <article className="component-preview-frame component-preview-sample content-start">
-          <h3>弹窗正文</h3>
-          <p className="text-caption text-muted-foreground">
-            短窗口中滚动记录，标题和底部操作保持可见。
-          </p>
-          <div className="justify-self-start">
-            <Dialog
-              title="构建检查记录"
-              trigger={<Button variant="outline">查看检查记录</Button>}
-              open={open}
-              onOpenChange={setOpen}
-              footer={
-                <Button variant="outline" onClick={() => setOpen(false)}>
-                  关闭记录
-                </Button>
-              }
-            >
-              <ul className="divide-y divide-border">
-                {checks.map((check) => (
-                  <li key={check} className="flex justify-between gap-3 py-2.5 text-label">
-                    {check}
-                    <span className="text-muted-foreground">已通过</span>
-                  </li>
-                ))}
-              </ul>
-            </Dialog>
-          </div>
+        <article className="grid min-w-0 content-start justify-items-start gap-2">
+          <h3 className="text-label font-medium">弹窗正文</h3>
+          <Dialog
+            title="构建检查记录"
+            padding="none"
+            trigger={<Button variant="outline">查看检查记录</Button>}
+            open={open}
+            onOpenChange={setOpen}
+            footer={
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                关闭记录
+              </Button>
+            }
+          >
+            <div className="grid min-h-0 grid-rows-[minmax(0,1fr)]">
+              <ScrollArea label="检查记录" behavior="auto">
+                <ul className="divide-y divide-border/70 px-5 py-2">
+                  {checks.map((check) => (
+                    <li key={check} className="flex justify-between gap-3 py-2.5 text-label">
+                      {check}
+                      <span className="text-muted-foreground">已通过</span>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollArea>
+            </div>
+          </Dialog>
         </article>
       </div>
-    </section>
+    </CatalogPanel>
   );
 }

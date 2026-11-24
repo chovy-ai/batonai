@@ -20,15 +20,22 @@ export const SettingsRow = memo(function SettingsRow({
   children,
 }: SettingsRowProps) {
   return (
-    <div data-slot="settings-row" className="grid gap-1.5 px-4 py-3.5">
+    <div data-slot="settings-row" className="grid gap-1.5 px-4 py-3">
       <div className="flex flex-col gap-3 @min-[30rem]:flex-row @min-[30rem]:items-center @min-[30rem]:justify-between">
-        <div className={cn('grid min-w-0 gap-0.5', align === 'start' && '@lg:self-start')}>
+        <div
+          className={cn(
+            'grid min-w-0 gap-0.5 [&>[data-slot=label]]:text-body [&>[data-slot=label]]:leading-5',
+            align === 'start' && '@lg:self-start',
+          )}
+        >
           {htmlFor ? (
             <Label htmlFor={htmlFor}>{label}</Label>
           ) : (
-            <p className="text-label font-medium text-foreground">{label}</p>
+            <p className="text-body font-medium text-foreground">{label}</p>
           )}
-          {description && <p className="text-caption text-muted-foreground">{description}</p>}
+          {description && (
+            <p className="text-caption leading-relaxed text-muted-foreground">{description}</p>
+          )}
         </div>
         <div className="flex min-w-0 max-w-full items-center gap-2 @min-[30rem]:shrink-0">
           {children}

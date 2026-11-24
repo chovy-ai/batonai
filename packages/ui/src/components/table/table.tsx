@@ -1,18 +1,28 @@
-import { type ComponentProps, memo, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ComponentProps,
+  memo,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { cn } from '../../lib/cn';
 import type { WithoutStyleOverrides } from '../../lib/component-props';
 
 interface TableProps extends WithoutStyleOverrides<ComponentProps<'table'>> {
   scroll?: 'horizontal' | 'contained';
   layout?: 'auto' | 'fixed';
+  viewportRef?: RefObject<HTMLDivElement | null>;
 }
 
 export const Table = memo(function Table({
   scroll = 'horizontal',
   layout = 'auto',
+  viewportRef,
   ...props
 }: TableProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const localViewport = useRef<HTMLDivElement>(null);
+  const scrollRef = viewportRef ?? localViewport;
   const [overflows, setOverflows] = useState(false);
   const label = props['aria-label'];
   const labelledBy = props['aria-labelledby'];
@@ -41,7 +51,7 @@ export const Table = memo(function Table({
     observer.observe(viewport);
     observer.observe(table);
     return () => observer.disconnect();
-  }, [scroll]);
+  }, [scroll, scrollRef]);
 
   return (
     <div

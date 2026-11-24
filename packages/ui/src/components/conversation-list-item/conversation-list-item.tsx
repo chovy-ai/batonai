@@ -7,6 +7,7 @@ interface ConversationListItemProps {
   readonly leading?: ReactNode;
   readonly trailing?: ReactNode;
   readonly actions?: ReactNode;
+  readonly actionsVisible?: boolean;
   readonly selected?: boolean;
   readonly onSelect: () => void;
 }
@@ -17,22 +18,26 @@ export const ConversationListItem = memo(function ConversationListItem({
   leading,
   trailing,
   actions,
+  actionsVisible,
   selected,
   onSelect,
 }: ConversationListItemProps) {
   return (
-    <div className="group relative flex min-w-0 items-center gap-1 rounded-md pe-1 hover:bg-muted">
+    <div
+      data-selected={selected || undefined}
+      className="group relative flex min-w-0 items-center gap-1 rounded-lg border border-transparent pe-1 motion-safe:transition-colors hover:bg-muted data-selected:border-border data-selected:bg-selection data-selected:hover:bg-selection-hover"
+    >
       <button
         type="button"
         aria-current={selected ? 'page' : undefined}
         onClick={onSelect}
         className={cn(
           'flex w-full min-w-0 items-center gap-3 rounded-md px-2 py-2 text-start focus-visible:outline-2 focus-visible:outline-ring',
-          selected && 'bg-muted font-medium',
+          selected && 'font-medium',
         )}
       >
         {leading && (
-          <span className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-background [&>svg]:size-4">
+          <span className="grid size-8 shrink-0 place-items-center text-muted-foreground [&>svg]:size-4">
             {leading}
           </span>
         )}
@@ -49,7 +54,10 @@ export const ConversationListItem = memo(function ConversationListItem({
         )}
       </button>
       {actions && (
-        <div className="shrink-0 opacity-0 focus-within:opacity-100 group-hover:opacity-100">
+        <div
+          data-visible={actionsVisible || undefined}
+          className="shrink-0 opacity-0 focus-within:opacity-100 group-hover:opacity-100 data-visible:opacity-100 pointer-coarse:opacity-100"
+        >
           {actions}
         </div>
       )}

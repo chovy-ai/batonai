@@ -19,10 +19,10 @@ import { KanbanQuickAddExample } from './kanban-quick-add-example';
 const runs = [
   ['queued', '排队中'],
   ['running', '运行中'],
-  ['pending', '等待确认'],
+  ['pending', '等待你处理'],
   ['completed', '已完成'],
   ['failed', '失败'],
-  ['interrupted', '已中断'],
+  ['interrupted', '已停止'],
 ] as const satisfies readonly (readonly [RunStatusValue, string])[];
 
 export const KanbanStateMatrix = memo(function KanbanStateMatrix() {
@@ -30,7 +30,7 @@ export const KanbanStateMatrix = memo(function KanbanStateMatrix() {
   const [moved, setMoved] = useState(false);
 
   return (
-    <div className="space-y-4">
+    <div className="catalog-panel-flow space-y-4">
       <WorkbenchMatrix
         examples={[
           {
@@ -65,7 +65,7 @@ export const KanbanStateMatrix = memo(function KanbanStateMatrix() {
             ),
           },
           {
-            label: '负责人 · 已逾期 · 子任务进度',
+            label: '已选中 · 负责人 · 已逾期 · 子任务进度',
             sample: (
               <KanbanTaskCard
                 itemId="overdue"
@@ -112,10 +112,11 @@ export const KanbanStateMatrix = memo(function KanbanStateMatrix() {
           },
         ]}
       />
-      <div className="h-64">
+      <div className="h-64 border-y border-divider">
         <KanbanBoard
           role="region"
           aria-label="拖放反馈状态"
+          tabIndex={0}
           cardSortingDisabled
           onCardMove={() => setMoved(true)}
         >
@@ -151,7 +152,7 @@ export const KanbanStateMatrix = memo(function KanbanStateMatrix() {
                 ) : undefined
               }
             />
-            <KanbanColumnContent isEmpty={!moved} emptyMessage="无任务">
+            <KanbanColumnContent isEmpty={!moved}>
               {moved && (
                 <KanbanTaskCard
                   itemId="test-drop"

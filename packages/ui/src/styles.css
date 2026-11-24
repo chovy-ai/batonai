@@ -1,5 +1,5 @@
-@import "@fontsource-variable/lexend";
 @import "tailwindcss";
+@import "./fonts/inter/inter.css";
 @import "./tokens.css";
 
 @source "./components";
@@ -54,17 +54,29 @@
   --radius-lg: var(--baton-radius-lg);
   --radius-xl: var(--baton-radius-xl);
   --shadow-*: initial;
-  --shadow-card: var(--baton-shadow-panel);
   --shadow-menu: var(--baton-shadow-menu);
   --shadow-floating: var(--baton-shadow-floating);
+  --shadow-command: var(--baton-shadow-command);
+  --shadow-control: var(--baton-shadow-control);
   --text-micro: var(--baton-type-micro);
   --text-micro--line-height: var(--baton-leading-micro);
+  --text-meta: var(--baton-type-meta);
+  --text-meta--line-height: var(--baton-leading-meta);
   --text-caption: var(--baton-type-caption);
   --text-caption--line-height: var(--baton-leading-caption);
   --text-label: var(--baton-type-label);
   --text-label--line-height: var(--baton-leading-label);
   --text-body: var(--baton-type-body);
   --text-body--line-height: var(--baton-leading-body);
+  --text-conversation: var(--baton-type-message);
+  --text-conversation--line-height: var(--baton-leading-message);
+  --text-prompt: var(--baton-type-prompt);
+  --text-prompt--line-height: var(--baton-leading-prompt);
+  --text-prompt-touch: max(var(--baton-type-prompt-touch), var(--baton-type-prompt));
+  --text-prompt-touch--line-height: var(--baton-leading-prompt);
+  --text-code: var(--baton-type-code);
+  --text-code--line-height: var(--baton-leading-code);
+  --text-inline-code: var(--baton-type-inline-code);
   --text-section: var(--baton-type-section);
   --text-section--line-height: var(--baton-leading-section);
   --text-title: var(--baton-type-title);
@@ -76,14 +88,20 @@
   --ease-overlay: var(--baton-ease-overlay);
   --ease-panel: var(--baton-ease-panel);
   --color-background: var(--baton-surface-canvas);
+  --color-sidebar: var(--baton-surface-sidebar);
   --color-foreground: var(--baton-text-default);
   --color-card: var(--baton-surface-panel);
   --color-card-foreground: var(--baton-text-panel);
   --color-popover: var(--baton-surface-elevated);
   --color-popover-foreground: var(--baton-text-panel);
+  --color-input: var(--baton-surface-input);
+  --color-message: var(--baton-surface-message);
+  --color-composer: var(--baton-surface-composer);
   --color-primary: var(--baton-action-fill);
   --color-primary-foreground: var(--baton-action-text);
   --color-primary-hover: var(--baton-action-hover-fill);
+  --color-accent: var(--baton-accent-fill);
+  --color-accent-foreground: var(--baton-accent-text);
   --color-link: var(--baton-link);
   --color-selection: var(--baton-selection-fill);
   --color-selection-hover: var(--baton-selection-hover-fill);
@@ -94,10 +112,13 @@
   --color-muted: var(--baton-surface-muted);
   --color-muted-foreground: var(--baton-text-muted);
   --color-border: var(--baton-border-subtle);
+  --border-color-divider: var(--baton-border-divider);
+  --border-color-control: var(--baton-border-control);
   --color-ring: var(--baton-focus-ring);
   --color-success: var(--baton-success-fill);
   --color-success-foreground: var(--baton-success-text);
-  --font-kanban: var(--baton-font-kanban);
+  --color-info: var(--baton-info-fill);
+  --color-info-foreground: var(--baton-info-text);
   --color-kanban: var(--baton-surface-kanban);
   --color-kanban-foreground: var(--baton-text-kanban);
   --color-kanban-muted: var(--baton-text-kanban-muted);
@@ -186,8 +207,8 @@
   --success-bg: var(--baton-success-fill);
   --success-text: var(--baton-success-text);
   --success-border: var(--baton-border-subtle);
-  --info-bg: var(--baton-secondary-fill);
-  --info-text: var(--baton-text-panel);
+  --info-bg: var(--baton-info-fill);
+  --info-text: var(--baton-info-text);
   --info-border: var(--baton-border-subtle);
   --warning-bg: var(--baton-warning-fill);
   --warning-text: var(--baton-warning-text);
@@ -201,15 +222,31 @@
 
 .baton-toaster [data-sonner-toast][data-styled="true"] {
   box-shadow: var(--baton-shadow-floating);
+  font-size: var(--baton-type-body);
+  line-height: var(--baton-leading-body);
+}
+
+.baton-toaster [data-sonner-toast][data-styled="true"] [data-title],
+.baton-toaster [data-sonner-toast][data-styled="true"] [data-description] {
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .baton-toaster [data-sonner-toast][data-styled="true"] [data-description] {
   color: inherit;
 }
 
+.baton-toaster [data-sonner-toast][data-styled="true"]:focus-visible,
+.baton-toaster
+  [data-sonner-toast][data-styled="true"]
+  :is([data-button], [data-close-button]):focus-visible {
+  outline: 2px solid var(--baton-focus-ring);
+  outline-offset: 2px;
+}
+
 @layer base {
   body {
-    @apply min-h-dvh bg-background font-sans text-foreground;
+    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
     font-size: var(--baton-type-body);
     line-height: var(--baton-leading-body);
   }
@@ -246,8 +283,6 @@
 
 @utility baton-carousel-art {
   background-color: var(--baton-surface-illustration);
-  background-image: radial-gradient(var(--baton-border-subtle) 1px, transparent 1px);
-  background-size: calc(var(--baton-space-unit) * 4) calc(var(--baton-space-unit) * 4);
 }
 
 @utility baton-tree-guides {
@@ -255,7 +290,42 @@
   background-size: calc(var(--baton-space-unit) * 4.75) 100%;
 }
 
+@utility baton-markdown-message {
+  & > * + * {
+    margin-block-start: var(--baton-message-paragraph-gap);
+  }
+
+  & :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  & h1 {
+    font-size: var(--baton-type-heading);
+  }
+
+  & h2 {
+    font-size: var(--baton-type-title);
+  }
+
+  & h3 {
+    font-size: var(--baton-type-section);
+  }
+
+  & :is(h4, h5, h6) {
+    font-size: var(--baton-type-message);
+  }
+
+  & h6 {
+    color: var(--baton-text-muted);
+  }
+}
+
 @utility baton-markdown-document {
+  & :is(h1, h2, h3) {
+    font-weight: 600;
+  }
+
   & h1 {
     font-size: var(--baton-type-display);
     line-height: var(--baton-leading-display);

@@ -18,7 +18,10 @@ export const Skeleton = memo(function Skeleton({ shape = 'line', ...props }: Ske
       {...props}
       aria-hidden="true"
       data-slot="skeleton"
-      className={cn('bg-muted motion-safe:animate-pulse', shapes[shape])}
+      className={cn(
+        'bg-muted motion-safe:animate-pulse forced-colors:-outline-offset-1 forced-colors:outline-1',
+        shapes[shape],
+      )}
     />
   );
 });

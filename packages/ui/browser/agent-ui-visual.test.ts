@@ -53,6 +53,8 @@ test.describe('agent controls visual baselines', () => {
           await expect(
             component.getByText('按严重程度排序问题', { exact: false }).first(),
           ).toBeVisible();
+          // Monaco briefly shows its scrollbars during its initial layout.
+          await page.addStyleTag({ content: '.monaco-editor .scrollbar { visibility: hidden; }' });
         }
         await expect(
           slot === 'markdown-editor' || slot === 'page-header'

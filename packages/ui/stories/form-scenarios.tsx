@@ -31,7 +31,7 @@ function BatchChecks() {
   return (
     <form
       aria-labelledby={headingId}
-      className="grid min-w-0 content-start gap-3"
+      className="grid min-w-0 content-start gap-3 border-t border-divider pt-3"
       onSubmit={(event) => {
         event.preventDefault();
         setInvalid(selected.length === 0);
@@ -42,7 +42,7 @@ function BatchChecks() {
         }
       }}
     >
-      <h3 id={headingId} className="text-label font-medium">
+      <h3 id={headingId} className="text-body font-medium">
         批量检查
       </h3>
       <Field label="全选检查" layout="inline">
@@ -57,7 +57,12 @@ function BatchChecks() {
           />
         )}
       </Field>
-      <div className="grid gap-2 border-t border-border pt-2">
+      {invalid && (
+        <p id={errorId} className="text-caption text-destructive">
+          至少选择一项检查。
+        </p>
+      )}
+      <div className="grid gap-2 border-t border-divider pt-2">
         {checks.map((check) => (
           <Field key={check} label={check} layout="inline">
             {(control) => (
@@ -76,16 +81,13 @@ function BatchChecks() {
           </Field>
         ))}
       </div>
-      {invalid && (
-        <p id={errorId} className="text-caption text-destructive">
-          至少选择一项检查。
-        </p>
-      )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <p role="status" className="text-caption text-muted-foreground">
           {result}
         </p>
-        <Button type="submit">运行检查</Button>
+        <Button type="submit" size="sm">
+          运行检查
+        </Button>
       </div>
     </form>
   );
@@ -98,12 +100,18 @@ const notificationOptions = [
 ] as const;
 
 function NotificationSettings() {
+  const headingId = useId();
   const [enabled, setEnabled] = useState(true);
 
   return (
-    <section className="grid min-w-0 content-start gap-3">
-      <h3 className="text-label font-medium">通知设置</h3>
-      <Field layout="inline" label="运行通知">
+    <section
+      aria-labelledby={headingId}
+      className="grid min-w-0 content-start gap-3 border-t border-divider pt-3"
+    >
+      <h3 id={headingId} className="text-body font-medium">
+        通知设置
+      </h3>
+      <Field layout="inline" label="运行通知" description="关闭后保留已选通知规则。">
         {(control) => <Switch {...control} checked={enabled} onCheckedChange={setEnabled} />}
       </Field>
       <ChoiceList
@@ -117,6 +125,7 @@ function NotificationSettings() {
 }
 
 function AttachmentUpload() {
+  const headingId = useId();
   const [files, setFiles] = useState<string[]>([]);
   const [error, setError] = useState<string | undefined>();
 
@@ -135,13 +144,18 @@ function AttachmentUpload() {
   }
 
   return (
-    <section className="grid min-w-0 content-start gap-3">
-      <h3 className="text-label font-medium">附件上传</h3>
+    <section
+      aria-labelledby={headingId}
+      className="grid min-w-0 content-start gap-2 border-t border-divider pt-3 @xl:col-span-2 @3xl:col-span-1"
+    >
+      <h3 id={headingId} className="mb-1 text-body font-medium">
+        附件上传
+      </h3>
       <Dropzone
         accept={['.md', '.json', 'image/*']}
         maxFiles={3}
         maxSizeBytes={2 * 1024 * 1024}
-        description="支持 Markdown、JSON 或图片，单文件不超过 2 MB，最多 3 个"
+        description="支持 Markdown、JSON 或图片，单文件不超过 2 MB，单次最多添加 3 个。"
         error={error}
         onFilesAccepted={(accepted) => {
           setError(undefined);
@@ -166,7 +180,7 @@ function AttachmentUpload() {
       />
       {files.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-muted-foreground">
-          <span>
+          <span className="min-w-0 wrap-break-word">
             已添加 {files.length} 个文件：{files.join('、')}
           </span>
           <Button size="xs" variant="ghost" onClick={() => setFiles([])}>
@@ -180,7 +194,7 @@ function AttachmentUpload() {
 
 export function FormScenarios() {
   return (
-    <div className="grid gap-x-8 gap-y-6 @min-[40rem]:grid-cols-2 @min-[59rem]:grid-cols-3">
+    <div className="grid min-w-0 gap-x-4 gap-y-5 @xl:grid-cols-2 @3xl:grid-cols-3">
       <BatchChecks />
       <NotificationSettings />
       <AttachmentUpload />

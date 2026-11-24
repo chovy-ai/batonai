@@ -2,13 +2,13 @@ import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import {
   Button,
+  CopyButton,
   DropdownMenu,
   FileTree,
   type MenuEntry,
   SearchInput,
-  toast,
 } from '@batonai/ui/components';
-import { Copy, Ellipsis, FolderOpen, Lock, Trash } from '@batonai/ui/icons';
+import { Ellipsis, FolderOpen, Lock, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService, type MemorySelection } from '../../agent/agent.interface';
@@ -46,15 +46,6 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
       onSelect({ kind: 'entry', path });
     }
   });
-  const copy = usePersistCallback(() => {
-    const path = model?.index?.root;
-    if (path) {
-      void navigator.clipboard.writeText(path).then(
-        () => toast.success('已复制记忆目录路径'),
-        () => toast.error('无法复制记忆目录路径'),
-      );
-    }
-  });
   const menu = useMemo<readonly MenuEntry[]>(
     () => [
       {
@@ -80,15 +71,13 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
           <FolderOpen size={16} className="shrink-0 text-muted-foreground" />
           <code className="flex-1 text-label font-medium">memory</code>
           <span className="text-caption text-muted-foreground">{`${count} 条记忆`}</span>
-          <Button
+          <CopyButton
             size="icon-xs"
-            variant="ghost"
-            aria-label="复制记忆目录路径"
+            value={model?.index?.root ?? ''}
+            label="复制记忆目录路径"
+            copiedLabel="已复制记忆目录路径"
             disabled={!model?.index?.root}
-            onClick={copy}
-          >
-            <Copy />
-          </Button>
+          />
           {!archived && count > 0 && (
             <DropdownMenu
               items={menu}

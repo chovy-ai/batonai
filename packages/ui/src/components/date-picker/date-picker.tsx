@@ -50,6 +50,7 @@ export const DatePicker = memo(function DatePicker({
       label={label}
       open={open}
       onOpenChange={setOpen}
+      padding="none"
       trigger={
         <button
           type="button"
@@ -67,22 +68,26 @@ export const DatePicker = memo(function DatePicker({
         </button>
       }
     >
-      <Calendar
-        mode="single"
-        required={!clearable}
-        defaultMonth={value ?? defaultMonth}
-        selected={value}
-        disabled={disabledDates}
-        onSelect={select}
-        autoFocus
-      />
-      {clearable && value && (
-        <div className="mt-2 flex justify-end border-t border-border pt-2">
-          <Button size="sm" variant="ghost" onClick={clear}>
-            清除日期
-          </Button>
+      <div className="flex max-h-[calc(var(--radix-popover-content-available-height)-2px)] flex-col">
+        <div className="baton-scrollbar min-h-0 overflow-y-auto overscroll-contain p-2">
+          <Calendar
+            mode="single"
+            required={!clearable}
+            defaultMonth={value ?? defaultMonth}
+            selected={value}
+            disabled={disabledDates}
+            onSelect={select}
+            autoFocus
+          />
         </div>
-      )}
+        {clearable && value && (
+          <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
+            <Button size="sm" variant="ghost" onClick={clear}>
+              清除日期
+            </Button>
+          </div>
+        )}
+      </div>
     </Popover>
   );
 });

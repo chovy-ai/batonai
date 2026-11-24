@@ -44,8 +44,8 @@ export const SettingsSection = memo(function SettingsSection({
             <h2
               id={headingId}
               className={cn(
-                'font-medium text-foreground',
-                headingSize === 'compact' ? 'text-body' : 'text-title',
+                'font-semibold text-foreground',
+                headingSize === 'compact' ? 'text-body' : 'text-section',
               )}
             >
               {title}
@@ -102,10 +102,9 @@ export const SettingsSection = memo(function SettingsSection({
         {action && <div className="shrink-0">{action}</div>}
       </div>
 
-      {/* Settings cards intentionally have no shadow per design.md「圆角与阴影」. */}
       <div
         data-slot="settings-section-card"
-        className="@container divide-y divide-border overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
+        className="@container divide-y divide-border overflow-hidden rounded-lg border border-border bg-card text-card-foreground"
       >
         {children}
       </div>

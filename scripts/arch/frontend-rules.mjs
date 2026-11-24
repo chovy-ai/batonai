@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, normalize } from 'node:path';
+import { checkReactRendering } from './react-rendering.mjs';
 import { moduleReferences } from './ts-imports.mjs';
 import { featureName, isTest } from './typescript-files.mjs';
 
@@ -34,6 +35,7 @@ export function checkFrontendRules(files, reject) {
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     inspectComponents(file, source, reject);
+    checkReactRendering(file, source, reject);
     for (const reference of moduleReferences(source)) {
       inspectReference(file, reference, graph, reject);
       if (reference.name === uiStylesheet) {

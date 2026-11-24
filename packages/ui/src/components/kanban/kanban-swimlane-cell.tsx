@@ -136,8 +136,7 @@ export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          'flex min-h-20 w-12 shrink-0 bg-muted/45 transition-colors hover:bg-selection',
-          'rounded-xl',
+          'flex min-h-20 w-12 shrink-0 rounded-lg bg-kanban-column inset-ring inset-ring-border/75 transition-colors hover:bg-selection',
           isSyncedHover && 'bg-selection',
           className,
         )}
@@ -161,8 +160,7 @@ export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
         data-dragging-over={isDraggingOver ? 'true' : undefined}
         data-drop-disabled={dropDisabled ? 'true' : undefined}
         className={cn(
-          'group/kanban-cell relative flex min-h-30 w-70 shrink-0 flex-col gap-2 bg-kanban-column px-3 pt-3 pb-2 transition-colors',
-          'rounded-xl',
+          'group/kanban-cell relative flex min-h-30 w-70 shrink-0 flex-col gap-2 rounded-lg bg-kanban-column px-3 pt-3 pb-2 inset-ring inset-ring-border/75 motion-safe:transition-colors',
           isActiveDropTarget && 'bg-selection/50',
           className,
         )}

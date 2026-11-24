@@ -10,6 +10,7 @@ import {
   modalBodyStyle,
   modalFooterStyle,
   modalSurfaceStyle,
+  modalTitleStyle,
 } from '../shared/overlay-styles';
 
 export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>, 'children'> {
@@ -41,8 +42,8 @@ const placements = {
 const defaultLayout = {
   surface: '',
   header: 'px-5 pt-5 pb-3',
-  title: 'text-heading',
-  description: 'text-label',
+  title: modalTitleStyle,
+  description: 'text-body',
   body: '',
   footer: '',
   close: 'top-4 right-4',
@@ -118,7 +119,10 @@ export const Dialog = memo(function Dialog({
       {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
       <Primitive.Portal>
         <Primitive.Overlay
-          className={cn(modalBackdropStyle, backdrop === 'blur' && 'bg-scrim/25 backdrop-blur-sm')}
+          className={cn(
+            modalBackdropStyle,
+            placement !== 'center' && backdrop !== 'blur' && 'bg-scrim backdrop-blur-none',
+          )}
         />
         <Primitive.Content
           {...descriptionProps}

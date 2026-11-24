@@ -214,12 +214,7 @@ export function CatalogNavigation({
     <div className="catalog-shell" data-navigation={expanded ? 'open' : 'closed'}>
       <aside className="catalog-sidebar" aria-label="BatonAI 设计库">
         <header className="catalog-sidebar-header">
-          {expanded && (
-            <div>
-              <strong>设计库</strong>
-              <span>BatonAI UI</span>
-            </div>
-          )}
+          {expanded && <strong>BatonAI UI</strong>}
           <Button
             variant="ghost"
             size="icon"

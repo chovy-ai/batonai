@@ -80,16 +80,12 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
         <div className="flex h-5 min-w-0 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5 text-caption text-kanban-muted">
             {priority}
-            {identifier && <span className="truncate">{identifier}</span>}
+            {identifier && <span className="truncate font-mono">{identifier}</span>}
           </div>
           {(activity || actions) && (
             <div className="flex shrink-0 items-center gap-1">
               {activity}
-              {actions && (
-                <div className="opacity-0 motion-safe:transition-opacity group-hover/kanban-card:opacity-100 group-focus-within/kanban-card:opacity-100 has-[[data-state=open]]:opacity-100">
-                  {actions}
-                </div>
-              )}
+              {actions}
             </div>
           )}
         </div>

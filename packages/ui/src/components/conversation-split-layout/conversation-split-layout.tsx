@@ -25,6 +25,14 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
   const resize = usePersistCallback(({ inPixels }: { inPixels: number }) => {
     onListWidthChange?.(inPixels);
   });
+  const listPane = (
+    <div
+      data-slot="conversation-split-list"
+      className="flex size-full min-h-0 min-w-0 flex-col bg-sidebar [--baton-surface-panel:var(--baton-surface-sidebar)]"
+    >
+      {list}
+    </div>
+  );
   const detailPane = (
     <div data-slot="conversation-split-detail" className="flex size-full min-h-0 min-w-0 flex-col">
       {detail}
@@ -36,7 +44,7 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
         showDetail ? (
           detailPane
         ) : (
-          list
+          listPane
         )
       ) : (
         <Resizable orientation="horizontal">
@@ -48,7 +56,7 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
             groupResizeBehavior="preserve-pixel-size"
             onResize={resize}
           >
-            {list}
+            {listPane}
           </ResizablePanel>
           <ResizableHandle label="调整会话列表宽度" />
           <ResizablePanel id="conversation-detail" minSize="320px">

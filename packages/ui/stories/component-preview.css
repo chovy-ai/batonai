@@ -41,7 +41,7 @@
   min-inline-size: 0;
   overflow: hidden;
   border: 1px solid var(--baton-border-subtle);
-  border-radius: var(--baton-radius-xl);
+  border-radius: var(--baton-radius-lg);
   background: var(--baton-surface-panel);
   color: var(--baton-text-panel);
 }

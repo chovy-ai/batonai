@@ -1,16 +1,15 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { useCopyFeedback, usePersistCallback } from '@batonai/ui';
 import {
   Button,
+  CopyFeedbackIcon,
   DropdownMenu,
   type MenuEntry,
   PageHeader,
   Tooltip,
-  toast,
 } from '@batonai/ui/components';
 import {
   Copy,
-  Ellipsis,
   Folder,
   PanelRightClose,
   PanelRightOpen,
@@ -45,11 +44,13 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const archived = Boolean(agent?.archivedAt);
-  const copy = usePersistCallback(() => {
-    void navigator.clipboard.writeText(agentId).then(
-      () => toast.success('已复制智能体 ID'),
-      () => toast.error('无法复制智能体 ID'),
-    );
+  const {
+    copy,
+    status: copyStatus,
+    announcement,
+  } = useCopyFeedback(agentId, {
+    copiedLabel: '已复制智能体 ID',
+    errorLabel: '无法复制智能体 ID',
   });
   const toggle = usePersistCallback(() => onInspectorOpenChange(!inspectorOpen));
   const restore = usePersistCallback(() => void service.restore(agentId).catch(reportedFailure));
@@ -74,7 +75,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
             onSelect: onArchive,
           },
     ],
-    [onSettings, onDuplicate, archived, onArchive],
+    [onSettings, onDuplicate, archived, onArchive, copy],
   );
 
   return (
@@ -98,10 +99,13 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
               align="end"
               trigger={
                 <Button size="icon-sm" variant="ghost" aria-label="更多操作">
-                  <Ellipsis />
+                  <CopyFeedbackIcon status={copyStatus} idle="menu" />
                 </Button>
               }
             />
+            <span role="status" className="sr-only">
+              {announcement}
+            </span>
             <Tooltip content={inspectorOpen ? '收起属性面板' : '展开属性面板'}>
               <Button
                 size="icon-sm"

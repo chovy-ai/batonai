@@ -1,4 +1,9 @@
-import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
+import {
+  DOCS_RENDERED,
+  GLOBALS_UPDATED,
+  SET_GLOBALS,
+  STORY_RENDERED,
+} from 'storybook/internal/core-events';
 import { addons } from 'storybook/manager-api';
 import { create } from 'storybook/theming';
 import { applyTheme, getThemeMode, SET_THEME_EVENT, systemAppearance } from './theme';
@@ -22,6 +27,7 @@ function managerTheme(base: 'light' | 'dark') {
   const style = getComputedStyle(document.documentElement);
   const token = (name: string) => style.getPropertyValue(`--baton-${name}`).trim();
   const canvas = token('surface-canvas');
+  const sidebar = token('surface-sidebar');
   const panel = token('surface-panel');
   const text = token('text-default');
   const muted = token('text-muted');
@@ -35,10 +41,10 @@ function managerTheme(base: 'light' | 'dark') {
     fontBase: token('font-sans'),
     fontCode: token('font-mono'),
     colorPrimary: token('action-fill'),
-    colorSecondary: text,
-    appBg: canvas,
+    colorSecondary: token('link'),
+    appBg: sidebar,
     appContentBg: panel,
-    appHoverBg: token('secondary-fill'),
+    appHoverBg: token('selection-fill'),
     appPreviewBg: canvas,
     appBorderColor: border,
     appBorderRadius: radius,
@@ -49,8 +55,8 @@ function managerTheme(base: 'light' | 'dark') {
     barTextColor: muted,
     barHoverColor: text,
     barSelectedColor: text,
-    inputBg: panel,
-    inputBorder: border,
+    inputBg: token('surface-input'),
+    inputBorder: token('border-control'),
     inputTextColor: text,
     inputBorderRadius: radius,
   });
@@ -63,7 +69,7 @@ let theme = applyTheme(mode);
 
 addons.setConfig({
   theme: managerTheme(theme),
-  navSize: 268,
+  navSize: 224,
   sidebar: { renderLabel: (item) => labels[item.name] ?? item.name },
   layoutCustomisations: {
     showSidebar: (state, showSidebar) =>
@@ -96,5 +102,15 @@ addons.register('batonai/theme', (api) => {
   api.on(SET_THEME_EVENT, ({ theme }: { theme?: unknown }) => {
     api.updateGlobals({ theme: getThemeMode(theme) });
   });
+  // Storybook's mobile navigation reads the stored sidebar state independently of showSidebar.
+  const syncCatalogNavigation = () => {
+    const usesCatalog = api.getCurrentStoryData()?.tags?.includes('catalog') ?? false;
+    document.documentElement.toggleAttribute('data-baton-catalog', usesCatalog);
+    if (usesCatalog) {
+      api.setMobileNavigation(false);
+    }
+  };
+  api.on(STORY_RENDERED, syncCatalogNavigation);
+  api.on(DOCS_RENDERED, syncCatalogNavigation);
 });
 systemAppearance.addEventListener('change', syncTheme);

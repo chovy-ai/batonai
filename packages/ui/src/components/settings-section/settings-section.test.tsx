@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe('SettingsSection', () => {
-  it('renders a shadowless card with divided settings rows and hides status when idle', () => {
+  it('renders a flat bordered card with divided settings rows and hides status when idle', () => {
     act(() =>
       root.render(
         <SettingsSection title="通用" description="个人偏好与界面行为">
@@ -35,7 +35,8 @@ describe('SettingsSection', () => {
     expect(container.querySelector('[data-slot="settings-save-status"]')).toBeNull();
     const card = container.querySelector('[data-slot="settings-section-card"]');
     assert(card, 'Expected settings card');
-    expect(card.className).not.toContain('shadow-');
+    expect(card.classList.contains('border-border')).toBe(true);
+    expect(card.classList.contains('shadow-control')).toBe(false);
     expect(card.textContent).toContain('自动检查更新');
   });
 

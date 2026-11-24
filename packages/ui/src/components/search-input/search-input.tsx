@@ -11,14 +11,9 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Search, X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Kbd } from '../kbd/kbd';
+import { type FieldSize, fieldSizeStyle } from '../shared/field-style';
 import { Tooltip } from '../tooltip/tooltip';
 import { isEditableElement, isInteractiveVisible } from './search-shortcut';
-
-const searchHeights = {
-  sm: 'h-[var(--baton-control-height-sm)] rounded-md',
-  default: 'h-[var(--baton-control-height-md)] rounded-lg',
-  lg: 'h-[var(--baton-control-height-lg)] rounded-lg',
-} as const;
 
 export interface SearchInputProps
   extends Pick<
@@ -32,7 +27,7 @@ export interface SearchInputProps
   onSubmit?: (value: string) => void;
   placeholder?: string;
   clearLabel?: string;
-  size?: keyof typeof searchHeights;
+  size?: FieldSize;
   shortcut?: boolean;
   surface?: 'card' | 'transparent';
   disabled?: boolean;
@@ -136,9 +131,9 @@ export const SearchInput = memo(function SearchInput({
       data-slot="search-input"
       data-disabled={disabled ? '' : undefined}
       className={cn(
-        'flex w-full min-w-0 items-center gap-1.5 border border-border px-[var(--baton-control-padding-standard)] text-foreground has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:outline-offset-1 has-[>input:focus-visible]:outline-ring has-[input[aria-invalid=true]]:border-danger data-disabled:bg-muted data-disabled:text-muted-foreground',
-        searchHeights[size],
-        surface === 'card' && 'bg-card',
+        'flex w-full min-w-0 items-center gap-(--baton-control-icon-gap) rounded-md border border-control px-(--baton-control-padding-standard) text-foreground has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:-outline-offset-2 has-[>input:focus-visible]:outline-ring has-[input[aria-invalid=true]]:border-danger data-disabled:bg-muted data-disabled:text-muted-foreground',
+        fieldSizeStyle[size],
+        surface === 'card' && 'bg-input',
       )}
     >
       <Search size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
@@ -155,7 +150,7 @@ export const SearchInput = memo(function SearchInput({
         disabled={disabled}
         readOnly={readOnly}
         {...aria}
-        className="h-full w-full min-w-0 bg-transparent text-[length:var(--baton-type-label)] font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:text-muted-foreground [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+        className="h-full w-full min-w-0 bg-transparent text-body font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:text-muted-foreground max-sm:text-section [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
       />
       {showClear && (
         <Tooltip content={clearLabel}>
@@ -163,9 +158,11 @@ export const SearchInput = memo(function SearchInput({
             type="button"
             onClick={handleClear}
             aria-label={clearLabel}
-            className="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+            className="group/clear -mx-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring"
           >
-            <X size={12} aria-hidden="true" />
+            <span className="flex size-5 items-center justify-center rounded-sm group-hover/clear:bg-muted">
+              <X size={12} aria-hidden="true" />
+            </span>
           </button>
         </Tooltip>
       )}

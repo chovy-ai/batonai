@@ -23,7 +23,7 @@ export const DetailInspectorPane = memo(function DetailInspectorPane({
       inert={!open}
       style={{ width: open ? width : 0 }}
       className={cn(
-        'flex h-full shrink-0 flex-col overflow-hidden bg-card motion-safe:transition-[width,opacity] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
+        'flex h-full shrink-0 flex-col overflow-hidden bg-sidebar motion-safe:transition-[width,opacity] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
         open ? 'opacity-100' : 'opacity-0',
       )}
     >

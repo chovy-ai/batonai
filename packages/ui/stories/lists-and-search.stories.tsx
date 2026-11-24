@@ -1,6 +1,5 @@
 import {
   Avatar,
-  Badge,
   Button,
   CommandDialog,
   type CommandOption,
@@ -10,13 +9,13 @@ import {
   Tooltip,
   TooltipProvider,
 } from '@batonai/ui/components';
-import { Ellipsis, ListChecks, PanelRightOpen, Search } from '@batonai/ui/icons';
+import { Ellipsis, ListChecks, PanelRightOpen, RotateCcw, Search } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
-import { CatalogPanel } from './catalog-layout';
-import { ComponentWorkbench } from './component-workbench';
+import { type ComponentProps, useState } from 'react';
+import { CatalogPage, CatalogPanel } from './catalog-layout';
 import { SearchStateMatrix } from './search-state-matrix';
 import { TaskListScenario } from './task-list-scenario';
+import { VirtualListDemo } from './virtual-list-demo';
 
 const meta = {
   title: 'Components/Lists and Search',
@@ -53,12 +52,22 @@ function CommandLauncher({ onAction }: { onAction: (action: string) => void }) {
         }
       }}
       trigger={
-        <Button variant="outline">
+        <Button size="sm" variant="ghost">
           <Search aria-hidden="true" />
           打开命令面板 <Kbd keys={['Mod', 'K']} />
         </Button>
       }
     />
+  );
+}
+
+function TaskActionsTrigger(props: ComponentProps<typeof Button>) {
+  return (
+    <Tooltip content="更多操作">
+      <Button {...props} size="icon-sm" variant="ghost" aria-label="更多操作">
+        <Ellipsis aria-hidden="true" />
+      </Button>
+    </Tooltip>
   );
 }
 
@@ -68,29 +77,49 @@ function ListsAndSearchWorkbench() {
 
   return (
     <TooltipProvider>
-      <ComponentWorkbench
+      <CatalogPage
         title="列表与搜索"
-        status={action && `已选择「${action}」`}
-        onReset={() => {
-          setAction('');
-          setRevision((value) => value + 1);
-        }}
-        preview={<CommandLauncher key={revision} onAction={setAction} />}
-        matrix={<SearchStateMatrix key={revision} />}
-        scenario={<TaskListScenario key={revision} />}
+        actions={
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setAction('');
+              setRevision((value) => value + 1);
+            }}
+          >
+            <RotateCcw aria-hidden="true" />
+            重置样例
+          </Button>
+        }
       >
+        <p role="status" className={action ? 'text-caption text-muted-foreground' : 'sr-only'}>
+          {action && `已选择「${action}」`}
+        </p>
+        <TaskListScenario key={revision} />
+        <CatalogPanel title="交互预览">
+          <div className="flex border-y border-border py-1">
+            <CommandLauncher key={revision} onAction={setAction} />
+          </div>
+        </CatalogPanel>
+        <CatalogPanel title="状态对照">
+          <SearchStateMatrix key={revision} />
+        </CatalogPanel>
+        <CatalogPanel title="虚拟列表">
+          <VirtualListDemo key={revision} />
+        </CatalogPanel>
         <CatalogPanel title="布局与尺寸">
-          <div className="catalog-panel-body grid gap-4 @min-[40rem]:grid-cols-2">
-            <div className="grid min-w-0 gap-3">
+          <div className="grid gap-4 @min-[40rem]:grid-cols-2">
+            <div className="grid min-w-0 content-start gap-4">
               <div>
-                <p className="mb-2 text-label font-medium">无筛选页头</p>
-                <div className="overflow-hidden rounded-lg border border-border">
+                <p className="mb-2 text-caption text-muted-foreground">无筛选页头</p>
+                <div className="border-t border-border">
                   <PageHeader title="运行记录" icon={<ListChecks />} />
                 </div>
               </div>
               <div>
-                <p className="mb-2 text-label font-medium">详情页面包屑页头与工具栏</p>
-                <div className="overflow-hidden rounded-lg border border-border">
+                <p className="mb-2 text-caption text-muted-foreground">详情页面包屑页头与工具栏</p>
+                <div className="border-t border-border">
                   <PageHeader
                     variant="detail"
                     breadcrumbs={[
@@ -124,13 +153,7 @@ function ListsAndSearchWorkbench() {
                               onSelect: () => setAction('归档任务'),
                             },
                           ]}
-                          trigger={
-                            <Tooltip content="更多操作">
-                              <Button size="icon-sm" variant="ghost" aria-label="更多操作">
-                                <Ellipsis aria-hidden="true" />
-                              </Button>
-                            </Tooltip>
-                          }
+                          trigger={<TaskActionsTrigger />}
                         />
                         <Tooltip content="切换属性面板">
                           <Button
@@ -146,7 +169,10 @@ function ListsAndSearchWorkbench() {
                     }
                     toolbar={
                       <>
-                        <Badge>主智能体</Badge>
+                        <span className="text-caption text-muted-foreground">主智能体</span>
+                        <span aria-hidden="true" className="text-caption text-muted-foreground">
+                          ·
+                        </span>
                         <span className="text-caption text-muted-foreground">
                           上次更新于 5 分钟前
                         </span>
@@ -158,28 +184,28 @@ function ListsAndSearchWorkbench() {
             </div>
             <div className="grid min-w-0 content-start gap-4">
               <div>
-                <p className="mb-2 text-label font-medium">快捷键跨平台呈现</p>
-                <div className="grid gap-2 rounded-lg border border-border p-3 text-label">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-muted-foreground">macOS</span>
-                    <div className="flex flex-wrap items-center gap-2">
+                <p className="mb-2 text-caption text-muted-foreground">快捷键跨平台呈现</p>
+                <dl className="divide-y divide-border border-y border-border text-caption">
+                  <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <dt className="text-muted-foreground">macOS</dt>
+                    <dd className="flex flex-wrap items-center gap-2">
                       <Kbd keys={['Mod', 'K']} platform="mac" />
                       <Kbd keys={['Mod', 'Enter']} platform="mac" />
                       <Kbd keys={['Mod', 'Shift', 'P']} platform="mac" />
-                    </div>
+                    </dd>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-muted-foreground">Windows</span>
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <dt className="text-muted-foreground">Windows</dt>
+                    <dd className="flex flex-wrap items-center gap-2">
                       <Kbd keys={['Mod', 'K']} platform="windows" />
                       <Kbd keys={['Mod', 'Enter']} platform="windows" />
                       <Kbd keys={['Mod', 'Shift', 'P']} platform="windows" />
-                    </div>
+                    </dd>
                   </div>
-                </div>
+                </dl>
               </div>
               <div>
-                <p className="mb-2 text-label font-medium">头像形状、尺寸与回退</p>
+                <p className="mb-2 text-caption text-muted-foreground">头像形状、尺寸与回退</p>
                 <div className="grid gap-3">
                   <div className="flex flex-wrap items-end gap-4">
                     <span className="w-10 text-caption text-muted-foreground">圆形</span>
@@ -221,7 +247,7 @@ function ListsAndSearchWorkbench() {
             </div>
           </div>
         </CatalogPanel>
-      </ComponentWorkbench>
+      </CatalogPage>
     </TooltipProvider>
   );
 }

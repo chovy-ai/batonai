@@ -1,5 +1,7 @@
 import { memo } from 'react';
+import type { CopyStatus } from '../../hooks/use-copy-feedback';
 import { Button } from '../button/button';
+import { CopyFeedbackIcon } from '../copy-button/copy-feedback-icon';
 import { Dialog } from '../dialog/dialog';
 import { Image } from './image';
 
@@ -7,10 +9,14 @@ export const ImagePreview = memo(function ImagePreview({
   src,
   name,
   onCopy,
+  copyStatus = 'idle',
+  copyAnnouncement,
 }: {
   readonly src: string;
   readonly name: string;
   readonly onCopy?: () => void;
+  readonly copyStatus?: CopyStatus;
+  readonly copyAnnouncement?: string;
 }) {
   return (
     <Dialog
@@ -32,9 +38,20 @@ export const ImagePreview = memo(function ImagePreview({
       }
       footer={
         onCopy && (
-          <Button size="xs" variant="outline" onClick={onCopy}>
-            复制图片
-          </Button>
+          <>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={onCopy}
+              aria-label={copyAnnouncement || '复制图片'}
+            >
+              <CopyFeedbackIcon status={copyStatus} />
+              复制图片
+            </Button>
+            <span role="status" className="sr-only">
+              {copyAnnouncement}
+            </span>
+          </>
         )
       }
     >

@@ -60,51 +60,59 @@ export function PageShellDemo() {
 
   const currentNav = navMeta[activeNav];
   const CurrentIcon = currentNav.icon;
+  const { width } = widthPresets.find((item) => item.id === preset) ?? widthPresets[0];
 
   return (
-    <div className="grid gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {widthPresets.map((item) => (
+    <section aria-labelledby="workbench-shell" className="grid min-w-0 gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="workbench-shell" className="text-section font-medium">
+          应用外框
+        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          {widthPresets.map((item) => (
+            <Button
+              key={item.id}
+              size="sm"
+              variant={preset === item.id ? 'selected' : 'ghost'}
+              aria-pressed={preset === item.id}
+              onClick={() => setPreset(item.id)}
+            >
+              {item.label}
+            </Button>
+          ))}
           <Button
-            key={item.id}
             size="sm"
-            variant={preset === item.id ? 'selected' : 'outline'}
-            onClick={() => setPreset(item.id)}
+            variant={inset === 'mac' ? 'selected' : 'ghost'}
+            aria-pressed={inset === 'mac'}
+            onClick={() => setInset((previous) => (previous === 'mac' ? 'none' : 'mac'))}
           >
-            {item.label}
+            切换 macOS 标题栏
           </Button>
-        ))}
-        <Button
-          size="sm"
-          variant={inset === 'mac' ? 'selected' : 'outline'}
-          onClick={() => setInset((previous) => (previous === 'mac' ? 'none' : 'mac'))}
-        >
-          切换 macOS 标题栏
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() =>
-            setBanner((previous) =>
-              previous === 'offline'
-                ? 'reconnecting'
-                : previous === 'reconnecting'
-                  ? 'warning'
-                  : previous === 'warning'
-                    ? 'readonly'
-                    : previous === 'readonly'
-                      ? 'none'
-                      : 'offline',
-            )
-          }
-        >
-          切换横幅状态
-        </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() =>
+              setBanner((previous) =>
+                previous === 'offline'
+                  ? 'reconnecting'
+                  : previous === 'reconnecting'
+                    ? 'warning'
+                    : previous === 'warning'
+                      ? 'readonly'
+                      : previous === 'readonly'
+                        ? 'none'
+                        : 'offline',
+              )
+            }
+          >
+            切换横幅状态
+          </Button>
+        </div>
       </div>
 
       <div
-        className="h-96 overflow-hidden rounded-xl border border-border"
-        style={{ maxWidth: preset === 'narrow' ? '390px' : '100%' }}
+        className="isolate h-72 overflow-hidden rounded-lg border border-border"
+        style={{ maxWidth: width }}
       >
         <AppShell
           height="container"
@@ -196,13 +204,9 @@ export function PageShellDemo() {
               description="如需编辑请联系工作区管理员。"
             />
           )}
-          <div className="baton-scrollbar min-h-0 flex-1 overflow-y-auto p-4">
-            <p className="text-label text-muted-foreground">
-              窄屏下左侧入口仍然可见，顶部标签可横向滚动。
-            </p>
-          </div>
+          <div className="flex-1 bg-card" />
         </AppShell>
       </div>
-    </div>
+    </section>
   );
 }

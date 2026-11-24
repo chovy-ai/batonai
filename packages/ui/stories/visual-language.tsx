@@ -1,7 +1,67 @@
-import { Button, Card, CardContent, RunStatus, type RunStatusValue } from '@batonai/ui/components';
-import { useState } from 'react';
+import { usePersistCallback } from '@batonai/ui';
+import {
+  Button,
+  Card,
+  CardContent,
+  Collapsible,
+  ConversationMarkdown,
+  ConversationMessage,
+  ConversationToolDetails,
+  ConversationToolGroup,
+  ConversationWorkToggle,
+  RunStatus,
+  type RunStatusValue,
+} from '@batonai/ui/components';
+import { Terminal } from '@batonai/ui/icons';
+import { useId, useState } from 'react';
 import { CatalogPage, CatalogPanel } from './catalog-layout';
 import { usePreviewTokens } from './preview-tokens';
+
+const reply = `### 搜索结果为空
+
+已在 \`search-results.tsx\` 补齐空结果提示。没有匹配项时，搜索框会保留已输入的关键词。
+
+可以清除筛选恢复列表。搜索相关的 4 条测试均已通过。`;
+
+function ConversationSpecimen() {
+  const [open, setOpen] = useState(false);
+  const workId = useId();
+
+  return (
+    <CatalogPanel title="对话样例">
+      <div className="grid min-w-0 gap-4">
+        <ConversationMessage label="用户消息" variant="bubble">
+          <p>检查无搜索结果时的提示，补一条回归测试。</p>
+        </ConversationMessage>
+        <div>
+          <ConversationWorkToggle
+            label="总用时 11 秒"
+            open={open}
+            controls={workId}
+            onOpenChange={setOpen}
+          />
+          <div id={workId} hidden={!open} className="space-y-1">
+            <Collapsible title="思考" appearance="inline">
+              <p className="text-muted-foreground">
+                先检查空结果提示，再验证清除筛选后能否恢复列表。
+              </p>
+            </Collapsible>
+            <ConversationToolGroup label="运行了命令" icon={<Terminal />}>
+              <ConversationToolDetails
+                title="验证搜索结果"
+                command="pnpm test search-results"
+                output="Tests  4 passed"
+              />
+            </ConversationToolGroup>
+          </div>
+        </div>
+        <ConversationMessage label="智能体回复">
+          <ConversationMarkdown text={reply} />
+        </ConversationMessage>
+      </div>
+    </CatalogPanel>
+  );
+}
 
 const tasks: readonly { label: string; owner: string; status: RunStatusValue }[] = [
   { label: '核对主题与组件状态', owner: '界面检查', status: 'completed' },
@@ -14,176 +74,178 @@ const tasks: readonly { label: string; owner: string; status: RunStatusValue }[]
 function TaskListSpecimen() {
   const [unfinishedOnly, setUnfinishedOnly] = useState(false);
   const visible = unfinishedOnly ? tasks.filter(({ status }) => status !== 'completed') : tasks;
+  const toggle = usePersistCallback(() => setUnfinishedOnly((current) => !current));
 
   return (
     <CatalogPanel title="任务列表样例">
-      <div className="catalog-language-list">
-        <div className="catalog-language-list-toolbar">
-          <div className="grid gap-1">
-            <h3 className="font-medium">桌面端首轮验收</h3>
-            <p role="status" className="text-caption text-muted-foreground">
-              显示 {visible.length} / {tasks.length} 项
-            </p>
-          </div>
-          <Button
-            variant={unfinishedOnly ? 'selected' : 'outline'}
-            size="sm"
-            aria-pressed={unfinishedOnly}
-            onClick={() => setUnfinishedOnly((current) => !current)}
-          >
-            仅看未完成
-          </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-body font-medium">桌面端首轮验收</h3>
+          <p role="status" className="text-caption text-muted-foreground">
+            显示 {visible.length} / {tasks.length} 项
+          </p>
         </div>
-        <ul aria-label="桌面端验收任务">
-          {visible.map(({ label, owner, status }) => (
-            <li className="catalog-language-list-row" key={label}>
-              <span className="grid min-w-0 gap-0.5">
-                <span className="font-medium">{label}</span>
-                <span className="text-caption text-muted-foreground">{owner}</span>
-              </span>
-              <RunStatus status={status} />
-            </li>
-          ))}
-        </ul>
+        <Button
+          variant={unfinishedOnly ? 'selected' : 'outline'}
+          size="sm"
+          aria-pressed={unfinishedOnly}
+          onClick={toggle}
+        >
+          仅看未完成
+        </Button>
       </div>
+      <ul aria-label="桌面端验收任务" className="divide-y divide-border border-y border-border">
+        {visible.map(({ label, owner, status }) => (
+          <li className="flex items-center justify-between gap-3 py-2" key={label}>
+            <div className="grid min-w-0 gap-0.5">
+              <span className="text-body font-medium">{label}</span>
+              <span className="text-caption text-muted-foreground">{owner}</span>
+            </div>
+            <RunStatus status={status} />
+          </li>
+        ))}
+      </ul>
     </CatalogPanel>
   );
 }
 
-const typeExamples = [
-  {
-    use: '页面标题',
-    example: '任务',
-    font: '--baton-type-display',
-    leading: '--baton-leading-display',
-    style: 'font-medium tracking-tight',
-  },
-  {
-    use: '卡片、弹窗标题',
-    example: '本地服务',
-    font: '--baton-type-heading',
-    leading: '--baton-leading-heading',
-    style: 'font-medium',
-  },
-  {
-    use: '分区标题',
-    example: '运行记录',
-    font: '--baton-type-title',
-    leading: '--baton-leading-title',
-    style: 'font-medium',
-  },
-  {
-    use: '小标题',
-    example: '关键交互',
-    font: '--baton-type-section',
-    leading: '--baton-leading-section',
-    style: 'font-medium',
-  },
-  {
-    use: '正文',
-    example: '连接失败后可以重试。',
-    font: '--baton-type-body',
-    leading: '--baton-leading-body',
-    style: '',
-  },
-  {
-    use: '密集标签',
-    example: '负责人',
-    font: '--baton-type-label',
-    leading: '--baton-leading-label',
-    style: 'font-medium',
-  },
-  {
-    use: '辅助信息',
-    example: '10:42 · 本地工作区',
-    font: '--baton-type-caption',
-    leading: '--baton-leading-caption',
-    style: 'text-muted-foreground',
-  },
-  {
-    use: '微型信息',
-    example: '3 个任务',
-    font: '--baton-type-micro',
-    leading: '--baton-leading-micro',
-    style: 'text-muted-foreground',
-  },
+type TypeExample = readonly [
+  role: string,
+  example: string,
+  size: string,
+  className?: string,
+  leading?: string,
+];
+
+const typeExamples: readonly TypeExample[] = [
+  ['页面标题', '任务', 'display', 'font-medium tracking-tight'],
+  ['卡片标题', '本地服务', 'heading', 'font-medium'],
+  ['弹窗标题', '创建任务', 'heading', 'font-semibold', 'dialog-title'],
+  ['文档二级标题', '运行记录', 'title', 'font-semibold'],
+  ['分区与小标题', '关键交互', 'section', 'font-medium'],
+  ['界面正文', '连接失败后可以重试。', 'body'],
+  ['对话正文', '已补齐搜索结果为空时的提示。', 'message'],
+  ['对话日志', '总用时 11 秒', 'caption', 'text-muted-foreground'],
+  ['对话输入', '描述你想完成的工作', 'prompt'],
+  ['窄屏触控输入', '描述你想完成的工作', 'prompt-touch', undefined, 'prompt'],
+  ['代码块', 'pnpm test', 'code', 'font-mono'],
+  ['密集标签', '负责人', 'label', 'font-medium'],
+  ['辅助信息', '10:42 · 本地工作区', 'caption', 'text-muted-foreground'],
+  ['代码块标题', 'TypeScript', 'meta', 'font-mono text-muted-foreground'],
+  ['微型信息', '3 个任务', 'micro', 'text-muted-foreground'],
 ];
 
 const specimenTokens = [
-  ...typeExamples.flatMap(({ font, leading }) => [font, leading]),
+  ...typeExamples.flatMap(([, , size, , leading = size]) => [
+    `--baton-type-${size}`,
+    `--baton-leading-${leading}`,
+  ]),
+  '--baton-type-inline-code',
   '--baton-space-unit',
 ];
 const spacingSteps = [1, 2, 3, 4, 6, 8];
+const typeRow = 'col-span-full grid grid-cols-subgrid items-baseline py-1.5';
+
+function scaledPixels(size = '', factor: number) {
+  if (size.endsWith('px') && Number.isFinite(factor)) {
+    return `${Number((Number.parseFloat(size) * factor).toFixed(3))}px`;
+  }
+}
 
 export function VisualLanguagePreview() {
   const { values } = usePreviewTokens(specimenTokens);
   const spacing = Number.parseFloat(values['--baton-space-unit'] ?? '');
   const spacingLabel = (step: number) => (Number.isFinite(spacing) ? spacing * step : '—');
+  const inlineCode = values['--baton-type-inline-code'] ?? '';
+  const inlineCodeSize = inlineCode.endsWith('em')
+    ? scaledPixels(values['--baton-type-message'], Number.parseFloat(inlineCode))
+    : undefined;
 
   return (
     <CatalogPage title="文字与间距">
-      <TaskListSpecimen />
-      <CatalogPanel title="文字层级">
-        <dl className="catalog-language-type">
-          {typeExamples.map(({ use, font, leading, example, style }) => (
-            <div key={use}>
-              <dt>
-                <span>{use}</span>
-                <code>
-                  {values[font]} / {values[leading]}
-                </code>
+      <div className="mx-auto grid w-full min-w-0 max-w-(--baton-conversation-width) gap-6">
+        <ConversationSpecimen />
+        <CatalogPanel title="文字层级">
+          <dl className="grid grid-cols-[minmax(6.5rem,auto)_minmax(0,1fr)] gap-x-3 divide-y divide-border border-y border-border @md:grid-cols-[8rem_minmax(0,1fr)]">
+            {typeExamples.map(([role, example, size, className, leading = size]) => {
+              const fontToken = `--baton-type-${size}`;
+              const leadingToken = `--baton-leading-${leading}`;
+              const fontSize = values[fontToken];
+              const lineHeight = values[leadingToken];
+              return (
+                <div key={role} className={typeRow}>
+                  <dt className="grid gap-0.5 text-caption text-muted-foreground">
+                    {role}
+                    <code>
+                      {fontSize || '—'} /{' '}
+                      {(lineHeight && scaledPixels(fontSize, Number(lineHeight))) ||
+                        lineHeight ||
+                        '—'}
+                    </code>
+                  </dt>
+                  <dd
+                    className={className}
+                    style={{ fontSize: `var(${fontToken})`, lineHeight: `var(${leadingToken})` }}
+                  >
+                    {example}
+                  </dd>
+                </div>
+              );
+            })}
+            <div className={typeRow}>
+              <dt className="grid gap-0.5 text-caption text-muted-foreground">
+                行内代码
+                <code>{inlineCodeSize ? `${inlineCodeSize} · ${inlineCode}` : inlineCode}</code>
               </dt>
-              <dd
-                className={style}
-                style={{ fontSize: `var(${font})`, lineHeight: `var(${leading})` }}
-              >
-                {example}
+              <dd>
+                <ConversationMarkdown text="运行 `pnpm test` 验证。" />
               </dd>
             </div>
-          ))}
-        </dl>
-      </CatalogPanel>
-      <CatalogPanel title="间距和密度">
-        <div className="catalog-panel-body grid gap-4">
-          <ul className="catalog-language-spacing" aria-label="建议间距，单位像素">
+          </dl>
+        </CatalogPanel>
+        <CatalogPanel title="间距和密度">
+          <ul
+            className="grid grid-cols-6 gap-2 border-y border-border py-2 text-caption"
+            aria-label="建议间距，单位像素"
+          >
             {spacingSteps.map((step) => (
-              <li key={step}>
+              <li className="grid justify-items-start gap-1" key={step}>
                 <span
                   aria-hidden="true"
+                  className="h-1 rounded-xs bg-muted-foreground"
                   style={{ inlineSize: `calc(var(--baton-space-unit) * ${step})` }}
                 />
-                <code>{spacingLabel(step)}</code>
+                <code>{spacingLabel(step)} px</code>
               </li>
             ))}
           </ul>
-          <dl className="catalog-language-rules">
+          <dl className="grid gap-2 text-label @md:grid-cols-3">
             <div>
-              <dt>
+              <dt className="font-medium">
                 {spacingLabel(1)}–{spacingLabel(2)} px
               </dt>
-              <dd>图标、按钮文字和状态标签内部。</dd>
+              <dd className="text-muted-foreground">图标与文字、状态标签内部</dd>
             </div>
             <div>
-              <dt>
+              <dt className="font-medium">
                 {spacingLabel(3)}–{spacingLabel(4)} px
               </dt>
-              <dd>列表行、表单项和卡片内边距。</dd>
+              <dd className="text-muted-foreground">列表行、表单项和卡片内边距</dd>
             </div>
             <div>
-              <dt>
+              <dt className="font-medium">
                 {spacingLabel(6)}–{spacingLabel(8)} px
               </dt>
-              <dd>分开主要内容区。对话正文保留舒适行高。</dd>
+              <dd className="text-muted-foreground">主要内容区之间</dd>
             </div>
           </dl>
-        </div>
-      </CatalogPanel>
-      <CatalogPanel title="圆角与层级">
-        <div className="catalog-panel-body">
-          <dl className="grid gap-4 sm:grid-cols-3">
+        </CatalogPanel>
+        <TaskListSpecimen />
+        <CatalogPanel title="圆角与层级">
+          <dl className="grid gap-4 border-t border-border pt-3 @md:grid-cols-3">
             <div className="grid content-start gap-2">
-              <dt className="font-medium">紧凑控件</dt>
-              <dd className="text-muted-foreground">小按钮和紧凑图标按钮使用较小圆角。</dd>
+              <dt className="font-medium">常规控件</dt>
+              <dd className="text-label text-muted-foreground">6px 圆角和细边</dd>
               <dd>
                 <Button size="xs" variant="outline">
                   快捷操作
@@ -191,30 +253,25 @@ export function VisualLanguagePreview() {
               </dd>
             </div>
             <div className="grid content-start gap-2">
-              <dt className="font-medium">常规控件</dt>
-              <dd className="text-muted-foreground">常规按钮、输入框和大号按钮使用基础圆角。</dd>
+              <dt className="font-medium">大号控件</dt>
+              <dd className="text-label text-muted-foreground">8px 圆角</dd>
               <dd>
-                <Button>创建任务</Button>
+                <Button size="lg">创建任务</Button>
               </dd>
             </div>
             <div className="grid content-start gap-2">
               <dt className="font-medium">内容容器</dt>
-              <dd className="text-muted-foreground">
-                外层面板用较大的圆角，内层控件维持自己的尺寸。
-              </dd>
+              <dd className="text-label text-muted-foreground">8px 圆角和细边</dd>
               <dd>
-                <Card>
-                  <CardContent>
-                    <Button size="sm" variant="outline">
-                      面板操作
-                    </Button>
-                  </CardContent>
+                <Card className="py-2">
+                  <CardContent>运行记录</CardContent>
                 </Card>
               </dd>
             </div>
           </dl>
-        </div>
-      </CatalogPanel>
+          <p className="text-caption text-muted-foreground">投影用于浮层和分段控件的当前项。</p>
+        </CatalogPanel>
+      </div>
     </CatalogPage>
   );
 }

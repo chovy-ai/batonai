@@ -1,15 +1,15 @@
-import { Button, Sheet, Spinner } from '@batonai/ui/components';
+import { Button, Link, ScrollArea, Sheet, Spinner } from '@batonai/ui/components';
 import { PanelLeftOpen, PanelRightOpen } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ComponentWorkbench } from './component-workbench';
+import { artifacts } from './desktop-layout-data';
 import { DesktopLayoutMatrix } from './desktop-layout-matrix';
-import { DesktopLayoutScenario } from './desktop-layout-scenario';
+import { DesktopLayoutPreview } from './desktop-layout-preview';
 
 const meta = { title: 'Components/Desktop Layout', tags: ['catalog'] } satisfies Meta;
 export default meta;
 
-const artifacts = ['desktop.dmg', 'desktop.zip', 'checksums.txt'];
 const logSteps = [
   '读取构建配置',
   '校验依赖版本',
@@ -42,6 +42,8 @@ function RunLogSheet() {
       onOpenChange={setOpen}
       busy={busy}
       title="运行日志"
+      initialFocus="dialog"
+      padding="none"
       trigger={
         <Button variant="outline">
           <PanelRightOpen aria-hidden="true" />
@@ -69,16 +71,18 @@ function RunLogSheet() {
         </>
       }
     >
-      <ol className="divide-y divide-border">
-        {logSteps.map((step, index) => (
-          <li key={step} className="flex items-baseline gap-3 py-2.5 text-label">
-            <time className="shrink-0 text-caption text-muted-foreground tabular-nums">
-              10:02:{String(index * 4).padStart(2, '0')}
-            </time>
-            {step}
-          </li>
-        ))}
-      </ol>
+      <ScrollArea label="日志条目">
+        <ol className="divide-y divide-border px-5 py-2">
+          {logSteps.map((step, index) => (
+            <li key={step} className="flex items-baseline gap-3 py-2.5 text-label">
+              <time className="shrink-0 text-caption text-muted-foreground tabular-nums">
+                10:02:{String(index * 4).padStart(2, '0')}
+              </time>
+              {step}
+            </li>
+          ))}
+        </ol>
+      </ScrollArea>
     </Sheet>
   );
 }
@@ -90,13 +94,19 @@ function DesktopLayoutWorkbench() {
     <ComponentWorkbench
       title="桌面布局"
       onReset={() => setRevision((value) => value + 1)}
-      preview={<DesktopLayoutScenario key={revision} />}
+      preview={<DesktopLayoutPreview key={revision} />}
       matrix={<DesktopLayoutMatrix key={revision} />}
       scenario={
         <div key={revision} className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href="./iframe.html?id=components-local-conversation--workspace&viewMode=story">
+              打开桌面工作区
+            </Link>
+          </Button>
           <Sheet
             side="left"
             title="构建产物"
+            initialFocus="dialog"
             trigger={
               <Button variant="outline">
                 <PanelLeftOpen aria-hidden="true" />

@@ -35,6 +35,7 @@ function TaskList({ example }: { example: Example }) {
     example === 'loading' || example === 'error' ? example : 'ready',
   );
   const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
+  const [batchResult, setBatchResult] = useState('');
   const [showAssignee, setShowAssignee] = useState(true);
   const [showAll, setShowAll] = useState(false);
   const search = query.trim();
@@ -93,6 +94,9 @@ function TaskList({ example }: { example: Example }) {
     });
   };
   const selectTasks = (ids: readonly number[], checked: boolean) => {
+    if (checked) {
+      setBatchResult('');
+    }
     setSelected((previous) =>
       checked
         ? new Set([...previous, ...ids])
@@ -115,15 +119,35 @@ function TaskList({ example }: { example: Example }) {
   };
 
   return (
-    <div className="@container overflow-hidden rounded-lg border border-border">
+    <section
+      aria-label="任务列表预览"
+      className="@container border-y border-divider bg-card"
+      onKeyDown={(event) => {
+        if (
+          event.key === 'Escape' &&
+          !event.defaultPrevented &&
+          !event.nativeEvent.isComposing &&
+          selected.size > 0 &&
+          event.target instanceof HTMLElement &&
+          event.currentTarget.contains(event.target) &&
+          !event.target.closest('input')
+        ) {
+          event.preventDefault();
+          setSelected(new Set());
+        }
+      }}
+    >
       <TaskListHeader
         showControls={phase === 'ready' && tasks.length > 0}
         scope={scope}
         onScopeChange={updateScope}
         query={query}
         onQueryChange={updateQuery}
+        sort={sort}
+        onSortChange={setSort}
         showAssignee={showAssignee}
         onShowAssigneeChange={setShowAssignee}
+        noResults={visibleTasks.length === 0}
         onResetFilters={resetFilters}
         onCreated={createTask}
       />
@@ -179,15 +203,18 @@ function TaskList({ example }: { example: Example }) {
                 )
               }
               onSelectTask={(id, checked) => selectTasks([id], checked)}
-              onSetDone={(id, done) =>
+              onSetDone={(id, done) => {
                 setTasks((previous) =>
                   previous.map((task) => (task.id === id ? { ...task, done } : task)),
-                )
-              }
+                );
+                if (scope === 'open' && done) {
+                  selectTasks([id], false);
+                }
+              }}
             />
           )}
           {!search && scope === 'all' && !showAll && tasks.length > pageSize && (
-            <div className="flex justify-center p-2">
+            <div className="flex justify-center border-t border-divider py-1.5">
               <Button size="sm" variant="ghost" onClick={() => setShowAll(true)}>
                 加载更多
               </Button>
@@ -202,38 +229,53 @@ function TaskList({ example }: { example: Example }) {
                 size="sm"
                 disabled={tasks.every((task) => task.done || !selected.has(task.id))}
                 onClick={() => {
+                  const completedCount = tasks.filter(
+                    (task) => !task.done && selected.has(task.id),
+                  ).length;
                   setTasks((previous) =>
                     previous.map((task) =>
                       selected.has(task.id) && !task.done ? { ...task, done: true } : task,
                     ),
                   );
                   setSelected(new Set());
+                  setBatchResult(`已将 ${completedCount} 个任务标记为完成`);
                 }}
               >
                 批量标记完成
               </Button>
             }
           />
+          <p
+            role="status"
+            className={
+              batchResult
+                ? 'border-t border-divider px-3 py-2 text-caption text-muted-foreground'
+                : 'sr-only'
+            }
+          >
+            {batchResult}
+          </p>
         </>
       )}
-    </div>
+    </section>
   );
 }
 
 export function TaskListScenario() {
   const [narrow, setNarrow] = useState(false);
   return (
-    <>
-      <div className="mb-2 flex justify-end">
+    <section className="catalog-panel" aria-label="实际场景">
+      <header className="catalog-panel-header flex items-center justify-between gap-2">
+        <h2>实际场景</h2>
         <Button
-          size="sm"
-          variant={narrow ? 'selected' : 'outline'}
+          size="xs"
+          variant={narrow ? 'selected' : 'ghost'}
           aria-pressed={narrow}
           onClick={() => setNarrow((previous) => !previous)}
         >
           窄容器
         </Button>
-      </div>
+      </header>
       <Tabs
         label="任务列表状态"
         defaultValue="populated"
@@ -247,6 +289,6 @@ export function TaskListScenario() {
           ),
         }))}
       />
-    </>
+    </section>
   );
 }

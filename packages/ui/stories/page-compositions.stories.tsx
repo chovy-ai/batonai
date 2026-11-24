@@ -5,11 +5,10 @@ import {
   Kbd,
   TooltipProvider,
 } from '@batonai/ui/components';
-import { Search } from '@batonai/ui/icons';
+import { RotateCcw, Search } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useRef, useState } from 'react';
-import { CatalogPanel } from './catalog-layout';
-import { ComponentWorkbench } from './component-workbench';
+import { CatalogPage } from './catalog-layout';
 import { DetailAndSettingsDemo } from './detail-and-settings-demo';
 import { PageShellDemo } from './page-shell-demo';
 import { VirtualListDemo } from './virtual-list-demo';
@@ -64,7 +63,7 @@ function CommandPaletteControls({ onAction }: { onAction: (label: string) => voi
           }
         }}
         trigger={
-          <Button variant="outline" size="sm">
+          <Button variant="secondary" size="sm">
             <Search aria-hidden="true" />
             打开命令面板 <Kbd keys={['Mod', 'K']} />
           </Button>
@@ -72,7 +71,7 @@ function CommandPaletteControls({ onAction }: { onAction: (label: string) => voi
       />
       <Button
         size="sm"
-        variant={remoteMode ? 'selected' : 'outline'}
+        variant={remoteMode ? 'selected' : 'ghost'}
         aria-pressed={remoteMode}
         onClick={() => {
           setRemoteMode((previous) => !previous);
@@ -92,31 +91,52 @@ function PageCompositionsWorkbench() {
 
   return (
     <TooltipProvider>
-      <ComponentWorkbench
+      <CatalogPage
         title="页面骨架与共享组合"
-        status={status}
-        onReset={() => {
-          setStatus('');
-          setRevision((value) => value + 1);
-        }}
-        preview={
-          <div key={revision} className="grid gap-3">
-            <CommandPaletteControls onAction={setStatus} />
-            <PageShellDemo />
-          </div>
+        actions={
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setStatus('');
+              setRevision((value) => value + 1);
+            }}
+          >
+            <RotateCcw aria-hidden="true" />
+            重置样例
+          </Button>
         }
-        matrix={<DetailAndSettingsDemo key={revision} />}
-        scenario={<VirtualListDemo key={revision} />}
       >
-        <CatalogPanel title="边界说明">
-          <div className="catalog-panel-body text-label text-muted-foreground">
-            本页展示纯展示与交互骨架：AppShell / IconRail /
-            TabBar、Banner、SelectionBar、DetailLayout / PropertyList / PropertyRow、SettingsSection
-            / SettingsRow、CommandDialog 与
-            VirtualList。路由、持久化、防抖与业务请求均由上层页面传入。
+        <PageShellDemo key={`shell-${revision}`} />
+        <section
+          aria-labelledby="workbench-command"
+          className="grid min-w-0 gap-2 border-t border-divider pt-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="workbench-command" className="text-section font-medium">
+              命令面板
+            </h2>
+            <CommandPaletteControls key={revision} onAction={setStatus} />
           </div>
-        </CatalogPanel>
-      </ComponentWorkbench>
+          <p role="status" className={status ? 'text-label text-muted-foreground' : 'sr-only'}>
+            {status}
+          </p>
+        </section>
+        <DetailAndSettingsDemo key={`details-${revision}`} />
+        <section
+          aria-labelledby="workbench-tasks"
+          className="grid min-w-0 gap-3 border-t border-divider pt-4"
+        >
+          <h2
+            id="workbench-tasks"
+            tabIndex={-1}
+            className="scroll-mt-(--baton-page-header-height) text-section font-medium"
+          >
+            任务列表
+          </h2>
+          <VirtualListDemo key={revision} />
+        </section>
+      </CatalogPage>
     </TooltipProvider>
   );
 }

@@ -4,6 +4,11 @@
   box-shadow: none;
 }
 
+/* Catalog stories include their own navigation inside the preview. */
+[data-baton-catalog] .sb-bar:has(> button[aria-label="Open navigation menu"]) {
+  display: none;
+}
+
 /*
  * Toolbar buttons follow the shared ghost Button at 28px (design.md「圆角与阴影」):
  * 6px radius, fill change on hover, 1px press offset and a 2px focus ring.

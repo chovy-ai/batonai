@@ -1,5 +1,6 @@
 import type { ContextMenu, DropdownMenu } from 'radix-ui';
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useRef, useState } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Check, ChevronRight, Minus } from '../../icons';
 import { cn } from '../../lib/cn';
 import { formatShortcut, type ShortcutKey } from '../../lib/shortcut';
@@ -52,6 +53,51 @@ interface MenuItemsProps {
   items: readonly MenuEntry[];
 }
 
+const MenuSubmenu = memo(function MenuSubmenu({
+  primitive: Menu,
+  item,
+}: {
+  primitive: MenuItemsProps['primitive'];
+  item: Extract<MenuEntry, { type: 'submenu' }>;
+}) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLDivElement>(null);
+  const dismiss = usePersistCallback((event: KeyboardEvent) => {
+    // Radix otherwise closes the root menu when Escape is pressed in a submenu.
+    event.preventDefault();
+    setOpen(false);
+    trigger.current?.focus();
+  });
+
+  return (
+    <Menu.Sub open={open} onOpenChange={setOpen}>
+      <Menu.SubTrigger
+        ref={trigger}
+        disabled={item.disabled}
+        className={cn(menuItemStyle, 'data-[state=open]:bg-selection')}
+      >
+        {item.icon}
+        <span className="flex-1">{item.label}</span>
+        {item.value && <span className="text-caption text-muted-foreground">{item.value}</span>}
+        <ChevronRight size={14} aria-hidden="true" />
+      </Menu.SubTrigger>
+      <Menu.Portal>
+        <Menu.SubContent
+          sideOffset={4}
+          collisionPadding={8}
+          onEscapeKeyDown={dismiss}
+          className={cn(
+            floatingMenuStyle,
+            'baton-scrollbar max-h-[min(24rem,75dvh,var(--radix-popper-available-height))] max-w-(--radix-popper-available-width) min-w-[min(--spacing(40),var(--radix-popper-available-width))] overflow-y-auto overscroll-contain wrap-anywhere',
+          )}
+        >
+          <MenuItems primitive={Menu} items={item.items} />
+        </Menu.SubContent>
+      </Menu.Portal>
+    </Menu.Sub>
+  );
+});
+
 export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: MenuItemsProps) {
   return items.map((item) => {
     switch (item.type) {
@@ -67,33 +113,7 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
           </Menu.Label>
         );
       case 'submenu':
-        return (
-          <Menu.Sub key={item.id}>
-            <Menu.SubTrigger
-              disabled={item.disabled}
-              className={cn(menuItemStyle, 'data-[state=open]:bg-muted')}
-            >
-              {item.icon}
-              <span className="flex-1">{item.label}</span>
-              {item.value && (
-                <span className="text-caption text-muted-foreground">{item.value}</span>
-              )}
-              <ChevronRight size={14} aria-hidden="true" />
-            </Menu.SubTrigger>
-            <Menu.Portal>
-              <Menu.SubContent
-                sideOffset={4}
-                collisionPadding={8}
-                className={cn(
-                  floatingMenuStyle,
-                  'baton-scrollbar max-h-[min(24rem,75dvh)] min-w-40 overflow-y-auto overscroll-contain',
-                )}
-              >
-                <MenuItems primitive={Menu} items={item.items} />
-              </Menu.SubContent>
-            </Menu.Portal>
-          </Menu.Sub>
-        );
+        return <MenuSubmenu key={item.id} primitive={Menu} item={item} />;
       case 'checkbox':
         return (
           <Menu.CheckboxItem
@@ -103,7 +123,7 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
             disabled={item.disabled}
             className={cn(menuItemStyle, 'pl-7')}
           >
-            <Menu.ItemIndicator className="absolute left-2">
+            <Menu.ItemIndicator className="absolute left-2 text-link">
               {item.checked === 'indeterminate' ? (
                 <Minus size={14} aria-hidden="true" />
               ) : (
@@ -134,7 +154,10 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
             {item.icon}
             <span className="flex-1">{item.label}</span>
             {shortcutText && (
-              <span aria-hidden="true" className="pl-3 text-caption text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="pl-3 text-caption font-medium tracking-widest text-muted-foreground"
+              >
                 {shortcutText}
               </span>
             )}

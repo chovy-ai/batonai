@@ -32,10 +32,12 @@ function SizeRow({
   size,
   label,
   tokenValue,
+  separator,
 }: {
   size: (typeof sizes)[number]['size'];
   label: string;
   tokenValue?: string;
+  separator: boolean;
 }) {
   const sizeId = useId();
   const [assignee, setAssignee] = useState('lin');
@@ -43,10 +45,10 @@ function SizeRow({
   const [time, setTime] = useState<string | undefined>('14:30');
 
   return (
-    <TableRow>
+    <TableRow separator={separator}>
       <TableHead id={sizeId} scope="row">
         <span className="block text-foreground">{label}</span>
-        <code className="text-caption">{tokenValue?.replace(/px$/, ' px')}</code>
+        <code className="text-caption tabular-nums">{tokenValue?.replace(/px$/, ' px')}</code>
       </TableHead>
       <TableCell>
         <div className="min-w-28">
@@ -87,7 +89,7 @@ function SizeRow({
         </div>
       </TableCell>
       <TableCell>
-        <div className="min-w-28">
+        <div className="min-w-24">
           <TimePicker
             label="选择时间"
             aria-describedby={sizeId}
@@ -108,7 +110,7 @@ export function FormControlSizes() {
     <Table aria-label="输入与选择控件尺寸">
       <thead>
         <TableRow>
-          <TableHead>尺寸</TableHead>
+          <TableHead width="compact">尺寸</TableHead>
           <TableHead>单行输入</TableHead>
           <TableHead>下拉选择</TableHead>
           <TableHead>可搜索选择</TableHead>
@@ -117,8 +119,14 @@ export function FormControlSizes() {
         </TableRow>
       </thead>
       <tbody>
-        {sizes.map(({ size, label, token }) => (
-          <SizeRow key={size} size={size} label={label} tokenValue={values[token]} />
+        {sizes.map(({ size, label, token }, index) => (
+          <SizeRow
+            key={size}
+            size={size}
+            label={label}
+            tokenValue={values[token]}
+            separator={index < sizes.length - 1}
+          />
         ))}
       </tbody>
     </Table>

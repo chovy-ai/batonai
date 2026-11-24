@@ -43,7 +43,11 @@ export const OverflowingTabs: Story = {
     );
     const tabBounds = lastTab.getBoundingClientRect();
     const panelBounds = panel.getBoundingClientRect();
-    expect(tabBounds.bottom - panelBounds.top).toBe(1);
+    const titleBar = strip.closest<HTMLElement>('[data-slot="app-shell-titlebar"]');
+    expect(titleBar).not.toBeNull();
+    const separator = titleBar?.getBoundingClientRect().bottom ?? 0;
+    expect(panelBounds.top).toBe(separator);
+    expect(separator - tabBounds.bottom).toBe(7);
     expect(tabBounds.left).toBeGreaterThan(panelBounds.left);
 
     lastTab.focus();

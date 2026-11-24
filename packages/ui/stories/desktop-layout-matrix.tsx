@@ -45,10 +45,10 @@ export function DesktopLayoutMatrix() {
       </thead>
       <tbody>
         <MatrixRow label="上下分栏">
-          <div className="h-28 max-w-96 overflow-hidden rounded-md border border-border bg-card">
+          <div className="h-28 max-w-96 overflow-hidden bg-background">
             <Resizable orientation="vertical">
               <ResizablePanel defaultSize="50%" minSize="30%" maxSize="70%">
-                <p className="p-2 text-caption">构建摘要</p>
+                <p className="h-full bg-sidebar p-2 text-caption">构建摘要</p>
               </ResizablePanel>
               <ResizableHandle label="调整上下分栏" />
               <ResizablePanel minSize="30%">
@@ -58,10 +58,10 @@ export function DesktopLayoutMatrix() {
           </div>
         </MatrixRow>
         <MatrixRow label="锁定分栏">
-          <div className="h-14 max-w-96 overflow-hidden rounded-md border border-border bg-card">
+          <div className="h-14 max-w-96 overflow-hidden bg-background">
             <Resizable orientation="horizontal">
               <ResizablePanel defaultSize="50%">
-                <p className="p-2 text-caption">原始配置</p>
+                <p className="h-full bg-sidebar p-2 text-caption">原始配置</p>
               </ResizablePanel>
               <ResizableHandle label="锁定配置对比宽度" disabled />
               <ResizablePanel>
@@ -100,21 +100,21 @@ export function DesktopLayoutMatrix() {
           </div>
         </MatrixRow>
         <MatrixRow label="内容未溢出">
-          <div className="h-12 max-w-96 overflow-hidden rounded-md border border-border bg-card">
+          <div className="h-12 max-w-96 overflow-hidden bg-background">
             <ScrollArea label="构建摘要">
               <p className="p-2 text-label">构建成功</p>
             </ScrollArea>
           </div>
         </MatrixRow>
         <MatrixRow label="横向滚动">
-          <div className="h-12 w-full max-w-96 min-w-0 overflow-hidden rounded-md border border-border bg-card [contain:inline-size]">
+          <div className="h-12 w-full max-w-96 min-w-0 overflow-hidden bg-background [contain:inline-size]">
             <ScrollArea label="安装包路径" direction="horizontal">
               <p className="w-max p-2 pr-4 font-mono text-caption">{buildPath}</p>
             </ScrollArea>
           </div>
         </MatrixRow>
         <MatrixRow label="双向滚动">
-          <div className="h-24 w-full max-w-96 min-w-0 overflow-hidden rounded-md border border-border bg-card [contain:inline-size]">
+          <div className="h-24 w-full max-w-96 min-w-0 overflow-hidden bg-background [contain:inline-size]">
             <ScrollArea label="构建指标" direction="both" behavior="always">
               <table className="min-w-108 border-collapse text-left text-caption">
                 <thead>
@@ -141,7 +141,7 @@ export function DesktopLayoutMatrix() {
           </div>
         </MatrixRow>
         <MatrixRow label="静态分隔">
-          <div className="grid max-w-96 gap-2 rounded-md border border-border bg-card p-2 text-label">
+          <div className="grid max-w-96 gap-2 bg-background p-2 text-label">
             <p>构建环境</p>
             <Separator decorative={false} aria-label="构建环境与版本信息" />
             <div className="flex h-5 items-center gap-2">

@@ -7,8 +7,10 @@ import {
   Dialog,
   DropdownMenu,
   Input,
+  Tooltip,
 } from '@batonai/ui/components';
-import { type FormEvent, memo, type ReactElement, useState } from 'react';
+import { Ellipsis } from '@batonai/ui/icons';
+import { type ComponentProps, type FormEvent, memo, type ReactElement, useState } from 'react';
 import { dateValue, type ExampleTask } from './kanban-example-data';
 import { type TaskEditor, taskActions } from './kanban-example-task-actions';
 
@@ -16,7 +18,7 @@ interface KanbanExampleActionsProps {
   task: ExampleTask;
   taskOptions: readonly ExampleTask[];
   readOnly: boolean;
-  children?: ReactElement;
+  renderCard?: (actions: ReactElement) => ReactElement;
   trigger?: ReactElement;
   onOpen: () => void;
   onPreview?: () => void;
@@ -25,11 +27,21 @@ interface KanbanExampleActionsProps {
   onDelete: (id: string) => void;
 }
 
+function CardActionsTrigger(props: ComponentProps<typeof Button>) {
+  return (
+    <Tooltip content="任务操作">
+      <Button variant="ghost" size="icon-xs" {...props}>
+        <Ellipsis aria-hidden="true" className="text-muted-foreground" />
+      </Button>
+    </Tooltip>
+  );
+}
+
 export const KanbanExampleActions = memo(function KanbanExampleActions({
   task,
   taskOptions,
   readOnly,
-  children,
+  renderCard,
   trigger,
   onOpen,
   onPreview,
@@ -61,14 +73,23 @@ export const KanbanExampleActions = memo(function KanbanExampleActions({
   const dateField = editor === 'start' || editor === 'due' ? editor : undefined;
   const date = dateField && task[dateField];
   const selected = date ? new Date(`${date}T00:00:00`) : undefined;
+  const menu = (
+    <DropdownMenu
+      items={items}
+      width="wide"
+      align="end"
+      trigger={trigger ?? <CardActionsTrigger aria-label={`任务操作 ${task.id}`} />}
+    />
+  );
 
   return (
     <>
-      {trigger && <DropdownMenu items={items} width="wide" align="end" trigger={trigger} />}
-      {children && (
+      {renderCard ? (
         <ContextMenu items={items} width="wide">
-          {children}
+          {renderCard(menu)}
         </ContextMenu>
+      ) : (
+        menu
       )}
       {editor === 'parent' && (
         <Dialog title="设置父任务" open onOpenChange={close}>

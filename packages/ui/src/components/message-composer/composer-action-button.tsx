@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { ArrowUp, SendMessage, Square } from '../../icons';
+import { ArrowUp, Square } from '../../icons';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
 import { Spinner } from '../spinner/spinner';
@@ -32,11 +32,6 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   const ready = action.status === 'ready';
   const pending = action.status === 'pending';
   const stopping = action.intent === 'stop';
-  const sendIcon = iconOnly ? (
-    <SendMessage aria-hidden="true" className="[&>circle]:fill-transparent" />
-  ) : (
-    <ArrowUp aria-hidden="true" />
-  );
 
   const button = (
     <Button
@@ -56,7 +51,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
           <Square aria-hidden="true" fill="currentColor" />
         </span>
       ) : (
-        primary && sendIcon
+        primary && <ArrowUp aria-hidden="true" />
       )}
       {!iconOnly && action.label}
     </Button>
@@ -71,9 +66,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
           </span>
         }
       >
-        <span className="inline-flex [&>button]:rounded-full [&>button:disabled]:bg-primary [&>button:disabled]:text-primary-foreground [&>button>svg]:size-full [&>button>svg[data-slot=spinner]]:size-4">
-          {button}
-        </span>
+        <span className="inline-flex [&>button]:rounded-full [&>button>svg]:size-4">{button}</span>
       </Tooltip>
     </TooltipProvider>
   ) : (

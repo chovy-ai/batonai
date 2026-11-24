@@ -52,7 +52,7 @@ const TimeOptions = memo(function TimeOptions({
   }, [value]);
 
   return (
-    <div className="grid min-w-0 gap-1 px-1">
+    <div className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-1 px-1 pt-1">
       <span className="text-center text-caption text-muted-foreground" aria-hidden="true">
         {label}
       </span>
@@ -63,7 +63,7 @@ const TimeOptions = memo(function TimeOptions({
         onValueChange={onValueChange}
         orientation="vertical"
         loop={false}
-        className="baton-scrollbar relative grid max-h-48 min-w-14 content-start gap-1 overflow-y-auto overscroll-contain p-1 tabular-nums"
+        className="baton-scrollbar relative grid max-h-48 min-w-16 content-start gap-0.5 overflow-y-auto overscroll-contain p-1 tabular-nums forced-colors:[&_[aria-checked=true]]:border-current"
       >
         {options.map((option) => (
           <Primitive.Item key={option} asChild value={option}>
@@ -124,13 +124,13 @@ export const TimePicker = memo(function TimePicker({
         </button>
       }
     >
-      <div className="py-3">
-        <div className="grid grid-cols-2 divide-x divide-border">
+      <div className="flex max-h-[calc(var(--radix-popover-content-available-height)-2px)] flex-col">
+        <div className="grid min-h-0 grid-cols-2 divide-x divide-border p-1">
           <TimeOptions label="小时" options={hours} value={hour} onValueChange={selectHour} />
           <TimeOptions label="分钟" options={minutes} value={minute} onValueChange={selectMinute} />
         </div>
         {clearable && time && (
-          <div className="mx-2 mt-2 flex justify-end border-t border-border pt-2">
+          <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
             <Button size="sm" variant="ghost" onClick={clear}>
               清除时间
             </Button>

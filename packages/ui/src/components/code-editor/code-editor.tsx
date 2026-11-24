@@ -100,7 +100,7 @@ export const CodeEditor = memo(function CodeEditor({
           </div>
         )}
       </div>
-      <footer className="flex min-h-8 flex-wrap items-center gap-x-2 border-t border-border px-3 py-1 text-micro text-muted-foreground tabular-nums">
+      <footer className="flex min-h-8 flex-wrap items-center gap-x-2 border-t border-border px-3 py-1 font-mono text-micro text-muted-foreground tabular-nums">
         <span>Markdown</span>
         <span className="inline-flex items-center gap-1">
           <CircleX size={12} aria-hidden="true" /> <span className="sr-only">YAML 错误</span>{' '}

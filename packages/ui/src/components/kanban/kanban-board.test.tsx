@@ -251,6 +251,6 @@ describe('Kanban UI primitives', () => {
     );
 
     const cell = container.querySelector('[data-slot="kanban-swimlane-cell"]');
-    expect(cell?.classList.contains('rounded-xl')).toBe(true);
+    expect(cell?.classList.contains('rounded-lg')).toBe(true);
   });
 });

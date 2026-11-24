@@ -53,7 +53,7 @@ export const TableHead = memo(function TableHead({
       aria-sort={sortState}
       data-priority={priority}
       className={cn(
-        'px-3 py-1 text-start text-label font-medium whitespace-nowrap text-muted-foreground group-data-sticky-table:text-caption group-data-sticky-table:font-normal @max-[30rem]:data-[priority=secondary]:hidden',
+        'px-3 py-1 text-start text-label font-medium whitespace-nowrap text-muted-foreground group-data-sticky-table:font-normal @max-[30rem]:data-[priority=secondary]:hidden',
         width === 'grow' && 'w-full @xl:group-data-fixed-columns:w-auto',
         width === 'compact' && 'w-px @xl:group-data-fixed-columns:w-10',
         width === 'lg' && '@xl:w-36',

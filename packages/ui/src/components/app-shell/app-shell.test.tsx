@@ -59,7 +59,9 @@ describe('AppShell', () => {
     const titlebar = container.querySelector('[data-slot="app-shell-titlebar"]');
     assert(titlebar, 'Expected the top bar');
     expect(titlebar.className).toContain('baton-drag-region');
-    expect(titlebar.className).toContain('pl-(--baton-mac-traffic-light-width)');
+    expect(titlebar.querySelector('[data-slot="app-shell-brand"]')?.className).toContain(
+      'pl-(--baton-mac-traffic-light-width)',
+    );
     expect(titlebar.querySelector('[role="tablist"]')).not.toBeNull();
 
     const rail = container.querySelector('[data-slot="app-shell-rail"]');
@@ -75,6 +77,7 @@ describe('AppShell', () => {
 
     const shell = container.querySelector('[data-slot="app-shell"]');
     expect(shell?.getAttribute('data-layout')).toBe('compact');
+    expect(shell?.getAttribute('data-navigation')).toBe('rail');
     expect(container.querySelector('[data-slot="icon-rail"]')).not.toBeNull();
     expect(container.textContent).not.toContain('内联筛选');
 

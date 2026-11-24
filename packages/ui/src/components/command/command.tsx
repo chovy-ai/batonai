@@ -6,6 +6,7 @@ import { Kbd } from '../kbd/kbd';
 import { Spinner } from '../spinner/spinner';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
 import { TruncatedText } from '../truncated-text/truncated-text';
+import { useCommandActiveOption } from './use-command-active-option';
 
 export interface CommandOption {
   value: string;
@@ -60,6 +61,7 @@ export const Command = memo(function Command({
   loading = false,
   loadingText = '加载中…',
 }: CommandProps) {
+  const { inputRef, listRef } = useCommandActiveOption();
   const showSelectionIndicator = selectedValue !== undefined || selectedValues !== undefined;
   const selectedSet = useMemo(
     () => (selectedValues ? new Set(selectedValues) : undefined),
@@ -89,19 +91,24 @@ export const Command = memo(function Command({
         data-slot="command"
         className="flex min-h-0 min-w-0 flex-col text-card-foreground"
       >
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 text-muted-foreground">
+        <div
+          data-slot="command-search"
+          className="flex shrink-0 items-center gap-2 border-b border-border bg-input px-3 text-muted-foreground"
+        >
           <span className="flex size-3.5 shrink-0 items-center justify-center">
             {loading ? <Spinner size="sm" /> : <Search size={14} aria-hidden="true" />}
           </span>
           <Primitive.Input
+            ref={inputRef}
             autoFocus={autoFocus}
             value={searchValue}
             onValueChange={onSearchChange}
             placeholder={placeholder}
-            className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-label text-foreground outline-none placeholder:text-muted-foreground"
+            className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-body text-foreground outline-none placeholder:text-muted-foreground max-sm:text-section"
           />
         </div>
         <Primitive.List
+          ref={listRef}
           aria-busy={loading || undefined}
           className="baton-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1"
         >
@@ -131,7 +138,7 @@ export const Command = memo(function Command({
             <Primitive.Group
               heading={group}
               key={group ?? ''}
-              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:text-muted-foreground"
+              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
             >
               {items.map((item) => {
                 const isSelected = selectedSet
@@ -150,7 +157,7 @@ export const Command = memo(function Command({
                     onSelect={onSelect}
                     disabled={item.disabled}
                     data-current={isSelected || undefined}
-                    className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-label data-[disabled=true]:opacity-50 data-[selected=true]:bg-muted data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover"
+                    className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-body data-[disabled=true]:opacity-50 data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2"
                   >
                     {selectionIndicatorPosition === 'start' && selectionIndicator}
                     {item.icon && (

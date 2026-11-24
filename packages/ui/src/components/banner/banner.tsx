@@ -13,7 +13,7 @@ const bannerVariants = {
   },
   info: {
     icon: Info,
-    style: 'border-border bg-secondary text-secondary-foreground',
+    style: 'border-info-foreground/20 bg-info text-info-foreground',
   },
   warning: {
     icon: TriangleAlert,
@@ -73,7 +73,7 @@ export const Banner = memo(function Banner({
         <span className="mt-0.5 shrink-0">
           {loading ? <Spinner size="sm" /> : <Icon aria-hidden="true" size={16} />}
         </span>
-        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere">
           <p className="text-label font-medium">{title}</p>
           {description && <div className="text-caption">{description}</div>}
         </div>

@@ -1,6 +1,6 @@
 import { Alert, AlertDialog, Button, Dialog, Field, Input, Spinner } from '@batonai/ui/components';
 import { Plus } from '@batonai/ui/icons';
-import { type FormEvent, type ReactElement, useId, useState } from 'react';
+import { type FormEvent, type ReactElement, useId, useRef, useState } from 'react';
 
 export const waitForDemoRequest = () =>
   new Promise<void>((resolve) => window.setTimeout(resolve, 650));
@@ -20,6 +20,7 @@ export function CreateTask({
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [invalid, setInvalid] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
   const id = useId();
 
   const closeImmediately = () => {
@@ -44,10 +45,13 @@ export function CreateTask({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) {
+      return;
+    }
+    nameInput.current?.focus();
     const task = name.trim();
     if (!task) {
       setInvalid(true);
-      event.currentTarget.querySelector('input')?.focus();
       return;
     }
     setBusy(true);
@@ -95,6 +99,7 @@ export function CreateTask({
             {(control) => (
               <Input
                 {...control}
+                ref={nameInput}
                 placeholder="例如，检查构建结果"
                 value={name}
                 readOnly={busy}

@@ -32,7 +32,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   );
 
   return (
-    <div className="mr-0.5 min-w-0 max-w-full [&>button]:max-w-full [&>button]:gap-1.5 [&>button]:border [&>button]:border-transparent [&>button]:pl-0 [&>button]:pr-1.5 [&>button]:font-normal [&>button]:text-muted-foreground">
+    <div className="mr-0.5 min-w-0 max-w-full [&>button]:max-w-full [&>button]:gap-1.5 [&>button]:border [&>button]:border-transparent [&>button]:pl-0 [&>button]:pr-1.5 [&>button]:text-muted-foreground max-sm:[&>button]:text-caption">
       {disabled ? (
         trigger
       ) : (

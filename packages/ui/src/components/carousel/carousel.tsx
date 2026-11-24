@@ -43,10 +43,7 @@ export const Carousel = memo(function Carousel({ label, slides }: CarouselProps)
       className="relative w-full max-w-90 rounded-xl focus-visible:outline-2 focus-visible:outline-ring"
     >
       <div id={panelId} aria-live="polite">
-        <div
-          key={slide.id}
-          className="overflow-hidden rounded-xl border border-border bg-card shadow-menu"
-        >
+        <div key={slide.id} className="overflow-hidden rounded-xl border border-border bg-card">
           <div className="baton-carousel-art flex h-64 items-center justify-center overflow-hidden border-b border-border px-5 py-4">
             {slide.content}
           </div>
@@ -60,25 +57,6 @@ export const Carousel = memo(function Carousel({ label, slides }: CarouselProps)
           )}
         </div>
       </div>
-      {active < last && (
-        <div
-          aria-hidden="true"
-          inert
-          className="pointer-events-none absolute inset-y-0 left-full ml-6 hidden w-full opacity-40 @3xl:block"
-        >
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
-            <div className="baton-carousel-art flex h-64 items-center justify-center overflow-hidden border-b border-border px-5 py-4">
-              {slides[active + 1]?.content}
-            </div>
-            <div className="min-h-22 px-5 py-4">
-              <p className="text-body font-medium">{slides[active + 1]?.title}</p>
-              <p className="mt-1 text-caption text-muted-foreground">
-                {slides[active + 1]?.description}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
       {slides.length > 1 && (
         <div className="mt-4 flex items-center gap-1.5">
           {slides.map(({ id }, number) => (

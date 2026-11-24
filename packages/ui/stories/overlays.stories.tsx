@@ -1,93 +1,24 @@
+import { usePersistCallback } from '@batonai/ui';
 import {
-  AlertDialog,
   Button,
-  ContextMenu,
-  DropdownMenu,
+  CopyButton,
   Field,
-  type MenuEntry,
   Popover,
   Switch,
-  Tooltip,
+  Toaster,
   TooltipProvider,
+  toast,
 } from '@batonai/ui/components';
-import { Copy, Ellipsis, Settings } from '@batonai/ui/icons';
+import { Plus, Settings } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
-import { ComponentWorkbench, WorkbenchMatrix } from './component-workbench';
-import { CreateTask, waitForDemoRequest } from './create-task-demo';
+import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
+import { ComponentWorkbench } from './component-workbench';
+import { CreateTask } from './create-task-demo';
+import { OverlayCommandSearch } from './overlay-command-search';
+import { demoTaskLink, OverlayTaskActions } from './overlay-task-actions';
 
 const meta = { title: 'Components/Overlays', tags: ['catalog'] } satisfies Meta;
 export default meta;
-
-function TaskActions({ onAction }: { onAction: (action: string) => void }) {
-  const [pinned, setPinned] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [deleted, setDeleted] = useState(false);
-  const items: MenuEntry[] = [
-    { id: 'label', type: 'label', label: '任务操作' },
-    {
-      id: 'copy',
-      label: '复制链接',
-      icon: <Copy size={14} aria-hidden="true" />,
-      shortcut: ['Mod', 'C'],
-      onSelect: () => onAction('已复制任务链接'),
-    },
-    { id: 'pin', type: 'checkbox', label: '置顶任务', checked: pinned, onCheckedChange: setPinned },
-    { id: 'separator', type: 'separator' },
-    { id: 'archive', label: '归档任务', disabled: true, onSelect: () => onAction('已归档任务') },
-  ];
-  const remove = async () => {
-    setBusy(true);
-    await waitForDemoRequest();
-    setBusy(false);
-    setOpen(false);
-    setDeleted(true);
-    onAction('已删除任务「检查构建结果」');
-  };
-
-  return (
-    <div className="grid gap-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-3 rounded-lg border border-border p-2">
-        <ContextMenu items={items}>
-          <Button variant="ghost" disabled={deleted}>
-            检查构建结果
-          </Button>
-        </ContextMenu>
-        <div className="ml-auto flex flex-wrap gap-2">
-          <DropdownMenu
-            items={items}
-            align="end"
-            trigger={
-              <Button size="icon" variant="ghost" disabled={deleted} aria-label="任务操作">
-                <Ellipsis aria-hidden="true" />
-              </Button>
-            }
-          />
-          <AlertDialog
-            open={open}
-            onOpenChange={setOpen}
-            busy={busy}
-            trigger={
-              <Button size="sm" variant="destructive" disabled={deleted}>
-                删除任务
-              </Button>
-            }
-            title="删除任务"
-            description="任务「检查构建结果」及其运行记录将被删除，此操作无法撤销。"
-            confirmLabel="删除任务"
-            pendingLabel="删除中…"
-            variant="destructive"
-            onConfirm={remove}
-          />
-        </div>
-      </div>
-      <p className="text-caption text-muted-foreground">
-        右键点击任务名称，或打开「任务操作」查看同一组操作。
-      </p>
-    </div>
-  );
-}
 
 const dialogTurns = [
   '确认桌面端构建目标与签名配置',
@@ -100,9 +31,22 @@ const dialogTurns = [
   '汇总回归测试与未覆盖风险说明',
 ];
 
-function TurnJumpPopover({ onJump }: { onJump: (turn: string) => void }) {
+function TurnJumpPopover() {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState(2);
+  const list = useRef<HTMLUListElement>(null);
+
+  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+      return;
+    }
+    event.preventDefault();
+    const nextIndex = Math.max(
+      0,
+      Math.min(dialogTurns.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)),
+    );
+    list.current?.querySelectorAll('button')[nextIndex]?.focus();
+  };
 
   return (
     <Popover
@@ -111,24 +55,40 @@ function TurnJumpPopover({ onJump }: { onJump: (turn: string) => void }) {
       align="end"
       label="对话回合定位"
       padding="none"
-      trigger={<Button variant="outline">定位回合（第 {current + 1} 轮）</Button>}
+      onOpenAutoFocus={(event) => {
+        const selected = list.current?.querySelector<HTMLButtonElement>(
+          'button[aria-current="true"]',
+        );
+        if (selected) {
+          event.preventDefault();
+          selected.focus();
+        }
+      }}
+      trigger={
+        <Button size="sm" variant="ghost">
+          <span className="text-muted-foreground">定位回合（第 {current + 1} 轮）</span>
+        </Button>
+      }
     >
-      <ul className="baton-scrollbar max-h-48 w-64 overflow-y-auto overscroll-contain p-1">
+      <ul
+        ref={list}
+        className="baton-scrollbar max-h-[min(--spacing(48),calc(var(--radix-popover-content-available-height)-2px))] w-64 max-w-[calc(var(--radix-popover-content-available-width)-2px)] overflow-y-auto overscroll-contain p-1"
+      >
         {dialogTurns.map((summary, index) => {
           const active = index === current;
           return (
-            <li key={summary}>
+            <li key={summary} className="[&>button]:w-full [&>button]:justify-start">
               <Button
                 size="sm"
                 variant={active ? 'selected' : 'ghost'}
                 aria-current={active ? 'true' : undefined}
+                onKeyDown={(event) => moveFocus(event, index)}
                 onClick={() => {
                   setCurrent(index);
                   setOpen(false);
-                  onJump(`已定位到第 ${index + 1} 轮「${summary}」`);
                 }}
               >
-                <span className="max-w-52 truncate text-start">
+                <span className="min-w-0 truncate text-start">
                   {index + 1}. {summary}
                 </span>
               </Button>
@@ -140,80 +100,120 @@ function TurnJumpPopover({ onJump }: { onJump: (turn: string) => void }) {
   );
 }
 
+function OverlaySamples({
+  examples,
+}: {
+  examples: readonly { label: string; sample: ReactNode }[];
+}) {
+  return (
+    <dl className="grid divide-y divide-(--baton-border-divider) @min-[42rem]:grid-cols-3 @min-[42rem]:divide-x @min-[42rem]:divide-y-0">
+      {examples.map(({ label, sample }) => (
+        <div
+          key={label}
+          className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2 first:pt-0 last:pb-0 @max-[20rem]:grid-cols-1 @min-[42rem]:grid-cols-1 @min-[42rem]:content-start @min-[42rem]:px-3 @min-[42rem]:py-0 @min-[42rem]:first:pl-0 @min-[42rem]:last:pr-0"
+        >
+          <dt className="text-caption text-muted-foreground">{label}</dt>
+          <dd className="min-w-0">{sample}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function OverlaysWorkbench() {
-  const [result, setResult] = useState('');
   const [showStatus, setShowStatus] = useState(true);
   const [revision, setRevision] = useState(0);
+  const fallbackFocus = useRef<HTMLButtonElement>(null);
   const reset = () => {
-    setResult('');
+    toast.dismiss();
     setShowStatus(true);
     setRevision((value) => value + 1);
   };
-  const created = (name: string) => setResult(`已创建任务「${name}」`);
+  const created = usePersistCallback((name: string) => toast.success(`已创建任务「${name}」`));
+  const notifyNavigation = usePersistCallback((message: string) => toast.info(message));
+  const focusFallback = usePersistCallback(() => fallbackFocus.current?.focus());
 
   return (
     <TooltipProvider>
+      <Toaster />
       <ComponentWorkbench
         title="浮层与菜单"
-        status={result || undefined}
         onReset={reset}
         preview={
-          <div key={revision} className="flex flex-wrap gap-2">
+          <div key={revision} className="flex flex-wrap items-center gap-2">
             <CreateTask onCreated={created} />
             <Popover
               label="显示设置"
+              padding="none"
               trigger={
-                <Button variant="outline">
-                  <Settings aria-hidden="true" />
-                  显示设置
+                <Button size="sm" variant="ghost">
+                  <Settings aria-hidden="true" className="text-muted-foreground" />
+                  <span className="text-muted-foreground">显示设置</span>
                 </Button>
               }
             >
-              <Field label="显示运行状态" layout="inline">
-                {(control) => (
-                  <Switch
-                    {...control}
-                    checked={showStatus}
-                    onCheckedChange={(checked) => {
-                      setShowStatus(checked);
-                      setResult(checked ? '已显示运行状态' : '已隐藏运行状态');
-                    }}
-                  />
-                )}
-              </Field>
+              <div className="w-48 px-3 py-2">
+                <Field label="显示运行状态" layout="inline">
+                  {(control) => (
+                    <Switch
+                      {...control}
+                      size="compact"
+                      checked={showStatus}
+                      onCheckedChange={setShowStatus}
+                    />
+                  )}
+                </Field>
+              </div>
             </Popover>
+            <OverlayCommandSearch onAction={notifyNavigation} />
           </div>
         }
         matrix={
-          <WorkbenchMatrix
+          <OverlaySamples
             examples={[
               {
                 label: '悬停或 Tab 聚焦',
                 sample: (
-                  <Tooltip content="复制任务链接">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="复制任务链接"
-                      onClick={() => setResult('已复制任务链接')}
-                    >
-                      <Copy aria-hidden="true" />
-                    </Button>
-                  </Tooltip>
+                  <CopyButton
+                    key={revision}
+                    value={demoTaskLink}
+                    label="复制任务链接"
+                    copiedLabel="已复制任务链接"
+                    size="icon-sm"
+                  />
                 ),
               },
               {
                 label: '长列表回合定位，选后关闭',
-                sample: <TurnJumpPopover key={revision} onJump={setResult} />,
+                sample: <TurnJumpPopover key={revision} />,
               },
               {
                 label: '提交失败后保留输入，关闭校验草稿',
-                sample: <CreateTask key={revision} fail onCreated={created} />,
+                sample: (
+                  <CreateTask
+                    key={revision}
+                    fail
+                    onCreated={created}
+                    trigger={
+                      <Button ref={fallbackFocus} size="sm" variant="ghost">
+                        <Plus aria-hidden="true" />
+                        创建任务
+                      </Button>
+                    }
+                  />
+                ),
               },
             ]}
           />
         }
-        scenario={<TaskActions key={revision} onAction={setResult} />}
+        scenario={
+          <OverlayTaskActions
+            key={revision}
+            showStatus={showStatus}
+            onAction={notifyNavigation}
+            onDeletedFocus={focusFallback}
+          />
+        }
       />
     </TooltipProvider>
   );

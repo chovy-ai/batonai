@@ -70,7 +70,9 @@ export const Popover = memo(function Popover({
       return;
     }
     detached.current = false;
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((entries) => {
+      // A single delivery can contain both visibility changes for the anchor.
+      const entry = entries.at(-1);
       if (entry && !entry.isIntersecting) {
         detached.current = true;
         changeOpen(false);
@@ -116,7 +118,7 @@ export const Popover = memo(function Popover({
           data-slot="popover"
           className={cn(
             floatingMenuStyle,
-            'baton-scrollbar max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-auto overscroll-contain rounded-lg',
+            'baton-scrollbar max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-auto overscroll-contain',
             matchAnchorWidth && 'w-(--radix-popover-trigger-width)',
             padding === 'none' ? 'p-0' : 'p-3',
           )}

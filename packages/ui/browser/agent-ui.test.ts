@@ -51,7 +51,7 @@ test('shows table-shaped loading rows', async ({ page }) => {
 
 test('operates the guide carousel with buttons and arrows', async ({ page }) => {
   await openAgentUiStory(page, 'layout', 'guide-empty-state-story');
-  await expect(page.getByRole('button', { name: '新建智能体' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '创建智能体' })).toBeVisible();
   const carousel = page.getByRole('region', { name: '智能体示例' });
   await carousel.getByRole('button', { name: '下一张' }).click();
   await expect(carousel.getByRole('heading', { name: '分配给智能体' })).toBeVisible();

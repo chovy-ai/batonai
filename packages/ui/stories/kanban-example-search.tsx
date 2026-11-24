@@ -4,17 +4,20 @@ import { memo } from 'react';
 
 interface KanbanExampleSearchProps {
   compact?: boolean;
+  controlId: string;
   value: string;
   onChange: (value: string) => void;
 }
 
 export const KanbanExampleSearch = memo(function KanbanExampleSearch({
   compact = false,
+  controlId,
   value,
   onChange,
 }: KanbanExampleSearchProps) {
   const input = (
     <SearchInput
+      id={compact ? undefined : controlId}
       aria-label="搜索任务"
       placeholder="输入任务标题或编号…"
       value={value}
@@ -30,6 +33,7 @@ export const KanbanExampleSearch = memo(function KanbanExampleSearch({
         showTriggerTooltip
         trigger={
           <Button
+            id={controlId}
             size="icon-sm"
             variant={value.trim() ? 'selected' : 'ghost'}
             aria-label={value.trim() ? '搜索任务（已筛选）' : '搜索任务'}
@@ -42,6 +46,6 @@ export const KanbanExampleSearch = memo(function KanbanExampleSearch({
       </Popover>
     </div>
   ) : (
-    input
+    <div className="mr-auto w-full max-w-80">{input}</div>
   );
 });

@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import { Button, ListEditor, toast } from '@batonai/ui/components';
-import { Save, Terminal } from '@batonai/ui/icons';
+import { Button, ListEditor } from '@batonai/ui/components';
+import { Check, Save, Terminal } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -26,17 +26,22 @@ export const AgentSettingsArguments = observer(function AgentSettingsArguments({
     ({ provider }) => provider === agent?.provider,
   )?.command;
   const [pending, setPending] = useState(false);
+  const [saved, setSaved] = useState(false);
   const changePending = usePersistCallback((dirty: boolean) => {
+    if (dirty) {
+      setSaved(false);
+    }
     setPending(dirty);
     onDirtyChange(dirty);
   });
-  const change = usePersistCallback((value: readonly string[]) =>
-    service.setEditDraft(agentId, 'customArgs', value),
-  );
+  const change = usePersistCallback((value: readonly string[]) => {
+    setSaved(false);
+    service.setEditDraft(agentId, 'customArgs', value);
+  });
   const save = usePersistCallback(() => {
     void service
       .saveCustomArgs(agentId)
-      .then(() => toast.success('已保存自定义参数'))
+      .then(() => setSaved(true))
       .catch(reportedFailure);
   });
   return (
@@ -82,9 +87,12 @@ export const AgentSettingsArguments = observer(function AgentSettingsArguments({
             <span className="text-caption text-muted-foreground">未保存的修改</span>
           )}
           <Button size="sm" disabled={pending || !model?.dirty || model.saving} onClick={save}>
-            <Save />
-            {model?.saving ? '保存中…' : '保存'}
+            {saved && !model?.dirty ? <Check /> : <Save />}
+            {model?.saving ? '保存中…' : saved && !model?.dirty ? '已保存' : '保存'}
           </Button>
+          <span role="status" className="sr-only">
+            {saved && !model?.dirty ? '已保存自定义参数' : ''}
+          </span>
         </div>
       )}
     </div>

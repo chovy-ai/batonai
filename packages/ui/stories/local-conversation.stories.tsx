@@ -1,5 +1,6 @@
 import { usePersistCallback } from '@batonai/ui';
 import {
+  AppShell,
   Button,
   Collapsible,
   ConversationComposer,
@@ -13,12 +14,15 @@ import {
   conversationProviderIcons,
   DetailLayout,
   DiffViewer,
+  IconRail,
+  IconRailItem,
   ImagePreview,
   PageHeader,
   RunStatusIcon,
   Select,
+  TabBar,
 } from '@batonai/ui/components';
-import { ArrowLeft, Bot, Folder, PanelRightOpen } from '@batonai/ui/icons';
+import { ArrowLeft, Bot, Folder, MessageSquare, PanelRightOpen, Plus } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useRef, useState } from 'react';
 import workspacePreview from '../browser/baselines/chromium/darwin/list-light-960.png';
@@ -40,7 +44,7 @@ const sessions = [
 ];
 const sections = ['已完成', '进行中', '归档'];
 
-function LocalConversationExample() {
+function LocalConversationExample({ workspace = false }: { workspace?: boolean }) {
   const [selected, select] = useState(sessions[0]);
   const [expanded, setExpanded] = useState<Readonly<Record<string, boolean>>>({});
   const [inspector, setInspector] = useState(false);
@@ -106,7 +110,13 @@ function LocalConversationExample() {
     />
   );
   return (
-    <div className="flex h-[min(46rem,80dvh)] overflow-hidden rounded-lg border border-border">
+    <div
+      className={
+        workspace
+          ? 'flex min-h-0 flex-1 overflow-hidden'
+          : 'flex h-[min(46rem,80dvh)] overflow-hidden rounded-lg border border-border'
+      }
+    >
       <ConversationSplitLayout
         showDetail={Boolean(selected)}
         list={
@@ -197,7 +207,7 @@ const welcomeProviders = [
 ];
 
 const welcomeDirectories = [
-  { value: '/Users/alex/new-multica', label: 'new-multica' },
+  { value: '/Users/alex/batonai', label: 'batonai' },
   { value: '/Users/alex/project-two', label: 'project-two' },
 ];
 const welcomeTips = [
@@ -211,7 +221,7 @@ const welcomePrompts = [
   { icon: 'interaction', label: 'Agent 互动', prompt: '让 { @agent } 和 { @agent } 一起协作' },
 ] as const;
 
-function WelcomeExample() {
+function WelcomeExample({ workspace = false }: { workspace?: boolean }) {
   const [provider, setProvider] = useState('codex');
   const [cwd, setDirectory] = useState(welcomeDirectories[0]?.value);
   const [text, setText] = useState('');
@@ -226,7 +236,13 @@ function WelcomeExample() {
     [text],
   );
   return (
-    <div className="flex h-[min(38rem,80dvh)] min-w-0 flex-col rounded-lg border border-border">
+    <div
+      className={
+        workspace
+          ? 'flex min-h-0 min-w-0 flex-1 flex-col'
+          : 'flex h-[min(38rem,80dvh)] min-w-0 flex-col rounded-lg border border-border'
+      }
+    >
       <ConversationWelcome
         provider={provider}
         providers={welcomeProviders}
@@ -234,6 +250,7 @@ function WelcomeExample() {
         composer={
           <ConversationComposer
             label="输入消息"
+            placeholder="描述任务，或选择一个快捷提示…"
             value={text}
             onValueChange={setText}
             submitAction={submitAction}
@@ -261,6 +278,63 @@ function WelcomeExample() {
 }
 
 export const Welcome: StoryObj<typeof meta> = { render: () => <WelcomeExample /> };
+
+const workspaceTabs = [
+  { id: 'new', title: '新对话', icon: <Plus />, closable: false },
+  { id: 'conversations', title: '对话', icon: <MessageSquare />, closable: false },
+];
+const newShortcut = ['Mod', 'T'] as const;
+const ignore = () => {};
+
+function WorkspaceExample() {
+  const [activeId, setActiveId] = useState('new');
+  const openNew = usePersistCallback(() => setActiveId('new'));
+  const openConversations = usePersistCallback(() => setActiveId('conversations'));
+  return (
+    <AppShell
+      titleBarInset="mac"
+      rail={
+        <IconRail>
+          <IconRailItem
+            label="新对话"
+            icon={<Plus />}
+            active={activeId === 'new'}
+            shortcut={newShortcut}
+            onClick={openNew}
+          />
+          <IconRailItem
+            label="对话"
+            icon={<MessageSquare />}
+            active={activeId === 'conversations'}
+            onClick={openConversations}
+          />
+        </IconRail>
+      }
+      tabBar={
+        <TabBar
+          tabs={workspaceTabs}
+          activeId={activeId}
+          onSelect={setActiveId}
+          onClose={ignore}
+          onCloseOthers={ignore}
+        />
+      }
+    >
+      <div className={activeId === 'new' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
+        <WelcomeExample workspace />
+      </div>
+      <div className={activeId === 'conversations' ? 'flex min-h-0 flex-1 flex-col' : 'hidden'}>
+        <LocalConversationExample workspace />
+      </div>
+    </AppShell>
+  );
+}
+
+export const Workspace: StoryObj<typeof meta> = {
+  name: '桌面工作区',
+  tags: ['!catalog'],
+  render: () => <WorkspaceExample />,
+};
 
 const examplePatch = [
   '--- a/src/renderer/startup.ts',

@@ -290,11 +290,32 @@ export const Probe = () => <div>{useService(Id).model.label}</div>;
     },
   },
   'TS-CMP-02': {
+    badCount: 7,
     good: {
       'apps/desktop/src/renderer/probe.tsx': `export function Probe() { return <><div onClick={() => {}} /><Widget value={props} /></>; }`,
+      'packages/ui/src/probe.tsx': `
+import { memo, useMemo } from 'react';
+const defaults = [];
+export const Probe = memo(function Probe({ options, onOpen }) {
+  const select = usePersistCallback(() => onOpen());
+  const visible = useMemo(() => options.filter(Boolean), [options]);
+  return <><Widget options={visible} onSelect={select} renderItem={renderItem} data={defaults} /><div style={{ width: 10 }} /></>;
+});
+function renderItem() { return <span />; }
+`,
     },
     bad: {
       'apps/desktop/src/renderer/probe.tsx': `export function Probe() { return <Widget onClick={() => {}} />; }`,
+      'packages/ui/src/probe.tsx': `
+import { memo } from 'react';
+export const Probe = memo(function Probe({ options }) {
+  const prepared = options.filter(Boolean);
+  const alias = prepared;
+  const spread = { items: [...options] };
+  function reset() {}
+  return <Ui.Widget options={alias} onReset={reset} config={true && { size: 24 }} hidden={[] as const} onOpen={reset.bind(null)} {...spread} />;
+});
+`,
     },
   },
   'TS-CMP-03': {
@@ -314,18 +335,29 @@ export const Probe = () => <div>{useService(Id).model.label}</div>;
     },
   },
   'TS-CMP-05': {
+    badCount: 4,
     good: {
       'packages/ui/src/probe-context.tsx': `export function ProbeProvider({ children }: Props) { return children; }`,
       'packages/ui/src/probe-sizes.tsx': `
+import { memo } from 'react';
 export const PROBE_SIZES = { sm: 12 } as const;
 export const Probe = memo(function Probe() {
   const Element = 'div';
   return <Element />;
 });
 `,
+      'packages/ui/src/probe-alias.tsx': `
+import { memo as wrap } from 'react';
+const Base = wrap(function Base() { return <div />; }) as typeof View;
+export { Base as Probe };
+`,
+      'packages/ui/src/probe-qualified.tsx': `import * as React from 'react'; export const Probe = React.memo(() => <div />);`,
     },
     bad: {
       'packages/ui/src/probe.tsx': `export function Probe() { return <div />; }`,
+      'packages/ui/src/probe-alias.tsx': `const Base = () => <div />; export { Base as Probe };`,
+      'packages/ui/src/probe-fake.tsx': `const memo = (fn) => fn; export const Probe = memo(() => <div />);`,
+      'packages/ui/src/probe-local.tsx': `import { memo } from 'react'; function LocalChild() { return <div />; } export const Probe = memo(() => <LocalChild />);`,
     },
   },
   'TS-CMP-06': {
@@ -340,11 +372,54 @@ export const Second = () => <div />;
     },
   },
   'TS-CMP-07': {
+    badCount: 2,
     good: {
       'apps/desktop/src/renderer/probe.tsx': `import { useMemo } from 'react';`,
     },
     bad: {
       'apps/desktop/src/renderer/probe.tsx': `import { useCallback } from 'react';`,
+      'packages/ui/src/probe.tsx': `import * as React from 'react'; const fn = React.useCallback(() => {}, []);`,
+    },
+  },
+  'TS-CMP-08': {
+    badCount: 3,
+    good: {
+      'packages/ui/src/probe.tsx': `
+import { memo } from 'react';
+export const Probe = memo(function Probe({ rows }) {
+  const virtualizer = useVirtualizer({ count: rows.length });
+  const visible = virtualizer.getVirtualItems();
+  return <div className="overflow-y-auto">{visible.map(({ index }) => <span key={index}>{rows[index]}</span>)}</div>;
+});
+`,
+      'packages/ui/src/probe-bounded.tsx': `
+import { memo } from 'react';
+const tabs = ['DOM', 'CSS'];
+export const Probe = memo(function Probe({ values }) {
+  return <><ul className="overflow-y-auto">{tabs.map((value) => <li key={value}>{value}</li>)}</ul><div className="overflow-x-auto">{values.map((value) => <span key={value}>{value}</span>)}</div></>;
+});
+`,
+    },
+    bad: {
+      'packages/ui/src/probe.tsx': `
+import { memo } from 'react';
+export const Probe = memo(function Probe({ rows }) {
+  return <div className="overflow-y-auto">{rows.map((row) => <span key={row.id}>{row.label}</span>)}</div>;
+});
+`,
+      'packages/ui/src/probe-table.tsx': `
+import { memo } from 'react';
+export const Probe = memo(function Probe({ rows }) {
+  return <Table scroll="contained"><tbody>{rows.map((row) => <tr key={row.id}><td>{row.label}</td></tr>)}</tbody></Table>;
+});
+`,
+      'packages/ui/src/probe-conditional.tsx': `
+import { memo } from 'react';
+export const Probe = memo(function Probe({ expanded, rows }) {
+  const visible = expanded ? rows : [];
+  return <ScrollArea><ul>{visible.map(renderRow)}</ul></ScrollArea>;
+});
+`,
     },
   },
   'TS-CSS-01': {

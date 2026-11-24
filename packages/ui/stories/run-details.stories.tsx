@@ -1,19 +1,15 @@
-import {
-  CodeBlock,
-  Progress,
-  RunStatus,
-  Table,
-  TableCell,
-  TableHead,
-  TableRow,
-} from '@batonai/ui/components';
+import { Progress, RunStatus, Table, TableCell, TableHead, TableRow } from '@batonai/ui/components';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CatalogPage, CatalogPanel } from './catalog-layout';
+import { RunDetailsOutput } from './run-details-output';
 import { RunScenario } from './run-details-scenario';
-import { runStatuses } from './run-details-status';
+import { completedAttempt, runStatuses } from './run-details-status';
+import { RunDetailsSummary } from './run-details-summary';
 
 const meta = { title: 'Components/Run Details', tags: ['catalog'] } satisfies Meta;
 export default meta;
+
+const referenceTime = new Date('2026-11-23T14:34:00+08:00');
 
 const progressStates = [
   { label: '不确定进度', value: null },
@@ -84,11 +80,23 @@ function RunDetailsWorkbench() {
   return (
     <CatalogPage title="运行详情">
       <div className="grid min-w-0 gap-4">
-        <CatalogPanel title="发布预览">
-          <div className="catalog-panel-body">
-            <RunScenario />
-          </div>
-        </CatalogPanel>
+        <div className="catalog-panels">
+          <CatalogPanel title="发布预览">
+            <div className="catalog-panel-body">
+              <RunScenario />
+            </div>
+          </CatalogPanel>
+          <CatalogPanel title="步骤与输出">
+            <div className="catalog-panel-body grid gap-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h3 className="text-body font-medium">构建与发布</h3>
+                <RunStatus status="completed" />
+              </div>
+              <RunDetailsSummary attempt={completedAttempt} referenceTime={referenceTime} />
+              <RunDetailsOutput attempt={completedAttempt} defaultOpen showArtifactLog />
+            </div>
+          </CatalogPanel>
+        </div>
         <CatalogPanel title="运行状态">
           <div className="catalog-panel-body">
             <RunStatusMatrix />
@@ -100,15 +108,6 @@ function RunDetailsWorkbench() {
               <Progress label="上下文用量" value={32} variant="inline-ring" />
             </div>
             <ProgressMatrix />
-          </div>
-        </CatalogPanel>
-        <CatalogPanel title="命令与输出">
-          <div className="catalog-panel-body grid gap-3">
-            <CodeBlock
-              title="构建命令"
-              language="shell"
-              code={`pnpm --filter @batonai/ui typecheck\npnpm --filter @batonai/ui test\npnpm --filter @batonai/ui build:storybook`}
-            />
           </div>
         </CatalogPanel>
       </div>

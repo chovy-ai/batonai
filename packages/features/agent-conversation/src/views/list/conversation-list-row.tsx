@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { useCopyFeedback, usePersistCallback } from '@batonai/ui';
 import {
   AlertDialog,
   Button,
   ContextMenu,
   ConversationListItem,
+  CopyFeedbackIcon,
   Dialog,
   DropdownMenu,
   Input,
@@ -13,7 +14,7 @@ import {
   Spinner,
   toast,
 } from '@batonai/ui/components';
-import { ClaudeLogo, Ellipsis, OpenAIBlossom, Pin } from '@batonai/ui/icons';
+import { ClaudeLogo, OpenAIBlossom, Pin } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -67,17 +68,12 @@ export const ConversationListRow = observer(function ConversationListRow({
       setRename(false);
     }
   });
-  const copyId = usePersistCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(conversationId);
-      toast.success('已复制会话 ID');
-    } catch {
-      toast.error('复制会话 ID 失败，请重试');
-    }
+  const feedback = useCopyFeedback(conversationId, {
+    copiedLabel: '已复制会话 ID',
+    errorLabel: '复制会话 ID 失败，请重试',
   });
   const togglePin = usePersistCallback(() => service.pin(conversationId, !pinned));
   const archive = usePersistCallback(() => archiveWithFeedback(service, conversationId, !archived));
-  const confirmRemove = usePersistCallback(() => setRemove(true));
   const removeConversation = usePersistCallback(() => {
     service.remove(conversationId);
     setRemove(false);
@@ -93,14 +89,14 @@ export const ConversationListRow = observer(function ConversationListRow({
       { id: 'open', label: '在新标签打开', onSelect: openInTab },
       { id: 'pin', label: pinned ? '取消置顶' : '置顶', onSelect: togglePin },
       { id: 'rename', label: '重命名', onSelect: startRename },
-      { id: 'copy', label: '复制会话 ID', onSelect: copyId },
+      { id: 'copy', label: '复制会话 ID', onSelect: feedback.copy },
       { id: 'archive', label: archived ? '取消归档' : '归档', onSelect: archive },
       ...(background > 0
         ? [{ id: 'stop-background', label: '停止后台任务', onSelect: stopBackground }]
         : []),
-      { id: 'remove', label: '删除对话', variant: 'destructive', onSelect: confirmRemove },
+      { id: 'remove', label: '删除对话', variant: 'destructive', onSelect: () => setRemove(true) },
     ],
-    [archived, background, pinned],
+    [archived, background, pinned, feedback.copy],
   );
   const updateName = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
     setName(event.target.value);
@@ -143,18 +139,22 @@ export const ConversationListRow = observer(function ConversationListRow({
               )
             }
             onSelect={open}
+            actionsVisible={feedback.status !== 'idle'}
             actions={
               <DropdownMenu
                 align="end"
                 items={items}
                 trigger={
                   <Button variant="ghost" size="icon-sm" aria-label={`${title}的操作`}>
-                    <Ellipsis aria-hidden="true" />
+                    <CopyFeedbackIcon status={feedback.status} idle="menu" />
                   </Button>
                 }
               />
             }
           />
+          <span role="status" className="sr-only">
+            {feedback.announcement}
+          </span>
         </div>
       </ContextMenu>
       <Dialog
