@@ -92,12 +92,12 @@ export const Tabs = memo(function Tabs({
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50',
               segmented
-                ? 'h-7 rounded-md px-2.5 text-caption data-[state=active]:bg-card data-[state=active]:text-foreground'
+                ? 'h-7 rounded-md px-2.5 text-caption data-[state=active]:bg-popover data-[state=active]:text-foreground data-[state=active]:shadow-control'
                 : 'h-9 border-b-2 border-transparent px-3 text-label hover:bg-muted',
               appearance === 'underline'
                 ? 'data-[state=active]:border-link data-[state=active]:text-link'
                 : !segmented &&
-                    'data-[state=active]:border-foreground data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
+                    'data-[state=active]:border-primary data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
             )}
           >
             <span className="max-w-44 truncate">{label}</span>

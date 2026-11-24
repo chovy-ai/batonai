@@ -5,7 +5,6 @@ import { cn } from '../../lib/cn';
 import { ContextMenu } from '../context-menu/context-menu';
 import type { MenuEntry } from '../menu-items/menu-items';
 import { RunStatusIcon } from '../run-status/run-status-icon';
-import { TabBarActiveChrome } from './tab-bar-active-chrome';
 import type { TabBarTab } from './tab-bar-types';
 
 const titleFade = 'linear-gradient(to right, black calc(100% - 12px), transparent)';
@@ -76,21 +75,13 @@ export const TabBarItem = memo(function TabBarItem({
       data-slot="tab-bar-item"
       data-tab-id={id}
       data-active={active || undefined}
-      className={cn('group/tab relative h-9 w-40 min-w-32 shrink', active && 'z-10')}
+      className="group/tab relative h-full w-40 min-w-32 shrink px-0.5 py-1.5"
     >
-      {active ? (
-        <TabBarActiveChrome />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0.5 top-0 bottom-1 rounded-lg bg-muted opacity-0 motion-safe:transition-opacity group-hover/tab:opacity-100"
-        />
-      )}
       {separator && (
         <span
           aria-hidden="true"
           data-slot="tab-bar-separator"
-          className="pointer-events-none absolute top-2 left-0 h-4 w-px bg-border motion-safe:transition-opacity group-hover/tab:opacity-0 [[data-slot=tab-bar-item]:hover+*>&]:opacity-0"
+          className="pointer-events-none absolute top-1/2 left-0 z-10 h-4 w-px -translate-y-1/2 bg-border motion-safe:transition-opacity group-hover/tab:opacity-0 [[data-slot=tab-bar-item]:hover+*>&]:opacity-0"
         />
       )}
       <ContextMenu items={menuItems}>
@@ -105,8 +96,11 @@ export const TabBarItem = memo(function TabBarItem({
           onAuxClick={handleAuxClick}
           onKeyDown={handleKeyDown}
           className={cn(
-            'relative flex size-full min-w-0 items-center gap-1.5 rounded-t-lg pr-7 pb-1 pl-2.5 text-caption select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-            active ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground',
+            'relative flex size-full min-w-0 items-center gap-1.5 rounded-md px-2.5 text-caption select-none motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+            closable && 'pr-7',
+            active
+              ? 'bg-selection font-medium text-foreground hover:bg-selection-hover'
+              : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
           {status ? (
@@ -136,7 +130,7 @@ export const TabBarItem = memo(function TabBarItem({
           aria-label={`关闭「${title}」`}
           onClick={close}
           className={cn(
-            'absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3',
+            'absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3',
             active ? 'opacity-100' : 'opacity-0 group-hover/tab:opacity-100',
           )}
         >

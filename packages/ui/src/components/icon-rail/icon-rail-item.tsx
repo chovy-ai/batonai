@@ -1,4 +1,5 @@
 import { memo, type ReactNode } from 'react';
+import { cn } from '../../lib/cn';
 import type { ShortcutKey } from '../../lib/shortcut';
 import { AttentionDot } from '../attention-dot/attention-dot';
 import { Button } from '../button/button';
@@ -41,9 +42,17 @@ export const IconRailItem = memo(function IconRailItem({
 }: IconRailItemProps) {
   const showCount = unreadCount > 0;
   const showDot = attention && !showCount;
+  const visibleShortcut = showCount || showDot ? undefined : shortcut;
 
   return (
-    <li data-slot="icon-rail-item" className="relative list-none">
+    <li
+      data-slot="icon-rail-item"
+      className={cn(
+        'relative min-w-0 list-none group-data-[navigation=sidebar]/shell:[&>button]:w-full group-data-[navigation=sidebar]/shell:[&>button]:justify-start group-data-[navigation=sidebar]/shell:[&>button]:gap-2.5 group-data-[navigation=sidebar]/shell:[&>button]:px-2.5 group-data-[navigation=sidebar]/shell:[&>button]:focus-visible:-outline-offset-2',
+        (showCount || showDot) && 'group-data-[navigation=sidebar]/shell:[&>button]:pe-9',
+        visibleShortcut && 'group-data-[navigation=sidebar]/shell:[&>button]:pe-16',
+      )}
+    >
       <Tooltip
         side="right"
         content={
@@ -55,7 +64,7 @@ export const IconRailItem = memo(function IconRailItem({
       >
         <Button
           variant={active ? 'selected' : 'ghost'}
-          size="icon-lg"
+          size="icon"
           aria-label={label}
           aria-current={active ? 'page' : undefined}
           aria-description={describeEntry(unreadCount, attention)}
@@ -64,19 +73,34 @@ export const IconRailItem = memo(function IconRailItem({
           <span aria-hidden="true" className="contents">
             {icon}
           </span>
+          <span
+            aria-hidden="true"
+            data-slot="icon-rail-label"
+            className="hidden min-w-0 truncate group-data-[navigation=sidebar]/shell:block"
+          >
+            {label}
+          </span>
         </Button>
       </Tooltip>
+      {visibleShortcut && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute end-2 top-1/2 hidden -translate-y-1/2 group-data-[navigation=sidebar]/shell:block"
+        >
+          <Kbd keys={visibleShortcut} />
+        </span>
+      )}
       {showCount && (
         <span
           aria-hidden="true"
           data-slot="icon-rail-count"
-          className="pointer-events-none absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-micro font-medium text-primary-foreground tabular-nums ring-2 ring-background"
+          className="pointer-events-none absolute end-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-micro font-medium text-accent-foreground tabular-nums ring-2 ring-sidebar group-data-[navigation=sidebar]/shell:end-2 group-data-[navigation=sidebar]/shell:top-1/2 group-data-[navigation=sidebar]/shell:-translate-y-1/2"
         >
           {unreadCount > maxVisibleCount ? `${maxVisibleCount}+` : unreadCount}
         </span>
       )}
       {showDot && (
-        <span className="pointer-events-none absolute top-1.5 right-1.5 flex rounded-full ring-2 ring-background">
+        <span className="pointer-events-none absolute end-1 top-1 flex rounded-full ring-2 ring-sidebar group-data-[navigation=sidebar]/shell:end-3 group-data-[navigation=sidebar]/shell:top-1/2 group-data-[navigation=sidebar]/shell:-translate-y-1/2">
           <AttentionDot />
         </span>
       )}

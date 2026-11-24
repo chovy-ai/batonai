@@ -36,7 +36,12 @@ export const Field = memo(function Field({
       className="grid min-w-0 gap-2 data-[layout=inline]:grid-cols-[minmax(0,1fr)_auto] data-[layout=inline]:items-center"
     >
       <div className="grid min-w-0 gap-1">
-        <Label htmlFor={id}>{optional ? `${label}（选填）` : label}</Label>
+        <Label htmlFor={id}>
+          {label}
+          {optional && (
+            <span className="text-caption font-normal text-muted-foreground">（选填）</span>
+          )}
+        </Label>
         {descriptionId && (
           <p id={descriptionId} className="text-caption text-muted-foreground">
             {description}

@@ -70,13 +70,18 @@ export function useTabStripScroll(
       });
     };
     const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-        scroller.scrollLeft += event.deltaY;
+      if (!event.cancelable || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+        return;
+      }
+      const previous = scroller.scrollLeft;
+      scroller.scrollLeft += event.deltaY;
+      if (scroller.scrollLeft !== previous) {
+        event.preventDefault();
       }
     };
     update();
     scroller.addEventListener('scroll', update, { passive: true });
-    scroller.addEventListener('wheel', onWheel, { passive: true });
+    scroller.addEventListener('wheel', onWheel, { passive: false });
     const observer =
       typeof ResizeObserver === 'undefined'
         ? undefined

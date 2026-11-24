@@ -9,6 +9,7 @@ import {
   modalBodyStyle,
   modalFooterStyle,
   modalSurfaceStyle,
+  modalTitleStyle,
 } from '../shared/overlay-styles';
 import { Spinner } from '../spinner/spinner';
 
@@ -25,6 +26,7 @@ interface AlertDialogProps {
   onConfirm: () => void;
   busy?: boolean;
   error?: string;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export const AlertDialog = memo(function AlertDialog({
@@ -40,6 +42,7 @@ export const AlertDialog = memo(function AlertDialog({
   onConfirm,
   busy = false,
   error,
+  onCloseAutoFocus,
 }: AlertDialogProps) {
   const openerRef = useRef<HTMLElement | null>(null);
   const changeOpen = usePersistCallback((nextOpen: boolean) => {
@@ -59,8 +62,9 @@ export const AlertDialog = memo(function AlertDialog({
     }
   });
   const restoreFocus = usePersistCallback((event: Event) => {
+    onCloseAutoFocus?.(event);
     const opener = openerRef.current;
-    if (!trigger && opener?.isConnected) {
+    if (!event.defaultPrevented && !trigger && opener?.isConnected) {
       event.preventDefault();
       opener.focus({ preventScroll: true });
     }
@@ -79,7 +83,7 @@ export const AlertDialog = memo(function AlertDialog({
           className={cn(modalSurfaceStyle, centeredModalStyle)}
         >
           <header className="shrink-0 px-5 pt-5 pb-3">
-            <Primitive.Title className="text-heading font-medium">{title}</Primitive.Title>
+            <Primitive.Title className={modalTitleStyle}>{title}</Primitive.Title>
           </header>
           <div className={modalBodyStyle}>
             <Primitive.Description className="text-body text-muted-foreground">
@@ -93,7 +97,7 @@ export const AlertDialog = memo(function AlertDialog({
           </div>
           <footer className={modalFooterStyle}>
             <Primitive.Cancel asChild>
-              <Button variant="outline" disabled={busy}>
+              <Button variant="ghost" disabled={busy}>
                 {cancelLabel}
               </Button>
             </Primitive.Cancel>

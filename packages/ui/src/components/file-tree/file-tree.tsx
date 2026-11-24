@@ -13,6 +13,7 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { FileTreeItem } from './file-tree-item';
 import type { FileTreeNode, FileTreeRow } from './file-tree-types';
 import { fileTreeKeyCommand, visibleFileTreeRows } from './file-tree-types';
+import { useFileTreeWindow } from './use-file-tree-window';
 
 export interface FileTreeProps {
   label: string;
@@ -46,17 +47,28 @@ export const FileTree = memo(function FileTree({
   const [expanded, setExpanded] = useState(() => new Set(defaultExpanded));
   const [focusedId, setFocusedId] = useState<string>();
   const rows = useMemo(() => visibleFileTreeRows(nodes, expanded), [nodes, expanded]);
-  const active =
-    rows.find((row) => row.node.id === focusedId) ??
-    rows.find((row) => row.node.id === selectedId) ??
-    rows[0];
+  const activeIndex = useMemo(() => {
+    const focused = rows.findIndex((row) => row.node.id === focusedId);
+    return focused >= 0
+      ? focused
+      : Math.max(
+          rows.findIndex((row) => row.node.id === selectedId),
+          0,
+        );
+  }, [rows, focusedId, selectedId]);
+  const active = rows[activeIndex];
   const activeId = active ? rowId(id, active.node.id) : undefined;
+  const { virtualized, virtualizer } = useFileTreeWindow(tree, rows, activeIndex);
 
   useLayoutEffect(() => {
     if (activeId && document.activeElement === tree.current) {
-      document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+      if (virtualized) {
+        virtualizer.scrollToIndex(activeIndex);
+      } else {
+        document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' });
+      }
     }
-  }, [activeId]);
+  }, [activeId, activeIndex, virtualized, virtualizer]);
 
   const toggle = (nodeId: string) => {
     setExpanded((previous) => {
@@ -111,6 +123,9 @@ export const FileTree = memo(function FileTree({
     event.preventDefault();
   });
 
+  const visible = virtualized
+    ? virtualizer.getVirtualItems()
+    : rows.map((row, index) => ({ key: row.node.id, index, start: 0 }));
   const treeContent = (
     <div
       ref={tree}
@@ -122,17 +137,33 @@ export const FileTree = memo(function FileTree({
       className="baton-scrollbar group min-h-0 flex-1 overflow-auto px-4 focus:outline-none"
       onKeyDown={keyDown}
     >
-      {rows.map((row) => (
-        <FileTreeItem
-          key={row.node.id}
-          row={row}
-          id={rowId(id, row.node.id)}
-          active={active?.node.id === row.node.id}
-          selected={row.node.id === selectedId}
-          open={expanded.has(row.node.id)}
-          onClick={click}
-        />
-      ))}
+      <div
+        className={virtualized ? 'relative' : 'contents'}
+        style={virtualized ? { height: virtualizer.getTotalSize() } : undefined}
+      >
+        {visible.map(({ key, index, start }) => {
+          const row = rows[index];
+          if (!row) {
+            return null;
+          }
+          return (
+            <div
+              key={key}
+              className={virtualized ? 'absolute inset-x-0 top-0' : 'contents'}
+              style={virtualized ? { transform: `translateY(${start}px)` } : undefined}
+            >
+              <FileTreeItem
+                row={row}
+                id={rowId(id, row.node.id)}
+                active={active?.node.id === row.node.id}
+                selected={row.node.id === selectedId}
+                open={expanded.has(row.node.id)}
+                onClick={click}
+              />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
   return header || search || footer ? (

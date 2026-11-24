@@ -18,7 +18,7 @@ type TextareaProps = WithoutStyleOverrides<ComponentProps<'textarea'>> & {
 };
 
 const embeddedStyle =
-  'baton-scrollbar field-sizing-content block min-h-20 max-h-48 resize-none overflow-y-auto overscroll-contain rounded-md border-0 bg-transparent focus-visible:outline-offset-0';
+  'baton-scrollbar field-sizing-content block min-h-20 max-h-48 resize-none overflow-y-auto overscroll-contain rounded-md border-0 bg-transparent shadow-none focus-visible:outline-offset-0';
 
 const variantStyle = {
   default: `${fieldStyle} py-2`,
@@ -38,7 +38,7 @@ const variantStyle = {
     fieldStyle,
     'py-2',
     embeddedStyle,
-    'min-h-14 max-h-32 px-0 py-0 text-body/6 focus-visible:outline-none',
+    'min-h-14 max-h-32 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
   ),
   plain: cn(plainFieldStyle, 'py-2'),
 };

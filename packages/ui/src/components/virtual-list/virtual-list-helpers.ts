@@ -1,9 +1,18 @@
-import type { Rect } from '@tanstack/react-virtual';
+import { defaultRangeExtractor, type Range, type Rect } from '@tanstack/react-virtual';
 import type { Key } from 'react';
 
 export const defaultRowHeight = 36;
 export const defaultEstimateSize = () => defaultRowHeight;
 export const defaultGetItemKey = (index: number): Key => index;
+
+export function rangeWithActiveItem(range: Range, activeIndex: number): number[] {
+  const indices = defaultRangeExtractor(range);
+  if (activeIndex >= 0 && !indices.includes(activeIndex)) {
+    indices.push(activeIndex);
+    indices.sort((a, b) => a - b);
+  }
+  return indices;
+}
 
 export interface VirtualListScrollOptions {
   align?: 'auto' | 'start' | 'center' | 'end';

@@ -83,7 +83,8 @@ export const conversationHistory: readonly ConversationTurn[] = [
         kind: 'tool',
         title: '运行搜索结果测试',
         status: 'completed',
-        command: 'pnpm test search-results',
+        command:
+          'pnpm test search-results --run --include src/search/search-results.test.tsx --include src/search/search-empty-state.test.tsx --reporter=verbose',
         output: '4 tests passed',
       },
       {

@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { Fragment, memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Checkbox } from '../checkbox/checkbox';
 import { SelectionBar } from '../selection-bar/selection-bar';
@@ -10,6 +10,12 @@ import { TableRow } from '../table/table-row';
 import { CollectionHeaderCell } from './collection-header-cell';
 import type { CollectionListProps } from './collection-list-types';
 import { CollectionRow } from './collection-row';
+import { CollectionSpacer } from './collection-spacer';
+import {
+  collectionGap,
+  collectionHeaderHeight,
+  useCollectionWindow,
+} from './use-collection-window';
 
 const noSelection = new Set<string>();
 
@@ -40,7 +46,22 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
   );
   const fixedColumns = shown.some(({ width }) => width && width !== 'grow');
   const ids = useMemo(() => rows.map(getRowId), [rows, getRowId]);
-  const selectedCount = ids.filter((id) => selectedIds.has(id)).length;
+  const { enabled, virtualizer, viewportRef, trackFocus, clearFocus } = useCollectionWindow(
+    ids,
+    loading,
+  );
+  const visible = enabled
+    ? virtualizer.getVirtualItems()
+    : ids.map((key, index) => ({ key, index, start: 0, end: 0 }));
+  const columnSpan =
+    shown.length + Number(Boolean(onSelectionChange)) + Number(Boolean(getRowMenu));
+  const bottomGap = enabled
+    ? collectionGap(virtualizer.getTotalSize() + collectionHeaderHeight, visible.at(-1)?.end)
+    : 0;
+  const selectedCount = useMemo(
+    () => ids.filter((id) => selectedIds.has(id)).length,
+    [ids, selectedIds],
+  );
   const toggle = usePersistCallback((id: string, checked: boolean) => {
     const next = new Set(selectedIds);
     if (checked) {
@@ -73,10 +94,12 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
       <Table
         aria-label={label}
         aria-busy={loading || undefined}
+        aria-rowcount={enabled ? rows.length + 1 : undefined}
+        viewportRef={viewportRef}
         scroll="contained"
         layout={fixedColumns ? 'fixed' : 'auto'}
       >
-        <thead className="group/header sticky top-0 z-10 h-(--baton-row-height) bg-card">
+        <thead className="group/header sticky top-0 z-10 h-(--baton-row-height) bg-card [&_th]:border-b [&_th]:border-border">
           <tr>
             {onSelectionChange && (
               <TableHead width="compact">
@@ -113,9 +136,9 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
             )}
           </tr>
         </thead>
-        <tbody>
+        <tbody onFocus={trackFocus} onBlur={clearFocus}>
           {loading
-            ? Array.from({ length: skeletonRows }, (_, index) => (
+            ? Array.from({ length: Math.min(skeletonRows, 40) }, (_, index) => (
                 <TableRow aria-hidden="true" key={index} separator={false}>
                   {onSelectionChange && <TableCell />}
                   {shown.map((column, columnIndex) => (
@@ -131,23 +154,30 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
                   {getRowMenu && <TableCell />}
                 </TableRow>
               ))
-            : rows.map((row, index) => {
+            : visible.map(({ key, index, start }, position) => {
+                const row = rows[index] as Row;
                 const id = ids[index] ?? getRowId(row);
+                const gap = enabled ? collectionGap(start, visible[position - 1]?.end) : 0;
                 return (
-                  <CollectionRow
-                    key={id}
-                    row={row}
-                    id={id}
-                    label={getRowLabel(row)}
-                    columns={shown}
-                    selected={selectedIds.has(id)}
-                    onSelect={onSelectionChange ? toggle : undefined}
-                    onOpen={onOpen}
-                    menu={getRowMenu?.(row)}
-                    menuColumn={Boolean(getRowMenu)}
-                  />
+                  <Fragment key={key}>
+                    <CollectionSpacer height={gap} colSpan={columnSpan} />
+                    <CollectionRow
+                      row={row}
+                      id={id}
+                      label={getRowLabel(row)}
+                      columns={shown}
+                      selected={selectedIds.has(id)}
+                      onSelect={onSelectionChange ? toggle : undefined}
+                      onOpen={onOpen}
+                      menu={getRowMenu?.(row)}
+                      menuColumn={Boolean(getRowMenu)}
+                      virtualIndex={enabled ? index : undefined}
+                      measure={enabled ? virtualizer.measureElement : undefined}
+                    />
+                  </Fragment>
                 );
               })}
+          <CollectionSpacer height={bottomGap} colSpan={columnSpan} />
         </tbody>
         {!loading && rows.length === 0 && empty && (
           <caption className="caption-bottom">{empty}</caption>

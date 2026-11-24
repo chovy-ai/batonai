@@ -34,7 +34,7 @@ const focusKeys = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
 /**
  * The app's top tab strip. Place it in `AppShell`'s `tabBar` slot; the shell supplies the
- * 40px window drag region and the macOS traffic-light inset. Props only: the app owns tab state.
+ * window drag region and the macOS traffic-light inset. The app owns tab state.
  */
 export const TabBar = memo(function TabBar({
   tabs,
@@ -97,7 +97,7 @@ export const TabBar = memo(function TabBar({
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
         style={fadeStyle}
-        className="flex h-full min-w-0 shrink items-end overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex h-full min-w-0 shrink items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab, index) => (
           <TabBarItem

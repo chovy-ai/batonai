@@ -10,8 +10,8 @@ import { remarkResourcePaths } from './remark-resource-paths';
 const plugins = [remarkGfm];
 const resourcePlugins = [remarkGfm, remarkResourcePaths];
 const blockedElements = ['img'];
-const listSurface =
-  'space-y-2 rounded-lg border border-border/70 bg-muted py-2.5 ps-8 pe-4 marker:text-muted-foreground [&_:is(ul,ol)]:mt-1.5 [&_:is(ul,ol)]:border-0 [&_:is(ul,ol)]:bg-transparent [&_:is(ul,ol)]:py-0 [&_:is(ul,ol)]:ps-5 [&_li>p+p]:mt-2';
+const listStyle =
+  'space-y-1 ps-5 marker:text-muted-foreground [&_:is(ul,ol)]:mt-1 [&_:is(ul,ol)]:ps-5 [&_li>p+p]:mt-2';
 
 function safeLink(url: string): string {
   return /^(https?:\/\/|mailto:)/i.test(url) ? defaultUrlTransform(url) : '';
@@ -64,15 +64,15 @@ const markdownComponents: Components = {
     </div>
   ),
   code: ({ children }) => (
-    <code className="rounded-sm bg-muted px-1 font-mono text-caption">{children}</code>
+    <code className="rounded-sm bg-muted px-1 font-mono text-inline-code">{children}</code>
   ),
   ul: ({ children }) => (
-    <ul data-slot="conversation-list" className={`list-disc ${listSurface}`}>
+    <ul data-slot="conversation-list" className={`list-disc ${listStyle}`}>
       {children}
     </ul>
   ),
   ol: ({ start, children }) => (
-    <ol start={start} data-slot="conversation-list" className={`list-decimal ${listSurface}`}>
+    <ol start={start} data-slot="conversation-list" className={`list-decimal ${listStyle}`}>
       {children}
     </ol>
   ),
@@ -117,8 +117,10 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
     <div
       data-slot="conversation-markdown"
       className={cn(
-        'min-w-0 space-y-2 text-body text-foreground wrap-anywhere [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_hr]:border-border',
-        appearance === 'document' && 'baton-markdown-document',
+        'min-w-0 text-foreground wrap-anywhere [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_hr]:border-border',
+        appearance === 'document'
+          ? 'baton-markdown-document space-y-2 text-body'
+          : 'baton-markdown-message text-conversation',
       )}
     >
       <ReactMarkdown

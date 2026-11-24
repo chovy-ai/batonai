@@ -1,44 +1,18 @@
-import {
-  Alert,
-  Badge,
-  Button,
-  Skeleton,
-  Spinner,
-  Table,
-  TableCell,
-  TableHead,
-  TableRow,
-  toast,
-} from '@batonai/ui/components';
-import { useState } from 'react';
-import { CatalogPanel } from './catalog-layout';
-
-const badges = [
-  { variant: 'default', text: '3 个任务' },
-  { variant: 'secondary', text: '排队中' },
-  { variant: 'warning', text: '等待你处理' },
-  { variant: 'success', text: '已完成' },
-  { variant: 'destructive', text: '失败' },
-  { variant: 'outline', text: '已停止' },
-] as const;
-const spinnerSizes = [
-  { size: 'sm', label: '紧凑' },
-  { size: 'default', label: '标准' },
-  { size: 'lg', label: '宽松' },
-] as const;
-const skeletonShapes = [
-  { shape: 'line', label: '文本行' },
-  { shape: 'row', label: '列表行' },
-  { shape: 'block', label: '内容块' },
-  { shape: 'avatar', label: '头像' },
-] as const;
+import { Alert, Button, Tabs, toast } from '@batonai/ui/components';
+import { useRef, useState } from 'react';
 
 function LoadFailureExample() {
   const [loaded, setLoaded] = useState(false);
+  const result = useRef<HTMLParagraphElement>(null);
+
+  const retry = () => {
+    setLoaded(true);
+    result.current?.focus();
+  };
 
   return (
     <>
-      <p role="status" className={loaded ? 'py-3 text-label' : 'sr-only'}>
+      <p ref={result} role="status" tabIndex={-1} className={loaded ? 'py-3 text-body' : 'sr-only'}>
         {loaded && '构建产物已写入 dist/'}
       </p>
       {!loaded && (
@@ -46,12 +20,12 @@ function LoadFailureExample() {
           variant="destructive"
           title="无法加载构建日志"
           action={
-            <Button size="sm" variant="outline" onClick={() => setLoaded(true)}>
+            <Button size="sm" variant="outline" onClick={retry}>
               重试
             </Button>
           }
         >
-          请求超时。
+          读取日志超时。
         </Alert>
       )}
     </>
@@ -71,15 +45,15 @@ const feedbackStates = [
     label: '成功',
     inline: <Alert variant="success" title="目标环境验证通过" />,
     type: 'success',
-    trigger: '模拟复制成功',
-    title: '已复制邀请链接',
+    trigger: '模拟后台导出完成',
+    title: '后台导出已完成',
     description: undefined,
   },
   {
     label: '警告',
     inline: (
-      <Alert variant="warning" title="此构建记录为只读">
-        请向工作区管理员申请编辑权限。
+      <Alert variant="warning" title="构建产物将在 7 天后过期">
+        请在到期前下载需要保留的文件。
       </Alert>
     ),
     type: 'warning',
@@ -98,104 +72,34 @@ const feedbackStates = [
 ] as const;
 
 export function FeedbackStateMatrix() {
+  const notification = useRef<ReturnType<typeof toast.info>>(undefined);
+
   return (
-    <>
-      <CatalogPanel title="提示块与通知">
-        <div className="catalog-panel-body">
-          <Table aria-label="提示块与通知状态">
-            <thead>
-              <TableRow>
-                <TableHead>状态</TableHead>
-                <TableHead>原位提示</TableHead>
-                <TableHead>即时通知</TableHead>
-              </TableRow>
-            </thead>
-            <tbody>
-              {feedbackStates.map(({ label, inline, type, trigger, title, description }) => (
-                <TableRow key={type}>
-                  <TableHead scope="row">{label}</TableHead>
-                  <TableCell>{inline}</TableCell>
-                  <TableCell>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        toast[type](title, { id: 'feedback-notification', description })
-                      }
-                    >
-                      {trigger}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-      </CatalogPanel>
-      <CatalogPanel title="状态标签">
-        <div className="catalog-panel-body">
-          <Table aria-label="状态标签样式">
-            <thead>
-              <TableRow>
-                {badges.map(({ variant }) => (
-                  <TableHead key={variant}>
-                    <code>{variant}</code>
-                  </TableHead>
-                ))}
-              </TableRow>
-            </thead>
-            <tbody>
-              <TableRow>
-                {badges.map(({ variant, text }) => (
-                  <TableCell key={variant}>
-                    <Badge variant={variant}>{text}</Badge>
-                  </TableCell>
-                ))}
-              </TableRow>
-            </tbody>
-          </Table>
-        </div>
-      </CatalogPanel>
-      <CatalogPanel title="加载反馈">
-        <div className="catalog-panel-body grid gap-4 @min-[42rem]:grid-cols-2">
-          <Table aria-label="骨架形态">
-            <thead>
-              <TableRow>
-                <TableHead>骨架形态</TableHead>
-                <TableHead>样式</TableHead>
-              </TableRow>
-            </thead>
-            <tbody>
-              {skeletonShapes.map(({ shape, label }) => (
-                <TableRow key={shape}>
-                  <TableHead scope="row">{label}</TableHead>
-                  <TableCell>
-                    <Skeleton shape={shape} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </tbody>
-          </Table>
-          <Table aria-label="加载图标尺寸">
-            <thead>
-              <TableRow>
-                <TableHead>加载图标</TableHead>
-                <TableHead>样式</TableHead>
-              </TableRow>
-            </thead>
-            <tbody>
-              {spinnerSizes.map(({ size, label }) => (
-                <TableRow key={size}>
-                  <TableHead scope="row">{label}</TableHead>
-                  <TableCell>
-                    <Spinner size={size} aria-label="加载中" />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-      </CatalogPanel>
-    </>
+    <Tabs
+      label="反馈严重程度"
+      defaultValue="info"
+      keepMounted
+      items={feedbackStates.map(({ label, inline, type, trigger, title, description }) => ({
+        value: type,
+        label,
+        content: (
+          <div className="grid max-w-3xl items-center justify-items-start gap-2 @min-[42rem]:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="w-full min-w-0">{inline}</div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (notification.current !== undefined) {
+                  toast.dismiss(notification.current);
+                }
+                notification.current = toast[type](title, { description });
+              }}
+            >
+              {trigger}
+            </Button>
+          </div>
+        ),
+      }))}
+    />
   );
 }

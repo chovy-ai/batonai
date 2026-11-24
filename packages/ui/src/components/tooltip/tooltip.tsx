@@ -22,7 +22,7 @@ export const Tooltip = memo(function Tooltip({
           sideOffset={6}
           collisionPadding={8}
           data-slot="tooltip"
-          className="z-70 max-w-64 rounded-lg border border-border bg-popover px-2 py-1 text-caption text-popover-foreground shadow-menu motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]"
+          className="z-70 max-w-64 rounded-md border border-border bg-popover px-2 py-1 text-caption leading-snug text-popover-foreground shadow-menu motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]"
         >
           {content}
         </Primitive.Content>

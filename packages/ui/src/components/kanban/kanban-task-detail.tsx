@@ -56,7 +56,7 @@ export const KanbanTaskDetail = memo(function KanbanTaskDetail(props: KanbanTask
     <section
       aria-label={`任务详情 ${identifier}`}
       data-slot="kanban-task-detail"
-      className="flex h-full min-h-0 min-w-0 flex-col font-kanban"
+      className="flex h-full min-h-0 min-w-0 flex-col"
     >
       <DetailLayout
         header={header}
@@ -105,7 +105,7 @@ export const KanbanTaskDetail = memo(function KanbanTaskDetail(props: KanbanTask
   );
 });
 
-function TaskDetailHeader({
+const TaskDetailHeader = memo(function TaskDetailHeader({
   title,
   actions,
   controls,
@@ -153,4 +153,4 @@ function TaskDetailHeader({
       }
     />
   );
-}
+});

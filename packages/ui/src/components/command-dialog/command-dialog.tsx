@@ -3,11 +3,14 @@ import { memo, type ReactElement, useEffect, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { Command, type CommandOption } from '../command/command';
+import { Kbd } from '../kbd/kbd';
 import {
   centeredModalStyle,
   modalBackdropStyle,
   modalSurfaceStyle,
 } from '../shared/overlay-styles';
+
+const navigationKeys = ['ArrowUp', 'ArrowDown'] as const;
 
 export interface CommandDialogProps {
   open?: boolean;
@@ -103,12 +106,21 @@ export const CommandDialog = memo(function CommandDialog({
     <Primitive.Root open={open} onOpenChange={setOpen}>
       {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
       <Primitive.Portal>
-        <Primitive.Overlay className={modalBackdropStyle} />
+        <Primitive.Overlay
+          className={cn(modalBackdropStyle, 'bg-(--baton-command-scrim) backdrop-blur-none')}
+        />
         <Primitive.Content
           {...descriptionProps}
           onCloseAutoFocus={onCloseAutoFocus}
           data-slot="command-dialog"
-          className={cn(modalSurfaceStyle, centeredModalStyle, 'overflow-hidden p-0')}
+          className={cn(
+            modalSurfaceStyle,
+            centeredModalStyle,
+            'top-[10dvh] max-h-[calc(90dvh-1rem)] max-w-xl translate-y-0 shadow-command',
+            '[&_[data-slot=command-search]]:border-b-0 [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:px-4',
+            '[&_[cmdk-input]]:h-11 [&_[cmdk-input]]:text-section',
+            '[&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:max-h-96 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0 [&_[cmdk-list]]:pb-2',
+          )}
         >
           <Primitive.Title className="sr-only">{title}</Primitive.Title>
           {description && (
@@ -128,6 +140,17 @@ export const CommandDialog = memo(function CommandDialog({
             loadingText={loadingText}
             autoFocus
           />
+          <footer className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider px-4 py-2 text-caption text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <Kbd keys={navigationKeys} /> 移动
+            </span>
+            <span className="flex items-center gap-1">
+              <Kbd>Enter</Kbd> 选择
+            </span>
+            <span className="flex items-center gap-1">
+              <Kbd>Esc</Kbd> 关闭
+            </span>
+          </footer>
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>

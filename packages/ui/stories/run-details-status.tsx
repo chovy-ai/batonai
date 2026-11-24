@@ -1,5 +1,18 @@
 import type { RunStatusValue } from '@batonai/ui/components';
 
+export interface Attempt {
+  status: RunStatusValue;
+  stage?: 'build' | 'review' | 'publish';
+  note?: string;
+  completedAt?: string;
+}
+
+export const completedAttempt: Attempt = {
+  status: 'completed',
+  stage: 'publish',
+  completedAt: '2026-11-23T14:32:00+08:00',
+};
+
 export const runStatuses: Record<
   RunStatusValue,
   { status: RunStatusValue; detail: string; actions: string }
@@ -11,7 +24,7 @@ export const runStatuses: Record<
   },
   running: {
     status: 'running',
-    detail: '准备构建环境 · 已运行 12 秒',
+    detail: '准备构建环境',
     actions: '停止',
   },
   pending: {
@@ -21,7 +34,7 @@ export const runStatuses: Record<
   },
   completed: {
     status: 'completed',
-    detail: '14:32 完成 · 耗时 1 分 8 秒',
+    detail: '预览环境已更新。',
     actions: '查看结果、再次运行',
   },
   failed: {

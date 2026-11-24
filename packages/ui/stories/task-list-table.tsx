@@ -13,6 +13,7 @@ import {
   TableRow,
   TableRowActions,
   type TableSortDirection,
+  TruncatedText,
 } from '@batonai/ui/components';
 import { Ellipsis } from '@batonai/ui/icons';
 
@@ -59,15 +60,18 @@ export function TaskListTable({
   return (
     <Table aria-label="任务列表">
       <thead>
-        <TableRow>
-          <TableHead>
-            <Checkbox
-              aria-label="选择所有可见任务"
-              checked={allChecked || (visibleSelection > 0 ? 'indeterminate' : false)}
-              onCheckedChange={(checked) => onSelectVisible(checked === true)}
-            />
+        <tr data-slot="table-row" className="h-(--baton-row-height) border-b border-divider">
+          <TableHead width="compact">
+            <TableRowActions align="start" visible={visibleSelection > 0}>
+              <Checkbox
+                aria-label="选择所有可见任务"
+                checked={allChecked || (visibleSelection > 0 ? 'indeterminate' : false)}
+                onCheckedChange={(checked) => onSelectVisible(checked === true)}
+              />
+            </TableRowActions>
           </TableHead>
           <TableHead
+            width="grow"
             sort={onSortChange ? sortFor('title') : undefined}
             onSort={onSortChange ? () => onSortChange('title') : undefined}
           >
@@ -80,12 +84,12 @@ export function TaskListTable({
           >
             状态
           </TableHead>
-          <TableHead>
+          <TableHead width="compact">
             <span className="sr-only">操作</span>
           </TableHead>
-        </TableRow>
+        </tr>
       </thead>
-      <tbody>
+      <tbody className="divide-y divide-divider">
         {tasks.map(({ id, title, assignee, done }) => {
           const isSelected = selected.has(id);
           const items: readonly MenuEntry[] = [
@@ -97,7 +101,7 @@ export function TaskListTable({
           ];
           return (
             <ContextMenu key={id} items={items}>
-              <TableRow selected={isSelected}>
+              <TableRow selected={isSelected} separator={false}>
                 <TableCell>
                   <TableRowActions align="start" visible={isSelected}>
                     <Checkbox
@@ -107,8 +111,8 @@ export function TaskListTable({
                     />
                   </TableRowActions>
                 </TableCell>
-                <TableCell>
-                  <div className="w-full min-w-20 wrap-anywhere">{title}</div>
+                <TableCell singleLine width="grow">
+                  <TruncatedText text={title} />
                 </TableCell>
                 {showAssignee && (
                   <TableCell priority="secondary">
@@ -116,9 +120,9 @@ export function TaskListTable({
                       <HoverCard
                         label="负责人信息"
                         trigger={
-                          <Button variant="ghost" size="sm">
-                            <Avatar name={assignee} size="sm" decorative />
-                            {assignee}
+                          <Button variant="ghost" size="xs">
+                            <Avatar name={assignee} size="xs" decorative />
+                            <span className="text-caption text-muted-foreground">{assignee}</span>
                           </Button>
                         }
                       >
@@ -142,7 +146,7 @@ export function TaskListTable({
                       items={items}
                       align="end"
                       trigger={
-                        <Button size="icon-sm" variant="ghost" aria-label={`${title}的操作`}>
+                        <Button size="icon-xs" variant="ghost" aria-label={`${title}的操作`}>
                           <Ellipsis aria-hidden="true" />
                         </Button>
                       }

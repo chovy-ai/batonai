@@ -2,8 +2,7 @@ import { memo } from 'react';
 import { KanbanExampleBoard } from '../stories/kanban-example-board';
 import { type ExampleTask, initialProperties } from '../stories/kanban-example-data';
 
-// The local Multica dev workspace creates the first two tasks as part of startup.
-// The other six fixtures use the same fields and ordering as the reference capture.
+// Short and long task titles exercise the same card geometry in both layouts.
 const columns = [
   { id: 'backlog', label: '待规划' },
   { id: 'planned', label: '待办' },
@@ -23,10 +22,10 @@ const fixture: readonly ExampleTask[] = [
     due: '2026-11-27',
     description: '补充断线后的重试提示和恢复流程。',
   },
-  { id: 'DEV-1', column: 'planned', lane: 'normal', title: 'Fixture: issue list and board' },
+  { id: 'DEV-1', column: 'planned', lane: 'normal', title: '统一列表与看板字段' },
   { id: 'DEV-5', column: 'doing', lane: 'normal', title: '补齐桌面窗口的键盘焦点顺序' },
   { id: 'DEV-4', column: 'doing', lane: 'high', title: '校验智能体中断后恢复的任务进度' },
-  { id: 'DEV-2', column: 'doing', lane: 'normal', title: 'Fixture: dedicated issue window' },
+  { id: 'DEV-2', column: 'doing', lane: 'normal', title: '检查任务详情窗口' },
   {
     id: 'DEV-6',
     column: 'review',

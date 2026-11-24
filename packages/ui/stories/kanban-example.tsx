@@ -3,12 +3,13 @@ import { Button, EmptyState, PageHeader, TabBar } from '@batonai/ui/components';
 import { LayoutGrid } from '@batonai/ui/icons';
 import { memo, useState } from 'react';
 import { KanbanExampleBoard } from './kanban-example-board';
-import { type ExampleTask, exampleTasks, orderedTasks } from './kanban-example-data';
+import { type ExampleTask, exampleTasks } from './kanban-example-data';
 import { KanbanExampleDetail } from './kanban-example-detail';
 import { KanbanExampleDisplay } from './kanban-example-display';
 import { KanbanExampleSearch } from './kanban-example-search';
 import { useKanbanExampleActions } from './use-kanban-example-actions';
 import { useKanbanExampleBoardSettings } from './use-kanban-example-board-settings';
+import { useKanbanExampleSearch } from './use-kanban-example-search';
 import { useKanbanExampleTabs } from './use-kanban-example-tabs';
 
 interface KanbanExampleProps {
@@ -18,6 +19,7 @@ interface KanbanExampleProps {
   initialDetails?: boolean;
   boardLabel?: string;
   readOnly?: boolean;
+  workbench?: boolean;
   onAction?: (message: string) => void;
 }
 
@@ -28,10 +30,10 @@ export const KanbanExample = memo(function KanbanExample({
   initialDetails = false,
   boardLabel = '任务看板',
   readOnly = false,
+  workbench = false,
   onAction,
 }: KanbanExampleProps) {
   const [items, setItems] = useState(initialTasks);
-  const [query, setQuery] = useState('');
   const [feedback, setFeedback] = useState('');
   const tabs = useKanbanExampleTabs(items, initialTaskId);
   const {
@@ -75,18 +77,15 @@ export const KanbanExample = memo(function KanbanExample({
     tabs.close(id);
   });
   const activeTask = items.find(({ id }) => id === tabs.detailId);
-  const clearSearch = usePersistCallback(() => setQuery(''));
-  const search = query.trim().toLowerCase();
-  const visible = orderedTasks(
-    items.filter(
-      (item) =>
-        (showSubtasks || !item.parent) && `${item.id} ${item.title}`.toLowerCase().includes(search),
-    ),
-    order,
-    ascending,
-  );
+  const { query, setQuery, searchId, compactSearchId, tasks, noResults, clear } =
+    useKanbanExampleSearch(items, visibleColumns, showSubtasks, order, ascending);
+  const detailHeight = 'h-[min(50.75rem,calc(100dvh-5.5rem))] min-h-72';
+  const feedbackStyle =
+    workbench && feedback
+      ? 'px-4 py-2 text-caption wrap-break-word text-muted-foreground'
+      : 'sr-only';
   return (
-    <div className="min-w-0 space-y-3">
+    <div className={workbench ? 'min-w-0' : 'min-w-0 space-y-3'}>
       {tabs.tabs.length > 1 && (
         <div className="h-10 border-b border-border bg-background">
           <TabBar
@@ -102,10 +101,15 @@ export const KanbanExample = memo(function KanbanExample({
         <PageHeader
           title="任务"
           icon={<LayoutGrid aria-hidden="true" />}
-          filters={<KanbanExampleSearch value={query} onChange={setQuery} />}
+          filters={<KanbanExampleSearch controlId={searchId} value={query} onChange={setQuery} />}
           actions={
             <>
-              <KanbanExampleSearch compact value={query} onChange={setQuery} />
+              <KanbanExampleSearch
+                compact
+                controlId={compactSearchId}
+                value={query}
+                onChange={setQuery}
+              />
               <KanbanExampleDisplay
                 swimlanes={swimlanes}
                 grouping={grouping}
@@ -125,18 +129,18 @@ export const KanbanExample = memo(function KanbanExample({
             </>
           }
         />
-        {search && visible.length === 0 ? (
+        {noResults ? (
           <EmptyState
             kind="no-results"
             title="没有匹配的任务"
             action={
-              <Button variant="outline" size="sm" onClick={clearSearch}>
+              <Button variant="outline" size="sm" onClick={clear}>
                 清除筛选
               </Button>
             }
           />
         ) : (
-          <div className="h-[min(50.75rem,calc(100dvh-5.5rem))] min-h-72">
+          <div className={workbench ? 'h-[clamp(20rem,56dvh,33rem)]' : detailHeight}>
             {visibleColumns.length === 0 ? (
               <EmptyState title="所有列已隐藏" />
             ) : (
@@ -144,7 +148,7 @@ export const KanbanExample = memo(function KanbanExample({
                 label={boardLabel}
                 columnsInView={visibleColumns}
                 lanesInView={visibleLanes}
-                tasks={visible}
+                tasks={tasks}
                 allTasks={items}
                 swimlanes={swimlanes}
                 grouping={grouping}
@@ -171,25 +175,23 @@ export const KanbanExample = memo(function KanbanExample({
         )}
       </div>
       {tabs.detailId && (
-        <div hidden={tabs.isBoardActive}>
-          <div className="h-[min(50.75rem,calc(100dvh-5.5rem))] min-h-72">
-            <KanbanExampleDetail
-              id={tabs.detailId}
-              task={activeTask}
-              tasks={items}
-              readOnly={readOnly}
-              onBack={tabs.back}
-              onOpen={openTask}
-              onCreate={add}
-              onChange={update}
-              onComment={comment}
-              onDelete={deleteTask}
-              onAddSubtask={addSubtask}
-            />
-          </div>
+        <div hidden={tabs.isBoardActive} className={detailHeight}>
+          <KanbanExampleDetail
+            id={tabs.detailId}
+            task={activeTask}
+            tasks={items}
+            readOnly={readOnly}
+            onBack={tabs.back}
+            onOpen={openTask}
+            onCreate={add}
+            onChange={update}
+            onComment={comment}
+            onDelete={deleteTask}
+            onAddSubtask={addSubtask}
+          />
         </div>
       )}
-      <p aria-live="polite" className="sr-only">
+      <p aria-live="polite" className={feedbackStyle}>
         {feedback}
       </p>
     </div>

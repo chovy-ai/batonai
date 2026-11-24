@@ -171,7 +171,7 @@ export const Dropzone = memo(function Dropzone({
         </span>
       </button>
       {error && (
-        <p id={errorId} role="alert" className="mt-1.5 text-caption text-destructive">
+        <p id={errorId} role="alert" className="mt-1.5 text-caption wrap-anywhere text-destructive">
           {error}
         </p>
       )}

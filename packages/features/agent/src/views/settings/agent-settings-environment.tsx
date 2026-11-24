@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import { Button, KeyValueEditor, type KeyValueRow, toast } from '@batonai/ui/components';
-import { Lock, LockOpen, Save } from '@batonai/ui/icons';
+import { Button, KeyValueEditor, type KeyValueRow } from '@batonai/ui/components';
+import { Check, Lock, LockOpen, Save } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -25,6 +25,7 @@ export const AgentSettingsEnvironment = observer(function AgentSettingsEnvironme
   const [rows, setRows] = useState<readonly KeyValueRow[]>();
   const [invalid, setInvalid] = useState<string>();
   const [bulkDirty, setBulkDirty] = useState(false);
+  const [saved, setSaved] = useState(false);
   const storedRows = useMemo(
     () => Object.entries(env).map(([key, value]) => ({ id: key, key, value })),
     [env],
@@ -34,12 +35,16 @@ export const AgentSettingsEnvironment = observer(function AgentSettingsEnvironme
   const count = Object.keys(agent?.customEnv ?? empty).length;
   const unlock = usePersistCallback(() => setUnlocked(true));
   const change = usePersistCallback((next: readonly KeyValueRow[]) => {
+    setSaved(false);
     setRows(next);
     const error = service.stageCustomEnv(agentId, next);
     setInvalid(error);
     onDirtyChange(Boolean(error));
   });
   const bulk = usePersistCallback((dirty: boolean) => {
+    if (dirty) {
+      setSaved(false);
+    }
     setBulkDirty(dirty);
     onDirtyChange(dirty || Boolean(invalid));
   });
@@ -48,7 +53,7 @@ export const AgentSettingsEnvironment = observer(function AgentSettingsEnvironme
       .saveCustomEnv(agentId)
       .then(() => {
         setRows(undefined);
-        toast.success('已保存环境变量');
+        setSaved(true);
       })
       .catch(reportedFailure);
   });
@@ -96,9 +101,12 @@ export const AgentSettingsEnvironment = observer(function AgentSettingsEnvironme
               disabled={Boolean(invalid) || bulkDirty || !model?.dirty || model.saving}
               onClick={save}
             >
-              <Save />
-              {model?.saving ? '保存中…' : '保存'}
+              {saved && !model?.dirty ? <Check /> : <Save />}
+              {model?.saving ? '保存中…' : saved && !model?.dirty ? '已保存' : '保存'}
             </Button>
+            <span role="status" className="sr-only">
+              {saved && !model?.dirty ? '已保存环境变量' : ''}
+            </span>
           </>
         }
       />

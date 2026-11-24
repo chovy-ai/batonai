@@ -23,7 +23,7 @@ export const ConversationMessage = memo(function ConversationMessage({
       className={cn('group/message grid min-w-0 gap-1', bubble && 'justify-items-end')}
     >
       {bubble ? (
-        <div className="grid max-w-3/4 min-w-0 gap-2 rounded-xl bg-muted px-3 py-2 text-body text-foreground">
+        <div className="grid max-w-3/4 min-w-0 gap-2 rounded-xl bg-message px-3 py-2 text-conversation text-foreground">
           {children}
         </div>
       ) : (

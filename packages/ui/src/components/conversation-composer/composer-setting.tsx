@@ -34,7 +34,12 @@ export const ComposerSetting = memo(function ComposerSetting({
     );
 
   return (
-    <div className={cn('min-w-0 max-w-full', compact && 'mr-0.5 [&>[data-slot=select]]:pl-0')}>
+    <div
+      className={cn(
+        'min-w-0 max-w-full [&>[data-slot=select]]:font-medium',
+        compact && 'mr-0.5 [&>[data-slot=select]]:pl-0',
+      )}
+    >
       <Select
         aria-label={iconOnlyOption ? `${label} ${iconOnlyOption.label}` : label}
         size="sm"

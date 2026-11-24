@@ -141,13 +141,12 @@ export const KanbanColumn = memo(function KanbanColumn({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          'group/kanban-column relative flex shrink-0 flex-col rounded-xl bg-kanban-column transition-colors',
+          'group/kanban-column relative flex shrink-0 flex-col rounded-lg bg-kanban-column inset-ring inset-ring-border/75 motion-safe:transition-colors',
           collapsed
             ? isSwimlaneHeader
               ? 'w-12 self-stretch items-center justify-center'
               : 'w-11 items-center'
             : 'w-70 px-3 py-2',
-          isSwimlaneHeader && 'bg-kanban-status',
           isCollapsedSyncedHover && 'bg-selection',
           isDragging && 'opacity-50 shadow-floating',
           className,

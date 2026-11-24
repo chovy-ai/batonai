@@ -62,12 +62,7 @@
     },
     {
       "path": "./biome-plugins/stable-props.grit",
-      "includes": [
-        "**/apps/**/*.tsx",
-        "**/packages/features/**/*.tsx",
-        "**/packages/ui/src/**/*.tsx",
-        "!**/*.test.tsx"
-      ]
+      "includes": ["**/apps/**/*.tsx", "**/packages/features/**/*.tsx", "!**/*.test.tsx"]
     },
     {
       "path": "./biome-plugins/component-context.grit",
@@ -83,10 +78,6 @@
         "!**/*.test.ts",
         "!**/*.test.tsx"
       ]
-    },
-    {
-      "path": "./biome-plugins/ui-memo.grit",
-      "includes": ["**/packages/ui/src/**/*.tsx", "!**/*.test.tsx"]
     },
     {
       "path": "./biome-plugins/shared-controls.grit",

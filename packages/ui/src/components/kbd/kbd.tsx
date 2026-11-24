@@ -16,7 +16,7 @@ type KbdProps =
     };
 
 const keycapStyle =
-  'inline-flex min-h-5 min-w-5 items-center justify-center rounded-sm border border-border bg-muted px-1 font-sans text-micro whitespace-nowrap text-muted-foreground';
+  'inline-flex min-h-5 min-w-5 items-center justify-center rounded-xs border border-border bg-muted px-1 font-sans text-caption font-medium whitespace-nowrap text-muted-foreground';
 
 export const Kbd = memo(function Kbd(props: KbdProps) {
   if ('keys' in props && props.keys !== undefined) {

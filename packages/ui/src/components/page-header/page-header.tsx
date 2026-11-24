@@ -81,7 +81,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
                       {props.icon}
                     </span>
                   )}
-                  <h1 className="truncate text-section font-medium">{props.title}</h1>
+                  <h1 className="truncate text-body font-medium">{props.title}</h1>
                 </>
               )}
             </div>
@@ -97,7 +97,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
       {toolbar && (
         <div
           data-slot="page-header-toolbar"
-          className="flex min-h-(--baton-page-header-height) flex-wrap items-center gap-2 border-b border-border bg-card px-(--baton-page-padding-x) py-1.5"
+          className="flex min-h-(--baton-page-header-height) flex-wrap items-center gap-2 border-b border-border bg-sidebar px-(--baton-page-padding-x) py-1.5"
         >
           {toolbar}
         </div>

@@ -94,7 +94,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
           ? 'pointer-events-auto max-h-full w-9 overflow-y-auto overscroll-contain [scrollbar-width:none]'
           : cn(
               floatingMenuStyle,
-              'baton-scrollbar pointer-events-auto absolute end-9 top-1/2 max-h-[calc(100%-2rem)] w-90 max-w-[calc(100%-2.5rem)] -translate-y-1/2 overflow-y-auto overscroll-contain rounded-lg p-4',
+              'baton-scrollbar pointer-events-auto absolute end-9 top-1/2 max-h-[calc(100%-2rem)] w-90 max-w-[calc(100%-2.5rem)] -translate-y-1/2 overflow-y-auto overscroll-contain p-3',
             )
       }
     >
@@ -141,7 +141,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
                     data-slot="conversation-turn-dot"
                     className={cn(
                       'size-1.5 shrink-0 rounded-full border-2 border-transparent bg-muted-foreground/70 motion-safe:transition-transform group-focus-within/marker:scale-150 group-focus-within/marker:border-foreground group-focus-within/marker:bg-transparent group-hover/marker:scale-150 group-hover/marker:border-foreground group-hover/marker:bg-transparent',
-                      active && 'scale-150 border-muted-foreground bg-transparent',
+                      active && 'scale-150 border-accent bg-accent',
                     )}
                   />
                 ) : (

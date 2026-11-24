@@ -6,31 +6,18 @@ test('centers the new conversation welcome and keeps it reachable in a short pan
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto('/iframe.html?id=components-local-conversation--welcome&viewMode=story');
   const welcome = page.locator('[data-slot="conversation-welcome"]');
-  const title = welcome.getByRole('heading', { name: /帮你做些什么/ });
+  const title = welcome.getByRole('heading', { name: '新对话' });
   await expect(title).toBeVisible();
-  await expect
-    .poll(() =>
-      welcome.evaluate(
-        (pane) =>
-          pane.querySelector<HTMLImageElement>('[data-slot="welcome-record-player"] > img')
-            ?.naturalWidth ?? 0,
-      ),
-    )
-    .toBeGreaterThan(0);
   const editor = welcome.getByRole('textbox', { name: '消息', exact: true });
   await editor.fill('保留草稿');
-  const picker = title.getByRole('combobox', { name: '选择智能体' });
+  const picker = welcome.getByRole('combobox', { name: '选择智能体' });
   await expect(picker).toHaveText('Codex');
   await picker.press('Enter');
   await page.getByRole('option', { name: 'Claude Code' }).click();
   await expect(picker).toHaveText('Claude Code');
-  const carousel = welcome.getByRole('group', { name: '唱片轮播' });
-  await carousel.getByRole('button', { name: '切换至 Claude Code' }).press('ArrowRight');
+  await picker.press('Enter');
+  await page.getByRole('option', { name: 'Codex' }).click();
   await expect(picker).toHaveText('Codex');
-  await expect(carousel.getByRole('button', { name: '切换至 Codex' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
   await expect(editor).toHaveValue('保留草稿');
   await editor.clear();
   await editor.blur();
@@ -76,7 +63,7 @@ test('attaches the workspace tray and fills the draft from the welcome suggestio
   const tips = tray.locator('[data-slot="conversation-welcome-tip"]');
   await expect(tips).toContainText('指定工作区');
   const directory = tray.getByRole('combobox', { name: '工作目录' });
-  await expect(directory).toHaveText('new-multica');
+  await expect(directory).toHaveText('batonai');
   await directory.click();
   await page.getByRole('option', { name: 'project-two' }).click();
   await expect(directory).toHaveText('project-two');
@@ -85,8 +72,8 @@ test('attaches the workspace tray and fills the draft from the welcome suggestio
   const trayBounds = await tray.boundingBox();
   const suggestions = welcome.locator('[data-slot="conversation-welcome-suggestions"]');
   const suggestionBounds = await suggestions.boundingBox();
-  expect(trayBounds?.y).toBeCloseTo((surface?.y ?? 0) + (surface?.height ?? 0), 0);
-  expect(trayBounds?.width).toBeCloseTo((surface?.width ?? 0) - 24, 0);
+  expect(trayBounds?.y).toBeCloseTo((surface?.y ?? 0) + (surface?.height ?? 0) + 4, 0);
+  expect(trayBounds?.width).toBeCloseTo(surface?.width ?? 0, 0);
   expect(suggestionBounds?.y).toBeCloseTo((trayBounds?.y ?? 0) + (trayBounds?.height ?? 0) + 24, 0);
   await expect(suggestions.getByRole('button')).toHaveCount(4);
 

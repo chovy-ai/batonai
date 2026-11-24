@@ -6,7 +6,22 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['micro', 'caption', 'label', 'body', 'section', 'title', 'heading', 'display'],
+      text: [
+        'micro',
+        'meta',
+        'caption',
+        'label',
+        'body',
+        'conversation',
+        'prompt',
+        'prompt-touch',
+        'code',
+        'inline-code',
+        'section',
+        'title',
+        'heading',
+        'display',
+      ],
     },
   },
 });

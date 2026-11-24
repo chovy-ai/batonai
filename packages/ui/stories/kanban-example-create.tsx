@@ -103,7 +103,7 @@ export const KanbanExampleCreate = memo(function KanbanExampleCreate({
       <form
         id={formId}
         onSubmit={submit}
-        className="grid min-h-[231px] grid-rows-[auto_1fr_auto] gap-1 pb-1 font-kanban"
+        className="grid min-h-[231px] grid-rows-[auto_1fr_auto] gap-1 pb-1"
       >
         <Input
           appearance="plain"

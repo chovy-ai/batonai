@@ -195,11 +195,11 @@ function FilterToolbarExample() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="w-56">
+      <div className="w-56 max-w-full">
         <SearchInput
           aria-label="筛选关键词"
           placeholder="搜索任务或编号…"
-          size="sm"
+          surface="transparent"
           value={query}
           onValueChange={setQuery}
         />
@@ -232,17 +232,17 @@ function FilterToolbarExample() {
 
 export function SearchStateMatrix() {
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 gap-2">
       <FilterToolbarExample />
       <Table aria-label="选择器状态">
         <thead>
-          <TableRow>
+          <tr data-slot="table-row" className="h-(--baton-row-height) border-b border-border">
             <TableHead>选择器</TableHead>
             <TableHead>未选择</TableHead>
             <TableHead>已选择</TableHead>
             <TableHead>必填校验 / 加载态 / 多选</TableHead>
             <TableHead>禁用</TableHead>
-          </TableRow>
+          </tr>
         </thead>
         <tbody>
           <TableRow>
@@ -278,7 +278,10 @@ export function SearchStateMatrix() {
               <AsyncAssigneeExample label="异步加载中示例" forceLoading />
             </TableCell>
             <TableCell>
-              <span className="text-caption text-muted-foreground">输入触发模拟远程搜索</span>
+              <span className="text-caption text-muted-foreground">
+                <span aria-hidden="true">—</span>
+                <span className="sr-only">不适用</span>
+              </span>
             </TableCell>
           </TableRow>
           <TableRow>

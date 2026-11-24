@@ -139,51 +139,55 @@ export const DateRangePicker = memo(function DateRangePicker({
     );
 
   return (
-    <Popover label={label} open={open} onOpenChange={handleOpenChange} trigger={trigger}>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        {presets && presets.length > 0 && (
-          <div className="flex flex-row flex-wrap gap-1 border-b border-border pb-2 sm:w-32 sm:flex-col sm:border-r sm:border-b-0 sm:pr-3 sm:pb-0">
-            {presets.map((preset) => {
-              const active = isMatchingRange(value, preset.range);
-              return (
-                <button
-                  key={preset.label}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handlePreset(preset)}
-                  className={cn(
-                    'rounded-md px-2 py-1.5 text-left text-label text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
-                    active ? 'bg-selection font-medium hover:bg-selection-hover' : 'hover:bg-muted',
-                  )}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
+    <Popover
+      label={label}
+      open={open}
+      onOpenChange={handleOpenChange}
+      trigger={trigger}
+      padding="none"
+    >
+      <div className="flex max-h-[calc(var(--radix-popover-content-available-height)-2px)] flex-col">
+        <div className="baton-scrollbar min-h-0 overflow-y-auto overscroll-contain">
+          <div className="flex flex-col sm:flex-row">
+            {presets && presets.length > 0 && (
+              <div className="flex flex-wrap gap-0.5 border-b border-border p-2 sm:w-32 sm:shrink-0 sm:flex-col sm:border-e sm:border-b-0">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    aria-pressed={isMatchingRange(value, preset.range)}
+                    onClick={() => handlePreset(preset)}
+                    className="min-h-(--baton-control-height-sm) rounded-md px-(--baton-control-padding-compact) py-1 text-start text-body wrap-anywhere hover:bg-selection focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-selection aria-pressed:font-medium aria-pressed:hover:bg-selection-hover forced-colors:aria-pressed:underline"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="min-w-0 p-2">
+              <Calendar
+                mode="range"
+                required={!clearable}
+                resetOnSelect
+                numberOfMonths={numberOfMonths}
+                showOutsideDays={numberOfMonths === 1}
+                defaultMonth={value?.from ?? defaultMonth}
+                today={now}
+                selected={activeSelection}
+                disabled={disabledMatchers}
+                onSelect={handleSelect}
+                autoFocus
+              />
+            </div>
+          </div>
+        </div>
+        {clearable && Boolean(value?.from || draft?.from) && (
+          <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
+            <Button size="sm" variant="ghost" onClick={handleClear}>
+              清除日期
+            </Button>
           </div>
         )}
-        <div className="min-w-0">
-          <Calendar
-            mode="range"
-            required={!clearable}
-            resetOnSelect
-            numberOfMonths={numberOfMonths}
-            showOutsideDays={numberOfMonths === 1}
-            defaultMonth={value?.from ?? defaultMonth}
-            today={now}
-            selected={activeSelection}
-            disabled={disabledMatchers}
-            onSelect={handleSelect}
-            autoFocus
-          />
-          {clearable && Boolean(value?.from || draft?.from) && (
-            <div className="mt-2 flex justify-end border-t border-border pt-2">
-              <Button size="sm" variant="ghost" onClick={handleClear}>
-                清除日期
-              </Button>
-            </div>
-          )}
-        </div>
       </div>
     </Popover>
   );

@@ -18,7 +18,7 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
 }: ConversationWorkToggleProps) {
   const toggle = usePersistCallback(() => onOpenChange(!open));
   return (
-    <div className="-ms-2 flex [&>button]:gap-1 [&>button]:px-2 [&>button]:font-normal [&>button]:leading-(--baton-leading-caption) [&>button]:text-muted-foreground">
+    <div className="-ms-2 flex [&>button]:gap-1 [&>button]:px-2 [&>button]:text-caption [&>button]:font-normal [&>button]:text-muted-foreground">
       <Button
         size="xs"
         variant="ghost"

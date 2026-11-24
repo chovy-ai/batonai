@@ -109,6 +109,7 @@ export {
   type ConversationWorkToggleProps,
 } from './components/conversation-transcript/conversation-work-toggle';
 export { CopyButton, type CopyButtonProps } from './components/copy-button/copy-button';
+export { CopyFeedbackIcon } from './components/copy-button/copy-feedback-icon';
 export { DatePicker } from './components/date-picker/date-picker';
 export {
   type DateRange,

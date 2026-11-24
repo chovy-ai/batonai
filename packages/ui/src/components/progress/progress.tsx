@@ -1,5 +1,5 @@
 import { Progress as Primitive } from 'radix-ui';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { cn } from '../../lib/cn';
 
 interface ProgressProps {
@@ -9,7 +9,13 @@ interface ProgressProps {
   variant?: 'bar' | 'bar-only' | 'ring' | 'inline-ring' | 'icon-ring';
 }
 
-function ProgressRing({ percent, compact }: { percent: number | null; compact?: boolean }) {
+const ProgressRing = memo(function ProgressRing({
+  percent,
+  compact,
+}: {
+  percent: number | null;
+  compact?: boolean;
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -32,12 +38,12 @@ function ProgressRing({ percent, compact }: { percent: number | null; compact?: 
           strokeLinecap="round"
           strokeDasharray={percent === null ? '25 75' : 100}
           strokeDashoffset={percent === null ? undefined : 100 - percent}
-          className="stroke-primary motion-safe:transition-[stroke-dashoffset]"
+          className="stroke-accent motion-safe:transition-[stroke-dashoffset]"
         />
       )}
     </svg>
   );
-}
+});
 
 export const Progress = memo(function Progress({
   label,
@@ -50,6 +56,10 @@ export const Progress = memo(function Progress({
     value != null && Number.isFinite(value) ? Math.min(maximum, Math.max(0, value)) : null;
   const percent = current === null ? null : (current / maximum) * 100;
   const valueLabel = percent === null ? '进行中…' : `${Math.round(percent)}%`;
+  const indicatorStyle = useMemo(
+    () => (percent === null ? undefined : { width: `${percent}%` }),
+    [percent],
+  );
 
   if (variant === 'inline-ring' || variant === 'icon-ring') {
     const showLabel = variant === 'inline-ring';
@@ -112,8 +122,8 @@ export const Progress = memo(function Progress({
         className="h-2 overflow-hidden rounded-full bg-muted"
       >
         <Primitive.Indicator
-          className="h-full rounded-full bg-primary motion-safe:transition-[width] data-[state=indeterminate]:w-1/3 motion-safe:data-[state=indeterminate]:animate-[baton-indeterminate_1.5s_ease-in-out_infinite]"
-          style={percent === null ? undefined : { width: `${percent}%` }}
+          className="h-full rounded-full bg-accent motion-safe:transition-[width] data-[state=indeterminate]:w-1/3 motion-safe:data-[state=indeterminate]:animate-[baton-indeterminate_1.5s_ease-in-out_infinite]"
+          style={indicatorStyle}
         />
       </Primitive.Root>
     </div>

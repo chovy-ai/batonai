@@ -1754,19 +1754,20 @@ packages/ui/src/
 
 在 7.8、7.10 的检查之外新增以下规则，报错格式和样例目录同 7.8：
 
-| 编号      | 规则                                                                                                                                                  | 工具                        |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| TS-CMP-01 | 业务组件和 apps 渲染进程的组件里，调用了 `useService` 或访问了 `.model` 的组件函数，必须作为参数传给 `observer(...)`                                  | GritQL                      |
-| TS-CMP-02 | 传给大写开头的 JSX 组件的 prop 不能是箭头函数、`function` 表达式、对象字面量或数组字面量                                                              | GritQL                      |
-| TS-CMP-03 | `createContext` 只能在 `packages/ui` 里调用                                                                                                           | GritQL                      |
-| TS-CMP-04 | `packages/ui` 不能使用 `useService`（不引用 `@batonai/bedrock/di/react`）                                                                             | Biome `noRestrictedImports` |
-| TS-CMP-05 | `packages/ui` 导出的大写开头的组件必须是 `memo(...)` 的结果；`XxxProvider` 和全大写的常量除外（Provider 的 `children` 每次都是新的，`memo` 没有效果） | GritQL                      |
-| TS-CMP-06 | `packages/ui/src`、feature 视图和 apps 渲染进程里的 `.tsx` 文件不超过 200 行，只导出一个组件；Storybook 的 `stories/` 不检查                          | 架构脚本                    |
-| TS-CMP-07 | 不能从 `react` 引入 `useCallback`，改用 `usePersistCallback`                                                                                          | Biome `noRestrictedImports` |
-| TS-CSS-01 | feature 包不含 CSS 文件，任何位置不用 `.module.css`；`@batonai/ui/styles.css` 只由 app 渲染进程入口引入一次（`packages/ui` 自己的 Storybook 除外）    | 架构脚本                    |
-| —         | `useExhaustiveDependencies`、`useHookAtTopLevel` 显式设为 error；`usePersistCallback` 通过 `hooks` 选项声明为返回稳定值，不用写进依赖数组             | Biome                       |
+| 编号      | 规则                                                                                                                                               | 工具                        |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| TS-CMP-01 | 业务组件和 apps 渲染进程的组件里，调用了 `useService` 或访问了 `.model` 的组件函数，必须作为参数传给 `observer(...)`                               | GritQL                      |
+| TS-CMP-02 | 自定义组件 props 使用稳定引用。共享 UI 检查 JSX 内的新引用、局部变量和别名、字面量展开、分支及常见数组派生；应用和 feature 视图检查内联字面量      | 架构脚本、GritQL            |
+| TS-CMP-03 | `createContext` 只能在 `packages/ui` 里调用                                                                                                        | GritQL                      |
+| TS-CMP-04 | `packages/ui` 不能使用 `useService`（不引用 `@batonai/bedrock/di/react`）                                                                          | Biome `noRestrictedImports` |
+| TS-CMP-05 | `packages/ui/src` 的具名导出及 JSX 中使用的本地 UI 组件必须用 React `memo`；`XxxProvider` 和全大写常量除外                                         | 架构脚本                    |
+| TS-CMP-06 | `packages/ui/src`、feature 视图和 apps 渲染进程里的 `.tsx` 文件不超过 200 行，只导出一个组件；Storybook 的 `stories/` 不检查                       | 架构脚本                    |
+| TS-CMP-07 | React 回调使用 `usePersistCallback`；拒绝具名引入及 TSX 中通过 React 命名空间访问 `useCallback`                                                    | Biome、架构脚本             |
+| TS-CMP-08 | 共享 UI 的可纵向滚动数据区采用 `VirtualList` 或 `useVirtualizer`；检查原生滚动区和容器表格中直接映射数据行的写法                                   | 架构脚本                    |
+| TS-CSS-01 | feature 包不含 CSS 文件，任何位置不用 `.module.css`；`@batonai/ui/styles.css` 只由 app 渲染进程入口引入一次（`packages/ui` 自己的 Storybook 除外） | 架构脚本                    |
+| —         | `useExhaustiveDependencies`、`useHookAtTopLevel` 显式设为 error；`usePersistCallback` 通过 `hooks` 选项声明为返回稳定值，不用写进依赖数组          | Biome                       |
 
-**只能靠引导和评审的**：组件里有没有写业务逻辑；`useEffect` 是不是只做界面相关的事；组件是不是按读的数据来拆；传给子组件的 prop 是不是每次渲染都生成新对象（TS-CMP-02 只拦字面量，拦不住 `list.filter(...)`、`{ ...a }` 这类写法）。
+渲染阶段调用的函数（如 `renderItem`）可放在模块层，或由 `useMemo` 根据依赖生成。lint 可以识别直接分配和常见局部派生，跨模块工厂的返回值、对象原地修改、真实重渲染次数和第三方控件的内部滚动仍需运行验证。虚拟滚动的验收包含大数据下的挂载行数、深处定位和键盘焦点。
 
 ## 8. 面向 AI 的代码导航
 

@@ -43,7 +43,7 @@ export const ConversationMessageActions = memo(function ConversationMessageActio
     <div
       data-slot="conversation-message-footer"
       className={cn(
-        'flex min-h-6 items-center gap-1.5 text-micro text-muted-foreground group-focus-within/message:opacity-100 group-hover/message:opacity-100 motion-safe:transition-opacity [@media(hover:hover)]:opacity-0',
+        'flex min-h-6 items-center gap-1.5 text-caption text-muted-foreground group-focus-within/message:opacity-100 group-hover/message:opacity-100 motion-safe:transition-opacity [@media(hover:hover)]:opacity-0',
         align === 'end' && 'justify-end',
       )}
     >

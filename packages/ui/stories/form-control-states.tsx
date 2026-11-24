@@ -49,7 +49,7 @@ function TextStates() {
     <Table aria-label="文本输入状态">
       <thead>
         <TableRow>
-          <TableHead>状态</TableHead>
+          <TableHead width="compact">状态</TableHead>
           <TableHead>单行输入</TableHead>
           <TableHead>多行输入</TableHead>
         </TableRow>
@@ -59,7 +59,7 @@ function TextStates() {
           <TableRow key={label}>
             <TableHead scope="row">{label}</TableHead>
             <TableCell>
-              <div className="min-w-36">
+              <div className="min-w-32">
                 <Input
                   aria-label={`${label}的单行输入`}
                   placeholder={empty ? '例如，检查构建结果' : undefined}
@@ -70,7 +70,7 @@ function TextStates() {
               </div>
             </TableCell>
             <TableCell>
-              <div className="min-w-44">
+              <div className="min-w-36">
                 <Textarea
                   aria-label={`${label}的多行输入`}
                   rows={2}
@@ -83,7 +83,7 @@ function TextStates() {
             </TableCell>
           </TableRow>
         ))}
-        <TableRow>
+        <TableRow separator={false}>
           <TableHead scope="row">校验失败</TableHead>
           <TableCell>
             <Field label="任务标签" error="标签不能包含斜杠。">
@@ -148,15 +148,15 @@ function ChoiceStates() {
     <Table aria-label="选择控件状态">
       <thead>
         <TableRow>
-          <TableHead>控件</TableHead>
+          <TableHead width="compact">控件</TableHead>
           {choiceStates.map(({ label }) => (
             <TableHead key={label}>{label}</TableHead>
           ))}
         </TableRow>
       </thead>
       <tbody>
-        {choiceControls.map(({ label, render }) => (
-          <TableRow key={label}>
+        {choiceControls.map(({ label, render }, index) => (
+          <TableRow key={label} separator={index < choiceControls.length - 1}>
             <TableHead scope="row">{label}</TableHead>
             {choiceStates.map((state) => (
               <TableCell key={state.label}>{render(state)}</TableCell>
@@ -170,9 +170,11 @@ function ChoiceStates() {
 
 export function FormControlStates() {
   return (
-    <div className="grid min-w-0 gap-5">
+    <div className="grid min-w-0 gap-3 border-y border-divider">
       <TextStates />
-      <ChoiceStates />
+      <div className="min-w-0 border-t border-divider">
+        <ChoiceStates />
+      </div>
     </div>
   );
 }

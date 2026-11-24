@@ -4,6 +4,7 @@ const workbench = '/iframe.html?id=components-message-composer--workbench&viewMo
 const longWorkbench = `${workbench}&args=fixture:long-history`;
 
 test('renders conversation history and expands tool output', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
   await page.goto(workbench);
   const conversation = page.locator('[data-slot="agent-conversation"]');
   await expect(conversation).toHaveCount(1);
@@ -19,16 +20,43 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   await expect(composer.getByRole('textbox', { name: '消息' })).toHaveCount(1);
 
   const work = timeline.getByRole('button', { name: '总用时 10 分 13 秒' });
-  const tool = timeline.getByRole('button', { name: '运行搜索结果测试' });
+  const thinking = current.getByRole('button', { name: '思考', exact: true });
+  const tool = current.getByRole('button', { name: /^pnpm test search-results/ });
   await expect(work).toHaveAttribute('aria-expanded', 'false');
+  await expect(work).toHaveCSS('font-size', '12px');
   await expect(tool).toBeHidden();
   await work.click();
+  await expect(thinking).toHaveCSS('font-size', '12px');
+  await thinking.click();
+  const thought = current.getByText('先检查搜索空状态，再验证清除筛选。');
+  await expect(thought).toHaveCSS('font-size', '13px');
+  await expect(thought).toHaveCSS('line-height', '21.125px');
   const calls = timeline.getByRole('button', { name: '2 次工具调用' });
   await expect(calls).toHaveAttribute('aria-expanded', 'false');
+  await expect(calls).toHaveCSS('font-size', '12px');
   await calls.click();
+  const log = current.getByRole('list', { name: '2 次工具调用' });
+  await expect(log.getByRole('listitem')).toHaveCount(2);
+  const read = log.getByRole('button', { name: '读取搜索结果组件' });
+  await read.press('Enter');
+  await expect(log.getByRole('region', { name: '输出' })).toContainText(
+    'src/search/search-results.tsx',
+  );
+  await read.press('Enter');
   await expect(tool).toHaveAttribute('aria-expanded', 'false');
-  await tool.click();
-  await expect(timeline.getByRole('region', { name: '输出' })).toContainText('4 tests passed');
+  await expect(tool).toHaveCSS('font-size', '12px');
+  await expect(tool).toHaveAccessibleDescription('运行搜索结果测试');
+  const commandPreview = tool.getByText(/^pnpm test search-results/);
+  const text = await commandPreview.textContent();
+  await expect(commandPreview).toHaveCSS('text-overflow', 'ellipsis');
+  expect(await commandPreview.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  await tool.press('Enter');
+  const command = log.getByRole('region', { name: '命令' });
+  await expect(command.locator('code')).toHaveText(text ?? '');
+  await expect(command.getByRole('button', { name: '复制代码' })).toBeVisible();
+  const output = log.getByRole('region', { name: '输出' });
+  await expect(output).toContainText('4 tests passed');
+  await expect(output.locator('code')).toHaveCSS('font-size', '13px');
 
   await expect(current.getByRole('region', { name: /已改动.*个文件/ })).toHaveCount(0);
 });
@@ -143,15 +171,17 @@ test('renders the local conversation layout and locates a turn by keyboard', asy
   const prose = reply.locator('[data-slot="conversation-markdown"]');
   const composer = page.getByRole('group', { name: '撰写消息' });
   await expect(prose).toHaveCSS('font-size', '14px');
-  await expect(prose).toHaveCSS('line-height', '20px');
+  await expect(prose).toHaveCSS('line-height', '22.75px');
   const column = await prose.boundingBox();
   const input = await composer.boundingBox();
   expect(column?.x).toBe(input?.x);
   expect(column?.width).toBe(input?.width);
   await expect(reply.locator('[data-slot="conversation-list"]')).toContainText('清除筛选');
   await expect(reply.locator('code')).toHaveText('search-results.tsx');
+  await expect(reply.locator('code')).toHaveCSS('font-size', '11.9px');
   await expect(reply.getByRole('link', { name: 'Storybook' })).toBeVisible();
   await expect(reply.locator('time')).toHaveText(/\d{2}:\d{2}$/);
+  await expect(reply.locator('time')).toHaveCSS('font-size', '12px');
   await expect(previous).toHaveCSS('border-block-end-width', '1px');
 
   const rail = page.getByRole('list', { name: '回合标记' });
@@ -188,6 +218,7 @@ test('previews each turn on the rail and jumps only on selection', async ({ page
   const preview = page.getByRole('list', { name: '回合预览' });
   const scrollTop = () => timeline.evaluate((element) => element.scrollTop);
   await expect(rail.getByRole('button')).toHaveCount(3);
+  await expect(delegated).toBeVisible();
   await expect(latest).toHaveAttribute('aria-current', 'true');
   await expect(preview).toBeHidden();
   const initial = await scrollTop();
@@ -267,12 +298,12 @@ test('keeps streamed output on stop and follows new output only at the bottom', 
 
   const completedTurn = timeline.getByRole('listitem').last();
   const work = completedTurn.getByRole('button', { name: /总用时/ });
-  const calls = completedTurn.getByRole('button', { name: '1 次工具调用' });
+  const calls = completedTurn.getByRole('button', { name: '运行了命令' });
   await expect(work).toBeVisible();
   await expect(calls).toBeHidden();
   await work.click();
   await expect(calls).toHaveAttribute('aria-expanded', 'false');
   await calls.click();
-  await completedTurn.getByRole('button', { name: '检查搜索测试' }).click();
+  await completedTurn.getByRole('button', { name: 'pnpm test search-results' }).click();
   await expect(completedTurn.getByRole('region', { name: '输出' })).toContainText('4 tests passed');
 });

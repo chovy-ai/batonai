@@ -1,58 +1,30 @@
-import {
-  Button,
-  Collapsible,
-  Field,
-  Input,
-  Progress,
-  RunStatus,
-  type RunStatusValue,
-} from '@batonai/ui/components';
+import { Button, Collapsible, Field, Input, Progress, RunStatus } from '@batonai/ui/components';
 import { RotateCcw } from '@batonai/ui/icons';
-import { type FormEvent, useState } from 'react';
-import { runStatuses } from './run-details-status';
+import { type FormEvent, useLayoutEffect, useRef, useState } from 'react';
+import { RunDetailsOutput } from './run-details-output';
+import type { Attempt } from './run-details-status';
+import { RunDetailsSummary } from './run-details-summary';
 
-interface Attempt {
-  status: RunStatusValue;
-  previewReady: boolean;
-  note?: string;
-}
-
-const queued: Attempt = { status: 'queued', previewReady: false };
-const buildOutput = '已生成 12 个静态文件和预览清单。';
-
-function attemptDetail({ status, previewReady }: Attempt) {
-  if (status === 'running' && previewReady) {
-    return '发布到预览环境 · 已运行 45 秒';
-  }
-  if (status === 'interrupted' && !previewReady) {
-    return '尚无运行输出。';
-  }
-  return runStatuses[status].detail;
-}
-
-function RunOutcome({ status, note }: Attempt) {
-  if (status === 'completed') {
-    return (
-      <>
-        <p>预览环境已更新。</p>
-        {note && <p className="mt-2 wrap-anywhere">发布备注 · {note}</p>}
-      </>
-    );
-  }
-
-  if (status === 'failed') {
-    return <p>预览环境未更新。</p>;
-  }
-
-  return null;
-}
+const queued: Attempt = { status: 'queued' };
 
 export function RunScenario() {
   const [[current, ...history], setAttempts] = useState<[Attempt, ...Attempt[]]>([queued]);
   const [draft, setDraft] = useState('');
-  const { status, previewReady } = current;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusHeading = useRef(false);
+  const { status, stage } = current;
+  const attemptNumber = history.length + 1;
+  const publishing = stage === 'publish';
+
+  useLayoutEffect(() => {
+    if (focusHeading.current) {
+      focusHeading.current = false;
+      heading.current?.focus();
+    }
+  });
 
   const update = (change: Partial<Attempt>) => {
+    focusHeading.current = true;
     setAttempts(([attempt, ...past]) => [{ ...attempt, ...change }, ...past]);
   };
   const stop = () => update({ status: 'interrupted' });
@@ -61,41 +33,45 @@ export function RunScenario() {
     setAttempts([queued]);
   };
   const restart = () => {
+    focusHeading.current = true;
     setDraft('');
     setAttempts((previous) => [queued, ...previous]);
   };
   const approve = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    update({ status: 'running', note: draft.trim() || undefined });
+    update({ status: 'running', stage: 'publish', note: draft.trim() || undefined });
   };
 
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-label font-medium">{`第 ${history.length + 1} 次运行`}</span>
-          <RunStatus status={status} />
+    <div className="grid min-w-0 content-start gap-3">
+      <div className="grid gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h3
+              ref={heading}
+              tabIndex={-1}
+              className="rounded-sm text-body font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {`第 ${attemptNumber} 次运行`}
+            </h3>
+            <div role="status">
+              <RunStatus status={status} />
+            </div>
+          </div>
+          <Button variant="ghost" size="sm" onClick={reset}>
+            <RotateCcw aria-hidden="true" />
+            重置样例
+          </Button>
         </div>
-        <Button variant="ghost" size="sm" onClick={reset}>
-          <RotateCcw aria-hidden="true" />
-          重置样例
-        </Button>
+        <div aria-live="polite">
+          <RunDetailsSummary attempt={current} />
+        </div>
       </div>
-
-      <p className="text-body text-muted-foreground">{attemptDetail(current)}</p>
-
-      {status === 'running' && (
-        <Progress label="发布进度" max={2} value={previewReady ? 1 : null} />
-      )}
-      {previewReady && (
-        <Collapsible title="构建预览产物">
-          <p>{buildOutput}</p>
-        </Collapsible>
-      )}
+      {status === 'running' && <Progress label="发布进度" max={2} value={publishing ? 1 : null} />}
 
       {status === 'queued' && (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => update({ status: 'running' })}>
+          <Button size="sm" onClick={() => update({ status: 'running', stage: 'build' })}>
             开始运行
           </Button>
           <Button size="sm" variant="outline" onClick={stop}>
@@ -105,9 +81,14 @@ export function RunScenario() {
       )}
       {status === 'running' && (
         <div className="flex flex-wrap gap-2">
-          {previewReady ? (
+          {publishing ? (
             <>
-              <Button size="sm" onClick={() => update({ status: 'completed' })}>
+              <Button
+                size="sm"
+                onClick={() =>
+                  update({ status: 'completed', completedAt: new Date().toISOString() })
+                }
+              >
                 完成发布
               </Button>
               <Button size="sm" variant="outline" onClick={() => update({ status: 'failed' })}>
@@ -115,7 +96,7 @@ export function RunScenario() {
               </Button>
             </>
           ) : (
-            <Button size="sm" onClick={() => update({ status: 'pending', previewReady: true })}>
+            <Button size="sm" onClick={() => update({ status: 'pending', stage: 'review' })}>
               准备完成
             </Button>
           )}
@@ -146,11 +127,8 @@ export function RunScenario() {
           </div>
         </form>
       )}
-      {(status === 'completed' || status === 'failed') && (
-        <Collapsible key={status} title={status === 'completed' ? '查看结果' : '查看详情'}>
-          <RunOutcome {...current} />
-        </Collapsible>
-      )}
+      <RunDetailsOutput key={attemptNumber} attempt={current} />
+
       {(status === 'completed' || status === 'failed' || status === 'interrupted') && (
         <div>
           <Button size="sm" onClick={restart}>
@@ -160,18 +138,18 @@ export function RunScenario() {
       )}
 
       {history.length > 0 && (
-        <section aria-label="历史运行" className="grid gap-2 border-t border-border pt-3">
-          <h3 className="text-label font-medium">历史运行</h3>
+        <section aria-label="历史运行" className="mt-1 grid gap-1 border-t border-border pt-3">
+          <h3 className="text-body font-medium">历史运行</h3>
           {history.toReversed().map((attempt, index) => (
             <Collapsible
               key={index + 1}
               title={`第 ${index + 1} 次运行`}
               summary={<RunStatus status={attempt.status} />}
+              appearance="plain"
             >
-              <div className="grid gap-2">
-                <p>{attemptDetail(attempt)}</p>
-                {attempt.previewReady && <p>{buildOutput}</p>}
-                <RunOutcome {...attempt} />
+              <div className="grid gap-2 ps-7 pb-2">
+                <RunDetailsSummary attempt={attempt} />
+                <RunDetailsOutput attempt={attempt} />
               </div>
             </Collapsible>
           ))}

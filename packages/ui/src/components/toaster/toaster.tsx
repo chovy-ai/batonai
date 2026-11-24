@@ -3,6 +3,8 @@ import { type ToasterProps as SonnerProps, Toaster as SonnerToaster } from 'sonn
 
 type ToasterProps = Pick<SonnerProps, 'position' | 'duration' | 'visibleToasts' | 'id'>;
 
+const toastOptions = { closeButtonAriaLabel: '关闭通知' };
+
 export const Toaster = memo(function Toaster({
   position = 'bottom-right',
   ...props
@@ -14,6 +16,7 @@ export const Toaster = memo(function Toaster({
       closeButton
       richColors
       containerAriaLabel="操作通知"
+      toastOptions={toastOptions}
       className="baton-toaster"
     />
   );

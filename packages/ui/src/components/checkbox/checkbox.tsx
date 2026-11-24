@@ -10,7 +10,7 @@ export const Checkbox = memo(function Checkbox(props: CheckboxProps) {
     <Primitive.Root
       {...props}
       data-slot="checkbox"
-      className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm border border-border bg-card text-primary-foreground hover:border-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
+      className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm border border-control bg-input text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50 enabled:data-[state=unchecked]:hover:bg-muted data-[state=checked]:not-aria-invalid:border-accent data-[state=checked]:bg-accent data-[state=indeterminate]:not-aria-invalid:border-accent data-[state=indeterminate]:bg-accent"
     >
       <Primitive.Indicator className="group">
         <Check size={12} aria-hidden="true" className="group-data-[state=indeterminate]:hidden" />

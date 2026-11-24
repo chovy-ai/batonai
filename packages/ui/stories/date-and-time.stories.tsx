@@ -7,7 +7,6 @@ import {
   Field,
   TimePicker,
 } from '@batonai/ui/components';
-import { formatCalendarDate, formatDateRange } from '@batonai/ui/format';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ComponentWorkbench } from './component-workbench';
@@ -113,11 +112,10 @@ function DateAndTimeWorkbench() {
   return (
     <ComponentWorkbench
       title="日期与时间"
-      status={`${date ? formatCalendarDate(date) : '未选日期'} · ${time || '未选时间'} · ${range?.from ? formatDateRange(range, { now: referenceDate }) : '未选范围'}`}
       onReset={reset}
       preview={
-        <div key={revision} className="grid gap-4">
-          <div className="flex flex-wrap gap-4">
+        <div key={revision} className="grid gap-3">
+          <div className="grid max-w-xl grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3 @min-[40rem]:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,6fr)]">
             <Field label="日期" optional>
               {(control) => (
                 <DatePicker
@@ -141,22 +139,24 @@ function DateAndTimeWorkbench() {
                 />
               )}
             </Field>
-            <Field label="日期范围" optional>
-              {(control) => (
-                <DateRangePicker
-                  {...control}
-                  label="选择日期范围"
-                  value={range}
-                  onValueChange={setRange}
-                  presets={rangePresets}
-                  defaultMonth={referenceDate}
-                  now={referenceDate}
-                  clearable
-                />
-              )}
-            </Field>
+            <div className="col-span-full @min-[40rem]:col-span-1">
+              <Field label="日期范围" optional>
+                {(control) => (
+                  <DateRangePicker
+                    {...control}
+                    label="选择日期范围"
+                    value={range}
+                    onValueChange={setRange}
+                    presets={rangePresets}
+                    defaultMonth={referenceDate}
+                    now={referenceDate}
+                    clearable
+                  />
+                )}
+              </Field>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2">
             <span className="text-caption text-muted-foreground">工具栏筛选</span>
             <DateRangePicker
               variant="filter"

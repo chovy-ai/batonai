@@ -109,11 +109,7 @@ export const MultiSelect = memo(function MultiSelect({
         {...aria}
         disabled={disabled}
         data-slot="multi-select"
-        className={cn(
-          pickerTriggerStyle,
-          fieldSizeStyle[resolvedSize],
-          resolvedSize === 'sm' && 'rounded-md',
-        )}
+        className={cn(pickerTriggerStyle, fieldSizeStyle[resolvedSize])}
       >
         <span className={summary ? 'truncate' : 'truncate text-muted-foreground'}>
           {summary ?? placeholder}

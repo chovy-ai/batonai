@@ -76,7 +76,7 @@ export const KanbanExampleDisplay = memo(function KanbanExampleDisplay({
         </Button>
       }
     >
-      <div className="w-[min(350px,calc(100vw-24px))] font-kanban text-caption">
+      <div className="w-[min(350px,calc(100vw-24px))] text-caption">
         <div className="p-2">
           <fieldset
             aria-label="布局"

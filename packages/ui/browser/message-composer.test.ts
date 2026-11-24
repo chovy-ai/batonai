@@ -60,21 +60,23 @@ test('uses a static composer border and shows keyboard focus on toolbar controls
   const send = composer.getByRole('button', { name: '发送', exact: true });
 
   await expect(editor).toHaveCSS('min-height', '56px');
-  await expect(editor).toHaveCSS('line-height', '24px');
+  await expect(editor).toHaveCSS('line-height', '22.75px');
   const placeholder = await editor.evaluate((element) => {
     const { fontSize, lineHeight } = getComputedStyle(element, '::placeholder');
     return { fontSize, lineHeight };
   });
-  expect(placeholder).toEqual({ fontSize: '14px', lineHeight: '24px' });
+  expect(placeholder).toEqual({ fontSize: '14px', lineHeight: '22.75px' });
   await expect(send).toHaveCSS('width', '28px');
   await expect(send).toHaveCSS('height', '28px');
-  await expect(send.locator('svg.lucide-send-message')).toHaveCSS('width', '28px');
+  await expect(send.locator('svg.lucide-arrow-up')).toHaveCSS('width', '16px');
   expect(
     await send.evaluate((element) => parseFloat(getComputedStyle(element).borderRadius)),
   ).toBeGreaterThanOrEqual(14);
   await expect(composer.getByRole('combobox', { name: '访问权限' })).toHaveClass(/bg-transparent/);
 
   const restingBorder = await surface.evaluate((element) => getComputedStyle(element).borderColor);
+  await expect(surface).toHaveCSS('border-radius', '20px');
+  await expect(surface).toHaveCSS('box-shadow', 'none');
   await editor.click();
   await expect(editor).toBeFocused();
   await expect(surface).toHaveCSS('border-color', restingBorder);

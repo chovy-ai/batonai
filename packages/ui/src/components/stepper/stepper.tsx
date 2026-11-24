@@ -32,7 +32,7 @@ export const Stepper = memo(function Stepper({ steps, current, label = '步骤' 
                 'flex size-4.5 shrink-0 items-center justify-center rounded-full border border-border text-micro tabular-nums',
                 index < current &&
                   'border-success-foreground/30 bg-success text-success-foreground',
-                index === current && 'border-transparent bg-primary text-primary-foreground',
+                index === current && 'border-transparent bg-accent text-accent-foreground',
               )}
             >
               {index < current ? <Check size={12} /> : index + 1}
