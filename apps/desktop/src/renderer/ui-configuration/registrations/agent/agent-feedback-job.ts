@@ -19,11 +19,6 @@ export class AgentFeedbackJob extends LifecycleJob {
           }
         }),
       );
-      this._register(
-        this.agents.onDidAutosave((agentId) => {
-          toast.success('已更新智能体', { id: `agent-${agentId}-updated` });
-        }),
-      );
     }
   }
 }

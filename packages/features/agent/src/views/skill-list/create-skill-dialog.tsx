@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import { AlertDialog, Button, Dialog, Input, Label, Textarea, toast } from '@batonai/ui/components';
+import { AlertDialog, Button, Dialog, Input, Label, Textarea } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type SubmitEvent, useId, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -48,7 +48,6 @@ export const CreateSkillDialog = observer(function CreateSkillDialog({
     setError(undefined);
     try {
       const skillId = await service.createSkill(name.trim(), description);
-      toast.success('已创建技能');
       onCreated(skillId);
     } catch {
       setError(service.skills.error?.message ?? '无法创建技能');

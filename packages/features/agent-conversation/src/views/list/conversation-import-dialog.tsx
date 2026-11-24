@@ -10,6 +10,7 @@ import {
   Select,
   Skeleton,
   Spinner,
+  VirtualList,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useMemo, useState } from 'react';
@@ -27,6 +28,7 @@ const providers = [
   { value: 'claude', label: 'Claude Code' },
 ] as const;
 const useSourceDirectory = 'source-directory';
+const estimateCandidateHeight = () => 68;
 
 export const ConversationImportDialog = observer(function ConversationImportDialog({
   open,
@@ -65,11 +67,31 @@ export const ConversationImportDialog = observer(function ConversationImportDial
     [projects],
   );
   const keyword = query.trim().toLowerCase();
-  const matched = state.candidates.filter(
-    ({ title, cwd }) =>
-      title.toLowerCase().includes(keyword) || cwd.toLowerCase().includes(keyword),
+  const { candidates, outcomes } = state;
+  const matched = useMemo(
+    () =>
+      keyword
+        ? candidates.filter(
+            ({ title, cwd }) =>
+              title.toLowerCase().includes(keyword) || cwd.toLowerCase().includes(keyword),
+          )
+        : candidates,
+    [candidates, keyword],
   );
-  const imported = state.outcomes.filter(({ status }) => status === 'imported').length;
+  const itemKey = useMemo(() => (index: number) => matched[index]?.sourceId ?? index, [matched]);
+  const renderCandidate = useMemo(
+    () => (index: number) => {
+      const sourceId = matched[index]?.sourceId;
+      return sourceId ? (
+        <ConversationImportRow sourceId={sourceId} onOpen={openConversation} />
+      ) : null;
+    },
+    [matched],
+  );
+  const imported = useMemo(
+    () => outcomes.filter(({ status }) => status === 'imported').length,
+    [outcomes],
+  );
 
   return (
     <Dialog
@@ -137,11 +159,19 @@ export const ConversationImportDialog = observer(function ConversationImportDial
       {!state.loading && !state.error && matched.length === 0 && (
         <EmptyState title="没有匹配的本地历史" />
       )}
-      <ul aria-label="可导入历史" className="baton-scrollbar grid max-h-72 gap-2 overflow-y-auto">
-        {matched.map(({ sourceId }) => (
-          <ConversationImportRow key={sourceId} sourceId={sourceId} onOpen={openConversation} />
-        ))}
-      </ul>
+      {matched.length > 0 && (
+        <div className="h-72 shrink-0">
+          <VirtualList
+            key={`${state.provider}:${keyword}`}
+            label="可导入历史"
+            count={matched.length}
+            getItemKey={itemKey}
+            renderItem={renderCandidate}
+            estimateSize={estimateCandidateHeight}
+            dynamicHeight
+          />
+        </div>
+      )}
       {state.nextCursor && (
         <Button
           size="xs"

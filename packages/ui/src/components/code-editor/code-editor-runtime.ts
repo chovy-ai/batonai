@@ -49,7 +49,14 @@ export interface EditorHandle {
 function editorTheme(host: HTMLElement): void {
   const light = getComputedStyle(host).colorScheme !== 'dark';
   const styles = getComputedStyle(host);
-  const token = (name: string) => styles.getPropertyValue(`--baton-${name}`).trim();
+  const token = (name: string) => {
+    const color = styles.getPropertyValue(`--baton-${name}`).trim();
+    // CSS minifiers shorten hex colors, while Monaco's token theme requires full hex colors.
+    if (color.startsWith('#') && (color.length === 4 || color.length === 5)) {
+      return `#${Array.from(color.slice(1), (digit) => digit.repeat(2)).join('')}`;
+    }
+    return color;
+  };
   const theme = light ? 'baton-light' : 'baton-dark';
   editor.defineTheme(theme, {
     base: light ? 'vs' : 'vs-dark',

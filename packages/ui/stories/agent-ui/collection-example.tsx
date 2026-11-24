@@ -75,6 +75,11 @@ const referenceRows = rows.slice(0, 2);
 
 const id = (row: ExampleRow) => row.id;
 const label = (row: ExampleRow) => row.name;
+const copyId = {
+  label: '复制智能体 ID',
+  copiedLabel: '已复制智能体 ID',
+  errorLabel: '复制智能体 ID 失败，请重试',
+};
 
 export const CollectionExample = memo(function CollectionExample({
   loading,
@@ -139,6 +144,7 @@ export const CollectionExample = memo(function CollectionExample({
         selectedIds={selected}
         onSelectionChange={setSelected}
         getRowMenu={rowMenu}
+        copyId={copyId}
         onOpen={open}
         loading={loading}
         batchActions={

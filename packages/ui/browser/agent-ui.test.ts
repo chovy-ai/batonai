@@ -29,6 +29,33 @@ test('sorts and selects rows, shares menu actions and keeps the header sticky', 
   await expect(page.getByRole('menuitem', { name: '打开' })).toBeVisible();
 });
 
+test('confirms an ID copy on its row and keeps the same action available for retry', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let attempts = 0;
+    Object.defineProperty(navigator.clipboard, 'writeText', {
+      value: async () => {
+        if (attempts++ === 0) {
+          throw new Error('Clipboard unavailable');
+        }
+      },
+    });
+  });
+  await openAgentUiStory(page, 'layout', 'collection-interaction');
+  const first = page.getByRole('table', { name: '智能体' }).getByRole('row').nth(1);
+  const actions = first.getByRole('button', { name: /的操作/ });
+  await first.hover();
+  await actions.click();
+  await page.getByRole('menuitem', { name: '复制智能体 ID' }).click();
+  await expect(first.getByRole('status')).toHaveText('复制智能体 ID 失败，请重试');
+  await actions.focus();
+  await actions.press('Enter');
+  await page.getByRole('menuitem', { name: '复制智能体 ID' }).press('Enter');
+  await expect(first.getByRole('status')).toHaveText('已复制智能体 ID');
+  await expect(actions).toBeFocused();
+});
+
 test('keeps primary columns visible when the collection narrows', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 640 });
   await openAgentUiStory(page, 'layout', 'collection-list');

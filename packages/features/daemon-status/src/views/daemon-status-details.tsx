@@ -1,6 +1,9 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { SettingsRow } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { IDaemonStatusService } from '../daemon-status/daemon-status.interface';
+
+const startedAt = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
 
 export const DaemonStatusDetails = observer(function DaemonStatusDetails() {
   const { info } = useService(IDaemonStatusService).model;
@@ -8,15 +11,21 @@ export const DaemonStatusDetails = observer(function DaemonStatusDetails() {
     return null;
   }
   return (
-    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
-      <dt className="text-muted-foreground">版本</dt>
-      <dd className="break-words">{info.version}</dd>
-      <dt className="text-muted-foreground">进程号</dt>
-      <dd>{info.pid}</dd>
-      <dt className="text-muted-foreground">启动时间</dt>
-      <dd>
-        <time dateTime={info.startedAt.toISOString()}>{info.startedAt.toLocaleString()}</time>
-      </dd>
-    </dl>
+    <>
+      <SettingsRow label="版本">
+        <span className="text-label break-words text-muted-foreground">{info.version}</span>
+      </SettingsRow>
+      <SettingsRow label="进程号">
+        <span className="text-label text-muted-foreground tabular-nums">{info.pid}</span>
+      </SettingsRow>
+      <SettingsRow label="启动时间">
+        <time
+          className="text-label text-muted-foreground tabular-nums"
+          dateTime={info.startedAt.toISOString()}
+        >
+          {startedAt.format(info.startedAt)}
+        </time>
+      </SettingsRow>
+    </>
   );
 });

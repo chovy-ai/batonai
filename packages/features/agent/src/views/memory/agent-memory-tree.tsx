@@ -7,6 +7,8 @@ import {
   FileTree,
   type MenuEntry,
   SearchInput,
+  TruncatedText,
+  VirtualList,
 } from '@batonai/ui/components';
 import { Ellipsis, FolderOpen, Lock, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
@@ -26,6 +28,8 @@ interface AgentMemoryTreeProps {
 }
 const noCategories = new Map();
 const noTrash = [] as const;
+const noHits = [] as const;
+const estimateHitHeight = () => 62;
 
 export const AgentMemoryTree = observer(function AgentMemoryTree({
   agentId,
@@ -36,6 +40,7 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
   const model = service.memory(agentId);
   const categories = model?.categories ?? noCategories;
   const trash = model?.trash ?? noTrash;
+  const hits = model?.hits ?? noHits;
   const nodes = useMemo(() => memoryTreeNodes(categories, trash), [categories, trash]);
   const archived = Boolean(service.agent(agentId)?.archivedAt);
   const select = usePersistCallback((id: string) => onSelect(memorySelection(id)));
@@ -46,6 +51,29 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
       onSelect({ kind: 'entry', path });
     }
   });
+  const hitKey = useMemo(() => (index: number) => hits[index]?.path ?? index, [hits]);
+  const renderHit = useMemo(
+    () => (index: number) => {
+      const hit = hits[index];
+      return hit ? (
+        <div className="grid min-w-0 border-b border-divider pb-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            data-path={hit.path}
+            onClick={openResult}
+            aria-label={hit.title}
+          >
+            <span className="min-w-0 flex-1 text-left">
+              <TruncatedText text={hit.title} focusable={false} />
+            </span>
+          </Button>
+          <p className="line-clamp-2 px-2">{hit.snippet}</p>
+        </div>
+      ) : null;
+    },
+    [hits],
+  );
   const menu = useMemo<readonly MenuEntry[]>(
     () => [
       {
@@ -102,18 +130,21 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
       }
       searchResults={
         model?.query.trim() ? (
-          <div className="grid gap-1 text-caption text-muted-foreground">
+          <div className="flex min-h-0 flex-1 flex-col gap-1 text-caption text-muted-foreground">
             {model.searchLoad.status === 'loading' && <p role="status">搜索中…</p>}
             {model.searchLoad.error && <p role="alert">{model.searchLoad.error.message}</p>}
             {model.searchLoad.status === 'ready' && !model.hits.length && <p>没有匹配的记忆</p>}
-            {model.hits.map(({ path, title, snippet }) => (
-              <div key={path} className="grid border-b border-border pb-2">
-                <Button size="sm" variant="ghost" data-path={path} onClick={openResult}>
-                  {title}
-                </Button>
-                <p className="line-clamp-2 px-2">{snippet}</p>
-              </div>
-            ))}
+            {hits.length > 0 && (
+              <VirtualList
+                key={model.query}
+                label="记忆搜索结果"
+                count={hits.length}
+                getItemKey={hitKey}
+                renderItem={renderHit}
+                estimateSize={estimateHitHeight}
+                dynamicHeight
+              />
+            )}
           </div>
         ) : undefined
       }
