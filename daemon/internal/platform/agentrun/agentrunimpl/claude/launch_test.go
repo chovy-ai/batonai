@@ -26,7 +26,10 @@ func TestClaudeLaunchArgumentsAndLoginWhitelist(t *testing.T) {
 	spec := &agentrun.Spec{
 		Home: t.TempDir(), Instructions: "instructions",
 		MCPServers: []agentrun.MCPServer{{Name: "fixture", Command: "tool", Env: map[string]string{"BATONAI_SESSION_ID": "fixture"}}},
-		Launch:     &agentrun.Launch{AllowedTools: []string{"mcp__fixture__check", "Read"}, Args: []string{"--max-turns", "4"}},
+		Launch: &agentrun.Launch{
+			AllowedTools: []string{"mcp__fixture__check", "Read"}, Args: []string{"--max-turns", "4"},
+			DisableNativeSubagents: true,
+		},
 	}
 	args, err := claudeArgs(spec, claudeRef{Session: "native-ref"}, true)
 	if err != nil {
@@ -34,6 +37,7 @@ func TestClaudeLaunchArgumentsAndLoginWhitelist(t *testing.T) {
 	}
 	for _, pair := range [][2]string{
 		{"--allowedTools", "mcp__fixture__check,Read"},
+		{"--disallowedTools", "Agent,Task"},
 		{"--append-system-prompt", "instructions"},
 		{"--system-prompt-snapshot", "off"},
 		{"--resume", "native-ref"},

@@ -18,6 +18,7 @@ import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationTitle } from '../conversation-presentation';
+import { archiveWithFeedback } from './conversation-archive-feedback';
 
 interface ConversationListRowProps {
   readonly conversationId: string;
@@ -75,7 +76,7 @@ export const ConversationListRow = observer(function ConversationListRow({
     }
   });
   const togglePin = usePersistCallback(() => service.pin(conversationId, !pinned));
-  const archive = usePersistCallback(() => service.archive(conversationId, !archived));
+  const archive = usePersistCallback(() => archiveWithFeedback(service, conversationId, !archived));
   const confirmRemove = usePersistCallback(() => setRemove(true));
   const removeConversation = usePersistCallback(() => {
     service.remove(conversationId);
@@ -104,7 +105,6 @@ export const ConversationListRow = observer(function ConversationListRow({
   const updateName = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
     setName(event.target.value);
   });
-
   if (!row) {
     return null;
   }

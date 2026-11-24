@@ -136,6 +136,7 @@ func TestCodexBundledSkillsUseManagedPaths(t *testing.T) {
 func TestSharedServerTakesLaunchMCPPerThread(t *testing.T) {
 	t.Parallel()
 	launch := &agentrun.Launch{
+		DisableNativeSubagents: true,
 		MCPServers: []agentrun.MCPServer{{
 			Name: "batonai_delegation", Command: "/bin/batonai", Args: []string{"mcp", "delegation"},
 			Env: map[string]string{"BATONAI_TOKEN": "t1"},
@@ -143,23 +144,32 @@ func TestSharedServerTakesLaunchMCPPerThread(t *testing.T) {
 		AllowedTools: []string{"mcp__batonai_delegation__delegation_create"},
 	}
 	params := map[string]any{}
-	if err := applyThreadMCP(params, &adapter.OpenSpec{Launch: launch}); err != nil {
+	if err := applyThreadLaunch(params, &adapter.OpenSpec{Launch: launch}); err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]any{"mcp_servers.batonai_delegation": map[string]any{
-		"command": "/bin/batonai", "args": []string{"mcp", "delegation"},
-		"env":   map[string]string{"BATONAI_TOKEN": "t1"},
-		"tools": map[string]any{"delegation_create": map[string]string{"approval_mode": "approve"}},
-	}}
+	want := map[string]any{
+		"features.multi_agent": false, "features.multi_agent_v2": false,
+		"mcp_servers.batonai_delegation": map[string]any{
+			"command": "/bin/batonai", "args": []string{"mcp", "delegation"},
+			"env":   map[string]string{"BATONAI_TOKEN": "t1"},
+			"tools": map[string]any{"delegation_create": map[string]string{"approval_mode": "approve"}},
+		},
+	}
 	if !reflect.DeepEqual(params["config"], want) {
 		t.Fatalf("thread config = %#v, want %#v", params["config"], want)
 	}
 
-	managed := map[string]any{}
-	if err := applyThreadMCP(managed, &adapter.OpenSpec{Home: "/home", Launch: launch}); err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := managed["config"]; ok {
-		t.Fatal("a managed home keeps MCP servers in config.toml, not in the thread config")
+	disabled := map[string]any{"features.multi_agent": false, "features.multi_agent_v2": false}
+	for _, spec := range []*adapter.OpenSpec{
+		{Home: "/home", Launch: launch},
+		{Launch: &agentrun.Launch{DisableNativeSubagents: true}},
+	} {
+		params := map[string]any{}
+		if err := applyThreadLaunch(params, spec); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(params["config"], disabled) {
+			t.Fatalf("thread config without per-thread MCP servers = %#v, want %#v", params["config"], disabled)
+		}
 	}
 }

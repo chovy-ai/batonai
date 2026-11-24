@@ -122,7 +122,7 @@ it('keeps empty projects, groups unmatched history, and initializes drafts creat
     service.startListSync();
     harness.list()?.ready.resolve(true);
     await settle();
-    expect(service.list.groups).toEqual([
+    expect(service.list.sections[0]?.groups).toEqual([
       { project, conversationIds: [] },
       { project: defaultProject, conversationIds: [summary.conversationId] },
     ]);
@@ -156,11 +156,75 @@ it('lists neither side nor delegated conversations', async () => {
     service.startListSync();
     harness.list()?.ready.resolve(true);
     await settle();
-    expect(service.list.groups).toEqual([{ project, conversationIds: [summary.conversationId] }]);
+    expect(service.list.sections[0]?.groups).toEqual([
+      { project, conversationIds: [summary.conversationId] },
+    ]);
     expect(service.list.referenceConversations.map(({ conversationId }) => conversationId)).toEqual(
       [summary.conversationId],
     );
     expect(service.list.summaries.get('child')?.parentConversationId).toBe(summary.conversationId);
+  } finally {
+    harness.dispose();
+  }
+});
+
+it('moves conversations between the sidebar sections as activity and archive state change', async () => {
+  const harness = createHarness();
+  const { data, service } = harness;
+  const project = { id: 'repo', path: summary.cwd, title: '', isDefault: true };
+  const running = { ...summary, conversationId: 'running', status: 'running' as const };
+  const waiting = { ...summary, conversationId: 'waiting', pendingInteractionCount: 1 };
+  const delegating = { ...summary, conversationId: 'delegating', runningDelegations: 1 };
+  const background = { ...summary, conversationId: 'background', backgroundTasks: 1 };
+  const queued = { ...summary, conversationId: 'queued', queueCount: 1 };
+  const archived = { ...running, conversationId: 'archived', archived: true };
+  data.listConversations.mockResolvedValueOnce({
+    listSeq: 1,
+    conversations: [summary, running, waiting, delegating, background, queued, archived],
+    projects: [project],
+  });
+  const sections = () =>
+    service.list.sections.map(({ kind, groups, hasPendingInteraction }) => ({
+      kind,
+      ids: groups.flatMap(({ conversationIds }) => conversationIds),
+      hasPendingInteraction,
+    }));
+  try {
+    service.startListSync();
+    harness.list()?.ready.resolve(true);
+    await settle();
+    expect(sections()).toEqual([
+      { kind: 'completed', ids: [summary.conversationId], hasPendingInteraction: false },
+      {
+        kind: 'working',
+        ids: ['background', 'delegating', 'queued', 'running', 'waiting'],
+        hasPendingInteraction: true,
+      },
+      { kind: 'archived', ids: ['archived'], hasPendingInteraction: false },
+    ]);
+
+    harness.list()?.receive({
+      type: 'conversation.summaries',
+      listSeq: 2,
+      conversations: [
+        { ...running, status: 'idle', updatedAt: '2026-11-21T13:00:00Z', listSeq: 2 },
+        { ...waiting, pendingInteractionCount: 0, archived: true, listSeq: 2 },
+        { ...archived, status: 'idle', archived: false, listSeq: 2 },
+      ],
+    });
+    expect(sections()).toEqual([
+      {
+        kind: 'completed',
+        ids: ['running', 'archived', summary.conversationId],
+        hasPendingInteraction: false,
+      },
+      {
+        kind: 'working',
+        ids: ['background', 'delegating', 'queued'],
+        hasPendingInteraction: false,
+      },
+      { kind: 'archived', ids: ['waiting'], hasPendingInteraction: false },
+    ]);
   } finally {
     harness.dispose();
   }

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type {
   IConversationPresentationDataService,
   ModelPreferences,
+  SidebarSectionExpansion,
   SideLayout,
 } from '../conversation-presentation-data.interface';
 
@@ -17,6 +18,7 @@ const preferences = z.object({
   lastProvider: provider.optional(),
   byProvider: z.partialRecord(provider, modelPreference),
 });
+const sidebarSections = z.partialRecord(z.enum(['completed', 'working', 'archived']), z.boolean());
 const key = z.string();
 const layout = z.object({
   open: z.boolean(),
@@ -59,6 +61,15 @@ export class ConversationPresentationDataService
 
   saveHiddenProjects(ids: readonly string[]): void {
     this.storage.write('conversation-hidden-projects:v1', JSON.stringify(ids));
+  }
+
+  readSidebarSections(): SidebarSectionExpansion {
+    const value = this.storage.read('conversation-sidebar-sections:v1');
+    return value === null ? {} : sidebarSections.parse(JSON.parse(value));
+  }
+
+  saveSidebarSections(expansion: SidebarSectionExpansion): void {
+    this.storage.write('conversation-sidebar-sections:v1', JSON.stringify(expansion));
   }
 
   readModels(): ModelPreferences {

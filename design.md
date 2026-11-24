@@ -464,6 +464,8 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 对话视图由 feature 把自身 model 映射成消息内容、行 ID 和操作回调。工作过程的分组、展开状态、虚拟化启用条件和历史分页由调用方组织。可以通过 `ConversationViewport` 的行渲染函数组合消息，用 `renderNavigation` 接入导航器，或通过 `ref` 发起外部定位。 [对话组合示例](packages/ui/stories/conversation/preview-transcript.tsx)
 
+本机会话侧栏按「已完成」「进行中」「归档」分区，各区显示会话数。运行、排队、等待确认或还有后台工作的会话归入「进行中」，处理完后移到「已完成」的前面。默认展开「已完成」和有待确认会话的「进行中」。分区折叠时保留当前会话，展开偏好随桌面配置保存。有名称的项目保留在分区内。归档会话从普通搜索移出，可以在「归档」里打开或恢复。归档和恢复后提供「撤销」。 [本机会话布局](packages/ui/stories/local-conversation.stories.tsx)
+
 每个组合接入共享 UI 时，用真实组件添加可独立查看的 Storybook 场景。页头覆盖有筛选、无筛选和窄屏。空状态分别展示首次为空和筛选无结果，并演示创建入口和清除筛选后的结果。将示例链接到本节。组件可用性以公开入口为准。[公共组件入口](packages/ui/src/components.ts)
 
 [页面骨架与共享组合工作台](packages/ui/stories/page-compositions.stories.tsx) · [列表与搜索工作台](packages/ui/stories/lists-and-search.stories.tsx) · [状态与反馈工作台](packages/ui/stories/feedback.stories.tsx) · [智能体对话工作台](packages/ui/stories/message-composer.stories.tsx) · [本机会话布局](packages/ui/stories/local-conversation.stories.tsx) · [任务看板工作台](packages/ui/stories/kanban.stories.tsx)

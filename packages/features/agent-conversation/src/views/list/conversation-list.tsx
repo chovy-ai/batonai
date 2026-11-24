@@ -15,9 +15,8 @@ import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationTitle } from '../conversation-presentation';
-import { conversationViewState } from '../conversation-view-state';
 import { ConversationImportDialog } from './conversation-import-dialog';
-import { ConversationListGroup } from './conversation-list-group';
+import { ConversationListSection } from './conversation-list-section';
 
 interface ConversationListProps {
   readonly tabScope: object;
@@ -35,35 +34,22 @@ export const ConversationList = observer(function ConversationList({
   onNewConversation,
 }: ConversationListProps) {
   const service = useService(IAgentConversationService);
-  const preferences = conversationViewState(tabScope);
-  const [archived, setArchived] = useState(preferences.archived);
   const [importOpen, setImportOpen] = useState(false);
   const openImport = usePersistCallback(() => {
     setImportOpen(true);
     service.loadNativeHistory();
-  });
-  const toggleArchive = usePersistCallback((checked: boolean) => {
-    preferences.archived = checked;
-    setArchived(checked);
   });
   const addProject = usePersistCallback(() => void service.chooseProjectFolder());
   const toggleItems = useMemo<readonly MenuEntry[]>(
     () => [
       { id: 'add-project', label: '添加项目文件夹', onSelect: addProject },
       { id: 'import-history', label: '导入本地对话', onSelect: openImport },
-      {
-        id: 'archived',
-        type: 'checkbox',
-        label: '查看归档对话',
-        checked: archived,
-        onCheckedChange: toggleArchive,
-      },
     ],
-    [archived],
+    [],
   );
   const retry = usePersistCallback(() => service.retryList());
   const newConversation = usePersistCallback(() => onNewConversation());
-  const { ids, summaries, status, error, hiddenProjects } = service.list;
+  const { ids, summaries, status, error, hiddenProjects, sections } = service.list;
   const restore = usePersistCallback((id: string) => service.setProjectHidden(id, false));
   const projectRestoreItems = useMemo<readonly MenuEntry[]>(
     () =>
@@ -74,29 +60,38 @@ export const ConversationList = observer(function ConversationList({
       })),
     [hiddenProjects],
   );
-  const groups = archived ? service.list.archivedGroups : service.list.groups;
-  const options: CommandOption[] = [];
-  for (const { project, conversationIds } of groups) {
-    for (const id of conversationIds) {
-      const summary = summaries.get(id);
-      if (summary) {
-        options.push({
-          value: id,
-          label: conversationTitle(summary.title),
-          description: summary.lastMessagePreview,
-          keywords: [project.path, summary.cwd, summary.lastMessagePreview],
-          group: project.title || '未分配项目',
-        });
+  const options = useMemo(() => {
+    const results: CommandOption[] = [];
+    for (const { kind, groups } of sections) {
+      if (kind === 'archived') {
+        continue;
+      }
+      for (const { project, conversationIds } of groups) {
+        for (const id of conversationIds) {
+          const summary = summaries.get(id);
+          if (summary) {
+            results.push({
+              value: id,
+              label: conversationTitle(summary.title),
+              description: summary.lastMessagePreview,
+              keywords: [project.path, summary.cwd, summary.lastMessagePreview],
+              group: project.title || '未分配项目',
+            });
+          }
+        }
       }
     }
-  }
+    return results;
+  }, [sections, summaries]);
+  const showLoading = status === 'loading' && ids.length === 0;
+  const hasConversations = sections.some(({ groups }) =>
+    groups.some(({ conversationIds }) => conversationIds.length > 0),
+  );
 
   return (
     <aside aria-label="本机会话" className="flex size-full min-h-0 min-w-0 flex-col bg-card">
       <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-3">
-        <h1 className="min-w-0 flex-1 truncate text-label font-medium">
-          {archived ? '已归档对话' : '本机会话'}
-        </h1>
+        <h1 className="min-w-0 flex-1 truncate text-label font-medium">本机会话</h1>
         <CommandDialog
           title="搜索对话"
           options={options}
@@ -142,32 +137,36 @@ export const ConversationList = observer(function ConversationList({
         />
       )}
       <div className="baton-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-2 py-2">
-        {status === 'loading' && ids.length === 0 && (
+        {showLoading && (
           <div role="status" aria-label="正在加载对话" className="grid gap-2 p-2">
             <Skeleton shape="row" />
             <Skeleton shape="row" />
             <Skeleton shape="row" />
           </div>
         )}
-        {groups.map(({ project, conversationIds }) => (
-          <ConversationListGroup
-            key={project.id}
-            groupKey={project.id}
-            title={project.title || '未分配项目'}
-            directory={project.path}
-            ids={conversationIds}
-            tabScope={tabScope}
-            selectedId={selectedId}
-            onOpen={onOpen}
-            onOpenInTab={onOpenInTab}
-            onNewConversation={archived ? undefined : onNewConversation}
-            canHide={!project.isDefault && !archived}
+        {!showLoading &&
+          sections.map((section) => (
+            <ConversationListSection
+              key={section.kind}
+              section={section}
+              tabScope={tabScope}
+              selectedId={selectedId}
+              onOpen={onOpen}
+              onOpenInTab={onOpenInTab}
+              onNewConversation={onNewConversation}
+            />
+          ))}
+        {status === 'ready' && !hasConversations && (
+          <EmptyState
+            title="还没有对话"
+            action={
+              <Button size="sm" onClick={newConversation}>
+                新建对话
+              </Button>
+            }
           />
-        ))}
-        {status === 'ready' && groups.length === 0 && (
-          <EmptyState title={archived ? '没有归档对话' : '还没有对话'} />
         )}
-        {!archived && projectRestoreItems.length > 0 && (
+        {projectRestoreItems.length > 0 && (
           <DropdownMenu
             items={projectRestoreItems}
             align="start"

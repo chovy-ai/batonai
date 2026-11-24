@@ -66,7 +66,7 @@ type childInput struct {
 func (t *delegationTools) register(server *mcp.Server) {
 	addTool(server, "delegation_targets", "List the providers and models you can delegate to.", t.targets)
 	addTool(server, "delegation_create",
-		"Start a child conversation on another agent in the same working directory. Returns at once; finish your turn and you will be woken with the result.",
+		"Start a BatonAI subagent in an openable child conversation in the same working directory. Returns at once; finish your turn and you will be woken with the result.",
 		t.create)
 	addTool(server, "delegation_read", "Read a delegated conversation's status and, once it ended, its final answer.", t.read)
 	addTool(server, "delegation_cancel", "Stop a delegated conversation's task. You are not woken for your own cancel.", t.cancel)

@@ -189,7 +189,7 @@ func (a *Adapter) open(ctx context.Context, s *codexServer, spec *adapter.OpenSp
 func (a *Adapter) start(ctx context.Context, s *codexServer, spec *adapter.OpenSpec) (codexRef, error) {
 	params := map[string]any{"cwd": codexCwd(spec.Cwd)}
 	codexApplySettings(params, &spec.Spec)
-	if err := applyThreadMCP(params, spec); err != nil {
+	if err := applyThreadLaunch(params, spec); err != nil {
 		return codexRef{}, err
 	}
 	raw, err := s.call(ctx, "thread/start", params)

@@ -23,6 +23,7 @@ import type {
   ProviderRuntime,
   Queue,
   Settings,
+  SidebarSectionExpansion,
   SideLayout,
   SideTab,
   Submission,
@@ -120,8 +121,14 @@ export interface IConversationListModel {
   readonly error?: ConversationError;
   readonly ids: readonly string[];
   readonly defaultDirectory: string | undefined;
+  readonly sections: readonly ConversationSection[];
+  readonly sectionExpansion: SidebarSectionExpansion;
+}
+
+export interface ConversationSection {
+  readonly kind: keyof SidebarSectionExpansion;
   readonly groups: readonly ConversationGroup[];
-  readonly archivedGroups: readonly ConversationGroup[];
+  readonly hasPendingInteraction: boolean;
 }
 
 export interface ConversationGroup {
@@ -342,7 +349,8 @@ export interface IAgentConversationService extends BrandedService {
   moveQueued(id: string, submissionId: string, targetId: string, revision: number): void;
   setDirectory(id: string, cwd: string): void;
   rename(id: string, title: string): Promise<ConversationError | undefined>;
-  archive(id: string, archived: boolean): void;
+  archive(id: string, archived: boolean): Promise<ConversationError | undefined>;
+  setSectionExpanded(kind: ConversationSection['kind'], open: boolean): void;
   pin(id: string, pinned: boolean): void;
   markCompletionRead(id: string, shown: CompletionPosition): void;
   remove(id: string): void;

@@ -1324,7 +1324,7 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 
 ## 阶段 20：子 session 的父子关系和委派
 
-按 9.3.27 实现 agentrun 的父子关系（表结构一次按 subagent 和委派两种设计）和普通对话里的委派，前后端一起做。subagent 改成子 session 在阶段 21。
+按 9.3.27 实现 agentrun 的父子关系和普通对话里的委派，前后端一起做。普通对话通过阶段 21 的配置统一发起子智能体。
 
 **范围**
 
@@ -1372,6 +1372,8 @@ Bedrock 的容器实现保留注册时推断的服务集合和依赖元组。通
 - 停止和删除：父对话运行中停止、父对话空闲停止、`delegation_cancel`、删除父对话。
 - 更新 `agentrun.md`、`agentconversation.md`、模块索引和本文档。
 
-## 阶段 21：subagent 改成子 session
+## 阶段 21：普通对话统一发起子智能体
 
-按 9.3.27“subagent 改成子 session”：adapter 建子 session 并分流事件，Codex 子线程的授权和提问不再被拒，父对话里原地展开。细节在阶段 20 合入后再定。
+Codex 和 Claude Code 的普通对话统一经 `batonai_delegation.delegation_create` 发起子智能体。Provider adapter 在普通对话关闭原生入口。已有对话续发时应用新的启动配置，保留历史。
+
+交互参考 T3 Code 的平台委派。父对话展示子任务卡和状态，点击进入独立的子对话，子对话提供返回父对话的入口。子任务完成后沿用阶段 20 的唤醒机制。自定义智能体的会话另行接入。

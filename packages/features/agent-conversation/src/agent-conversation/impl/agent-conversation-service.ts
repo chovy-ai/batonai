@@ -31,6 +31,7 @@ import { workspaceLinkHints, workspaceLookupMessage } from '../../common/workspa
 import { IComposerService } from '../../composer/composer.interface';
 import type {
   ConversationError,
+  ConversationSection,
   ConversationUsageState,
   IAgentConversationService,
   IConversationListModel,
@@ -830,8 +831,17 @@ export class AgentConversationService extends Disposable implements IAgentConver
     return undefined;
   }
 
-  archive(id: string, archived: boolean): void {
-    void this.run(id, () => this.data.updateConversation(id, { archived }));
+  async archive(id: string, archived: boolean): Promise<ConversationError | undefined> {
+    try {
+      await this.data.updateConversation(id, { archived });
+    } catch (error) {
+      return describeError(error);
+    }
+    return undefined;
+  }
+
+  setSectionExpanded(kind: ConversationSection['kind'], open: boolean): void {
+    this.listing.setSectionExpanded(kind, open);
   }
 
   pin(id: string, pinned: boolean): void {

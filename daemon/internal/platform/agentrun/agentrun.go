@@ -204,6 +204,8 @@ type Launch struct {
 	AllowedTools          []string
 	DisabledRuntimeSkills []string
 	Skills                []Skill
+	// DisableNativeSubagents removes the provider's built-in subagent tools for this session.
+	DisableNativeSubagents bool `json:",omitempty"`
 }
 
 // Skill supplies a skill and its supporting files to the provider.
@@ -685,7 +687,7 @@ type SessionKind string
 // Session kinds.
 const (
 	SessionMain       SessionKind = "main"
-	SessionSubagent   SessionKind = "subagent"   // opened by the provider itself
+	SessionSubagent   SessionKind = "subagent"   // reserved for provider-native sessions
 	SessionDelegation SessionKind = "delegation" // opened by BatonAI for a parent session
 )
 

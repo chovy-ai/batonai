@@ -5,19 +5,26 @@ import { IConversationPresentationDataService } from '../conversation-presentati
 import { ConversationPresentationDataService } from './conversation-presentation-data-service';
 
 it('creates and disposes the conversation-presentation-data service', () => {
+  const values = new Map<string, string>();
   const container = new InstantiationService(
     new ServiceRegistry()
       .registerInstance(IAppStorageService, {
         _serviceBrand: undefined,
-        read: () => null,
-        write() {},
-        remove() {},
+        read: (key) => values.get(key) ?? null,
+        write: (key, value) => {
+          values.set(key, value);
+        },
+        remove: (key) => {
+          values.delete(key);
+        },
       })
       .register(IConversationPresentationDataService, ConversationPresentationDataService),
   );
   try {
     const service = getService(container, IConversationPresentationDataService);
-    expect(service).toBeDefined();
+    expect(service.readSidebarSections()).toEqual({});
+    service.saveSidebarSections({ completed: false, archived: true });
+    expect(service.readSidebarSections()).toEqual({ completed: false, archived: true });
   } finally {
     container.dispose();
   }

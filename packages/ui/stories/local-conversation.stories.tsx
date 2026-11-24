@@ -1,6 +1,7 @@
 import { usePersistCallback } from '@batonai/ui';
 import {
   Button,
+  Collapsible,
   ConversationComposer,
   ConversationLayout,
   ConversationListItem,
@@ -14,6 +15,7 @@ import {
   DiffViewer,
   ImagePreview,
   PageHeader,
+  RunStatusIcon,
   Select,
 } from '@batonai/ui/components';
 import { ArrowLeft, Bot, Folder, PanelRightOpen } from '@batonai/ui/icons';
@@ -27,12 +29,20 @@ const meta = { title: 'Components/Local Conversation', tags: ['catalog'] } satis
 export default meta;
 
 const sessions = [
-  { id: 'desktop', title: '桌面布局调整', summary: '更新共享分栏布局和窄屏导航' },
-  { id: 'tests', title: '检查共享组件', summary: '运行页面布局回归用例' },
+  {
+    id: 'desktop',
+    title: '桌面布局调整',
+    summary: '更新共享分栏布局和窄屏导航',
+    section: '已完成',
+  },
+  { id: 'tests', title: '检查共享组件', summary: '运行页面布局回归用例', section: '进行中' },
+  { id: 'history', title: '整理历史记录', summary: '归档上个版本的验收记录', section: '归档' },
 ];
+const sections = ['已完成', '进行中', '归档'];
 
 function LocalConversationExample() {
   const [selected, select] = useState(sessions[0]);
+  const [expanded, setExpanded] = useState<Readonly<Record<string, boolean>>>({});
   const [inspector, setInspector] = useState(false);
   const [text, setText] = useState('');
   const [quote, setQuote] = useState<string>();
@@ -84,6 +94,17 @@ function LocalConversationExample() {
       }) as const,
     [text],
   );
+  const renderRow = (session: (typeof sessions)[number]) => (
+    <ConversationListItem
+      key={session.id}
+      title={session.title}
+      summary={session.summary}
+      leading={<Bot aria-hidden="true" />}
+      trailing={session.section === '进行中' ? <RunStatusIcon status="running" /> : undefined}
+      selected={session === selected}
+      onSelect={() => select(session)}
+    />
+  );
   return (
     <div className="flex h-[min(46rem,80dvh)] overflow-hidden rounded-lg border border-border">
       <ConversationSplitLayout
@@ -91,16 +112,30 @@ function LocalConversationExample() {
         list={
           <div className="space-y-1 p-2">
             <h2 className="px-2 py-1 text-label font-medium">本机会话</h2>
-            {sessions.map((session) => (
-              <ConversationListItem
-                key={session.id}
-                title={session.title}
-                summary={session.summary}
-                leading={<Bot aria-hidden="true" />}
-                selected={session === selected}
-                onSelect={() => select(session)}
-              />
-            ))}
+            {sections.map((section) => {
+              const rows = sessions.filter((session) => session.section === section);
+              const open = expanded[section] ?? section === '已完成';
+              return (
+                <section key={section}>
+                  <Collapsible
+                    title={section}
+                    summary={
+                      <span className="shrink-0 text-caption text-muted-foreground tabular-nums">
+                        {rows.length}
+                      </span>
+                    }
+                    appearance="plain"
+                    open={open}
+                    onOpenChange={(value) =>
+                      setExpanded((current) => ({ ...current, [section]: value }))
+                    }
+                  >
+                    {rows.map(renderRow)}
+                  </Collapsible>
+                  {!open && selected?.section === section && renderRow(selected)}
+                </section>
+              );
+            })}
           </div>
         }
         detail={
