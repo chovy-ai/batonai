@@ -103,10 +103,18 @@ test('switches conversations and keeps the composer and resource panel usable at
 }) => {
   await page.setViewportSize({ width: 1000, height: 760 });
   await page.goto('/iframe.html?id=components-local-conversation--conversation&viewMode=story');
+  const working = page.getByRole('button', { name: /^进行中\s+1$/ });
   const choose = page.getByRole('button', { name: /检查共享组件/ });
+  await expect(working).toHaveAttribute('aria-expanded', 'false');
+  await expect(choose).toBeHidden();
+  await working.press('Enter');
   await choose.press('Enter');
   await expect(page.getByRole('heading', { name: '检查共享组件' })).toBeVisible();
   await expect(choose).toHaveAttribute('aria-current', 'page');
+  await working.press('Enter');
+  await expect(working).toHaveAttribute('aria-expanded', 'false');
+  await expect(choose).toHaveAttribute('aria-current', 'page');
+  await working.press('Enter');
   const composer = page.getByRole('textbox', { name: '消息' });
   const distanceFromBottom = () =>
     page.locator('[data-slot="conversation-split-detail"]').evaluate((pane) => {
