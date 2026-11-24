@@ -15,7 +15,8 @@ import {
 import { IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
-import { ConversationListModel } from './conversation-list-model';
+import type { ConversationSection } from '../agent-conversation.interface';
+import { ConversationListModel, isWorking } from './conversation-list-model';
 
 export class ListManager extends Disposable {
   static readonly deps = [
@@ -50,6 +51,7 @@ export class ListManager extends Disposable {
     }
     this.started = true;
     this.restoreHiddenProjects();
+    this.restoreSectionExpansion();
     const subscription = this._register(
       this.data.subscribeConversations((push) => this.receive(push)),
     );
@@ -67,6 +69,34 @@ export class ListManager extends Disposable {
       const ids = this.presentation.readHiddenProjects();
       runInAction(() => {
         this.model.hiddenProjectIds = new Set(ids.filter((id) => id !== 'unassigned'));
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.model.error = describeError(error);
+      });
+    }
+  }
+
+  private restoreSectionExpansion(): void {
+    try {
+      const expansion = this.presentation.readSidebarSections();
+      runInAction(() => {
+        this.model.sectionExpansion = expansion;
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.model.error = describeError(error);
+      });
+    }
+  }
+
+  setSectionExpanded(kind: ConversationSection['kind'], open: boolean): void {
+    const expansion = { ...this.model.sectionExpansion, [kind]: open };
+    try {
+      this.presentation.saveSidebarSections(expansion);
+      runInAction(() => {
+        this.model.sectionExpansion = expansion;
+        this.model.error = undefined;
       });
     } catch (error) {
       runInAction(() => {
@@ -235,11 +265,21 @@ export class ListManager extends Disposable {
   }
 
   private mergeSummary(row: ConversationSummary): void {
-    const current = this.model.summaries.get(row.conversationId);
-    const deleted = this.model.deleted.get(row.conversationId);
-    if (row.listSeq > (current?.listSeq ?? -1) && row.listSeq > (deleted ?? -1)) {
-      this.model.summaries.set(row.conversationId, row);
+    const id = row.conversationId;
+    const current = this.model.summaries.get(id);
+    const deleted = this.model.deleted.get(id);
+    if (row.listSeq <= (current?.listSeq ?? -1) || row.listSeq <= (deleted ?? -1)) {
+      return;
     }
+    if (
+      current &&
+      !row.archived &&
+      !isWorking(row) &&
+      (isWorking(current) || current.archived || row.completion?.seq !== current.completion?.seq)
+    ) {
+      this.model.returnedAt.set(id, Date.parse(row.updatedAt));
+    }
+    this.model.summaries.set(id, row);
   }
 
   private markDeleted(id: string, seq: number): boolean {
@@ -251,6 +291,7 @@ export class ListManager extends Disposable {
     }
     this.model.deleted.set(id, seq);
     this.model.summaries.delete(id);
+    this.model.returnedAt.delete(id);
     return true;
   }
 

@@ -4833,19 +4833,19 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 
 #### 9.3.27 子 session：subagent 和委派（2026-11-23 确认）
 
-一个 session 可以派生出子 session。子 session 有两种，用词分开（用户决定）：
+普通对话中的 subagent 由 BatonAI 发起。用户可以从父对话打开平台子对话，查看运行过程、授权请求和结果。Codex 和 Claude Code 使用同一套委派工具，按请求选择子智能体的 Provider。
 
-| 种类         | 是什么                                                                                    | 界面上叫 |
-| ------------ | ----------------------------------------------------------------------------------------- | -------- |
-| `subagent`   | provider 自己开的子 agent（Claude Code 的 Task/Agent 工具、Codex 的子 agent）             | 子 agent |
-| `delegation` | BatonAI 提供的调用：对话里的 agent 把一段任务派给一个新的 session，可以换 provider 和模型 | 子任务   |
+| 种类         | 是什么                                                | 界面上叫 |
+| ------------ | ----------------------------------------------------- | -------- |
+| `delegation` | BatonAI 发起的子 session，可以换 Provider 和模型      | 子任务   |
+| `subagent`   | 为 Provider 原生子 session 保留的存储取值，当前不写入 | —        |
 
 父子关系在 `platform/agentrun` 里闭环（用户决定）：子 session 的记录、父 session 里的入口条目、结束通知、连带停止和删除都由 agentrun 负责。对话、队列、唤醒这些业务仍在上层。委派的做法参考 T3 Code 的 `delegate_task`（2026-11-22 读了它 `322f6544df` 的源码）：每个会话一个令牌的 MCP 服务，子任务就是普通会话，结束后往父会话排一条消息把它叫醒。
 
-**范围和顺序**（用户决定：先委派，再 subagent）
+**范围和顺序**
 
-1. 阶段 20：agentrun 的父子关系（表结构一次按两种设计）和普通对话里的委派。
-2. 阶段 21：subagent 改成子 session。
+1. 阶段 20：agentrun 的父子关系和普通对话里的委派。
+2. 阶段 21：普通对话内所有 subagent 请求走 BatonAI 委派，关闭两种 Provider 的原生入口。
 3. 不做：
    - 智能体的对话（`biz/agent`）里委派，以及派给某个智能体（9.3.25 第 3、4 层）；
    - 阻塞等结果（T3 的 `mode: "wait"`），只有异步；
@@ -4855,19 +4855,17 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 
 **已定的规则**（2026-11-23 用户确认）
 
-| 问题                 | 结论                                                                                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 子任务什么时候算结束 | 子 session 的第一轮（带着任务的那一轮）结束。之后用户在子对话里续聊，不再唤醒父对话                         |
-| 子任务的权限         | 创建时复制父 session 当时的权限档位，之后各改各的。模型和推理强度可以和父对话不同                           |
-| 等结果的方式         | 只有异步：工具立即返回，父对话照常结束本轮；子任务结束后由使用方唤醒父对话                                  |
-| 子任务能不能续聊     | 能。委派出的子 session 有自己的对话，复用对话的队列                                                         |
-| subagent 能不能续聊  | 不能，只读                                                                                                  |
-| 父对话里显示什么     | 只显示子任务卡片，点开进入子对话；委派工具的调用行不显示（失败的除外）                                      |
-| subagent 怎么看      | 在父对话里原地展开发起它的那次工具调用                                                                      |
-| 子对话在列表里       | 不单独列出                                                                                                  |
-| 卡片上显示什么       | 状态：运行中、等你确认、已完成、失败、已停止。不显示子对话最后一条消息的预览                                |
-| 停止父对话           | 照 T3 Code：subagent 随轮次结束；还在跑的子任务一起停，父对话空闲时也能停；随父对话停掉的子任务不唤醒父对话 |
-| 入口模块             | 上层业务直接调 agentrun，不另建 biz 模块                                                                    |
+| 问题                 | 结论                                                                                |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| 子任务什么时候算结束 | 子 session 的第一轮（带着任务的那一轮）结束。之后用户在子对话里续聊，不再唤醒父对话 |
+| 子任务的权限         | 创建时复制父 session 当时的权限档位，之后各改各的。模型和推理强度可以和父对话不同   |
+| 等结果的方式         | 只有异步：工具立即返回，父对话照常结束本轮；子任务结束后由使用方唤醒父对话          |
+| 子任务能不能续聊     | 能。委派出的子 session 有自己的对话，复用对话的队列                                 |
+| 父对话里显示什么     | 只显示子任务卡片，点开进入子对话；委派工具的调用行不显示（失败的除外）              |
+| 子对话在列表里       | 不单独列出                                                                          |
+| 卡片上显示什么       | 状态：运行中、等你确认、已完成、失败、已停止。不显示子对话最后一条消息的预览        |
+| 停止父对话           | 还在跑的子任务一起停，父对话空闲时也能停。随父对话停掉的子任务不唤醒父对话          |
+| 入口模块             | 上层业务直接调 agentrun，不另建 biz 模块                                            |
 
 **agentrun：session 的父子关系**
 
@@ -4901,10 +4899,9 @@ ALTER TABLE message ADD COLUMN kind TEXT NOT NULL DEFAULT '';  -- 见“唤醒�
 
 父 session 里每个子 session 都有一个入口条目，`parent_item_id` 指向它：
 
-| 种类         | 入口条目                                                                 | 谁产生                     |
-| ------------ | ------------------------------------------------------------------------ | -------------------------- |
-| `subagent`   | 发起它的那次工具调用（`tool_call`，Claude 的 `Task`/`Agent`）            | provider，adapter 照常映射 |
-| `delegation` | 新的条目类型 `delegation`，在 `Create` 时插进父 session 正在运行的那一轮 | agentrun                   |
+| 种类         | 入口条目                                                                 | 谁产生   |
+| ------------ | ------------------------------------------------------------------------ | -------- |
+| `delegation` | 新的条目类型 `delegation`，在 `Create` 时插进父 session 正在运行的那一轮 | agentrun |
 
 - `delegation` 条目在 `Create` 的事务里写 `item.started`（`in_progress`），并标为 `final`：父对话这一轮结束后子任务往往还在跑，已结束的轮次只返回 `final` 事件（9.9），不标的话重新载入时卡片会消失。前端已经允许 `item.completed` 整条替换它。
 - 卡片在工具返回之前就出现，不依赖工具调用的结果，父对话这一轮在工具返回前被停下也不会丢。这是 T3 的做法：它在派出时往父会话插一条 `subagent` 条目，而不是去对应工具调用。它和发起它的工具调用的先后不保证（provider 的事件经异步队列写入，MCP 请求走另一条路），界面不依赖这个顺序。
@@ -4974,11 +4971,12 @@ daemon mcp delegation 子命令（stdio）──固定证书的 HTTPS──▶ D
 
 **交给 provider**
 
-- 对话模块现在发出时不带 `Launch`。改成主对话每次发出都带上（包括压缩那一轮，否则指纹变化会重启进程）：`MCPServers` 一项 `batonai_delegation`，`AllowedTools` 四个工具，`Instructions` 是 session 上存的指令加委派说明。子对话和 side 对话不带（side 里不能用子 agent，9.3.19），所以只有一层。`biz/agentconversation` 构造时注入 `httpserver`（地址和证书指纹）、`credential` 和可执行文件路径，和 `biz/agent` 一样。
+- 主对话每次发出都带 `Launch`，包括压缩那一轮：`MCPServers` 一项 `batonai_delegation`，`AllowedTools` 四个工具，`Instructions` 是 session 上存的指令加委派说明。子对话和 side 对话不提供这些工具，所以只有一层。`biz/agentconversation` 构造时注入 `httpserver`（地址和证书指纹）、`credential` 和可执行文件路径，和 `biz/agent` 一样。
 - 委派说明写明工具名（Claude 的 MCP 工具延迟加载，要先查找再调用，9.3.26“已知限制”）；派出后结束本轮，不要轮询 `delegation_read`；收到唤醒消息后结果已经附上，直接验收。
+- 普通对话发送及压缩时设置 `Launch.DisableNativeSubagents`，包括子对话和 side 对话。子对话和 side 对话只设置这个开关及原有指令。Codex 在启动、恢复线程时传入 `features.multi_agent = false` 和 `features.multi_agent_v2 = false`。Claude Code 传入 `--disallowedTools Agent,Task`。用户点名 Codex 或 Claude subagent 时，父对话调用 `delegation_create` 并选择对应 Provider。
 - Claude：普通对话没有 HOME，不加 `--strict-mcp-config`，用户本机的 MCP 照常可用，`--mcp-config` 只是追加一项（`claudeArgs` 现在就是这样）。
 - Codex：普通对话共用一个全局 app-server，agentrun 现在对这种对话的 `Launch` 只要带 MCP 就返回 `ErrInvalid`。改法：
-  - 共用 app-server 的 session，`Launch` 只接受 `MCPServers`、`AllowedTools`、`Instructions`，其余仍要求 HOME；
+  - 共用 app-server 的 session，`Launch` 支持 `MCPServers`、`AllowedTools`、`Instructions` 和 `DisableNativeSubagents`，其余配置仍要求 HOME；
   - `MCPServers` 不写 `config.toml`，在 `thread/start`、`thread/resume`、`thread/fork` 的 `config` 参数里按线程传 `mcp_servers.batonai_delegation`，`env` 直接写值（不用 `env_vars`：同一个进程的环境变量只能有一个值），免确认的工具设 `approval_mode = "approve"`。T3 Code 对共用的 app-server 就是按线程传 MCP 配置（它用 HTTP 加不同的 `Authorization` 头）；
   - fork 和 side 经 `thread/fork` 时不带 `Launch`。实测 fork 出的线程不继承源线程的 MCP 配置（V20.1），没有这个服务。fork 出的线程没有指纹，第一次发出时按“指纹变了”处理，用新对话的配置 `thread/resume`；
   - 实测还发现：线程仍加载在 app-server 上时，`thread/resume` 不采用新的 `config`。所以共用 app-server 的连接关闭时对线程调 `thread/unsubscribe`，下次 resume 才会带着新配置重新加载。还没跑过一轮的线程没有历史可以重新加载，关闭时不退订；
@@ -5012,7 +5010,7 @@ CREATE INDEX conversation_parent ON conversation (parent_conversation_id)
 
 | 情况                                             | 处理                                                                                                                                                                          |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 父 session 这一轮结束或被中断                    | 这一轮里的 subagent 随之结束（同一个进程，阶段 21）；委派的子任务不受影响，异步模式下父对话这一轮本来就先结束                                                                 |
+| 父 session 正常结束这一轮                        | 运行中的子任务继续执行，完成后唤醒父对话                                                                                                                                      |
 | 用户在父对话上点停止，这一轮正在运行             | `InterruptTurn` → `agentrun.Interrupt(StopChildren = true)`：同时中断入口条目还在进行中的委派子 session                                                                       |
 | 用户在父对话上点停止，父对话空闲、子任务在跑     | `StopBackgroundTasks` 同时中断这些子 session。摘要的 `running_delegations` 大于 0 时停止按钮可用，和有后台任务时一样                                                          |
 | 子任务第一轮已经结束、用户在子对话里续聊         | 不算子任务，父对话停止时不受影响                                                                                                                                              |
@@ -5054,12 +5052,7 @@ Claude：Codex 加了 6 个测试，我看过了……
 - 父对话摘要的 `running_delegations` 大于 0 时，列表和输入框上方提示，停止按钮可用。
 - 界面细节实现时先查 design.md 的共享组合；`packages/ui` 新增的组件带 Storybook。
 
-**subagent 改成子 session**（阶段 21，细节到时再定）
-
-- 9.8 原来定的是“子 agent 的条目类型不变，只带 `parent_item_id`”，改成子 session（用户决定）：subagent 内部的条目写进子 session，不写进父 session。
-- adapter 发现 subagent 启动时建子 session：`kind = subagent`，owner 沿用父 session 的（不建对话行），`parent_item_id` 是发起它的工具调用，和父 session 共用进程，只读（`Send` 返回 `ErrInvalid`）。
-- 事件分流：Claude 按 `parent_tool_use_id`（现在在 `claude/events.go` 里丢掉）；Codex 按子线程的 `threadId`（现在 `codex/rpc.go` 找不到处理方就丢掉通知，并拒绝请求）。Codex 子线程的授权和提问要接住，不再拒绝。
-- 界面：父对话里原地展开那次工具调用，读子 session 的条目。读取和推送的方式到时定。
+子任务卡、打开子对话和异步唤醒参考 [T3 Code 的平台委派](https://github.com/pingdotgg/t3code/blob/main/docs/orchestration-v2/orchestrator-mcp-server.md#delegate_task)。
 
 **接口（草案）**
 
@@ -5359,9 +5352,9 @@ agent：
 | Claude Code 的 `Edit`、`Write` | 记成 `file_change`，和 Codex 一致                                                                      | `tool_call` 附带文件改动                        |
 | 被用户拒绝的条目               | 状态 `declined`                                                                                        |                                                 |
 | 一个条目由另一个条目派生       | `parent_item_id`（后台任务用它）                                                                       | `parent_tool_use_id`、`tool_use_id`             |
-| 子 agent 的条目                | 写进子 session，不写进父 session（2026-11-23 修订，9.3.27）                                            | `subagent` 类型加 `item_kind`                   |
-| provider 自己开的子 agent      | `subagent`（session 的 `kind`），界面上叫“子 agent”（9.3.27）                                          |                                                 |
-| BatonAI 派出的子任务           | `delegation`（session 的 `kind`、条目类型、MCP 服务 `batonai_delegation`），界面上叫“子任务”（9.3.27） | `task`、`delegated_task`、`subagent`            |
+| 子智能体的运行记录             | 写进子 session，父 session 保存入口条目（9.3.27）                                                      | `subagent` 类型加 `item_kind`                   |
+| Provider 原生子 session        | 保留的 session `kind` 取值 `subagent`（9.3.27）                                                        |                                                 |
+| 普通对话里发起的子任务         | `delegation`（session 的 `kind`、条目类型、MCP 服务 `batonai_delegation`），界面上叫“子任务”（9.3.27） | `task`、`delegated_task`                        |
 | 父 session、父对话             | `parent_session_id`、`parent_item_id`、`parent_conversation_id`                                        | `source_session_id`（fork 用 `fork_source_id`） |
 
 交互：
@@ -5488,7 +5481,7 @@ agent：
 - `item.started` 带开始时已知的字段，比如命令内容、工具名和输入。`item.completed` 带这个条目完整的最终内容，不依赖之前的增量。
 - chovy-multica 的 `file_changes`、`file_changes_incomplete` 改叫 `changes`、`changes_incomplete`。`tool_call` 上不再有文件改动：它原来是 Claude 的 `Edit`、`Write` 用的，这两个工具已经记成 `file_change`。
 - 两处默认做法，没有单独确认过：Claude 的 MCP 工具名拆成 `server` 和 `tool`（chovy-multica 保留完整的 `mcp__服务__工具`；`platform/agent` 和 Codex 都是拆开的）；Codex 的网页搜索记成 `tool_call`，`tool` 为 `WebSearch`（和 chovy-multica 一致）。
-- 后台任务和子 agent 只有 Claude Code 有，放在会话迁移的第二批（2026-11-20 确认）。第一批里 Claude 派出子 agent 或发起后台任务时，界面只显示那一次工具调用和它最后的结果。词现在一起定好，第二批不用改名。2026-11-23 修订：子 agent 改成子 session（9.3.27 阶段 21），Codex 的子 agent 也算。
+- 普通对话里的子智能体统一由 BatonAI 委派，Codex 和 Claude Code 都会创建子 session（9.3.27 阶段 21）。
 - `item.updated` 在第一批就做，先只用来报工具已运行的时间（`elapsed_ms`）；第二批用它报后台任务的进度。
 - 第二批要改 `platform/agent` 的契约：产出带 `parent_item_id` 的条目和 `background_task` 条目，并能表达没有用户输入、由 Claude 自己开的一轮。
 

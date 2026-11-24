@@ -30,17 +30,21 @@ func delegationTools() []string {
 	return []string{"delegation_targets", "delegation_create", "delegation_read", "delegation_cancel"}
 }
 
-const delegationInstructions = `You can hand a self-contained task to another coding agent (Claude Code or Codex) with the MCP tools of the batonai_delegation server. If they are not loaded yet, search for them by name.
+const delegationInstructions = `Use the batonai_delegation MCP tools for every request to start a subagent or delegate work. BatonAI creates a child conversation the user can open. Treat requests for a Codex or Claude Code subagent as a request for a BatonAI child conversation with that provider. If the tools are not loaded yet, search for delegation_create by name.
 - delegation_targets lists the providers and models you can use.
-- delegation_create starts a child conversation in the same working directory and returns its conversation_id at once.
+- delegation_create starts a child conversation in the same working directory and returns its conversation_id at once. Use provider "codex" for Codex and "claude" for Claude Code.
 - delegation_read and delegation_cancel take that conversation_id.
 After delegating, finish your turn. Do not poll or wait for the child. When it finishes, a new message arrives with its result attached; review the result then. A child cannot delegate further.`
 
-// delegationLaunch returns the launch configuration that gives a conversation the delegation tools.
-// Children and side conversations do not get them (only one level; side rules, 9.3.19).
+// delegationLaunch gives top-level conversations BatonAI's delegation tools and disables
+// provider-native subagents. Children and side conversations cannot start another child.
 func (s *Service) delegationLaunch(row *db.Conversation, session *agentrun.Session) *agentrun.Launch {
+	launch := &agentrun.Launch{
+		Instructions:           session.Instructions,
+		DisableNativeSubagents: true,
+	}
 	if row.ParentConversationID.Valid || row.Kind == "side" {
-		return nil
+		return launch
 	}
 	addr := s.listener.Addr()
 	fingerprint, _ := s.listener.Certificate()
@@ -48,21 +52,19 @@ func (s *Service) delegationLaunch(row *db.Conversation, session *agentrun.Sessi
 	for i, tool := range tools {
 		tools[i] = "mcp__" + delegationServer + "__" + tool
 	}
-	instructions := delegationInstructions
-	if session.Instructions != "" {
-		instructions = session.Instructions + "\n\n" + delegationInstructions
+	if launch.Instructions != "" {
+		launch.Instructions += "\n\n"
 	}
-	return &agentrun.Launch{
-		Instructions: instructions,
-		MCPServers: []agentrun.MCPServer{{
-			Name: delegationServer, Command: s.executable, Args: []string{"mcp", "delegation"},
-			Env: map[string]string{
-				"BATONAI_ENDPOINT": "https://" + addr.String(), "BATONAI_CERT_SHA256": fingerprint,
-				"BATONAI_CONVERSATION": row.ID, "BATONAI_TOKEN": s.credentials.Sign(delegationTokenPrefix + row.ID),
-			},
-		}},
-		AllowedTools: tools,
-	}
+	launch.Instructions += delegationInstructions
+	launch.MCPServers = []agentrun.MCPServer{{
+		Name: delegationServer, Command: s.executable, Args: []string{"mcp", "delegation"},
+		Env: map[string]string{
+			"BATONAI_ENDPOINT": "https://" + addr.String(), "BATONAI_CERT_SHA256": fingerprint,
+			"BATONAI_CONVERSATION": row.ID, "BATONAI_TOKEN": s.credentials.Sign(delegationTokenPrefix + row.ID),
+		},
+	}}
+	launch.AllowedTools = tools
+	return launch
 }
 
 func (s *Service) delegationCaller(ctx context.Context, caller biz.DelegationCaller) (db.Conversation, error) {

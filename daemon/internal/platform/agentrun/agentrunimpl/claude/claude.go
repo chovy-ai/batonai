@@ -216,6 +216,9 @@ func claudeArgs(spec *agentrun.Spec, ref claudeRef, snapshotOff bool) ([]string,
 		if len(launch.AllowedTools) > 0 {
 			args = append(args, "--allowedTools", strings.Join(launch.AllowedTools, ","))
 		}
+		if launch.DisableNativeSubagents {
+			args = append(args, "--disallowedTools", "Agent,Task")
+		}
 		args = append(args, launch.Args...)
 	}
 	switch {

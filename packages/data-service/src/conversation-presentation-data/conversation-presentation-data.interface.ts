@@ -37,10 +37,16 @@ export interface SideLayout {
   readonly tabs: readonly SideTab[];
 }
 
+export type SidebarSectionExpansion = Readonly<
+  Partial<Record<'completed' | 'working' | 'archived', boolean>>
+>;
+
 /** Saves presentation preferences in the current desktop profile. Reads and writes are synchronous. */
 export interface IConversationPresentationDataService extends BrandedService {
   readHiddenProjects(): readonly string[];
   saveHiddenProjects(ids: readonly string[]): void;
+  readSidebarSections(): SidebarSectionExpansion;
+  saveSidebarSections(expansion: SidebarSectionExpansion): void;
   readModels(): ModelPreferences;
   saveModels(preferences: ModelPreferences): void;
   readSideLayout(id: string): SideLayout | undefined;

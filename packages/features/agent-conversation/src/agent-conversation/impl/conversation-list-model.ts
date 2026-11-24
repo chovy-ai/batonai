@@ -1,8 +1,13 @@
-import type { ConversationSummary, FolderProject } from '@batonai/data-service';
+import type {
+  ConversationSummary,
+  FolderProject,
+  SidebarSectionExpansion,
+} from '@batonai/data-service';
 import { makeAutoObservable, observable } from 'mobx';
 import type {
   ConversationError,
   ConversationGroup,
+  ConversationSection,
   IConversationListModel,
 } from '../agent-conversation.interface';
 
@@ -14,6 +19,8 @@ export class ConversationListModel implements IConversationListModel {
   error?: ConversationError;
   projects: readonly FolderProject[] = [];
   hiddenProjectIds = new Set<string>();
+  sectionExpansion: SidebarSectionExpansion = {};
+  readonly returnedAt = new Map<string, number>();
 
   constructor() {
     makeAutoObservable(this, {
@@ -22,6 +29,8 @@ export class ConversationListModel implements IConversationListModel {
       error: observable.ref,
       projects: observable.shallow,
       hiddenProjectIds: observable.shallow,
+      sectionExpansion: observable.ref,
+      returnedAt: observable.shallow,
     });
   }
 
@@ -53,17 +62,67 @@ export class ConversationListModel implements IConversationListModel {
     return this.projects.find(({ isDefault }) => isDefault)?.path;
   }
 
-  get groups(): ConversationGroup[] {
-    return groupsFor(this.projects, this.ids, this.summaries, this.hiddenProjectIds, false);
-  }
-
-  get archivedGroups(): ConversationGroup[] {
-    return groupsFor(this.projects, this.ids, this.summaries, this.hiddenProjectIds, true);
+  get sections(): readonly ConversationSection[] {
+    const ids = this.ids;
+    const groups = groupsFor(this.projects, ids, this.summaries, this.hiddenProjectIds, false);
+    const completed: ConversationGroup[] = [];
+    const working: ConversationGroup[] = [];
+    let hasPendingInteraction = false;
+    for (const { project, conversationIds } of groups) {
+      const completedRows: ConversationSummary[] = [];
+      const workingIds: string[] = [];
+      for (const id of conversationIds) {
+        const row = this.summaries.get(id);
+        if (!row) {
+          continue;
+        }
+        if (isWorking(row)) {
+          workingIds.push(id);
+          hasPendingInteraction ||= row.pendingInteractionCount > 0;
+        } else {
+          completedRows.push(row);
+        }
+      }
+      if (completedRows.length || (!project.isDefault && !conversationIds.length)) {
+        const activity = (row: ConversationSummary) =>
+          this.returnedAt.get(row.conversationId) ??
+          Date.parse(row.lastTurnSentAt ?? row.createdAt);
+        completedRows.sort(
+          (a, b) => Number(b.pinned) - Number(a.pinned) || activity(b) - activity(a),
+        );
+        completed.push({
+          project,
+          conversationIds: completedRows.map((row) => row.conversationId),
+        });
+      }
+      if (workingIds.length) {
+        working.push({ project, conversationIds: workingIds });
+      }
+    }
+    return [
+      { kind: 'completed', groups: completed, hasPendingInteraction: false },
+      { kind: 'working', groups: working, hasPendingInteraction },
+      {
+        kind: 'archived',
+        groups: groupsFor(this.projects, ids, this.summaries, this.hiddenProjectIds, true),
+        hasPendingInteraction: false,
+      },
+    ];
   }
 
   get hiddenProjects(): FolderProject[] {
     return this.projects.filter(({ id }) => this.hiddenProjectIds.has(id));
   }
+}
+
+export function isWorking(row: ConversationSummary): boolean {
+  return (
+    row.status === 'running' ||
+    row.pendingInteractionCount > 0 ||
+    row.queueCount > 0 ||
+    (row.runningDelegations ?? 0) > 0 ||
+    (row.backgroundTasks ?? 0) > 0
+  );
 }
 
 function groupsFor(

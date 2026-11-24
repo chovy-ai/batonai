@@ -75,7 +75,7 @@ Codex 的恢复和 fork 会保留旧的 developer 消息。指令变更时，适
 
 ## 子 session
 
-session 的 `kind` 由 `SessionKind` 定义：`main` 是普通 session，`subagent` 是 provider 自己开的子 agent（尚未产出），`delegation` 是委派出的子 session。子 session 带 `parent_session_id` 和 `parent_item_id`：后者指向父 session 里的入口条目。父 session 删除时子 session 级联删除，只有一层。设计见架构文档 9.3.27。
+session 的 `kind` 由 `SessionKind` 定义：`main` 是普通 session，`delegation` 是 BatonAI 发起的子 session，`subagent` 是保留的 Provider 原生子 session 取值，当前不写入。子 session 带 `parent_session_id` 和 `parent_item_id`：后者指向父 session 里的入口条目。父 session 删除时子 session 级联删除，只有一层。普通对话的 `Launch.DisableNativeSubagents` 由 adapter 转为 Provider 配置。设计见架构文档 9.3.27。
 
 `CreateChild` 在调用方的事务里建委派子 session，要求父 session 是 `main`、正在运行一轮且没有中断请求，否则返回 `ErrNoRunningTurn` 或 `ErrInvalid`。它在父 session 的这一轮写入口条目的 `item.started`（标为 `final`），父 session 的 `running_delegations` 加一，并在 `CreateResult.ParentEvents` 里返回这些事件：调用方自己开的写入不回调 `Observer`。权限等设置由调用方给出。
 

@@ -15,7 +15,6 @@ interface DetailState {
 interface ConversationViewState {
   groups: Map<string, { open: boolean; limit: number }>;
   details: Map<string, DetailState>;
-  archived: boolean;
   listWidth?: number;
 }
 
@@ -24,7 +23,7 @@ export function conversationViewState(scope: object): ConversationViewState {
   if (current) {
     return current;
   }
-  const state = { groups: new Map(), details: new Map(), archived: false };
+  const state = { groups: new Map(), details: new Map() };
   scopes.set(scope, state);
   return state;
 }

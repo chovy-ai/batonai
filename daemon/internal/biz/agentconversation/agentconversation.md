@@ -10,7 +10,7 @@
 
 ## 委派
 
-主对话（不含 side 和子对话）每次发出都带 `Launch`：`batonai_delegation` MCP 服务（daemon 自己的 `mcp delegation` 子命令）、四个免确认工具和委派说明。令牌是 `credential.Sign("delegation:" + 对话 ID)`。委派工具的请求由本模块校验令牌和规则：调用方是没有归档的主对话、有一轮正在运行。
+普通对话里的 subagent 由 BatonAI 通过 `batonai_delegation` 发起。主对话每次发出都带 `Launch`：关闭 Provider 原生 subagent，提供 `mcp delegation` 子命令、四个免确认工具和委派说明。子对话和 side 对话同样关闭原生 subagent，且不提供委派工具。令牌是 `credential.Sign("delegation:" + 对话 ID)`。委派工具的请求由本模块校验令牌和规则：调用方是没有归档的主对话、有一轮正在运行。
 
 `CreateDelegation` 在父对话的一个事务里调 `agentrun.CreateChild`（权限复制父 session），插入带 `parent_conversation_id` 的子对话行，并把任务作为子对话的第一条提交。子任务的 ID 就是子对话 ID。
 

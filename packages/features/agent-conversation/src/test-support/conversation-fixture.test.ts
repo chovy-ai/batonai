@@ -256,6 +256,8 @@ export function createHarness(
       _serviceBrand: undefined,
       readHiddenProjects: () => [],
       saveHiddenProjects() {},
+      readSidebarSections: () => ({}),
+      saveSidebarSections() {},
       readModels: () => ({ byProvider: {} }),
       saveModels() {},
       readSideLayout: () => undefined,
