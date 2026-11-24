@@ -1,5 +1,6 @@
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { type Range, useVirtualizer } from '@tanstack/react-virtual';
 import {
+  type FocusEvent,
   type Key,
   memo,
   type ReactNode,
@@ -8,12 +9,15 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
+  useState,
 } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import {
   defaultEstimateSize,
   defaultGetItemKey,
   measureRowHeight,
   observeScrollRect,
+  rangeWithActiveItem,
   resolveScrollBehavior,
   type VirtualListScrollOptions,
 } from './virtual-list-helpers';
@@ -63,15 +67,36 @@ export const VirtualList = memo(function VirtualList({
 }: VirtualListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastEndReachedCount = useRef<number>(-1);
+  const [focus, setFocus] = useState<{ index: number; key: Key }>();
 
   const getScrollElement = useMemo(() => () => scrollRef.current, []);
   const initialRect = useMemo(() => ({ width: 0, height: initialHeight }), [initialHeight]);
+  const keyAt = getItemKey ?? defaultGetItemKey;
+  const focusedIndex =
+    focus && focus.index < count && keyAt(focus.index) === focus.key ? focus.index : -1;
+  const rangeExtractor = useMemo(
+    () => (range: Range) => rangeWithActiveItem(range, focusedIndex),
+    [focusedIndex],
+  );
+  const trackFocus = usePersistCallback((event: FocusEvent<HTMLUListElement>) => {
+    const item = event.target.closest<HTMLLIElement>('li[data-index]');
+    if (item?.parentElement === event.currentTarget) {
+      const index = Number(item.dataset.index);
+      setFocus({ index, key: keyAt(index) });
+    }
+  });
+  const clearFocus = usePersistCallback((event: FocusEvent<HTMLUListElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setFocus(undefined);
+    }
+  });
 
   const virtualizer = useVirtualizer({
     count,
     getScrollElement,
     estimateSize: estimateSize ?? defaultEstimateSize,
-    getItemKey: getItemKey ?? defaultGetItemKey,
+    getItemKey: keyAt,
+    rangeExtractor,
     measureElement: measureRowHeight,
     observeElementRect: observeScrollRect,
     overscan,
@@ -80,7 +105,9 @@ export const VirtualList = memo(function VirtualList({
   });
 
   const virtualItems = virtualizer.getVirtualItems();
-  const lastVisibleIndex = virtualItems.at(-1)?.index ?? -1;
+  const lastVisibleIndex = virtualizer.range
+    ? Math.min(count - 1, virtualizer.range.endIndex + overscan)
+    : -1;
 
   useEffect(() => {
     if (!onEndReached || count <= 0 || lastVisibleIndex < 0) {
@@ -129,6 +156,8 @@ export const VirtualList = memo(function VirtualList({
         aria-label={label}
         style={{ height: totalSize }}
         className="relative m-0 w-full list-none p-0"
+        onFocus={trackFocus}
+        onBlur={clearFocus}
       >
         {virtualItems.map((virtualItem) => (
           <li

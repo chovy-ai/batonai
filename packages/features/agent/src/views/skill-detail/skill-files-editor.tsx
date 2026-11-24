@@ -1,13 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import {
-  AlertDialog,
-  Button,
-  MarkdownEditor,
-  Tooltip,
-  toast,
-  UnsavedBar,
-} from '@batonai/ui/components';
+import { AlertDialog, Button, MarkdownEditor, Tooltip, UnsavedBar } from '@batonai/ui/components';
 import { Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
@@ -32,7 +25,11 @@ export const SkillFilesEditor = observer(function SkillFilesEditor({
   const path = model?.selectedFile ?? mainSkillFile;
   const [deletePath, setDeletePath] = useState<string>();
   const [saveError, setSaveError] = useState<string>();
+  const [saved, setSaved] = useState(false);
+  const [savingCount, setSavingCount] = useState(0);
+  const pendingCount = Math.max(model?.dirtyCount ?? 0, savingCount);
   const change = usePersistCallback((value: string) => {
+    setSaved(false);
     service.editSkillFile(skillId, path, value);
   });
   const askDelete = usePersistCallback(() => setDeletePath(path));
@@ -44,20 +41,29 @@ export const SkillFilesEditor = observer(function SkillFilesEditor({
   const remove = usePersistCallback(() => {
     if (deletePath) {
       service.removeSkillFile(skillId, deletePath);
+      setSaved(false);
       setDeletePath(undefined);
     }
   });
   const discard = usePersistCallback(() => {
     service.discardSkill(skillId);
     setSaveError(undefined);
+    setSaved(false);
   });
   const save = usePersistCallback(async () => {
+    if (savingCount || model?.saving || !model?.dirtyCount) {
+      return;
+    }
     setSaveError(undefined);
+    setSaved(false);
+    setSavingCount(model.dirtyCount);
     try {
       await service.saveSkill(skillId);
-      toast.success('已保存修改');
+      setSaved(!service.skill(skillId)?.dirtyCount);
     } catch {
       setSaveError(service.skill(skillId)?.error?.message ?? '无法保存修改');
+    } finally {
+      setSavingCount(0);
     }
   });
 
@@ -96,11 +102,12 @@ export const SkillFilesEditor = observer(function SkillFilesEditor({
               {saveError}
             </p>
           )}
-          {Boolean(model?.dirtyCount) && (
+          {(pendingCount > 0 || saved) && (
             <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20">
               <UnsavedBar
-                count={model?.dirtyCount ?? 0}
-                busy={model?.saving}
+                count={pendingCount}
+                busy={savingCount > 0 || model?.saving}
+                saved={saved}
                 onDiscard={discard}
                 onSave={save}
               />

@@ -31,7 +31,7 @@ export const ConversationImportRow = observer(function ConversationImportRow({
     return null;
   }
   return (
-    <li className="flex min-w-0 items-start gap-3 rounded-md border border-border px-3 py-2">
+    <div className="flex min-w-0 items-start gap-3 border-b border-divider px-3 py-2">
       <div className="pt-1">
         <Checkbox
           aria-label={row.title}
@@ -59,6 +59,6 @@ export const ConversationImportRow = observer(function ConversationImportRow({
           </Button>
         )}
       </div>
-    </li>
+    </div>
   );
 });

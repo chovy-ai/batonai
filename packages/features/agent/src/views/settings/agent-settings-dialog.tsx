@@ -10,6 +10,7 @@ import { AgentProfile } from '../shared/agent-profile';
 import { AgentSettingsArguments } from './agent-settings-arguments';
 import { AgentSettingsEnvironment } from './agent-settings-environment';
 import { AgentSettingsMcp } from './agent-settings-mcp';
+import { AgentSettingsSaveStatus } from './agent-settings-save-status';
 import { AgentSettingsSkills } from './agent-settings-skills';
 import type { AgentSettingsSection } from './use-agent-settings';
 
@@ -93,6 +94,9 @@ export const AgentSettingsDialog = observer(function AgentSettingsDialog({
       dirty={Boolean(dirty)}
       onDiscard={discard}
       contentWidth={section === 'memory' ? 'split' : section === 'general' ? 'full' : 'standard'}
+      sectionStatus={
+        section === 'general' && <AgentSettingsSaveStatus key={agentId} agentId={agentId} />
+      }
     >
       {section === 'general' && (
         <div className="grid gap-6">

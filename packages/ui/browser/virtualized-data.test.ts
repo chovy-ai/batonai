@@ -1,5 +1,21 @@
 import { expect, test } from '@playwright/test';
 
+test('keeps a focused virtual list row mounted while the viewport scrolls away', async ({
+  page,
+}) => {
+  await page.goto('/iframe.html?id=components-lists-and-search--workbench&viewMode=story');
+  const list = page.getByRole('list', { name: '长任务列表' });
+  const first = list.getByRole('checkbox', { name: '选择任务 1', exact: true });
+  await first.focus();
+  const scrollport = page.locator('[data-slot="virtual-list"]').filter({ has: list });
+  await scrollport.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect(list.getByRole('checkbox', { name: '选择任务 5000', exact: true })).toBeInViewport();
+  await expect(first).toBeFocused();
+  expect(await list.getByRole('listitem').count()).toBeLessThan(25);
+});
+
 const story = (id: string, theme = 'light') =>
   `/iframe.html?id=browser-virtualized-data--${id}&viewMode=story&globals=theme:${theme}`;
 

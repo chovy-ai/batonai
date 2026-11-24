@@ -31,6 +31,7 @@ export interface SettingsDialogProps {
   dirty?: boolean;
   onDiscard?: () => void;
   contentWidth?: 'standard' | 'full' | 'split';
+  sectionStatus?: ReactNode;
   children: ReactNode;
 }
 
@@ -46,6 +47,7 @@ export const SettingsDialog = memo(function SettingsDialog({
   dirty = false,
   onDiscard,
   contentWidth = 'standard',
+  sectionStatus,
   children,
 }: SettingsDialogProps) {
   const headingId = useId();
@@ -59,7 +61,6 @@ export const SettingsDialog = memo(function SettingsDialog({
   }, [open]);
   const heading =
     groups.flatMap((group) => group.sections).find((item) => item.id === section)?.label ?? title;
-
   const requestOpen = usePersistCallback((nextOpen: boolean) => {
     if (!nextOpen && dirty) {
       setPending({ from: section, to: null });
@@ -175,9 +176,10 @@ export const SettingsDialog = memo(function SettingsDialog({
                   contentWidth === 'standard' ? 'max-w-3xl' : 'max-w-5xl',
                 )}
               >
-                <h2 id={headingId} className="mb-6 text-section font-medium">
-                  {heading}
-                </h2>
+                <div className="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-section font-medium">
+                  <h2 id={headingId}>{heading}</h2>
+                  {sectionStatus}
+                </div>
                 {children}
               </div>
             )}

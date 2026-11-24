@@ -32,6 +32,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
   onSelectionChange,
   onOpen,
   getRowMenu,
+  copyId,
   loading = false,
   skeletonRows = 6,
   empty,
@@ -53,8 +54,8 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
   const visible = enabled
     ? virtualizer.getVirtualItems()
     : ids.map((key, index) => ({ key, index, start: 0, end: 0 }));
-  const columnSpan =
-    shown.length + Number(Boolean(onSelectionChange)) + Number(Boolean(getRowMenu));
+  const menuColumn = Boolean(getRowMenu || copyId);
+  const columnSpan = shown.length + Number(Boolean(onSelectionChange)) + Number(menuColumn);
   const bottomGap = enabled
     ? collectionGap(virtualizer.getTotalSize() + collectionHeaderHeight, visible.at(-1)?.end)
     : 0;
@@ -129,7 +130,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
                 onSortChange={column.sortable ? onSortChange : undefined}
               />
             ))}
-            {getRowMenu && (
+            {menuColumn && (
               <TableHead width="compact">
                 <span className="sr-only">操作</span>
               </TableHead>
@@ -151,7 +152,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
                       </div>
                     </TableCell>
                   ))}
-                  {getRowMenu && <TableCell />}
+                  {menuColumn && <TableCell />}
                 </TableRow>
               ))
             : visible.map(({ key, index, start }, position) => {
@@ -169,8 +170,9 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
                       selected={selectedIds.has(id)}
                       onSelect={onSelectionChange ? toggle : undefined}
                       onOpen={onOpen}
-                      menu={getRowMenu?.(row)}
-                      menuColumn={Boolean(getRowMenu)}
+                      getMenu={getRowMenu}
+                      copyId={copyId}
+                      menuColumn={menuColumn}
                       virtualIndex={enabled ? index : undefined}
                       measure={enabled ? virtualizer.measureElement : undefined}
                     />

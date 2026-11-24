@@ -3,7 +3,7 @@ import { usePersistCallback } from '@batonai/ui';
 import { Button, Command, Dialog, toast } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
-import { IAgentService } from '../../agent/agent.interface';
+import { type AddSkillResult, IAgentService } from '../../agent/agent.interface';
 import { AgentAvatar } from '../shared/agent-avatar';
 
 interface SkillAddToAgentsDialogProps {
@@ -21,6 +21,7 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
   const name = listed?.skill.name ?? service.skill(skillId)?.skill?.name;
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<AddSkillResult>();
   const options = useMemo(() => {
     const attached = new Set(listed?.agents.map(({ agentId }) => agentId));
     return catalog
@@ -51,17 +52,17 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
       return;
     }
     setBusy(true);
+    setResult(undefined);
     try {
-      const { succeeded, failed } = await service.addSkillToAgents(skillId, selectedOptions);
+      const result = await service.addSkillToAgents(skillId, selectedOptions);
+      const { succeeded, failed } = result;
       if (failed.length) {
-        toast.error(`已添加到 ${succeeded.length} 个智能体`, {
-          description: failed.map(({ name, error }) => `${name}：${error.message}`).join('；'),
-        });
+        setResult(result);
         setSelected(failed.map(({ agentId }) => agentId));
-      } else if (succeeded.length) {
-        toast.success(`已添加到 ${succeeded.length} 个智能体`);
-      }
-      if (succeeded.length || !failed.length) {
+      } else {
+        if (succeeded.length) {
+          toast.success(`已添加到 ${succeeded.length} 个智能体`);
+        }
         onClose();
       }
     } finally {
@@ -113,6 +114,14 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
             重试
           </Button>
         </p>
+      )}
+      {result && (
+        <div className="grid gap-1 text-caption text-destructive" role="alert">
+          <p>{`已添加到 ${result.succeeded.length} 个智能体，${result.failed.length} 个添加失败。`}</p>
+          {result.failed.map(({ agentId, name, error }) => (
+            <p key={agentId} className="wrap-anywhere">{`${name}：${error.message}`}</p>
+          ))}
+        </div>
       )}
     </Dialog>
   );

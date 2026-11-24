@@ -1,15 +1,16 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
+import { useCopyFeedback } from '../../hooks/use-copy-feedback';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { Ellipsis } from '../../icons';
 import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
 import { ContextMenu } from '../context-menu/context-menu';
+import { CopyFeedbackIcon } from '../copy-button/copy-feedback-icon';
 import { DropdownMenu } from '../dropdown-menu/dropdown-menu';
 import type { MenuEntry } from '../menu-items/menu-items';
 import { TableCell } from '../table/table-cell';
 import { TableRow } from '../table/table-row';
 import { TableRowActions } from '../table/table-row-actions';
-import type { CollectionColumn } from './collection-list-types';
+import type { CollectionColumn, CollectionCopyId } from './collection-list-types';
 
 interface CollectionRowProps<Row> {
   row: Row;
@@ -19,7 +20,8 @@ interface CollectionRowProps<Row> {
   selected: boolean;
   onSelect?: (id: string, checked: boolean) => void;
   onOpen?: (row: Row) => void;
-  menu?: readonly MenuEntry[];
+  getMenu?: (row: Row) => readonly MenuEntry[];
+  copyId?: CollectionCopyId;
   menuColumn: boolean;
   virtualIndex?: number;
   measure?: (node: HTMLTableRowElement | null) => void;
@@ -33,7 +35,8 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
   selected,
   onSelect,
   onOpen,
-  menu,
+  getMenu,
+  copyId,
   menuColumn,
   virtualIndex,
   measure,
@@ -42,6 +45,21 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
     onSelect?.(id, checked === true),
   );
   const open = usePersistCallback(() => onOpen?.(row));
+  const { copy, status, announcement } = useCopyFeedback(id, copyId);
+  const menu = useMemo(() => {
+    const entries = getMenu?.(row);
+    return copyId
+      ? [
+          ...(entries ?? []),
+          {
+            id: 'copy-row-id',
+            label: copyId.label,
+            icon: <CopyFeedbackIcon status="idle" />,
+            onSelect: copy,
+          },
+        ]
+      : entries;
+  }, [row, getMenu, copyId, copy]);
   const items = (
     <TableRow
       selected={selected}
@@ -82,16 +100,21 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
       {menuColumn && (
         <TableCell>
           {menu?.length ? (
-            <TableRowActions>
+            <TableRowActions visible={status !== 'idle'}>
               <DropdownMenu
                 align="end"
                 items={menu}
                 trigger={
                   <Button variant="ghost" size="icon-xs" aria-label={`${label}的操作`}>
-                    <Ellipsis aria-hidden="true" />
+                    <CopyFeedbackIcon status={status} idle="menu" />
                   </Button>
                 }
               />
+              {copyId && (
+                <span className="sr-only" role="status">
+                  {announcement}
+                </span>
+              )}
             </TableRowActions>
           ) : null}
         </TableCell>

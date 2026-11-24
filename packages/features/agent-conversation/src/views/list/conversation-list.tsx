@@ -8,7 +8,9 @@ import {
   DropdownMenu,
   EmptyState,
   type MenuEntry,
+  PageHeader,
   Skeleton,
+  Tooltip,
 } from '@batonai/ui/components';
 import { Ellipsis, Plus, Search } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
@@ -89,36 +91,47 @@ export const ConversationList = observer(function ConversationList({
   );
 
   return (
-    <aside aria-label="本机会话" className="flex size-full min-h-0 min-w-0 flex-col bg-card">
-      <header className="flex h-12 shrink-0 items-center gap-1 border-b border-border px-3">
-        <h1 className="min-w-0 flex-1 truncate text-label font-medium">本机会话</h1>
-        <CommandDialog
-          title="搜索对话"
-          options={options}
-          selectedValue={selectedId}
-          onSelect={onOpen}
-          placeholder="搜索标题、目录或最近消息…"
-          loading={status === 'loading'}
-          shortcut
-          trigger={
-            <Button variant="ghost" size="icon-sm" aria-label="搜索对话">
-              <Search aria-hidden="true" />
-            </Button>
-          }
-        />
-        <Button variant="ghost" size="icon-sm" aria-label="新建对话" onClick={newConversation}>
-          <Plus aria-hidden="true" />
-        </Button>
-        <DropdownMenu
-          align="end"
-          items={toggleItems}
-          trigger={
-            <Button variant="ghost" size="icon-sm" aria-label="会话列表选项">
-              <Ellipsis aria-hidden="true" />
-            </Button>
-          }
-        />
-      </header>
+    <aside aria-label="本机会话" className="flex size-full min-h-0 min-w-0 flex-col bg-sidebar">
+      <PageHeader
+        title="本机会话"
+        actions={
+          <>
+            <CommandDialog
+              title="搜索对话"
+              options={options}
+              selectedValue={selectedId}
+              onSelect={onOpen}
+              placeholder="搜索标题、目录或最近消息…"
+              loading={status === 'loading'}
+              shortcut
+              trigger={
+                <Button variant="ghost" size="icon-sm" aria-label="搜索对话">
+                  <Search aria-hidden="true" />
+                </Button>
+              }
+            />
+            <Tooltip content="新建对话">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="新建对话"
+                onClick={newConversation}
+              >
+                <Plus aria-hidden="true" />
+              </Button>
+            </Tooltip>
+            <DropdownMenu
+              align="end"
+              items={toggleItems}
+              trigger={
+                <Button variant="ghost" size="icon-sm" aria-label="会话列表选项">
+                  <Ellipsis aria-hidden="true" />
+                </Button>
+              }
+            />
+          </>
+        }
+      />
       <ConversationImportDialog
         open={importOpen}
         onOpenChange={setImportOpen}

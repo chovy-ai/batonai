@@ -7,9 +7,8 @@ import {
   type CollectionSort,
   EmptyState,
   type MenuEntry,
-  toast,
 } from '@batonai/ui/components';
-import { Copy, Folder, RotateCcw } from '@batonai/ui/icons';
+import { Folder, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -26,6 +25,12 @@ interface AgentListPageProps {
 function rowId(id: string) {
   return id;
 }
+
+const copyAgentId = {
+  label: '复制智能体 ID',
+  copiedLabel: '已复制智能体 ID',
+  errorLabel: '复制智能体 ID 失败，请重试',
+};
 
 export const AgentListPage = observer(function AgentListPage({
   onCreate,
@@ -85,17 +90,10 @@ export const AgentListPage = observer(function AgentListPage({
   });
   const archiveSelected = usePersistCallback(() => setArchiveIds(visibleSelection));
   const restoreSelected = usePersistCallback(() => void changeArchive(visibleSelection, false));
-  const copy = usePersistCallback((id: string) => {
-    void navigator.clipboard.writeText(id).then(
-      () => toast.success('已复制智能体 ID'),
-      () => toast.error('无法复制智能体 ID'),
-    );
-  });
   const menu = useMemo(
     () =>
       (id: string): readonly MenuEntry[] => [
         { id: 'open', label: '打开', onSelect: () => onOpen(id) },
-        { id: 'copy', label: '复制智能体 ID', icon: <Copy />, onSelect: () => copy(id) },
         { id: 'duplicate', label: '复制一个', onSelect: () => onDuplicate(id) },
         {
           id: 'archive',
@@ -149,6 +147,7 @@ export const AgentListPage = observer(function AgentListPage({
             onSelectionChange={setSelected}
             onOpen={onOpen}
             getRowMenu={menu}
+            copyId={copyAgentId}
             loading={status === 'idle' || status === 'loading'}
             empty={empty}
             batchActions={

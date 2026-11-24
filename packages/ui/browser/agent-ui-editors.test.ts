@@ -31,6 +31,28 @@ test('loads Monaco and its worker, renders highlighting and reports YAML syntax'
   await expect(code).toContainText(/\d+ B \/ 8 KB/u);
 });
 
+test('loads the editor when the production build shortens theme colors', async ({ page }) => {
+  await openAgentUiStory(page, 'documents', 'code-editor');
+  const shorthand = await page
+    .locator('html')
+    .evaluate((root) =>
+      getComputedStyle(root)
+        .getPropertyValue('--baton-surface-panel')
+        .trim()
+        .replace(/(.)\1/gu, '$1'),
+    );
+  expect(shorthand).toHaveLength(4);
+  await page.addInitScript((panel) => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.setProperty('--baton-surface-panel', panel);
+    });
+  }, shorthand);
+  await openAgentUiStory(page, 'documents', 'code-editor');
+  const editor = page.locator('[data-slot=code-editor]');
+  await expect(editor).toHaveAttribute('data-state', 'ready');
+  await expect(editor.getByRole('textbox', { name: /记忆文档/ })).toBeVisible();
+});
+
 test('navigates memory folders with arrows and retains visible selection', async ({ page }) => {
   await openAgentUiStory(page, 'documents', 'file-tree');
   const tree = page.getByRole('tree');
