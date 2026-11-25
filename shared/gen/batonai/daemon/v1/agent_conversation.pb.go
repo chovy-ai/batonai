@@ -389,6 +389,7 @@ type FolderProject struct {
 	Path           string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
 	Title          string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
 	DefaultProject bool                   `protobuf:"varint,4,opt,name=default_project,json=defaultProject,proto3" json:"default_project,omitempty"`
+	IconDataUrl    string                 `protobuf:"bytes,5,opt,name=icon_data_url,json=iconDataUrl,proto3" json:"icon_data_url,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -449,6 +450,13 @@ func (x *FolderProject) GetDefaultProject() bool {
 		return x.DefaultProject
 	}
 	return false
+}
+
+func (x *FolderProject) GetIconDataUrl() string {
+	if x != nil {
+		return x.IconDataUrl
+	}
+	return ""
 }
 
 type AddFolderProjectRequest struct {
@@ -7530,13 +7538,14 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
-	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\x81\x01\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\xa5\x01\n" +
 	"\rFolderProject\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x01 \x01(\tR\tprojectId\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x14\n" +
 	"\x05title\x18\x03 \x01(\tR\x05title\x12'\n" +
-	"\x0fdefault_project\x18\x04 \x01(\bR\x0edefaultProject\"-\n" +
+	"\x0fdefault_project\x18\x04 \x01(\bR\x0edefaultProject\x12\"\n" +
+	"\ricon_data_url\x18\x05 \x01(\tR\viconDataUrl\"-\n" +
 	"\x17AddFolderProjectRequest\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\"\x98\x01\n" +
 	"\x18AddFolderProjectResponse\x12\x12\n" +

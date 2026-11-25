@@ -1,22 +1,37 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import { ChoiceList, Input, MultiSelect } from '@batonai/ui/components';
+import {
+  type ConversationQuestionChoice,
+  ConversationQuestionChoices,
+  Input,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { type ChangeEvent, useMemo, useState } from 'react';
+import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 
 interface ConversationQuestionFieldProps {
   readonly conversationId: string;
   readonly interactionId: string;
   readonly questionId: string;
+  readonly enableDigitShortcuts?: boolean;
   readonly onChange: (questionId: string, value: readonly string[]) => void;
+  readonly onConfirm?: () => void;
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
 }
 
 export const ConversationQuestionField = observer(function ConversationQuestionField({
   conversationId,
   interactionId,
   questionId,
+  enableDigitShortcuts = false,
   onChange,
+  onConfirm,
 }: ConversationQuestionFieldProps) {
   const entry = useService(IAgentConversationService)
     .conversation(conversationId)
@@ -28,16 +43,8 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
       : undefined;
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [custom, setCustom] = useState('');
-  const options = useMemo(
-    () =>
-      question?.options.map(({ label, description }) => ({
-        value: label,
-        label,
-        description,
-      })) ?? [],
-    [question],
-  );
-  const changeSelection = usePersistCallback((values: readonly string[]) => {
+
+  const applySelection = usePersistCallback((values: readonly string[]) => {
     setSelected(values);
     if (!question?.multiSelect) {
       setCustom('');
@@ -47,47 +54,99 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
       question?.multiSelect && custom.trim() ? [...values, custom.trim()] : values,
     );
   });
-  const changeSingle = usePersistCallback((value: string) => changeSelection([value]));
+
+  const toggleOption = usePersistCallback((optionLabel: string) => {
+    if (!question || entry?.answering) {
+      return;
+    }
+    if (question.multiSelect) {
+      const exists = selected.includes(optionLabel);
+      applySelection(
+        exists ? selected.filter((item) => item !== optionLabel) : [...selected, optionLabel],
+      );
+      return;
+    }
+    applySelection([optionLabel]);
+  });
+
   const changeCustom = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
     const text = event.currentTarget.value;
     setCustom(text);
     if (!question?.multiSelect) {
       setSelected([]);
     }
-    const options = question?.multiSelect ? selected : [];
-    onChange(questionId, text.trim() ? [...options, text.trim()] : options);
+    const base = question?.multiSelect ? selected : [];
+    onChange(questionId, text.trim() ? [...base, text.trim()] : base);
   });
+
+  const handleWindowKeyDown = usePersistCallback((event: KeyboardEvent) => {
+    if (
+      !enableDigitShortcuts ||
+      !question ||
+      entry?.answering ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      isTypingTarget(event.target)
+    ) {
+      return;
+    }
+    if (event.key === 'Enter' && onConfirm) {
+      event.preventDefault();
+      onConfirm();
+      return;
+    }
+    const digit = Number.parseInt(event.key, 10);
+    if (digit >= 1 && digit <= 9) {
+      const option = question.options[digit - 1];
+      if (option) {
+        event.preventDefault();
+        toggleOption(option.label);
+      }
+    }
+  });
+
+  useEffect(() => {
+    if (!enableDigitShortcuts) {
+      return;
+    }
+    window.addEventListener('keydown', handleWindowKeyDown);
+    return () => window.removeEventListener('keydown', handleWindowKeyDown);
+  }, [enableDigitShortcuts]);
+
+  const choiceOptions = useMemo<readonly ConversationQuestionChoice[]>(
+    () =>
+      question?.options.map(({ label, description }) => ({
+        value: label,
+        label,
+        description,
+      })) ?? [],
+    [question],
+  );
+
   if (!question) {
     return null;
   }
 
   const label = question.text || question.header || '回答';
   return (
-    <div className="grid min-w-0 gap-1.5">
-      {options.length === 0 && <p className="text-label">{label}</p>}
-      {options.length > 0 &&
-        (question.multiSelect ? (
-          <MultiSelect
-            label={label}
-            options={options}
-            value={selected}
-            onValueChange={changeSelection}
-            disabled={entry?.answering}
-          />
-        ) : (
-          <ChoiceList
-            label={label}
-            options={options}
-            value={selected[0] ?? ''}
-            onValueChange={changeSingle}
-            disabled={entry?.answering}
-          />
-        ))}
-      {(question.allowOther || options.length === 0) && (
+    <div className="grid min-w-0 gap-2">
+      <p className="text-label font-medium text-foreground">{label}</p>
+      {choiceOptions.length > 0 && (
+        <ConversationQuestionChoices
+          label={label}
+          options={choiceOptions}
+          selected={selected}
+          multiSelect={question.multiSelect}
+          disabled={entry?.answering}
+          onToggle={toggleOption}
+        />
+      )}
+      {(question.allowOther || choiceOptions.length === 0) && (
         <Input
           aria-label={`${label}，自定义回答`}
           type={question.secret ? 'password' : 'text'}
-          placeholder="输入回答"
+          placeholder="输入补充说明…"
           value={custom}
           onChange={changeCustom}
           disabled={entry?.answering}

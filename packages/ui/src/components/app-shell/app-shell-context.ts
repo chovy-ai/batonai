@@ -7,6 +7,8 @@ export interface AppShellContextValue {
   readonly shellWidth: number;
   /** Shell narrower than 768px: page headers drop inline filters. */
   readonly isCompact: boolean;
+  /** Whether the top bar leaves space for macOS traffic lights. */
+  readonly titleBarInset: TitleBarInset;
 }
 
 export const AppShellContext = createContext<AppShellContextValue | null>(null);

@@ -79,7 +79,7 @@ export const SelectionBar = memo(function SelectionBar({
     >
       <section
         aria-label={label}
-        className="pointer-events-auto mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-popover px-3 py-2 text-popover-foreground shadow-floating motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]"
+        className="pointer-events-auto mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-xl bg-popover px-3 py-2 text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]"
       >
         <p
           role="status"

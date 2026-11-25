@@ -36,7 +36,8 @@
         "project_id": "unassigned",
         "path": "/workspace",
         "title": "",
-        "default_project": true
+        "default_project": true,
+        "icon_data_url": ""
       }
     ],
     "provider_permissions": []

@@ -1,6 +1,5 @@
 import { memo, type ReactNode, useMemo, useRef } from 'react';
 import { useContainerWidth } from '../../hooks/use-container-width';
-import { Terminal } from '../../icons';
 import { cn } from '../../lib/cn';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
 import {
@@ -10,14 +9,15 @@ import {
 } from './app-shell-context';
 
 const compactBreakpoint = 768;
-const sidebarBreakpoint = 900;
 
 export interface AppShellProps {
-  /** Left navigation (`IconRail`), which shows labels when the window has room. */
+  /** Left icon navigation (`IconRail`), fixed at narrow rail width across all breakpoints. */
   rail: ReactNode;
-  /** Top tab strip (`TabBar`), placed after the window controls. */
-  tabBar: ReactNode;
-  /** The current tab's page, rendered in the workspace beside the rail. */
+  /** Top window chrome controls (`ShellTopBar`), placed after the window controls. */
+  topBar?: ReactNode;
+  /** @deprecated Prefer `topBar`. Optional legacy slot kept for stories still showing tabs. */
+  tabBar?: ReactNode;
+  /** The current page, rendered inside the elevated workspace sheet beside the rail. */
   children: ReactNode;
   /** Leave room for the macOS hiddenInset traffic lights at the top-left. Default 'none'. */
   titleBarInset?: TitleBarInset;
@@ -30,10 +30,12 @@ export interface AppShellProps {
 }
 
 /**
- * App frame with a window drag region, responsive navigation and a full-height workspace.
+ * Unified recessed desktop shell with a drag-region top bar, fixed icon rail,
+ * and an elevated hairline-bordered workspace sheet.
  */
 export const AppShell = memo(function AppShell({
   rail,
+  topBar,
   tabBar,
   children,
   titleBarInset = 'none',
@@ -44,12 +46,12 @@ export const AppShell = memo(function AppShell({
   const rootRef = useRef<HTMLDivElement>(null);
   const width = useContainerWidth(rootRef, initialWidth);
   const isCompact = width < compactBreakpoint;
-  const sidebar = width >= sidebarBreakpoint;
-  const inset = titleBarInset === 'mac' ? 'pl-(--baton-mac-traffic-light-width)' : 'pl-3';
+  const inset = titleBarInset === 'mac' ? 'pl-(--baton-mac-traffic-light-width)' : 'pl-2.5';
+  const bar = topBar ?? tabBar;
 
   const contextValue = useMemo<AppShellContextValue>(
-    () => ({ shellWidth: width, isCompact }),
-    [width, isCompact],
+    () => ({ shellWidth: width, isCompact, titleBarInset }),
+    [width, isCompact, titleBarInset],
   );
 
   return (
@@ -59,48 +61,28 @@ export const AppShell = memo(function AppShell({
           ref={rootRef}
           data-slot="app-shell"
           data-layout={isCompact ? 'compact' : 'wide'}
-          data-navigation={sidebar ? 'sidebar' : 'rail'}
+          data-navigation="rail"
           data-titlebar={titleBarInset}
           className={cn(
-            'group/shell grid min-h-0 w-full grid-rows-[var(--baton-titlebar-height)_minmax(0,1fr)] overflow-hidden bg-background text-foreground',
-            sidebar
-              ? 'grid-cols-[var(--baton-sidebar-width)_minmax(0,1fr)]'
-              : 'grid-cols-[var(--baton-rail-width)_minmax(0,1fr)]',
+            'group/shell grid min-h-0 w-full grid-cols-[var(--baton-rail-width)_minmax(0,1fr)] grid-rows-[var(--baton-titlebar-height)_minmax(0,1fr)] overflow-hidden bg-shell text-foreground',
             height === 'viewport' ? 'h-dvh' : 'h-full',
           )}
         >
           <div
             data-slot="app-shell-titlebar"
             className={cn(
-              'baton-drag-region relative z-10 col-span-2 min-w-0 border-b border-border',
-              sidebar ? 'grid grid-cols-subgrid' : cn('flex items-stretch pr-2', inset),
+              'baton-drag-region relative z-10 col-span-2 flex min-w-0 items-center pe-(--baton-shell-gutter)',
+              inset,
             )}
           >
-            {sidebar && (
-              <div
-                data-slot="app-shell-brand"
-                className={cn(
-                  'flex min-w-0 items-center gap-2 border-e border-border bg-sidebar pe-3 text-body font-semibold select-none',
-                  inset,
-                )}
-              >
-                <Terminal className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span className="truncate">BatonAI</span>
-              </div>
-            )}
-            <div className={cn('flex min-w-0 items-stretch', sidebar ? 'ps-1 pe-2' : 'flex-1')}>
-              {tabBar}
-            </div>
+            <div className="flex h-full min-w-0 flex-1 items-center">{bar}</div>
           </div>
-          <div
-            data-slot="app-shell-rail"
-            className="flex min-h-0 justify-center border-e border-border bg-sidebar"
-          >
+          <div data-slot="app-shell-rail" className="flex min-h-0 justify-center">
             {rail}
           </div>
           <ContentElement
             data-slot="app-shell-panel"
-            className="relative flex min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground"
+            className="relative me-(--baton-shell-gutter) mb-(--baton-shell-gutter) flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--baton-radius-sheet) border border-shell bg-card text-foreground"
           >
             {children}
           </ContentElement>

@@ -1,12 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import {
-  ConversationMessage,
-  ConversationMessageActions,
-  ConversationToolGroup,
-  ConversationWorkToggle,
-  RunStatus,
-} from '@batonai/ui/components';
+import { Button, ConversationWorkToggle, RunStatus } from '@batonai/ui/components';
+import { Layers, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useState } from 'react';
 import {
@@ -14,12 +9,13 @@ import {
   IAgentConversationService,
   type TurnRow,
 } from '../../agent-conversation/agent-conversation.interface';
+import {
+  formatMessageTimestamp,
+  formatTurnDuration,
+  summarizeTurnWork,
+} from '../conversation-presentation';
 import { ConversationForkAction } from '../detail/conversation-fork-action';
-import { ConversationInteraction } from '../interaction/conversation-interaction';
-import { ConversationDelegationEntry } from './conversation-delegation-entry';
-import { ConversationMessageMarkdown } from './conversation-message-markdown';
-import { ConversationToolEntry } from './conversation-tool-entry';
-import { ConversationUserMessage } from './conversation-user-message';
+import { ConversationTurnRow } from './conversation-turn-row';
 import { useCompletionVisibility } from './use-completion-visibility';
 
 interface ConversationTurnPanelProps {
@@ -31,6 +27,53 @@ interface ConversationTurnPanelProps {
 
 function isWork(row: TurnRow, finalItemId: string | undefined): boolean {
   return row.type === 'tool_group' || (row.type === 'assistant_text' && row.id !== finalItemId);
+}
+
+function collectWorkKinds(
+  rows: readonly TurnRow[],
+  items: ReadonlyMap<string, { readonly kind: string }>,
+): readonly string[] {
+  const kinds: string[] = [];
+  for (const row of rows) {
+    if (row.type === 'tool_group') {
+      for (const id of row.ids) {
+        const kind = items.get(id)?.kind;
+        if (kind) {
+          kinds.push(kind === 'tool_call' ? 'tool' : kind);
+        }
+      }
+    } else if (row.type === 'compaction') {
+      kinds.push('compaction');
+    } else if (row.type === 'assistant_text' && row.reasoningIds.length > 0) {
+      kinds.push('reasoning');
+    }
+  }
+  return kinds;
+}
+
+function TurnFailureFooter({
+  status,
+  errorMessage,
+  archived,
+  onRetry,
+}: {
+  readonly status: 'failed' | 'interrupted';
+  readonly errorMessage?: string;
+  readonly archived?: boolean;
+  readonly onRetry: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
+      <RunStatus status={status} />
+      {errorMessage && <span className="min-w-0 wrap-anywhere">{errorMessage}</span>}
+      {!archived && (
+        <Button size="xs" variant="ghost" onClick={onRetry}>
+          <RotateCcw size={12} aria-hidden="true" />
+          {status === 'interrupted' ? '继续生成' : '重试'}
+        </Button>
+      )}
+    </div>
+  );
 }
 
 export const ConversationTurnPanel = observer(function ConversationTurnPanel({
@@ -57,6 +100,9 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
     preservePosition(!next);
     setExpanded(next);
   });
+  const retryTurn = usePersistCallback(() => {
+    service.resend(conversationId, { turnId });
+  });
   if (!conversation || !turn) {
     return null;
   }
@@ -72,100 +118,65 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   const firstWork = turn.rows.findIndex((row) => isWork(row, finalItemId));
   const open = expanded ?? !turn.workCollapsed;
   const lastVisibleRow = turn.rows.findLast((row) => open || !isWork(row, finalItemId));
-  const markdown = (text: string) => (
-    <ConversationMessageMarkdown text={text} conversationId={conversationId} />
-  );
-  function renderRow(row: TurnRow) {
-    if (row.type === 'user_message') {
-      return (
-        <ConversationUserMessage
-          conversationId={conversationId}
-          messageId={row.id}
-          onOpenConversation={onOpenConversation}
-        />
-      );
-    }
-    if (row.type === 'delegation') {
-      return (
-        <ConversationDelegationEntry
-          conversationId={conversationId}
-          itemId={row.id}
-          onOpenConversation={onOpenConversation}
-        />
-      );
-    }
-    if (row.type === 'interaction') {
-      return <ConversationInteraction conversationId={conversationId} interactionId={row.id} />;
-    }
-    if (row.type === 'compaction') {
-      return <ConversationToolEntry conversationId={conversationId} itemId={row.id} />;
-    }
-    if (row.type === 'tool_group') {
-      return (
-        <ConversationToolGroup key={row.ids[0]} label={`工具调用（${row.ids.length}）`}>
-          {row.ids.map((id) => (
-            <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
-          ))}
-        </ConversationToolGroup>
-      );
-    }
-    const item = conversation?.items.get(row.id);
-    if (item?.kind === 'reasoning') {
-      return <ConversationToolEntry key={row.id} conversationId={conversationId} itemId={row.id} />;
-    }
-    return (
-      <ConversationMessage
-        key={row.id}
-        label="智能体回复"
-        footer={
-          row.id === finalItemId && (
-            <ConversationMessageActions
-              copyText={item?.text}
-              copyLabel="复制回复"
-              timestamp={turn?.turn.completedAt}
-            >
-              {forkAction}
-            </ConversationMessageActions>
-          )
-        }
-      >
-        {(open || row.id !== finalItemId) &&
-          row.reasoningIds.map((id) => (
-            <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
-          ))}
-        {item?.text && markdown(item.text)}
-      </ConversationMessage>
-    );
-  }
+  const duration = formatTurnDuration(turn.turn.startedAt, turn.turn.completedAt);
+  const workLabel = duration ? `已工作 ${duration}` : '工作过程';
+  const workSummary = summarizeTurnWork(collectWorkKinds(turn.rows, conversation.items));
+  const workTimestamp = formatMessageTimestamp(turn.turn.completedAt ?? turn.turn.startedAt);
+  const failureStatus =
+    turn.turn.status === 'failed' || turn.turn.status === 'interrupted'
+      ? turn.turn.status
+      : undefined;
 
   return (
     <section className="grid min-w-0 gap-3" aria-label="对话轮次">
-      {turn.rows.map((row, index) => (
-        <Fragment key={row.type === 'tool_group' ? row.ids[0] : row.id}>
-          {index === firstWork && turn.workCollapsed && (
-            <ConversationWorkToggle label="工作过程" open={open} onOpenChange={changeExpanded} />
-          )}
-          {(open || !isWork(row, finalItemId)) &&
-            (row === lastVisibleRow ? (
-              <div ref={unread ? completionRef : undefined}>{renderRow(row)}</div>
-            ) : (
-              renderRow(row)
-            ))}
-        </Fragment>
-      ))}
+      {turn.rows.map((row, index) => {
+        const key = row.type === 'tool_group' ? row.ids[0] : row.id;
+        const visible = open || !isWork(row, finalItemId);
+        const rowNode = visible ? (
+          <ConversationTurnRow
+            conversationId={conversationId}
+            row={row}
+            finalItemId={finalItemId}
+            completedAt={turn.turn.completedAt}
+            workOpen={open}
+            forkAction={forkAction}
+            onOpenConversation={onOpenConversation}
+          />
+        ) : null;
+        return (
+          <Fragment key={key}>
+            {index === firstWork && turn.workCollapsed && (
+              <ConversationWorkToggle
+                label={workLabel}
+                summary={workSummary}
+                timestamp={workTimestamp}
+                icon={<Layers aria-hidden="true" />}
+                open={open}
+                onOpenChange={changeExpanded}
+              />
+            )}
+            {rowNode &&
+              (row === lastVisibleRow ? (
+                <div ref={unread ? completionRef : undefined}>{rowNode}</div>
+              ) : (
+                rowNode
+              ))}
+          </Fragment>
+        );
+      })}
       {turn.showProcessing && (
         <div role="status">
           <RunStatus status="running" />
         </div>
       )}
       {!finalItemId && forkAction}
-      {(turn.turn.status === 'failed' || turn.turn.status === 'interrupted') && (
-        <div className="flex flex-wrap items-center gap-2">
-          <RunStatus status={turn.turn.status} />
-          {turn.errorMessage && (
-            <span className="text-caption text-muted-foreground">{turn.errorMessage}</span>
-          )}
-        </div>
+      {failureStatus && (
+        <TurnFailureFooter
+          status={failureStatus}
+          errorMessage={turn.errorMessage}
+          archived={summary?.archived}
+          onRetry={retryTurn}
+        />
       )}
     </section>
   );

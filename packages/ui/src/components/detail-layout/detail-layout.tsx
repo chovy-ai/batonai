@@ -48,6 +48,7 @@ export interface DetailLayoutProps {
   inspectorWidth?: number;
   defaultInspectorWidth?: number;
   onInspectorWidthChange?: (width: number) => void;
+  inspectorPadding?: 'default' | 'none';
   header?: ReactNode | ((controls: DetailHeaderControls) => ReactNode);
   headerPlacement?: 'above' | 'content';
   readingSpacing?: 'default' | 'roomy';
@@ -67,6 +68,7 @@ export const DetailLayout = memo(function DetailLayout({
   inspectorWidth: controlledWidth,
   defaultInspectorWidth = defaultInspectorPanelWidth,
   onInspectorWidthChange,
+  inspectorPadding = 'default',
   header,
   headerPlacement = 'above',
   readingSpacing = 'default',
@@ -164,7 +166,12 @@ export const DetailLayout = memo(function DetailLayout({
                 onWidthChange={setPanelWidth}
               />
             )}
-            <DetailInspectorPane title={inspectorTitle} width={width} open={open}>
+            <DetailInspectorPane
+              title={inspectorTitle}
+              width={width}
+              open={open}
+              padding={inspectorPadding}
+            >
               {inspector}
             </DetailInspectorPane>
           </>

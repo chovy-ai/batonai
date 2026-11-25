@@ -1,0 +1,101 @@
+import { useService } from '@batonai/bedrock/di/react';
+import { ConversationMessage, ConversationMessageActions } from '@batonai/ui/components';
+import { observer } from 'mobx-react-lite';
+import type { ReactNode } from 'react';
+import {
+  IAgentConversationService,
+  type TurnRow,
+} from '../../agent-conversation/agent-conversation.interface';
+import { ConversationInteraction } from '../interaction/conversation-interaction';
+import { ConversationDelegationEntry } from './conversation-delegation-entry';
+import { ConversationMessageMarkdown } from './conversation-message-markdown';
+import { ConversationToolEntry } from './conversation-tool-entry';
+import { ConversationUserMessage } from './conversation-user-message';
+
+interface ConversationTurnRowProps {
+  readonly conversationId: string;
+  readonly row: TurnRow;
+  readonly finalItemId?: string;
+  readonly completedAt?: string;
+  readonly workOpen: boolean;
+  readonly forkAction: ReactNode;
+  readonly onOpenConversation?: (id: string) => void;
+}
+
+export const ConversationTurnRow = observer(function ConversationTurnRow({
+  conversationId,
+  row,
+  finalItemId,
+  completedAt,
+  workOpen,
+  forkAction,
+  onOpenConversation,
+}: ConversationTurnRowProps) {
+  const service = useService(IAgentConversationService);
+  const conversation = service.conversation(conversationId);
+
+  if (row.type === 'user_message') {
+    return (
+      <ConversationUserMessage
+        conversationId={conversationId}
+        messageId={row.id}
+        onOpenConversation={onOpenConversation}
+      />
+    );
+  }
+  if (row.type === 'delegation') {
+    return (
+      <ConversationDelegationEntry
+        conversationId={conversationId}
+        itemId={row.id}
+        onOpenConversation={onOpenConversation}
+      />
+    );
+  }
+  if (row.type === 'interaction') {
+    return <ConversationInteraction conversationId={conversationId} interactionId={row.id} />;
+  }
+  if (row.type === 'compaction') {
+    return <ConversationToolEntry conversationId={conversationId} itemId={row.id} />;
+  }
+  if (row.type === 'tool_group') {
+    return (
+      <div
+        data-slot="conversation-work-timeline"
+        className="grid min-w-0 gap-1 border-s border-divider ps-3"
+      >
+        {row.ids.map((id) => (
+          <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
+        ))}
+      </div>
+    );
+  }
+  const item = conversation?.items.get(row.id);
+  if (item?.kind === 'reasoning') {
+    return <ConversationToolEntry conversationId={conversationId} itemId={row.id} />;
+  }
+  return (
+    <ConversationMessage
+      label="智能体回复"
+      footer={
+        row.id === finalItemId && (
+          <ConversationMessageActions
+            copyText={item?.text}
+            copyLabel="复制回复"
+            timestamp={completedAt}
+          >
+            {forkAction}
+          </ConversationMessageActions>
+        )
+      }
+    >
+      {(workOpen || row.id !== finalItemId) &&
+        row.reasoningIds.map((id) => (
+          <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
+        ))}
+      {item?.text && (
+        <ConversationMessageMarkdown text={item.text} conversationId={conversationId} />
+      )}
+    </ConversationMessage>
+  );
+});

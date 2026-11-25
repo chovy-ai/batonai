@@ -65,7 +65,7 @@ export const ComposerUsage = memo(function ComposerUsage(usage: ComposerUsagePro
       showTriggerTooltip
       onOpenChange={details?.onOpenChange}
       trigger={
-        <Button size="icon-sm" variant="ghost" aria-label={label}>
+        <Button size="icon-sm" variant="subtle" aria-label={label}>
           <span aria-hidden="true" className="inline-flex">
             <Progress
               label={label}

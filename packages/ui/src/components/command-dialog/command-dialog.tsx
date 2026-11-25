@@ -1,5 +1,5 @@
 import { Dialog as Primitive } from 'radix-ui';
-import { memo, type ReactElement, useEffect, useState } from 'react';
+import { memo, type ReactElement, type ReactNode, useEffect, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { Command, type CommandOption } from '../command/command';
@@ -37,6 +37,8 @@ export interface CommandDialogProps {
   closeOnSelect?: boolean;
   /** Bind global ⌘K / Ctrl+K shortcut to toggle the dialog. Default true. */
   shortcut?: boolean;
+  /** Optional trailing content rendered in the footer bar (for example, a load-more action). */
+  footer?: ReactNode;
 }
 
 export const CommandDialog = memo(function CommandDialog({
@@ -59,6 +61,7 @@ export const CommandDialog = memo(function CommandDialog({
   loadingText,
   closeOnSelect = true,
   shortcut = true,
+  footer,
 }: CommandDialogProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = controlledOpen ?? uncontrolledOpen;
@@ -140,16 +143,19 @@ export const CommandDialog = memo(function CommandDialog({
             loadingText={loadingText}
             autoFocus
           />
-          <footer className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider px-4 py-2 text-caption text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Kbd keys={navigationKeys} /> 移动
-            </span>
-            <span className="flex items-center gap-1">
-              <Kbd>Enter</Kbd> 选择
-            </span>
-            <span className="flex items-center gap-1">
-              <Kbd>Esc</Kbd> 关闭
-            </span>
+          <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-divider px-4 py-2 text-caption text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="flex items-center gap-1">
+                <Kbd keys={navigationKeys} /> 移动
+              </span>
+              <span className="flex items-center gap-1">
+                <Kbd>Enter</Kbd> 选择
+              </span>
+              <span className="flex items-center gap-1">
+                <Kbd>Esc</Kbd> 关闭
+              </span>
+            </div>
+            {footer && <div className="flex shrink-0 items-center gap-2">{footer}</div>}
           </footer>
         </Primitive.Content>
       </Primitive.Portal>

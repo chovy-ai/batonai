@@ -36,7 +36,7 @@ export const ComposerSetting = memo(function ComposerSetting({
   return (
     <div
       className={cn(
-        'min-w-0 max-w-full [&>[data-slot=select]]:font-medium',
+        'min-w-0 max-w-full [&>[data-slot=select]]:text-caption [&>[data-slot=select]]:font-normal [&>[data-slot=select]]:text-muted-foreground [&>[data-slot=select]]:hover:text-foreground [&>[data-slot=select]]:aria-expanded:text-foreground',
         compact && 'mr-0.5 [&>[data-slot=select]]:pl-0',
       )}
     >

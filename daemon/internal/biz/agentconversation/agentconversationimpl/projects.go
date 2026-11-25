@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
 	db "github.com/chovy-ai/batonai/daemon/internal/platform/store/agentconversation"
@@ -23,14 +24,19 @@ func (s *Service) defaultFolderProject() (biz.FolderProject, error) {
 	return biz.FolderProject{ID: "unassigned", Path: resolved, Default: true}, nil
 }
 
-func listFolderProjects(ctx context.Context, queries *db.Queries, defaultProject biz.FolderProject) ([]biz.FolderProject, error) {
+func (s *Service) listFolderProjects(ctx context.Context, queries *db.Queries, defaultProject biz.FolderProject, now time.Time) ([]biz.FolderProject, error) {
 	rows, err := queries.ListFolderProjects(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("list conversation projects: %w", err)
 	}
 	projects := make([]biz.FolderProject, 0, len(rows)+1)
 	for _, row := range rows {
-		projects = append(projects, biz.FolderProject{ID: row.ID, Path: row.Path, Title: row.Title})
+		projects = append(projects, biz.FolderProject{
+			ID:          row.ID,
+			Path:        row.Path,
+			Title:       row.Title,
+			IconDataURL: s.resolveProjectIconDataURL(row.Path, now),
+		})
 	}
 	return append(projects, defaultProject), nil
 }
@@ -61,7 +67,12 @@ func (s *Service) AddFolderProject(ctx context.Context, path string) (biz.Folder
 		if err != nil {
 			return fmt.Errorf("read saved conversation project: %w", err)
 		}
-		project = biz.FolderProject{ID: row.ID, Path: row.Path, Title: row.Title}
+		project = biz.FolderProject{
+			ID:          row.ID,
+			Path:        row.Path,
+			Title:       row.Title,
+			IconDataURL: s.resolveProjectIconDataURL(row.Path, s.clock.Now()),
+		}
 		return nil
 	})
 	if err != nil {

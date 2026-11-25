@@ -6,7 +6,7 @@ import { DetailLayout } from '../detail-layout/detail-layout';
 import { IconRail } from '../icon-rail/icon-rail';
 import { IconRailItem } from '../icon-rail/icon-rail-item';
 import { PageHeader } from '../page-header/page-header';
-import { TabBar } from '../tab-bar/tab-bar';
+import { ShellTopBar } from '../shell-top-bar/shell-top-bar';
 import { AppShell } from './app-shell';
 
 let container: HTMLDivElement;
@@ -24,6 +24,12 @@ afterEach(() => {
 });
 
 const noop = () => {};
+const history = {
+  canGoBack: true,
+  canGoForward: false,
+  onBack: noop,
+  onForward: noop,
+};
 
 function renderShell(width: number, titleBarInset: 'none' | 'mac' = 'none') {
   act(() =>
@@ -36,15 +42,7 @@ function renderShell(width: number, titleBarInset: 'none' | 'mac' = 'none') {
             <IconRailItem label="对话" icon={<span />} active />
           </IconRail>
         }
-        tabBar={
-          <TabBar
-            tabs={[{ id: 'chat', title: '对话' }]}
-            activeId="chat"
-            onSelect={noop}
-            onClose={noop}
-            onCloseOthers={noop}
-          />
-        }
+        topBar={<ShellTopBar history={history} />}
       >
         <PageHeader title="对话" filters={<span>内联筛选</span>} />
       </AppShell>,
@@ -53,19 +51,27 @@ function renderShell(width: number, titleBarInset: 'none' | 'mac' = 'none') {
 }
 
 describe('AppShell', () => {
-  it('puts the tab bar in a drag-region top bar with the macOS traffic-light inset', () => {
+  it('renders a seamless drag-region top bar, fixed icon rail, and elevated workspace sheet', () => {
     renderShell(1280, 'mac');
+
+    const shell = container.querySelector('[data-slot="app-shell"]');
+    expect(shell?.getAttribute('data-layout')).toBe('wide');
+    expect(shell?.getAttribute('data-navigation')).toBe('rail');
 
     const titlebar = container.querySelector('[data-slot="app-shell-titlebar"]');
     assert(titlebar, 'Expected the top bar');
     expect(titlebar.className).toContain('baton-drag-region');
-    expect(titlebar.querySelector('[data-slot="app-shell-brand"]')?.className).toContain(
-      'pl-(--baton-mac-traffic-light-width)',
-    );
-    expect(titlebar.querySelector('[role="tablist"]')).not.toBeNull();
+    expect(titlebar.className).toContain('pl-(--baton-mac-traffic-light-width)');
+    expect(titlebar.querySelector('[data-slot="shell-top-bar-history"]')).not.toBeNull();
+    expect(titlebar.querySelector('[role="tablist"]')).toBeNull();
 
     const rail = container.querySelector('[data-slot="app-shell-rail"]');
     expect(rail?.querySelector('nav[aria-label="功能入口"]')).not.toBeNull();
+
+    const panel = container.querySelector('[data-slot="app-shell-panel"]');
+    assert(panel, 'Expected workspace sheet');
+    expect(panel.className).toContain('rounded-(--baton-radius-sheet)');
+    expect(panel.className).toContain('border-shell');
 
     const pageHeader = container.querySelector('[data-slot="page-header"] header');
     assert(pageHeader, 'Expected page header');
@@ -88,7 +94,7 @@ describe('AppShell', () => {
   it('uses shell width so DetailLayout stays wide in a 1280px AppShell', () => {
     act(() =>
       root.render(
-        <AppShell initialWidth={1280} rail={<IconRail>{null}</IconRail>} tabBar={null}>
+        <AppShell initialWidth={1280} rail={<IconRail>{null}</IconRail>} topBar={null}>
           <DetailLayout initialWidth={1020} inspector={<div>属性</div>}>
             <p>详情正文</p>
           </DetailLayout>

@@ -20,6 +20,10 @@ export interface ComposerAttachment {
   readonly file?: FileRef;
   readonly foldedPaste?: boolean;
   readonly pastedText?: string;
+  readonly previewText?: string;
+  readonly charCount?: number;
+  readonly previewUrl?: string;
+  readonly duration?: string;
   readonly error?: ConversationError;
 }
 

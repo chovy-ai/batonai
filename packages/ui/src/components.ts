@@ -1,10 +1,31 @@
 export { toast } from 'sonner';
 export {
+  ConversationArchivedSection,
+  type ConversationArchivedSectionProps,
+} from './components/agent-conversation/conversation-archived-section';
+export {
+  type ConversationChangeFile,
+  ConversationChangeList,
+  type ConversationChangeListProps,
+} from './components/agent-conversation/conversation-change-list';
+export {
   ConversationLayout,
   type ConversationLayoutProps,
 } from './components/agent-conversation/conversation-layout';
+export {
+  type ConversationQuestionChoice,
+  ConversationQuestionChoices,
+  type ConversationQuestionChoicesProps,
+} from './components/agent-conversation/conversation-question-choices';
+export {
+  ConversationSidebarHeader,
+  type ConversationSidebarHeaderProps,
+} from './components/agent-conversation/conversation-sidebar-header';
+export {
+  ConversationSidebarSearch,
+  type ConversationSidebarSearchProps,
+} from './components/agent-conversation/conversation-sidebar-search';
 export { ConversationWelcome } from './components/agent-conversation/conversation-welcome';
-export { ConversationWelcomeSuggestions } from './components/agent-conversation/conversation-welcome-suggestions';
 export { ConversationWelcomeTray } from './components/agent-conversation/conversation-welcome-tray';
 export { Alert } from './components/alert/alert';
 export { AlertDialog } from './components/alert-dialog/alert-dialog';
@@ -47,6 +68,11 @@ export { Combobox } from './components/combobox/combobox';
 export { Command, type CommandOption } from './components/command/command';
 export { CommandDialog } from './components/command-dialog/command-dialog';
 export { ContextMenu } from './components/context-menu/context-menu';
+export {
+  ComposerDirectoryMenu,
+  type ComposerDirectoryMenuProps,
+  type ComposerDirectoryOption,
+} from './components/conversation-composer/composer-directory-menu';
 export { ConversationComposer } from './components/conversation-composer/conversation-composer';
 export {
   conversationPermissionOptions,
@@ -58,13 +84,19 @@ export type {
   ComposerModelProvider,
   ComposerModelSelection,
   ComposerModelValue,
+  ComposerQuote,
   ComposerReferenceCategory,
   ComposerSelection,
+  ComposerSelectionOption,
+  ComposerSlashCommand,
   ComposerUsageDetails,
   ConversationComposerProps,
 } from './components/conversation-composer/conversation-composer-types';
 export { ConversationListItem } from './components/conversation-list-item/conversation-list-item';
-export { ConversationSplitLayout } from './components/conversation-split-layout/conversation-split-layout';
+export {
+  ConversationSplitLayout,
+  useConversationSplitContext,
+} from './components/conversation-split-layout/conversation-split-layout';
 export {
   ConversationDelegationCard,
   type ConversationDelegationCardProps,
@@ -240,6 +272,7 @@ export {
 export { PathText, type PathTextProps } from './components/path-text/path-text';
 export { Popover } from './components/popover/popover';
 export { Progress } from './components/progress/progress';
+export { ProjectIcon, type ProjectIconProps } from './components/project-icon/project-icon';
 export { PropertyList } from './components/property-list/property-list';
 export { type PropertyEditorControls, PropertyRow } from './components/property-row/property-row';
 export { RelativeTime, type RelativeTimeProps } from './components/relative-time/relative-time';
@@ -265,6 +298,11 @@ export {
 } from './components/settings-section/settings-section';
 export type { FieldSize } from './components/shared/field-style';
 export { Sheet } from './components/sheet/sheet';
+export {
+  ShellTopBar,
+  type ShellTopBarHistory,
+  type ShellTopBarProps,
+} from './components/shell-top-bar/shell-top-bar';
 export { Skeleton } from './components/skeleton/skeleton';
 export { Spinner } from './components/spinner/spinner';
 export { Stepper, type StepperProps } from './components/stepper/stepper';

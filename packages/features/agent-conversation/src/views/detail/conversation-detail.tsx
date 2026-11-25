@@ -10,9 +10,9 @@ import {
   Skeleton,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-import { conversationTitle } from '../conversation-presentation';
+import { useConversationCapabilities } from '../conversation-capabilities-context';
 import { ConversationSidePanel } from '../side/conversation-side-panel';
 import { useConversationSide } from '../side/use-conversation-side';
 import { ConversationTranscript } from '../transcript/conversation-transcript';
@@ -33,6 +33,7 @@ export const ConversationDetail = observer(function ConversationDetail({
   onOpenConversation,
 }: ConversationDetailProps) {
   const service = useService(IAgentConversationService);
+  const capabilities = useConversationCapabilities();
   const conversation = service.conversation(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
   const sideLayout = service.sideLayout(conversationId);
@@ -58,23 +59,23 @@ export const ConversationDetail = observer(function ConversationDetail({
     sync?.status !== 'loading' &&
     (sync?.status !== 'error' || conversation.seq > 0);
   const canUseSelection = canShowComposer && !summary?.archived;
-  const selection = canUseSelection ? { onQuote: quote, onSide: side.quote } : undefined;
+  const showSideEntries = capabilities.sideConversationEntries === true;
+  const selection = useMemo(
+    () =>
+      canUseSelection
+        ? showSideEntries
+          ? { onQuote: quote, onSide: side.quote }
+          : { onQuote: quote }
+        : undefined,
+    [canUseSelection, showSideEntries, side.quote],
+  );
   const blockedReason = sync?.status === 'error' ? '恢复同步后可发送消息' : undefined;
-  const forkOrigin = summary?.fork;
-  const openForkSource = usePersistCallback(() => {
-    if (forkOrigin) {
-      onOpenConversation(forkOrigin.sourceConversationId);
-    }
-  });
-  const parentId = summary?.parentConversationId;
-  const openParent = usePersistCallback(() => {
-    if (parentId) {
-      onOpenConversation(parentId);
-    }
-  });
+
   return (
     <DetailLayout
       bodyLayout="fill"
+      headerPlacement="content"
+      inspectorPadding="none"
       inspectorTitle="会话资源"
       inspectorOpen={sideOpen}
       inspectorExpanded={sideLayout.expanded}
@@ -99,28 +100,6 @@ export const ConversationDetail = observer(function ConversationDetail({
         />
       ) : (
         <>
-          {forkOrigin && (
-            <Banner
-              variant="info"
-              title="从已有回合分叉"
-              action={
-                <Button size="xs" variant="outline" onClick={openForkSource}>
-                  打开来源对话
-                </Button>
-              }
-            />
-          )}
-          {parentId && (
-            <Banner
-              variant="info"
-              title={`由「${conversationTitle(service.list.summaries.get(parentId)?.title)}」派出`}
-              action={
-                <Button size="xs" variant="outline" onClick={openParent}>
-                  打开父对话
-                </Button>
-              }
-            />
-          )}
           {summary?.archived && <Banner variant="neutral" title="此对话已归档" />}
           {sync?.status === 'error' && (
             <Banner
@@ -167,7 +146,7 @@ export const ConversationDetail = observer(function ConversationDetail({
                         editorRef={editorRef}
                         readOnly={summary?.archived}
                         blockedReason={blockedReason}
-                        onTransferQueued={side.transfer}
+                        onTransferQueued={showSideEntries ? side.transfer : undefined}
                       />
                     )
                   }

@@ -14,10 +14,13 @@ import { floatingMenuStyle } from '../shared/overlay-styles';
 export interface ConversationLocatorItem {
   id: string;
   summary: string;
+  /** Optional secondary preview line (e.g. assistant reply excerpt or timestamp). */
+  detail?: string;
 }
 
-const markerHeight = () => 32;
+const markerHeight = () => 20;
 const previewHeight = () => 28;
+const detailedPreviewHeight = () => 46;
 
 export const ConversationNavigatorList = memo(function ConversationNavigatorList({
   kind,
@@ -39,6 +42,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
   onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const rail = kind === 'rail';
+  const hasDetail = !rail && items.some((item) => item.detail !== undefined);
   const scrollMargin = rail ? 0 : 16;
   const virtualized = items.length > (rail ? 200 : 20);
   const getScrollElement = useMemo(() => () => viewportRef.current, [viewportRef]);
@@ -48,7 +52,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
     count: items.length,
     getScrollElement,
     getItemKey,
-    estimateSize: rail ? markerHeight : previewHeight,
+    estimateSize: rail ? markerHeight : hasDetail ? detailedPreviewHeight : previewHeight,
     scrollMargin,
     scrollPaddingStart: scrollMargin,
     scrollPaddingEnd: scrollMargin,
@@ -79,8 +83,10 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
   const rowClass = cn(
     'grid min-w-0',
     rail
-      ? 'group/marker relative h-8 justify-items-center [&>button]:hover:bg-transparent data-[connected]:after:pointer-events-none data-[connected]:after:absolute data-[connected]:after:start-1/2 data-[connected]:after:top-6 data-[connected]:after:h-4 data-[connected]:after:w-px data-[connected]:after:bg-border'
-      : '[&>button]:justify-start [&>button]:px-1 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground',
+      ? 'group/marker relative h-5 justify-items-end [&>button]:h-5 [&>button]:w-7 [&>button]:justify-end [&>button]:px-1.5 [&>button]:hover:bg-transparent'
+      : hasDetail
+        ? '[&>button]:h-auto [&>button]:justify-start [&>button]:px-2 [&>button]:py-1.5 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground'
+        : '[&>button]:justify-start [&>button]:px-1.5 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground',
     virtualized && 'absolute inset-x-0 top-0',
   );
   const size = rail ? 'icon' : 'sm';
@@ -108,7 +114,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
           if (!item) {
             return null;
           }
-          const { id, summary } = item;
+          const { id, summary, detail } = item;
           const active = id === activeId;
           const position = virtualized
             ? {
@@ -140,10 +146,17 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
                     aria-hidden="true"
                     data-slot="conversation-turn-dot"
                     className={cn(
-                      'size-1.5 shrink-0 rounded-full border-2 border-transparent bg-muted-foreground/70 motion-safe:transition-transform group-focus-within/marker:scale-150 group-focus-within/marker:border-foreground group-focus-within/marker:bg-transparent group-hover/marker:scale-150 group-hover/marker:border-foreground group-hover/marker:bg-transparent',
-                      active && 'scale-150 border-accent bg-accent',
+                      'h-0.5 w-2.5 shrink-0 rounded-full bg-muted-foreground/35 motion-safe:transition-all group-focus-within/marker:w-3.5 group-focus-within/marker:bg-foreground group-hover/marker:w-3.5 group-hover/marker:bg-foreground',
+                      active && 'w-3.5 bg-foreground',
                     )}
                   />
+                ) : detail ? (
+                  <span className="grid min-w-0 flex-1 gap-0.5 text-start">
+                    <span className="truncate font-medium">{summary}</span>
+                    <span className="truncate text-caption font-normal text-muted-foreground">
+                      {detail}
+                    </span>
+                  </span>
                 ) : (
                   <span className="min-w-0 truncate text-start">{summary}</span>
                 )}

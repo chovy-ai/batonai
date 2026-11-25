@@ -1,11 +1,13 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { ConversationToolDetails } from '@batonai/ui/components';
+import { usePersistCallback } from '@batonai/ui';
+import { Button, ConversationToolDetails } from '@batonai/ui/components';
+import { FileText } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import {
   IAgentConversationService,
   type IItemModel,
 } from '../../agent-conversation/agent-conversation.interface';
-
+import { compactWorkdir, countDiffLines } from '../conversation-presentation';
 import { ConversationImage } from './conversation-image';
 
 const toolLabels = new Map<IItemModel['kind'], string>([
@@ -28,9 +30,12 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
   conversationId,
   itemId,
 }: ConversationToolEntryProps) {
-  const item = useService(IAgentConversationService)
-    .conversation(conversationId)
-    ?.items.get(itemId);
+  const service = useService(IAgentConversationService);
+  const item = service.conversation(conversationId)?.items.get(itemId);
+  const openChanges = usePersistCallback(() => {
+    service.activateSideTab(conversationId, { key: 'changes', kind: 'changes' });
+    service.setSideOpen(conversationId, true);
+  });
   if (!item) {
     return null;
   }
@@ -40,9 +45,43 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
   }
   if (kind === 'compaction') {
     return (
-      <p className="text-label text-muted-foreground" role="status">
-        {item.status === 'in_progress' ? '正在整理上下文' : '整理上下文'}
-      </p>
+      <div role="status" className="flex items-center gap-2 py-1 text-micro text-muted-foreground">
+        <span className="h-px flex-1 bg-divider" aria-hidden="true" />
+        <span>{item.status === 'in_progress' ? '正在整理上下文…' : '已整理对话上下文'}</span>
+        <span className="h-px flex-1 bg-divider" aria-hidden="true" />
+      </div>
+    );
+  }
+  if (kind === 'file_change' && data.changes && data.changes.length > 0) {
+    const loadedChanges = service.resources(conversationId)?.changes;
+    return (
+      <div className="grid min-w-0 gap-0.5">
+        {data.changes.map(({ path }) => {
+          let stats: ReturnType<typeof countDiffLines>;
+          if (loadedChanges) {
+            for (const entry of loadedChanges.values()) {
+              if (entry.status === 'ready' && entry.value.path === path && entry.value.diff) {
+                stats = countDiffLines(entry.value.diff);
+                break;
+              }
+            }
+          }
+          return (
+            <div key={path} className="flex min-w-0 items-center gap-1.5">
+              <Button variant="subtle" size="xs" onClick={openChanges}>
+                <FileText size={13} aria-hidden="true" className="shrink-0" />
+                <span className="max-w-96 truncate font-mono">{compactWorkdir(path)}</span>
+                {stats && (
+                  <span className="flex shrink-0 items-center gap-1 font-mono text-micro tabular-nums">
+                    <span className="text-success">+{stats.additions}</span>
+                    <span className="text-destructive">-{stats.deletions}</span>
+                  </span>
+                )}
+              </Button>
+            </div>
+          );
+        })}
+      </div>
     );
   }
   const result = output || text || errorMessage || data.changes?.map(({ path }) => path).join('\n');

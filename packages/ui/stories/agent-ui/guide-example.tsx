@@ -1,5 +1,5 @@
 import { Button, Carousel, GuideEmptyState } from '@batonai/ui/components';
-import { BookOpenText, Bot, ClaudeLogo, FileText, Monitor, Plus } from '@batonai/ui/icons';
+import { BookOpen, Bot, ClaudeLogo, FileText, Monitor, Plus } from '@batonai/ui/icons';
 import { memo } from 'react';
 
 const agentArt = (
@@ -105,7 +105,7 @@ export const GuideExample = memo(function GuideExample({
     <GuideEmptyState
       label={skill ? '技能' : '智能体'}
       icon={
-        skill ? <BookOpenText size={14} aria-hidden="true" /> : <Bot size={14} aria-hidden="true" />
+        skill ? <BookOpen size={14} aria-hidden="true" /> : <Bot size={14} aria-hidden="true" />
       }
       title={skill ? '把做事方法写成技能' : '创建第一个智能体'}
       description={

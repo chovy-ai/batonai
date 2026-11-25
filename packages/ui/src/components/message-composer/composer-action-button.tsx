@@ -16,27 +16,45 @@ export interface ComposerAction {
 
 export const composerSubmitKeys = ['Mod', 'Enter'] as const;
 
+function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean) {
+  if (pending) {
+    return <Spinner size="sm" />;
+  }
+  if (stopping) {
+    return (
+      <span className="inline-flex">
+        <Square aria-hidden="true" fill="currentColor" />
+      </span>
+    );
+  }
+  return primary ? <ArrowUp aria-hidden="true" /> : null;
+}
+
 export const ComposerActionButton = memo(function ComposerActionButton({
   action,
   descriptionId,
   primary = false,
   iconOnly = false,
+  pill = false,
   shortcut = false,
 }: {
   action: ComposerAction;
   descriptionId: string;
   primary?: boolean;
   iconOnly?: boolean;
+  pill?: boolean;
   shortcut?: boolean;
 }) {
   const ready = action.status === 'ready';
   const pending = action.status === 'pending';
-  const stopping = action.intent === 'stop';
+  const size = iconOnly ? 'icon-sm' : pill ? 'xs' : 'sm';
+  const variant = primary ? 'default' : pill ? 'pill' : 'outline';
 
   const button = (
     <Button
-      size={iconOnly ? 'icon-sm' : 'sm'}
-      variant={primary ? 'default' : 'outline'}
+      size={size}
+      shape={iconOnly || pill ? 'pill' : 'default'}
+      variant={variant}
       disabled={!ready}
       aria-label={iconOnly ? action.label : undefined}
       aria-busy={pending || undefined}
@@ -44,19 +62,14 @@ export const ComposerActionButton = memo(function ComposerActionButton({
       aria-keyshortcuts={shortcut && ready ? 'Meta+Enter Control+Enter' : undefined}
       onClick={action.onActivate}
     >
-      {pending ? (
-        <Spinner size="sm" />
-      ) : stopping ? (
-        <span className="inline-flex">
-          <Square aria-hidden="true" fill="currentColor" />
-        </span>
-      ) : (
-        primary && <ArrowUp aria-hidden="true" />
-      )}
+      {renderActionIcon(pending, action.intent === 'stop', primary)}
       {!iconOnly && action.label}
     </Button>
   );
-  return iconOnly ? (
+  if (!iconOnly) {
+    return button;
+  }
+  return (
     <TooltipProvider>
       <Tooltip
         content={
@@ -66,10 +79,8 @@ export const ComposerActionButton = memo(function ComposerActionButton({
           </span>
         }
       >
-        <span className="inline-flex [&>button]:rounded-full [&>button>svg]:size-4">{button}</span>
+        <span className="inline-flex">{button}</span>
       </Tooltip>
     </TooltipProvider>
-  ) : (
-    button
   );
 });

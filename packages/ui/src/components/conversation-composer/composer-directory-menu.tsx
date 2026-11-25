@@ -1,0 +1,127 @@
+import { type ChangeEvent, type MouseEvent, memo } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { Check, FolderOpen, Search } from '../../icons';
+import { Kbd } from '../kbd/kbd';
+import { ProjectIcon } from '../project-icon/project-icon';
+
+const openFolderKeys = ['Mod', 'O'] as const;
+
+export interface ComposerDirectoryOption {
+  readonly id: string;
+  readonly title: string;
+  readonly path: string;
+  readonly displayPath: string;
+  readonly monogram: string;
+  readonly iconDataUrl?: string;
+}
+
+export interface ComposerDirectoryMenuProps {
+  readonly cwd?: string;
+  readonly query: string;
+  readonly projects: readonly ComposerDirectoryOption[];
+  readonly hasMore: boolean;
+  readonly onQueryChange: (query: string) => void;
+  readonly onSelectPath: (path: string) => void;
+  readonly onShowMore: () => void;
+  readonly onBrowse: () => void;
+}
+
+export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
+  cwd,
+  query,
+  projects,
+  hasMore,
+  onQueryChange,
+  onSelectPath,
+  onShowMore,
+  onBrowse,
+}: ComposerDirectoryMenuProps) {
+  const handleQueryChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
+    onQueryChange(event.currentTarget.value);
+  });
+
+  const handleProjectClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const path = event.currentTarget.dataset.path;
+    if (path) {
+      onSelectPath(path);
+    }
+  });
+
+  return (
+    <div data-slot="composer-directory-menu" className="grid min-w-0 divide-y divide-divider">
+      <div className="flex items-center gap-1.5 px-2.5 py-2">
+        <Search size={13} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+        <input
+          type="text"
+          aria-label="搜索项目目录"
+          placeholder="搜索项目或目录…"
+          value={query}
+          onChange={handleQueryChange}
+          className="min-w-0 flex-1 bg-transparent text-caption text-foreground outline-none placeholder:text-muted-foreground"
+        />
+      </div>
+      <div className="baton-scrollbar max-h-56 overflow-y-auto p-1">
+        {projects.length === 0 ? (
+          <p className="px-2 py-3 text-center text-caption text-muted-foreground">
+            没有匹配的项目目录
+          </p>
+        ) : (
+          <div className="grid gap-0.5">
+            {projects.map((project) => {
+              const selected = project.path === cwd;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  data-path={project.path}
+                  data-selected={selected || undefined}
+                  onClick={handleProjectClick}
+                  className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-start motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-selected:bg-selection"
+                >
+                  <ProjectIcon
+                    monogram={project.monogram}
+                    iconDataUrl={project.iconDataUrl}
+                    colorKey={project.path}
+                  />
+                  <span className="grid min-w-0 flex-1">
+                    <span className="truncate text-caption font-medium text-foreground">
+                      {project.title}
+                    </span>
+                    <span className="truncate font-mono text-micro text-muted-foreground">
+                      {project.displayPath}
+                    </span>
+                  </span>
+                  {selected && (
+                    <Check size={13} aria-hidden="true" className="shrink-0 text-foreground" />
+                  )}
+                </button>
+              );
+            })}
+            {hasMore && (
+              <button
+                type="button"
+                onClick={onShowMore}
+                className="rounded-md px-2 py-1 text-center text-micro text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                显示更多项目
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="p-1">
+        <button
+          type="button"
+          onClick={onBrowse}
+          className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-caption text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <span className="flex items-center gap-2">
+            <FolderOpen size={14} aria-hidden="true" className="text-muted-foreground" />
+            <span>选择其他文件夹…</span>
+          </span>
+          <Kbd keys={openFolderKeys} />
+        </button>
+      </div>
+    </div>
+  );
+});

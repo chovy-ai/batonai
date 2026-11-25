@@ -1,7 +1,11 @@
 import { usePersistCallback } from '@batonai/ui';
 import { Button, ConversationSplitLayout, EmptyState } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import {
+  ConversationCapabilitiesContext,
+  type ConversationSkillItem,
+} from './conversation-capabilities-context';
 import { conversationViewState } from './conversation-view-state';
 import { ConversationDetail } from './detail/conversation-detail';
 import { NewConversationPanel } from './detail/new-conversation-panel';
@@ -12,8 +16,15 @@ interface ConversationPageProps {
   readonly conversationId?: string;
   readonly draftKey?: string;
   readonly landing?: boolean;
+  readonly listOpen?: boolean;
+  readonly defaultListWidth?: number;
+  readonly onListWidthChange?: (width: number) => void;
+  readonly projectFilter?: string;
+  readonly skills?: readonly ConversationSkillItem[];
+  readonly onOpenInEditor?: (path: string) => void;
+  readonly sideConversationEntries?: boolean;
   readonly onOpenConversation: (id: string) => void;
-  readonly onOpenInTab: (id: string) => void;
+  readonly onOpenConversationInTab?: (id: string) => void;
   readonly onNewConversation: (directory?: string) => void;
   readonly onOpenList: () => void;
   readonly onDiscardDraft: () => void;
@@ -24,16 +35,28 @@ export const ConversationPage = observer(function ConversationPage({
   conversationId,
   draftKey,
   landing,
+  listOpen = true,
+  defaultListWidth,
+  onListWidthChange,
+  projectFilter,
+  skills,
+  onOpenInEditor,
+  sideConversationEntries = false,
   onOpenConversation,
-  onOpenInTab,
+  onOpenConversationInTab,
   onNewConversation,
   onOpenList,
   onDiscardDraft,
 }: ConversationPageProps) {
   const preferences = conversationViewState(tabScope);
   const [showLandingList, setShowLandingList] = useState(false);
+  const capabilities = useMemo(
+    () => ({ skills, onOpenInEditor, sideConversationEntries }),
+    [skills, onOpenInEditor, sideConversationEntries],
+  );
   const resize = usePersistCallback((width: number) => {
     preferences.listWidth = width;
+    onListWidthChange?.(width);
   });
   const showList = usePersistCallback(() => {
     setShowLandingList(true);
@@ -54,6 +77,7 @@ export const ConversationPage = observer(function ConversationPage({
     <NewConversationPanel
       key={draftKey}
       draftKey={draftKey}
+      landing={landing}
       onOpenList={showList}
       onDiscard={onDiscardDraft}
     />
@@ -61,20 +85,24 @@ export const ConversationPage = observer(function ConversationPage({
     <EmptyState title="选择一条对话" action={<Button onClick={start}>新建对话</Button>} />
   );
   return (
-    <ConversationSplitLayout
-      showDetail={Boolean(conversationId || (draftKey && (!landing || !showLandingList)))}
-      defaultListWidth={preferences.listWidth}
-      onListWidthChange={resize}
-      list={
-        <ConversationList
-          tabScope={tabScope}
-          selectedId={conversationId}
-          onOpen={onOpenConversation}
-          onOpenInTab={onOpenInTab}
-          onNewConversation={onNewConversation}
-        />
-      }
-      detail={detail}
-    />
+    <ConversationCapabilitiesContext.Provider value={capabilities}>
+      <ConversationSplitLayout
+        showDetail={Boolean(conversationId || (draftKey && (!landing || !showLandingList)))}
+        listOpen={listOpen}
+        defaultListWidth={defaultListWidth ?? preferences.listWidth}
+        onListWidthChange={resize}
+        list={
+          <ConversationList
+            tabScope={tabScope}
+            selectedId={conversationId}
+            projectFilter={projectFilter}
+            onOpen={onOpenConversation}
+            onOpenInTab={onOpenConversationInTab}
+            onNewConversation={onNewConversation}
+          />
+        }
+        detail={detail}
+      />
+    </ConversationCapabilitiesContext.Provider>
   );
 });

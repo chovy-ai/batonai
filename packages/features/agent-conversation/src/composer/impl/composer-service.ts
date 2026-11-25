@@ -250,6 +250,7 @@ export class ComposerService extends Disposable implements IComposerService {
       kind = 'directory';
     }
     if (!controller.signal.aborted) {
+      revokePreviewUrl(entry.model.attachments.get(key)?.previewUrl);
       runInAction(() => {
         entry.model.attachments.delete(key);
         entry.model.paths.set(key, { path, kind });
@@ -266,6 +267,7 @@ export class ComposerService extends Disposable implements IComposerService {
   ): AbortController {
     const controller = new AbortController();
     entry.uploads.set(key, controller);
+    const previewUrl = pastedText === undefined ? createMediaPreviewUrl(file) : undefined;
     runInAction(() => {
       entry.model.attachments.set(key, {
         key,
@@ -276,8 +278,18 @@ export class ComposerService extends Disposable implements IComposerService {
         progress: 0,
         foldedPaste: pastedText !== undefined,
         pastedText,
+        previewText: pastedText !== undefined ? pastedText.slice(0, 240) : undefined,
+        charCount: pastedText !== undefined ? pastedText.length : undefined,
+        previewUrl,
       });
     });
+    if (previewUrl && file.type.startsWith('video/')) {
+      probeVideoDuration(previewUrl, (duration) => {
+        if (!controller.signal.aborted && entry.model.attachments.has(key)) {
+          this.updateAttachment(entry, key, { duration });
+        }
+      });
+    }
     return controller;
   }
 
@@ -332,6 +344,7 @@ export class ComposerService extends Disposable implements IComposerService {
   removeAttachment(id: string, key: string): void {
     const entry = this.entry(id);
     entry.uploads.get(key)?.abort();
+    revokePreviewUrl(entry.model.attachments.get(key)?.previewUrl);
     runInAction(() => {
       entry.model.attachments.delete(key);
       entry.model.paths.delete(key);
@@ -455,6 +468,9 @@ export class ComposerService extends Disposable implements IComposerService {
   }
 
   private clearEditor(model: ComposerModel): void {
+    for (const attachment of model.attachments.values()) {
+      revokePreviewUrl(attachment.previewUrl);
+    }
     runInAction(() => {
       model.text = '';
       model.references = [];
@@ -542,6 +558,9 @@ export class ComposerService extends Disposable implements IComposerService {
     for (const controller of entry?.uploads.values() ?? []) {
       controller.abort();
     }
+    for (const attachment of entry?.model.attachments.values() ?? []) {
+      revokePreviewUrl(attachment.previewUrl);
+    }
   }
 
   discard(id: string): void {
@@ -568,4 +587,61 @@ export class ComposerService extends Disposable implements IComposerService {
 
 function pathKind(file: File): 'directory' | 'file' {
   return file.type === 'application/x-directory' ? 'directory' : 'file';
+}
+
+function createMediaPreviewUrl(file: File): string | undefined {
+  if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+    return undefined;
+  }
+  if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+    return undefined;
+  }
+  try {
+    return URL.createObjectURL(file);
+  } catch {
+    return undefined;
+  }
+}
+
+function revokePreviewUrl(url?: string): void {
+  if (!url?.startsWith('blob:')) {
+    return;
+  }
+  if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function formatVideoDuration(seconds: number): string | undefined {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return undefined;
+  }
+  const total = Math.round(seconds);
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+function probeVideoDuration(url: string, onDuration: (duration: string) => void): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const video = document.createElement('video');
+  video.preload = 'metadata';
+  video.muted = true;
+  const cleanup = () => {
+    video.onloadedmetadata = null;
+    video.onerror = null;
+    video.removeAttribute('src');
+    video.load();
+  };
+  video.onloadedmetadata = () => {
+    const formatted = formatVideoDuration(video.duration);
+    cleanup();
+    if (formatted) {
+      onDuration(formatted);
+    }
+  };
+  video.onerror = cleanup;
+  video.src = url;
 }

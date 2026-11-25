@@ -35,9 +35,17 @@ export const AgentRoute = observer(function AgentRoute({
   });
   const cancel = usePersistCallback(() => {
     const tab = findTab();
+    if (key && service.draft(key) && !service.draft(key)?.creating) {
+      try {
+        service.discardDraft(key);
+      } catch {
+        // The draft manager publishes the storage error.
+      }
+    }
     if (tab) {
       if (ui.model.tabs.length === 1) {
-        list();
+        ui.replacePage(tab.id, agentRoutes.list);
+        return;
       }
       ui.closeTab(tab.id);
     }

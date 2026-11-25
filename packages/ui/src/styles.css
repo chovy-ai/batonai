@@ -27,6 +27,29 @@
   display: block;
 }
 
+.baton-scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--baton-scrollbar-thumb) transparent;
+}
+
+.baton-scrollbar-slim::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+.baton-scrollbar-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.baton-scrollbar-slim::-webkit-scrollbar-thumb {
+  border-radius: var(--baton-radius-full);
+  background: var(--baton-scrollbar-thumb);
+}
+
+.baton-scrollbar-slim::-webkit-scrollbar-thumb:hover {
+  background: var(--baton-scrollbar-thumb-hover);
+}
+
 @media (forced-colors: active) {
   :root {
     scrollbar-color: auto;
@@ -54,10 +77,14 @@
   --radius-lg: var(--baton-radius-lg);
   --radius-xl: var(--baton-radius-xl);
   --shadow-*: initial;
+  --shadow-panel-sm: var(--baton-shadow-panel-sm);
   --shadow-menu: var(--baton-shadow-menu);
   --shadow-floating: var(--baton-shadow-floating);
   --shadow-command: var(--baton-shadow-command);
   --shadow-control: var(--baton-shadow-control);
+  --shadow-composer-tray: var(--baton-shadow-composer-tray);
+  --shadow-composer: var(--baton-shadow-composer);
+  --shadow-composer-active: var(--baton-shadow-composer-active);
   --text-micro: var(--baton-type-micro);
   --text-micro--line-height: var(--baton-leading-micro);
   --text-meta: var(--baton-type-meta);
@@ -83,10 +110,13 @@
   --text-title--line-height: var(--baton-leading-title);
   --text-heading: var(--baton-type-heading);
   --text-heading--line-height: var(--baton-leading-heading);
+  --text-welcome: var(--baton-type-welcome);
+  --text-welcome--line-height: var(--baton-leading-welcome);
   --text-display: var(--baton-type-display);
   --text-display--line-height: var(--baton-leading-display);
   --ease-overlay: var(--baton-ease-overlay);
   --ease-panel: var(--baton-ease-panel);
+  --color-shell: var(--baton-surface-shell);
   --color-background: var(--baton-surface-canvas);
   --color-sidebar: var(--baton-surface-sidebar);
   --color-foreground: var(--baton-text-default);
@@ -95,30 +125,68 @@
   --color-popover: var(--baton-surface-elevated);
   --color-popover-foreground: var(--baton-text-panel);
   --color-input: var(--baton-surface-input);
+  --background-color-code: var(--baton-surface-code);
+  --color-chip: var(--baton-surface-chip);
+  --color-attachment: var(--baton-surface-attachment);
+  --color-media-badge: var(--baton-surface-media-badge);
+  --color-media-badge-foreground: var(--baton-text-media-badge);
+  --color-media-scrim: var(--baton-surface-media-scrim);
+  --color-media-frosted: var(--baton-surface-media-frosted);
+  --color-highlight: var(--baton-surface-highlight);
   --color-message: var(--baton-surface-message);
+  --color-composer-tray: var(--baton-surface-composer-tray);
   --color-composer: var(--baton-surface-composer);
   --color-primary: var(--baton-action-fill);
   --color-primary-foreground: var(--baton-action-text);
   --color-primary-hover: var(--baton-action-hover-fill);
   --color-accent: var(--baton-accent-fill);
   --color-accent-foreground: var(--baton-accent-text);
+  --color-accent-surface: var(--baton-accent-surface);
+  --color-accent-subtle: var(--baton-accent-text-subtle);
   --color-link: var(--baton-link);
   --color-selection: var(--baton-selection-fill);
+  --color-selection-soft: var(--baton-selection-soft-fill);
   --color-selection-hover: var(--baton-selection-hover-fill);
   --color-selection-pressed: var(--baton-selection-pressed-fill);
+  --color-hover: var(--baton-hover-fill);
+  --color-tray-pill-active: var(--baton-surface-tray-pill-active);
   --color-secondary: var(--baton-secondary-fill);
   --color-secondary-foreground: var(--baton-secondary-text);
   --color-secondary-hover: var(--baton-secondary-hover-fill);
   --color-muted: var(--baton-surface-muted);
   --color-muted-foreground: var(--baton-text-muted);
   --color-border: var(--baton-border-subtle);
+  --border-color-shell: var(--baton-border-shell);
   --border-color-divider: var(--baton-border-divider);
+  --background-color-divider: var(--baton-border-divider);
   --border-color-control: var(--baton-border-control);
+  --border-color-rail: var(--baton-rail-line);
+  --background-color-rail: var(--baton-rail-line);
   --color-ring: var(--baton-focus-ring);
   --color-success: var(--baton-success-fill);
   --color-success-foreground: var(--baton-success-text);
+  --color-diff-add: var(--baton-diff-add-fill);
+  --color-diff-add-foreground: var(--baton-diff-add-text);
+  --color-diff-del: var(--baton-diff-del-fill);
+  --color-diff-del-foreground: var(--baton-diff-del-text);
   --color-info: var(--baton-info-fill);
   --color-info-foreground: var(--baton-info-text);
+  --color-project-badge-0: var(--baton-project-badge-0-fill);
+  --color-project-badge-0-foreground: var(--baton-project-badge-0-text);
+  --color-project-badge-1: var(--baton-project-badge-1-fill);
+  --color-project-badge-1-foreground: var(--baton-project-badge-1-text);
+  --color-project-badge-2: var(--baton-project-badge-2-fill);
+  --color-project-badge-2-foreground: var(--baton-project-badge-2-text);
+  --color-project-badge-3: var(--baton-project-badge-3-fill);
+  --color-project-badge-3-foreground: var(--baton-project-badge-3-text);
+  --color-project-badge-4: var(--baton-project-badge-4-fill);
+  --color-project-badge-4-foreground: var(--baton-project-badge-4-text);
+  --color-project-badge-5: var(--baton-project-badge-5-fill);
+  --color-project-badge-5-foreground: var(--baton-project-badge-5-text);
+  --color-project-badge-6: var(--baton-project-badge-6-fill);
+  --color-project-badge-6-foreground: var(--baton-project-badge-6-text);
+  --color-project-badge-7: var(--baton-project-badge-7-fill);
+  --color-project-badge-7-foreground: var(--baton-project-badge-7-text);
   --color-kanban: var(--baton-surface-kanban);
   --color-kanban-foreground: var(--baton-text-kanban);
   --color-kanban-muted: var(--baton-text-kanban-muted);
@@ -130,6 +198,7 @@
   --color-kanban-priority-normal: var(--baton-kanban-priority-normal);
   --color-warning: var(--baton-warning-fill);
   --color-warning-foreground: var(--baton-warning-text);
+  --border-color-warning-accent: var(--baton-warning-border);
   --color-scrim: var(--baton-surface-scrim);
   --color-danger: var(--baton-danger);
   --color-destructive: var(--baton-danger-text);
@@ -247,6 +316,7 @@
 @layer base {
   body {
     @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-size: var(--baton-type-body);
     line-height: var(--baton-leading-body);
   }

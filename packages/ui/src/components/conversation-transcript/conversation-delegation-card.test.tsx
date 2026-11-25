@@ -38,7 +38,7 @@ describe('ConversationDelegationCard', () => {
     const card = container.querySelector('button[data-slot="conversation-delegation-card"]');
     assert(card instanceof HTMLButtonElement, 'Expected an interactive card');
     expect(card.getAttribute('aria-label')).toBe('打开子任务「补齐搜索的单测」');
-    expect(card.textContent).toContain('子任务 · Codex');
+    expect(card.getAttribute('data-provider')).toBe('Codex');
     expect(card.textContent).toContain('补齐搜索的单测');
     expect(card.querySelector('[data-slot="run-status"]')?.textContent).toBe('等你确认');
     act(() => card.click());

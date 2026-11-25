@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
 import { ComposerModelPanel } from './composer-model-panel';
@@ -11,6 +11,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   selection: ComposerModelSelection;
   disabled?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
   const { providers, value } = selection;
   const provider = providers.find(({ id }) => id === value.providerId);
   const model = provider?.models.find(({ id }) => id === value.modelId);
@@ -21,23 +22,42 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   const modelLabel = model ? (model.shortLabel ?? model.label) : '选择模型';
   const label = effort ? `${modelLabel} ${effort.label}` : modelLabel;
   const trigger = (
-    <Button aria-label={`模型与推理强度 ${label}`} size="sm" variant="ghost" disabled={disabled}>
+    <Button aria-label={`模型与推理强度 ${label}`} size="xs" variant="pill" disabled={disabled}>
       {provider?.icon && (
-        <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
+        <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
           {provider.icon}
         </span>
       )}
-      <span className="truncate">{label}</span>
+      <span className="truncate font-medium text-foreground">{modelLabel}</span>
+      {effort && (
+        <>
+          {' '}
+          <span className="shrink-0 font-normal text-muted-foreground">{effort.label}</span>
+        </>
+      )}
     </Button>
   );
 
   return (
-    <div className="mr-0.5 min-w-0 max-w-full [&>button]:max-w-full [&>button]:gap-1.5 [&>button]:border [&>button]:border-transparent [&>button]:pl-0 [&>button]:pr-1.5 [&>button]:text-muted-foreground max-sm:[&>button]:text-caption">
+    <div className="min-w-0 max-w-full [&>button]:max-w-full [&>button]:gap-1.5">
       {disabled ? (
         trigger
       ) : (
-        <Popover label="模型与推理强度" align="end" side="top" padding="none" trigger={trigger}>
-          <ComposerModelPanel selection={selection} model={model} effort={effort?.value} />
+        <Popover
+          label="模型与推理强度"
+          align="start"
+          side="top"
+          padding="none"
+          open={open}
+          onOpenChange={setOpen}
+          trigger={trigger}
+        >
+          <ComposerModelPanel
+            selection={selection}
+            model={model}
+            effort={effort?.value}
+            open={open}
+          />
         </Popover>
       )}
     </div>

@@ -18,6 +18,10 @@ const buttonVariants = cva(
         outline:
           'border border-control bg-input text-foreground hover:bg-muted active:bg-secondary',
         ghost: 'text-foreground hover:bg-selection active:bg-selection-hover',
+        subtle:
+          'text-muted-foreground hover:bg-selection hover:text-foreground active:bg-selection-hover aria-expanded:bg-selection aria-expanded:text-foreground',
+        pill: 'bg-selection-soft text-foreground hover:bg-selection active:bg-selection-hover aria-expanded:bg-selection',
+        tray: 'border border-transparent bg-transparent text-muted-foreground hover:border-divider hover:bg-tray-pill-active hover:text-foreground aria-expanded:border-divider aria-expanded:bg-tray-pill-active aria-expanded:text-foreground',
         selected:
           'border border-transparent bg-selection font-semibold text-foreground hover:bg-selection-hover active:bg-selection-pressed',
         accent: 'bg-muted text-foreground hover:bg-secondary-hover active:bg-selection',
@@ -34,20 +38,26 @@ const buttonVariants = cva(
         icon: 'size-[var(--baton-control-height-md)]',
         'icon-lg': 'size-[var(--baton-control-height-lg)] rounded-lg',
       },
+      shape: {
+        default: '',
+        pill: 'rounded-full',
+      },
     },
-    defaultVariants: { variant: 'default', size: 'default' },
+    defaultVariants: { variant: 'default', size: 'default', shape: 'default' },
   },
 );
 
 type ButtonVariants = VariantProps<typeof buttonVariants>;
 type ButtonProps = WithoutStyleOverrides<ComponentProps<'button'>> & {
   asChild?: boolean;
+  shape?: NonNullable<ButtonVariants['shape']>;
   size?: NonNullable<ButtonVariants['size']>;
   variant?: NonNullable<ButtonVariants['variant']>;
 };
 
 export const Button = memo(function Button({
   asChild,
+  shape,
   size,
   type,
   variant,
@@ -59,7 +69,7 @@ export const Button = memo(function Button({
       {...props}
       type={asChild ? type : (type ?? 'button')}
       data-slot="button"
-      className={cn(buttonVariants({ variant, size }))}
+      className={cn(buttonVariants({ variant, size, shape }))}
     />
   );
 });

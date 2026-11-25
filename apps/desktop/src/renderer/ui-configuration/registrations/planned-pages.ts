@@ -1,4 +1,4 @@
-import { Folder, Inbox, ListChecks, User } from '@batonai/ui/icons';
+import { Folder, Inbox, SquareCheck } from '@batonai/ui/icons';
 import type { UIPageRegistration } from '../ui-configuration.interface';
 import { UnavailablePage } from './unavailable-page';
 
@@ -15,7 +15,7 @@ export const plannedPages = [
     id: 'tasks',
     path: '/tasks',
     title: '任务',
-    icon: ListChecks,
+    icon: SquareCheck,
     navigation: { area: 'primary', order: 30 },
     component: UnavailablePage,
   },
@@ -25,14 +25,6 @@ export const plannedPages = [
     title: '项目',
     icon: Folder,
     navigation: { area: 'primary', order: 50 },
-    component: UnavailablePage,
-  },
-  {
-    id: 'account',
-    path: '/account',
-    title: '账号',
-    icon: User,
-    navigation: { area: 'footer', order: 20 },
     component: UnavailablePage,
   },
 ] satisfies readonly UIPageRegistration[];

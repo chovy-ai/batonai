@@ -4,59 +4,39 @@ import {
   Banner,
   Button,
   ConversationWelcome,
-  ConversationWelcomeSuggestions,
-  conversationProviderIcons,
   DetailLayout,
   EmptyState,
-  PageHeader,
+  Tooltip,
+  useConversationSplitContext,
 } from '@batonai/ui/components';
-import { ArrowLeft, MessageSquare, PanelRightClose, PanelRightOpen } from '@batonai/ui/icons';
+import { ArrowLeft, PanelRightClose, PanelRightOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { AgentMessageComposer } from '../composer/agent-message-composer';
-import { providerLabels } from '../conversation-presentation';
 import { NewConversationSidePanel } from '../side/new-conversation-side-panel';
-import { newConversationPrompts } from './new-conversation-prompts';
-import { NewConversationWorkspace } from './new-conversation-workspace';
 
 interface NewConversationPanelProps {
   readonly draftKey: string;
+  readonly landing?: boolean;
   readonly onOpenList: () => void;
   readonly onDiscard: () => void;
 }
 
 export const NewConversationPanel = observer(function NewConversationPanel({
   draftKey,
+  landing,
   onOpenList,
   onDiscard,
 }: NewConversationPanelProps) {
   const service = useService(IAgentConversationService);
+  const split = useConversationSplitContext();
   const draft = service.draft(draftKey);
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const [sideOpen, setSideOpen] = useState(Boolean(draft?.sidePending));
   const toggleSide = usePersistCallback(() => setSideOpen(!sideOpen));
-  const fillPrompt = usePersistCallback((prompt: string) => {
-    service.setText(draftKey, prompt);
-    editorRef.current?.focus();
-  });
   const retryProviders = usePersistCallback(() => service.loadProviders());
   const { providers, providersStatus, providersError } = service.providers;
-  const chooseProvider = usePersistCallback((value: string) => {
-    if (value === 'codex' || value === 'claude') {
-      service.selectDraftProvider(draftKey, value);
-    }
-  });
-  const providerOptions = useMemo(
-    () =>
-      (['codex', 'claude'] as const).map((value) => ({
-        value,
-        label: providerLabels[value],
-        icon: conversationProviderIcons[value],
-        disabled: !providers.some(({ provider, available }) => provider === value && available),
-      })),
-    [providers],
-  );
   const available = providers.some(
     ({ provider, available }) => provider === draft?.provider && available,
   );
@@ -71,9 +51,14 @@ export const NewConversationPanel = observer(function NewConversationPanel({
     : draft.conversationId
       ? undefined
       : providerUnavailable;
+  const showBack = Boolean(split?.isSinglePane);
+  const showDiscard = Boolean(draft && !landing);
+
   return (
     <DetailLayout
       bodyLayout="fill"
+      headerPlacement="content"
+      inspectorPadding="none"
       inspectorTitle="右侧面板"
       inspectorOpen={sideOpen}
       onInspectorOpenChange={setSideOpen}
@@ -83,42 +68,51 @@ export const NewConversationPanel = observer(function NewConversationPanel({
         )
       }
       header={
-        <PageHeader
-          title="新对话"
-          icon={<MessageSquare />}
-          leading={
-            <Button variant="ghost" size="icon-sm" aria-label="返回对话列表" onClick={onOpenList}>
-              <ArrowLeft aria-hidden="true" />
-            </Button>
-          }
-          actions={
-            draft && (
-              <>
+        (showBack || draft) && (
+          <div className="flex h-(--baton-page-header-height) shrink-0 items-center justify-between gap-2 px-3">
+            <div className="flex items-center gap-1">
+              {showBack && (
                 <Button
                   variant="ghost"
-                  size="sm"
-                  onClick={onDiscard}
-                  disabled={draft.creating || draft.uncertain || Boolean(draft.conversationId)}
+                  size="icon-xs"
+                  aria-label="返回对话列表"
+                  onClick={onOpenList}
                 >
-                  丢弃草稿
+                  <ArrowLeft aria-hidden="true" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={sideOpen ? '关闭右侧面板' : '打开右侧面板'}
-                  aria-expanded={sideOpen}
-                  onClick={toggleSide}
-                >
-                  {sideOpen ? (
-                    <PanelRightClose aria-hidden="true" />
-                  ) : (
-                    <PanelRightOpen aria-hidden="true" />
-                  )}
-                </Button>
-              </>
-            )
-          }
-        />
+              )}
+            </div>
+            {draft && (
+              <div className="flex items-center gap-1">
+                {showDiscard && (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={onDiscard}
+                    disabled={draft.creating || draft.uncertain || Boolean(draft.conversationId)}
+                  >
+                    丢弃草稿
+                  </Button>
+                )}
+                <Tooltip content={sideOpen ? '收起右侧面板' : '展开右侧面板'}>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={sideOpen ? '关闭右侧面板' : '打开右侧面板'}
+                    aria-expanded={sideOpen}
+                    onClick={toggleSide}
+                  >
+                    {sideOpen ? (
+                      <PanelRightClose aria-hidden="true" />
+                    ) : (
+                      <PanelRightOpen aria-hidden="true" />
+                    )}
+                  </Button>
+                </Tooltip>
+              </div>
+            )}
+          </div>
+        )
       }
     >
       {!draft ? (
@@ -138,29 +132,12 @@ export const NewConversationPanel = observer(function NewConversationPanel({
             />
           )}
           <ConversationWelcome
-            provider={draft.provider}
-            providers={providerOptions}
-            onProviderChange={chooseProvider}
-            providerDisabled={
-              providersStatus !== 'ready' ||
-              draft.creating ||
-              draft.uncertain ||
-              Boolean(draft.conversationId) ||
-              service.composer(draftKey).savingPermission
-            }
+            title="准备就绪，今天想推进什么？"
             composer={
               <AgentMessageComposer
                 id={draftKey}
                 editorRef={editorRef}
                 blockedReason={blockedReason}
-                accessory={<NewConversationWorkspace draftKey={draftKey} />}
-              />
-            }
-            suggestions={
-              <ConversationWelcomeSuggestions
-                items={newConversationPrompts}
-                onSelect={fillPrompt}
-                disabled={draft.creating || draft.uncertain || Boolean(draft.conversationId)}
               />
             }
           />

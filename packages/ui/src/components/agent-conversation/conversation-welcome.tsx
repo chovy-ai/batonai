@@ -1,54 +1,67 @@
 import { memo, type ReactNode } from 'react';
-import { Terminal } from '../../icons';
+import { BatonMark } from '../../icons';
 import { Select, type SelectOption } from '../select/select';
 
-interface ConversationWelcomeProps {
-  readonly provider: string;
-  readonly providers: readonly SelectOption[];
-  readonly onProviderChange: (provider: string) => void;
+export interface ConversationWelcomeProps {
+  readonly title?: string;
+  readonly headerAction?: ReactNode;
+  readonly provider?: string;
+  readonly providers?: readonly SelectOption[];
+  readonly onProviderChange?: (provider: string) => void;
   readonly providerDisabled?: boolean;
   readonly composer: ReactNode;
-  readonly suggestions?: ReactNode;
 }
 
-/** Keeps an empty conversation's editor in view as its available height changes. */
+/** Centered empty-conversation hero with bottom-docked composer matching v18 layout. */
 export const ConversationWelcome = memo(function ConversationWelcome({
+  title,
+  headerAction,
   provider,
   providers,
   onProviderChange,
   providerDisabled,
   composer,
-  suggestions,
 }: ConversationWelcomeProps) {
+  const showProviderSelect =
+    provider !== undefined && providers !== undefined && onProviderChange !== undefined;
+
   return (
     <div
       data-slot="conversation-welcome"
       className="@container baton-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-auto"
     >
-      <div className="m-auto grid w-full max-w-(--baton-conversation-width) min-w-0 shrink-0 gap-3 px-4 py-5 @lg:px-6">
-        <header
-          data-slot="conversation-welcome-title"
-          className="flex min-w-0 flex-wrap items-center justify-between gap-2"
-        >
-          <h2 className="flex min-w-0 items-center gap-2 text-heading font-semibold tracking-tight">
-            <Terminal className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            新对话
+      {headerAction && (
+        <div className="flex h-(--baton-page-header-height) shrink-0 items-center justify-end px-3">
+          {headerAction}
+        </div>
+      )}
+      <div className="flex shrink-0 grow flex-col items-center justify-center gap-3.5 px-4 py-8 @lg:px-6">
+        <BatonMark size={36} className="text-foreground opacity-85" aria-hidden="true" />
+        {title && (
+          <h2
+            data-slot="conversation-welcome-title"
+            className="text-center text-heading font-semibold tracking-tight text-foreground"
+          >
+            {title}
           </h2>
-          <div className="max-w-full rounded-md border border-border bg-sidebar">
+        )}
+        {showProviderSelect && (
+          <div className="max-w-full rounded-lg border border-divider bg-sidebar">
             <Select
               aria-label="选择智能体"
               appearance="directory"
               placeholder="选择智能体"
-              size="sm"
+              size="default"
               value={provider}
               options={providers}
               onValueChange={onProviderChange}
               disabled={providerDisabled}
             />
           </div>
-        </header>
+        )}
+      </div>
+      <div className="mx-auto w-full max-w-(--baton-conversation-width) min-w-0 shrink-0 px-4 pb-6 @lg:px-6">
         {composer}
-        {suggestions}
       </div>
     </div>
   );

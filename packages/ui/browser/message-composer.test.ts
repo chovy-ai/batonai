@@ -59,7 +59,7 @@ test('uses a static composer border and shows keyboard focus on toolbar controls
   const editor = composer.getByRole('textbox', { name: '消息' });
   const send = composer.getByRole('button', { name: '发送', exact: true });
 
-  await expect(editor).toHaveCSS('min-height', '56px');
+  await expect(editor).toHaveCSS('min-height', '48px');
   await expect(editor).toHaveCSS('line-height', '22.75px');
   const placeholder = await editor.evaluate((element) => {
     const { fontSize, lineHeight } = getComputedStyle(element, '::placeholder');
@@ -68,26 +68,26 @@ test('uses a static composer border and shows keyboard focus on toolbar controls
   expect(placeholder).toEqual({ fontSize: '14px', lineHeight: '22.75px' });
   await expect(send).toHaveCSS('width', '28px');
   await expect(send).toHaveCSS('height', '28px');
-  await expect(send.locator('svg.lucide-arrow-up')).toHaveCSS('width', '16px');
+  await expect(send.locator('svg[data-icon="arrow-up"]')).toHaveCSS('width', '14px');
+  await expect(send).toHaveClass(/rounded-full/);
   expect(
-    await send.evaluate((element) => parseFloat(getComputedStyle(element).borderRadius)),
-  ).toBeGreaterThanOrEqual(14);
-  await expect(composer.getByRole('combobox', { name: '访问权限' })).toHaveClass(/bg-transparent/);
+    await composer
+      .getByRole('button', { name: /^访问权限/ })
+      .evaluate((element) => getComputedStyle(element).backgroundColor.endsWith(', 0)')),
+  ).toBe(true);
 
-  const restingBorder = await surface.evaluate((element) => getComputedStyle(element).borderColor);
-  await expect(surface).toHaveCSS('border-radius', '20px');
-  await expect(surface).toHaveCSS('box-shadow', 'none');
+  await expect(surface).toHaveCSS('border-radius', '13px');
+  const restingShadow = await surface.evaluate((element) => getComputedStyle(element).boxShadow);
   await editor.click();
   await expect(editor).toBeFocused();
-  await expect(surface).toHaveCSS('border-color', restingBorder);
-  await expect(surface).toHaveCSS('box-shadow', 'none');
+  await expect(surface).toHaveCSS('box-shadow', restingShadow);
   await expect(editor).toHaveCSS('outline-style', 'none');
 
   await page.keyboard.press('Tab');
   const add = composer.getByRole('button', { name: '添加附件' });
   await expect(add).toBeFocused();
   await expect(add).toHaveCSS('outline-style', 'solid');
-  await expect(surface).toHaveCSS('box-shadow', 'none');
+  await expect(surface).toHaveCSS('box-shadow', restingShadow);
 
   await page.keyboard.press('Shift+Tab');
   await expect(editor).toBeFocused();
@@ -104,7 +104,7 @@ test('keeps both toolbar groups compact and anchors them to opposite sides', asy
       const { top, height, left, right } = element.getBoundingClientRect();
       return { center: top + height / 2, left, right };
     });
-  for (const width of [320, 576]) {
+  for (const width of [400, 576]) {
     await composer.evaluate((element, width) => {
       const preview = element.parentElement;
       if (!preview) {
@@ -115,15 +115,15 @@ test('keeps both toolbar groups compact and anchors them to opposite sides', asy
     }, width);
     const addButton = composer.getByRole('button', { name: '添加附件' });
     const referenceButton = composer.getByRole('button', { name: '插入引用' });
-    const [add, reference, addIcon, referenceIcon, permission, model, quota, send, bar] =
+    const [add, reference, addIcon, referenceIcon, model, quota, permission, send, bar] =
       await Promise.all([
         bounds(addButton),
         bounds(referenceButton),
         bounds(addButton.locator('svg')),
         bounds(referenceButton.locator('svg')),
-        bounds(composer.getByRole('combobox', { name: '访问权限' })),
         bounds(composer.getByRole('button', { name: /^模型与推理强度/ })),
         bounds(composer.getByRole('button', { name: '额度', exact: true })),
+        bounds(composer.getByRole('button', { name: /^访问权限/ })),
         bounds(composer.getByRole('button', { name: '发送', exact: true })),
         bounds(toolbar),
       ]);
@@ -133,14 +133,14 @@ test('keeps both toolbar groups compact and anchors them to opposite sides', asy
     expect(reference.right - reference.left).toBeCloseTo(24, 0);
     expect(reference.left).toBeCloseTo(add.right, 0);
     expect(referenceIcon.left - addIcon.right).toBeCloseTo(10, 0);
-    expect(permission.center).toBeCloseTo(add.center, 0);
-    expect(permission.left).toBeCloseTo(reference.right, 0);
+    expect(model.center).toBeCloseTo(add.center, 0);
+    expect(model.left).toBeCloseTo(reference.right + 4, 0);
     expect(quota.center).toBeCloseTo(add.center, 0);
-    expect(quota.left - permission.right).toBeGreaterThanOrEqual(4);
-    expect(model.center).toBeCloseTo(quota.center, 0);
-    expect(model.left).toBeCloseTo(quota.right, 0);
+    expect(quota.left - model.right).toBeGreaterThanOrEqual(4);
+    expect(permission.center).toBeCloseTo(quota.center, 0);
+    expect(permission.left).toBeCloseTo(quota.right + 2, 0);
     expect(send.center).toBeCloseTo(quota.center, 0);
-    expect(send.left - model.right).toBeCloseTo(2, 0);
+    expect(send.left - permission.right).toBeGreaterThanOrEqual(0);
     expect(send.right).toBeCloseTo(bar.right, 0);
   }
 });
@@ -179,8 +179,8 @@ test('filters models and updates their supported reasoning levels in the compose
   const picker = page.getByRole('dialog', { name: '模型与推理强度' });
   await expect(trigger).toHaveText('Fable 5.2 High');
   await expect(trigger.locator('img[alt="Claude"]')).toBeVisible();
-  await expect(trigger).toHaveCSS('padding-left', '0px');
-  await expect(trigger).toHaveCSS('padding-right', '6px');
+  await expect(trigger).toHaveCSS('padding-left', '8px');
+  await expect(trigger).toHaveCSS('padding-right', '8px');
   await trigger.press('Enter');
   const sources = picker.getByRole('group', { name: '模型来源' });
   const sourceButtons = sources.getByRole('button');
@@ -190,13 +190,13 @@ test('filters models and updates their supported reasoning levels in the compose
   const search = picker.getByRole('combobox', { name: '可用模型' });
   await expect(search).toBeFocused();
   const selectedModel = picker.getByRole('option', { name: /Claude Fable 5\.2/ });
-  await expect(selectedModel.locator('span:last-child > svg.lucide-check')).toBeVisible();
+  await expect(selectedModel.locator('span:last-child > svg[data-icon="check"]')).toBeVisible();
   await expect(picker.getByRole('option', { name: 'Claude Sonnet 5.5' })).toHaveCSS('opacity', '1');
   const efforts = picker.getByRole('radiogroup', { name: '推理强度' });
   const high = efforts.getByRole('radio', { name: 'High', exact: true });
   await expect(high).toBeChecked();
-  await expect(high.locator('span:last-child > svg.lucide-check')).toBeVisible();
-  await expect(efforts.locator('svg.lucide-check')).toHaveCount(1);
+  await expect(high.locator('span:last-child > svg[data-icon="check"]')).toBeVisible();
+  await expect(efforts.locator('svg[data-icon="check"]')).toHaveCount(1);
   await expect(picker.getByRole('option', { name: 'Claude Sonnet 4.6' })).toHaveCount(0);
   await picker.getByRole('button', { name: '显示更多模型' }).click();
   await expect(picker.getByRole('option', { name: 'Claude Sonnet 4.6' })).toBeVisible();
@@ -218,7 +218,7 @@ test('filters models and updates their supported reasoning levels in the compose
   } finally {
     await page.keyboard.up('ArrowDown');
   }
-  await expect(medium.locator('span:last-child > svg.lucide-check')).toBeVisible();
+  await expect(medium.locator('span:last-child > svg[data-icon="check"]')).toBeVisible();
   await expect(low.locator('svg')).toHaveCount(0);
   await low.click();
   await expect(trigger).toHaveText('GPT-5.4 Mini Low');
@@ -242,7 +242,9 @@ test('uses files, references, settings and usage in a single composer', async ({
     mimeType: 'text/plain',
     buffer: Buffer.from('desktop build'),
   });
-  await expect(composer.getByRole('list', { name: '附件' })).toHaveText('build.log');
+  const attachmentList = composer.getByRole('list', { name: '附件' });
+  await expect(attachmentList).toContainText('build.log');
+  await expect(attachmentList).toContainText('LOG');
   await expect(send).toBeEnabled();
   await composer.getByRole('button', { name: '移除附件 build.log' }).click();
   await expect(send).toBeDisabled();
@@ -256,30 +258,34 @@ test('uses files, references, settings and usage in a single composer', async ({
   await expect(editor).toBeFocused();
   expect(await editor.evaluate((element: HTMLTextAreaElement) => element.selectionStart)).toBe(9);
 
-  const permission = composer.getByRole('combobox', { name: '访问权限' });
-  await expect(permission.locator('.lucide-chevron-down')).toHaveCount(0);
-  await expect(permission).toHaveCSS('padding-right', '6px');
-  await expect(permission).toHaveCSS('padding-left', '6px');
+  const permission = composer.getByRole('button', { name: /^访问权限/ });
+  await expect(permission.locator('[data-icon="chevron-down"]')).toHaveCount(0);
+  await expect(permission).toHaveCSS('padding-right', '8px');
+  await expect(permission).toHaveCSS('padding-left', '8px');
 
   await permission.click();
-  await page.getByRole('option', { name: '帮我批准', exact: true }).click();
-  await expect(permission).toHaveText('帮我批准');
-  await expect(permission.locator('svg.lucide-bot')).toBeVisible();
+  const permissionDialog = page.getByRole('dialog', { name: '权限模式' });
+  await permissionDialog.getByRole('radio', { name: /自动编辑/ }).click();
+  await expect(permission).toHaveText('自动编辑');
+  await expect(permission.locator('svg[data-icon="bot"]')).toBeVisible();
   await permission.click();
-  const permissionOptions = page.getByRole('listbox').getByRole('option');
-  await expect(permissionOptions).toHaveText(['请求批准', '帮我批准', '完全访问权限']);
+  const permissionOptions = permissionDialog.getByRole('radio');
+  await expect(permissionOptions).toHaveCount(3);
+  await expect(permissionOptions.nth(0)).toContainText('默认权限');
+  await expect(permissionOptions.nth(1)).toContainText('自动编辑');
+  await expect(permissionOptions.nth(2)).toContainText('完全自动');
   const permissionIcons = ['shield-check', 'bot', 'lock-open'] as const;
   for (const [index, icon] of permissionIcons.entries()) {
     await expect(
-      permissionOptions.nth(index).locator(`[aria-hidden="true"] > svg.lucide-${icon}`),
+      permissionOptions.nth(index).locator(`[aria-hidden="true"] > svg[data-icon="${icon}"]`),
     ).toBeVisible();
   }
   await expect(
-    permissionOptions.filter({ hasText: '帮我批准' }).locator('.lucide-check'),
+    permissionOptions.filter({ hasText: '自动编辑' }).locator('[data-icon="check"]'),
   ).toBeVisible();
-  await page.getByRole('option', { name: '完全访问权限', exact: true }).click();
-  await expect(permission).toHaveText('完全访问');
-  await expect(permission.locator('svg.lucide-lock-open')).toBeVisible();
+  await permissionDialog.getByRole('radio', { name: /完全自动/ }).click();
+  await expect(permission).toHaveText('完全自动');
+  await expect(permission.locator('svg[data-icon="lock-open"]')).toBeVisible();
   const quota = composer.getByRole('button', { name: '额度', exact: true });
   const details = page.getByRole('dialog', { name: '额度' });
   await expect(quota.locator('svg')).toHaveCount(1);

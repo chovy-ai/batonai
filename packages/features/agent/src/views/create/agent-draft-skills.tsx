@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import { Badge, Button, MultiSelect } from '@batonai/ui/components';
-import { BookOpenText, X } from '@batonai/ui/icons';
+import { BookOpen, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -23,7 +23,7 @@ export const AgentDraftSkills = observer(function AgentDraftSkills({
         value: skill.skillId,
         label: skill.name,
         description: skill.description,
-        icon: <BookOpenText size={14} />,
+        icon: <BookOpen size={14} />,
       })),
     [catalog],
   );

@@ -5,6 +5,7 @@ interface Props {
   readonly title: string;
   readonly open: boolean;
   readonly width: number | '100%';
+  readonly padding?: 'default' | 'none';
   readonly children: ReactNode;
 }
 
@@ -12,6 +13,7 @@ export const DetailInspectorPane = memo(function DetailInspectorPane({
   title,
   open,
   width,
+  padding = 'default',
   children,
 }: Props) {
   return (
@@ -29,7 +31,10 @@ export const DetailInspectorPane = memo(function DetailInspectorPane({
     >
       <div
         style={{ width }}
-        className="baton-scrollbar flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain p-3"
+        className={cn(
+          'baton-scrollbar flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain',
+          padding === 'default' && 'p-3',
+        )}
       >
         {children}
       </div>

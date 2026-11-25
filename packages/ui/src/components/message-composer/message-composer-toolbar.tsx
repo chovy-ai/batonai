@@ -1,0 +1,76 @@
+import { memo, type ReactNode } from 'react';
+import { cn } from '../../lib/cn';
+import { Kbd } from '../kbd/kbd';
+import {
+  type ComposerAction,
+  ComposerActionButton,
+  composerSubmitKeys,
+} from './composer-action-button';
+
+export interface MessageComposerToolbarProps {
+  readonly dock: boolean;
+  readonly tools?: ReactNode;
+  readonly endTools?: ReactNode;
+  readonly submitAction: ComposerAction;
+  readonly secondaryAction?: ComposerAction;
+  readonly shortcutAction?: ComposerAction;
+  readonly submitDescriptionId: string;
+  readonly secondaryDescriptionId: string;
+}
+
+export const MessageComposerToolbar = memo(function MessageComposerToolbar({
+  dock,
+  tools,
+  endTools,
+  submitAction,
+  secondaryAction,
+  shortcutAction,
+  submitDescriptionId,
+  secondaryDescriptionId,
+}: MessageComposerToolbarProps) {
+  return (
+    <div
+      data-slot="message-composer-toolbar"
+      className={cn(
+        'flex min-w-0 justify-end',
+        dock ? 'items-center pt-1' : 'flex-wrap items-center gap-2',
+      )}
+    >
+      {tools && (
+        <div
+          className={dock ? 'min-w-0 flex-1' : 'mr-auto flex min-w-0 flex-wrap items-center gap-1'}
+        >
+          {tools}
+        </div>
+      )}
+      <div
+        className={cn(
+          'flex min-w-0 flex-wrap items-center justify-end gap-1.5',
+          dock && 'shrink-0',
+        )}
+      >
+        {!dock && shortcutAction && (
+          <span aria-hidden="true">
+            <Kbd keys={composerSubmitKeys} />
+          </span>
+        )}
+        {endTools}
+        {secondaryAction && (
+          <ComposerActionButton
+            action={secondaryAction}
+            descriptionId={secondaryDescriptionId}
+            pill={dock}
+            shortcut={secondaryAction === shortcutAction}
+          />
+        )}
+        <ComposerActionButton
+          action={submitAction}
+          descriptionId={submitDescriptionId}
+          primary
+          iconOnly={dock}
+          shortcut={submitAction === shortcutAction}
+        />
+      </div>
+    </div>
+  );
+});

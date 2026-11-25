@@ -6,18 +6,10 @@ test('centers the new conversation welcome and keeps it reachable in a short pan
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto('/iframe.html?id=components-local-conversation--welcome&viewMode=story');
   const welcome = page.locator('[data-slot="conversation-welcome"]');
-  const title = welcome.getByRole('heading', { name: '新对话' });
+  const title = welcome.getByRole('heading', { name: '今天想做点什么？' });
   await expect(title).toBeVisible();
   const editor = welcome.getByRole('textbox', { name: '消息', exact: true });
   await editor.fill('保留草稿');
-  const picker = welcome.getByRole('combobox', { name: '选择智能体' });
-  await expect(picker).toHaveText('Codex');
-  await picker.press('Enter');
-  await page.getByRole('option', { name: 'Claude Code' }).click();
-  await expect(picker).toHaveText('Claude Code');
-  await picker.press('Enter');
-  await page.getByRole('option', { name: 'Codex' }).click();
-  await expect(picker).toHaveText('Codex');
   await expect(editor).toHaveValue('保留草稿');
   await editor.clear();
   await editor.blur();
@@ -25,22 +17,28 @@ test('centers the new conversation welcome and keeps it reachable in a short pan
   const measure = () =>
     welcome.evaluate((pane) => {
       const header = pane.querySelector('[data-slot="conversation-welcome-title"]');
-      const lastControl = header?.parentElement?.lastElementChild;
-      if (!header || !lastControl) {
+      const hero = header?.parentElement;
+      const composerBox = pane.lastElementChild;
+      if (!header || !hero || !composerBox) {
         throw new Error('Welcome content is missing');
       }
-      const bounds = pane.getBoundingClientRect();
+      const heroBounds = hero.getBoundingClientRect();
+      const mark = hero.firstElementChild?.getBoundingClientRect();
+      const titleBounds = header.getBoundingClientRect();
+      const paneBounds = pane.getBoundingClientRect();
       return {
-        top: header.getBoundingClientRect().top - bounds.top,
-        bottom: bounds.bottom - lastControl.getBoundingClientRect().bottom,
+        heroTop: (mark?.top ?? titleBounds.top) - heroBounds.top,
+        heroBottom: heroBounds.bottom - titleBounds.bottom,
+        top: (mark?.top ?? titleBounds.top) - paneBounds.top,
+        bottom: paneBounds.bottom - composerBox.getBoundingClientRect().bottom,
         overflow: pane.scrollHeight - pane.clientHeight,
       };
     });
 
   await expect
     .poll(async () => {
-      const { top, bottom } = await measure();
-      return Math.abs(top - bottom);
+      const { heroTop, heroBottom } = await measure();
+      return Math.abs(heroTop - heroBottom);
     })
     .toBeLessThan(2);
   await page.setViewportSize({ width: 390, height: 220 });
@@ -52,9 +50,7 @@ test('centers the new conversation welcome and keeps it reachable in a short pan
   await expect.poll(async () => (await measure()).bottom).toBeGreaterThanOrEqual(0);
 });
 
-test('attaches the workspace tray and fills the draft from the welcome suggestions', async ({
-  page,
-}) => {
+test('attaches the workspace tray and renders the clean welcome composer', async ({ page }) => {
   await page.setViewportSize({ width: 1460, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/iframe.html?id=components-local-conversation--welcome&viewMode=story');
@@ -70,18 +66,9 @@ test('attaches the workspace tray and fills the draft from the welcome suggestio
 
   const surface = await welcome.locator('[data-slot="message-composer-surface"]').boundingBox();
   const trayBounds = await tray.boundingBox();
-  const suggestions = welcome.locator('[data-slot="conversation-welcome-suggestions"]');
-  const suggestionBounds = await suggestions.boundingBox();
   expect(trayBounds?.y).toBeCloseTo((surface?.y ?? 0) + (surface?.height ?? 0) + 4, 0);
   expect(trayBounds?.width).toBeCloseTo(surface?.width ?? 0, 0);
-  expect(suggestionBounds?.y).toBeCloseTo((trayBounds?.y ?? 0) + (trayBounds?.height ?? 0) + 24, 0);
-  await expect(suggestions.getByRole('button')).toHaveCount(4);
-
-  const editor = welcome.getByRole('textbox', { name: '消息', exact: true });
-  await suggestions.getByRole('button', { name: '克隆 GitHub 仓库' }).click();
-  await expect(editor).toHaveValue('帮我克隆 GitHub 仓库 { 仓库地址 }');
-  await suggestions.getByRole('button', { name: '质量审查' }).click();
-  await expect(editor).toHaveValue('审查 { @agent 会话 } 的产物质量');
+  await expect(welcome.locator('[data-slot="conversation-welcome-suggestions"]')).toHaveCount(0);
   await expect(tips).toContainText('善用任务', { timeout: 8000 });
 });
 
@@ -152,16 +139,17 @@ test('quotes selected transcript text without replacing the current prompt', asy
   await expect(toolbar).toBeHidden();
   await expect(editor).toBeFocused();
   await expect(editor).toHaveValue('解释这次修改');
+  const quoteToggle = page.getByRole('button', { name: '查看 1 条引用' });
+  await expect(quoteToggle).toBeVisible();
+  await quoteToggle.click();
+  await expect(quoteToggle).toHaveAttribute('aria-expanded', 'true');
   const quote = page.locator('blockquote');
   await expect(quote).toHaveText('共享分栏已更新。');
-  await page.getByRole('button', { name: '展开引用' }).click();
-  await expect(page.getByRole('button', { name: '收起引用' })).toHaveAttribute(
-    'aria-expanded',
-    'true',
-  );
+  await page.keyboard.press('Escape');
+  await expect(quoteToggle).toHaveAttribute('aria-expanded', 'false');
   await editor.fill('');
   await expect(send).toBeDisabled();
   await page.getByRole('button', { name: '移除引用' }).click();
-  await expect(quote).toBeHidden();
+  await expect(quoteToggle).toBeHidden();
   await expect(editor).toBeFocused();
 });

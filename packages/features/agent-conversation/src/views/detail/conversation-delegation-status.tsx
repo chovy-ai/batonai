@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import { Button, RunStatusIcon, toast } from '@batonai/ui/components';
+import { Square } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -28,10 +29,10 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
     return null;
   }
   return (
-    <div className="flex min-w-0 items-center gap-2 px-2 text-caption text-muted-foreground">
+    <div className="flex min-w-0 items-center gap-2 px-1 py-1.5 text-caption text-muted-foreground">
       <span role="status" className="flex min-w-0 flex-1 items-center gap-1.5">
         <RunStatusIcon status="running" decorative />
-        {running} 个子任务运行中
+        后台子任务运行中
       </span>
       <Button
         size="xs"
@@ -40,6 +41,7 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
         aria-busy={stopping || undefined}
         onClick={stop}
       >
+        <Square size={12} aria-hidden="true" />
         停止子任务
       </Button>
     </div>

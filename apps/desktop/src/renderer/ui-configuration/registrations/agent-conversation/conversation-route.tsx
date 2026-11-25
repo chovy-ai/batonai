@@ -1,9 +1,12 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { IAgentService } from '@batonai/feature-agent';
 import { IAgentConversationService } from '@batonai/feature-agent-conversation';
 import { ConversationPage } from '@batonai/feature-agent-conversation/views';
 import { usePersistCallback } from '@batonai/ui';
 import { observer } from 'mobx-react-lite';
+import { useEffect, useMemo } from 'react';
 import { IUiConfigurationService, type PageSlotProps } from '../../ui-configuration.interface';
+import { useConversationChrome } from './conversation-chrome-context';
 import { conversationRoutes } from './conversation-routes';
 
 export const ConversationRoute = observer(function ConversationRoute({
@@ -13,7 +16,26 @@ export const ConversationRoute = observer(function ConversationRoute({
 }: PageSlotProps) {
   const ui = useService(IUiConfigurationService);
   const service = useService(IAgentConversationService);
+  const agentService = useService(IAgentService);
+  const chrome = useConversationChrome();
   const landing = pageId === conversationRoutes.list;
+
+  useEffect(() => {
+    const hold = agentService.openList('skills');
+    return () => hold.dispose();
+  }, [agentService]);
+
+  const skillCatalog = agentService.skills.catalog;
+  const skills = useMemo(
+    () =>
+      skillCatalog.map(({ skill }) => ({
+        id: skill.skillId,
+        name: skill.name,
+        description: skill.description,
+      })),
+    [skillCatalog],
+  );
+
   const open = usePersistCallback((conversationId: string) =>
     ui.navigatePage(conversationRoutes.detail, { conversationId }),
   );
@@ -47,8 +69,13 @@ export const ConversationRoute = observer(function ConversationRoute({
       conversationId={params.conversationId}
       draftKey={landing ? service.landingDraftKey(tabScope) : params.draftKey}
       landing={landing}
+      listOpen={chrome?.sidebarOpen ?? true}
+      defaultListWidth={chrome?.sidebarWidth}
+      onListWidthChange={chrome?.setSidebarWidth}
+      projectFilter={chrome?.projectFilter}
+      skills={skills}
       onOpenConversation={open}
-      onOpenInTab={openInTab}
+      onOpenConversationInTab={openInTab}
       onNewConversation={openDraft}
       onOpenList={openList}
       onDiscardDraft={discard}

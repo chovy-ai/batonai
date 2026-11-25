@@ -10,7 +10,7 @@ export interface IconRailProps {
 }
 
 /**
- * The app's left navigation. It shows labels in wide shells and icons in narrow shells.
+ * The app's fixed narrow icon-only left navigation.
  * Place it in `AppShell`'s `rail` slot.
  */
 export const IconRail = memo(function IconRail({
@@ -22,13 +22,13 @@ export const IconRail = memo(function IconRail({
     <nav
       aria-label={label}
       data-slot="icon-rail"
-      className="flex h-full min-h-0 w-full min-w-0 flex-col gap-2 px-1.5 py-2 group-data-[navigation=sidebar]/shell:px-2"
+      className="flex h-full min-h-0 w-full min-w-0 flex-col items-center py-1.5"
     >
-      <ul className="baton-scrollbar grid min-h-0 content-start justify-items-center gap-0.5 overflow-auto p-0.5 group-data-[navigation=sidebar]/shell:justify-items-stretch">
+      <ul className="baton-scrollbar grid w-full min-h-0 content-start justify-items-center gap-1.5 overflow-auto py-0.5">
         {children}
       </ul>
       {footer && (
-        <ul className="mt-auto grid shrink-0 justify-items-center gap-0.5 border-t border-border px-0.5 pt-2 group-data-[navigation=sidebar]/shell:justify-items-stretch">
+        <ul className="mt-auto grid w-full shrink-0 justify-items-center gap-1.5 pt-2 pb-1.5">
           {footer}
         </ul>
       )}

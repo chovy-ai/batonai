@@ -1,10 +1,18 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import { Alert, Button, Empty, PathText, Spinner } from '@batonai/ui/components';
+import {
+  Alert,
+  Button,
+  type ConversationChangeFile,
+  ConversationChangeList,
+  Empty,
+  Spinner,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
+import { useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { compactWorkdir, countDiffLines, pathBasename } from '../conversation-presentation';
 import { ConversationFileChanges } from './conversation-file-changes';
-import { ConversationResourcePicker } from './conversation-resource-picker';
 
 export const ConversationChangesView = observer(function ConversationChangesView({
   conversationId,
@@ -15,21 +23,67 @@ export const ConversationChangesView = observer(function ConversationChangesView
 }) {
   const service = useService(IAgentConversationService);
   const resources = service.resources(conversationId);
-  const first = resources?.entries.find((entry) => entry.kind === 'change');
-  const chosen = path ?? (first?.kind === 'change' ? first.change.path : undefined);
+  const entries = resources?.entries;
+
+  const files = useMemo(() => {
+    const seen = new Set<string>();
+    const list: {
+      path: string;
+      kind: 'add' | 'delete' | 'update' | 'move';
+      revisionKey: string;
+      seq: number;
+      index: number;
+      hasDiff: boolean;
+    }[] = [];
+    for (const entry of entries ?? []) {
+      if (entry.kind !== 'change' || seen.has(entry.change.path)) {
+        continue;
+      }
+      seen.add(entry.change.path);
+      list.push({
+        path: entry.change.path,
+        kind: entry.change.kind,
+        revisionKey: `${entry.seq}:${entry.change.index}`,
+        seq: entry.seq,
+        index: entry.change.index,
+        hasDiff: entry.change.hasDiff,
+      });
+    }
+    return list;
+  }, [entries]);
+
+  const listItems = useMemo<readonly ConversationChangeFile[]>(
+    () =>
+      files.map((file) => {
+        const preview = resources?.changes.get(file.revisionKey);
+        const stats = preview?.status === 'ready' ? countDiffLines(preview.value.diff) : undefined;
+        const directory = file.path.includes('/')
+          ? compactWorkdir(file.path.slice(0, file.path.lastIndexOf('/')))
+          : undefined;
+        return {
+          path: file.path,
+          name: pathBasename(file.path),
+          directory,
+          kind: file.kind,
+          additions: stats?.additions,
+          deletions: stats?.deletions,
+        };
+      }),
+    [files, resources?.changes],
+  );
+
+  const chosen = path && files.some((item) => item.path === path) ? path : files[0]?.path;
   const retry = usePersistCallback(() => service.loadResources(conversationId));
+  const selectFile = usePersistCallback((nextPath: string) => {
+    service.activateSideTab(conversationId, { key: 'changes', kind: 'changes', path: nextPath });
+    const item = files.find((entry) => entry.path === nextPath);
+    if (item?.hasDiff && !resources?.changes.has(item.revisionKey)) {
+      service.previewChange(conversationId, item.seq, item.index);
+    }
+  });
+
   return (
-    <section className="grid min-w-0 gap-2" aria-label="会话变更">
-      <div className="flex min-w-0 items-center gap-2">
-        <div className="min-w-0 flex-1">
-          {chosen && <PathText value={chosen} copyable={false} />}
-        </div>
-        <ConversationResourcePicker
-          conversationId={conversationId}
-          changesOnly
-          selectedPath={chosen}
-        />
-      </div>
+    <section className="grid min-w-0 gap-3" aria-label="会话变更">
       {resources?.error && (
         <Alert
           variant="destructive"
@@ -52,6 +106,7 @@ export const ConversationChangesView = observer(function ConversationChangesView
           当前只显示已记录的文件变更。
         </Alert>
       )}
+      <ConversationChangeList files={listItems} selectedPath={chosen} onSelectPath={selectFile} />
       {chosen && (
         <ConversationFileChanges
           key={chosen}

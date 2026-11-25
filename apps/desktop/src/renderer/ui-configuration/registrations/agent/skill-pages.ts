@@ -1,7 +1,7 @@
 import { getService } from '@batonai/bedrock/di';
 import { DisposableStore } from '@batonai/bedrock/dispose';
 import { IAgentService } from '@batonai/feature-agent';
-import { BookOpenText } from '@batonai/ui/icons';
+import { BookOpen } from '@batonai/ui/icons';
 import type { UIPageRegistration } from '../../ui-configuration.interface';
 import { skillRoutes } from './agent-routes';
 import { SkillRoute } from './skill-route';
@@ -11,7 +11,7 @@ export const skillPages = [
     id: skillRoutes.list,
     path: '/skills',
     title: '技能',
-    icon: BookOpenText,
+    icon: BookOpen,
     navigation: { area: 'primary', order: 45 },
     component: SkillRoute,
     retain: (_params, services) => {
@@ -26,7 +26,7 @@ export const skillPages = [
     id: skillRoutes.detail,
     path: '/skills/:skillId',
     title: '技能详情',
-    icon: BookOpenText,
+    icon: BookOpen,
     ownerPageId: skillRoutes.list,
     component: SkillRoute,
     resolveTitle: ({ skillId }, services) => {

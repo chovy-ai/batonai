@@ -20,22 +20,24 @@ interface CollapsibleProps
 const appearanceStyles = {
   card: {
     root: 'rounded-lg border border-border bg-card',
-    trigger: 'min-h-9 w-full rounded-lg px-3 py-2 text-body font-medium',
-    content: 'border-t border-border p-3',
+    trigger: 'min-h-9 w-full rounded-lg px-3 py-2 text-body font-medium hover:bg-hover',
+    content: 'border-t border-divider p-3',
   },
   inline: {
     root: 'min-w-0',
-    trigger: 'min-h-6 max-w-full rounded-md px-1.5 py-0.5 text-caption text-muted-foreground',
-    content: 'mt-1 border-s border-border ps-3 text-label leading-relaxed',
+    trigger:
+      'min-h-6 max-w-full rounded-md px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover',
+    content: 'mt-1 border-s border-rail ps-3 text-label leading-relaxed',
   },
   'log-entry': {
     root: 'min-w-0',
-    trigger: 'min-h-7 w-full rounded-md px-1.5 py-1 text-caption text-muted-foreground',
-    content: 'mt-1 ps-6 text-label leading-relaxed',
+    trigger:
+      'min-h-7 w-full rounded-md px-1.5 py-1 text-caption text-muted-foreground hover:bg-hover',
+    content: 'mt-1 border-s border-rail ps-3 text-label leading-relaxed',
   },
   plain: {
     root: 'min-w-0',
-    trigger: 'min-h-9 w-full rounded-lg px-2 py-2 text-label font-medium',
+    trigger: 'min-h-9 w-full rounded-lg px-2 py-2 text-label font-medium hover:bg-hover',
     content: '',
   },
 };
@@ -57,7 +59,7 @@ export const Collapsible = memo(function Collapsible({
     <Primitive.Trigger
       aria-description={triggerDescription}
       className={cn(
-        'group flex min-w-0 items-center gap-2 text-start hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
+        'group flex min-w-0 items-center gap-2 text-start focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
         styles.trigger,
         actions && 'flex-1',
       )}

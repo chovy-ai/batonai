@@ -40,14 +40,14 @@ export const ConversationWelcomeTray = memo(function ConversationWelcomeTray({
   return (
     <div
       data-slot="conversation-welcome-tray"
-      className="mt-1 flex min-h-8 min-w-0 items-center justify-between gap-2 px-1.5 py-0.5"
+      className="mt-1 flex min-h-9 min-w-0 items-center justify-between gap-2 px-1.5 py-1"
     >
       <div className="min-w-0 max-w-[min(15rem,50%)] shrink-0 font-mono">{directory}</div>
       {tip && (
         <div
           ref={tipRef}
           data-slot="conversation-welcome-tip"
-          className="flex min-w-0 flex-1 justify-end overflow-hidden text-caption text-muted-foreground"
+          className="flex min-w-0 flex-1 justify-end overflow-hidden text-label text-muted-foreground"
         >
           <div className="min-w-0">
             <TruncatedText text={`${tip.label} · ${tip.prompt}`} />

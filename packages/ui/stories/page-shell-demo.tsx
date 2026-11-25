@@ -1,3 +1,4 @@
+import { usePersistCallback } from '@batonai/ui';
 import {
   AppShell,
   Banner,
@@ -5,20 +6,20 @@ import {
   IconRail,
   IconRailItem,
   PageHeader,
-  TabBar,
+  ShellTopBar,
   type TitleBarInset,
   Tooltip,
 } from '@batonai/ui/components';
 import {
   Bot,
   Inbox,
-  ListChecks,
   MessageSquare,
   Plus,
   RefreshCw,
   Settings,
+  SquareCheck,
 } from '@batonai/ui/icons';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 const widthPresets = [
   { id: 'wide', label: '宽屏 100%', width: '100%' },
@@ -27,7 +28,7 @@ const widthPresets = [
 
 const navMeta = {
   inbox: { title: '收件箱', icon: Inbox },
-  tasks: { title: '任务', icon: ListChecks },
+  tasks: { title: '任务', icon: SquareCheck },
   chat: { title: '对话', icon: MessageSquare },
   agents: { title: '智能体', icon: Bot },
   settings: { title: '设置', icon: Settings },
@@ -40,23 +41,43 @@ type BannerState = 'none' | 'reconnecting' | 'offline' | 'warning' | 'readonly';
 export function PageShellDemo() {
   const [preset, setPreset] = useState<'wide' | 'narrow'>('wide');
   const [inset, setInset] = useState<TitleBarInset>('mac');
-  const [activeNav, setActiveNav] = useState<NavKey>('tasks');
+  const [historyState, setHistoryState] = useState<{
+    entries: readonly NavKey[];
+    index: number;
+  }>({ entries: ['chat', 'tasks'], index: 1 });
   const [banner, setBanner] = useState<BannerState>('offline');
-  const [openTabs, setOpenTabs] = useState<readonly NavKey[]>(['inbox', 'tasks', 'chat']);
+  const activeNav = historyState.entries[historyState.index] ?? 'tasks';
 
-  function openTab(id: NavKey) {
-    setOpenTabs((tabs) => (tabs.includes(id) ? tabs : [...tabs, id]));
-    setActiveNav(id);
-  }
-
-  function closeTab(id: string) {
-    const index = openTabs.indexOf(id as NavKey);
-    const next = openTabs[index - 1] ?? openTabs[index + 1];
-    setOpenTabs(openTabs.filter((tab) => tab !== id));
-    if (id === activeNav && next) {
-      setActiveNav(next);
-    }
-  }
+  const navigate = usePersistCallback((id: NavKey) => {
+    setHistoryState((current) => {
+      if (current.entries[current.index] === id) {
+        return current;
+      }
+      const next = [...current.entries.slice(0, current.index + 1), id];
+      return { entries: next, index: next.length - 1 };
+    });
+  });
+  const goBack = usePersistCallback(() => {
+    setHistoryState((current) =>
+      current.index > 0 ? { ...current, index: current.index - 1 } : current,
+    );
+  });
+  const goForward = usePersistCallback(() => {
+    setHistoryState((current) =>
+      current.index < current.entries.length - 1
+        ? { ...current, index: current.index + 1 }
+        : current,
+    );
+  });
+  const history = useMemo(
+    () => ({
+      canGoBack: historyState.index > 0,
+      canGoForward: historyState.index < historyState.entries.length - 1,
+      onBack: goBack,
+      onForward: goForward,
+    }),
+    [historyState.entries.length, historyState.index],
+  );
 
   const currentNav = navMeta[activeNav];
   const CurrentIcon = currentNav.icon;
@@ -126,7 +147,7 @@ export function PageShellDemo() {
                   label="设置"
                   icon={<Settings />}
                   active={activeNav === 'settings'}
-                  onClick={() => openTab('settings')}
+                  onClick={() => navigate('settings')}
                 />
               }
             >
@@ -140,27 +161,13 @@ export function PageShellDemo() {
                     unreadCount={id === 'inbox' ? 3 : undefined}
                     attention={id === 'agents'}
                     active={activeNav === id}
-                    onClick={() => openTab(id)}
+                    onClick={() => navigate(id)}
                   />
                 );
               })}
             </IconRail>
           }
-          tabBar={
-            <TabBar
-              tabs={openTabs.map((id) => {
-                const { title, icon: Icon } = navMeta[id];
-                return { id, title, icon: <Icon /> };
-              })}
-              activeId={activeNav}
-              onSelect={(id) => openTab(id as NavKey)}
-              onClose={closeTab}
-              onCloseOthers={(id) => {
-                setOpenTabs([id as NavKey]);
-                setActiveNav(id as NavKey);
-              }}
-            />
-          }
+          topBar={<ShellTopBar history={history} />}
         >
           <PageHeader
             title={currentNav.title}

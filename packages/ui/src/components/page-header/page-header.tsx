@@ -53,7 +53,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
       data-variant={props.variant ?? 'list'}
       className="@container shrink-0"
     >
-      <header className="flex h-(--baton-page-header-height) items-center gap-3 border-b border-border bg-card px-(--baton-page-padding-x)">
+      <header className="flex h-(--baton-page-header-height) items-center gap-3 border-b border-divider bg-card px-(--baton-page-padding-x)">
         {leading && <div className="flex shrink-0 items-center gap-1.5">{leading}</div>}
         {props.variant === 'detail' ? (
           <div className="min-w-0 flex-1">

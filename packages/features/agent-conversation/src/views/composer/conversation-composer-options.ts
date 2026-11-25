@@ -107,6 +107,32 @@ export function useConversationComposerOptions(service: IAgentConversationServic
 
   const isDraft = Boolean(draft);
   const providersReady = service.providers.providersStatus === 'ready';
+  const serviceTier = useMemo<ConversationComposerProps['serviceTier']>(
+    () =>
+      selectedModel?.serviceTiers.length
+        ? {
+            value: settings.serviceTier || defaultTier.value,
+            options: [
+              defaultTier,
+              ...selectedModel.serviceTiers.map(({ id, name }) => ({
+                value: id,
+                label: name || id,
+              })),
+            ],
+            onValueChange: changeTier,
+          }
+        : undefined,
+    [selectedModel, settings.serviceTier],
+  );
+  const permission = useMemo<ConversationComposerProps['permission']>(
+    () => ({
+      value: settings.permissionMode,
+      options: conversationPermissionOptions,
+      onValueChange: changePermission,
+      disabled: permissionBlocked,
+    }),
+    [permissionBlocked, settings.permissionMode],
+  );
   const model = useMemo<ConversationComposerProps['model']>(() => {
     if (!provider) {
       return undefined;
@@ -137,6 +163,8 @@ export function useConversationComposerOptions(service: IAgentConversationServic
             !providers.some((agent) => agent.provider === target && agent.available),
         ),
       })),
+      serviceTier,
+      permissionMode: permission,
       onBrowseProvider: browseProvider,
       onValueChange: changeModel,
       disabled: savingPermission,
@@ -147,37 +175,13 @@ export function useConversationComposerOptions(service: IAgentConversationServic
     claudeModels,
     codexModels,
     isDraft,
+    permission,
     provider,
     savingPermission,
+    serviceTier,
     settings.model,
     settings.reasoningEffort,
   ]);
-  const serviceTier = useMemo<ConversationComposerProps['serviceTier']>(
-    () =>
-      selectedModel?.serviceTiers.length
-        ? {
-            value: settings.serviceTier || defaultTier.value,
-            options: [
-              defaultTier,
-              ...selectedModel.serviceTiers.map(({ id, name }) => ({
-                value: id,
-                label: name || id,
-              })),
-            ],
-            onValueChange: changeTier,
-          }
-        : undefined,
-    [selectedModel, settings.serviceTier],
-  );
-  const permission = useMemo<ConversationComposerProps['permission']>(
-    () => ({
-      value: settings.permissionMode,
-      options: conversationPermissionOptions,
-      onValueChange: changePermission,
-      disabled: permissionBlocked,
-    }),
-    [permissionBlocked, settings.permissionMode],
-  );
   const providerName = provider ? providerLabels[provider] : undefined;
   return { model, permission, serviceTier, modelError, retryModels, providerName };
 }

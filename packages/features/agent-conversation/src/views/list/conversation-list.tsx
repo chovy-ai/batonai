@@ -3,133 +3,103 @@ import { usePersistCallback } from '@batonai/ui';
 import {
   Banner,
   Button,
-  CommandDialog,
-  type CommandOption,
-  DropdownMenu,
+  ConversationSidebarHeader,
   EmptyState,
-  type MenuEntry,
-  PageHeader,
   Skeleton,
-  Tooltip,
 } from '@batonai/ui/components';
-import { Ellipsis, Plus, Search } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-import { conversationTitle } from '../conversation-presentation';
 import { ConversationImportDialog } from './conversation-import-dialog';
-import { ConversationListSection } from './conversation-list-section';
+import { ConversationListBuckets } from './conversation-list-buckets';
+import {
+  type ConversationFilterMode,
+  type ConversationGroupMode,
+  type ConversationSortMode,
+  collectSectionEntries,
+} from './conversation-list-entries';
+import { ConversationListRow } from './conversation-list-row';
+import { ConversationListToolbarActions } from './conversation-list-toolbar';
 
 interface ConversationListProps {
   readonly tabScope: object;
   readonly selectedId?: string;
+  readonly projectFilter?: string;
   readonly onOpen: (id: string) => void;
-  readonly onOpenInTab: (id: string) => void;
+  readonly onOpenInTab?: (id: string) => void;
   readonly onNewConversation: (directory?: string) => void;
 }
 
 export const ConversationList = observer(function ConversationList({
-  tabScope,
   selectedId,
+  projectFilter,
   onOpen,
   onOpenInTab,
   onNewConversation,
 }: ConversationListProps) {
   const service = useService(IAgentConversationService);
+  const [sortMode, setSortMode] = useState<ConversationSortMode>('updated');
+  const [filterMode, setFilterMode] = useState<ConversationFilterMode>('all');
+  const [groupMode, setGroupMode] = useState<ConversationGroupMode>('status');
   const [importOpen, setImportOpen] = useState(false);
+
   const openImport = usePersistCallback(() => {
     setImportOpen(true);
     service.loadNativeHistory();
   });
   const addProject = usePersistCallback(() => void service.chooseProjectFolder());
-  const toggleItems = useMemo<readonly MenuEntry[]>(
-    () => [
-      { id: 'add-project', label: '添加项目文件夹', onSelect: addProject },
-      { id: 'import-history', label: '导入本地对话', onSelect: openImport },
-    ],
-    [],
-  );
   const retry = usePersistCallback(() => service.retryList());
-  const newConversation = usePersistCallback(() => onNewConversation());
-  const { ids, summaries, status, error, hiddenProjects, sections } = service.list;
-  const restore = usePersistCallback((id: string) => service.setProjectHidden(id, false));
-  const projectRestoreItems = useMemo<readonly MenuEntry[]>(
-    () =>
-      hiddenProjects.map(({ id, title }) => ({
-        id,
-        label: `恢复项目：${title}`,
-        onSelect: () => restore(id),
-      })),
-    [hiddenProjects],
+  const clearFilters = usePersistCallback(() => setFilterMode('all'));
+
+  const { ids, summaries, status, error, hiddenProjects, projects, sections, sectionExpansion } =
+    service.list;
+  const activeProject = useMemo(
+    () => (projectFilter ? projects.find(({ id }) => id === projectFilter) : undefined),
+    [projectFilter, projects],
   );
-  const options = useMemo(() => {
-    const results: CommandOption[] = [];
-    for (const { kind, groups } of sections) {
-      if (kind === 'archived') {
-        continue;
-      }
-      for (const { project, conversationIds } of groups) {
-        for (const id of conversationIds) {
-          const summary = summaries.get(id);
-          if (summary) {
-            results.push({
-              value: id,
-              label: conversationTitle(summary.title),
-              description: summary.lastMessagePreview,
-              keywords: [project.path, summary.cwd, summary.lastMessagePreview],
-              group: project.title || '未分配项目',
-            });
-          }
-        }
-      }
-    }
-    return results;
-  }, [sections, summaries]);
-  const showLoading = status === 'loading' && ids.length === 0;
-  const hasConversations = sections.some(({ groups }) =>
-    groups.some(({ conversationIds }) => conversationIds.length > 0),
+  const newConversation = usePersistCallback(() => onNewConversation(activeProject?.path));
+  const restore = usePersistCallback((id: string) => service.setProjectHidden(id, false));
+
+  const { completedItems, workingItems, archivedItems } = useMemo(
+    () =>
+      collectSectionEntries(sections, summaries, {
+        projectFilter,
+        sortMode,
+        filterMode,
+        groupMode,
+      }),
+    [filterMode, groupMode, projectFilter, sections, sortMode, summaries],
   );
 
+  const workingOpen = sectionExpansion.working ?? true;
+  const setWorkingOpen = usePersistCallback((open: boolean) =>
+    service.setSectionExpanded('working', open),
+  );
+  const archivedOpen = sectionExpansion.archived === true;
+  const setArchivedOpen = usePersistCallback((open: boolean) =>
+    service.setSectionExpanded('archived', open),
+  );
+  const showLoading = status === 'loading' && ids.length === 0;
+  const hasAny = completedItems.length + workingItems.length + archivedItems.length > 0;
+
   return (
-    <aside aria-label="本机会话" className="flex size-full min-h-0 min-w-0 flex-col bg-sidebar">
-      <PageHeader
-        title="本机会话"
+    <aside aria-label="对话列表" className="flex size-full min-h-0 min-w-0 flex-col bg-sidebar">
+      <ConversationSidebarHeader
+        title="对话"
+        onNewConversation={newConversation}
         actions={
-          <>
-            <CommandDialog
-              title="搜索对话"
-              options={options}
-              selectedValue={selectedId}
-              onSelect={onOpen}
-              placeholder="搜索标题、目录或最近消息…"
-              loading={status === 'loading'}
-              shortcut
-              trigger={
-                <Button variant="ghost" size="icon-sm" aria-label="搜索对话">
-                  <Search aria-hidden="true" />
-                </Button>
-              }
-            />
-            <Tooltip content="新建对话">
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="新建对话"
-                onClick={newConversation}
-              >
-                <Plus aria-hidden="true" />
-              </Button>
-            </Tooltip>
-            <DropdownMenu
-              align="end"
-              items={toggleItems}
-              trigger={
-                <Button variant="ghost" size="icon-sm" aria-label="会话列表选项">
-                  <Ellipsis aria-hidden="true" />
-                </Button>
-              }
-            />
-          </>
+          <ConversationListToolbarActions
+            sortMode={sortMode}
+            filterMode={filterMode}
+            groupMode={groupMode}
+            hiddenProjects={hiddenProjects}
+            onSortModeChange={setSortMode}
+            onFilterModeChange={setFilterMode}
+            onGroupModeChange={setGroupMode}
+            onAddProject={addProject}
+            onOpenImport={openImport}
+            onRestoreProject={restore}
+          />
         }
       />
       <ConversationImportDialog
@@ -149,7 +119,7 @@ export const ConversationList = observer(function ConversationList({
           }
         />
       )}
-      <div className="baton-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-2 py-2">
+      <div className="baton-scrollbar flex min-h-0 flex-1 flex-col overflow-auto px-1.5 pb-1.5">
         {showLoading && (
           <div role="status" aria-label="正在加载对话" className="grid gap-2 p-2">
             <Skeleton shape="row" />
@@ -157,40 +127,53 @@ export const ConversationList = observer(function ConversationList({
             <Skeleton shape="row" />
           </div>
         )}
-        {!showLoading &&
-          sections.map((section) => (
-            <ConversationListSection
-              key={section.kind}
-              section={section}
-              tabScope={tabScope}
-              selectedId={selectedId}
-              onOpen={onOpen}
-              onOpenInTab={onOpenInTab}
-              onNewConversation={onNewConversation}
-            />
-          ))}
-        {status === 'ready' && !hasConversations && (
-          <EmptyState
-            title="还没有对话"
-            action={
-              <Button size="sm" onClick={newConversation}>
-                新建对话
-              </Button>
-            }
-          />
+        {!showLoading && completedItems.length > 0 && (
+          <div className="flex flex-col gap-0.5">
+            {completedItems.map((item) => (
+              <ConversationListRow
+                key={item.id}
+                conversationId={item.id}
+                projectTitle={item.projectTitle}
+                projectPath={item.projectPath}
+                projectIconDataUrl={item.projectIconDataUrl}
+                isDefaultProject={item.isDefaultProject}
+                selected={item.id === selectedId}
+                onOpen={onOpen}
+                onOpenInTab={onOpenInTab}
+              />
+            ))}
+          </div>
         )}
-        {projectRestoreItems.length > 0 && (
-          <DropdownMenu
-            items={projectRestoreItems}
-            align="start"
-            trigger={
-              <Button variant="ghost" size="sm">
-                已移除项目（{projectRestoreItems.length}）
-              </Button>
+        {!showLoading && status === 'ready' && !hasAny && (
+          <EmptyState
+            title={filterMode !== 'all' ? '没有匹配的对话' : '还没有对话'}
+            action={
+              filterMode !== 'all' ? (
+                <Button size="sm" variant="outline" onClick={clearFilters}>
+                  清空筛选
+                </Button>
+              ) : (
+                <Button size="sm" onClick={newConversation}>
+                  新建对话
+                </Button>
+              )
             }
           />
         )}
       </div>
+      {!showLoading && (
+        <ConversationListBuckets
+          workingItems={workingItems}
+          archivedItems={archivedItems}
+          workingOpen={workingOpen}
+          archivedOpen={archivedOpen}
+          selectedId={selectedId}
+          onWorkingOpenChange={setWorkingOpen}
+          onArchivedOpenChange={setArchivedOpen}
+          onOpen={onOpen}
+          onOpenInTab={onOpenInTab}
+        />
+      )}
     </aside>
   );
 });

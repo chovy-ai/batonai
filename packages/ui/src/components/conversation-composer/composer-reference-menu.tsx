@@ -125,7 +125,12 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
                             {item.icon}
                           </span>
                         )}
-                        <span className="truncate">{item.label}</span>
+                        <span className="min-w-0 flex-1 truncate text-start">{item.label}</span>
+                        {item.description && (
+                          <span className="max-w-44 shrink-0 truncate font-mono text-micro text-muted-foreground">
+                            {item.description}
+                          </span>
+                        )}
                       </Button>
                     );
                   })}
@@ -162,7 +167,7 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
       onCloseAutoFocus={keepFocus}
       onInteractOutside={keepOpenWhileEditing}
       trigger={
-        <Button size="icon-xs" variant="ghost" aria-label="插入引用" disabled={disabled}>
+        <Button size="icon-xs" variant="subtle" aria-label="插入引用" disabled={disabled}>
           <AtSign aria-hidden="true" />
         </Button>
       }
@@ -175,7 +180,7 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
         onValueChange={selectCategory}
         onTabClick={restoreEditorFocus}
       />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-3 py-2 text-caption text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-divider px-3 py-2 text-caption text-muted-foreground">
         <span className="flex items-center gap-1">
           <Kbd keys={categoryKeys} />
           切换分类
@@ -183,6 +188,10 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
         <span className="flex items-center gap-1">
           <Kbd keys={optionKeys} />
           切换选中
+        </span>
+        <span className="flex items-center gap-1">
+          <Kbd>Enter</Kbd>
+          插入
         </span>
       </div>
     </Popover>

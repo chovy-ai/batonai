@@ -7,17 +7,18 @@ import {
   PropertyList,
   PropertyRow,
   ScrollArea,
+  ShellTopBar,
   TabBar,
   Table,
   TableCell,
   TableHead,
   TableRow,
 } from '@batonai/ui/components';
-import { ListChecks, MessageSquare, Settings } from '@batonai/ui/icons';
+import { MessageSquare, Settings, SquareCheck } from '@batonai/ui/icons';
 import { useState } from 'react';
 
 const tabs = [
-  { id: 'tasks', title: '全部任务', icon: <ListChecks /> },
+  { id: 'tasks', title: '全部任务', icon: <SquareCheck /> },
   { id: 'conversation', title: '发布讨论', icon: <MessageSquare /> },
   { id: 'preview', title: '检查预览', status: 'completed' },
   { id: 'build', title: '桌面应用构建', status: 'completed' },
@@ -33,7 +34,7 @@ const ignore = () => {};
 function TaskList() {
   return (
     <>
-      <PageHeader title="全部任务" icon={<ListChecks />} />
+      <PageHeader title="全部任务" icon={<SquareCheck />} />
       <ScrollArea label="任务列表">
         <Table aria-label="全部任务">
           <thead>
@@ -76,25 +77,40 @@ function TaskDetail() {
   );
 }
 
-export function LayoutFixture({ detail = false }: { detail?: boolean }) {
+export function LayoutFixture({
+  detail = false,
+  topBarMode = 'chrome',
+}: {
+  detail?: boolean;
+  topBarMode?: 'chrome' | 'tabs';
+}) {
   const [activeId, setActiveId] = useState(detail ? 'build' : 'tasks');
+  const history = {
+    canGoBack: detail,
+    canGoForward: false,
+    onBack: ignore,
+    onForward: ignore,
+  };
   return (
     <AppShell
       titleBarInset="mac"
       rail={
         <IconRail footer={<IconRailItem label="设置" icon={<Settings />} />}>
-          <IconRailItem label="任务" icon={<ListChecks />} active />
+          <IconRailItem label="任务" icon={<SquareCheck />} active />
           <IconRailItem label="对话" icon={<MessageSquare />} unreadCount={2} />
         </IconRail>
       }
+      topBar={topBarMode === 'chrome' ? <ShellTopBar history={history} /> : undefined}
       tabBar={
-        <TabBar
-          tabs={tabs}
-          activeId={activeId}
-          onSelect={setActiveId}
-          onClose={ignore}
-          onCloseOthers={ignore}
-        />
+        topBarMode === 'tabs' ? (
+          <TabBar
+            tabs={tabs}
+            activeId={activeId}
+            onSelect={setActiveId}
+            onClose={ignore}
+            onCloseOthers={ignore}
+          />
+        ) : undefined
       }
     >
       {detail ? <TaskDetail /> : <TaskList />}

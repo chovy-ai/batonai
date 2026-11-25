@@ -1,0 +1,64 @@
+import { type ChangeEvent, memo, type ReactNode, type RefObject, useRef } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { Search, X } from '../../icons';
+import { Button } from '../button/button';
+
+export interface ConversationSidebarSearchProps {
+  readonly value: string;
+  readonly onValueChange: (value: string) => void;
+  readonly placeholder?: string;
+  readonly ariaLabel?: string;
+  readonly inputRef?: RefObject<HTMLInputElement | null>;
+  readonly actions?: ReactNode;
+}
+
+/**
+ * Compact inline search and action toolbar placed at the top of the wide
+ * conversation sidebar.
+ */
+export const ConversationSidebarSearch = memo(function ConversationSidebarSearch({
+  value,
+  onValueChange,
+  placeholder = '搜索对话…',
+  ariaLabel = '搜索对话',
+  inputRef: externalRef,
+  actions,
+}: ConversationSidebarSearchProps) {
+  const localRef = useRef<HTMLInputElement>(null);
+  const inputRef = externalRef ?? localRef;
+
+  const handleChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
+    onValueChange(event.target.value);
+  });
+
+  const clear = usePersistCallback(() => {
+    onValueChange('');
+    inputRef.current?.focus();
+  });
+
+  return (
+    <div
+      data-slot="conversation-sidebar-search"
+      className="flex h-11 shrink-0 items-center gap-2 border-b border-divider px-3"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-2 text-muted-foreground">
+        <Search className="size-4 shrink-0 opacity-75" aria-hidden="true" />
+        <input
+          ref={inputRef}
+          type="text"
+          aria-label={ariaLabel}
+          value={value}
+          onChange={handleChange}
+          placeholder={placeholder}
+          className="w-full min-w-0 bg-transparent text-body text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
+        />
+        {value && (
+          <Button variant="ghost" size="icon-xs" aria-label="清空搜索" onClick={clear}>
+            <X aria-hidden="true" />
+          </Button>
+        )}
+      </div>
+      {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
+    </div>
+  );
+});
