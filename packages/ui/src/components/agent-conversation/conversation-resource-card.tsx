@@ -94,7 +94,7 @@ export const ConversationResourceCard = memo(function ConversationResourceCard({
               </span>
             )}
             <ChevronRight
-              size={12}
+              size={14}
               aria-hidden="true"
               className={
                 item.meta != null

@@ -44,7 +44,7 @@ export const ConversationSidebarSearch = memo(function ConversationSidebarSearch
   return (
     <div
       data-slot="conversation-sidebar-search"
-      className="flex h-11 shrink-0 items-center gap-2 border-b border-divider px-3"
+      className="flex h-(--baton-page-header-height) shrink-0 items-center gap-2 border-b border-divider px-3"
     >
       <div className="flex min-w-0 flex-1 items-center gap-2 text-muted-foreground">
         <Search className="size-4 shrink-0 opacity-75" aria-hidden="true" />

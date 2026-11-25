@@ -16,7 +16,16 @@ export const NavigationEntry = observer(function NavigationEntry({
 }: NavigationEntryProps) {
   const locale = useLocale();
   const configuration = useService(IUiConfigurationService);
-  const open = usePersistCallback(() => configuration.openPage(pageId));
+  const open = usePersistCallback(() => {
+    const current = configuration.model.tabs.find(
+      ({ id }) => id === configuration.model.activeTabId,
+    );
+    const target = configuration.getPage(pageId);
+    if (target?.navigation?.keepChildRoute && current?.ownerPageId === pageId) {
+      return;
+    }
+    configuration.navigatePage(pageId);
+  });
   const page = configuration.getPage(pageId);
   if (!page) {
     return null;

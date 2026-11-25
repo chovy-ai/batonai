@@ -115,7 +115,8 @@ export const CommandDialog = memo(function CommandDialog({
       {trigger && <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>}
       <Primitive.Portal>
         <Primitive.Overlay
-          className={cn(modalBackdropStyle, 'bg-(--baton-command-scrim) backdrop-blur-none')}
+          data-slot="command-dialog-overlay"
+          className={cn(modalBackdropStyle, 'bg-(--baton-command-scrim)')}
         />
         <Primitive.Content
           {...descriptionProps}

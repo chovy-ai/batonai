@@ -116,8 +116,8 @@ export const TabBarItem = memo(function TabBarItem({
             'relative flex size-full min-w-0 items-center gap-2 rounded-md border px-2.5 text-caption select-none motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
             closable && 'pr-7',
             active
-              ? 'border-control bg-selection font-medium text-foreground hover:bg-selection-hover'
-              : 'border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
+              ? 'border-shell bg-popover font-medium text-foreground shadow-control'
+              : 'border-transparent text-muted-foreground hover:bg-selection hover:text-foreground',
           )}
         >
           {status ? (
@@ -149,7 +149,7 @@ export const TabBarItem = memo(function TabBarItem({
           aria-label={t('tabBarCloseNamed', { title })}
           onClick={close}
           className={cn(
-            'absolute top-1/2 right-1.5 flex size-4.5 -translate-y-1/2 items-center justify-center rounded-xs text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3',
+            'absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-xs text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3.5',
             active ? 'opacity-80 hover:opacity-100' : 'opacity-0 group-hover/tab:opacity-100',
           )}
         >

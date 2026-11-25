@@ -22,7 +22,7 @@ export const AgentRoute = observer(function AgentRoute({
     ui.openPage(agentRoutes.draft, { key: draftKey, step: source ? '2' : '1' });
   });
   const createBlank = usePersistCallback(() => create());
-  const list = usePersistCallback(() => ui.openPage(agentRoutes.list));
+  const list = usePersistCallback(() => ui.navigatePage(agentRoutes.list));
   const open = usePersistCallback((id: string) => ui.openPage(agentRoutes.detail, { agentId: id }));
   const openSkill = usePersistCallback((skillId: string) =>
     ui.openPage(skillRoutes.detail, { skillId }),

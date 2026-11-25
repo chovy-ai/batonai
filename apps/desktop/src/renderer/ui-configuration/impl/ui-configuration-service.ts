@@ -79,12 +79,43 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
       return;
     }
     const saved = loadSavedTabs(this.getStorage, (path) => this.isRestorable(path));
-    if (saved) {
-      this.tabs = saved.tabs.map((tab) => this.createTab(this.restoreHistory(tab)));
-      this.publish(this.tabs[saved.active]?.id);
+    const restored = saved ? this.deduplicateRestoredTabs(saved.tabs, saved.active) : undefined;
+    if (restored) {
+      this.tabs = restored.tabs.map((tab) => this.createTab(tab));
+      this.publish(this.tabs[restored.active]?.id);
       return;
     }
     this.openPage(this.configuration.defaultPageId);
+  }
+
+  private deduplicateRestoredTabs(
+    savedTabs: readonly TabHistory[],
+    savedActive: number,
+  ): { readonly tabs: readonly TabHistory[]; readonly active: number } | undefined {
+    const tabs: TabHistory[] = [];
+    const indexByKey = new Map<string, number>();
+    let active = 0;
+    for (const [position, rawTab] of savedTabs.entries()) {
+      const history = this.restoreHistory(rawTab);
+      const currentPath = history.entries[history.index];
+      const key = currentPath ? this.tabRouteKey(currentPath) : undefined;
+      const existingIndex = key ? indexByKey.get(key) : undefined;
+      if (existingIndex !== undefined) {
+        if (position === savedActive) {
+          tabs[existingIndex] = history;
+          active = existingIndex;
+        }
+        continue;
+      }
+      if (key) {
+        indexByKey.set(key, tabs.length);
+      }
+      if (position === savedActive) {
+        active = tabs.length;
+      }
+      tabs.push(history);
+    }
+    return tabs.length ? { tabs, active } : undefined;
   }
 
   getPage(pageId: string): UIPageRegistration | undefined {
@@ -159,6 +190,13 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
     const tab = this.tabs.find(({ id }) => id === tabId);
     const path = this.pagePath(pageId, params);
     if (tab && path && this.match(path) && tab.route.path !== path) {
+      const existing = this.findTab(path);
+      if (existing && existing !== tab) {
+        if (this.current.activeTabId === tabId) {
+          this.publish(existing.id);
+        }
+        return;
+      }
       this.leave([this.leaveConfirmation(tab)], () => tab.route.navigate(path));
     }
   }
@@ -194,6 +232,11 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
     if (this.match(path)) {
       const tab = this.activeTab;
       if (tab && tab.route.path !== path) {
+        const existing = this.findTab(path);
+        if (existing && existing !== tab) {
+          this.publish(existing.id);
+          return;
+        }
         this.leave([this.leaveConfirmation(tab)], () => tab.route.navigate(path));
       }
     }
@@ -366,17 +409,17 @@ export class UiConfigurationService extends Disposable implements IUiConfigurati
     return matchRoutes(this.routes, path)?.at(-1);
   }
 
+  private tabRouteKey(path: string): string | undefined {
+    const match = this.match(path);
+    return match ? `${match.route.id}\0${match.pathnameBase}` : undefined;
+  }
+
   private findTab(path: string): OpenTab | undefined {
-    const target = this.match(path);
-    return this.tabs.find((tab) => {
-      const location = this.match(tab.route.path);
-      return (
-        target &&
-        location &&
-        location.route.id === target.route.id &&
-        location.pathnameBase === target.pathnameBase
-      );
-    });
+    const key = this.tabRouteKey(path);
+    if (!key) {
+      return undefined;
+    }
+    return this.tabs.find((tab) => this.tabRouteKey(tab.route.path) === key);
   }
 
   private isRestorable(path: string): boolean {

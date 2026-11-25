@@ -113,7 +113,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
       {split?.isSinglePane && (
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="icon-sm"
           aria-label={t('backToConversationList')}
           onClick={onOpenList}
         >
@@ -171,7 +171,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
           <Tooltip content={sideOpen ? t('collapseSidePanel') : t('expandSidePanel')}>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon-sm"
               aria-label={
                 sideOpen ? t('closeConversationResources') : t('openConversationResources')
               }

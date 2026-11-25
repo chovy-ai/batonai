@@ -134,7 +134,7 @@ export const ConversationList = observer(function ConversationList({
           </div>
         )}
         {!showLoading && completedItems.length > 0 && (
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1">
             {completedItems.map((item) => (
               <ConversationListRow
                 key={item.id}

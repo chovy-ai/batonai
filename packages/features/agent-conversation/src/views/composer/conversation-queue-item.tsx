@@ -120,7 +120,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
           aria-label={switching ? t('queueSwitchingToItem') : t('queueSendNow')}
           onClick={sendNow}
         >
-          {switching ? <Spinner size="sm" /> : <ArrowUp size={12} aria-hidden="true" />}
+          {switching ? <Spinner size="sm" /> : <ArrowUp aria-hidden="true" />}
           <span>{t('queueSendNow')}</span>
         </Button>
         {editable && (
@@ -136,7 +136,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
             aria-label={t('queueCancel')}
             onClick={remove}
           >
-            <X size={12} aria-hidden="true" />
+            <X aria-hidden="true" />
           </Button>
         </Tooltip>
         {secondaryActions.length > 0 && (

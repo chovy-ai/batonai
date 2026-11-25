@@ -9,10 +9,11 @@ import {
 import { type JobContribution, LifecyclePhase } from '@batonai/infra';
 import { MessageSquare } from '@batonai/ui/icons';
 import { desktopMessages } from '../../../desktop-i18n';
-import type { UIPageRegistration } from '../../ui-configuration.interface';
+import { IUiConfigurationService, type UIPageRegistration } from '../../ui-configuration.interface';
 import { ConversationNavigationJob } from './conversation-navigation-job';
 import { ConversationRoute } from './conversation-route';
 import { conversationRoutes } from './conversation-routes';
+import { findReusableEmptyDraftTab } from './empty-draft-tab';
 
 export const agentConversationModule = {
   configureServices: configureAgentConversationFeature,
@@ -22,7 +23,15 @@ export const agentConversationModule = {
     [LifecyclePhase.Ready, ConversationNavigationJob],
   ] satisfies readonly JobContribution[],
   createTab(services: IInstantiationService) {
-    const draftKey = getService(services, IAgentConversationService).createDraft();
+    const conversations = getService(services, IAgentConversationService);
+    const ui = getService(services, IUiConfigurationService);
+    const reusable = findReusableEmptyDraftTab(ui, conversations);
+    if (reusable) {
+      return reusable.pageId === conversationRoutes.draft
+        ? { pageId: conversationRoutes.draft, params: { draftKey: reusable.draftKey } }
+        : { pageId: conversationRoutes.list };
+    }
+    const draftKey = conversations.createDraft();
     return { pageId: conversationRoutes.draft, params: { draftKey } };
   },
   pages: [
@@ -31,7 +40,7 @@ export const agentConversationModule = {
       path: '/conversations',
       title: '对话',
       icon: MessageSquare,
-      navigation: { area: 'primary', order: 10 },
+      navigation: { area: 'primary', order: 10, keepChildRoute: true },
       component: ConversationRoute,
       retainForTab: (_params, services, tabScope) => {
         const conversations = getService(services, IAgentConversationService);
@@ -65,6 +74,7 @@ export const agentConversationModule = {
       path: '/conversations/new/:draftKey',
       title: '新对话',
       icon: MessageSquare,
+      transient: true,
       ownerPageId: conversationRoutes.list,
       component: ConversationRoute,
       retainForTab: ({ draftKey }, services) => {

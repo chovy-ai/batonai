@@ -31,7 +31,7 @@ export const SkillRoute = observer(function SkillRoute({
 }: PageSlotProps) {
   const ui = useService(IUiConfigurationService);
   const { skillId } = params;
-  const list = usePersistCallback(() => ui.openPage(skillRoutes.list));
+  const list = usePersistCallback(() => ui.navigatePage(skillRoutes.list));
   const openSkill = usePersistCallback((id: string) =>
     ui.openPage(skillRoutes.detail, { skillId: id }),
   );

@@ -86,7 +86,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
                     value={item.id}
                     onClick={onJumpItem}
                   >
-                    <ArrowUpRight aria-hidden="true" />
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
                   </Button>
                 )}
                 {onRemoveItem && (
