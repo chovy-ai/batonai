@@ -1,5 +1,6 @@
 import { toast } from '@batonai/ui/components';
 import type { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 export async function archiveWithFeedback(
   service: IAgentConversationService,
@@ -8,17 +9,19 @@ export async function archiveWithFeedback(
 ): Promise<void> {
   const error = await service.archive(conversationId, archived);
   if (error) {
-    toast.error(archived ? '无法归档对话' : '无法取消归档', { description: error.message });
+    toast.error(conversationMessages.t(archived ? 'archiveFailed' : 'unarchiveFailed'), {
+      description: error.message,
+    });
     return;
   }
-  toast.success(archived ? '已归档对话' : '已取消归档', {
+  toast.success(conversationMessages.t(archived ? 'archivedSuccess' : 'unarchivedSuccess'), {
     id: `conversation-archive:${conversationId}`,
     action: {
-      label: '撤销',
+      label: conversationMessages.t('undo'),
       onClick: async () => {
         const error = await service.archive(conversationId, !archived);
         if (error) {
-          toast.error('无法撤销', { description: error.message });
+          toast.error(conversationMessages.t('undoFailed'), { description: error.message });
         }
       },
     },

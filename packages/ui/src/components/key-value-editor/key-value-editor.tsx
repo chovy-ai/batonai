@@ -1,5 +1,7 @@
 import { type ChangeEvent, memo, type ReactNode, useId, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { List, Plus, WrapText } from '../../icons';
 import { Button } from '../button/button';
 import { Textarea } from '../textarea/textarea';
@@ -32,6 +34,7 @@ export const KeyValueEditor = memo(function KeyValueEditor({
   description,
   actions,
 }: KeyValueEditorProps) {
+  const t = useTranslator(uiMessages);
   const prefix = useId();
   const nextId = useRef(0);
   const [bulk, setBulk] = useState<{ initial: string; text: string }>();
@@ -93,18 +96,18 @@ export const KeyValueEditor = memo(function KeyValueEditor({
                 (bulk ? (
                   <Button size="sm" variant="outline" onClick={apply}>
                     <List aria-hidden="true" />
-                    逐条编辑
+                    {t('keyValueRowByRow')}
                   </Button>
                 ) : (
                   <Button size="sm" variant="outline" onClick={start}>
                     <WrapText aria-hidden="true" />
-                    批量编辑
+                    {t('keyValueBulkEdit')}
                   </Button>
                 ))}
               {!bulk && (
                 <Button size="sm" variant="outline" onClick={add}>
                   <Plus aria-hidden="true" />
-                  添加
+                  {t('add')}
                 </Button>
               )}
             </div>
@@ -114,23 +117,23 @@ export const KeyValueEditor = memo(function KeyValueEditor({
       {bulk && !readOnly ? (
         <div className="space-y-2">
           <Textarea
-            aria-label={`${label}（.env）`}
+            aria-label={t('keyValueEnvLabel', { label })}
             aria-describedby={errorLine ? `${noteId} ${errorId}` : noteId}
             aria-invalid={Boolean(errorLine)}
             value={bulk.text}
             onChange={edit}
             rows={8}
-            placeholder={'API_KEY=值\nBASE_URL=https://example.com'}
+            placeholder={t('keyValueEnvPlaceholder')}
             variant="env"
             spellCheck={false}
             autoComplete="off"
           />
           <p id={noteId} className="text-caption text-muted-foreground">
-            批量编辑时，值以明文显示。
+            {t('keyValueBulkNotice')}
           </p>
           {errorLine && (
             <p id={errorId} role="alert" className="text-label text-destructive">
-              {`检查第 ${errorLine} 行。每行需要一个不重复的键和一个值，例如 KEY=value。`}
+              {t('keyValueBulkError', { line: errorLine })}
             </p>
           )}
         </div>
@@ -155,7 +158,7 @@ export const KeyValueEditor = memo(function KeyValueEditor({
         <div className="flex justify-end gap-2">
           {bulk && bulk.text !== bulk.initial && (
             <Button size="sm" variant="ghost" onClick={closeBulk}>
-              取消
+              {t('cancel')}
             </Button>
           )}
           {actions}

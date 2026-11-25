@@ -1,5 +1,7 @@
 import { memo, type ReactNode, useEffect, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { X } from '../../icons';
 import { Button } from '../button/button';
 import { Tooltip } from '../tooltip/tooltip';
@@ -21,6 +23,7 @@ export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
   onClose,
   children,
 }: DetailInspectorOverlayProps) {
+  const t = useTranslator(uiMessages);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
@@ -48,7 +51,7 @@ export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
     };
   }, []);
 
-  const closeLabel = `关闭${title}`;
+  const closeLabel = t('detailInspectorClose', { title });
 
   return (
     <aside

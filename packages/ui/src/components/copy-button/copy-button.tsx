@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import { useCopyFeedback } from '../../hooks/use-copy-feedback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 import { Tooltip } from '../tooltip/tooltip';
 import { CopyFeedbackIcon } from './copy-feedback-icon';
@@ -20,9 +22,9 @@ export interface CopyButtonProps {
 
 export const CopyButton = memo(function CopyButton({
   value,
-  label = '复制',
-  copiedLabel = '已复制',
-  errorLabel = '复制失败，请手动复制',
+  label,
+  copiedLabel,
+  errorLabel,
   size = 'icon-xs',
   variant = 'ghost',
   resetDelayMs = 1500,
@@ -31,6 +33,7 @@ export const CopyButton = memo(function CopyButton({
   onReset,
   disabled,
 }: CopyButtonProps) {
+  const t = useTranslator(uiMessages);
   const { copy, status, announcement } = useCopyFeedback(value, {
     copiedLabel,
     errorLabel,
@@ -39,7 +42,7 @@ export const CopyButton = memo(function CopyButton({
     onCopyError,
     onReset,
   });
-  const tooltipText = announcement || label;
+  const tooltipText = announcement || label || t('copy');
 
   return (
     <span data-slot="copy-button" data-status={status} className="inline-flex shrink-0">

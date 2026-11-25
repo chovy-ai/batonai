@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   type ConversationQuestionChoice,
   ConversationQuestionChoices,
@@ -8,6 +8,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface ConversationQuestionFieldProps {
   readonly conversationId: string;
@@ -33,6 +34,7 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
   onChange,
   onConfirm,
 }: ConversationQuestionFieldProps) {
+  const t = useTranslator(conversationMessages);
   const entry = useService(IAgentConversationService)
     .conversation(conversationId)
     ?.interactions.get(interactionId);
@@ -128,7 +130,7 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
     return null;
   }
 
-  const label = question.text || question.header || '回答';
+  const label = question.text || question.header || t('answerFallback');
   return (
     <div className="grid min-w-0 gap-2">
       <p className="text-label font-medium text-foreground">{label}</p>
@@ -144,9 +146,9 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
       )}
       {(question.allowOther || choiceOptions.length === 0) && (
         <Input
-          aria-label={`${label}，自定义回答`}
+          aria-label={t('customAnswerAria', { label })}
           type={question.secret ? 'password' : 'text'}
-          placeholder="输入补充说明…"
+          placeholder={t('customAnswerPlaceholder')}
           value={custom}
           onChange={changeCustom}
           disabled={entry?.answering}

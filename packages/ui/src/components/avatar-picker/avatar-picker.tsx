@@ -7,6 +7,8 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Bot } from '../../icons';
 import { Dialog } from '../dialog/dialog';
 import { Image } from '../image/image';
@@ -28,26 +30,7 @@ export interface AvatarPickerProps {
   emojis?: readonly string[];
 }
 
-const defaultEmojis = [
-  '🤖',
-  '🦊',
-  '🐱',
-  '🐶',
-  '🐼',
-  '🐙',
-  '🦉',
-  '🦋',
-  '🌱',
-  '🌈',
-  '✨',
-  '⚡',
-  '🔍',
-  '📚',
-  '🎨',
-  '🛠️',
-  '💡',
-  '🚀',
-];
+const defaultEmojis = '🤖 🦊 🐱 🐶 🐼 🐙 🦉 🦋 🌱 🌈 ✨ ⚡ 🔍 📚 🎨 🛠️ 💡 🚀'.split(' ');
 const imageTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'];
 
 export const AvatarPicker = memo(function AvatarPicker({
@@ -60,8 +43,9 @@ export const AvatarPicker = memo(function AvatarPicker({
   trigger,
   emojis = defaultEmojis,
 }: AvatarPickerProps) {
+  const t = useTranslator(uiMessages);
   const [bitmap, setBitmap] = useState<ImageBitmap>();
-  const [error, setError] = useState<string>();
+  const [errorKey, setErrorKey] = useState<'avatarImageTooLarge' | 'avatarOpenFailed'>();
   const [loading, setLoading] = useState(false);
   const request = useRef(0);
   const opener = useRef<HTMLElement | null>(null);
@@ -78,7 +62,7 @@ export const AvatarPicker = memo(function AvatarPicker({
   const reset = usePersistCallback(() => {
     request.current++;
     setBitmap(undefined);
-    setError(undefined);
+    setErrorKey(undefined);
     setLoading(false);
   });
   useLayoutEffect(() => {
@@ -109,11 +93,11 @@ export const AvatarPicker = memo(function AvatarPicker({
       return;
     }
     if (!imageTypes.includes(file.type) || file.size > 10 * 1024 * 1024) {
-      setError('请选择不超过 10 MB 的图片。');
+      setErrorKey('avatarImageTooLarge');
       return;
     }
     const ticket = ++request.current;
-    setError(undefined);
+    setErrorKey(undefined);
     setLoading(true);
     try {
       const image = await createImageBitmap(file);
@@ -124,7 +108,7 @@ export const AvatarPicker = memo(function AvatarPicker({
       }
     } catch {
       if (ticket === request.current) {
-        setError('无法打开图片。请选择另一张图片。');
+        setErrorKey('avatarOpenFailed');
       }
     } finally {
       if (ticket === request.current) {
@@ -146,7 +130,7 @@ export const AvatarPicker = memo(function AvatarPicker({
 
   return (
     <Dialog
-      title="头像"
+      title={t('avatarTitle')}
       width="avatar"
       backdrop="blur"
       initialFocus="dialog"
@@ -187,9 +171,9 @@ export const AvatarPicker = memo(function AvatarPicker({
             )}
           </div>
         )}
-        {error && (
+        {errorKey && (
           <p role="alert" className="mt-2 text-label text-destructive">
-            {error}
+            {t(errorKey)}
           </p>
         )}
         <input ref={input} type="file" accept={imageTypes.join(',')} hidden onChange={load} />

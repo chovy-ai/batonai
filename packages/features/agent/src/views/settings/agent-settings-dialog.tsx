@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { SettingsDialog } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { type AgentEditValues, IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { AgentMemoryPane } from '../memory/agent-memory-pane';
 import { AgentExecution } from '../shared/agent-execution';
 import { AgentProfile } from '../shared/agent-profile';
@@ -14,26 +15,6 @@ import { AgentSettingsSaveStatus } from './agent-settings-save-status';
 import { AgentSettingsSkills } from './agent-settings-skills';
 import type { AgentSettingsSection } from './use-agent-settings';
 
-const groups = [
-  {
-    id: 'settings',
-    label: '设置',
-    sections: [
-      { id: 'general', label: '通用' },
-      { id: 'environment', label: '环境变量' },
-      { id: 'arguments', label: '自定义参数' },
-      { id: 'memory', label: '记忆' },
-    ],
-  },
-  {
-    id: 'abilities',
-    label: '能力',
-    sections: [
-      { id: 'skills', label: '技能' },
-      { id: 'mcp', label: 'MCP' },
-    ],
-  },
-] as const;
 const editFields = { environment: 'customEnv', arguments: 'customArgs', mcp: 'mcpServer' } as const;
 
 function editField(section: AgentSettingsSection): keyof AgentEditValues | undefined {
@@ -55,10 +36,34 @@ export const AgentSettingsDialog = observer(function AgentSettingsDialog({
   onSectionChange,
   onAddSkills,
 }: AgentSettingsDialogProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const field = editField(section);
   const [localDirty, setLocalDirty] = useState(false);
+  const groups = useMemo(
+    () => [
+      {
+        id: 'settings',
+        label: t('settingsGroupSettings'),
+        sections: [
+          { id: 'general', label: t('settingsTabGeneral') },
+          { id: 'environment', label: t('settingsTabEnvironment') },
+          { id: 'arguments', label: t('settingsTabArguments') },
+          { id: 'memory', label: t('settingsTabMemory') },
+        ],
+      },
+      {
+        id: 'abilities',
+        label: t('settingsGroupCapabilities'),
+        sections: [
+          { id: 'skills', label: t('settingsTabSkills') },
+          { id: 'mcp', label: t('settingsTabMcp') },
+        ],
+      },
+    ],
+    [t],
+  );
   const dirty =
     localDirty ||
     (field

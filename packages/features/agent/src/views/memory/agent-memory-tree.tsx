@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   CopyButton,
@@ -14,6 +14,7 @@ import { Ellipsis, FolderOpen, Lock, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService, type MemorySelection } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import {
   defaultExpandedFolders,
   memorySelection,
@@ -36,12 +37,17 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
   onSelect,
   onClear,
 }: AgentMemoryTreeProps) {
+  const t = useTranslator(agentMessages);
+  const locale = useLocale();
   const service = useService(IAgentService);
   const model = service.memory(agentId);
   const categories = model?.categories ?? noCategories;
   const trash = model?.trash ?? noTrash;
   const hits = model?.hits ?? noHits;
-  const nodes = useMemo(() => memoryTreeNodes(categories, trash), [categories, trash]);
+  const nodes = useMemo(
+    () => memoryTreeNodes(categories, trash, locale),
+    [categories, trash, locale],
+  );
   const archived = Boolean(service.agent(agentId)?.archivedAt);
   const select = usePersistCallback((id: string) => onSelect(memorySelection(id)));
   const search = usePersistCallback((query: string) => void service.searchMemory(agentId, query));
@@ -78,18 +84,18 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
     () => [
       {
         id: 'clear',
-        label: '清空记忆',
+        label: t('memoryClearAction'),
         icon: <Trash />,
         variant: 'destructive',
         onSelect: onClear,
       },
     ],
-    [onClear],
+    [t, onClear],
   );
   const count = model?.entries.length ?? 0;
   return (
     <FileTree
-      label="记忆"
+      label={t('memoryTitle')}
       nodes={nodes}
       defaultExpanded={defaultExpandedFolders}
       selectedId={model && memorySelectionId(model.selected)}
@@ -98,19 +104,21 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
         <header className="flex h-9 items-center gap-2 pl-1">
           <FolderOpen size={16} className="shrink-0 text-muted-foreground" />
           <code className="flex-1 text-label font-medium">memory</code>
-          <span className="text-caption text-muted-foreground">{`${count} 条记忆`}</span>
+          <span className="text-caption text-muted-foreground">
+            {t(count === 1 ? 'memoryCountSingular' : 'memoryCount', { count })}
+          </span>
           <CopyButton
             size="icon-xs"
             value={model?.index?.root ?? ''}
-            label="复制记忆目录路径"
-            copiedLabel="已复制记忆目录路径"
+            label={t('copyMemoryRootLabel')}
+            copiedLabel={t('copiedMemoryRootLabel')}
             disabled={!model?.index?.root}
           />
           {!archived && count > 0 && (
             <DropdownMenu
               items={menu}
               trigger={
-                <Button variant="ghost" size="icon-xs" aria-label="更多记忆操作">
+                <Button variant="ghost" size="icon-xs" aria-label={t('moreMemoryActions')}>
                   <Ellipsis />
                 </Button>
               }
@@ -120,8 +128,8 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
       }
       search={
         <SearchInput
-          aria-label="搜索记忆"
-          placeholder="搜索记忆…"
+          aria-label={t('searchMemory')}
+          placeholder={t('searchMemoryEllipsis')}
           size="sm"
           surface="transparent"
           value={model?.query ?? ''}
@@ -131,13 +139,15 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
       searchResults={
         model?.query.trim() ? (
           <div className="flex min-h-0 flex-1 flex-col gap-1 text-caption text-muted-foreground">
-            {model.searchLoad.status === 'loading' && <p role="status">搜索中…</p>}
+            {model.searchLoad.status === 'loading' && <p role="status">{t('searching')}</p>}
             {model.searchLoad.error && <p role="alert">{model.searchLoad.error.message}</p>}
-            {model.searchLoad.status === 'ready' && !model.hits.length && <p>没有匹配的记忆</p>}
+            {model.searchLoad.status === 'ready' && !model.hits.length && (
+              <p>{t('noMatchingMemory')}</p>
+            )}
             {hits.length > 0 && (
               <VirtualList
                 key={model.query}
-                label="记忆搜索结果"
+                label={t('memorySearchResultsAria')}
                 count={hits.length}
                 getItemKey={hitKey}
                 renderItem={renderHit}
@@ -151,7 +161,7 @@ export const AgentMemoryTree = observer(function AgentMemoryTree({
       footer={
         <p className="flex items-center gap-2 text-micro text-muted-foreground">
           <Lock size={14} />
-          存储在此设备
+          {t('memoryStoredLocally')}
         </p>
       }
     />

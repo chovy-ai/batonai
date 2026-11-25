@@ -4,11 +4,11 @@ import { BookOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
 import { AgentAvatar } from '../shared/agent-avatar';
-import type { skillColumnLabels } from './skill-list-design';
+import type { skillColumnLabelKeys } from './skill-list-design';
 
 interface SkillListCellProps {
   skillId: string;
-  column: keyof typeof skillColumnLabels;
+  column: keyof typeof skillColumnLabelKeys;
 }
 
 export const SkillListCell = observer(function SkillListCell({

@@ -3,6 +3,7 @@ import type {
   IConversationListModel,
 } from '../../agent-conversation/agent-conversation.interface';
 import { conversationTitle } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 
 export type ConversationSortMode = 'updated' | 'created' | 'title';
 export type ConversationFilterMode = 'all' | 'unread' | 'claude' | 'codex';
@@ -36,7 +37,7 @@ function compareEntries(sortMode: ConversationSortMode) {
       return b.createdAt - a.createdAt;
     }
     if (sortMode === 'title') {
-      return a.title.localeCompare(b.title, 'zh-CN');
+      return a.title.localeCompare(b.title, conversationMessages.getLocale());
     }
     return b.updatedAt - a.updatedAt;
   };
@@ -98,6 +99,7 @@ export function collectSectionEntries(
     readonly sortMode: ConversationSortMode;
     readonly filterMode: ConversationFilterMode;
     readonly groupMode: ConversationGroupMode;
+    readonly unassignedProjectTitle?: string;
   },
 ): PartitionedSessionEntries {
   const buckets = {
@@ -114,9 +116,11 @@ export function collectSectionEntries(
       if (options.projectFilter && group.project.id !== options.projectFilter) {
         continue;
       }
+      const fallbackTitle =
+        options.unassignedProjectTitle ?? conversationMessages.t('unassignedProject');
       const projectTitle = group.project.isDefault
-        ? '未分配项目'
-        : group.project.title || '未分配项目';
+        ? fallbackTitle
+        : group.project.title || fallbackTitle;
       addGroupEntries(target, {
         ids: group.conversationIds,
         summaries,

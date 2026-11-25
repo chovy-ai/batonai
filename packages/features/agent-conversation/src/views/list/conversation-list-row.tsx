@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useCopyFeedback, usePersistCallback } from '@batonai/ui';
+import { useCopyFeedback, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AlertDialog,
   ContextMenu,
@@ -16,6 +16,7 @@ import {
   formatCompactRelativeTime,
   projectMonogram,
 } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 import { archiveWithFeedback } from './conversation-archive-feedback';
 import {
   renderProjectBadge,
@@ -47,6 +48,7 @@ export const ConversationListRow = observer(function ConversationListRow({
   onOpen,
   onOpenInTab,
 }: ConversationListRowProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const row = service.list.summaries.get(conversationId);
   const title = conversationTitle(row?.title);
@@ -73,13 +75,13 @@ export const ConversationListRow = observer(function ConversationListRow({
     setSaving(false);
     setRenaming(false);
     if (error) {
-      toast.error('重命名失败', { description: error.message });
+      toast.error(t('rowRenameFailed'), { description: error.message });
     }
   });
 
   const feedback = useCopyFeedback(conversationId, {
-    copiedLabel: '已复制会话 ID',
-    errorLabel: '复制会话 ID 失败，请重试',
+    copiedLabel: t('copiedConversationId'),
+    errorLabel: t('copyConversationIdFailed'),
   });
   const togglePin = usePersistCallback(() => service.pin(conversationId, !pinned));
   const archive = usePersistCallback(() => archiveWithFeedback(service, conversationId, !archived));
@@ -90,23 +92,32 @@ export const ConversationListRow = observer(function ConversationListRow({
   const stopBackground = usePersistCallback(async () => {
     const error = await service.stopBackgroundTasks(conversationId);
     if (error) {
-      toast.error('无法停止后台任务', { description: error.message });
+      toast.error(t('stopBackgroundFailed'), { description: error.message });
     }
   });
 
   const items = useMemo<readonly MenuEntry[]>(
     () => [
-      ...(onOpenInTab ? [{ id: 'open-tab', label: '在新标签页打开', onSelect: openInTab }] : []),
-      { id: 'pin', label: pinned ? '取消置顶' : '置顶对话', onSelect: togglePin },
-      { id: 'rename', label: '重命名', onSelect: startRename },
-      { id: 'copy', label: '复制会话 ID', onSelect: feedback.copy },
-      { id: 'archive', label: archived ? '恢复到活跃列表' : '归档', onSelect: archive },
+      ...(onOpenInTab ? [{ id: 'open-tab', label: t('openInNewTab'), onSelect: openInTab }] : []),
+      { id: 'pin', label: pinned ? t('unpin') : t('pinConversation'), onSelect: togglePin },
+      { id: 'rename', label: t('rename'), onSelect: startRename },
+      { id: 'copy', label: t('copyConversationId'), onSelect: feedback.copy },
+      {
+        id: 'archive',
+        label: archived ? t('restoreToActiveList') : t('archive'),
+        onSelect: archive,
+      },
       ...(background > 0
-        ? [{ id: 'stop-background', label: '停止后台任务', onSelect: stopBackground }]
+        ? [{ id: 'stop-background', label: t('stopBackgroundTask'), onSelect: stopBackground }]
         : []),
-      { id: 'remove', label: '删除对话', variant: 'destructive', onSelect: () => setRemove(true) },
+      {
+        id: 'remove',
+        label: t('deleteConversation'),
+        variant: 'destructive',
+        onSelect: () => setRemove(true),
+      },
     ],
-    [archived, background, onOpenInTab, pinned, feedback.copy],
+    [archived, background, onOpenInTab, pinned, feedback.copy, t],
   );
 
   if (!row) {
@@ -115,7 +126,7 @@ export const ConversationListRow = observer(function ConversationListRow({
 
   const hasPending = row.pendingInteractionCount > 0;
   const isRunning = row.status === 'running' || background > 0;
-  const displayProject = projectTitle?.trim() || '未分配项目';
+  const displayProject = projectTitle?.trim() || t('unassignedProject');
   const monogram = isDefaultProject ? '' : projectMonogram(projectTitle);
   const relativeTime = formatCompactRelativeTime(row.updatedAt || row.createdAt);
   const statusBadge = renderRowStatusBadge({
@@ -176,9 +187,9 @@ export const ConversationListRow = observer(function ConversationListRow({
       <AlertDialog
         open={remove}
         onOpenChange={setRemove}
-        title="删除对话"
-        description={`将删除「${title}」及其中的消息。`}
-        confirmLabel="删除"
+        title={t('deleteConversation')}
+        description={t('deleteConversationConfirm', { title })}
+        confirmLabel={t('delete')}
         variant="destructive"
         onConfirm={removeConversation}
       />

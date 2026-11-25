@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildComposerStateBoard } from './composer-state-panels.mjs';
 import { buildConversationStreamBoard } from './conversation-stream-board.mjs';
+import { buildConversationWorkspaceV24Board } from './conversation-workspace-v24-board.mjs';
 import { buildHumanistIconSection, buildMaestroIconH } from './icon-humanist-section.mjs';
 import { buildPageAlignmentBoard } from './page-alignment-board.mjs';
 import { ph, renderBatonMark, renderPhosphorIcon } from './phosphor-svg.mjs';
@@ -720,14 +721,19 @@ function buildSideBySideSvg() {
   const darkAlign = buildPageAlignmentBoard(DARK, helpers);
   const iconOffsetY = alignOffsetY + lightAlign.height + 56;
   const iconSection = buildHumanistIconSection(totalW, helpers);
-  const totalH = iconOffsetY + iconSection.height;
+  const v24OffsetY = iconOffsetY + iconSection.height + 56;
+  const lightV24 = buildConversationWorkspaceV24Board(LIGHT, helpers);
+  const darkV24 = buildConversationWorkspaceV24Board(DARK, helpers);
+  const totalH = v24OffsetY + lightV24.height;
 
   return {
     totalW,
     totalH,
+    v24OffsetY,
+    v24Height: lightV24.height,
     svg: `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
-  <title>BatonAI Desktop UI All-in-One Spec v23 (Circular Quota Ring &amp; Context Popover)</title>
+  <title>BatonAI Desktop UI All-in-One Spec v24 (Reserved Resource Rail, Queue Tray &amp; Breadcrumb)</title>
   <defs>
     ${buildElevationDefs()}
     ${light.clipDef}
@@ -735,6 +741,8 @@ function buildSideBySideSvg() {
     ${lightAlign.clipDef}
     ${darkAlign.clipDef}
     ${iconSection.defs}
+    ${lightV24.clipDef}
+    ${darkV24.clipDef}
   </defs>
   <g id="布局">
     <g id="整页_亮色模式_1280x820" transform="translate(0 0)">
@@ -764,6 +772,12 @@ function buildSideBySideSvg() {
     <g id="产品Icon_科技人文方案" transform="translate(0 ${iconOffsetY})">
       ${iconSection.body}
     </g>
+    <g id="v24_活跃对话工作台_亮色" transform="translate(0 ${v24OffsetY})">
+      ${lightV24.body}
+    </g>
+    <g id="v24_活跃对话工作台_暗色" transform="translate(${winW + gap} ${v24OffsetY})">
+      ${darkV24.body}
+    </g>
   </g>
 </svg>
 `,
@@ -773,7 +787,7 @@ function buildSideBySideSvg() {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const { totalW, totalH, svg } = buildSideBySideSvg();
-const outPath = path.join(OUT_DIR, `batonai-desktop-all-in-one-v23-${totalW}x${totalH}.svg`);
+const outPath = path.join(OUT_DIR, `batonai-desktop-all-in-one-v24-${totalW}x${totalH}.svg`);
 fs.writeFileSync(outPath, svg, 'utf8');
 process.stdout.write(
   `Written 1:1 side-by-side SVG: ${outPath} (${Buffer.byteLength(svg)} bytes)\n`,

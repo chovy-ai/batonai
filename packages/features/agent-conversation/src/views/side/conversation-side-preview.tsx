@@ -1,6 +1,8 @@
+import { useTranslator } from '@batonai/ui';
 import { Alert, Button, Empty } from '@batonai/ui/components';
 import { memo } from 'react';
 import type { SideTab } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationAttachmentPreview } from './conversation-attachment-preview';
 import { SideWebPreview } from './side-web-preview';
 import { WorkspaceFilePreview } from './workspace-file-preview';
@@ -24,20 +26,21 @@ export const ConversationSidePreview = memo(function ConversationSidePreview({
   onShowWeb,
   onCloseFile,
 }: ConversationSidePreviewProps) {
+  const t = useTranslator(conversationMessages);
   if (!tab) {
     return (
       <div className="flex min-h-0 flex-1 items-center justify-center p-4">
         <Empty
-          title="暂无打开的预览"
-          description="打开文件、网页或点击对话中的文件路径以在此预览。"
+          title={t('previewEmptyTitle')}
+          description={t('previewEmptyDesc')}
           density="compact"
           action={
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Button size="xs" variant="outline" onClick={onOpenFile}>
-                打开文件…
+                {t('sideActionOpenFile')}
               </Button>
               <Button size="xs" variant="ghost" onClick={onShowWeb}>
-                打开网页…
+                {t('openWebAction')}
               </Button>
             </div>
           }
@@ -58,7 +61,7 @@ export const ConversationSidePreview = memo(function ConversationSidePreview({
             onClose={onCloseFile}
           />
         ) : (
-          <Alert variant="info" title="此文件属于原工作目录" />
+          <Alert variant="info" title={t('fileFromOriginalWorkdir')} />
         )}
       </div>
     );

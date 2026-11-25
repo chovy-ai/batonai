@@ -1,5 +1,7 @@
 import { type ChangeEvent, type KeyboardEvent, memo, useEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 
 export interface InlineTitleEditorProps {
   readonly initialTitle: string;
@@ -14,6 +16,7 @@ export const InlineTitleEditor = memo(function InlineTitleEditor({
   onCommit,
   onCancel,
 }: InlineTitleEditorProps) {
+  const t = useTranslator(uiMessages);
   const [draft, setDraft] = useState(initialTitle);
   const inputRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef(false);
@@ -58,7 +61,7 @@ export const InlineTitleEditor = memo(function InlineTitleEditor({
     <input
       ref={inputRef}
       type="text"
-      aria-label="对话标题"
+      aria-label={t('conversationTitleLabel')}
       value={draft}
       disabled={disabled}
       onChange={handleChange}

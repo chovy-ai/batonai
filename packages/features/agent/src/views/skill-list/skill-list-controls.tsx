@@ -1,12 +1,14 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, SearchInput, Tooltip } from '@batonai/ui/components';
 import { ListFilter, Search } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 
 export const SkillListControls = observer(function SkillListControls() {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const { display, query } = service.skills;
   const agentIds = display.filters.agentIds;
@@ -30,7 +32,7 @@ export const SkillListControls = observer(function SkillListControls() {
       {
         id: 'agents',
         type: 'submenu',
-        label: '被谁使用',
+        label: t('skillUsedBy'),
         disabled: !catalog.length,
         items: catalog.map(({ agentId, name }) => ({
           id: agentId,
@@ -40,9 +42,9 @@ export const SkillListControls = observer(function SkillListControls() {
           onCheckedChange: (checked) => changeFilter(agentId, checked),
         })),
       },
-      { id: 'clear', label: '清除筛选', disabled: !agentIds.length, onSelect: clear },
+      { id: 'clear', label: t('clearFilters'), disabled: !agentIds.length, onSelect: clear },
     ],
-    [catalog, agentIds],
+    [t, catalog, agentIds],
   );
 
   return (
@@ -53,7 +55,7 @@ export const SkillListControls = observer(function SkillListControls() {
           <Button
             variant={agentIds.length ? 'selected' : 'ghost'}
             size="icon-sm"
-            aria-label={agentIds.length ? '筛选（已应用）' : '筛选'}
+            aria-label={agentIds.length ? t('filterActive') : t('filter')}
           >
             <ListFilter />
           </Button>
@@ -61,7 +63,7 @@ export const SkillListControls = observer(function SkillListControls() {
       />
       {Boolean(agentIds.length) && (
         <Button size="xs" variant="ghost" onClick={clear}>
-          清除筛选
+          {t('clearFilters')}
         </Button>
       )}
       {searchOpen || query ? (
@@ -69,15 +71,20 @@ export const SkillListControls = observer(function SkillListControls() {
           <SearchInput
             shortcut
             autoFocus
-            placeholder="搜索技能"
-            aria-label="搜索技能"
+            placeholder={t('searchSkills')}
+            aria-label={t('searchSkills')}
             value={query}
             onValueChange={changeQuery}
           />
         </div>
       ) : (
-        <Tooltip content="搜索技能">
-          <Button variant="ghost" size="icon-sm" aria-label="搜索技能" onClick={showSearch}>
+        <Tooltip content={t('searchSkills')}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('searchSkills')}
+            onClick={showSearch}
+          >
             <Search />
           </Button>
         </Tooltip>

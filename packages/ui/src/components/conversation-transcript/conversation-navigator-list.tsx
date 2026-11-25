@@ -7,6 +7,8 @@ import {
   useLayoutEffect,
   useMemo,
 } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { floatingMenuStyle } from '../shared/overlay-styles';
@@ -41,6 +43,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
   onPreview: (event: SyntheticEvent<HTMLButtonElement>) => void;
   onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
+  const t = useTranslator(uiMessages);
   const rail = kind === 'rail';
   const hasDetail = !rail && items.some((item) => item.detail !== undefined);
   const scrollMargin = rail ? 0 : 16;
@@ -105,7 +108,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
       }
     >
       <ol
-        aria-label={rail ? '回合标记' : '回合预览'}
+        aria-label={rail ? t('conversationTurnMarker') : t('conversationTurnPreview')}
         className={cn('relative grid list-none', rail ? 'justify-items-center' : 'gap-0.5')}
         style={virtualized ? { height: virtualizer.getTotalSize() } : undefined}
       >

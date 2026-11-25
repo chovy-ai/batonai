@@ -1,4 +1,4 @@
-import { registerScrollbarVisibility } from '@batonai/ui';
+import { initLocale, initTheme, registerScrollbarVisibility } from '@batonai/ui';
 import { configure } from 'mobx';
 import { createRendererServices, rendererJobs } from './services';
 import { AppStartup } from './startup';
@@ -11,12 +11,8 @@ if (!element) {
   throw new Error('Missing application root');
 }
 
-const appearance = window.matchMedia('(prefers-color-scheme: dark)');
-const applyTheme = () => {
-  document.documentElement.dataset.theme = appearance.matches ? 'dark' : 'light';
-};
-applyTheme();
-appearance.addEventListener('change', applyTheme);
+initLocale();
+const disposeTheme = initTheme();
 const disposeScrollbarVisibility = registerScrollbarVisibility(document);
 
 const startup = new AppStartup(
@@ -29,7 +25,7 @@ startup.start();
 
 function dispose() {
   window.removeEventListener('beforeunload', dispose);
-  appearance.removeEventListener('change', applyTheme);
+  disposeTheme();
   disposeScrollbarVisibility();
   startup.dispose();
 }

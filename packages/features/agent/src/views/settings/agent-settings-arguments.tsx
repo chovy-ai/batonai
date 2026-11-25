@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, ListEditor } from '@batonai/ui/components';
 import { Check, Save, Terminal } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
 
 const noArguments: readonly string[] = [];
@@ -18,6 +19,7 @@ export const AgentSettingsArguments = observer(function AgentSettingsArguments({
   agentId,
   onDirtyChange,
 }: AgentSettingsArgumentsProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const model = service.edit(agentId)?.customArgs;
@@ -46,27 +48,25 @@ export const AgentSettingsArguments = observer(function AgentSettingsArguments({
   });
   return (
     <div className="grid gap-6">
-      <p className="text-label text-muted-foreground">
-        在启动智能体时向 Provider 的 CLI 传入额外参数。
-      </p>
+      <p className="text-label text-muted-foreground">{t('argsIntro')}</p>
       <ListEditor
-        title="参数"
-        label="自定义参数"
+        title={t('argsFieldTitle')}
+        label={t('settingsTabArguments')}
         items={items}
         onChange={change}
         onDraftDirtyChange={changePending}
         readOnly={Boolean(agent?.archivedAt)}
-        addLabel="添加参数"
-        description="每一项作为一个独立的参数传入。"
+        addLabel={t('addArgument')}
+        description={t('argsItemDescription')}
         empty={
           <div className="grid justify-items-center gap-2 rounded-lg border border-dashed border-border p-6 text-caption text-muted-foreground">
             <Terminal size={16} />
-            还没有参数
+            {t('noArgsYet')}
           </div>
         }
       />
       <div className="grid gap-2">
-        <h3 className="text-label font-medium">命令预览</h3>
+        <h3 className="text-label font-medium">{t('commandPreview')}</h3>
         <p className="flex items-start gap-2 rounded-lg border border-border p-3">
           <Terminal size={16} className="shrink-0 text-muted-foreground" />
           <code className="break-all text-caption">
@@ -84,14 +84,14 @@ export const AgentSettingsArguments = observer(function AgentSettingsArguments({
       {!agent?.archivedAt && (
         <div className="flex items-center justify-end gap-2">
           {(model?.dirty || pending) && (
-            <span className="text-caption text-muted-foreground">未保存的修改</span>
+            <span className="text-caption text-muted-foreground">{t('unsavedChanges')}</span>
           )}
           <Button size="sm" disabled={pending || !model?.dirty || model.saving} onClick={save}>
             {saved && !model?.dirty ? <Check /> : <Save />}
-            {model?.saving ? '保存中…' : saved && !model?.dirty ? '已保存' : '保存'}
+            {model?.saving ? t('saving') : saved && !model?.dirty ? t('saved') : t('save')}
           </Button>
           <span role="status" className="sr-only">
-            {saved && !model?.dirty ? '已保存自定义参数' : ''}
+            {saved && !model?.dirty ? t('argsSavedAnnouncement') : ''}
           </span>
         </div>
       )}

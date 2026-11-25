@@ -1,18 +1,16 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Spinner } from '@batonai/ui/components';
 import { GitFork } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationTitle } from '../conversation-presentation';
-import { ConversationTurnDirectory } from './conversation-turn-directory';
+import { conversationMessages } from '../i18n';
 
 interface ConversationHistoryToolbarProps {
   readonly conversationId: string;
-  readonly hasTurns: boolean;
   readonly loading: boolean;
   readonly error?: string;
-  readonly onLocate: (index: number, turnId: string) => void;
   readonly onEarlier?: () => void;
   readonly onLater?: () => void;
   readonly onLatest?: () => void;
@@ -21,15 +19,14 @@ interface ConversationHistoryToolbarProps {
 
 export const ConversationHistoryToolbar = observer(function ConversationHistoryToolbar({
   conversationId,
-  hasTurns,
   loading,
   error,
-  onLocate,
   onEarlier,
   onLater,
   onLatest,
   onOpenConversation,
 }: ConversationHistoryToolbarProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const summary =
     service.list.summaries.get(conversationId) ?? service.conversation(conversationId)?.summary;
@@ -51,7 +48,7 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
   });
 
   const hasProvenance = Boolean(forkOrigin || parentId);
-  const hasActions = Boolean(hasTurns || onEarlier || onLater || onLatest || error);
+  const hasActions = Boolean(onEarlier || onLater || onLatest || error);
   if (!hasProvenance && !hasActions) {
     return null;
   }
@@ -65,10 +62,10 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
         {forkOrigin && (
           <span className="flex min-w-0 items-center gap-1.5">
             <GitFork className="size-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">从已有回合分叉</span>
+            <span className="truncate">{t('forkedFromTurn')}</span>
             {onOpenConversation && (
               <Button variant="link" size="inline" onClick={openForkSource}>
-                打开来源
+                {t('openSource')}
               </Button>
             )}
           </span>
@@ -76,10 +73,10 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
         {parentId && (
           <span className="flex min-w-0 items-center gap-1.5">
             <GitFork className="size-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">由「{parentTitle}」派出</span>
+            <span className="truncate">{t('delegatedFromParent', { title: parentTitle })}</span>
             {onOpenConversation && (
               <Button variant="link" size="inline" onClick={openParent}>
-                打开父对话
+                {t('openParentConversation')}
               </Button>
             )}
           </span>
@@ -91,9 +88,6 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
             {error}
           </span>
         )}
-        {hasTurns && (
-          <ConversationTurnDirectory conversationId={conversationId} onLocate={onLocate} />
-        )}
         {onEarlier && (
           <Button
             variant="subtle"
@@ -103,17 +97,17 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
             aria-busy={loading || undefined}
           >
             {loading && <Spinner size="sm" />}
-            {error ? '重试加载' : '加载较早的消息'}
+            {error ? t('retryLoad') : t('loadEarlierMessages')}
           </Button>
         )}
         {onLater && (
           <Button variant="subtle" size="xs" onClick={onLater} disabled={loading}>
-            加载较新的消息
+            {t('loadLaterMessages')}
           </Button>
         )}
         {onLatest && (
           <Button variant="subtle" size="xs" onClick={onLatest}>
-            回到最新回合
+            {t('backToLatestTurn')}
           </Button>
         )}
       </div>

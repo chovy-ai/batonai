@@ -3,6 +3,7 @@ import { conf, language } from 'monaco-editor/esm/vs/basic-languages/markdown/ma
 import 'monaco-editor/esm/vs/basic-languages/yaml/yaml.contribution.js';
 import { editor, KeyCode, KeyMod, languages } from 'monaco-editor/esm/vs/editor/editor.api.js';
 import 'monaco-editor/esm/vs/editor/editor.all.js';
+import { uiMessages } from '../../i18n/ui-messages';
 import { frontmatterDiagnostics } from './frontmatter';
 
 const languageId = 'baton-markdown';
@@ -151,7 +152,7 @@ export function mountCodeEditor(
   const cursor = view.onDidChangeCursorPosition(report);
   const save = view.addAction({
     id: 'baton-save-document',
-    label: '保存',
+    label: uiMessages.t('save'),
     keybindings: [KeyMod.CtrlCmd | KeyCode.KeyS],
     precondition: 'editorWritable',
     run: onSave,

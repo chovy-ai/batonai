@@ -7,6 +7,8 @@ import {
   useRef,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { MessageComposer } from '../message-composer/message-composer';
 import { Textarea } from '../textarea/textarea';
 import { ComposerAttachments } from './composer-attachments';
@@ -22,6 +24,7 @@ import { useComposerReferences } from './use-composer-references';
 export const ConversationComposer = memo(function ConversationComposer(
   props: ConversationComposerProps,
 ) {
+  const t = useTranslator(uiMessages);
   const {
     editorRef: externalEditorRef,
     value,
@@ -120,7 +123,7 @@ export const ConversationComposer = memo(function ConversationComposer(
         <Textarea
           ref={editorRef}
           variant="dock"
-          aria-label="消息"
+          aria-label={t('composerMessageLabel')}
           placeholder={props.placeholder}
           value={value}
           readOnly={readOnly}

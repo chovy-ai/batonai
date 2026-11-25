@@ -1,6 +1,8 @@
 import { IconContext } from '@phosphor-icons/react';
 import { type KeyboardEvent, type MouseEvent, memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { ContextMenu } from '../context-menu/context-menu';
@@ -36,6 +38,7 @@ export const TabBarItem = memo(function TabBarItem({
   onClose,
   onCloseOthers,
 }: TabBarItemProps) {
+  const t = useTranslator(uiMessages);
   const { id, title, icon, status } = tab;
 
   const select = usePersistCallback(() => onSelect(id));
@@ -67,10 +70,21 @@ export const TabBarItem = memo(function TabBarItem({
 
   const menuItems = useMemo<readonly MenuEntry[]>(
     () => [
-      { id: 'close', label: '关闭', shortcut: ['Mod', 'W'], disabled: !closable, onSelect: close },
-      { id: 'close-others', label: '关闭其他标签', disabled: !closable, onSelect: closeOthers },
+      {
+        id: 'close',
+        label: t('close'),
+        shortcut: ['Mod', 'W'],
+        disabled: !closable,
+        onSelect: close,
+      },
+      {
+        id: 'close-others',
+        label: t('tabBarCloseOtherTabs'),
+        disabled: !closable,
+        onSelect: closeOthers,
+      },
     ],
-    [closable],
+    [closable, t],
   );
 
   return (
@@ -132,7 +146,7 @@ export const TabBarItem = memo(function TabBarItem({
           tabIndex={-1}
           aria-hidden="true"
           onMouseDown={(event) => event.preventDefault()}
-          aria-label={`关闭「${title}」`}
+          aria-label={t('tabBarCloseNamed', { title })}
           onClick={close}
           className={cn(
             'absolute top-1/2 right-1.5 flex size-4.5 -translate-y-1/2 items-center justify-center rounded-xs text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3',

@@ -1,6 +1,8 @@
+import { useTranslator } from '@batonai/ui';
 import { Alert } from '@batonai/ui/components';
 import { memo } from 'react';
 import type { SideTab } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationSidePreview } from './conversation-side-preview';
 import { ConversationWorkspaceBrowser } from './conversation-workspace-browser';
 import { SideConversation } from './side-conversation';
@@ -32,6 +34,7 @@ export const ConversationSideTabContent = memo(function ConversationSideTabConte
   onShowWeb,
   onCloseFile,
 }: ConversationSideTabContentProps) {
+  const t = useTranslator(conversationMessages);
   if (tab.kind === 'sides') {
     return (
       <div className="baton-scrollbar min-h-0 flex-1 overflow-auto p-3">
@@ -81,7 +84,7 @@ export const ConversationSideTabContent = memo(function ConversationSideTabConte
             grantId={tab.grantId}
           />
         ) : (
-          <Alert variant="info" title="无法打开此目录" />
+          <Alert variant="info" title={t('cannotOpenDirectory')} />
         )}
       </div>
     );

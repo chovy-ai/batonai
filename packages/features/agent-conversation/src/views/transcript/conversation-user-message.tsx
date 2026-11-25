@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   ConversationMessage,
@@ -11,6 +11,7 @@ import { observer } from 'mobx-react-lite';
 import type { MouseEvent } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { compactWorkdir } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 import { ConversationAttachment } from './conversation-attachment';
 
 interface ConversationUserMessageProps {
@@ -49,6 +50,7 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
   messageId,
   onOpenConversation,
 }: ConversationUserMessageProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const message = conversation?.messages.get(messageId)?.message;
@@ -71,7 +73,7 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
     return (
       <ConversationNotice
         text={message.text}
-        actionLabel="查看"
+        actionLabel={t('view')}
         onAction={child && onOpenConversation ? openChild : undefined}
       />
     );
@@ -79,12 +81,12 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
   const { quote, body } = splitLeadingQuote(message.text);
   return (
     <ConversationMessage
-      label="你的消息"
+      label={t('yourMessage')}
       variant="bubble"
       footer={
         <ConversationMessageActions
           copyText={message.text}
-          copyLabel="复制消息"
+          copyLabel={t('copyMessage')}
           timestamp={message.createdAt}
           align="end"
         />
@@ -113,7 +115,7 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
               size="inline"
               variant="link"
               data-path={path}
-              aria-label={`预览文件 ${path}`}
+              aria-label={t('previewFileAria', { path })}
               onClick={openPath}
             >
               <FileText size={12} aria-hidden="true" className="shrink-0" />

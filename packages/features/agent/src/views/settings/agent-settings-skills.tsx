@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Badge, Button, SettingsRow, SettingsSection, Spinner } from '@batonai/ui/components';
 import { Plus, RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { providers, reportedFailure } from '../shared/agent-presentation';
 import { AgentSkillSwitch } from './agent-skill-switch';
 
@@ -16,6 +17,7 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
   agentId,
   onAddSkills,
 }: AgentSettingsSkillsProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const provider = agent?.provider;
@@ -37,14 +39,14 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
   return (
     <div className="grid gap-7">
       <SettingsSection
-        title="分配给智能体"
+        title={t('assignedSkillsTitle')}
         headingSize="compact"
-        description="关闭后暂停使用，仍保留分配。"
+        description={t('assignedSkillsDescription')}
         action={
           !archived && (
             <Button variant="outline" size="sm" onClick={onAddSkills}>
               <Plus />
-              添加技能
+              {t('addSkills')}
             </Button>
           )
         }
@@ -56,7 +58,9 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
             return (
               <SettingsRow key={skillId} label={name} description={skill?.description}>
                 {archived ? (
-                  <Badge variant="secondary">{enabled ? '已启用' : '已暂停'}</Badge>
+                  <Badge variant="secondary">
+                    {enabled ? t('skillEnabled') : t('skillPaused')}
+                  </Badge>
                 ) : (
                   <AgentSkillSwitch
                     id={skillId}
@@ -69,23 +73,23 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
             );
           })
         ) : (
-          <p className="p-4 text-caption text-muted-foreground">尚未分配技能</p>
+          <p className="p-4 text-caption text-muted-foreground">{t('noSkillsAssignedYet')}</p>
         )}
         {service.skills.error && (
           <div className="p-4 text-caption text-destructive" role="alert">
             {service.skills.error.message}
             <Button size="xs" variant="link" onClick={retry}>
-              重试
+              {t('retry')}
             </Button>
           </div>
         )}
       </SettingsSection>
       <SettingsSection
-        title="从 Provider 继承"
+        title={t('inheritedSkillsTitle')}
         headingSize="compact"
         description={
           provider
-            ? `来自本机的 ${providers[provider].label}。关闭的技能不会出现在智能体中。`
+            ? t('inheritedSkillsDescription', { provider: providers[provider].label })
             : undefined
         }
         action={
@@ -96,14 +100,14 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
             disabled={runtime?.status === 'loading'}
           >
             <RefreshCw />
-            刷新
+            {t('refresh')}
           </Button>
         }
       >
         {runtime?.status === 'loading' && (
           <div className="p-4" role="status">
             <Spinner size="sm" />
-            <span className="sr-only">加载中…</span>
+            <span className="sr-only">{t('loading')}</span>
           </div>
         )}
         {runtime?.error && (
@@ -112,14 +116,16 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
           </p>
         )}
         {runtime?.status === 'ready' && !runtime.skills.length && (
-          <p className="p-4 text-caption text-muted-foreground">没有可继承的技能</p>
+          <p className="p-4 text-caption text-muted-foreground">{t('noInheritedSkills')}</p>
         )}
         {runtime?.skills.map(({ name, description, path }) => {
           const enabled = !agent?.disabledRuntimeSkills.includes(name);
           return (
             <SettingsRow key={path} label={name} description={description}>
               {archived ? (
-                <Badge variant="secondary">{enabled ? '已启用' : '已关闭'}</Badge>
+                <Badge variant="secondary">
+                  {enabled ? t('skillEnabled') : t('skillDisabled')}
+                </Badge>
               ) : (
                 <AgentSkillSwitch id={name} label={name} enabled={enabled} onToggle={setRuntime} />
               )}

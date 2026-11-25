@@ -1,4 +1,6 @@
 import { type MouseEventHandler, memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { BookOpen, ChevronRight, FileText, Folder, FolderOpen, Lock, Trash } from '../../icons';
 import type { FileTreeRow } from './file-tree-types';
 
@@ -27,6 +29,7 @@ export const FileTreeItem = memo(function FileTreeItem({
   open: boolean;
   onClick: MouseEventHandler<HTMLButtonElement>;
 }) {
+  const t = useTranslator(uiMessages);
   const folder = node.kind === 'folder';
   const Icon = rowIcon(node, open);
   const suffixStart = folder ? -1 : node.label.lastIndexOf('.');
@@ -46,7 +49,7 @@ export const FileTreeItem = memo(function FileTreeItem({
       aria-expanded={folder ? open : undefined}
       aria-selected={folder ? undefined : selected}
       aria-label={folder ? undefined : node.label}
-      aria-description={node.icon === 'lock' ? '只读' : undefined}
+      aria-description={node.icon === 'lock' ? t('readOnly') : undefined}
       style={{ paddingInlineStart: `calc(var(--baton-space-unit) * ${2 + (level - 1) * 4.75})` }}
       onClick={onClick}
       className="relative flex h-6 w-full min-w-0 cursor-default items-center gap-1.5 rounded-md pr-1.5 text-left text-label hover:bg-secondary/50 aria-selected:bg-selection/60 group-focus-visible:data-active:outline-2 group-focus-visible:data-active:-outline-offset-2 group-focus-visible:data-active:outline-ring"

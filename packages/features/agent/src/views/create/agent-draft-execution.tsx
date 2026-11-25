@@ -1,7 +1,9 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { useTranslator } from '@batonai/ui';
 import { Button, SettingsSection } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { AgentExecutionField } from '../shared/agent-execution-field';
 import { providers } from '../shared/agent-presentation';
 
@@ -14,6 +16,7 @@ export const AgentDraftExecution = observer(function AgentDraftExecution({
   draftKey,
   onChangeProvider,
 }: AgentDraftExecutionProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const provider = service.draft(draftKey)?.draft.provider;
   const runtime = service.providers.providers.find((runtime) => runtime.provider === provider);
@@ -21,13 +24,13 @@ export const AgentDraftExecution = observer(function AgentDraftExecution({
   const Icon = providerInfo?.icon;
   return (
     <SettingsSection
-      title="执行配置"
+      title={t('executionConfig')}
       headingSize="compact"
-      description="未指定的选项沿用 Provider 的默认值。"
+      description={t('executionDefaultHint')}
     >
       <div className="grid gap-4 p-4 sm:grid-cols-2">
         <div className="grid content-start gap-2">
-          <span className="text-label font-medium">Provider</span>
+          <span className="text-label font-medium">{t('provider')}</span>
           <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border p-2">
             {Icon && <Icon size={16} />}
             <div className="grid min-w-0 flex-1">
@@ -37,7 +40,7 @@ export const AgentDraftExecution = observer(function AgentDraftExecution({
               </span>
             </div>
             <Button variant="ghost" size="xs" onClick={onChangeProvider}>
-              更换
+              {t('change')}
             </Button>
           </div>
         </div>

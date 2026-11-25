@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Input, SettingsRow, SettingsSection, Textarea } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useEffect, useId, useRef } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { AgentAvatar } from './agent-avatar';
 import { AgentAvatarDialog } from './agent-avatar-dialog';
 import { AgentStartersEditor } from './agent-starters-editor';
@@ -19,6 +20,7 @@ export const AgentProfile = observer(function AgentProfile({
   draftKey,
   onStartersDirtyChange,
 }: AgentProfileProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = agentId ? service.agent(agentId) : undefined;
   const edit = agentId ? service.edit(agentId)?.autosave : undefined;
@@ -58,16 +60,19 @@ export const AgentProfile = observer(function AgentProfile({
   const avatar = <AgentAvatar agentId={agentId} draftKey={draftKey} size="profile" />;
 
   return (
-    <SettingsSection title={draft ? '身份' : '资料'} headingSize="compact">
+    <SettingsSection
+      title={draft ? t('identitySection') : t('profileSection')}
+      headingSize="compact"
+    >
       {edit?.error && (
         <p className="flex items-center gap-2 p-3 text-caption text-destructive" role="alert">
           {edit.error.message}
           <Button variant="link" size="xs" onClick={retry}>
-            重试
+            {t('retry')}
           </Button>
         </p>
       )}
-      <SettingsRow label="头像">
+      <SettingsRow label={t('avatar')}>
         {readOnly ? (
           avatar
         ) : (
@@ -75,14 +80,14 @@ export const AgentProfile = observer(function AgentProfile({
             agentId={agentId}
             draftKey={draftKey}
             trigger={
-              <Button variant="ghost" size="icon-lg" aria-label="更换头像">
+              <Button variant="ghost" size="icon-lg" aria-label={t('changeAvatar')}>
                 {avatar}
               </Button>
             }
           />
         )}
       </SettingsRow>
-      <SettingsRow label="名称" htmlFor={readOnly ? undefined : nameId} error={nameError}>
+      <SettingsRow label={t('name')} htmlFor={readOnly ? undefined : nameId} error={nameError}>
         <div className="w-full sm:w-104">
           {readOnly ? (
             <span className="text-label">{name}</span>
@@ -95,13 +100,13 @@ export const AgentProfile = observer(function AgentProfile({
               onChange={change}
               required
               aria-invalid={Boolean(nameError)}
-              placeholder="例如：代码审查员"
+              placeholder={t('agentNamePlaceholder')}
             />
           )}
         </div>
       </SettingsRow>
       <SettingsRow
-        label="描述"
+        label={t('description')}
         htmlFor={readOnly ? undefined : descriptionId}
         align="start"
         error={errors?.description}
@@ -119,7 +124,7 @@ export const AgentProfile = observer(function AgentProfile({
                 onChange={change}
                 aria-invalid={Boolean(errors?.description)}
                 rows={2}
-                placeholder="这个智能体做什么？"
+                placeholder={t('agentDescriptionPlaceholder')}
                 maxLength={255}
               />
               <p className="text-right text-caption text-muted-foreground">{`${[...description].length} / 255`}</p>
@@ -127,7 +132,11 @@ export const AgentProfile = observer(function AgentProfile({
           )}
         </div>
       </SettingsRow>
-      <SettingsRow label="对话开场建议" description="打开与此智能体的对话时显示。" align="start">
+      <SettingsRow
+        label={t('conversationStarters')}
+        description={t('conversationStartersDescription')}
+        align="start"
+      >
         <AgentStartersEditor
           agentId={agentId}
           draftKey={draftKey}

@@ -1,12 +1,12 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { AlertDialog, Button, Dialog, Input, Label, Tabs, Textarea } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useId, useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
 import { AgentMcpForm } from './agent-mcp-form';
-
 import { useAgentMcpDraft } from './use-agent-mcp-draft';
 
 interface AgentMcpDialogProps {
@@ -20,6 +20,7 @@ export const AgentMcpDialog = observer(function AgentMcpDialog({
   originalName,
   onClose,
 }: AgentMcpDialogProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const model = service.edit(agentId)?.mcpServer;
   const { name, server } = useAgentMcpDraft(agentId, originalName);
@@ -52,19 +53,14 @@ export const AgentMcpDialog = observer(function AgentMcpDialog({
   });
   const switchMode = usePersistCallback((next: string) => {
     if (next === 'json') {
-      setJson(
-        JSON.stringify(
-          server.url
-            ? { url: server.url }
-            : {
-                command: server.command,
-                ...(server.args.length ? { args: server.args } : {}),
-                ...(Object.keys(server.env).length ? { env: server.env } : {}),
-              },
-          null,
-          2,
-        ),
-      );
+      const payload = server.url
+        ? { url: server.url }
+        : {
+            command: server.command,
+            ...(server.args.length ? { args: server.args } : {}),
+            ...(Object.keys(server.env).length ? { env: server.env } : {}),
+          };
+      setJson(JSON.stringify(payload, null, 2));
       setJsonChanged(false);
     } else if (jsonChanged) {
       const config = parsed();
@@ -98,7 +94,7 @@ export const AgentMcpDialog = observer(function AgentMcpDialog({
       return;
     }
     if (!config.url.trim() && !config.command.trim()) {
-      setError('请填写启动命令或地址');
+      setError(t('mcpMissingEndpoint'));
       return;
     }
     service.setEditDraft(agentId, 'mcpServer', { originalName, name: name.trim(), server: config });
@@ -108,7 +104,7 @@ export const AgentMcpDialog = observer(function AgentMcpDialog({
     () => [
       {
         value: 'form',
-        label: '可视化配置',
+        label: t('mcpModeVisual'),
         content: (
           <AgentMcpForm
             agentId={agentId}
@@ -119,15 +115,13 @@ export const AgentMcpDialog = observer(function AgentMcpDialog({
       },
       {
         value: 'json',
-        label: 'JSON',
+        label: t('mcpModeJson'),
         disabled: formPending,
         content: (
           <div className="grid gap-2">
-            <p className="text-caption text-muted-foreground">
-              粘贴或编辑单个 MCP 服务的配置对象。
-            </p>
+            <p className="text-caption text-muted-foreground">{t('mcpJsonDescription')}</p>
             <Textarea
-              aria-label="配置 JSON"
+              aria-label={t('mcpJsonAria')}
               variant="code"
               rows={12}
               value={json}
@@ -138,13 +132,12 @@ export const AgentMcpDialog = observer(function AgentMcpDialog({
         ),
       },
     ],
-    [agentId, originalName, json, formPending],
+    [t, agentId, originalName, json, formPending],
   );
-
   return (
     <>
       <Dialog
-        title={originalName ? '编辑 MCP 服务' : '添加 MCP 服务'}
+        title={originalName ? t('editMcpServer') : t('addMcpServer')}
         open
         onOpenChange={changeOpen}
         busy={model?.saving}
@@ -153,27 +146,27 @@ export const AgentMcpDialog = observer(function AgentMcpDialog({
         footer={
           <>
             <Button variant="ghost" size="sm" onClick={close} disabled={model?.saving}>
-              取消
+              {t('cancel')}
             </Button>
             <Button
               size="sm"
               onClick={save}
               disabled={!name.trim() || formPending || model?.saving}
             >
-              {model?.saving ? '保存中…' : originalName ? '保存' : '添加'}
+              {model?.saving ? t('saving') : originalName ? t('save') : t('add')}
             </Button>
           </>
         }
       >
         <div className="grid gap-4">
           <div className="grid gap-1.5">
-            <Label htmlFor={nameId}>名称</Label>
+            <Label htmlFor={nameId}>{t('name')}</Label>
             <Input id={nameId} value={name} onChange={changeName} required />
           </div>
           <div className="grid gap-1.5">
-            <h3 className="text-label font-medium">配置方式</h3>
+            <h3 className="text-label font-medium">{t('mcpConfigMode')}</h3>
             <Tabs
-              label="配置方式"
+              label={t('mcpConfigMode')}
               appearance="segmented"
               value={mode}
               onValueChange={switchMode}
@@ -191,9 +184,9 @@ export const AgentMcpDialog = observer(function AgentMcpDialog({
         open={confirm}
         onOpenChange={setConfirm}
         onConfirm={discard}
-        title="放弃 MCP 配置？"
-        description="未保存的 MCP 配置将被丢弃。"
-        confirmLabel="放弃"
+        title={t('discardMcpTitle')}
+        description={t('discardMcpDescription')}
+        confirmLabel={t('discard')}
       />
     </>
   );

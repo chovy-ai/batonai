@@ -1,6 +1,8 @@
 import { type AriaAttributes, memo, useMemo, useState } from 'react';
 import { type DateRange, formatDateRange } from '../../format';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { CalendarDays } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -43,7 +45,7 @@ export const DateRangePicker = memo(function DateRangePicker({
   onValueChange,
   variant = 'field',
   size,
-  placeholder = '选择日期范围',
+  placeholder,
   numberOfMonths = 2,
   presets,
   minDate,
@@ -55,6 +57,7 @@ export const DateRangePicker = memo(function DateRangePicker({
   disabled,
   ...aria
 }: DateRangePickerProps) {
+  const t = useTranslator(uiMessages);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DateRange | undefined>();
   const resolvedSize = size ?? (variant === 'filter' ? 'sm' : 'default');
@@ -132,7 +135,7 @@ export const DateRangePicker = memo(function DateRangePicker({
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <CalendarDays aria-hidden="true" />
           <span className={summary ? 'truncate' : 'truncate text-muted-foreground'}>
-            {summary ?? placeholder}
+            {summary ?? placeholder ?? t('dateRangePickerPlaceholder')}
           </span>
         </span>
       </button>
@@ -184,7 +187,7 @@ export const DateRangePicker = memo(function DateRangePicker({
         {clearable && Boolean(value?.from || draft?.from) && (
           <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
             <Button size="sm" variant="ghost" onClick={handleClear}>
-              清除日期
+              {t('clearDate')}
             </Button>
           </div>
         )}

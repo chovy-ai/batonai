@@ -1,3 +1,4 @@
+import { useTranslator } from '@batonai/ui';
 import type { CommandOption, ComposerReferenceCategory } from '@batonai/ui/components';
 import { useMemo } from 'react';
 import type {
@@ -6,12 +7,14 @@ import type {
 } from '../../agent-conversation/agent-conversation.interface';
 import { useConversationCapabilities } from '../conversation-capabilities-context';
 import { compactWorkdir, conversationTitle } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 
 export function useConversationReferenceOptions(
   currentId: string,
   list: IConversationListModel,
   workspace?: IConversationWorkspaceModel,
 ) {
+  const t = useTranslator(conversationMessages);
   const capabilities = useConversationCapabilities();
   const groups = list.referenceConversations;
   const skills = capabilities.skills;
@@ -45,12 +48,12 @@ export function useConversationReferenceOptions(
     const categories: ComposerReferenceCategory[] = [
       {
         value: 'files',
-        label: '文件',
+        label: t('refCategoryFiles'),
         options: fileOptions,
       },
       {
         value: 'conversations',
-        label: '本机会话',
+        label: t('refCategoryConversations'),
         options: groups
           .filter(({ conversationId }) => conversationId !== currentId)
           .map(({ conversationId, title, cwd }) => ({
@@ -62,7 +65,7 @@ export function useConversationReferenceOptions(
       },
       {
         value: 'skills',
-        label: '技能',
+        label: t('refCategorySkills'),
         options: (skills ?? []).map((skill) => ({
           value: `skill:${skill.id}`,
           label: skill.name,
@@ -71,5 +74,5 @@ export function useConversationReferenceOptions(
       },
     ];
     return { categories };
-  }, [currentId, fileOptions, groups, skills]);
+  }, [currentId, fileOptions, groups, skills, t]);
 }

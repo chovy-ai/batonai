@@ -2,6 +2,8 @@ import { type AriaAttributes, memo, useState } from 'react';
 import type { Matcher } from 'react-day-picker';
 import { formatCalendarDate } from '../../format';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { CalendarDays } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -31,13 +33,14 @@ export const DatePicker = memo(function DatePicker({
   value,
   onValueChange,
   size = 'default',
-  placeholder = '选择日期',
+  placeholder,
   disabled,
   disabledDates,
   defaultMonth,
   clearable,
   ...aria
 }: DatePickerProps) {
+  const t = useTranslator(uiMessages);
   const [open, setOpen] = useState(false);
   const select = usePersistCallback((date: Date | undefined) => {
     onValueChange(date);
@@ -62,7 +65,7 @@ export const DatePicker = memo(function DatePicker({
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <CalendarDays aria-hidden="true" />
             <span className={value ? 'truncate' : 'truncate text-muted-foreground'}>
-              {value ? formatCalendarDate(value) : placeholder}
+              {value ? formatCalendarDate(value) : (placeholder ?? t('datePickerPlaceholder'))}
             </span>
           </span>
         </button>
@@ -83,7 +86,7 @@ export const DatePicker = memo(function DatePicker({
         {clearable && value && (
           <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
             <Button size="sm" variant="ghost" onClick={clear}>
-              清除日期
+              {t('clearDate')}
             </Button>
           </div>
         )}

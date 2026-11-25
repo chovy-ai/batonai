@@ -1,5 +1,7 @@
+import { useTranslator } from '@batonai/ui';
 import { ConversationArchivedSection } from '@batonai/ui/components';
 import { memo } from 'react';
+import { conversationMessages } from '../i18n';
 import type { FlatSessionEntry } from './conversation-list-entries';
 import { ConversationListRow } from './conversation-list-row';
 
@@ -26,11 +28,12 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
   onOpen,
   onOpenInTab,
 }: ConversationListBucketsProps) {
+  const t = useTranslator(conversationMessages);
   return (
     <>
       {workingItems.length > 0 && (
         <ConversationArchivedSection
-          label="进行中"
+          label={t('bucketWorking')}
           open={workingOpen}
           onOpenChange={onWorkingOpenChange}
           emphasized
@@ -52,7 +55,7 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
       )}
       {archivedItems.length > 0 && (
         <ConversationArchivedSection
-          label="已归档"
+          label={t('bucketArchived')}
           open={archivedOpen}
           onOpenChange={onArchivedOpenChange}
         >

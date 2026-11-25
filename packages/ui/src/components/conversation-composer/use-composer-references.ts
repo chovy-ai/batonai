@@ -11,6 +11,8 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import type { CommandOption } from '../command/command';
 import type { ConversationComposerProps } from './conversation-composer-types';
 
@@ -66,6 +68,7 @@ export function useComposerReferences({
 > & {
   editorRef: RefObject<HTMLTextAreaElement | null>;
 }) {
+  const t = useTranslator(uiMessages);
   const [query, setQuery] = useState<ReferenceQuery | null>(null);
   const [category, setCategory] = useState('');
   const [highlight, setHighlight] = useState<string>();
@@ -78,8 +81,14 @@ export function useComposerReferences({
     }
     return 'categories' in references
       ? references.categories
-      : [{ value: 'references', label: '引用', options: references }];
-  }, [references]);
+      : [
+          {
+            value: 'references',
+            label: t('composerReferenceDefaultCategory'),
+            options: references,
+          },
+        ];
+  }, [references, t]);
   const activeCategory = categories.find((item) => item.value === category) ?? categories[0];
   const activeQuery = !readOnly && activeCategory && query?.draft === value ? query : null;
   const search = activeQuery?.search.toLowerCase() ?? '';

@@ -1,4 +1,6 @@
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Plus } from '../../icons';
 import { formatShortcutKey, type ShortcutKey } from '../../lib/shortcut';
 import { Button } from '../button/button';
@@ -23,12 +25,15 @@ export interface ConversationSidebarHeaderProps {
  * for the secondary conversation pane.
  */
 export const ConversationSidebarHeader = memo(function ConversationSidebarHeader({
-  title = '对话',
+  title,
   actions,
-  actionLabel = '新对话',
+  actionLabel,
   actionShortcut = newConversationShortcut,
   onNewConversation,
 }: ConversationSidebarHeaderProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedTitle = title ?? t('conversationSidebarTitle');
+  const resolvedActionLabel = actionLabel ?? t('conversationSidebarNewAction');
   const shortcutText = actionShortcut
     ? actionShortcut
         .map((key) => formatShortcutKey(key))
@@ -39,14 +44,14 @@ export const ConversationSidebarHeader = memo(function ConversationSidebarHeader
   return (
     <div data-slot="conversation-sidebar-header" className="shrink-0">
       <header className="flex h-(--baton-page-header-height) items-center justify-between gap-2 border-b border-divider px-3">
-        <h1 className="truncate text-body font-medium text-foreground">{title}</h1>
+        <h1 className="truncate text-body font-medium text-foreground">{resolvedTitle}</h1>
         {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
       </header>
       <div className="px-2.5 py-2 [&>button]:h-7 [&>button]:w-full [&>button]:justify-between [&>button]:px-2 [&>button]:text-label">
         <Button variant="secondary" size="sm" onClick={onNewConversation}>
           <span className="flex items-center gap-1.5">
             <Plus className="size-3.5 text-muted-foreground" aria-hidden="true" />
-            <span>{actionLabel}</span>
+            <span>{resolvedActionLabel}</span>
           </span>
           {shortcutText && (
             <span

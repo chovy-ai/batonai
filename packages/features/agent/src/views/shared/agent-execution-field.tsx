@@ -1,3 +1,4 @@
+import { useTranslator } from '@batonai/ui';
 import {
   Button,
   ChoiceList,
@@ -9,6 +10,7 @@ import {
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { AgentExecutionField as Field } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { useAgentExecutionField } from './use-agent-execution-field';
 
 interface AgentExecutionFieldProps {
@@ -24,6 +26,7 @@ export const AgentExecutionField = observer(function AgentExecutionField({
   field,
   appearance,
 }: AgentExecutionFieldProps) {
+  const t = useTranslator(agentMessages);
   const data = useAgentExecutionField(field, appearance, agentId, draftKey);
   if (!data) {
     return null;
@@ -45,10 +48,10 @@ export const AgentExecutionField = observer(function AgentExecutionField({
   const model = field === 'model';
   const error = model && loadStatus === 'error' && (
     <div className="grid gap-1 px-2 py-1 text-caption text-muted-foreground">
-      <p role="alert">无法加载模型：{errorMessage}</p>
+      <p role="alert">{t('loadModelsFailed', { message: errorMessage ?? '' })}</p>
       <div>
         <Button size="xs" variant="outline" onClick={retry}>
-          重试
+          {t('retry')}
         </Button>
       </div>
     </div>
@@ -68,8 +71,8 @@ export const AgentExecutionField = observer(function AgentExecutionField({
             <>
               {error}
               <Command
-                label="搜索模型"
-                placeholder="搜索模型"
+                label={t('searchModels')}
+                placeholder={t('searchModels')}
                 options={options}
                 selectedValue={selected}
                 onSelect={select}

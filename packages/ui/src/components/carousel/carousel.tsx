@@ -1,5 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, memo, type ReactNode, useId, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ArrowLeft, ArrowRight } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -10,6 +12,7 @@ export interface CarouselProps {
 }
 
 export const Carousel = memo(function Carousel({ label, slides }: CarouselProps) {
+  const t = useTranslator(uiMessages);
   const [index, setIndex] = useState(0);
   const last = slides.length - 1;
   const active = Math.min(index, last);
@@ -36,7 +39,7 @@ export const Carousel = memo(function Carousel({ label, slides }: CarouselProps)
   return (
     <section
       aria-label={label}
-      aria-roledescription="轮播"
+      aria-roledescription={t('carouselRoleDescription')}
       data-slot="carousel"
       tabIndex={slides.length > 1 ? 0 : undefined}
       onKeyDown={keyDown}
@@ -64,7 +67,7 @@ export const Carousel = memo(function Carousel({ label, slides }: CarouselProps)
               key={id}
               type="button"
               data-index={number}
-              aria-label={`转到第 ${number + 1} 张`}
+              aria-label={t('carouselGoToSlide', { number: number + 1 })}
               aria-current={active === number ? 'true' : undefined}
               aria-controls={panelId}
               onClick={select}
@@ -84,7 +87,7 @@ export const Carousel = memo(function Carousel({ label, slides }: CarouselProps)
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="上一张"
+              aria-label={t('carouselPrevious')}
               aria-controls={panelId}
               onClick={prev}
               disabled={active === 0}
@@ -94,7 +97,7 @@ export const Carousel = memo(function Carousel({ label, slides }: CarouselProps)
             <Button
               variant="outline"
               size="icon-sm"
-              aria-label="下一张"
+              aria-label={t('carouselNext')}
               aria-controls={panelId}
               onClick={next}
               disabled={active === last}

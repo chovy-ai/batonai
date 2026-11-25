@@ -1,4 +1,6 @@
 import { type MouseEvent, memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { FileCode, FileText, Maximize2 } from '../../icons';
 import { AttachmentDismissButton } from './composer-attachment-dismiss-button';
 import {
@@ -24,6 +26,8 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
   onRemove,
   onRestore,
 }: ComposerAttachmentCardProps) {
+  const t = useTranslator(uiMessages);
+
   if (kind === 'pasted') {
     const snippet = item.previewText?.trim() || item.name;
     const meta = typeof item.charCount === 'number' ? formatCharCount(item.charCount) : item.name;
@@ -54,7 +58,7 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
             <button
               type="button"
               value={item.id}
-              aria-label="展开到输入框"
+              aria-label={t('composerExpandToInput')}
               onClick={onRestore}
               className="inline-flex size-4 shrink-0 items-center justify-center rounded-xs text-muted-foreground motion-safe:transition-colors hover:bg-selection hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
             >

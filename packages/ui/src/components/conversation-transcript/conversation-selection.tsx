@@ -1,5 +1,7 @@
 import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { GitFork, Quote } from '../../icons';
 import { Button } from '../button/button';
 import { CopyButton } from '../copy-button/copy-button';
@@ -28,6 +30,7 @@ export const ConversationSelection = memo(function ConversationSelection({
   onQuote?: (text: string) => void;
   onSide?: (text: string, contextElement: Element) => void;
 }) {
+  const t = useTranslator(uiMessages);
   const transcript = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
   const anchor = useRef<{ getBoundingClientRect(): DOMRect; contextElement: Element }>(null);
@@ -93,7 +96,7 @@ export const ConversationSelection = memo(function ConversationSelection({
     <div ref={transcript} className="flex size-full min-h-0 min-w-0 flex-col">
       {children}
       <Popover
-        label="选中文字操作"
+        label={t('conversationSelectionActions')}
         open={Boolean(text)}
         onOpenChange={close}
         anchorRef={anchor}
@@ -109,24 +112,24 @@ export const ConversationSelection = memo(function ConversationSelection({
         <div
           ref={toolbar}
           role="toolbar"
-          aria-label="选中文字操作"
+          aria-label={t('conversationSelectionActions')}
           className="flex items-center gap-0.5 p-0.5"
           onPointerDown={preserveSelection}
         >
-          <CopyButton value={text} label="复制选中文字" onCopied={close} />
+          <CopyButton value={text} label={t('conversationCopySelectedText')} onCopied={close} />
           {onQuote && (
             <>
               <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-divider" />
               <Button size="xs" variant="ghost" onClick={confirm}>
                 <Quote aria-hidden="true" />
-                添加到输入框
+                {t('conversationAddToComposer')}
               </Button>
             </>
           )}
           {onSide && (
             <Button size="xs" variant="ghost" onClick={openSide}>
               <GitFork aria-hidden="true" />
-              在旁支中讨论
+              {t('conversationDiscussInSide')}
             </Button>
           )}
         </div>

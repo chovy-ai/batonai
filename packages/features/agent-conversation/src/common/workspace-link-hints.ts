@@ -3,6 +3,7 @@ import type {
   IConversationModel,
   IItemModel,
 } from '../agent-conversation/agent-conversation.interface';
+import { conversationCoreMessages } from './i18n';
 import { workspaceLink } from './workspace-link';
 
 const maxHints = 8;
@@ -10,15 +11,21 @@ const maxCharacters = 2_000_000;
 const citedResource = /`([^`\r\n]+)`|\]\((?:<([^>\r\n]+)>|([^\s)]+))\)/gu;
 const toolArgument = /"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s"'`;|&<>]+)/gu;
 
-export const workspaceLookupMessage: Record<
+const workspaceLookupKeys: Record<
   Extract<WorkspaceLookupResult, { problem: string }>['problem'],
-  string
+  (typeof conversationCoreMessages.keys)[number]
 > = {
-  missing: '找不到此文件。请确认文件仍然存在，或从会话资源中打开。',
-  denied: '无法访问此文件。请从会话资源中选择文件或所在文件夹。',
-  ambiguous: '找到多个文件位置。请使用完整路径，或从会话资源中打开。',
-  incomplete: '无法确定文件位置。请使用完整路径，或从会话资源中打开。',
+  missing: 'workspaceLookupMissing',
+  denied: 'workspaceLookupDenied',
+  ambiguous: 'workspaceLookupAmbiguous',
+  incomplete: 'workspaceLookupIncomplete',
 };
+
+export function workspaceLookupMessage(
+  problem: Extract<WorkspaceLookupResult, { problem: string }>['problem'],
+): string {
+  return conversationCoreMessages.t(workspaceLookupKeys[problem]);
+}
 
 export function workspaceLinkHints(
   model: IConversationModel | undefined,

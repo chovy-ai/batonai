@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { AlertDialog, toast } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 
 interface DeleteSkillDialogProps {
   skillId: string;
@@ -16,6 +17,7 @@ export const DeleteSkillDialog = observer(function DeleteSkillDialog({
   onClose,
   onDeleted,
 }: DeleteSkillDialogProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const record = service.skills.skills.get(skillId);
   const name = record?.skill.name ?? service.skill(skillId)?.skill?.name ?? skillId;
@@ -35,12 +37,14 @@ export const DeleteSkillDialog = observer(function DeleteSkillDialog({
     setError(undefined);
     try {
       await service.deleteSkill(skillId);
-      toast.success('已删除技能');
+      toast.success(t('skillDeletedToast'));
       onClose();
       onDeleted?.();
     } catch {
       setError(
-        service.skill(skillId)?.error?.message ?? service.skills.error?.message ?? '无法删除技能',
+        service.skill(skillId)?.error?.message ??
+          service.skills.error?.message ??
+          t('deleteSkillFailed'),
       );
     } finally {
       setBusy(false);
@@ -56,14 +60,19 @@ export const DeleteSkillDialog = observer(function DeleteSkillDialog({
       onConfirm={canConfirm ? confirm : retry}
       busy={busy || service.skills.status === 'loading'}
       variant={canConfirm ? 'destructive' : 'default'}
-      title="删除技能"
+      title={t('deleteSkillTitle')}
       description={
         record
-          ? `删除「${name}」后，会从 ${count} 个智能体上取下此技能。此操作无法撤销。`
-          : '需要先读取使用此技能的智能体。'
+          ? count === 0
+            ? t('deleteSkillDescriptionUnused', { name })
+            : t(count === 1 ? 'deleteSkillDescriptionSingular' : 'deleteSkillDescription', {
+                name,
+                count,
+              })
+          : t('deleteSkillNeedLoad')
       }
-      confirmLabel={canConfirm ? '删除技能' : '重试'}
-      pendingLabel={busy ? '删除中…' : '加载中…'}
+      confirmLabel={canConfirm ? t('deleteSkill') : t('retry')}
+      pendingLabel={busy ? t('deleting') : t('loading')}
       error={error}
     />
   );

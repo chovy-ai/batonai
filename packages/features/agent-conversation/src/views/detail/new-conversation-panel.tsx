@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Banner,
   Button,
@@ -14,21 +14,19 @@ import { observer } from 'mobx-react-lite';
 import { useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { AgentMessageComposer } from '../composer/agent-message-composer';
+import { conversationMessages } from '../i18n';
 import { NewConversationSidePanel } from '../side/new-conversation-side-panel';
 
 interface NewConversationPanelProps {
   readonly draftKey: string;
-  readonly landing?: boolean;
   readonly onOpenList: () => void;
-  readonly onDiscard: () => void;
 }
 
 export const NewConversationPanel = observer(function NewConversationPanel({
   draftKey,
-  landing,
   onOpenList,
-  onDiscard,
 }: NewConversationPanelProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const split = useConversationSplitContext();
   const draft = service.draft(draftKey);
@@ -41,25 +39,24 @@ export const NewConversationPanel = observer(function NewConversationPanel({
     ({ provider, available }) => provider === draft?.provider && available,
   );
   const providerUnavailable = {
-    idle: '正在读取智能体',
-    loading: '正在读取智能体',
-    error: '重试加载智能体后可发送消息',
-    ready: available ? undefined : '请选择可用的智能体',
+    idle: t('loadingAgents'),
+    loading: t('loadingAgents'),
+    error: t('retryLoadAgentsToSend'),
+    ready: available ? undefined : t('selectAvailableAgent'),
   }[providersStatus];
   const blockedReason = !draft?.cwd
-    ? '先选择工作目录'
+    ? t('selectWorkdirFirst')
     : draft.conversationId
       ? undefined
       : providerUnavailable;
   const showBack = Boolean(split?.isSinglePane);
-  const showDiscard = Boolean(draft && !landing);
 
   return (
     <DetailLayout
       bodyLayout="fill"
       headerPlacement="content"
       inspectorPadding="none"
-      inspectorTitle="右侧面板"
+      inspectorTitle={t('sidePanelTitle')}
       inspectorOpen={sideOpen}
       onInspectorOpenChange={setSideOpen}
       inspector={
@@ -75,7 +72,7 @@ export const NewConversationPanel = observer(function NewConversationPanel({
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label="返回对话列表"
+                  aria-label={t('backToConversationList')}
                   onClick={onOpenList}
                 >
                   <ArrowLeft aria-hidden="true" />
@@ -84,21 +81,11 @@ export const NewConversationPanel = observer(function NewConversationPanel({
             </div>
             {draft && (
               <div className="flex items-center gap-1">
-                {showDiscard && (
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    onClick={onDiscard}
-                    disabled={draft.creating || draft.uncertain || Boolean(draft.conversationId)}
-                  >
-                    丢弃草稿
-                  </Button>
-                )}
-                <Tooltip content={sideOpen ? '收起右侧面板' : '展开右侧面板'}>
+                <Tooltip content={sideOpen ? t('collapseSidePanel') : t('expandSidePanel')}>
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={sideOpen ? '关闭右侧面板' : '打开右侧面板'}
+                    aria-label={sideOpen ? t('closeSidePanel') : t('openSidePanel')}
                     aria-expanded={sideOpen}
                     onClick={toggleSide}
                   >
@@ -116,23 +103,26 @@ export const NewConversationPanel = observer(function NewConversationPanel({
       }
     >
       {!draft ? (
-        <EmptyState title="草稿已关闭" action={<Button onClick={onOpenList}>返回对话</Button>} />
+        <EmptyState
+          title={t('newConversationClosed')}
+          action={<Button onClick={onOpenList}>{t('backToConversationList')}</Button>}
+        />
       ) : (
         <>
           {providersStatus === 'error' && (
             <Banner
               variant="warning"
-              title="无法加载智能体"
+              title={t('loadAgentsFailed')}
               description={providersError?.message}
               action={
                 <Button variant="outline" size="xs" onClick={retryProviders}>
-                  重试
+                  {t('retry')}
                 </Button>
               }
             />
           )}
           <ConversationWelcome
-            title="准备就绪，今天想推进什么？"
+            title={t('welcomeTitle')}
             composer={
               <AgentMessageComposer
                 id={draftKey}

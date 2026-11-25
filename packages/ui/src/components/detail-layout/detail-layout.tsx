@@ -1,6 +1,8 @@
 import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useContainerWidth } from '../../hooks/use-container-width';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { useAppShellContext } from '../app-shell/app-shell-context';
 import { Sheet } from '../sheet/sheet';
@@ -23,13 +25,7 @@ const bodyBehavior = {
 type DetailMode = 'wide' | 'medium' | 'compact';
 
 function getDetailMode(width: number): DetailMode {
-  if (width >= wideBreakpoint) {
-    return 'wide';
-  }
-  if (width >= compactBreakpoint) {
-    return 'medium';
-  }
-  return 'compact';
+  return width >= wideBreakpoint ? 'wide' : width >= compactBreakpoint ? 'medium' : 'compact';
 }
 
 export interface DetailHeaderControls {
@@ -60,7 +56,7 @@ export interface DetailLayoutProps {
 export const DetailLayout = memo(function DetailLayout({
   children,
   inspector,
-  inspectorTitle = '属性',
+  inspectorTitle,
   inspectorOpen: controlledOpen,
   inspectorExpanded = false,
   defaultInspectorOpen = true,
@@ -76,6 +72,8 @@ export const DetailLayout = memo(function DetailLayout({
   bodyLayout = 'reading',
   initialWidth = 1280,
 }: DetailLayoutProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedInspectorTitle = inspectorTitle ?? t('detailInspectorTitle');
   const rootRef = useRef<HTMLDivElement>(null);
   const inspectorFocus = useInspectorFocus(rootRef);
   const shell = useAppShellContext();
@@ -162,12 +160,12 @@ export const DetailLayout = memo(function DetailLayout({
             {open && !expanded && (
               <InspectorResizeHandle
                 width={panelWidth}
-                label={`调整${inspectorTitle}面板宽度`}
+                label={t('detailInspectorResize', { title: resolvedInspectorTitle })}
                 onWidthChange={setPanelWidth}
               />
             )}
             <DetailInspectorPane
-              title={inspectorTitle}
+              title={resolvedInspectorTitle}
               width={width}
               open={open}
               padding={inspectorPadding}
@@ -177,12 +175,21 @@ export const DetailLayout = memo(function DetailLayout({
           </>
         )}
         {hasInspector && mode === 'medium' && open && (
-          <DetailInspectorOverlay title={inspectorTitle} width={width} onClose={closeInspector}>
+          <DetailInspectorOverlay
+            title={resolvedInspectorTitle}
+            width={width}
+            onClose={closeInspector}
+          >
             {inspector}
           </DetailInspectorOverlay>
         )}
         {hasInspector && mode === 'compact' && (
-          <Sheet {...inspectorFocus} open={open} onOpenChange={setOpen} title={inspectorTitle}>
+          <Sheet
+            {...inspectorFocus}
+            open={open}
+            onOpenChange={setOpen}
+            title={resolvedInspectorTitle}
+          >
             {inspector}
           </Sheet>
         )}

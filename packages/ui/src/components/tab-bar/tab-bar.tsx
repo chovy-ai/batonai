@@ -1,5 +1,7 @@
 import { type KeyboardEvent, memo, type ReactNode, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Plus } from '../../icons';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
@@ -51,8 +53,9 @@ export const TabBar = memo(function TabBar({
   history,
   onNewTab,
   trailing,
-  label = '标签页',
+  label,
 }: TabBarProps) {
+  const t = useTranslator(uiMessages);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const fadeStyle = useTabStripScroll(scrollerRef, activeId);
   const select = usePersistCallback(onSelect);
@@ -100,7 +103,7 @@ export const TabBar = memo(function TabBar({
       <div
         ref={scrollerRef}
         role="tablist"
-        aria-label={label}
+        aria-label={label ?? t('tabBarLabel')}
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
         style={fadeStyle}
@@ -125,11 +128,16 @@ export const TabBar = memo(function TabBar({
           side="bottom"
           content={
             <span className="flex items-center gap-2">
-              新建对话 <Kbd keys={newTabShortcut} />
+              {t('tabBarNewConversation')} <Kbd keys={newTabShortcut} />
             </span>
           }
         >
-          <Button variant="ghost" size="icon-sm" aria-label="新建对话" onClick={onNewTab}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('tabBarNewConversation')}
+            onClick={onNewTab}
+          >
             <Plus aria-hidden="true" />
           </Button>
         </Tooltip>

@@ -1,15 +1,18 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
-import { Button, CommandDialog, type CommandOption } from '@batonai/ui/components';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { CommandDialog, type CommandOption } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   IAgentConversationService,
   type TurnNavigationQuery,
 } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface ConversationTurnDirectoryProps {
   readonly conversationId: string;
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
   readonly onLocate: (index: number, turnId: string) => void;
 }
 
@@ -18,61 +21,66 @@ const retry = 'retry';
 
 export const ConversationTurnDirectory = observer(function ConversationTurnDirectory({
   conversationId,
+  open,
+  onOpenChange,
   onLocate,
 }: ConversationTurnDirectoryProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
-  const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
   const [bounds, setBounds] = useState<{ start: number; end: number; hasEarlier: boolean }>();
   const intent = useRef(0);
   const relocating = useRef(false);
-  const read = usePersistCallback(async (query: TurnNavigationQuery = {}) => {
-    const sequence = ++intent.current;
-    setLoading(true);
-    setError(undefined);
-    const result = await service.readTurnNavigation(conversationId, query);
-    if (sequence !== intent.current) {
-      return;
-    }
-    setLoading(false);
-    if (!result || 'error' in result) {
-      setError(result && 'error' in result ? result.error.message : '无法加载回合目录');
-      return;
-    }
-    const { page } = result;
-    const first = page.entries[0];
-    const last = page.entries.at(-1);
-    if (first && last) {
-      setBounds({
-        start: first.index,
-        end: query.beforeIndex && bounds ? bounds.end : last.index,
-        hasEarlier: page.hasEarlier,
-      });
-    }
-  });
-  const changeOpen = usePersistCallback((next: boolean) => {
-    setOpen(next);
-    if (next) {
-      void read();
-    } else {
-      ++intent.current;
+  const read = usePersistCallback(
+    async (targetConversationId: string, query: TurnNavigationQuery = {}) => {
+      const sequence = ++intent.current;
+      setLoading(true);
+      setError(undefined);
+      const result = await service.readTurnNavigation(targetConversationId, query);
+      if (sequence !== intent.current) {
+        return;
+      }
       setLoading(false);
+      if (!result || 'error' in result) {
+        setError(result && 'error' in result ? result.error.message : t('loadTurnDirectoryFailed'));
+        return;
+      }
+      const { page } = result;
+      const first = page.entries[0];
+      const last = page.entries.at(-1);
+      if (first && last) {
+        setBounds({
+          start: first.index,
+          end: query.beforeIndex && bounds ? bounds.end : last.index,
+          hasEarlier: page.hasEarlier,
+        });
+      }
+    },
+  );
+  useEffect(() => {
+    if (open) {
+      void read(conversationId);
+      return () => {
+        ++intent.current;
+      };
     }
-  });
+    ++intent.current;
+    setLoading(false);
+  }, [open, conversationId]);
   const select = usePersistCallback((value: string) => {
     if (loading) {
       return;
     }
     if (value === earlier || value === retry) {
-      void read(bounds?.hasEarlier ? { beforeIndex: bounds.start } : {});
+      void read(conversationId, bounds?.hasEarlier ? { beforeIndex: bounds.start } : {});
       return;
     }
     const entry = conversation?.navigationEntries.get(Number(value));
     if (entry) {
       relocating.current = true;
-      changeOpen(false);
+      onOpenChange(false);
       onLocate(entry.index, entry.turnId);
     }
   });
@@ -90,30 +98,25 @@ export const ConversationTurnDirectory = observer(function ConversationTurnDirec
       if (entry.index >= bounds.start && entry.index <= bounds.end) {
         options.push({
           value: String(entry.index),
-          label: entry.preview || `回合 ${entry.index}`,
-          description: `第 ${entry.index} 回合`,
+          label: entry.preview || t('turnNumber', { index: entry.index }),
+          description: t('turnOrdinal', { index: entry.index }),
         });
       }
     }
   }
   if (error) {
-    options.unshift({ value: retry, label: '重试加载目录', description: error });
+    options.unshift({ value: retry, label: t('retryLoadDirectory'), description: error });
   } else if (bounds?.hasEarlier) {
-    options.unshift({ value: earlier, label: '查看更早的回合' });
+    options.unshift({ value: earlier, label: t('viewEarlierTurns') });
   }
   return (
     <CommandDialog
       open={open}
-      onOpenChange={changeOpen}
+      onOpenChange={onOpenChange}
       onCloseAutoFocus={closeFocus}
-      title="回合目录"
-      placeholder="搜索已显示的回合…"
-      emptyText="没有匹配的回合"
-      trigger={
-        <Button variant="ghost" size="sm">
-          回合目录
-        </Button>
-      }
+      title={t('turnDirectory')}
+      placeholder={t('searchTurnsPlaceholder')}
+      emptyText={t('noMatchingTurns')}
       options={options}
       onSelect={select}
       closeOnSelect={false}

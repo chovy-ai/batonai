@@ -1,15 +1,16 @@
 import type { Agent, AgentInput, AgentProvider, ProviderRuntime } from '@batonai/data-service';
 import type { AgentInputErrors } from '../agent.interface';
+import { agentCoreMessages } from './i18n';
 
 export function providerHint(
   provider: AgentProvider | undefined,
   providers: readonly ProviderRuntime[],
 ): string | undefined {
   if (!provider) {
-    return '请选择 Provider';
+    return agentCoreMessages.t('hintSelectProvider');
   }
   if (providers.some((runtime) => runtime.provider === provider && !runtime.available)) {
-    return 'Provider 未安装';
+    return agentCoreMessages.t('hintProviderNotInstalled');
   }
   return undefined;
 }
@@ -23,13 +24,13 @@ export function validateAgentInput(
   const name = input.name?.trim();
   if (input.name !== undefined) {
     if (!name || name.includes('\0')) {
-      errors.name = '请输入有效的智能体名称';
+      errors.name = agentCoreMessages.t('errorInvalidAgentName');
     } else if ([...agents].some((agent) => agent.agentId !== agentId && agent.name === name)) {
-      errors.name = '智能体名称已被使用';
+      errors.name = agentCoreMessages.t('errorAgentNameUsed');
     }
   }
   if (input.description !== undefined && [...input.description].length > 255) {
-    errors.description = '描述不能超过 255 字';
+    errors.description = agentCoreMessages.t('errorInvalidAgentDescription');
   }
   if (
     input.conversationStarters &&
@@ -39,7 +40,7 @@ export function validateAgentInput(
           !label.trim() || [...label].length > 80 || !prompt.trim() || [...prompt].length > 4000,
       ))
   ) {
-    errors.conversationStarters = '请填写完整或移除每条建议后再保存';
+    errors.conversationStarters = agentCoreMessages.t('errorInvalidConversationStarter');
   }
   return errors;
 }

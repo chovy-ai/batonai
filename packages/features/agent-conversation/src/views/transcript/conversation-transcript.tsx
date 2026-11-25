@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   ConversationTurnNavigator,
   ConversationViewport,
@@ -11,8 +11,10 @@ import { type UIEvent, useMemo, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { formatMessageTimestamp } from '../conversation-presentation';
 import { conversationDetailState } from '../conversation-view-state';
+import { conversationMessages } from '../i18n';
 import { ConversationHistoryToolbar } from './conversation-history-toolbar';
 import { ConversationPendingMessages } from './conversation-pending-messages';
+import { ConversationTurnDirectory } from './conversation-turn-directory';
 import { ConversationTurnPanel } from './conversation-turn-panel';
 import { useConversationHistory } from './use-conversation-history';
 
@@ -20,6 +22,8 @@ interface ConversationTranscriptProps {
   readonly conversationId: string;
   readonly tabScope: object;
   readonly onOpenConversation?: (id: string) => void;
+  readonly turnDirectoryOpen?: boolean;
+  readonly onTurnDirectoryOpenChange?: (open: boolean) => void;
 }
 
 const pendingRow = 'pending-messages';
@@ -28,7 +32,10 @@ export const ConversationTranscript = observer(function ConversationTranscript({
   conversationId,
   tabScope,
   onOpenConversation,
+  turnDirectoryOpen = false,
+  onTurnDirectoryOpenChange,
 }: ConversationTranscriptProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const view = conversationDetailState(tabScope, conversationId);
@@ -94,7 +101,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
     const timestamp = formatMessageTimestamp(turn?.turn.completedAt ?? turn?.turn.startedAt);
     return {
       id,
-      summary: messageText?.slice(0, 120) || `回合 ${index + 1}`,
+      summary: messageText?.slice(0, 120) || t('turnNumber', { index: index + 1 }),
       detail: finalText ? finalText.slice(0, 96) : timestamp,
     };
   });
@@ -111,12 +118,18 @@ export const ConversationTranscript = observer(function ConversationTranscript({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {onTurnDirectoryOpenChange && (
+        <ConversationTurnDirectory
+          conversationId={conversationId}
+          open={turnDirectoryOpen}
+          onOpenChange={onTurnDirectoryOpenChange}
+          onLocate={history.locate}
+        />
+      )}
       <ConversationHistoryToolbar
         conversationId={conversationId}
-        hasTurns={Boolean(turnIds?.length)}
         loading={loadingOlder || history.loading}
         error={error}
-        onLocate={history.locate}
         onOpenConversation={onOpenConversation}
         onEarlier={
           showingHistory
@@ -133,14 +146,14 @@ export const ConversationTranscript = observer(function ConversationTranscript({
       <div className="min-h-0 flex-1">
         <ConversationViewport
           ref={viewport}
-          label="对话消息"
+          label={t('conversationMessagesRegion')}
           itemIds={rows}
           virtualized={rows.length > 40}
           renderItem={renderTurn}
           initialScrollTop={initialScroll.current}
           onScroll={saveScroll}
           renderNavigation={items.length > 1 ? navigation : undefined}
-          empty={conversation.sync.status !== 'error' && <Empty title="还没有消息" />}
+          empty={conversation.sync.status !== 'error' && <Empty title={t('noMessagesYet')} />}
         />
       </div>
     </div>

@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, ConversationMessage, Spinner } from '@batonai/ui/components';
 import { CircleAlert, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type { MouseEvent } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface ConversationPendingMessagesProps {
   readonly conversationId: string;
@@ -13,6 +14,7 @@ interface ConversationPendingMessagesProps {
 export const ConversationPendingMessages = observer(function ConversationPendingMessages({
   conversationId,
 }: ConversationPendingMessagesProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const retry = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
@@ -29,7 +31,7 @@ export const ConversationPendingMessages = observer(function ConversationPending
       {[...conversation.pending.values()].map((pending) => (
         <div key={pending.key} className={pending.status === 'sending' ? 'opacity-75' : undefined}>
           <ConversationMessage
-            label="你的消息"
+            label={t('yourMessage')}
             variant="bubble"
             footer={
               <div className="flex items-center justify-end gap-2 text-caption text-muted-foreground">
@@ -37,7 +39,7 @@ export const ConversationPendingMessages = observer(function ConversationPending
                   <>
                     <span role="alert" className="flex items-center gap-1 text-destructive">
                       <CircleAlert size={13} aria-hidden="true" className="shrink-0" />
-                      <span>{pending.error?.message || '发送失败'}</span>
+                      <span>{pending.error?.message || t('sendFailed')}</span>
                     </span>
                     <Button
                       size="xs"
@@ -46,12 +48,14 @@ export const ConversationPendingMessages = observer(function ConversationPending
                       onClick={retry}
                     >
                       <RotateCcw size={12} aria-hidden="true" />
-                      重试
+                      {t('retry')}
                     </Button>
                   </>
                 ) : pending.status === 'uncertain' ? (
                   <>
-                    <span role="status">发送状态待确认 · {pending.error?.message}</span>
+                    <span role="status">
+                      {t('uncertainSendPrefix', { message: pending.error?.message ?? '' })}
+                    </span>
                     {pending.submitOnly && (
                       <Button
                         size="xs"
@@ -59,14 +63,14 @@ export const ConversationPendingMessages = observer(function ConversationPending
                         data-message-key={pending.key}
                         onClick={retry}
                       >
-                        核对并继续发送
+                        {t('verifyAndContinueSend')}
                       </Button>
                     )}
                   </>
                 ) : (
                   <span role="status" className="flex items-center gap-1">
                     <Spinner size="sm" />
-                    发送中…
+                    {t('sending')}
                   </span>
                 )}
               </div>

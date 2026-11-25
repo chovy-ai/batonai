@@ -5,6 +5,7 @@ import { agentJobs, agentServiceIds, configureAgentFeature } from '@batonai/feat
 import { type JobContribution, LifecyclePhase } from '@batonai/infra';
 import { Bot, Plus } from '@batonai/ui/icons';
 import { type ComponentType, createElement } from 'react';
+import { desktopMessages } from '../../../desktop-i18n';
 import type {
   PageLeaveConfirmation,
   PageParams,
@@ -22,7 +23,9 @@ const editFields: readonly (keyof AgentEditValues)[] = [
   'customArgs',
   'mcpServer',
 ];
-const draftConfirmation: PageLeaveConfirmation = { description: '放弃后将删除此智能体草稿。' };
+function draftConfirmation(): PageLeaveConfirmation {
+  return { description: desktopMessages.t('confirmAgentDraftClose') };
+}
 const icons = new Map<string, ComponentType>();
 
 function agentIcon(agentId: string): ComponentType {
@@ -46,7 +49,7 @@ function confirmAgentLeave({ agentId }: PageParams, services: IInstantiationServ
     return undefined;
   }
   return {
-    description: '离开后，未保存的智能体改动将被丢弃。',
+    description: desktopMessages.t('confirmAgentLeave'),
     discard: () => {
       for (const field of fields) {
         service.discardEditDraft(agentId, field);
@@ -108,7 +111,7 @@ export const agentModule = {
         !key || !getService(services, IAgentService).draft(key)?.creating,
       confirmClose: ({ key }, services) =>
         key && getService(services, IAgentService).draft(key)?.dirty
-          ? draftConfirmation
+          ? draftConfirmation()
           : undefined,
       onCloseTab: ({ key }, services) => {
         const service = getService(services, IAgentService);

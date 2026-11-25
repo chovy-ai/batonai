@@ -1,5 +1,7 @@
 import { type MouseEvent, memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 
 const kindMarks = { add: 'A', delete: 'D', update: 'M', move: 'R' } as const;
@@ -30,6 +32,7 @@ export const ConversationChangeList = memo(function ConversationChangeList({
   selectedPath,
   onSelectPath,
 }: ConversationChangeListProps) {
+  const t = useTranslator(uiMessages);
   const handleSelect = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     const nextPath = event.currentTarget.dataset.path;
     if (nextPath) {
@@ -44,7 +47,7 @@ export const ConversationChangeList = memo(function ConversationChangeList({
   return (
     <ul
       data-slot="conversation-change-list"
-      aria-label="变更文件列表"
+      aria-label={t('conversationChangedFiles')}
       className="grid min-w-0 gap-0.5 border-b border-divider pb-2.5"
     >
       {files.map((file) => {

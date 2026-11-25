@@ -1,5 +1,7 @@
 import { type ChangeEvent, memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Eye, EyeOff, Trash } from '../../icons';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
@@ -22,6 +24,7 @@ export const KeyValueEditorRow = memo(function KeyValueEditorRow({
   onChange,
   onRemove,
 }: KeyValueEditorRowProps) {
+  const t = useTranslator(uiMessages);
   const [revealed, setRevealed] = useState(false);
   const hidden = hideValues && !revealed;
   const toggle = usePersistCallback(() => setRevealed((value) => !value));
@@ -39,7 +42,7 @@ export const KeyValueEditorRow = memo(function KeyValueEditorRow({
         <Input
           appearance="code"
           placeholder="KEY"
-          aria-label={`键 ${index + 1}`}
+          aria-label={t('keyValueKeyLabel', { index: index + 1 })}
           value={row.key}
           onChange={changeKey}
           autoComplete="off"
@@ -50,8 +53,8 @@ export const KeyValueEditorRow = memo(function KeyValueEditorRow({
       <div className="relative min-w-24 flex-1">
         <Input
           appearance={hideValues ? 'code-with-action' : 'code'}
-          placeholder="值"
-          aria-label={`值 ${index + 1}`}
+          placeholder={t('keyValueValuePlaceholder')}
+          aria-label={t('keyValueValueLabel', { index: index + 1 })}
           type={hidden ? 'password' : 'text'}
           value={row.value}
           onChange={changeValue}
@@ -62,7 +65,7 @@ export const KeyValueEditorRow = memo(function KeyValueEditorRow({
         {hideValues && (
           <span className="absolute top-1/2 right-0.5 -translate-y-1/2">
             <Button
-              aria-label={hidden ? '显示值' : '隐藏值'}
+              aria-label={hidden ? t('keyValueShowValue') : t('keyValueHideValue')}
               variant="ghost"
               size="icon-xs"
               onClick={toggle}
@@ -74,7 +77,9 @@ export const KeyValueEditorRow = memo(function KeyValueEditorRow({
       </div>
       {!readOnly && (
         <Button
-          aria-label={`删除 ${row.key || `第 ${index + 1} 行`}`}
+          aria-label={t('keyValueDeleteRow', {
+            target: row.key || t('keyValueRowIndex', { index: index + 1 }),
+          })}
           variant="ghost"
           size="icon-sm"
           onClick={remove}

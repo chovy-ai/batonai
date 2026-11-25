@@ -1,4 +1,6 @@
 import { type MouseEvent, memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { X } from '../../icons';
 import { cn } from '../../lib/cn';
 
@@ -15,11 +17,13 @@ export const AttachmentDismissButton = memo(function AttachmentDismissButton({
   variant,
   onRemove,
 }: AttachmentDismissButtonProps) {
+  const t = useTranslator(uiMessages);
+
   return (
     <button
       type="button"
       value={id}
-      aria-label={`移除附件 ${name}`}
+      aria-label={t('composerRemoveAttachment', { name })}
       onClick={onRemove}
       className={cn(
         'absolute top-1 right-1 z-10 inline-flex size-4 items-center justify-center rounded-full motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',

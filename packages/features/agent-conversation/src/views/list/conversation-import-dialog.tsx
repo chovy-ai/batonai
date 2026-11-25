@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Alert,
   Banner,
@@ -15,6 +15,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationImportRow } from './conversation-import-row';
 
 interface ConversationImportDialogProps {
@@ -35,6 +36,7 @@ export const ConversationImportDialog = observer(function ConversationImportDial
   onOpenChange,
   onOpenConversation,
 }: ConversationImportDialogProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const state = service.nativeHistory;
   const projects = service.list.projects;
@@ -61,10 +63,10 @@ export const ConversationImportDialog = observer(function ConversationImportDial
   });
   const choices = useMemo(
     () => [
-      { value: useSourceDirectory, label: '按原工作目录归组' },
-      ...projects.map(({ id, title }) => ({ value: id, label: title || '未分配项目' })),
+      { value: useSourceDirectory, label: t('groupBySourceDirectory') },
+      ...projects.map(({ id, title }) => ({ value: id, label: title || t('unassignedProject') })),
     ],
-    [projects],
+    [projects, t],
   );
   const keyword = query.trim().toLowerCase();
   const { candidates, outcomes } = state;
@@ -97,38 +99,38 @@ export const ConversationImportDialog = observer(function ConversationImportDial
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="导入本地对话"
-      description="从运行器的本机历史中选择要导入的对话。"
+      title={t('importDialogTitle')}
+      description={t('importDialogDescription')}
       width="wide"
       busy={state.importing}
       footer={
         state.importing ? (
           <>
             <Button variant="outline" onClick={cancel}>
-              取消导入
+              {t('cancelImport')}
             </Button>
             <Button disabled aria-busy>
               <Spinner size="sm" />
-              正在导入
+              {t('importing')}
             </Button>
           </>
         ) : (
           <Button disabled={state.selected.size === 0} onClick={start}>
-            导入所选（{state.selected.size}）
+            {t('importSelected', { count: state.selected.size })}
           </Button>
         )
       }
     >
       <div className="grid grid-cols-2 gap-2">
         <Select
-          aria-label="历史来源"
+          aria-label={t('historySource')}
           options={providers}
           value={state.provider}
           onValueChange={chooseProvider}
           disabled={state.importing}
         />
         <Select
-          aria-label="导入到项目"
+          aria-label={t('importToProject')}
           options={choices}
           value={project}
           onValueChange={setProject}
@@ -136,8 +138,8 @@ export const ConversationImportDialog = observer(function ConversationImportDial
         />
       </div>
       <Input
-        aria-label="筛选历史对话"
-        placeholder="按标题或工作目录筛选…"
+        aria-label={t('filterHistoryConversations')}
+        placeholder={t('filterHistoryPlaceholder')}
         value={query}
         onChange={search}
       />
@@ -145,25 +147,27 @@ export const ConversationImportDialog = observer(function ConversationImportDial
       {state.error && (
         <Banner
           variant="destructive"
-          title="无法读取或导入对话"
+          title={t('importReadFailed')}
           description={state.error.message}
           action={
             <Button size="xs" variant="outline" onClick={retry}>
-              重试读取
+              {t('retryRead')}
             </Button>
           }
         />
       )}
-      {state.cancelled && <Alert variant="info" title="已取消后续导入" />}
-      {imported > 0 && <Alert variant="success" title={`已导入 ${imported} 条对话`} />}
+      {state.cancelled && <Alert variant="info" title={t('importCancelledNotice')} />}
+      {imported > 0 && (
+        <Alert variant="success" title={t('importedCountNotice', { count: imported })} />
+      )}
       {!state.loading && !state.error && matched.length === 0 && (
-        <EmptyState title="没有匹配的本地历史" />
+        <EmptyState title={t('noMatchingLocalHistory')} />
       )}
       {matched.length > 0 && (
         <div className="h-72 shrink-0">
           <VirtualList
             key={`${state.provider}:${keyword}`}
-            label="可导入历史"
+            label={t('importableHistoryList')}
             count={matched.length}
             getItemKey={itemKey}
             renderItem={renderCandidate}
@@ -179,7 +183,7 @@ export const ConversationImportDialog = observer(function ConversationImportDial
           disabled={state.loading || state.importing}
           onClick={more}
         >
-          加载更多历史
+          {t('loadMoreHistory')}
         </Button>
       )}
     </Dialog>

@@ -1,8 +1,9 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Collapsible, EmptyState, Skeleton } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationAttachment } from '../transcript/conversation-attachment';
 import { ConversationImage } from '../transcript/conversation-image';
 import { ConversationFileChanges } from './conversation-file-changes';
@@ -16,6 +17,7 @@ export const ConversationResourceList = observer(function ConversationResourceLi
   conversationId,
   filter,
 }: ConversationResourceListProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const resources = service.resources(conversationId);
   const files = new Map<string, { name: string; image: boolean }>();
@@ -36,20 +38,20 @@ export const ConversationResourceList = observer(function ConversationResourceLi
   return (
     <div className="grid gap-3">
       {resources?.loading && !files.size && !paths.size && <Skeleton shape="block" />}
-      {empty && <EmptyState title={filter ? '暂无文件变更' : '暂无会话资源'} />}
+      {empty && <EmptyState title={filter ? t('noFileChanges') : t('noConversationResources')} />}
       {resources?.error && (
         <div className="flex flex-wrap items-center gap-2">
           <span role="alert" className="text-caption text-destructive">
             {resources.error.message}
           </span>
           <Button size="xs" variant="outline" onClick={refresh}>
-            重试加载资源
+            {t('retryLoadResources')}
           </Button>
         </div>
       )}
       {files.size > 0 && (
-        <section aria-label="附件" className="grid gap-1">
-          <h3 className="text-label font-medium">附件</h3>
+        <section aria-label={t('attachmentsSection')} className="grid gap-1">
+          <h3 className="text-label font-medium">{t('attachmentsSection')}</h3>
           {[...files].map(([id, file]) =>
             file.image ? (
               <Collapsible key={id} title={file.name} appearance="plain">
@@ -72,8 +74,8 @@ export const ConversationResourceList = observer(function ConversationResourceLi
         </section>
       )}
       {paths.size > 0 && (
-        <section aria-label="文件改动" className="grid gap-1">
-          <h3 className="text-label font-medium">文件改动</h3>
+        <section aria-label={t('fileChangesSection')} className="grid gap-1">
+          <h3 className="text-label font-medium">{t('fileChangesSection')}</h3>
           {[...paths].map((path) => (
             <ConversationFileChanges key={path} conversationId={conversationId} path={path} />
           ))}
@@ -81,7 +83,7 @@ export const ConversationResourceList = observer(function ConversationResourceLi
       )}
       {resources?.nextBefore && (
         <Button size="xs" variant="outline" disabled={resources.loading} onClick={more}>
-          加载较早的资源
+          {t('loadEarlierResources')}
         </Button>
       )}
     </div>

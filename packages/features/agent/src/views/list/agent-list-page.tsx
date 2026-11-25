@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AlertDialog,
   Button,
@@ -12,7 +12,8 @@ import { Folder, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
-import { agentListColumns } from './agent-list-columns';
+import { agentMessages } from '../i18n';
+import { getAgentListColumns } from './agent-list-columns';
 import { AgentListGuide } from './agent-list-guide';
 import { AgentListHeader } from './agent-list-header';
 
@@ -26,18 +27,22 @@ function rowId(id: string) {
   return id;
 }
 
-const copyAgentId = {
-  label: '复制智能体 ID',
-  copiedLabel: '已复制智能体 ID',
-  errorLabel: '复制智能体 ID 失败，请重试',
-};
-
 export const AgentListPage = observer(function AgentListPage({
   onCreate,
   onOpen,
   onDuplicate,
 }: AgentListPageProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
+  const columns = useMemo(() => getAgentListColumns(t), [t]);
+  const copyAgentId = useMemo(
+    () => ({
+      label: t('copyAgentId'),
+      copiedLabel: t('copiedAgentId'),
+      errorLabel: t('copyAgentIdError'),
+    }),
+    [t],
+  );
   const { display, ids, status, error, query, activeIds } = service.agents;
   const activeCount = activeIds.length;
   const archived = display.scope === 'archived';
@@ -93,16 +98,16 @@ export const AgentListPage = observer(function AgentListPage({
   const menu = useMemo(
     () =>
       (id: string): readonly MenuEntry[] => [
-        { id: 'open', label: '打开', onSelect: () => onOpen(id) },
-        { id: 'duplicate', label: '复制一个', onSelect: () => onDuplicate(id) },
+        { id: 'open', label: t('open'), onSelect: () => onOpen(id) },
+        { id: 'duplicate', label: t('duplicate'), onSelect: () => onDuplicate(id) },
         {
           id: 'archive',
-          label: archived ? '恢复' : '归档智能体',
+          label: archived ? t('restore') : t('archiveAgent'),
           icon: archived ? <RotateCcw /> : <Folder />,
           onSelect: () => (archived ? void changeArchive([id], false) : setArchiveIds([id])),
         },
       ],
-    [archived, onOpen, onDuplicate],
+    [t, archived, onOpen, onDuplicate],
   );
   const filtered = Boolean(
     query.trim() || display.filters.providers.length || display.filters.statuses.length,
@@ -110,17 +115,17 @@ export const AgentListPage = observer(function AgentListPage({
   const empty =
     status === 'error' ? (
       <EmptyState
-        title="无法加载智能体"
+        title={t('loadAgentsFailed')}
         description={error?.message}
-        action={<Button onClick={retry}>重试</Button>}
+        action={<Button onClick={retry}>{t('retry')}</Button>}
       />
     ) : (
       <EmptyState
-        title={filtered ? '没有匹配的智能体' : '没有已归档的智能体'}
+        title={filtered ? t('noMatchingAgents') : t('noArchivedAgents')}
         action={
           filtered ? (
             <Button variant="outline" onClick={clear}>
-              清除筛选
+              {t('clearFilters')}
             </Button>
           ) : undefined
         }
@@ -135,11 +140,11 @@ export const AgentListPage = observer(function AgentListPage({
       ) : (
         <div className="min-h-0 flex-1">
           <CollectionList
-            label="智能体"
+            label={t('agent')}
             rows={ids}
             getRowId={rowId}
             getRowLabel={getName}
-            columns={agentListColumns}
+            columns={columns}
             visibleColumnIds={display.columns}
             sort={sort}
             onSortChange={sortChange}
@@ -157,7 +162,7 @@ export const AgentListPage = observer(function AgentListPage({
                 disabled={busy}
                 onClick={archived ? restoreSelected : archiveSelected}
               >
-                {archived ? '恢复' : '归档'}
+                {archived ? t('restore') : t('archive')}
               </Button>
             }
           />
@@ -168,9 +173,9 @@ export const AgentListPage = observer(function AgentListPage({
         onOpenChange={cancelArchive}
         onConfirm={confirmArchive}
         busy={busy}
-        title="归档智能体"
-        description="归档后无法修改智能体，也无法创建对话。你可以随时恢复。"
-        confirmLabel="归档"
+        title={t('archiveAgentTitle')}
+        description={t('archiveAgentDescription')}
+        confirmLabel={t('archive')}
       />
     </div>
   );

@@ -1,8 +1,9 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Banner, Button, EmptyState } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface Props {
   readonly draftKey: string;
@@ -13,6 +14,7 @@ export const NewConversationSidePanel = observer(function NewConversationSidePan
   draftKey,
   blocked,
 }: Props) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const draft = service.draft(draftKey);
   const start = usePersistCallback(() => service.createSideFromDraft(draftKey));
@@ -20,12 +22,12 @@ export const NewConversationSidePanel = observer(function NewConversationSidePan
     return null;
   }
   return (
-    <section className="grid gap-3" aria-label="旁支入口">
-      <EmptyState title="在旁支中开始独立对话" />
+    <section className="grid gap-3" aria-label={t('sideEntryRegion')}>
+      <EmptyState title={t('startSideConversationEmpty')} />
       {draft.error && (
         <Banner
           variant="warning"
-          title={draft.sidePending ? '旁支创建待确认' : '无法创建旁支'}
+          title={draft.sidePending ? t('sideCreateUncertainTitle') : t('sideCreateFailedTitle')}
           description={draft.error.message}
         />
       )}
@@ -35,7 +37,7 @@ export const NewConversationSidePanel = observer(function NewConversationSidePan
         disabled={draft.creating || (!draft.sidePending && (blocked || draft.uncertain))}
         onClick={start}
       >
-        {draft.sidePending ? '核对并新建旁支' : '新建旁支'}
+        {draft.sidePending ? t('verifyAndCreateSide') : t('newSideConversation')}
       </Button>
     </section>
   );

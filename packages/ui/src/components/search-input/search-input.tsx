@@ -8,6 +8,8 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Search, X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Kbd } from '../kbd/kbd';
@@ -41,8 +43,8 @@ export const SearchInput = memo(function SearchInput({
   onValueChange,
   onClear,
   onSubmit,
-  placeholder = '搜索…',
-  clearLabel = '清除搜索',
+  placeholder,
+  clearLabel,
   size = 'default',
   shortcut = false,
   surface = 'card',
@@ -51,6 +53,9 @@ export const SearchInput = memo(function SearchInput({
   autoFocus,
   ...aria
 }: SearchInputProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedPlaceholder = placeholder ?? t('searchPlaceholder');
+  const resolvedClearLabel = clearLabel ?? t('clearSearch');
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
 
@@ -146,18 +151,18 @@ export const SearchInput = memo(function SearchInput({
         onKeyDown={handleKeyDown}
         onFocus={handleFocus}
         onBlur={handleBlur}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         disabled={disabled}
         readOnly={readOnly}
         {...aria}
         className="h-full w-full min-w-0 bg-transparent text-body font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:text-muted-foreground max-sm:text-section [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
       />
       {showClear && (
-        <Tooltip content={clearLabel}>
+        <Tooltip content={resolvedClearLabel}>
           <button
             type="button"
             onClick={handleClear}
-            aria-label={clearLabel}
+            aria-label={resolvedClearLabel}
             className="group/clear -mx-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring"
           >
             <span className="flex size-5 items-center justify-center rounded-sm group-hover/clear:bg-muted">

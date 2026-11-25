@@ -1,5 +1,7 @@
 import { type FocusEvent, type MouseEvent, memo, useEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChatCenteredText, X } from '../../icons';
 import { Button } from '../button/button';
 import { ComposerQuoteList } from './composer-quote-list';
@@ -19,6 +21,7 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
   onClearAll,
   onJumpToQuote,
 }: ComposerQuotePreviewProps) {
+  const t = useTranslator(uiMessages);
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -120,6 +123,12 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
     return null;
   }
 
+  const count = items.length;
+  const viewLabel = count === 1 ? t('composerViewQuoteOne') : t('composerViewQuotes', { count });
+  const countLabel = count === 1 ? t('composerQuoteCountOne') : t('composerQuoteCount', { count });
+  const snippetLabel =
+    count === 1 ? t('composerQuoteSnippetCountOne') : t('composerQuoteSnippetCount', { count });
+
   return (
     <div
       ref={rootRef}
@@ -131,7 +140,7 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
           ref={triggerRef}
           type="button"
           aria-expanded={open}
-          aria-label={`查看 ${items.length} 条引用`}
+          aria-label={viewLabel}
           className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           onClick={handleToggle}
           onFocus={handleFocusTrigger}
@@ -143,14 +152,14 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
             aria-hidden="true"
             className="shrink-0 text-muted-foreground"
           />
-          <span className="truncate tabular-nums">{items.length} 条引用</span>
+          <span className="truncate tabular-nums">{countLabel}</span>
         </button>
         {onClearAll && (
           <Button
             variant="ghost"
             size="icon-xs"
             shape="pill"
-            aria-label="移除引用"
+            aria-label={t('composerRemoveQuotes')}
             onClick={handleClear}
           >
             <X aria-hidden="true" />
@@ -161,7 +170,7 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
       {open && (
         <div
           role="dialog"
-          aria-label="引用片段预览"
+          aria-label={t('composerQuotePreviewLabel')}
           data-slot="composer-quote-panel"
           className="absolute bottom-full left-0 z-30 pb-2"
           onMouseEnter={handleOpenHover}
@@ -170,11 +179,11 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
           <div className="w-(--baton-width-quote-panel) max-w-full overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border">
             <div className="flex h-8 items-center justify-between gap-2 border-b border-divider px-3">
               <span className="text-micro font-medium text-muted-foreground tabular-nums">
-                {items.length} 条引用片段
+                {snippetLabel}
               </span>
               {onClearAll && (
                 <Button variant="ghost" size="inline" onClick={handleClear}>
-                  清空全部
+                  {t('composerClearAllQuotes')}
                 </Button>
               )}
             </div>

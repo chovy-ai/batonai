@@ -47,22 +47,6 @@ export const ConversationRoute = observer(function ConversationRoute({
     ui.navigatePage(conversationRoutes.draft, { draftKey });
   });
   const openList = usePersistCallback(() => ui.navigatePage(conversationRoutes.list));
-  const discard = usePersistCallback(() => {
-    if (landing) {
-      service.renewLandingDraft(tabScope);
-      return;
-    }
-    const { draftKey } = params;
-    const tabId = ui.model.activeTabId;
-    if (draftKey && tabId) {
-      service.discardDraft(draftKey);
-      ui.remapPage(
-        tabId,
-        { pageId: conversationRoutes.draft, params: { draftKey } },
-        { pageId: conversationRoutes.list },
-      );
-    }
-  });
   return (
     <ConversationPage
       tabScope={tabScope}
@@ -78,7 +62,6 @@ export const ConversationRoute = observer(function ConversationRoute({
       onOpenConversationInTab={openInTab}
       onNewConversation={openDraft}
       onOpenList={openList}
-      onDiscardDraft={discard}
     />
   );
 });

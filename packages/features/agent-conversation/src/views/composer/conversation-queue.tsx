@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Alert, Button, Collapsible } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type DragEvent, type RefObject, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationQueueItem } from './conversation-queue-item';
 
 interface ConversationQueueProps {
@@ -17,6 +18,7 @@ export const ConversationQueue = observer(function ConversationQueue({
   editorRef,
   onTransfer,
 }: ConversationQueueProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const resume = usePersistCallback(() => service.resumeQueue(conversationId));
@@ -59,52 +61,69 @@ export const ConversationQueue = observer(function ConversationQueue({
 
   const { paused, submissionIds, prioritySubmissionId } = conversation.queue;
   const { queueErrorMessage } = conversation;
+  const titleBase = prioritySubmissionId
+    ? t('queueSwitching')
+    : paused
+      ? t('queuePaused')
+      : t('queuePendingTitle');
+  const countBadge =
+    submissionIds.length > 0 ? (
+      <span
+        className={
+          paused
+            ? 'inline-flex h-4 min-w-5 shrink-0 items-center justify-center rounded-full bg-warning px-1.5 text-micro font-semibold text-warning-foreground tabular-nums'
+            : 'inline-flex h-4 min-w-5 shrink-0 items-center justify-center rounded-full bg-secondary px-1.5 text-micro font-semibold text-muted-foreground tabular-nums'
+        }
+      >
+        {submissionIds.length}
+      </span>
+    ) : undefined;
   return (
-    <section aria-label="消息队列" className="min-w-0">
+    <section aria-label={t('queueRegion')} className="grid min-w-0 gap-1.5">
       {queueErrorMessage && <Alert variant="destructive" title={queueErrorMessage} announce />}
-      <div className="grid min-w-0">
-        <div className="flex min-w-0 items-start gap-2 px-1 py-0.5">
-          <div className="min-w-0 flex-1">
-            <Collapsible
-              title={prioritySubmissionId ? '正在切换消息' : paused ? '队列已暂停' : '排队中的消息'}
-              appearance="plain"
-              defaultOpen
-            >
-              <ul className="baton-scrollbar grid max-h-32 min-w-0 gap-0.5 overflow-auto pb-1">
-                {submissionIds.map((id, index) => (
-                  <ConversationQueueItem
-                    key={id}
-                    id={id}
-                    conversationId={conversationId}
-                    revision={conversation.queue.revision}
-                    previousId={submissionIds[index - 1]}
-                    nextId={submissionIds[index + 1]}
-                    blocked={Boolean(prioritySubmissionId)}
-                    switching={prioritySubmissionId === id}
-                    dropTarget={dropTarget === id}
-                    onDragStart={startDrag}
-                    onDragEnd={clearDrag}
-                    onDragOver={dragOver}
-                    onDrop={drop}
-                    onEdit={focusEditor}
-                    onTransfer={onTransfer}
-                  />
-                ))}
-              </ul>
-            </Collapsible>
-          </div>
-          <div className="my-1 shrink-0">
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={Boolean(prioritySubmissionId)}
-              onClick={paused ? resume : pause}
-            >
-              {paused ? '恢复队列' : '暂停队列'}
-            </Button>
-          </div>
-        </div>
-      </div>
+      <Collapsible
+        title={titleBase}
+        summary={countBadge}
+        appearance="tray"
+        tone={paused ? 'warning' : 'default'}
+        defaultOpen
+        actions={
+          <Button
+            size="xs"
+            variant={paused ? 'link' : 'subtle'}
+            disabled={Boolean(prioritySubmissionId)}
+            onClick={paused ? resume : pause}
+          >
+            {paused ? t('queueResume') : t('queuePause')}
+          </Button>
+        }
+      >
+        {submissionIds.length > 0 ? (
+          <ul className="baton-scrollbar grid max-h-36 min-w-0 gap-0.5 overflow-auto">
+            {submissionIds.map((id, index) => (
+              <ConversationQueueItem
+                key={id}
+                id={id}
+                conversationId={conversationId}
+                revision={conversation.queue.revision}
+                previousId={submissionIds[index - 1]}
+                nextId={submissionIds[index + 1]}
+                blocked={Boolean(prioritySubmissionId)}
+                switching={prioritySubmissionId === id}
+                dropTarget={dropTarget === id}
+                onDragStart={startDrag}
+                onDragEnd={clearDrag}
+                onDragOver={dragOver}
+                onDrop={drop}
+                onEdit={focusEditor}
+                onTransfer={onTransfer}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="px-2 py-1.5 text-caption text-muted-foreground">{t('queuePausedEmpty')}</p>
+        )}
+      </Collapsible>
     </section>
   );
 });

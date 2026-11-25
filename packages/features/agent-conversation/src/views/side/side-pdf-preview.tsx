@@ -1,6 +1,7 @@
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Alert, Button, Spinner } from '@batonai/ui/components';
 import { memo, useEffect, useMemo, useState } from 'react';
+import { conversationMessages } from '../i18n';
 import { useNativeWebPreview } from './use-native-web-preview';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export const SidePdfPreview = memo(function SidePdfPreview({ blob, name, active }: Props) {
+  const t = useTranslator(conversationMessages);
   const [loaded, setLoaded] = useState<{ blob: Blob; attempt: number; value?: ArrayBuffer }>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -42,15 +44,15 @@ export const SidePdfPreview = memo(function SidePdfPreview({ blob, name, active 
   const { container, error } = useNativeWebPreview(content, attempt, active);
   const retry = usePersistCallback(() => setAttempt((value) => value + 1));
   return (
-    <section className="grid min-w-0 gap-2" aria-label="PDF 预览">
-      {!ready && <Spinner size="sm" aria-label="正在读取 PDF" />}
+    <section className="grid min-w-0 gap-2" aria-label={t('pdfPreviewRegion')}>
+      {!ready && <Spinner size="sm" aria-label={t('loadingPdf')} />}
       {(error || (ready && !ready.value)) && (
         <Alert
-          title="无法预览 PDF"
+          title={t('previewPdfFailed')}
           variant="destructive"
           action={
             <Button size="xs" variant="outline" onClick={retry}>
-              重试
+              {t('retry')}
             </Button>
           }
         />

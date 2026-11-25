@@ -1,5 +1,7 @@
 import { type MouseEvent, memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ImagePlus } from '../../icons';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
@@ -17,6 +19,7 @@ export const AvatarChangeButton = memo(function AvatarChangeButton({
   onChooseImage: () => void;
   onChooseEmoji: (emoji: string) => void;
 }) {
+  const t = useTranslator(uiMessages);
   const [open, setOpen] = useState(false);
   const upload = usePersistCallback(() => {
     setOpen(false);
@@ -36,7 +39,7 @@ export const AvatarChangeButton = memo(function AvatarChangeButton({
       onClick={emojis.length ? undefined : upload}
     >
       <ImagePlus aria-hidden="true" />
-      {loading ? '正在打开图片…' : '更换头像'}
+      {loading ? t('avatarOpeningImage') : t('avatarChange')}
     </Button>
   );
   if (!emojis.length) {
@@ -44,7 +47,7 @@ export const AvatarChangeButton = memo(function AvatarChangeButton({
   }
   return (
     <Popover
-      label="更换头像"
+      label={t('avatarChange')}
       trigger={trigger}
       align="end"
       open={open}
@@ -54,7 +57,7 @@ export const AvatarChangeButton = memo(function AvatarChangeButton({
       <div className="w-72 p-1">
         <Button variant="ghost" size="sm" onClick={upload}>
           <ImagePlus aria-hidden="true" />
-          上传图片
+          {t('avatarUploadImage')}
         </Button>
         <div className="mt-1 border-t border-border p-1">
           <p className="px-1 py-1 text-caption font-medium text-muted-foreground">Emoji</p>

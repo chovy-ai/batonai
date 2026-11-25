@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useCopyFeedback, usePersistCallback } from '@batonai/ui';
+import { useCopyFeedback, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   CopyFeedbackIcon,
@@ -19,6 +19,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { AgentAvatar } from '../shared/agent-avatar';
 import { reportedFailure } from '../shared/agent-presentation';
 
@@ -41,6 +42,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
   onDuplicate,
   onArchive,
 }: AgentDetailHeaderProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const archived = Boolean(agent?.archivedAt);
@@ -49,8 +51,8 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
     status: copyStatus,
     announcement,
   } = useCopyFeedback(agentId, {
-    copiedLabel: '已复制智能体 ID',
-    errorLabel: '无法复制智能体 ID',
+    copiedLabel: t('copiedAgentId'),
+    errorLabel: t('copyAgentIdError'),
   });
   const toggle = usePersistCallback(() => onInspectorOpenChange(!inspectorOpen));
   const restore = usePersistCallback(() => void service.restore(agentId).catch(reportedFailure));
@@ -58,38 +60,44 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
     event.preventDefault();
     onOpenList();
   });
-  const crumbs = useMemo(() => [{ label: '智能体', href: '/agents', onClick: openCrumb }], []);
+  const crumbs = useMemo(() => [{ label: t('agent'), href: '/agents', onClick: openCrumb }], [t]);
   const menu = useMemo<readonly MenuEntry[]>(
     () => [
-      { id: 'settings', label: '设置', icon: <Settings />, onSelect: onSettings },
-      { id: 'copy', label: '复制智能体 ID', icon: <Copy />, onSelect: copy },
-      { id: 'duplicate', label: '复制一个', onSelect: onDuplicate },
+      { id: 'settings', label: t('settings'), icon: <Settings />, onSelect: onSettings },
+      { id: 'copy', label: t('copyAgentId'), icon: <Copy />, onSelect: copy },
+      { id: 'duplicate', label: t('duplicate'), onSelect: onDuplicate },
       { id: 'separator', type: 'separator' },
       archived
-        ? { id: 'restore', label: '恢复', icon: <RotateCcw />, onSelect: restore }
+        ? { id: 'restore', label: t('restore'), icon: <RotateCcw />, onSelect: restore }
         : {
             id: 'archive',
-            label: '归档智能体',
+            label: t('archiveAgent'),
             icon: <Folder />,
             variant: 'destructive',
             onSelect: onArchive,
           },
     ],
-    [onSettings, onDuplicate, archived, onArchive, copy],
+    [t, onSettings, onDuplicate, archived, onArchive, copy],
   );
+  const inspectorLabel = inspectorOpen ? t('collapseInspector') : t('expandInspector');
 
   return (
     <PageHeader
       variant="detail"
       breadcrumbs={crumbs}
       currentIcon={agent && <AgentAvatar agentId={agentId} size="xs" />}
-      title={agent?.name ?? '智能体详情'}
+      title={agent?.name ?? t('agentDetailFallback')}
       actions={
         agent && (
           <>
             {!archived && (
-              <Tooltip content="设置">
-                <Button size="icon-sm" variant="ghost" aria-label="设置" onClick={onSettings}>
+              <Tooltip content={t('settings')}>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={t('settings')}
+                  onClick={onSettings}
+                >
                   <Settings />
                 </Button>
               </Tooltip>
@@ -98,7 +106,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
               items={menu}
               align="end"
               trigger={
-                <Button size="icon-sm" variant="ghost" aria-label="更多操作">
+                <Button size="icon-sm" variant="ghost" aria-label={t('moreActions')}>
                   <CopyFeedbackIcon status={copyStatus} idle="menu" />
                 </Button>
               }
@@ -106,11 +114,11 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
             <span role="status" className="sr-only">
               {announcement}
             </span>
-            <Tooltip content={inspectorOpen ? '收起属性面板' : '展开属性面板'}>
+            <Tooltip content={inspectorLabel}>
               <Button
                 size="icon-sm"
                 variant="ghost"
-                aria-label={inspectorOpen ? '收起属性面板' : '展开属性面板'}
+                aria-label={inspectorLabel}
                 aria-expanded={inspectorOpen}
                 onClick={toggle}
               >

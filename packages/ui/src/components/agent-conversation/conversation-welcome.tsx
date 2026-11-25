@@ -1,6 +1,10 @@
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { BatonMark } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Select, type SelectOption } from '../select/select';
+import { conversationColumnInset } from '../shared/conversation-column';
 
 export interface ConversationWelcomeProps {
   readonly title?: string;
@@ -22,6 +26,7 @@ export const ConversationWelcome = memo(function ConversationWelcome({
   providerDisabled,
   composer,
 }: ConversationWelcomeProps) {
+  const t = useTranslator(uiMessages);
   const showProviderSelect =
     provider !== undefined && providers !== undefined && onProviderChange !== undefined;
 
@@ -48,9 +53,9 @@ export const ConversationWelcome = memo(function ConversationWelcome({
         {showProviderSelect && (
           <div className="max-w-full rounded-lg border border-divider bg-sidebar">
             <Select
-              aria-label="选择智能体"
+              aria-label={t('conversationSelectAgent')}
               appearance="directory"
-              placeholder="选择智能体"
+              placeholder={t('conversationSelectAgent')}
               size="default"
               value={provider}
               options={providers}
@@ -60,7 +65,7 @@ export const ConversationWelcome = memo(function ConversationWelcome({
           </div>
         )}
       </div>
-      <div className="mx-auto w-full max-w-(--baton-conversation-width) min-w-0 shrink-0 px-4 pb-6 @lg:px-6">
+      <div className={cn('min-w-0 shrink-0 pb-4 @xl:pb-6', conversationColumnInset)}>
         {composer}
       </div>
     </div>

@@ -1,5 +1,7 @@
 import { Fragment, memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Checkbox } from '../checkbox/checkbox';
 import { SelectionBar } from '../selection-bar/selection-bar';
 import { Skeleton } from '../skeleton/skeleton';
@@ -38,6 +40,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
   empty,
   batchActions,
 }: CollectionListProps<Row>) {
+  const t = useTranslator(uiMessages);
   const shown = useMemo(
     () =>
       columns.filter(
@@ -63,26 +66,23 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
     () => ids.filter((id) => selectedIds.has(id)).length,
     [ids, selectedIds],
   );
-  const toggle = usePersistCallback((id: string, checked: boolean) => {
+  const updateSelection = (targets: readonly string[], checked: boolean) => {
     const next = new Set(selectedIds);
-    if (checked) {
-      next.add(id);
-    } else {
-      next.delete(id);
-    }
-    onSelectionChange?.(next);
-  });
-  const toggleAll = usePersistCallback((checked: boolean | 'indeterminate') => {
-    const next = new Set(selectedIds);
-    for (const id of ids) {
-      if (checked === true) {
+    for (const id of targets) {
+      if (checked) {
         next.add(id);
       } else {
         next.delete(id);
       }
     }
     onSelectionChange?.(next);
-  });
+  };
+  const toggle = usePersistCallback((id: string, checked: boolean) =>
+    updateSelection([id], checked),
+  );
+  const toggleAll = usePersistCallback((checked: boolean | 'indeterminate') =>
+    updateSelection(ids, checked === true),
+  );
   const clear = usePersistCallback(() => onSelectionChange?.(new Set()));
 
   return (
@@ -109,7 +109,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
                   data-selected={selectedCount > 0 || undefined}
                 >
                   <Checkbox
-                    aria-label="选择全部"
+                    aria-label={t('selectAll')}
                     disabled={loading || rows.length === 0}
                     checked={
                       selectedCount > 0 && (selectedCount === rows.length || 'indeterminate')
@@ -132,7 +132,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
             ))}
             {menuColumn && (
               <TableHead width="compact">
-                <span className="sr-only">操作</span>
+                <span className="sr-only">{t('actions')}</span>
               </TableHead>
             )}
           </tr>

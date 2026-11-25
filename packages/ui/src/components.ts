@@ -18,6 +18,12 @@ export {
   type ConversationQuestionChoicesProps,
 } from './components/agent-conversation/conversation-question-choices';
 export {
+  ConversationResourceCard,
+  type ConversationResourceCardHeader,
+  type ConversationResourceCardItem,
+  type ConversationResourceCardProps,
+} from './components/agent-conversation/conversation-resource-card';
+export {
   ConversationSidebarHeader,
   type ConversationSidebarHeaderProps,
 } from './components/agent-conversation/conversation-sidebar-header';

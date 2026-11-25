@@ -1,6 +1,7 @@
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Alert, Button, CodeBlock } from '@batonai/ui/components';
 import { memo, useMemo, useState } from 'react';
+import { conversationMessages } from '../i18n';
 import { useNativeWebPreview } from './use-native-web-preview';
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export const SideHtmlPreview = memo(function SideHtmlPreview({ source, active, line }: Props) {
+  const t = useTranslator(conversationMessages);
   const [showSource, setShowSource] = useState(line !== undefined);
   const toggle = usePersistCallback(() => setShowSource((value) => !value));
   const exceedsLimit = new Blob([source]).size > 1024 * 1024;
@@ -21,18 +23,18 @@ export const SideHtmlPreview = memo(function SideHtmlPreview({ source, active, l
       {!exceedsLimit && (
         <div>
           <Button size="xs" variant="outline" onClick={toggle}>
-            {showSource ? '查看网页' : '查看源码'}
+            {showSource ? t('viewWebpage') : t('viewSource')}
           </Button>
         </div>
       )}
-      {exceedsLimit && <Alert variant="info" title="页面过大，仅显示源码" />}
+      {exceedsLimit && <Alert variant="info" title={t('htmlTooLargeSourceOnly')} />}
       {(showSource || exceedsLimit) && (
         <CodeBlock code={source} language="html" highlightLine={line} />
       )}
       {visible && (
         <>
           {error && (
-            <Alert variant="destructive" title="无法打开 HTML">
+            <Alert variant="destructive" title={t('openHtmlFailed')}>
               {error}
             </Alert>
           )}

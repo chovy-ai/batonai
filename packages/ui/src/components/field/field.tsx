@@ -1,4 +1,6 @@
 import { memo, type ReactNode, useId } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Label } from '../label/label';
 
 interface FieldControlProps {
@@ -24,6 +26,7 @@ export const Field = memo(function Field({
   layout = 'stacked',
   children,
 }: FieldProps) {
+  const t = useTranslator(uiMessages);
   const id = useId();
   const descriptionId = description ? `${id}-description` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -39,7 +42,9 @@ export const Field = memo(function Field({
         <Label htmlFor={id}>
           {label}
           {optional && (
-            <span className="text-caption font-normal text-muted-foreground">（选填）</span>
+            <span className="text-caption font-normal text-muted-foreground">
+              {t('optionalTag')}
+            </span>
           )}
         </Label>
         {descriptionId && (

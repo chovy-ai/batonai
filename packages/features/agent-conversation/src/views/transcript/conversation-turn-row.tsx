@@ -1,4 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { useTranslator } from '@batonai/ui';
 import { ConversationMessage, ConversationMessageActions } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
@@ -6,6 +7,7 @@ import {
   IAgentConversationService,
   type TurnRow,
 } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationDelegationEntry } from './conversation-delegation-entry';
 import { ConversationMessageMarkdown } from './conversation-message-markdown';
@@ -31,6 +33,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   forkAction,
   onOpenConversation,
 }: ConversationTurnRowProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
 
@@ -76,12 +79,12 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   }
   return (
     <ConversationMessage
-      label="智能体回复"
+      label={t('agentReply')}
       footer={
         row.id === finalItemId && (
           <ConversationMessageActions
             copyText={item?.text}
-            copyLabel="复制回复"
+            copyLabel={t('copyReply')}
             timestamp={completedAt}
           >
             {forkAction}

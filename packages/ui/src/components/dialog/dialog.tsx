@@ -1,6 +1,8 @@
 import { Dialog as Primitive } from 'radix-ui';
 import { type ComponentProps, memo, type ReactElement, type ReactNode } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -90,6 +92,7 @@ export const Dialog = memo(function Dialog({
   onCloseAutoFocus,
   ...props
 }: DialogProps) {
+  const t = useTranslator(uiMessages);
   const changeOpen = usePersistCallback((open: boolean) => {
     if (open || !busy) {
       onOpenChange?.(open);
@@ -175,7 +178,7 @@ export const Dialog = memo(function Dialog({
           {!hideHeader && (
             <div className={cn('absolute', layout.close)}>
               <Primitive.Close asChild>
-                <Button variant="ghost" size="icon-xs" disabled={busy} aria-label="关闭">
+                <Button variant="ghost" size="icon-xs" disabled={busy} aria-label={t('close')}>
                   <X aria-hidden="true" />
                 </Button>
               </Primitive.Close>

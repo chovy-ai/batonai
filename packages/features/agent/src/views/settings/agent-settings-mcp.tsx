@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { AlertDialog, Badge, Button, SettingsSection } from '@batonai/ui/components';
 import { Pencil, Plus, Terminal, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
 import { AgentMcpDialog } from './agent-mcp-dialog';
 
@@ -15,6 +16,7 @@ interface AgentSettingsMcpProps {
 export const AgentSettingsMcp = observer(function AgentSettingsMcp({
   agentId,
 }: AgentSettingsMcpProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const [editor, setEditor] = useState<{ name?: string }>();
@@ -47,19 +49,19 @@ export const AgentSettingsMcp = observer(function AgentSettingsMcp({
   return (
     <>
       <SettingsSection
-        title="由 BatonAI 管理"
+        title={t('mcpManagedByBaton')}
         headingSize="compact"
         action={
           !agent?.archivedAt && (
             <Button size="sm" variant="outline" onClick={add}>
               <Plus />
-              添加 MCP 服务
+              {t('addMcpServer')}
             </Button>
           )
         }
       >
         {!servers.length && (
-          <p className="p-4 text-caption text-muted-foreground">还没有 MCP 服务</p>
+          <p className="p-4 text-caption text-muted-foreground">{t('noMcpServersYet')}</p>
         )}
         {servers.map(([name, { url, command }]) => (
           <div key={name} className="flex flex-wrap items-center gap-3 p-3">
@@ -78,7 +80,7 @@ export const AgentSettingsMcp = observer(function AgentSettingsMcp({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`编辑 ${name}`}
+                  aria-label={t('editItemAria', { name })}
                   data-server={name}
                   onClick={edit}
                 >
@@ -87,7 +89,7 @@ export const AgentSettingsMcp = observer(function AgentSettingsMcp({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label={`删除 ${name}`}
+                  aria-label={t('deleteItemAria', { name })}
                   data-server={name}
                   onClick={askRemove}
                 >
@@ -104,9 +106,9 @@ export const AgentSettingsMcp = observer(function AgentSettingsMcp({
         onOpenChange={cancelRemove}
         onConfirm={confirmRemove}
         busy={busy}
-        title="删除 MCP 服务？"
-        description={`删除后，智能体将无法使用 ${remove ?? ''} 提供的能力。`}
-        confirmLabel="删除"
+        title={t('deleteMcpTitle')}
+        description={t('deleteMcpDescription', { name: remove ?? '' })}
+        confirmLabel={t('delete')}
         variant="destructive"
       />
     </>

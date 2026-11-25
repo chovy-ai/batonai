@@ -1,5 +1,7 @@
 import { type MouseEvent, memo, type ReactNode, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { PanelLeftClose, PanelLeftOpen } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -25,10 +27,13 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
   icon,
   actions,
   collapsible = true,
-  collapseLabel = '折叠列',
-  expandLabel = '展开列',
+  collapseLabel,
+  expandLabel,
   className,
 }: KanbanColumnHeaderProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedCollapseLabel = collapseLabel ?? t('kanbanCollapseColumn');
+  const resolvedExpandLabel = expandLabel ?? t('kanbanExpandColumn');
   const board = useKanbanBoardContext();
   const column = useKanbanColumnContext();
 
@@ -60,7 +65,7 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
           ref={focusReplacement}
           data-slot="kanban-column-header"
           data-collapsed="true"
-          aria-label={`${expandLabel}：${title}`}
+          aria-label={t('actionColonTarget', { action: resolvedExpandLabel, target: title })}
           aria-expanded={false}
           onClick={handleToggleCollapse}
           className={cn(
@@ -129,13 +134,13 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
       )}
       <div className="ml-auto flex shrink-0 items-center gap-1 text-kanban-muted">
         {collapsible && column?.onCollapsedChange && (
-          <Tooltip content={collapseLabel}>
+          <Tooltip content={resolvedCollapseLabel}>
             <Button
               type="button"
               ref={focusReplacement}
               variant="ghost"
               size="icon-xs"
-              aria-label={`${collapseLabel}：${title}`}
+              aria-label={t('actionColonTarget', { action: resolvedCollapseLabel, target: title })}
               aria-expanded={true}
               onClick={handleToggleCollapse}
             >

@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, Tooltip } from '@batonai/ui/components';
 import { Maximize2, Minimize2, Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface Props {
   readonly conversationId: string;
@@ -15,6 +16,7 @@ export const ConversationSideActions = observer(function ConversationSideActions
   conversationId,
   onOpenWeb,
 }: Props) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const expanded = service.sideLayout(conversationId).expanded === true;
   const toggle = usePersistCallback(() => service.setSideExpanded(conversationId, !expanded));
@@ -27,29 +29,30 @@ export const ConversationSideActions = observer(function ConversationSideActions
   );
   const actions = useMemo<readonly MenuEntry[]>(
     () => [
-      { id: 'file', label: '打开文件…', onSelect: openFile },
-      { id: 'folder', label: '打开文件夹…', onSelect: openFolder },
-      { id: 'web', label: '打开网页预览…', onSelect: onOpenWeb },
-      { id: 'side', label: '查看旁支对话', onSelect: showSides },
+      { id: 'file', label: t('sideActionOpenFile'), onSelect: openFile },
+      { id: 'folder', label: t('sideActionOpenFolder'), onSelect: openFolder },
+      { id: 'web', label: t('sideActionOpenWeb'), onSelect: onOpenWeb },
+      { id: 'side', label: t('sideActionViewSides'), onSelect: showSides },
     ],
-    [onOpenWeb],
+    [onOpenWeb, t],
   );
+  const expandLabel = expanded ? t('sideRestoreSplit') : t('expandSidePanel');
   return (
     <div className="flex shrink-0 items-center gap-0.5 pr-1">
       <DropdownMenu
         align="end"
         items={actions}
         trigger={
-          <Button size="icon-xs" variant="ghost" aria-label="添加右侧内容">
+          <Button size="icon-xs" variant="ghost" aria-label={t('sideAddContent')}>
             <Plus aria-hidden="true" />
           </Button>
         }
       />
-      <Tooltip content={expanded ? '恢复并排显示' : '展开右侧面板'}>
+      <Tooltip content={expandLabel}>
         <Button
           size="icon-xs"
           variant="ghost"
-          aria-label={expanded ? '恢复并排显示' : '展开右侧面板'}
+          aria-label={expandLabel}
           aria-pressed={expanded}
           onClick={toggle}
         >

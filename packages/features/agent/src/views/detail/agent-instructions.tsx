@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AlertDialog,
   Button,
@@ -11,6 +11,7 @@ import { Pencil } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
 
 interface AgentInstructionsProps {
@@ -20,6 +21,7 @@ interface AgentInstructionsProps {
 export const AgentInstructions = observer(function AgentInstructions({
   agentId,
 }: AgentInstructionsProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const model = service.edit(agentId)?.instructions;
@@ -53,7 +55,7 @@ export const AgentInstructions = observer(function AgentInstructions({
   return (
     <section className="grid gap-2">
       <header className="flex items-center justify-between gap-2">
-        <h2 className="text-body font-medium">指令</h2>
+        <h2 className="text-body font-medium">{t('instructions')}</h2>
         {editable && (
           <Button
             variant="ghost"
@@ -62,24 +64,22 @@ export const AgentInstructions = observer(function AgentInstructions({
             disabled={model?.saving}
           >
             {!active && <Pencil />}
-            {active ? '取消' : '编辑'}
+            {active ? t('cancel') : t('edit')}
           </Button>
         )}
       </header>
       {active ? (
         <>
-          <p className="text-caption text-muted-foreground">
-            说明智能体要做什么、关注什么、避开什么。支持 Markdown。
-          </p>
+          <p className="text-caption text-muted-foreground">{t('instructionsEditHint')}</p>
           <MarkdownEditor
-            label="编辑指令"
+            label={t('editInstructionsAria')}
             value={model?.value ?? agent?.instructions ?? ''}
             onChange={change}
             rows={12}
             readOnly={model?.saving}
             actions={
               <Button size="sm" disabled={!model?.dirty || model.saving} onClick={save}>
-                {model?.saving ? '保存中…' : '保存'}
+                {model?.saving ? t('saving') : t('save')}
               </Button>
             }
           />
@@ -94,15 +94,15 @@ export const AgentInstructions = observer(function AgentInstructions({
           <ConversationMarkdown text={agent.instructions} appearance="document" />
         </ClampedContent>
       ) : (
-        <p className="text-caption text-muted-foreground">尚未填写指令</p>
+        <p className="text-caption text-muted-foreground">{t('noInstructionsYet')}</p>
       )}
       <AlertDialog
         open={confirm}
         onOpenChange={setConfirm}
         onConfirm={discard}
-        title="放弃指令改动？"
-        description="未保存的指令改动将被丢弃。"
-        confirmLabel="放弃"
+        title={t('discardInstructionsTitle')}
+        description={t('discardInstructionsDescription')}
+        confirmLabel={t('discard')}
       />
     </section>
   );

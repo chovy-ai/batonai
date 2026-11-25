@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button } from '@batonai/ui/components';
 import { BookOpen, Plus, Settings } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type { MouseEvent } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 
 interface AgentSkillsSectionProps {
   agentId: string;
@@ -19,6 +20,7 @@ export const AgentSkillsSection = observer(function AgentSkillsSection({
   onAdd,
   onOpenSkill,
 }: AgentSkillsSectionProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const assigned = agent?.skills;
@@ -32,17 +34,18 @@ export const AgentSkillsSection = observer(function AgentSkillsSection({
     <section className="grid gap-2">
       <header className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-body font-medium">
-          技能<span className="text-caption text-muted-foreground">{assigned?.length ?? 0}</span>
+          {t('skill')}
+          <span className="text-caption text-muted-foreground">{assigned?.length ?? 0}</span>
         </h2>
         {!agent?.archivedAt && (
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="xs" onClick={onManage}>
               <Settings />
-              管理
+              {t('manage')}
             </Button>
             <Button variant="ghost" size="xs" onClick={onAdd}>
               <Plus />
-              添加
+              {t('add')}
             </Button>
           </div>
         )}
@@ -56,14 +59,16 @@ export const AgentSkillsSection = observer(function AgentSkillsSection({
                 <Button size="sm" variant="outline" data-skill-id={skillId} onClick={open}>
                   <BookOpen className="text-muted-foreground" />
                   {skill?.name ?? skillId}
-                  {!enabled && <span className="text-caption text-muted-foreground">已暂停</span>}
+                  {!enabled && (
+                    <span className="text-caption text-muted-foreground">{t('skillPaused')}</span>
+                  )}
                 </Button>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="text-caption text-muted-foreground">尚未分配技能</p>
+        <p className="text-caption text-muted-foreground">{t('noSkillsAssignedYet')}</p>
       )}
     </section>
   );

@@ -14,6 +14,7 @@ import { IHostFileService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { composeSubmission } from '../../common/compose-submission';
 import { describeError, isDefinitiveRejection } from '../../common/conversation-error';
+import { conversationCoreMessages } from '../../common/i18n';
 import { defaultSettings } from '../../common/settings';
 import { IComposerService } from '../../composer/composer.interface';
 import { NewConversationModel } from './new-conversation-model';
@@ -93,7 +94,7 @@ export class NewConversationManager extends Disposable {
       runInAction(() => {
         draft.uncertain = true;
         draft.sidePending = true;
-        draft.error = { message: '应用关闭时尚未收到旁支创建确认' };
+        draft.error = { message: conversationCoreMessages.t('uncertainSideCreateOnClose') };
       });
     }
     this.saveNew(draft);
@@ -106,7 +107,7 @@ export class NewConversationManager extends Disposable {
       draft.conversationId = first.conversationId;
       draft.firstText = first.submission.content.text;
       draft.uncertain = !first.conversationId;
-      draft.error = { message: '应用关闭时尚未收到创建或发送确认' };
+      draft.error = { message: conversationCoreMessages.t('uncertainCreateOrSendOnClose') };
     });
   }
 
@@ -399,7 +400,7 @@ export class NewConversationManager extends Disposable {
         return;
       }
       if (!manager || !ready || this.retention.get(conversationId) !== manager) {
-        throw new Error('无法同步已创建的会话，请重试同步');
+        throw new Error(conversationCoreMessages.t('syncCreatedConversationFailed'));
       }
       const item = composeSubmission(first.submission);
       const requestId = first.creation.clientRequestId;

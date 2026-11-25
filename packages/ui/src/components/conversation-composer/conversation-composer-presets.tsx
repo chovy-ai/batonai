@@ -1,23 +1,38 @@
+import { uiMessages } from '../../i18n/ui-messages';
 import { Bot, ClaudeLogo, LockOpen, OpenAIBlossom, ShieldCheck } from '../../icons';
 
 export const conversationPermissionOptions = [
   {
     value: 'default',
-    label: '默认权限',
-    description: '写入文件与终端命令前请求确认',
+    get label() {
+      return uiMessages.t('composerPermissionDefaultLabel');
+    },
+    get description() {
+      return uiMessages.t('composerPermissionDefaultDesc');
+    },
     icon: <ShieldCheck />,
   },
   {
     value: 'auto',
-    label: '自动编辑',
-    description: '自动放行文件修改，命令仍需确认',
+    get label() {
+      return uiMessages.t('composerPermissionAutoLabel');
+    },
+    get description() {
+      return uiMessages.t('composerPermissionAutoDesc');
+    },
     icon: <Bot />,
   },
   {
     value: 'full_access',
-    label: '完全自动',
-    selectedLabel: '完全自动',
-    description: '连续执行读写与终端命令',
+    get label() {
+      return uiMessages.t('composerPermissionFullLabel');
+    },
+    get selectedLabel() {
+      return uiMessages.t('composerPermissionFullLabel');
+    },
+    get description() {
+      return uiMessages.t('composerPermissionFullDesc');
+    },
     icon: <LockOpen />,
   },
 ] as const;

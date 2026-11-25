@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, CodeBlock } from '@batonai/ui/components';
 import { ShieldCheck } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationQuestions } from './conversation-questions';
 
 interface ConversationInteractionProps {
@@ -15,6 +16,7 @@ export const ConversationInteraction = observer(function ConversationInteraction
   conversationId,
   interactionId,
 }: ConversationInteractionProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const entry = service.conversation(conversationId)?.interactions.get(interactionId);
   const approve = usePersistCallback(() =>
@@ -31,7 +33,7 @@ export const ConversationInteraction = observer(function ConversationInteraction
     return <ConversationQuestions conversationId={conversationId} interactionId={interactionId} />;
   }
   const hasMultilineCommand = Boolean(request.command?.includes('\n'));
-  const summaryText = request.reason || request.tool || '智能体请求授权';
+  const summaryText = request.reason || request.tool || t('agentRequestsApproval');
   return (
     <div data-slot="conversation-approval-bar" className="grid min-w-0 gap-1.5 px-1 py-2">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
@@ -48,16 +50,16 @@ export const ConversationInteraction = observer(function ConversationInteraction
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <Button size="xs" variant="ghost" onClick={approve} disabled={entry.answering}>
-            允许一次
+            {t('approveOnce')}
           </Button>
           <Button size="xs" variant="subtle" onClick={decline} disabled={entry.answering}>
-            拒绝
+            {t('decline')}
           </Button>
         </div>
       </div>
       {request.command && hasMultilineCommand && (
         <div className="baton-scrollbar max-h-28 overflow-auto">
-          <CodeBlock code={request.command} title="请求执行的命令" />
+          <CodeBlock code={request.command} title={t('requestedCommand')} />
         </div>
       )}
       {request.paths.length > 0 && (

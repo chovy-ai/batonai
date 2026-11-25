@@ -1,5 +1,7 @@
 import { memo, useMemo } from 'react';
 import { EMPTY_VALUE } from '../../format';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { CopyButton } from '../copy-button/copy-button';
 import { Tooltip } from '../tooltip/tooltip';
@@ -44,10 +46,11 @@ export const PathText = memo(function PathText({
   value,
   truncate = 'middle',
   copyable = true,
-  copyLabel = '复制内容',
+  copyLabel,
   copyVisibility = 'always',
   size = 'caption',
 }: PathTextProps) {
+  const t = useTranslator(uiMessages);
   const parts = useMemo(
     () => (value && truncate === 'middle' ? splitMiddle(value) : null),
     [value, truncate],
@@ -104,7 +107,7 @@ export const PathText = memo(function PathText({
               'motion-safe:transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100',
           )}
         >
-          <CopyButton value={value} label={copyLabel} size="icon-xs" />
+          <CopyButton value={value} label={copyLabel ?? t('copyContent')} size="icon-xs" />
         </span>
       )}
     </span>

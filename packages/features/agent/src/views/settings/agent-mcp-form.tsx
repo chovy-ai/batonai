@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   Input,
@@ -12,7 +12,7 @@ import { Monitor, Terminal } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type MouseEvent, useId, useMemo, useState } from 'react';
 import { IAgentService, type McpServer } from '../../agent/agent.interface';
-
+import { agentMessages } from '../i18n';
 import { emptyServer, useAgentMcpDraft } from './use-agent-mcp-draft';
 
 interface AgentMcpFormProps {
@@ -26,6 +26,7 @@ export const AgentMcpForm = observer(function AgentMcpForm({
   originalName,
   onPendingChange,
 }: AgentMcpFormProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const { name, server } = useAgentMcpDraft(agentId, originalName);
   const onChange = usePersistCallback((server: McpServer) => {
@@ -73,7 +74,7 @@ export const AgentMcpForm = observer(function AgentMcpForm({
   return (
     <div className="grid gap-4">
       <div className="grid gap-1.5">
-        <h3 className="text-label font-medium">连接方式</h3>
+        <h3 className="text-label font-medium">{t('mcpTransportLabel')}</h3>
         <div className="grid gap-2 sm:grid-cols-2">
           <Button
             size="lg"
@@ -98,7 +99,7 @@ export const AgentMcpForm = observer(function AgentMcpForm({
         </div>
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor={fieldId}>{http ? '地址' : '启动命令'}</Label>
+        <Label htmlFor={fieldId}>{http ? t('mcpUrlLabel') : t('mcpCommandLabel')}</Label>
         <Input
           id={fieldId}
           value={http ? server.url : server.command}
@@ -109,17 +110,17 @@ export const AgentMcpForm = observer(function AgentMcpForm({
       {!http && (
         <>
           <ListEditor
-            title="启动参数"
-            description="每一项作为一个独立的参数传入。"
-            label="启动参数"
-            addLabel="添加参数"
+            title={t('mcpLaunchArgs')}
+            description={t('argsItemDescription')}
+            label={t('mcpLaunchArgs')}
+            addLabel={t('addArgument')}
             items={server.args}
             onChange={changeArgs}
             onDraftDirtyChange={changePending}
           />
           <KeyValueEditor
-            label="环境变量"
-            description="这些环境变量仅传给此 MCP 服务。"
+            label={t('settingsTabEnvironment')}
+            description={t('mcpEnvDescription')}
             rows={rows ?? currentRows}
             onChange={changeEnv}
             allowBulk={false}

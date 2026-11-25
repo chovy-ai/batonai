@@ -1,4 +1,5 @@
 import { parseDocument } from 'yaml';
+import { uiMessages } from '../../i18n/ui-messages';
 
 interface FrontmatterDiagnostic {
   start: number;
@@ -16,7 +17,14 @@ export function frontmatterDiagnostics(value: string): FrontmatterDiagnostic[] {
   const content = value.slice(offset);
   const closing = /^---(?:\r?\n|$)/mu.exec(content);
   if (!closing) {
-    return [{ start: 0, end: offset - 1, severity: 'error', message: 'YAML 头缺少结束分隔线。' }];
+    return [
+      {
+        start: 0,
+        end: offset - 1,
+        severity: 'error',
+        message: uiMessages.t('codeEditorMissingFrontmatterEnd'),
+      },
+    ];
   }
   const { errors, warnings } = parseDocument(content.slice(0, closing.index), {
     prettyErrors: false,

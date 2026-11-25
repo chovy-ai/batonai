@@ -1,4 +1,6 @@
 import { memo, type ReactNode, useMemo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ArrowLeft, ArrowRight } from '../../icons';
 import { cn } from '../../lib/cn';
 import { useAppShellContext } from '../app-shell/app-shell-context';
@@ -40,6 +42,7 @@ export const ShellTopBar = memo(function ShellTopBar({
   splitWidth,
   trailing,
 }: ShellTopBarProps) {
+  const t = useTranslator(uiMessages);
   const shell = useAppShellContext();
   const insetPx = shell?.titleBarInset === 'mac' ? macInsetPx : defaultInsetPx;
   const alignedStyle = useMemo(
@@ -67,14 +70,14 @@ export const ShellTopBar = memo(function ShellTopBar({
               side="bottom"
               content={
                 <span className="flex items-center gap-2">
-                  后退 <Kbd keys={backShortcut} />
+                  {t('back')} <Kbd keys={backShortcut} />
                 </span>
               }
             >
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label="后退"
+                aria-label={t('back')}
                 disabled={!history.canGoBack}
                 onClick={history.onBack}
               >
@@ -85,14 +88,14 @@ export const ShellTopBar = memo(function ShellTopBar({
               side="bottom"
               content={
                 <span className="flex items-center gap-2">
-                  前进 <Kbd keys={forwardShortcut} />
+                  {t('forward')} <Kbd keys={forwardShortcut} />
                 </span>
               }
             >
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label="前进"
+                aria-label={t('forward')}
                 disabled={!history.canGoForward}
                 onClick={history.onForward}
               >

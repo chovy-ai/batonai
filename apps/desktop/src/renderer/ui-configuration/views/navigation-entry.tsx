@@ -1,7 +1,8 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { useLocale, usePersistCallback } from '@batonai/ui';
 import { IconRailItem } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
+import { resolveDesktopPageTitle } from '../../desktop-i18n';
 import { IUiConfigurationService } from '../ui-configuration.interface';
 
 interface NavigationEntryProps {
@@ -13,12 +14,21 @@ export const NavigationEntry = observer(function NavigationEntry({
   pageId,
   active,
 }: NavigationEntryProps) {
+  const locale = useLocale();
   const configuration = useService(IUiConfigurationService);
   const open = usePersistCallback(() => configuration.openPage(pageId));
   const page = configuration.getPage(pageId);
   if (!page) {
     return null;
   }
+  void locale;
   const Icon = page.icon;
-  return <IconRailItem label={page.title} icon={<Icon />} active={active} onClick={open} />;
+  return (
+    <IconRailItem
+      label={resolveDesktopPageTitle(page.id, page.title)}
+      icon={<Icon />}
+      active={active}
+      onClick={open}
+    />
+  );
 });

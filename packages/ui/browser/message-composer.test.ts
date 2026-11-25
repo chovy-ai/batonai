@@ -50,16 +50,17 @@ test('grows the editor and then scrolls it without hiding the send action', asyn
   await expect(composer.getByRole('button', { name: '发送', exact: true })).toBeInViewport();
 });
 
-test('uses a static composer border and shows keyboard focus on toolbar controls', async ({
+test('keeps a static outer tray and shows subtle hairline focus plus keyboard focus on toolbar controls', async ({
   page,
 }) => {
   await page.goto(`${workbench}&globals=theme:light`);
   const composer = page.getByRole('group', { name: '撰写消息' });
+  const tray = composer.locator('[data-slot="message-composer-tray"]');
   const surface = composer.locator('[data-slot="message-composer-surface"]');
   const editor = composer.getByRole('textbox', { name: '消息' });
   const send = composer.getByRole('button', { name: '发送', exact: true });
 
-  await expect(editor).toHaveCSS('min-height', '48px');
+  await expect(editor).toHaveCSS('min-height', '60px');
   await expect(editor).toHaveCSS('line-height', '22.75px');
   const placeholder = await editor.evaluate((element) => {
     const { fontSize, lineHeight } = getComputedStyle(element, '::placeholder');
@@ -81,17 +82,22 @@ test('uses a static composer border and shows keyboard focus on toolbar controls
   ).toBe(true);
 
   await expect(surface).toHaveCSS('border-radius', '13px');
-  const restingShadow = await surface.evaluate((element) => getComputedStyle(element).boxShadow);
+  const restingTrayShadow = await tray.evaluate((element) => getComputedStyle(element).boxShadow);
+  const restingSurfaceShadow = await surface.evaluate(
+    (element) => getComputedStyle(element).boxShadow,
+  );
   await editor.click();
   await expect(editor).toBeFocused();
-  await expect(surface).toHaveCSS('box-shadow', restingShadow);
+  await expect(tray).toHaveCSS('box-shadow', restingTrayShadow);
+  await expect(surface).not.toHaveCSS('box-shadow', restingSurfaceShadow);
+  await expect(surface).toHaveCSS('box-shadow', /0px 0px 0px 0\.5px/);
   await expect(editor).toHaveCSS('outline-style', 'none');
 
   await page.keyboard.press('Tab');
   const add = composer.getByRole('button', { name: '添加附件' });
   await expect(add).toBeFocused();
   await expect(add).toHaveCSS('outline-style', 'solid');
-  await expect(surface).toHaveCSS('box-shadow', restingShadow);
+  await expect(tray).toHaveCSS('box-shadow', restingTrayShadow);
 
   await page.keyboard.press('Shift+Tab');
   await expect(editor).toBeFocused();
@@ -304,7 +310,7 @@ test('uses files, references, settings and usage in a single composer', async ({
   await expect(tooltip).toContainText('上下文 42.1%');
   await expect(tooltip).toContainText('200.1k / 475k');
   await quota.press('Enter');
-  await expect(details.getByRole('progressbar', { name: '当前会话上下文已用' })).toHaveAttribute(
+  await expect(details.getByRole('progressbar', { name: '当前对话上下文已用' })).toHaveAttribute(
     'aria-valuenow',
     '42.1',
   );
@@ -340,9 +346,9 @@ test('opens one reference panel and navigates its four categories', async ({ pag
   await editor.pressSequentially('@');
 
   await expect(panel).toHaveCount(1);
-  await expect(panel.getByRole('tab')).toHaveText(['会话', '任务', '智能体', '成员']);
-  await expect(panel.getByRole('tab', { name: '会话', selected: true })).toBeVisible();
-  await expect(panel.getByText('我的会话')).toBeVisible();
+  await expect(panel.getByRole('tab')).toHaveText(['对话', '任务', '智能体', '成员']);
+  await expect(panel.getByRole('tab', { name: '对话', selected: true })).toBeVisible();
+  await expect(panel.getByText('我的对话')).toBeVisible();
   const bounds = await panel.boundingBox();
   const anchor = await surface.boundingBox();
   expect(bounds?.width).toBeCloseTo(anchor?.width ?? 0, 0);
@@ -360,7 +366,7 @@ test('opens one reference panel and navigates its four categories', async ({ pag
   await page.keyboard.press('Shift+Tab');
   await expect(panel.getByRole('tab', { name: '任务', selected: true })).toBeVisible();
   await page.keyboard.press('ArrowLeft');
-  await expect(panel.getByRole('tab', { name: '会话', selected: true })).toBeVisible();
+  await expect(panel.getByRole('tab', { name: '对话', selected: true })).toBeVisible();
   await panel.getByRole('tab', { name: '成员' }).click();
   await expect(editor).toBeFocused();
   await panel.getByRole('tab', { name: '成员' }).click();

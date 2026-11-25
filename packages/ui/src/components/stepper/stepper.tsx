@@ -1,4 +1,6 @@
 import { Fragment, memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Check } from '../../icons';
 import { cn } from '../../lib/cn';
 
@@ -9,11 +11,12 @@ export interface StepperProps {
   label?: string;
 }
 
-export const Stepper = memo(function Stepper({ steps, current, label = '步骤' }: StepperProps) {
+export const Stepper = memo(function Stepper({ steps, current, label }: StepperProps) {
+  const t = useTranslator(uiMessages);
   return (
     <ol
       data-slot="stepper"
-      aria-label={label}
+      aria-label={label ?? t('stepperLabel')}
       className="flex min-w-0 items-center gap-2 text-body"
     >
       {steps.map((step, index) => (

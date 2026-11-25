@@ -1,5 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronDown, ChevronRight, GripHorizontal } from '../../icons';
 import { cn } from '../../lib/cn';
 import { useKanbanSwimlaneContext } from './kanban-context';
@@ -21,6 +23,7 @@ export const KanbanSwimlaneHeader = memo(function KanbanSwimlaneHeader({
   collapsible = true,
   className,
 }: KanbanSwimlaneHeaderProps) {
+  const t = useTranslator(uiMessages);
   const swimlane = useKanbanSwimlaneContext();
   const collapsed = swimlane?.collapsed ?? false;
 
@@ -52,7 +55,11 @@ export const KanbanSwimlaneHeader = memo(function KanbanSwimlaneHeader({
           <button
             type="button"
             aria-expanded={!collapsed}
-            aria-label={`${collapsed ? '展开' : '折叠'}泳道：${title}`}
+            aria-label={
+              collapsed
+                ? t('kanbanExpandSwimlane', { title })
+                : t('kanbanCollapseSwimlane', { title })
+            }
             onClick={handleToggle}
             className="flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-left text-body font-medium text-kanban-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
           >

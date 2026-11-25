@@ -15,6 +15,7 @@ import {
 import { IDaemonStreamService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
+import { conversationCoreMessages } from '../../common/i18n';
 import { defaultSettings } from '../../common/settings';
 import { IComposerService } from '../../composer/composer.interface';
 import type { NavigationResult } from '../agent-conversation.interface';
@@ -94,7 +95,7 @@ export class ConversationManager extends Disposable {
         return;
       }
       if (!ready) {
-        this.fail(new Error('无法订阅对话'));
+        this.fail(new Error(conversationCoreMessages.t('subscribeConversationFailed')));
         return;
       }
       this.confirmed = true;
@@ -293,7 +294,7 @@ export class ConversationManager extends Disposable {
       return;
     }
     if (snapshot.lastSeq < this.model.seq) {
-      throw new Error('对话快照早于已读取的事件');
+      throw new Error(conversationCoreMessages.t('snapshotOlderThanEvents'));
     }
     const refreshed = new Set(snapshot.turns.map(({ turn }) => turn.turnId));
     const pending = new Set<number>();

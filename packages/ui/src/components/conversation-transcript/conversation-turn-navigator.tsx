@@ -8,6 +8,8 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import {
   type ConversationLocatorItem,
   ConversationNavigatorList,
@@ -24,6 +26,7 @@ export const ConversationTurnNavigator = memo(function ConversationTurnNavigator
   activeId,
   onLocate,
 }: ConversationTurnNavigatorProps) {
+  const t = useTranslator(uiMessages);
   const [previewId, setPreviewId] = useState<string>();
   const [railPreviewId, setRailPreviewId] = useState<string>();
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -90,7 +93,7 @@ export const ConversationTurnNavigator = memo(function ConversationTurnNavigator
   }, [open]);
   return (
     <nav
-      aria-label="对话回合"
+      aria-label={t('conversationTurnsLabel')}
       className="pointer-events-none absolute inset-0 z-10 flex items-center justify-end"
       onBlur={handleBlur}
       onMouseEnter={cancelClose}

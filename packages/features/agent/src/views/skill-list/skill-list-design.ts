@@ -1,13 +1,14 @@
 import type { ListDisplay } from '../../agent/agent.interface';
+import type { AgentMessageKey } from '../i18n';
 
 const updatedAt = 'updated_at';
 const createdAt = 'created_at';
-export const skillColumnLabels = {
-  name: '名称',
-  agents: '被谁使用',
-  [updatedAt]: '更新时间',
-  [createdAt]: '创建时间',
-};
+export const skillColumnLabelKeys = {
+  name: 'name',
+  agents: 'skillUsedBy',
+  [updatedAt]: 'updatedAt',
+  [createdAt]: 'createdAt',
+} satisfies Record<string, AgentMessageKey>;
 export const skillColumns = ['agents', updatedAt, createdAt] as const;
 export const skillSortFields = [updatedAt, createdAt, 'name'] as const;
 export const isSkillSortField = (value: string): value is ListDisplay['skills']['sort']['field'] =>

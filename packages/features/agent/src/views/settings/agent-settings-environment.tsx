@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, KeyValueEditor, type KeyValueRow } from '@batonai/ui/components';
 import { Check, Lock, LockOpen, Save } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
 
 interface AgentSettingsEnvironmentProps {
@@ -17,6 +18,7 @@ export const AgentSettingsEnvironment = observer(function AgentSettingsEnvironme
   agentId,
   onDirtyChange,
 }: AgentSettingsEnvironmentProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const model = service.edit(agentId)?.customEnv;
@@ -64,14 +66,14 @@ export const AgentSettingsEnvironment = observer(function AgentSettingsEnvironme
         <div className="grid gap-1">
           <p className="flex items-center gap-2 text-label font-medium">
             <Lock size={14} />
-            环境变量已锁定
+            {t('envLockedTitle')}
           </p>
-          <p className="text-caption text-muted-foreground">{`已配置 ${count} 个环境变量。`}</p>
+          <p className="text-caption text-muted-foreground">{t('envConfiguredCount', { count })}</p>
         </div>
         {!agent?.archivedAt && (
           <Button size="sm" variant="outline" onClick={unlock}>
             <LockOpen />
-            解锁并编辑
+            {t('unlockAndEdit')}
           </Button>
         )}
       </div>
@@ -81,20 +83,22 @@ export const AgentSettingsEnvironment = observer(function AgentSettingsEnvironme
   return (
     <div className="grid gap-2">
       <KeyValueEditor
-        label="环境变量"
+        label={t('settingsTabEnvironment')}
         rows={rows ?? storedRows}
         onChange={change}
         onBulkDirtyChange={bulk}
-        description="这些环境变量会传给 Provider 的 CLI 进程。"
+        description={t('envDescription')}
         empty={
           <p className="rounded-lg border border-dashed border-border p-4 text-caption text-muted-foreground">
-            还没有环境变量
+            {t('noEnvYet')}
           </p>
         }
         actions={
           <>
             {(model?.dirty || bulkDirty) && (
-              <span className="self-center text-caption text-muted-foreground">未保存的修改</span>
+              <span className="self-center text-caption text-muted-foreground">
+                {t('unsavedChanges')}
+              </span>
             )}
             <Button
               size="sm"
@@ -102,10 +106,10 @@ export const AgentSettingsEnvironment = observer(function AgentSettingsEnvironme
               onClick={save}
             >
               {saved && !model?.dirty ? <Check /> : <Save />}
-              {model?.saving ? '保存中…' : saved && !model?.dirty ? '已保存' : '保存'}
+              {model?.saving ? t('saving') : saved && !model?.dirty ? t('saved') : t('save')}
             </Button>
             <span role="status" className="sr-only">
-              {saved && !model?.dirty ? '已保存环境变量' : ''}
+              {saved && !model?.dirty ? t('envSavedAnnouncement') : ''}
             </span>
           </>
         }

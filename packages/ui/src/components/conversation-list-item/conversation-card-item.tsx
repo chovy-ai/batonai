@@ -1,5 +1,7 @@
 import { type MouseEvent, memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Pin } from '../../icons';
 import { cn } from '../../lib/cn';
 import type { ConversationListItemProps } from './conversation-list-item-types';
@@ -54,6 +56,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
   onOpenInNewTab,
   onDoubleClickTitle,
 }: ConversationListItemProps) {
+  const t = useTranslator(uiMessages);
   const handleClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     if ((event.metaKey || event.ctrlKey) && onOpenInNewTab) {
       event.preventDefault();
@@ -100,7 +103,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
           <span
             className="size-2 shrink-0 rounded-full bg-accent"
             role="img"
-            aria-label="有未读回复"
+            aria-label={t('conversationUnreadReply')}
           />
         )}
         {renaming ? (

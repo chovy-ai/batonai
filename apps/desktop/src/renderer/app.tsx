@@ -1,11 +1,12 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { detectShortcutPlatform, usePersistCallback } from '@batonai/ui';
+import { detectShortcutPlatform, usePersistCallback, useTranslator } from '@batonai/ui';
 import { AlertDialog, AppShell, IconRail, IconRailItem, Toaster } from '@batonai/ui/components';
 import { Search } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useId, useMemo, useRef, useState } from 'react';
 import { AppCommandPalette } from './app-command-palette';
 import { AppTopBar } from './app-top-bar';
+import { desktopMessages } from './desktop-i18n';
 import {
   ConversationChromeContext,
   type ConversationChromeValue,
@@ -46,6 +47,7 @@ function readSidebarWidth(): number {
 }
 
 export const App = observer(function App() {
+  const t = useTranslator(desktopMessages);
   const configuration = useService(IUiConfigurationService);
   const { navigation, tabs, activeTabId, leaveConfirmation } = configuration.model;
   const active = tabs.find(({ id }) => id === activeTabId);
@@ -144,7 +146,7 @@ export const App = observer(function App() {
               />
             )}
             <IconRailItem
-              label="搜索"
+              label={t('search')}
               icon={<Search />}
               shortcut={searchShortcut}
               onClick={openSearch}
@@ -168,9 +170,9 @@ export const App = observer(function App() {
         <Toaster />
         <AlertDialog
           open={Boolean(leaveConfirmation)}
-          title="放弃未保存的改动？"
+          title={t('discardChangesTitle')}
           description={leaveConfirmation ?? ''}
-          confirmLabel="放弃"
+          confirmLabel={t('discard')}
           onConfirm={confirmLeave}
           onOpenChange={cancelLeave}
         />

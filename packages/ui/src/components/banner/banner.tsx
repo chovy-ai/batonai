@@ -1,4 +1,6 @@
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { CircleAlert, Info, TriangleAlert, X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -48,9 +50,11 @@ export const Banner = memo(function Banner({
   variant = 'neutral',
   loading = false,
   onDismiss,
-  dismissLabel = '关闭提示',
+  dismissLabel,
   announce,
 }: BannerProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedDismissLabel = dismissLabel ?? t('dismissBanner');
   const { icon: Icon, style } = bannerVariants[variant];
   const resolvedAnnounce = announce ?? (variant === 'destructive' ? 'assertive' : 'polite');
   const role =
@@ -83,11 +87,11 @@ export const Banner = memo(function Banner({
           {action}
           {onDismiss && (
             <TooltipProvider>
-              <Tooltip content={dismissLabel}>
+              <Tooltip content={resolvedDismissLabel}>
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={dismissLabel}
+                  aria-label={resolvedDismissLabel}
                   onClick={onDismiss}
                 >
                   <X aria-hidden="true" />

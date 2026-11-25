@@ -1,5 +1,7 @@
 import { memo, type ReactNode, useId } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronDown, ChevronUp, ExternalLink, X } from '../../icons';
 import { Button } from '../button/button';
 
@@ -31,13 +33,14 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
   onOpen,
   onClose,
 }: KanbanPreviewPanelProps) {
+  const t = useTranslator(uiMessages);
   const titleId = useId();
   const previous = usePersistCallback(() => onNavigate('previous'));
   const next = usePersistCallback(() => onNavigate('next'));
 
   return (
     <aside
-      aria-label={`预览 ${identifier}`}
+      aria-label={t('kanbanPreviewTask', { identifier })}
       data-slot="kanban-preview-panel"
       className="absolute inset-y-2 right-2 z-30 flex w-[min(520px,calc(100%_-_1rem))] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border"
     >
@@ -47,7 +50,7 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
             <Button
               size="icon-xs"
               variant="ghost"
-              aria-label="上一张卡片"
+              aria-label={t('kanbanPreviousCard')}
               disabled={position <= 1}
               onClick={previous}
             >
@@ -56,7 +59,7 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
             <Button
               size="icon-xs"
               variant="ghost"
-              aria-label="下一张卡片"
+              aria-label={t('kanbanNextCard')}
               disabled={position >= total}
               onClick={next}
             >
@@ -71,11 +74,21 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
         <div className="flex shrink-0 items-center gap-1">
           {actions}
           {onOpen && (
-            <Button size="icon-xs" variant="ghost" aria-label="打开任务" onClick={onOpen}>
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              aria-label={t('kanbanOpenTask')}
+              onClick={onOpen}
+            >
               <ExternalLink aria-hidden="true" />
             </Button>
           )}
-          <Button size="icon-xs" variant="ghost" aria-label="关闭预览" onClick={onClose}>
+          <Button
+            size="icon-xs"
+            variant="ghost"
+            aria-label={t('kanbanClosePreview')}
+            onClick={onClose}
+          >
             <X aria-hidden="true" />
           </Button>
         </div>

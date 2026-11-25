@@ -1,3 +1,5 @@
+import { i18n } from '@batonai/bedrock/i18n';
+
 export const EMPTY_VALUE = '—';
 
 export type DateInput = Date | number | string;
@@ -16,6 +18,16 @@ const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
 const numberFormatter = new Intl.NumberFormat('en-US');
 const percentFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+const enMonthDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const enFullDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+function isEnglish(): boolean {
+  return i18n.getLocale() === 'en-US';
+}
 
 export function toValidDate(value: DateInput | null | undefined): Date | null {
   if (value == null || value === '') {
@@ -30,6 +42,9 @@ function padTwo(value: number): string {
 }
 
 function formatMonthDay(date: Date, includeYear: boolean): string {
+  if (isEnglish()) {
+    return includeYear ? enFullDate.format(date) : enMonthDay.format(date);
+  }
   const monthDay = `${date.getMonth() + 1} 月 ${date.getDate()} 日`;
   return includeYear ? `${date.getFullYear()} 年 ${monthDay}` : monthDay;
 }
@@ -42,13 +57,13 @@ function calendarDayDiff(from: Date, to: Date): number {
   return Math.round((startOfDayTime(to) - startOfDayTime(from)) / DAY_MS);
 }
 
-/** Formats an absolute calendar date: "2026 年 11 月 19 日". */
+/** Formats an absolute calendar date according to the active locale. */
 export function formatCalendarDate(value: DateInput | null | undefined): string {
   const date = toValidDate(value);
   return date ? formatMonthDay(date, true) : EMPTY_VALUE;
 }
 
-/** Formats full date and time for tooltips: "2026 年 11 月 19 日 14:20:35". */
+/** Formats full date and time for tooltips according to the active locale. */
 export function formatFullDateTime(value: DateInput | null | undefined): string {
   const date = toValidDate(value);
   if (!date) {
@@ -56,6 +71,29 @@ export function formatFullDateTime(value: DateInput | null | undefined): string 
   }
   const time = `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}:${padTwo(date.getSeconds())}`;
   return `${formatMonthDay(date, true)} ${time}`;
+}
+
+function formatPastRelativeTime(date: Date, now: Date, diffMs: number, en: boolean): string | null {
+  if (diffMs < MINUTE_MS) {
+    return en ? 'Just now' : '刚刚';
+  }
+  if (diffMs < HOUR_MS) {
+    const minutes = Math.floor(diffMs / MINUTE_MS);
+    return en ? `${minutes}m ago` : `${minutes} 分钟前`;
+  }
+  const dayDiff = calendarDayDiff(date, now);
+  if (dayDiff === 0) {
+    const hours = Math.floor(diffMs / HOUR_MS);
+    return en ? `${hours}h ago` : `${hours} 小时前`;
+  }
+  if (dayDiff === 1) {
+    const hm = `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}`;
+    return en ? `Yesterday ${hm}` : `昨天 ${hm}`;
+  }
+  if (dayDiff < 7) {
+    return en ? `${dayDiff}d ago` : `${dayDiff} 天前`;
+  }
+  return null;
 }
 
 /** Formats relative time within 7 days, or short date (with year when crossing years). */
@@ -70,27 +108,15 @@ export function formatRelativeTime(
   const now = options?.now ?? new Date();
   const diffMs = now.getTime() - date.getTime();
   if (diffMs >= 0) {
-    if (diffMs < MINUTE_MS) {
-      return '刚刚';
-    }
-    if (diffMs < HOUR_MS) {
-      return `${Math.floor(diffMs / MINUTE_MS)} 分钟前`;
-    }
-    const dayDiff = calendarDayDiff(date, now);
-    if (dayDiff === 0) {
-      return `${Math.floor(diffMs / HOUR_MS)} 小时前`;
-    }
-    if (dayDiff === 1) {
-      return `昨天 ${padTwo(date.getHours())}:${padTwo(date.getMinutes())}`;
-    }
-    if (dayDiff < 7) {
-      return `${dayDiff} 天前`;
+    const relative = formatPastRelativeTime(date, now, diffMs, isEnglish());
+    if (relative) {
+      return relative;
     }
   }
   return formatMonthDay(date, date.getFullYear() !== now.getFullYear());
 }
 
-/** Formats a date range as "11 月 18 日 – 11 月 20 日", including year when outside current year. */
+/** Formats a date range according to the active locale, including year when outside current year. */
 export function formatDateRange(
   range: DateRange | null | undefined,
   options?: DateFormatOptions,
@@ -123,28 +149,51 @@ function durationParts(totalSeconds: number): {
   };
 }
 
-/** Formats duration in milliseconds keeping at most two Chinese time units. */
+function formatDurationUnit(value: number, unit: 'd' | 'h' | 'm' | 's', en: boolean): string {
+  if (en) {
+    return `${value}${unit}`;
+  }
+  const zhUnits = { d: '天', h: '小时', m: '分', s: '秒' } as const;
+  return `${value} ${zhUnits[unit]}`;
+}
+
+function formatUnitPair(
+  primary: number,
+  primaryUnit: 'd' | 'h' | 'm',
+  secondary: number,
+  secondaryUnit: 'h' | 'm' | 's',
+  en: boolean,
+): string {
+  const first = formatDurationUnit(primary, primaryUnit, en);
+  if (secondary <= 0) {
+    return first;
+  }
+  return `${first} ${formatDurationUnit(secondary, secondaryUnit, en)}`;
+}
+
+/** Formats duration in milliseconds keeping at most two locale-appropriate time units. */
 export function formatDuration(ms: number | null | undefined): string {
   if (ms == null || !Number.isFinite(ms) || ms < 0) {
     return EMPTY_VALUE;
   }
+  const en = isEnglish();
   if (ms === 0) {
-    return '0 秒';
+    return en ? '0s' : '0 秒';
   }
   if (ms < 1000) {
-    return '< 1 秒';
+    return en ? '< 1s' : '< 1 秒';
   }
   const { days, hours, minutes, seconds } = durationParts(Math.floor(ms / 1000));
   if (days > 0) {
-    return hours > 0 ? `${days} 天 ${hours} 小时` : `${days} 天`;
+    return formatUnitPair(days, 'd', hours, 'h', en);
   }
   if (hours > 0) {
-    return minutes > 0 ? `${hours} 小时 ${minutes} 分` : `${hours} 小时`;
+    return formatUnitPair(hours, 'h', minutes, 'm', en);
   }
   if (minutes > 0) {
-    return seconds > 0 ? `${minutes} 分 ${seconds} 秒` : `${minutes} 分`;
+    return formatUnitPair(minutes, 'm', seconds, 's', en);
   }
-  return `${seconds} 秒`;
+  return formatDurationUnit(seconds, 's', en);
 }
 
 /** Formats full-precision duration for tooltips when lower units are omitted. */
@@ -152,25 +201,27 @@ export function formatExactDuration(ms: number | null | undefined): string {
   if (ms == null || !Number.isFinite(ms) || ms < 0) {
     return EMPTY_VALUE;
   }
+  const en = isEnglish();
   if (ms === 0) {
-    return '0 秒';
+    return en ? '0s' : '0 秒';
   }
   if (ms < 1000) {
-    return `${Math.round(ms)} 毫秒`;
+    const wholeMs = Math.round(ms);
+    return en ? `${wholeMs}ms` : `${wholeMs} 毫秒`;
   }
   const { days, hours, minutes, seconds } = durationParts(Math.floor(ms / 1000));
   const parts: string[] = [];
   if (days > 0) {
-    parts.push(`${days} 天`);
+    parts.push(en ? `${days}d` : `${days} 天`);
   }
   if (hours > 0) {
-    parts.push(`${hours} 小时`);
+    parts.push(en ? `${hours}h` : `${hours} 小时`);
   }
   if (minutes > 0) {
-    parts.push(`${minutes} 分`);
+    parts.push(en ? `${minutes}m` : `${minutes} 分`);
   }
   if (seconds > 0) {
-    parts.push(`${seconds} 秒`);
+    parts.push(en ? `${seconds}s` : `${seconds} 秒`);
   }
   return parts.join(' ');
 }

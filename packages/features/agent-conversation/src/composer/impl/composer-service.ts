@@ -15,6 +15,7 @@ import { IHostFileService } from '@batonai/infra';
 import { comparer, type IReactionDisposer, reaction, runInAction } from 'mobx';
 import { composeSubmission } from '../../common/compose-submission';
 import { describeError } from '../../common/conversation-error';
+import { conversationCoreMessages } from '../../common/i18n';
 import { defaultSettings } from '../../common/settings';
 import type {
   ComposerAttachment,
@@ -31,7 +32,7 @@ interface ComposerEntry {
   stopSaving: IReactionDisposer;
 }
 
-const pastedFilename = '粘贴文本.txt';
+const pastedFilenames = new Set(['粘贴文本.txt', 'pasted-text.txt']);
 const editableSettings = ['model', 'reasoningEffort', 'serviceTier'] as const;
 
 export class ComposerService extends Disposable implements IComposerService {
@@ -155,7 +156,9 @@ export class ComposerService extends Disposable implements IComposerService {
       return false;
     }
     const entry = this.entry(id);
-    const file = new File([text], pastedFilename, { type: 'text/plain' });
+    const file = new File([text], conversationCoreMessages.t('pastedFilename'), {
+      type: 'text/plain',
+    });
     void this.addAttachment(entry, crypto.randomUUID(), file, undefined, text);
     return true;
   }
@@ -519,7 +522,7 @@ export class ComposerService extends Disposable implements IComposerService {
   private restoreFile(
     model: ComposerModel,
     file: FileRef,
-    foldedPaste = file.name === pastedFilename,
+    foldedPaste = pastedFilenames.has(file.name),
   ): void {
     const key = crypto.randomUUID();
     model.attachments.set(key, { key, ...file, file, foldedPaste, status: 'ready', progress: 1 });

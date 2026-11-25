@@ -8,6 +8,8 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Upload } from '../../icons';
 import { cn } from '../../lib/cn';
 import { type FileRejection, type FileRejectionReason, partitionFiles } from './dropzone-files';
@@ -42,8 +44,8 @@ export const Dropzone = memo(function Dropzone({
   multiple = true,
   maxFiles,
   maxSizeBytes,
-  title = '拖放文件到此处，或点击选择',
-  activeTitle = '松开以添加文件',
+  title,
+  activeTitle,
   description,
   error,
   size = 'default',
@@ -52,6 +54,7 @@ export const Dropzone = memo(function Dropzone({
   'aria-invalid': ariaInvalid,
   ...aria
 }: DropzoneProps) {
+  const t = useTranslator(uiMessages);
   const inputRef = useRef<HTMLInputElement>(null);
   const dragDepthRef = useRef(0);
   const errorId = useId();
@@ -166,7 +169,9 @@ export const Dropzone = memo(function Dropzone({
           className="shrink-0 text-muted-foreground"
         />
         <span className="grid min-w-0 gap-0.5">
-          <span className="text-label font-medium">{dragging ? activeTitle : title}</span>
+          <span className="text-label font-medium">
+            {dragging ? (activeTitle ?? t('dropzoneActiveTitle')) : (title ?? t('dropzoneTitle'))}
+          </span>
           {description && <span className="text-caption text-muted-foreground">{description}</span>}
         </span>
       </button>

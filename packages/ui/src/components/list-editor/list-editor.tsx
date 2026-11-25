@@ -9,6 +9,8 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Plus } from '../../icons';
 import { Button } from '../button/button';
 import { Input } from '../input/input';
@@ -32,7 +34,7 @@ export const ListEditor = memo(function ListEditor({
   label,
   items,
   onChange,
-  addLabel = '添加',
+  addLabel,
   title,
   description,
   placeholder,
@@ -40,6 +42,7 @@ export const ListEditor = memo(function ListEditor({
   readOnly = false,
   onDraftDirtyChange,
 }: ListEditorProps) {
+  const t = useTranslator(uiMessages);
   const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<{ index: number; value: string; original?: string }>();
   const edit = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
@@ -110,10 +113,10 @@ export const ListEditor = memo(function ListEditor({
       </div>
       <div className="flex justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={cancel}>
-          取消
+          {t('cancel')}
         </Button>
         <Button size="sm" onClick={save} disabled={!draft.value.trim()}>
-          完成
+          {t('done')}
         </Button>
       </div>
     </div>
@@ -141,7 +144,7 @@ export const ListEditor = memo(function ListEditor({
               disabled={Boolean(editing)}
             >
               <Plus aria-hidden="true" />
-              {addLabel}
+              {addLabel ?? t('add')}
             </Button>
           )}
         </div>

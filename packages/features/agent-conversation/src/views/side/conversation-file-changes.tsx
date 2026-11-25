@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Alert,
   Button,
@@ -13,6 +13,7 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { useConversationCapabilities } from '../conversation-capabilities-context';
+import { conversationMessages } from '../i18n';
 import { FileChangeFooter } from './conversation-file-change-footer';
 
 interface ConversationFileChangesProps {
@@ -21,7 +22,12 @@ interface ConversationFileChangesProps {
   readonly expanded?: boolean;
 }
 
-const changeTypes = { add: '新增', delete: '删除', update: '修改', move: '移动' } as const;
+const changeTypeKeys = {
+  add: 'changeKindAdd',
+  delete: 'changeKindDelete',
+  update: 'changeKindUpdate',
+  move: 'changeKindMove',
+} as const;
 
 function resolveEditorPath(path: string, cwd?: string): string {
   if (path.startsWith('/') || !cwd) {
@@ -35,6 +41,7 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
   path,
   expanded,
 }: ConversationFileChangesProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const { onOpenInEditor } = useConversationCapabilities();
   const resources = service.resources(conversationId);
@@ -94,10 +101,13 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
         value: revision,
         label:
           index === 0
-            ? `最新版本 · ${changeTypes[change.kind]}`
-            : `版本 ${revisions.length - index} · ${changeTypes[change.kind]}`,
+            ? t('changeLatestRevision', { kind: t(changeTypeKeys[change.kind]) })
+            : t('changeVersionRevision', {
+                version: revisions.length - index,
+                kind: t(changeTypeKeys[change.kind]),
+              }),
       })),
-    [revisions],
+    [revisions, t],
   );
 
   const patch = selected?.change.hasDiff
@@ -128,7 +138,7 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
         </div>
         {options.length > 1 && (
           <Select
-            aria-label="变更版本"
+            aria-label={t('changeRevisionAria')}
             size="sm"
             options={options}
             value={selected.revision}
@@ -136,12 +146,14 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
           />
         )}
       </div>
-      {selected.change.movePath && <p className="text-caption">移至 {selected.change.movePath}</p>}
+      {selected.change.movePath && (
+        <p className="text-caption">{t('changeMovedTo', { path: selected.change.movePath })}</p>
+      )}
       {selected.change.status !== 'completed' && (
-        <Alert variant="info" title="运行器未确认此文件改动已完成" />
+        <Alert variant="info" title={t('changeUnconfirmed')} />
       )}
       {selected.change.evidence === 'workspace' && (
-        <Alert variant="info" title="回合期间观察到的工作目录变更" />
+        <Alert variant="info" title={t('changeObservedWorkspace')} />
       )}
       {preview?.status === 'loading' && <Skeleton shape="block" />}
       {preview?.status === 'error' && (
@@ -150,13 +162,13 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
             {preview.error.message}
           </p>
           <Button size="xs" variant="outline" onClick={retry}>
-            重试预览
+            {t('retryPreview')}
           </Button>
         </div>
       )}
       {patch && <DiffViewer patch={patch} />}
       {!selected.change.hasDiff && (
-        <p className="text-caption text-muted-foreground">这个版本没有可显示的 Diff</p>
+        <p className="text-caption text-muted-foreground">{t('changeNoDiff')}</p>
       )}
       <FileChangeFooter
         hasEditorAction={Boolean(onOpenInEditor)}

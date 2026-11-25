@@ -8,6 +8,7 @@ import {
 } from '@batonai/feature-agent-conversation/register';
 import { type JobContribution, LifecyclePhase } from '@batonai/infra';
 import { MessageSquare } from '@batonai/ui/icons';
+import { desktopMessages } from '../../../desktop-i18n';
 import type { UIPageRegistration } from '../../ui-configuration.interface';
 import { ConversationNavigationJob } from './conversation-navigation-job';
 import { ConversationRoute } from './conversation-route';
@@ -50,7 +51,8 @@ export const agentConversationModule = {
       resolveTitle: ({ conversationId }, services) => {
         const list = getService(services, IAgentConversationService).list;
         return conversationId
-          ? list.summaries.get(conversationId)?.title.trim() || '未命名对话'
+          ? list.summaries.get(conversationId)?.title.trim() ||
+              desktopMessages.t('untitledConversation')
           : undefined;
       },
       retain: ({ conversationId }, services) =>

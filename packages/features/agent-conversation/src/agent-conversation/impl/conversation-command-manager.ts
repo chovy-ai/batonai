@@ -9,6 +9,7 @@ import {
 import { DaemonRequestError, StatusCode } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { describeError, isDefinitiveRejection } from '../../common/conversation-error';
+import { conversationCoreMessages } from '../../common/i18n';
 import type { ConversationError } from '../agent-conversation.interface';
 import { reconcilePending, writeQueue, writeSubmission } from './apply-event';
 import type { ConversationModel } from './conversation-model';
@@ -44,7 +45,7 @@ export class ConversationCommandManager extends Disposable {
           if (!this.model.pending.has(requestId)) {
             const message = new PendingMessageModel(requestId, item, submitOnly);
             message.status = 'uncertain';
-            message.error = { message: '应用关闭时尚未收到发送确认' };
+            message.error = { message: conversationCoreMessages.t('uncertainSendOnClose') };
             this.model.pending.set(requestId, message);
           }
         }
@@ -326,7 +327,9 @@ export class ConversationCommandManager extends Disposable {
     const end = order.indexOf(targetId);
     if (this.model.queue.revision !== revision || start < 0 || end < 0) {
       runInAction(() => {
-        this.model.commandError = { message: '队列已更新，请重新调整顺序。' };
+        this.model.commandError = {
+          message: conversationCoreMessages.t('queueUpdatedReorder'),
+        };
       });
       return;
     }

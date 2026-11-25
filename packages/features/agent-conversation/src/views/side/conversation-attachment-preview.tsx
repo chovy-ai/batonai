@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useCopyFeedback, usePersistCallback } from '@batonai/ui';
+import { useCopyFeedback, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Alert,
   Button,
@@ -15,7 +15,7 @@ import { Download, RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-
+import { conversationMessages } from '../i18n';
 import { SideHtmlPreview } from './side-html-preview';
 import { SidePdfPreview } from './side-pdf-preview';
 import { SideTextPreview } from './side-text-preview';
@@ -35,6 +35,7 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
   fileId,
   name,
 }: Props) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const resource = service.attachment(fileId);
   const blob = resource?.status === 'ready' ? resource.value : undefined;
@@ -61,7 +62,7 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
           },
           () => {
             if (active) {
-              toast.error('无法读取附件内容');
+              toast.error(conversationMessages.t('attachmentReadFailed'));
             }
           },
         );
@@ -73,8 +74,8 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
   }, [blob, name]);
   const retry = usePersistCallback(() => service.loadAttachment(fileId, true));
   const feedback = useCopyFeedback(fileId, {
-    copiedLabel: '已复制图片',
-    errorLabel: '无法复制图片，请重试',
+    copiedLabel: t('imageCopied'),
+    errorLabel: t('imageCopyFailed'),
     write: async () => {
       if (blob && image) {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': png(blob) })]);
@@ -82,14 +83,19 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
     },
   });
   return (
-    <section className="grid min-w-0 gap-3" aria-label="附件预览">
+    <section className="grid min-w-0 gap-3" aria-label={t('attachmentPreviewRegion')}>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <div className="min-w-0 flex-1 text-label font-medium">
           <TruncatedText text={name} />
         </div>
         {file && (
           <Button variant="ghost" size="icon-xs" asChild>
-            <Link href={file.url} download={name} variant="unstyled" aria-label="下载附件">
+            <Link
+              href={file.url}
+              download={name}
+              variant="unstyled"
+              aria-label={t('downloadAttachment')}
+            >
               <Download aria-hidden="true" />
             </Link>
           </Button>
@@ -99,7 +105,7 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={feedback.announcement || '复制图片'}
+              aria-label={feedback.announcement || t('copyImage')}
               onClick={feedback.copy}
             >
               <CopyFeedbackIcon status={feedback.status} />
@@ -109,15 +115,15 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
             </span>
           </>
         )}
-        <Button variant="ghost" size="icon-xs" aria-label="重新读取附件" onClick={retry}>
+        <Button variant="ghost" size="icon-xs" aria-label={t('reloadAttachment')} onClick={retry}>
           <RefreshCw aria-hidden="true" />
         </Button>
       </div>
       {(!resource || resource.status === 'loading') && (
-        <Spinner size="sm" aria-label="正在读取附件" />
+        <Spinner size="sm" aria-label={t('loadingAttachment')} />
       )}
       {resource?.status === 'error' && (
-        <Alert variant="destructive" title="无法打开附件">
+        <Alert variant="destructive" title={t('openAttachmentFailed')}>
           {resource.error.message}
         </Alert>
       )}
@@ -137,11 +143,11 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
           <SideTextPreview text={file.text} name={name} />
         ))}
       {file?.text !== undefined && file.blob.size > 1024 * 1024 && (
-        <p className="text-caption text-muted-foreground">仅显示附件开头的内容</p>
+        <p className="text-caption text-muted-foreground">{t('attachmentPreviewTruncated')}</p>
       )}
       {file && pdf && <SidePdfPreview blob={file.blob} name={name} active />}
       {file && !image && !pdf && !isTextFile(file.blob, name) && (
-        <Empty title="可下载此附件" density="compact" />
+        <Empty title={t('attachmentDownloadable')} density="compact" />
       )}
     </section>
   );
@@ -160,12 +166,12 @@ async function png(blob: Blob): Promise<Blob> {
   const image = await createImageBitmap(blob);
   try {
     if (image.width * image.height > 24_000_000) {
-      throw new Error('图片过大');
+      throw new Error(conversationMessages.t('imageTooLarge'));
     }
     const canvas = new OffscreenCanvas(image.width, image.height);
     const context = canvas.getContext('2d');
     if (!context) {
-      throw new Error('无法转换图片');
+      throw new Error(conversationMessages.t('imageConvertFailed'));
     }
     context.drawImage(image, 0, 0);
     return await canvas.convertToBlob({ type: 'image/png' });

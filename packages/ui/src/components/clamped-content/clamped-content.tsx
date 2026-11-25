@@ -1,5 +1,7 @@
 import { memo, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 
@@ -12,6 +14,7 @@ export const ClampedContent = memo(function ClampedContent({
   children,
   height = 'compact',
 }: ClampedContentProps) {
+  const t = useTranslator(uiMessages);
   const id = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -60,7 +63,7 @@ export const ClampedContent = memo(function ClampedContent({
             aria-controls={id}
             onClick={toggle}
           >
-            {expanded ? '收起' : '查看详情'}
+            {expanded ? t('collapse') : t('viewDetails')}
           </Button>
         </div>
       )}

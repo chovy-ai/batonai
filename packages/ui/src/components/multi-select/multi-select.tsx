@@ -1,5 +1,7 @@
 import { type AriaAttributes, memo, type ReactNode, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronsUpDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -33,6 +35,8 @@ function summarizeSelection(
   options: readonly CommandOption[],
   value: readonly string[],
   maxDisplayCount: number,
+  separator: string,
+  formatSummary: (visible: string, count: number) => string,
 ): string | undefined {
   if (value.length === 0) {
     return undefined;
@@ -40,10 +44,10 @@ function summarizeSelection(
   const labelsByValue = new Map(options.map((option) => [option.value, option.label]));
   const selectedLabels = value.map((item) => labelsByValue.get(item) ?? item);
   if (selectedLabels.length <= maxDisplayCount) {
-    return selectedLabels.join('、');
+    return selectedLabels.join(separator);
   }
-  const visible = selectedLabels.slice(0, Math.max(1, maxDisplayCount - 1)).join('、');
-  return [visible, '等', selectedLabels.length, '项'].join(' ');
+  const visible = selectedLabels.slice(0, Math.max(1, maxDisplayCount - 1)).join(separator);
+  return formatSummary(visible, selectedLabels.length);
 }
 
 export const MultiSelect = memo(function MultiSelect({
@@ -55,7 +59,7 @@ export const MultiSelect = memo(function MultiSelect({
   variant = 'field',
   size,
   icon,
-  placeholder = '请选择',
+  placeholder,
   searchPlaceholder,
   emptyText,
   clearable = true,
@@ -63,6 +67,7 @@ export const MultiSelect = memo(function MultiSelect({
   disabled,
   ...aria
 }: MultiSelectProps) {
+  const t = useTranslator(uiMessages);
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const resolvedSize = size ?? (variant === 'filter' ? 'sm' : 'default');
@@ -85,8 +90,11 @@ export const MultiSelect = memo(function MultiSelect({
   });
 
   const summary = useMemo(
-    () => summarizeSelection(options, value, maxDisplayCount),
-    [options, value, maxDisplayCount],
+    () =>
+      summarizeSelection(options, value, maxDisplayCount, t('listSeparator'), (visible, count) =>
+        t('multiSelectSummary', { visible, count }),
+      ),
+    [options, value, maxDisplayCount, t],
   );
 
   const trigger =
@@ -112,7 +120,7 @@ export const MultiSelect = memo(function MultiSelect({
         className={cn(pickerTriggerStyle, fieldSizeStyle[resolvedSize])}
       >
         <span className={summary ? 'truncate' : 'truncate text-muted-foreground'}>
-          {summary ?? placeholder}
+          {summary ?? placeholder ?? t('selectPlaceholder')}
         </span>
         <ChevronsUpDown aria-hidden="true" />
       </button>
@@ -135,9 +143,11 @@ export const MultiSelect = memo(function MultiSelect({
         />
         {clearable && value.length > 0 && (
           <div className="flex items-center justify-between border-t border-border px-2 py-1.5">
-            <span className="text-caption text-muted-foreground">已选 {value.length} 项</span>
+            <span className="text-caption text-muted-foreground">
+              {t('multiSelectCount', { count: value.length })}
+            </span>
             <Button size="xs" variant="ghost" onClick={clearInPopover}>
-              清除选择
+              {t('multiSelectClear')}
             </Button>
           </div>
         )}

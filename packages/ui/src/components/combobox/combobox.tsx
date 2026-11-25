@@ -1,5 +1,7 @@
 import { type AriaAttributes, memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronsUpDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Command, type CommandOption } from '../command/command';
@@ -44,7 +46,7 @@ export const Combobox = memo(function Combobox({
   value,
   onValueChange,
   size = 'default',
-  placeholder = '请选择',
+  placeholder,
   searchPlaceholder,
   emptyText,
   disabled,
@@ -58,6 +60,8 @@ export const Combobox = memo(function Combobox({
   selectedLabel,
   ...aria
 }: ComboboxProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedPlaceholder = placeholder ?? t('selectPlaceholder');
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [cachedSelection, setCachedSelection] = useState<{
     value: string;
@@ -104,7 +108,7 @@ export const Combobox = memo(function Combobox({
           className={cn(pickerTriggerStyle, fieldSizeStyle[size])}
         >
           <span className={displayLabel ? 'truncate' : 'truncate text-muted-foreground'}>
-            {displayLabel ?? placeholder}
+            {displayLabel ?? resolvedPlaceholder}
           </span>
           <ChevronsUpDown aria-hidden="true" />
         </button>

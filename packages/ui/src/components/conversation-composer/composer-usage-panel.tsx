@@ -1,5 +1,8 @@
+import type { Locale } from '@batonai/bedrock/i18n';
 import { memo, type ReactNode } from 'react';
 import { EMPTY_VALUE, formatNumber } from '../../format';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useLocale, useTranslator } from '../../i18n/use-i18n';
 import { RefreshCw } from '../../icons';
 import { Button } from '../button/button';
 import { Progress } from '../progress/progress';
@@ -8,9 +11,9 @@ import {
   barToneForPercent,
   type ContextSummary,
   formatRemaining,
+  formatResetTime,
   formatUsed,
   type QuotaWindowItem,
-  resetTimeFormatter,
 } from './composer-usage-utils';
 import type { ComposerUsageDetails } from './conversation-composer-types';
 
@@ -24,29 +27,48 @@ interface ComposerUsagePanelProps {
 
 function renderContextDetail(context: ContextSummary): ReactNode {
   if (context.usedTokens !== undefined && context.limitTokens !== undefined) {
+    const remaining = formatNumber(context.remainingTokens);
     return (
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 font-mono text-micro text-muted-foreground tabular-nums">
-        <span>
-          {formatNumber(context.usedTokens)} / {formatNumber(context.limitTokens)} tokens
-        </span>
-        <span>剩余 {formatNumber(context.remainingTokens)}</span>
+        <span>{`${formatNumber(context.usedTokens)} / ${formatNumber(context.limitTokens)} tokens`}</span>
+        <span>{uiMessages.t('composerUsageRemainingTokens', { count: remaining })}</span>
       </div>
     );
   }
   if (context.usedTokens !== undefined) {
     return (
       <p className="font-mono text-micro text-muted-foreground tabular-nums">
-        {formatNumber(context.usedTokens)} tokens · 上限未提供
+        {uiMessages.t('composerUsageTokensNoLimit', { count: formatNumber(context.usedTokens) })}
       </p>
     );
   }
-  if (context.usedPercent === null) {
-    return <p className="text-caption text-muted-foreground">新对话尚未产生上下文用量</p>;
-  }
-  return null;
+  return context.usedPercent === null ? (
+    <p className="text-caption text-muted-foreground">
+      {uiMessages.t('composerUsageEmptyContext')}
+    </p>
+  ) : null;
 }
 
-function renderQuotaWindow(window: QuotaWindowItem): ReactNode {
+function renderQuotaWindow(window: QuotaWindowItem, locale: Locale): ReactNode {
+  const resetNode = window.resetAt && (
+    <time dateTime={window.resetAt.toISOString()}>{formatResetTime(window.resetAt, locale)}</time>
+  );
+  const resetWord = uiMessages.t('composerUsageResetWord');
+  const resetLabel = resetNode ? (
+    locale.startsWith('en') ? (
+      <>
+        {resetWord} {resetNode}
+      </>
+    ) : (
+      <>
+        {resetNode} {resetWord}
+      </>
+    )
+  ) : window.showMissingReset ? (
+    uiMessages.t('composerUsageResetMissing', { value: EMPTY_VALUE })
+  ) : (
+    ''
+  );
   return (
     <div className="grid gap-1.5" key={window.id}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -57,27 +79,14 @@ function renderQuotaWindow(window: QuotaWindowItem): ReactNode {
       </div>
       {window.usedPercent !== null && (
         <Progress
-          label={`${window.label} 已用`}
+          label={uiMessages.t('composerUsageWindowUsed', { label: window.label })}
           value={window.usedPercent}
           variant="bar-only"
           tone={barToneForPercent(window.usedPercent)}
         />
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-micro text-muted-foreground tabular-nums">
-        <span>
-          {window.resetAt ? (
-            <>
-              <time dateTime={window.resetAt.toISOString()}>
-                {resetTimeFormatter.format(window.resetAt)}
-              </time>{' '}
-              重置
-            </>
-          ) : window.showMissingReset ? (
-            `重置时间 ${EMPTY_VALUE}`
-          ) : (
-            ''
-          )}
-        </span>
+        <span>{resetLabel}</span>
         <span>{formatRemaining(window.remainingPercent)}</span>
       </div>
     </div>
@@ -91,11 +100,13 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
   quotaWindows,
   hasAccountSection,
 }: ComposerUsagePanelProps) {
+  const locale = useLocale();
+  const t = useTranslator(uiMessages);
   const emptyAccountCopy = details?.loading
-    ? '正在读取账户额度…'
+    ? t('composerUsageLoadingAccount')
     : details?.accountUnavailable
-      ? '暂时无法读取账户额度'
-      : '暂无账户额度数据';
+      ? t('composerUsageAccountUnavailable')
+      : t('composerUsageNoAccountData');
 
   return (
     <div
@@ -108,12 +119,12 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
           <Button
             size="icon-xs"
             variant="ghost"
-            aria-label="刷新用量"
+            aria-label={t('composerUsageRefresh')}
             onClick={details.onRefresh}
             disabled={details.loading}
           >
             {details.loading ? (
-              <Spinner size="sm" aria-label="正在读取用量" />
+              <Spinner size="sm" aria-label={t('composerUsageLoading')} />
             ) : (
               <RefreshCw aria-hidden="true" />
             )}
@@ -129,21 +140,23 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
             </p>
           )}
           {details.stale && (
-            <p className="text-caption text-muted-foreground">显示上次成功读取的数据</p>
+            <p className="text-caption text-muted-foreground">{t('composerUsageStaleNotice')}</p>
           )}
         </div>
       )}
 
       <section className="grid gap-2 p-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="text-label font-medium text-foreground">当前会话上下文</span>
+          <span className="text-label font-medium text-foreground">
+            {t('composerUsageCurrentContext')}
+          </span>
           <span className="font-mono text-caption font-medium text-foreground tabular-nums">
             {formatUsed(context.usedPercent)}
           </span>
         </div>
         {context.usedPercent !== null && (
           <Progress
-            label="当前会话上下文已用"
+            label={t('composerUsageCurrentContextUsed')}
             value={context.usedPercent}
             variant="bar-only"
             tone={barToneForPercent(context.usedPercent)}
@@ -158,7 +171,7 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
               disabled={details.compact.disabled}
               onClick={details.compact.onActivate}
             >
-              压缩上下文
+              {t('composerUsageCompactContext')}
             </Button>
           </div>
         )}
@@ -166,9 +179,11 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
 
       {hasAccountSection && (
         <section className="grid gap-2.5 border-t border-divider p-3">
-          <p className="text-micro font-medium text-muted-foreground">账户额度</p>
+          <p className="text-micro font-medium text-muted-foreground">
+            {t('composerUsageAccountQuota')}
+          </p>
           {quotaWindows.length > 0 ? (
-            quotaWindows.map(renderQuotaWindow)
+            quotaWindows.map((window) => renderQuotaWindow(window, locale))
           ) : (
             <p className="text-caption text-muted-foreground">{emptyAccountCopy}</p>
           )}

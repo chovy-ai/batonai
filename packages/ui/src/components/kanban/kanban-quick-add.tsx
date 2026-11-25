@@ -9,6 +9,8 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Plus } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Input } from '../input/input';
@@ -26,16 +28,17 @@ export interface KanbanQuickAddProps {
 }
 
 export const KanbanQuickAdd = memo(function KanbanQuickAdd({
-  triggerLabel = '新建任务',
+  triggerLabel,
   triggerAriaLabel,
   identifierHint,
-  placeholder = '输入任务标题…',
-  inputLabel = '任务标题',
-  hint = '按 Enter 创建，Esc 取消',
+  placeholder,
+  inputLabel,
+  hint,
   disabled = false,
   onSubmit,
   className,
 }: KanbanQuickAddProps) {
+  const t = useTranslator(uiMessages);
   const errorId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocus = useRef(false);
@@ -96,7 +99,7 @@ export const KanbanQuickAdd = memo(function KanbanQuickAdd({
     }
     const trimmed = title.trim();
     if (!trimmed) {
-      setError('请输入标题后再创建。');
+      setError(t('kanbanQuickAddEmptyError'));
       inputRef.current?.focus();
       return;
     }
@@ -109,7 +112,9 @@ export const KanbanQuickAdd = memo(function KanbanQuickAdd({
       setOpen(false);
     } catch (caught) {
       const message =
-        caught instanceof Error && caught.message ? caught.message : '创建失败，请检查后重试。';
+        caught instanceof Error && caught.message
+          ? caught.message
+          : t('kanbanQuickAddCreateFailed');
       setError(message);
     } finally {
       setSubmitting(false);
@@ -144,7 +149,7 @@ export const KanbanQuickAdd = memo(function KanbanQuickAdd({
         )}
       >
         <Plus aria-hidden="true" className="size-3.5 shrink-0" />
-        <span>{triggerLabel}</span>
+        <span>{triggerLabel ?? t('kanbanQuickAddTrigger')}</span>
       </button>
     );
   }
@@ -169,11 +174,11 @@ export const KanbanQuickAdd = memo(function KanbanQuickAdd({
           size="sm"
           value={title}
           disabled={submitting}
-          aria-label={inputLabel}
+          aria-label={inputLabel ?? t('kanbanQuickAddInputLabel')}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           aria-busy={submitting || undefined}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('kanbanQuickAddPlaceholder')}
           autoComplete="off"
           onChange={handleChange}
           onKeyDown={handleKeyDown}
@@ -185,7 +190,7 @@ export const KanbanQuickAdd = memo(function KanbanQuickAdd({
         )}
       </div>
       <div className="border-t border-border bg-muted px-3 py-1.5 text-micro text-muted-foreground">
-        {submitting ? '正在创建…' : hint}
+        {submitting ? t('kanbanQuickAddCreating') : (hint ?? t('kanbanQuickAddHint'))}
       </div>
     </form>
   );
