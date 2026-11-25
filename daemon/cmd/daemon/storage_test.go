@@ -8,16 +8,16 @@ import (
 	"path/filepath"
 	"testing"
 
-	app "github.com/chovy-ai/batonai/daemon/internal/app/example"
-	"github.com/chovy-ai/batonai/daemon/internal/biz/example/exampleimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/store/sqlite"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/store"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
+	modexample "github.com/chovy-ai/batonai/daemon/internal/modules/example"
+	examplecontract "github.com/chovy-ai/batonai/daemon/internal/modules/example/contract"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/store/sqlite"
 	"github.com/chovy-ai/batonai/shared/handshake"
 )
 
@@ -50,8 +50,8 @@ func TestExampleTransaction(t *testing.T) {
 		t.Fatal(t.Context().Err())
 	}
 	client.Resume(0)
-	records := exampleimpl.New(storage, idgen.UUIDv7{}, hub, logger)
-	record, err := app.New(storage, records).Save(ctx, "saved")
+	exampleMod := modexample.New(modexample.Deps{Store: storage, IDs: idgen.UUIDv7{}, Stream: hub, Logger: logger})
+	record, err := exampleMod.Service.Save(ctx, "saved")
 	if err != nil || record.Value != "saved" {
 		t.Fatalf("save example: %v %v", record, err)
 	}
@@ -60,7 +60,7 @@ func TestExampleTransaction(t *testing.T) {
 	default:
 		t.Fatal("commit did not publish change")
 	}
-	if err := verifyRollback(ctx, storage, records); err != nil {
+	if err := verifyRollback(ctx, storage, exampleMod.Service); err != nil {
 		t.Fatal(err)
 	}
 	select {
@@ -73,7 +73,7 @@ func TestExampleTransaction(t *testing.T) {
 	}
 }
 
-func verifyRollback(ctx context.Context, storage store.Store, records *exampleimpl.Service) error {
+func verifyRollback(ctx context.Context, storage store.Store, records examplecontract.Service) error {
 	stop := errors.New("abort example transaction")
 	err := storage.InTx(ctx, func(ctx context.Context) error {
 		if _, err := records.Create(ctx, "rolled back"); err != nil {

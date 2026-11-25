@@ -1,0 +1,49 @@
+package queue
+
+import (
+	"encoding/json"
+	"testing"
+
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
+)
+
+func TestOnEventsFoldsDelegationWakeAndRecoveryOrder(t *testing.T) {
+	t.Parallel()
+	q, mgr, convRepo, _, rt, waker := newTestQueue()
+	conv, err := mgr.CreateConversation(t.Context(), &contract.CreateInput{Provider: contract.ProviderCodex, Cwd: "/repo"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	msgPayload, err := json.Marshal(contract.Message{Text: "assistant reply"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	delegPayload := json.RawMessage(`{"kind":"delegation","status":"completed","owner":{"kind":"agentconversation","id":"child-1"}}`)
+	if err := q.OnEvents(t.Context(), conv.ID, []contract.Event{
+		{Seq: 1, Type: contract.EventMessageCreated, Payload: msgPayload},
+		{Seq: 2, Type: string(contract.EventItemCompleted), Payload: delegPayload},
+	}); err != nil {
+		t.Fatalf("OnEvents: %v", err)
+	}
+	if convRepo.rows[conv.ID].LastMessagePreview != "assistant reply" {
+		t.Fatalf("LastMessagePreview = %q", convRepo.rows[conv.ID].LastMessagePreview)
+	}
+	if len(waker.wakes) != 1 {
+		t.Fatalf("wakes = %d, want 1", len(waker.wakes))
+	}
+
+	// RecoverAll recovers listed sessions and then settles delegations.
+	row := convRepo.rows[conv.ID]
+	rt.recoverableList = []conversation.RuntimeSession{{ID: row.SessionID, OwnerID: conv.ID}}
+	if err := q.RecoverAll(t.Context()); err != nil {
+		t.Fatalf("RecoverAll: %v", err)
+	}
+	if len(rt.recovered) != 1 || rt.recovered[0] != row.SessionID {
+		t.Fatalf("recovered = %v, want [%s]", rt.recovered, row.SessionID)
+	}
+	if !rt.settledCalled {
+		t.Fatal("expected SettleDelegations to run after session recovery")
+	}
+}

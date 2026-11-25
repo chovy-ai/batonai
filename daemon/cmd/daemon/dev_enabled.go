@@ -10,20 +10,20 @@ import (
 	"connectrpc.com/connect"
 	"connectrpc.com/grpcreflect"
 
-	"github.com/chovy-ai/batonai/daemon/internal/app/server"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/claude"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/codex"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/scripted"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/claude"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/codex"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/scripted"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/rpc/route"
 )
 
-func devRoutes() []server.Route {
+func devRoutes() []route.Connect {
 	reflector := grpcreflect.NewStaticReflector(
 		"batonai.daemon.v1.DaemonService",
 		"batonai.daemon.v1.ProviderService",
@@ -32,7 +32,7 @@ func devRoutes() []server.Route {
 		"batonai.daemon.v1.AgentConversationService",
 		"batonai.daemon.v1.FileService",
 	)
-	return []server.Route{func(opts ...connect.HandlerOption) (string, http.Handler) {
+	return []route.Connect{func(opts ...connect.HandlerOption) (string, http.Handler) {
 		return grpcreflect.NewHandlerV1(reflector, opts...)
 	}}
 }

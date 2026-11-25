@@ -54,6 +54,9 @@ func run() error {
 				if def.Code < 100000 || def.Code > 999999 || def.Code%1000 == 0 {
 					return fmt.Errorf("%s: invalid business code %d", at, def.Code)
 				}
+				if strings.HasPrefix(def.Source, "daemon/internal/modules/") && !strings.HasSuffix(def.Source, "/contract") && !strings.Contains(def.Source, "/contract/") {
+					return fmt.Errorf("%s: module business codes must be defined under modules/<module>/contract, not %s", at, def.Source)
+				}
 				dirs := prefixes[strconv.Itoa(def.Code/1000)]
 				if !slices.ContainsFunc(dirs, func(dir string) bool {
 					return def.Source == dir || strings.HasPrefix(def.Source, dir+"/")

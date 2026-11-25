@@ -9,12 +9,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 )
 
 func TestFileStorageDedupLimitAndTransactionalReferences(t *testing.T) {

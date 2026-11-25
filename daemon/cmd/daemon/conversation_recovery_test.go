@@ -9,9 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
+	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
 
 //go:embed testdata/recovery-pushes.jsonl

@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
 
 func TestDevBuildCompactionPersistsOneMaintenanceTurn(t *testing.T) {

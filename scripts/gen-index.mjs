@@ -17,21 +17,52 @@ function contracts(dir) {
         : [];
   });
 }
-const rows = [];
+
+function daemonModuleRows() {
+  const root = 'daemon/internal/modules';
+  if (!existsSync(root)) {
+    return [];
+  }
+  const out = [];
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) {
+      continue;
+    }
+    const contractDir = `${root}/${entry.name}/contract`;
+    const implDir = `${root}/${entry.name}/internal`;
+    if (!existsSync(contractDir) || !existsSync(implDir)) {
+      continue;
+    }
+    const files = readdirSync(contractDir)
+      .filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'))
+      .sort();
+    for (const name of files) {
+      const text = readFileSync(`${contractDir}/${name}`, 'utf8');
+      const match = text.match(/\/\/ Package contract ([^.\n]+)[.。]/);
+      if (match) {
+        out.push(`| daemon/modules/${entry.name} | ${contractDir}/ | ${implDir}/ | ${match[1]} |`);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+const rows = [...daemonModuleRows()];
 for (const module of ['daemon', 'server']) {
   for (const file of contracts(`${module}/internal`)) {
     const internalPath = file.slice(`${module}/internal/`.length).split('/');
-    if (module === 'daemon' && ['app', 'infra'].includes(internalPath[0])) {
+    if (module === 'daemon' && ['gateway', 'modules', 'shared'].includes(internalPath[0])) {
       continue;
     }
-    const layered = module === 'daemon' && ['biz', 'platform'].includes(internalPath[0]);
+    const layered = module === 'daemon' && internalPath[0] === 'infra';
     if (layered) {
       const [layer, group, ...rest] = internalPath;
       const parts = group === 'common' ? rest : [group, ...rest];
       if (
         parts.length !== 2 ||
         parts[1] !== `${parts[0]}.go` ||
-        (layer === 'platform' && group === 'store' && rest.length !== 1)
+        (layer === 'infra' && group === 'store' && rest.length !== 1)
       ) {
         continue;
       }

@@ -1,47 +1,47 @@
 version: "2"
 sql:
   - engine: sqlite
-    schema: internal/platform/store/migrations
-    queries: internal/platform/store/example/queries.sql
+    schema: internal/infra/store/migrations
+    queries: internal/modules/example/internal/data/persistence/queries.sql
     gen:
       go:
-        package: example
-        out: internal/platform/store/example
+        package: persistence
+        out: internal/modules/example/internal/data/persistence
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema: internal/platform/store/migrations
-    queries: internal/platform/store/filestore/queries.sql
+    schema: internal/infra/store/migrations
+    queries: internal/infra/filestore/filestoreimpl/persistence/queries.sql
     gen:
       go:
-        package: filestore
-        out: internal/platform/store/filestore
+        package: persistence
+        out: internal/infra/filestore/filestoreimpl/persistence
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema: internal/platform/store/migrations
-    queries: internal/platform/store/agentconversation/queries.sql
+    schema: internal/infra/store/migrations
+    queries: internal/modules/agentconversation/internal/data/persistence/queries.sql
     gen:
       go:
-        package: agentconversation
-        out: internal/platform/store/agentconversation
+        package: persistence
+        out: internal/modules/agentconversation/internal/data/persistence
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema: internal/platform/store/migrations
-    queries: internal/platform/store/agentrun/queries.sql
+    schema: internal/infra/store/migrations
+    queries: internal/infra/agentrun/agentrunimpl/persistence/queries.sql
     gen:
       go:
-        package: agentrun
-        out: internal/platform/store/agentrun
+        package: persistence
+        out: internal/infra/agentrun/agentrunimpl/persistence
         emit_interface: true
         omit_unused_structs: true
   - engine: sqlite
-    schema: internal/platform/store/migrations
-    queries: internal/platform/store/agent/queries.sql
+    schema: internal/infra/store/migrations
+    queries: internal/modules/agent/internal/data/persistence/queries.sql
     gen:
       go:
-        package: agent
-        out: internal/platform/store/agent
+        package: persistence
+        out: internal/modules/agent/internal/data/persistence
         emit_interface: true
         omit_unused_structs: true

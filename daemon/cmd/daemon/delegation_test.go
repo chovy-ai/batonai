@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	agent "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
 
 // Every scripted session plays turn 0 first: it holds on an approval so the test decides when the

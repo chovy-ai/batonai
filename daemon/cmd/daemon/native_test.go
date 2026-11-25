@@ -11,14 +11,14 @@ import (
 	"github.com/gorilla/websocket"
 	"google.golang.org/protobuf/encoding/protojson"
 
-	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/native"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/native"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/trace"
 	daemonv1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
 )
 

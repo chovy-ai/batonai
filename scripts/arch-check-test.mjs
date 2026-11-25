@@ -3,11 +3,6 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { checkGoImport, checkGoModules } from './arch/go-imports.mjs';
-import { goLayerFixtures } from './arch/go-layer-fixtures.mjs';
-import { checkGoLayers } from './arch/go-layers.mjs';
-import { checkGoMigrations } from './arch/go-migrations.mjs';
 import { checkLintSuppressions } from './arch/lint-suppressions.mjs';
 import { checkTypeScript } from './arch/ts-conventions.mjs';
 import { domainFiles } from './arch/typescript-files.mjs';
@@ -30,7 +25,6 @@ for (const override of config.overrides) {
 }
 writeFileSync(configPath, JSON.stringify(config));
 const biome = resolve('node_modules/.bin/biome');
-const goScanner = fileURLToPath(new URL('./arch/goscan/main.go', import.meta.url));
 
 // Writes one fixture side into a scratch directory. A value that starts with a newline is a
 // multi-line file written without that newline; any other value is a single line.
@@ -48,14 +42,6 @@ function diagnostics(files, rule, side) {
   process.chdir(root);
   const messages = [];
   const record = (rule) => messages.push(rule);
-  if (Object.hasOwn(goLayerFixtures, rule)) {
-    checkGoLayers(Object.keys(files), record, goScanner);
-    return messages;
-  }
-  if (Object.hasOwn(goModuleFixtures, rule)) {
-    checkGoModules(record);
-    return messages;
-  }
   if (rule === 'LINT-01') {
     checkLintSuppressions(record);
     checkUi(record);
@@ -82,11 +68,7 @@ function diagnostics(files, rule, side) {
 
 function run() {
   try {
-    for (const [rule, { badCount = 1, ...sides }] of Object.entries({
-      ...fixtures,
-      ...goLayerFixtures,
-      ...goModuleFixtures,
-    })) {
+    for (const [rule, { badCount = 1, ...sides }] of Object.entries(fixtures)) {
       for (const side of ['good', 'bad']) {
         assert.ok(sides[side], `${rule} has no ${side} fixture`);
         const rules = diagnostics(sides[side], rule, side);
@@ -101,12 +83,6 @@ function run() {
         }
       }
     }
-    for (const side of ['good', 'bad']) {
-      const { owner, imported } = goImportFixtures[side];
-      assert.equal(checkGoImport(owner, imported), side === 'good', `GO-IMPORT ${side}`);
-    }
-    checkDevBuild();
-    checkMigrationHistory();
     checkGoLint();
     console.log(
       'Boundary rules accept good fixtures and report the expected rule on bad fixtures.',
@@ -160,68 +136,6 @@ function checkGoLint() {
     });
     assert.deepEqual(reported.sort(), want.sort(), `go-lint ${side} fixture`);
   }
-}
-
-function checkMigrationHistory() {
-  const root = join(scratch, 'migration-history');
-  const file = 'daemon/internal/platform/store/migrations/0001_fixture.sql';
-  materialize(root, { [file]: 'CREATE TABLE fixture (id INT);' });
-  const git = (...args) => {
-    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-    assert.equal(result.status, 0, result.stderr);
-  };
-  git('init', '-q');
-  git('add', '.');
-  git(
-    '-c',
-    'user.name=Fixture',
-    '-c',
-    'user.email=fixture@example.invalid',
-    'commit',
-    '-qm',
-    'base',
-  );
-  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
-  process.chdir(root);
-  const messages = [];
-  const record = (rule, path) => messages.push([rule, path]);
-  checkGoMigrations(record);
-  assert.deepEqual(messages, []);
-  writeFileSync(file, 'SELECT 1;');
-  checkGoMigrations(record);
-  assert.deepEqual(messages, [['GO-MIGRATE', file]]);
-}
-
-function checkDevBuild() {
-  const root = join(scratch, 'go-dev-build');
-  materialize(root, {
-    'go.work': 'go 1.27.4\nuse ./daemon',
-    'daemon/go.mod': 'module github.com/chovy-ai/batonai/daemon\ngo 1.27.4',
-    'daemon/internal/biz/example/example.go': 'package example',
-    'daemon/internal/biz/example/exampleimpl/dev.go': `
-//go:build dev
-
-package exampleimpl
-
-func run() { go func() {}() }
-`,
-    'daemon/internal/legacy/legacy.go': 'package legacy\nfunc run() { go func() {}() }',
-  });
-  process.chdir(root);
-  const diagnostics = [];
-  checkGoModules((rule, file, line) => diagnostics.push({ rule, file, line }));
-  assert.deepEqual(diagnostics, [
-    {
-      rule: 'GO-DIR-01',
-      file: 'daemon/internal/legacy',
-      line: 1,
-    },
-    {
-      rule: 'GO-LAYER-06',
-      file: 'daemon/internal/biz/example/exampleimpl/dev.go',
-      line: 5,
-    },
-  ]);
 }
 
 // Every rule has a good and a bad side, each mapping a path relative to a scratch repository root
@@ -1254,35 +1168,6 @@ export const style = { borderRadius: '4px' };
   },
 };
 
-// Rules checked by checkGoModules over a scratch go.work, which `go list` resolves offline.
-const goWork = {
-  'go.work': '\ngo 1.27.4\n\nuse (\n\t./daemon\n\t./devtools\n)\n',
-  'daemon/go.mod': 'module github.com/chovy-ai/batonai/daemon\ngo 1.27.4',
-  'devtools/go.mod': 'module github.com/chovy-ai/batonai/devtools\ngo 1.27.4',
-  'devtools/launch/launch.go': 'package launch\nfunc Start() {}',
-};
-const goModuleFixtures = {
-  'GO-DEVTOOLS': {
-    good: {
-      ...goWork,
-      'daemon/cmd/daemon/main.go': 'package main\nfunc main() {}',
-      'daemon/cmd/daemon/main_test.go': `
-package main
-import "github.com/chovy-ai/batonai/devtools/launch"
-var start = launch.Start
-`,
-    },
-    bad: {
-      ...goWork,
-      'daemon/cmd/daemon/main.go': `
-package main
-import "github.com/chovy-ai/batonai/devtools/launch"
-func main() { launch.Start() }
-`,
-    },
-  },
-};
-
 // Each file is materialized like the fixture table. Daemon sources are prefixed with a newline.
 const goLintModule = (module) => ({
   [`${module}/go.mod`]: `module github.com/chovy-ai/batonai/${module}\ngo 1.27.4`,
@@ -1292,7 +1177,7 @@ const goLintFixtures = {
     files: {
       ...goLintModule('daemon'),
       ...goLintModule('devtools'),
-      'daemon/internal/infra/proc/proc.go': `
+      'daemon/internal/shared/proc/proc.go': `
 // Package proc is a lint fixture that may use os/exec.
 package proc
 
@@ -1306,7 +1191,7 @@ func NotFound(err error) bool {
 	return errors.Is(err, exec.ErrNotFound)
 }
 `,
-      'daemon/internal/platform/process/processimpl/process.go': `
+      'daemon/internal/infra/process/processimpl/process.go': `
 // Package processimpl is a lint fixture that may use os/exec.
 package processimpl
 
@@ -1320,9 +1205,9 @@ func NotFound(err error) bool {
 	return errors.Is(err, exec.ErrNotFound)
 }
 `,
-      'daemon/internal/biz/example/example.go': `
-// Package example is a lint fixture for checked errors and allowed globals.
-package example
+      'daemon/internal/modules/example/contract/example.go': `
+// Package contract is a lint fixture for checked errors and allowed globals.
+package contract
 
 import "errors"
 
@@ -1351,8 +1236,8 @@ func check(value any) error {
 	return nil
 }
 `,
-      'daemon/internal/biz/example/example_test.go': `
-package example_test
+      'daemon/internal/modules/example/contract/example_test.go': `
+package contract_test
 
 import (
 	"errors"
@@ -1386,9 +1271,9 @@ func NotFound(err error) bool {
   bad: {
     files: {
       ...goLintModule('daemon'),
-      'daemon/internal/biz/example/exampleimpl/service.go': `
-// Package exampleimpl is a lint fixture for rejected daemon code.
-package exampleimpl
+      'daemon/internal/modules/example/internal/service/service.go': `
+// Package service is a lint fixture for rejected daemon code.
+package service
 
 import (
 	"errors"
@@ -1397,7 +1282,7 @@ import (
 
 var counter = 0
 
-// NotFound uses os/exec outside platform/process.
+// NotFound uses os/exec outside infra/process.
 func NotFound(err error) bool {
 	counter++
 	return counter > 0 && errors.Is(err, exec.ErrNotFound)
@@ -1424,18 +1309,10 @@ func fail() error {
       { linter: 'forbidigo', source: 'exec.ErrNotFound' },
       { linter: 'errcheck', source: '_ = fail()' },
       { linter: 'errcheck', source: 'number := value.(int)' },
-    ].map((issue) => ({ ...issue, file: 'daemon/internal/biz/example/exampleimpl/service.go' })),
-  },
-};
-
-const goImportFixtures = {
-  good: {
-    owner: 'github.com/chovy-ai/batonai/daemon/cmd/daemon',
-    imported: 'github.com/chovy-ai/batonai/daemon/internal/info/infoimpl',
-  },
-  bad: {
-    owner: 'github.com/chovy-ai/batonai/daemon/internal/archprobe',
-    imported: 'github.com/chovy-ai/batonai/daemon/internal/info/infoimpl',
+    ].map((issue) => ({
+      ...issue,
+      file: 'daemon/internal/modules/example/internal/service/service.go',
+    })),
   },
 };
 

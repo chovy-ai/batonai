@@ -15,7 +15,7 @@ exempt:
     - packages/bedrock
     - packages/ui
     - packages/tsconfig
-    - daemon/internal/infra
+    - daemon/internal/shared
     - shared/buildinfo
     - shared/logging
     - shared/handshake
@@ -23,9 +23,7 @@ exempt:
   unreleased: []
   # Reference implementations that new modules copy.
   example:
-    - daemon/internal/biz/example
-    - daemon/internal/app/example
-    - daemon/internal/platform/store/example
+    - daemon/internal/modules/example
   # Generator output. Findings inside these paths are never reported.
   generated:
     - shared/gen
