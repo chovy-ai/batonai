@@ -1,7 +1,7 @@
-import { IconContext } from '@phosphor-icons/react';
 import { memo, type ReactNode } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
+import { BatonIconContext } from '../../icons/baton-icon';
 import type { ShortcutKey } from '../../lib/shortcut';
 import { AttentionDot } from '../attention-dot/attention-dot';
 import { Button } from '../button/button';
@@ -78,7 +78,7 @@ export const IconRailItem = memo(function IconRailItem({
           aria-description={describeEntry(unreadCount, attention)}
           onClick={onClick}
         >
-          <IconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
+          <BatonIconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
             <span
               aria-hidden="true"
               className={
@@ -89,7 +89,7 @@ export const IconRailItem = memo(function IconRailItem({
             >
               {icon}
             </span>
-          </IconContext.Provider>
+          </BatonIconContext.Provider>
         </Button>
       </Tooltip>
       {showCount && (

@@ -1,10 +1,4 @@
-import {
-  Button,
-  conversationProviderIcons,
-  SearchInput,
-  Tooltip,
-  TooltipProvider,
-} from '@batonai/ui/components';
+import { Button, SearchInput, Tooltip, TooltipProvider } from '@batonai/ui/components';
 import * as icons from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useId, useState } from 'react';
@@ -81,11 +75,7 @@ function IconIndex() {
             >
               <code className="text-caption wrap-anywhere">{name}</code>
               <span className="grid size-4 place-items-center text-muted-foreground">
-                {name === 'OpenAIBlossom' ? (
-                  conversationProviderIcons.codex
-                ) : (
-                  <Icon aria-hidden="true" size={16} />
-                )}
+                <Icon aria-hidden="true" size={16} />
               </span>
               {usage && <span className="text-caption text-muted-foreground">{usage}</span>}
             </li>
