@@ -8,7 +8,7 @@ import type {
   SideLayout,
 } from '../conversation-presentation-data.interface';
 
-const provider = z.enum(['codex', 'claude']);
+const provider = z.enum(['codex', 'claude', 'antigravity']);
 const modelPreference = z.object({
   model: z.string(),
   reasoningEffort: z.string(),

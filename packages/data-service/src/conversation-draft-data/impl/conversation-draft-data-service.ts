@@ -37,7 +37,7 @@ const settings = {
 };
 const nullable = z.string().nullish();
 const permission = z.enum(['default', 'auto', 'full_access']);
-const provider = z.enum(['claude', 'codex']);
+const provider = z.enum(['claude', 'codex', 'antigravity']);
 const creation = z.object({
   provider,
   cwd: z.string(),

@@ -271,7 +271,7 @@ func TestDelegationCreateReadWakeAndCascadeDelete(t *testing.T) {
 		t.Fatalf("bad token err = %v, want ErrInvalidDelegationToken", err)
 	}
 	targets, err := dm.ListDelegationTargets(t.Context(), caller)
-	if err != nil || len(targets) != 2 {
+	if err != nil || len(targets) != 3 {
 		t.Fatalf("targets = %+v, %v", targets, err)
 	}
 

@@ -22,9 +22,10 @@ type RuntimeReason = platform.RuntimeReason
 
 // Supported provider identifiers re-exported for contract callers.
 const (
-	ProviderClaude   = platform.ProviderClaude
-	ProviderCodex    = platform.ProviderCodex
-	ProviderScripted = platform.ProviderScripted
+	ProviderClaude      = platform.ProviderClaude
+	ProviderCodex       = platform.ProviderCodex
+	ProviderAntigravity = platform.ProviderAntigravity
+	ProviderScripted    = platform.ProviderScripted
 )
 
 // Runtime reports a provider's availability, version and launch command.

@@ -52,7 +52,7 @@ type delegationTools struct {
 }
 
 type createInput struct {
-	Provider        string `json:"provider" jsonschema:"claude or codex, from delegation_targets"`
+	Provider        string `json:"provider" jsonschema:"claude, codex, or antigravity, from delegation_targets"`
 	Task            string `json:"task" jsonschema:"Complete, self-contained instructions for the child agent"`
 	Title           string `json:"title,omitempty" jsonschema:"Short label shown to the user; defaults to the task's first line"`
 	Model           string `json:"model,omitempty" jsonschema:"Model id from delegation_targets; empty for the provider default"`

@@ -12,6 +12,7 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/antigravity"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/claude"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/codex"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/scripted"
@@ -46,8 +47,9 @@ func (s scenarioSource) Scenario() (string, string) { return s.home, s.file }
 func provideAdapters(cfg config.Values, paths home.Paths, procs *processimpl.Manager, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) (agentrunimpl.Adapters, error) {
 	agents := cfg.AgentSettings()
 	adapters := agentrunimpl.Adapters{
-		agentrun.ProviderClaude: claude.New(procs, clk, ids, agents.Claude, logger.With("module", "agent", "provider", agentrun.ProviderClaude)),
-		agentrun.ProviderCodex:  codex.New(procs, clk, ids, agents.Codex, logger.With("module", "agent", "provider", agentrun.ProviderCodex)),
+		agentrun.ProviderClaude:      claude.New(procs, clk, ids, agents.Claude, logger.With("module", "agent", "provider", agentrun.ProviderClaude)),
+		agentrun.ProviderCodex:       codex.New(procs, clk, ids, agents.Codex, logger.With("module", "agent", "provider", agentrun.ProviderCodex)),
+		agentrun.ProviderAntigravity: antigravity.New(procs, clk, ids, agents.Antigravity, logger.With("module", "agent", "provider", agentrun.ProviderAntigravity)),
 	}
 	settings := cfg.DevSettings()
 	if settings != nil && settings.AgentProvider == "scripted" {

@@ -7,10 +7,15 @@ package adapter
 
 import (
 	"context"
+	"errors"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process"
 )
+
+// ErrNativeForkUnsupported reports that a provider cannot create an independent native branch
+// from an existing session; agentrun falls back to a fresh session seeded with reference history.
+var ErrNativeForkUnsupported = errors.New("native session fork is not supported")
 
 // Emit queues one event for the session. It blocks while the session's queue is full, which
 // stops the caller from reading its child's output (backpressure); it returns without queuing

@@ -39,7 +39,7 @@ func (d *AgentDefinition) applyAgentInput(cfg *contract.Config, input *contract.
 		}
 	}
 	switch cfg.Provider {
-	case contract.ProviderClaude, contract.ProviderCodex, contract.ProviderScripted:
+	case contract.ProviderClaude, contract.ProviderCodex, contract.ProviderAntigravity, contract.ProviderScripted:
 	default:
 		return fmt.Errorf("unsupported agent provider: %w", errs.ErrInvalidArgument)
 	}

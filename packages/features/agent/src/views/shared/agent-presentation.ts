@@ -1,11 +1,12 @@
 import type { Locale } from '@batonai/ui';
-import { Bot, ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
+import { AntigravityLogo, Bot, ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
 import type { AgentProvider, AgentStatus } from '../../agent/agent.interface';
 import { type AgentMessageKey, agentMessages } from '../i18n';
 
 export const providers = {
   claude: { label: 'Claude Code', icon: ClaudeLogo, command: 'claude' },
   codex: { label: 'Codex', icon: OpenAIBlossom, command: 'codex' },
+  antigravity: { label: 'Antigravity', icon: AntigravityLogo, command: 'agy acp' },
   scripted: { label: 'Scripted', icon: Bot, command: undefined },
 } satisfies Record<AgentProvider, { label: string; icon: typeof Bot; command?: string }>;
 

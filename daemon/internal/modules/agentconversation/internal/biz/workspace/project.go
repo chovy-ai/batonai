@@ -144,7 +144,7 @@ func (c *ProjectCatalog) AddFolderProject(ctx context.Context, targetPath string
 
 // SaveProviderPermission changes one provider default and optionally an idle conversation together.
 func (c *ProjectCatalog) SaveProviderPermission(ctx context.Context, id string, preference contract.ProviderPermission) error {
-	if preference.Provider != contract.ProviderClaude && preference.Provider != contract.ProviderCodex {
+	if preference.Provider != contract.ProviderClaude && preference.Provider != contract.ProviderCodex && preference.Provider != contract.ProviderAntigravity {
 		return errs.ErrInvalidArgument
 	}
 	mode := string(preference.Mode)

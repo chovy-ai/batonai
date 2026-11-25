@@ -106,7 +106,7 @@ func (m *Manager) ListDelegationTargets(ctx context.Context, caller contract.Del
 		return nil, err
 	}
 	var targets []contract.DelegationTarget
-	for _, provider := range []contract.Provider{contract.ProviderClaude, contract.ProviderCodex} {
+	for _, provider := range []contract.Provider{contract.ProviderClaude, contract.ProviderCodex, contract.ProviderAntigravity} {
 		models, err := m.runtime.Models(ctx, provider)
 		if err != nil {
 			m.logger.InfoContext(ctx, "skip unavailable delegation target", "provider", provider, "error", err)

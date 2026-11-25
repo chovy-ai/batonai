@@ -6,7 +6,7 @@ import { conversationTitle } from '../conversation-presentation';
 import { conversationMessages } from '../i18n';
 
 export type ConversationSortMode = 'updated' | 'created' | 'title';
-export type ConversationFilterMode = 'all' | 'unread' | 'claude' | 'codex';
+export type ConversationFilterMode = 'all' | 'unread' | 'claude' | 'codex' | 'antigravity';
 export type ConversationGroupMode = 'status' | 'none';
 
 export interface FlatSessionEntry {

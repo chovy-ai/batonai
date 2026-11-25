@@ -20,9 +20,9 @@ import (
 
 const (
 	delegationServer       = "batonai_delegation"
-	delegationInstructions = `Use the batonai_delegation MCP tools for every request to start a subagent or delegate work. BatonAI creates a child conversation the user can open. Treat requests for a Codex or Claude Code subagent as a request for a BatonAI child conversation with that provider. If the tools are not loaded yet, search for delegation_create by name.
+	delegationInstructions = `Use the batonai_delegation MCP tools for every request to start a subagent or delegate work. BatonAI creates a child conversation the user can open. Treat requests for a Codex, Claude Code, or Antigravity subagent as a request for a BatonAI child conversation with that provider. If the tools are not loaded yet, search for delegation_create by name.
 - delegation_targets lists the providers and models you can use.
-- delegation_create starts a child conversation in the same working directory and returns its conversation_id at once. Use provider "codex" for Codex and "claude" for Claude Code.
+- delegation_create starts a child conversation in the same working directory and returns its conversation_id at once. Use provider "codex" for Codex, "claude" for Claude Code, and "antigravity" for Antigravity.
 - delegation_read and delegation_cancel take that conversation_id.
 After delegating, finish your turn. Do not poll or wait for the child. When it finishes, a new message arrives with its result attached; review the result then. A child cannot delegate further.`
 )

@@ -38,12 +38,14 @@ func TestCatalogListProvidersSkipsUnregisteredScripted(t *testing.T) {
 	t.Parallel()
 	probe := &stubProbe{
 		registered: map[contract.Provider]bool{
-			contract.ProviderClaude: true,
-			contract.ProviderCodex:  true,
+			contract.ProviderClaude:      true,
+			contract.ProviderCodex:       true,
+			contract.ProviderAntigravity: true,
 		},
 		results: map[contract.Provider]bizprovider.ProbeResult{
-			contract.ProviderClaude: {Available: true, Version: "1.0"},
-			contract.ProviderCodex:  {Available: false, Reason: "not_installed"},
+			contract.ProviderClaude:      {Available: true, Version: "1.0"},
+			contract.ProviderCodex:       {Available: false, Reason: "not_installed"},
+			contract.ProviderAntigravity: {Available: true, Version: "1.5.0"},
 		},
 	}
 	catalog := bizprovider.NewCatalog(probe)
@@ -52,14 +54,17 @@ func TestCatalogListProvidersSkipsUnregisteredScripted(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListProviders: %v", err)
 	}
-	if len(got) != 2 {
-		t.Fatalf("expected 2 providers, got %d (%+v)", len(got), got)
+	if len(got) != 3 {
+		t.Fatalf("expected 3 providers, got %d (%+v)", len(got), got)
 	}
 	if got[0].Provider != contract.ProviderClaude || !got[0].Available || got[0].Command != "claude" {
 		t.Fatalf("unexpected claude entry: %+v", got[0])
 	}
 	if got[1].Provider != contract.ProviderCodex || got[1].Available || got[1].Command != "codex app-server" {
 		t.Fatalf("unexpected codex entry: %+v", got[1])
+	}
+	if got[2].Provider != contract.ProviderAntigravity || !got[2].Available || got[2].Command != "agy acp" {
+		t.Fatalf("unexpected antigravity entry: %+v", got[2])
 	}
 }
 

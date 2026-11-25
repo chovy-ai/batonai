@@ -28,6 +28,7 @@ const FILTER_OPTION_KEYS = [
   { value: 'unread', labelKey: 'filterUnread', shortLabelKey: 'filterUnreadShort' },
   { value: 'claude', labelKey: 'filterClaude', shortLabel: 'Claude Code' },
   { value: 'codex', labelKey: 'filterCodex', shortLabel: 'Codex' },
+  { value: 'antigravity', labelKey: 'filterAntigravity', shortLabel: 'Antigravity' },
 ] as const;
 
 const GROUP_OPTION_KEYS = [
