@@ -10,6 +10,7 @@ import (
 	platformagentmemoryimpl "github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue"
 	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
 	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
@@ -21,9 +22,12 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/worktree"
 	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
 	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
 	modfile "github.com/chovy-ai/batonai/daemon/internal/modules/file"
+	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
+	modproject "github.com/chovy-ai/batonai/daemon/internal/modules/project"
 	modprovider "github.com/chovy-ai/batonai/daemon/internal/modules/provider"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
@@ -99,15 +103,78 @@ func provideAgentConversationModule(
 	})
 }
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, conversations *modagentconv.Module, files *modfile.Module) *server.Routes {
+func provideProjectModule(
+	storage store.Store,
+	clk clock.Clock,
+	ids idgen.Generator,
+	agents *modagent.Module,
+	worktrees worktree.Service,
+	paths home.Paths,
+	hub stream.Hub,
+	logger *slog.Logger,
+) *modproject.Module {
+	return modproject.New(&modproject.Deps{
+		Store:     storage,
+		Clock:     clk,
+		IDs:       ids,
+		Agents:    agents.Definitions,
+		Worktrees: worktrees,
+		Paths:     paths,
+		Stream:    hub,
+		Logger:    logger,
+	})
+}
+
+func provideIssueModule(
+	storage store.Store,
+	clk clock.Clock,
+	ids idgen.Generator,
+	files filestore.Service,
+	runtime agentrun.Service,
+	credentials credential.Service,
+	listener httpserver.Server,
+	worktrees worktree.Service,
+	jobs asyncjobqueue.Service,
+	paths home.Paths,
+	hub stream.Hub,
+	logger *slog.Logger,
+	executable string,
+	projects *modproject.Module,
+	agents *modagent.Module,
+) *modissue.Module {
+	return modissue.New(&modissue.Deps{
+		Store:       storage,
+		Clock:       clk,
+		IDs:         ids,
+		Files:       files,
+		Runtime:     runtime,
+		Credentials: credentials,
+		Listener:    listener,
+		Worktrees:   worktrees,
+		Jobs:        jobs,
+		Paths:       paths,
+		Stream:      hub,
+		Logger:      logger,
+		Executable:  executable,
+		Projects:    projects.Service,
+		AgentDefs:   agents.Definitions,
+		AgentSkills: agents.Skills,
+		AgentMemory: agents.Memory,
+	})
+}
+
+func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, projects *modproject.Module, issues *modissue.Module, conversations *modagentconv.Module, files *modfile.Module) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
 	connectRoutes = append(connectRoutes, providers.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, projects.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, issues.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, files.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, devRoutes()...)
-	toolRoutes := make([]route.Connect, 0, len(agents.ToolRoutes)+len(conversations.ToolRoutes))
+	toolRoutes := make([]route.Connect, 0, len(agents.ToolRoutes)+len(issues.ToolRoutes)+len(conversations.ToolRoutes))
 	toolRoutes = append(toolRoutes, agents.ToolRoutes...)
+	toolRoutes = append(toolRoutes, issues.ToolRoutes...)
 	toolRoutes = append(toolRoutes, conversations.ToolRoutes...)
 	return &server.Routes{
 		Connect: connectRoutes,
@@ -126,6 +193,7 @@ func provideUnits(
 	platformasyncjobqueue *platformasyncjobqueueimpl.Service,
 	agentConvMod *modagentconv.Module,
 	agentMod *modagent.Module,
+	issueMod *modissue.Module,
 	platformagentmemory *platformagentmemoryimpl.Service,
 	platformcredential *platformcredentialimpl.Service,
 	// new-module:parameters
@@ -140,9 +208,13 @@ func provideUnits(
 		{Name: "infra/agentmemory", Service: platformagentmemory},
 		{Name: "infra/credential", Service: platformcredential},
 		agentMod.Unit,
+		issueMod.RecoverUnit,
 		// new-module:units
 	}
-	return append(units, lifecycle.Unit{Name: "httpserver", Service: listener})
+	return append(units,
+		lifecycle.Unit{Name: "httpserver", Service: listener},
+		issueMod.DispatchUnit,
+	)
 }
 
 func provideClock() clock.Clock { return clock.System{} }

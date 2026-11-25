@@ -35,6 +35,7 @@ message Agent {
   google.protobuf.Timestamp created_at = 17;
   google.protobuf.Timestamp updated_at = 18;
   repeated AgentSkill skills = 19;
+  int32 max_concurrent_tasks = 20;
 }
 
 message AgentSkill {
@@ -68,6 +69,7 @@ message AgentInput {
   AgentCustomArgs custom_args = 11;
   McpConfig mcp_config = 12;
   ConversationStarters conversation_starters = 13;
+  optional int32 max_concurrent_tasks = 14;
 }
 
 message AgentCustomEnv {

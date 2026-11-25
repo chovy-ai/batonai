@@ -1,6 +1,8 @@
 package service
 
 import (
+	"math"
+
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
@@ -41,6 +43,10 @@ func agentInput(input *v1.AgentInput) *contract.Input {
 		}
 		out.ConversationStarters = &value
 	}
+	if input.MaxConcurrentTasks != nil {
+		value := int(input.GetMaxConcurrentTasks())
+		out.MaxConcurrentTasks = &value
+	}
 	return &out
 }
 
@@ -52,6 +58,7 @@ func agentView(value *contract.Agent) *v1.Agent {
 		ReasoningEffort: optionalString(config.Settings.ReasoningEffort), ServiceTier: optionalString(config.Settings.ServiceTier),
 		PermissionMode: string(config.Settings.PermissionMode), CustomEnv: config.CustomEnv, CustomArgs: config.CustomArgs,
 		DisabledRuntimeSkills: value.DisabledRuntimeSkills,
+		MaxConcurrentTasks:    int32(min(max(config.MaxConcurrentTasks, 0), math.MaxInt32)),
 		CreatedAt:             timestamppb.New(value.CreatedAt), UpdatedAt: timestamppb.New(value.UpdatedAt),
 	}
 	if value.ArchivedAt != nil {

@@ -19,6 +19,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
 	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
 	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
+	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
@@ -50,6 +51,9 @@ func run() int {
 	}
 	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "delegation" {
 		return runDelegationMCP()
+	}
+	if len(os.Args) == 3 && os.Args[1] == "mcp" && os.Args[2] == "issue" {
+		return runIssueMCP()
 	}
 	return runDaemon()
 }
@@ -286,6 +290,23 @@ func runDelegationMCP() int {
 		ConversationID: os.Getenv("BATONAI_CONVERSATION"), Token: os.Getenv("BATONAI_TOKEN"),
 	}
 	if err := modagentconv.RunDelegationMCP(ctx, cfg); err != nil && ctx.Err() == nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	return 0
+}
+
+func runIssueMCP() int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	cfg := modissue.MCPConfig{
+		Endpoint:    os.Getenv("BATONAI_ENDPOINT"),
+		Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
+		IssueID:     os.Getenv("BATONAI_ISSUE_ID"),
+		SessionID:   os.Getenv("BATONAI_ISSUE_SESSION"),
+		Token:       os.Getenv("BATONAI_ISSUE_TOKEN"),
+	}
+	if err := modissue.RunIssueMCP(ctx, &cfg); err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}

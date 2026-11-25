@@ -1,0 +1,252 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+service ProjectService {
+  rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse);
+  rpc GetProject(GetProjectRequest) returns (GetProjectResponse);
+  rpc CreateProject(CreateProjectRequest) returns (CreateProjectResponse);
+  rpc UpdateProject(UpdateProjectRequest) returns (UpdateProjectResponse);
+  rpc ArchiveProject(ArchiveProjectRequest) returns (ArchiveProjectResponse);
+  rpc RestoreProject(RestoreProjectRequest) returns (RestoreProjectResponse);
+  rpc DeleteProject(DeleteProjectRequest) returns (DeleteProjectResponse);
+  rpc AddProjectResource(AddProjectResourceRequest) returns (AddProjectResourceResponse);
+  rpc UpdateProjectResource(UpdateProjectResourceRequest) returns (UpdateProjectResourceResponse);
+  rpc DeleteProjectResource(DeleteProjectResourceRequest) returns (DeleteProjectResourceResponse);
+  rpc ProbeDirectory(ProbeDirectoryRequest) returns (ProbeDirectoryResponse);
+}
+
+message Project {
+  string project_id = 1;
+  string title = 2;
+  string description = 3;
+  string icon = 4;
+  string status = 5;
+  string priority = 6;
+  optional string lead_kind = 7;
+  optional string lead_id = 8;
+  google.protobuf.Timestamp start_at = 9;
+  google.protobuf.Timestamp due_at = 10;
+  google.protobuf.Timestamp archived_at = 11;
+  int64 list_seq = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+  repeated ProjectResource resources = 15;
+}
+
+message ProjectResource {
+  string resource_id = 1;
+  string project_id = 2;
+  string kind = 3;
+  string path = 4;
+  string label = 5;
+  string execution_mode = 6;
+  int32 position = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message DirectoryProbe {
+  string path = 1;
+  bool is_git_repo = 2;
+  string git_root = 3;
+  bool has_head = 4;
+  bool supports_worktree = 5;
+  string recommended_execution_mode = 6;
+}
+
+message ListProjectsRequest {
+  bool include_archived = 1;
+  int64 after_list_seq = 2;
+}
+
+message ListProjectsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListProjectsData data = 4;
+}
+
+message ListProjectsData {
+  int64 list_seq = 1;
+  repeated Project projects = 2;
+}
+
+message GetProjectRequest {
+  string project_id = 1;
+}
+
+message GetProjectResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetProjectData data = 4;
+}
+
+message GetProjectData {
+  Project project = 1;
+}
+
+message CreateProjectRequest {
+  string title = 1;
+  string description = 2;
+  string icon = 3;
+  optional string status = 4;
+  optional string priority = 5;
+  optional string lead_kind = 6;
+  optional string lead_id = 7;
+  google.protobuf.Timestamp start_at = 8;
+  google.protobuf.Timestamp due_at = 9;
+}
+
+message CreateProjectResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CreateProjectData data = 4;
+}
+
+message CreateProjectData {
+  Project project = 1;
+}
+
+message UpdateProjectRequest {
+  string project_id = 1;
+  optional string title = 2;
+  optional string description = 3;
+  optional string icon = 4;
+  optional string status = 5;
+  optional string priority = 6;
+  optional string lead_kind = 7;
+  optional string lead_id = 8;
+  bool clear_lead = 9;
+  google.protobuf.Timestamp start_at = 10;
+  bool clear_start_at = 11;
+  google.protobuf.Timestamp due_at = 12;
+  bool clear_due_at = 13;
+}
+
+message UpdateProjectResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  UpdateProjectData data = 4;
+}
+
+message UpdateProjectData {
+  Project project = 1;
+}
+
+message ArchiveProjectRequest {
+  string project_id = 1;
+}
+
+message ArchiveProjectResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ArchiveProjectData data = 4;
+}
+
+message ArchiveProjectData {
+  Project project = 1;
+}
+
+message RestoreProjectRequest {
+  string project_id = 1;
+}
+
+message RestoreProjectResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  RestoreProjectData data = 4;
+}
+
+message RestoreProjectData {
+  Project project = 1;
+}
+
+message DeleteProjectRequest {
+  string project_id = 1;
+}
+
+message DeleteProjectResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  DeleteProjectData data = 4;
+}
+
+message DeleteProjectData {}
+
+message AddProjectResourceRequest {
+  string project_id = 1;
+  string kind = 2;
+  string path = 3;
+  string label = 4;
+  optional string execution_mode = 5;
+}
+
+message AddProjectResourceResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  AddProjectResourceData data = 4;
+}
+
+message AddProjectResourceData {
+  ProjectResource resource = 1;
+}
+
+message UpdateProjectResourceRequest {
+  string project_id = 1;
+  string resource_id = 2;
+  optional string label = 3;
+  optional string execution_mode = 4;
+  optional int32 position = 5;
+}
+
+message UpdateProjectResourceResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  UpdateProjectResourceData data = 4;
+}
+
+message UpdateProjectResourceData {
+  ProjectResource resource = 1;
+}
+
+message DeleteProjectResourceRequest {
+  string project_id = 1;
+  string resource_id = 2;
+}
+
+message DeleteProjectResourceResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  DeleteProjectResourceData data = 4;
+}
+
+message DeleteProjectResourceData {}
+
+message ProbeDirectoryRequest {
+  string path = 1;
+}
+
+message ProbeDirectoryResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ProbeDirectoryData data = 4;
+}
+
+message ProbeDirectoryData {
+  DirectoryProbe probe = 1;
+}

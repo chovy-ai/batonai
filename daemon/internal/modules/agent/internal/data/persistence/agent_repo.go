@@ -43,7 +43,8 @@ func (r *AgentRepo) CreateAgent(ctx context.Context, id string, cfg *contract.Co
 		Provider: params.Provider, Instructions: params.Instructions, Model: params.Model,
 		ReasoningEffort: params.ReasoningEffort, ServiceTier: params.ServiceTier, PermissionMode: params.PermissionMode,
 		CustomEnv: params.CustomEnv, CustomArgs: params.CustomArgs, McpConfig: params.McpConfig,
-		ConversationStarters: params.ConversationStarters, CreatedAt: ts, UpdatedAt: ts,
+		ConversationStarters: params.ConversationStarters, MaxConcurrentTasks: params.MaxConcurrentTasks,
+		CreatedAt: ts, UpdatedAt: ts,
 	})
 	if errors.Is(err, sql.ErrNoRows) {
 		return contract.Agent{}, fmt.Errorf("insert agent: %w: %w", contract.ErrAgentNameUsed, err)
@@ -228,6 +229,7 @@ func agentFromRow(row *Agent) (contract.Agent, error) {
 				Model: row.Model.String, ReasoningEffort: row.ReasoningEffort.String,
 				ServiceTier: row.ServiceTier.String, PermissionMode: agentrun.PermissionMode(row.PermissionMode),
 			},
+			MaxConcurrentTasks: int(row.MaxConcurrentTasks),
 		},
 	}
 	if row.ArchivedAt.Valid {
@@ -256,11 +258,15 @@ func agentFromRow(row *Agent) (contract.Agent, error) {
 }
 
 func encodeAgent(cfg *contract.Config, id string, now int64) (UpdateAgentParams, error) {
+	maxConcurrent := cfg.MaxConcurrentTasks
+	if maxConcurrent <= 0 {
+		maxConcurrent = contract.DefaultMaxConcurrentTasks
+	}
 	result := UpdateAgentParams{
 		ID: id, UpdatedAt: now, Name: cfg.Name, Description: cfg.Description, Avatar: stringValue(cfg.Avatar),
 		Provider: string(cfg.Provider), Instructions: cfg.Instructions, Model: stringValue(cfg.Settings.Model),
 		ReasoningEffort: stringValue(cfg.Settings.ReasoningEffort), ServiceTier: stringValue(cfg.Settings.ServiceTier),
-		PermissionMode: string(cfg.Settings.PermissionMode),
+		PermissionMode: string(cfg.Settings.PermissionMode), MaxConcurrentTasks: int64(maxConcurrent),
 	}
 	env := cfg.CustomEnv
 	if env == nil {

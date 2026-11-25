@@ -63,6 +63,12 @@ func (p Paths) Logs() string { return filepath.Join(p.Root, "logs") }
 // Run returns the private runtime directory.
 func (p Paths) Run() string { return filepath.Join(p.Root, "run") }
 
+// Worktrees returns the directory storing per-issue git worktrees.
+func (p Paths) Worktrees() string { return filepath.Join(p.Root, "worktrees") }
+
+// IssueWorkspaces returns the directory storing isolated workspaces for issues without a repository.
+func (p Paths) IssueWorkspaces() string { return filepath.Join(p.Root, "workspaces", "issues") }
+
 // Lock initializes the private directories and holds an OS lock until release or process exit.
 func (p Paths) Lock() (release func() error, err error) {
 	if err := ensurePrivate(p.Root); err != nil {

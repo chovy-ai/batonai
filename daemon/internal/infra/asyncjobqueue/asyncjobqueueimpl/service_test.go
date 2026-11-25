@@ -24,8 +24,8 @@ func TestQueueLimitsExecutionAndKeepsOrderAfterPanic(t *testing.T) {
 		}
 	})
 	gate := make(chan struct{})
-	started := make(chan string, 10)
-	for i := range 8 {
+	started := make(chan string, defaultSlots+2)
+	for i := range defaultSlots {
 		key := strconv.Itoa(i)
 		queue.Enqueue(key, func(ctx context.Context) error {
 			started <- key
@@ -39,7 +39,7 @@ func TestQueueLimitsExecutionAndKeepsOrderAfterPanic(t *testing.T) {
 			return nil
 		})
 	}
-	for range 8 {
+	for range defaultSlots {
 		select {
 		case <-started:
 		case <-ctx.Done():
