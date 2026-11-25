@@ -121,7 +121,7 @@ test('checks the copy control in place without introducing a page message', asyn
   await copy.press('Enter');
   const copied = matrix.getByRole('button', { name: '已复制任务链接' });
   await expect(copied).toBeFocused();
-  await expect(copied.locator('svg')).toHaveClass(/check/);
+  await expect(copied.locator('svg')).toHaveAttribute('data-icon', 'check');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     'https://example.com/tasks/build-results',
   );
@@ -133,7 +133,7 @@ test('checks the copy control in place without introducing a page message', asyn
   await menuTrigger.press('Enter');
   await page.getByRole('menuitem', { name: '复制链接' }).press('Enter');
   await expect(menuTrigger).toHaveAttribute('data-copy-status', 'copied');
-  await expect(menuTrigger.locator('svg')).toHaveClass(/check/);
+  await expect(menuTrigger.locator('svg')).toHaveAttribute('data-icon', 'check');
   await expect(menuTrigger).toBeFocused();
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 });

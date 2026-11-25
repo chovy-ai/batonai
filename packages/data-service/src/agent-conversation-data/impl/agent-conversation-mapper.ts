@@ -138,8 +138,14 @@ export function mapNativeHistory(wire: WireNativeHistory): NativeImportCandidate
 }
 
 export function mapProject(wire: WireProject | undefined): FolderProject {
-  const { projectId, path, title, defaultProject } = required(wire);
-  return { id: projectId, path, title, isDefault: defaultProject };
+  const { projectId, path, title, defaultProject, iconDataUrl } = required(wire);
+  return {
+    id: projectId,
+    path,
+    title,
+    isDefault: defaultProject,
+    ...(iconDataUrl ? { iconDataUrl } : {}),
+  };
 }
 
 function mapSettings(wire: WireSettings | undefined): Settings {

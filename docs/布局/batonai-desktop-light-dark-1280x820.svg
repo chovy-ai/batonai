@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2624" height="820" viewBox="0 0 2624 820">
+  <title>BatonAI Desktop UI（亮色 + 暗色 1:1 并排对比 · 1280×820 × 2）</title>
+  <defs>
+    <clipPath id="clip-workspace-sheet-light"><rect x="48" y="40" width="1226" height="774" rx="10"/></clipPath>
+    <clipPath id="clip-workspace-sheet-dark"><rect x="48" y="40" width="1226" height="774" rx="10"/></clipPath>
+  </defs>
+  <g id="布局">
+    <g id="亮色模式_1280x820" transform="translate(0 0)">
+      
+    <g id="外框底色_1280x820">
+      <rect x="0" y="0" width="1280" height="820" fill="#eaedf2"/>
+    </g>
+
+    <g id="顶栏_40px">
+      <g id="窗口红绿灯">
+        <circle cx="20" cy="19" r="6" fill="#ff5f57"/>
+        <circle cx="40" cy="19" r="6" fill="#febc2e"/>
+        <circle cx="60" cy="19" r="6" fill="#28c840"/>
+      </g>
+      <g id="侧栏开关与历史导航">
+        <g transform="translate(84 13) scale(0.5833)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></g>
+        <g transform="translate(114 13) scale(0.5833)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></g>
+        <g transform="translate(142 13) scale(0.5833)" fill="none" stroke="#616a78" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>
+      </g>
+      <g id="多标签条">
+        <g id="标签_01_重启本地进程">
+        <rect x="172" y="6" width="178" height="28" rx="6" fill="#e6ebf1" stroke="#0f1720" stroke-opacity="0.16" stroke-width="1"/>
+        <g transform="translate(181 14) scale(0.5000)" fill="none" stroke="#111418" stroke-opacity="0.8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></g>
+        <text x="199" y="24" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">重启本地 Desktop 进程</text>
+        <g transform="translate(332 15) scale(0.4167)" fill="none" stroke="#616a78" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></g>
+      </g>
+<g id="标签_02_新对话">
+        
+        <g transform="translate(365 14) scale(0.5000)" fill="none" stroke="#616a78" stroke-opacity="0.8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></g>
+        <text x="383" y="24" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">新对话</text>
+        
+      </g>
+        <g transform="translate(546 13) scale(0.5833)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+      </g>
+    </g>
+
+    <g id="左侧图标栏_48px">
+      <g id="导航_对话">
+        <rect x="2" y="56" width="2" height="20" rx="1" fill="#111418"/><rect x="6" y="48" width="36" height="36" rx="6" fill="#e6ebf1"/>
+        <g transform="translate(15 57) scale(0.7500)" fill="none" stroke="#111418" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></g>
+      </g>
+<g id="导航_搜索">
+        
+        <g transform="translate(15 99) scale(0.7500)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g>
+      </g>
+<g id="导航_收件箱">
+        
+        <g transform="translate(15 141) scale(0.7500)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g>
+      </g>
+<g id="导航_任务">
+        
+        <g transform="translate(15 183) scale(0.7500)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></g>
+      </g>
+<g id="导航_智能体">
+        
+        <g transform="translate(15 225) scale(0.7500)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4H8"/><path d="M9 14h.01M15 14h.01"/></g>
+      </g>
+<g id="导航_技能">
+        
+        <g transform="translate(15 267) scale(0.7500)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></g>
+      </g>
+<g id="导航_项目">
+        
+        <g transform="translate(15 309) scale(0.7500)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g>
+      </g>
+      <g id="底部_设置">
+        <g transform="translate(15 786) scale(0.7500)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></g>
+      </g>
+    </g>
+
+    <g id="工作台画布_r10" clip-path="url(#clip-workspace-sheet-light)">
+      <rect x="48" y="40" width="1226" height="774" rx="10" fill="#ffffff"/>
+
+      <g id="对话侧栏_288px">
+        <rect x="48" y="40" width="288" height="774" fill="#f6f8fa"/>
+        <line x1="336" y1="40" x2="336" y2="814" stroke="#0f1720" stroke-opacity="0.08" stroke-width="1"/>
+
+        <g id="侧栏头部_Devin风格">
+          <text x="60" y="65" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="start">对话</text>
+          <g transform="translate(310 53) scale(0.5833)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g>
+          <rect x="58" y="80" width="268" height="28" rx="6" fill="#f0f3f7"/>
+          <g transform="translate(66 87) scale(0.5833)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+          <text x="86" y="98.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">新对话</text>
+          <text x="318" y="98" fill="#616a78" fill-opacity="0.8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="end">⌘ N</text>
+        </g>
+
+        <g id="主对话列表_T3卡片">
+          <g id="会话卡片_已完成未读">
+    
+    <rect x="66" y="125" width="18" height="18" rx="3" fill="#e0f2fe"/><text x="75" y="137.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">BA</text>
+    <text x="90" y="137.5" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-ai/batonai</text>
+    <g transform="translate(270 128) scale(0.5000)" fill="none" stroke="#047857" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></g><text x="318" y="137.5" fill="#047857" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" text-anchor="end">已完成</text>
+    <text x="66" y="156" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">对齐 Devin 界面整体尺寸</text>
+    <text x="66" y="173" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/new-multica</text>
+    <g id="Claude_Code_Icon" transform="translate(302 160) scale(0.66667)"><path fill="#D97757" fill-opacity="0.78" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
+  </g>
+<g id="会话卡片_当前选中">
+    <rect x="54" y="188" width="276" height="68" rx="8" fill="#e6ebf1" stroke="#0f1720" stroke-opacity="0.08" stroke-width="1"/>
+    <rect x="66" y="197" width="18" height="18" rx="3" fill="#e0f2fe"/><text x="75" y="209.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">BA</text>
+    <text x="90" y="209.5" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-ai/batonai</text>
+    <g transform="translate(286 201) scale(0.4167)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g><text x="318" y="209.5" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">6m</text>
+    <text x="66" y="228" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">重启本地 Desktop 进程</text>
+    <text x="66" y="245" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/new-multica</text>
+    <g id="Claude_Code_Icon" transform="translate(302 232) scale(0.66667)"><path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
+  </g>
+<g id="会话卡片_多仓库不同色板">
+    
+    <rect x="66" y="269" width="18" height="18" rx="3" fill="#ffe4e6"/><text x="75" y="281.5" fill="#be123c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">CM</text>
+    <text x="90" y="281.5" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-multica</text>
+    <text x="318" y="281.5" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">28m</text>
+    <text x="66" y="300" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">本地启动应用与守护进程联调</text>
+    <text x="66" y="317" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/chovy-multica</text>
+    <g id="OpenAI_Codex_Icon" transform="translate(294 296) scale(0.04469)"><path fill="#000000" fill-opacity="0.78" d="M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z"/></g>
+  </g>
+<g id="会话卡片_未分配项目">
+    
+    <rect x="66.5" y="341.5" width="17" height="17" rx="3" fill="none" stroke="#0f1720" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="2.5 2"/>
+    <text x="90" y="353.5" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">未分配项目</text>
+    <text x="318" y="353.5" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">7h</text>
+    <text x="66" y="372" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">stream 断线重连压测</text>
+    <text x="66" y="389" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/workspace/scratch</text>
+    <g id="OpenAI_Codex_Icon" transform="translate(294 368) scale(0.04469)"><path fill="#000000" fill-opacity="0.78" d="M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z"/></g>
+  </g>
+        </g>
+
+        <g id="分类_进行中_Working">
+          <text x="66" y="709" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" text-anchor="start">进行中</text>
+          <text x="308" y="709" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">1</text>
+          <g transform="translate(313 700) scale(0.4167)" fill="none" stroke="#616a78" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+          <g id="进行中卡片_01">
+    
+    <rect x="66" y="727" width="18" height="18" rx="3" fill="#e0f2fe"/><text x="75" y="739.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">BA</text>
+    <text x="90" y="739.5" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-ai/batonai</text>
+    <g transform="translate(246 730) scale(0.5000)" fill="none" stroke="#0369a1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></g><text x="318" y="739.5" fill="#0369a1" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" text-anchor="end">进行中 19m</text>
+    <text x="66" y="758" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">重构对话流面板与状态分组</text>
+    <text x="66" y="775" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/new-multica</text>
+    <g id="Claude_Code_Icon" transform="translate(302 762) scale(0.66667)"><path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
+  </g>
+        </g>
+
+        <g id="分类_已归档_Settled">
+          <text x="66" y="803" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">已归档</text>
+          <text x="308" y="803" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">14</text>
+          <g transform="translate(313 794) scale(0.4167)" fill="none" stroke="#616a78" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>
+        </g>
+      </g>
+
+      <g id="主画布_新对话">
+        <g id="页头操作区_44px">
+          <g transform="translate(1246 55) scale(0.5833)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></g>
+        </g>
+
+        <g id="新对话标题行">
+          <g transform="translate(447 306) scale(0.8333)" fill="none" stroke="#111418" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></g>
+          <text x="477" y="323" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" text-anchor="start">新对话</text>
+          <rect x="1069" y="302" width="96" height="32" rx="8" fill="#f6f8fa" stroke="#0f1720" stroke-opacity="0.08" stroke-width="1"/>
+          <text x="1083" y="323" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">Codex</text>
+          <g transform="translate(1141 312) scale(0.5000)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+        </g>
+
+        <g id="命令舱撰写框_r14">
+          <rect x="445" y="342" width="720" height="114" rx="14" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.11" stroke-width="1"/>
+          <text x="457" y="370" fill="#616a78" fill-opacity="0.7" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start">描述你想完成的工作</text>
+          <line x1="457" y1="414" x2="1153" y2="414" stroke="#0f1720" stroke-opacity="0.08" stroke-width="1"/>
+          <g transform="translate(462 428) scale(0.5833)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+          <g transform="translate(486 428) scale(0.5833)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></g>
+          <g transform="translate(512 427) scale(0.6667)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+          <text x="533" y="439" fill="#616a78" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+          <text x="1115" y="439" fill="#616a78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="end">gpt-5.4 · high</text>
+          <rect x="1125" y="421" width="28" height="28" rx="6" fill="#111418"/>
+          <g transform="translate(1132 428) scale(0.5833)" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></g>
+        </g>
+
+        <g id="工作目录托盘">
+          <g transform="translate(451 468) scale(0.6250)" fill="none" stroke="#616a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g>
+          <text x="472" y="480" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">batonai</text>
+          <g transform="translate(531 470) scale(0.5000)" fill="none" stroke="#616a78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+        </g>
+      </g>
+    </g>
+
+    <rect x="48.5" y="40.5" width="1225" height="773" rx="10" fill="none" stroke="#0f1720" stroke-opacity="0.11" stroke-width="1"/>
+    </g>
+    <g id="暗色模式_1280x820" transform="translate(1344 0)">
+      
+    <g id="外框底色_1280x820">
+      <rect x="0" y="0" width="1280" height="820" fill="#090a0d"/>
+    </g>
+
+    <g id="顶栏_40px">
+      <g id="窗口红绿灯">
+        <circle cx="20" cy="19" r="6" fill="#ff5f57"/>
+        <circle cx="40" cy="19" r="6" fill="#febc2e"/>
+        <circle cx="60" cy="19" r="6" fill="#28c840"/>
+      </g>
+      <g id="侧栏开关与历史导航">
+        <g transform="translate(84 13) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></g>
+        <g transform="translate(114 13) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></g>
+        <g transform="translate(142 13) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-opacity="0.4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>
+      </g>
+      <g id="多标签条">
+        <g id="标签_01_重启本地进程">
+        <rect x="172" y="6" width="178" height="28" rx="6" fill="#1b1f29" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1"/>
+        <g transform="translate(181 14) scale(0.5000)" fill="none" stroke="#eef1f6" stroke-opacity="0.8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></g>
+        <text x="199" y="24" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">重启本地 Desktop 进程</text>
+        <g transform="translate(332 15) scale(0.4167)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></g>
+      </g>
+<g id="标签_02_新对话">
+        
+        <g transform="translate(365 14) scale(0.5000)" fill="none" stroke="#8b94a3" stroke-opacity="0.8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></g>
+        <text x="383" y="24" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">新对话</text>
+        
+      </g>
+        <g transform="translate(546 13) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+      </g>
+    </g>
+
+    <g id="左侧图标栏_48px">
+      <g id="导航_对话">
+        <rect x="2" y="56" width="2" height="20" rx="1" fill="#eef1f6"/><rect x="6" y="48" width="36" height="36" rx="6" fill="#1b1f29"/>
+        <g transform="translate(15 57) scale(0.7500)" fill="none" stroke="#eef1f6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></g>
+      </g>
+<g id="导航_搜索">
+        
+        <g transform="translate(15 99) scale(0.7500)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g>
+      </g>
+<g id="导航_收件箱">
+        
+        <g transform="translate(15 141) scale(0.7500)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g>
+      </g>
+<g id="导航_任务">
+        
+        <g transform="translate(15 183) scale(0.7500)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></g>
+      </g>
+<g id="导航_智能体">
+        
+        <g transform="translate(15 225) scale(0.7500)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4H8"/><path d="M9 14h.01M15 14h.01"/></g>
+      </g>
+<g id="导航_技能">
+        
+        <g transform="translate(15 267) scale(0.7500)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></g>
+      </g>
+<g id="导航_项目">
+        
+        <g transform="translate(15 309) scale(0.7500)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g>
+      </g>
+      <g id="底部_设置">
+        <g transform="translate(15 786) scale(0.7500)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></g>
+      </g>
+    </g>
+
+    <g id="工作台画布_r10" clip-path="url(#clip-workspace-sheet-dark)">
+      <rect x="48" y="40" width="1226" height="774" rx="10" fill="#12141a"/>
+
+      <g id="对话侧栏_288px">
+        <rect x="48" y="40" width="288" height="774" fill="#0d0f13"/>
+        <line x1="336" y1="40" x2="336" y2="814" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+
+        <g id="侧栏头部_Devin风格">
+          <text x="60" y="65" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="start">对话</text>
+          <g transform="translate(310 53) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g>
+          <rect x="58" y="80" width="268" height="28" rx="6" fill="#171a22"/>
+          <g transform="translate(66 87) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+          <text x="86" y="98.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">新对话</text>
+          <text x="318" y="98" fill="#8b94a3" fill-opacity="0.8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="end">⌘ N</text>
+        </g>
+
+        <g id="主对话列表_T3卡片">
+          <g id="会话卡片_已完成未读">
+    
+    <rect x="66" y="125" width="18" height="18" rx="3" fill="#152538"/><text x="75" y="137.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">BA</text>
+    <text x="90" y="137.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-ai/batonai</text>
+    <g transform="translate(270 128) scale(0.5000)" fill="none" stroke="#6ee7b7" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></g><text x="318" y="137.5" fill="#6ee7b7" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" text-anchor="end">已完成</text>
+    <text x="66" y="156" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">对齐 Devin 界面整体尺寸</text>
+    <text x="66" y="173" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/new-multica</text>
+    <g id="Claude_Code_Icon" transform="translate(302 160) scale(0.66667)"><path fill="#D97757" fill-opacity="0.78" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
+  </g>
+<g id="会话卡片_当前选中">
+    <rect x="54" y="188" width="276" height="68" rx="8" fill="#1b1f29" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    <rect x="66" y="197" width="18" height="18" rx="3" fill="#152538"/><text x="75" y="209.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">BA</text>
+    <text x="90" y="209.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-ai/batonai</text>
+    <g transform="translate(286 201) scale(0.4167)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g><text x="318" y="209.5" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">6m</text>
+    <text x="66" y="228" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">重启本地 Desktop 进程</text>
+    <text x="66" y="245" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/new-multica</text>
+    <g id="Claude_Code_Icon" transform="translate(302 232) scale(0.66667)"><path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
+  </g>
+<g id="会话卡片_多仓库不同色板">
+    
+    <rect x="66" y="269" width="18" height="18" rx="3" fill="#351924"/><text x="75" y="281.5" fill="#fda4af" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">CM</text>
+    <text x="90" y="281.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-multica</text>
+    <text x="318" y="281.5" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">28m</text>
+    <text x="66" y="300" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">本地启动应用与守护进程联调</text>
+    <text x="66" y="317" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/chovy-multica</text>
+    <g id="OpenAI_Codex_Icon" transform="translate(294 296) scale(0.04469)"><path fill="#ffffff" fill-opacity="0.78" d="M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z"/></g>
+  </g>
+<g id="会话卡片_未分配项目">
+    
+    <rect x="66.5" y="341.5" width="17" height="17" rx="3" fill="none" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1" stroke-dasharray="2.5 2"/>
+    <text x="90" y="353.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">未分配项目</text>
+    <text x="318" y="353.5" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">7h</text>
+    <text x="66" y="372" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">stream 断线重连压测</text>
+    <text x="66" y="389" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/workspace/scratch</text>
+    <g id="OpenAI_Codex_Icon" transform="translate(294 368) scale(0.04469)"><path fill="#ffffff" fill-opacity="0.78" d="M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z"/></g>
+  </g>
+        </g>
+
+        <g id="分类_进行中_Working">
+          <text x="66" y="709" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" text-anchor="start">进行中</text>
+          <text x="308" y="709" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">1</text>
+          <g transform="translate(313 700) scale(0.4167)" fill="none" stroke="#8b94a3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+          <g id="进行中卡片_01">
+    
+    <rect x="66" y="727" width="18" height="18" rx="3" fill="#152538"/><text x="75" y="739.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">BA</text>
+    <text x="90" y="739.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-ai/batonai</text>
+    <g transform="translate(246 730) scale(0.5000)" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></g><text x="318" y="739.5" fill="#38bdf8" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="500" text-anchor="end">进行中 19m</text>
+    <text x="66" y="758" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">重构对话流面板与状态分组</text>
+    <text x="66" y="775" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/new-multica</text>
+    <g id="Claude_Code_Icon" transform="translate(302 762) scale(0.66667)"><path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
+  </g>
+        </g>
+
+        <g id="分类_已归档_Settled">
+          <text x="66" y="803" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">已归档</text>
+          <text x="308" y="803" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">14</text>
+          <g transform="translate(313 794) scale(0.4167)" fill="none" stroke="#8b94a3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>
+        </g>
+      </g>
+
+      <g id="主画布_新对话">
+        <g id="页头操作区_44px">
+          <g transform="translate(1246 55) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></g>
+        </g>
+
+        <g id="新对话标题行">
+          <g transform="translate(447 306) scale(0.8333)" fill="none" stroke="#eef1f6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></g>
+          <text x="477" y="323" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="600" text-anchor="start">新对话</text>
+          <rect x="1069" y="302" width="96" height="32" rx="8" fill="#0d0f13" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+          <text x="1083" y="323" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">Codex</text>
+          <g transform="translate(1141 312) scale(0.5000)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+        </g>
+
+        <g id="命令舱撰写框_r14">
+          <rect x="445" y="342" width="720" height="114" rx="14" fill="#161921" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1"/>
+          <text x="457" y="370" fill="#8b94a3" fill-opacity="0.7" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start">描述你想完成的工作</text>
+          <line x1="457" y1="414" x2="1153" y2="414" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+          <g transform="translate(462 428) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></g>
+          <g transform="translate(486 428) scale(0.5833)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></g>
+          <g transform="translate(512 427) scale(0.6667)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g>
+          <text x="533" y="439" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+          <text x="1115" y="439" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="end">gpt-5.4 · high</text>
+          <rect x="1125" y="421" width="28" height="28" rx="6" fill="#eef1f6"/>
+          <g transform="translate(1132 428) scale(0.5833)" fill="none" stroke="#0b0d11" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></g>
+        </g>
+
+        <g id="工作目录托盘">
+          <g transform="translate(451 468) scale(0.6250)" fill="none" stroke="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></g>
+          <text x="472" y="480" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">batonai</text>
+          <g transform="translate(531 470) scale(0.5000)" fill="none" stroke="#8b94a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
+        </g>
+      </g>
+    </g>
+
+    <rect x="48.5" y="40.5" width="1225" height="773" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+    </g>
+  </g>
+</svg>

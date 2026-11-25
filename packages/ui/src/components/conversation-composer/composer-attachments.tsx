@@ -1,7 +1,8 @@
 import { type MouseEvent, memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { FileText, X } from '../../icons';
-import { Button } from '../button/button';
+import { ComposerAttachmentCard } from './composer-attachment-card';
+import { ComposerAttachmentMediaCard } from './composer-attachment-media-card';
+import { resolveAttachmentKind } from './composer-attachment-utils';
 import type { ComposerAttachment } from './conversation-composer-types';
 
 export const ComposerAttachments = memo(function ComposerAttachments({
@@ -21,33 +22,34 @@ export const ComposerAttachments = memo(function ComposerAttachments({
   const restore = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     onRestorePaste?.(event.currentTarget.value);
   });
+  const removeHandler = onRemove ? remove : undefined;
+  const restoreHandler = onRestorePaste ? restore : undefined;
+
   return (
-    <ul aria-label="附件" className="flex min-w-0 flex-wrap gap-2 px-1 pt-1">
-      {items.map(({ id, name, foldedPaste }) => (
-        <li
-          key={id}
-          className="flex min-w-0 max-w-full items-center gap-1.5 rounded-md border border-border bg-muted px-2 text-caption"
-        >
-          <FileText className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className="min-w-0 truncate">{name}</span>
-          {foldedPaste && onRestorePaste && !readOnly && (
-            <Button size="xs" variant="ghost" value={id} onClick={restore}>
-              展开到输入框
-            </Button>
-          )}
-          {onRemove && !readOnly && (
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              aria-label={`移除附件 ${name}`}
-              value={id}
-              onClick={remove}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          )}
-        </li>
-      ))}
+    <ul aria-label="附件" className="flex min-w-0 flex-wrap gap-2 px-0.5 pt-0.5">
+      {items.map((item) => {
+        const kind = resolveAttachmentKind(item);
+        return (
+          <li key={item.id} className="min-w-0 max-w-full shrink-0">
+            {kind === 'image' || kind === 'video' ? (
+              <ComposerAttachmentMediaCard
+                item={item}
+                kind={kind}
+                readOnly={readOnly}
+                onRemove={removeHandler}
+              />
+            ) : (
+              <ComposerAttachmentCard
+                item={item}
+                kind={kind}
+                readOnly={readOnly}
+                onRemove={removeHandler}
+                onRestore={restoreHandler}
+              />
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 });

@@ -39,7 +39,7 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
     <aside
       aria-label={`预览 ${identifier}`}
       data-slot="kanban-preview-panel"
-      className="absolute inset-y-2 right-2 z-30 flex w-[min(520px,calc(100%_-_1rem))] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-floating"
+      className="absolute inset-y-2 right-2 z-30 flex w-[min(520px,calc(100%_-_1rem))] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border"
     >
       <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
         <div className="flex min-w-0 items-center gap-2.5 text-caption text-muted-foreground">

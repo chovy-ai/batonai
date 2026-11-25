@@ -1,0 +1,791 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1040" viewBox="0 0 1480 1040">
+  <title>BatonAI 科技人文风 × 高记忆度产品 Icon 方案 v2</title>
+  <defs>
+      <clipPath id="iconE_sq"><path d="M256 0C394 0 444 0 478 34C512 68 512 118 512 256C512 394 512 444 478 478C444 512 394 512 256 512C118 512 68 512 34 478C0 444 0 394 0 256C0 118 0 68 34 34C68 0 118 0 256 0Z"/></clipPath>
+      <linearGradient id="iconE_bg" x1="48" y1="0" x2="464" y2="512" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#201e1c"/>
+        <stop offset="55%" stop-color="#141312"/>
+        <stop offset="100%" stop-color="#0b0a0a"/>
+      </linearGradient>
+      <radialGradient id="iconE_amb" cx="56%" cy="52%" r="56%">
+        <stop offset="0%" stop-color="#f2b884" stop-opacity="0.16"/>
+        <stop offset="58%" stop-color="#7dd3fc" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="iconE_rim" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#f8efe4" stop-opacity="0.34"/>
+        <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#e89c63" stop-opacity="0.22"/>
+      </linearGradient>
+      <linearGradient id="iconE_baton" x1="158" y1="92" x2="158" y2="420" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#fffdf9"/>
+        <stop offset="58%" stop-color="#eae3d8"/>
+        <stop offset="100%" stop-color="#c2b8aa"/>
+      </linearGradient>
+      <radialGradient id="iconE_skyOrb" cx="34%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#eff8ff"/>
+        <stop offset="46%" stop-color="#7dd3fc"/>
+        <stop offset="100%" stop-color="#0284c7"/>
+      </radialGradient>
+      <radialGradient id="iconE_warmOrb" cx="34%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#fff0dc"/>
+        <stop offset="48%" stop-color="#eb965a"/>
+        <stop offset="100%" stop-color="#b85124"/>
+      </radialGradient>
+      <filter id="iconE_glow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="16"/>
+      </filter>
+
+      <clipPath id="iconF_sq"><path d="M256 0C394 0 444 0 478 34C512 68 512 118 512 256C512 394 512 444 478 478C444 512 394 512 256 512C118 512 68 512 34 478C0 444 0 394 0 256C0 118 0 68 34 34C68 0 118 0 256 0Z"/></clipPath>
+      <linearGradient id="iconF_bg" x1="48" y1="0" x2="464" y2="512" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#fbf8f3"/>
+        <stop offset="58%" stop-color="#f0ebe2"/>
+        <stop offset="100%" stop-color="#e4ddd1"/>
+      </linearGradient>
+      <linearGradient id="iconF_rim" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+        <stop offset="55%" stop-color="#ffffff" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="#9e9588" stop-opacity="0.35"/>
+      </linearGradient>
+      <linearGradient id="iconF_humanBar" x1="68" y1="220" x2="278" y2="220" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#cc6234"/>
+        <stop offset="55%" stop-color="#e6824d"/>
+        <stop offset="100%" stop-color="#f4ab79"/>
+      </linearGradient>
+      <linearGradient id="iconF_aiBar" x1="234" y1="292" x2="444" y2="292" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#151820"/>
+        <stop offset="55%" stop-color="#252e3d"/>
+        <stop offset="100%" stop-color="#3a4a62"/>
+      </linearGradient>
+      <filter id="iconF_shadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="10"/>
+      </filter>
+
+      <clipPath id="iconG_sq"><path d="M256 0C394 0 444 0 478 34C512 68 512 118 512 256C512 394 512 444 478 478C444 512 394 512 256 512C118 512 68 512 34 478C0 444 0 394 0 256C0 118 0 68 34 34C68 0 118 0 256 0Z"/></clipPath>
+      <linearGradient id="iconG_bg" x1="36" y1="0" x2="476" y2="512" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#1e2025"/>
+        <stop offset="55%" stop-color="#131519"/>
+        <stop offset="100%" stop-color="#0b0c0f"/>
+      </linearGradient>
+      <linearGradient id="iconG_rim" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#f8efe4" stop-opacity="0.34"/>
+        <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#e8a472" stop-opacity="0.22"/>
+      </linearGradient>
+      <linearGradient id="iconG_ivory" x1="152" y1="96" x2="152" y2="416" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#fffdf9"/>
+        <stop offset="60%" stop-color="#eae2d7"/>
+        <stop offset="100%" stop-color="#bfb4a5"/>
+      </linearGradient>
+      <linearGradient id="iconG_sky" x1="176" y1="96" x2="386" y2="266" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#e0f2fe"/>
+        <stop offset="50%" stop-color="#60a5fa"/>
+        <stop offset="100%" stop-color="#2563eb"/>
+      </linearGradient>
+      <linearGradient id="iconG_amber" x1="176" y1="242" x2="402" y2="416" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#fde7c8"/>
+        <stop offset="48%" stop-color="#e89358"/>
+        <stop offset="100%" stop-color="#b85024"/>
+      </linearGradient>
+      <filter id="iconG_blur" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="14"/>
+      </filter>
+
+      <clipPath id="iconH_sq"><path d="M256 0C394 0 444 0 478 34C512 68 512 118 512 256C512 394 512 444 478 478C444 512 394 512 256 512C118 512 68 512 34 478C0 444 0 394 0 256C0 118 0 68 34 34C68 0 118 0 256 0Z"/></clipPath>
+      <linearGradient id="iconH_bg" x1="60" y1="0" x2="452" y2="512" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#221f1d"/>
+        <stop offset="55%" stop-color="#141312"/>
+        <stop offset="100%" stop-color="#0b0a0a"/>
+      </linearGradient>
+      <radialGradient id="iconH_spot" cx="70%" cy="28%" r="55%">
+        <stop offset="0%" stop-color="#f4c58e" stop-opacity="0.32"/>
+        <stop offset="48%" stop-color="#7dd3fc" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="iconH_rim" x1="64" y1="0" x2="448" y2="512" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#f5e6d3" stop-opacity="0.36"/>
+        <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#e8a472" stop-opacity="0.22"/>
+      </linearGradient>
+      <linearGradient id="iconH_arc" x1="88" y1="274" x2="366" y2="128" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#e68a52" stop-opacity="0.12"/>
+        <stop offset="48%" stop-color="#f3b884" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#e0f2fe" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="iconH_handle" x1="94" y1="418" x2="190" y2="322" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#a65d32"/>
+        <stop offset="52%" stop-color="#e39a62"/>
+        <stop offset="100%" stop-color="#f7d4ae"/>
+      </linearGradient>
+      <linearGradient id="iconH_shaft" x1="176" y1="336" x2="386" y2="126" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#e7dfd5"/>
+        <stop offset="60%" stop-color="#fffaf3"/>
+        <stop offset="100%" stop-color="#e0f2fe"/>
+      </linearGradient>
+      <filter id="iconH_blur" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="14"/>
+      </filter>
+      <filter id="iconH_soft" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="7"/>
+      </filter></defs>
+  <rect width="1480" height="1040" fill="#0c0b0a"/>
+  <text x="44" y="46" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="22" font-weight="600" text-anchor="start">BatonAI 产品 Icon · 科技人文 × 一眼记住（v2）</text>
+  <text x="44" y="70" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="13" font-weight="400" text-anchor="start">全部遵循「3 笔餐巾纸记忆法则」：去除冷峻电路与多余背景杂讯，以暖象牙 / 陶土琥珀（人）× 曜石 / 天青（AI）打造可信赖的精密器物</text>
+  <g id="科技人文方案_E">
+      <rect x="44" y="92" width="684" height="380" rx="16" fill="#151413" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+      <text x="68" y="128" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="17" font-weight="600" text-anchor="start">E · 一棒双珠 B（Baton &amp; Two Beats）</text>
+      <text x="704" y="126" fill="#e8a472" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="600" text-anchor="end">TOP PICK · 3 笔过目不忘</text>
+      <text x="68" y="150" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="12.2" font-weight="400" text-anchor="start">1 根暖象牙指挥棒 + 天青与琥珀 2 颗圆珠 = 一眼 B，像 Figma 一样 2 秒能画出来</text>
+
+      <!-- Hero 216px 展示区 -->
+      <rect x="68" y="170" width="268" height="276" rx="12" fill="#0d0c0b" stroke="#f5e6d3" stroke-opacity="0.07" stroke-width="1"/>
+      <g transform="translate(94 200) scale(0.42188)">
+        
+      <g clip-path="url(#iconE_sq)">
+        <rect width="512" height="512" fill="url(#iconE_bg)"/>
+        <rect width="512" height="512" fill="url(#iconE_amb)"/>
+
+        <!-- 柔光底衬（克制、温润） -->
+        <circle cx="312" cy="176" r="68" fill="#7dd3fc" fill-opacity="0.22" filter="url(#iconE_glow)"/>
+        <circle cx="322" cy="336" r="76" fill="#eb965a" fill-opacity="0.26" filter="url(#iconE_glow)"/>
+
+        <!-- 元素 1：暖象牙指挥棒主柱 -->
+        <rect x="122" y="96" width="80" height="320" rx="40" fill="url(#iconE_baton)"/>
+        <rect x="130" y="104" width="24" height="304" rx="12" fill="#ffffff" fill-opacity="0.42"/>
+
+        <!-- 元素 2：右上天青圆珠（AI 理性） -->
+        <circle cx="312" cy="174" r="72" fill="url(#iconE_skyOrb)"/>
+        <ellipse cx="292" cy="146" rx="26" ry="15" transform="rotate(-24 292 146)" fill="#ffffff" fill-opacity="0.45"/>
+
+        <!-- 元素 3：右下琥珀圆珠（人类温度，略大一档稳住 B 字重心） -->
+        <circle cx="322" cy="336" r="80" fill="url(#iconE_warmOrb)"/>
+        <ellipse cx="298" cy="304" rx="30" ry="17" transform="rotate(-24 298 304)" fill="#ffffff" fill-opacity="0.36"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconE_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+
+      <!-- 右侧缩放与深浅单色标验收区 -->
+      <rect x="352" y="170" width="352" height="276" rx="12" fill="#11100f" stroke="#f5e6d3" stroke-opacity="0.07" stroke-width="1"/>
+      <text x="372" y="200" fill="#9c958c" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" font-weight="600" text-anchor="start">DOCK &amp; 浅色场景实景检验</text>
+
+      <g transform="translate(372 216) scale(0.09375)">
+        
+      <g clip-path="url(#iconE_sq)">
+        <rect width="512" height="512" fill="url(#iconE_bg)"/>
+        <rect width="512" height="512" fill="url(#iconE_amb)"/>
+
+        <!-- 柔光底衬（克制、温润） -->
+        <circle cx="312" cy="176" r="68" fill="#7dd3fc" fill-opacity="0.22" filter="url(#iconE_glow)"/>
+        <circle cx="322" cy="336" r="76" fill="#eb965a" fill-opacity="0.26" filter="url(#iconE_glow)"/>
+
+        <!-- 元素 1：暖象牙指挥棒主柱 -->
+        <rect x="122" y="96" width="80" height="320" rx="40" fill="url(#iconE_baton)"/>
+        <rect x="130" y="104" width="24" height="304" rx="12" fill="#ffffff" fill-opacity="0.42"/>
+
+        <!-- 元素 2：右上天青圆珠（AI 理性） -->
+        <circle cx="312" cy="174" r="72" fill="url(#iconE_skyOrb)"/>
+        <ellipse cx="292" cy="146" rx="26" ry="15" transform="rotate(-24 292 146)" fill="#ffffff" fill-opacity="0.45"/>
+
+        <!-- 元素 3：右下琥珀圆珠（人类温度，略大一档稳住 B 字重心） -->
+        <circle cx="322" cy="336" r="80" fill="url(#iconE_warmOrb)"/>
+        <ellipse cx="298" cy="304" rx="30" ry="17" transform="rotate(-24 298 304)" fill="#ffffff" fill-opacity="0.36"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconE_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="396" y="282" fill="#7c766e" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="400" text-anchor="middle">48px</text>
+
+      <g transform="translate(444 226) scale(0.05469)">
+        
+      <g clip-path="url(#iconE_sq)">
+        <rect width="512" height="512" fill="url(#iconE_bg)"/>
+        <rect width="512" height="512" fill="url(#iconE_amb)"/>
+
+        <!-- 柔光底衬（克制、温润） -->
+        <circle cx="312" cy="176" r="68" fill="#7dd3fc" fill-opacity="0.22" filter="url(#iconE_glow)"/>
+        <circle cx="322" cy="336" r="76" fill="#eb965a" fill-opacity="0.26" filter="url(#iconE_glow)"/>
+
+        <!-- 元素 1：暖象牙指挥棒主柱 -->
+        <rect x="122" y="96" width="80" height="320" rx="40" fill="url(#iconE_baton)"/>
+        <rect x="130" y="104" width="24" height="304" rx="12" fill="#ffffff" fill-opacity="0.42"/>
+
+        <!-- 元素 2：右上天青圆珠（AI 理性） -->
+        <circle cx="312" cy="174" r="72" fill="url(#iconE_skyOrb)"/>
+        <ellipse cx="292" cy="146" rx="26" ry="15" transform="rotate(-24 292 146)" fill="#ffffff" fill-opacity="0.45"/>
+
+        <!-- 元素 3：右下琥珀圆珠（人类温度，略大一档稳住 B 字重心） -->
+        <circle cx="322" cy="336" r="80" fill="url(#iconE_warmOrb)"/>
+        <ellipse cx="298" cy="304" rx="30" ry="17" transform="rotate(-24 298 304)" fill="#ffffff" fill-opacity="0.36"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconE_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="458" y="282" fill="#7c766e" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="400" text-anchor="middle">28px</text>
+
+      <!-- 暖浅桌面卡片对比 -->
+      <rect x="500" y="208" width="184" height="72" rx="10" fill="#edeae4"/>
+      <g transform="translate(520 220) scale(0.09375)">
+        
+      <g clip-path="url(#iconE_sq)">
+        <rect width="512" height="512" fill="url(#iconE_bg)"/>
+        <rect width="512" height="512" fill="url(#iconE_amb)"/>
+
+        <!-- 柔光底衬（克制、温润） -->
+        <circle cx="312" cy="176" r="68" fill="#7dd3fc" fill-opacity="0.22" filter="url(#iconE_glow)"/>
+        <circle cx="322" cy="336" r="76" fill="#eb965a" fill-opacity="0.26" filter="url(#iconE_glow)"/>
+
+        <!-- 元素 1：暖象牙指挥棒主柱 -->
+        <rect x="122" y="96" width="80" height="320" rx="40" fill="url(#iconE_baton)"/>
+        <rect x="130" y="104" width="24" height="304" rx="12" fill="#ffffff" fill-opacity="0.42"/>
+
+        <!-- 元素 2：右上天青圆珠（AI 理性） -->
+        <circle cx="312" cy="174" r="72" fill="url(#iconE_skyOrb)"/>
+        <ellipse cx="292" cy="146" rx="26" ry="15" transform="rotate(-24 292 146)" fill="#ffffff" fill-opacity="0.45"/>
+
+        <!-- 元素 3：右下琥珀圆珠（人类温度，略大一档稳住 B 字重心） -->
+        <circle cx="322" cy="336" r="80" fill="url(#iconE_warmOrb)"/>
+        <ellipse cx="298" cy="304" rx="30" ry="17" transform="rotate(-24 298 304)" fill="#ffffff" fill-opacity="0.36"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconE_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="582" y="243" fill="#181715" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="15" font-weight="600" text-anchor="start">BatonAI</text>
+      <text x="582" y="261" fill="#6c665e" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="11" font-weight="400" text-anchor="start">浅色桌面效果</text>
+
+      <line x1="372" y1="306" x2="684" y2="306" stroke="#f5e6d3" stroke-opacity="0.09" stroke-width="1"/>
+      <text x="372" y="332" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">单色向量标（菜单栏 / 侧边栏 / Favicon）</text>
+
+      <!-- 深色单色标 -->
+      <rect x="372" y="348" width="146" height="56" rx="10" fill="#0b0a0a" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+      <g transform="translate(388 364) scale(1.0)">
+        <rect x="4.5" y="3.5" width="4.4" height="17" rx="2.2" fill="#f5efe6"/>
+      <circle cx="15" cy="8.2" r="4" fill="#f5efe6" opacity="0.72"/>
+      <circle cx="15.5" cy="16" r="4.5" fill="#f5efe6"/>
+      </g>
+      <text x="422" y="381" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="14" font-weight="600" text-anchor="start">BatonAI</text>
+
+      <!-- 浅色单色标 -->
+      <rect x="534" y="348" width="150" height="56" rx="10" fill="#f7f5f0" stroke="#181715" stroke-opacity="0.12" stroke-width="1"/>
+      <g transform="translate(550 364) scale(1.0)">
+        <rect x="4.5" y="3.5" width="4.4" height="17" rx="2.2" fill="#181715"/>
+      <circle cx="15" cy="8.2" r="4" fill="#181715" opacity="0.72"/>
+      <circle cx="15.5" cy="16" r="4.5" fill="#181715"/>
+      </g>
+      <text x="584" y="381" fill="#181715" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="14" font-weight="600" text-anchor="start">BatonAI</text>
+    </g>
+<g id="科技人文方案_F">
+      <rect x="752" y="92" width="684" height="380" rx="16" fill="#151413" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+      <text x="776" y="128" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="17" font-weight="600" text-anchor="start">F · 暖瓷双棒传火（Ceramic Relay）</text>
+      <text x="1412" y="126" fill="#e8a472" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="600" text-anchor="end">BRAUN CRAFT · 暖瓷辨识度</text>
+      <text x="776" y="150" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="12.2" font-weight="400" text-anchor="start">Dieter Rams 暖瓷白底 × 陶土棒（人）与曜石棒（AI）+ 金点传火，在暗色 Dock 中极醒目</text>
+
+      <!-- Hero 216px 展示区 -->
+      <rect x="776" y="170" width="268" height="276" rx="12" fill="#0d0c0b" stroke="#f5e6d3" stroke-opacity="0.07" stroke-width="1"/>
+      <g transform="translate(802 200) scale(0.42188)">
+        
+      <g clip-path="url(#iconF_sq)">
+        <rect width="512" height="512" fill="url(#iconF_bg)"/>
+
+        <!-- 极简 3 元素：陶土暖棒 + 深曜石棒 + 中央温润白金交接点（零杂讯） -->
+        <g transform="rotate(-38 256 256)">
+          <rect x="64" y="192" width="218" height="68" rx="34" fill="#683d25" fill-opacity="0.16" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+          <rect x="230" y="264" width="218" height="68" rx="34" fill="#0f172a" fill-opacity="0.20" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+
+          <!-- 人类暖棒 -->
+          <rect x="64" y="184" width="218" height="68" rx="34" fill="url(#iconF_humanBar)"/>
+          <rect x="70" y="190" width="206" height="22" rx="11" fill="#ffffff" fill-opacity="0.26"/>
+
+          <!-- AI 曜石棒 -->
+          <rect x="230" y="260" width="218" height="68" rx="34" fill="url(#iconF_aiBar)"/>
+          <rect x="236" y="266" width="206" height="20" rx="10" fill="#ffffff" fill-opacity="0.14"/>
+
+          <!-- 中央交接光珠 -->
+          <circle cx="256" cy="256" r="24" fill="#fbf8f3"/>
+          <circle cx="256" cy="256" r="14" fill="#e6824d"/>
+        </g>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconF_rim)" stroke-width="4" fill="none"/>
+      </g>
+      </g>
+
+      <!-- 右侧缩放与深浅单色标验收区 -->
+      <rect x="1060" y="170" width="352" height="276" rx="12" fill="#11100f" stroke="#f5e6d3" stroke-opacity="0.07" stroke-width="1"/>
+      <text x="1080" y="200" fill="#9c958c" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" font-weight="600" text-anchor="start">DOCK &amp; 浅色场景实景检验</text>
+
+      <g transform="translate(1080 216) scale(0.09375)">
+        
+      <g clip-path="url(#iconF_sq)">
+        <rect width="512" height="512" fill="url(#iconF_bg)"/>
+
+        <!-- 极简 3 元素：陶土暖棒 + 深曜石棒 + 中央温润白金交接点（零杂讯） -->
+        <g transform="rotate(-38 256 256)">
+          <rect x="64" y="192" width="218" height="68" rx="34" fill="#683d25" fill-opacity="0.16" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+          <rect x="230" y="264" width="218" height="68" rx="34" fill="#0f172a" fill-opacity="0.20" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+
+          <!-- 人类暖棒 -->
+          <rect x="64" y="184" width="218" height="68" rx="34" fill="url(#iconF_humanBar)"/>
+          <rect x="70" y="190" width="206" height="22" rx="11" fill="#ffffff" fill-opacity="0.26"/>
+
+          <!-- AI 曜石棒 -->
+          <rect x="230" y="260" width="218" height="68" rx="34" fill="url(#iconF_aiBar)"/>
+          <rect x="236" y="266" width="206" height="20" rx="10" fill="#ffffff" fill-opacity="0.14"/>
+
+          <!-- 中央交接光珠 -->
+          <circle cx="256" cy="256" r="24" fill="#fbf8f3"/>
+          <circle cx="256" cy="256" r="14" fill="#e6824d"/>
+        </g>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconF_rim)" stroke-width="4" fill="none"/>
+      </g>
+      </g>
+      <text x="1104" y="282" fill="#7c766e" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="400" text-anchor="middle">48px</text>
+
+      <g transform="translate(1152 226) scale(0.05469)">
+        
+      <g clip-path="url(#iconF_sq)">
+        <rect width="512" height="512" fill="url(#iconF_bg)"/>
+
+        <!-- 极简 3 元素：陶土暖棒 + 深曜石棒 + 中央温润白金交接点（零杂讯） -->
+        <g transform="rotate(-38 256 256)">
+          <rect x="64" y="192" width="218" height="68" rx="34" fill="#683d25" fill-opacity="0.16" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+          <rect x="230" y="264" width="218" height="68" rx="34" fill="#0f172a" fill-opacity="0.20" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+
+          <!-- 人类暖棒 -->
+          <rect x="64" y="184" width="218" height="68" rx="34" fill="url(#iconF_humanBar)"/>
+          <rect x="70" y="190" width="206" height="22" rx="11" fill="#ffffff" fill-opacity="0.26"/>
+
+          <!-- AI 曜石棒 -->
+          <rect x="230" y="260" width="218" height="68" rx="34" fill="url(#iconF_aiBar)"/>
+          <rect x="236" y="266" width="206" height="20" rx="10" fill="#ffffff" fill-opacity="0.14"/>
+
+          <!-- 中央交接光珠 -->
+          <circle cx="256" cy="256" r="24" fill="#fbf8f3"/>
+          <circle cx="256" cy="256" r="14" fill="#e6824d"/>
+        </g>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconF_rim)" stroke-width="4" fill="none"/>
+      </g>
+      </g>
+      <text x="1166" y="282" fill="#7c766e" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="400" text-anchor="middle">28px</text>
+
+      <!-- 暖浅桌面卡片对比 -->
+      <rect x="1208" y="208" width="184" height="72" rx="10" fill="#edeae4"/>
+      <g transform="translate(1228 220) scale(0.09375)">
+        
+      <g clip-path="url(#iconF_sq)">
+        <rect width="512" height="512" fill="url(#iconF_bg)"/>
+
+        <!-- 极简 3 元素：陶土暖棒 + 深曜石棒 + 中央温润白金交接点（零杂讯） -->
+        <g transform="rotate(-38 256 256)">
+          <rect x="64" y="192" width="218" height="68" rx="34" fill="#683d25" fill-opacity="0.16" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+          <rect x="230" y="264" width="218" height="68" rx="34" fill="#0f172a" fill-opacity="0.20" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+
+          <!-- 人类暖棒 -->
+          <rect x="64" y="184" width="218" height="68" rx="34" fill="url(#iconF_humanBar)"/>
+          <rect x="70" y="190" width="206" height="22" rx="11" fill="#ffffff" fill-opacity="0.26"/>
+
+          <!-- AI 曜石棒 -->
+          <rect x="230" y="260" width="218" height="68" rx="34" fill="url(#iconF_aiBar)"/>
+          <rect x="236" y="266" width="206" height="20" rx="10" fill="#ffffff" fill-opacity="0.14"/>
+
+          <!-- 中央交接光珠 -->
+          <circle cx="256" cy="256" r="24" fill="#fbf8f3"/>
+          <circle cx="256" cy="256" r="14" fill="#e6824d"/>
+        </g>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconF_rim)" stroke-width="4" fill="none"/>
+      </g>
+      </g>
+      <text x="1290" y="243" fill="#181715" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="15" font-weight="600" text-anchor="start">BatonAI</text>
+      <text x="1290" y="261" fill="#6c665e" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="11" font-weight="400" text-anchor="start">浅色桌面效果</text>
+
+      <line x1="1080" y1="306" x2="1392" y2="306" stroke="#f5e6d3" stroke-opacity="0.09" stroke-width="1"/>
+      <text x="1080" y="332" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">单色向量标（菜单栏 / 侧边栏 / Favicon）</text>
+
+      <!-- 深色单色标 -->
+      <rect x="1080" y="348" width="146" height="56" rx="10" fill="#0b0a0a" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+      <g transform="translate(1096 364) scale(1.0)">
+        <g transform="rotate(-38 12 12)">
+      <rect x="2" y="7" width="11.4" height="4" rx="2" fill="#f5efe6" opacity="0.58"/>
+      <rect x="10.6" y="13" width="11.4" height="4" rx="2" fill="#f5efe6"/>
+      <circle cx="12" cy="12" r="2" fill="#f5efe6"/>
+    </g>
+      </g>
+      <text x="1130" y="381" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="14" font-weight="600" text-anchor="start">BatonAI</text>
+
+      <!-- 浅色单色标 -->
+      <rect x="1242" y="348" width="150" height="56" rx="10" fill="#f7f5f0" stroke="#181715" stroke-opacity="0.12" stroke-width="1"/>
+      <g transform="translate(1258 364) scale(1.0)">
+        <g transform="rotate(-38 12 12)">
+      <rect x="2" y="7" width="11.4" height="4" rx="2" fill="#181715" opacity="0.58"/>
+      <rect x="10.6" y="13" width="11.4" height="4" rx="2" fill="#181715"/>
+      <circle cx="12" cy="12" r="2" fill="#181715"/>
+    </g>
+      </g>
+      <text x="1292" y="381" fill="#181715" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="14" font-weight="600" text-anchor="start">BatonAI</text>
+    </g>
+<g id="科技人文方案_G">
+      <rect x="44" y="496" width="684" height="380" rx="16" fill="#151413" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+      <text x="68" y="532" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="17" font-weight="600" text-anchor="start">G · 温润光匣 B（Crafted Monogram B）</text>
+      <text x="704" y="530" fill="#e8a472" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="600" text-anchor="end">WARM B · 强字母记忆</text>
+      <text x="68" y="554" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="12.2" font-weight="400" text-anchor="start">暖象牙主轴 + 天青与琥珀柔和叠透，把冷峻科技 B 变成有温度的建筑光影</text>
+
+      <!-- Hero 216px 展示区 -->
+      <rect x="68" y="574" width="268" height="276" rx="12" fill="#0d0c0b" stroke="#f5e6d3" stroke-opacity="0.07" stroke-width="1"/>
+      <g transform="translate(94 604) scale(0.42188)">
+        
+      <g clip-path="url(#iconG_sq)">
+        <rect width="512" height="512" fill="url(#iconG_bg)"/>
+        <circle cx="292" cy="184" r="88" fill="#60a5fa" fill-opacity="0.16" filter="url(#iconG_blur)"/>
+        <circle cx="300" cy="330" r="96" fill="#e89358" fill-opacity="0.20" filter="url(#iconG_blur)"/>
+
+        <!-- 下环：人文暖琥珀 -->
+        <path d="M174 238 H298 C366 238 402 274 402 326 C402 378 366 414 298 414 H174 V238 Z M228 290 V362 H294 C326 362 346 348 346 326 C346 304 326 290 294 290 H228 Z" fill-rule="evenodd" fill="url(#iconG_amber)"/>
+        <!-- 上环：理性天青（柔和叠透） -->
+        <path d="M174 98 H286 C350 98 386 132 386 184 C386 236 350 270 286 270 H174 V98 Z M228 148 V220 H282 C312 220 330 206 330 184 C330 162 312 148 282 148 H228 Z" fill-rule="evenodd" fill="url(#iconG_sky)" fill-opacity="0.92"/>
+        <!-- 中部温润交叠桥 -->
+        <rect x="174" y="240" width="132" height="28" rx="14" fill="#fff8ef" fill-opacity="0.78"/>
+        <!-- 左侧暖象牙脊柱 -->
+        <rect x="128" y="96" width="56" height="320" rx="28" fill="url(#iconG_ivory)"/>
+        <rect x="133" y="102" width="16" height="308" rx="8" fill="#ffffff" fill-opacity="0.45"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconG_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+
+      <!-- 右侧缩放与深浅单色标验收区 -->
+      <rect x="352" y="574" width="352" height="276" rx="12" fill="#11100f" stroke="#f5e6d3" stroke-opacity="0.07" stroke-width="1"/>
+      <text x="372" y="604" fill="#9c958c" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" font-weight="600" text-anchor="start">DOCK &amp; 浅色场景实景检验</text>
+
+      <g transform="translate(372 620) scale(0.09375)">
+        
+      <g clip-path="url(#iconG_sq)">
+        <rect width="512" height="512" fill="url(#iconG_bg)"/>
+        <circle cx="292" cy="184" r="88" fill="#60a5fa" fill-opacity="0.16" filter="url(#iconG_blur)"/>
+        <circle cx="300" cy="330" r="96" fill="#e89358" fill-opacity="0.20" filter="url(#iconG_blur)"/>
+
+        <!-- 下环：人文暖琥珀 -->
+        <path d="M174 238 H298 C366 238 402 274 402 326 C402 378 366 414 298 414 H174 V238 Z M228 290 V362 H294 C326 362 346 348 346 326 C346 304 326 290 294 290 H228 Z" fill-rule="evenodd" fill="url(#iconG_amber)"/>
+        <!-- 上环：理性天青（柔和叠透） -->
+        <path d="M174 98 H286 C350 98 386 132 386 184 C386 236 350 270 286 270 H174 V98 Z M228 148 V220 H282 C312 220 330 206 330 184 C330 162 312 148 282 148 H228 Z" fill-rule="evenodd" fill="url(#iconG_sky)" fill-opacity="0.92"/>
+        <!-- 中部温润交叠桥 -->
+        <rect x="174" y="240" width="132" height="28" rx="14" fill="#fff8ef" fill-opacity="0.78"/>
+        <!-- 左侧暖象牙脊柱 -->
+        <rect x="128" y="96" width="56" height="320" rx="28" fill="url(#iconG_ivory)"/>
+        <rect x="133" y="102" width="16" height="308" rx="8" fill="#ffffff" fill-opacity="0.45"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconG_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="396" y="686" fill="#7c766e" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="400" text-anchor="middle">48px</text>
+
+      <g transform="translate(444 630) scale(0.05469)">
+        
+      <g clip-path="url(#iconG_sq)">
+        <rect width="512" height="512" fill="url(#iconG_bg)"/>
+        <circle cx="292" cy="184" r="88" fill="#60a5fa" fill-opacity="0.16" filter="url(#iconG_blur)"/>
+        <circle cx="300" cy="330" r="96" fill="#e89358" fill-opacity="0.20" filter="url(#iconG_blur)"/>
+
+        <!-- 下环：人文暖琥珀 -->
+        <path d="M174 238 H298 C366 238 402 274 402 326 C402 378 366 414 298 414 H174 V238 Z M228 290 V362 H294 C326 362 346 348 346 326 C346 304 326 290 294 290 H228 Z" fill-rule="evenodd" fill="url(#iconG_amber)"/>
+        <!-- 上环：理性天青（柔和叠透） -->
+        <path d="M174 98 H286 C350 98 386 132 386 184 C386 236 350 270 286 270 H174 V98 Z M228 148 V220 H282 C312 220 330 206 330 184 C330 162 312 148 282 148 H228 Z" fill-rule="evenodd" fill="url(#iconG_sky)" fill-opacity="0.92"/>
+        <!-- 中部温润交叠桥 -->
+        <rect x="174" y="240" width="132" height="28" rx="14" fill="#fff8ef" fill-opacity="0.78"/>
+        <!-- 左侧暖象牙脊柱 -->
+        <rect x="128" y="96" width="56" height="320" rx="28" fill="url(#iconG_ivory)"/>
+        <rect x="133" y="102" width="16" height="308" rx="8" fill="#ffffff" fill-opacity="0.45"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconG_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="458" y="686" fill="#7c766e" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="400" text-anchor="middle">28px</text>
+
+      <!-- 暖浅桌面卡片对比 -->
+      <rect x="500" y="612" width="184" height="72" rx="10" fill="#edeae4"/>
+      <g transform="translate(520 624) scale(0.09375)">
+        
+      <g clip-path="url(#iconG_sq)">
+        <rect width="512" height="512" fill="url(#iconG_bg)"/>
+        <circle cx="292" cy="184" r="88" fill="#60a5fa" fill-opacity="0.16" filter="url(#iconG_blur)"/>
+        <circle cx="300" cy="330" r="96" fill="#e89358" fill-opacity="0.20" filter="url(#iconG_blur)"/>
+
+        <!-- 下环：人文暖琥珀 -->
+        <path d="M174 238 H298 C366 238 402 274 402 326 C402 378 366 414 298 414 H174 V238 Z M228 290 V362 H294 C326 362 346 348 346 326 C346 304 326 290 294 290 H228 Z" fill-rule="evenodd" fill="url(#iconG_amber)"/>
+        <!-- 上环：理性天青（柔和叠透） -->
+        <path d="M174 98 H286 C350 98 386 132 386 184 C386 236 350 270 286 270 H174 V98 Z M228 148 V220 H282 C312 220 330 206 330 184 C330 162 312 148 282 148 H228 Z" fill-rule="evenodd" fill="url(#iconG_sky)" fill-opacity="0.92"/>
+        <!-- 中部温润交叠桥 -->
+        <rect x="174" y="240" width="132" height="28" rx="14" fill="#fff8ef" fill-opacity="0.78"/>
+        <!-- 左侧暖象牙脊柱 -->
+        <rect x="128" y="96" width="56" height="320" rx="28" fill="url(#iconG_ivory)"/>
+        <rect x="133" y="102" width="16" height="308" rx="8" fill="#ffffff" fill-opacity="0.45"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconG_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="582" y="647" fill="#181715" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="15" font-weight="600" text-anchor="start">BatonAI</text>
+      <text x="582" y="665" fill="#6c665e" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="11" font-weight="400" text-anchor="start">浅色桌面效果</text>
+
+      <line x1="372" y1="710" x2="684" y2="710" stroke="#f5e6d3" stroke-opacity="0.09" stroke-width="1"/>
+      <text x="372" y="736" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">单色向量标（菜单栏 / 侧边栏 / Favicon）</text>
+
+      <!-- 深色单色标 -->
+      <rect x="372" y="752" width="146" height="56" rx="10" fill="#0b0a0a" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+      <g transform="translate(388 768) scale(1.0)">
+        <rect x="4.6" y="3.8" width="3.4" height="16.4" rx="1.7" fill="#f5efe6"/>
+      <path d="M9.4 4H14.5C17.2 4 18.8 5.6 18.8 8C18.8 10.4 17.2 12 14.5 12H9.4V4ZM12 6.5V9.5H14.3C15.6 9.5 16.4 8.9 16.4 8C16.4 7.1 15.6 6.5 14.3 6.5H12Z" fill-rule="evenodd" fill="#f5efe6" opacity="0.72"/>
+      <path d="M9.4 11.4H15.2C18.1 11.4 19.8 13.1 19.8 15.7C19.8 18.3 18.1 20 15.2 20H9.4V11.4ZM12 13.9V17.5H14.9C16.3 17.5 17.2 16.8 17.2 15.7C17.2 14.6 16.3 13.9 14.9 13.9H12Z" fill-rule="evenodd" fill="#f5efe6"/>
+      </g>
+      <text x="422" y="785" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="14" font-weight="600" text-anchor="start">BatonAI</text>
+
+      <!-- 浅色单色标 -->
+      <rect x="534" y="752" width="150" height="56" rx="10" fill="#f7f5f0" stroke="#181715" stroke-opacity="0.12" stroke-width="1"/>
+      <g transform="translate(550 768) scale(1.0)">
+        <rect x="4.6" y="3.8" width="3.4" height="16.4" rx="1.7" fill="#181715"/>
+      <path d="M9.4 4H14.5C17.2 4 18.8 5.6 18.8 8C18.8 10.4 17.2 12 14.5 12H9.4V4ZM12 6.5V9.5H14.3C15.6 9.5 16.4 8.9 16.4 8C16.4 7.1 15.6 6.5 14.3 6.5H12Z" fill-rule="evenodd" fill="#181715" opacity="0.72"/>
+      <path d="M9.4 11.4H15.2C18.1 11.4 19.8 13.1 19.8 15.7C19.8 18.3 18.1 20 15.2 20H9.4V11.4ZM12 13.9V17.5H14.9C16.3 17.5 17.2 16.8 17.2 15.7C17.2 14.6 16.3 13.9 14.9 13.9H12Z" fill-rule="evenodd" fill="#181715"/>
+      </g>
+      <text x="584" y="785" fill="#181715" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="14" font-weight="600" text-anchor="start">BatonAI</text>
+    </g>
+<g id="科技人文方案_H">
+      <rect x="752" y="496" width="684" height="380" rx="16" fill="#151413" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+      <text x="776" y="532" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="17" font-weight="600" text-anchor="start">H · 指挥棒与孤星（Maestro &amp; Spark）</text>
+      <text x="1412" y="530" fill="#e8a472" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="600" text-anchor="end">POETIC · 3 笔直觉语义</text>
+      <text x="776" y="554" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="12.2" font-weight="400" text-anchor="start">钢琴炭黑底 × 暖铜柄指挥棒 + 一道暖光弧 + 棒尖温润星芒，零多余装饰</text>
+
+      <!-- Hero 216px 展示区 -->
+      <rect x="776" y="574" width="268" height="276" rx="12" fill="#0d0c0b" stroke="#f5e6d3" stroke-opacity="0.07" stroke-width="1"/>
+      <g transform="translate(802 604) scale(0.42188)">
+        
+      <g clip-path="url(#iconH_sq)">
+        <rect width="512" height="512" fill="url(#iconH_bg)"/>
+        <rect width="512" height="512" fill="url(#iconH_spot)"/>
+
+        <!-- 笔触 1：单道舒展的指挥弧光 -->
+        <path d="M90 278 C142 170 242 126 364 134" stroke="url(#iconH_arc)" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+        <!-- 笔触 2：暖铜木柄 + 象牙锥形指挥棒 -->
+        <path d="M180 332 L374 138 C379 133 379 125 374 120 C369 115 361 115 356 120 L162 314 Z" fill="url(#iconH_shaft)"/>
+        <path d="M100 384 C88 396 88 414 100 426 C112 438 130 438 142 426 L196 368 C203 361 203 350 196 343 L183 330 C176 323 165 323 158 330 Z" fill="url(#iconH_handle)"/>
+        <path d="M156 326 L198 368" stroke="#fff8ef" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+
+        <!-- 笔触 3：棒尖温润四角孤星（AI 灵感落点） -->
+        <circle cx="372" cy="130" r="46" fill="#f5c086" fill-opacity="0.42" filter="url(#iconH_blur)"/>
+        <path d="M372 78 L385 117 L424 130 L385 143 L372 182 L359 143 L320 130 L359 117 Z" fill="#f5c086" opacity="0.72" filter="url(#iconH_soft)"/>
+        <path d="M372 88 L382 120 L414 130 L382 140 L372 172 L362 140 L330 130 L362 120 Z" fill="#fffdf9"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconH_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+
+      <!-- 右侧缩放与深浅单色标验收区 -->
+      <rect x="1060" y="574" width="352" height="276" rx="12" fill="#11100f" stroke="#f5e6d3" stroke-opacity="0.07" stroke-width="1"/>
+      <text x="1080" y="604" fill="#9c958c" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" font-weight="600" text-anchor="start">DOCK &amp; 浅色场景实景检验</text>
+
+      <g transform="translate(1080 620) scale(0.09375)">
+        
+      <g clip-path="url(#iconH_sq)">
+        <rect width="512" height="512" fill="url(#iconH_bg)"/>
+        <rect width="512" height="512" fill="url(#iconH_spot)"/>
+
+        <!-- 笔触 1：单道舒展的指挥弧光 -->
+        <path d="M90 278 C142 170 242 126 364 134" stroke="url(#iconH_arc)" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+        <!-- 笔触 2：暖铜木柄 + 象牙锥形指挥棒 -->
+        <path d="M180 332 L374 138 C379 133 379 125 374 120 C369 115 361 115 356 120 L162 314 Z" fill="url(#iconH_shaft)"/>
+        <path d="M100 384 C88 396 88 414 100 426 C112 438 130 438 142 426 L196 368 C203 361 203 350 196 343 L183 330 C176 323 165 323 158 330 Z" fill="url(#iconH_handle)"/>
+        <path d="M156 326 L198 368" stroke="#fff8ef" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+
+        <!-- 笔触 3：棒尖温润四角孤星（AI 灵感落点） -->
+        <circle cx="372" cy="130" r="46" fill="#f5c086" fill-opacity="0.42" filter="url(#iconH_blur)"/>
+        <path d="M372 78 L385 117 L424 130 L385 143 L372 182 L359 143 L320 130 L359 117 Z" fill="#f5c086" opacity="0.72" filter="url(#iconH_soft)"/>
+        <path d="M372 88 L382 120 L414 130 L382 140 L372 172 L362 140 L330 130 L362 120 Z" fill="#fffdf9"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconH_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="1104" y="686" fill="#7c766e" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="400" text-anchor="middle">48px</text>
+
+      <g transform="translate(1152 630) scale(0.05469)">
+        
+      <g clip-path="url(#iconH_sq)">
+        <rect width="512" height="512" fill="url(#iconH_bg)"/>
+        <rect width="512" height="512" fill="url(#iconH_spot)"/>
+
+        <!-- 笔触 1：单道舒展的指挥弧光 -->
+        <path d="M90 278 C142 170 242 126 364 134" stroke="url(#iconH_arc)" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+        <!-- 笔触 2：暖铜木柄 + 象牙锥形指挥棒 -->
+        <path d="M180 332 L374 138 C379 133 379 125 374 120 C369 115 361 115 356 120 L162 314 Z" fill="url(#iconH_shaft)"/>
+        <path d="M100 384 C88 396 88 414 100 426 C112 438 130 438 142 426 L196 368 C203 361 203 350 196 343 L183 330 C176 323 165 323 158 330 Z" fill="url(#iconH_handle)"/>
+        <path d="M156 326 L198 368" stroke="#fff8ef" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+
+        <!-- 笔触 3：棒尖温润四角孤星（AI 灵感落点） -->
+        <circle cx="372" cy="130" r="46" fill="#f5c086" fill-opacity="0.42" filter="url(#iconH_blur)"/>
+        <path d="M372 78 L385 117 L424 130 L385 143 L372 182 L359 143 L320 130 L359 117 Z" fill="#f5c086" opacity="0.72" filter="url(#iconH_soft)"/>
+        <path d="M372 88 L382 120 L414 130 L382 140 L372 172 L362 140 L330 130 L362 120 Z" fill="#fffdf9"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconH_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="1166" y="686" fill="#7c766e" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="10.5" font-weight="400" text-anchor="middle">28px</text>
+
+      <!-- 暖浅桌面卡片对比 -->
+      <rect x="1208" y="612" width="184" height="72" rx="10" fill="#edeae4"/>
+      <g transform="translate(1228 624) scale(0.09375)">
+        
+      <g clip-path="url(#iconH_sq)">
+        <rect width="512" height="512" fill="url(#iconH_bg)"/>
+        <rect width="512" height="512" fill="url(#iconH_spot)"/>
+
+        <!-- 笔触 1：单道舒展的指挥弧光 -->
+        <path d="M90 278 C142 170 242 126 364 134" stroke="url(#iconH_arc)" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+        <!-- 笔触 2：暖铜木柄 + 象牙锥形指挥棒 -->
+        <path d="M180 332 L374 138 C379 133 379 125 374 120 C369 115 361 115 356 120 L162 314 Z" fill="url(#iconH_shaft)"/>
+        <path d="M100 384 C88 396 88 414 100 426 C112 438 130 438 142 426 L196 368 C203 361 203 350 196 343 L183 330 C176 323 165 323 158 330 Z" fill="url(#iconH_handle)"/>
+        <path d="M156 326 L198 368" stroke="#fff8ef" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+
+        <!-- 笔触 3：棒尖温润四角孤星（AI 灵感落点） -->
+        <circle cx="372" cy="130" r="46" fill="#f5c086" fill-opacity="0.42" filter="url(#iconH_blur)"/>
+        <path d="M372 78 L385 117 L424 130 L385 143 L372 182 L359 143 L320 130 L359 117 Z" fill="#f5c086" opacity="0.72" filter="url(#iconH_soft)"/>
+        <path d="M372 88 L382 120 L414 130 L382 140 L372 172 L362 140 L330 130 L362 120 Z" fill="#fffdf9"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconH_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <text x="1290" y="647" fill="#181715" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="15" font-weight="600" text-anchor="start">BatonAI</text>
+      <text x="1290" y="665" fill="#6c665e" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="11" font-weight="400" text-anchor="start">浅色桌面效果</text>
+
+      <line x1="1080" y1="710" x2="1392" y2="710" stroke="#f5e6d3" stroke-opacity="0.09" stroke-width="1"/>
+      <text x="1080" y="736" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">单色向量标（菜单栏 / 侧边栏 / Favicon）</text>
+
+      <!-- 深色单色标 -->
+      <rect x="1080" y="752" width="146" height="56" rx="10" fill="#0b0a0a" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+      <g transform="translate(1096 768) scale(1.0)">
+        <path d="M5 19L17.4 6.6" stroke="#f5efe6" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M4.2 13.4C7 8.2 11.6 6.2 17 6.5" stroke="#f5efe6" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.6"/>
+      <path d="M17.5 3.6L18.2 5.9L20.5 6.6L18.2 7.3L17.5 9.6L16.8 7.3L14.5 6.6L16.8 5.9Z" fill="#f5efe6"/>
+      </g>
+      <text x="1130" y="785" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="14" font-weight="600" text-anchor="start">BatonAI</text>
+
+      <!-- 浅色单色标 -->
+      <rect x="1242" y="752" width="150" height="56" rx="10" fill="#f7f5f0" stroke="#181715" stroke-opacity="0.12" stroke-width="1"/>
+      <g transform="translate(1258 768) scale(1.0)">
+        <path d="M5 19L17.4 6.6" stroke="#181715" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M4.2 13.4C7 8.2 11.6 6.2 17 6.5" stroke="#181715" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.6"/>
+      <path d="M17.5 3.6L18.2 5.9L20.5 6.6L18.2 7.3L17.5 9.6L16.8 7.3L14.5 6.6L16.8 5.9Z" fill="#181715"/>
+      </g>
+      <text x="1292" y="785" fill="#181715" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="14" font-weight="600" text-anchor="start">BatonAI</text>
+    </g>
+
+  <g id="macOS_Dock_同屏对比_v2">
+    <rect x="44" y="904" width="1392" height="108" rx="16" fill="#151413" stroke="#f5e6d3" stroke-opacity="0.11" stroke-width="1"/>
+    <text x="68" y="950" fill="#f5efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="15" font-weight="600" text-anchor="start">macOS Dock 48px 同屏实景对比（科技人文 × 高记忆度）</text>
+    <text x="68" y="972" fill="#9c958c" font-family="Inter, -apple-system, BlinkMacSystemFont, PingFang SC, Helvetica Neue, sans-serif" font-size="12.5" font-weight="400" text-anchor="start">每套均控制在 3 个核心几何元素以内，缩放至 28px 依然轮廓鲜明、过目不忘</text>
+    <rect x="1074" y="914" width="320" height="88" rx="18" fill="#1f1d1b" stroke="#f5e6d3" stroke-opacity="0.14" stroke-width="1"/>
+    <g transform="translate(1094 922) scale(0.09375)">
+        
+      <g clip-path="url(#iconE_sq)">
+        <rect width="512" height="512" fill="url(#iconE_bg)"/>
+        <rect width="512" height="512" fill="url(#iconE_amb)"/>
+
+        <!-- 柔光底衬（克制、温润） -->
+        <circle cx="312" cy="176" r="68" fill="#7dd3fc" fill-opacity="0.22" filter="url(#iconE_glow)"/>
+        <circle cx="322" cy="336" r="76" fill="#eb965a" fill-opacity="0.26" filter="url(#iconE_glow)"/>
+
+        <!-- 元素 1：暖象牙指挥棒主柱 -->
+        <rect x="122" y="96" width="80" height="320" rx="40" fill="url(#iconE_baton)"/>
+        <rect x="130" y="104" width="24" height="304" rx="12" fill="#ffffff" fill-opacity="0.42"/>
+
+        <!-- 元素 2：右上天青圆珠（AI 理性） -->
+        <circle cx="312" cy="174" r="72" fill="url(#iconE_skyOrb)"/>
+        <ellipse cx="292" cy="146" rx="26" ry="15" transform="rotate(-24 292 146)" fill="#ffffff" fill-opacity="0.45"/>
+
+        <!-- 元素 3：右下琥珀圆珠（人类温度，略大一档稳住 B 字重心） -->
+        <circle cx="322" cy="336" r="80" fill="url(#iconE_warmOrb)"/>
+        <ellipse cx="298" cy="304" rx="30" ry="17" transform="rotate(-24 298 304)" fill="#ffffff" fill-opacity="0.36"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconE_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <circle cx="1118" cy="980" r="2.2" fill="#f5efe6" fill-opacity="0.72"/>
+      <text x="1118" y="998" fill="#9c958c" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" font-weight="400" text-anchor="middle">E</text>
+<g transform="translate(1166 922) scale(0.09375)">
+        
+      <g clip-path="url(#iconF_sq)">
+        <rect width="512" height="512" fill="url(#iconF_bg)"/>
+
+        <!-- 极简 3 元素：陶土暖棒 + 深曜石棒 + 中央温润白金交接点（零杂讯） -->
+        <g transform="rotate(-38 256 256)">
+          <rect x="64" y="192" width="218" height="68" rx="34" fill="#683d25" fill-opacity="0.16" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+          <rect x="230" y="264" width="218" height="68" rx="34" fill="#0f172a" fill-opacity="0.20" transform="translate(0 14)" filter="url(#iconF_shadow)"/>
+
+          <!-- 人类暖棒 -->
+          <rect x="64" y="184" width="218" height="68" rx="34" fill="url(#iconF_humanBar)"/>
+          <rect x="70" y="190" width="206" height="22" rx="11" fill="#ffffff" fill-opacity="0.26"/>
+
+          <!-- AI 曜石棒 -->
+          <rect x="230" y="260" width="218" height="68" rx="34" fill="url(#iconF_aiBar)"/>
+          <rect x="236" y="266" width="206" height="20" rx="10" fill="#ffffff" fill-opacity="0.14"/>
+
+          <!-- 中央交接光珠 -->
+          <circle cx="256" cy="256" r="24" fill="#fbf8f3"/>
+          <circle cx="256" cy="256" r="14" fill="#e6824d"/>
+        </g>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconF_rim)" stroke-width="4" fill="none"/>
+      </g>
+      </g>
+      <circle cx="1190" cy="980" r="2.2" fill="#f5efe6" fill-opacity="0.72"/>
+      <text x="1190" y="998" fill="#9c958c" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" font-weight="400" text-anchor="middle">F</text>
+<g transform="translate(1238 922) scale(0.09375)">
+        
+      <g clip-path="url(#iconG_sq)">
+        <rect width="512" height="512" fill="url(#iconG_bg)"/>
+        <circle cx="292" cy="184" r="88" fill="#60a5fa" fill-opacity="0.16" filter="url(#iconG_blur)"/>
+        <circle cx="300" cy="330" r="96" fill="#e89358" fill-opacity="0.20" filter="url(#iconG_blur)"/>
+
+        <!-- 下环：人文暖琥珀 -->
+        <path d="M174 238 H298 C366 238 402 274 402 326 C402 378 366 414 298 414 H174 V238 Z M228 290 V362 H294 C326 362 346 348 346 326 C346 304 326 290 294 290 H228 Z" fill-rule="evenodd" fill="url(#iconG_amber)"/>
+        <!-- 上环：理性天青（柔和叠透） -->
+        <path d="M174 98 H286 C350 98 386 132 386 184 C386 236 350 270 286 270 H174 V98 Z M228 148 V220 H282 C312 220 330 206 330 184 C330 162 312 148 282 148 H228 Z" fill-rule="evenodd" fill="url(#iconG_sky)" fill-opacity="0.92"/>
+        <!-- 中部温润交叠桥 -->
+        <rect x="174" y="240" width="132" height="28" rx="14" fill="#fff8ef" fill-opacity="0.78"/>
+        <!-- 左侧暖象牙脊柱 -->
+        <rect x="128" y="96" width="56" height="320" rx="28" fill="url(#iconG_ivory)"/>
+        <rect x="133" y="102" width="16" height="308" rx="8" fill="#ffffff" fill-opacity="0.45"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconG_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <circle cx="1262" cy="980" r="2.2" fill="#f5efe6" fill-opacity="0.72"/>
+      <text x="1262" y="998" fill="#9c958c" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" font-weight="400" text-anchor="middle">G</text>
+<g transform="translate(1310 922) scale(0.09375)">
+        
+      <g clip-path="url(#iconH_sq)">
+        <rect width="512" height="512" fill="url(#iconH_bg)"/>
+        <rect width="512" height="512" fill="url(#iconH_spot)"/>
+
+        <!-- 笔触 1：单道舒展的指挥弧光 -->
+        <path d="M90 278 C142 170 242 126 364 134" stroke="url(#iconH_arc)" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+        <!-- 笔触 2：暖铜木柄 + 象牙锥形指挥棒 -->
+        <path d="M180 332 L374 138 C379 133 379 125 374 120 C369 115 361 115 356 120 L162 314 Z" fill="url(#iconH_shaft)"/>
+        <path d="M100 384 C88 396 88 414 100 426 C112 438 130 438 142 426 L196 368 C203 361 203 350 196 343 L183 330 C176 323 165 323 158 330 Z" fill="url(#iconH_handle)"/>
+        <path d="M156 326 L198 368" stroke="#fff8ef" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+
+        <!-- 笔触 3：棒尖温润四角孤星（AI 灵感落点） -->
+        <circle cx="372" cy="130" r="46" fill="#f5c086" fill-opacity="0.42" filter="url(#iconH_blur)"/>
+        <path d="M372 78 L385 117 L424 130 L385 143 L372 182 L359 143 L320 130 L359 117 Z" fill="#f5c086" opacity="0.72" filter="url(#iconH_soft)"/>
+        <path d="M372 88 L382 120 L414 130 L382 140 L372 172 L362 140 L330 130 L362 120 Z" fill="#fffdf9"/>
+
+        <path d="M256 3C392 3 442 3 475 36C509 70 509 120 509 256C509 392 509 442 475 475C442 509 392 509 256 509C120 509 70 509 36 475C3 442 3 392 3 256C3 120 3 70 36 36C70 3 120 3 256 3Z" stroke="url(#iconH_rim)" stroke-width="3.5" fill="none"/>
+      </g>
+      </g>
+      <circle cx="1334" cy="980" r="2.2" fill="#f5efe6" fill-opacity="0.72"/>
+      <text x="1334" y="998" fill="#9c958c" font-family="JetBrains Mono, SF Mono, Menlo, monospace" font-size="11" font-weight="400" text-anchor="middle">H</text>
+  </g>
+</svg>

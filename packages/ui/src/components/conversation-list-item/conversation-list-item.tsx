@@ -1,43 +1,38 @@
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
 import { cn } from '../../lib/cn';
+import { ConversationCardItem } from './conversation-card-item';
+import type { ConversationListItemProps } from './conversation-list-item-types';
 
-interface ConversationListItemProps {
-  readonly title: string;
-  readonly summary?: string;
-  readonly leading?: ReactNode;
-  readonly trailing?: ReactNode;
-  readonly actions?: ReactNode;
-  readonly actionsVisible?: boolean;
-  readonly selected?: boolean;
-  readonly onSelect: () => void;
-}
+export type { ConversationListItemProps } from './conversation-list-item-types';
 
-export const ConversationListItem = memo(function ConversationListItem({
-  title,
-  summary,
-  leading,
-  trailing,
-  actions,
-  actionsVisible,
-  selected,
-  onSelect,
-}: ConversationListItemProps) {
+export const ConversationListItem = memo(function ConversationListItem(
+  props: ConversationListItemProps,
+) {
+  const isCardLayout = Boolean(
+    props.projectName || props.projectBadge || props.meta || props.provider || props.timestamp,
+  );
+  if (isCardLayout) {
+    return <ConversationCardItem {...props} />;
+  }
+
+  const { title, summary, leading, trailing, actions, actionsVisible, selected, onSelect } = props;
   return (
     <div
+      data-slot="conversation-list-item"
       data-selected={selected || undefined}
-      className="group relative flex min-w-0 items-center gap-1 rounded-lg border border-transparent pe-1 motion-safe:transition-colors hover:bg-muted data-selected:border-border data-selected:bg-selection data-selected:hover:bg-selection-hover"
+      className="group relative flex min-w-0 items-center gap-1 rounded-md border border-transparent pe-1 motion-safe:transition-colors hover:bg-secondary data-selected:bg-selection data-selected:hover:bg-selection-hover"
     >
       <button
         type="button"
         aria-current={selected ? 'page' : undefined}
         onClick={onSelect}
         className={cn(
-          'flex w-full min-w-0 items-center gap-3 rounded-md px-2 py-2 text-start focus-visible:outline-2 focus-visible:outline-ring',
+          'flex w-full min-w-0 items-center gap-2.5 rounded-md px-2 py-1.5 text-start focus-visible:outline-2 focus-visible:outline-ring',
           selected && 'font-medium',
         )}
       >
         {leading && (
-          <span className="grid size-8 shrink-0 place-items-center text-muted-foreground [&>svg]:size-4">
+          <span className="grid size-6 shrink-0 place-items-center text-muted-foreground [&>svg]:size-3.5">
             {leading}
           </span>
         )}

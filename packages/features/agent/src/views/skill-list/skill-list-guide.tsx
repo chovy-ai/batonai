@@ -1,5 +1,5 @@
 import { Button, Carousel, GuideEmptyState } from '@batonai/ui/components';
-import { BookOpenText, Bot, Check, Plus } from '@batonai/ui/icons';
+import { BookOpen, Bot, Check, Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { skillColumnLabels } from './skill-list-design';
 
@@ -12,7 +12,7 @@ const slides = [
     content: (
       <div className="grid w-full gap-2 rounded-lg border border-border bg-card p-3">
         <div className="flex items-center gap-2 font-mono text-label font-medium">
-          <BookOpenText size={14} /> a11y-review
+          <BookOpen size={14} /> a11y-review
         </div>
         <p className="text-caption text-muted-foreground">先跑测试，再看可访问性和性能。</p>
         <ul className="grid gap-2 border-t border-border pt-2 text-caption">
@@ -38,7 +38,7 @@ export const SkillListGuide = observer(function SkillListGuide({
   return (
     <GuideEmptyState
       label="技能"
-      icon={<BookOpenText size={14} />}
+      icon={<BookOpen size={14} />}
       title="把做事方法写成技能"
       description="技能是一份可复用的做事说明（SKILL.md）。创建后，可以分配给一个或多个智能体，让它们照着做。"
       columns={columns}

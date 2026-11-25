@@ -28,6 +28,7 @@ interface PopoverProps extends Omit<ComponentProps<typeof Primitive.Root>, 'chil
   onInteractOutside?: ComponentProps<typeof Primitive.Content>['onInteractOutside'];
   sideOffset?: number;
   padding?: 'default' | 'none';
+  elevation?: 'sm' | 'md';
 }
 
 export const Popover = memo(function Popover({
@@ -44,6 +45,7 @@ export const Popover = memo(function Popover({
   onInteractOutside,
   sideOffset = 6,
   padding = 'default',
+  elevation = 'md',
   open,
   defaultOpen,
   onOpenChange,
@@ -118,6 +120,7 @@ export const Popover = memo(function Popover({
           data-slot="popover"
           className={cn(
             floatingMenuStyle,
+            elevation === 'sm' && 'shadow-panel-sm',
             'baton-scrollbar max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-auto overscroll-contain',
             matchAnchorWidth && 'w-(--radix-popover-trigger-width)',
             padding === 'none' ? 'p-0' : 'p-3',

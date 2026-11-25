@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import { Button, Command, Dialog } from '@batonai/ui/components';
-import { BookOpenText } from '@batonai/ui/icons';
+import { BookOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -29,7 +29,7 @@ export const AgentAddSkillsDialog = observer(function AgentAddSkillsDialog({
         value: skill.skillId,
         label: skill.name,
         description: skill.description,
-        icon: <BookOpenText size={14} />,
+        icon: <BookOpen size={14} />,
       }));
   }, [catalog, assigned]);
   const select = usePersistCallback((value: string) =>

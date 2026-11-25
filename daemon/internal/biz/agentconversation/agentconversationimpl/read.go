@@ -20,7 +20,7 @@ func (s *Service) ListConversations(ctx context.Context, after int64) (biz.Conve
 	}
 	err = s.store.InReadTx(ctx, func(ctx context.Context) error {
 		q := s.queries(ctx)
-		projects, err := listFolderProjects(ctx, q, defaultProject)
+		projects, err := s.listFolderProjects(ctx, q, defaultProject, s.clock.Now())
 		if err != nil {
 			return err
 		}

@@ -1,22 +1,41 @@
-import { type MouseEvent, memo, useMemo, useRef, useState } from 'react';
+import { type MouseEvent, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import type { ShortcutKey } from '../../lib/shortcut';
 import { Button } from '../button/button';
-import { ChoiceList } from '../choice-list/choice-list';
 import { Command } from '../command/command';
-import { Tooltip } from '../tooltip/tooltip';
-import { TooltipProvider } from '../tooltip/tooltip-provider';
+import { ComposerModelFooter } from './composer-model-footer';
+import { ComposerModelProviderRail } from './composer-model-provider-rail';
+import { ComposerModelTuning } from './composer-model-tuning';
 import type { ComposerModelOption, ComposerModelSelection } from './conversation-composer-types';
+
+const modelQuickShortcuts: readonly (readonly ShortcutKey[])[] = [
+  ['Mod', '1'],
+  ['Mod', '2'],
+  ['Mod', '3'],
+  ['Mod', '4'],
+  ['Mod', '5'],
+];
 
 export const ComposerModelPanel = memo(function ComposerModelPanel({
   selection,
   model,
   effort,
+  open = true,
 }: {
   selection: ComposerModelSelection;
   model?: ComposerModelOption;
   effort?: string;
+  open?: boolean;
 }) {
-  const { providers, value, onValueChange, onBrowseProvider } = selection;
+  const {
+    providers,
+    value,
+    onValueChange,
+    onBrowseProvider,
+    serviceTier,
+    permissionMode,
+    contextWindows,
+  } = selection;
   const [providerFilter, setProviderFilter] = useState<string>();
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -39,21 +58,25 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
   const showMore = providerModels.some(
     ({ key, option }) => option.hiddenByDefault && key !== activeKey,
   );
+  const visibleModels = useMemo(
+    () =>
+      providerModels.filter(
+        ({ key, option }) => expanded || searching || !option.hiddenByDefault || key === activeKey,
+      ),
+    [activeKey, expanded, providerModels, searching],
+  );
   const options = useMemo(
     () =>
-      providerModels
-        .filter(
-          ({ key, option }) =>
-            expanded || searching || !option.hiddenByDefault || key === activeKey,
-        )
-        .map(({ key, option }) => ({
-          value: key,
-          label: option.label,
-          icon: provider?.icon,
-          keywords: provider ? [provider.label] : undefined,
-          disabled: option.disabled,
-        })),
-    [activeKey, expanded, provider, providerModels, searching],
+      visibleModels.map(({ key, option }, index) => ({
+        value: key,
+        label: option.label,
+        icon: provider?.icon,
+        keywords: provider ? [provider.label] : undefined,
+        shortcut:
+          !searching && index < modelQuickShortcuts.length ? modelQuickShortcuts[index] : undefined,
+        disabled: option.disabled,
+      })),
+    [provider, searching, visibleModels],
   );
   const selectProvider = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     const providerId = event.currentTarget.dataset.providerId;
@@ -92,45 +115,50 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
   const selectEffort = usePersistCallback((nextEffort: string) => {
     onValueChange({ ...value, effort: nextEffort });
   });
-  const levels = useMemo(
-    () =>
-      model?.efforts?.map((level) => ({
-        ...level,
-        label: level.value === model.defaultEffort ? `${level.label}（默认）` : level.label,
-      })) ?? [],
-    [model],
-  );
+  const selectContextWindow = usePersistCallback((nextWindow: string) => {
+    if (contextWindows && nextWindow !== contextWindows.value) {
+      contextWindows.onValueChange(nextWindow);
+    }
+  });
+
+  useEffect(() => {
+    if (!open || searching) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.altKey ||
+        event.shiftKey ||
+        event.repeat ||
+        event.isComposing
+      ) {
+        return;
+      }
+      const digit = Number(event.key);
+      if (!Number.isInteger(digit) || digit < 1 || digit > modelQuickShortcuts.length) {
+        return;
+      }
+      const target = visibleModels[digit - 1];
+      if (!target || target.option.disabled) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      selectModel(target.key);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open, searching, visibleModels]);
 
   return (
     <div className="@container w-128 max-w-(--radix-popover-content-available-width)">
       <div className="grid min-w-0 @md:grid-cols-[auto_minmax(0,1fr)_10rem]">
-        <fieldset className="baton-scrollbar max-h-72 min-w-0 overflow-auto border-b border-border p-1 @md:border-r @md:border-b-0">
-          <legend className="sr-only">模型来源</legend>
-          <div className="flex gap-1 @md:flex-col">
-            <TooltipProvider>
-              {providers.map(({ id, label, icon }) => (
-                <Tooltip key={id} content={label} side="right">
-                  <Button
-                    aria-label={label}
-                    aria-pressed={provider?.id === id}
-                    size={icon ? 'icon-sm' : 'xs'}
-                    variant={provider?.id === id ? 'selected' : 'ghost'}
-                    data-provider-id={id}
-                    onClick={selectProvider}
-                  >
-                    {icon ? (
-                      <span aria-hidden="true" className="flex">
-                        {icon}
-                      </span>
-                    ) : (
-                      label
-                    )}
-                  </Button>
-                </Tooltip>
-              ))}
-            </TooltipProvider>
-          </div>
-        </fieldset>
+        <ComposerModelProviderRail
+          providers={providers}
+          activeProviderId={provider?.id}
+          onSelectProvider={selectProvider}
+        />
         <div className="min-w-0">
           <Command
             label="可用模型"
@@ -153,22 +181,20 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
             </div>
           )}
         </div>
-        <div
-          ref={effortRef}
-          className="min-w-0 border-t border-border p-1 pt-3 @md:border-t-0 @md:border-l"
-        >
-          {levels.length > 0 ? (
-            <ChoiceList
-              label="推理强度"
-              options={levels}
-              value={effort ?? ''}
-              onValueChange={selectEffort}
-            />
-          ) : (
-            <p className="px-2 text-caption text-muted-foreground">此模型没有可调的推理强度</p>
-          )}
-        </div>
+        <ComposerModelTuning
+          effortRef={effortRef}
+          model={model}
+          effort={effort}
+          contextWindows={contextWindows}
+          onSelectEffort={selectEffort}
+          onSelectContextWindow={selectContextWindow}
+        />
       </div>
+      <ComposerModelFooter
+        serviceTier={serviceTier}
+        permissionMode={permissionMode}
+        disabled={selection.disabled}
+      />
     </div>
   );
 });

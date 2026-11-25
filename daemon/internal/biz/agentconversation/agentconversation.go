@@ -313,10 +313,11 @@ type ProviderPermission struct {
 
 // FolderProject groups local conversations by working directory.
 type FolderProject struct {
-	ID      string
-	Path    string
-	Title   string
-	Default bool
+	ID          string
+	Path        string
+	Title       string
+	Default     bool
+	IconDataURL string
 }
 
 // WorkspaceDirectory lists entries in a folder under the conversation's working directory.

@@ -30,16 +30,17 @@ import (
 
 // Service owns persisted conversations and serializes each in-flight native fork.
 type Service struct {
-	store   store.Store
-	clock   clock.Clock
-	ids     idgen.Generator
-	agents  agentrun.Service
-	files   filestore.Service
-	stream  stream.Hub
-	logger  *slog.Logger
-	paths   home.Paths
-	forks   sync.Map
-	imports sync.Mutex
+	store        store.Store
+	clock        clock.Clock
+	ids          idgen.Generator
+	agents       agentrun.Service
+	files        filestore.Service
+	stream       stream.Hub
+	logger       *slog.Logger
+	paths        home.Paths
+	forks        sync.Map
+	projectIcons sync.Map
+	imports      sync.Mutex
 
 	// Delegation tools connect back through the daemon listener with a per-conversation token.
 	credentials credential.Service

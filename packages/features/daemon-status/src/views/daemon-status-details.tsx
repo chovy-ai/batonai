@@ -13,10 +13,12 @@ export const DaemonStatusDetails = observer(function DaemonStatusDetails() {
   return (
     <>
       <SettingsRow label="版本">
-        <span className="text-label break-words text-muted-foreground">{info.version}</span>
+        <span className="font-mono text-label break-words text-muted-foreground tabular-nums">
+          {info.version}
+        </span>
       </SettingsRow>
       <SettingsRow label="进程号">
-        <span className="text-label text-muted-foreground tabular-nums">{info.pid}</span>
+        <span className="font-mono text-label text-muted-foreground tabular-nums">{info.pid}</span>
       </SettingsRow>
       <SettingsRow label="启动时间">
         <time

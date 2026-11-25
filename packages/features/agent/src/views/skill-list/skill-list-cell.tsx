@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { RelativeTime } from '@batonai/ui/components';
-import { BookOpenText } from '@batonai/ui/icons';
+import { BookOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
 import { AgentAvatar } from '../shared/agent-avatar';
@@ -24,7 +24,7 @@ export const SkillListCell = observer(function SkillListCell({
     case 'name':
       return (
         <span className="flex min-w-0 items-center gap-2">
-          <BookOpenText size={14} className="shrink-0 text-muted-foreground" />
+          <BookOpen size={14} className="shrink-0 text-muted-foreground" />
           <span
             className="shrink-0 truncate font-medium data-[described]:max-w-1/2"
             data-described={skill.description ? '' : undefined}

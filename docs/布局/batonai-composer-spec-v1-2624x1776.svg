@@ -1,0 +1,994 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2624" height="1776" viewBox="0 0 2624 1776">
+  <title>BatonAI 输入框专项设计稿 v1（字符数量自适应拉高与最大高度约束）</title>
+  <defs>
+    
+    <!-- 输入框外层托盘轻浮立体投影（与 v21 1:1 一致）；内层输入卡无投影 -->
+    <filter id="shadow-composer-tray-light" x="-20%" y="-45%" width="140%" height="190%">
+      <feGaussianBlur stdDeviation="7.5"/>
+    </filter>
+    <filter id="shadow-composer-tray-dark" x="-20%" y="-45%" width="140%" height="190%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="shadow-composer-contact-light" x="-15%" y="-35%" width="130%" height="170%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+    <filter id="shadow-composer-contact-dark" x="-15%" y="-35%" width="130%" height="170%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+
+    <!-- 滚动视口上沿轻柔渐隐遮罩（提示上方有已滚出内容） -->
+    <linearGradient id="scroll-fade-top-light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="scroll-fade-top-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#181c25" stop-opacity="0.96"/>
+      <stop offset="60%" stop-color="#181c25" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#181c25" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- 背景对话流底部微弱渐隐（凸显输入框底置浮离） -->
+    <linearGradient id="canvas-fade-light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="canvas-fade-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12141a" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#12141a" stop-opacity="1"/>
+    </linearGradient>
+    <clipPath id="clip-overflow-light"><rect x="678" y="639" width="554" height="194" rx="2"/></clipPath>
+    <clipPath id="clip-overflow-dark"><rect x="678" y="639" width="554" height="194" rx="2"/></clipPath>
+  </defs>
+  <g id="输入框专项_Light_Dark">
+    <g id="输入框专项_亮色" transform="translate(0 0)">
+      
+      <rect x="0" y="0" width="1280" height="1776" rx="16" fill="#eef1f5"/>
+      <g id="专项页头_light">
+        <text x="24" y="34" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">BatonAI 输入框专项 · 字符长度自适应拉高与最大高度约束</text>
+        <text x="24" y="55" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">同宽 576px 底置锚定向上生长 · min-h 48px → field-sizing 平滑拉高 → MAX 192px（约 8.5 行）锁高内部滚动 · ≥ 5,000 字自动折叠</text>
+        <rect x="1145" y="18" width="111" height="20" rx="5" fill="#ffffff"/>
+    <text x="1200.5" y="31.5" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">亮色模式 · Light</text>
+      </g>
+
+      <g id="分区A_字符数量与高度渐进_light">
+        <text x="20" y="92" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">A · 字符数量与高度渐进（底边锚定 · 向上平滑拉高 → 触顶锁高滚动）</text>
+        <g id="阶梯01_空态与短输入_卡片">
+        <rect x="0" y="110" width="628" height="384" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+        <text x="18" y="136" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">01 · 空态 / 短输入（1–2 行 · 约 20 字）</text>
+        <rect x="450" y="121" width="160" height="20" rx="5" fill="#edf7fe"/>
+    <text x="530" y="134.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">编辑区 48px · 总高 140px</text>
+        <g opacity="0.55">
+    <rect x="32" y="162" width="242" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.06"/>
+    <rect x="32" y="177" width="449" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.045"/>
+    <rect x="32" y="192" width="357" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.04"/>
+  </g>
+        <g id="阶梯01_空态与短输入">
+      <rect x="20" y="333.5" width="576" height="140" rx="16" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
+    <rect x="20" y="331" width="576" height="140" rx="16" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-contact-light)"/>
+    <rect x="20" y="330" width="576" height="140" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="阶梯01_空态与短输入_顶部上下文栏">
+        <g transform="translate(36 340.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="55" y="351" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(142 340.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="160" y="351" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="阶梯01_空态与短输入_内层输入卡片">
+        <rect x="24" y="364" width="568" height="102" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        
+        <text x="38" y="391" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">把输入框外层托盘边框再调淡一档，保留轻浮柔影。</text>
+<rect x="338" y="379" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
+        
+        
+        <g id="阶梯01_空态与短输入_底部工具栏">
+          <g transform="translate(36 436) scale(0.05859)" fill="#646e7c" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="58" y="430" width="176" height="26" rx="6" fill="#0f1720" fill-opacity="0.034"/>
+          <g transform="translate(65 436) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="85" y="447.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="200" y="447.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(488 436) scale(0.05469)" fill="#646e7c" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="506" y="447.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="571" cy="443" r="13.5" fill="#111418"/>
+      <g transform="translate(564 436) scale(0.05469)" fill="#ffffff" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+        <g opacity="0.88">
+    <line x1="610" y1="376" x2="610" y2="424" stroke="#0369a1" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="606.5" y1="376" x2="613.5" y2="376" stroke="#0369a1" stroke-width="1"/>
+    <line x1="606.5" y1="424" x2="613.5" y2="424" stroke="#0369a1" stroke-width="1"/>
+    <circle cx="610" cy="400" r="2" fill="#0369a1"/>
+  </g>
+      </g>
+<g id="阶梯02_中等输入自动拉高_卡片">
+        <rect x="652" y="110" width="628" height="384" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+        <text x="670" y="136" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">02 · 中等输入自动拉高（4 行 · 约 120 字）</text>
+        <rect x="1051" y="121" width="211" height="20" rx="5" fill="#edf7fe"/>
+    <text x="1156.5" y="134.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">编辑区 92px (+44px) · 总高 184px</text>
+        <g opacity="0.55">
+    <rect x="684" y="162" width="242" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.06"/>
+    <rect x="684" y="177" width="449" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.045"/>
+    <rect x="684" y="192" width="357" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.04"/>
+  </g>
+        <g id="阶梯02_中等输入自动拉高">
+      <rect x="672" y="289.5" width="576" height="184" rx="16" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
+    <rect x="672" y="287" width="576" height="184" rx="16" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-contact-light)"/>
+    <rect x="672" y="286" width="576" height="184" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="阶梯02_中等输入自动拉高_顶部上下文栏">
+        <g transform="translate(688 296.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="707" y="307" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(794 296.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="812" y="307" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="阶梯02_中等输入自动拉高_内层输入卡片">
+        <rect x="676" y="320" width="568" height="146" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        
+        <text x="690" y="347" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">参考 v21 设计稿同步更新对话撰写区的视觉层次：</text>
+<text x="690" y="368.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">1. 外层上下文托盘使用 shadow 模拟 0.5px 极淡外环（5.5%）</text>
+<text x="690" y="390" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">2. 内层输入卡片不加投影，有草稿或聚焦态细环加深至 15%</text>
+<text x="690" y="411.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">3. 检查 </text>
+<rect x="735" y="399" width="87" height="17" rx="4" fill="#edf7fe"/>
+<text x="740" y="411" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@tokens.css</text>
+<text x="824" y="411.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 亮暗两套主题的对比度</text>
+<rect x="959" y="399.5" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
+        
+        
+        <g id="阶梯02_中等输入自动拉高_底部工具栏">
+          <g transform="translate(688 436) scale(0.05859)" fill="#646e7c" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="710" y="430" width="176" height="26" rx="6" fill="#0f1720" fill-opacity="0.034"/>
+          <g transform="translate(717 436) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="737" y="447.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="852" y="447.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(1140 436) scale(0.05469)" fill="#646e7c" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="1158" y="447.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="1223" cy="443" r="13.5" fill="#111418"/>
+      <g transform="translate(1216 436) scale(0.05469)" fill="#ffffff" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+        <g opacity="0.88">
+    <line x1="1262" y1="332" x2="1262" y2="424" stroke="#0369a1" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="1258.5" y1="332" x2="1265.5" y2="332" stroke="#0369a1" stroke-width="1"/>
+    <line x1="1258.5" y1="424" x2="1265.5" y2="424" stroke="#0369a1" stroke-width="1"/>
+    <circle cx="1262" cy="378" r="2" fill="#0369a1"/>
+  </g>
+      </g>
+<g id="阶梯03_长输入逼近上限_卡片">
+        <rect x="0" y="518" width="628" height="384" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+        <text x="18" y="544" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">03 · 长输入持续拉高（7–8 行 · 约 290 字）</text>
+        <rect x="403" y="529" width="207" height="20" rx="5" fill="#edf7fe"/>
+    <text x="506.5" y="542.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">编辑区 168px (+120px) · 接近上限</text>
+        
+        <g id="阶梯03_长输入逼近上限">
+      <rect x="20" y="621.5" width="576" height="260" rx="16" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
+    <rect x="20" y="619" width="576" height="260" rx="16" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-contact-light)"/>
+    <rect x="20" y="618" width="576" height="260" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="阶梯03_长输入逼近上限_顶部上下文栏">
+        <g transform="translate(36 628.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="55" y="639" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(142 628.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="160" y="639" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="阶梯03_长输入逼近上限_内层输入卡片">
+        <rect x="24" y="652" width="568" height="222" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        
+        <text x="38" y="679" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">帮我把桌面端对话页输入框重构为自适应高度的复合组件，要求如下：</text>
+<text x="38" y="700.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 默认编辑区保持 </text>
+<rect x="143" y="688" width="84" height="17" rx="4" fill="#f3f5f8"/>
+<text x="148" y="700" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">min-h: 48px</text>
+<text x="229" y="700.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">（约 2 行），空态与单行之间不发生跳动</text>
+<text x="38" y="722" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 随用户输入字符数与换行增多，经 </text>
+<rect x="247" y="709.5" width="151" height="17" rx="4" fill="#f3f5f8"/>
+<text x="252" y="721.5" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">field-sizing: content</text>
+<text x="400" y="722" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 平滑向上拉高</text>
+<text x="38" y="743.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 底部工具栏（模型选择、权限、发送）始终锚定在卡片底边，顶部上下文栏同步上移</text>
+<text x="38" y="765" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 引用块 </text>
+<rect x="91" y="752.5" width="198" height="17" rx="4" fill="#edf7fe"/>
+<text x="96" y="764.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@composer-quote-preview.tsx</text>
+<text x="291" y="765" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 与附件芯片独立占位，不压缩文本区</text>
+<text x="38" y="786.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 编辑区达到最大高度前完全不出现滚动条，保证长 Prompt 通篇一眼可读</text>
+<text x="38" y="808" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 完成后补充 Storybook 亮暗两套主题的字符长度阶梯验证用例</text>
+<rect x="405" y="796" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
+        
+        
+        <g id="阶梯03_长输入逼近上限_底部工具栏">
+          <g transform="translate(36 844) scale(0.05859)" fill="#646e7c" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="58" y="838" width="176" height="26" rx="6" fill="#0f1720" fill-opacity="0.034"/>
+          <g transform="translate(65 844) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="85" y="855.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="200" y="855.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(488 844) scale(0.05469)" fill="#646e7c" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="506" y="855.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="571" cy="851" r="13.5" fill="#111418"/>
+      <g transform="translate(564 844) scale(0.05469)" fill="#ffffff" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+        <g opacity="0.88">
+    <line x1="610" y1="664" x2="610" y2="832" stroke="#0369a1" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="606.5" y1="664" x2="613.5" y2="664" stroke="#0369a1" stroke-width="1"/>
+    <line x1="606.5" y1="832" x2="613.5" y2="832" stroke="#0369a1" stroke-width="1"/>
+    <circle cx="610" cy="748" r="2" fill="#0369a1"/>
+  </g>
+      </g>
+<g id="阶梯04_超出最大高度锁高滚动_卡片">
+        <rect x="652" y="518" width="628" height="384" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+        <text x="670" y="544" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">04 · 超出最大高度锁高滚动（12+ 行 · 500+ 字）</text>
+        <rect x="1125" y="529" width="137" height="20" rx="5" fill="#fef8e6"/>
+    <text x="1193.5" y="542.5" fill="#92400e" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">MAX 192px · 内部滚动</text>
+        
+        <g id="阶梯04_超出最大高度锁高滚动">
+      <rect x="672" y="597.5" width="576" height="284" rx="16" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
+    <rect x="672" y="595" width="576" height="284" rx="16" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-contact-light)"/>
+    <rect x="672" y="594" width="576" height="284" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="阶梯04_超出最大高度锁高滚动_顶部上下文栏">
+        <g transform="translate(688 604.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="707" y="615" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(794 604.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="812" y="615" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="阶梯04_超出最大高度锁高滚动_内层输入卡片">
+        <rect x="676" y="628" width="568" height="246" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        
+        <g clip-path="url(#clip-overflow-light)"><text x="690" y="648" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 检查 Windows 与 macOS 下高分屏 0.5px shadow 外环的渲染清晰度，避免发虚</text>
+<text x="690" y="668.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 确认中文输入法（IME）组合输入期间按回车不会误触发发送，Cmd+Enter 正常提交</text>
+<text x="690" y="689" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 当文本区高度触达最大上限 </text>
+<rect x="860" y="676.5" width="118" height="17" rx="4" fill="#f3f5f8"/>
+<text x="865" y="688.5" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">max-h-48 (192px)</text>
+<text x="980" y="689" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 后立即锁定外框总高</text>
+<text x="690" y="709.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 锁高后开启容器内部纵向滚动（</text>
+<rect x="883" y="697" width="131" height="17" rx="4" fill="#f3f5f8"/>
+<text x="888" y="709" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">overscroll-contain</text>
+<text x="1016" y="709.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">），滚轮不穿透到对话流</text>
+<text x="690" y="730" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 滚动发生时在编辑区上沿叠加 22px 轻柔渐隐，提示上方仍有已滚出的输入内容</text>
+<text x="690" y="750.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 右侧展示 3px 细滚动条，轨道弱化处理，避免在白色 / 深灰底面上造成视觉割裂</text>
+<text x="690" y="771" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 单次粘贴超过 5,000 字符或 1,000 行时，自动折叠为 </text>
+<rect x="1001" y="758.5" width="111" height="17" rx="4" fill="#f3f5f8"/>
+<text x="1006" y="770.5" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">pasted-text.txt</text>
+<text x="1114" y="771" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 附件芯片</text>
+<text x="690" y="791.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 在 960×640 最小窗口下验证：输入框触顶时上方仍保留至少 45% 对话阅读空间</text>
+<text x="690" y="812" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 同步更新 </text>
+<rect x="756" y="799.5" width="156" height="17" rx="4" fill="#edf7fe"/>
+<text x="761" y="811.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@message-composer.tsx</text>
+<text x="914" y="812" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 与 </text>
+<rect x="934" y="799.5" width="100" height="17" rx="4" fill="#edf7fe"/>
+<text x="939" y="811.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@textarea.tsx</text>
+<text x="1036" y="812" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 单元测试</text>
+<rect x="1093" y="800" width="1.5" height="15" rx="0.75" fill="#0369a1"/></g>
+        <rect x="678" y="638" width="556" height="22" fill="url(#scroll-fade-top-light)"/>
+        <rect x="1237" y="644" width="3" height="184" rx="1.5" fill="#0f1720" fill-opacity="0.045"/>
+       <rect x="1237" y="732" width="3" height="62" rx="1.5" fill="#0f1720" fill-opacity="0.18"/>
+        <g id="阶梯04_超出最大高度锁高滚动_底部工具栏">
+          <g transform="translate(688 844) scale(0.05859)" fill="#646e7c" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="710" y="838" width="176" height="26" rx="6" fill="#0f1720" fill-opacity="0.034"/>
+          <g transform="translate(717 844) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="737" y="855.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="852" y="855.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(1140 844) scale(0.05469)" fill="#646e7c" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="1158" y="855.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="1223" cy="851" r="13.5" fill="#111418"/>
+      <g transform="translate(1216 844) scale(0.05469)" fill="#ffffff" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+        <g opacity="0.88">
+    <line x1="1262" y1="640" x2="1262" y2="832" stroke="#92400e" stroke-width="1" stroke-dasharray="none"/>
+    <line x1="1258.5" y1="640" x2="1265.5" y2="640" stroke="#92400e" stroke-width="1"/>
+    <line x1="1258.5" y1="832" x2="1265.5" y2="832" stroke="#92400e" stroke-width="1"/>
+    <circle cx="1262" cy="736" r="2" fill="#92400e"/>
+  </g>
+      </g>
+      </g>
+
+      <g id="分区B_复合态与边界处理_light">
+        <text x="20" y="938" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">B · 超长粘贴折叠、引用附件叠加与工程尺寸规格</text>
+        
+    <g id="状态05_超长粘贴折叠_卡片">
+      <rect x="0" y="956" width="628" height="384" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+      <text x="18" y="982" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">05 · 超长粘贴自动折叠（≥ 5,000 字）</text>
+      <rect x="484" y="967" width="126" height="20" rx="5" fill="#edf7fe"/>
+    <text x="547" y="980.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">AUTO FOLD · 芯片化</text>
+      <g opacity="0.55">
+    <rect x="32" y="1008" width="242" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.06"/>
+    <rect x="32" y="1023" width="449" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.045"/>
+    <rect x="32" y="1038" width="357" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.04"/>
+  </g>
+      <g id="状态05_超长粘贴折叠">
+      <rect x="20" y="1135.5" width="576" height="184" rx="16" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
+    <rect x="20" y="1133" width="576" height="184" rx="16" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-contact-light)"/>
+    <rect x="20" y="1132" width="576" height="184" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="状态05_超长粘贴折叠_顶部上下文栏">
+        <g transform="translate(36 1142.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="55" y="1153" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(142 1142.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="160" y="1153" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="状态05_超长粘贴折叠_内层输入卡片">
+        <rect x="24" y="1166" width="568" height="146" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <g id="状态05_超长粘贴折叠_附件栏"><g>
+        <rect x="36" y="1178" width="295" height="27" rx="6" fill="#f3f5f8" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+        <g transform="translate(44 1185) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></g>
+        <text x="60" y="1195.5" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">pasted-text.txt</text>
+        <text x="168" y="1195.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">6,420 字符</text>
+        <rect x="224" y="1182" width="79" height="19" rx="4" fill="#0f1720" fill-opacity="0.048"/>
+           <text x="263.5" y="1195" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="500" text-anchor="middle">展开到输入框</text>
+        <g transform="translate(313 1185.5) scale(0.04492)" fill="#646e7c" opacity="1.85"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+      </g>
+<g>
+        <rect x="339" y="1178" width="176" height="27" rx="6" fill="#f3f5f8" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+        <g transform="translate(347 1185) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></g>
+        <text x="363" y="1195.5" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">build-err.png</text>
+        <text x="458" y="1195.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">142 KB</text>
+        
+        <g transform="translate(497 1185.5) scale(0.04492)" fill="#646e7c" opacity="1.85"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+      </g></g>
+        <text x="38" y="1231" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">结合上面自动折叠的完整 CI 构建日志，帮我定位 Storybook 截图超时原因，</text>
+<text x="38" y="1252.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">并确认是否与并发 Chromium 实例数有关。</text>
+<rect x="287" y="1240.5" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
+        
+        
+        <g id="状态05_超长粘贴折叠_底部工具栏">
+          <g transform="translate(36 1282) scale(0.05859)" fill="#646e7c" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="58" y="1276" width="176" height="26" rx="6" fill="#0f1720" fill-opacity="0.034"/>
+          <g transform="translate(65 1282) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="85" y="1293.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="200" y="1293.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(488 1282) scale(0.05469)" fill="#646e7c" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="506" y="1293.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="571" cy="1289" r="13.5" fill="#111418"/>
+      <g transform="translate(564 1282) scale(0.05469)" fill="#ffffff" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+    </g>
+
+    <g id="状态06_引用与附件叠加_卡片">
+      <rect x="652" y="956" width="628" height="384" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+      <text x="670" y="982" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">06 · 引用 + 附件 + 多行草稿叠加</text>
+      <rect x="1136" y="967" width="126" height="20" rx="5" fill="#edf7fe"/>
+    <text x="1199" y="980.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">编辑区独立限高 192px</text>
+      <g id="状态06_引用与附件叠加">
+      <rect x="672" y="1051.5" width="576" height="268" rx="16" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
+    <rect x="672" y="1049" width="576" height="268" rx="16" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-contact-light)"/>
+    <rect x="672" y="1048" width="576" height="268" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="状态06_引用与附件叠加_顶部上下文栏">
+        <g transform="translate(688 1058.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="707" y="1069" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(794 1058.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="812" y="1069" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="状态06_引用与附件叠加_内层输入卡片">
+        <rect x="676" y="1082" width="568" height="230" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <g id="状态06_引用与附件叠加_引用预览">
+      <rect x="688" y="1094" width="544" height="56" rx="7" fill="#f3f5f8" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
+      <g transform="translate(697 1102) scale(0.04883)" fill="#646e7c" opacity="1.75"><path d="M100,56H40A16,16,0,0,0,24,72v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,100,56Zm0,80H40V72h60ZM216,56H156a16,16,0,0,0-16,16v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,216,56Zm0,80H156V72h60Z"/></g>
+      <text x="714" y="1112" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="start">引用 · 上一条回复</text>
+      <g transform="translate(1194 1102) scale(0.04688)" fill="#646e7c" opacity="1.8"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></g>
+      <g transform="translate(1212 1102) scale(0.04688)" fill="#646e7c" opacity="1.8"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+      <text x="698" y="1128" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.2" font-weight="400" text-anchor="start">建议将外层托盘边框从 1px 实线改为 0.5px 极淡 shadow 外环（5.5%），</text>
+      <text x="698" y="1143" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.2" font-weight="400" text-anchor="start">内层卡片取消落影，聚焦或有草稿态细环提亮至 15%，避免双层边框打架。</text>
+    </g><g id="状态06_引用与附件叠加_附件栏"><g>
+        <rect x="688" y="1158" width="169" height="27" rx="6" fill="#f3f5f8" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+        <g transform="translate(696 1165) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></g>
+        <text x="712" y="1175.5" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">tokens.css</text>
+        <text x="787" y="1175.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">变更片段</text>
+        
+        <g transform="translate(839 1165.5) scale(0.04492)" fill="#646e7c" opacity="1.85"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+      </g></g>
+        <text x="690" y="1211" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">按这个方案落到 </text>
+<rect x="785" y="1198.5" width="94" height="17" rx="4" fill="#edf7fe"/>
+<text x="790" y="1210.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@packages/ui</text>
+<text x="881" y="1211" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 里，注意高对比度模式下保留</text>
+<text x="690" y="1232.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">forced-colors 兜底边框，并同步补一条亮暗双主题回归截图。</text>
+<rect x="1055" y="1220.5" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
+        
+        
+        <g id="状态06_引用与附件叠加_底部工具栏">
+          <g transform="translate(688 1282) scale(0.05859)" fill="#646e7c" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="710" y="1276" width="176" height="26" rx="6" fill="#0f1720" fill-opacity="0.034"/>
+          <g transform="translate(717 1282) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="737" y="1293.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="852" y="1293.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(1140 1282) scale(0.05469)" fill="#646e7c" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="1158" y="1293.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="1223" cy="1289" r="13.5" fill="#111418"/>
+      <g transform="translate(1216 1282) scale(0.05469)" fill="#ffffff" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+      <g opacity="0.88">
+    <line x1="1262" y1="1196" x2="1262" y2="1270" stroke="#0369a1" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="1258.5" y1="1196" x2="1265.5" y2="1196" stroke="#0369a1" stroke-width="1"/>
+    <line x1="1258.5" y1="1270" x2="1265.5" y2="1270" stroke="#0369a1" stroke-width="1"/>
+    <circle cx="1262" cy="1233" r="2" fill="#0369a1"/>
+  </g>
+    </g>
+
+    <g id="状态07_运行中多行排队_卡片">
+      <rect x="0" y="1364" width="628" height="384" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+      <text x="18" y="1390" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">07 · 运行中多行追问（加入队列 / 停止）</text>
+      <rect x="496" y="1375" width="114" height="20" rx="5" fill="#edf7fe"/>
+    <text x="553" y="1388.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">RUNNING · 排队态</text>
+      <g opacity="0.55">
+    <rect x="32" y="1416" width="242" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.06"/>
+    <rect x="32" y="1431" width="449" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.045"/>
+    <rect x="32" y="1446" width="357" height="7" rx="3.5" fill="#0f1720" fill-opacity="0.04"/>
+  </g>
+      <!-- 运行状态轻提示条 -->
+      <circle cx="38" cy="1536" r="3.5" fill="#0369a1"/>
+      <text x="48" y="1540" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">正在更新 packages/ui/src/tokens.css 与组件测试…</text>
+      <g id="状态07_运行中多行排队">
+      <rect x="20" y="1561.5" width="576" height="166" rx="16" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
+    <rect x="20" y="1559" width="576" height="166" rx="16" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-contact-light)"/>
+    <rect x="20" y="1558" width="576" height="166" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="状态07_运行中多行排队_顶部上下文栏">
+        <g transform="translate(36 1568.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="55" y="1579" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(142 1568.5) scale(0.05078)" fill="#646e7c" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="160" y="1579" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="状态07_运行中多行排队_内层输入卡片">
+        <rect x="24" y="1592" width="568" height="128" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        
+        <text x="38" y="1619" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">顺便等这轮改完后，再帮我检查一下 </text>
+<rect x="250" y="1606.5" width="104" height="17" rx="4" fill="#f3f5f8"/>
+<text x="255" y="1618.5" fill="#111418" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">pnpm typecheck</text>
+<text x="356" y="1619" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 和</text>
+<text x="38" y="1640.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">UI 架构检查规则有没有报错，有的话一并修复，不用先停下来问我。</text>
+<rect x="431" y="1628.5" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
+        
+        
+        <g id="状态07_运行中多行排队_底部工具栏">
+          <g transform="translate(36 1690) scale(0.05859)" fill="#646e7c" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="58" y="1684" width="176" height="26" rx="6" fill="#0f1720" fill-opacity="0.034"/>
+          <g transform="translate(65 1690) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="85" y="1701.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="200" y="1701.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(404 1690) scale(0.05469)" fill="#646e7c" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="422" y="1701.5" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <rect x="482" y="1684.5" width="66" height="25" rx="12.5" fill="#0f1720" fill-opacity="0.048" stroke="#0f1720" stroke-opacity="0.085" stroke-width="0.75"/>
+      <text x="515" y="1701" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">加入队列</text>
+      <circle cx="571" cy="1697" r="13.5" fill="#111418"/>
+      <rect x="566.5" y="1692.5" width="9" height="9" rx="2" fill="#ffffff"/>
+        </g>
+      </g>
+    </g>
+    </g>
+
+    <g id="状态08_尺寸标尺与高度规则">
+    <rect x="652" y="1364" width="628" height="384" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.085" stroke-width="1"/>
+    <text x="670" y="1390" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">08 · 输入框高度生长与边界规格</text>
+    <rect x="1180" y="1375" width="82" height="20" rx="5" fill="#edf7fe"/>
+    <text x="1221" y="1388.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">SPEC · 1:1</text>
+
+    <rect x="672" y="1408" width="588" height="96" rx="8" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
+    <line x1="684" y1="1426" x2="1248" y2="1426" stroke="#92400e" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="1246" y="1422" fill="#92400e" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" font-weight="400" text-anchor="end">MAX 192px 锁高线</text>
+    <rect x="698" y="1463" width="112" height="15" rx="5" fill="#edf7fe" stroke="#0369a1" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="754" y="1474" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10" font-weight="600" text-anchor="middle">48px</text>
+        <text x="754" y="1490" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">0–30 字</text>
+<rect x="834" y="1451" width="112" height="27" rx="5" fill="#edf7fe" stroke="#0369a1" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="890" y="1464" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10" font-weight="600" text-anchor="middle">92px</text>
+        <text x="890" y="1490" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">120 字</text>
+<rect x="970" y="1432" width="112" height="46" rx="5" fill="#edf7fe" stroke="#0369a1" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="1026" y="1445" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10" font-weight="600" text-anchor="middle">168px</text>
+        <text x="1026" y="1490" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">290 字</text>
+<rect x="1106" y="1426" width="112" height="52" rx="5" fill="#fef8e6" stroke="#92400e" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="1162" y="1439" fill="#92400e" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10" font-weight="600" text-anchor="middle">MAX 192px</text>
+        <text x="1162" y="1490" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">500+ 字</text>
+    
+        <text x="672" y="1519" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">外层上下文托盘</text>
+        <text x="1260" y="1519" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">r16 · 0.5px / 5.5% 极淡外环 + 双层轻浮柔影</text>
+        <text x="672" y="1533" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">顶部固定 34px（项目目录 / Git 分支）</text>
+<line x1="672" y1="1537" x2="1260" y2="1537" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
+        <text x="672" y="1552" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">内层输入卡片</text>
+        <text x="1260" y="1552" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">r13 · 无投影 · 0.5px 细环（9% → 聚焦/有草稿 15%）</text>
+        <text x="672" y="1566" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">与托盘以底色与极细外环拉开层次</text>
+<line x1="672" y1="1570" x2="1260" y2="1570" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
+        <text x="672" y="1585" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">空态 / 短输入（1–2 行）</text>
+        <text x="1260" y="1585" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">编辑区 min-h 48px · 整框总高 140px</text>
+        <text x="672" y="1599" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">保留舒适输入底高，避免 1→2 行跳动</text>
+<line x1="672" y1="1603" x2="1260" y2="1603" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
+        <text x="672" y="1618" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">自动向上拉高（3–8 行）</text>
+        <text x="1260" y="1618" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">field-sizing: content · 行高 22px 平滑撑开</text>
+        <text x="672" y="1632" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">底边锚定画布底部，托盘与内容向上生长</text>
+<line x1="672" y1="1636" x2="1260" y2="1636" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
+        <text x="672" y="1651" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">触顶锁高滚动（9+ 行）</text>
+        <text x="1260" y="1651" fill="#92400e" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">编辑区 MAX 192px（max-h-48 · 约 8.5 行）· 整框 284px</text>
+        <text x="672" y="1665" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">上沿 22px 渐隐遮罩 + 3px 细滚动条，工具栏固定</text>
+<line x1="672" y1="1669" x2="1260" y2="1669" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
+        <text x="672" y="1684" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">超长粘贴自动折叠</text>
+        <text x="1260" y="1684" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">≥ 5,000 字符 或 &gt; 1,000 行 → pasted-text.txt 芯片</text>
+        <text x="672" y="1698" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">支持一键「展开到输入框」或移除，防万字卡顿</text>
+<line x1="672" y1="1702" x2="1260" y2="1702" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
+        <text x="672" y="1717" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">引用 / 附件叠加预算</text>
+        <text x="1260" y="1717" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">引用默认 line-clamp-2（56px），独立于编辑区上限</text>
+        <text x="672" y="1731" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">编辑区仍严格受 MAX 192px 约束，不挤出消息流</text>
+  </g>
+      </g>
+    
+    </g>
+    <g id="输入框专项_暗色" transform="translate(1344 0)">
+      
+      <rect x="0" y="0" width="1280" height="1776" rx="16" fill="#090a0d"/>
+      <g id="专项页头_dark">
+        <text x="24" y="34" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="600" text-anchor="start">BatonAI 输入框专项 · 字符长度自适应拉高与最大高度约束</text>
+        <text x="24" y="55" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">同宽 576px 底置锚定向上生长 · min-h 48px → field-sizing 平滑拉高 → MAX 192px（约 8.5 行）锁高内部滚动 · ≥ 5,000 字自动折叠</text>
+        <rect x="1151" y="18" width="105" height="20" rx="5" fill="#12141a"/>
+    <text x="1203.5" y="31.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">暗色模式 · Dark</text>
+      </g>
+
+      <g id="分区A_字符数量与高度渐进_dark">
+        <text x="20" y="92" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">A · 字符数量与高度渐进（底边锚定 · 向上平滑拉高 → 触顶锁高滚动）</text>
+        <g id="阶梯01_空态与短输入_卡片">
+        <rect x="0" y="110" width="628" height="384" rx="12" fill="#12141a" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+        <text x="18" y="136" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">01 · 空态 / 短输入（1–2 行 · 约 20 字）</text>
+        <rect x="450" y="121" width="160" height="20" rx="5" fill="#132030"/>
+    <text x="530" y="134.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">编辑区 48px · 总高 140px</text>
+        <g opacity="0.55">
+    <rect x="32" y="162" width="242" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="32" y="177" width="449" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.045"/>
+    <rect x="32" y="192" width="357" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.04"/>
+  </g>
+        <g id="阶梯01_空态与短输入">
+      <rect x="20" y="334" width="576" height="140" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
+    <rect x="20" y="331.5" width="576" height="140" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
+    <rect x="20" y="330" width="576" height="140" rx="16" fill="#14171f" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="阶梯01_空态与短输入_顶部上下文栏">
+        <g transform="translate(36 340.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="55" y="351" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(142 340.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="160" y="351" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="阶梯01_空态与短输入_内层输入卡片">
+        <rect x="24" y="364" width="568" height="102" rx="13" fill="#181c25" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        
+        <text x="38" y="391" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">把输入框外层托盘边框再调淡一档，保留轻浮柔影。</text>
+<rect x="338" y="379" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
+        
+        
+        <g id="阶梯01_空态与短输入_底部工具栏">
+          <g transform="translate(36 436) scale(0.05859)" fill="#8b94a3" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="58" y="430" width="176" height="26" rx="6" fill="#ffffff" fill-opacity="0.036"/>
+          <g transform="translate(65 436) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="85" y="447.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="200" y="447.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(488 436) scale(0.05469)" fill="#8b94a3" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="506" y="447.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="571" cy="443" r="13.5" fill="#eef1f6"/>
+      <g transform="translate(564 436) scale(0.05469)" fill="#0b0d11" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+        <g opacity="0.88">
+    <line x1="610" y1="376" x2="610" y2="424" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="606.5" y1="376" x2="613.5" y2="376" stroke="#38bdf8" stroke-width="1"/>
+    <line x1="606.5" y1="424" x2="613.5" y2="424" stroke="#38bdf8" stroke-width="1"/>
+    <circle cx="610" cy="400" r="2" fill="#38bdf8"/>
+  </g>
+      </g>
+<g id="阶梯02_中等输入自动拉高_卡片">
+        <rect x="652" y="110" width="628" height="384" rx="12" fill="#12141a" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+        <text x="670" y="136" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">02 · 中等输入自动拉高（4 行 · 约 120 字）</text>
+        <rect x="1051" y="121" width="211" height="20" rx="5" fill="#132030"/>
+    <text x="1156.5" y="134.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">编辑区 92px (+44px) · 总高 184px</text>
+        <g opacity="0.55">
+    <rect x="684" y="162" width="242" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="684" y="177" width="449" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.045"/>
+    <rect x="684" y="192" width="357" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.04"/>
+  </g>
+        <g id="阶梯02_中等输入自动拉高">
+      <rect x="672" y="290" width="576" height="184" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
+    <rect x="672" y="287.5" width="576" height="184" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
+    <rect x="672" y="286" width="576" height="184" rx="16" fill="#14171f" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="阶梯02_中等输入自动拉高_顶部上下文栏">
+        <g transform="translate(688 296.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="707" y="307" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(794 296.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="812" y="307" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="阶梯02_中等输入自动拉高_内层输入卡片">
+        <rect x="676" y="320" width="568" height="146" rx="13" fill="#181c25" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        
+        <text x="690" y="347" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">参考 v21 设计稿同步更新对话撰写区的视觉层次：</text>
+<text x="690" y="368.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">1. 外层上下文托盘使用 shadow 模拟 0.5px 极淡外环（5.5%）</text>
+<text x="690" y="390" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">2. 内层输入卡片不加投影，有草稿或聚焦态细环加深至 15%</text>
+<text x="690" y="411.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">3. 检查 </text>
+<rect x="735" y="399" width="87" height="17" rx="4" fill="#132030"/>
+<text x="740" y="411" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@tokens.css</text>
+<text x="824" y="411.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 亮暗两套主题的对比度</text>
+<rect x="959" y="399.5" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
+        
+        
+        <g id="阶梯02_中等输入自动拉高_底部工具栏">
+          <g transform="translate(688 436) scale(0.05859)" fill="#8b94a3" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="710" y="430" width="176" height="26" rx="6" fill="#ffffff" fill-opacity="0.036"/>
+          <g transform="translate(717 436) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="737" y="447.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="852" y="447.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(1140 436) scale(0.05469)" fill="#8b94a3" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="1158" y="447.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="1223" cy="443" r="13.5" fill="#eef1f6"/>
+      <g transform="translate(1216 436) scale(0.05469)" fill="#0b0d11" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+        <g opacity="0.88">
+    <line x1="1262" y1="332" x2="1262" y2="424" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="1258.5" y1="332" x2="1265.5" y2="332" stroke="#38bdf8" stroke-width="1"/>
+    <line x1="1258.5" y1="424" x2="1265.5" y2="424" stroke="#38bdf8" stroke-width="1"/>
+    <circle cx="1262" cy="378" r="2" fill="#38bdf8"/>
+  </g>
+      </g>
+<g id="阶梯03_长输入逼近上限_卡片">
+        <rect x="0" y="518" width="628" height="384" rx="12" fill="#12141a" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+        <text x="18" y="544" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">03 · 长输入持续拉高（7–8 行 · 约 290 字）</text>
+        <rect x="403" y="529" width="207" height="20" rx="5" fill="#132030"/>
+    <text x="506.5" y="542.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">编辑区 168px (+120px) · 接近上限</text>
+        
+        <g id="阶梯03_长输入逼近上限">
+      <rect x="20" y="622" width="576" height="260" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
+    <rect x="20" y="619.5" width="576" height="260" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
+    <rect x="20" y="618" width="576" height="260" rx="16" fill="#14171f" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="阶梯03_长输入逼近上限_顶部上下文栏">
+        <g transform="translate(36 628.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="55" y="639" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(142 628.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="160" y="639" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="阶梯03_长输入逼近上限_内层输入卡片">
+        <rect x="24" y="652" width="568" height="222" rx="13" fill="#181c25" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        
+        <text x="38" y="679" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">帮我把桌面端对话页输入框重构为自适应高度的复合组件，要求如下：</text>
+<text x="38" y="700.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 默认编辑区保持 </text>
+<rect x="143" y="688" width="84" height="17" rx="4" fill="#1d222e"/>
+<text x="148" y="700" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">min-h: 48px</text>
+<text x="229" y="700.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">（约 2 行），空态与单行之间不发生跳动</text>
+<text x="38" y="722" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 随用户输入字符数与换行增多，经 </text>
+<rect x="247" y="709.5" width="151" height="17" rx="4" fill="#1d222e"/>
+<text x="252" y="721.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">field-sizing: content</text>
+<text x="400" y="722" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 平滑向上拉高</text>
+<text x="38" y="743.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 底部工具栏（模型选择、权限、发送）始终锚定在卡片底边，顶部上下文栏同步上移</text>
+<text x="38" y="765" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 引用块 </text>
+<rect x="91" y="752.5" width="198" height="17" rx="4" fill="#132030"/>
+<text x="96" y="764.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@composer-quote-preview.tsx</text>
+<text x="291" y="765" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 与附件芯片独立占位，不压缩文本区</text>
+<text x="38" y="786.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 编辑区达到最大高度前完全不出现滚动条，保证长 Prompt 通篇一眼可读</text>
+<text x="38" y="808" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 完成后补充 Storybook 亮暗两套主题的字符长度阶梯验证用例</text>
+<rect x="405" y="796" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
+        
+        
+        <g id="阶梯03_长输入逼近上限_底部工具栏">
+          <g transform="translate(36 844) scale(0.05859)" fill="#8b94a3" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="58" y="838" width="176" height="26" rx="6" fill="#ffffff" fill-opacity="0.036"/>
+          <g transform="translate(65 844) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="85" y="855.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="200" y="855.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(488 844) scale(0.05469)" fill="#8b94a3" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="506" y="855.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="571" cy="851" r="13.5" fill="#eef1f6"/>
+      <g transform="translate(564 844) scale(0.05469)" fill="#0b0d11" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+        <g opacity="0.88">
+    <line x1="610" y1="664" x2="610" y2="832" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="606.5" y1="664" x2="613.5" y2="664" stroke="#38bdf8" stroke-width="1"/>
+    <line x1="606.5" y1="832" x2="613.5" y2="832" stroke="#38bdf8" stroke-width="1"/>
+    <circle cx="610" cy="748" r="2" fill="#38bdf8"/>
+  </g>
+      </g>
+<g id="阶梯04_超出最大高度锁高滚动_卡片">
+        <rect x="652" y="518" width="628" height="384" rx="12" fill="#12141a" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+        <text x="670" y="544" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">04 · 超出最大高度锁高滚动（12+ 行 · 500+ 字）</text>
+        <rect x="1125" y="529" width="137" height="20" rx="5" fill="#2a2013"/>
+    <text x="1193.5" y="542.5" fill="#fcd34d" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">MAX 192px · 内部滚动</text>
+        
+        <g id="阶梯04_超出最大高度锁高滚动">
+      <rect x="672" y="598" width="576" height="284" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
+    <rect x="672" y="595.5" width="576" height="284" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
+    <rect x="672" y="594" width="576" height="284" rx="16" fill="#14171f" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="阶梯04_超出最大高度锁高滚动_顶部上下文栏">
+        <g transform="translate(688 604.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="707" y="615" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(794 604.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="812" y="615" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="阶梯04_超出最大高度锁高滚动_内层输入卡片">
+        <rect x="676" y="628" width="568" height="246" rx="13" fill="#181c25" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        
+        <g clip-path="url(#clip-overflow-dark)"><text x="690" y="648" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 检查 Windows 与 macOS 下高分屏 0.5px shadow 外环的渲染清晰度，避免发虚</text>
+<text x="690" y="668.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 确认中文输入法（IME）组合输入期间按回车不会误触发发送，Cmd+Enter 正常提交</text>
+<text x="690" y="689" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 当文本区高度触达最大上限 </text>
+<rect x="860" y="676.5" width="118" height="17" rx="4" fill="#1d222e"/>
+<text x="865" y="688.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">max-h-48 (192px)</text>
+<text x="980" y="689" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 后立即锁定外框总高</text>
+<text x="690" y="709.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 锁高后开启容器内部纵向滚动（</text>
+<rect x="883" y="697" width="131" height="17" rx="4" fill="#1d222e"/>
+<text x="888" y="709" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">overscroll-contain</text>
+<text x="1016" y="709.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">），滚轮不穿透到对话流</text>
+<text x="690" y="730" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 滚动发生时在编辑区上沿叠加 22px 轻柔渐隐，提示上方仍有已滚出的输入内容</text>
+<text x="690" y="750.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 右侧展示 3px 细滚动条，轨道弱化处理，避免在白色 / 深灰底面上造成视觉割裂</text>
+<text x="690" y="771" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 单次粘贴超过 5,000 字符或 1,000 行时，自动折叠为 </text>
+<rect x="1001" y="758.5" width="111" height="17" rx="4" fill="#1d222e"/>
+<text x="1006" y="770.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">pasted-text.txt</text>
+<text x="1114" y="771" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 附件芯片</text>
+<text x="690" y="791.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 在 960×640 最小窗口下验证：输入框触顶时上方仍保留至少 45% 对话阅读空间</text>
+<text x="690" y="812" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- 同步更新 </text>
+<rect x="756" y="799.5" width="156" height="17" rx="4" fill="#132030"/>
+<text x="761" y="811.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@message-composer.tsx</text>
+<text x="914" y="812" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 与 </text>
+<rect x="934" y="799.5" width="100" height="17" rx="4" fill="#132030"/>
+<text x="939" y="811.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@textarea.tsx</text>
+<text x="1036" y="812" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 单元测试</text>
+<rect x="1093" y="800" width="1.5" height="15" rx="0.75" fill="#38bdf8"/></g>
+        <rect x="678" y="638" width="556" height="22" fill="url(#scroll-fade-top-dark)"/>
+        <rect x="1237" y="644" width="3" height="184" rx="1.5" fill="#ffffff" fill-opacity="0.06"/>
+       <rect x="1237" y="732" width="3" height="62" rx="1.5" fill="#ffffff" fill-opacity="0.22"/>
+        <g id="阶梯04_超出最大高度锁高滚动_底部工具栏">
+          <g transform="translate(688 844) scale(0.05859)" fill="#8b94a3" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="710" y="838" width="176" height="26" rx="6" fill="#ffffff" fill-opacity="0.036"/>
+          <g transform="translate(717 844) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="737" y="855.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="852" y="855.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(1140 844) scale(0.05469)" fill="#8b94a3" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="1158" y="855.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="1223" cy="851" r="13.5" fill="#eef1f6"/>
+      <g transform="translate(1216 844) scale(0.05469)" fill="#0b0d11" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+        <g opacity="0.88">
+    <line x1="1262" y1="640" x2="1262" y2="832" stroke="#fcd34d" stroke-width="1" stroke-dasharray="none"/>
+    <line x1="1258.5" y1="640" x2="1265.5" y2="640" stroke="#fcd34d" stroke-width="1"/>
+    <line x1="1258.5" y1="832" x2="1265.5" y2="832" stroke="#fcd34d" stroke-width="1"/>
+    <circle cx="1262" cy="736" r="2" fill="#fcd34d"/>
+  </g>
+      </g>
+      </g>
+
+      <g id="分区B_复合态与边界处理_dark">
+        <text x="20" y="938" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start">B · 超长粘贴折叠、引用附件叠加与工程尺寸规格</text>
+        
+    <g id="状态05_超长粘贴折叠_卡片">
+      <rect x="0" y="956" width="628" height="384" rx="12" fill="#12141a" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+      <text x="18" y="982" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">05 · 超长粘贴自动折叠（≥ 5,000 字）</text>
+      <rect x="484" y="967" width="126" height="20" rx="5" fill="#132030"/>
+    <text x="547" y="980.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">AUTO FOLD · 芯片化</text>
+      <g opacity="0.55">
+    <rect x="32" y="1008" width="242" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="32" y="1023" width="449" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.045"/>
+    <rect x="32" y="1038" width="357" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.04"/>
+  </g>
+      <g id="状态05_超长粘贴折叠">
+      <rect x="20" y="1136" width="576" height="184" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
+    <rect x="20" y="1133.5" width="576" height="184" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
+    <rect x="20" y="1132" width="576" height="184" rx="16" fill="#14171f" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="状态05_超长粘贴折叠_顶部上下文栏">
+        <g transform="translate(36 1142.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="55" y="1153" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(142 1142.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="160" y="1153" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="状态05_超长粘贴折叠_内层输入卡片">
+        <rect x="24" y="1166" width="568" height="146" rx="13" fill="#181c25" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <g id="状态05_超长粘贴折叠_附件栏"><g>
+        <rect x="36" y="1178" width="295" height="27" rx="6" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+        <g transform="translate(44 1185) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></g>
+        <text x="60" y="1195.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">pasted-text.txt</text>
+        <text x="168" y="1195.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">6,420 字符</text>
+        <rect x="224" y="1182" width="79" height="19" rx="4" fill="#ffffff" fill-opacity="0.052"/>
+           <text x="263.5" y="1195" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="500" text-anchor="middle">展开到输入框</text>
+        <g transform="translate(313 1185.5) scale(0.04492)" fill="#8b94a3" opacity="1.85"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+      </g>
+<g>
+        <rect x="339" y="1178" width="176" height="27" rx="6" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+        <g transform="translate(347 1185) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></g>
+        <text x="363" y="1195.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">build-err.png</text>
+        <text x="458" y="1195.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">142 KB</text>
+        
+        <g transform="translate(497 1185.5) scale(0.04492)" fill="#8b94a3" opacity="1.85"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+      </g></g>
+        <text x="38" y="1231" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">结合上面自动折叠的完整 CI 构建日志，帮我定位 Storybook 截图超时原因，</text>
+<text x="38" y="1252.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">并确认是否与并发 Chromium 实例数有关。</text>
+<rect x="287" y="1240.5" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
+        
+        
+        <g id="状态05_超长粘贴折叠_底部工具栏">
+          <g transform="translate(36 1282) scale(0.05859)" fill="#8b94a3" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="58" y="1276" width="176" height="26" rx="6" fill="#ffffff" fill-opacity="0.036"/>
+          <g transform="translate(65 1282) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="85" y="1293.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="200" y="1293.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(488 1282) scale(0.05469)" fill="#8b94a3" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="506" y="1293.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="571" cy="1289" r="13.5" fill="#eef1f6"/>
+      <g transform="translate(564 1282) scale(0.05469)" fill="#0b0d11" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+    </g>
+
+    <g id="状态06_引用与附件叠加_卡片">
+      <rect x="652" y="956" width="628" height="384" rx="12" fill="#12141a" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+      <text x="670" y="982" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">06 · 引用 + 附件 + 多行草稿叠加</text>
+      <rect x="1136" y="967" width="126" height="20" rx="5" fill="#132030"/>
+    <text x="1199" y="980.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">编辑区独立限高 192px</text>
+      <g id="状态06_引用与附件叠加">
+      <rect x="672" y="1052" width="576" height="268" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
+    <rect x="672" y="1049.5" width="576" height="268" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
+    <rect x="672" y="1048" width="576" height="268" rx="16" fill="#14171f" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="状态06_引用与附件叠加_顶部上下文栏">
+        <g transform="translate(688 1058.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="707" y="1069" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(794 1058.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="812" y="1069" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="状态06_引用与附件叠加_内层输入卡片">
+        <rect x="676" y="1082" width="568" height="230" rx="13" fill="#181c25" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <g id="状态06_引用与附件叠加_引用预览">
+      <rect x="688" y="1094" width="544" height="56" rx="7" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.055" stroke-width="1"/>
+      <g transform="translate(697 1102) scale(0.04883)" fill="#8b94a3" opacity="1.75"><path d="M100,56H40A16,16,0,0,0,24,72v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,100,56Zm0,80H40V72h60ZM216,56H156a16,16,0,0,0-16,16v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,216,56Zm0,80H156V72h60Z"/></g>
+      <text x="714" y="1112" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="start">引用 · 上一条回复</text>
+      <g transform="translate(1194 1102) scale(0.04688)" fill="#8b94a3" opacity="1.8"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></g>
+      <g transform="translate(1212 1102) scale(0.04688)" fill="#8b94a3" opacity="1.8"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+      <text x="698" y="1128" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.2" font-weight="400" text-anchor="start">建议将外层托盘边框从 1px 实线改为 0.5px 极淡 shadow 外环（5.5%），</text>
+      <text x="698" y="1143" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.2" font-weight="400" text-anchor="start">内层卡片取消落影，聚焦或有草稿态细环提亮至 15%，避免双层边框打架。</text>
+    </g><g id="状态06_引用与附件叠加_附件栏"><g>
+        <rect x="688" y="1158" width="169" height="27" rx="6" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+        <g transform="translate(696 1165) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></g>
+        <text x="712" y="1175.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">tokens.css</text>
+        <text x="787" y="1175.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">变更片段</text>
+        
+        <g transform="translate(839 1165.5) scale(0.04492)" fill="#8b94a3" opacity="1.85"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></g>
+      </g></g>
+        <text x="690" y="1211" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">按这个方案落到 </text>
+<rect x="785" y="1198.5" width="94" height="17" rx="4" fill="#132030"/>
+<text x="790" y="1210.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@packages/ui</text>
+<text x="881" y="1211" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 里，注意高对比度模式下保留</text>
+<text x="690" y="1232.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">forced-colors 兜底边框，并同步补一条亮暗双主题回归截图。</text>
+<rect x="1055" y="1220.5" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
+        
+        
+        <g id="状态06_引用与附件叠加_底部工具栏">
+          <g transform="translate(688 1282) scale(0.05859)" fill="#8b94a3" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="710" y="1276" width="176" height="26" rx="6" fill="#ffffff" fill-opacity="0.036"/>
+          <g transform="translate(717 1282) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="737" y="1293.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="852" y="1293.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(1140 1282) scale(0.05469)" fill="#8b94a3" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="1158" y="1293.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <circle cx="1223" cy="1289" r="13.5" fill="#eef1f6"/>
+      <g transform="translate(1216 1282) scale(0.05469)" fill="#0b0d11" opacity="2.2"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></g>
+        </g>
+      </g>
+    </g>
+      <g opacity="0.88">
+    <line x1="1262" y1="1196" x2="1262" y2="1270" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2"/>
+    <line x1="1258.5" y1="1196" x2="1265.5" y2="1196" stroke="#38bdf8" stroke-width="1"/>
+    <line x1="1258.5" y1="1270" x2="1265.5" y2="1270" stroke="#38bdf8" stroke-width="1"/>
+    <circle cx="1262" cy="1233" r="2" fill="#38bdf8"/>
+  </g>
+    </g>
+
+    <g id="状态07_运行中多行排队_卡片">
+      <rect x="0" y="1364" width="628" height="384" rx="12" fill="#12141a" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+      <text x="18" y="1390" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">07 · 运行中多行追问（加入队列 / 停止）</text>
+      <rect x="496" y="1375" width="114" height="20" rx="5" fill="#132030"/>
+    <text x="553" y="1388.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">RUNNING · 排队态</text>
+      <g opacity="0.55">
+    <rect x="32" y="1416" width="242" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.06"/>
+    <rect x="32" y="1431" width="449" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.045"/>
+    <rect x="32" y="1446" width="357" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.04"/>
+  </g>
+      <!-- 运行状态轻提示条 -->
+      <circle cx="38" cy="1536" r="3.5" fill="#38bdf8"/>
+      <text x="48" y="1540" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">正在更新 packages/ui/src/tokens.css 与组件测试…</text>
+      <g id="状态07_运行中多行排队">
+      <rect x="20" y="1562" width="576" height="166" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
+    <rect x="20" y="1559.5" width="576" height="166" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
+    <rect x="20" y="1558" width="576" height="166" rx="16" fill="#14171f" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+      <g id="状态07_运行中多行排队_顶部上下文栏">
+        <g transform="translate(36 1568.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72ZM40,56H92.69l16,16H40ZM216,200H40V88H216Z"/></g>
+        <text x="55" y="1579" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
+        <g transform="translate(142 1568.5) scale(0.05078)" fill="#8b94a3" opacity="1.75"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></g>
+        <text x="160" y="1579" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
+      </g>
+      <g id="状态07_运行中多行排队_内层输入卡片">
+        <rect x="24" y="1592" width="568" height="128" rx="13" fill="#181c25" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        
+        <text x="38" y="1619" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">顺便等这轮改完后，再帮我检查一下 </text>
+<rect x="250" y="1606.5" width="104" height="17" rx="4" fill="#1d222e"/>
+<text x="255" y="1618.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">pnpm typecheck</text>
+<text x="356" y="1619" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> 和</text>
+<text x="38" y="1640.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">UI 架构检查规则有没有报错，有的话一并修复，不用先停下来问我。</text>
+<rect x="431" y="1628.5" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
+        
+        
+        <g id="状态07_运行中多行排队_底部工具栏">
+          <g transform="translate(36 1690) scale(0.05859)" fill="#8b94a3" opacity="1.85"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></g>
+          <rect x="58" y="1684" width="176" height="26" rx="6" fill="#ffffff" fill-opacity="0.036"/>
+          <g transform="translate(65 1690) scale(0.58333)"><path d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z" fill="#D97757"/></g>
+          <text x="85" y="1701.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">Claude Sonnet 4.6</text>
+          <text x="200" y="1701.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">High</text>
+          
+      <g transform="translate(404 1690) scale(0.05469)" fill="#8b94a3" opacity="1.75"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></g>
+      <text x="422" y="1701.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">默认权限</text>
+      <rect x="482" y="1684.5" width="66" height="25" rx="12.5" fill="#ffffff" fill-opacity="0.052" stroke="#ffffff" stroke-opacity="0.075" stroke-width="0.75"/>
+      <text x="515" y="1701" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">加入队列</text>
+      <circle cx="571" cy="1697" r="13.5" fill="#eef1f6"/>
+      <rect x="566.5" y="1692.5" width="9" height="9" rx="2" fill="#0b0d11"/>
+        </g>
+      </g>
+    </g>
+    </g>
+
+    <g id="状态08_尺寸标尺与高度规则">
+    <rect x="652" y="1364" width="628" height="384" rx="12" fill="#12141a" stroke="#ffffff" stroke-opacity="0.075" stroke-width="1"/>
+    <text x="670" y="1390" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="600" text-anchor="start">08 · 输入框高度生长与边界规格</text>
+    <rect x="1180" y="1375" width="82" height="20" rx="5" fill="#132030"/>
+    <text x="1221" y="1388.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">SPEC · 1:1</text>
+
+    <rect x="672" y="1408" width="588" height="96" rx="8" fill="#14171f" stroke="#ffffff" stroke-opacity="0.055" stroke-width="1"/>
+    <line x1="684" y1="1426" x2="1248" y2="1426" stroke="#fcd34d" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
+    <text x="1246" y="1422" fill="#fcd34d" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" font-weight="400" text-anchor="end">MAX 192px 锁高线</text>
+    <rect x="698" y="1463" width="112" height="15" rx="5" fill="#132030" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="754" y="1474" fill="#38bdf8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10" font-weight="600" text-anchor="middle">48px</text>
+        <text x="754" y="1490" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">0–30 字</text>
+<rect x="834" y="1451" width="112" height="27" rx="5" fill="#132030" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="890" y="1464" fill="#38bdf8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10" font-weight="600" text-anchor="middle">92px</text>
+        <text x="890" y="1490" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">120 字</text>
+<rect x="970" y="1432" width="112" height="46" rx="5" fill="#132030" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="1026" y="1445" fill="#38bdf8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10" font-weight="600" text-anchor="middle">168px</text>
+        <text x="1026" y="1490" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">290 字</text>
+<rect x="1106" y="1426" width="112" height="52" rx="5" fill="#2a2013" stroke="#fcd34d" stroke-opacity="0.45" stroke-width="1"/>
+        <text x="1162" y="1439" fill="#fcd34d" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10" font-weight="600" text-anchor="middle">MAX 192px</text>
+        <text x="1162" y="1490" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">500+ 字</text>
+    
+        <text x="672" y="1519" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">外层上下文托盘</text>
+        <text x="1260" y="1519" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">r16 · 0.5px / 5.5% 极淡外环 + 双层轻浮柔影</text>
+        <text x="672" y="1533" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">顶部固定 34px（项目目录 / Git 分支）</text>
+<line x1="672" y1="1537" x2="1260" y2="1537" stroke="#ffffff" stroke-opacity="0.055" stroke-width="1"/>
+        <text x="672" y="1552" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">内层输入卡片</text>
+        <text x="1260" y="1552" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">r13 · 无投影 · 0.5px 细环（9% → 聚焦/有草稿 15%）</text>
+        <text x="672" y="1566" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">与托盘以底色与极细外环拉开层次</text>
+<line x1="672" y1="1570" x2="1260" y2="1570" stroke="#ffffff" stroke-opacity="0.055" stroke-width="1"/>
+        <text x="672" y="1585" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">空态 / 短输入（1–2 行）</text>
+        <text x="1260" y="1585" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">编辑区 min-h 48px · 整框总高 140px</text>
+        <text x="672" y="1599" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">保留舒适输入底高，避免 1→2 行跳动</text>
+<line x1="672" y1="1603" x2="1260" y2="1603" stroke="#ffffff" stroke-opacity="0.055" stroke-width="1"/>
+        <text x="672" y="1618" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">自动向上拉高（3–8 行）</text>
+        <text x="1260" y="1618" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">field-sizing: content · 行高 22px 平滑撑开</text>
+        <text x="672" y="1632" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">底边锚定画布底部，托盘与内容向上生长</text>
+<line x1="672" y1="1636" x2="1260" y2="1636" stroke="#ffffff" stroke-opacity="0.055" stroke-width="1"/>
+        <text x="672" y="1651" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">触顶锁高滚动（9+ 行）</text>
+        <text x="1260" y="1651" fill="#fcd34d" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">编辑区 MAX 192px（max-h-48 · 约 8.5 行）· 整框 284px</text>
+        <text x="672" y="1665" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">上沿 22px 渐隐遮罩 + 3px 细滚动条，工具栏固定</text>
+<line x1="672" y1="1669" x2="1260" y2="1669" stroke="#ffffff" stroke-opacity="0.055" stroke-width="1"/>
+        <text x="672" y="1684" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">超长粘贴自动折叠</text>
+        <text x="1260" y="1684" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">≥ 5,000 字符 或 &gt; 1,000 行 → pasted-text.txt 芯片</text>
+        <text x="672" y="1698" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">支持一键「展开到输入框」或移除，防万字卡顿</text>
+<line x1="672" y1="1702" x2="1260" y2="1702" stroke="#ffffff" stroke-opacity="0.055" stroke-width="1"/>
+        <text x="672" y="1717" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">引用 / 附件叠加预算</text>
+        <text x="1260" y="1717" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="end">引用默认 line-clamp-2（56px），独立于编辑区上限</text>
+        <text x="672" y="1731" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">编辑区仍严格受 MAX 192px 约束，不挤出消息流</text>
+  </g>
+      </g>
+    
+    </g>
+  </g>
+</svg>

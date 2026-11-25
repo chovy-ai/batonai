@@ -1,46 +1,40 @@
-import { memo, useRef } from 'react';
-import { Plus, ShieldCheck } from '../../icons';
-import { Button } from '../button/button';
+import {
+  type ChangeEvent,
+  type CompositionEvent,
+  type KeyboardEvent,
+  memo,
+  type SyntheticEvent,
+  useRef,
+} from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { MessageComposer } from '../message-composer/message-composer';
 import { Textarea } from '../textarea/textarea';
 import { ComposerAttachments } from './composer-attachments';
-import { ComposerModelSetting } from './composer-model-setting';
 import { ComposerQuotePreview } from './composer-quote-preview';
-import { ComposerReferenceMenu } from './composer-reference-menu';
-import { ComposerSetting } from './composer-setting';
-import { ComposerUsage } from './composer-usage';
+import { ComposerToolsBar } from './composer-tools-bar';
 import type { ConversationComposerProps } from './conversation-composer-types';
+import { useComposerCommands } from './use-composer-commands';
 import { useComposerFileInput } from './use-composer-file-input';
+import { useComposerQuotes } from './use-composer-quotes';
 import { useComposerReferences } from './use-composer-references';
 
-/** Composes a controlled draft with file, reference, conversation settings and submit controls. */
-export const ConversationComposer = memo(function ConversationComposer({
-  label,
-  editorRef: externalEditorRef,
-  value,
-  onValueChange,
-  placeholder,
-  readOnly = false,
-  submitAction,
-  secondaryAction,
-  attachments,
-  quote,
-  quoteSource,
-  onRemoveQuote,
-  onFilesAdded,
-  onRemoveAttachment,
-  onFoldPaste,
-  onRestorePaste,
-  references,
-  onReferenceSelect,
-  permission,
-  model,
-  agent,
-  serviceTier,
-  usage,
-  accessory,
-  feedback,
-}: ConversationComposerProps) {
+/** Composes a controlled draft with file, reference, slash command, conversation settings and submit controls. */
+export const ConversationComposer = memo(function ConversationComposer(
+  props: ConversationComposerProps,
+) {
+  const {
+    editorRef: externalEditorRef,
+    value,
+    onValueChange,
+    readOnly = false,
+    attachments,
+    onFilesAdded,
+    onFoldPaste,
+    references,
+    onReferenceSelect,
+    commands,
+    onCommandSelect,
+  } = props;
   const localEditorRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = externalEditorRef ?? localEditorRef;
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -52,8 +46,20 @@ export const ConversationComposer = memo(function ConversationComposer({
     onValueChange,
     readOnly,
   });
+  const commandPicker = useComposerCommands({
+    editorRef,
+    commands,
+    onCommandSelect,
+    value,
+    onValueChange,
+    readOnly,
+  });
+  const { resolvedQuotes, canModifyQuotes, handleRemoveQuoteItem, handleClearQuotes } =
+    useComposerQuotes({ ...props, readOnly });
   const hasReferences = referencePicker.categories.length > 0;
-  const { open, groups, listId, activeOptionId } = referencePicker;
+  const hasCommands = Boolean(commands?.length);
+  const hasDraft =
+    value.trim().length > 0 || resolvedQuotes.length > 0 || Boolean(attachments?.length);
   const {
     pickerRef,
     canAddFiles,
@@ -63,121 +69,120 @@ export const ConversationComposer = memo(function ConversationComposer({
     allowFileDrop,
     handlePaste,
   } = useComposerFileInput({ readOnly, onFilesAdded, onFoldPaste });
+
+  const handleChange = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) => {
+    referencePicker.onChange(event);
+    commandPicker.onChange(event);
+  });
+  const handleSelect = usePersistCallback((event: SyntheticEvent<HTMLTextAreaElement>) => {
+    referencePicker.onSelect(event);
+    commandPicker.onSelect(event);
+  });
+  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (commandPicker.open) {
+      commandPicker.onKeyDown(event);
+    }
+    if (!event.defaultPrevented) {
+      referencePicker.onKeyDown(event);
+    }
+  });
+  const handleCompositionStart = usePersistCallback(() => {
+    referencePicker.onCompositionStart();
+    commandPicker.onCompositionStart();
+  });
+  const handleCompositionEnd = usePersistCallback(
+    (event: CompositionEvent<HTMLTextAreaElement>) => {
+      referencePicker.onCompositionEnd(event);
+      commandPicker.onCompositionEnd(event);
+    },
+  );
+
+  const activeControls = commandPicker.open
+    ? commandPicker.listId
+    : referencePicker.open && referencePicker.groups.length > 0
+      ? referencePicker.listId
+      : undefined;
+  const activeDescendant = commandPicker.open
+    ? commandPicker.activeOptionId
+    : referencePicker.open
+      ? referencePicker.activeOptionId
+      : undefined;
+
   return (
     <MessageComposer
-      label={label}
+      label={props.label}
       appearance="dock"
+      active={hasDraft}
       surfaceRef={surfaceRef}
-      accessory={accessory}
+      header={props.header}
+      accessory={props.accessory}
       editor={
         <Textarea
           ref={editorRef}
           variant="dock"
           aria-label="消息"
-          placeholder={placeholder}
+          placeholder={props.placeholder}
           value={value}
           readOnly={readOnly}
-          aria-autocomplete={hasReferences ? 'list' : undefined}
-          aria-controls={open && groups.length > 0 ? listId : undefined}
-          aria-activedescendant={open ? activeOptionId : undefined}
-          onChange={referencePicker.onChange}
-          onSelect={referencePicker.onSelect}
-          onKeyDown={referencePicker.onKeyDown}
-          onCompositionStart={referencePicker.onCompositionStart}
-          onCompositionEnd={referencePicker.onCompositionEnd}
+          aria-autocomplete={hasReferences || hasCommands ? 'list' : undefined}
+          aria-controls={activeControls}
+          aria-activedescendant={activeDescendant}
+          onChange={handleChange}
+          onSelect={handleSelect}
+          onKeyDown={handleKeyDown}
+          onCompositionStart={handleCompositionStart}
+          onCompositionEnd={handleCompositionEnd}
           onPaste={handlePaste}
           onDragOver={allowFileDrop}
           onDrop={addDroppedFiles}
         />
       }
       attachments={
-        (quote || Boolean(attachments?.length)) && (
-          <>
-            {quote && (
+        (resolvedQuotes.length > 0 || Boolean(attachments?.length)) && (
+          <div className="grid min-w-0 gap-2">
+            {resolvedQuotes.length > 0 && (
               <ComposerQuotePreview
-                key={quote}
-                text={quote}
-                source={quoteSource}
-                onRemove={readOnly ? undefined : onRemoveQuote}
+                items={resolvedQuotes}
+                onRemoveItem={canModifyQuotes ? handleRemoveQuoteItem : undefined}
+                onClearAll={canModifyQuotes ? handleClearQuotes : undefined}
+                onJumpToQuote={props.onJumpToQuote}
               />
             )}
-            {attachments && (
+            {attachments && attachments.length > 0 && (
               <ComposerAttachments
                 items={attachments}
-                onRemove={onRemoveAttachment}
-                onRestorePaste={onRestorePaste}
+                onRemove={props.onRemoveAttachment}
+                onRestorePaste={props.onRestorePaste}
                 readOnly={readOnly}
               />
             )}
-          </>
+          </div>
         )
       }
       tools={
-        <div className="flex min-w-0 items-start gap-1 py-1">
-          {(onFilesAdded || hasReferences || permission) && (
-            <div className="flex min-h-7 min-w-0 max-w-1/2 shrink-0 items-center only:max-w-full">
-              {(onFilesAdded || hasReferences) && (
-                <div className="flex shrink-0 items-center [&>button>svg]:size-3.5">
-                  {onFilesAdded && (
-                    <>
-                      <input
-                        ref={pickerRef}
-                        type="file"
-                        multiple
-                        hidden
-                        disabled={!canAddFiles}
-                        onChange={handleFileSelection}
-                      />
-                      <Button
-                        size="icon-xs"
-                        variant="ghost"
-                        aria-label="添加附件"
-                        onClick={openPicker}
-                        disabled={!canAddFiles}
-                      >
-                        <Plus aria-hidden="true" />
-                      </Button>
-                    </>
-                  )}
-                  {hasReferences && (
-                    <ComposerReferenceMenu
-                      {...referencePicker}
-                      disabled={readOnly}
-                      editorRef={editorRef}
-                      anchorRef={surfaceRef}
-                    />
-                  )}
-                </div>
-              )}
-              <ComposerSetting
-                label="访问权限"
-                selection={permission}
-                readOnly={readOnly}
-                icon={<ShieldCheck aria-hidden="true" className="size-4 shrink-0" />}
-                optionIcon="leading"
-              />
-            </div>
-          )}
-          {(usage || model || agent || serviceTier) && (
-            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-y-1">
-              <div className="flex min-w-0 max-w-full items-center empty:hidden">
-                {usage && <ComposerUsage {...usage} />}
-                <ComposerModelSetting selection={model} readOnly={readOnly} />
-              </div>
-              <ComposerSetting label="服务档位" selection={serviceTier} readOnly={readOnly} />
-              <ComposerSetting
-                label="智能体"
-                selection={agent}
-                readOnly={readOnly}
-                optionIcon="only"
-              />
-            </div>
-          )}
-        </div>
+        <ComposerToolsBar
+          readOnly={readOnly}
+          editorRef={editorRef}
+          surfaceRef={surfaceRef}
+          pickerRef={pickerRef}
+          canAddFiles={canAddFiles}
+          hasFilesAction={Boolean(onFilesAdded)}
+          openPicker={openPicker}
+          handleFileSelection={handleFileSelection}
+          hasCommands={hasCommands}
+          commandPicker={commandPicker}
+          hasReferences={hasReferences}
+          referencePicker={referencePicker}
+          model={props.model}
+          serviceTier={props.serviceTier}
+          agent={props.agent}
+          usage={props.usage}
+          permission={props.permission}
+        />
       }
-      submitAction={submitAction}
-      secondaryAction={secondaryAction}
-      feedback={feedback}
+      submitAction={props.submitAction}
+      secondaryAction={props.secondaryAction}
+      feedback={props.feedback}
     />
   );
 });

@@ -16,11 +16,19 @@ export const ConversationLayout = memo(function ConversationLayout({
     <div
       data-slot="agent-conversation"
       data-docked={composer != null || undefined}
-      className="@container group/conversation grid size-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto] gap-3"
+      className="@container group/conversation relative grid size-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_auto]"
     >
       {transcript}
       {composer != null && (
-        <div className={cn('min-w-0 @xl:pb-4', conversationColumnInset)}>{composer}</div>
+        <div className="relative min-w-0 bg-background">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-linear-to-t from-background via-background/75 to-transparent"
+          />
+          <div className={cn('min-w-0 pt-1 pb-2 @xl:pb-4', conversationColumnInset)}>
+            {composer}
+          </div>
+        </div>
       )}
     </div>
   );

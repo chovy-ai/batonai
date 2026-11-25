@@ -1,0 +1,120 @@
+import { type ChangeEvent, memo, type RefObject } from 'react';
+import { Plus } from '../../icons';
+import { Button } from '../button/button';
+import { ComposerModelSetting } from './composer-model-setting';
+import { ComposerPermissionPicker } from './composer-permission-picker';
+import { ComposerReferenceMenu } from './composer-reference-menu';
+import { ComposerSetting } from './composer-setting';
+import { ComposerSlashMenu } from './composer-slash-menu';
+import { ComposerUsage } from './composer-usage';
+import type { ConversationComposerProps } from './conversation-composer-types';
+import type { useComposerCommands } from './use-composer-commands';
+import type { useComposerReferences } from './use-composer-references';
+
+interface ComposerToolsBarProps {
+  readOnly: boolean;
+  editorRef: RefObject<HTMLTextAreaElement | null>;
+  surfaceRef: RefObject<HTMLDivElement | null>;
+  pickerRef: RefObject<HTMLInputElement | null>;
+  canAddFiles: boolean;
+  hasFilesAction: boolean;
+  openPicker: () => void;
+  handleFileSelection: (event: ChangeEvent<HTMLInputElement>) => void;
+  hasCommands: boolean;
+  commandPicker: ReturnType<typeof useComposerCommands>;
+  hasReferences: boolean;
+  referencePicker: ReturnType<typeof useComposerReferences>;
+  model: ConversationComposerProps['model'];
+  serviceTier: ConversationComposerProps['serviceTier'];
+  agent: ConversationComposerProps['agent'];
+  usage: ConversationComposerProps['usage'];
+  permission: ConversationComposerProps['permission'];
+}
+
+export const ComposerToolsBar = memo(function ComposerToolsBar({
+  readOnly,
+  editorRef,
+  surfaceRef,
+  pickerRef,
+  canAddFiles,
+  hasFilesAction,
+  openPicker,
+  handleFileSelection,
+  hasCommands,
+  commandPicker,
+  hasReferences,
+  referencePicker,
+  model,
+  serviceTier,
+  agent,
+  usage,
+  permission,
+}: ComposerToolsBarProps) {
+  const hasLeadingTools = Boolean(hasFilesAction || hasReferences || model || serviceTier || agent);
+  const hasTrailingTools = Boolean(usage || permission);
+
+  return (
+    <div className="flex min-w-0 items-center gap-1 py-0.5">
+      {hasCommands && (
+        <ComposerSlashMenu
+          open={commandPicker.open}
+          category={commandPicker.category}
+          items={commandPicker.items}
+          listId={commandPicker.listId}
+          activeOptionId={commandPicker.activeOptionId}
+          onOpenChange={commandPicker.onOpenChange}
+          selectCategory={commandPicker.selectCategory}
+          selectCommand={commandPicker.selectCommand}
+          editorRef={editorRef}
+          anchorRef={surfaceRef}
+        />
+      )}
+      {hasLeadingTools && (
+        <div className="flex min-h-7 min-w-0 flex-1 items-center gap-1">
+          {(hasFilesAction || hasReferences) && (
+            <div className="flex shrink-0 items-center [&>button>svg]:size-3.5">
+              {hasFilesAction && (
+                <>
+                  <input
+                    ref={pickerRef}
+                    type="file"
+                    multiple
+                    hidden
+                    disabled={!canAddFiles}
+                    onChange={handleFileSelection}
+                  />
+                  <Button
+                    size="icon-xs"
+                    variant="subtle"
+                    aria-label="添加附件"
+                    onClick={openPicker}
+                    disabled={!canAddFiles}
+                  >
+                    <Plus aria-hidden="true" />
+                  </Button>
+                </>
+              )}
+              {hasReferences && (
+                <ComposerReferenceMenu
+                  {...referencePicker}
+                  disabled={readOnly}
+                  editorRef={editorRef}
+                  anchorRef={surfaceRef}
+                />
+              )}
+            </div>
+          )}
+          <ComposerModelSetting selection={model} readOnly={readOnly} />
+          <ComposerSetting label="服务档位" selection={serviceTier} readOnly={readOnly} />
+          <ComposerSetting label="智能体" selection={agent} readOnly={readOnly} optionIcon="only" />
+        </div>
+      )}
+      {hasTrailingTools && (
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
+          {usage && <ComposerUsage {...usage} />}
+          <ComposerPermissionPicker selection={permission} readOnly={readOnly} />
+        </div>
+      )}
+    </div>
+  );
+});

@@ -1,14 +1,17 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import {
+  Button,
   ConversationMessage,
   ConversationMessageActions,
   ConversationNotice,
 } from '@batonai/ui/components';
+import { FileText } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
+import type { MouseEvent } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { compactWorkdir } from '../conversation-presentation';
 import { ConversationAttachment } from './conversation-attachment';
-import { ConversationMessageMarkdown } from './conversation-message-markdown';
 
 interface ConversationUserMessageProps {
   readonly conversationId: string;
@@ -16,17 +19,49 @@ interface ConversationUserMessageProps {
   readonly onOpenConversation?: (id: string) => void;
 }
 
+function splitLeadingQuote(text: string): { readonly quote?: string; readonly body: string } {
+  if (!text.startsWith('> ')) {
+    return { body: text };
+  }
+  const lines = text.split('\n');
+  const quoted: string[] = [];
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index] ?? '';
+    if (line.startsWith('> ')) {
+      quoted.push(line.slice(2));
+      index += 1;
+    } else if (line.trim() === '' && quoted.length > 0) {
+      index += 1;
+      break;
+    } else {
+      break;
+    }
+  }
+  return {
+    quote: quoted.join('\n').trim() || undefined,
+    body: lines.slice(index).join('\n').trim(),
+  };
+}
+
 export const ConversationUserMessage = observer(function ConversationUserMessage({
   conversationId,
   messageId,
   onOpenConversation,
 }: ConversationUserMessageProps) {
-  const conversation = useService(IAgentConversationService).conversation(conversationId);
+  const service = useService(IAgentConversationService);
+  const conversation = service.conversation(conversationId);
   const message = conversation?.messages.get(messageId)?.message;
   const child = conversation?.delegationSources.get(messageId);
   const openChild = usePersistCallback(() => {
     if (child) {
       onOpenConversation?.(child);
+    }
+  });
+  const openPath = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const target = event.currentTarget.dataset.path;
+    if (target) {
+      service.previewWorkspaceFile(conversationId, target);
     }
   });
   if (!message) {
@@ -41,6 +76,7 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
       />
     );
   }
+  const { quote, body } = splitLeadingQuote(message.text);
   return (
     <ConversationMessage
       label="你的消息"
@@ -54,25 +90,38 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
         />
       }
     >
-      {message.text.startsWith('> ') ? (
-        <ConversationMessageMarkdown text={message.text} conversationId={conversationId} />
-      ) : (
-        message.text && <p className="whitespace-pre-wrap wrap-anywhere">{message.text}</p>
+      {quote && (
+        <blockquote className="mb-1.5 border-s-2 border-border-strong ps-2.5 text-caption text-muted-foreground whitespace-pre-wrap wrap-anywhere">
+          {quote}
+        </blockquote>
       )}
-      {message.files.map(({ fileId, name, mimeType }) => (
-        <ConversationAttachment
-          key={fileId}
-          conversationId={conversationId}
-          fileId={fileId}
-          name={name}
-          mimeType={mimeType}
-        />
-      ))}
-      {message.paths.map(({ path }) => (
-        <p className="wrap-anywhere" key={path}>
-          {path}
-        </p>
-      ))}
+      {body && <p className="whitespace-pre-wrap wrap-anywhere">{body}</p>}
+      {(message.files.length > 0 || message.paths.length > 0) && (
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          {message.files.map(({ fileId, name, mimeType }) => (
+            <ConversationAttachment
+              key={fileId}
+              conversationId={conversationId}
+              fileId={fileId}
+              name={name}
+              mimeType={mimeType}
+            />
+          ))}
+          {message.paths.map(({ path }) => (
+            <Button
+              key={path}
+              size="inline"
+              variant="link"
+              data-path={path}
+              aria-label={`预览文件 ${path}`}
+              onClick={openPath}
+            >
+              <FileText size={12} aria-hidden="true" className="shrink-0" />
+              <span className="max-w-72 truncate font-mono">{compactWorkdir(path)}</span>
+            </Button>
+          ))}
+        </div>
+      )}
     </ConversationMessage>
   );
 });

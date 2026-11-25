@@ -6,7 +6,7 @@ import {
   CollectionList,
   type CollectionSort,
 } from '@batonai/ui/components';
-import { BookOpenText, Bot, ClaudeLogo, OpenAIBlossom, Trash } from '@batonai/ui/icons';
+import { BookOpen, Bot, ClaudeLogo, OpenAIBlossom, Trash } from '@batonai/ui/icons';
 import { memo, useMemo, useState } from 'react';
 
 const names = ['代码审查员', '性能分析师'];
@@ -107,7 +107,7 @@ export const CollectionExample = memo(function CollectionExample({
   const open = usePersistCallback((row: ExampleRow) => setOpened(row.name));
   const rowMenu = useMemo(
     () => (row: ExampleRow) => [
-      { id: 'open', label: '打开', icon: <BookOpenText size={14} />, onSelect: () => open(row) },
+      { id: 'open', label: '打开', icon: <BookOpen size={14} />, onSelect: () => open(row) },
     ],
     [],
   );

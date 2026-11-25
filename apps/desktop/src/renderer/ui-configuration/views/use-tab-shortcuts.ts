@@ -2,6 +2,11 @@ import { detectShortcutPlatform, usePersistCallback } from '@batonai/ui';
 import { useEffect } from 'react';
 import type { IUiConfigurationService, UITab } from '../ui-configuration.interface';
 
+interface NavigationShortcutOptions {
+  readonly dialogOpen: boolean;
+  readonly onToggleSidebar?: () => void;
+}
+
 function targetForShortcut(
   event: KeyboardEvent,
   tabs: readonly UITab[],
@@ -19,10 +24,15 @@ function targetForShortcut(
   return undefined;
 }
 
-function handleTabCommand(event: KeyboardEvent, configuration: IUiConfigurationService): void {
+function handleTabCommand(
+  event: KeyboardEvent,
+  configuration: IUiConfigurationService,
+  onToggleSidebar?: () => void,
+): void {
   const { activeTabId, tabs } = configuration.model;
   switch (event.key.toLowerCase()) {
     case 't':
+    case 'n':
       if (configuration.openNewTab()) {
         event.preventDefault();
       }
@@ -41,10 +51,19 @@ function handleTabCommand(event: KeyboardEvent, configuration: IUiConfigurationS
       event.preventDefault();
       configuration.goForward();
       break;
+    case 'b':
+      if (onToggleSidebar) {
+        event.preventDefault();
+        onToggleSidebar();
+      }
+      break;
   }
 }
 
-export function useTabShortcuts(configuration: IUiConfigurationService, dialogOpen: boolean) {
+export function useTabShortcuts(
+  configuration: IUiConfigurationService,
+  { dialogOpen, onToggleSidebar }: NavigationShortcutOptions,
+) {
   const handleShortcut = usePersistCallback((event: KeyboardEvent) => {
     if (dialogOpen || event.defaultPrevented || event.repeat || event.isComposing || event.altKey) {
       return;
@@ -62,7 +81,7 @@ export function useTabShortcuts(configuration: IUiConfigurationService, dialogOp
       return;
     }
     if (mod && !event.shiftKey) {
-      handleTabCommand(event, configuration);
+      handleTabCommand(event, configuration, onToggleSidebar);
     }
   });
 

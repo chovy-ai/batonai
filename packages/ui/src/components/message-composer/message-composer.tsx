@@ -4,16 +4,20 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
+  type UIEvent,
   useId,
   useRef,
+  useState,
 } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
-import { Kbd } from '../kbd/kbd';
+import type { ComposerAction } from './composer-action-button';
 import {
-  type ComposerAction,
-  ComposerActionButton,
-  composerSubmitKeys,
-} from './composer-action-button';
+  composerSurfaceClassName,
+  isComposerSubmitEvent,
+  isEditableField,
+} from './composer-surface-utils';
+import { MessageComposerToolbar } from './message-composer-toolbar';
 
 export type { ComposerAction } from './composer-action-button';
 
@@ -21,10 +25,14 @@ export interface MessageComposerProps {
   label: string;
   /** A controlled multiline editor with its own accessible name. */
   editor: ReactElement;
+  /** Optional context strip rendered inside the outer tray above the inner editor card in dock mode. */
+  header?: ReactNode;
   attachments?: ReactNode;
   tools?: ReactNode;
   endTools?: ReactNode;
   appearance?: 'default' | 'dock';
+  /** Emphasizes the dock inner hairline ring when the draft has content. */
+  active?: boolean;
   surfaceRef?: Ref<HTMLDivElement>;
   /** Auxiliary controls directly beneath the bordered editor surface. */
   accessory?: ReactNode;
@@ -33,21 +41,16 @@ export interface MessageComposerProps {
   secondaryAction?: ComposerAction;
 }
 
-function isEditable(element: Element): boolean {
-  if (element instanceof HTMLTextAreaElement) {
-    return !element.disabled && !element.readOnly;
-  }
-  return element instanceof HTMLElement && element.isContentEditable;
-}
-
 /** Presents a controlled editor and emits submit intent from the button or editor shortcut. */
 export const MessageComposer = memo(function MessageComposer({
   label,
   editor,
+  header,
   attachments,
   tools,
   endTools,
   appearance = 'default',
+  active = false,
   surfaceRef,
   accessory,
   feedback,
@@ -55,6 +58,7 @@ export const MessageComposer = memo(function MessageComposer({
   secondaryAction,
 }: MessageComposerProps) {
   const editorRef = useRef<HTMLDivElement>(null);
+  const [editorScrolled, setEditorScrolled] = useState(false);
   const submitDescriptionId = useId();
   const secondaryDescriptionId = useId();
   const submitReason = submitAction.status !== 'ready' && submitAction.disabledReason;
@@ -63,32 +67,33 @@ export const MessageComposer = memo(function MessageComposer({
   const queueAction = secondaryAction?.intent === 'send' ? secondaryAction : undefined;
   const shortcutAction = submitAction.intent === 'stop' ? queueAction : submitAction;
 
-  function handleEditorKeyDown(event: KeyboardEvent<HTMLFieldSetElement>) {
-    if (
-      event.defaultPrevented ||
-      !shortcutAction ||
-      event.key !== 'Enter' ||
-      !(event.metaKey || event.ctrlKey) ||
-      event.altKey ||
-      event.shiftKey ||
-      event.nativeEvent.isComposing ||
-      event.nativeEvent.keyCode === 229
-    ) {
-      return;
-    }
-
+  const handleEditorScroll = usePersistCallback((event: UIEvent<HTMLDivElement>) => {
     const target = event.target;
-    const field = target instanceof Element && target.closest('textarea, [contenteditable]');
-    if (!field || !editorRef.current?.contains(field) || !isEditable(field)) {
+    if (target instanceof HTMLElement) {
+      const next = target.scrollTop > 2;
+      if (next !== editorScrolled) {
+        setEditorScrolled(next);
+      }
+    }
+  });
+
+  function handleEditorKeyDown(event: KeyboardEvent<HTMLFieldSetElement>) {
+    if (!shortcutAction || !isComposerSubmitEvent(event)) {
       return;
     }
-
+    const field =
+      event.target instanceof Element && event.target.closest('textarea, [contenteditable]');
+    if (!field || !editorRef.current?.contains(field) || !isEditableField(field)) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     if (!event.repeat && shortcutAction.status === 'ready') {
       shortcutAction.onActivate();
     }
   }
+
+  const hasTray = dock && Boolean(header);
 
   return (
     <fieldset
@@ -101,62 +106,53 @@ export const MessageComposer = memo(function MessageComposer({
       </legend>
       <div data-slot="message-composer-input-group" className="min-w-0">
         <div
-          ref={surfaceRef}
-          data-slot="message-composer-surface"
+          data-slot={hasTray ? 'message-composer-tray' : undefined}
           className={cn(
-            'grid min-w-0 border text-foreground',
-            dock
-              ? 'gap-2 rounded-(--baton-radius-composer) border-border bg-composer px-3 pt-3 pb-2'
-              : 'gap-2 rounded-md border-control bg-input p-2',
+            'min-w-0',
+            hasTray &&
+              'grid gap-1 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
           )}
         >
-          {attachments && <div className="min-w-0">{attachments}</div>}
-          <div ref={editorRef} data-slot="message-composer-editor" className="min-w-0">
-            {editor}
-          </div>
-          <div
-            data-slot="message-composer-toolbar"
-            className={cn(
-              'flex min-w-0 justify-end',
-              dock ? 'items-start pt-1.5' : 'flex-wrap items-center gap-2',
-            )}
-          >
-            {tools && (
-              <div
-                className={
-                  dock ? 'min-w-0 flex-1' : 'mr-auto flex min-w-0 flex-wrap items-center gap-1'
-                }
-              >
-                {tools}
-              </div>
-            )}
+          {hasTray && (
             <div
-              className={cn(
-                'flex min-w-0 flex-wrap items-center justify-end gap-1.5',
-                dock && 'mb-1 shrink-0 self-end',
-              )}
+              data-slot="message-composer-header"
+              className="flex min-w-0 items-center gap-1 px-1 pt-0.5"
             >
-              {!dock && shortcutAction && (
-                <span aria-hidden="true">
-                  <Kbd keys={composerSubmitKeys} />
-                </span>
-              )}
-              {endTools}
-              {secondaryAction && (
-                <ComposerActionButton
-                  action={secondaryAction}
-                  descriptionId={secondaryDescriptionId}
-                  shortcut={secondaryAction === shortcutAction}
+              {header}
+            </div>
+          )}
+          <div
+            ref={surfaceRef}
+            data-slot="message-composer-surface"
+            data-active={active ? 'true' : undefined}
+            className={composerSurfaceClassName(dock, Boolean(header), active)}
+          >
+            {attachments && <div className="min-w-0">{attachments}</div>}
+            <div
+              ref={editorRef}
+              data-slot="message-composer-editor"
+              className="relative min-w-0"
+              onScrollCapture={dock ? handleEditorScroll : undefined}
+            >
+              {dock && editorScrolled && (
+                <div
+                  aria-hidden="true"
+                  data-slot="message-composer-editor-fade"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-5.5 bg-gradient-to-b from-composer via-composer/65 to-transparent"
                 />
               )}
-              <ComposerActionButton
-                action={submitAction}
-                descriptionId={submitDescriptionId}
-                primary
-                iconOnly={dock}
-                shortcut={submitAction === shortcutAction}
-              />
+              {editor}
             </div>
+            <MessageComposerToolbar
+              dock={dock}
+              tools={tools}
+              endTools={endTools}
+              submitAction={submitAction}
+              secondaryAction={secondaryAction}
+              shortcutAction={shortcutAction}
+              submitDescriptionId={submitDescriptionId}
+              secondaryDescriptionId={secondaryDescriptionId}
+            />
           </div>
         </div>
         {accessory}

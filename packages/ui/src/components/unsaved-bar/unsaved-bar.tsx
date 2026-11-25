@@ -29,7 +29,7 @@ export const UnsavedBar = memo(function UnsavedBar({
     >
       <section
         aria-label={confirmed ? '文件修改' : '未保存的改动'}
-        className="pointer-events-auto flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-border bg-popover px-2 py-1.5 text-popover-foreground shadow-floating"
+        className="pointer-events-auto flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-popover px-2 py-1.5 text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border"
       >
         <span
           role="status"

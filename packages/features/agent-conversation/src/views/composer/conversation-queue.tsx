@@ -60,20 +60,17 @@ export const ConversationQueue = observer(function ConversationQueue({
   const { paused, submissionIds, prioritySubmissionId } = conversation.queue;
   const { queueErrorMessage } = conversation;
   return (
-    <section
-      aria-label="消息队列"
-      className="min-w-0 overflow-hidden rounded-lg border border-border"
-    >
+    <section aria-label="消息队列" className="min-w-0">
       {queueErrorMessage && <Alert variant="destructive" title={queueErrorMessage} announce />}
       <div className="grid min-w-0">
-        <div className="flex min-w-0 items-start gap-2 px-2">
+        <div className="flex min-w-0 items-start gap-2 px-1 py-0.5">
           <div className="min-w-0 flex-1">
             <Collapsible
-              title={`${prioritySubmissionId ? '正在切换消息' : paused ? '队列已暂停' : '排队中的消息'}（${submissionIds.length}）`}
+              title={prioritySubmissionId ? '正在切换消息' : paused ? '队列已暂停' : '排队中的消息'}
               appearance="plain"
               defaultOpen
             >
-              <ul className="baton-scrollbar grid max-h-32 min-w-0 gap-1 overflow-auto pb-1">
+              <ul className="baton-scrollbar grid max-h-32 min-w-0 gap-0.5 overflow-auto pb-1">
                 {submissionIds.map((id, index) => (
                   <ConversationQueueItem
                     key={id}
@@ -99,7 +96,7 @@ export const ConversationQueue = observer(function ConversationQueue({
           <div className="my-1 shrink-0">
             <Button
               size="xs"
-              variant="outline"
+              variant="ghost"
               disabled={Boolean(prioritySubmissionId)}
               onClick={paused ? resume : pause}
             >

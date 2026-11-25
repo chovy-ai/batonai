@@ -9,7 +9,7 @@ import {
   Select,
   Tooltip,
 } from '@batonai/ui/components';
-import { ListChecks, Plus, Search, Settings } from '@batonai/ui/icons';
+import { Plus, Search, Settings, SquareCheck } from '@batonai/ui/icons';
 import { type ComponentProps, useEffect, useRef } from 'react';
 import { CreateTask } from './create-task-demo';
 import type { TaskSortState } from './task-list-table';
@@ -133,7 +133,7 @@ export function TaskListHeader({
   return (
     <PageHeader
       title={activeScope.label}
-      icon={<ListChecks />}
+      icon={<SquareCheck />}
       scope={
         showControls
           ? {

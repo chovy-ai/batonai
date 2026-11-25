@@ -1,0 +1,34 @@
+import { type MouseEvent, memo } from 'react';
+import { X } from '../../icons';
+import { cn } from '../../lib/cn';
+
+export interface AttachmentDismissButtonProps {
+  readonly id: string;
+  readonly name: string;
+  readonly variant: 'card' | 'media';
+  readonly onRemove: (event: MouseEvent<HTMLButtonElement>) => void;
+}
+
+export const AttachmentDismissButton = memo(function AttachmentDismissButton({
+  id,
+  name,
+  variant,
+  onRemove,
+}: AttachmentDismissButtonProps) {
+  return (
+    <button
+      type="button"
+      value={id}
+      aria-label={`移除附件 ${name}`}
+      onClick={onRemove}
+      className={cn(
+        'absolute top-1 right-1 z-10 inline-flex size-4 items-center justify-center rounded-full motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+        variant === 'media'
+          ? 'border border-media-frosted bg-media-badge text-media-badge-foreground hover:bg-media-scrim'
+          : 'bg-secondary text-muted-foreground hover:bg-secondary-hover hover:text-foreground',
+      )}
+    >
+      <X size={9} weight="bold" aria-hidden="true" />
+    </button>
+  );
+});

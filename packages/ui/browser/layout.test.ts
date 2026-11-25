@@ -16,23 +16,18 @@ for (const layout of layouts) {
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         const shell = page.locator('[data-slot="app-shell"]');
         await expect(shell).toHaveAttribute('data-layout', width === 390 ? 'compact' : 'wide');
-        await expect(shell).toHaveAttribute('data-navigation', width === 390 ? 'rail' : 'sidebar');
-        await expect(shell.locator('[data-slot="app-shell-rail"]')).toHaveCSS(
-          'width',
-          width === 390 ? '48px' : '224px',
-        );
-        const railLabel = shell
-          .getByRole('button', { name: '任务', exact: true })
-          .getByText('任务');
-        await expect(railLabel).toHaveCSS('display', width === 390 ? 'none' : 'block');
+        await expect(shell).toHaveAttribute('data-navigation', 'rail');
+        await expect(shell.locator('[data-slot="app-shell-rail"]')).toHaveCSS('width', '48px');
+        await expect(shell.locator('[data-slot="app-shell-titlebar"]')).toHaveCSS('height', '40px');
         await expect(shell.locator('[data-slot="app-shell-titlebar"]')).toHaveCSS(
           'border-bottom-width',
-          '1px',
+          '0px',
         );
-        const activeTab = shell.getByRole('tab', { selected: true });
-        await expect(activeTab).toHaveCSS('border-radius', '6px');
-        await expect(activeTab).toHaveCSS('border-bottom-width', '0px');
-        await expect(activeTab).toHaveCSS('box-shadow', 'none');
+        await expect(shell.getByRole('tablist')).toHaveCount(0);
+        const panel = shell.locator('[data-slot="app-shell-panel"]');
+        await expect(panel).toHaveCSS('border-radius', '10px');
+        await expect(panel).toHaveCSS('border-top-width', '1px');
+        await expect(panel).toHaveCSS('box-shadow', 'none');
         if (layout === 'detail') {
           const mode = width === 1440 ? 'wide' : width === 960 ? 'medium' : 'compact';
           await expect(page.locator('[data-slot="detail-layout"]')).toHaveAttribute(
@@ -42,8 +37,9 @@ for (const layout of layouts) {
         }
         await expect(shell).toHaveScreenshot(`${layout}-${theme}-${width}.png`);
         if (layout === 'detail' && width === 390) {
+          const backButton = shell.getByRole('button', { name: '后退', exact: true });
           await page.keyboard.press('Tab');
-          await expect(activeTab).toBeFocused();
+          await expect(backButton).toBeFocused();
           await expect(shell).toHaveScreenshot(`detail-${theme}-390-focused.png`);
         }
       });

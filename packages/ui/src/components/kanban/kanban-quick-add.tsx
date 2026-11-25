@@ -156,7 +156,7 @@ export const KanbanQuickAdd = memo(function KanbanQuickAdd({
       data-open="true"
       onSubmit={handleFormSubmit}
       className={cn(
-        'overflow-hidden rounded-lg border border-border bg-popover shadow-menu',
+        'overflow-hidden rounded-lg bg-popover shadow-menu forced-colors:border forced-colors:border-border',
         className,
       )}
     >

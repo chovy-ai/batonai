@@ -87,7 +87,13 @@ func fileReference(ref *biz.FileRef) *v1.FileRef {
 }
 
 func folderProject(in *biz.FolderProject) *v1.FolderProject {
-	return &v1.FolderProject{ProjectId: in.ID, Path: in.Path, Title: in.Title, DefaultProject: in.Default}
+	return &v1.FolderProject{
+		ProjectId:      in.ID,
+		Path:           in.Path,
+		Title:          in.Title,
+		DefaultProject: in.Default,
+		IconDataUrl:    in.IconDataURL,
+	}
 }
 
 func settingsPatch(in *v1.SettingsPatch) biz.SettingsPatch {

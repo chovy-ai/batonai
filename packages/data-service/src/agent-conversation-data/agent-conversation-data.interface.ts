@@ -45,6 +45,7 @@ export interface FolderProject {
   path: string;
   title: string;
   isDefault: boolean;
+  iconDataUrl?: string;
 }
 
 export interface NativeImportCandidate {

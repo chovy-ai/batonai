@@ -1,0 +1,131 @@
+import { RadioGroup as Primitive } from 'radix-ui';
+import { memo, useState } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { Check, ShieldCheck } from '../../icons';
+import { cn } from '../../lib/cn';
+import { Button } from '../button/button';
+import { Popover } from '../popover/popover';
+import type { ComposerSelection } from './conversation-composer-types';
+
+export interface ComposerPermissionPickerProps {
+  readonly selection?: ComposerSelection;
+  readonly readOnly: boolean;
+  readonly align?: 'start' | 'end';
+  readonly side?: 'top' | 'bottom';
+}
+
+/**
+ * Two-line permission mode selector matching v18 panel 04:
+ * trigger omits the chevron arrow and opens a titled popover with option descriptions.
+ */
+export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
+  selection,
+  readOnly,
+  align = 'end',
+  side = 'top',
+}: ComposerPermissionPickerProps) {
+  const [open, setOpen] = useState(false);
+
+  const pickOption = usePersistCallback((nextValue: string) => {
+    if (!selection) {
+      return;
+    }
+    if (nextValue !== selection.value) {
+      selection.onValueChange(nextValue);
+    }
+    setOpen(false);
+  });
+
+  if (!selection) {
+    return null;
+  }
+
+  const current = selection.options.find(({ value }) => value === selection.value);
+  const currentLabel =
+    selection.selectedLabel ?? current?.selectedLabel ?? current?.label ?? '默认权限';
+  const disabled = readOnly || Boolean(selection.disabled);
+
+  const trigger = (
+    <Button
+      aria-label={`访问权限 ${currentLabel}`}
+      size="xs"
+      variant="ghost"
+      disabled={disabled}
+      data-slot="composer-permission-trigger"
+    >
+      <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
+        {current?.icon ?? <ShieldCheck className="size-3.5" />}
+      </span>
+      <span className="truncate font-normal text-muted-foreground">{currentLabel}</span>
+    </Button>
+  );
+
+  if (disabled) {
+    return <div className="min-w-0 max-w-full [&>button]:gap-1.5 [&>button]:px-2">{trigger}</div>;
+  }
+
+  return (
+    <div className="min-w-0 max-w-full [&>button]:gap-1.5 [&>button]:px-2">
+      <Popover
+        label="权限模式"
+        align={align}
+        side={side}
+        padding="none"
+        open={open}
+        onOpenChange={setOpen}
+        trigger={trigger}
+      >
+        <div
+          data-slot="composer-permission-panel"
+          className="w-72 max-w-(--radix-popover-content-available-width)"
+        >
+          <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
+            <span className="text-caption font-medium text-foreground">权限模式</span>
+            <span className="truncate text-micro text-muted-foreground">{currentLabel}</span>
+          </header>
+          <Primitive.Root
+            aria-label="权限模式"
+            value={selection.value}
+            onValueChange={pickOption}
+            className="grid gap-0.5 p-1"
+          >
+            {selection.options.map((option) => {
+              const selected = option.value === selection.value;
+              return (
+                <Primitive.Item
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.disabled}
+                  className={cn(
+                    'flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                    selected ? 'bg-selection' : 'hover:bg-hover',
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 flex size-4 shrink-0 items-center justify-center text-muted-foreground [&>svg]:size-3.5"
+                  >
+                    {option.icon ?? <ShieldCheck />}
+                  </span>
+                  <span className="grid min-w-0 flex-1 gap-0.5">
+                    <span className="truncate text-label font-medium text-foreground">
+                      {option.label}
+                    </span>
+                    {option.description && (
+                      <span className="text-micro leading-snug text-muted-foreground">
+                        {option.description}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center text-foreground">
+                    {selected && <Check size={14} aria-hidden="true" />}
+                  </span>
+                </Primitive.Item>
+              );
+            })}
+          </Primitive.Root>
+        </div>
+      </Popover>
+    </div>
+  );
+});

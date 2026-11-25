@@ -102,6 +102,7 @@ export const ConversationSelection = memo(function ConversationSelection({
         align="center"
         sideOffset={8}
         padding="none"
+        elevation="sm"
         onOpenAutoFocus={keepFocus}
         onCloseAutoFocus={keepFocus}
       >
@@ -109,15 +110,18 @@ export const ConversationSelection = memo(function ConversationSelection({
           ref={toolbar}
           role="toolbar"
           aria-label="选中文字操作"
-          className="flex items-center gap-1 p-0.5"
+          className="flex items-center gap-0.5 p-0.5"
           onPointerDown={preserveSelection}
         >
           <CopyButton value={text} label="复制选中文字" onCopied={close} />
           {onQuote && (
-            <Button size="xs" variant="ghost" onClick={confirm}>
-              <Quote aria-hidden="true" />
-              添加到输入框
-            </Button>
+            <>
+              <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-divider" />
+              <Button size="xs" variant="ghost" onClick={confirm}>
+                <Quote aria-hidden="true" />
+                添加到输入框
+              </Button>
+            </>
           )}
           {onSide && (
             <Button size="xs" variant="ghost" onClick={openSide}>

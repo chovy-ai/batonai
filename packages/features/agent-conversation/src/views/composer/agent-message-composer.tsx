@@ -1,15 +1,14 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import {
-  Button,
-  ConversationComposer,
-  type ConversationComposerProps,
-} from '@batonai/ui/components';
+import { ConversationComposer, type ConversationComposerProps } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useRef } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { ComposerFeedback } from './composer-feedback';
 import { useConversationComposerOptions } from './conversation-composer-options';
+import { ConversationComposerTray } from './conversation-composer-tray';
 import { useConversationReferenceOptions } from './use-conversation-reference-options';
+import { useConversationSlashCommands } from './use-conversation-slash-commands';
 import { useConversationUsage } from './use-conversation-usage';
 
 interface AgentMessageComposerProps {
@@ -18,6 +17,22 @@ interface AgentMessageComposerProps {
   readonly blockedReason?: string;
   readonly editorRef?: ConversationComposerProps['editorRef'];
   readonly accessory?: ConversationComposerProps['accessory'];
+}
+
+function composerPlaceholder(readOnly: boolean, isDraft: boolean): string {
+  if (readOnly) {
+    return '当前对话不可发送消息';
+  }
+  return isDraft
+    ? '描述你想完成的工作，输入 / 使用技能，@ 引用上下文'
+    : '继续对话，输入 / 使用技能，@ 引用上下文';
+}
+
+function composerSubmitLabel(conversationId?: string, uncertain?: boolean) {
+  if (conversationId) {
+    return '重试同步';
+  }
+  return uncertain ? '核对并继续发送' : '发送';
 }
 
 export const AgentMessageComposer = observer(function AgentMessageComposer({
@@ -40,13 +55,19 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
   const creating = draft?.creating ?? false;
 
   const usage = useConversationUsage(id);
-  const referenceOptions = useConversationReferenceOptions(id, service.list);
+  const referenceOptions = useConversationReferenceOptions(id, service.list, service.workspace(id));
+  const { commands, onCommandSelect } = useConversationSlashCommands(service, id);
   const selectReference = usePersistCallback(
     ({
-      text,
+      text: nextText,
       ...selection
-    }: Parameters<NonNullable<ConversationComposerProps['onReferenceSelect']>>[0]) =>
-      service.insertReference(id, text, { kind: 'session', ...selection }),
+    }: Parameters<NonNullable<ConversationComposerProps['onReferenceSelect']>>[0]) => {
+      if (selection.id.startsWith('file:') || selection.id.startsWith('skill:')) {
+        service.setText(id, nextText);
+        return;
+      }
+      service.insertReference(id, nextText, { kind: 'session', ...selection });
+    },
   );
   const updateText = usePersistCallback((value: string) => service.setText(id, value));
   const addFiles = usePersistCallback((files: readonly File[]) => service.addFiles(id, files));
@@ -64,13 +85,13 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
   const send = usePersistCallback(() => service.send(id));
   const steer = usePersistCallback(() => service.send(id, 'steer'));
   const stop = usePersistCallback(() => service.interrupt(id));
-  const { model, permission, serviceTier, modelError, retryModels, providerName } =
+  const { model, permission, modelError, retryModels, providerName } =
     useConversationComposerOptions(service, id);
   const canSend = !readOnly && !blockedReason && service.canSend(id);
   const stopping = Boolean(activeTurn?.stopping || conversation?.queue.prioritySubmissionId);
   const sendingAction = useMemo<ConversationComposerProps['submitAction']>(
     () => ({
-      label: draft?.conversationId ? '重试同步' : draft?.uncertain ? '核对并继续发送' : '发送',
+      label: composerSubmitLabel(draft?.conversationId, draft?.uncertain),
       status: creating ? 'pending' : canSend ? 'ready' : 'disabled',
       disabledReason: blockedReason,
       onActivate: send,
@@ -93,11 +114,30 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
 
   const attachmentItems = useMemo<ConversationComposerProps['attachments']>(
     () => [
-      ...attachmentList.map(({ key, name, status, foldedPaste }) => ({
-        id: key,
-        foldedPaste,
-        name: status === 'uploading' ? `${name}（上传中）` : name,
-      })),
+      ...attachmentList.map(
+        ({
+          key,
+          name,
+          mimeType,
+          size,
+          status,
+          foldedPaste,
+          previewText,
+          charCount,
+          previewUrl,
+          duration,
+        }) => ({
+          id: key,
+          foldedPaste,
+          name: status === 'uploading' ? `${name}（上传中）` : name,
+          mimeType,
+          sizeBytes: size,
+          previewText,
+          charCount,
+          previewUrl,
+          duration,
+        }),
+      ),
       ...pathEntries.map(([key, path]) => ({ id: key, name: path.path })),
     ],
     [attachmentList, pathEntries],
@@ -110,16 +150,22 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
     draftError ??
     attachmentList.find((attachment) => attachment.error)?.error;
 
+  const editorReadOnly =
+    readOnly || creating || draft?.uncertain === true || Boolean(draft?.conversationId);
+  const hasFeedback = Boolean(error || modelError || (running && canSend));
+
   return (
     <ConversationComposer
       label="撰写消息"
       editorRef={editorRef}
-      placeholder={readOnly ? '当前对话不可发送消息' : '描述你想完成的工作'}
+      placeholder={composerPlaceholder(readOnly, Boolean(draft))}
       value={draft?.firstText ?? text}
       onValueChange={updateText}
       references={referenceOptions}
       onReferenceSelect={selectReference}
-      readOnly={readOnly || creating || draft?.uncertain === true || Boolean(draft?.conversationId)}
+      commands={commands}
+      onCommandSelect={onCommandSelect}
+      readOnly={editorReadOnly}
       submitAction={running ? stopAction : sendingAction}
       secondaryAction={running && canSend ? queueAction : undefined}
       attachments={attachmentItems}
@@ -132,29 +178,20 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
       onRestorePaste={restorePaste}
       model={model}
       permission={permission}
-      serviceTier={serviceTier}
-      usage={usage}
+      usage={draft ? undefined : usage}
+      header={<ConversationComposerTray id={id} disabled={readOnly} />}
       accessory={accessory}
       feedback={
-        (error || modelError || (running && canSend)) && (
-          <div className="flex flex-wrap items-center gap-2">
-            {error && (
-              <p role="alert" className="text-caption text-destructive">
-                {draft?.uncertain ? `创建状态待确认 · ${error.message}` : error.message}
-              </p>
-            )}
-            {modelError && (
-              <Button size="xs" variant="ghost" onClick={retryModels}>
-                重试加载模型
-              </Button>
-            )}
-            {running && canSend && (
-              <Button size="xs" variant="ghost" onClick={steer}>
-                引导当前回合
-              </Button>
-            )}
-          </div>
-        )
+        hasFeedback ? (
+          <ComposerFeedback
+            error={error}
+            uncertain={draft?.uncertain}
+            modelError={Boolean(modelError)}
+            retryModels={retryModels}
+            showSteer={running && canSend}
+            onSteer={steer}
+          />
+        ) : undefined
       }
     />
   );

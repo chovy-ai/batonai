@@ -16,7 +16,7 @@ type KbdProps =
     };
 
 const keycapStyle =
-  'inline-flex min-h-5 min-w-5 items-center justify-center rounded-xs border border-border bg-muted px-1 font-sans text-caption font-medium whitespace-nowrap text-muted-foreground';
+  'inline-flex h-4 min-w-4 items-center justify-center rounded-xs border border-border bg-muted px-1 font-mono text-micro leading-none font-medium whitespace-nowrap text-muted-foreground tabular-nums';
 
 export const Kbd = memo(function Kbd(props: KbdProps) {
   if ('keys' in props && props.keys !== undefined) {
@@ -37,7 +37,7 @@ export const Kbd = memo(function Kbd(props: KbdProps) {
     }
 
     return (
-      <kbd data-slot="kbd" className="inline-flex items-center gap-1">
+      <kbd data-slot="kbd" className="inline-flex items-center gap-0.5">
         {formatted.map((label, index) => (
           <kbd key={`${index}-${label}`} data-slot="kbd-key" className={keycapStyle}>
             {label}

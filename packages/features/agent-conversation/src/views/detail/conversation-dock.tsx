@@ -27,27 +27,29 @@ export const ConversationDock = observer(function ConversationDock({
     (id) => !conversation.interactions.get(id)?.interaction.detached,
   );
   return (
-    <div className="grid min-w-0 gap-2">
-      {approvals && approvals.length > 0 && (
-        <section
-          className="baton-scrollbar grid max-h-48 min-w-0 gap-2 overflow-auto"
-          aria-label="待授权请求"
-        >
-          {approvals.map((interactionId) => (
-            <ConversationInteraction
-              key={interactionId}
-              interactionId={interactionId}
-              conversationId={conversationId}
-            />
-          ))}
-        </section>
-      )}
-      <ConversationDelegationStatus conversationId={conversationId} />
-      <ConversationQueue
-        conversationId={conversationId}
-        editorRef={editorRef}
-        onTransfer={onTransferQueued}
-      />
+    <div className="grid min-w-0 gap-1.5">
+      <div className="grid min-w-0 divide-y divide-divider">
+        {approvals && approvals.length > 0 && (
+          <section
+            className="baton-scrollbar grid max-h-48 min-w-0 divide-y divide-divider overflow-auto"
+            aria-label="待授权请求"
+          >
+            {approvals.map((interactionId) => (
+              <ConversationInteraction
+                key={interactionId}
+                interactionId={interactionId}
+                conversationId={conversationId}
+              />
+            ))}
+          </section>
+        )}
+        <ConversationDelegationStatus conversationId={conversationId} />
+        <ConversationQueue
+          conversationId={conversationId}
+          editorRef={editorRef}
+          onTransfer={onTransferQueued}
+        />
+      </div>
       <AgentMessageComposer
         id={conversationId}
         readOnly={readOnly}

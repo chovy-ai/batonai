@@ -72,15 +72,19 @@ export const Tabs = memo(function Tabs({
     }
   }, [selected]);
   const segmented = appearance === 'segmented';
+  const underline = appearance === 'underline';
+  const underlineToolbar = underline && (toolbarStart || toolbarEnd || layout === 'fill');
   const tabList = (
     <Primitive.List
       ref={strip}
       aria-label={label}
-      className={
+      className={cn(
         segmented
           ? 'inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-muted p-0.5'
-          : 'baton-scrollbar flex overflow-x-auto overscroll-x-contain border-b border-border'
-      }
+          : 'baton-scrollbar flex overflow-x-auto overscroll-x-contain',
+        !segmented && !underlineToolbar && 'border-b border-divider',
+        underlineToolbar && 'min-w-0 flex-1 items-stretch gap-1',
+      )}
     >
       {items.map(({ value, label, disabled, needsAttention, closable }) => (
         <div role="presentation" className="flex shrink-0 items-center" key={value}>
@@ -93,11 +97,12 @@ export const Tabs = memo(function Tabs({
               'inline-flex shrink-0 items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50',
               segmented
                 ? 'h-7 rounded-md px-2.5 text-caption data-[state=active]:bg-popover data-[state=active]:text-foreground data-[state=active]:shadow-control'
-                : 'h-9 border-b-2 border-transparent px-3 text-label hover:bg-muted',
-              appearance === 'underline'
-                ? 'data-[state=active]:border-link data-[state=active]:text-link'
-                : !segmented &&
-                    'data-[state=active]:border-primary data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
+                : underline
+                  ? cn(
+                      'border-b-2 border-transparent px-2.5 text-caption data-[state=active]:border-foreground data-[state=active]:text-foreground',
+                      layout === 'fill' ? 'h-(--baton-page-header-height)' : 'h-9',
+                    )
+                  : 'h-9 border-b-2 border-transparent px-3 text-label hover:bg-muted data-[state=active]:border-primary data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
             )}
           >
             <span className="max-w-44 truncate">{label}</span>
@@ -128,13 +133,26 @@ export const Tabs = memo(function Tabs({
         <div
           className={cn(
             'flex shrink-0 items-center gap-3 border-b border-border',
-            layout === 'fill' ? 'h-10 px-3 sm:px-4' : 'h-11 px-2',
+            layout === 'fill' ? 'h-(--baton-page-header-height) px-3 sm:px-4' : 'h-11 px-2',
             toolbarStart ? 'justify-end' : 'justify-between',
           )}
         >
           {toolbarStart && <div className="mr-auto min-w-0">{toolbarStart}</div>}
           {tabList}
           {toolbarEnd}
+        </div>
+      ) : underlineToolbar ? (
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-2 border-b border-divider px-2',
+            layout === 'fill' ? 'h-(--baton-page-header-height)' : 'h-9',
+          )}
+        >
+          {toolbarStart && <div className="flex shrink-0 items-center">{toolbarStart}</div>}
+          {tabList}
+          {toolbarEnd && (
+            <div className="ml-auto flex shrink-0 items-center gap-1">{toolbarEnd}</div>
+          )}
         </div>
       ) : (
         tabList
@@ -146,7 +164,7 @@ export const Tabs = memo(function Tabs({
           forceMount={keepMounted ? true : undefined}
           className={cn(
             'text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[state=inactive]:hidden',
-            !segmented && 'py-3',
+            !segmented && !(underline && layout === 'fill') && (underline ? 'py-1.5' : 'py-3'),
             layout === 'fill' && 'baton-scrollbar min-h-0 flex-1 overflow-auto',
           )}
         >

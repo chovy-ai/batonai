@@ -14,12 +14,14 @@ export class WindowService extends Disposable implements IWindowService {
     super();
   }
   async create(): Promise<void> {
+    const isMac = process.platform === 'darwin';
     const window = new BrowserWindow({
-      width: 960,
-      height: 680,
+      width: 1280,
+      height: 820,
       minWidth: 960,
       minHeight: 640,
-      titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+      titleBarStyle: isMac ? 'hiddenInset' : 'default',
+      ...(isMac ? { trafficLightPosition: { x: 14, y: 13 } } : {}),
       show: false,
       title: 'BatonAI',
       webPreferences: {

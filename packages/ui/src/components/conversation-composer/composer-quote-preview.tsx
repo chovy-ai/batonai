@@ -1,50 +1,191 @@
-import { memo, useState } from 'react';
+import { type FocusEvent, type MouseEvent, memo, useEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
-import { ChevronDown, ChevronUp, Quote, X } from '../../icons';
-import { cn } from '../../lib/cn';
+import { ChatCenteredText, X } from '../../icons';
 import { Button } from '../button/button';
+import { ComposerQuoteList } from './composer-quote-list';
+import type { ComposerQuote } from './conversation-composer-types';
 
+export interface ComposerQuotePreviewProps {
+  readonly items: readonly ComposerQuote[];
+  readonly onRemoveItem?: (id: string) => void;
+  readonly onClearAll?: () => void;
+  readonly onJumpToQuote?: (id: string) => void;
+}
+
+/** Spec v3 quote capsule pill with a floating preview panel on hover or toggle. */
 export const ComposerQuotePreview = memo(function ComposerQuotePreview({
-  text,
-  source,
-  onRemove,
-}: {
-  text: string;
-  source?: string;
-  onRemove?: () => void;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const toggle = usePersistCallback(() => setExpanded(!expanded));
+  items,
+  onRemoveItem,
+  onClearAll,
+  onJumpToQuote,
+}: ComposerQuotePreviewProps) {
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const open = hovered || pinned;
+
+  const cancelClose = usePersistCallback(() => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  });
+
+  const handleClose = usePersistCallback(() => {
+    cancelClose();
+    setHovered(false);
+    setPinned(false);
+  });
+
+  const handleOpenHover = usePersistCallback(() => {
+    cancelClose();
+    setHovered(true);
+  });
+
+  const handleFocusTrigger = usePersistCallback((event: FocusEvent<HTMLButtonElement>) => {
+    if (event.currentTarget.matches(':focus-visible')) {
+      handleOpenHover();
+    }
+  });
+
+  const handleScheduleClose = usePersistCallback(() => {
+    cancelClose();
+    closeTimerRef.current = setTimeout(() => {
+      setHovered(false);
+      closeTimerRef.current = null;
+    }, 120);
+  });
+
+  const handleToggle = usePersistCallback(() => {
+    cancelClose();
+    setHovered(false);
+    setPinned((current) => !current);
+  });
+
+  const handleRemoveItem = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onRemoveItem?.(event.currentTarget.value);
+  });
+
+  const handleJumpItem = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onJumpToQuote?.(event.currentTarget.value);
+    handleClose();
+  });
+
+  const handleClear = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    onClearAll?.();
+    handleClose();
+  });
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const root = rootRef.current;
+    const handleFocusOut = (event: globalThis.FocusEvent) => {
+      if (!(event.relatedTarget instanceof Node) || !root?.contains(event.relatedTarget)) {
+        handleClose();
+      }
+    };
+    const handleDocumentKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        handleClose();
+        triggerRef.current?.focus();
+      }
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (pinned && event.target instanceof Node && !root?.contains(event.target)) {
+        handleClose();
+      }
+    };
+    root?.addEventListener('focusout', handleFocusOut);
+    document.addEventListener('keydown', handleDocumentKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      root?.removeEventListener('focusout', handleFocusOut);
+      document.removeEventListener('keydown', handleDocumentKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [open, pinned]);
+
+  useEffect(() => cancelClose, []);
+
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
-    <div className="grid min-w-0 gap-1 rounded-md border border-border bg-muted px-2 py-1">
-      <div className="flex min-w-0 items-center gap-1">
-        <Quote size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-        <p className="min-w-0 flex-1 truncate text-caption font-medium">
-          {source ? `引用 · ${source}` : '引用'}
-        </p>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={expanded ? '收起引用' : '展开引用'}
-          aria-expanded={expanded}
-          onClick={toggle}
+    <div
+      ref={rootRef}
+      data-slot="composer-quote-capsule"
+      className="relative inline-flex max-w-full items-center"
+    >
+      <div className="inline-flex h-7 max-w-full items-center gap-0.5 rounded-full border border-control bg-popover pr-1 pl-2.5 text-caption text-foreground motion-safe:transition-colors hover:bg-hover">
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-expanded={open}
+          aria-label={`查看 ${items.length} 条引用`}
+          className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          onClick={handleToggle}
+          onFocus={handleFocusTrigger}
+          onMouseEnter={handleOpenHover}
+          onMouseLeave={handleScheduleClose}
         >
-          {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-        </Button>
-        {onRemove && (
-          <Button variant="ghost" size="icon-xs" aria-label="移除引用" onClick={onRemove}>
+          <ChatCenteredText
+            size={14}
+            aria-hidden="true"
+            className="shrink-0 text-muted-foreground"
+          />
+          <span className="truncate tabular-nums">{items.length} 条引用</span>
+        </button>
+        {onClearAll && (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            shape="pill"
+            aria-label="移除引用"
+            onClick={handleClear}
+          >
             <X aria-hidden="true" />
           </Button>
         )}
       </div>
-      <blockquote
-        className={cn(
-          'min-w-0 break-words whitespace-pre-wrap text-caption text-muted-foreground',
-          expanded ? 'baton-scrollbar max-h-40 overflow-auto' : 'line-clamp-2',
-        )}
-      >
-        {text}
-      </blockquote>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="引用片段预览"
+          data-slot="composer-quote-panel"
+          className="absolute bottom-full left-0 z-30 pb-2"
+          onMouseEnter={handleOpenHover}
+          onMouseLeave={handleScheduleClose}
+        >
+          <div className="w-(--baton-width-quote-panel) max-w-full overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border">
+            <div className="flex h-8 items-center justify-between gap-2 border-b border-divider px-3">
+              <span className="text-micro font-medium text-muted-foreground tabular-nums">
+                {items.length} 条引用片段
+              </span>
+              {onClearAll && (
+                <Button variant="ghost" size="inline" onClick={handleClear}>
+                  清空全部
+                </Button>
+              )}
+            </div>
+            <ComposerQuoteList
+              items={items}
+              onRemoveItem={onRemoveItem ? handleRemoveItem : undefined}
+              onJumpItem={onJumpToQuote ? handleJumpItem : undefined}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 });

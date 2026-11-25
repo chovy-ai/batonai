@@ -1,0 +1,55 @@
+# BatonAI Desktop UI 1:1 矢量布局稿
+
+本目录沉淀桌面端当前落地的 1:1 纯矢量设计稿（无截图、无位图），供 Affinity 直接打开编辑并反哺代码实现。
+
+## 文件说明
+
+- `batonai-desktop-all-in-one-v22-2624x4802.svg`：最新全景 1:1 纯矢量稿（全英文界面文案，左右并排 Light / Dark，涵盖整页、输入框 6 态浮层面板、对话流元素、三栏工作台、侧栏/对话菜单、`⌘ K` 命令面板与图标规范）。
+- `batonai-composer-spec-v3-2624x1776.svg`：**输入框专项 1:1 纯矢量稿（v3 · 全英文文案）**（左右并排 Light / Dark，涵盖 4 档字符长度阶梯向上拉高、触达最大高度 `192px` 锁高内部滚动、**ChatGPT 风格粘贴文本预览卡片**、**图片 / 视频真实缩略图渲染**、**对话流引用胶囊收起态 + Hover 浮层面板**、运行中追问排队与工程尺寸规格表）。
+- `batonai-desktop-light-dark-1280x820.svg`：早期基础窗口稿（单窗口 `1280×820`）。
+- `generate-affinity-svg.mjs`（以及 `composer-state-panels.mjs`、`conversation-stream-board.mjs`、`page-alignment-board.mjs`、`generate-composer-spec-svg.mjs`）：与仓库 `design.md` 及代码 Token 保持 1:1 同步的矢量生成脚本，内嵌仓库官方 `claude.svg` 与 `openai-blossom-black.svg` 原始矢量路径。
+
+重新生成并打开：
+
+```bash
+node docs/布局/generate-affinity-svg.mjs
+open -a Affinity docs/布局/batonai-desktop-all-in-one-v22-2624x4802.svg
+
+# 输入框专项稿
+node docs/布局/generate-composer-spec-svg.mjs
+open -a Affinity docs/布局/batonai-composer-spec-v3-2624x1776.svg
+```
+
+### 0. 浮层立体阴影与输入框阴影边框规范（v21 起，同步写入 `design.md`）
+
+- **所有浮层 Panel 统一带多层立体投影**：包括权限、工作目录、Git 分支、三栏模型选择器、`/` 斜杠指令、`@` 引用菜单、引用胶囊 Hover 浮层面板、侧栏/页头 `…` 菜单、`⌘ K` 命令面板、划词浮条与回合悬停浮卡；采用「漫射环境影 + 近景接触影 + `0.6px` 极细外轮廓」，营造明确的抬升立体感（分 `sm` / `md` / `lg` 三档，亮/暗主题独立调优）。
+- **对话撰写区以 shadow 模拟极细外边框**：取消硬 `1px` `border`；**外层上下文托盘**叠加更淡但仍可辨的极细外环（`0.5px` / `5.5%`，轻于内层输入卡）与略明显的轻浮柔影（漫射柔影 + 近景接触影，整体弱于浮层 Panel），**内层输入卡不加投影**，仅以极细发丝外环（`0.5px` / `9%`）与托盘拉开层次。
+- **输入框字符长度自适应拉高、引用胶囊与附件可视化渲染规范（专项 v3）**：底边锚定向上生长，编辑区默认 `min-h: 48px`（1–2 行稳定不跳动），随内容增多经 `field-sizing: content` 平滑拉高，触达最大上限 `MAX 192px`（`max-h-48`，约 8.5 行，整框 `284px`）后锁高并在内部纵向滚动（`overscroll-contain` + 上沿 `22px` 渐隐遮罩 + `3px` 细滚动条）；引用对话流内容时不内联展开正文，收敛为 `28px` 全圆角胶囊（如 `2 条引用`），hover 胶囊上方弹出带立体阴影的预览面板（支持定位原消息、单条移除与清空全部）；附件预览条统一 `68px` 高度（`rx: 10px`）：超长粘贴（≥ `5,000` 字 / `> 1,000` 行）渲染为 ChatGPT 风格 `178×68` 文本预览卡片（真实前 3 行渐隐 + `PASTED` 徽标 + 字数 + 展开按钮），图片渲染为 `68×68` 缩略图，视频渲染为 `98×68` 首帧缩略图（居中毛玻璃播放钮 + 左下时长角标），仅非媒体文件走同高结构化文件卡。
+
+## 已沉淀的 UI 规范与实现对照
+
+### 1. 窗口与壳层尺寸
+
+- **顶栏（`AppTopBar` / `TabBar`）**：高度 `40px`，保留多标签页、macOS 红绿灯（`x: 14, y: 13`）、侧栏折叠（`⌘B`）、前进/后退历史（`⌘[` / `⌘]`）、新建标签 `+` 与静默守护进程状态。
+- **左侧图标栏（`IconRail`）**：宽度 `48px`，保留全局「搜索（`⌘K`）」，激活态左侧 `2px` 竖条指示器；左下角仅保留「设置」。
+- **工作台画布**：外边距 `6px`，圆角 `10px`（`--baton-radius-sheet`）；主撰写框圆角 `14px`（`--baton-radius-composer`），最大内容宽度 `720px`。
+
+### 2. 对话流侧栏（`288px`，Devin 头部 + T3 卡片与状态分组）
+
+- **头部（`ConversationSidebarHeader`）**：
+  - 顶行 `40px`：左「对话」（`14px`），右仅保留 `…` 菜单按钮（移除独立搜索输入框图标）。
+  - `…` 菜单按 Devin 结构分为「显示（排序：最近更新 / 创建时间 / 按标题；筛选：全部 / 未读 / Claude Code / Codex；分组：按状态 / 不分组）」与「操作（添加项目文件夹 / 导入本地对话 / 恢复项目）」。
+  - 满宽柔底「+ 新对话」按钮高度 `28px`，右侧无框等宽 `⌘ N`。
+- **三行工程卡片（`ConversationCardItem`）**：
+  - 第 1 行：`18×18` 项目图标 + 项目名（`11px`）；右侧显示状态徽章（`✓ 已完成` / `⟳ 进行中 <耗时>` / `● 待确认`）或等宽相对时间（`11px`）与置顶图标，悬停无位移切换为快捷操作。
+  - 第 2 行：会话标题（`12px font-medium`），双击原位重命名，`⌘+Click`/中键在新标签打开。
+  - 第 3 行：精简等宽工作目录（`11px`）+ `16px` 官方 Claude Code / OpenAI Codex 矢量图标。
+- **状态分组（`ConversationArchivedSection`）**：
+  - 主列表直接展示活跃/已完成对话；底部原位折叠「进行中（默认展开）」与「已归档（默认收起）」。
+  - 无水平分割线；分类头高度 `22px`、字号 `11px`（`text-micro`）、箭头 `10px`；空分类不渲染。
+
+### 3. 项目图标三层降级（`ProjectIcon` + Daemon 本地探测）
+
+1. **无项目（`isDefault`）**：`18×18` 虚线圆角空项目框。
+2. **仓库自带图标**：Daemon 只读探测项目目录下常见图标路径（`icon.{svg,png}`、`favicon.{svg,png}`、`public/{favicon,icon}.{svg,png}`、`assets/icon.{svg,png}`、`app/icon.{svg,png}`、`src/app/icon.{svg,png}` 及 `apps/*/{public,src/app,resources}/...`，限 `64KB`、防符号链接越界与 SVG `<script>`），以 `icon_data_url` 透传并在加载失败时自动回退。
+3. **确定性色板字母徽标**：按规范化仓库根路径（自动剥离 `.claude/worktrees/*` 与 `.worktrees/*` 后缀，保证同仓库不同 worktree 颜色一致）做 FNV-1a 哈希，映射到 8 组亮/暗自适应低饱和语义色 token（`--baton-project-badge-0..7`）。

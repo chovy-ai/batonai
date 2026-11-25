@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
-import { Button, Card, CardContent, CardHeader, CodeBlock } from '@batonai/ui/components';
+import { Button, CodeBlock } from '@batonai/ui/components';
+import { ShieldCheck } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { ConversationQuestions } from './conversation-questions';
@@ -29,41 +30,50 @@ export const ConversationInteraction = observer(function ConversationInteraction
   if ('questions' in request) {
     return <ConversationQuestions conversationId={conversationId} interactionId={interactionId} />;
   }
+  const hasMultilineCommand = Boolean(request.command?.includes('\n'));
+  const summaryText = request.reason || request.tool || '智能体请求授权';
   return (
-    <Card className="gap-2 py-2">
-      <CardHeader className="px-3">
-        <h3 className="text-label font-medium">智能体请求授权</h3>
-      </CardHeader>
-      <CardContent className="baton-scrollbar max-h-28 overflow-auto px-3">
-        <div className="grid min-w-0 gap-2">
-          {(request.reason || request.tool) && (
-            <p className="wrap-anywhere text-label">{request.reason || request.tool}</p>
-          )}
-          {request.command && <CodeBlock code={request.command} title="请求执行的命令" />}
-          {request.paths.length > 0 && (
-            <ul className="text-caption">
-              {request.paths.map((path) => (
-                <li key={path} className="wrap-anywhere">
-                  {path}
-                </li>
-              ))}
-            </ul>
-          )}
-          {entry.error && (
-            <p role="alert" className="text-caption text-destructive">
-              {entry.error.message}
-            </p>
+    <div data-slot="conversation-approval-bar" className="grid min-w-0 gap-1.5 px-1 py-2">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <ShieldCheck size={15} aria-hidden="true" className="shrink-0 text-warning" />
+          <span className="min-w-0 truncate text-label font-medium text-foreground">
+            {summaryText}
+          </span>
+          {request.command && !hasMultilineCommand && (
+            <code className="min-w-0 truncate rounded-sm bg-subtle px-1.5 py-0.5 font-mono text-caption text-muted-foreground">
+              {request.command}
+            </code>
           )}
         </div>
-      </CardContent>
-      <div className="flex flex-wrap gap-2 px-3">
-        <Button size="xs" onClick={approve} disabled={entry.answering}>
-          允许一次
-        </Button>
-        <Button size="xs" variant="outline" onClick={decline} disabled={entry.answering}>
-          拒绝
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button size="xs" variant="ghost" onClick={approve} disabled={entry.answering}>
+            允许一次
+          </Button>
+          <Button size="xs" variant="subtle" onClick={decline} disabled={entry.answering}>
+            拒绝
+          </Button>
+        </div>
       </div>
-    </Card>
+      {request.command && hasMultilineCommand && (
+        <div className="baton-scrollbar max-h-28 overflow-auto">
+          <CodeBlock code={request.command} title="请求执行的命令" />
+        </div>
+      )}
+      {request.paths.length > 0 && (
+        <ul className="flex flex-wrap gap-x-3 gap-y-0.5 ps-6 font-mono text-caption text-muted-foreground">
+          {request.paths.map((path) => (
+            <li key={path} className="wrap-anywhere">
+              {path}
+            </li>
+          ))}
+        </ul>
+      )}
+      {entry.error && (
+        <p role="alert" className="ps-6 text-caption text-destructive">
+          {entry.error.message}
+        </p>
+      )}
+    </div>
   );
 });

@@ -1,3 +1,4 @@
+import { IconContext } from '@phosphor-icons/react';
 import { type KeyboardEvent, type MouseEvent, memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { X } from '../../icons';
@@ -9,6 +10,8 @@ import type { TabBarTab } from './tab-bar-types';
 
 const titleFade = 'linear-gradient(to right, black calc(100% - 12px), transparent)';
 const titleStyle = { maskImage: titleFade, WebkitMaskImage: titleFade };
+const activeIconContext = { size: 24, weight: 'duotone' } as const;
+const inactiveIconContext = { size: 24, weight: 'regular' } as const;
 
 interface TabBarItemProps {
   tab: TabBarTab;
@@ -75,13 +78,13 @@ export const TabBarItem = memo(function TabBarItem({
       data-slot="tab-bar-item"
       data-tab-id={id}
       data-active={active || undefined}
-      className="group/tab relative h-full w-40 min-w-32 shrink px-0.5 py-1.5"
+      className="group/tab relative flex h-full w-48 min-w-32 shrink items-center px-0.5 py-1.5"
     >
       {separator && (
         <span
           aria-hidden="true"
           data-slot="tab-bar-separator"
-          className="pointer-events-none absolute top-1/2 left-0 z-10 h-4 w-px -translate-y-1/2 bg-border motion-safe:transition-opacity group-hover/tab:opacity-0 [[data-slot=tab-bar-item]:hover+*>&]:opacity-0"
+          className="pointer-events-none absolute top-1/2 left-0 z-10 h-3.5 w-px -translate-y-1/2 bg-divider motion-safe:transition-opacity group-hover/tab:opacity-0 [[data-slot=tab-bar-item]:hover+*>&]:opacity-0"
         />
       )}
       <ContextMenu items={menuItems}>
@@ -96,20 +99,22 @@ export const TabBarItem = memo(function TabBarItem({
           onAuxClick={handleAuxClick}
           onKeyDown={handleKeyDown}
           className={cn(
-            'relative flex size-full min-w-0 items-center gap-1.5 rounded-md px-2.5 text-caption select-none motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+            'relative flex size-full min-w-0 items-center gap-2 rounded-md border px-2.5 text-caption select-none motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
             closable && 'pr-7',
             active
-              ? 'bg-selection font-medium text-foreground hover:bg-selection-hover'
-              : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              ? 'border-control bg-selection font-medium text-foreground hover:bg-selection-hover'
+              : 'border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
           {status ? (
             <RunStatusIcon status={status} />
           ) : (
             icon && (
-              <span aria-hidden="true" className="flex shrink-0 [&>svg]:size-3.5">
-                {icon}
-              </span>
+              <IconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
+                <span aria-hidden="true" className="flex shrink-0 opacity-80 [&>svg]:size-3.5">
+                  {icon}
+                </span>
+              </IconContext.Provider>
             )
           )}
           <span
@@ -130,8 +135,8 @@ export const TabBarItem = memo(function TabBarItem({
           aria-label={`关闭「${title}」`}
           onClick={close}
           className={cn(
-            'absolute top-1/2 right-1.5 flex size-5 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3',
-            active ? 'opacity-100' : 'opacity-0 group-hover/tab:opacity-100',
+            'absolute top-1/2 right-1.5 flex size-4.5 -translate-y-1/2 items-center justify-center rounded-xs text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3',
+            active ? 'opacity-80 hover:opacity-100' : 'opacity-0 group-hover/tab:opacity-100',
           )}
         >
           <X aria-hidden="true" />

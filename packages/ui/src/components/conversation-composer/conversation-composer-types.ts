@@ -8,13 +8,41 @@ export interface ComposerAttachment {
   foldedPaste?: boolean;
   id: string;
   name: string;
+  kind?: 'pasted' | 'image' | 'video' | 'file';
+  previewText?: string;
+  charCount?: number;
+  previewUrl?: string;
+  duration?: string;
+  mimeType?: string;
+  sizeBytes?: number;
+}
+
+export interface ComposerQuote {
+  id: string;
+  text: string;
+  source?: string;
+}
+
+export interface ComposerSelectionOption extends SelectOption {
+  selectedLabel?: string;
+  description?: string;
 }
 
 export interface ComposerSelection {
   value: string;
   selectedLabel?: string;
-  options: readonly (SelectOption & { selectedLabel?: string })[];
+  options: readonly ComposerSelectionOption[];
   onValueChange: (value: string) => void;
+  disabled?: boolean;
+}
+
+export interface ComposerSlashCommand {
+  id: string;
+  /** Command name without leading slash, for example "compact" or "verify-ui". */
+  name: string;
+  category: 'skill' | 'builtin';
+  description?: string;
+  icon?: ReactNode;
   disabled?: boolean;
 }
 
@@ -46,6 +74,12 @@ export interface ComposerModelSelection {
   value: ComposerModelValue;
   onValueChange: (value: ComposerModelValue) => void;
   onBrowseProvider?: (providerId: string) => void;
+  /** Optional service tier selection rendered in the model panel footer bar. */
+  serviceTier?: ComposerSelection;
+  /** Optional permission mode selection shortcut rendered in the model panel footer bar. */
+  permissionMode?: ComposerSelection;
+  /** Optional context window selection rendered below reasoning efforts in the right column. */
+  contextWindows?: ComposerSelection;
   disabled?: boolean;
 }
 
@@ -92,6 +126,11 @@ export interface ConversationComposerProps {
   quote?: string;
   quoteSource?: string;
   onRemoveQuote?: () => void;
+  /** Optional multi-quote list; takes precedence over single quote when non-empty. */
+  quotes?: readonly ComposerQuote[];
+  onRemoveQuoteItem?: (id: string) => void;
+  onClearQuotes?: () => void;
+  onJumpToQuote?: (id: string) => void;
   onFilesAdded?: (files: readonly File[]) => void;
   onRemoveAttachment?: (id: string) => void;
   onFoldPaste?: (text: string) => boolean;
@@ -104,11 +143,16 @@ export interface ConversationComposerProps {
     offset: number;
     text: string;
   }) => void;
+  /** Optional slash commands triggered by typing "/" at the start or after whitespace. */
+  commands?: readonly ComposerSlashCommand[];
+  onCommandSelect?: (command: ComposerSlashCommand) => void;
   permission?: ComposerSelection;
   model?: ComposerSelection | ComposerModelSelection;
   agent?: ComposerSelection;
   serviceTier?: ComposerSelection;
   usage?: ComposerUsageDetails | { contextPercent: number; remainingPercent?: number };
+  /** Optional context strip rendered inside the outer tray above the editor card. */
+  header?: ReactNode;
   accessory?: ReactNode;
   feedback?: ReactNode;
 }

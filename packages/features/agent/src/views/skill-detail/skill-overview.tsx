@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import { Button, ClampedContent, ConversationMarkdown } from '@batonai/ui/components';
-import { BookOpenText, ChevronRight, FileText, Pencil, Plus, Users } from '@batonai/ui/icons';
+import { BookOpen, ChevronRight, FileText, Pencil, Plus, Users } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type { MouseEvent } from 'react';
 import { IAgentService, mainSkillFile } from '../../agent/agent.interface';
@@ -47,7 +47,7 @@ export const SkillOverview = observer(function SkillOverview({
     <div className="grid gap-9 pb-12">
       <header className="flex min-w-0 items-start gap-3">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-border bg-muted">
-          <BookOpenText size={20} className="text-muted-foreground" />
+          <BookOpen size={20} className="text-muted-foreground" />
         </span>
         <div className="min-w-0">
           <h1 className="break-all text-title font-semibold">{skill.name}</h1>

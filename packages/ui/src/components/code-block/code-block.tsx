@@ -8,7 +8,7 @@ interface CodeBlockProps {
   language?: string;
   title?: string;
   highlightLine?: number;
-  appearance?: 'card' | 'log';
+  appearance?: 'card' | 'log' | 'frameless';
 }
 
 export const CodeBlock = memo(function CodeBlock({
@@ -78,6 +78,7 @@ export const CodeBlock = memo(function CodeBlock({
     ? { role: 'region', 'aria-label': `${label}内容`, tabIndex: 0 }
     : undefined;
   const log = appearance === 'log';
+  const frameless = appearance === 'frameless';
   const rowLayout = showNumbers ? 'flex min-w-max gap-3' : 'block';
 
   return (
@@ -85,14 +86,18 @@ export const CodeBlock = memo(function CodeBlock({
       data-slot="code-block"
       aria-label={label}
       className={
-        log ? 'min-w-0' : 'min-w-0 overflow-hidden rounded-lg border border-border bg-card'
+        log || frameless
+          ? 'min-w-0'
+          : 'min-w-0 overflow-hidden rounded-lg border border-divider bg-code'
       }
     >
       <header
         className={
           log
             ? 'flex items-center justify-between gap-3 px-2'
-            : 'flex items-center justify-between gap-3 border-b border-border px-3 py-1'
+            : frameless
+              ? 'flex items-center justify-between gap-3 border-b border-divider py-1'
+              : 'flex items-center justify-between gap-3 border-b border-divider px-3 py-1'
         }
       >
         <span className="truncate font-mono text-meta text-muted-foreground">{label}</span>
@@ -101,7 +106,7 @@ export const CodeBlock = memo(function CodeBlock({
       <pre
         ref={bindViewport}
         {...scrollRegion}
-        className={`baton-scrollbar font-mono text-code focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${log ? 'rounded-md bg-muted px-2 py-1.5 leading-relaxed' : 'bg-sidebar p-3'} ${showNumbers || enabled ? 'max-h-144 overflow-auto overscroll-contain' : 'overflow-x-auto overscroll-x-contain'}`}
+        className={`baton-scrollbar font-mono text-code focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${log ? 'rounded-md bg-code px-2 py-1.5 leading-relaxed' : frameless ? 'bg-transparent py-2.5' : 'bg-code p-3'} ${showNumbers || enabled ? 'max-h-144 overflow-auto overscroll-contain' : 'overflow-x-auto overscroll-x-contain'}`}
       >
         <code
           className="relative block min-w-max"

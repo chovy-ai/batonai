@@ -19,18 +19,18 @@ export const ConversationNotice = memo(function ConversationNotice({
     <div
       data-slot="conversation-notice"
       role="note"
-      className="flex min-w-0 items-center gap-3 text-caption text-muted-foreground"
+      className="flex min-w-0 items-center gap-3 text-micro text-muted-foreground"
     >
-      <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-border" />
-      <span className="flex min-w-0 items-center gap-1">
+      <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-divider" />
+      <span className="flex min-w-0 items-center gap-1.5">
         <span className="min-w-0 wrap-anywhere">{text}</span>
         {actionLabel && onAction && (
-          <Button size="xs" variant="ghost" onClick={onAction}>
+          <Button size="inline" variant="link" onClick={onAction}>
             {actionLabel}
           </Button>
         )}
       </span>
-      <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-border" />
+      <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-divider" />
     </div>
   );
 });

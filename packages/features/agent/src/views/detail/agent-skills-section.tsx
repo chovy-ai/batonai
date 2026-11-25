@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import { Button } from '@batonai/ui/components';
-import { BookOpenText, Plus, Settings } from '@batonai/ui/icons';
+import { BookOpen, Plus, Settings } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type { MouseEvent } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -54,7 +54,7 @@ export const AgentSkillsSection = observer(function AgentSkillsSection({
             return (
               <li key={skillId}>
                 <Button size="sm" variant="outline" data-skill-id={skillId} onClick={open}>
-                  <BookOpenText className="text-muted-foreground" />
+                  <BookOpen className="text-muted-foreground" />
                   {skill?.name ?? skillId}
                   {!enabled && <span className="text-caption text-muted-foreground">已暂停</span>}
                 </Button>

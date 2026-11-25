@@ -1,0 +1,67 @@
+import { memo, type ReactNode } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { ChevronRight } from '../../icons';
+
+export interface ConversationArchivedSectionProps {
+  readonly label?: string;
+  readonly count?: number;
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  /** Optional subtle highlight for active sections such as Working. */
+  readonly emphasized?: boolean;
+  readonly children: ReactNode;
+}
+
+/**
+ * Inline bottom-docked disclosure section for conversation buckets (Working / Settled).
+ * Expands in place at the bottom of the sidebar without replacing the primary active list.
+ */
+export const ConversationArchivedSection = memo(function ConversationArchivedSection({
+  label = '已归档',
+  count,
+  open,
+  onOpenChange,
+  emphasized = false,
+  children,
+}: ConversationArchivedSectionProps) {
+  const toggle = usePersistCallback(() => onOpenChange(!open));
+
+  return (
+    <div
+      data-slot="conversation-archived-section"
+      data-open={open || undefined}
+      className="flex shrink-0 flex-col bg-sidebar"
+    >
+      <div className="px-1.5">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={toggle}
+          className={
+            emphasized
+              ? 'flex h-5.5 w-full items-center justify-between rounded-md px-3 text-micro font-medium text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+              : 'flex h-5.5 w-full items-center justify-between rounded-md px-3 text-micro text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+          }
+        >
+          <span>{label}</span>
+          <span className="flex items-center gap-1 font-mono text-micro text-muted-foreground tabular-nums">
+            {count !== undefined && <span>{count}</span>}
+            <ChevronRight
+              aria-hidden="true"
+              className={
+                open
+                  ? 'size-2.5 rotate-90 motion-safe:transition-transform'
+                  : 'size-2.5 motion-safe:transition-transform'
+              }
+            />
+          </span>
+        </button>
+      </div>
+      {open && (
+        <div className="baton-scrollbar flex max-h-56 flex-col gap-0.5 overflow-auto px-1.5 pb-1">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+});

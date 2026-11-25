@@ -28,7 +28,7 @@ interface SelectProps
   /** Displays a decorative icon for the current value. Include the value in the accessible label. */
   selectedIcon?: ReactNode;
   size?: FieldSize;
-  appearance?: 'field' | 'toolbar' | 'heading' | 'directory';
+  appearance?: 'field' | 'toolbar' | 'heading' | 'directory' | 'tray';
   leadingIcon?: ReactNode;
 }
 
@@ -61,11 +61,13 @@ export const Select = memo(function Select({
         'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
         appearance === 'field' && 'aria-expanded:bg-selection',
         appearance === 'toolbar' &&
-          'gap-1.5 rounded-md border-transparent bg-transparent px-1.5 hover:bg-muted aria-expanded:bg-muted',
+          'gap-1.5 rounded-md border-transparent bg-transparent px-1.5 hover:bg-selection aria-expanded:bg-selection',
+        appearance === 'tray' &&
+          'w-auto max-w-full gap-1.5 rounded-md border border-transparent bg-transparent px-2 text-caption text-muted-foreground hover:border-divider hover:bg-tray-pill-active hover:text-foreground aria-expanded:border-divider aria-expanded:bg-tray-pill-active aria-expanded:text-foreground max-sm:text-caption',
         appearance === 'heading' &&
           'inline-flex h-auto w-auto max-w-full justify-center gap-0.5 rounded-none border-0 bg-transparent p-0 align-baseline text-heading font-medium disabled:bg-transparent',
         appearance === 'directory' &&
-          'w-auto max-w-full gap-2 rounded-md border-0 bg-transparent px-2 text-caption text-muted-foreground hover:bg-secondary aria-expanded:bg-secondary max-sm:text-caption',
+          'w-auto max-w-full gap-2 rounded-md border-0 bg-transparent px-2 text-caption text-muted-foreground hover:bg-selection aria-expanded:bg-selection max-sm:text-caption',
       )}
     >
       {leadingIcon}
@@ -86,7 +88,7 @@ export const Select = memo(function Select({
               'shrink-0',
               appearance === 'heading' ? 'mt-px ml-0.5 opacity-75' : 'text-muted-foreground',
             )}
-            strokeWidth={appearance === 'heading' ? 3 : undefined}
+            weight={appearance === 'heading' ? 'bold' : undefined}
             aria-hidden="true"
           />
         </Primitive.Icon>

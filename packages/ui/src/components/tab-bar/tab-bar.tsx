@@ -1,4 +1,4 @@
-import { type KeyboardEvent, memo, useRef } from 'react';
+import { type KeyboardEvent, memo, type ReactNode, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Plus } from '../../icons';
 import { Button } from '../button/button';
@@ -21,10 +21,14 @@ export interface TabBarProps {
   /** Never called for the last remaining tab. */
   onClose: (id: string) => void;
   onCloseOthers: (id: string) => void;
+  /** Optional leading chrome controls (e.g. sidebar toggle) placed before history arrows. */
+  leading?: ReactNode;
   /** Back and forward for the current tab; omitted hides the buttons. */
   history?: TabBarHistoryValue;
   /** Creates a new conversation tab; omitted hides the button. */
   onNewTab?: () => void;
+  /** Optional trailing chrome controls placed on the far right (e.g. abnormal daemon status). */
+  trailing?: ReactNode;
   /** Accessible name for the tab list. Default '标签页'. */
   label?: string;
 }
@@ -33,7 +37,7 @@ const newTabShortcut = ['Mod', 'T'] as const;
 const focusKeys = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
 /**
- * The app's top tab strip. Place it in `AppShell`'s `tabBar` slot; the shell supplies the
+ * The app's top tab strip. Place it in `AppShell`'s `topBar` or `tabBar` slot; the shell supplies the
  * window drag region and the macOS traffic-light inset. The app owns tab state.
  */
 export const TabBar = memo(function TabBar({
@@ -43,8 +47,10 @@ export const TabBar = memo(function TabBar({
   onSelect,
   onClose,
   onCloseOthers,
+  leading,
   history,
   onNewTab,
+  trailing,
   label = '标签页',
 }: TabBarProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -88,7 +94,8 @@ export const TabBar = memo(function TabBar({
   });
 
   return (
-    <div data-slot="tab-bar" className="flex h-full min-w-0 flex-1 items-center gap-1">
+    <div data-slot="tab-bar" className="flex h-full min-w-0 flex-1 items-center gap-1.5">
+      {leading && <div className="flex shrink-0 items-center gap-1">{leading}</div>}
       {history && <TabBarHistory history={history} />}
       <div
         ref={scrollerRef}
@@ -97,7 +104,7 @@ export const TabBar = memo(function TabBar({
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
         style={fadeStyle}
-        className="flex h-full min-w-0 shrink items-stretch overflow-x-auto overflow-y-hidden overscroll-x-contain px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex h-full min-w-0 shrink items-center overflow-x-auto overflow-y-hidden overscroll-x-contain px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab, index) => (
           <TabBarItem
@@ -126,6 +133,11 @@ export const TabBar = memo(function TabBar({
             <Plus aria-hidden="true" />
           </Button>
         </Tooltip>
+      )}
+      {trailing && (
+        <div data-slot="tab-bar-trailing" className="ms-auto flex shrink-0 items-center gap-1.5">
+          {trailing}
+        </div>
       )}
     </div>
   );

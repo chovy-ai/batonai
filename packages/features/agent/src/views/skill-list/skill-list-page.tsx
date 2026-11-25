@@ -9,7 +9,7 @@ import {
   PageHeader,
   Tooltip,
 } from '@batonai/ui/components';
-import { BookOpenText, Plus, Trash, Users } from '@batonai/ui/icons';
+import { BookOpen, Plus, Trash, Users } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -127,7 +127,7 @@ export const SkillListPage = observer(function SkillListPage({
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader
         title="全部技能"
-        icon={<BookOpenText />}
+        icon={<BookOpen />}
         filters={<SkillListControls />}
         actions={
           <>

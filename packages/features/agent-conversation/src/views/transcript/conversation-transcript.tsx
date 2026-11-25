@@ -9,6 +9,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { type UIEvent, useMemo, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { formatMessageTimestamp } from '../conversation-presentation';
 import { conversationDetailState } from '../conversation-view-state';
 import { ConversationHistoryToolbar } from './conversation-history-toolbar';
 import { ConversationPendingMessages } from './conversation-pending-messages';
@@ -82,12 +83,19 @@ export const ConversationTranscript = observer(function ConversationTranscript({
     [turnIds, hasPending],
   );
   const items = (turnIds ?? []).map((id, index) => {
-    const message = conversation?.turns.get(id)?.messageIds[0];
+    const turn = conversation?.turns.get(id);
+    const messageId = turn?.messageIds[0];
+    const messageText = messageId
+      ? conversation?.messages.get(messageId)?.message.text.replace(/\s+/g, ' ').trim()
+      : undefined;
+    const finalText = turn?.finalItemId
+      ? conversation?.items.get(turn.finalItemId)?.text.replace(/\s+/g, ' ').trim()
+      : undefined;
+    const timestamp = formatMessageTimestamp(turn?.turn.completedAt ?? turn?.turn.startedAt);
     return {
       id,
-      summary:
-        (message && conversation?.messages.get(message)?.message.text.slice(0, 120)) ||
-        `回合 ${index + 1}`,
+      summary: messageText?.slice(0, 120) || `回合 ${index + 1}`,
+      detail: finalText ? finalText.slice(0, 96) : timestamp,
     };
   });
   const navigation = useMemo(
@@ -109,6 +117,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
         loading={loadingOlder || history.loading}
         error={error}
         onLocate={history.locate}
+        onOpenConversation={onOpenConversation}
         onEarlier={
           showingHistory
             ? range?.hasEarlier

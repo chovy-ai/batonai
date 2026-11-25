@@ -2,7 +2,7 @@ import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, PageHeader, Tooltip } from '@batonai/ui/components';
 import {
-  BookOpenText,
+  BookOpen,
   Ellipsis,
   PanelRightClose,
   PanelRightOpen,
@@ -74,7 +74,7 @@ export const SkillDetailHeader = observer(function SkillDetailHeader({
       variant="detail"
       title={path ?? name}
       breadcrumbs={crumbs}
-      currentIcon={!path && <BookOpenText size={14} />}
+      currentIcon={!path && <BookOpen size={14} />}
       actions={
         skill && (
           <>
