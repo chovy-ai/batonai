@@ -59,6 +59,7 @@ import {
   GitBranch as PhosphorGitBranch,
   GitDiff as PhosphorGitDiff,
   GitFork as PhosphorGitFork,
+  GitPullRequest as PhosphorGitPullRequest,
   Info as PhosphorInfo,
   Lightning as PhosphorLightning,
   List as PhosphorList,
@@ -152,6 +153,7 @@ export const FolderPlus = createPhosphorIcon(PhosphorFolderPlus, 'folder-plus');
 export const GitBranch = createPhosphorIcon(PhosphorGitBranch, 'git-branch');
 export const GitDiff = createPhosphorIcon(PhosphorGitDiff, 'git-diff');
 export const GitFork = createPhosphorIcon(PhosphorGitFork, 'git-fork');
+export const GitPullRequest = createPhosphorIcon(PhosphorGitPullRequest, 'git-pull-request');
 export const GripHorizontal = createPhosphorIcon(DotsSix, 'grip-horizontal');
 export const GripVertical = createPhosphorIcon(DotsSixVertical, 'grip-vertical');
 export const ImagePlus = createPhosphorIcon(ImageSquare, 'image-plus');

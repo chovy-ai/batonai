@@ -1,20 +1,23 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Checkbox, PathText } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
+import { useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface ConversationImportRowProps {
   readonly sourceId: string;
   readonly onOpen: (id: string) => void;
 }
 
-const updated = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' });
-
 export const ConversationImportRow = observer(function ConversationImportRow({
   sourceId,
   onOpen,
 }: ConversationImportRowProps) {
+  const t = useTranslator(conversationMessages);
+  const locale = useLocale();
+  const updated = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }), [locale]);
   const service = useService(IAgentConversationService);
   const model = service.nativeHistory;
   const row = model.candidates.find((candidate) => candidate.sourceId === sourceId);
@@ -55,7 +58,7 @@ export const ConversationImportRow = observer(function ConversationImportRow({
         </time>
         {row.importedId && (
           <Button variant="ghost" size="xs" onClick={open}>
-            查看已导入对话
+            {t('viewImportedConversation')}
           </Button>
         )}
       </div>

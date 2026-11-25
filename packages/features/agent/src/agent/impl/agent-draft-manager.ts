@@ -13,6 +13,7 @@ import { AgentDraftModel } from './agent-draft-model';
 import { AgentInputError, agentError, agentFailure, type ReportError } from './agent-error';
 import type { AgentListManager } from './agent-list-manager';
 import { providerHint, validateAgentInput } from './agent-validation';
+import { agentCoreMessages } from './i18n';
 import type { ProviderCatalogModel } from './provider-catalog-model';
 
 const avatarEmoji = ['🐱', '🐼', '🐻', '🦊', '🐙', '🦉', '🐝', '🐳', '🌱', '⭐'];
@@ -209,10 +210,10 @@ export class AgentDraftManager extends Disposable {
       model.errors = errors;
     });
     if (model.step !== 2 || !provider || Object.values(errors).some(Boolean)) {
-      throw new AgentInputError('请检查智能体配置');
+      throw new AgentInputError(agentCoreMessages.t('errorCheckAgentConfig'));
     }
     if (model.uploadingAvatar) {
-      throw new AgentInputError('头像正在上传');
+      throw new AgentInputError(agentCoreMessages.t('errorAvatarUploading'));
     }
     return { ...input, name, provider };
   }
@@ -241,7 +242,10 @@ export class AgentDraftManager extends Disposable {
       });
     } catch (cause) {
       const reason = agentError(cause);
-      const error = { ...reason, message: `技能没有挂上：${reason.message}` };
+      const error = {
+        ...reason,
+        message: agentCoreMessages.t('errorAssignSkillsFailed', { message: reason.message }),
+      };
       runInAction(() => {
         model.skillError = error;
       });
@@ -291,7 +295,7 @@ function duplicate(agent: Agent): AgentDraft {
   return {
     step: 2,
     provider,
-    input: { ...input, name: `${input.name} 副本` },
+    input: { ...input, name: agentCoreMessages.t('duplicateAgentName', { name: input.name }) },
     skillIds: skills.map((skill) => skill.skillId),
     disabledSkillIds: skills.filter((skill) => !skill.enabled).map((skill) => skill.skillId),
     disabledRuntimeSkills,

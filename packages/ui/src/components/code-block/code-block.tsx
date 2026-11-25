@@ -1,5 +1,7 @@
 import { memo, useLayoutEffect, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { CopyButton } from '../copy-button/copy-button';
 import { useTextRowWindow, widestRow } from '../virtual-list/use-text-row-window';
 
@@ -18,6 +20,7 @@ export const CodeBlock = memo(function CodeBlock({
   highlightLine,
   appearance = 'card',
 }: CodeBlockProps) {
+  const t = useTranslator(uiMessages);
   const highlighted = usePersistCallback((node: HTMLSpanElement | null) => {
     node?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   });
@@ -73,9 +76,9 @@ export const CodeBlock = memo(function CodeBlock({
       viewport.current = null;
     };
   });
-  const label = title ?? language ?? '代码';
+  const label = title ?? language ?? t('codeFallbackLabel');
   const scrollRegion = overflows
-    ? { role: 'region', 'aria-label': `${label}内容`, tabIndex: 0 }
+    ? { role: 'region', 'aria-label': t('codeRegionLabel', { label }), tabIndex: 0 }
     : undefined;
   const log = appearance === 'log';
   const frameless = appearance === 'frameless';
@@ -101,7 +104,7 @@ export const CodeBlock = memo(function CodeBlock({
         }
       >
         <span className="truncate font-mono text-meta text-muted-foreground">{label}</span>
-        <CopyButton value={code} label="复制代码" size="icon-xs" />
+        <CopyButton value={code} label={t('copyCode')} size="icon-xs" />
       </header>
       <pre
         ref={bindViewport}

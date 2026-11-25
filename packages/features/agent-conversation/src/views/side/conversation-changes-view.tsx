@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Alert,
   Button,
@@ -12,6 +12,7 @@ import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { compactWorkdir, countDiffLines, pathBasename } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 import { ConversationFileChanges } from './conversation-file-changes';
 
 export const ConversationChangesView = observer(function ConversationChangesView({
@@ -21,6 +22,7 @@ export const ConversationChangesView = observer(function ConversationChangesView
   readonly conversationId: string;
   readonly path?: string;
 }) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const resources = service.resources(conversationId);
   const entries = resources?.entries;
@@ -83,27 +85,27 @@ export const ConversationChangesView = observer(function ConversationChangesView
   });
 
   return (
-    <section className="grid min-w-0 gap-3" aria-label="会话变更">
+    <section className="grid min-w-0 gap-3" aria-label={t('sideChangesRegion')}>
       {resources?.error && (
         <Alert
           variant="destructive"
-          title="无法加载文件变更"
+          title={t('loadChangesFailed')}
           action={
             <Button size="xs" variant="outline" onClick={retry}>
-              重试
+              {t('retry')}
             </Button>
           }
         >
           {resources.error.message}
         </Alert>
       )}
-      {!chosen && resources?.loading && <Spinner size="sm" aria-label="正在读取变更" />}
+      {!chosen && resources?.loading && <Spinner size="sm" aria-label={t('loadingChanges')} />}
       {!chosen && !resources?.loading && !resources?.error && (
-        <Empty title="暂无文件变更" density="compact" />
+        <Empty title={t('noFileChanges')} density="compact" />
       )}
       {resources?.incomplete && (
-        <Alert variant="info" title="变更记录可能不完整">
-          当前只显示已记录的文件变更。
+        <Alert variant="info" title={t('changesIncompleteTitle')}>
+          {t('changesIncompleteDesc')}
         </Alert>
       )}
       <ConversationChangeList files={listItems} selectedPath={chosen} onSelectPath={selectFile} />

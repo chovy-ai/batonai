@@ -2,6 +2,7 @@ import { InstantiationContext } from '@batonai/bedrock/di/react';
 import { Spinner } from '@batonai/ui/components';
 import { createRoot } from 'react-dom/client';
 import { App } from '../app';
+import { desktopMessages } from '../desktop-i18n';
 import { StartupError } from './startup-error';
 import type { StartupView } from './startup-view';
 
@@ -20,7 +21,7 @@ export function createStartupView(element: HTMLElement): StartupView {
             role="status"
           >
             <Spinner />
-            正在启动 BatonAI…
+            {desktopMessages.t('startingApp')}
           </p>
         </main>,
       );

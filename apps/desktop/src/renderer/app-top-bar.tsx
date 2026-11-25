@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { IDaemonStatusService } from '@batonai/feature-daemon-status';
-import { usePersistCallback } from '@batonai/ui';
+import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   Kbd,
@@ -13,6 +13,8 @@ import {
 import { PanelLeftClose, PanelLeftOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
+import { AppearanceQuickSwitcher } from './appearance-switcher';
+import { desktopMessages, resolveDesktopPageTitle } from './desktop-i18n';
 import { IUiConfigurationService } from './ui-configuration/ui-configuration.interface';
 
 const sidebarShortcut = ['Mod', 'B'] as const;
@@ -30,6 +32,7 @@ const DaemonTopBarStatus = observer(function DaemonTopBarStatus({
 }: {
   readonly onOpenSettings: () => void;
 }) {
+  const t = useTranslator(desktopMessages);
   const { status, error } = useService(IDaemonStatusService).model;
   if (status === 'connected' && !error) {
     return null;
@@ -38,13 +41,13 @@ const DaemonTopBarStatus = observer(function DaemonTopBarStatus({
     return (
       <Button variant="ghost" size="sm" onClick={onOpenSettings}>
         <Spinner size="sm" />
-        <span>正在重新连接…</span>
+        <span>{t('reconnecting')}</span>
       </Button>
     );
   }
   return (
     <Button variant="destructive" size="sm" onClick={onOpenSettings}>
-      本地服务连接失败
+      {t('daemonFailed')}
     </Button>
   );
 });
@@ -56,6 +59,8 @@ export const AppTopBar = observer(function AppTopBar({
   onToggleSidebar,
   onOpenSettings,
 }: AppTopBarProps) {
+  const locale = useLocale();
+  const t = useTranslator(desktopMessages);
   const configuration = useService(IUiConfigurationService);
   const { tabs, activeTabId } = configuration.model;
   const active = tabs.find(({ id }) => id === activeTabId);
@@ -79,25 +84,32 @@ export const AppTopBar = observer(function AppTopBar({
     [active?.canGoBack, active?.canGoForward],
   );
 
-  const tabItems: TabBarTab[] = tabs.map(({ id, title, icon: Icon }) => ({
-    id,
-    title,
-    icon: <Icon />,
-  }));
+  void locale;
+  const tabItems: TabBarTab[] = tabs.map(({ id, pageId, title, icon: Icon }) => {
+    const page = configuration.getPage(pageId);
+    const displayTitle =
+      page && title === page.title ? resolveDesktopPageTitle(pageId, title) : title;
+    return {
+      id,
+      title: displayTitle,
+      icon: <Icon />,
+    };
+  });
 
+  const sidebarToggleLabel = sidebarOpen ? t('collapseSidebar') : t('expandSidebar');
   const leading = isConversationRoute ? (
     <Tooltip
       side="bottom"
       content={
         <span className="flex items-center gap-2">
-          {sidebarOpen ? '收起对话栏' : '展开对话栏'} <Kbd keys={sidebarShortcut} />
+          {sidebarToggleLabel} <Kbd keys={sidebarShortcut} />
         </span>
       }
     >
       <Button
         variant="ghost"
         size="icon-sm"
-        aria-label={sidebarOpen ? '收起对话栏' : '展开对话栏'}
+        aria-label={sidebarToggleLabel}
         aria-expanded={sidebarOpen}
         onClick={onToggleSidebar}
       >
@@ -117,7 +129,12 @@ export const AppTopBar = observer(function AppTopBar({
       onClose={closeTab}
       onCloseOthers={closeOtherTabs}
       onNewTab={openNewTab}
-      trailing={<DaemonTopBarStatus onOpenSettings={onOpenSettings} />}
+      trailing={
+        <div className="flex items-center gap-1">
+          <DaemonTopBarStatus onOpenSettings={onOpenSettings} />
+          <AppearanceQuickSwitcher />
+        </div>
+      }
     />
   );
 });

@@ -1,5 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronRight } from '../../icons';
 
 export interface ConversationArchivedSectionProps {
@@ -17,13 +19,15 @@ export interface ConversationArchivedSectionProps {
  * Expands in place at the bottom of the sidebar without replacing the primary active list.
  */
 export const ConversationArchivedSection = memo(function ConversationArchivedSection({
-  label = '已归档',
+  label,
   count,
   open,
   onOpenChange,
   emphasized = false,
   children,
 }: ConversationArchivedSectionProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedLabel = label ?? t('conversationArchived');
   const toggle = usePersistCallback(() => onOpenChange(!open));
 
   return (
@@ -43,7 +47,7 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
               : 'flex h-5.5 w-full items-center justify-between rounded-md px-3 text-micro text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
           }
         >
-          <span>{label}</span>
+          <span>{resolvedLabel}</span>
           <span className="flex items-center gap-1 font-mono text-micro text-muted-foreground tabular-nums">
             {count !== undefined && <span>{count}</span>}
             <ChevronRight

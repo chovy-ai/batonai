@@ -1,4 +1,6 @@
 import { type ChangeEvent, memo, type RefObject } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Plus } from '../../icons';
 import { Button } from '../button/button';
 import { ComposerModelSetting } from './composer-model-setting';
@@ -50,6 +52,7 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
   usage,
   permission,
 }: ComposerToolsBarProps) {
+  const t = useTranslator(uiMessages);
   const hasLeadingTools = Boolean(hasFilesAction || hasReferences || model || serviceTier || agent);
   const hasTrailingTools = Boolean(usage || permission);
 
@@ -86,7 +89,7 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
                   <Button
                     size="icon-xs"
                     variant="subtle"
-                    aria-label="添加附件"
+                    aria-label={t('composerAddAttachment')}
                     onClick={openPicker}
                     disabled={!canAddFiles}
                   >
@@ -105,8 +108,17 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
             </div>
           )}
           <ComposerModelSetting selection={model} readOnly={readOnly} />
-          <ComposerSetting label="服务档位" selection={serviceTier} readOnly={readOnly} />
-          <ComposerSetting label="智能体" selection={agent} readOnly={readOnly} optionIcon="only" />
+          <ComposerSetting
+            label={t('composerServiceTier')}
+            selection={serviceTier}
+            readOnly={readOnly}
+          />
+          <ComposerSetting
+            label={t('composerAgent')}
+            selection={agent}
+            readOnly={readOnly}
+            optionIcon="only"
+          />
         </div>
       )}
       {hasTrailingTools && (

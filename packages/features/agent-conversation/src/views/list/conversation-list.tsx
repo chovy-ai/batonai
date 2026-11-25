@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Banner,
   Button,
@@ -10,6 +10,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationImportDialog } from './conversation-import-dialog';
 import { ConversationListBuckets } from './conversation-list-buckets';
 import {
@@ -37,6 +38,7 @@ export const ConversationList = observer(function ConversationList({
   onOpenInTab,
   onNewConversation,
 }: ConversationListProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const [sortMode, setSortMode] = useState<ConversationSortMode>('updated');
   const [filterMode, setFilterMode] = useState<ConversationFilterMode>('all');
@@ -67,8 +69,9 @@ export const ConversationList = observer(function ConversationList({
         sortMode,
         filterMode,
         groupMode,
+        unassignedProjectTitle: t('unassignedProject'),
       }),
-    [filterMode, groupMode, projectFilter, sections, sortMode, summaries],
+    [filterMode, groupMode, projectFilter, sections, sortMode, summaries, t],
   );
 
   const workingOpen = sectionExpansion.working ?? true;
@@ -83,9 +86,12 @@ export const ConversationList = observer(function ConversationList({
   const hasAny = completedItems.length + workingItems.length + archivedItems.length > 0;
 
   return (
-    <aside aria-label="对话列表" className="flex size-full min-h-0 min-w-0 flex-col bg-sidebar">
+    <aside
+      aria-label={t('conversationListRegion')}
+      className="flex size-full min-h-0 min-w-0 flex-col bg-sidebar"
+    >
       <ConversationSidebarHeader
-        title="对话"
+        title={t('conversationsTitle')}
         onNewConversation={newConversation}
         actions={
           <ConversationListToolbarActions
@@ -110,18 +116,18 @@ export const ConversationList = observer(function ConversationList({
       {error && (
         <Banner
           variant="destructive"
-          title={status === 'error' ? '无法加载对话' : '操作失败'}
+          title={status === 'error' ? t('loadConversationsFailed') : t('actionFailed')}
           description={error.message}
           action={
             <Button variant="outline" size="xs" onClick={retry}>
-              刷新
+              {t('refresh')}
             </Button>
           }
         />
       )}
       <div className="baton-scrollbar flex min-h-0 flex-1 flex-col overflow-auto px-1.5 pb-1.5">
         {showLoading && (
-          <div role="status" aria-label="正在加载对话" className="grid gap-2 p-2">
+          <div role="status" aria-label={t('loadingConversations')} className="grid gap-2 p-2">
             <Skeleton shape="row" />
             <Skeleton shape="row" />
             <Skeleton shape="row" />
@@ -146,15 +152,15 @@ export const ConversationList = observer(function ConversationList({
         )}
         {!showLoading && status === 'ready' && !hasAny && (
           <EmptyState
-            title={filterMode !== 'all' ? '没有匹配的对话' : '还没有对话'}
+            title={filterMode !== 'all' ? t('noMatchingConversations') : t('noConversationsYet')}
             action={
               filterMode !== 'all' ? (
                 <Button size="sm" variant="outline" onClick={clearFilters}>
-                  清空筛选
+                  {t('clearFilters')}
                 </Button>
               ) : (
                 <Button size="sm" onClick={newConversation}>
-                  新建对话
+                  {t('newConversation')}
                 </Button>
               )
             }

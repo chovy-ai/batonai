@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { AvatarPicker, type AvatarPickerSelection } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type ReactElement, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { reportedFailure } from './agent-presentation';
 
 interface AgentAvatarDialogProps {
@@ -17,6 +18,7 @@ export const AgentAvatarDialog = observer(function AgentAvatarDialog({
   draftKey,
   trigger,
 }: AgentAvatarDialogProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const [open, setOpen] = useState(false);
   const record = agentId
@@ -38,7 +40,7 @@ export const AgentAvatarDialog = observer(function AgentAvatarDialog({
 
   return (
     <AvatarPicker
-      name={record?.name || '智能体'}
+      name={record?.name || t('agent')}
       src={service.avatarUrl(avatar)}
       emoji={avatar.startsWith('emoji:') ? avatar.slice(6) : undefined}
       open={open}

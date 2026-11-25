@@ -1,5 +1,7 @@
 import { memo, type ReactNode, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import {
   ArrowLeft,
   FileQuestion,
@@ -35,6 +37,7 @@ export type KanbanTaskDetailProps = KanbanTaskDetailBase &
 
 /** Full-page task detail. The caller owns the document, property values and navigation. */
 export const KanbanTaskDetail = memo(function KanbanTaskDetail(props: KanbanTaskDetailProps) {
+  const t = useTranslator(uiMessages);
   const { identifier, onBack, state } = props;
   const ready = state === 'ready';
   const title = ready ? `${identifier} ${props.title}` : identifier;
@@ -54,7 +57,7 @@ export const KanbanTaskDetail = memo(function KanbanTaskDetail(props: KanbanTask
 
   return (
     <section
-      aria-label={`任务详情 ${identifier}`}
+      aria-label={t('kanbanTaskDetailRegion', { identifier })}
       data-slot="kanban-task-detail"
       className="flex h-full min-h-0 min-w-0 flex-col"
     >
@@ -64,7 +67,7 @@ export const KanbanTaskDetail = memo(function KanbanTaskDetail(props: KanbanTask
         readingSpacing="roomy"
         bodyAlignment={failed ? 'center' : 'start'}
         defaultInspectorWidth={320}
-        inspectorTitle="任务属性"
+        inspectorTitle={t('kanbanTaskProperties')}
         inspector={
           ready ? (
             props.inspector
@@ -78,11 +81,11 @@ export const KanbanTaskDetail = memo(function KanbanTaskDetail(props: KanbanTask
         {state === 'error' && (
           <div role="alert">
             <Empty
-              title="任务详情加载失败"
+              title={t('kanbanTaskDetailLoadFailed')}
               icon={<TriangleAlert />}
               action={
                 <Button size="sm" variant="outline" onClick={props.onRetry}>
-                  重试
+                  {t('retry')}
                 </Button>
               }
             />
@@ -90,12 +93,12 @@ export const KanbanTaskDetail = memo(function KanbanTaskDetail(props: KanbanTask
         )}
         {state === 'missing' && (
           <Empty
-            title="未找到该任务"
-            description="任务可能已删除，或当前无法访问。"
+            title={t('kanbanTaskNotFound')}
+            description={t('kanbanTaskNotFoundDescription')}
             icon={<FileQuestion />}
             action={
               <Button size="sm" variant="outline" onClick={onBack}>
-                返回看板
+                {t('kanbanBackToBoard')}
               </Button>
             }
           />
@@ -116,6 +119,7 @@ const TaskDetailHeader = memo(function TaskDetailHeader({
   controls?: DetailHeaderControls;
   onBack: () => void;
 }) {
+  const t = useTranslator(uiMessages);
   const toggle = usePersistCallback(() => {
     if (controls) {
       controls.setInspectorOpen(!controls.inspectorOpen);
@@ -127,7 +131,7 @@ const TaskDetailHeader = memo(function TaskDetailHeader({
       breadcrumbs={emptyBreadcrumbs}
       title={title}
       leading={
-        <Button size="icon-sm" variant="ghost" aria-label="返回看板" onClick={onBack}>
+        <Button size="icon-sm" variant="ghost" aria-label={t('kanbanBackToBoard')} onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
         </Button>
       }
@@ -138,7 +142,7 @@ const TaskDetailHeader = memo(function TaskDetailHeader({
             <Button
               size="icon-sm"
               variant={controls.inspectorOpen ? 'selected' : 'ghost'}
-              aria-label="切换属性面板"
+              aria-label={t('kanbanToggleInspector')}
               aria-expanded={controls.inspectorOpen}
               onClick={toggle}
             >

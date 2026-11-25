@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, ConversationWorkToggle, RunStatus } from '@batonai/ui/components';
 import { Layers, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
@@ -15,6 +15,7 @@ import {
   summarizeTurnWork,
 } from '../conversation-presentation';
 import { ConversationForkAction } from '../detail/conversation-fork-action';
+import { conversationMessages } from '../i18n';
 import { ConversationTurnRow } from './conversation-turn-row';
 import { useCompletionVisibility } from './use-completion-visibility';
 
@@ -62,6 +63,7 @@ function TurnFailureFooter({
   readonly archived?: boolean;
   readonly onRetry: () => void;
 }) {
+  const t = useTranslator(conversationMessages);
   return (
     <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
       <RunStatus status={status} />
@@ -69,7 +71,7 @@ function TurnFailureFooter({
       {!archived && (
         <Button size="xs" variant="ghost" onClick={onRetry}>
           <RotateCcw size={12} aria-hidden="true" />
-          {status === 'interrupted' ? '继续生成' : '重试'}
+          {status === 'interrupted' ? t('continueGenerating') : t('retry')}
         </Button>
       )}
     </div>
@@ -82,6 +84,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   preservePosition,
   onOpenConversation,
 }: ConversationTurnPanelProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const turn = conversation?.turns.get(turnId);
@@ -119,7 +122,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
   const open = expanded ?? !turn.workCollapsed;
   const lastVisibleRow = turn.rows.findLast((row) => open || !isWork(row, finalItemId));
   const duration = formatTurnDuration(turn.turn.startedAt, turn.turn.completedAt);
-  const workLabel = duration ? `已工作 ${duration}` : '工作过程';
+  const workLabel = duration ? t('workedFor', { duration }) : t('workProcess');
   const workSummary = summarizeTurnWork(collectWorkKinds(turn.rows, conversation.items));
   const workTimestamp = formatMessageTimestamp(turn.turn.completedAt ?? turn.turn.startedAt);
   const failureStatus =
@@ -128,7 +131,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
       : undefined;
 
   return (
-    <section className="grid min-w-0 gap-3" aria-label="对话轮次">
+    <section className="grid min-w-0 gap-3" aria-label={t('conversationTurnRegion')}>
       {turn.rows.map((row, index) => {
         const key = row.type === 'tool_group' ? row.ids[0] : row.id;
         const visible = open || !isWork(row, finalItemId);

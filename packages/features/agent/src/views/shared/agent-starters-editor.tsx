@@ -1,11 +1,12 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Input, Textarea } from '@batonai/ui/components';
 import { Pencil, Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type ChangeEvent, useState } from 'react';
+import { type ChangeEvent, useMemo, useState } from 'react';
 import { type ConversationStarter, IAgentService } from '../../agent/agent.interface';
-import { defaultStarters } from './conversation-starters';
+import { agentMessages } from '../i18n';
+import { getDefaultStarters } from './conversation-starters';
 
 interface AgentStartersEditorProps {
   agentId?: string;
@@ -27,6 +28,7 @@ export const AgentStartersEditor = observer(function AgentStartersEditor({
   readOnly,
   onDirtyChange,
 }: AgentStartersEditorProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const draft = draftKey ? service.draft(draftKey) : undefined;
   const edit = agentId ? service.edit(agentId) : undefined;
@@ -71,6 +73,7 @@ export const AgentStartersEditor = observer(function AgentStartersEditor({
     onDirtyChange?.(false);
   });
   const invalid = fields?.some(({ label, prompt }) => !label.trim() || !prompt.trim());
+  const defaultStarters = useMemo(() => getDefaultStarters(t), [t]);
   const display = readOnly && !starters?.length ? defaultStarters : starters;
 
   if (!fields || readOnly) {
@@ -85,7 +88,12 @@ export const AgentStartersEditor = observer(function AgentStartersEditor({
                   <p className="line-clamp-2 text-caption text-muted-foreground">{prompt}</p>
                 </div>
                 {!readOnly && index === 0 && (
-                  <Button size="icon-xs" variant="ghost" aria-label="编辑开场建议" onClick={start}>
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    aria-label={t('editStartersAria')}
+                    onClick={start}
+                  >
                     <Pencil />
                   </Button>
                 )}
@@ -94,10 +102,10 @@ export const AgentStartersEditor = observer(function AgentStartersEditor({
           </ul>
         ) : (
           <div className="flex items-center justify-between gap-2">
-            <p className="text-caption text-muted-foreground">正在使用 3 条内置建议</p>
+            <p className="text-caption text-muted-foreground">{t('usingDefaultStarters')}</p>
             <Button size="xs" variant="outline" onClick={start}>
               <Plus />
-              自定义
+              {t('customize')}
             </Button>
           </div>
         )}
@@ -115,8 +123,8 @@ export const AgentStartersEditor = observer(function AgentStartersEditor({
       {fields.map(({ key, label, prompt }, index) => (
         <div key={key} className="grid gap-2 rounded-lg border border-border p-2.5">
           <Input
-            aria-label={`建议 ${index + 1} 的标题`}
-            placeholder="标题"
+            aria-label={t('starterTitleAria', { index: index + 1 })}
+            placeholder={t('starterTitlePlaceholder')}
             name="label"
             data-starter={key}
             value={label}
@@ -124,8 +132,8 @@ export const AgentStartersEditor = observer(function AgentStartersEditor({
             maxLength={80}
           />
           <Textarea
-            aria-label={`建议 ${index + 1} 的内容`}
-            placeholder="内容"
+            aria-label={t('starterPromptAria', { index: index + 1 })}
+            placeholder={t('starterPromptPlaceholder')}
             name="prompt"
             data-starter={key}
             value={prompt}
@@ -135,7 +143,7 @@ export const AgentStartersEditor = observer(function AgentStartersEditor({
           />
           <div className="flex items-center justify-between">
             <Button size="xs" variant="destructive" data-starter={key} onClick={remove}>
-              移除
+              {t('remove')}
             </Button>
             <span className="text-caption text-muted-foreground">{`${prompt.length} / 4000`}</span>
           </div>
@@ -144,15 +152,15 @@ export const AgentStartersEditor = observer(function AgentStartersEditor({
       <div className="flex items-center justify-between">
         <Button size="xs" variant="ghost" onClick={add} disabled={fields.length >= 3}>
           <Plus />
-          添加建议
+          {t('addStarter')}
         </Button>
         <Button size="xs" onClick={finish} disabled={invalid}>
-          完成
+          {t('done')}
         </Button>
       </div>
       {invalid && (
         <p role="status" className="text-caption text-destructive">
-          请填写完整或移除每条建议后再保存
+          {t('startersIncompleteHint')}
         </p>
       )}
     </div>

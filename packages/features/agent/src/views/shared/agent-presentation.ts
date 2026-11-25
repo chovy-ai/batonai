@@ -1,5 +1,7 @@
+import type { Locale } from '@batonai/ui';
 import { Bot, ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
 import type { AgentProvider, AgentStatus } from '../../agent/agent.interface';
+import { type AgentMessageKey, agentMessages } from '../i18n';
 
 export const providers = {
   claude: { label: 'Claude Code', icon: ClaudeLogo, command: 'claude' },
@@ -10,15 +12,19 @@ export const providers = {
 const notInstalled = 'provider_not_installed';
 
 export const statuses = {
-  available: { label: '可用', dot: 'bg-success-foreground' },
-  [notInstalled]: { label: 'Provider 未安装', dot: 'bg-warning-foreground' },
-  archived: { label: '已归档', dot: 'bg-muted-foreground' },
-} satisfies Record<AgentStatus, { label: string; dot: string }>;
+  available: { labelKey: 'statusAvailable', dot: 'bg-success-foreground' },
+  [notInstalled]: { labelKey: 'statusProviderNotInstalled', dot: 'bg-warning-foreground' },
+  archived: { labelKey: 'statusArchived', dot: 'bg-muted-foreground' },
+} satisfies Record<AgentStatus, { labelKey: AgentMessageKey; dot: string }>;
 
-const dateFormat = new Intl.DateTimeFormat('zh-Hans', { dateStyle: 'medium' });
-export function formatAgentDate(value: string): string {
+const dateFormats: Record<Locale, Intl.DateTimeFormat> = {
+  'zh-CN': new Intl.DateTimeFormat('zh-Hans', { dateStyle: 'medium' }),
+  'en-US': new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }),
+};
+
+export function formatAgentDate(value: string, locale: Locale = agentMessages.getLocale()): string {
   const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? '—' : dateFormat.format(date);
+  return Number.isNaN(date.valueOf()) ? '—' : dateFormats[locale].format(date);
 }
 
 /** Agent commands expose errors through the feature's onError event and editor models. */

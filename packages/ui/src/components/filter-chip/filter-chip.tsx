@@ -1,5 +1,7 @@
 import { type AriaAttributes, memo, type ReactNode, type Ref, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronDown, X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Tooltip } from '../tooltip/tooltip';
@@ -68,6 +70,7 @@ export const FilterChip = memo(function FilterChip({
   'data-state': dataState,
   ...aria
 }: FilterChipProps) {
+  const t = useTranslator(uiMessages);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const setTriggerRef = usePersistCallback((node: HTMLButtonElement | null) => {
     triggerRef.current = node;
@@ -82,7 +85,7 @@ export const FilterChip = memo(function FilterChip({
   const isActive = active ?? Boolean(summary);
   const showClear = isActive && Boolean(onClear) && !disabled;
   const styles = chipSizes[size];
-  const resolvedClearLabel = clearLabel ?? `清除${label}筛选`;
+  const resolvedClearLabel = clearLabel ?? t('filterChipClear', { label });
 
   return (
     <div

@@ -1,5 +1,7 @@
 import { memo, type ReactNode, useId, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Popover } from '../popover/popover';
 import { Spinner } from '../spinner/spinner';
@@ -64,6 +66,7 @@ export const PropertyRow = memo(function PropertyRow({
   editorLabel,
   editorPadding = 'none',
 }: PropertyRowProps) {
+  const t = useTranslator(uiMessages);
   const appearance = rowAppearance[density];
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
@@ -101,7 +104,7 @@ export const PropertyRow = memo(function PropertyRow({
         {empty ? (
           <>
             <span aria-hidden="true">—</span>
-            <span className="sr-only">未设置</span>
+            <span className="sr-only">{t('propertyRowUnset')}</span>
           </>
         ) : (
           value
@@ -110,7 +113,7 @@ export const PropertyRow = memo(function PropertyRow({
       {saving && (
         <span className="shrink-0" role="status">
           <Spinner size="sm" />
-          <span className="sr-only">保存中…</span>
+          <span className="sr-only">{t('saving')}</span>
         </span>
       )}
     </>
@@ -131,7 +134,7 @@ export const PropertyRow = memo(function PropertyRow({
           <Popover
             open={open}
             onOpenChange={setOpen}
-            label={editorLabel ?? `编辑${label}`}
+            label={editorLabel ?? t('propertyRowEdit', { label })}
             align={appearance.align}
             sideOffset={appearance.sideOffset}
             side="bottom"

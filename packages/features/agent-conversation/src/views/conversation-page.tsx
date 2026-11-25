@@ -1,4 +1,4 @@
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, ConversationSplitLayout, EmptyState } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
@@ -9,6 +9,7 @@ import {
 import { conversationViewState } from './conversation-view-state';
 import { ConversationDetail } from './detail/conversation-detail';
 import { NewConversationPanel } from './detail/new-conversation-panel';
+import { conversationMessages } from './i18n';
 import { ConversationList } from './list/conversation-list';
 
 interface ConversationPageProps {
@@ -27,7 +28,6 @@ interface ConversationPageProps {
   readonly onOpenConversationInTab?: (id: string) => void;
   readonly onNewConversation: (directory?: string) => void;
   readonly onOpenList: () => void;
-  readonly onDiscardDraft: () => void;
 }
 
 export const ConversationPage = observer(function ConversationPage({
@@ -46,8 +46,8 @@ export const ConversationPage = observer(function ConversationPage({
   onOpenConversationInTab,
   onNewConversation,
   onOpenList,
-  onDiscardDraft,
 }: ConversationPageProps) {
+  const t = useTranslator(conversationMessages);
   const preferences = conversationViewState(tabScope);
   const [showLandingList, setShowLandingList] = useState(false);
   const capabilities = useMemo(
@@ -74,15 +74,12 @@ export const ConversationPage = observer(function ConversationPage({
       onOpenConversation={onOpenConversation}
     />
   ) : draftKey ? (
-    <NewConversationPanel
-      key={draftKey}
-      draftKey={draftKey}
-      landing={landing}
-      onOpenList={showList}
-      onDiscard={onDiscardDraft}
-    />
+    <NewConversationPanel key={draftKey} draftKey={draftKey} onOpenList={showList} />
   ) : (
-    <EmptyState title="选择一条对话" action={<Button onClick={start}>新建对话</Button>} />
+    <EmptyState
+      title={t('selectConversation')}
+      action={<Button onClick={start}>{t('newConversation')}</Button>}
+    />
   );
   return (
     <ConversationCapabilitiesContext.Provider value={capabilities}>

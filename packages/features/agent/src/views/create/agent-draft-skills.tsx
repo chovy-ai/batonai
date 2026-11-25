@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Badge, Button, MultiSelect } from '@batonai/ui/components';
 import { BookOpen, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 
 interface AgentDraftSkillsProps {
   draftKey: string;
@@ -14,6 +15,7 @@ const noSkills: readonly string[] = [];
 export const AgentDraftSkills = observer(function AgentDraftSkills({
   draftKey,
 }: AgentDraftSkillsProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const selected = service.draft(draftKey)?.draft.skillIds ?? noSkills;
   const { skills, catalog, status, error } = service.skills;
@@ -37,12 +39,12 @@ export const AgentDraftSkills = observer(function AgentDraftSkills({
 
   return (
     <div className="grid gap-2 p-4">
-      <h3 className="text-label font-medium">技能</h3>
+      <h3 className="text-label font-medium">{t('skill')}</h3>
       <MultiSelect
-        label="从技能库添加"
-        placeholder="从技能库添加"
-        searchPlaceholder="搜索技能"
-        emptyText={status === 'loading' ? '加载中…' : '没有可选技能'}
+        label={t('addFromSkillLibrary')}
+        placeholder={t('addFromSkillLibrary')}
+        searchPlaceholder={t('searchSkills')}
+        emptyText={status === 'loading' ? t('loading') : t('noAvailableSkills')}
         options={options}
         value={selected}
         onValueChange={select}
@@ -51,7 +53,7 @@ export const AgentDraftSkills = observer(function AgentDraftSkills({
         <div role="alert" className="text-caption text-destructive">
           {error?.message}{' '}
           <Button size="xs" onClick={retry}>
-            重试
+            {t('retry')}
           </Button>
         </div>
       )}
@@ -65,7 +67,7 @@ export const AgentDraftSkills = observer(function AgentDraftSkills({
                 <Button
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={`移除 ${name}`}
+                  aria-label={t('removeItemAria', { name })}
                   data-skill={skillId}
                   onClick={remove}
                 >

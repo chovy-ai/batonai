@@ -5,6 +5,7 @@ import {
   type PreviewArea,
   type PreviewContent,
 } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 export function useNativeWebPreview(
   content: PreviewContent | undefined,
@@ -27,7 +28,9 @@ export function useNativeWebPreview(
     const reportError = () => {
       if (!stopped) {
         setError(
-          content.kind === 'web' ? '请检查网页地址和网络连接后重试。' : '请检查文件后重试。',
+          conversationMessages.t(
+            content.kind === 'web' ? 'webPreviewErrorHint' : 'filePreviewErrorHint',
+          ),
         );
       }
     };

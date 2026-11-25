@@ -1,4 +1,6 @@
+import { i18n } from '@batonai/bedrock/i18n';
 import { EMPTY_VALUE, formatPercent, toValidDate } from '../../format';
+import { uiMessages } from '../../i18n/ui-messages';
 import type { ConversationComposerProps } from './conversation-composer-types';
 
 export type ComposerUsageProps = NonNullable<ConversationComposerProps['usage']>;
@@ -20,13 +22,22 @@ export interface QuotaWindowItem {
   showMissingReset?: boolean;
 }
 
-export const resetTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
-  month: 'long',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
+const resetTimeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+export function formatResetTime(date: Date, locale = i18n.getLocale()): string {
+  let formatter = resetTimeFormatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    resetTimeFormatters.set(locale, formatter);
+  }
+  return formatter.format(date);
+}
 
 export function normalizePercent(value: number | undefined): number | null {
   if (value === undefined || !Number.isFinite(value)) {
@@ -56,11 +67,15 @@ export function barToneForPercent(usedPercent: number): 'accent' | 'warning' | '
 }
 
 export function formatUsed(percent: number | null): string {
-  return percent === null ? EMPTY_VALUE : `已用 ${formatPercent(percent / 100)}`;
+  return percent === null
+    ? EMPTY_VALUE
+    : uiMessages.t('composerUsageUsedPercent', { percent: formatPercent(percent / 100) });
 }
 
 export function formatRemaining(percent: number | null): string {
-  return percent === null ? EMPTY_VALUE : `剩余 ${formatPercent(percent / 100)}`;
+  return percent === null
+    ? EMPTY_VALUE
+    : uiMessages.t('composerUsageRemainingPercent', { percent: formatPercent(percent / 100) });
 }
 
 export function summarizeContext(usage: ComposerUsageProps): ContextSummary {
@@ -115,7 +130,7 @@ export function buildQuotaWindows(usage: ComposerUsageProps): QuotaWindowItem[] 
     const remainingPercent = normalizePercent(weekly.remainingPercent);
     items.push({
       id: 'weekly-quota',
-      label: '周额度',
+      label: uiMessages.t('composerUsageWeeklyQuota'),
       usedPercent: remainingPercent === null ? null : normalizePercent(100 - remainingPercent),
       remainingPercent,
       resetAt: toValidDate(weekly.resetAt),

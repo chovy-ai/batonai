@@ -1,3 +1,4 @@
+import { useTranslator } from '@batonai/ui';
 import {
   Button,
   CopyFeedbackIcon,
@@ -7,6 +8,7 @@ import {
 } from '@batonai/ui/components';
 import { Check, Pin, RotateCcw } from '@batonai/ui/icons';
 import { memo } from 'react';
+import { conversationMessages } from '../i18n';
 
 interface ConversationRowActionsProps {
   readonly title: string;
@@ -31,25 +33,18 @@ export const ConversationRowActions = memo(function ConversationRowActions({
   onTogglePin,
   onArchive,
 }: ConversationRowActionsProps) {
+  const t = useTranslator(conversationMessages);
+  const pinLabel = pinned ? t('unpin') : t('pin');
+  const archiveLabel = archived ? t('restoreToActiveList') : t('archive');
   return (
     <>
-      <Tooltip side="top" content={pinned ? '取消置顶' : '置顶'}>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={pinned ? '取消置顶' : '置顶'}
-          onClick={onTogglePin}
-        >
+      <Tooltip side="top" content={pinLabel}>
+        <Button variant="ghost" size="icon-xs" aria-label={pinLabel} onClick={onTogglePin}>
           <Pin aria-hidden="true" />
         </Button>
       </Tooltip>
-      <Tooltip side="top" content={archived ? '恢复到活跃列表' : '归档'}>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={archived ? '恢复到活跃列表' : '归档'}
-          onClick={onArchive}
-        >
+      <Tooltip side="top" content={archiveLabel}>
+        <Button variant="ghost" size="icon-xs" aria-label={archiveLabel} onClick={onArchive}>
           {archived ? <RotateCcw aria-hidden="true" /> : <Check aria-hidden="true" />}
         </Button>
       </Tooltip>
@@ -59,7 +54,7 @@ export const ConversationRowActions = memo(function ConversationRowActions({
         onOpenChange={onMenuOpenChange}
         items={items}
         trigger={
-          <Button variant="ghost" size="icon-xs" aria-label={`${title}的操作`}>
+          <Button variant="ghost" size="icon-xs" aria-label={t('rowMoreActions', { title })}>
             <CopyFeedbackIcon status={copyStatus} idle="menu" />
           </Button>
         }

@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   Input,
@@ -13,7 +13,13 @@ import { ArrowLeft, PanelRightClose, PanelRightOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-import { conversationTitle, pathBasename, projectMonogram } from '../conversation-presentation';
+import {
+  compactWorkdir,
+  conversationTitle,
+  pathBasename,
+  projectMonogram,
+} from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 import { ConversationHeaderMenu } from './conversation-header-menu';
 
 interface ConversationDetailHeaderProps {
@@ -22,6 +28,7 @@ interface ConversationDetailHeaderProps {
   readonly onToggleSide: () => void;
   readonly onOpenList: () => void;
   readonly onOpenConversation: (id: string) => void;
+  readonly onOpenTurnDirectory?: () => void;
 }
 
 export const ConversationDetailHeader = observer(function ConversationDetailHeader({
@@ -30,15 +37,13 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
   onToggleSide,
   onOpenList,
   onOpenConversation,
+  onOpenTurnDirectory,
 }: ConversationDetailHeaderProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const split = useConversationSplitContext();
   const conversation = service.conversation(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
-  const resources = service.resources(conversationId);
-  const hasChanges = Boolean(
-    resources?.entries.some((entry) => entry.kind === 'change') || resources?.changes.size,
-  );
   const missing = service.isMissing(conversationId);
 
   const [renaming, setRenaming] = useState(false);
@@ -77,7 +82,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
     try {
       const error = await service.rename(conversationId, next);
       if (error) {
-        toast.error('无法重命名对话', { description: error.message });
+        toast.error(t('renameFailedTitle'), { description: error.message });
       }
     } finally {
       savingRef.current = false;
@@ -100,18 +105,18 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
     setDraftTitle(event.target.value);
   });
 
-  const openChanges = usePersistCallback(() => {
-    service.activateSideTab(conversationId, { key: 'changes', kind: 'changes' });
-    service.setSideOpen(conversationId, true);
-  });
-
   return (
     <header
       data-slot="conversation-detail-header"
       className="flex h-(--baton-page-header-height) shrink-0 items-center gap-2 border-b border-divider bg-card px-3"
     >
       {split?.isSinglePane && (
-        <Button variant="ghost" size="icon-xs" aria-label="返回对话列表" onClick={onOpenList}>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t('backToConversationList')}
+          onClick={onOpenList}
+        >
           <ArrowLeft aria-hidden="true" />
         </Button>
       )}
@@ -121,11 +126,23 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
         iconDataUrl={matchedProject?.iconDataUrl}
         colorKey={matchedProject?.path ?? summary?.cwd}
       />
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        {projectLabel && (
+          <>
+            <Tooltip content={compactWorkdir(summary?.cwd ?? '')}>
+              <span className="max-w-44 shrink-0 truncate text-body text-muted-foreground">
+                {projectLabel}
+              </span>
+            </Tooltip>
+            <span aria-hidden="true" className="shrink-0 text-body text-muted-foreground/50">
+              /
+            </span>
+          </>
+        )}
         {renaming ? (
-          <form onSubmit={handleRenameSubmit} className="max-w-sm">
+          <form onSubmit={handleRenameSubmit} className="min-w-0 max-w-sm flex-1">
             <Input
-              aria-label="重命名对话"
+              aria-label={t('renameConversation')}
               size="sm"
               autoFocus
               value={draftTitle}
@@ -136,7 +153,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
           </form>
         ) : (
           <h1
-            className="min-w-0 truncate text-body font-medium text-foreground"
+            className="min-w-0 flex-1 truncate text-body font-medium text-foreground"
             onDoubleClick={startRename}
           >
             <TruncatedText text={title} focusable={false} />
@@ -145,22 +162,19 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
       </div>
       {conversation && !missing && (
         <div className="flex shrink-0 items-center gap-1">
-          <Button variant="subtle" size="xs" onClick={openChanges}>
-            {hasChanges && (
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-info" />
-            )}
-            变更
-          </Button>
           <ConversationHeaderMenu
             conversationId={conversationId}
             onOpenConversation={onOpenConversation}
             onStartRename={startRename}
+            onOpenTurnDirectory={onOpenTurnDirectory}
           />
-          <Tooltip content={sideOpen ? '收起右侧面板' : '展开右侧面板'}>
+          <Tooltip content={sideOpen ? t('collapseSidePanel') : t('expandSidePanel')}>
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label={sideOpen ? '关闭会话资源' : '打开会话资源'}
+              aria-label={
+                sideOpen ? t('closeConversationResources') : t('openConversationResources')
+              }
               aria-expanded={sideOpen}
               onClick={onToggleSide}
             >

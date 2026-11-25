@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { type CommandOption, conversationPermissionOptions } from '@batonai/ui/components';
 import { useMemo, useState } from 'react';
 import {
@@ -7,15 +7,24 @@ import {
   type AgentExecutionField as Field,
   IAgentService,
 } from '../../agent/agent.interface';
+import { type AgentMessageKey, agentMessages } from '../i18n';
 import { providers } from './agent-presentation';
 
-const labels = {
-  provider: 'Provider',
-  model: '模型',
-  reasoningEffort: '推理强度',
-  serviceTier: '速度',
-  permissionMode: '权限',
+const labelKeys: Record<Field, AgentMessageKey> = {
+  provider: 'provider',
+  model: 'model',
+  reasoningEffort: 'reasoningEffort',
+  serviceTier: 'serviceTier',
+  permissionMode: 'permissionMode',
 };
+const permissionKeys = new Map<string, { label: AgentMessageKey; description: AgentMessageKey }>([
+  ['default', { label: 'permissionDefaultLabel', description: 'permissionDefaultDescription' }],
+  ['auto', { label: 'permissionAutoLabel', description: 'permissionAutoDescription' }],
+  [
+    'full_access',
+    { label: 'permissionFullAccessLabel', description: 'permissionFullAccessDescription' },
+  ],
+]);
 const defaultValue = '$default';
 
 export function useAgentExecutionField(
@@ -24,6 +33,7 @@ export function useAgentExecutionField(
   agentId?: string,
   draftKey?: string,
 ) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = agentId ? service.agent(agentId) : undefined;
   const update = agentId ? service.edit(agentId)?.autosave.input : undefined;
@@ -58,14 +68,14 @@ export function useAgentExecutionField(
         });
       case 'model':
         return [
-          { value: defaultValue, label: '默认模型' },
+          { value: defaultValue, label: t('defaultModel') },
           ...(models ?? []).map(({ id, name }) => ({ value: id, label: name || id })),
         ];
       case 'reasoningEffort':
         return !model?.reasoningEfforts.length
           ? []
           : [
-              { value: defaultValue, label: '默认' },
+              { value: defaultValue, label: t('defaultOption') },
               ...(model?.reasoningEfforts ?? []).map(({ id, description }) => ({
                 value: id,
                 label: id,
@@ -76,7 +86,7 @@ export function useAgentExecutionField(
         return !model?.serviceTiers.length
           ? []
           : [
-              { value: defaultValue, label: '默认' },
+              { value: defaultValue, label: t('defaultOption') },
               ...(model?.serviceTiers ?? []).map(({ id, name, description }) => ({
                 value: id,
                 label: name || id,
@@ -84,9 +94,14 @@ export function useAgentExecutionField(
               })),
             ];
       case 'permissionMode':
-        return conversationPermissionOptions;
+        return conversationPermissionOptions.map((option) => {
+          const keys = permissionKeys.get(option.value);
+          return keys
+            ? { ...option, label: t(keys.label), description: t(keys.description) }
+            : option;
+        });
     }
-  }, [field, catalog, models, model]);
+  }, [field, catalog, models, model, t]);
   const select = usePersistCallback((value: string) => {
     let change: AgentExecutionChange;
     if (field === 'provider') {
@@ -107,7 +122,7 @@ export function useAgentExecutionField(
   });
   const value = field === 'provider' ? provider : (input?.[field] ?? agent?.[field]);
   const selected = value || (field === 'permissionMode' ? 'default' : defaultValue);
-  const label = labels[field];
+  const label = t(labelKeys[field]);
   const currentProvider = providers[provider ?? 'scripted'];
   const current =
     options.find((option) => option.value === selected)?.label ||

@@ -1,6 +1,8 @@
 import { Dialog as Primitive } from 'radix-ui';
 import { memo, type ReactElement, type ReactNode, useEffect, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Command, type CommandOption } from '../command/command';
 import { Kbd } from '../kbd/kbd';
@@ -47,11 +49,11 @@ export const CommandDialog = memo(function CommandDialog({
   onOpenChange,
   onCloseAutoFocus,
   trigger,
-  title = '命令面板',
+  title,
   description,
   options,
   onSelect,
-  placeholder = '输入命令或搜索…',
+  placeholder,
   emptyText,
   selectedValue,
   searchValue,
@@ -63,6 +65,9 @@ export const CommandDialog = memo(function CommandDialog({
   shortcut = true,
   footer,
 }: CommandDialogProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedTitle = title ?? t('commandDialogTitle');
+  const resolvedPlaceholder = placeholder ?? t('commandDialogPlaceholder');
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = controlledOpen ?? uncontrolledOpen;
 
@@ -125,15 +130,15 @@ export const CommandDialog = memo(function CommandDialog({
             '[&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:max-h-96 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0 [&_[cmdk-list]]:pb-2',
           )}
         >
-          <Primitive.Title className="sr-only">{title}</Primitive.Title>
+          <Primitive.Title className="sr-only">{resolvedTitle}</Primitive.Title>
           {description && (
             <Primitive.Description className="sr-only">{description}</Primitive.Description>
           )}
           <Command
-            label={title}
+            label={resolvedTitle}
             options={options}
             onSelect={handleSelect}
-            placeholder={placeholder}
+            placeholder={resolvedPlaceholder}
             emptyText={emptyText}
             selectedValue={selectedValue}
             searchValue={searchValue}
@@ -146,13 +151,13 @@ export const CommandDialog = memo(function CommandDialog({
           <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-divider px-4 py-2 text-caption text-muted-foreground">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="flex items-center gap-1">
-                <Kbd keys={navigationKeys} /> 移动
+                <Kbd keys={navigationKeys} /> {t('commandDialogNavigate')}
               </span>
               <span className="flex items-center gap-1">
-                <Kbd>Enter</Kbd> 选择
+                <Kbd>Enter</Kbd> {t('commandDialogSelect')}
               </span>
               <span className="flex items-center gap-1">
-                <Kbd>Esc</Kbd> 关闭
+                <Kbd>Esc</Kbd> {t('close')}
               </span>
             </div>
             {footer && <div className="flex shrink-0 items-center gap-2">{footer}</div>}

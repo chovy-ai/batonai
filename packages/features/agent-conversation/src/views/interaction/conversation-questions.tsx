@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Kbd } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { ConversationQuestionField } from './conversation-question-field';
 
 const enterKey = ['Enter'] as const;
@@ -17,6 +18,7 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   conversationId,
   interactionId,
 }: ConversationQuestionsProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const entry = service.conversation(conversationId)?.interactions.get(interactionId);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
@@ -38,7 +40,7 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   return (
     <section
       data-slot="conversation-questions"
-      aria-label="智能体需要你补充信息"
+      aria-label={t('questionsRegion')}
       className="grid min-w-0 gap-3 border-t border-divider py-3"
     >
       <div className="grid min-w-0 gap-4">
@@ -61,10 +63,10 @@ export const ConversationQuestions = observer(function ConversationQuestions({
       )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button size="xs" variant="ghost" onClick={cancel} disabled={entry.answering}>
-          跳过
+          {t('skip')}
         </Button>
         <Button size="xs" onClick={submit} disabled={!complete || entry.answering}>
-          确认
+          {t('confirm')}
           <Kbd keys={enterKey} />
         </Button>
       </div>

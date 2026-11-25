@@ -6,7 +6,8 @@ import {
   SelectionState,
   UI,
 } from 'react-day-picker';
-import { zhCN } from 'react-day-picker/locale';
+import { enUS, zhCN } from 'react-day-picker/locale';
+import { useLocale } from '../../i18n/use-i18n';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from '../../icons';
 
 type CalendarProps = DayPickerProps & {
@@ -79,15 +80,17 @@ const calendarComponents: DayPickerProps['components'] = {
 };
 
 export const Calendar = memo(function Calendar({
-  locale = zhCN,
+  locale,
   density = 'default',
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
+  const activeLocale = useLocale();
+  const resolvedLocale = locale ?? (activeLocale === 'en-US' ? enUS : zhCN);
   return (
     <DayPicker
       {...props}
-      locale={locale}
+      locale={resolvedLocale}
       showOutsideDays={showOutsideDays}
       classNames={density === 'compact' ? compactCalendarStyles : calendarStyles}
       components={calendarComponents}

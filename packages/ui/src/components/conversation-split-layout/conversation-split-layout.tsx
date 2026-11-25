@@ -1,6 +1,8 @@
 import { createContext, memo, type ReactNode, useContext, useMemo, useRef, useState } from 'react';
 import { useContainerWidth } from '../../hooks/use-container-width';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Resizable } from '../resizable/resizable';
 import { ResizableHandle } from '../resizable/resizable-handle';
 import { ResizablePanel } from '../resizable/resizable-panel';
@@ -29,6 +31,7 @@ const ConversationSplitPanels = memo(function ConversationSplitPanels({
   defaultListWidth,
   onResize,
 }: ConversationSplitPanelsProps) {
+  const t = useTranslator(uiMessages);
   // Capture the width on mount so onResize updating the parent's controlled state
   // does not change Panel's defaultSize and unregister/re-register the panel mid-drag.
   const [initialListWidth] = useState(defaultListWidth);
@@ -44,7 +47,7 @@ const ConversationSplitPanels = memo(function ConversationSplitPanels({
       >
         {listPane}
       </ResizablePanel>
-      <ResizableHandle label="调整会话列表宽度" />
+      <ResizableHandle label={t('conversationResizeList')} />
       <ResizablePanel id="conversation-detail" minSize="320px">
         {detailPane}
       </ResizablePanel>

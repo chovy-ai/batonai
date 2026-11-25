@@ -143,7 +143,7 @@ function LocalConversationExample({ workspace = false }: { workspace?: boolean }
         showDetail={Boolean(selected)}
         list={
           <div className="space-y-1 p-2">
-            <h2 className="px-2 py-1 text-label font-medium">本机会话</h2>
+            <h2 className="px-2 py-1 text-label font-medium">本机对话</h2>
             {sections.map((section) => {
               const rows = sessions.filter((session) => session.section === section);
               const open = expanded[section] ?? section === '已完成';
@@ -182,7 +182,7 @@ function LocalConversationExample({ workspace = false }: { workspace?: boolean }
                 <PageHeader
                   title={selected.title}
                   leading={
-                    <Button variant="ghost" size="icon-sm" aria-label="返回会话列表" onClick={back}>
+                    <Button variant="ghost" size="icon-sm" aria-label="返回对话列表" onClick={back}>
                       <ArrowLeft aria-hidden="true" />
                     </Button>
                   }

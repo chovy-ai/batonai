@@ -7,6 +7,7 @@ import {
 } from '@batonai/data-service';
 import { observable, runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
+import { conversationCoreMessages } from '../../common/i18n';
 import type { ConversationError, IConversationImportModel } from '../agent-conversation.interface';
 
 const selectionLimit = 100;
@@ -161,7 +162,7 @@ export class ConversationImportManager extends Disposable {
     runInAction(() => {
       this.state.outcomes = outcomes.map((outcome) =>
         outcome.status === 'failed'
-          ? { ...outcome, message: '无法导入这段对话。请重试。' }
+          ? { ...outcome, message: conversationCoreMessages.t('importConversationFailed') }
           : outcome,
       );
       const imported = new Map(

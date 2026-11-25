@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   CollectionList,
@@ -13,10 +13,11 @@ import { BookOpen, Plus, Trash, Users } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { DeleteSkillDialog } from '../skill-shared/delete-skill-dialog';
 import { SkillAddToAgentsDialog } from '../skill-shared/skill-add-to-agents-dialog';
 import { CreateSkillDialog } from './create-skill-dialog';
-import { skillListColumns } from './skill-list-columns';
+import { getSkillListColumns } from './skill-list-columns';
 import { SkillListControls } from './skill-list-controls';
 import { isSkillSortField } from './skill-list-design';
 import { SkillListDisplay } from './skill-list-display';
@@ -38,6 +39,7 @@ export const SkillListPage = observer(function SkillListPage({
   onOpen,
   viewState,
 }: SkillListPageProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const { ids, display, query, catalog, status, error } = service.skills;
   const [dialog, setDialog] = useState<SkillDialog>();
@@ -55,6 +57,7 @@ export const SkillListPage = observer(function SkillListPage({
     }
   }, [guide, loading, viewState]);
 
+  const columns = useMemo(() => getSkillListColumns(t), [t]);
   const rowLabel = useMemo(() => {
     const names = new Map(catalog.map(({ skill }) => [skill.skillId, skill.name]));
     return (id: string) => names.get(id) ?? id;
@@ -88,36 +91,36 @@ export const SkillListPage = observer(function SkillListPage({
   const menu = useMemo(
     () =>
       (skillId: string): readonly MenuEntry[] => [
-        { id: 'open', label: '打开', onSelect: () => onOpen(skillId) },
+        { id: 'open', label: t('open'), onSelect: () => onOpen(skillId) },
         {
           id: 'add',
-          label: '添加到智能体',
+          label: t('addToAgents'),
           icon: <Users />,
           onSelect: () => setDialog({ kind: 'add', skillId }),
         },
         {
           id: 'delete',
-          label: '删除',
+          label: t('delete'),
           icon: <Trash />,
           variant: 'destructive',
           onSelect: () => setDialog({ kind: 'delete', skillId }),
         },
       ],
-    [onOpen],
+    [t, onOpen],
   );
   const empty =
     status === 'error' ? (
       <EmptyState
-        title="无法加载技能"
+        title={t('loadSkillsFailed')}
         description={error?.message}
-        action={<Button onClick={retry}>重试</Button>}
+        action={<Button onClick={retry}>{t('retry')}</Button>}
       />
     ) : (
       <EmptyState
-        title="没有匹配的技能"
+        title={t('noMatchingSkills')}
         action={
           <Button variant="outline" onClick={clear}>
-            清除筛选
+            {t('clearFilters')}
           </Button>
         }
       />
@@ -126,14 +129,14 @@ export const SkillListPage = observer(function SkillListPage({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader
-        title="全部技能"
+        title={t('allSkills')}
         icon={<BookOpen />}
         filters={<SkillListControls />}
         actions={
           <>
             <SkillListDisplay />
-            <Tooltip content="创建技能">
-              <Button variant="ghost" size="icon-sm" aria-label="创建技能" onClick={create}>
+            <Tooltip content={t('createSkill')}>
+              <Button variant="ghost" size="icon-sm" aria-label={t('createSkill')} onClick={create}>
                 <Plus />
               </Button>
             </Tooltip>
@@ -156,11 +159,11 @@ export const SkillListPage = observer(function SkillListPage({
           }}
         >
           <CollectionList
-            label="技能"
+            label={t('skill')}
             rows={ids}
             getRowId={rowId}
             getRowLabel={rowLabel}
-            columns={skillListColumns}
+            columns={columns}
             visibleColumnIds={display.columns}
             sort={sort}
             onSortChange={sortBy}

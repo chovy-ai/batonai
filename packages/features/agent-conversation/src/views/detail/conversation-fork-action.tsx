@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Spinner, Tooltip } from '@batonai/ui/components';
 import { GitFork } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface ConversationForkActionProps {
   readonly conversationId: string;
@@ -17,6 +18,7 @@ export const ConversationForkAction = observer(function ConversationForkAction({
   turnId,
   onOpen,
 }: ConversationForkActionProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const operation = useRef<symbol | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -47,7 +49,7 @@ export const ConversationForkAction = observer(function ConversationForkAction({
       onOpen(result.id);
     }
   });
-  const label = turnId ? '从此回合分叉' : '分叉整个对话';
+  const label = turnId ? t('forkFromTurn') : t('forkWholeConversation');
   return (
     <>
       <Tooltip content={label}>

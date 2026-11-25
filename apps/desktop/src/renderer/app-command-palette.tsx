@@ -1,11 +1,21 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { IAgentService } from '@batonai/feature-agent';
 import { IAgentConversationService } from '@batonai/feature-agent-conversation';
-import { usePersistCallback } from '@batonai/ui';
+import {
+  type Locale,
+  type ThemeAccent,
+  type ThemeMode,
+  useI18n,
+  usePersistCallback,
+  useTheme,
+  useTranslator,
+} from '@batonai/ui';
 import { Button, CommandDialog, type CommandOption } from '@batonai/ui/components';
 import { BookOpen, MessageSquare, PanelLeftClose, PanelLeftOpen, Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
+import { buildAppearanceCommandOptions } from './appearance-command-options';
+import { desktopMessages, resolveDesktopPageTitle } from './desktop-i18n';
 import { skillRoutes } from './ui-configuration/registrations/agent/agent-routes';
 import { conversationRoutes } from './ui-configuration/registrations/agent-conversation/conversation-routes';
 import { IUiConfigurationService } from './ui-configuration/ui-configuration.interface';
@@ -25,8 +35,7 @@ interface AppCommandPaletteProps {
 }
 
 function compactFolder(path: string): string {
-  const normalized = path.replace(/\/+$/, '');
-  const parts = normalized.split('/').filter(Boolean);
+  const parts = path.replace(/\/+$/, '').split('/').filter(Boolean);
   return parts.length >= 2 ? `${parts.at(-2)}/${parts.at(-1)}` : (parts.at(-1) ?? path);
 }
 
@@ -37,6 +46,9 @@ export const AppCommandPalette = observer(function AppCommandPalette({
   sidebarOpen,
   onToggleSidebar,
 }: AppCommandPaletteProps) {
+  const t = useTranslator(desktopMessages);
+  const { locale, locales, setLocale } = useI18n();
+  const { mode, modes, accent, accents, setMode, setAccent } = useTheme();
   const configuration = useService(IUiConfigurationService);
   const conversations = useService(IAgentConversationService);
   const agents = useService(IAgentService);
@@ -60,6 +72,18 @@ export const AppCommandPalette = observer(function AppCommandPalette({
     }
     if (value === 'action:toggle-sidebar') {
       onToggleSidebar();
+      return;
+    }
+    if (value.startsWith('locale:')) {
+      setLocale(value.slice('locale:'.length) as Locale);
+      return;
+    }
+    if (value.startsWith('theme-mode:')) {
+      setMode(value.slice('theme-mode:'.length) as ThemeMode);
+      return;
+    }
+    if (value.startsWith('theme-accent:')) {
+      setAccent(value.slice('theme-accent:'.length) as ThemeAccent);
       return;
     }
     if (value.startsWith('conversation:')) {
@@ -95,10 +119,10 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       const location = projectTitle ?? (summary.cwd ? compactFolder(summary.cwd) : undefined);
       return {
         value: `conversation:${summary.conversationId}`,
-        label: summary.title.trim() || '未命名对话',
+        label: summary.title.trim() || t('untitledConversation'),
         description: location,
         icon: <MessageSquare />,
-        group: '最近对话',
+        group: t('commandGroupRecent'),
         keywords: [summary.cwd, projectTitle].filter((item): item is string => Boolean(item)),
       };
     });
@@ -106,26 +130,26 @@ export const AppCommandPalette = observer(function AppCommandPalette({
     const quickActionOptions: CommandOption[] = [
       {
         value: 'action:new-conversation',
-        label: '新建对话',
+        label: t('commandNewConversation'),
         icon: <Plus />,
         shortcut: newConversationShortcut,
-        group: '快捷动作',
+        group: t('commandGroupActions'),
       },
       {
         value: 'action:toggle-sidebar',
-        label: '切换对话侧栏展开 / 收起',
+        label: t('commandToggleSidebar'),
         icon: sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />,
         shortcut: toggleSidebarShortcut,
-        group: '快捷动作',
+        group: t('commandGroupActions'),
       },
     ];
 
     const navigationOptions: CommandOption[] = configuration.model.navigation.map(
       ({ id, title, icon: Icon }) => ({
         value: `page:${id}`,
-        label: title,
+        label: resolveDesktopPageTitle(id, title),
         icon: <Icon />,
-        group: '页面导航',
+        group: t('commandGroupNavigation'),
       }),
     );
 
@@ -134,7 +158,7 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       label: skill.name,
       description: skill.description || undefined,
       icon: <BookOpen />,
-      group: '技能',
+      group: t('commandGroupSkills'),
     }));
 
     options = [
@@ -142,14 +166,9 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       ...quickActionOptions,
       ...navigationOptions,
       ...skillOptions,
+      ...buildAppearanceCommandOptions({ locale, locales, mode, modes, accent, accents }),
     ];
   }
-
-  const footer = hasMoreResults ? (
-    <Button size="xs" variant="link" onClick={handleLoadMore}>
-      加载更多结果
-    </Button>
-  ) : undefined;
 
   return (
     <CommandDialog
@@ -158,8 +177,14 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       onCloseAutoFocus={onCloseAutoFocus}
       options={options}
       onSelect={handleSelect}
-      placeholder="搜索对话、项目、技能或输入指令…"
-      footer={footer}
+      placeholder={t('commandPlaceholder')}
+      footer={
+        hasMoreResults ? (
+          <Button size="xs" variant="link" onClick={handleLoadMore}>
+            {t('loadMoreResults')}
+          </Button>
+        ) : undefined
+      }
     />
   );
 });

@@ -93,7 +93,7 @@ export const MessageComposer = memo(function MessageComposer({
     }
   }
 
-  const hasTray = dock && Boolean(header);
+  const hasHeader = dock && Boolean(header);
 
   return (
     <fieldset
@@ -106,14 +106,14 @@ export const MessageComposer = memo(function MessageComposer({
       </legend>
       <div data-slot="message-composer-input-group" className="min-w-0">
         <div
-          data-slot={hasTray ? 'message-composer-tray' : undefined}
+          data-slot={dock ? 'message-composer-tray' : undefined}
           className={cn(
             'min-w-0',
-            hasTray &&
+            dock &&
               'grid gap-1 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
           )}
         >
-          {hasTray && (
+          {hasHeader && (
             <div
               data-slot="message-composer-header"
               className="flex min-w-0 items-center gap-1 px-1 pt-0.5"
@@ -125,7 +125,7 @@ export const MessageComposer = memo(function MessageComposer({
             ref={surfaceRef}
             data-slot="message-composer-surface"
             data-active={active ? 'true' : undefined}
-            className={composerSurfaceClassName(dock, Boolean(header), active)}
+            className={composerSurfaceClassName(dock, active)}
           >
             {attachments && <div className="min-w-0">{attachments}</div>}
             <div

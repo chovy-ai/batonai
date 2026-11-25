@@ -1,10 +1,11 @@
 import type { McpServer } from '@batonai/data-service';
+import { agentCoreMessages } from './i18n';
 
 export function environmentEntries(rows: readonly { key: string; value: string }[]) {
   const entries = new Map<string, string>();
   for (const { key, value } of rows) {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || entries.has(key)) {
-      return '请为每个环境变量填写有效且不重复的键';
+      return agentCoreMessages.t('errorInvalidEnvKey');
     }
     entries.set(key, value);
   }
@@ -24,7 +25,7 @@ function environment(value: unknown): value is Record<string, string> {
 }
 
 export function parseMcpServer(json: string): { server: McpServer } | { error: string } {
-  const invalid = { error: '请填写有效的 MCP 服务 JSON 配置' };
+  const invalid = { error: agentCoreMessages.t('errorInvalidMcpJson') };
   try {
     const config: unknown = JSON.parse(json);
     if (
@@ -43,7 +44,7 @@ export function parseMcpServer(json: string): { server: McpServer } | { error: s
       return invalid;
     }
     if (url && (command || args.length || Object.keys(env).length)) {
-      return { error: '请选择一种连接方式' };
+      return { error: agentCoreMessages.t('errorMcpSingleTransport') };
     }
     return { server: { command, args, env, url } };
   } catch {

@@ -1,6 +1,7 @@
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Dialog, Input } from '@batonai/ui/components';
 import { type FormEvent, memo, useId, useState } from 'react';
+import { conversationMessages } from '../i18n';
 
 interface Props {
   readonly onOpen: (address: string) => boolean;
@@ -8,13 +9,14 @@ interface Props {
 }
 
 export const SideWebAddressDialog = memo(function SideWebAddressDialog({ onOpen, onClose }: Props) {
+  const t = useTranslator(conversationMessages);
   const form = useId();
   const [error, setError] = useState<string>();
   const submit = usePersistCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const address = String(new FormData(event.currentTarget).get('address') ?? '').trim();
     if (!onOpen(address)) {
-      setError('请输入完整的 HTTP 或 HTTPS 地址');
+      setError(t('webUrlInvalidHint'));
     }
   });
   const change = usePersistCallback((open: boolean) => {
@@ -26,17 +28,17 @@ export const SideWebAddressDialog = memo(function SideWebAddressDialog({ onOpen,
     <Dialog
       open
       onOpenChange={change}
-      title="打开网页"
+      title={t('openWebDialogTitle')}
       footer={
         <Button type="submit" form={form}>
-          打开
+          {t('open')}
         </Button>
       }
     >
       <form id={form} onSubmit={submit} className="grid gap-2">
         <Input
           name="address"
-          aria-label="网页地址"
+          aria-label={t('webUrlAria')}
           aria-invalid={Boolean(error)}
           placeholder="https://example.com"
           required

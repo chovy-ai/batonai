@@ -1,6 +1,8 @@
 import { AlertDialog as Primitive } from 'radix-ui';
 import { memo, type ReactElement, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import {
@@ -34,8 +36,8 @@ export const AlertDialog = memo(function AlertDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = '取消',
-  pendingLabel = '处理中…',
+  cancelLabel,
+  pendingLabel,
   variant = 'default',
   open,
   onOpenChange,
@@ -44,6 +46,9 @@ export const AlertDialog = memo(function AlertDialog({
   error,
   onCloseAutoFocus,
 }: AlertDialogProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedCancelLabel = cancelLabel ?? t('cancel');
+  const resolvedPendingLabel = pendingLabel ?? t('processing');
   const openerRef = useRef<HTMLElement | null>(null);
   const changeOpen = usePersistCallback((nextOpen: boolean) => {
     if (!busy || nextOpen) {
@@ -98,12 +103,12 @@ export const AlertDialog = memo(function AlertDialog({
           <footer className={modalFooterStyle}>
             <Primitive.Cancel asChild>
               <Button variant="ghost" disabled={busy}>
-                {cancelLabel}
+                {resolvedCancelLabel}
               </Button>
             </Primitive.Cancel>
             <Button variant={variant} disabled={busy} aria-busy={busy} onClick={onConfirm}>
               {busy && <Spinner size="sm" />}
-              {busy ? pendingLabel : confirmLabel}
+              {busy ? resolvedPendingLabel : confirmLabel}
             </Button>
           </footer>
         </Primitive.Content>

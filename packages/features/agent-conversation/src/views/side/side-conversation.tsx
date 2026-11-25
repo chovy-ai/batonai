@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Alert, Button, ConversationLayout, Empty, Spinner } from '@batonai/ui/components';
 import { ArrowLeft } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
@@ -7,6 +7,7 @@ import { useRef } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationTitle } from '../conversation-presentation';
 import { ConversationDock } from '../detail/conversation-dock';
+import { conversationMessages } from '../i18n';
 import { ConversationTranscript } from '../transcript/conversation-transcript';
 
 interface SideConversationProps {
@@ -20,15 +21,16 @@ export const SideConversation = observer(function SideConversation({
   tabScope,
   onBack,
 }: SideConversationProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
   const editor = useRef<HTMLTextAreaElement>(null);
   const retry = usePersistCallback(() => service.retry(conversationId));
   return (
-    <section aria-label="旁支对话" className="flex min-w-0 flex-col gap-2">
+    <section aria-label={t('sideConversationRegion')} className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 items-center gap-2">
-        <Button aria-label="返回旁支列表" size="icon-xs" variant="ghost" onClick={onBack}>
+        <Button aria-label={t('backToSideList')} size="icon-xs" variant="ghost" onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
         </Button>
         <h3 className="truncate text-label font-medium">{conversationTitle(summary?.title)}</h3>
@@ -38,15 +40,19 @@ export const SideConversation = observer(function SideConversation({
           {summary.side.quote}
         </blockquote>
       )}
-      {service.isMissing(conversationId) && <Empty title="找不到这条旁支" density="compact" />}
-      {conversation?.sync.status === 'loading' && <Spinner aria-label="读取旁支对话" />}
+      {service.isMissing(conversationId) && (
+        <Empty title={t('sideConversationNotFound')} density="compact" />
+      )}
+      {conversation?.sync.status === 'loading' && (
+        <Spinner aria-label={t('loadingSideConversation')} />
+      )}
       {conversation?.sync.status === 'error' && (
         <Alert
           variant="destructive"
-          title="无法读取旁支"
+          title={t('loadSideFailed')}
           action={
             <Button size="xs" variant="outline" onClick={retry}>
-              重试
+              {t('retry')}
             </Button>
           }
           announce

@@ -8,6 +8,8 @@ import {
   useRef,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { AttentionDot } from '../attention-dot/attention-dot';
@@ -50,6 +52,7 @@ export const Tabs = memo(function Tabs({
   keepMounted,
   ...props
 }: TabsProps) {
+  const t = useTranslator(uiMessages);
   const close = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     const value = event.currentTarget.dataset.tabValue;
     if (value !== undefined) {
@@ -92,7 +95,7 @@ export const Tabs = memo(function Tabs({
             value={value}
             disabled={disabled}
             onClick={onTabClick}
-            aria-description={needsAttention ? '需要关注' : undefined}
+            aria-description={needsAttention ? t('tabsNeedsAttention') : undefined}
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50',
               segmented
@@ -112,7 +115,7 @@ export const Tabs = memo(function Tabs({
             <Button
               size="icon-xs"
               variant="ghost"
-              aria-label={`关闭 ${label}`}
+              aria-label={t('tabsCloseItem', { label })}
               data-tab-value={value}
               onClick={close}
             >

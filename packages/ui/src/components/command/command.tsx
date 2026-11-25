@@ -1,5 +1,7 @@
 import { Command as Primitive } from 'cmdk';
 import { memo, type ReactNode, useMemo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Check, Search } from '../../icons';
 import type { ShortcutKey } from '../../lib/shortcut';
 import { Kbd } from '../kbd/kbd';
@@ -49,8 +51,8 @@ export const Command = memo(function Command({
   options,
   onSelect,
   label,
-  placeholder = '搜索…',
-  emptyText = '没有匹配结果',
+  placeholder,
+  emptyText,
   selectedValue,
   selectedValues,
   selectionIndicatorPosition = 'start',
@@ -59,8 +61,10 @@ export const Command = memo(function Command({
   onSearchChange,
   shouldFilter,
   loading = false,
-  loadingText = '加载中…',
+  loadingText,
 }: CommandProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedLoadingText = loadingText ?? t('loading');
   const { inputRef, listRef } = useCommandActiveOption();
   const showSelectionIndicator = selectedValue !== undefined || selectedValues !== undefined;
   const selectedSet = useMemo(
@@ -69,6 +73,7 @@ export const Command = memo(function Command({
   );
   const filterLocally = shouldFilter ?? onSearchChange === undefined;
   const groups = useMemo(() => {
+    void t;
     const result = new Map<string | undefined, SearchableCommandOption[]>();
     for (const option of options) {
       const group = result.get(option.group);
@@ -80,7 +85,7 @@ export const Command = memo(function Command({
       }
     }
     return result;
-  }, [options]);
+  }, [options, t]);
 
   return (
     <TooltipProvider>
@@ -103,7 +108,7 @@ export const Command = memo(function Command({
             autoFocus={autoFocus}
             value={searchValue}
             onValueChange={onSearchChange}
-            placeholder={placeholder}
+            placeholder={placeholder ?? t('searchPlaceholder')}
             className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-body text-foreground outline-none placeholder:text-muted-foreground max-sm:text-section"
           />
         </div>
@@ -114,24 +119,24 @@ export const Command = memo(function Command({
         >
           {loading && options.length === 0 ? (
             <Primitive.Loading
-              label={loadingText}
+              label={resolvedLoadingText}
               className="p-3 text-center text-label text-muted-foreground"
             >
               <span className="inline-flex items-center justify-center gap-2">
                 <Spinner size="sm" />
-                <span>{loadingText}</span>
+                <span>{resolvedLoadingText}</span>
               </span>
             </Primitive.Loading>
           ) : (
             !loading && (
               <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
-                {emptyText}
+                {emptyText ?? t('noMatchingResults')}
               </Primitive.Empty>
             )
           )}
           {loading && options.length > 0 && (
             <span role="status" className="sr-only">
-              {loadingText}
+              {resolvedLoadingText}
             </span>
           )}
           {[...groups].map(([group, items]) => (
@@ -146,7 +151,7 @@ export const Command = memo(function Command({
                   : item.value === selectedValue;
                 const selectionIndicator = showSelectionIndicator && (
                   <span className="w-4 shrink-0">
-                    {isSelected && <Check size={14} aria-label="已选择" />}
+                    {isSelected && <Check size={14} aria-label={t('selected')} />}
                   </span>
                 );
                 return (

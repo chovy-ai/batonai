@@ -1,5 +1,7 @@
 import { type ComponentProps, memo, type ReactNode, useMemo, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { TriangleAlert } from '../../icons';
 import { cn } from '../../lib/cn';
 import {
@@ -24,7 +26,7 @@ export interface KanbanSwimlaneCellProps extends Omit<ComponentProps<'div'>, 'ch
   children?: ReactNode;
 }
 
-function renderEmptyDropzone(active: boolean, message: string | undefined) {
+function renderEmptyDropzone(active: boolean, message: string) {
   return (
     <div
       data-slot="kanban-empty-dropzone"
@@ -33,7 +35,7 @@ function renderEmptyDropzone(active: boolean, message: string | undefined) {
         active && 'border border-dashed border-ring bg-selection/60 text-foreground',
       )}
     >
-      {message ?? '松开以放入此列'}
+      {message}
     </div>
   );
 }
@@ -51,6 +53,33 @@ function renderDropDisabledOverlay(message: string) {
   );
 }
 
+const collapsedCellClass =
+  'flex min-h-20 w-12 shrink-0 rounded-lg bg-kanban-column inset-ring inset-ring-border/75 transition-colors hover:bg-selection';
+
+function renderCollapsedCell(
+  columnId: string,
+  swimlaneId: string | undefined,
+  isLast: boolean,
+  isSyncedHover: boolean,
+  handlers: { onClick: () => void; onMouseEnter: () => void; onMouseLeave: () => void },
+  className?: string,
+) {
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden="true"
+      data-slot="kanban-swimlane-cell"
+      data-column-id={columnId}
+      data-swimlane-id={swimlaneId}
+      data-last={isLast ? 'true' : undefined}
+      data-collapsed="true"
+      {...handlers}
+      className={cn(collapsedCellClass, isSyncedHover && 'bg-selection', className)}
+    />
+  );
+}
+
 export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
   columnId,
   swimlaneId: swimlaneIdProp,
@@ -59,7 +88,7 @@ export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
   isLastSwimlane: isLastSwimlaneProp,
   onExpandColumn,
   dropDisabled = false,
-  dropDisabledMessage = '当前区域不允许放入任务',
+  dropDisabledMessage,
   emptyMessage,
   isEmpty = false,
   footer,
@@ -67,6 +96,8 @@ export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
   children,
   ...props
 }: KanbanSwimlaneCellProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedDropDisabledMessage = dropDisabledMessage ?? t('kanbanDropAreaDisabled');
   const board = useKanbanBoardContext();
   const swimlane = useKanbanSwimlaneContext();
   const cellRef = useRef<HTMLDivElement | null>(null);
@@ -82,7 +113,7 @@ export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
     columnId: collapsed ? undefined : columnId,
     swimlaneId,
     dropDisabled,
-    dropDisabledMessage,
+    dropDisabledMessage: resolvedDropDisabledMessage,
     enableAutoScroll: false,
   });
 
@@ -109,11 +140,11 @@ export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
       title,
       collapsed,
       dropDisabled,
-      dropDisabledMessage,
+      dropDisabledMessage: resolvedDropDisabledMessage,
       draggable: false,
       dragHandleRef: noopHandleRef,
     }),
-    [collapsed, columnId, dropDisabled, dropDisabledMessage, swimlaneId, title],
+    [collapsed, columnId, dropDisabled, resolvedDropDisabledMessage, swimlaneId, title],
   );
 
   if (isSwimlaneCollapsed) {
@@ -121,26 +152,17 @@ export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
   }
 
   if (collapsed) {
-    const isSyncedHover = board?.hoveredCollapsedColumnId === columnId;
-    return (
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-hidden="true"
-        data-slot="kanban-swimlane-cell"
-        data-column-id={columnId}
-        data-swimlane-id={swimlaneId}
-        data-last={isLast ? 'true' : undefined}
-        data-collapsed="true"
-        onClick={handleExpandClick}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className={cn(
-          'flex min-h-20 w-12 shrink-0 rounded-lg bg-kanban-column inset-ring inset-ring-border/75 transition-colors hover:bg-selection',
-          isSyncedHover && 'bg-selection',
-          className,
-        )}
-      />
+    return renderCollapsedCell(
+      columnId,
+      swimlaneId,
+      isLast,
+      board?.hoveredCollapsedColumnId === columnId,
+      {
+        onClick: handleExpandClick,
+        onMouseEnter: handleMouseEnter,
+        onMouseLeave: handleMouseLeave,
+      },
+      className,
     );
   }
 
@@ -166,9 +188,10 @@ export const KanbanSwimlaneCell = memo(function KanbanSwimlaneCell({
         )}
       >
         {children}
-        {showEmptyDropzone && renderEmptyDropzone(isActiveDropTarget, emptyMessage)}
+        {showEmptyDropzone &&
+          renderEmptyDropzone(isActiveDropTarget, emptyMessage ?? t('kanbanDropToColumn'))}
         {footer && <div className="mt-auto">{footer}</div>}
-        {showDisabledOverlay && renderDropDisabledOverlay(dropDisabledMessage)}
+        {showDisabledOverlay && renderDropDisabledOverlay(resolvedDropDisabledMessage)}
       </div>
     </KanbanColumnProvider>
   );

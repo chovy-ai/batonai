@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Command, Dialog, toast } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { type AddSkillResult, IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { AgentAvatar } from '../shared/agent-avatar';
 
 interface SkillAddToAgentsDialogProps {
@@ -15,6 +16,7 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
   skillId,
   onClose,
 }: SkillAddToAgentsDialogProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const { catalog, status, error } = service.agents;
   const listed = service.skills.skills.get(skillId);
@@ -61,7 +63,14 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
         setSelected(failed.map(({ agentId }) => agentId));
       } else {
         if (succeeded.length) {
-          toast.success(`已添加到 ${succeeded.length} 个智能体`);
+          toast.success(
+            t(
+              succeeded.length === 1
+                ? 'skillAddedToAgentsToastSingular'
+                : 'skillAddedToAgentsToast',
+              { count: succeeded.length },
+            ),
+          );
         }
         onClose();
       }
@@ -73,7 +82,7 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
   return (
     <Dialog
       open
-      title="添加到智能体"
+      title={t('addToAgents')}
       description={name}
       onOpenChange={close}
       busy={busy}
@@ -82,7 +91,7 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
       footer={
         <>
           <Button variant="outline" size="sm" disabled={busy} onClick={onClose}>
-            取消
+            {t('cancel')}
           </Button>
           <Button
             size="sm"
@@ -90,16 +99,16 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
             aria-busy={busy}
             onClick={add}
           >
-            {busy ? '添加中…' : `添加（${selectedOptions.length}）`}
+            {busy ? t('adding') : t('addingCount', { count: selectedOptions.length })}
           </Button>
         </>
       }
     >
       <div className="min-h-88 overflow-hidden rounded-md border border-border">
         <Command
-          label="添加到智能体"
-          placeholder="搜索智能体…"
-          emptyText="没有可选智能体"
+          label={t('addToAgents')}
+          placeholder={t('searchAgentsEllipsis')}
+          emptyText={t('noAvailableAgents')}
           options={options}
           selectedValues={selectedOptions}
           onSelect={toggle}
@@ -109,17 +118,24 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
       </div>
       {status === 'error' && (
         <p role="alert" className="mt-2 text-caption text-destructive">
-          {error?.message ?? '无法加载智能体'}
+          {error?.message ?? t('loadAgentsFailed')}
           <Button variant="link" size="xs" onClick={retry}>
-            重试
+            {t('retry')}
           </Button>
         </p>
       )}
       {result && (
         <div className="grid gap-1 text-caption text-destructive" role="alert">
-          <p>{`已添加到 ${result.succeeded.length} 个智能体，${result.failed.length} 个添加失败。`}</p>
+          <p>
+            {t('addSkillPartialResult', {
+              succeeded: result.succeeded.length,
+              failed: result.failed.length,
+            })}
+          </p>
           {result.failed.map(({ agentId, name, error }) => (
-            <p key={agentId} className="wrap-anywhere">{`${name}：${error.message}`}</p>
+            <p key={agentId} className="wrap-anywhere">
+              {t('agentErrorLine', { name, message: error.message })}
+            </p>
           ))}
         </div>
       )}

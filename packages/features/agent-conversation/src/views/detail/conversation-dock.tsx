@@ -1,9 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { useTranslator } from '@batonai/ui';
 import { observer } from 'mobx-react-lite';
 import type { RefObject } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { AgentMessageComposer } from '../composer/agent-message-composer';
 import { ConversationQueue } from '../composer/conversation-queue';
+import { conversationMessages } from '../i18n';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationDelegationStatus } from './conversation-delegation-status';
 
@@ -22,17 +24,18 @@ export const ConversationDock = observer(function ConversationDock({
   blockedReason,
   onTransferQueued,
 }: ConversationDockProps) {
+  const t = useTranslator(conversationMessages);
   const conversation = useService(IAgentConversationService).conversation(conversationId);
   const approvals = conversation?.pendingApprovalIds.filter(
     (id) => !conversation.interactions.get(id)?.interaction.detached,
   );
   return (
     <div className="grid min-w-0 gap-1.5">
-      <div className="grid min-w-0 divide-y divide-divider">
+      <div className="grid min-w-0 divide-y divide-divider empty:hidden">
         {approvals && approvals.length > 0 && (
           <section
             className="baton-scrollbar grid max-h-48 min-w-0 divide-y divide-divider overflow-auto"
-            aria-label="待授权请求"
+            aria-label={t('pendingApprovalsRegion')}
           >
             {approvals.map((interactionId) => (
               <ConversationInteraction
@@ -44,12 +47,12 @@ export const ConversationDock = observer(function ConversationDock({
           </section>
         )}
         <ConversationDelegationStatus conversationId={conversationId} />
-        <ConversationQueue
-          conversationId={conversationId}
-          editorRef={editorRef}
-          onTransfer={onTransferQueued}
-        />
       </div>
+      <ConversationQueue
+        conversationId={conversationId}
+        editorRef={editorRef}
+        onTransfer={onTransferQueued}
+      />
       <AgentMessageComposer
         id={conversationId}
         readOnly={readOnly}

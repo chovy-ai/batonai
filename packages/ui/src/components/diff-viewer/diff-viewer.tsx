@@ -1,5 +1,7 @@
 import { memo, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 import { CopyButton } from '../copy-button/copy-button';
 import { useTextRowWindow, widestRow } from '../virtual-list/use-text-row-window';
@@ -13,6 +15,7 @@ const lineColor = {
 };
 
 export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: string }) {
+  const t = useTranslator(uiMessages);
   const lines = useMemo(() => parseDiff(patch), [patch]);
   const [mode, setMode] = useState<'unified' | 'split'>('unified');
   const [canSplit, setCanSplit] = useState(false);
@@ -69,12 +72,12 @@ export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: 
     };
   });
   return (
-    <section aria-label="查看差异" className="min-w-0">
+    <section aria-label={t('diffViewerRegion')} className="min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1">
         <span className="text-meta text-muted-foreground">
-          只读 ·{' '}
+          {t('readOnly')} ·{' '}
           <span className="sr-only">
-            增加 {count.added} 行，删除 {count.removed} 行
+            {t('diffViewerStats', { added: count.added, removed: count.removed })}
           </span>{' '}
           <span aria-hidden="true" className="text-success-foreground">
             +{count.added}
@@ -90,7 +93,7 @@ export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: 
             aria-pressed={!split}
             onClick={unifiedMode}
           >
-            统一
+            {t('diffViewerUnified')}
           </Button>
           <Button
             size="xs"
@@ -99,14 +102,14 @@ export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: 
             disabled={!canSplit}
             onClick={splitMode}
           >
-            并排
+            {t('diffViewerSplit')}
           </Button>
-          <CopyButton size="icon-xs" label="复制差异" value={patch} />
+          <CopyButton size="icon-xs" label={t('copyDiff')} value={patch} />
         </div>
       </div>
       <section
         ref={mount}
-        aria-label="差异内容"
+        aria-label={t('diffViewerContent')}
         tabIndex={overflows ? 0 : undefined}
         className="baton-scrollbar max-h-144 overflow-auto overscroll-contain rounded-md bg-muted py-1.5 font-mono text-code leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >

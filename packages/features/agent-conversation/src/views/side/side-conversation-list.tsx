@@ -1,11 +1,12 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Alert, Button, Empty, Spinner } from '@batonai/ui/components';
 import { GitFork, Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type { MouseEvent } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationTitle } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 
 interface SideConversationListProps {
   readonly conversationId: string;
@@ -24,6 +25,7 @@ export const SideConversationList = observer(function SideConversationList({
   onOpen,
   onRetry,
 }: SideConversationListProps) {
+  const t = useTranslator(conversationMessages);
   const { ids, summaries } = useService(IAgentConversationService).list;
   const children = ids.flatMap((id) => {
     const row = summaries.get(id);
@@ -37,20 +39,20 @@ export const SideConversationList = observer(function SideConversationList({
   });
   const archived = summaries.get(conversationId)?.archived === true;
   return (
-    <section aria-label="旁支列表" className="grid gap-2">
+    <section aria-label={t('sideListRegion')} className="grid gap-2">
       <div className="flex justify-end">
         <Button size="xs" variant="outline" onClick={onCreate} disabled={creating || archived}>
           {creating ? <Spinner size="sm" /> : <Plus aria-hidden="true" />}
-          新建旁支
+          {t('newSideConversation')}
         </Button>
       </div>
       {error && (
         <Alert
           variant="destructive"
-          title="无法创建旁支"
+          title={t('sideCreateFailedTitle')}
           action={
             <Button size="xs" variant="outline" onClick={onRetry}>
-              重试
+              {t('retry')}
             </Button>
           }
           announce
@@ -58,7 +60,9 @@ export const SideConversationList = observer(function SideConversationList({
           {error}
         </Alert>
       )}
-      {!children.length && !creating && <Empty title="暂无旁支对话" density="compact" />}
+      {!children.length && !creating && (
+        <Empty title={t('noSideConversations')} density="compact" />
+      )}
       {children.length > 0 && (
         <ul className="grid min-w-0 gap-1">
           {children.map((row) => (

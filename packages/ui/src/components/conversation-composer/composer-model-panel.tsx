@@ -1,5 +1,7 @@
 import { type MouseEvent, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import type { ShortcutKey } from '../../lib/shortcut';
 import { Button } from '../button/button';
 import { Command } from '../command/command';
@@ -27,15 +29,8 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
   effort?: string;
   open?: boolean;
 }) {
-  const {
-    providers,
-    value,
-    onValueChange,
-    onBrowseProvider,
-    serviceTier,
-    permissionMode,
-    contextWindows,
-  } = selection;
+  const t = useTranslator(uiMessages);
+  const { providers, value, onValueChange, onBrowseProvider, contextWindows } = selection;
   const [providerFilter, setProviderFilter] = useState<string>();
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -161,9 +156,9 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
         />
         <div className="min-w-0">
           <Command
-            label="可用模型"
-            placeholder="搜索模型…"
-            emptyText="没有匹配的模型"
+            label={t('composerAvailableModels')}
+            placeholder={t('composerSearchModelsPlaceholder')}
+            emptyText={t('composerNoMatchingModels')}
             options={options}
             selectedValue={activeKey}
             selectionIndicatorPosition="end"
@@ -176,7 +171,7 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
           {showMore && !searching && (
             <div className="px-2 pb-1">
               <Button variant="ghost" size="xs" aria-expanded={expanded} onClick={toggleExpanded}>
-                {expanded ? '收起模型' : '显示更多模型'}
+                {expanded ? t('composerCollapseModels') : t('composerShowMoreModels')}
               </Button>
             </div>
           )}
@@ -191,8 +186,8 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
         />
       </div>
       <ComposerModelFooter
-        serviceTier={serviceTier}
-        permissionMode={permissionMode}
+        serviceTier={selection.serviceTier}
+        permissionMode={selection.permissionMode}
         disabled={selection.disabled}
       />
     </div>

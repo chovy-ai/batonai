@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AlertDialog,
   Badge,
@@ -13,6 +13,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { AgentSettingsDialog } from '../settings/agent-settings-dialog';
 import { type AgentSettingsSection, useAgentSettings } from '../settings/use-agent-settings';
 import { AgentAvatar } from '../shared/agent-avatar';
@@ -37,6 +38,7 @@ export const AgentDetailPage = observer(function AgentDetailPage({
   onDuplicate,
   onOpenSkill,
 }: AgentDetailPageProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const load = service.edit(agentId);
@@ -46,9 +48,7 @@ export const AgentDetailPage = observer(function AgentDetailPage({
   const [archiving, setArchiving] = useState(false);
   const openSettings = usePersistCallback(() => changeSection('general'));
   const manage = usePersistCallback(() => changeSection('skills'));
-  const closeSettings = usePersistCallback((next: AgentSettingsSection | undefined) =>
-    changeSection(next),
-  );
+  const closeSettings = usePersistCallback((next?: AgentSettingsSection) => changeSection(next));
   const add = usePersistCallback(() => {
     setSkillsOpen(true);
     if (service.skills.status !== 'ready') {
@@ -104,14 +104,14 @@ export const AgentDetailPage = observer(function AgentDetailPage({
         />
         {load?.status === 'error' ? (
           <EmptyState
-            title="无法打开智能体"
+            title={t('openAgentFailed')}
             description={load.error?.message}
-            action={<Button onClick={onOpenList}>返回智能体列表</Button>}
+            action={<Button onClick={onOpenList}>{t('backToAgentList')}</Button>}
           />
         ) : (
           <div className="grid flex-1 place-items-center" role="status">
             <Spinner />
-            <span className="sr-only">加载中…</span>
+            <span className="sr-only">{t('loading')}</span>
           </div>
         )}
       </div>
@@ -137,7 +137,7 @@ export const AgentDetailPage = observer(function AgentDetailPage({
             <AgentAvatarDialog
               agentId={agentId}
               trigger={
-                <Button variant="ghost" size="icon-lg" aria-label="更换头像">
+                <Button variant="ghost" size="icon-lg" aria-label={t('changeAvatar')}>
                   {avatar}
                 </Button>
               }
@@ -146,7 +146,7 @@ export const AgentDetailPage = observer(function AgentDetailPage({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="break-all text-title font-semibold">{agent.name}</h1>
-              {agent.archivedAt && <Badge variant="secondary">已归档</Badge>}
+              {agent.archivedAt && <Badge variant="secondary">{t('statusArchived')}</Badge>}
             </div>
             {agent.description && (
               <p className="mt-1 whitespace-pre-wrap text-label text-muted-foreground">
@@ -157,10 +157,10 @@ export const AgentDetailPage = observer(function AgentDetailPage({
         </header>
         {agent.archivedAt && (
           <Banner
-            title="该智能体已归档，不能修改，也不能创建对话。"
+            title={t('archivedBanner')}
             action={
               <Button size="xs" variant="outline" onClick={restore}>
-                恢复
+                {t('restore')}
               </Button>
             }
           />
@@ -188,9 +188,9 @@ export const AgentDetailPage = observer(function AgentDetailPage({
         open={archiveOpen}
         onOpenChange={setArchiveOpen}
         onConfirm={archive}
-        title="归档智能体"
-        description="归档后无法修改智能体，也无法创建对话。你可以随时恢复。"
-        confirmLabel="归档"
+        title={t('archiveAgentTitle')}
+        description={t('archiveAgentDescription')}
+        confirmLabel={t('archive')}
         busy={archiving}
       />
     </DetailLayout>

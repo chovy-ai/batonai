@@ -8,6 +8,8 @@ import {
   useRef,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { AtSign } from '../../icons';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
@@ -38,10 +40,7 @@ type InteractOutsideEvent = Parameters<
 
 const categoryKeys = ['Tab', 'ArrowLeft', 'ArrowRight'] as const;
 const optionKeys = ['ArrowUp', 'ArrowDown'] as const;
-
-function keepFocus(event: Event) {
-  event.preventDefault();
-}
+const keepFocus = (event: Event) => event.preventDefault();
 
 export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
   disabled,
@@ -57,10 +56,11 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
   selectCategory,
   selectOption,
 }: ReferenceMenuProps) {
+  const t = useTranslator(uiMessages);
   const listRef = useRef<HTMLDivElement>(null);
-  const restoreEditorFocus = usePersistCallback(() => {
-    editorRef.current?.focus({ preventScroll: true });
-  });
+  const restoreEditorFocus = usePersistCallback(() =>
+    editorRef.current?.focus({ preventScroll: true }),
+  );
   const keepOpenWhileEditing = usePersistCallback((event: InteractOutsideEvent) => {
     if (event.target === editorRef.current) {
       event.preventDefault();
@@ -82,7 +82,7 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
           value === category &&
           (groups.length === 0 ? (
             <p role="status" className="px-2 py-3 text-center text-label text-muted-foreground">
-              没有匹配的引用
+              {t('composerNoMatchingReferences')}
             </p>
           ) : (
             <div
@@ -139,24 +139,21 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
             </div>
           )),
       })),
-    [categories, category, listId, groups, activeOptionId],
+    [categories, category, listId, groups, activeOptionId, t],
   );
   useLayoutEffect(() => {
     const list = listRef.current;
     const selected = open && activeOptionId && list?.ownerDocument.getElementById(activeOptionId);
-    if (!list || !selected) {
-      return;
+    if (list && selected) {
+      const lb = list.getBoundingClientRect();
+      const ib = selected.getBoundingClientRect();
+      list.scrollTop += Math.min(0, ib.top - lb.top) + Math.max(0, ib.bottom - lb.bottom);
     }
-    const listBounds = list.getBoundingClientRect();
-    const itemBounds = selected.getBoundingClientRect();
-    const above = itemBounds.top - listBounds.top;
-    const below = itemBounds.bottom - listBounds.bottom;
-    list.scrollTop += Math.min(0, above) + Math.max(0, below);
   }, [activeOptionId, open]);
 
   return (
     <Popover
-      label="插入引用"
+      label={t('composerInsertReference')}
       side="top"
       padding="none"
       anchorRef={anchorRef}
@@ -167,13 +164,18 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
       onCloseAutoFocus={keepFocus}
       onInteractOutside={keepOpenWhileEditing}
       trigger={
-        <Button size="icon-xs" variant="subtle" aria-label="插入引用" disabled={disabled}>
+        <Button
+          size="icon-xs"
+          variant="subtle"
+          aria-label={t('composerInsertReference')}
+          disabled={disabled}
+        >
           <AtSign aria-hidden="true" />
         </Button>
       }
     >
       <Tabs
-        label="引用分类"
+        label={t('composerReferenceCategories')}
         appearance="underline"
         items={tabs}
         value={category}
@@ -182,16 +184,13 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-divider px-3 py-2 text-caption text-muted-foreground">
         <span className="flex items-center gap-1">
-          <Kbd keys={categoryKeys} />
-          切换分类
+          <Kbd keys={categoryKeys} /> {t('composerHintSwitchCategory')}
         </span>
         <span className="flex items-center gap-1">
-          <Kbd keys={optionKeys} />
-          切换选中
+          <Kbd keys={optionKeys} /> {t('composerHintSwitchItem')}
         </span>
         <span className="flex items-center gap-1">
-          <Kbd>Enter</Kbd>
-          插入
+          <Kbd>Enter</Kbd> {t('composerHintInsert')}
         </span>
       </div>
     </Popover>

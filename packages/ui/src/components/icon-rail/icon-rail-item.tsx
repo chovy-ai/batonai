@@ -1,5 +1,7 @@
 import { IconContext } from '@phosphor-icons/react';
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import type { ShortcutKey } from '../../lib/shortcut';
 import { AttentionDot } from '../attention-dot/attention-dot';
 import { Button } from '../button/button';
@@ -27,9 +29,9 @@ export interface IconRailItemProps {
 
 function describeEntry(unreadCount: number, attention: boolean): string | undefined {
   if (unreadCount > 0) {
-    return `${unreadCount} 条未读`;
+    return uiMessages.t('iconRailUnread', { count: unreadCount });
   }
-  return attention ? '有等待你处理的条目' : undefined;
+  return attention ? uiMessages.t('iconRailAttention') : undefined;
 }
 
 /** One fixed entry in the app's left icon rail. Must be rendered inside `IconRail`. */
@@ -42,6 +44,7 @@ export const IconRailItem = memo(function IconRailItem({
   attention = false,
   onClick,
 }: IconRailItemProps) {
+  useTranslator(uiMessages);
   const showCount = unreadCount > 0;
   const showDot = attention && !showCount;
 

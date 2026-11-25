@@ -1,5 +1,7 @@
 import { Select as Primitive } from 'radix-ui';
 import { type AriaAttributes, type ComponentProps, memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Check, ChevronDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { type FieldSize, fieldSizeStyle, fieldStyle } from '../shared/field-style';
@@ -35,7 +37,7 @@ interface SelectProps
 export const Select = memo(function Select({
   id,
   options,
-  placeholder = '请选择',
+  placeholder,
   selectedLabel,
   selectedIcon,
   size = 'default',
@@ -47,6 +49,7 @@ export const Select = memo(function Select({
   'aria-invalid': invalid,
   ...props
 }: SelectProps) {
+  const t = useTranslator(uiMessages);
   const trigger = (
     <Primitive.Trigger
       id={id}
@@ -71,7 +74,7 @@ export const Select = memo(function Select({
       )}
     >
       {leadingIcon}
-      <Primitive.Value placeholder={placeholder}>
+      <Primitive.Value placeholder={placeholder ?? t('selectPlaceholder')}>
         {selectedIcon ? (
           <span aria-hidden="true" className="flex items-center [&>svg]:size-4">
             {selectedIcon}

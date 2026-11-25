@@ -1,29 +1,34 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, Spinner, toast } from '@batonai/ui/components';
-import { Ellipsis, GitFork, Inbox, Layers, Pencil, RotateCcw } from '@batonai/ui/icons';
+import { Ellipsis, GitFork, Inbox, Layers, List, Pencil, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 import { archiveWithFeedback } from '../list/conversation-archive-feedback';
 
 interface ConversationHeaderMenuProps {
   readonly conversationId: string;
   readonly onOpenConversation: (id: string) => void;
   readonly onStartRename: () => void;
+  readonly onOpenTurnDirectory?: () => void;
 }
 
 export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
   conversationId,
   onOpenConversation,
   onStartRename,
+  onOpenTurnDirectory,
 }: ConversationHeaderMenuProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
   const [busy, setBusy] = useState(false);
 
-  const canFork = summary?.status === 'idle' && Boolean(conversation?.orderedTurnIds.length);
+  const hasTurns = Boolean(conversation?.orderedTurnIds.length);
+  const canFork = summary?.status === 'idle' && hasTurns;
   const archived = summary?.archived === true;
 
   const fork = usePersistCallback(async () => {
@@ -31,7 +36,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
     try {
       const result = await service.forkConversation(conversationId);
       if ('error' in result) {
-        toast.error('无法分叉对话', { description: result.error.message });
+        toast.error(t('forkFailed'), { description: result.error.message });
       } else {
         onOpenConversation(result.id);
       }
@@ -60,10 +65,18 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
 
   const items = useMemo<MenuEntry[]>(() => {
     const entries: MenuEntry[] = [];
+    if (hasTurns && onOpenTurnDirectory) {
+      entries.push({
+        id: 'turn-directory',
+        label: t('turnDirectory'),
+        icon: <List className="size-3.5 text-muted-foreground" aria-hidden="true" />,
+        onSelect: onOpenTurnDirectory,
+      });
+    }
     if (canFork) {
       entries.push({
         id: 'fork',
-        label: '分叉对话',
+        label: t('forkConversation'),
         icon: <GitFork className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         onSelect: fork,
       });
@@ -71,7 +84,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
     if (canFork && !archived) {
       entries.push({
         id: 'compact',
-        label: '压缩上下文',
+        label: t('compactContext'),
         icon: <Layers className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         onSelect: compact,
       });
@@ -79,7 +92,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
     if (!archived) {
       entries.push({
         id: 'rename',
-        label: '重命名对话',
+        label: t('renameConversation'),
         icon: <Pencil className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         onSelect: onStartRename,
       });
@@ -89,7 +102,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
     }
     entries.push({
       id: 'archive',
-      label: archived ? '恢复对话' : '归档对话',
+      label: archived ? t('restoreConversation') : t('archiveConversation'),
       icon: archived ? (
         <RotateCcw className="size-3.5 text-muted-foreground" aria-hidden="true" />
       ) : (
@@ -98,7 +111,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
       onSelect: toggleArchive,
     });
     return entries;
-  }, [archived, canFork, onStartRename]);
+  }, [archived, canFork, hasTurns, onOpenTurnDirectory, onStartRename, t]);
 
   if (!summary) {
     return null;
@@ -113,7 +126,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
         <Button
           variant="ghost"
           size="icon-xs"
-          aria-label="更多对话操作"
+          aria-label={t('moreConversationActions')}
           disabled={busy}
           aria-busy={busy || undefined}
         >

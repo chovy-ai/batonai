@@ -1,4 +1,6 @@
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { X } from '../../icons';
 import { Button } from '../button/button';
 import { Stepper } from '../stepper/stepper';
@@ -20,11 +22,13 @@ export const FlowShell = memo(function FlowShell({
   actions,
   children,
 }: FlowShellProps) {
+  const t = useTranslator(uiMessages);
+
   return (
     <div data-slot="flow-shell" className="flex h-full min-h-0 flex-col bg-card">
       <header className="flex min-h-(--baton-page-header-height) shrink-0 flex-wrap items-center gap-3 border-b border-border px-(--baton-page-padding-x) py-1">
         {onClose && (
-          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="关闭">
+          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t('close')}>
             <X aria-hidden="true" />
           </Button>
         )}
@@ -36,7 +40,9 @@ export const FlowShell = memo(function FlowShell({
         <div className="mx-auto w-full max-w-3xl px-(--baton-page-padding-x) py-8">{children}</div>
       </div>
       <footer className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-sidebar px-(--baton-page-padding-x) py-2">
-        <span className="text-caption text-muted-foreground">{`第 ${current + 1} 步，共 ${steps.length} 步`}</span>
+        <span className="text-caption text-muted-foreground">
+          {t('flowStepProgress', { current: current + 1, total: steps.length })}
+        </span>
         <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>
       </footer>
     </div>

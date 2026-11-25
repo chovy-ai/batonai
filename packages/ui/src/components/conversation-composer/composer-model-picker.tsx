@@ -1,4 +1,6 @@
 import { memo, useState } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
 import { ComposerModelPanel } from './composer-model-panel';
@@ -11,6 +13,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   selection: ComposerModelSelection;
   disabled?: boolean;
 }) {
+  const t = useTranslator(uiMessages);
   const [open, setOpen] = useState(false);
   const { providers, value } = selection;
   const provider = providers.find(({ id }) => id === value.providerId);
@@ -19,10 +22,15 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
     model?.efforts?.find((level) => level.value === value.effort) ??
     model?.efforts?.find((level) => level.value === model.defaultEffort) ??
     model?.efforts?.[0];
-  const modelLabel = model ? (model.shortLabel ?? model.label) : '选择模型';
+  const modelLabel = model ? (model.shortLabel ?? model.label) : t('composerSelectModel');
   const label = effort ? `${modelLabel} ${effort.label}` : modelLabel;
   const trigger = (
-    <Button aria-label={`模型与推理强度 ${label}`} size="xs" variant="subtle" disabled={disabled}>
+    <Button
+      aria-label={t('composerModelAndEffortValue', { label })}
+      size="xs"
+      variant="subtle"
+      disabled={disabled}
+    >
       {provider?.icon && (
         <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
           {provider.icon}
@@ -44,7 +52,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
         trigger
       ) : (
         <Popover
-          label="模型与推理强度"
+          label={t('composerModelAndEffort')}
           align="start"
           side="top"
           padding="none"

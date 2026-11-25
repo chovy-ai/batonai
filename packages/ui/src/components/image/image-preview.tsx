@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import type { CopyStatus } from '../../hooks/use-copy-feedback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 import { CopyFeedbackIcon } from '../copy-button/copy-feedback-icon';
 import { Dialog } from '../dialog/dialog';
@@ -18,6 +20,8 @@ export const ImagePreview = memo(function ImagePreview({
   readonly copyStatus?: CopyStatus;
   readonly copyAnnouncement?: string;
 }) {
+  const t = useTranslator(uiMessages);
+
   return (
     <Dialog
       title={name}
@@ -25,7 +29,7 @@ export const ImagePreview = memo(function ImagePreview({
       trigger={
         <button
           type="button"
-          aria-label={`放大图片 ${name}`}
+          aria-label={t('zoomImage', { name })}
           className="block max-w-full cursor-zoom-in rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <Image
@@ -43,10 +47,10 @@ export const ImagePreview = memo(function ImagePreview({
               size="xs"
               variant="outline"
               onClick={onCopy}
-              aria-label={copyAnnouncement || '复制图片'}
+              aria-label={copyAnnouncement || t('copyImage')}
             >
               <CopyFeedbackIcon status={copyStatus} />
-              复制图片
+              {t('copyImage')}
             </Button>
             <span role="status" className="sr-only">
               {copyAnnouncement}

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { uiMessages } from '../i18n/ui-messages';
+import { useTranslator } from '../i18n/use-i18n';
 import { usePersistCallback } from './use-persist-callback';
 
 export type CopyStatus = 'idle' | 'copied' | 'error';
@@ -21,8 +23,8 @@ function writeText(value: string) {
 export function useCopyFeedback(
   value: string,
   {
-    copiedLabel = '已复制',
-    errorLabel = '复制失败，请手动复制',
+    copiedLabel,
+    errorLabel,
     write = writeText,
     resetDelayMs = 1500,
     onCopied,
@@ -30,6 +32,9 @@ export function useCopyFeedback(
     onReset,
   }: CopyFeedbackOptions = {},
 ) {
+  const t = useTranslator(uiMessages);
+  const resolvedCopiedLabel = copiedLabel ?? t('copied');
+  const resolvedErrorLabel = errorLabel ?? t('copyFailed');
   const [state, setState] = useState<{ value: string; status: CopyStatus }>();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const requestId = useRef(0);
@@ -73,6 +78,7 @@ export function useCopyFeedback(
   });
 
   const status = state?.value === value ? state.status : 'idle';
-  const announcement = status === 'copied' ? copiedLabel : status === 'error' ? errorLabel : '';
+  const announcement =
+    status === 'copied' ? resolvedCopiedLabel : status === 'error' ? resolvedErrorLabel : '';
   return { copy, status, announcement };
 }

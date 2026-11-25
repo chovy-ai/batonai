@@ -1,8 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { useTranslator } from '@batonai/ui';
 import { Avatar } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { ComponentProps } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { statuses } from './agent-presentation';
 
 interface AgentAvatarProps {
@@ -18,6 +20,7 @@ export const AgentAvatar = observer(function AgentAvatar({
   size,
   showStatus,
 }: AgentAvatarProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const record = agentId
     ? service.agent(agentId)
@@ -29,7 +32,7 @@ export const AgentAvatar = observer(function AgentAvatar({
   return (
     <span className="relative inline-flex shrink-0">
       <Avatar
-        name={record?.name || '智能体'}
+        name={record?.name || t('agent')}
         src={service.avatarUrl(avatar)}
         fallback={avatar.startsWith('emoji:') ? avatar.slice(6) : undefined}
         size={size}

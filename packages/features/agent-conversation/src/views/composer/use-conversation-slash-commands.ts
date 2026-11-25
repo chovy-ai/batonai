@@ -1,9 +1,10 @@
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import type { ComposerSlashCommand } from '@batonai/ui/components';
 import { BookOpen, Layers, X } from '@batonai/ui/icons';
 import { createElement, useMemo } from 'react';
 import type { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { useConversationCapabilities } from '../conversation-capabilities-context';
+import { conversationMessages } from '../i18n';
 
 export function useConversationSlashCommands(
   service: IAgentConversationService,
@@ -12,6 +13,7 @@ export function useConversationSlashCommands(
   readonly commands: readonly ComposerSlashCommand[];
   readonly onCommandSelect: (command: ComposerSlashCommand) => void;
 } {
+  const t = useTranslator(conversationMessages);
   const capabilities = useConversationCapabilities();
   const draft = service.draft(id);
   const conversation = service.conversation(id);
@@ -30,7 +32,7 @@ export function useConversationSlashCommands(
         id: 'builtin:compact',
         name: 'compact',
         category: 'builtin',
-        description: '整理并压缩当前对话上下文',
+        description: t('slashCompactDesc'),
         icon: createElement(Layers, { size: 14, 'aria-hidden': true }),
         disabled: compactDisabled,
       },
@@ -38,7 +40,7 @@ export function useConversationSlashCommands(
         id: 'builtin:clear',
         name: 'clear',
         category: 'builtin',
-        description: '清空当前输入框内容',
+        description: t('slashClearDesc'),
         icon: createElement(X, { size: 14, 'aria-hidden': true }),
         disabled: clearDisabled,
       },
@@ -51,7 +53,7 @@ export function useConversationSlashCommands(
       icon: createElement(BookOpen, { size: 14, 'aria-hidden': true }),
     }));
     return [...skillCommands, ...builtin];
-  }, [clearDisabled, compactDisabled, skills]);
+  }, [clearDisabled, compactDisabled, skills, t]);
 
   const onCommandSelect = usePersistCallback((command: ComposerSlashCommand) => {
     if (command.id === 'builtin:compact') {

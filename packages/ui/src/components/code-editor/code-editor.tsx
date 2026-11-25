@@ -1,5 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { CircleX, TriangleAlert } from '../../icons';
 import { Button } from '../button/button';
 import { Spinner } from '../spinner/spinner';
@@ -28,6 +30,7 @@ export const CodeEditor = memo(function CodeEditor({
   maxBytes,
   readOnly = false,
 }: CodeEditorProps) {
+  const t = useTranslator(uiMessages);
   const host = useRef<HTMLDivElement>(null);
   const instance = useRef<EditorHandle | undefined>(undefined);
   const [status, setStatus] = useState(initialStatus);
@@ -87,15 +90,15 @@ export const CodeEditor = memo(function CodeEditor({
             role="status"
             className="absolute inset-0 grid place-content-center text-muted-foreground"
           >
-            <span className="sr-only">正在加载编辑器…</span>
+            <span className="sr-only">{t('codeEditorLoading')}</span>
             <Spinner />
           </div>
         )}
         {state === 'error' && (
           <div className="absolute inset-0 grid place-content-center justify-items-center gap-2 text-label">
-            <p role="alert">无法加载编辑器。</p>
+            <p role="alert">{t('codeEditorLoadFailed')}</p>
             <Button onClick={reload} size="sm">
-              重试
+              {t('retry')}
             </Button>
           </div>
         )}
@@ -103,14 +106,16 @@ export const CodeEditor = memo(function CodeEditor({
       <footer className="flex min-h-8 flex-wrap items-center gap-x-2 border-t border-border px-3 py-1 font-mono text-micro text-muted-foreground tabular-nums">
         <span>Markdown</span>
         <span className="inline-flex items-center gap-1">
-          <CircleX size={12} aria-hidden="true" /> <span className="sr-only">YAML 错误</span>{' '}
-          {status.errors}
+          <CircleX size={12} aria-hidden="true" />{' '}
+          <span className="sr-only">{t('codeEditorYamlErrors')}</span> {status.errors}
         </span>
         <span className="inline-flex items-center gap-1">
-          <TriangleAlert size={12} aria-hidden="true" /> <span className="sr-only">YAML 警告</span>{' '}
-          {status.warnings}
+          <TriangleAlert size={12} aria-hidden="true" />{' '}
+          <span className="sr-only">{t('codeEditorYamlWarnings')}</span> {status.warnings}
         </span>
-        <span className="ml-auto">{`行 ${status.line}，列 ${status.column}`}</span>
+        <span className="ml-auto">
+          {t('codeEditorCursorPosition', { line: status.line, column: status.column })}
+        </span>
         <span
           data-over-limit={(maxBytes !== undefined && bytes > maxBytes) || undefined}
           className="data-over-limit:text-destructive"

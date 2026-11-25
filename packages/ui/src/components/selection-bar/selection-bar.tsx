@@ -1,5 +1,7 @@
 import { memo, type ReactNode, useEffect } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 
@@ -35,11 +37,12 @@ export const SelectionBar = memo(function SelectionBar({
   count,
   summary,
   onClear,
-  clearLabel = '取消选择',
+  clearLabel,
   actions,
-  label = '批量操作',
+  label,
   position = 'sticky',
 }: SelectionBarProps) {
+  const t = useTranslator(uiMessages);
   const clear = usePersistCallback(() => {
     onClear();
   });
@@ -78,7 +81,7 @@ export const SelectionBar = memo(function SelectionBar({
       )}
     >
       <section
-        aria-label={label}
+        aria-label={label ?? t('selectionBarLabel')}
         className="pointer-events-auto mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-xl bg-popover px-3 py-2 text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]"
       >
         <p
@@ -86,11 +89,11 @@ export const SelectionBar = memo(function SelectionBar({
           aria-live="polite"
           className="text-caption font-medium text-muted-foreground tabular-nums"
         >
-          {summary ?? `已选 ${count} 项`}
+          {summary ?? t('multiSelectCount', { count })}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={clear}>
-            {clearLabel}
+            {clearLabel ?? t('selectionBarClear')}
           </Button>
           {actions}
         </div>

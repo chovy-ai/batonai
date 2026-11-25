@@ -1,5 +1,7 @@
 import { type ChangeEvent, type MouseEvent, memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Check, FolderOpen, Search } from '../../icons';
 import { Kbd } from '../kbd/kbd';
 import { ProjectIcon } from '../project-icon/project-icon';
@@ -36,6 +38,7 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
   onShowMore,
   onBrowse,
 }: ComposerDirectoryMenuProps) {
+  const t = useTranslator(uiMessages);
   const handleQueryChange = usePersistCallback((event: ChangeEvent<HTMLInputElement>) => {
     onQueryChange(event.currentTarget.value);
   });
@@ -53,8 +56,8 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
         <Search size={13} aria-hidden="true" className="shrink-0 text-muted-foreground" />
         <input
           type="text"
-          aria-label="搜索项目目录"
-          placeholder="搜索项目或目录…"
+          aria-label={t('composerSearchDirectoryLabel')}
+          placeholder={t('composerSearchDirectoryPlaceholder')}
           value={query}
           onChange={handleQueryChange}
           className="min-w-0 flex-1 bg-transparent text-caption text-foreground outline-none placeholder:text-muted-foreground"
@@ -63,7 +66,7 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
       <div className="baton-scrollbar max-h-56 overflow-y-auto p-1">
         {projects.length === 0 ? (
           <p className="px-2 py-3 text-center text-caption text-muted-foreground">
-            没有匹配的项目目录
+            {t('composerNoMatchingDirectory')}
           </p>
         ) : (
           <div className="grid gap-0.5">
@@ -103,7 +106,7 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
                 onClick={onShowMore}
                 className="rounded-md px-2 py-1 text-center text-micro text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
-                显示更多项目
+                {t('composerShowMoreProjects')}
               </button>
             )}
           </div>
@@ -117,7 +120,7 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
         >
           <span className="flex items-center gap-2">
             <FolderOpen size={14} aria-hidden="true" className="text-muted-foreground" />
-            <span>选择其他文件夹…</span>
+            <span>{t('composerChooseOtherFolder')}</span>
           </span>
           <Kbd keys={openFolderKeys} />
         </button>

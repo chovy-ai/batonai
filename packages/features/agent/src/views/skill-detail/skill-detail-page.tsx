@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AlertDialog,
   Button,
@@ -11,6 +11,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService, mainSkillFile } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { DeleteSkillDialog } from '../skill-shared/delete-skill-dialog';
 import { SkillAddToAgentsDialog } from '../skill-shared/skill-add-to-agents-dialog';
 import { SkillDetailHeader } from './skill-detail-header';
@@ -31,6 +32,7 @@ export const SkillDetailPage = observer(function SkillDetailPage({
   onOpenAgent,
   onDeleted,
 }: SkillDetailPageProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const model = service.skill(skillId);
   const [dialog, setDialog] = useState<'add' | 'delete'>();
@@ -133,14 +135,14 @@ export const SkillDetailPage = observer(function SkillDetailPage({
         )
       ) : model?.status === 'error' || model?.status === 'idle' ? (
         <EmptyState
-          title="无法打开技能"
+          title={t('openSkillFailed')}
           description={model.error?.message}
-          action={<Button onClick={onOpenList}>返回技能列表</Button>}
+          action={<Button onClick={onOpenList}>{t('backToSkillList')}</Button>}
         />
       ) : (
         <div className="flex justify-center py-8" role="status">
           <Spinner />
-          <span className="sr-only">加载中…</span>
+          <span className="sr-only">{t('loading')}</span>
         </div>
       )}
       {dialog === 'add' && <SkillAddToAgentsDialog skillId={skillId} onClose={close} />}
@@ -151,9 +153,9 @@ export const SkillDetailPage = observer(function SkillDetailPage({
         open={Boolean(leave)}
         onOpenChange={cancelLeave}
         onConfirm={discardAndLeave}
-        title="放弃文件修改？"
-        description="离开后，未保存的技能文件修改将被丢弃。"
-        confirmLabel="放弃"
+        title={t('discardSkillFilesTitle')}
+        description={t('discardSkillFilesDescription')}
+        confirmLabel={t('discard')}
       />
     </DetailLayout>
   );

@@ -1,4 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { useLocale } from '@batonai/ui';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
 import { formatAgentDate, providers } from '../shared/agent-presentation';
@@ -12,6 +13,7 @@ export const AgentListCell = observer(function AgentListCell({
   agentId,
   field,
 }: AgentListCellProps) {
+  const locale = useLocale();
   const agent = useService(IAgentService).agent(agentId);
   if (!agent) {
     return '—';
@@ -25,5 +27,5 @@ export const AgentListCell = observer(function AgentListCell({
       </span>
     );
   }
-  return field === 'createdAt' ? formatAgentDate(agent.createdAt) : agent.model || '—';
+  return field === 'createdAt' ? formatAgentDate(agent.createdAt, locale) : agent.model || '—';
 });

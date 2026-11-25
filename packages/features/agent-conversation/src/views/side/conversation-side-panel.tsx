@@ -1,20 +1,24 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Alert, Tabs } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { useConversationCapabilities } from '../conversation-capabilities-context';
+import { conversationMessages } from '../i18n';
 import { ConversationChangesView } from './conversation-changes-view';
 import { ConversationSideActions } from './conversation-side-actions';
 import { ConversationSidePreview } from './conversation-side-preview';
+import { ConversationSidePullRequests } from './conversation-side-pull-requests';
 import { ConversationSideTabContent } from './conversation-side-tab-content';
 import {
-  isPreviewTab,
+  findSidePrimaryTabs,
   isSecondarySideTab,
   PREVIEW_PLACEHOLDER_KEY,
+  PULL_REQUESTS_PLACEHOLDER_KEY,
   resolveSideActiveKey,
-  resolveSideTabForKey,
+  resolveSideSelection,
+  type SidePlaceholderTab,
   secondaryTabLabel,
 } from './conversation-side-tab-utils';
 import { ConversationWorkspaceBrowser } from './conversation-workspace-browser';
@@ -25,45 +29,36 @@ interface ConversationSidePanelProps {
   readonly conversationId: string;
   readonly tabScope: object;
   readonly side: ReturnType<typeof useConversationSide>;
+  readonly placeholderTab: SidePlaceholderTab;
+  readonly onPlaceholderTabChange: (tab: SidePlaceholderTab) => void;
 }
 
 export const ConversationSidePanel = observer(function ConversationSidePanel({
   conversationId,
   tabScope,
   side,
+  placeholderTab,
+  onPlaceholderTabChange: setPlaceholderTab,
 }: ConversationSidePanelProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const { sideConversationEntries } = useConversationCapabilities();
   const layout = service.sideLayout(conversationId);
   const [showAddress, setShowAddress] = useState(false);
-  const [previewSelected, setPreviewSelected] = useState(false);
   const cwd =
     service.list.summaries.get(conversationId)?.cwd ??
     service.conversation(conversationId)?.summary?.cwd;
   const layoutError = service.sideLayoutError(conversationId);
-
-  const previewTabs = layout.tabs.filter(isPreviewTab);
-  const activePreviewTab =
-    previewTabs.find((tab) => tab.key === layout.active) ?? previewTabs.at(-1);
-  const changesTab = layout.tabs.find((tab) => tab.kind === 'changes');
-  const workspaceTab = layout.tabs.find((tab) => tab.kind === 'folder' && !tab.root);
-
+  const primary = findSidePrimaryTabs(layout.tabs, layout.active);
+  const { activePreviewTab, changesTab, workspaceTab } = primary;
   const change = usePersistCallback((key: string) => {
-    if (key === PREVIEW_PLACEHOLDER_KEY) {
-      if (activePreviewTab) {
-        setPreviewSelected(false);
-        service.activateSideTab(conversationId, activePreviewTab);
-      } else {
-        setPreviewSelected(true);
-      }
-      return;
-    }
-    setPreviewSelected(false);
-    const tab = resolveSideTabForKey(key, layout.tabs, changesTab, workspaceTab);
-    if (tab) {
-      service.activateSideTab(conversationId, tab);
+    const selection = resolveSideSelection(key, layout.tabs, primary);
+    setPlaceholderTab(selection.placeholder);
+    if (selection.tab) {
+      service.activateSideTab(conversationId, selection.tab);
     }
   });
+  const openChanges = usePersistCallback(() => change('changes'));
   const close = usePersistCallback((key: string) => service.closeSideTab(conversationId, key));
   const closeFile = usePersistCallback(() => {
     if (layout.active) {
@@ -80,7 +75,7 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
     const valid = service.openSideWebTab(conversationId, address);
     if (valid) {
       setShowAddress(false);
-      setPreviewSelected(false);
+      setPlaceholderTab(null);
     }
     return valid;
   });
@@ -88,7 +83,7 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
   const primaryItems = [
     {
       value: 'changes',
-      label: '变更',
+      label: t('sideTabChanges'),
       content: (
         <div className="baton-scrollbar min-h-0 flex-1 overflow-auto p-3">
           <ConversationChangesView conversationId={conversationId} path={changesTab?.path} />
@@ -96,8 +91,13 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
       ),
     },
     {
+      value: PULL_REQUESTS_PLACEHOLDER_KEY,
+      label: t('sideTabPullRequests'),
+      content: <ConversationSidePullRequests onOpenChanges={openChanges} />,
+    },
+    {
       value: 'workspace',
-      label: '文件',
+      label: t('sideTabFiles'),
       disabled: !cwd,
       content: (
         <div className="baton-scrollbar min-h-0 flex-1 overflow-auto p-3">
@@ -108,14 +108,14 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
               path={workspaceTab?.kind === 'folder' ? workspaceTab.path : '.'}
             />
           ) : (
-            <Alert variant="info" title="尚未关联工作目录" />
+            <Alert variant="info" title={t('noWorkdirLinked')} />
           )}
         </div>
       ),
     },
     {
       value: activePreviewTab ? activePreviewTab.key : PREVIEW_PLACEHOLDER_KEY,
-      label: '预览',
+      label: t('sideTabPreview'),
       closable: Boolean(activePreviewTab),
       content: (
         <ConversationSidePreview
@@ -130,7 +130,6 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
       ),
     },
   ];
-
   const secondaryItems = layout.tabs
     .filter((tab) =>
       isSecondarySideTab(
@@ -164,10 +163,9 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
         ),
       };
     });
-
   const items = [...primaryItems, ...secondaryItems];
   const activeKey = resolveSideActiveKey({
-    previewSelected,
+    placeholderTab,
     activePreviewKey: activePreviewTab?.key,
     layoutActive: layout.active,
     itemValues: items.map((item) => item.value),
@@ -177,13 +175,13 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
     <div className="flex min-h-0 flex-1 flex-col">
       {layoutError && (
         <div className="px-3 pt-2">
-          <Alert variant="destructive" title="无法更新右侧面板">
+          <Alert variant="destructive" title={t('sidePanelUpdateFailed')}>
             {layoutError}
           </Alert>
         </div>
       )}
       <Tabs
-        label="会话资源视图"
+        label={t('sideResourceViewRegion')}
         appearance="underline"
         layout="fill"
         value={activeKey}

@@ -1,5 +1,7 @@
 import { Progress as Primitive } from 'radix-ui';
 import { memo, useMemo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 
 type ProgressTone = 'accent' | 'neutral' | 'warning' | 'danger';
@@ -85,11 +87,12 @@ export const Progress = memo(function Progress({
   variant = 'bar',
   tone = 'accent',
 }: ProgressProps) {
+  const t = useTranslator(uiMessages);
   const maximum = Number.isFinite(max) && max > 0 ? max : 100;
   const current =
     value != null && Number.isFinite(value) ? Math.min(maximum, Math.max(0, value)) : null;
   const percent = current === null ? null : (current / maximum) * 100;
-  const valueLabel = percent === null ? '进行中…' : `${Math.round(percent)}%`;
+  const valueLabel = percent === null ? t('inProgress') : `${Math.round(percent)}%`;
   const indicatorStyle = useMemo(
     () => (percent === null ? undefined : { width: `${percent}%` }),
     [percent],

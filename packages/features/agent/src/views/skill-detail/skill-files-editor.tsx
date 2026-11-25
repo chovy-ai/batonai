@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { AlertDialog, Button, MarkdownEditor, Tooltip, UnsavedBar } from '@batonai/ui/components';
 import { Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentService, mainSkillFile } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { SkillFileSidebar } from './skill-file-sidebar';
 
 interface SkillFilesEditorProps {
@@ -20,6 +21,7 @@ export const SkillFilesEditor = observer(function SkillFilesEditor({
   mode,
   onSelect,
 }: SkillFilesEditorProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const model = service.skill(skillId);
   const path = model?.selectedFile ?? mainSkillFile;
@@ -61,7 +63,7 @@ export const SkillFilesEditor = observer(function SkillFilesEditor({
       await service.saveSkill(skillId);
       setSaved(!service.skill(skillId)?.dirtyCount);
     } catch {
-      setSaveError(service.skill(skillId)?.error?.message ?? '无法保存修改');
+      setSaveError(service.skill(skillId)?.error?.message ?? t('saveChangesFailed'));
     } finally {
       setSavingCount(0);
     }
@@ -83,11 +85,11 @@ export const SkillFilesEditor = observer(function SkillFilesEditor({
             previewFormat={/\.md$/i.test(path) ? 'markdown' : 'text'}
             fileActions={
               path !== mainSkillFile && (
-                <Tooltip content="删除文件">
+                <Tooltip content={t('deleteFile')}>
                   <Button
                     size="icon-xs"
                     variant="ghost"
-                    aria-label="删除文件"
+                    aria-label={t('deleteFile')}
                     onClick={askDelete}
                     disabled={model?.saving}
                   >
@@ -120,9 +122,9 @@ export const SkillFilesEditor = observer(function SkillFilesEditor({
         onOpenChange={cancelDelete}
         onConfirm={remove}
         variant="destructive"
-        title="删除文件"
-        description={`保存修改后将删除「${deletePath ?? ''}」。`}
-        confirmLabel="删除文件"
+        title={t('deleteFileTitle')}
+        description={t('deleteFileDescription', { path: deletePath ?? '' })}
+        confirmLabel={t('deleteFile')}
       />
     </div>
   );

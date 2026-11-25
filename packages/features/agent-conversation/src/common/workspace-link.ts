@@ -1,3 +1,5 @@
+import { conversationCoreMessages } from './i18n';
+
 /** Resolves transcript links within the conversation's execution directory. */
 export function workspaceLink(href: string, cwd: string) {
   const decoded = decodeURIComponent(href.trim());
@@ -11,10 +13,10 @@ export function workspaceLink(href: string, cwd: string) {
     [...pathname].some((character) => character < ' ' || character.charCodeAt(0) === 127) ||
     /^[a-z][\w+.-]*:/i.test(pathname)
   ) {
-    throw new Error('请使用本地文件路径');
+    throw new Error(conversationCoreMessages.t('workspaceLinkLocalOnly'));
   }
   if (pathname.split('/').includes('..')) {
-    throw new Error('请使用不含上级目录跳转的文件路径');
+    throw new Error(conversationCoreMessages.t('workspaceLinkNoParentTraversal'));
   }
   const root = cwd.endsWith('/') ? cwd : `${cwd}/`;
   const path =

@@ -1,5 +1,7 @@
 import { DropdownMenu as Primitive } from 'radix-ui';
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Check, ChevronDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { floatingMenuStyle, menuItemStyle } from '../shared/overlay-styles';
@@ -28,7 +30,10 @@ export const PageHeaderScopeSwitcher = memo(function PageHeaderScopeSwitcher({
   icon?: ReactNode;
   scope: PageHeaderScope;
 }) {
-  const triggerLabel = scope.label ? `${scope.label}：${title}` : `切换范围：${title}`;
+  const t = useTranslator(uiMessages);
+  const triggerLabel = scope.label
+    ? t('actionColonTarget', { action: scope.label, target: title })
+    : t('pageHeaderSwitchScope', { title });
 
   return (
     <h1 className="flex min-w-0">

@@ -1,4 +1,6 @@
 import { type ComponentProps, memo, type ReactNode, useRef } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { TriangleAlert } from '../../icons';
 import { cn } from '../../lib/cn';
 import { useKanbanBoardContext, useKanbanColumnContext } from './kanban-context';
@@ -21,6 +23,7 @@ export const KanbanColumnContent = memo(function KanbanColumnContent({
   children,
   ...props
 }: KanbanColumnContentProps) {
+  const t = useTranslator(uiMessages);
   const board = useKanbanBoardContext();
   const column = useKanbanColumnContext();
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -28,7 +31,7 @@ export const KanbanColumnContent = memo(function KanbanColumnContent({
   const collapsed = column?.collapsed ?? false;
   const dropDisabled = dropDisabledProp ?? column?.dropDisabled ?? false;
   const dropDisabledMessage =
-    dropDisabledMessageProp ?? column?.dropDisabledMessage ?? '当前列不允许放入任务';
+    dropDisabledMessageProp ?? column?.dropDisabledMessage ?? t('kanbanDropColumnDisabled');
 
   const { isDraggingOver } = useKanbanCellDrop({
     elementRef: contentRef,
@@ -71,7 +74,7 @@ export const KanbanColumnContent = memo(function KanbanColumnContent({
               'border border-dashed border-ring bg-selection/60 text-foreground',
           )}
         >
-          {emptyMessage ?? '松开以放入此列'}
+          {emptyMessage ?? t('kanbanDropToColumn')}
         </div>
       )}
       {showDisabledOverlay && (

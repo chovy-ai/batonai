@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
 import type {
   ComposerSlashCommand,
   ConversationComposerProps,
@@ -26,9 +27,24 @@ interface CommandQuery {
 export type SlashCommandCategory = 'all' | 'skill' | 'builtin';
 
 export const slashCommandCategories: readonly { value: SlashCommandCategory; label: string }[] = [
-  { value: 'all', label: '全部' },
-  { value: 'skill', label: '技能' },
-  { value: 'builtin', label: '内置指令' },
+  {
+    value: 'all',
+    get label() {
+      return uiMessages.t('composerSlashCategoryAll');
+    },
+  },
+  {
+    value: 'skill',
+    get label() {
+      return uiMessages.t('composerSlashCategorySkill');
+    },
+  },
+  {
+    value: 'builtin',
+    get label() {
+      return uiMessages.t('composerSlashCategoryBuiltin');
+    },
+  },
 ];
 
 function findCommandQuery(draft: string, start: number, end: number): CommandQuery | null {

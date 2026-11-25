@@ -1,5 +1,7 @@
 import { type ChangeEvent, memo, useLayoutEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 
 interface AvatarCropProps {
@@ -11,6 +13,7 @@ interface AvatarCropProps {
 const outputSize = 256;
 
 export const AvatarCrop = memo(function AvatarCrop({ bitmap, onBack, onCrop }: AvatarCropProps) {
+  const t = useTranslator(uiMessages);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [zoom, setZoom] = useState(1);
   const [horizontal, setHorizontal] = useState(50);
@@ -79,11 +82,11 @@ export const AvatarCrop = memo(function AvatarCrop({ bitmap, onBack, onCrop }: A
         width={outputSize}
         height={outputSize}
         role="img"
-        aria-label="裁剪预览"
+        aria-label={t('avatarCropPreview')}
         className="mx-auto size-48 rounded-full border border-border bg-muted"
       />
       <label className="flex items-center gap-3 text-label">
-        <span className="w-18 shrink-0">缩放</span>
+        <span className="w-18 shrink-0">{t('avatarZoom')}</span>
         <input
           type="range"
           min="1"
@@ -95,7 +98,7 @@ export const AvatarCrop = memo(function AvatarCrop({ bitmap, onBack, onCrop }: A
         />
       </label>
       <label className="flex items-center gap-3 text-label">
-        <span className="w-18 shrink-0">水平位置</span>
+        <span className="w-18 shrink-0">{t('avatarHorizontalPosition')}</span>
         <input
           type="range"
           min="0"
@@ -107,7 +110,7 @@ export const AvatarCrop = memo(function AvatarCrop({ bitmap, onBack, onCrop }: A
         />
       </label>
       <label className="flex items-center gap-3 text-label">
-        <span className="w-18 shrink-0">垂直位置</span>
+        <span className="w-18 shrink-0">{t('avatarVerticalPosition')}</span>
         <input
           type="range"
           min="0"
@@ -120,15 +123,15 @@ export const AvatarCrop = memo(function AvatarCrop({ bitmap, onBack, onCrop }: A
       </label>
       {failed && (
         <p role="alert" className="text-label text-destructive">
-          无法裁剪图片。请选择另一张图片。
+          {t('avatarCropFailed')}
         </p>
       )}
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onBack} disabled={busy}>
-          返回
+          {t('avatarCropBack')}
         </Button>
         <Button onClick={save} disabled={busy} aria-busy={busy}>
-          应用裁剪
+          {t('avatarCropApply')}
         </Button>
       </div>
     </div>

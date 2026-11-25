@@ -1,3 +1,4 @@
+import { uiMessages } from '../../i18n/ui-messages';
 import type { ComposerAttachment } from './conversation-composer-types';
 
 const IMAGE_URL_EXT_RE = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
@@ -80,7 +81,9 @@ function formatBytes(bytes: number): string {
 }
 
 export function formatCharCount(count: number): string {
-  return `${count.toLocaleString('en-US')} 字`;
+  return count === 1
+    ? uiMessages.t('composerCharCountOne')
+    : uiMessages.t('composerCharCount', { count: count.toLocaleString('en-US') });
 }
 
 export function formatFileMeta(item: ComposerAttachment): string {

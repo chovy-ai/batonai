@@ -1,3 +1,4 @@
+import { useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry } from '@batonai/ui/components';
 import {
   ArrowDownWideNarrow,
@@ -9,37 +10,30 @@ import {
   RotateCcw,
 } from '@batonai/ui/icons';
 import { memo, useMemo } from 'react';
+import { conversationMessages } from '../i18n';
 import type {
   ConversationFilterMode,
   ConversationGroupMode,
   ConversationSortMode,
 } from './conversation-list-entries';
 
-const SORT_OPTIONS: readonly { readonly value: ConversationSortMode; readonly label: string }[] = [
-  { value: 'updated', label: '最近更新' },
-  { value: 'created', label: '创建时间' },
-  { value: 'title', label: '按标题' },
-];
+const SORT_OPTION_KEYS = [
+  { value: 'updated', labelKey: 'sortUpdated' },
+  { value: 'created', labelKey: 'sortCreated' },
+  { value: 'title', labelKey: 'sortTitle' },
+] as const;
 
-const FILTER_OPTIONS: readonly {
-  readonly value: ConversationFilterMode;
-  readonly label: string;
-  readonly shortLabel?: string;
-}[] = [
-  { value: 'all', label: '全部对话' },
-  { value: 'unread', label: '有未读回复', shortLabel: '未读' },
-  { value: 'claude', label: '仅 Claude Code', shortLabel: 'Claude Code' },
-  { value: 'codex', label: '仅 Codex', shortLabel: 'Codex' },
-];
+const FILTER_OPTION_KEYS = [
+  { value: 'all', labelKey: 'filterAll', shortLabelKey: undefined },
+  { value: 'unread', labelKey: 'filterUnread', shortLabelKey: 'filterUnreadShort' },
+  { value: 'claude', labelKey: 'filterClaude', shortLabel: 'Claude Code' },
+  { value: 'codex', labelKey: 'filterCodex', shortLabel: 'Codex' },
+] as const;
 
-const GROUP_OPTIONS: readonly {
-  readonly value: ConversationGroupMode;
-  readonly label: string;
-  readonly shortLabel: string;
-}[] = [
-  { value: 'status', label: '按状态（进行中 / 已归档）', shortLabel: '按状态' },
-  { value: 'none', label: '不分组', shortLabel: '不分组' },
-];
+const GROUP_OPTION_KEYS = [
+  { value: 'status', labelKey: 'groupStatus', shortLabelKey: 'groupStatusShort' },
+  { value: 'none', labelKey: 'groupNone', shortLabelKey: 'groupNone' },
+] as const;
 
 interface HiddenProjectItem {
   readonly id: string;
@@ -71,23 +65,33 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
   onOpenImport,
   onRestoreProject,
 }: ConversationListToolbarActionsProps) {
+  const t = useTranslator(conversationMessages);
   const menuItems = useMemo<readonly MenuEntry[]>(() => {
-    const sortLabel = SORT_OPTIONS.find((item) => item.value === sortMode)?.label;
-    const filterLabel = FILTER_OPTIONS.find((item) => item.value === filterMode)?.shortLabel;
-    const groupLabel = GROUP_OPTIONS.find((item) => item.value === groupMode)?.shortLabel;
+    const sortOpt = SORT_OPTION_KEYS.find((item) => item.value === sortMode);
+    const filterOpt = FILTER_OPTION_KEYS.find((item) => item.value === filterMode);
+    const groupOpt = GROUP_OPTION_KEYS.find((item) => item.value === groupMode);
+    const sortLabel = sortOpt ? t(sortOpt.labelKey) : undefined;
+    const filterLabel = filterOpt
+      ? 'shortLabel' in filterOpt
+        ? filterOpt.shortLabel
+        : filterOpt.shortLabelKey
+          ? t(filterOpt.shortLabelKey)
+          : undefined
+      : undefined;
+    const groupLabel = groupOpt ? t(groupOpt.shortLabelKey) : undefined;
 
     return [
-      { id: 'label-properties', type: 'label', label: '显示与筛选' },
+      { id: 'label-properties', type: 'label', label: t('toolbarDisplayAndFilter') },
       {
         id: 'sort',
         type: 'submenu',
-        label: '排序',
+        label: t('toolbarSort'),
         icon: <ArrowDownWideNarrow className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         value: sortLabel,
-        items: SORT_OPTIONS.map((opt) => ({
+        items: SORT_OPTION_KEYS.map((opt) => ({
           id: `sort-${opt.value}`,
           type: 'checkbox',
-          label: opt.label,
+          label: t(opt.labelKey),
           checked: sortMode === opt.value,
           onCheckedChange: () => onSortModeChange(opt.value),
         })),
@@ -95,13 +99,13 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
       {
         id: 'filter',
         type: 'submenu',
-        label: '筛选',
+        label: t('toolbarFilter'),
         icon: <ListFilter className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         value: filterLabel,
-        items: FILTER_OPTIONS.map((opt) => ({
+        items: FILTER_OPTION_KEYS.map((opt) => ({
           id: `filter-${opt.value}`,
           type: 'checkbox',
-          label: opt.label,
+          label: t(opt.labelKey),
           checked: filterMode === opt.value,
           onCheckedChange: () => onFilterModeChange(opt.value),
         })),
@@ -109,34 +113,34 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
       {
         id: 'group',
         type: 'submenu',
-        label: '分组',
+        label: t('toolbarGroup'),
         icon: <LayoutGrid className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         value: groupLabel,
-        items: GROUP_OPTIONS.map((opt) => ({
+        items: GROUP_OPTION_KEYS.map((opt) => ({
           id: `group-${opt.value}`,
           type: 'checkbox',
-          label: opt.label,
+          label: t(opt.labelKey),
           checked: groupMode === opt.value,
           onCheckedChange: () => onGroupModeChange(opt.value),
         })),
       },
       { id: 'sep-actions', type: 'separator' },
-      { id: 'label-actions', type: 'label', label: '工作区' },
+      { id: 'label-actions', type: 'label', label: t('toolbarWorkspace') },
       {
         id: 'add-project',
-        label: '添加项目文件夹…',
+        label: t('toolbarAddProjectFolder'),
         icon: <FolderOpen className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         onSelect: onAddProject,
       },
       {
         id: 'import-history',
-        label: '导入本地对话…',
+        label: t('toolbarImportLocalConversations'),
         icon: <Download className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         onSelect: onOpenImport,
       },
       ...hiddenProjects.map(({ id, title }) => ({
         id: `restore-${id}`,
-        label: `恢复项目：${title}`,
+        label: t('toolbarRestoreProject', { title }),
         icon: <RotateCcw className="size-3.5 text-muted-foreground" aria-hidden="true" />,
         onSelect: () => onRestoreProject(id),
       })),
@@ -152,6 +156,7 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
     onRestoreProject,
     onSortModeChange,
     sortMode,
+    t,
   ]);
 
   return (
@@ -163,7 +168,7 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
         <Button
           variant={filterMode !== 'all' ? 'selected' : 'ghost'}
           size="icon-sm"
-          aria-label="会话列表选项"
+          aria-label={t('toolbarListOptions')}
         >
           <Ellipsis aria-hidden="true" />
         </Button>

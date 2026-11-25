@@ -1,4 +1,6 @@
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronRight } from '../../icons';
 import { cn } from '../../lib/cn';
 import { RunStatus, type RunStatusValue } from '../run-status/run-status';
@@ -39,6 +41,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
   icon,
   onOpen,
 }: ConversationDelegationCardProps) {
+  const t = useTranslator(uiMessages);
   const body: ReactNode = (
     <span className="flex min-w-0 items-center gap-2.5">
       {icon && (
@@ -57,12 +60,19 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
       )}
       <span className="grid min-w-0 flex-1 gap-0.5">
         <span className="min-w-0 truncate text-label font-medium text-foreground">
-          <TruncatedText text={title} fallback="未命名子任务" focusable={false} />
+          <TruncatedText
+            text={title}
+            fallback={t('conversationUntitledSubtask')}
+            focusable={false}
+          />
         </span>
         {summary && <span className="truncate text-caption text-muted-foreground">{summary}</span>}
       </span>
       <span className="flex shrink-0 items-center gap-2">
-        <RunStatus status={status} label={status === 'pending' ? '等你确认' : undefined} />
+        <RunStatus
+          status={status}
+          label={status === 'pending' ? t('conversationAwaitingConfirm') : undefined}
+        />
         {timestamp && (
           <span className="font-mono text-micro text-muted-foreground tabular-nums">
             {timestamp}
@@ -85,7 +95,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
       type="button"
       data-slot="conversation-delegation-card"
       data-provider={provider}
-      aria-label={`打开子任务「${title}」`}
+      aria-label={t('conversationOpenSubtask', { title })}
       className={cn(className, 'hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring')}
       onClick={onOpen}
     >
@@ -95,7 +105,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
     <article
       data-slot="conversation-delegation-card"
       data-provider={provider}
-      aria-label={`子任务「${title}」`}
+      aria-label={t('conversationSubtaskLabel', { title })}
       className={className}
     >
       {body}

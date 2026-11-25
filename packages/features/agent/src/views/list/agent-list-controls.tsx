@@ -1,16 +1,18 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, SearchInput } from '@batonai/ui/components';
 import { ListFilter, Search } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { type AgentProvider, type AgentStatus, IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { providers, statuses } from '../shared/agent-presentation';
 
 const providerIds = Object.keys(providers) as AgentProvider[];
 const statusIds = Object.keys(statuses) as AgentStatus[];
 
 export const AgentListControls = observer(function AgentListControls() {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const { display, query } = service.agents;
   const filtered = Boolean(display.filters.providers.length || display.filters.statuses.length);
@@ -43,7 +45,7 @@ export const AgentListControls = observer(function AgentListControls() {
       {
         id: 'provider',
         type: 'submenu',
-        label: 'Provider',
+        label: t('provider'),
         items: providerIds.map((id) => ({
           id,
           label: providers[id].label,
@@ -55,10 +57,10 @@ export const AgentListControls = observer(function AgentListControls() {
       {
         id: 'status',
         type: 'submenu',
-        label: '状态',
+        label: t('status'),
         items: statusIds.map((id) => ({
           id,
-          label: statuses[id].label,
+          label: t(statuses[id].labelKey),
           type: 'checkbox',
           checked: display.filters.statuses.includes(id),
           onCheckedChange: (checked) => toggleStatus(id, checked),
@@ -66,12 +68,12 @@ export const AgentListControls = observer(function AgentListControls() {
       },
       {
         id: 'clear',
-        label: '清除筛选',
+        label: t('clearFilters'),
         onSelect: clear,
         disabled: !display.filters.providers.length && !display.filters.statuses.length,
       },
     ],
-    [display.filters],
+    [t, display.filters],
   );
   return (
     <>
@@ -81,7 +83,7 @@ export const AgentListControls = observer(function AgentListControls() {
           <Button
             variant={filtered ? 'selected' : 'ghost'}
             size="icon-sm"
-            aria-label={filtered ? '筛选（已应用）' : '筛选'}
+            aria-label={filtered ? t('filterActive') : t('filter')}
           >
             <ListFilter />
           </Button>
@@ -89,7 +91,7 @@ export const AgentListControls = observer(function AgentListControls() {
       />
       {filtered && (
         <Button size="xs" variant="ghost" onClick={clear}>
-          清除筛选
+          {t('clearFilters')}
         </Button>
       )}
       {showSearch || query ? (
@@ -97,14 +99,14 @@ export const AgentListControls = observer(function AgentListControls() {
           <SearchInput
             shortcut
             autoFocus
-            placeholder="搜索智能体"
-            aria-label="搜索智能体"
+            placeholder={t('searchAgents')}
+            aria-label={t('searchAgents')}
             value={query}
             onValueChange={changeQuery}
           />
         </div>
       ) : (
-        <Button variant="ghost" size="icon-sm" aria-label="搜索智能体" onClick={searchOpen}>
+        <Button variant="ghost" size="icon-sm" aria-label={t('searchAgents')} onClick={searchOpen}>
           <Search />
         </Button>
       )}

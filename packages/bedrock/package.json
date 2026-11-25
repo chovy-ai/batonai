@@ -33,6 +33,7 @@
     "./error": "./src/error/index.ts",
     "./event": "./src/event/index.ts",
     "./hash": "./src/hash/index.ts",
+    "./i18n": "./src/i18n/index.ts",
     "./json": "./src/json/index.ts",
     "./lock": "./src/lock/index.ts",
     "./scheduler": "./src/scheduler/index.ts",

@@ -1,4 +1,4 @@
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   type ComposerModelOption,
   type ComposerModelValue,
@@ -12,28 +12,33 @@ import type {
   IProviderCatalogModel,
 } from '../../agent-conversation/agent-conversation.interface';
 import { providerLabels } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 
 type Provider = keyof typeof providerLabels;
 type ProviderModel = NonNullable<ReturnType<IProviderCatalogModel['models']['get']>>[number];
-const defaultTier = { value: 'default-tier', label: '默认档位' };
-const effortLabels: Record<string, string> = {
-  minimal: 'Minimal',
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  xhigh: 'Extra High',
-  max: 'Max',
+type Translator = ReturnType<typeof useTranslator<(typeof conversationMessages.keys)[number]>>;
+const defaultTierValue = 'default-tier';
+const effortLabelKeys: Record<string, (typeof conversationMessages.keys)[number]> = {
+  minimal: 'effortMinimal',
+  low: 'effortLow',
+  medium: 'effortMedium',
+  high: 'effortHigh',
+  xhigh: 'effortXhigh',
+  max: 'effortMax',
 };
 
 function isProvider(value: string): value is Provider {
   return value === 'claude' || value === 'codex';
 }
 
-function modelOption(model: ProviderModel): ComposerModelOption {
+function modelOption(model: ProviderModel, t: Translator): ComposerModelOption {
   return {
     id: model.id,
     label: model.name || model.id,
-    efforts: model.reasoningEfforts.map(({ id }) => ({ value: id, label: effortLabels[id] ?? id })),
+    efforts: model.reasoningEfforts.map(({ id }) => {
+      const key = effortLabelKeys[id];
+      return { value: id, label: key ? t(key) : id };
+    }),
     defaultEffort: model.defaultReasoningEffort,
   };
 }
@@ -42,17 +47,18 @@ function modelOptions(
   models: readonly ProviderModel[] | undefined,
   configuredModel: string,
   disabled: boolean,
+  t: Translator,
 ): ComposerModelOption[] {
   const recommended = models?.find(({ isDefault }) => isDefault);
   const options: ComposerModelOption[] = [
     {
-      ...(recommended && modelOption(recommended)),
+      ...(recommended && modelOption(recommended, t)),
       id: '',
-      label: '默认模型',
+      label: t('defaultModel'),
       shortLabel: recommended?.name || recommended?.id,
       disabled,
     },
-    ...(models?.map(modelOption) ?? []),
+    ...(models?.map((entry) => modelOption(entry, t)) ?? []),
   ];
   if (configuredModel && !options.some(({ id }) => id === configuredModel)) {
     options.push({ id: configuredModel, label: configuredModel });
@@ -61,6 +67,7 @@ function modelOptions(
 }
 
 export function useConversationComposerOptions(service: IAgentConversationService, id: string) {
+  const t = useTranslator(conversationMessages);
   const draft = service.draft(id);
   const conversation = service.conversation(id);
   const provider = draft?.provider ?? conversation?.summary?.provider;
@@ -97,7 +104,7 @@ export function useConversationComposerOptions(service: IAgentConversationServic
     }
   });
   const changeTier = usePersistCallback((value: string) =>
-    service.setSettings(id, { serviceTier: value === defaultTier.value ? '' : value }),
+    service.setSettings(id, { serviceTier: value === defaultTierValue ? '' : value }),
   );
   const changePermission = usePersistCallback((value: string) => {
     if (value === 'default' || value === 'auto' || value === 'full_access') {
@@ -111,9 +118,9 @@ export function useConversationComposerOptions(service: IAgentConversationServic
     () =>
       selectedModel?.serviceTiers.length
         ? {
-            value: settings.serviceTier || defaultTier.value,
+            value: settings.serviceTier || defaultTierValue,
             options: [
-              defaultTier,
+              { value: defaultTierValue, label: t('defaultTier') },
               ...selectedModel.serviceTiers.map(({ id, name }) => ({
                 value: id,
                 label: name || id,
@@ -122,7 +129,7 @@ export function useConversationComposerOptions(service: IAgentConversationServic
             onValueChange: changeTier,
           }
         : undefined,
-    [selectedModel, settings.serviceTier],
+    [selectedModel, settings.serviceTier, t],
   );
   const permission = useMemo<ConversationComposerProps['permission']>(
     () => ({
@@ -161,6 +168,7 @@ export function useConversationComposerOptions(service: IAgentConversationServic
           isDraft &&
             providersReady &&
             !providers.some((agent) => agent.provider === target && agent.available),
+          t,
         ),
       })),
       serviceTier,
@@ -181,7 +189,29 @@ export function useConversationComposerOptions(service: IAgentConversationServic
     serviceTier,
     settings.model,
     settings.reasoningEffort,
+    t,
   ]);
   const providerName = provider ? providerLabels[provider] : undefined;
   return { model, permission, serviceTier, modelError, retryModels, providerName };
+}
+
+export function resolveComposerSubmitLabel(
+  draft: { readonly conversationId?: string; readonly uncertain?: boolean } | undefined,
+  t: typeof conversationMessages.t,
+): string {
+  if (draft?.conversationId) {
+    return t('retrySync');
+  }
+  return draft?.uncertain ? t('verifyAndContinueSend') : t('send');
+}
+
+export function resolveComposerPlaceholder(
+  readOnly: boolean,
+  hasDraft: boolean,
+  t: typeof conversationMessages.t,
+): string {
+  if (readOnly) {
+    return t('composerReadOnlyPlaceholder');
+  }
+  return hasDraft ? t('composerDraftPlaceholder') : t('composerContinuePlaceholder');
 }

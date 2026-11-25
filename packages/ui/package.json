@@ -22,6 +22,7 @@
     "@atlaskit/pragmatic-drag-and-drop": "4.0.0",
     "@atlaskit/pragmatic-drag-and-drop-auto-scroll": "3.2.1",
     "@atlaskit/pragmatic-drag-and-drop-hitbox": "3.0.0",
+    "@batonai/bedrock": "workspace:*",
     "@fontsource-variable/lexend": "5.2.11",
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-slot": "1.5.0",

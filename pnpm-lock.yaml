@@ -427,6 +427,9 @@ importers:
       '@atlaskit/pragmatic-drag-and-drop-hitbox':
         specifier: 3.0.0
         version: 3.0.0
+      '@batonai/bedrock':
+        specifier: workspace:*
+        version: link:../bedrock
       '@fontsource-variable/lexend':
         specifier: 5.2.11
         version: 5.2.11

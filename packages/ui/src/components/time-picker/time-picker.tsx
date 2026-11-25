@@ -1,6 +1,8 @@
 import { RadioGroup as Primitive } from 'radix-ui';
 import { type AriaAttributes, memo, useLayoutEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Clock } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -82,11 +84,12 @@ export const TimePicker = memo(function TimePicker({
   value,
   onValueChange,
   size = 'default',
-  placeholder = '选择时间',
+  placeholder,
   disabled,
   clearable,
   ...aria
 }: TimePickerProps) {
+  const t = useTranslator(uiMessages);
   const [open, setOpen] = useState(false);
   const time = value && timePattern.test(value) ? value : '';
   const [hour = '', minute = ''] = time.split(':');
@@ -118,7 +121,7 @@ export const TimePicker = memo(function TimePicker({
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <Clock aria-hidden="true" />
             <span className={time ? 'truncate tabular-nums' : 'truncate text-muted-foreground'}>
-              {time || placeholder}
+              {time || placeholder || t('timePickerPlaceholder')}
             </span>
           </span>
         </button>
@@ -126,13 +129,23 @@ export const TimePicker = memo(function TimePicker({
     >
       <div className="flex max-h-[calc(var(--radix-popover-content-available-height)-2px)] flex-col">
         <div className="grid min-h-0 grid-cols-2 divide-x divide-border p-1">
-          <TimeOptions label="小时" options={hours} value={hour} onValueChange={selectHour} />
-          <TimeOptions label="分钟" options={minutes} value={minute} onValueChange={selectMinute} />
+          <TimeOptions
+            label={t('timePickerHours')}
+            options={hours}
+            value={hour}
+            onValueChange={selectHour}
+          />
+          <TimeOptions
+            label={t('timePickerMinutes')}
+            options={minutes}
+            value={minute}
+            onValueChange={selectMinute}
+          />
         </div>
         {clearable && time && (
           <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
             <Button size="sm" variant="ghost" onClick={clear}>
-              清除时间
+              {t('clearTime')}
             </Button>
           </div>
         )}

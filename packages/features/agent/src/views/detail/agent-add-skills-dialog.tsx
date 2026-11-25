@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Command, Dialog } from '@batonai/ui/components';
 import { BookOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
 
 interface AgentAddSkillsDialogProps {
@@ -16,6 +17,7 @@ export const AgentAddSkillsDialog = observer(function AgentAddSkillsDialog({
   agentId,
   onClose,
 }: AgentAddSkillsDialogProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const catalog = service.skills.catalog;
   const assigned = service.agent(agentId)?.skills;
@@ -54,7 +56,7 @@ export const AgentAddSkillsDialog = observer(function AgentAddSkillsDialog({
 
   return (
     <Dialog
-      title="添加技能"
+      title={t('addSkills')}
       open
       onOpenChange={close}
       busy={saving}
@@ -62,31 +64,31 @@ export const AgentAddSkillsDialog = observer(function AgentAddSkillsDialog({
       footer={
         <>
           <Button size="sm" variant="ghost" onClick={onClose} disabled={saving}>
-            取消
+            {t('cancel')}
           </Button>
           <Button size="sm" onClick={save} disabled={saving || !selected.length}>
-            {saving ? '添加中…' : '添加'}
+            {saving ? t('adding') : t('add')}
           </Button>
         </>
       }
     >
       <div className="min-h-26 overflow-hidden rounded-md border border-border">
         <Command
-          label="从技能库添加"
+          label={t('addFromSkillLibrary')}
           options={options}
           onSelect={select}
           selectedValues={selected}
           autoFocus
           loading={service.skills.status === 'loading'}
-          placeholder="搜索技能…"
-          emptyText="没有可选技能"
+          placeholder={t('searchSkillsEllipsis')}
+          emptyText={t('noAvailableSkills')}
         />
       </div>
       {service.skills.error && (
         <div role="alert" className="mt-2 text-caption text-destructive">
           {service.skills.error.message}
           <Button variant="link" size="xs" onClick={refresh}>
-            重试
+            {t('retry')}
           </Button>
         </div>
       )}

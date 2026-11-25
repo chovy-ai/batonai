@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { type RunStatusValue, runStatusConfig } from './run-status-config';
 import { RunStatusIcon } from './run-status-icon';
@@ -13,6 +15,7 @@ interface RunStatusProps {
 
 /** Shared status label, color, and icon for agent runs across lists, details, and logs. */
 export const RunStatus = memo(function RunStatus({ status, label }: RunStatusProps) {
+  const t = useTranslator(uiMessages);
   const config = runStatusConfig[status];
   return (
     <span
@@ -24,7 +27,7 @@ export const RunStatus = memo(function RunStatus({ status, label }: RunStatusPro
       )}
     >
       <RunStatusIcon status={status} decorative />
-      {label ?? config.label}
+      {label ?? t(config.labelKey)}
     </span>
   );
 });

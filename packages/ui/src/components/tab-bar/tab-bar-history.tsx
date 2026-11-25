@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronLeft, ChevronRight } from '../../icons';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
@@ -14,20 +16,21 @@ interface TabBarHistoryProps {
 
 /** Back and forward for the current tab's own history. */
 export const TabBarHistory = memo(function TabBarHistory({ history }: TabBarHistoryProps) {
+  const t = useTranslator(uiMessages);
   return (
     <div data-slot="tab-bar-history" className="flex shrink-0 items-center gap-0.5">
       <Tooltip
         side="bottom"
         content={
           <span className="flex items-center gap-2">
-            后退 <Kbd keys={backShortcut} />
+            {t('back')} <Kbd keys={backShortcut} />
           </span>
         }
       >
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="后退"
+          aria-label={t('back')}
           disabled={!history.canGoBack}
           onClick={history.onBack}
         >
@@ -38,14 +41,14 @@ export const TabBarHistory = memo(function TabBarHistory({ history }: TabBarHist
         side="bottom"
         content={
           <span className="flex items-center gap-2">
-            前进 <Kbd keys={forwardShortcut} />
+            {t('forward')} <Kbd keys={forwardShortcut} />
           </span>
         }
       >
         <Button
           variant="ghost"
           size="icon-sm"
-          aria-label="前进"
+          aria-label={t('forward')}
           disabled={!history.canGoForward}
           onClick={history.onForward}
         >

@@ -1,6 +1,7 @@
 import { ProjectIcon, Spinner } from '@batonai/ui/components';
 import { CircleCheck, ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
 import type { ReactNode } from 'react';
+import { conversationMessages } from '../i18n';
 
 export function renderProjectBadge(params: {
   readonly monogram: string;
@@ -30,7 +31,7 @@ export function renderProviderMark(provider: string, isRunning: boolean, hasPend
       {hasPending && (
         <span
           role="img"
-          aria-label="等待你确认"
+          aria-label={conversationMessages.t('waitingForConfirmation')}
           className="size-1.5 rounded-full bg-warning-foreground"
         />
       )}
@@ -51,7 +52,7 @@ export function renderRowStatusBadge(params: {
     return (
       <span className="inline-flex items-center gap-1 font-sans text-micro font-medium text-warning-foreground">
         <span className="size-1.5 rounded-full bg-warning-foreground" aria-hidden="true" />
-        <span>待确认</span>
+        <span>{conversationMessages.t('statusPending')}</span>
       </span>
     );
   }
@@ -59,7 +60,7 @@ export function renderRowStatusBadge(params: {
     return (
       <span className="inline-flex items-center gap-1 font-sans text-micro font-medium text-accent">
         <Spinner size="sm" />
-        <span>进行中</span>
+        <span>{conversationMessages.t('statusRunning')}</span>
         {params.elapsed && params.elapsed !== 'now' && (
           <span className="font-mono tabular-nums">{params.elapsed}</span>
         )}
@@ -70,7 +71,7 @@ export function renderRowStatusBadge(params: {
     return (
       <span className="inline-flex items-center gap-1 font-sans text-micro font-medium text-success-foreground">
         <CircleCheck className="size-3 shrink-0" aria-hidden="true" />
-        <span>已完成</span>
+        <span>{conversationMessages.t('statusCompleted')}</span>
       </span>
     );
   }

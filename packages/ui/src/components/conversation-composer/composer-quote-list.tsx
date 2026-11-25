@@ -1,5 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { type MouseEvent, memo, useMemo, useRef } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ArrowUpRight, X } from '../../icons';
 import { Button } from '../button/button';
 import { measureRowHeight, observeScrollRect } from '../virtual-list/virtual-list-helpers';
@@ -19,6 +21,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
   onRemoveItem,
   onJumpItem,
 }: ComposerQuoteListProps) {
+  const t = useTranslator(uiMessages);
   const scrollRef = useRef<HTMLDivElement>(null);
   const getScrollElement = useMemo(() => () => scrollRef.current, []);
   const getItemKey = useMemo(() => (index: number) => items[index]?.id ?? index, [items]);
@@ -43,7 +46,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
       className="baton-scrollbar-slim max-h-60 overflow-y-auto overscroll-contain p-1.5"
     >
       <ul
-        aria-label="已引用的消息片段"
+        aria-label={t('composerQuotedSnippets')}
         style={{ height: virtualizer.getTotalSize() }}
         className="relative m-0 w-full list-none p-0"
       >
@@ -79,7 +82,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label="定位原消息"
+                    aria-label={t('composerJumpToQuote')}
                     value={item.id}
                     onClick={onJumpItem}
                   >
@@ -90,7 +93,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label="移除该引用"
+                    aria-label={t('composerRemoveQuoteItem')}
                     value={item.id}
                     onClick={onRemoveItem}
                   >

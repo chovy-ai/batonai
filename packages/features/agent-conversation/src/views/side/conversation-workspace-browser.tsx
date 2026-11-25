@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Alert, Button, Empty, PathText, Spinner } from '@batonai/ui/components';
 import { ArrowUp, FileText, Folder, RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
@@ -8,6 +8,7 @@ import {
   IAgentConversationService,
   workspaceResourceKey,
 } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface ConversationWorkspaceBrowserProps {
   readonly conversationId: string;
@@ -22,6 +23,7 @@ export const ConversationWorkspaceBrowser = observer(function ConversationWorksp
   path,
   grantId,
 }: ConversationWorkspaceBrowserProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const resource = service
     .workspace(conversationId)
@@ -61,33 +63,33 @@ export const ConversationWorkspaceBrowser = observer(function ConversationWorksp
 
   const folder = resource?.status === 'ready' ? resource.value : undefined;
   return (
-    <section className="grid min-w-0 gap-2" aria-label="浏览工作目录">
+    <section className="grid min-w-0 gap-2" aria-label={t('browseWorkdirRegion')}>
       <div className="flex min-w-0 items-center gap-2">
         <Button
           size="icon-xs"
           variant="ghost"
           disabled={path === '.'}
-          aria-label="上一级目录"
+          aria-label={t('parentDirectory')}
           onClick={up}
         >
           <ArrowUp aria-hidden="true" />
         </Button>
         <div className="min-w-0 flex-1">
-          <PathText value={path === '.' ? '工作目录' : path} copyable={false} />
+          <PathText value={path === '.' ? t('workdirRoot') : path} copyable={false} />
         </div>
-        <Button size="icon-xs" variant="ghost" aria-label="刷新目录" onClick={refresh}>
+        <Button size="icon-xs" variant="ghost" aria-label={t('refreshDirectory')} onClick={refresh}>
           <RefreshCw aria-hidden="true" />
         </Button>
       </div>
-      {resource?.status === 'loading' && <Spinner size="sm" aria-label="正在读取目录" />}
+      {resource?.status === 'loading' && <Spinner size="sm" aria-label={t('loadingDirectory')} />}
       {resource?.status === 'error' && (
-        <Alert variant="destructive" title="无法打开目录" announce>
+        <Alert variant="destructive" title={t('openDirectoryFailed')} announce>
           {resource.error.message}
         </Alert>
       )}
-      {folder?.entries.length === 0 && <Empty title="目录为空" density="compact" />}
+      {folder?.entries.length === 0 && <Empty title={t('directoryEmpty')} density="compact" />}
       {folder?.truncated && (
-        <p className="text-caption text-muted-foreground">当前只显示前 1,000 个条目</p>
+        <p className="text-caption text-muted-foreground">{t('directoryTruncated')}</p>
       )}
       {folder && (
         <ul className="grid min-w-0 gap-0.5">

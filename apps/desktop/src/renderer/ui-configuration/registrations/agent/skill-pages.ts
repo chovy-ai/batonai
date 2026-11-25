@@ -2,6 +2,7 @@ import { getService } from '@batonai/bedrock/di';
 import { DisposableStore } from '@batonai/bedrock/dispose';
 import { IAgentService } from '@batonai/feature-agent';
 import { BookOpen } from '@batonai/ui/icons';
+import { desktopMessages } from '../../../desktop-i18n';
 import type { UIPageRegistration } from '../../ui-configuration.interface';
 import { skillRoutes } from './agent-routes';
 import { SkillRoute } from './skill-route';
@@ -52,7 +53,7 @@ export const skillPages = [
       const service = getService(services, IAgentService);
       return skillId && service.skill(skillId)?.dirtyCount
         ? {
-            description: '离开后，未保存的技能文件修改将被丢弃。',
+            description: desktopMessages.t('confirmSkillLeave'),
             discard: () => service.discardSkill(skillId),
           }
         : undefined;

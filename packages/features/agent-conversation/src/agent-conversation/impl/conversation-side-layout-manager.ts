@@ -6,6 +6,7 @@ import {
 } from '@batonai/data-service';
 import { observable, runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
+import { conversationCoreMessages } from '../../common/i18n';
 
 const maxDocumentTabs = 20;
 
@@ -80,7 +81,10 @@ export class ConversationSideLayoutManager extends Disposable {
     const index = tabs.findIndex(({ key }) => key === tab.key);
     if (index === -1 && tabs.length - initial.tabs.length >= maxDocumentTabs) {
       this.setOpen(id, true);
-      this.report(id, new Error('右侧工作区最多打开 20 个内容标签，请先关闭一个标签。'));
+      this.report(
+        id,
+        new Error(conversationCoreMessages.t('sideTabLimitReached', { max: maxDocumentTabs })),
+      );
       return;
     }
     const next = [...tabs];

@@ -1,8 +1,9 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { ConversationMarkdown, toast } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface Props {
   readonly conversationId: string;
@@ -13,11 +14,12 @@ export const ConversationMessageMarkdown = observer(function ConversationMessage
   conversationId,
   text,
 }: Props) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const openPath = usePersistCallback(async (path: string) => {
     const failure = await service.openTranscriptResource(conversationId, path);
     if (failure) {
-      toast.error('无法访问此文件', {
+      toast.error(t('cannotAccessFile'), {
         id: 'transcript-file-access',
         description: failure.message,
       });

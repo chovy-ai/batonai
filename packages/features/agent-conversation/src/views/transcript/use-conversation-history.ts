@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import type { ConversationViewportHandle } from '@batonai/ui/components';
 import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -8,12 +8,14 @@ import {
   type TurnNavigationQuery,
 } from '../../agent-conversation/agent-conversation.interface';
 import { conversationDetailState, type HistoryRange } from '../conversation-view-state';
+import { conversationMessages } from '../i18n';
 
 export function useConversationHistory(
   conversationId: string,
   tabScope: object,
   viewport: RefObject<ConversationViewportHandle | null>,
 ) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const view = conversationDetailState(tabScope, conversationId);
   const [range, setRange] = useState(view.history);
@@ -52,13 +54,15 @@ export function useConversationHistory(
       }
       setLoading(false);
       if (!result || 'error' in result) {
-        setError(result && 'error' in result ? result.error.message : '无法加载对话回合');
+        setError(
+          result && 'error' in result ? result.error.message : t('loadConversationTurnsFailed'),
+        );
         return;
       }
       const { page } = result;
       const next = windowRange(page, query, range);
       if (!next || (focus && !page.entries.some(({ turnId }) => turnId === focus.turnId))) {
-        setError('找不到这段对话记录');
+        setError(t('conversationRecordNotFound'));
         return;
       }
       nextScroll.current = focus;

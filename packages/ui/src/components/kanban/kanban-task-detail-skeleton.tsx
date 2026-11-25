@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Skeleton } from '../skeleton/skeleton';
 
 const inspectorRows = [0, 1, 2, 3];
@@ -9,6 +11,7 @@ export const KanbanTaskDetailSkeleton = memo(function KanbanTaskDetailSkeleton({
 }: {
   part: 'document' | 'inspector';
 }) {
+  const t = useTranslator(uiMessages);
   if (part === 'inspector') {
     return (
       <div aria-hidden="true" className="space-y-5 px-1 pt-1">
@@ -40,7 +43,7 @@ export const KanbanTaskDetailSkeleton = memo(function KanbanTaskDetailSkeleton({
     );
   }
   return (
-    <div role="status" aria-label="正在加载任务详情" className="space-y-6">
+    <div role="status" aria-label={t('kanbanLoadingTaskDetail')} className="space-y-6">
       <div className="w-3/4 [&>div]:h-8">
         <Skeleton shape="row" />
       </div>

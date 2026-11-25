@@ -26,6 +26,7 @@ import {
 } from '@batonai/infra/host-web-preview';
 import { observable, runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
+import { conversationCoreMessages } from '../../common/i18n';
 import { workspaceLink } from '../../common/workspace-link';
 import { workspaceLinkHints, workspaceLookupMessage } from '../../common/workspace-link-hints';
 import { IComposerService } from '../../composer/composer.interface';
@@ -337,12 +338,14 @@ export class AgentConversationService extends Disposable implements IAgentConver
     const origin = this.list.summaries.get(id) ?? this.conversation(id)?.summary;
     const owner = origin?.side?.sourceConversationId ?? id;
     if (/^https?:\/\//i.test(href)) {
-      return this.openSideWebTab(owner, href) ? undefined : { message: '网页地址无效' };
+      return this.openSideWebTab(owner, href)
+        ? undefined
+        : { message: conversationCoreMessages.t('invalidWebUrl') };
     }
     try {
       const root = origin?.cwd;
       if (!root || (owner !== id && root !== this.list.summaries.get(owner)?.cwd)) {
-        throw new Error('此文件不在当前工作目录中');
+        throw new Error(conversationCoreMessages.t('fileOutsideWorkspace'));
       }
       const target = workspaceLink(href, root);
       const kind = target.kind === 'file' ? 'file' : 'directory';
@@ -365,7 +368,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
         }
       }
       if ('problem' in resolved) {
-        return { message: workspaceLookupMessage[resolved.problem] };
+        return { message: workspaceLookupMessage(resolved.problem) };
       }
       const location = resolved.location;
       this.activateSideTab(owner, {

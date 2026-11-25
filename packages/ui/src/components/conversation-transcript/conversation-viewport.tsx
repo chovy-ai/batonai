@@ -1,5 +1,7 @@
 import { memo, type ReactNode, type Ref, type UIEventHandler, useImperativeHandle } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronsDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -47,6 +49,7 @@ export const ConversationViewport = memo(function ConversationViewport({
   renderItem,
   renderNavigation,
 }: ConversationViewportProps) {
+  const t = useTranslator(uiMessages);
   const {
     viewportRef,
     contentRef,
@@ -146,7 +149,7 @@ export const ConversationViewport = memo(function ConversationViewport({
               <Button
                 size="icon-sm"
                 variant="outline"
-                aria-label="回到最新"
+                aria-label={t('conversationScrollToLatest')}
                 onClick={scrollToLatest}
               >
                 <ChevronsDown aria-hidden="true" />

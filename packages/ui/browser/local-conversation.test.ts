@@ -64,10 +64,10 @@ test('attaches the workspace tray and renders the clean welcome composer', async
   await page.getByRole('option', { name: 'project-two' }).click();
   await expect(directory).toHaveText('project-two');
 
-  const surface = await welcome.locator('[data-slot="message-composer-surface"]').boundingBox();
+  const composerTray = await welcome.locator('[data-slot="message-composer-tray"]').boundingBox();
   const trayBounds = await tray.boundingBox();
-  expect(trayBounds?.y).toBeCloseTo((surface?.y ?? 0) + (surface?.height ?? 0) + 4, 0);
-  expect(trayBounds?.width).toBeCloseTo(surface?.width ?? 0, 0);
+  expect(trayBounds?.y).toBeCloseTo((composerTray?.y ?? 0) + (composerTray?.height ?? 0) + 4, 0);
+  expect(trayBounds?.width).toBeCloseTo(composerTray?.width ?? 0, 0);
   await expect(welcome.locator('[data-slot="conversation-welcome-suggestions"]')).toHaveCount(0);
   await expect(tips).toContainText('善用任务', { timeout: 8000 });
 });
@@ -110,7 +110,7 @@ test('switches conversations and keeps the composer and resource panel usable at
   await expect(choose).toBeHidden();
   await expect(composer).toBeVisible();
   await expect.poll(distanceFromBottom).toBeLessThan(24);
-  await page.getByRole('button', { name: '返回会话列表' }).click();
+  await page.getByRole('button', { name: '返回对话列表' }).click();
   await expect(choose).toBeVisible();
   await expect(composer).toBeHidden();
   await choose.click();
@@ -160,7 +160,7 @@ test('drags the conversation sidebar handle to resize and preserves width across
   await page.setViewportSize({ width: 1280, height: 820 });
   await page.goto('/iframe.html?id=components-local-conversation--workspace&viewMode=story');
   const list = page.locator('[data-slot="conversation-split-list"]');
-  const handle = page.getByRole('separator', { name: '调整会话列表宽度' });
+  const handle = page.getByRole('separator', { name: '调整对话列表宽度' });
   await expect(list).toBeVisible();
   await expect(handle).toBeVisible();
 

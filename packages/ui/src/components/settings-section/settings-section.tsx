@@ -1,4 +1,6 @@
 import { memo, type ReactNode, useId } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { CircleAlert, CircleCheck } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -30,6 +32,7 @@ export const SettingsSection = memo(function SettingsSection({
   action,
   children,
 }: SettingsSectionProps) {
+  const t = useTranslator(uiMessages);
   const headingId = useId();
 
   return (
@@ -62,7 +65,7 @@ export const SettingsSection = memo(function SettingsSection({
                   className="flex items-center gap-1.5"
                 >
                   <Spinner size="sm" />
-                  <span className="text-muted-foreground">{saveMessage ?? '保存中…'}</span>
+                  <span className="text-muted-foreground">{saveMessage ?? t('saving')}</span>
                 </span>
               )}
               {saveStatus === 'saved' && (
@@ -76,7 +79,7 @@ export const SettingsSection = memo(function SettingsSection({
                     aria-hidden="true"
                     className="shrink-0 text-success-foreground"
                   />
-                  <span className="text-success-foreground">{saveMessage ?? '已保存'}</span>
+                  <span className="text-success-foreground">{saveMessage ?? t('saved')}</span>
                 </span>
               )}
               {saveStatus === 'error' && (
@@ -87,10 +90,10 @@ export const SettingsSection = memo(function SettingsSection({
                   className="flex items-center gap-1.5"
                 >
                   <CircleAlert size={14} aria-hidden="true" className="shrink-0 text-destructive" />
-                  <span className="text-destructive">{saveMessage ?? '保存失败'}</span>
+                  <span className="text-destructive">{saveMessage ?? t('saveFailed')}</span>
                   {onRetry && (
                     <Button variant="link" size="xs" onClick={onRetry}>
-                      重试
+                      {t('retry')}
                     </Button>
                   )}
                 </span>

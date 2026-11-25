@@ -5,7 +5,7 @@ export const composerReferenceExamples = {
   categories: [
     {
       value: 'conversations',
-      label: '会话',
+      label: '对话',
       options: [
         '构建日志',
         '桌面端发布检查',
@@ -17,7 +17,7 @@ export const composerReferenceExamples = {
       ].map((label) => ({
         value: label,
         label,
-        group: '我的会话',
+        group: '我的对话',
         icon: <MessageSquare />,
       })),
     },

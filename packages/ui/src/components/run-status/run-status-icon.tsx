@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Spinner } from '../spinner/spinner';
 import { type RunStatusValue, runStatusConfig } from './run-status-config';
@@ -14,13 +16,14 @@ export const RunStatusIcon = memo(function RunStatusIcon({
   status,
   decorative = false,
 }: RunStatusIconProps) {
-  const { label, color, icon: Icon } = runStatusConfig[status];
+  const t = useTranslator(uiMessages);
+  const { labelKey, color, icon: Icon } = runStatusConfig[status];
   return (
     <span
       data-slot="run-status-icon"
       data-status={status}
       role="img"
-      aria-label={decorative ? undefined : label}
+      aria-label={decorative ? undefined : t(labelKey)}
       aria-hidden={decorative || undefined}
       className={cn('inline-flex shrink-0 items-center justify-center', color)}
     >

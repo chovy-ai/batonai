@@ -196,4 +196,38 @@ describe('MessageComposer', () => {
     pressEnter(getEditor(), { ctrlKey: true });
     expect(submit).not.toHaveBeenCalled();
   });
+
+  it('keeps the outer tray in dock mode and hides the header slot when omitted', () => {
+    const submit = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="撰写消息"
+          appearance="dock"
+          editor={<Textarea aria-label="消息" />}
+          submitAction={{ label: '发送', onActivate: submit, status: 'ready' }}
+        />,
+      ),
+    );
+
+    expect(container.querySelector('[data-slot="message-composer-tray"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="message-composer-header"]')).toBeNull();
+
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="撰写消息"
+          appearance="dock"
+          header={<span>工作目录</span>}
+          editor={<Textarea aria-label="消息" />}
+          submitAction={{ label: '发送', onActivate: submit, status: 'ready' }}
+        />,
+      ),
+    );
+
+    expect(container.querySelector('[data-slot="message-composer-tray"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="message-composer-header"]')?.textContent).toBe(
+      '工作目录',
+    );
+  });
 });

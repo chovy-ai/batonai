@@ -1,4 +1,6 @@
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 
 export interface IconRailProps {
   /** `IconRailItem`s for the main entries, top to bottom. */
@@ -13,14 +15,12 @@ export interface IconRailProps {
  * The app's fixed narrow icon-only left navigation.
  * Place it in `AppShell`'s `rail` slot.
  */
-export const IconRail = memo(function IconRail({
-  children,
-  footer,
-  label = '功能入口',
-}: IconRailProps) {
+export const IconRail = memo(function IconRail({ children, footer, label }: IconRailProps) {
+  const t = useTranslator(uiMessages);
+
   return (
     <nav
-      aria-label={label}
+      aria-label={label ?? t('iconRailLabel')}
       data-slot="icon-rail"
       className="flex h-full min-h-0 w-full min-w-0 flex-col items-center py-1.5"
     >

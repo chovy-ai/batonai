@@ -1,5 +1,7 @@
 import { type ChangeEvent, memo, type ReactNode, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ConversationMarkdown } from '../conversation-transcript/conversation-markdown';
 import { Tabs } from '../tabs/tabs';
 import { Textarea } from '../textarea/textarea';
@@ -33,6 +35,7 @@ export const MarkdownEditor = memo(function MarkdownEditor({
   fileActions,
   previewFormat = 'markdown',
 }: MarkdownEditorProps) {
+  const t = useTranslator(uiMessages);
   const [mode, setMode] = useState<string>(defaultMode);
   const file = variant === 'file';
   const change = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) =>
@@ -41,7 +44,7 @@ export const MarkdownEditor = memo(function MarkdownEditor({
   const items = useMemo(() => {
     const edit = {
       value: 'edit',
-      label: '编辑',
+      label: t('markdownEditorEdit'),
       content: (
         <Textarea
           aria-label={label}
@@ -57,7 +60,7 @@ export const MarkdownEditor = memo(function MarkdownEditor({
     };
     const preview = {
       value: 'preview',
-      label: '预览',
+      label: t('markdownEditorPreview'),
       content: (
         <div className={file ? 'px-4 py-3' : 'min-h-112 px-4 py-3'}>
           {previewFormat === 'text' ? (
@@ -69,7 +72,9 @@ export const MarkdownEditor = memo(function MarkdownEditor({
       ),
     };
     return file ? [preview, edit] : [edit, preview];
-  }, [label, value, readOnly, maxLength, rows, file, previewFormat]);
+  }, [label, value, readOnly, maxLength, rows, file, previewFormat, t]);
+
+  const charCount = [...value].length;
 
   return (
     <div
@@ -96,7 +101,9 @@ export const MarkdownEditor = memo(function MarkdownEditor({
             : showCount && (
                 <span className="pr-1 text-caption text-muted-foreground tabular-nums">
                   {maxLength === undefined
-                    ? `${[...value].length} 个字符`
+                    ? charCount === 1
+                      ? t('markdownEditorCharCountOne')
+                      : t('markdownEditorCharCount', { count: charCount })
                     : `${value.length} / ${maxLength}`}
                 </span>
               )

@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, ClampedContent, ConversationMarkdown } from '@batonai/ui/components';
 import { BookOpen, ChevronRight, FileText, Pencil, Plus, Users } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type { MouseEvent } from 'react';
 import { IAgentService, mainSkillFile } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { AgentAvatar } from '../shared/agent-avatar';
 
 interface SkillOverviewProps {
@@ -22,6 +23,7 @@ export const SkillOverview = observer(function SkillOverview({
   onAddToAgents,
   onOpenAgent,
 }: SkillOverviewProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const skill = service.skill(skillId)?.skill;
   const listed = service.skills.skills.get(skillId);
@@ -61,33 +63,33 @@ export const SkillOverview = observer(function SkillOverview({
       <section className="grid gap-2">
         <header className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-body font-medium">
-            内容
+            {t('skillContentHeading')}
             <code className="text-caption font-normal text-muted-foreground">{mainSkillFile}</code>
           </h2>
           <Button size="xs" variant="ghost" onClick={edit}>
             <Pencil />
-            编辑
+            {t('edit')}
           </Button>
         </header>
         <ClampedContent height="document">
           {skill.content.trim() ? (
             <ConversationMarkdown text={skill.content} appearance="document" />
           ) : (
-            <p className="text-caption text-muted-foreground">暂无内容</p>
+            <p className="text-caption text-muted-foreground">{t('noContentYet')}</p>
           )}
         </ClampedContent>
       </section>
       <section className="grid gap-2">
         <header className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-body font-medium">
-            文件
+            {t('skillFilesHeading')}
             <span className="text-caption font-normal text-muted-foreground">
               {skill.files.length}
             </span>
           </h2>
           <Button size="xs" variant="ghost" onClick={onAddFile}>
             <Plus />
-            添加
+            {t('add')}
           </Button>
         </header>
         <ul className="divide-y divide-border rounded-lg border border-border">
@@ -107,7 +109,7 @@ export const SkillOverview = observer(function SkillOverview({
             ))
           ) : (
             <li className="flex min-h-10 items-center gap-2 px-3 text-caption text-muted-foreground">
-              <FileText size={14} /> 暂无附属文件。
+              <FileText size={14} /> {t('noAttachedFilesYet')}
             </li>
           )}
         </ul>
@@ -115,12 +117,12 @@ export const SkillOverview = observer(function SkillOverview({
       <section className="grid gap-2">
         <header className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-body font-medium">
-            被谁使用
+            {t('skillUsedBy')}
             <span className="text-caption font-normal text-muted-foreground">{agents.length}</span>
           </h2>
           <Button size="xs" variant="ghost" onClick={onAddToAgents}>
             <Plus />
-            添加到智能体
+            {t('addToAgents')}
           </Button>
         </header>
         <ul className="divide-y divide-border rounded-lg border border-border">
@@ -148,7 +150,7 @@ export const SkillOverview = observer(function SkillOverview({
             })
           ) : (
             <li className="flex min-h-10 items-center gap-2 px-3 text-caption text-muted-foreground">
-              <Users size={14} /> 还未分配给任何智能体。
+              <Users size={14} /> {t('notAssignedToAnyAgentYet')}
             </li>
           )}
         </ul>

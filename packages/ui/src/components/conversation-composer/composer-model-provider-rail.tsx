@@ -1,4 +1,6 @@
 import { type MouseEvent, memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 import { Tooltip } from '../tooltip/tooltip';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
@@ -13,9 +15,11 @@ export const ComposerModelProviderRail = memo(function ComposerModelProviderRail
   activeProviderId?: string;
   onSelectProvider: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
+  const t = useTranslator(uiMessages);
+
   return (
     <fieldset className="baton-scrollbar max-h-72 min-w-0 overflow-auto border-b border-divider p-1 @md:border-r @md:border-b-0">
-      <legend className="sr-only">模型来源</legend>
+      <legend className="sr-only">{t('composerModelProvider')}</legend>
       <div className="flex gap-1 @md:flex-col">
         <TooltipProvider>
           {providers.map(({ id, label, icon }) => (

@@ -6,6 +6,7 @@ import type { AgentError, MemorySelection } from '../agent.interface';
 import { AgentInputError, agentError, type ReportError } from './agent-error';
 import type { AgentListManager } from './agent-list-manager';
 import { AgentMemoryModel } from './agent-memory-model';
+import { agentCoreMessages } from './i18n';
 
 interface MemoryEditor {
   readonly model: AgentMemoryModel;
@@ -162,7 +163,7 @@ export class AgentMemoryManager extends Disposable {
         return;
       }
       if (overwrite && !model.conflict) {
-        throw new AgentInputError('请先重新读取记忆');
+        throw new AgentInputError(agentCoreMessages.t('errorReloadMemoryFirst'));
       }
       const entry = await this.agents.mutate(agentId, () =>
         this.data.writeMemoryDocument(

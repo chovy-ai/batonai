@@ -1,8 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { useTranslator } from '@batonai/ui';
 import { Check } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 
 interface AgentSettingsSaveStatusProps {
   agentId: string;
@@ -11,6 +13,7 @@ interface AgentSettingsSaveStatusProps {
 export const AgentSettingsSaveStatus = observer(function AgentSettingsSaveStatus({
   agentId,
 }: AgentSettingsSaveStatusProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const edit = service.edit(agentId)?.autosave;
   const [saved, setSaved] = useState(false);
@@ -32,11 +35,11 @@ export const AgentSettingsSaveStatus = observer(function AgentSettingsSaveStatus
       className="inline-flex items-center gap-1 text-caption text-muted-foreground"
     >
       {saving
-        ? '保存中…'
+        ? t('saving')
         : confirmed && (
             <>
               <Check aria-hidden="true" size={14} />
-              已保存
+              {t('saved')}
             </>
           )}
     </span>

@@ -1,6 +1,8 @@
 import { RadioGroup as Primitive } from 'radix-ui';
 import { memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { ComposerPermissionPicker } from './composer-permission-picker';
 import type { ComposerSelection } from './conversation-composer-types';
@@ -14,6 +16,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
   permissionMode?: ComposerSelection;
   disabled?: boolean;
 }) {
+  const t = useTranslator(uiMessages);
   const selectServiceTier = usePersistCallback((tier: string) => {
     if (serviceTier && tier !== serviceTier.value) {
       serviceTier.onValueChange(tier);
@@ -31,7 +34,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
     >
       {serviceTier ? (
         <Primitive.Root
-          aria-label="服务档位"
+          aria-label={t('composerServiceTier')}
           value={serviceTier.value}
           onValueChange={selectServiceTier}
           disabled={serviceTier.disabled}

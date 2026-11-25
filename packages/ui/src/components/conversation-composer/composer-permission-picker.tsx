@@ -1,6 +1,8 @@
 import { RadioGroup as Primitive } from 'radix-ui';
 import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Check, ShieldCheck } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
@@ -24,6 +26,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
   align = 'end',
   side = 'top',
 }: ComposerPermissionPickerProps) {
+  const t = useTranslator(uiMessages);
   const [open, setOpen] = useState(false);
 
   const pickOption = usePersistCallback((nextValue: string) => {
@@ -42,12 +45,15 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
 
   const current = selection.options.find(({ value }) => value === selection.value);
   const currentLabel =
-    selection.selectedLabel ?? current?.selectedLabel ?? current?.label ?? '默认权限';
+    selection.selectedLabel ??
+    current?.selectedLabel ??
+    current?.label ??
+    t('composerPermissionDefaultLabel');
   const disabled = readOnly || Boolean(selection.disabled);
 
   const trigger = (
     <Button
-      aria-label={`访问权限 ${currentLabel}`}
+      aria-label={t('composerPermissionAriaLabel', { label: currentLabel })}
       size="xs"
       variant="ghost"
       disabled={disabled}
@@ -67,7 +73,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
   return (
     <div className="min-w-0 max-w-full [&>button]:gap-1.5 [&>button]:px-2">
       <Popover
-        label="权限模式"
+        label={t('composerPermissionMode')}
         align={align}
         side={side}
         padding="none"
@@ -80,11 +86,13 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
           className="w-72 max-w-(--radix-popover-content-available-width)"
         >
           <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
-            <span className="text-caption font-medium text-foreground">权限模式</span>
+            <span className="text-caption font-medium text-foreground">
+              {t('composerPermissionMode')}
+            </span>
             <span className="truncate text-micro text-muted-foreground">{currentLabel}</span>
           </header>
           <Primitive.Root
-            aria-label="权限模式"
+            aria-label={t('composerPermissionMode')}
             value={selection.value}
             onValueChange={pickOption}
             className="grid gap-0.5 p-1"

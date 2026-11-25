@@ -1,11 +1,17 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Switch } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { IAgentService, type ListDisplay } from '../../agent/agent.interface';
+import { type AgentMessageKey, agentMessages } from '../i18n';
 
 const createdAt = 'created_at';
-const labels = { status: '状态', provider: 'Provider', model: '模型', [createdAt]: '创建时间' };
+const labelKeys: Record<ListDisplay['agents']['columns'][number], AgentMessageKey> = {
+  status: 'status',
+  provider: 'provider',
+  model: 'model',
+  [createdAt]: 'createdAt',
+};
 
 interface AgentListDisplayColumnProps {
   column: ListDisplay['agents']['columns'][number];
@@ -14,8 +20,10 @@ interface AgentListDisplayColumnProps {
 export const AgentListDisplayColumn = observer(function AgentListDisplayColumn({
   column,
 }: AgentListDisplayColumnProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const { display } = service.agents;
+  const label = t(labelKeys[column]);
   const change = usePersistCallback((checked: boolean) => {
     const columns = checked
       ? [...new Set([...display.columns, column])]
@@ -24,9 +32,9 @@ export const AgentListDisplayColumn = observer(function AgentListDisplayColumn({
   });
   return (
     <div className="flex min-h-7 items-center justify-between gap-2 text-label">
-      <span>{labels[column]}</span>
+      <span>{label}</span>
       <Switch
-        aria-label={`显示${labels[column]}`}
+        aria-label={t('showColumn', { column: label })}
         checked={display.columns.includes(column)}
         onCheckedChange={change}
       />

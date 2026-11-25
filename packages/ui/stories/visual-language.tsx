@@ -163,7 +163,7 @@ export function VisualLanguagePreview() {
 
   return (
     <CatalogPage title="文字与间距">
-      <div className="mx-auto grid w-full min-w-0 max-w-(--baton-conversation-width) gap-6">
+      <div className="mx-auto grid w-full min-w-0 max-w-(--baton-reading-width) gap-6">
         <ConversationSpecimen />
         <CatalogPanel title="文字层级">
           <dl className="grid grid-cols-[minmax(6.5rem,auto)_minmax(0,1fr)] gap-x-3 divide-y divide-border border-y border-border @md:grid-cols-[8rem_minmax(0,1fr)]">

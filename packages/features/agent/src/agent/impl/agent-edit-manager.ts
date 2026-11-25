@@ -19,6 +19,7 @@ import { AgentInputError, agentError, agentFailure, type ReportError } from './a
 import type { AgentListManager } from './agent-list-manager';
 import { AutosaveManager } from './autosave-manager';
 import type { EditDraftModel } from './edit-draft-model';
+import { agentCoreMessages } from './i18n';
 
 type EditField = keyof AgentEditValues;
 interface Editor {
@@ -284,7 +285,7 @@ export class AgentEditManager extends Disposable {
     const { originalName, name, server } = value as McpServerEdit;
     const servers = { ...agent.mcpConfig?.mcpServers };
     if (!name.trim() || (name !== originalName && Object.hasOwn(servers, name))) {
-      throw new AgentInputError('请输入有效且未被使用的 MCP 服务名称');
+      throw new AgentInputError(agentCoreMessages.t('errorInvalidMcpName'));
     }
     if (originalName !== undefined) {
       delete servers[originalName];

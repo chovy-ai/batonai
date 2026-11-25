@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import { Badge, Button } from '@batonai/ui/components';
 import { BookOpen, FileText, Lock, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { formatAgentDate, reportedFailure } from '../shared/agent-presentation';
 import { AgentMemoryBody } from './agent-memory-body';
 
@@ -19,6 +20,8 @@ export const AgentMemoryDocument = observer(function AgentMemoryDocument({
   onDelete,
   onRestore,
 }: AgentMemoryDocumentProps) {
+  const t = useTranslator(agentMessages);
+  const locale = useLocale();
   const service = useService(IAgentService);
   const model = service.memory(agentId);
   const archived = Boolean(service.agent(agentId)?.archivedAt);
@@ -52,19 +55,19 @@ export const AgentMemoryDocument = observer(function AgentMemoryDocument({
         {index && (
           <Badge variant="secondary">
             <Lock size={12} />
-            自动生成 · 只读
+            {t('memoryAutoReadOnly')}
           </Badge>
         )}
         {trash && (
           <Badge variant="secondary">
             <Trash size={12} />
-            回收站
+            {t('memoryTrashBadge')}
           </Badge>
         )}
         {editing && status === 'ready' && (
           <>
             <fieldset
-              aria-label="记忆文档显示方式"
+              aria-label={t('memoryViewModeAria')}
               className="flex gap-0.5 rounded-lg bg-muted p-0.5"
             >
               <Button
@@ -73,7 +76,7 @@ export const AgentMemoryDocument = observer(function AgentMemoryDocument({
                 aria-pressed={!preview}
                 onClick={editMode}
               >
-                编辑
+                {t('edit')}
               </Button>
               <Button
                 size="xs"
@@ -81,13 +84,13 @@ export const AgentMemoryDocument = observer(function AgentMemoryDocument({
                 aria-pressed={preview}
                 onClick={previewMode}
               >
-                预览
+                {t('preview')}
               </Button>
             </fieldset>
             <Button
               size="icon-sm"
               variant="ghost"
-              aria-label="删除记忆"
+              aria-label={t('deleteMemoryAria')}
               onClick={onDelete}
               disabled={model?.saving}
             >
@@ -98,19 +101,21 @@ export const AgentMemoryDocument = observer(function AgentMemoryDocument({
               disabled={!model?.dirty || model.saving || model.conflict}
               onClick={save}
             >
-              {model?.saving ? '保存中…' : '保存'}
+              {model?.saving ? t('saving') : t('save')}
             </Button>
           </>
         )}
       </header>
       {trash && (
-        <p className="border-b border-border px-4 py-2 text-caption text-muted-foreground">{`删除时间：${formatAgentDate(trash.deletedAt)}`}</p>
+        <p className="border-b border-border px-4 py-2 text-caption text-muted-foreground">
+          {t('memoryDeletedAt', { date: formatAgentDate(trash.deletedAt, locale) })}
+        </p>
       )}
       <AgentMemoryBody agentId={agentId} preview={preview} />
       {trash && !archived && status === 'ready' && (
         <footer className="flex justify-end border-t border-border p-2">
           <Button size="sm" onClick={onRestore}>
-            恢复
+            {t('restore')}
           </Button>
         </footer>
       )}

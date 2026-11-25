@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   ComposerDirectoryMenu,
@@ -12,6 +12,7 @@ import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { compactWorkdir, pathBasename, projectMonogram } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 
 const pageSize = 8;
 
@@ -24,6 +25,7 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
   id,
   disabled = false,
 }: ConversationDirectoryPickerProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const draft = service.draft(id);
   const conversation = service.conversation(id);
@@ -90,7 +92,7 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
   }, [open]);
 
   const currentProject = projects.find((project) => project.path === cwd);
-  const triggerLabel = currentProject?.title || (cwd ? pathBasename(cwd) : '选择工作目录');
+  const triggerLabel = currentProject?.title || (cwd ? pathBasename(cwd) : t('selectWorkdir'));
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -121,7 +123,7 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
 
   return (
     <Popover
-      label="选择工作目录"
+      label={t('selectWorkdir')}
       open={open}
       onOpenChange={handleOpenChange}
       align="start"
@@ -129,7 +131,7 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
       sideOffset={6}
       padding="none"
       trigger={
-        <Button size="xs" variant="tray" disabled={pickerDisabled} aria-label="选择工作目录">
+        <Button size="xs" variant="tray" disabled={pickerDisabled} aria-label={t('selectWorkdir')}>
           {cwd ? (
             <ProjectIcon
               monogram={projectMonogram(currentProject?.title || pathBasename(cwd))}

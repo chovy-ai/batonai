@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
   CodeEditor,
@@ -10,6 +10,7 @@ import {
 import { BookOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
 
 interface AgentMemoryBodyProps {
@@ -23,6 +24,7 @@ export const AgentMemoryBody = observer(function AgentMemoryBody({
   agentId,
   preview,
 }: AgentMemoryBodyProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const model = service.memory(agentId);
   const archived = Boolean(service.agent(agentId)?.archivedAt);
@@ -37,11 +39,11 @@ export const AgentMemoryBody = observer(function AgentMemoryBody({
   if (status === 'error') {
     return (
       <EmptyState
-        title="无法读取记忆"
+        title={t('loadMemoryFailed')}
         description={error?.message}
         action={
           <Button size="sm" onClick={reload}>
-            重试
+            {t('retry')}
           </Button>
         }
       />
@@ -51,7 +53,7 @@ export const AgentMemoryBody = observer(function AgentMemoryBody({
     return (
       <div className="grid flex-1 place-items-center" role="status">
         <Spinner />
-        <span className="sr-only">加载中…</span>
+        <span className="sr-only">{t('loading')}</span>
       </div>
     );
   }
@@ -60,7 +62,7 @@ export const AgentMemoryBody = observer(function AgentMemoryBody({
       <div className="grid flex-1 place-items-center p-4 text-center">
         <div className="grid max-w-64 gap-2 justify-items-center text-caption text-muted-foreground">
           <BookOpen size={18} />
-          还没有记忆。智能体在对话中学到需要长期记住的内容时会写到这里。
+          {t('noMemoryYet')}
         </div>
       </div>
     );
@@ -84,7 +86,7 @@ export const AgentMemoryBody = observer(function AgentMemoryBody({
     <>
       <div className="min-h-48 flex-1">
         <CodeEditor
-          label={index ? 'MEMORY.md' : '记忆文档'}
+          label={index ? 'MEMORY.md' : t('memoryDocumentAria')}
           value={document}
           readOnly={!editing || model.saving}
           onChange={editing ? change : undefined}

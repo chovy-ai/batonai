@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Banner,
   Button,
@@ -10,10 +10,13 @@ import {
   Skeleton,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { useConversationCapabilities } from '../conversation-capabilities-context';
+import { conversationMessages } from '../i18n';
+import { ConversationFloatingResources } from '../side/conversation-floating-resources';
 import { ConversationSidePanel } from '../side/conversation-side-panel';
+import type { SidePlaceholderTab } from '../side/conversation-side-tab-utils';
 import { useConversationSide } from '../side/use-conversation-side';
 import { ConversationTranscript } from '../transcript/conversation-transcript';
 import { ConversationDetailHeader } from './conversation-detail-header';
@@ -32,6 +35,7 @@ export const ConversationDetail = observer(function ConversationDetail({
   onOpenList,
   onOpenConversation,
 }: ConversationDetailProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const capabilities = useConversationCapabilities();
   const conversation = service.conversation(conversationId);
@@ -43,6 +47,9 @@ export const ConversationDetail = observer(function ConversationDetail({
   );
   const side = useConversationSide(conversationId);
   const toggleSide = usePersistCallback(() => changeSide(!sideOpen));
+  const [turnDirectoryOpen, setTurnDirectoryOpen] = useState(false);
+  const openTurnDirectory = usePersistCallback(() => setTurnDirectoryOpen(true));
+  const [placeholderTab, setPlaceholderTab] = useState<SidePlaceholderTab>(null);
   const sync = conversation?.sync;
   const retry = usePersistCallback(() => service.retry(conversationId));
   const editorRef = useRef<HTMLTextAreaElement>(null);
@@ -69,19 +76,25 @@ export const ConversationDetail = observer(function ConversationDetail({
         : undefined,
     [canUseSelection, showSideEntries, side.quote],
   );
-  const blockedReason = sync?.status === 'error' ? '恢复同步后可发送消息' : undefined;
+  const blockedReason = sync?.status === 'error' ? t('blockedSyncToSend') : undefined;
 
   return (
     <DetailLayout
       bodyLayout="fill"
       headerPlacement="content"
       inspectorPadding="none"
-      inspectorTitle="会话资源"
+      inspectorTitle={t('conversationResources')}
       inspectorOpen={sideOpen}
       inspectorExpanded={sideLayout.expanded}
       onInspectorOpenChange={changeSide}
       inspector={
-        <ConversationSidePanel conversationId={conversationId} tabScope={tabScope} side={side} />
+        <ConversationSidePanel
+          conversationId={conversationId}
+          tabScope={tabScope}
+          side={side}
+          placeholderTab={placeholderTab}
+          onPlaceholderTabChange={setPlaceholderTab}
+        />
       }
       header={
         <ConversationDetailHeader
@@ -90,36 +103,39 @@ export const ConversationDetail = observer(function ConversationDetail({
           onToggleSide={toggleSide}
           onOpenList={onOpenList}
           onOpenConversation={onOpenConversation}
+          onOpenTurnDirectory={openTurnDirectory}
         />
       }
     >
       {missing ? (
         <EmptyState
-          title="找不到这条对话"
-          action={<Button onClick={onOpenList}>返回对话</Button>}
+          title={t('conversationNotFound')}
+          action={<Button onClick={onOpenList}>{t('backToConversationList')}</Button>}
         />
       ) : (
         <>
-          {summary?.archived && <Banner variant="neutral" title="此对话已归档" />}
+          {summary?.archived && (
+            <Banner variant="neutral" title={t('conversationArchivedBanner')} />
+          )}
           {sync?.status === 'error' && (
             <Banner
               variant="destructive"
-              title="无法同步对话"
+              title={t('syncFailedTitle')}
               description={sync.error.message}
               action={
                 <Button variant="outline" size="xs" onClick={retry}>
-                  重试
+                  {t('retry')}
                 </Button>
               }
             />
           )}
           {sync?.status === 'catching_up' && (
-            <Banner variant="info" title="正在同步对话…" loading />
+            <Banner variant="info" title={t('syncingConversation')} loading />
           )}
           {(!sync || sync.status === 'loading') && (
             <div
               role="status"
-              aria-label="正在加载对话"
+              aria-label={t('loadingConversation')}
               className="mx-auto w-full max-w-(--baton-reading-width) space-y-3 px-4 py-6"
             >
               <Skeleton shape="row" />
@@ -130,12 +146,22 @@ export const ConversationDetail = observer(function ConversationDetail({
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="min-h-0 flex-1">
                 <ConversationLayout
+                  floating={
+                    !sideOpen ? (
+                      <ConversationFloatingResources
+                        conversationId={conversationId}
+                        onSelectPlaceholderTab={setPlaceholderTab}
+                      />
+                    ) : undefined
+                  }
                   transcript={
                     <ConversationSelection {...selection}>
                       <ConversationTranscript
                         conversationId={conversationId}
                         tabScope={tabScope}
                         onOpenConversation={onOpenConversation}
+                        turnDirectoryOpen={turnDirectoryOpen}
+                        onTurnDirectoryOpenChange={setTurnDirectoryOpen}
                       />
                     </ConversationSelection>
                   }

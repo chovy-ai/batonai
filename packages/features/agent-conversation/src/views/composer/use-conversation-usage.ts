@@ -1,10 +1,12 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import type { ConversationComposerProps } from '@batonai/ui/components';
 import { useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 export function useConversationUsage(id: string): ConversationComposerProps['usage'] {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const draft = service.draft(id);
   const conversation = service.conversation(id);
@@ -37,12 +39,12 @@ export function useConversationUsage(id: string): ConversationComposerProps['usa
             stale: state?.data?.stale,
             accountUnavailable: state?.data?.accountUnavailable,
             loading: state?.loading,
-            error: state?.error ? '无法读取用量，请重试' : undefined,
+            error: state?.error ? t('usageLoadError') : undefined,
             onOpenChange: open,
             onRefresh: refresh,
             compact: { disabled: compactDisabled, onActivate: compact },
           }
         : undefined,
-    [compactDisabled, provider, state],
+    [compactDisabled, provider, state, t],
   );
 }

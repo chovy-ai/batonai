@@ -9,6 +9,8 @@ import {
   useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { AlertDialog } from '../alert-dialog/alert-dialog';
 import { Dialog } from '../dialog/dialog';
@@ -39,7 +41,7 @@ export const SettingsDialog = memo(function SettingsDialog({
   open,
   onOpenChange,
   trigger,
-  title = '设置',
+  title,
   description,
   groups,
   section,
@@ -50,6 +52,8 @@ export const SettingsDialog = memo(function SettingsDialog({
   sectionStatus,
   children,
 }: SettingsDialogProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedTitle = title ?? t('settingsTitle');
   const headingId = useId();
   const opener = useRef<HTMLElement | null>(null);
   const [pending, setPending] = useState<{ from: string; to: string | null }>();
@@ -60,7 +64,7 @@ export const SettingsDialog = memo(function SettingsDialog({
     }
   }, [open]);
   const heading =
-    groups.flatMap((group) => group.sections).find((item) => item.id === section)?.label ?? title;
+    groups.flatMap((g) => g.sections).find((item) => item.id === section)?.label ?? resolvedTitle;
   const requestOpen = usePersistCallback((nextOpen: boolean) => {
     if (!nextOpen && dirty) {
       setPending({ from: section, to: null });
@@ -89,11 +93,7 @@ export const SettingsDialog = memo(function SettingsDialog({
     if (dirty) {
       onDiscard?.();
     }
-    if (transition.to === null) {
-      onOpenChange(false);
-    } else {
-      onSectionChange(transition.to);
-    }
+    transition.to === null ? onOpenChange(false) : onSectionChange(transition.to);
   });
   const rememberFocus = usePersistCallback(() => {
     if (!trigger && document.activeElement instanceof HTMLElement) {
@@ -106,11 +106,12 @@ export const SettingsDialog = memo(function SettingsDialog({
       opener.current.focus({ preventScroll: true });
     }
   });
+  const widthClass = contentWidth === 'standard' ? 'max-w-3xl' : 'max-w-5xl';
 
   return (
     <>
       <Dialog
-        title={title}
+        title={resolvedTitle}
         description={description}
         open={open}
         onOpenChange={requestOpen}
@@ -127,7 +128,7 @@ export const SettingsDialog = memo(function SettingsDialog({
           className="flex min-h-0 flex-1 flex-col border-t border-border md:flex-row"
         >
           <nav
-            aria-label={title}
+            aria-label={resolvedTitle}
             className="baton-scrollbar flex max-h-32 shrink-0 gap-2 overflow-auto border-b border-border bg-sidebar px-3 py-2 md:block md:max-h-none md:w-48 md:border-r md:border-b-0 md:py-3"
           >
             {groups.map((group) => (
@@ -170,12 +171,7 @@ export const SettingsDialog = memo(function SettingsDialog({
                 {children}
               </>
             ) : (
-              <div
-                className={cn(
-                  'mx-auto w-full p-5 sm:p-6',
-                  contentWidth === 'standard' ? 'max-w-3xl' : 'max-w-5xl',
-                )}
-              >
+              <div className={cn('mx-auto w-full p-5 sm:p-6', widthClass)}>
                 <div className="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-section font-medium">
                   <h2 id={headingId}>{heading}</h2>
                   {sectionStatus}
@@ -189,9 +185,9 @@ export const SettingsDialog = memo(function SettingsDialog({
       <AlertDialog
         open={Boolean(transition)}
         onOpenChange={cancel}
-        title="丢弃未保存的改动？"
-        description="离开后，本次改动将丢失。"
-        confirmLabel="丢弃"
+        title={t('settingsDiscardTitle')}
+        description={t('settingsDiscardDescription')}
+        confirmLabel={t('discard')}
         variant="destructive"
         onConfirm={discard}
       />

@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Alert, Button, ImagePreview, PathText, Spinner } from '@batonai/ui/components';
 import { ArrowLeft, RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
@@ -8,7 +8,7 @@ import {
   IAgentConversationService,
   workspaceResourceKey,
 } from '../../agent-conversation/agent-conversation.interface';
-
+import { conversationMessages } from '../i18n';
 import { SideHtmlPreview } from './side-html-preview';
 import { SidePdfPreview } from './side-pdf-preview';
 import { SideTextPreview } from './side-text-preview';
@@ -30,6 +30,7 @@ export const WorkspaceFilePreview = observer(function WorkspaceFilePreview({
   line,
   grantId,
 }: WorkspaceFilePreviewProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const resource = service
     .workspace(conversationId)
@@ -48,24 +49,26 @@ export const WorkspaceFilePreview = observer(function WorkspaceFilePreview({
     service.previewWorkspaceFile(conversationId, path, grantId),
   );
   return (
-    <section className="grid min-w-0 gap-2" aria-label="工作区文件预览">
+    <section className="grid min-w-0 gap-2" aria-label={t('workspaceFilePreviewRegion')}>
       <div className="flex min-w-0 items-center gap-2">
         {onClose && (
-          <Button size="icon-xs" variant="ghost" aria-label="返回文件列表" onClick={onClose}>
+          <Button size="icon-xs" variant="ghost" aria-label={t('backToFileList')} onClick={onClose}>
             <ArrowLeft aria-hidden="true" />
           </Button>
         )}
         <div className="min-w-0 flex-1">
           <PathText value={path} copyable={false} />
         </div>
-        <Button size="icon-xs" variant="ghost" aria-label="刷新文件" onClick={refresh}>
+        <Button size="icon-xs" variant="ghost" aria-label={t('refreshFile')} onClick={refresh}>
           <RefreshCw aria-hidden="true" />
         </Button>
       </div>
-      {line !== undefined && <p className="text-caption text-muted-foreground">第 {line} 行</p>}
-      {resource?.status === 'loading' && <Spinner size="sm" aria-label="正在读取文件" />}
+      {line !== undefined && (
+        <p className="text-caption text-muted-foreground">{t('lineNumber', { line })}</p>
+      )}
+      {resource?.status === 'loading' && <Spinner size="sm" aria-label={t('loadingFile')} />}
       {resource?.status === 'error' && (
-        <Alert variant="destructive" title="无法预览文件" announce>
+        <Alert variant="destructive" title={t('previewFileFailed')} announce>
           {resource.error.message}
         </Alert>
       )}
@@ -76,7 +79,7 @@ export const WorkspaceFilePreview = observer(function WorkspaceFilePreview({
         <SideHtmlPreview key={line} source={preview.text} active={active} line={line} />
       )}
       {(preview?.kind === 'text' || preview?.kind === 'html') && preview.truncated && (
-        <p className="text-caption text-muted-foreground">仅显示文件开头的 1 MiB</p>
+        <p className="text-caption text-muted-foreground">{t('filePreviewTruncated')}</p>
       )}
       {preview?.kind === 'pdf' && (
         <SidePdfPreview

@@ -1,5 +1,7 @@
 import { type ChangeEvent, memo, type ReactNode, type RefObject, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Search, X } from '../../icons';
 import { Button } from '../button/button';
 
@@ -19,11 +21,14 @@ export interface ConversationSidebarSearchProps {
 export const ConversationSidebarSearch = memo(function ConversationSidebarSearch({
   value,
   onValueChange,
-  placeholder = '搜索对话…',
-  ariaLabel = '搜索对话',
+  placeholder,
+  ariaLabel,
   inputRef: externalRef,
   actions,
 }: ConversationSidebarSearchProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedPlaceholder = placeholder ?? t('conversationSearchPlaceholder');
+  const resolvedAriaLabel = ariaLabel ?? t('conversationSearchLabel');
   const localRef = useRef<HTMLInputElement>(null);
   const inputRef = externalRef ?? localRef;
 
@@ -46,14 +51,14 @@ export const ConversationSidebarSearch = memo(function ConversationSidebarSearch
         <input
           ref={inputRef}
           type="text"
-          aria-label={ariaLabel}
+          aria-label={resolvedAriaLabel}
           value={value}
           onChange={handleChange}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           className="w-full min-w-0 bg-transparent text-body text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
         />
         {value && (
-          <Button variant="ghost" size="icon-xs" aria-label="清空搜索" onClick={clear}>
+          <Button variant="ghost" size="icon-xs" aria-label={t('clearSearch')} onClick={clear}>
             <X aria-hidden="true" />
           </Button>
         )}

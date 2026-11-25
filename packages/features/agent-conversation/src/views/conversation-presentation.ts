@@ -1,3 +1,5 @@
+import { conversationMessages } from './i18n';
+
 export const providerLabels = {
   claude: 'Claude Code',
   codex: 'Codex',
@@ -9,7 +11,7 @@ export function providerName(provider: string): string {
 }
 
 export function conversationTitle(title: string | undefined): string {
-  return title?.trim() || '未命名对话';
+  return title?.trim() || conversationMessages.t('untitledConversation');
 }
 
 /** Extracts a compact 2-character uppercase monogram for a project badge. */
@@ -113,32 +115,35 @@ export function formatTurnDuration(
   return `${minutes}m ${seconds}s`;
 }
 
-/** Derives a concise Chinese action summary from unique turn item kinds. */
+/** Derives a concise localized action summary from unique turn item kinds. */
 export function summarizeTurnWork(kinds: readonly string[]): string {
   const set = new Set(kinds);
   const parts: string[] = [];
   if (set.has('file_change')) {
-    parts.push('修改了工作区文件');
+    parts.push(conversationMessages.t('workEditedFiles'));
   }
   if (set.has('command')) {
-    parts.push('运行了命令');
+    parts.push(conversationMessages.t('workRanCommand'));
   }
   if (set.has('tool')) {
-    parts.push('调用了工具');
+    parts.push(conversationMessages.t('workCalledTool'));
   }
   if (set.has('compaction')) {
-    parts.push('压缩了对话上下文');
+    parts.push(conversationMessages.t('workCompactedContext'));
   }
   if (parts.length > 0) {
-    if (parts.length === 1) {
-      return parts[0] ?? '已完成工作过程';
-    }
-    return `${parts.slice(0, -1).join('、')}并${parts.at(-1)}`;
+    const joined =
+      parts.length === 1
+        ? (parts[0] ?? conversationMessages.t('workCompleted'))
+        : `${parts.slice(0, -1).join(conversationMessages.t('workJoinSep'))}${conversationMessages.t('workJoinLast')}${parts.at(-1)}`;
+    return conversationMessages.getLocale() === 'en-US'
+      ? `${joined.slice(0, 1).toUpperCase()}${joined.slice(1)}`
+      : joined;
   }
   if (set.has('reasoning')) {
-    return '完成了分析与推理';
+    return conversationMessages.t('workAnalyzed');
   }
-  return '已完成工作过程';
+  return conversationMessages.t('workCompleted');
 }
 
 function padTwo(value: number): string {
@@ -164,7 +169,7 @@ export function formatMessageTimestamp(
     date.getMonth() === now.getMonth() &&
     date.getDate() === now.getDate();
   if (sameDay) {
-    return `今天 ${time}`;
+    return conversationMessages.t('todayAt', { time });
   }
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
@@ -173,7 +178,7 @@ export function formatMessageTimestamp(
     date.getMonth() === yesterday.getMonth() &&
     date.getDate() === yesterday.getDate();
   if (isYesterday) {
-    return `昨天 ${time}`;
+    return conversationMessages.t('yesterdayAt', { time });
   }
   if (date.getFullYear() === now.getFullYear()) {
     return `${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())} ${time}`;

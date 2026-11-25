@@ -50,6 +50,23 @@
   background: var(--baton-scrollbar-thumb-hover);
 }
 
+@layer utilities {
+  .baton-conversation-column {
+    margin-inline-start: auto;
+    margin-inline-end: max(
+      0px,
+      calc(
+        (
+          100cqw -
+          min(100cqw, var(--baton-conversation-width)) -
+          var(--baton-floating-rail-width, 0px)
+        ) /
+        2
+      )
+    );
+  }
+}
+
 @media (forced-colors: active) {
   :root {
     scrollbar-color: auto;
@@ -209,6 +226,12 @@
   --color-destructive-foreground: var(--baton-danger-on-solid);
   --color-destructive-muted: var(--baton-danger-fill);
   --color-destructive-hover: var(--baton-danger-hover-fill);
+  --color-swatch-ocean: var(--baton-swatch-ocean);
+  --color-swatch-indigo: var(--baton-swatch-indigo);
+  --color-swatch-violet: var(--baton-swatch-violet);
+  --color-swatch-emerald: var(--baton-swatch-emerald);
+  --color-swatch-amber: var(--baton-swatch-amber);
+  --color-swatch-rose: var(--baton-swatch-rose);
 }
 
 @keyframes baton-indeterminate {

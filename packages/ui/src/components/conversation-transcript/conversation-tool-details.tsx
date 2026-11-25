@@ -1,4 +1,6 @@
 import { memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Settings, Terminal } from '../../icons';
 import { CodeBlock } from '../code-block/code-block';
 import { Collapsible } from '../collapsible/collapsible';
@@ -20,6 +22,7 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
   open,
   onOpenChange,
 }: ConversationToolDetailsProps) {
+  const t = useTranslator(uiMessages);
   const trimmedCommand = command?.trim() ?? '';
   const firstBreak = trimmedCommand.indexOf('\n');
   const preview =
@@ -36,9 +39,13 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
       onOpenChange={onOpenChange}
     >
       <div className="grid min-w-0 gap-1.5">
-        {command && preview && <CodeBlock code={command} title="命令" appearance="log" />}
-        {output && <CodeBlock code={output} title="输出" appearance="log" />}
-        {!preview && !output && <p className="text-muted-foreground">暂无输出</p>}
+        {command && preview && (
+          <CodeBlock code={command} title={t('conversationToolCommand')} appearance="log" />
+        )}
+        {output && <CodeBlock code={output} title={t('conversationToolOutput')} appearance="log" />}
+        {!preview && !output && (
+          <p className="text-muted-foreground">{t('conversationToolNoOutput')}</p>
+        )}
       </div>
     </Collapsible>
   );

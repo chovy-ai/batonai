@@ -1,4 +1,6 @@
 import { type MouseEventHandler, memo, type ReactNode } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronRight } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Link } from '../link/link';
@@ -25,12 +27,14 @@ export const Breadcrumb = memo(function Breadcrumb({
   items,
   current,
   currentIcon,
-  label = '页面路径',
+  label,
   singleLine = false,
 }: BreadcrumbProps) {
+  const t = useTranslator(uiMessages);
+  const resolvedLabel = label ?? t('breadcrumbLabel');
   return (
     <TooltipProvider>
-      <nav aria-label={label} data-slot="breadcrumb" className="min-w-0">
+      <nav aria-label={resolvedLabel} data-slot="breadcrumb" className="min-w-0">
         <ol
           className={cn(
             'flex min-w-0 items-center gap-1.5 text-body font-medium text-muted-foreground',

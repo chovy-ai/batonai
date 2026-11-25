@@ -1,6 +1,8 @@
 import { memo, useMemo } from 'react';
 import { useCopyFeedback } from '../../hooks/use-copy-feedback';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 import { Checkbox } from '../checkbox/checkbox';
 import { ContextMenu } from '../context-menu/context-menu';
@@ -41,6 +43,7 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
   virtualIndex,
   measure,
 }: CollectionRowProps<Row>) {
+  const t = useTranslator(uiMessages);
   const toggle = usePersistCallback((checked: boolean | 'indeterminate') =>
     onSelect?.(id, checked === true),
   );
@@ -71,7 +74,11 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
       {onSelect && (
         <TableCell>
           <TableRowActions align="start" visible={selected}>
-            <Checkbox checked={selected} aria-label={`选择 ${label}`} onCheckedChange={toggle} />
+            <Checkbox
+              checked={selected}
+              aria-label={t('selectItem', { label })}
+              onCheckedChange={toggle}
+            />
           </TableRowActions>
         </TableCell>
       )}
@@ -105,7 +112,7 @@ const MemoizedCollectionRow = memo(function CollectionRow<Row>({
                 align="end"
                 items={menu}
                 trigger={
-                  <Button variant="ghost" size="icon-xs" aria-label={`${label}的操作`}>
+                  <Button variant="ghost" size="icon-xs" aria-label={t('itemActions', { label })}>
                     <CopyFeedbackIcon status={status} idle="menu" />
                   </Button>
                 }

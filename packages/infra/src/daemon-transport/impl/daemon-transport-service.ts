@@ -1,4 +1,5 @@
 import { Disposable } from '@batonai/bedrock/dispose';
+import { defineMessages } from '@batonai/bedrock/i18n';
 import { DaemonService } from '@batonai/proto/daemon/v1';
 import type { DescService } from '@bufbuild/protobuf';
 import { Code, ConnectError } from '@connectrpc/connect';
@@ -13,6 +14,15 @@ import {
 import { StatusCode } from '../status-codes.interface';
 import { createDaemonClient, toDaemonRequestError } from './daemon-client';
 import { upload } from './upload';
+
+const transportMessages = defineMessages('infra.daemonTransport', {
+  'zh-CN': {
+    fileReadFailed: '无法读取文件',
+  },
+  'en-US': {
+    fileReadFailed: 'Unable to read file',
+  },
+});
 
 export class DaemonTransportService extends Disposable implements IDaemonTransportService {
   static readonly deps = [IDaemonEndpointService] as const;
@@ -66,7 +76,7 @@ export class DaemonTransportService extends Disposable implements IDaemonTranspo
     });
     if (!response.ok) {
       const code = response.status === 404 ? StatusCode.fileNotFound : StatusCode.unavailable;
-      throw new DaemonRequestError(code, '无法读取文件');
+      throw new DaemonRequestError(code, transportMessages.t('fileReadFailed'));
     }
     return response.blob();
   }

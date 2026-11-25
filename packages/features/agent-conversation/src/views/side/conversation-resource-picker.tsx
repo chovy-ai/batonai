@@ -1,10 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Empty, Popover, Spinner, TruncatedText } from '@batonai/ui/components';
 import { FileText, Folder } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type KeyboardEvent, type MouseEvent, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import { conversationMessages } from '../i18n';
 
 interface Props {
   readonly conversationId: string;
@@ -17,10 +18,11 @@ export const ConversationResourcePicker = observer(function ConversationResource
   changesOnly = false,
   selectedPath,
 }: Props) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const state = service.resources(conversationId);
   const [open, setOpen] = useState(false);
-  const label = changesOnly ? '选择变更文件' : '浏览会话资源';
+  const label = changesOnly ? t('selectChangedFile') : t('browseConversationResources');
   const paths = new Set<string>();
   const files = new Map<string, string>();
   for (const entry of state?.entries ?? []) {
@@ -78,24 +80,27 @@ export const ConversationResourcePicker = observer(function ConversationResource
       trigger={
         <Button variant="ghost" size={changesOnly ? 'xs' : 'icon-sm'} aria-label={label}>
           <Folder aria-hidden="true" />
-          {changesOnly && '文件'}
+          {changesOnly && t('sideTabFiles')}
         </Button>
       }
     >
       <div className="grid w-72 max-w-full min-w-0 gap-2 p-2">
-        {state?.loading && <Spinner size="sm" aria-label="正在加载会话资源" />}
+        {state?.loading && <Spinner size="sm" aria-label={t('loadingConversationResources')} />}
         {state?.error && (
           <div className="grid gap-1">
             <p role="alert" className="text-caption text-destructive">
               {state.error.message}
             </p>
             <Button size="xs" variant="outline" onClick={retry}>
-              重试
+              {t('retry')}
             </Button>
           </div>
         )}
         {!state?.loading && !state?.error && !paths.size && !files.size && (
-          <Empty title={changesOnly ? '暂无变更' : '暂无会话资源'} density="compact" />
+          <Empty
+            title={changesOnly ? t('noChanges') : t('noConversationResources')}
+            density="compact"
+          />
         )}
         <div
           className="baton-scrollbar grid max-h-72 min-w-0 gap-1 overflow-auto"
@@ -136,7 +141,7 @@ export const ConversationResourcePicker = observer(function ConversationResource
         </div>
         {state?.nextBefore && (
           <Button size="xs" variant="outline" onClick={more} disabled={state.loading}>
-            加载较早的资源
+            {t('loadEarlierResources')}
           </Button>
         )}
       </div>

@@ -1,11 +1,12 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, Spinner, Tooltip } from '@batonai/ui/components';
 import { ArrowUp, Ellipsis, GripVertical, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type DragEventHandler, useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { useConversationCapabilities } from '../conversation-capabilities-context';
+import { conversationMessages } from '../i18n';
 
 interface ConversationQueueItemProps {
   readonly id: string;
@@ -40,6 +41,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
   onEdit,
   onTransfer,
 }: ConversationQueueItemProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const { sideConversationEntries } = useConversationCapabilities();
   const item = service.conversation(conversationId)?.submissions.get(id)?.item;
@@ -68,65 +70,70 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
     const entries: MenuEntry[] = [];
     if (previousId || nextId) {
       entries.push(
-        { id: 'up', label: '上移', onSelect: moveUp, disabled: !previousId },
-        { id: 'down', label: '下移', onSelect: moveDown, disabled: !nextId },
+        { id: 'up', label: t('queueMoveUp'), onSelect: moveUp, disabled: !previousId },
+        { id: 'down', label: t('queueMoveDown'), onSelect: moveDown, disabled: !nextId },
       );
     }
     if (showSideTransfer) {
       entries.push({
         id: 'side',
-        label: '移到旁支并发送',
+        label: t('queueTransferToSide'),
         onSelect: transfer,
       });
     }
     return entries;
-  }, [nextId, previousId, showSideTransfer]);
+  }, [nextId, previousId, showSideTransfer, t]);
   return (
     <li
       data-submission-id={id}
       data-drop-target={dropTarget || undefined}
-      className="group flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-caption motion-safe:transition-colors hover:bg-hover data-drop-target:bg-selection"
+      className="group flex min-h-7.5 min-w-0 items-center gap-1 rounded-lg px-1.5 py-0.5 text-caption motion-safe:transition-colors hover:bg-hover focus-within:bg-hover data-drop-target:bg-selection"
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      <Button
-        size="icon-xs"
-        variant="subtle"
-        draggable={!blocked && Boolean(previousId || nextId)}
-        disabled={blocked || (!previousId && !nextId)}
-        aria-label="拖动调整顺序"
-        data-submission-id={id}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-        tabIndex={-1}
-      >
-        <GripVertical />
-      </Button>
-      <span className="min-w-0 flex-1 truncate text-foreground">
-        {item?.text || item?.files[0]?.name || item?.paths[0]?.path || '待发送消息'}
+      <span className="flex shrink-0 opacity-45 motion-safe:transition-opacity group-hover:opacity-90 group-focus-within:opacity-90">
+        <Button
+          size="icon-xs"
+          variant="subtle"
+          draggable={!blocked && Boolean(previousId || nextId)}
+          disabled={blocked || (!previousId && !nextId)}
+          aria-label={t('queueDragReorder')}
+          data-submission-id={id}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          tabIndex={-1}
+        >
+          <GripVertical />
+        </Button>
       </span>
-      <div className="flex shrink-0 items-center gap-0.5">
+      <span className="min-w-0 flex-1 truncate text-foreground">
+        {item?.text || item?.files[0]?.name || item?.paths[0]?.path || t('queueItemFallback')}
+      </span>
+      <div
+        data-visible={switching || undefined}
+        className="pointer-events-none flex shrink-0 items-center gap-0.5 opacity-0 motion-safe:transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 data-visible:pointer-events-auto data-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
+      >
         <Button
           size="xs"
-          variant="subtle"
+          variant="pill"
           disabled={blocked}
-          aria-label={switching ? '正在切换到此消息' : '立即发送'}
+          aria-label={switching ? t('queueSwitchingToItem') : t('queueSendNow')}
           onClick={sendNow}
         >
           {switching ? <Spinner size="sm" /> : <ArrowUp size={12} aria-hidden="true" />}
-          <span>立即发送</span>
+          <span>{t('queueSendNow')}</span>
         </Button>
         {editable && (
           <Button size="xs" variant="subtle" disabled={blocked} onClick={edit}>
-            编辑
+            {t('edit')}
           </Button>
         )}
-        <Tooltip content="取消排队">
+        <Tooltip content={t('queueCancel')}>
           <Button
             size="icon-xs"
             variant="subtle"
             disabled={blocked}
-            aria-label="取消排队"
+            aria-label={t('queueCancel')}
             onClick={remove}
           >
             <X size={12} aria-hidden="true" />
@@ -138,7 +145,12 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
             width="compact"
             items={secondaryActions}
             trigger={
-              <Button size="icon-xs" variant="subtle" aria-label="更多排队操作" disabled={blocked}>
+              <Button
+                size="icon-xs"
+                variant="subtle"
+                aria-label={t('queueMoreActions')}
+                disabled={blocked}
+              >
                 <Ellipsis />
               </Button>
             }

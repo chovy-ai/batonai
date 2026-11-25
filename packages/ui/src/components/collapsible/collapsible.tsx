@@ -14,7 +14,8 @@ interface CollapsibleProps
   summary?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
-  appearance?: 'card' | 'inline' | 'plain' | 'log-entry';
+  appearance?: 'card' | 'inline' | 'plain' | 'log-entry' | 'tray';
+  tone?: 'default' | 'warning';
 }
 
 const appearanceStyles = {
@@ -40,6 +41,13 @@ const appearanceStyles = {
     trigger: 'min-h-9 w-full rounded-lg px-2 py-2 text-label font-medium hover:bg-hover',
     content: '',
   },
+  tray: {
+    root: 'grid min-w-0 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
+    trigger:
+      'min-h-6.5 w-full rounded-lg px-2 py-1 text-caption font-medium text-muted-foreground hover:text-foreground',
+    content:
+      'mt-1 rounded-(--baton-radius-composer) bg-composer p-1 shadow-composer forced-colors:border forced-colors:border-border',
+  },
 };
 
 export const Collapsible = memo(function Collapsible({
@@ -50,22 +58,26 @@ export const Collapsible = memo(function Collapsible({
   actions,
   children,
   appearance = 'card',
+  tone = 'default',
   ...props
 }: CollapsibleProps) {
   const logEntry = appearance === 'log-entry';
   const inline = appearance === 'inline' || logEntry;
+  const tray = appearance === 'tray';
   const styles = appearanceStyles[appearance];
   const trigger = (
     <Primitive.Trigger
       aria-description={triggerDescription}
       className={cn(
-        'group flex min-w-0 items-center gap-2 text-start focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
+        'group flex min-w-0 items-center gap-1.5 text-start focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
+        !tray && 'gap-2',
         styles.trigger,
+        tone === 'warning' && 'text-warning-foreground hover:text-warning-foreground',
         actions && 'flex-1',
       )}
     >
       <ChevronRight
-        size={14}
+        size={tray ? 13 : 14}
         aria-hidden="true"
         className={cn(
           'shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel group-data-[state=open]:rotate-90',
@@ -77,7 +89,12 @@ export const Collapsible = memo(function Collapsible({
           {icon}
         </span>
       )}
-      <span className={cn('min-w-0 flex-1', logEntry ? 'truncate' : '[overflow-wrap:anywhere]')}>
+      <span
+        className={cn(
+          'min-w-0',
+          tray ? 'truncate' : logEntry ? 'flex-1 truncate' : 'flex-1 [overflow-wrap:anywhere]',
+        )}
+      >
         {title}
       </span>
       {logEntry && summary ? (

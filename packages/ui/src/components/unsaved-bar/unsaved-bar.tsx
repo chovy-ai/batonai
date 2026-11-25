@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Check, Save } from '../../icons';
 import { Button } from '../button/button';
 import { Spinner } from '../spinner/spinner';
@@ -18,6 +20,7 @@ export const UnsavedBar = memo(function UnsavedBar({
   onDiscard,
   onSave,
 }: UnsavedBarProps) {
+  const t = useTranslator(uiMessages);
   const confirmed = count <= 0 && saved;
   if (count <= 0 && !confirmed) {
     return null;
@@ -28,7 +31,7 @@ export const UnsavedBar = memo(function UnsavedBar({
       className="pointer-events-none sticky bottom-6 z-20 flex justify-center px-3"
     >
       <section
-        aria-label={confirmed ? '文件修改' : '未保存的改动'}
+        aria-label={confirmed ? t('unsavedBarRegionSaved') : t('unsavedBarRegionUnsaved')}
         className="pointer-events-auto flex max-w-full flex-wrap items-center gap-1 rounded-lg bg-popover px-2 py-1.5 text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border"
       >
         <span
@@ -39,11 +42,15 @@ export const UnsavedBar = memo(function UnsavedBar({
               : 'mr-1 border-r border-border pr-2 pl-1 text-caption whitespace-nowrap text-muted-foreground tabular-nums'
           }
         >
-          {confirmed ? '已保存修改' : `已修改：${count} 个文件`}
+          {confirmed
+            ? t('unsavedBarSaved')
+            : count === 1
+              ? t('unsavedBarModifiedOne')
+              : t('unsavedBarModifiedCount', { count })}
         </span>
         {!confirmed && (
           <Button variant="ghost" size="xs" onClick={onDiscard} disabled={busy}>
-            丢弃
+            {t('discard')}
           </Button>
         )}
         <Button
@@ -60,7 +67,7 @@ export const UnsavedBar = memo(function UnsavedBar({
           ) : (
             <Save aria-hidden="true" />
           )}
-          {confirmed ? '已保存修改' : '保存修改'}
+          {confirmed ? t('unsavedBarSaved') : t('unsavedBarSave')}
         </Button>
       </section>
     </div>

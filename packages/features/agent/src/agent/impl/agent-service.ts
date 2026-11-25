@@ -38,6 +38,7 @@ import { AgentListManager } from './agent-list-manager';
 import { AgentListModel } from './agent-list-model';
 import { AgentMemoryManager } from './agent-memory-manager';
 import { CatalogManager } from './catalog-manager';
+import { agentCoreMessages } from './i18n';
 import { SkillListModel } from './skill-list-model';
 import { SkillManager } from './skill-manager';
 
@@ -465,10 +466,15 @@ export class AgentService extends Disposable implements IAgentService {
       await this.skillList.refresh();
     }
     if (failed.length) {
-      const names = failed.map(({ name }) => name).join('、');
+      const names = failed.map(({ name }) => name).join(agentCoreMessages.t('listSeparator'));
       this.errors.fire({
         skillId,
-        error: { message: `已添加到 ${succeeded.length} 个智能体。添加失败：${names}` },
+        error: {
+          message: agentCoreMessages.t('addSkillPartialFailure', {
+            count: succeeded.length,
+            names,
+          }),
+        },
       });
     }
     return { succeeded, failed };
@@ -502,7 +508,7 @@ export class AgentService extends Disposable implements IAgentService {
     }
     const { file } = avatar;
     if (!file.type.startsWith('image/')) {
-      throw new AgentInputError('请选择图片文件');
+      throw new AgentInputError(agentCoreMessages.t('errorSelectImageFile'));
     }
     const { fileId } = await this.files.upload(file, { name: file.name, mimeType: file.type });
     return fileId;

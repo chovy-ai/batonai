@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, ConversationToolDetails } from '@batonai/ui/components';
 import { FileText } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
@@ -8,17 +8,28 @@ import {
   type IItemModel,
 } from '../../agent-conversation/agent-conversation.interface';
 import { compactWorkdir, countDiffLines } from '../conversation-presentation';
+import { conversationMessages } from '../i18n';
 import { ConversationImage } from './conversation-image';
 
-const toolLabels = new Map<IItemModel['kind'], string>([
-  ['command', '运行命令'],
-  ['file_change', '文件改动'],
-  ['tool_call', '工具调用'],
-  ['image', '图片'],
-  ['compaction', '整理上下文'],
-  ['background_task', '后台任务'],
-  ['error', '执行错误'],
-  ['reasoning', '思考过程'],
+const toolLabelKeys = new Map<
+  IItemModel['kind'],
+  | 'toolCommand'
+  | 'toolFileChange'
+  | 'toolCall'
+  | 'toolImage'
+  | 'toolCompaction'
+  | 'toolBackgroundTask'
+  | 'toolError'
+  | 'toolReasoning'
+>([
+  ['command', 'toolCommand'],
+  ['file_change', 'toolFileChange'],
+  ['tool_call', 'toolCall'],
+  ['image', 'toolImage'],
+  ['compaction', 'toolCompaction'],
+  ['background_task', 'toolBackgroundTask'],
+  ['error', 'toolError'],
+  ['reasoning', 'toolReasoning'],
 ]);
 
 interface ConversationToolEntryProps {
@@ -30,6 +41,7 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
   conversationId,
   itemId,
 }: ConversationToolEntryProps) {
+  const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const item = service.conversation(conversationId)?.items.get(itemId);
   const openChanges = usePersistCallback(() => {
@@ -41,13 +53,15 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
   }
   const { data, errorMessage, kind, output, text } = item;
   if (kind === 'image' && data.fileId) {
-    return <ConversationImage fileId={data.fileId} label="智能体生成的图片" />;
+    return <ConversationImage fileId={data.fileId} label={t('agentGeneratedImage')} />;
   }
   if (kind === 'compaction') {
     return (
       <div role="status" className="flex items-center gap-2 py-1 text-micro text-muted-foreground">
         <span className="h-px flex-1 bg-divider" aria-hidden="true" />
-        <span>{item.status === 'in_progress' ? '正在整理上下文…' : '已整理对话上下文'}</span>
+        <span>
+          {item.status === 'in_progress' ? t('compactingContext') : t('compactedContext')}
+        </span>
         <span className="h-px flex-1 bg-divider" aria-hidden="true" />
       </div>
     );
@@ -85,13 +99,18 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
     );
   }
   const result = output || text || errorMessage || data.changes?.map(({ path }) => path).join('\n');
+  const labelKey = toolLabelKeys.get(kind);
   return (
     <ConversationToolDetails
-      title={data.tool || toolLabels.get(kind) || '工作过程'}
+      title={data.tool || (labelKey ? t(labelKey) : t('workProcess'))}
       command={data.command}
       output={result}
       summary={
-        item.status === 'failed' ? '失败' : item.status === 'in_progress' ? '进行中' : undefined
+        item.status === 'failed'
+          ? t('statusFailed')
+          : item.status === 'in_progress'
+            ? t('statusRunning')
+            : undefined
       }
     />
   );

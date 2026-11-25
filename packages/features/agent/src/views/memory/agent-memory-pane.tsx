@@ -1,9 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { AlertDialog, Button, Dialog } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentService, type MemorySelection } from '../../agent/agent.interface';
+import { type AgentMessageKey, agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
 import { AgentMemoryDocument } from './agent-memory-document';
 import { AgentMemoryTree } from './agent-memory-tree';
@@ -13,23 +14,35 @@ interface AgentMemoryPaneProps {
   agentId: string;
 }
 
-const confirmations = {
-  delete: { title: '删除记忆？', description: '删除后可在回收站保留 30 天。', label: '删除' },
-  restore: { title: '恢复记忆？', description: '这条记忆将恢复到原来的位置。', label: '恢复' },
-  clear: {
-    title: '清空记忆？',
-    description: '所有记忆将移到回收站，30 天后永久删除。',
-    label: '清空记忆',
+const confirmationKeys: Record<
+  'delete' | 'restore' | 'clear' | 'select',
+  { title: AgentMessageKey; description: AgentMessageKey; label: AgentMessageKey }
+> = {
+  delete: { title: 'memoryDeleteTitle', description: 'memoryDeleteDescription', label: 'delete' },
+  restore: {
+    title: 'memoryRestoreTitle',
+    description: 'memoryRestoreDescription',
+    label: 'restore',
   },
-  select: { title: '放弃记忆改动？', description: '未保存的记忆改动将被丢弃。', label: '放弃' },
+  clear: {
+    title: 'memoryClearTitle',
+    description: 'memoryClearDescription',
+    label: 'memoryClearAction',
+  },
+  select: {
+    title: 'memoryDiscardTitle',
+    description: 'memoryDiscardDescription',
+    label: 'discard',
+  },
 };
 
 export const AgentMemoryPane = observer(function AgentMemoryPane({
   agentId,
 }: AgentMemoryPaneProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const model = service.memory(agentId);
-  const [action, setAction] = useState<keyof typeof confirmations>();
+  const [action, setAction] = useState<keyof typeof confirmationKeys>();
   const [next, setNext] = useState<MemorySelection>();
   const [busy, setBusy] = useState(false);
   const [dismissedConflict, setDismissedConflict] = useState(false);
@@ -84,11 +97,11 @@ export const AgentMemoryPane = observer(function AgentMemoryPane({
   const overwrite = usePersistCallback(
     () => void service.saveMemory(agentId, true).catch(reportedFailure),
   );
-  const prompt = action ? confirmations[action] : undefined;
+  const prompt = action ? confirmationKeys[action] : undefined;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-5 sm:p-6">
-      <h3 className="text-section font-medium">记忆</h3>
+      <h3 className="text-section font-medium">{t('memoryTitle')}</h3>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border md:flex-row">
         <AgentMemoryTree agentId={agentId} onSelect={select} onClear={clear} />
         <AgentMemoryDocument
@@ -100,28 +113,28 @@ export const AgentMemoryPane = observer(function AgentMemoryPane({
       </div>
       {model?.conflict && dismissedConflict && (
         <div className="flex items-center gap-2 text-caption text-destructive" role="alert">
-          这条记忆已被智能体更新
+          {t('memoryConflictTitle')}
           <Button size="xs" onClick={reload}>
-            重新读取
+            {t('reloadMemory')}
           </Button>
           <Button size="xs" variant="outline" onClick={overwrite}>
-            覆盖
+            {t('overwriteMemory')}
           </Button>
         </div>
       )}
       <Dialog
-        title="这条记忆已被智能体更新"
-        description="重新读取会丢弃本次改动。你也可以覆盖智能体保存的版本。"
+        title={t('memoryConflictTitle')}
+        description={t('memoryConflictDescription')}
         open={Boolean(model?.conflict && !dismissedConflict)}
         onOpenChange={keep}
         busy={model?.saving}
         footer={
           <>
             <Button variant="outline" onClick={reload}>
-              重新读取
+              {t('reloadMemory')}
             </Button>
             <Button onClick={overwrite} disabled={model?.saving}>
-              覆盖
+              {t('overwriteMemory')}
             </Button>
           </>
         }
@@ -135,9 +148,9 @@ export const AgentMemoryPane = observer(function AgentMemoryPane({
         onOpenChange={close}
         onConfirm={confirm}
         busy={busy}
-        title={prompt?.title ?? ''}
-        description={prompt?.description ?? ''}
-        confirmLabel={prompt?.label ?? '确认'}
+        title={prompt ? t(prompt.title) : ''}
+        description={prompt ? t(prompt.description) : ''}
+        confirmLabel={prompt ? t(prompt.label) : t('confirm')}
         error={model?.error?.message}
         variant={action === 'restore' ? 'default' : 'destructive'}
       />

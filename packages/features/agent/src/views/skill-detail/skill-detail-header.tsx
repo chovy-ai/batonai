@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, PageHeader, Tooltip } from '@batonai/ui/components';
 import {
   BookOpen,
@@ -12,6 +12,7 @@ import {
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
+import { agentMessages } from '../i18n';
 
 interface SkillDetailHeaderProps {
   skillId: string;
@@ -32,6 +33,7 @@ export const SkillDetailHeader = observer(function SkillDetailHeader({
   onAdd,
   onDelete,
 }: SkillDetailHeaderProps) {
+  const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const model = service.skill(skillId);
   const skill = model?.skill;
@@ -45,29 +47,29 @@ export const SkillDetailHeader = observer(function SkillDetailHeader({
     event.preventDefault();
     onOverview();
   });
-  const name = skill?.name ?? '技能详情';
+  const name = skill?.name ?? t('skillDetailFallback');
   const crumbs = useMemo(
     () => [
-      { label: '技能', href: '/skills', onClick: openList },
+      { label: t('skill'), href: '/skills', onClick: openList },
       ...(path
         ? [{ label: name, href: `/skills/${encodeURIComponent(skillId)}`, onClick: overview }]
         : []),
     ],
-    [path, name, skillId],
+    [t, path, name, skillId],
   );
   const menu = useMemo<readonly MenuEntry[]>(
     () => [
       {
         id: 'delete',
-        label: '删除技能',
+        label: t('deleteSkill'),
         icon: <Trash />,
         variant: 'destructive',
         onSelect: onDelete,
       },
     ],
-    [onDelete],
+    [t, onDelete],
   );
-  const inspectorLabel = inspectorOpen ? '收起属性面板' : '展开属性面板';
+  const inspectorLabel = inspectorOpen ? t('collapseInspector') : t('expandInspector');
 
   return (
     <PageHeader
@@ -80,7 +82,7 @@ export const SkillDetailHeader = observer(function SkillDetailHeader({
           <>
             <Button size="xs" onClick={onAdd} disabled={model?.saving}>
               <Plus />
-              添加到智能体
+              {t('addToAgents')}
             </Button>
             <DropdownMenu
               items={menu}
@@ -89,7 +91,7 @@ export const SkillDetailHeader = observer(function SkillDetailHeader({
                 <Button
                   size="icon-sm"
                   variant="ghost"
-                  aria-label="更多操作"
+                  aria-label={t('moreActions')}
                   disabled={model?.saving}
                 >
                   <Ellipsis />
