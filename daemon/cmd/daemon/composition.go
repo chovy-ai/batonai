@@ -1,38 +1,119 @@
 package main
 
 import (
-	"github.com/chovy-ai/batonai/daemon/internal/app/agent"
-	"github.com/chovy-ai/batonai/daemon/internal/app/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/app/file"
-	provider "github.com/chovy-ai/batonai/daemon/internal/app/provider"
-	"github.com/chovy-ai/batonai/daemon/internal/app/server"
-	"github.com/chovy-ai/batonai/daemon/internal/app/system"
-	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
-	bizagentimpl "github.com/chovy-ai/batonai/daemon/internal/biz/agent/agentimpl"
-	bizagentconversationimpl "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation/agentconversationimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
-	platformagentmemoryimpl "github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory/agentmemoryimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
-	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
-	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/platform/credential/credentialimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
+	"log/slog"
+
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory"
+	platformagentmemoryimpl "github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	platformasyncjobqueueimpl "github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
+	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
+	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
+	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
+	modfile "github.com/chovy-ai/batonai/daemon/internal/modules/file"
+	modprovider "github.com/chovy-ai/batonai/daemon/internal/modules/provider"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/lifecycle"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/rpc/route"
 	// new-module:imports
 )
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, providers *provider.Handler, definitions *agent.Handler, conversations *agentconversation.Handler, files *file.Handler) *server.Routes {
+func provideProviderModule(runtime agentrun.Service) *modprovider.Module {
+	return modprovider.New(modprovider.Deps{Runtime: runtime})
+}
+
+func provideFileModule(files filestore.Service, logger *slog.Logger) *modfile.Module {
+	return modfile.New(modfile.Deps{Files: files, Logger: logger})
+}
+
+func provideAgentModule(
+	storage store.Store,
+	clk clock.Clock,
+	ids idgen.Generator,
+	files filestore.Service,
+	runtime agentrun.Service,
+	memory agentmemory.Service,
+	credentials credential.Service,
+	listener httpserver.Server,
+	paths home.Paths,
+	hub stream.Hub,
+	logger *slog.Logger,
+	executable string,
+) *modagent.Module {
+	return modagent.New(&modagent.Deps{
+		Store:       storage,
+		Clock:       clk,
+		IDs:         ids,
+		Files:       files,
+		Runtime:     runtime,
+		Memory:      memory,
+		Credentials: credentials,
+		Listener:    listener,
+		Paths:       paths,
+		Stream:      hub,
+		Logger:      logger,
+		Executable:  executable,
+	})
+}
+
+func provideAgentConversationModule(
+	storage store.Store,
+	clk clock.Clock,
+	ids idgen.Generator,
+	runtime agentrun.Service,
+	files filestore.Service,
+	hub stream.Hub,
+	logger *slog.Logger,
+	paths home.Paths,
+	credentials credential.Service,
+	listener httpserver.Server,
+	executable string,
+) *modagentconv.Module {
+	return modagentconv.New(&modagentconv.Deps{
+		Store:       storage,
+		Clock:       clk,
+		IDs:         ids,
+		Runtime:     runtime,
+		Files:       files,
+		Stream:      hub,
+		Logger:      logger,
+		Paths:       paths,
+		Credentials: credentials,
+		Listener:    listener,
+		Executable:  executable,
+	})
+}
+
+func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, conversations *modagentconv.Module, files *modfile.Module) *server.Routes {
+	connectRoutes := []route.Connect{system.Route}
+	connectRoutes = append(connectRoutes, providers.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, files.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, devRoutes()...)
+	toolRoutes := make([]route.Connect, 0, len(agents.ToolRoutes)+len(conversations.ToolRoutes))
+	toolRoutes = append(toolRoutes, agents.ToolRoutes...)
+	toolRoutes = append(toolRoutes, conversations.ToolRoutes...)
 	return &server.Routes{
-		Connect: append([]server.Route{system.Route, providers.Route, definitions.AgentRoute, definitions.SkillRoute, definitions.MemoryRoute, definitions.SessionRoute, conversations.Route, files.Route}, devRoutes()...),
+		Connect: connectRoutes,
 		Stream:  socket,
-		Tools:   []server.Route{definitions.MemoryToolRoute, conversations.DelegationToolRoute},
-		HTTP: []server.HTTPRoute{
-			{Pattern: "POST /files", Handler: files.Upload},
-			{Pattern: "GET /files/{id}", Handler: files.Read, FileKey: true},
-		},
+		Tools:   toolRoutes,
+		HTTP:    files.HTTPRoutes,
 	}
 }
 
@@ -43,8 +124,8 @@ func provideUnits(
 	agents *agentrunimpl.Manager,
 	listener *httpserverimpl.Server,
 	platformasyncjobqueue *platformasyncjobqueueimpl.Service,
-	bizagentconversation *bizagentconversationimpl.Service,
-	bizagent *bizagentimpl.Service,
+	agentConvMod *modagentconv.Module,
+	agentMod *modagent.Module,
 	platformagentmemory *platformagentmemoryimpl.Service,
 	platformcredential *platformcredentialimpl.Service,
 	// new-module:parameters
@@ -54,11 +135,11 @@ func provideUnits(
 		{Name: "process", Service: processes},
 		{Name: "stream", Service: hub},
 		{Name: "agentrun", Service: agents},
-		{Name: "platform/asyncjobqueue", Service: platformasyncjobqueue},
-		{Name: "biz/agentconversation", Service: bizagentconversation},
-		{Name: "platform/agentmemory", Service: platformagentmemory},
-		{Name: "platform/credential", Service: platformcredential},
-		{Name: "biz/agent", Service: bizagent},
+		{Name: "infra/asyncjobqueue", Service: platformasyncjobqueue},
+		agentConvMod.Unit,
+		{Name: "infra/agentmemory", Service: platformagentmemory},
+		{Name: "infra/credential", Service: platformcredential},
+		agentMod.Unit,
 		// new-module:units
 	}
 	return append(units, lifecycle.Unit{Name: "httpserver", Service: listener})

@@ -13,17 +13,17 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
-	"github.com/chovy-ai/batonai/daemon/internal/app/delegationmcp"
-	"github.com/chovy-ai/batonai/daemon/internal/app/memorymcp"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/lifecycle"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/bootstrap"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
+	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/lifecycle"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/safego"
 	"github.com/chovy-ai/batonai/shared/buildinfo"
 	"github.com/chovy-ai/batonai/shared/handshake"
 )
@@ -267,11 +267,11 @@ func writeFatal(reason handshake.Reason, cause error) int {
 func runMemoryMCP() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	cfg := memorymcp.Config{
+	cfg := modagent.MemoryMCPConfig{
 		Endpoint: os.Getenv("BATONAI_ENDPOINT"), Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
 		SessionID: os.Getenv("BATONAI_AGENT_SESSION"), Token: os.Getenv("BATONAI_TOKEN"),
 	}
-	if err := memorymcp.Run(ctx, cfg); err != nil && ctx.Err() == nil {
+	if err := modagent.RunMemoryMCP(ctx, cfg); err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
@@ -281,11 +281,11 @@ func runMemoryMCP() int {
 func runDelegationMCP() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	cfg := delegationmcp.Config{
+	cfg := modagentconv.DelegationMCPConfig{
 		Endpoint: os.Getenv("BATONAI_ENDPOINT"), Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
 		ConversationID: os.Getenv("BATONAI_CONVERSATION"), Token: os.Getenv("BATONAI_TOKEN"),
 	}
-	if err := delegationmcp.Run(ctx, cfg); err != nil && ctx.Err() == nil {
+	if err := modagentconv.RunDelegationMCP(ctx, cfg); err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}

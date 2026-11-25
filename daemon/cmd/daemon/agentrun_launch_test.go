@@ -12,13 +12,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/adapter"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/scripted"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/adapter"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/scripted"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 )
 
 const configuredSessionScenario = `{

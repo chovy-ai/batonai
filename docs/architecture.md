@@ -284,13 +284,13 @@ message ReorderQueueResponse {
 - 具体的码写在模块自己的契约里，和哨兵错误一起定义：
 
   ```go
-  // biz/agentconversation/agentconversation.go（编号仅为示例）
+  // modules/agentconversation/contract/queue.go（编号仅为示例）
   var ErrQueueFull = errs.New(201004, "queue_full", "queue is full")
   ```
 
 - 每个 `code` 对应一个 `reason`（小写下划线，“对象_情况”，仓库内唯一）。`reason` 是 `code` 的可读名字，出现在码表和日志里，不出现在返回体里。
 - 模块返回错误时照常用 `%w` 包装。需要记下现场数据时用 `ErrQueueChanged.With("expected_revision", "6", "current_revision", "7")`，它同时记下调用处的文件和行号。
-- app 层在一处（daemon 是 `app/common/errmap`，server 是 `rpc` 的拦截器）从错误链里取出 `code`。没有定义业务状态码的错误，用通用段的“内部错误”码。
+- 接入层在一处（daemon 是 `shared/rpc/errmap`，server 是 `rpc` 的拦截器）从错误链里取出 `code`。没有定义业务状态码的错误，用通用段的“内部错误”码。
 - 不分类别。前端只判断 `code` 是否为 `0`，daemon 内部也不需要类别：有业务状态码的失败记 `Warn`，内部错误记 `Error`。
 
 **码表**
@@ -370,7 +370,7 @@ message ReorderQueueResponse {
   - `Fill(message proto.Message, code int32, msg, traceID string)`：按字段编号填前三个字段；`code` 非 `0` 时清空第四个字段。
   - JSON 编码器（见上）。
   - 检查响应消息结构的测试（见上）。
-- daemon 的 `app/common/reply`：handler 用的唯一辅助函数。
+- daemon 的 `shared/rpc/reply`：handler 用的唯一辅助函数。
 
   ```go
   // Of 生成响应。err 为 nil 时 code 为 0、msg 为 "ok"；否则填业务状态码和错误链，data 置空。
@@ -396,16 +396,16 @@ message ReorderQueueResponse {
   ```
 
 - handler 一律经 `reply.Of` 返回，不直接返回 error。
-- `app/common/errmap` 改成两个函数：
+- `shared/rpc/errmap` 改成两个函数：
   - `Classify(err error) *errs.Error`：从错误链里取最外层的 `*errs.Error`；没有时，`context.DeadlineExceeded` 对应“超时”，`context.Canceled` 对应“已取消”，其余对应“内部错误”。
   - `Protocol(ctx, err, message) *connect.Error`：daemon 内统一构造 Connect 协议错误的入口，用于拦截器里的无返回体失败。
-- `app/server` 的拦截器（现有的 `accessLog`）：
+- `gateway/server` 的拦截器（现有的 `accessLog`）：
   - 调用 handler 之前，用 `reply.Track` 在 ctx 里放结果记录和 token 脱敏函数。`reply.Of` 用它处理 `msg`，并在其中记录原始错误和分类。
   - handler 返回后写访问日志：`method`、`request_id`、`elapsed_ms`、`code`；失败时加上 `reason`、`source`（定义错误的包）、`at`（抛出处，可能为空）、`error`（完整的错误链）和 `With` 附带的键值。有业务状态码的失败记 `Warn`，内部错误记 `Error`，成功记 `Info`。
   - handler panic，或者漏出了 error：经 `errmap.Protocol` 转成 Connect 的 `internal` 错误（HTTP 500），日志记 `Error`（panic 带调用栈）。这是没有返回体的情况。
   - 进入拦截器的请求，响应头都带 `X-Trace-Id`（现在就是这样）。CORS 的 `Access-Control-Expose-Headers` 加上 `X-Trace-Id`，渲染进程才读得到。
-- 拦截器之前就拒绝的请求不变：`infra/auth` 和 `app/server` 的 CORS 检查仍然用 `http.Error` 返回纯文本和状态码。
-- GO-ERR 检查不变（`connect.NewError` 只出现在 `app/common/errmap`）。
+- 拦截器之前就拒绝的请求不变：`shared/auth` 和 `gateway/server` 的 CORS 检查仍然用 `http.Error` 返回纯文本和状态码。
+- GO-ERR 检查：`connect.NewError` 只出现在 `shared/rpc/errmap`，`envelope.Fill` 只出现在 `shared/rpc/reply`（限定于 `daemon/internal/**` 非测试代码）。
 
 **`shared/errs`**
 
@@ -1894,95 +1894,93 @@ packages/ui/src/
 
 #### 9.3.2 分层
 
-四层，目录按层分组。依赖只能自上而下：`app → biz → platform`；`infra` 是纯基础包，可以被各层引用，自己不引用任何层。
+> 2026-11-25 修订：daemon 保持单进程部署，但采用**微服务式模块管理（Modular Monolith）**——将业务能力按模块纵切至 `internal/modules/<模块>/`，模块内部实行 `service → biz ← data` 分层与依赖倒置；原 `app` 公共壳收口为 `gateway`，原 `platform` 改名为 `infra`，原 `infra` 改名为 `shared`。
 
 ```
 daemon/
-├── cmd/daemon/          组合根：main.go（进程边界：参数、信号、ready/fatal、退出码）、wire.go
+├── cmd/daemon/                         组合根：main.go（进程边界：参数、信号、ready/fatal、退出码）、wire.go、路由与生命周期总装
 └── internal/
-    ├── app/             应用层：对接客户端、组合编排、启动应用
-    │   ├── server/      启动时组装路由、CORS、拦截器（相当于 kratos 的 server）
-    │   ├── ws/          WebSocket 帧适配
-    │   ├── bootstrap/   启动流程：拿到各模块的 Starter，用 infra 的编排器执行
-    │   └── <用例>/       Connect handler：proto ↔ 业务类型，调用 biz（相当于 kratos 的 service）
-    ├── biz/<模块>/       业务层：产品的业务规则和数据（参考 kratos 的 biz）
-    ├── platform/<模块>/  能力层：对接下游，以及其他有状态、有生命周期的技术能力
-    └── infra/<领域>/<包>/ 基础层：纯基础包
+    ├── modules/<模块>/                 逻辑微服务：自治的业务模块
+    │   ├── contract/                   对外契约包：跨模块接口、公开领域类型、错误码、事件常量（零内部依赖）
+    │   ├── module.go                   顶层收口与自组装：New(Deps) 返回对外 contract 接口、Routes、Lifecycle Unit（仅组合根引用）
+    │   └── internal/                   Go 编译期硬隔离（外部模块与 cmd/daemon 均不可引用）
+    │       ├── service/                接入层：面向对象的 Connect/HTTP/MCP Handler（XxxService），DTO ↔ 内部类型转换，调用 biz
+    │       ├── biz/<领域>/             业务编排层：按子领域拆分的业务对象 + 同名纯内存 *_test.go；定义 Repo/Downstream/Tx 接口（DIP）
+    │       └── data/                   数据与下游层：实现 biz 接口，统一收口 SQLite/sqlc 持久化、下游 module/contract 防腐适配（ACL）与 infra 适配
+    ├── gateway/                        公共接入壳：server（路由/CORS/拦截器）、ws、system、bootstrap
+    ├── infra/<能力>/                   本地基础设施（原 platform）：有状态、有生命周期、走 DI 的技术底座
+    └── shared/<领域>/<包>/             纯基础库（原 infra）：无状态、无生命周期、免 DI 直接引用（含 shared/rpc）
 ```
 
-| 层         | 负责                                                                                                                                                                                                                                                                                       | 不负责                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| `app`      | 对接客户端（渲染进程、主进程）：Connect handler 和 WebSocket 适配，负责协议转换、输入校验、把错误转换成返回体里的业务状态码（3.1）；组合编排：按顺序调用多个 biz 模块、开启跨模块事务；启动应用：注册路由、执行启动流程。被动执行                                                          | 业务规则；访问存储（事务边界接口除外）；常驻工作 |
-| `biz`      | 业务逻辑：产品自己的业务规则和数据。按领域拆分，每个模块自成闭环：本领域的规则和数据（通过 `platform/store` 读写），以及本模块内的事务；需要下游能力时调用 platform，并接收它回送的结果                                                                                                    | 协议类型；调用其他 biz 模块；常驻工作            |
-| `platform` | 对接下游的能力，以及其他持有状态、资源或常驻工作的技术能力：存储（连接、事务、全局迁移、各业务模块的 SQL 和行结构）、子进程管理、agent provider（对接 Claude Code、Codex 这类外部 agent）、HTTP 监听和 `http.Server`、推送、票据、原生能力指令等；有生命周期。**只有 platform 有常驻能力** | 产品的业务规则                                   |
-| `infra`    | 纯基础包：被调用时才做事，不跨调用持有状态，没有生命周期，自己不运行。按领域分子目录，例如 `infra/store/sqlite`、`infra/store/migrate`、子进程工具函数、帧编解码、`safego`、生命周期编排器、配置解析、ID 生成器和时钟、trace 传递                                                          | 状态、资源、常驻工作；业务                       |
+| 区        | 负责                                                                                                                                                                                                                                           | 不负责                                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `modules` | 产品的全部业务能力。每个模块通过 `contract/` 暴露接口、通过 `module.go` 自组装；内部 `service` 管接入、`biz` 管规则与编排、`data` 管本模块持久化与下游/底座适配。允许单向依赖下游 `modules/<B>/contract`（DAG 禁环）                           | 常驻后台工作（由 `infra` 承担）；跨模块直接查表           |
+| `gateway` | 公共接入壳：HTTP/Connect 路由总装、CORS、鉴权与访问日志拦截器、`ws` 帧适配、`system`、启动编排 `bootstrap`                                                                                                                                     | 业务规则；直接访问业务 SQL；常驻工作（`ws` 连接循环豁免） |
+| `infra`   | 有状态、有资源、有生命周期、走 DI 的本地基础设施：`store`（连接池、事务与全局迁移）、`agentrun`、`process`、`stream`、`httpserver`、`filestore`、`asyncjobqueue`、`agentmemory`、`credential`、`native`、`ticket`。**只有 `infra` 有常驻能力** | 产品的业务规则；反向引用 `modules` / `gateway`            |
+| `shared`  | 纯基础包：无跨调用状态、无生命周期、免 DI 直接使用，如 `clock`、`idgen`、`safego`、`trace`、`auth`、`config`、`home`、`info`、`lifecycle`、`proc`、`rpc/{errmap,reply,daemonclient,route}`、`store/sqlite`、`store/migrate`、`tlscert`         | 状态、资源、常驻工作；引用 `infra`、`modules`、`gateway`  |
 
-**模块归哪一层**，按顺序判断：
+**模块归哪一区**，按顺序判断：
 
-1. 对接客户端（认识 proto，或者实现 Connect、WebSocket 的处理逻辑）、组合多个 biz 模块，或者启动应用 → `app`。
-2. 产品自己的业务规则和数据 → `biz`。
-3. 对接下游，或者跨调用持有状态、资源、需要生命周期的技术能力 → `platform`。agent provider 的契约只用中性的说法（如启动会话、发送输入、输出事件），“这次运行属于哪个对话、哪个任务”由 biz 负责。
-4. 不持有状态、不需要生命周期的基础代码 → `infra`。
-
-**与 kratos 的对应和不同**
-
-- `app/<用例>` 相当于 kratos 的 service，`app/server` 相当于它的 server；和 kratos 一样，handler 和 biz 之间没有其他层。
-- 跨 biz 模块的组合编排放在 app：kratos-layout 只有一个 biz 包，usecase 之间可以直接调用；这里 biz 模块之间互不依赖，组合只能在上一层做。
-- 数据访问集中在 `platform/store`，相当于 kratos 的 data 层。方向不同：kratos 的 data 引用 biz、实现 biz 定义的 repo 接口；这里 platform 不引用 biz，由 biz 依赖 `platform/store` 的契约，在 biz 的 impl 里把行结构转换成业务类型。platform 因此知道数据的形态，但不知道业务规则。
+1. 公共传输壳、全局路由/拦截器/启动编排 → `gateway`。
+2. 产品的业务领域、规则、用例与专属表 → `modules/<模块>`。
+3. 对接外部运行时或操作系统、跨调用持有状态/资源/常驻生命周期的通用底座 → `infra/<能力>`（只用中性契约，不认识业务概念）。
+4. 不持有状态、不需要生命周期和 DI 的纯基础工具 → `shared/<包>`。
 
 #### 9.3.3 模块规范：只依赖接口
 
-不同层之间、同层模块之间，一律只依赖契约（接口），不依赖实现，沿用 7.1、7.2 的原则。模块的目录固定为：
+不同区之间、不同业务模块之间，一律只依赖契约（接口），不依赖实现，沿用 7.1、7.2 的原则：
 
-```
-internal/<层>/<模块>/
-├── <模块>.go        契约：包注释、接口、领域类型、错误
-├── <模块>impl/      实现：结构体、构造函数、ProviderSet、var _ 断言
-└── <模块>test/      mockgen 生成的 mock，只给测试用
-```
-
-- **拆不拆只按所在层决定，不按大小开例外**：`biz`、`platform` 的模块（包括各层的 `common/<x>/` 子模块）一律拆分契约和实现，只有类型、没有行为的模块只有契约包；daemon 不使用 7.2 中“只有一两个函数的小模块可以不拆”的例外。
-- **`app` 不拆**：app 的包只被组合根引用，目录为 `internal/app/<x>/`。app 的包之间互不引用：各用例的 handler 由组合根交给 `app/server` 挂载，启动清单由组合根交给 `app/bootstrap`（wire 不支持多重绑定，清单写在组合根）。
-- **`infra` 不拆**：纯基础包像标准库一样被各层直接引用，不经过 wire。所以 infra 的包不能持有跨调用的状态、不能有生命周期，否则就应该放到 platform。
-- 跨层、跨模块只能引用对方的契约包；`<模块>impl/` 只能被组合根和它自己引用；`<模块>test/` 只能被测试文件引用；实现的构造函数参数只能是接口。
-- **找代码先找接口**：先查 AGENTS.md 的模块索引，读契约了解能力；需要修改或调试时才进入 `<模块>impl/`（8.1）。
+- **业务模块（`internal/modules/<模块>/`）**：
+  - 对外契约独立放在 `contract/` 子包（避免 `module.go` 组装 `internal/*` 与内部反向引用契约造成 Go 循环依赖），包含对外接口、公开值对象、业务错误码（`errs.New`）和事件常量；
+  - 顶层 `module.go` 负责模块自组装（`New(Deps)`），将内部实现向上转型为 `contract` 接口暴露给 `cmd/daemon` 组合根插线；**只有 `cmd/daemon` 可以引用 `modules/<模块>` 顶层装配包**；
+  - `internal/{service,biz,data}` 由 Go 编译器原生 `internal/` 机制强制隔离，任何其他模块和 `cmd/daemon` 均无法引用；
+  - 同一模块内部，`service` 直接依赖 `*biz.Xxx` 业务对象（无需在同模块 `service` 与 `biz` 间制造多余接口）；`biz` 与 `data` 之间严格依赖倒置（接口定义在 `biz`，实现放在 `data`）。
+- **底座能力（`internal/infra/<能力>/`）**：沿用 `<能力>.go`（契约）+ `<能力>impl/`（实现）+ `<能力>test/`（mock），实现只由组合根或自身引用。
+- **纯基础库（`internal/shared/`）与公共壳（`internal/gateway/`）**：不拆契约/实现；`shared` 免 DI 直接调用。
+- **找代码先找接口**：查 `AGENTS.md` 模块索引，先读 `modules/<模块>/contract/` 或 `infra/<能力>/<能力>.go`；需要改实现时才进 `internal/{service,biz,data}` 或 `<能力>impl/`（8.1）。
 
 #### 9.3.4 各层的约定
 
-- **app 只做透传和组合编排**：只调用 biz 的契约，不写业务规则，不直接访问存储；对接客户端需要的传输能力（票据、推送）可以使用 platform。组合编排是调用的顺序和组合（先调 A，把结果传给 B）；业务规则是判断、校验、计算和状态流转，一律放在 biz。判断标准：**app 里不出现针对业务数据的判断**，只有调用、传参和错误传递。这条无法自动检查，写进 AGENTS.md，靠评审保证。
-- **按用例对应**：proto service 和 `app/<用例>` 一一对应；`biz/<模块>` 按业务领域划分，粒度可以不同。
-- **biz 模块之间、app 的包之间禁止依赖**：需要组合多个 biz 模块的用例由 app 按顺序调用；模块 A 需要模块 B 的数据时，由 app 先查 B，再作为参数传给 A。两个业务模块总是需要对方，说明边界划错了，应该合并，而不是放开依赖。
-- **需要复用的逻辑抽成子模块**：同一层多个模块复用的逻辑或类型，抽到该层的 `common/<x>/`（如 `biz/common/<x>/`、`app/common/<x>/`）。子模块可以被同层模块引用，但不能引用同层的普通模块；biz 的子模块不能持有数据或表。
-- **事务**：只涉及一个模块的写入由该 biz 模块自己开启事务；跨模块的原子写由 app 开启事务，各模块通过同一个 `ctx` 加入。app 只能使用存储模块的事务边界接口（如 `InTx(ctx, fn)`，单独做成一个很小的契约），不能查询或写 SQL。提交后发出通知，由开启事务的一方负责。各模块的表之间只通过 ID 引用，不加跨模块外键。例外：`platform/agentrun` 开的事务里，推送由使用方在 `Observer` 回调中登记（9.3.24）。
-- **platform 不认识业务类型**：`stream` 只投递不透明的载荷（topic、序号和数据）；native 请求的类型（通知、角标、托盘等）归 `native` 模块，`stream` 不提供 `PublishNative` 这类按业务区分的方法。
+- **`modules/*/internal/service`（面向对象接入层）**：按业务对象 1:1 组织（如 `AgentService`、`SkillService`），只做协议解码、参数校验、DTO ↔ 内部类型转换、调用 `biz` 与错误码封装，**不出现针对业务数据的判断**。
+- **`modules/*/internal/biz/<领域>/`（业务编排层）**：按子领域拆分为独立业务对象（每个对象一个文件 + 同名纯内存 `*_test.go`），拒绝把几十个方法塞进同一个巨型 `Service`。`biz` 零 SQL、零 proto、不直接依赖下游 `modules` 或 `infra/*`，通过接口声明自己所需的仓储、下游能力与事务边界（无状态工具如 `shared/clock`、`shared/idgen`、`shared/errs` 可直接使用，禁止引用 `shared/rpc/**`）。简单模块允许 `biz` 保持轻量，不做过度抽象。
+- **`modules/*/internal/data/`（数据与下游适配层）**：实现 `biz` 定义的接口，统一收口三类外部依赖：① `persistence/`（本模块专属 `queries.sql`、sqlc 生成代码与 SQLite Repo 实现）；② `downstream/`（调用下游 `modules/<B>/contract` 的防腐层 ACL）；③ 底层 `infra/*` 适配。
+- **模块间依赖（DAG 禁环）**：允许 `modules/<A>` 经由 `module.go` 的 `Deps` 注入并由 `internal/data` 调用下游 `modules/<B>/contract` 接口；禁止循环依赖（Go 编译器 + 架构脚本双拦）。反向状态联动走事件（`infra/stream` 或 Outbox），不扭转同步依赖方向；严禁在 A 的 SQL 中直接查询 B 的表，各模块表之间只通过 ID 引用，不加跨模块外键。
+- **跨模块事务与防呆（2026-11-25 确认）**：
+  - `biz` 通过最小 `Transaction` 接口（`InTx(ctx, fn)`）控制事务，由 `infra/store.TxRunner` 满足，保持 `biz` 零 SQLite 依赖；
+  - 强一致本地原子写：外层模块开启 `InTx`，将 `txCtx` 经 `data/downstream` 透传给下游纯 DB 契约方法，后者自动加入同一 SQLite 事务；提交后回调全部登记在 `store.AfterCommit(ctx, fn)`，仅外层提交成功后触发；
+  - 弱一致通知或可靠跨域异步联动：不绑入跨模块写事务，改用 `AfterCommit` 推送或 SQLite 本地 Outbox（经 `infra/asyncjobqueue` 消费并重试）；
+  - **写事务内严禁外部 IO**（启动子进程、`agentrun` 外部进程/网络交互、网络/重磁盘 IO），必须采用“事务内纯改状态 → 事务外触发外部 IO”两段式编排（注：`agentrun` 的 `Send`/`Interrupt`/`Answer`/`CancelChild`/`Delete` 本身是加入写事务并产出 `Followup` 闭包的 DB 状态变更方法，外部 IO 仅发生在提交后执行的 `Followup` 闭包与其他非事务方法）；
+  - `infra/store` 提供三重运行时防呆：① `InWriteTx(ctx)` 供 `infra/process`（`Start`/`Signal`）、`infra/agentrun` 外部 IO 入口及 `Followup` 闭包校验，发现持有写事务立即拒绝并返回 `store.ErrInWriteTx`；② `WithoutTx(ctx)` 供 `AfterCommit` 与后台 goroutine 剥离事务上下文；③ 嵌套 `InTx` 返回任何错误即标记 `writeTx.poisoned = true`，阻止外层吞错后半提交；
+  - `InReadTx` 不允许升级写事务，不包在可能触发写操作的跨模块调用外层。
+- **`infra` 不认识业务类型**：`stream` 只投递不透明载荷；`native`、`agentrun` 等底座只使用中性契约。
 
 #### 9.3.5 数据形态各归一层（参照 kratos 的 DTO / DO / PO）
 
-协议、业务、存储三种数据因为不同的原因变化：proto 随 app 一起发布，可以随意修改；数据库保存用户的本地数据，只能通过迁移跨版本演进。三者分开，任何一处的变化都不会波及另外两处。
+协议、业务、存储三种数据因不同原因变化，严格按层隔离：
 
-| 形态                | 是什么                                 | 只能出现在                                                                                                              | 转换发生在                       |
-| ------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| DTO                 | proto 生成的请求、响应和帧             | `app`                                                                                                                   | app 的 handler：DTO ↔ 业务类型   |
-| DO                  | 业务类型：普通结构体，无协议和存储细节 | biz 的契约，以及使用它的 app、biz                                                                                       | —                                |
-| PO                  | 存储的行结构（包括 sqlc 生成的代码）   | `platform/store` 按业务模块划分的子目录，以及使用它的 biz impl；platform 模块的 impl 只能用和自己同名的子目录（9.3.23） | biz 的 impl：行结构 ↔ 业务类型   |
-| platform 的中性类型 | 能力自己的类型，如 agent 的输出事件    | platform 的契约，以及使用它的 biz                                                                                       | biz 的 impl：中性类型 ↔ 业务类型 |
+| 形态             | 是什么                                                  | 只能出现在                                                                                                                                   | 转换发生在                                 |
+| ---------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| DTO              | proto 生成的请求、响应和帧                              | `modules/*/internal/service`、`gateway`                                                                                                      | `service` / `gateway`：DTO ↔ 内部业务类型  |
+| Contract / DO    | 对外契约类型与内部纯领域对象                            | `modules/*/contract`、`modules/*/internal/{service,biz,data}`                                                                                | `data/downstream`：下游 Contract ↔ 本域 DO |
+| PO               | 数据库行结构（含 sqlc 生成代码）                        | `modules/*/internal/data/persistence/`，以及同名 `infra/<能力>impl/persistence/`                                                             | `data/persistence`：PO ↔ DO                |
+| `infra` 中性类型 | 底座能力纯值类型与常量（如 `agentrun` / `agentmemory`） | `infra/<能力>` 契约、`modules/*/internal/data`，以及 `modules/*/contract`（Shared Kernel 类型别名，禁止引用 `infra/store` 与 `infra/*impl`） | `data`：底座服务接口/错误 ↔ 本域端口       |
 
-对外暴露什么由 DTO 单独决定，存储里的内部字段不会因为直接返回 PO 而泄露给客户端。映射函数集中写在上表的转换位置，并有测试覆盖。
+对外暴露什么由 DTO 单独决定，存储内部字段不会因直接返回 PO 而泄露给客户端。映射函数集中写在上表的转换位置，并有测试覆盖。
 
-#### 9.3.6 长时间执行：biz 持有和 platform 的关系
+#### 9.3.6 长时间执行：`modules` 与 `infra` 的关系
 
-> 2026-11-21（9.3.24）：`platform/agentrun` 对使用方的回调是本节的例外，用户已确认：session 落库、跨越重启，所以按 owner 的种类登记 `Observer`，在 agentrun 的写入事务里同步回调，推送由使用方负责。重启恢复仍按本节由 biz 的 Starter 做，它在自己的事务里调 agentrun 的 `Recover`（2026-11-21 修订）。agentrun 内部接收 provider 的结果仍按本节的 sink 规则。
+> 2026-11-21（9.3.24）：`infra/agentrun` 对使用方的回调是本节的例外，用户已确认：session 落库、跨越重启，所以按 owner 的种类登记 `Observer`，在 agentrun 的写入事务里同步回调，推送由使用方负责。重启恢复仍按本节由模块的 Starter 做，它在自己的事务里调 agentrun 的 `Recover`（2026-11-21 修订）。agentrun 内部接收 provider 的结果仍按本节的 sink 规则。
 
 以 agent 执行为例：
 
-- **请求链路**：app → biz；biz 写入本模块的数据并提交后，调用 platform 发起执行，拿回一个句柄，请求随即结束。
-- **句柄管控制，sink 管结果**：句柄是一个 ID（如 runID），biz 只把它存进数据库，不在内存里保存句柄对象；正在运行的会话和进程由 platform 持有，biz 用 ID 调用取消、发送输入等操作。执行结果由 platform 回调 biz 实现的 sink（接口定义在 platform），biz 在回调里开启本模块的事务写回数据，提交后发出通知。
-- **回调约定**：在 platform 的 goroutine 上调用，biz 同步处理、不长时间阻塞；ctx 是该能力生命周期的 ctx，不是发起请求的 ctx；同一次执行的回调按顺序逐个调用，不同执行之间可以并发；回调返回错误由 platform 按可恢复处理（如把这次执行标记为失败），不影响整个能力。
-- 执行结果还要影响其他 biz 模块时，优先把边界划对；确实需要时，由该 biz 模块定义事件接口、app 实现，app 再调用其他 biz 模块。
-- platform 只通过一次执行的 sink 回送结果，不提供“注册订阅”这类能力级别的事件机制。
-- **sink 按执行区分，不是全局唯一的**（2026-11-19 确认）：每次调用 `Start` 都传入自己的 sink 实例；platform 按执行（session、runID）保存对应的 sink，结果只回调给发起这次执行的那个 sink，执行结束后释放。不允许“整个 platform 只有一个接收者”，也不允许用包级变量保存 sink；同时进行的多次执行、同一台机器上的多个 daemon 实例都互不影响。
-- daemon 重启后，biz 模块在自己的 Starter 里把仍处于“运行中”的记录标记为已中断。
-- **请求和回调里都做不完的工作**（2026-11-21 确认）：既不能在请求里做完、也不能在 sink 回调里做的工作（如把消息发给 agent），biz 交给 `platform/asyncjobqueue` 执行，不自己起 goroutine（9.3.16、9.3.22）。
+- **请求链路**：`service → biz → data`；业务写入本模块的数据并提交后，通过 `AfterCommit` 调用 `infra` 发起外部执行，拿回句柄，请求随即结束。
+- **句柄管控制，sink 管结果**：句柄是一个 ID（如 runID），业务模块只把它存进数据库，不在内存里保存句柄对象；正在运行的会话和进程由 `infra` 持有，业务层用 ID 调用取消、发送输入等操作。执行结果由 `infra` 回调模块实现的 sink/Observer，模块在回调里写回数据，提交后发出通知。
+- **回调约定**：在 `infra` 的 goroutine 上调用，业务回调同步处理、不长时间阻塞；ctx 是该能力生命周期的 ctx，不是发起请求的 ctx；同一次执行的回调按顺序逐个调用，不同执行之间可以并发；回调返回错误由 `infra` 按可恢复处理（如把这次执行标记为失败），不影响整个能力。
+- 执行结果还要影响其他业务模块时，优先把边界划对；确实需要时，走事件异步通知或下游 `contract` 单向调用。
+- `infra` 只通过一次执行的 sink 回送结果，不提供“注册订阅”这类能力级别的事件机制。
+- **sink 按执行区分，不是全局唯一的**（2026-11-19 确认）：每次调用传入自己的 sink 实例；`infra` 按执行（session、runID）保存对应的 sink，结果只回调给发起这次执行的那个 sink，执行结束后释放。不允许“整个 `infra` 只有一个接收者”，也不允许用包级变量保存 sink；同时进行的多次执行、同一台机器上的多个 daemon 实例都互不影响。
+- daemon 重启后，业务模块在自己的 Starter 里把仍处于“运行中”的记录标记为已中断。
+- **请求和回调里都做不完的工作**（2026-11-21 确认）：既不能在请求里做完、也不能在 sink 回调里做的工作（如把消息发给 agent），交给 `infra/asyncjobqueue` 执行，不自己起 goroutine（9.3.16、9.3.22）。
 
 #### 9.3.7 需要客户端回应时：建模为状态
 
@@ -1993,7 +1991,7 @@ internal/<层>/<模块>/
 
 #### 9.3.8 启动与退出
 
-**生命周期分三个阶段**，参照 dskit 的 Starting → Running → Stopping。接口和编排器都在 `infra/lifecycle`：
+**生命周期分三个阶段**，参照 dskit 的 Starting → Running → Stopping。接口和编排器都在 `shared/lifecycle`：
 
 ```go
 type Starter interface{ Starting(ctx context.Context) error }             // 一次性准备，开始服务之前完成
@@ -2001,13 +1999,13 @@ type Runner  interface{ Running(ctx context.Context) error }              // 常
 type Stopper interface{ Stopping(ctx context.Context, cause error) error } // 退出时的收尾；cause 为导致退出的错误，正常退出时为 nil
 ```
 
-另有一个表示“主动请求停止”的哨兵错误。
+另有一个表示“主动请求停止”的哨兵错误，以及 `StarterFunc` 适配器。
 
-- **谁可以实现**：app、biz、platform 的模块都可以实现 `Starter` 和 `Stopper`；**只有 platform 可以实现 `Runner`**，常驻的后台工作（如 agent provider 预热、子进程监控、定期清理）都由提供这项能力的 platform 模块管理；infra 没有生命周期。三个接口只由实现结构体实现，不能嵌进模块的业务契约，组合根直接用 `*impl` 类型登记。
+- **谁可以实现**：`gateway`、`modules`、`infra` 都可以实现 `Starter` 和 `Stopper`；**只有 `infra` 可以实现 `Runner`**，常驻的后台工作（如 agent provider 预热、子进程监控、定期清理）都由提供这项能力的 `infra` 模块管理；`shared` 没有生命周期。三个接口不嵌进业务契约，业务模块通过 `Module.Unit` 暴露，`infra` 由组合根直接用 `*impl` 类型登记。
 - **Stopping 和 wire cleanup 分工**：Stopping 是业务意义上的收尾（把缓冲写完、让子进程先收到 SIGTERM、持久化状态），有 ctx 时限，可以返回错误，执行时资源仍然可用；释放资源（关闭文件、连接）由 wire cleanup 在最后执行。
 - **编排器自己实现，不引入框架**，语义参照 dskit：Starting 失败的模块不调用它自己的 Stopping，返回错误前要清理掉做了一半的东西；已完成 Starting 的模块按反序调用 Stopping。与 dskit 的不同：`Stopping` 带 ctx；Running 在 ctx 未取消时就返回（包括返回 nil）算异常。依赖注入只用 wire。
-- **启动清单**是组合根里一个显式的有序列表，由 `app/bootstrap` 交给编排器执行，退出时按反序。`platform/httpserver`（监听端口、`http.Server`）放在最后一项：所有准备完成后才监听端口，退出时最先停止接收流量。
-- **ready 握手**：所有模块的 Running 都启动后，编排器通知调用方，由 `cmd/daemon` 向 stdout 写出 ready。这表示已经在提供服务，不表示所有常驻工作都已完成准备（如 provider 预热失败属于可恢复）。端口由系统分配（`--listen` 默认 `127.0.0.1:0`），`platform/httpserver` 的契约提供实际监听地址。
+- **启动清单**是组合根里一个显式的有序列表，由 `gateway/bootstrap` 交给编排器执行，退出时按反序。`infra/httpserver`（监听端口、`http.Server`）放在最后一项：所有准备完成后才监听端口，退出时最先停止接收流量。
+- **ready 握手**：所有模块的 Running 都启动后，编排器通知调用方，由 `cmd/daemon` 向 stdout 写出 ready。这表示已经在提供服务，不表示所有常驻工作都已完成准备（如 provider 预热失败属于可恢复）。端口由系统分配（`--listen` 默认 `127.0.0.1:0`），`infra/httpserver` 的契约提供实际监听地址。
 - **错误分为可恢复和不可恢复**：可恢复的错误由模块自己兜住（重试、降级、标记为不可用），不往上抛；不可恢复的错误由 Running 返回，daemon 走退出流程。
 - **退出**：全局一个总预算，必须小于跨进程的 10 秒退出契约并留出余量，不再细分到各模块；各模块的 Stopping 从总预算中得到 ctx；预算用完时打印还没结束的模块，然后退出。daemon 等所有模块的 Stopping 都结束后才退出进程；退出不对外广播事件。
 - **退出码固定为四个，只区分能否重启**：`0` 正常退出；`1` 不可恢复的运行时错误，可以重启；`2` 配置错误；`3` 不要重启。非正常退出前，daemon 在 stdout 的握手通道上写一行 `{"event":"fatal","reason":"…","msg":"…"}`，主进程按 `reason` 显示提示。例如数据损坏为 `db_corrupted`，应用降级（库的版本比代码新）为 `db_newer_than_app`，两者都以 `3` 退出。新增原因只增加 `reason` 的取值。
@@ -2017,7 +2015,7 @@ type Stopper interface{ Stopping(ctx context.Context, cause error) error } // �
 
 daemon 退出或被强杀，它启动的子进程都必须被结束：
 
-- 所有子进程只能通过 `platform/process` 启动；`os/exec` 只能出现在它和它使用的 infra 子进程工具里。
+- 所有子进程只能通过 `infra/process` 启动；`os/exec` 只能出现在它和它使用的 `shared/proc` 子进程工具里。
 - 每个子进程放进独立的进程组。
 - macOS 没有“父进程死亡时通知子进程”的机制，所以子进程由**看护进程**托管：这是 daemon 自己的一部分（与 devtools 的 batonlab 无关），由 daemon 重新执行自身启动，两者之间保持一条管道；管道断开（daemon 退出或被强杀）时，看护进程先向进程组发 SIGTERM，超时后发 SIGKILL（参照 Tailscale 的 SSH 会话监控进程）。
 - 兜底：子进程的身份（pid、进程组、启动时间、可执行文件）持久化；daemon 每次启动时在 Starting 阶段核对身份后清理上次残留的进程（只核对 pid 是否存活不够，PID 会被复用）。
@@ -2032,18 +2030,19 @@ daemon 退出或被强杀，它启动的子进程都必须被结束：
 - **各层的位置**：
 
   ```
-  infra/store/sqlite      打开数据库、统一设置 PRAGMA（纯函数）
-  infra/store/migrate     迁移执行器（纯函数）
-  platform/store/         契约：事务边界（InTx）和查询执行器
-  ├── storeimpl/          持有连接；Starting 里备份、执行迁移；Stopping 里 checkpoint
-  ├── migrations/         全局迁移文件，一条版本序列
-  └── <模块>/              各业务模块的 SQL 和 sqlc 生成的查询接口、行结构
+  shared/store/sqlite                                打开数据库、统一设置 PRAGMA（纯函数）
+  shared/store/migrate                               迁移执行器（纯函数）
+  infra/store/                                       契约：事务边界（InTx / AfterCommit / InWriteTx / WithoutTx）和查询执行器
+  ├── storeimpl/                                     持有连接；Starting 里备份、执行迁移；Stopping 里 checkpoint
+  └── migrations/                                    全局迁移文件，一条版本序列
+  modules/<模块>/internal/data/persistence/          各业务模块的专属 queries.sql、sqlc 生成代码与 Repo 实现
+  infra/<能力>/<能力>impl/persistence/               有持久化需求的底座专属 queries.sql 与 sqlc 生成代码（agentrun、filestore）
   ```
 
-- **biz 怎么用**：`platform/store/<模块>/` 提供 sqlc 生成的查询接口和行结构，biz 在 `<模块>impl/` 里调用，并转换成业务类型；行结构不出现在 biz 的契约中。
-- **连接和事务**：只有一个写连接，读连接可以有多个；开启 WAL 模式。写操作都在事务里执行，事务放在 ctx 里传递，嵌套调用加入外层事务；提交后才发出通知，回滚时不发；事务内不能调用外部能力（agent、子进程等耗时操作）。
+- **模块怎么用**：每个业务模块在自身 `internal/data/persistence/` 拥有 `queries.sql` 和 sqlc 生成代码，转换为本域 DO 后交付给 `biz`；行结构严禁出现在 `biz` 或 `contract` 中。
+- **连接和事务**：只有一个写连接，读连接可以有多个；开启 WAL 模式。写操作都在事务里执行，事务放在 ctx 里传递，嵌套调用加入外层事务；提交后才发出通知，回滚时不发；事务内不能调用外部能力（agent 外部 IO、子进程等耗时操作）。
 - **查询用 sqlc**：先写 SQL，生成类型安全的 Go 代码并提交仓库；条件不固定的动态查询允许手写，要有测试覆盖。
-- **迁移**：全局管理，所有迁移文件放在 `platform/store/migrations/`，一条版本序列；表结构的变更一律通过迁移完成；**已提交的迁移文件不能修改**，只能新增，由确定性检查对比 git 历史（与 `wire-check`、`index-check` 同类）；只向前迁移，不写回退脚本；有待执行的迁移时先用 `VACUUM INTO` 生成快照放进 `backups/`，保留最近几份；库的版本比代码新时拒绝启动（`fatal` 的 `db_newer_than_app`，退出码 `3`）。迁移在 Starting 阶段执行，受 30 秒的 ready 契约约束。
+- **迁移**：全局管理，所有迁移文件放在 `infra/store/migrations/`，一条版本序列；表结构的变更一律通过迁移完成；**已提交的迁移文件不能修改**，只能新增，由确定性检查对比 git 历史（与 `wire-check`、`index-check` 同类）；只向前迁移，不写回退脚本；有待执行的迁移时先用 `VACUUM INTO` 生成快照放进 `backups/`，保留最近几份；库的版本比代码新时拒绝启动（`fatal` 的 `db_newer_than_app`，退出码 `3`）。迁移在 Starting 阶段执行，受 30 秒的 ready 契约约束。
 - **第一期不做向量索引**。以后需要时注意：sqlite-vec 只提供 cgo（配合 `mattn/go-sqlite3`）和 `ncruces/go-sqlite3`（WASM）两种绑定，不支持 `modernc.org/sqlite`；届时再定换驱动还是在 Go 里计算，以及是否放在单独的 platform 契约后面。
 
 #### 9.3.11 目录和配置
@@ -2069,34 +2068,36 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
 #### 9.3.12 ID、时钟和 trace
 
 - **ID 用 UUIDv7**：按时间有序、全局唯一、无需配置机器号，以后与 server 同步也不会冲突。生成器和时钟由 infra 提供并注入使用，测试和回放时可以替换；业务代码不直接生成 ID，也不直接读取时间。
-- **trace 只在 daemon 内部流通，使用 OpenTelemetry**（2026-11-19 确认：渲染进程和主进程不消费 trace）。请求带 `traceparent` 时沿用，否则在接口层新建；按 W3C `traceparent` 传递：`app/server` 的拦截器从请求头读取 `traceparent`，没有就新建，放进 ctx，之后 app → biz → platform 都通过 ctx 传递；platform 启动子进程时通过环境变量 `TRACEPARENT` 传给子进程；回调 biz 的 sink 开启新的 span，并关联到发起执行时的 trace；日志处理器从 ctx 取出 trace ID 和 span ID，自动加到每条日志上。传递工具在 infra，拦截器在 `app/server`。**接口层要记录**：`app/server` 的拦截器为每个请求写一条访问日志，包括方法、业务状态码、耗时、`trace_id`、请求 ID，出错时附 `reason`、定义错误的模块、抛出处的位置、完整的错误链和现场数据（3.2）；`app/ws` 对连接的建立、关闭和关闭原因同样记录。渲染进程、主进程是否接入 trace，以及 trace 的导出方式，以后再定。
+- **trace 只在 daemon 内部流通，使用 OpenTelemetry**（2026-11-19 确认：渲染进程和主进程不消费 trace）。请求带 `traceparent` 时沿用，否则在接口层新建；按 W3C `traceparent` 传递：`gateway/server` 的拦截器从请求头读取 `traceparent`，没有就新建，放进 ctx，之后 `gateway/service → biz → data → infra` 都通过 ctx 传递；`infra` 启动子进程时通过环境变量 `TRACEPARENT` 传给子进程；回调 sink 开启新的 span，并关联到发起执行时的 trace；日志处理器从 ctx 取出 trace ID 和 span ID，自动加到每条日志上。传递工具在 `shared/trace`，拦截器在 `gateway/server`。**接口层要记录**：`gateway/server` 的拦截器为每个请求写一条访问日志，包括方法、业务状态码、耗时、`trace_id`、请求 ID，出错时附 `reason`、定义错误的模块、抛出处的位置、完整的错误链和现场数据（3.2）；`gateway/ws` 对连接的建立、关闭和关闭原因同样记录。渲染进程、主进程是否接入 trace，以及 trace 的导出方式，以后再定。
 
 #### 9.3.13 依赖规则和检查
 
-迁移时接入 `scripts/arch/go-imports.mjs` 等架构脚本，规则配有正反样例：
+> 2026-11-25 修订：Go 侧架构检查迁移为原生 Go 工具（`devtools/cmd/goarch`），用并发 `go/parser` 一次扫描全仓，替代原 Node 调多次 `go list` + `goscan` 的链路；规则配有原生 Go 单测正反样例。
 
-| 编号        | 规则                                                                                                                                                                                                                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| GO-LAYER-01 | `infra/**` 不能引用 `app/**`、`biz/**`、`platform/**`                                                                                                                                                                                                                                            |
-| GO-LAYER-02 | `platform/**` 不能引用 `app/**`、`biz/**`                                                                                                                                                                                                                                                        |
-| GO-LAYER-03 | `biz/**` 不能引用 `app/**`；`biz/<模块>` 之间不能互相引用，可以引用 `biz/common/**`                                                                                                                                                                                                              |
-| GO-LAYER-04 | `app/**` 只能引用 `biz/**`、`infra/**` 和传输相关的 `platform/**`（票据、推送等），不能引用存储（事务边界契约除外）；`app/<x>` 之间不能互相引用，只能引用 `app/common/**`                                                                                                                        |
-| GO-LAYER-05 | 只有 `app/**` 可以引用 `shared/gen`                                                                                                                                                                                                                                                              |
-| GO-LAYER-06 | 只有 `platform/**` 可以实现 `lifecycle.Runner`、使用 `go` 语句；豁免：`app/ws` 的连接读写循环（只豁免 `(*Handler).serveConnection` 里的 `go` 语句，改名时同步 `go-layers.mjs` 的 `connectionLoop`）、`infra/lifecycle` 编排器和 `infra/safego`                                                   |
-| GO-MODEL-01 | biz 的契约包不能引用 `shared/gen`、数据库驱动（含 `database/sql`）和查询生成的代码                                                                                                                                                                                                               |
-| GO-MODEL-02 | 行结构和查询生成的代码只能放在 `platform/store/<模块>/` 下；biz 只能在 `<模块>impl/` 里引用，不能出现在 biz 的契约中；platform 模块只能在自己的 `<模块>impl/` 里引用和自己同名的那个目录（2026-11-21 放开，9.3.23，脚本待改）；app 不能引用                                                      |
-| GO-IMPORT   | （已有）`*impl` 只能被组合根或它自己引用                                                                                                                                                                                                                                                         |
-| GO-DIR-01   | `daemon/internal/` 下只能有 `app`、`biz`、`platform`、`infra` 四层；`internal/<层>/` 下的模块只能由契约文件、`<模块>impl/`（可以有内部子包，GO-IMPORT 保证只有本实现引用）、`<模块>test/`（单层）组成（`app`、`infra` 除外；`platform/store` 下按业务模块划分的数据访问子目录放 SQL 和生成代码） |
-| GO-DIR-02   | `<模块>test/` 只能被测试文件引用                                                                                                                                                                                                                                                                 |
-| GO-COMMON   | `common/**` 不能引用同层的普通模块                                                                                                                                                                                                                                                               |
-| GO-MIGRATE  | 已提交的迁移文件不能修改                                                                                                                                                                                                                                                                         |
-| GO-ERR      | `connect.NewError` 只能出现在 `app/common/errmap`，响应的 `code`、`msg` 只由 app 层的同一个辅助函数填（3.1）；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14）                                                                                             |
-| GO-GLOBAL   | 启用 golangci-lint 的 `gochecknoglobals`，禁止包级可变变量；排除 `ProviderSet`、`Err` 前缀的哨兵错误和生成的代码                                                                                                                                                                                 |
-| GO-TIME     | `biz/**` 的非测试代码不能直接调用 `time.Now`、`time.Since`、`time.Until` 或 `uuid.New*`，时钟和 ID 生成器注入使用；platform 和 infra 的计时经 `clock.Clock`，由评审保证                                                                                                                          |
-| GO-EXEC     | golangci-lint 的 `forbidigo`：daemon 生产代码只有 `infra/proc`、`platform/process` 可以使用 `os/exec`；测试、devtools 和 server 不受限（排除路径按 golangci-lint 默认以配置文件所在的仓库根目录为基准）                                                                                          |
-| GO-DEVTOOLS | `daemon/cmd/**` 的生产代码不能引用 `devtools/**`；只有测试文件可以（`TestDaemonLifecycle` 使用启动库）                                                                                                                                                                                           |
+| 编号         | 规则                                                                                                                                                                                                                                                      |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GO-LAYER-01  | `shared/**` 不能引用 `gateway/**`、`modules/**`、`infra/**`                                                                                                                                                                                               |
+| GO-LAYER-02  | `infra/**` 不能引用 `gateway/**`、`modules/**`                                                                                                                                                                                                            |
+| GO-LAYER-03  | `modules/<A>` 只能经 `module.go` 与 `internal/data` 引用下游 `modules/<B>/contract`（DAG 禁止循环依赖）；禁止引用 `modules/<B>` 顶层装配包与 `internal/*`（后者由 Go 编译器直接拦截）                                                                     |
+| GO-LAYER-04  | `modules/*/internal/biz/**` 只能引用本模块 `contract`、`shared/**`（**禁止 `shared/rpc/**`**）、`shared/errs` 及标准库；不能引用 `internal/service`、`internal/data`、`infra/**`、`gateway/**`、`shared/gen`、数据库驱动或其他 `modules/**`               |
+| GO-LAYER-05  | `gateway/**` 只能引用 `modules/*/contract`、`shared/**` 和传输相关 `infra/**`（票据、推送、原生桥等），不能引用 `modules/*/internal/*` 或业务 SQL                                                                                                         |
+| GO-LAYER-06  | 只有 `modules/*/internal/service/**`、`shared/rpc/{errmap,reply,daemonclient,route}` 和 `gateway/**` 可以引用 `shared/gen` 或 `connectrpc.com/connect`                                                                                                    |
+| GO-LAYER-07  | 只有 `infra/**` 可以实现 `lifecycle.Runner`、使用 `go` 语句；豁免：`gateway/ws` 的连接读写循环（`(*Handler).serveConnection`）、`shared/lifecycle` 编排器与 `lifecycle_test.go`、`shared/safego`                                                          |
+| GO-MODEL-01  | `modules/*/contract/**` 不能引用 `shared/gen`、数据库驱动（含 `database/sql`）、sqlc 生成代码、`infra/store` 或任何 `infra/*impl`（允许复用 `infra/agentrun`、`infra/agentmemory` 纯值类型作为 Shared Kernel）                                            |
+| GO-MODEL-02  | 行结构和 sqlc 生成代码只能放在本模块 `modules/<模块>/internal/data/persistence/` 或同名 `infra/<能力>impl/persistence/` 下，且仅限同模块 `internal/data` 或同底座 `impl` 引用                                                                             |
+| GO-SQL-OWNER | 每个 `persistence/queries.sql` 只能操作表归属清单中属于本模块/本底座的表，严禁跨模块直接查表                                                                                                                                                              |
+| GO-IMPORT    | `modules/<模块>` 顶层装配包与 `infra/<能力>impl`（及 `server/*impl`）只能被组合根或其自身引用；`daemon`↔`server` 禁互引；顶层 `shared` 仅引自身                                                                                                           |
+| GO-DIR-01    | `daemon/internal/` 下只能有 `modules`、`gateway`、`infra`、`shared` 四区；`modules/<模块>/` 固定由 `contract/`、`module.go`（及可选 `mcp.go`）、`internal/{service,biz,data}` 组成；`infra/<能力>/` 固定由 `<能力>.go`、`<能力>impl/`、`<能力>test/` 组成 |
+| GO-DIR-02    | `*test/`（mock 包）只能被 `*_test.go` 引用                                                                                                                                                                                                                |
+| GO-COMMON    | `common/**` 不能引用同区的普通模块                                                                                                                                                                                                                        |
+| GO-MIGRATE   | 已提交的 `daemon/internal/infra/store/migrations/*.sql` 不可修改或删除（与 `origin/main` 及 `HEAD` 对比 `--no-renames --diff-filter=DMRT`）                                                                                                               |
+| GO-ERR       | `daemon/internal/**` 非测试代码中：`connect.NewError` 只能出现在 `shared/rpc/errmap`，`envelope.Fill` 只能出现在 `shared/rpc/reply`（且禁止 dot-import）；golangci-lint 的 `errcheck` 打开 `check-blank` 和 `check-type-assertions`（见 9.3.14）          |
+| GO-GLOBAL    | 启用 golangci-lint 的 `gochecknoglobals`，禁止包级可变变量；排除 `ProviderSet`、`Err` 前缀的哨兵错误和生成的代码                                                                                                                                          |
+| GO-TIME      | `modules/*/internal/biz/**` 非测试代码不能直接调用 `time.Now`、`time.Since`、`time.Until` 或 `uuid.New*`（且禁止 dot-import），时钟和 ID 生成器注入使用                                                                                                   |
+| GO-EXEC      | golangci-lint 的 `forbidigo`：daemon 生产代码只有 `shared/proc`、`infra/process` 可以使用 `os/exec`；测试、devtools 和 server 不受限                                                                                                                      |
+| GO-DEVTOOLS  | `daemon/cmd/**` 的生产代码不能引用 `devtools/**`；只有测试文件可以（`TestDaemonLifecycle` 使用启动库）                                                                                                                                                    |
 
-只能靠评审的：app 里不出现针对业务数据的判断。
+只能靠评审的：`service` 和 `gateway` 里不出现针对业务数据的判断。
 
 #### 9.3.14 错误传递规范（2026-11-19 确认）
 
@@ -2112,11 +2113,11 @@ daemon 的所有本地文件放在用户主目录下的 `.baton/`，不由主进
    不允许“记个日志就当没发生”，也不允许 `if err != nil { return nil }`、`_ = f()` 丢弃错误。
 2. **不模糊化**：往上返回时用 `fmt.Errorf("正在做的事: %w", err)` 补充上下文、保留原错误；不能用 `%v` 断开错误链，不能换成“操作失败”这类不带原因的说法，不能提前转成字符串。
 3. **原因可以被程序识别**（2026-11-20 修订）：
-   - 每个模块在契约里用 `errs.New` 定义自己的哨兵错误，带业务状态码和 `reason`（3.2），如 `biz/<模块>.ErrNotFound`；调用方用 `errors.Is` / `errors.As` 判断，不比较错误字符串。
+   - 每个模块在契约里用 `errs.New` 定义自己的哨兵错误，带业务状态码和 `reason`（3.2），如 `modules/<模块>/contract.ErrNotFound`；调用方用 `errors.Is` / `errors.As` 判断，不比较错误字符串。
    - 不会返回给客户端的错误（如 `migrate.ErrDatabaseNewer`、`lifecycle.ErrStop`）仍是普通的哨兵错误，不占业务状态码。
    - `reason` 是小写下划线（如 `conversation_not_found`），与 fatal 行的 `reason` 用同一套写法。
 4. **对外的错误**（2026-11-20 修订，返回体见 3.1，业务状态码见 3.2）：
-   - 业务失败作为正常响应返回，返回体里是 `code`、`msg`、`trace_id`，不返回 Connect 错误。`app` 在一处（`app/common/errmap`）从错误链里取出业务状态码；没有定义业务状态码的错误用通用段的“内部错误”码。
+   - 业务失败作为正常响应返回，返回体里是 `code`、`msg`、`trace_id`，不返回 Connect 错误。接入层在一处（`shared/rpc/errmap`）从错误链里取出业务状态码；没有定义业务状态码的错误用通用段的“内部错误”码。
    - `msg` 保留完整的错误链。`reason`、定义错误的模块、抛出处的位置和现场数据不放进返回体，写进这次请求的访问日志，按 `trace_id` 查。
    - 没进入业务处理的失败（鉴权、来源、方法不存在、请求体解不开、panic、进程正在关闭）由 HTTP 状态码或 Connect 错误表达；其中进入了拦截器的（panic、handler 漏出的 error）在响应头 `X-Trace-Id` 里带 `trace_id`，其余没有（3.1）。
    - daemon 只在本机为当前用户服务，正式版也返回完整的错误链；但**错误里不能包含密钥**（token、证书私钥、用户凭证），需要引用时只写名称或指纹。

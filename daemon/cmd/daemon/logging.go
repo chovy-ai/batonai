@@ -11,9 +11,9 @@ import (
 
 	"gopkg.in/natefinch/lumberjack.v2"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/trace"
 )
 
 type fallbackLog struct {

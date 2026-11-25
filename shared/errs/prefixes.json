@@ -1,12 +1,12 @@
 {
   "100": ["shared/errs"],
-  "200": ["daemon/internal/infra", "daemon/internal/app"],
-  "201": ["daemon/internal/biz/agentconversation"],
-  "202": ["daemon/internal/platform/agentrun"],
-  "203": ["daemon/internal/biz/file"],
-  "204": ["daemon/internal/platform/filestore"],
-  "205": ["daemon/internal/biz/provider"],
-  "206": ["daemon/internal/biz/agent"],
-  "299": ["daemon/internal/biz/example"],
+  "200": ["daemon/internal/shared", "daemon/internal/gateway"],
+  "201": ["daemon/internal/modules/agentconversation/contract"],
+  "202": ["daemon/internal/infra/agentrun"],
+  "203": ["daemon/internal/modules/file/contract"],
+  "204": ["daemon/internal/infra/filestore"],
+  "205": ["daemon/internal/modules/provider/contract"],
+  "206": ["daemon/internal/modules/agent/contract"],
+  "299": ["daemon/internal/modules/example/contract"],
   "300": ["server/internal"]
 }

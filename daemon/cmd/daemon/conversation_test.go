@@ -16,20 +16,21 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation/agentconversationimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/credential/credentialimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
+	agent "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
+	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
+	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/lifecycle"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
 
@@ -53,8 +54,37 @@ const interactionScenario = `{
   ]
 }`
 
+type conversationServiceFacade struct {
+	biz.ConversationService
+	biz.QueueService
+	biz.BranchService
+	biz.DelegationService
+	biz.WorkspaceService
+	biz.ImporterService
+	unit lifecycle.Unit
+}
+
+func newConversationServiceFacade(mod *modagentconv.Module) *conversationServiceFacade {
+	return &conversationServiceFacade{
+		ConversationService: mod.Conversations,
+		QueueService:        mod.Queue,
+		BranchService:       mod.Branches,
+		DelegationService:   mod.Delegations,
+		WorkspaceService:    mod.Workspace,
+		ImporterService:     mod.Importer,
+		unit:                mod.Unit,
+	}
+}
+
+func (s *conversationServiceFacade) Starting(ctx context.Context) error {
+	if starter, ok := s.unit.Service.(lifecycle.Starter); ok {
+		return starter.Starting(ctx)
+	}
+	return nil
+}
+
 type conversationFixture struct {
-	service  *agentconversationimpl.Service
+	service  *conversationServiceFacade
 	keys     *credentialimpl.Service
 	sessions *agentrunimpl.Sessions
 	storage  *storeimpl.Store
@@ -110,8 +140,13 @@ func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int
 	if err := keys.Starting(ctx); err != nil {
 		t.Fatal(err)
 	}
+	mod := modagentconv.New(&modagentconv.Deps{
+		Store: storage, Clock: clk, IDs: ids, Runtime: sessions, Files: files,
+		Stream: hub, Logger: logger, Paths: paths, Credentials: keys,
+		Listener: fixtureEndpoint{}, Executable: "/test/daemon",
+	})
 	f := &conversationFixture{
-		service:  agentconversationimpl.New(storage, clk, ids, sessions, files, hub, logger, paths, keys, fixtureEndpoint{}, "/test/daemon"),
+		service:  newConversationServiceFacade(mod),
 		sessions: sessions, storage: storage, files: files, hub: hub, agents: agents, jobs: jobs, ctx: ctx, paths: paths, keys: keys,
 	}
 	if err := jobs.Starting(ctx); err != nil {
@@ -624,7 +659,11 @@ func (f *conversationFixture) useAgent(runtime agentrunimpl.Runtime) {
 	clk, ids := clock.System{}, idgen.UUIDv7{}
 	sessions := agentrunimpl.NewSessions(f.storage, clk, ids, runtime, f.jobs, f.files, nil, logger)
 	f.sessions = sessions
-	f.service = agentconversationimpl.New(f.storage, clk, ids, sessions, f.files, f.hub, logger, f.paths, f.keys, fixtureEndpoint{}, "/test/daemon")
+	f.service = newConversationServiceFacade(modagentconv.New(&modagentconv.Deps{
+		Store: f.storage, Clock: clk, IDs: ids, Runtime: sessions, Files: f.files,
+		Stream: f.hub, Logger: logger, Paths: f.paths, Credentials: f.keys,
+		Listener: fixtureEndpoint{}, Executable: "/test/daemon",
+	}))
 }
 
 func (f *conversationFixture) sessionID(t *testing.T, id string) string {

@@ -7,14 +7,15 @@ import (
 
 	"connectrpc.com/connect"
 
-	agentapp "github.com/chovy-ai/batonai/daemon/internal/app/agent"
 	v1 "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1"
+	"github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1/daemonv1connect"
 )
 
 func TestAgentStarterValidation(t *testing.T) {
 	t.Parallel()
-	service, _, _ := newAgentDefinitions(t)
-	handler := agentapp.New(service)
+	mod, _, _ := newAgentDefinitions(t)
+	srv := mountConnectRoutes(t, mod.ConnectRoutes)
+	client := daemonv1connect.NewAgentServiceClient(srv.Client(), srv.URL)
 	valid := &v1.ConversationStarter{Label: "Review", Prompt: "Review my changes"}
 	for _, tc := range []struct {
 		name        string
@@ -33,7 +34,7 @@ func TestAgentStarterValidation(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			response, err := handler.CreateAgent(t.Context(), connect.NewRequest(&v1.CreateAgentRequest{Agent: &v1.AgentInput{
+			response, err := client.CreateAgent(t.Context(), connect.NewRequest(&v1.CreateAgentRequest{Agent: &v1.AgentInput{
 				Name: new(tc.name), Provider: new("codex"), Description: &tc.description,
 				ConversationStarters: &v1.ConversationStarters{Values: tc.starters},
 			}}))
@@ -46,15 +47,16 @@ func TestAgentStarterValidation(t *testing.T) {
 
 func TestAgentStartersRoundTripAndClear(t *testing.T) {
 	t.Parallel()
-	service, _, _ := newAgentDefinitions(t)
-	handler := agentapp.New(service)
+	mod, _, _ := newAgentDefinitions(t)
+	srv := mountConnectRoutes(t, mod.ConnectRoutes)
+	client := daemonv1connect.NewAgentServiceClient(srv.Client(), srv.URL)
 	ctx := t.Context()
 	starters := []*v1.ConversationStarter{
 		{Label: strings.Repeat("界", 80), Prompt: strings.Repeat("界", 4000)},
 		{Label: " A ", Prompt: " Prompt\n"},
 		{Label: "B", Prompt: "Another prompt"},
 	}
-	created, err := handler.CreateAgent(ctx, connect.NewRequest(&v1.CreateAgentRequest{Agent: &v1.AgentInput{
+	created, err := client.CreateAgent(ctx, connect.NewRequest(&v1.CreateAgentRequest{Agent: &v1.AgentInput{
 		Name: new("Fixture"), Provider: new("codex"), Description: new(strings.Repeat("界", 255)),
 		ConversationStarters: &v1.ConversationStarters{Values: starters},
 	}}))
@@ -62,7 +64,7 @@ func TestAgentStartersRoundTripAndClear(t *testing.T) {
 		t.Fatalf("CreateAgent = %v, %v", created, err)
 	}
 	id := created.Msg.GetData().GetAgent().GetAgentId()
-	preserved, err := handler.UpdateAgent(ctx, connect.NewRequest(&v1.UpdateAgentRequest{AgentId: id, Agent: &v1.AgentInput{
+	preserved, err := client.UpdateAgent(ctx, connect.NewRequest(&v1.UpdateAgentRequest{AgentId: id, Agent: &v1.AgentInput{
 		Name: new("Renamed"),
 	}}))
 	if err != nil || preserved.Msg.GetCode() != 0 {
@@ -74,7 +76,7 @@ func TestAgentStartersRoundTripAndClear(t *testing.T) {
 	}) {
 		t.Fatal("omitted starters changed after update")
 	}
-	cleared, err := handler.UpdateAgent(ctx, connect.NewRequest(&v1.UpdateAgentRequest{AgentId: id, Agent: &v1.AgentInput{
+	cleared, err := client.UpdateAgent(ctx, connect.NewRequest(&v1.UpdateAgentRequest{AgentId: id, Agent: &v1.AgentInput{
 		ConversationStarters: &v1.ConversationStarters{},
 	}}))
 	if err != nil || cleared.Msg.GetCode() != 0 || len(cleared.Msg.GetData().GetAgent().GetConversationStarters()) != 0 {

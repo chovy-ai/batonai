@@ -15,10 +15,10 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream"
+	agent "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
+	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
 
 //go:embed testdata/*-pushes.jsonl

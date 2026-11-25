@@ -7,32 +7,24 @@
 package main
 
 import (
-	"github.com/chovy-ai/batonai/daemon/internal/app/agent"
-	"github.com/chovy-ai/batonai/daemon/internal/app/agentconversation"
-	"github.com/chovy-ai/batonai/daemon/internal/app/bootstrap"
-	"github.com/chovy-ai/batonai/daemon/internal/app/file"
-	"github.com/chovy-ai/batonai/daemon/internal/app/provider"
-	"github.com/chovy-ai/batonai/daemon/internal/app/server"
-	"github.com/chovy-ai/batonai/daemon/internal/app/system"
-	"github.com/chovy-ai/batonai/daemon/internal/app/ws"
-	"github.com/chovy-ai/batonai/daemon/internal/biz/agent/agentimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation/agentconversationimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/biz/file/fileimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/biz/provider/providerimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentmemory/agentmemoryimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/asyncjobqueue/asyncjobqueueimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/credential/credentialimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/filestore/filestoreimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/httpserver/httpserverimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/native/nativeimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/store/storeimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/stream/streamimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/ticket/ticketimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/bootstrap"
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/server"
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/system"
+	"github.com/chovy-ai/batonai/daemon/internal/gateway/ws"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentmemory/agentmemoryimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/trace"
 	"log/slog"
 )
 
@@ -57,22 +49,18 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
 	sessions := agentrunimpl.NewSessions(store, clock, generator, agentrunimplManager, service, filestoreimplService, manager, logger)
 	credentialimplService := credentialimpl.New(paths)
-	agentconversationimplService := agentconversationimpl.New(store, clock, generator, sessions, filestoreimplService, hub, logger, paths, credentialimplService, httpserverimplServer, executable)
+	module := provideAgentConversationModule(store, clock, generator, sessions, filestoreimplService, hub, logger, paths, credentialimplService, httpserverimplServer, executable)
 	agentmemoryimplService := agentmemoryimpl.New(paths, clock, logger)
-	agentimplService := agentimpl.New(store, clock, generator, filestoreimplService, sessions, agentmemoryimplService, credentialimplService, httpserverimplServer, paths, hub, logger, executable)
-	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, service, agentconversationimplService, agentimplService, agentmemoryimplService, credentialimplService)
+	agentModule := provideAgentModule(store, clock, generator, filestoreimplService, sessions, agentmemoryimplService, credentialimplService, httpserverimplServer, paths, hub, logger, executable)
+	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, service, module, agentModule, agentmemoryimplService, credentialimplService)
 	bootstrapApplication := bootstrap.New(v, clock, logger)
 	ticketimplService := ticketimpl.New(clock, logger)
 	handler := system.New(ticketimplService, logger)
 	requester := nativeimpl.New(hub, logger)
 	wsHandler := ws.New(cfg, ticketimplService, hub, requester, logger, tracer)
-	providerimplService := providerimpl.New(sessions)
-	providerHandler := provider.New(providerimplService)
-	agentHandler := agent.New(agentimplService)
-	agentconversationHandler := agentconversation.New(agentconversationimplService)
-	fileimplService := fileimpl.New(filestoreimplService)
-	fileHandler := file.New(fileimplService, logger)
-	routes := provideRoutes(handler, wsHandler, providerHandler, agentHandler, agentconversationHandler, fileHandler)
+	providerModule := provideProviderModule(sessions)
+	fileModule := provideFileModule(filestoreimplService, logger)
+	routes := provideRoutes(handler, wsHandler, providerModule, agentModule, module, fileModule)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {

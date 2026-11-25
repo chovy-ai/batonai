@@ -9,8 +9,8 @@ import (
 
 	"go.uber.org/mock/gomock"
 
-	biz "github.com/chovy-ai/batonai/daemon/internal/biz/agentconversation"
-	agent "github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
+	agent "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	biz "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
 
 func TestDevBuildConversationSessionSharesTransaction(t *testing.T) {

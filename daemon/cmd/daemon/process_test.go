@@ -18,14 +18,14 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/proc"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/safego"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/trace"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/process"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/process"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/proc"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/safego"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/trace"
 )
 
 const processFixture = "__process-owner-fixture"

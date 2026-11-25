@@ -3,7 +3,7 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 LDFLAGS := -X $(GO_PREFIX)/shared/buildinfo.Version=$(VERSION) -X $(GO_PREFIX)/shared/buildinfo.Commit=$(COMMIT)
 LINT_VERSION := v2.15.0
-.PHONY: build build-daemon build-daemon-release run-server test lint fmt wire wire-check mock tidy gen-index index-check arch-check check lint-tool
+.PHONY: build build-daemon build-daemon-release run-server test lint fmt wire wire-check mock tidy gen-index index-check goarch-check arch-check check lint-tool
 build: build-daemon
 	go build -C server -ldflags '$(LDFLAGS)' -o ../bin/server ./cmd/server
 build-daemon:
@@ -36,7 +36,12 @@ gen-index:
 	node scripts/gen-index.mjs
 index-check:
 	node scripts/gen-index.mjs --check
-arch-check:
+.tools/bin/goarch: $(wildcard devtools/cmd/goarch/*.go devtools/internal/archcheck/*.go)
+	@mkdir -p .tools/bin
+	go build -C devtools -o ../.tools/bin/goarch ./cmd/goarch
+goarch-check: .tools/bin/goarch
+	.tools/bin/goarch --root .
+arch-check: goarch-check
 	node scripts/arch-check.mjs
 check: wire-check sqlc-check lint test deadcode
 

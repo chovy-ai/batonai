@@ -5,19 +5,19 @@ package main
 import (
 	"log/slog"
 
-	"github.com/chovy-ai/batonai/daemon/internal/app/server"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/clock"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/config"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/home"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/idgen"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/claude"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/agentrun/agentrunimpl/codex"
-	"github.com/chovy-ai/batonai/daemon/internal/platform/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/claude"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun/agentrunimpl/codex"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/rpc/route"
 )
 
-func devRoutes() []server.Route { return nil }
+func devRoutes() []route.Connect { return nil }
 
 // provideAdapters builds the production adapters; the scripted adapter exists only in dev builds.
 func provideAdapters(cfg config.Values, _ home.Paths, procs *processimpl.Manager, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) (agentrunimpl.Adapters, error) {
