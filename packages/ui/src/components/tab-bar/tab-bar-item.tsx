@@ -1,9 +1,9 @@
-import { IconContext } from '@phosphor-icons/react';
 import { type KeyboardEvent, type MouseEvent, memo, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { X } from '../../icons';
+import { BatonIconContext } from '../../icons/baton-icon';
 import { cn } from '../../lib/cn';
 import { ContextMenu } from '../context-menu/context-menu';
 import type { MenuEntry } from '../menu-items/menu-items';
@@ -124,11 +124,11 @@ export const TabBarItem = memo(function TabBarItem({
             <RunStatusIcon status={status} />
           ) : (
             icon && (
-              <IconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
+              <BatonIconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
                 <span aria-hidden="true" className="flex shrink-0 opacity-80 [&>svg]:size-3.5">
                   {icon}
                 </span>
-              </IconContext.Provider>
+              </BatonIconContext.Provider>
             )
           )}
           <span

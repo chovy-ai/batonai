@@ -417,7 +417,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 - 图标只从 `@batonai/ui/icons` 引入。缺少通用图标时先在 `packages/ui/src/icons.ts` 中从同一图标库补充导出，不在页面中写内联 SVG，也不使用 emoji 代替图标。
 - 会话和服务的品牌标识使用官方素材，从同一入口导出。保留官方图形和配色，有官方亮暗版本时随主题切换。
-- 通用图标统一使用 Phosphor Icons（通过 `@batonai/ui/icons` 封装导出），默认使用 `regular` 字重；左侧图标栏与顶栏标签的当前激活项切换为 `duotone` 字重。菜单项图标 16px，按钮图标随尺寸为 12–16px，行内和元数据图标 12–14px。
+- 通用图标由 `@batonai/ui/icons` 自有 SVG 组件统一导出（不依赖第三方运行时图标包）：以 Lucide 2.0 描边风格为主，精选 8 枚图标采用 Phosphor Bold 几何（`Folder`、`FolderOpen`、`FolderPlus`、`GitPullRequest`、`Link`、`ListChecks`、`SlidersHorizontal`、`Lightning`），默认使用 `regular` 字重；左侧图标栏与顶栏标签的当前激活项切换为 `duotone` 字重。菜单项图标 16px，按钮图标随尺寸为 12–16px，行内和元数据图标 12–14px。
 - 固定入口与品牌语义图标保持一致：任务用 `SquareCheck`，技能用 `BookOpen`，新对话欢迎区主标使用单色 `BatonMark`。
 - 图标颜色默认跟随文字颜色。状态图标使用对应的状态色，装饰图标使用次要文字色。
 - 和文字一起出现的图标是装饰，设置 `aria-hidden`。纯图标按钮提供可访问名称和 Tooltip。

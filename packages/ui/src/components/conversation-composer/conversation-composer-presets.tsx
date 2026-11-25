@@ -39,9 +39,5 @@ export const conversationPermissionOptions = [
 
 export const conversationProviderIcons = {
   claude: <ClaudeLogo size={16} aria-hidden="true" />,
-  codex: (
-    <span className="flex size-4 shrink-0 items-center justify-center overflow-hidden">
-      <OpenAIBlossom size={32} aria-hidden="true" />
-    </span>
-  ),
+  codex: <OpenAIBlossom size={16} aria-hidden="true" />,
 };
