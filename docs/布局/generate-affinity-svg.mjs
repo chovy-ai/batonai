@@ -266,6 +266,50 @@ function openaiBrandIcon(x, y, size, fill, opacity = 1) {
   return `<g id="OpenAI_Codex_Icon" transform="translate(${x} ${y}) scale(${scale.toFixed(5)}) translate(-178 -178)"><path fill="${fill}"${op} d="${OPENAI_PATH_D}"/></g>`;
 }
 
+function quotaRingTone(ratio, theme, active = false) {
+  const isDark = theme.slug === 'dark';
+  if (ratio >= 0.9) {
+    return isDark ? '#fb7185' : '#dc2626';
+  }
+  if (ratio >= 0.75) {
+    return isDark ? '#fbbf24' : '#d97706';
+  }
+  if (active) {
+    return theme.text;
+  }
+  return isDark ? '#c5cdd8' : '#4b5563';
+}
+
+function renderQuotaRing(cx, cy, ratio, theme, opts = {}) {
+  const { r = 7.25, strokeW = 2.1, active = false, hitR = 13 } = opts;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const isDark = theme.slug === 'dark';
+  const trackColor = isDark ? '#ffffff' : '#0f1720';
+  const trackOp = isDark ? '0.16' : '0.14';
+  const arcColor = quotaRingTone(clamped, theme, active);
+  const bg = active
+    ? `<circle cx="${cx}" cy="${cy}" r="${hitR}" fill="${theme.selection}" fill-opacity="${theme.selectionOp}"/>`
+    : '';
+  let arc = '';
+  if (clamped >= 0.995) {
+    arc = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${arcColor}" stroke-width="${strokeW}"/>`;
+  } else if (clamped > 0.005) {
+    const startAngle = -Math.PI / 2;
+    const endAngle = startAngle + clamped * Math.PI * 2;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = clamped > 0.5 ? 1 : 0;
+    arc = `<path d="M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${arcColor}" stroke-width="${strokeW}" stroke-linecap="round"/>`;
+  }
+  return `<g id="额度圆环_${Math.round(clamped * 100)}pct">
+    ${bg}
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${trackColor}" stroke-opacity="${trackOp}" stroke-width="${strokeW}"/>
+    ${arc}
+  </g>`;
+}
+
 const ICONS = {
   chat: ph('ChatCircle'),
   chatActive: ph('ChatCircle', { weight: 'duotone' }),
@@ -301,6 +345,7 @@ const ICONS = {
   arrowUp: ph('ArrowUp'),
   atSign: ph('At'),
   shield: ph('ShieldCheck'),
+  refresh: ph('ArrowClockwise'),
 };
 
 function renderCard(c, cx, cy, cw, theme) {
@@ -631,9 +676,8 @@ function buildWindowParts(theme) {
             ${text(innerX + 64, innerY + 73.5, 'Claude Sonnet 4.6', { fill: theme.text, size: 12.5, weight: 500 })}
             ${text(innerX + 179, innerY + 73.5, 'High', { fill: theme.textMuted, size: 12.5, weight: 400 })}
 
-            <!-- 底部右侧：权限模式（无向下箭头） + 圆形主发送按钮 -->
-            ${icon(innerX + innerW - 105, innerY + 62, 14, theme.textMuted, ICONS.shield, 1.75)}
-            ${text(innerX + innerW - 87, innerY + 73.5, 'Default', { fill: theme.textMuted, size: 12 })}
+            <!-- 底部右侧：圆圈额度展示 Icon（悬停/点击弹出上下文与额度详情） + 圆形主发送按钮 -->
+            ${renderQuotaRing(innerX + innerW - 56, innerY + 69, 0.38, theme)}
             <circle cx="${innerX + innerW - 22}" cy="${innerY + 69}" r="14" fill="${theme.actionFill}"/>
             ${icon(innerX + innerW - 29, innerY + 62, 14, theme.actionText, ICONS.arrowUp, 2.2)}
           </g>
@@ -658,6 +702,8 @@ function buildSideBySideSvg() {
     icon,
     claudeBrandIcon,
     openaiBrandIcon,
+    renderQuotaRing,
+    quotaRingTone,
     ICONS,
     MONO,
     renderPanelSurface,
@@ -666,7 +712,7 @@ function buildSideBySideSvg() {
   };
   const lightBoard = buildComposerStateBoard(LIGHT, helpers);
   const darkBoard = buildComposerStateBoard(DARK, helpers);
-  const streamOffsetY = boardOffsetY + 1340;
+  const streamOffsetY = boardOffsetY + lightBoard.height + 56;
   const lightStream = buildConversationStreamBoard(LIGHT, helpers);
   const darkStream = buildConversationStreamBoard(DARK, helpers);
   const alignOffsetY = streamOffsetY + lightStream.height + 56;
@@ -681,7 +727,7 @@ function buildSideBySideSvg() {
     totalH,
     svg: `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
-  <title>BatonAI Desktop UI All-in-One Spec v22 (Layered Panel Shadows &amp; Hairline Composer)</title>
+  <title>BatonAI Desktop UI All-in-One Spec v23 (Circular Quota Ring &amp; Context Popover)</title>
   <defs>
     ${buildElevationDefs()}
     ${light.clipDef}
@@ -698,10 +744,10 @@ function buildSideBySideSvg() {
       ${dark.body}
     </g>
     <g id="输入框状态板_亮色" transform="translate(0 ${boardOffsetY})">
-      ${lightBoard}
+      ${lightBoard.body}
     </g>
     <g id="输入框状态板_暗色" transform="translate(${winW + gap} ${boardOffsetY})">
-      ${darkBoard}
+      ${darkBoard.body}
     </g>
     <g id="对话流元素板_亮色" transform="translate(0 ${streamOffsetY})">
       ${lightStream.body}
@@ -727,7 +773,7 @@ function buildSideBySideSvg() {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const { totalW, totalH, svg } = buildSideBySideSvg();
-const outPath = path.join(OUT_DIR, `batonai-desktop-all-in-one-v22-${totalW}x${totalH}.svg`);
+const outPath = path.join(OUT_DIR, `batonai-desktop-all-in-one-v23-${totalW}x${totalH}.svg`);
 fs.writeFileSync(outPath, svg, 'utf8');
 process.stdout.write(
   `Written 1:1 side-by-side SVG: ${outPath} (${Buffer.byteLength(svg)} bytes)\n`,

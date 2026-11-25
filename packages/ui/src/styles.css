@@ -199,6 +199,10 @@
   --color-warning: var(--baton-warning-fill);
   --color-warning-foreground: var(--baton-warning-text);
   --border-color-warning-accent: var(--baton-warning-border);
+  --color-quota-track: var(--baton-quota-ring-track);
+  --color-quota-normal: var(--baton-quota-ring-normal);
+  --color-quota-warn: var(--baton-quota-ring-warn);
+  --color-quota-critical: var(--baton-quota-ring-critical);
   --color-scrim: var(--baton-surface-scrim);
   --color-danger: var(--baton-danger);
   --color-destructive: var(--baton-danger-text);

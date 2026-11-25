@@ -1,4 +1,4 @@
-import { createContext, memo, type ReactNode, useContext, useMemo, useRef } from 'react';
+import { createContext, memo, type ReactNode, useContext, useMemo, useRef, useState } from 'react';
 import { useContainerWidth } from '../../hooks/use-container-width';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { Resizable } from '../resizable/resizable';
@@ -15,6 +15,42 @@ const ConversationSplitContext = createContext<ConversationSplitContextValue | n
 export function useConversationSplitContext(): ConversationSplitContextValue | null {
   return useContext(ConversationSplitContext);
 }
+
+interface ConversationSplitPanelsProps {
+  readonly listPane: ReactNode;
+  readonly detailPane: ReactNode;
+  readonly defaultListWidth: number;
+  readonly onResize: (size: { inPixels: number }) => void;
+}
+
+const ConversationSplitPanels = memo(function ConversationSplitPanels({
+  listPane,
+  detailPane,
+  defaultListWidth,
+  onResize,
+}: ConversationSplitPanelsProps) {
+  // Capture the width on mount so onResize updating the parent's controlled state
+  // does not change Panel's defaultSize and unregister/re-register the panel mid-drag.
+  const [initialListWidth] = useState(defaultListWidth);
+  return (
+    <Resizable orientation="horizontal">
+      <ResizablePanel
+        id="conversation-list"
+        defaultSize={initialListWidth}
+        minSize="240px"
+        maxSize="420px"
+        groupResizeBehavior="preserve-pixel-size"
+        onResize={onResize}
+      >
+        {listPane}
+      </ResizablePanel>
+      <ResizableHandle label="调整会话列表宽度" />
+      <ResizablePanel id="conversation-detail" minSize="320px">
+        {detailPane}
+      </ResizablePanel>
+    </Resizable>
+  );
+});
 
 interface ConversationSplitLayoutProps {
   readonly list: ReactNode;
@@ -38,7 +74,9 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
   const width = useContainerWidth(ref, 1024);
   const isSinglePane = width < 660;
   const resize = usePersistCallback(({ inPixels }: { inPixels: number }) => {
-    onListWidthChange?.(inPixels);
+    if (inPixels > 0) {
+      onListWidthChange?.(Math.round(inPixels));
+    }
   });
   const contextValue = useMemo<ConversationSplitContextValue>(
     () => ({ isSinglePane }),
@@ -75,22 +113,12 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
             listPane
           )
         ) : listOpen ? (
-          <Resizable orientation="horizontal">
-            <ResizablePanel
-              id="conversation-list"
-              defaultSize={defaultListWidth}
-              minSize="240px"
-              maxSize="420px"
-              groupResizeBehavior="preserve-pixel-size"
-              onResize={resize}
-            >
-              {listPane}
-            </ResizablePanel>
-            <ResizableHandle label="调整会话列表宽度" />
-            <ResizablePanel id="conversation-detail" minSize="320px">
-              {detailPane}
-            </ResizablePanel>
-          </Resizable>
+          <ConversationSplitPanels
+            listPane={listPane}
+            detailPane={detailPane}
+            defaultListWidth={defaultListWidth}
+            onResize={resize}
+          />
         ) : (
           detailPane
         )}

@@ -270,8 +270,7 @@ function renderActiveThreePane(x, y, theme, helpers) {
           ${claudeBrandIcon(podX + 41, podY + 74, 12, theme.claude, 1)}
           ${text(podX + 58, podY + 84.5, 'Claude Sonnet 4.6', { fill: theme.text, size: 11, weight: 500 })}
           ${text(podX + 165, podY + 84.5, 'High', { fill: theme.textMuted, size: 11 })}
-          ${icon(podX + podW - 94, podY + 74.5, 12, theme.textMuted, ALIGN_ICONS.shield, 1.75)}
-          ${text(podX + podW - 78, podY + 84.5, 'Default', { fill: theme.textMuted, size: 11 })}
+          ${helpers.renderQuotaRing(podX + podW - 49, podY + 80.5, 0.62, theme, { r: 6.5, strokeW: 1.9 })}
           <circle cx="${podX + podW - 21}" cy="${podY + 80.5}" r="12" fill="${theme.actionFill}"/>
           ${icon(podX + podW - 27, podY + 74.5, 12, theme.actionText, ALIGN_ICONS.arrowUp, 2.2)}
         </g>

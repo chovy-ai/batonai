@@ -22,7 +22,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   const modelLabel = model ? (model.shortLabel ?? model.label) : '选择模型';
   const label = effort ? `${modelLabel} ${effort.label}` : modelLabel;
   const trigger = (
-    <Button aria-label={`模型与推理强度 ${label}`} size="xs" variant="pill" disabled={disabled}>
+    <Button aria-label={`模型与推理强度 ${label}`} size="xs" variant="subtle" disabled={disabled}>
       {provider?.icon && (
         <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
           {provider.icon}

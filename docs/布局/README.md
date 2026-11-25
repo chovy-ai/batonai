@@ -4,8 +4,8 @@
 
 ## 文件说明
 
-- `batonai-desktop-all-in-one-v22-2624x4802.svg`：最新全景 1:1 纯矢量稿（全英文界面文案，左右并排 Light / Dark，涵盖整页、输入框 6 态浮层面板、对话流元素、三栏工作台、侧栏/对话菜单、`⌘ K` 命令面板与图标规范）。
-- `batonai-composer-spec-v3-2624x1776.svg`：**输入框专项 1:1 纯矢量稿（v3 · 全英文文案）**（左右并排 Light / Dark，涵盖 4 档字符长度阶梯向上拉高、触达最大高度 `192px` 锁高内部滚动、**ChatGPT 风格粘贴文本预览卡片**、**图片 / 视频真实缩略图渲染**、**对话流引用胶囊收起态 + Hover 浮层面板**、运行中追问排队与工程尺寸规格表）。
+- `batonai-desktop-all-in-one-v23-2624x5298.svg`：最新全景 1:1 纯矢量稿（全英文界面文案，左右并排 Light / Dark，涵盖整页、输入框 8 态浮层面板含新增 **07 圆圈额度展示浮层** 与 **08 额度圆环阈值/悬停态规范**、对话流元素、三栏工作台、侧栏/对话菜单、`⌘ K` 命令面板与图标规范；输入框右下角由权限胶囊切换为圆圈额度展示 Icon，权限切换收敛在模型面板底栏并保留 04 权限面板规范）。
+- `batonai-composer-spec-v4-2624x1776.svg`：**输入框专项 1:1 纯矢量稿（v4 · 全英文文案）**（左右并排 Light / Dark，右下角同步更新为圆圈额度展示 Icon；涵盖 4 档字符长度阶梯向上拉高、触达最大高度 `192px` 锁高内部滚动、**ChatGPT 风格粘贴文本预览卡片**、**图片 / 视频真实缩略图渲染**、**对话流引用胶囊收起态 + Hover 浮层面板**、运行中追问排队与工程尺寸规格表）。
 - `batonai-desktop-light-dark-1280x820.svg`：早期基础窗口稿（单窗口 `1280×820`）。
 - `generate-affinity-svg.mjs`（以及 `composer-state-panels.mjs`、`conversation-stream-board.mjs`、`page-alignment-board.mjs`、`generate-composer-spec-svg.mjs`）：与仓库 `design.md` 及代码 Token 保持 1:1 同步的矢量生成脚本，内嵌仓库官方 `claude.svg` 与 `openai-blossom-black.svg` 原始矢量路径。
 
@@ -13,11 +13,11 @@
 
 ```bash
 node docs/布局/generate-affinity-svg.mjs
-open -a Affinity docs/布局/batonai-desktop-all-in-one-v22-2624x4802.svg
+open -a Affinity docs/布局/batonai-desktop-all-in-one-v23-2624x5298.svg
 
 # 输入框专项稿
 node docs/布局/generate-composer-spec-svg.mjs
-open -a Affinity docs/布局/batonai-composer-spec-v3-2624x1776.svg
+open -a Affinity docs/布局/batonai-composer-spec-v4-2624x1776.svg
 ```
 
 ### 0. 浮层立体阴影与输入框阴影边框规范（v21 起，同步写入 `design.md`）
