@@ -48,6 +48,23 @@ func ownedTables() map[string]map[string]bool {
 			"agent_session":              true,
 			"agent_session_list_counter": true,
 		},
+		"modules/project": {
+			"project":              true,
+			"project_resource":     true,
+			"project_list_counter": true,
+		},
+		"modules/issue": {
+			"issue_status":       true,
+			"issue":              true,
+			"issue_counter":      true,
+			"issue_file":         true,
+			"issue_task":         true,
+			"issue_comment":      true,
+			"issue_comment_file": true,
+			"issue_activity":     true,
+			"issue_label":        true,
+			"issue_to_label":     true,
+		},
 		"modules/agentconversation": {
 			"conversation":                     true,
 			"submission":                       true,

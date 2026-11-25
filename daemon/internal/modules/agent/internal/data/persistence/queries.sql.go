@@ -56,8 +56,8 @@ const createAgent = `-- name: CreateAgent :one
 INSERT INTO agent (
     id, name, description, avatar, provider, instructions, model, reasoning_effort,
     service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters,
-    created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    max_concurrent_tasks, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(name) DO NOTHING
 RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at
 `
@@ -77,6 +77,7 @@ type CreateAgentParams struct {
 	CustomArgs           string
 	McpConfig            sql.NullString
 	ConversationStarters string
+	MaxConcurrentTasks   int64
 	CreatedAt            int64
 	UpdatedAt            int64
 }
@@ -97,6 +98,7 @@ func (q *Queries) CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent
 		arg.CustomArgs,
 		arg.McpConfig,
 		arg.ConversationStarters,
+		arg.MaxConcurrentTasks,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -891,7 +893,7 @@ func (q *Queries) TouchAgent(ctx context.Context, arg TouchAgentParams) (Agent, 
 const updateAgent = `-- name: UpdateAgent :one
 UPDATE agent SET name = ?, description = ?, avatar = ?, provider = ?, instructions = ?,
     model = ?, reasoning_effort = ?, service_tier = ?, permission_mode = ?, custom_env = ?,
-    custom_args = ?, mcp_config = ?, conversation_starters = ?, updated_at = ?
+    custom_args = ?, mcp_config = ?, conversation_starters = ?, max_concurrent_tasks = ?, updated_at = ?
 WHERE id = ?
 RETURNING id, name, description, avatar, provider, instructions, model, reasoning_effort, service_tier, permission_mode, custom_env, custom_args, mcp_config, conversation_starters, disabled_runtime_skills, max_concurrent_tasks, archived_at, created_at, updated_at
 `
@@ -910,6 +912,7 @@ type UpdateAgentParams struct {
 	CustomArgs           string
 	McpConfig            sql.NullString
 	ConversationStarters string
+	MaxConcurrentTasks   int64
 	UpdatedAt            int64
 	ID                   string
 }
@@ -929,6 +932,7 @@ func (q *Queries) UpdateAgent(ctx context.Context, arg UpdateAgentParams) (Agent
 		arg.CustomArgs,
 		arg.McpConfig,
 		arg.ConversationStarters,
+		arg.MaxConcurrentTasks,
 		arg.UpdatedAt,
 		arg.ID,
 	)

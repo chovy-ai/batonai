@@ -72,7 +72,10 @@ func New(repo AgentRepo, skills SkillChecker, avatars AvatarStore, launch Launch
 
 // CreateAgent validates and saves an agent and its avatar reference atomically.
 func (d *AgentDefinition) CreateAgent(ctx context.Context, input *contract.Input) (contract.Agent, error) {
-	cfg := contract.Config{Settings: contract.Settings{PermissionMode: contract.PermissionModeDefault}}
+	cfg := contract.Config{
+		Settings:           contract.Settings{PermissionMode: contract.PermissionModeDefault},
+		MaxConcurrentTasks: contract.DefaultMaxConcurrentTasks,
+	}
 	if err := d.applyAgentInput(&cfg, input); err != nil {
 		return contract.Agent{}, err
 	}

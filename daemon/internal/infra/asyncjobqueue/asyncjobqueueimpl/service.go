@@ -29,11 +29,13 @@ var _ asyncjobqueue.Service = (*Service)(nil)
 // ProviderSet binds the queue contract.
 var ProviderSet = wire.NewSet(New, wire.Bind(new(asyncjobqueue.Service), new(*Service)))
 
+const defaultSlots = 32
+
 // New assembles the queue without starting work.
 func New(logger *slog.Logger) *Service {
 	return &Service{
 		logger: logger.With("module", "asyncjobqueue"), jobs: make(map[string][]func(context.Context) error),
-		slots: make(chan struct{}, 8), drained: make(chan struct{}),
+		slots: make(chan struct{}, defaultSlots), drained: make(chan struct{}),
 	}
 }
 

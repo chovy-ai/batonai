@@ -43,6 +43,7 @@ type Agent struct {
 	CreatedAt             *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt             *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	Skills                []*AgentSkill          `protobuf:"bytes,19,rep,name=skills,proto3" json:"skills,omitempty"`
+	MaxConcurrentTasks    int32                  `protobuf:"varint,20,opt,name=max_concurrent_tasks,json=maxConcurrentTasks,proto3" json:"max_concurrent_tasks,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -208,6 +209,13 @@ func (x *Agent) GetSkills() []*AgentSkill {
 		return x.Skills
 	}
 	return nil
+}
+
+func (x *Agent) GetMaxConcurrentTasks() int32 {
+	if x != nil {
+		return x.MaxConcurrentTasks
+	}
+	return 0
 }
 
 type AgentSkill struct {
@@ -390,6 +398,7 @@ type AgentInput struct {
 	CustomArgs           *AgentCustomArgs       `protobuf:"bytes,11,opt,name=custom_args,json=customArgs,proto3" json:"custom_args,omitempty"`
 	McpConfig            *McpConfig             `protobuf:"bytes,12,opt,name=mcp_config,json=mcpConfig,proto3" json:"mcp_config,omitempty"`
 	ConversationStarters *ConversationStarters  `protobuf:"bytes,13,opt,name=conversation_starters,json=conversationStarters,proto3" json:"conversation_starters,omitempty"`
+	MaxConcurrentTasks   *int32                 `protobuf:"varint,14,opt,name=max_concurrent_tasks,json=maxConcurrentTasks,proto3,oneof" json:"max_concurrent_tasks,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -513,6 +522,13 @@ func (x *AgentInput) GetConversationStarters() *ConversationStarters {
 		return x.ConversationStarters
 	}
 	return nil
+}
+
+func (x *AgentInput) GetMaxConcurrentTasks() int32 {
+	if x != nil && x.MaxConcurrentTasks != nil {
+		return *x.MaxConcurrentTasks
+	}
+	return 0
 }
 
 type AgentCustomEnv struct {
@@ -1649,7 +1665,7 @@ var File_batonai_daemon_v1_agent_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x1dbatonai/daemon/v1/agent.proto\x12\x11batonai.daemon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xef\a\n" +
+	"\x1dbatonai/daemon/v1/agent.proto\x12\x11batonai.daemon.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa1\b\n" +
 	"\x05Agent\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -1676,7 +1692,8 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"created_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x125\n" +
-	"\x06skills\x18\x13 \x03(\v2\x1d.batonai.daemon.v1.AgentSkillR\x06skills\x1a<\n" +
+	"\x06skills\x18\x13 \x03(\v2\x1d.batonai.daemon.v1.AgentSkillR\x06skills\x120\n" +
+	"\x14max_concurrent_tasks\x18\x14 \x01(\x05R\x12maxConcurrentTasks\x1a<\n" +
 	"\x0eCustomEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\t\n" +
@@ -1701,7 +1718,7 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\x03url\x18\x04 \x01(\tR\x03url\x1a6\n" +
 	"\bEnvEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xfc\x05\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcc\x06\n" +
 	"\n" +
 	"AgentInput\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12%\n" +
@@ -1720,7 +1737,8 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"customArgs\x12;\n" +
 	"\n" +
 	"mcp_config\x18\f \x01(\v2\x1c.batonai.daemon.v1.McpConfigR\tmcpConfig\x12\\\n" +
-	"\x15conversation_starters\x18\r \x01(\v2'.batonai.daemon.v1.ConversationStartersR\x14conversationStartersB\a\n" +
+	"\x15conversation_starters\x18\r \x01(\v2'.batonai.daemon.v1.ConversationStartersR\x14conversationStarters\x125\n" +
+	"\x14max_concurrent_tasks\x18\x0e \x01(\x05H\tR\x12maxConcurrentTasks\x88\x01\x01B\a\n" +
 	"\x05_nameB\x0e\n" +
 	"\f_descriptionB\t\n" +
 	"\a_avatarB\v\n" +
@@ -1729,7 +1747,8 @@ const file_batonai_daemon_v1_agent_proto_rawDesc = "" +
 	"\x06_modelB\x13\n" +
 	"\x11_reasoning_effortB\x0f\n" +
 	"\r_service_tierB\x12\n" +
-	"\x10_permission_mode\"\x92\x01\n" +
+	"\x10_permission_modeB\x17\n" +
+	"\x15_max_concurrent_tasks\"\x92\x01\n" +
 	"\x0eAgentCustomEnv\x12E\n" +
 	"\x06values\x18\x01 \x03(\v2-.batonai.daemon.v1.AgentCustomEnv.ValuesEntryR\x06values\x1a9\n" +
 	"\vValuesEntry\x12\x10\n" +

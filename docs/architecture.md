@@ -5543,6 +5543,29 @@ agent：
 | `agentimpl/codex`                                                                    | 非图片的文件和目录现在被丢掉，改成把路径写进正文（9.3.23）；`Close` 要结束正在跑的轮次（9.3.22）                                                                                                                                 |
 | `agentimpl/scripted`                                                                 | 交互和条目的标识每次生成，不直接用场景文件里的 `id`（9.3.20 待定）                                                                                                                                                               |
 
+**2026-11-25 的补充（任务看板：Project & Issue）**
+
+详细后端设计见 [task-board-daemon-design.md](./task-board-daemon-design.md)。新增三个模块/底座的统一词汇（代码实现后以各模块契约常量和 `<模块>.md` 为准）：
+
+- **模块与错误码前缀**（`shared/errs/prefixes.json`）：
+  - `modules/issue`（`207`）：任务看板、状态目录、评论、标签、附件、活动记录、自动触发与执行调度；作为 `infra/agentrun` 的一级 Owner（`owner_kind = "issue"`）。
+  - `modules/project`（`208`）：跨 Issue 的高维隔离实体，与 `agentconversation` 的 `conversation_project`（文件夹书签）完全独立。
+  - `infra/worktree`（`209`）：本地 Git Worktree 隔离底座。
+- **对象名**：`project`、`project_resource`、`issue`、`issue_status`、`issue_label`、`issue_comment`、`issue_activity`、`issue_task`、`issue_file`、`issue_comment_file`。附件沿用 `file` / `file_id` / `mime_type`（不用 `attachment` / `media_type`）。
+- **状态与分类枚举**（小写下划线）：
+  - `project.status`：`backlog`、`planned`、`active`、`paused`、`completed`、`cancelled`。
+  - `issue_status.category`：`unstarted`、`started`、`done`、`closed`；内置 7 个系统 `key`：`backlog`、`todo`、`in_progress`、`in_review`、`blocked`、`done`、`cancelled`。
+  - `issue.priority` / `project.priority`：`urgent`、`high`、`medium`、`low`、`none`。
+  - `issue_task.status`：`queued`、`preparing`、`running`、`completed`、`failed`、`cancelled`。
+  - `project_resource.kind`：`local_directory`；`execution_mode`：`worktree`、`in_place`。
+  - `actor_kind` / `creator_kind` / `author_kind`：`user`、`agent`、`system`；`assignee_kind` / `lead_kind`：`user`、`agent`。
+  - `issue_task.trigger_kind`：`assign`、`status`、`comment`、`manual`、`rerun`。
+- **实时推送主题与事件名**（`infra/stream`）：
+  - `projects`：`project.summaries`、`project.deleted`
+  - `issues`：`issue.summaries`、`issue.deleted`
+  - `issue:<issue_id>`：`issue.updated`、`issue_comment.created`、`issue_comment.updated`、`issue_comment.deleted`、`issue_activity.created`、`issue_task.updated`
+  - `issue_task:<task_id>`：`issue_task.events`
+
 ### 9.9 agent 对话的前端（2026-11-21 确认）
 
 本节定 agent 对话在渲染进程里的逻辑层和数据：data-service、feature 的服务、manager、model，以及 infra 和 daemon 要配合的改动。界面组件不在本节，以后另外讨论。协议见 9.3.21，daemon 一侧见 9.3.22、9.3.23。

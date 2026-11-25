@@ -52,6 +52,13 @@ const (
 // PermissionModeDefault is the default permission mode for newly created agents.
 const PermissionModeDefault = agentrun.PermissionModeDefault
 
+// Default and valid bounds for per-agent concurrent task execution.
+const (
+	DefaultMaxConcurrentTasks = 6
+	MinMaxConcurrentTasks     = 1
+	MaxMaxConcurrentTasks     = 32
+)
+
 // SettingsPatch updates supplied provider settings.
 type SettingsPatch = agentrun.SettingsPatch
 
@@ -89,6 +96,7 @@ type Config struct {
 	CustomArgs           []string
 	MCPConfig            MCPConfig
 	ConversationStarters []ConversationStarter
+	MaxConcurrentTasks   int
 }
 
 // Input applies supplied fields. Empty values clear optional settings. Create requires Name and Provider.
@@ -103,6 +111,7 @@ type Input struct {
 	CustomArgs           *[]string
 	MCPConfig            *MCPConfig
 	ConversationStarters *[]ConversationStarter
+	MaxConcurrentTasks   *int
 }
 
 // Agent is a stored definition with its attached skills.

@@ -22,6 +22,13 @@ func (d *AgentDefinition) applyAgentInput(cfg *contract.Config, input *contract.
 	apply(&cfg.CustomArgs, input.CustomArgs)
 	apply(&cfg.MCPConfig, input.MCPConfig)
 	apply(&cfg.ConversationStarters, input.ConversationStarters)
+	apply(&cfg.MaxConcurrentTasks, input.MaxConcurrentTasks)
+	if cfg.MaxConcurrentTasks == 0 {
+		cfg.MaxConcurrentTasks = contract.DefaultMaxConcurrentTasks
+	}
+	if cfg.MaxConcurrentTasks < contract.MinMaxConcurrentTasks || cfg.MaxConcurrentTasks > contract.MaxMaxConcurrentTasks {
+		return fmt.Errorf("max_concurrent_tasks must be between %d and %d: %w", contract.MinMaxConcurrentTasks, contract.MaxMaxConcurrentTasks, errs.ErrInvalidArgument)
+	}
 	if input.Provider != nil {
 		cfg.Provider = contract.Provider(*input.Provider)
 	}
@@ -54,6 +61,9 @@ func (d *AgentDefinition) applyAgentInput(cfg *contract.Config, input *contract.
 	}
 	if _, reserved := cfg.MCPConfig.Servers["batonai_memory"]; reserved {
 		return fmt.Errorf("MCP server name batonai_memory is reserved: %w", contract.ErrInvalidAgentLaunch)
+	}
+	if _, reserved := cfg.MCPConfig.Servers["batonai_issue"]; reserved {
+		return fmt.Errorf("MCP server name batonai_issue is reserved: %w", contract.ErrInvalidAgentLaunch)
 	}
 	if err := d.launch.ValidateLaunch(cfg.Provider, cfg.CustomArgs, cfg.CustomEnv); err != nil {
 		return fmt.Errorf("validate agent launch: %w: %w", contract.ErrInvalidAgentLaunch, err)

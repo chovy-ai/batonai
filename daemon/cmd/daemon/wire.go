@@ -22,6 +22,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/worktree/worktreeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/trace"
@@ -35,9 +36,12 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		platformfilestoreimpl.ProviderSet,
 		platformagentmemoryimpl.ProviderSet,
 		platformcredentialimpl.ProviderSet,
+		worktreeimpl.ProviderSet,
 		provideProviderModule,
 		provideFileModule,
 		provideAgentModule,
+		provideProjectModule,
+		provideIssueModule,
 		provideAgentConversationModule,
 		// new-module:providers
 		wire.Bind(new(platformfilestoreimpl.Location), new(home.Paths)),
