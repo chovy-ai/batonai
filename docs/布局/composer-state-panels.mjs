@@ -13,8 +13,8 @@ function kbdChip(x, y, label, theme, helpers) {
   };
 }
 
-function renderComposerDock(x, y, w, theme, activeTrigger, helpers, draftText) {
-  const { text, icon, claudeBrandIcon, ICONS, MONO } = helpers;
+function renderComposerDock(x, y, w, theme, activeTrigger, helpers, draftText, quotaRatio = 0.38) {
+  const { text, icon, claudeBrandIcon, renderQuotaRing, ICONS, MONO } = helpers;
   const h = 128;
   const innerX = x + 4;
   const innerY = y + 34;
@@ -73,9 +73,16 @@ function renderComposerDock(x, y, w, theme, activeTrigger, helpers, draftText) {
       ${text(innerX + 61, innerY + 71.5, 'Claude Sonnet 4.6', { fill: theme.text, size: 12.5, weight: 500 })}
       ${text(innerX + 176, innerY + 71.5, 'High', { fill: theme.textMuted, size: 12, weight: 400 })}
 
-      ${triggerPill(innerX + innerW - 108, innerY + 55, 68, 24, activeTrigger === 'permission')}
-      ${icon(innerX + innerW - 101, innerY + 60, 14, activeTrigger === 'permission' ? theme.text : theme.textMuted, ICONS.shield, 1.75)}
-      ${text(innerX + innerW - 83, innerY + 71.5, 'Default', { fill: activeTrigger === 'permission' ? theme.text : theme.textMuted, size: 12, weight: activeTrigger === 'permission' ? 500 : 400 })}
+      ${
+        activeTrigger === 'permission'
+          ? `${triggerPill(innerX + innerW - 144, innerY + 55, 68, 24, true)}
+      ${icon(innerX + innerW - 137, innerY + 60, 14, theme.text, ICONS.shield, 1.75)}
+      ${text(innerX + innerW - 119, innerY + 71.5, 'Default', { fill: theme.text, size: 12, weight: 500 })}`
+          : ''
+      }
+      ${renderQuotaRing(innerX + innerW - 53, innerY + 67, quotaRatio, theme, {
+        active: activeTrigger === 'quota' || activeTrigger === 'quota-hover',
+      })}
       <circle cx="${innerX + innerW - 21}" cy="${innerY + 67}" r="13.5" fill="${theme.actionFill}"/>
       ${icon(innerX + innerW - 28, innerY + 60, 14, theme.actionText, ICONS.arrowUp, 2.2)}
     </g>
@@ -491,15 +498,135 @@ function renderMentionPanel(px, py, theme, helpers) {
   </g>`;
 }
 
+function renderQuotaBar(x, y, w, ratio, theme) {
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const isDark = theme.slug === 'dark';
+  const trackFill = isDark ? '#ffffff' : '#0f1720';
+  const trackOp = isDark ? '0.1' : '0.08';
+  let barFill = theme.accent;
+  if (clamped >= 0.9) {
+    barFill = isDark ? '#fb7185' : '#dc2626';
+  } else if (clamped >= 0.75) {
+    barFill = isDark ? '#fbbf24' : '#d97706';
+  }
+  const fillW = Math.max(4, Math.round(w * clamped));
+  return `<rect x="${x}" y="${y}" width="${w}" height="5" rx="2.5" fill="${trackFill}" fill-opacity="${trackOp}"/>
+    <rect x="${x}" y="${y}" width="${fillW}" height="5" rx="2.5" fill="${barFill}"/>`;
+}
+
+function renderQuotaPanel(px, py, theme, helpers) {
+  const { text, icon, ICONS, MONO } = helpers;
+  const w = 276;
+  const headerH = 34;
+  const h = 264;
+  const barW = w - 24;
+  const dividerY = py + 132;
+
+  return `${popoverShell(px, py, w, h, theme, '面板_上下文与账户额度', helpers)}
+    <!-- 顶部标题栏 + 刷新图标 -->
+    ${text(px + 12, py + 21, 'Usage & Quota', { fill: theme.textMuted, size: 11.5, weight: 500 })}
+    ${icon(px + w - 24, py + 10.5, 13, theme.textMuted, ICONS.refresh, 1.8)}
+    <line x1="${px}" y1="${py + headerH}" x2="${px + w}" y2="${py + headerH}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+
+    <!-- 分区 1：当前会话上下文 -->
+    ${text(px + 12, py + headerH + 20, 'Context window', { fill: theme.text, size: 12, weight: 500 })}
+    ${text(px + w - 12, py + headerH + 20, '38% used', { fill: theme.text, size: 11.5, font: MONO, weight: 500, anchor: 'end' })}
+    ${renderQuotaBar(px + 12, py + headerH + 29, barW, 0.38, theme)}
+    ${text(px + 12, py + headerH + 48, '76K / 200K tokens', { fill: theme.textMuted, size: 10.5, font: MONO })}
+    ${text(px + w - 12, py + headerH + 48, '124K left', { fill: theme.textMuted, size: 10.5, font: MONO, anchor: 'end' })}
+    <rect x="${px + 12}" y="${py + headerH + 60}" width="${barW}" height="26" rx="6" fill="${theme.secondary}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    ${text(px + w / 2, py + headerH + 77, 'Compact context', { fill: theme.text, size: 11.5, weight: 500, anchor: 'middle' })}
+
+    <!-- 分割线 -->
+    <line x1="${px}" y1="${dividerY}" x2="${px + w}" y2="${dividerY}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+
+    <!-- 分区 2：账户额度窗口 -->
+    ${text(px + 12, dividerY + 18, 'Account quota', { fill: theme.textMuted, size: 10.5, weight: 500 })}
+
+    ${text(px + 12, dividerY + 37, '5-hour window', { fill: theme.text, size: 12 })}
+    ${text(px + w - 12, dividerY + 37, '38% used', { fill: theme.text, size: 11, font: MONO, weight: 500, anchor: 'end' })}
+    ${renderQuotaBar(px + 12, dividerY + 45, barW, 0.38, theme)}
+    ${text(px + 12, dividerY + 62, 'Resets in 2h 14m', { fill: theme.textMuted, size: 10, font: MONO })}
+    ${text(px + w - 12, dividerY + 62, '62% left', { fill: theme.textMuted, size: 10, font: MONO, anchor: 'end' })}
+
+    ${text(px + 12, dividerY + 86, 'Weekly limit', { fill: theme.text, size: 12 })}
+    ${text(px + w - 12, dividerY + 86, '16% used', { fill: theme.text, size: 11, font: MONO, weight: 500, anchor: 'end' })}
+    ${renderQuotaBar(px + 12, dividerY + 94, barW, 0.16, theme)}
+    ${text(px + 12, dividerY + 111, 'Resets Thu 18:00', { fill: theme.textMuted, size: 10, font: MONO })}
+    ${text(px + w - 12, dividerY + 111, '84% left', { fill: theme.textMuted, size: 10, font: MONO, anchor: 'end' })}
+  </g>`;
+}
+
+function renderQuotaStatesShowcase(fx, fy, podX, podW, podY, theme, helpers) {
+  const { text, renderQuotaRing, quotaRingTone, renderPanelSurface, MONO } = helpers;
+  const isDark = theme.slug === 'dark';
+  const tileY = fy + 44;
+  const tileW = 108;
+  const tileH = 106;
+  const tileGap = 12;
+
+  const samples = [
+    { label: 'Idle · 0%', sub: 'New thread', ratio: 0, active: false },
+    { label: 'Normal · 38%', sub: '< 75% used', ratio: 0.38, active: false },
+    { label: 'Warn · 78%', sub: '75–89% used', ratio: 0.78, active: false },
+    { label: 'Critical · 94%', sub: '≥ 90% used', ratio: 0.94, active: false },
+    { label: 'Active · 38%', sub: 'Hover / Open', ratio: 0.38, active: true },
+  ];
+
+  const tilesSvg = samples
+    .map((s, idx) => {
+      const tx = fx + podX + idx * (tileW + tileGap);
+      const cx = tx + tileW / 2;
+      const cy = tileY + 38;
+      const valueColor = s.ratio >= 0.75 ? quotaRingTone(s.ratio, theme, s.active) : theme.text;
+      return `<g id="额度状态卡_${idx + 1}">
+        <rect x="${tx}" y="${tileY}" width="${tileW}" height="${tileH}" rx="8" fill="${theme.sidebar}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+        ${renderQuotaRing(cx, cy, s.ratio, theme, { r: 11, strokeW: 2.8, active: s.active, hitR: 18 })}
+        ${text(cx, tileY + 76, s.label, { fill: valueColor, size: 11, font: MONO, weight: 600, anchor: 'middle' })}
+        ${text(cx, tileY + 93, s.sub, { fill: theme.textMuted, size: 10, anchor: 'middle' })}
+      </g>`;
+    })
+    .join('\n');
+
+  const specY = tileY + tileH + 14;
+  const specH = 62;
+
+  // Hover tooltip positioned cleanly above the 82% amber quota ring in the bottom composer
+  const innerX = fx + podX + 4;
+  const innerW = podW - 8;
+  const innerY = fy + podY + 34;
+  const ringCx = innerX + innerW - 53;
+  const tipW = 166;
+  const tipH = 26;
+  const tipX = Math.min(innerX + innerW - tipW, Math.round(ringCx - tipW / 2));
+  const tipY = innerY + 24;
+  const tipBg = isDark ? '#232730' : '#111418';
+  const tipFg = '#ffffff';
+
+  return `<g id="额度圆环状态与规范说明">
+    ${tilesSvg}
+    <rect x="${fx + podX}" y="${specY}" width="${podW}" height="${specH}" rx="8" fill="${theme.sidebar}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    ${text(fx + podX + 12, specY + 23, 'Geometry · 16×16 ring (r 7.25, stroke 2.1, round cap) · 26×26 hit · 8px to Send', { fill: theme.text, size: 10.5, font: MONO })}
+    ${text(fx + podX + 12, specY + 43, 'Replaces bottom-right Permission pill (kept in Model footer) · Hover tooltip / Click popover', { fill: theme.textMuted, size: 11 })}
+
+    <!-- 悬停提示胶囊示例（悬浮于底部输入框 82% 预警圆环正上方） -->
+    ${renderPanelSurface(tipX, tipY, tipW, tipH, 7, theme, 'sm')}
+    <rect x="${tipX}" y="${tipY}" width="${tipW}" height="${tipH}" rx="7" fill="${tipBg}"/>
+    ${text(tipX + tipW / 2, tipY + 16.5, 'Context 82% · 164K / 200K', { fill: tipFg, size: 10.5, font: MONO, weight: 500, anchor: 'middle' })}
+  </g>`;
+}
+
 export function buildComposerStateBoard(theme, helpers) {
   const { text } = helpers;
   const cardW = 628;
   const row0H = 424;
   const row1H = 428;
   const row2H = 416;
+  const row3H = 440;
   const gap = 24;
   const podW = 588;
   const podX = 20;
+  const row3Y = row0H + gap + row1H + gap + row2H + gap;
 
   const states = [
     {
@@ -538,7 +665,7 @@ export function buildComposerStateBoard(theme, helpers) {
     },
     {
       id: '状态04_权限模式选择',
-      title: '04 · Permission mode',
+      title: '04 · Permission mode (via Model footer / standalone spec)',
       col: 1,
       row: 1,
       y: row0H + gap,
@@ -546,7 +673,7 @@ export function buildComposerStateBoard(theme, helpers) {
       podY: 282,
       trigger: 'permission',
       panel: (fx, fy, podY) =>
-        renderPermissionPanel(fx + podX + podW - 284, fy + podY + 84 - 186, theme, helpers),
+        renderPermissionPanel(fx + podX + podW - 320, fy + podY + 84 - 186, theme, helpers),
     },
     {
       id: '状态05_Slash斜杠指令',
@@ -574,18 +701,55 @@ export function buildComposerStateBoard(theme, helpers) {
       panel: (fx, fy, podY) =>
         renderMentionPanel(fx + podX + 12, fy + podY + 34 - 244, theme, helpers),
     },
+    {
+      id: '状态07_圆圈额度展示浮层',
+      title: '07 · Circular quota ring & Usage popover',
+      col: 0,
+      row: 3,
+      y: row3Y,
+      h: row3H,
+      podY: 294,
+      trigger: 'quota',
+      quotaRatio: 0.38,
+      panel: (fx, fy, podY) =>
+        renderQuotaPanel(fx + podX + podW - 284, fy + podY - 188, theme, helpers),
+    },
+    {
+      id: '状态08_额度圆环阈值与悬停态',
+      title: '08 · Quota ring states, thresholds & hover tooltip',
+      col: 1,
+      row: 3,
+      y: row3Y,
+      h: row3H,
+      podY: 294,
+      trigger: 'quota-hover',
+      quotaRatio: 0.82,
+      draftText: {
+        prefix: 'Refine ',
+        token: 'quota ring',
+        tokenOffset: 47,
+        caretX: 112,
+        mono: false,
+      },
+      panel: (fx, fy, podY) => renderQuotaStatesShowcase(fx, fy, podX, podW, podY, theme, helpers),
+    },
   ];
 
-  return states
+  const body = states
     .map((s) => {
       const fx = s.col * (cardW + gap);
       const fy = s.y;
       return `<g id="${s.id}">
         <rect x="${fx}" y="${fy}" width="${cardW}" height="${s.h}" rx="12" fill="${theme.canvas}" stroke="${theme.borderSubtle}" stroke-opacity="${theme.borderSubtleOp}" stroke-width="1"/>
         ${text(fx + 16, fy + 24, s.title, { fill: theme.textMuted, size: 12, weight: 500 })}
-        ${renderComposerDock(fx + podX, fy + s.podY, podW, theme, s.trigger, helpers, s.draftText)}
+        ${renderComposerDock(fx + podX, fy + s.podY, podW, theme, s.trigger, helpers, s.draftText, s.quotaRatio ?? 0.38)}
         ${s.panel(fx, fy, s.podY)}
       </g>`;
     })
     .join('\n');
+
+  return {
+    height: row3Y + row3H,
+    body,
+  };
 }

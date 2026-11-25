@@ -5,12 +5,14 @@ interface TooltipProps extends Omit<ComponentProps<typeof Primitive.Root>, 'chil
   children: ReactElement;
   content: ReactNode;
   side?: ComponentProps<typeof Primitive.Content>['side'];
+  align?: ComponentProps<typeof Primitive.Content>['align'];
 }
 
 export const Tooltip = memo(function Tooltip({
   children,
   content,
   side = 'top',
+  align = 'center',
   ...props
 }: TooltipProps) {
   return (
@@ -19,6 +21,7 @@ export const Tooltip = memo(function Tooltip({
       <Primitive.Portal>
         <Primitive.Content
           side={side}
+          align={align}
           sideOffset={6}
           collisionPadding={8}
           data-slot="tooltip"

@@ -640,26 +640,55 @@ function renderFileAttachmentCard(cx, cy, att, theme) {
   };
 }
 
-function renderVariableComposerAction(mode, innerX, innerW, toolbarY, theme) {
+function renderQuotaRing(cx, cy, ratio, theme, opts = {}) {
+  const { r = 7.25, strokeW = 2.1 } = opts;
+  const clamped = Math.max(0, Math.min(1, ratio));
+  const isDark = theme.slug === 'dark';
+  const trackColor = isDark ? '#ffffff' : '#0f1720';
+  const trackOp = isDark ? '0.16' : '0.14';
+  let arcColor = isDark ? '#c5cdd8' : '#4b5563';
+  if (clamped >= 0.9) {
+    arcColor = isDark ? '#fb7185' : '#dc2626';
+  } else if (clamped >= 0.75) {
+    arcColor = isDark ? '#fbbf24' : '#d97706';
+  }
+  let arc = '';
+  if (clamped >= 0.995) {
+    arc = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${arcColor}" stroke-width="${strokeW}"/>`;
+  } else if (clamped > 0.005) {
+    const startAngle = -Math.PI / 2;
+    const endAngle = startAngle + clamped * Math.PI * 2;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = clamped > 0.5 ? 1 : 0;
+    arc = `<path d="M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}" fill="none" stroke="${arcColor}" stroke-width="${strokeW}" stroke-linecap="round"/>`;
+  }
+  return `<g id="额度圆环_${Math.round(clamped * 100)}pct">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${trackColor}" stroke-opacity="${trackOp}" stroke-width="${strokeW}"/>
+    ${arc}
+  </g>`;
+}
+
+function renderVariableComposerAction(mode, innerX, innerW, toolbarY, theme, quotaRatio) {
+  const ratio = quotaRatio ?? (mode === 'empty' ? 0 : mode === 'running' ? 0.64 : 0.38);
   if (mode === 'empty') {
     return `
-      ${icon(innerX + innerW - 104, toolbarY + 12, 14, theme.textMuted, ICONS.shield, 1.75)}
-      ${text(innerX + innerW - 86, toolbarY + 23.5, 'Default', { fill: theme.textMuted, size: 12 })}
+      ${renderQuotaRing(innerX + innerW - 53, toolbarY + 19, ratio, theme)}
       <circle cx="${innerX + innerW - 21}" cy="${toolbarY + 19}" r="13.5" fill="${theme.actionFill}" fill-opacity="0.22"/>
       ${icon(innerX + innerW - 28, toolbarY + 12, 14, theme.actionText, ICONS.arrowUp, 2.2)}`;
   }
   if (mode === 'running') {
     return `
-      ${icon(innerX + innerW - 188, toolbarY + 12, 14, theme.textMuted, ICONS.shield, 1.75)}
-      ${text(innerX + innerW - 170, toolbarY + 23.5, 'Default', { fill: theme.textMuted, size: 12 })}
+      ${renderQuotaRing(innerX + innerW - 132, toolbarY + 19, ratio, theme)}
       <rect x="${innerX + innerW - 110}" y="${toolbarY + 6.5}" width="66" height="25" rx="12.5" fill="${theme.selection}" fill-opacity="${theme.selectionOp}" stroke="${theme.borderSubtle}" stroke-opacity="${theme.borderSubtleOp}" stroke-width="0.75"/>
       ${text(innerX + innerW - 77, toolbarY + 23, 'Queue', { fill: theme.text, size: 11.5, weight: 500, anchor: 'middle' })}
       <circle cx="${innerX + innerW - 21}" cy="${toolbarY + 19}" r="13.5" fill="${theme.actionFill}"/>
       <rect x="${innerX + innerW - 25.5}" y="${toolbarY + 14.5}" width="9" height="9" rx="2" fill="${theme.actionText}"/>`;
   }
   return `
-      ${icon(innerX + innerW - 104, toolbarY + 12, 14, theme.textMuted, ICONS.shield, 1.75)}
-      ${text(innerX + innerW - 86, toolbarY + 23.5, 'Default', { fill: theme.textMuted, size: 12 })}
+      ${renderQuotaRing(innerX + innerW - 53, toolbarY + 19, ratio, theme)}
       <circle cx="${innerX + innerW - 21}" cy="${toolbarY + 19}" r="13.5" fill="${theme.actionFill}"/>
       ${icon(innerX + innerW - 28, toolbarY + 12, 14, theme.actionText, ICONS.arrowUp, 2.2)}`;
 }
@@ -686,6 +715,7 @@ function renderVariableComposer(opts) {
     showQuotePanel = false,
     attachments = [],
     mode = 'ready', // 'empty' | 'ready' | 'running'
+    quotaRatio,
     clipId = '',
   } = opts;
 
@@ -784,7 +814,7 @@ function renderVariableComposer(opts) {
     : '';
 
   const toolbarY = innerY + innerH - toolbarH;
-  const actionSvg = renderVariableComposerAction(mode, innerX, innerW, toolbarY, theme);
+  const actionSvg = renderVariableComposerAction(mode, innerX, innerW, toolbarY, theme, quotaRatio);
 
   if (clipId) {
     localClips.push(
@@ -1300,7 +1330,7 @@ function buildSvg() {
     totalH,
     svg: `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
-  <title>BatonAI Composer Spec v3 (Auto-Grow + GPT Pasted Card + Image/Video Thumbnails + Quote Pill Hover Panel)</title>
+  <title>BatonAI Composer Spec v4 (Circular Quota Ring + Auto-Grow + Rich Media Cards + Quote Pill)</title>
   <defs>
     ${buildDefs()}
     ${light.clipDefs}
@@ -1321,6 +1351,6 @@ function buildSvg() {
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 const { totalW, totalH, svg } = buildSvg();
-const outPath = path.join(OUT_DIR, `batonai-composer-spec-v3-${totalW}x${totalH}.svg`);
+const outPath = path.join(OUT_DIR, `batonai-composer-spec-v4-${totalW}x${totalH}.svg`);
 fs.writeFileSync(outPath, svg, 'utf8');
 process.stdout.write(`Written composer spec SVG: ${outPath} (${Buffer.byteLength(svg)} bytes)\n`);

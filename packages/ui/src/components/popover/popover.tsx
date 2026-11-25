@@ -23,6 +23,7 @@ interface PopoverProps extends Omit<ComponentProps<typeof Primitive.Root>, 'chil
   anchorRef?: ComponentProps<typeof Primitive.Anchor>['virtualRef'];
   matchAnchorWidth?: boolean;
   showTriggerTooltip?: boolean;
+  triggerTooltip?: ReactNode;
   onOpenAutoFocus?: ComponentProps<typeof Primitive.Content>['onOpenAutoFocus'];
   onCloseAutoFocus?: ComponentProps<typeof Primitive.Content>['onCloseAutoFocus'];
   onInteractOutside?: ComponentProps<typeof Primitive.Content>['onInteractOutside'];
@@ -40,6 +41,7 @@ export const Popover = memo(function Popover({
   anchorRef,
   matchAnchorWidth = false,
   showTriggerTooltip = false,
+  triggerTooltip,
   onOpenAutoFocus,
   onCloseAutoFocus,
   onInteractOutside,
@@ -52,6 +54,7 @@ export const Popover = memo(function Popover({
   ...props
 }: PopoverProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen ?? false);
+  const [tooltipOpen, setTooltipOpen] = useState(false);
   const isOpen = open ?? uncontrolledOpen;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const detached = useRef(false);
@@ -100,9 +103,16 @@ export const Popover = memo(function Popover({
   return (
     <Primitive.Root {...props} open={isOpen} onOpenChange={changeOpen}>
       {anchorRef && <Primitive.Anchor virtualRef={anchorRef} />}
-      {showTriggerTooltip ? (
+      {showTriggerTooltip || triggerTooltip !== undefined ? (
         <TooltipProvider>
-          <Tooltip content={label}>{popoverTrigger}</Tooltip>
+          <Tooltip
+            content={triggerTooltip ?? label}
+            align={align}
+            open={!isOpen && tooltipOpen}
+            onOpenChange={setTooltipOpen}
+          >
+            {popoverTrigger}
+          </Tooltip>
         </TooltipProvider>
       ) : (
         popoverTrigger

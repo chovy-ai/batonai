@@ -2,43 +2,76 @@ import { Progress as Primitive } from 'radix-ui';
 import { memo, useMemo } from 'react';
 import { cn } from '../../lib/cn';
 
+type ProgressTone = 'accent' | 'neutral' | 'warning' | 'danger';
+
 interface ProgressProps {
   label: string;
   value?: number | null;
   max?: number;
   variant?: 'bar' | 'bar-only' | 'ring' | 'inline-ring' | 'icon-ring';
+  tone?: ProgressTone;
 }
+
+const ringStrokeByTone: Record<ProgressTone, string> = {
+  accent: 'stroke-accent',
+  neutral:
+    'stroke-quota-normal in-[button:hover]:stroke-foreground in-[button[aria-expanded=true]]:stroke-foreground',
+  warning: 'stroke-quota-warn',
+  danger: 'stroke-quota-critical',
+};
+
+const barFillByTone: Record<ProgressTone, string> = {
+  accent: 'bg-accent',
+  neutral: 'bg-quota-normal',
+  warning: 'bg-quota-warn',
+  danger: 'bg-quota-critical',
+};
 
 const ProgressRing = memo(function ProgressRing({
   percent,
-  compact,
+  size,
+  tone = 'accent',
 }: {
   percent: number | null;
-  compact?: boolean;
+  size: 'full' | 'inline' | 'icon';
+  tone?: ProgressTone;
 }) {
+  const icon = size === 'icon';
+  const compact = size !== 'full';
+  const radius = icon ? 34 : 35;
+  const strokeWidth = icon ? 10.5 : compact ? 10 : 6;
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 80 80"
       className={cn(
-        compact ? 'size-3.5 shrink-0' : 'size-full',
+        icon ? 'size-4 shrink-0' : compact ? 'size-3.5 shrink-0' : 'size-full',
         percent === null && 'motion-safe:animate-spin',
       )}
       fill="none"
-      strokeWidth={compact ? 10 : 6}
+      strokeWidth={strokeWidth}
     >
-      <circle cx="40" cy="40" r="35" className={compact ? 'stroke-border' : 'stroke-muted'} />
+      <circle
+        cx="40"
+        cy="40"
+        r={radius}
+        className={icon ? 'stroke-quota-track' : compact ? 'stroke-border' : 'stroke-muted'}
+      />
       {percent !== 0 && (
         <circle
           cx="40"
           cy="40"
-          r="35"
+          r={radius}
           pathLength="100"
           transform="rotate(-90 40 40)"
           strokeLinecap="round"
           strokeDasharray={percent === null ? '25 75' : 100}
           strokeDashoffset={percent === null ? undefined : 100 - percent}
-          className="stroke-accent motion-safe:transition-[stroke-dashoffset]"
+          data-tone={tone}
+          className={cn(
+            ringStrokeByTone[tone],
+            'motion-safe:transition-[stroke-dashoffset,stroke]',
+          )}
         />
       )}
     </svg>
@@ -50,6 +83,7 @@ export const Progress = memo(function Progress({
   value,
   max = 100,
   variant = 'bar',
+  tone = 'accent',
 }: ProgressProps) {
   const maximum = Number.isFinite(max) && max > 0 ? max : 100;
   const current =
@@ -72,7 +106,7 @@ export const Progress = memo(function Progress({
           )}
           data-slot="progress"
         >
-          <ProgressRing percent={percent} compact />
+          <ProgressRing percent={percent} size={showLabel ? 'inline' : 'icon'} tone={tone} />
           {showLabel && (
             <span aria-hidden="true">
               {label} {valueLabel}
@@ -93,7 +127,7 @@ export const Progress = memo(function Progress({
           value={current}
           className="relative size-20"
         >
-          <ProgressRing percent={percent} />
+          <ProgressRing percent={percent} size="full" tone={tone} />
           <span
             aria-hidden="true"
             className="absolute inset-0 grid place-items-center text-caption tabular-nums text-muted-foreground"
@@ -119,10 +153,17 @@ export const Progress = memo(function Progress({
         aria-label={label}
         max={maximum}
         value={current}
-        className="h-2 overflow-hidden rounded-full bg-muted"
+        className={cn(
+          'overflow-hidden rounded-full bg-muted',
+          variant === 'bar-only' ? 'h-1.5' : 'h-2',
+        )}
       >
         <Primitive.Indicator
-          className="h-full rounded-full bg-accent motion-safe:transition-[width] data-[state=indeterminate]:w-1/3 motion-safe:data-[state=indeterminate]:animate-[baton-indeterminate_1.5s_ease-in-out_infinite]"
+          data-tone={tone}
+          className={cn(
+            'h-full rounded-full motion-safe:transition-[width,background-color] data-[state=indeterminate]:w-1/3 motion-safe:data-[state=indeterminate]:animate-[baton-indeterminate_1.5s_ease-in-out_infinite]',
+            barFillByTone[tone],
+          )}
           style={indicatorStyle}
         />
       </Primitive.Root>

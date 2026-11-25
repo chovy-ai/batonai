@@ -18,13 +18,30 @@ import { useTabShortcuts } from './ui-configuration/views/use-tab-shortcuts';
 
 const searchShortcut = ['Mod', 'K'] as const;
 const sidebarStorageKey = 'batonai.ui.conversationSidebarOpen.v1';
+const sidebarWidthStorageKey = 'batonai.ui.conversationSidebarWidth.v1';
 const defaultSidebarWidth = 288;
+const minSidebarWidth = 240;
+const maxSidebarWidth = 420;
+
+function clampSidebarWidth(width: number): number {
+  return Math.min(maxSidebarWidth, Math.max(minSidebarWidth, Math.round(width)));
+}
 
 function readSidebarOpen(): boolean {
   try {
     return window.localStorage.getItem(sidebarStorageKey) !== 'false';
   } catch {
     return true;
+  }
+}
+
+function readSidebarWidth(): number {
+  try {
+    const raw = window.localStorage.getItem(sidebarWidthStorageKey);
+    const parsed = raw === null ? Number.NaN : Number(raw);
+    return Number.isFinite(parsed) ? clampSidebarWidth(parsed) : defaultSidebarWidth;
+  } catch {
+    return defaultSidebarWidth;
   }
 }
 
@@ -36,9 +53,19 @@ export const App = observer(function App() {
   const panelId = useId();
   const [searchOpen, setSearchOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
-  const [sidebarWidth, setSidebarWidth] = useState(defaultSidebarWidth);
+  const [sidebarWidth, setSidebarWidthState] = useState(readSidebarWidth);
   const [projectFilter, setProjectFilter] = useState<string | undefined>();
   const restoreFocus = useRef<HTMLElement | null>(null);
+
+  const setSidebarWidth = usePersistCallback((width: number) => {
+    const clamped = clampSidebarWidth(width);
+    setSidebarWidthState(clamped);
+    try {
+      window.localStorage.setItem(sidebarWidthStorageKey, String(clamped));
+    } catch {
+      // Ignore private browsing or disabled storage errors.
+    }
+  });
 
   const toggleSidebar = usePersistCallback(() => {
     setSidebarOpen((current) => {

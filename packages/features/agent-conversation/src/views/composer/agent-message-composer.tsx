@@ -85,8 +85,10 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
   const send = usePersistCallback(() => service.send(id));
   const steer = usePersistCallback(() => service.send(id, 'steer'));
   const stop = usePersistCallback(() => service.interrupt(id));
-  const { model, permission, modelError, retryModels, providerName } =
-    useConversationComposerOptions(service, id);
+  const { model, modelError, retryModels, providerName } = useConversationComposerOptions(
+    service,
+    id,
+  );
   const canSend = !readOnly && !blockedReason && service.canSend(id);
   const stopping = Boolean(activeTurn?.stopping || conversation?.queue.prioritySubmissionId);
   const sendingAction = useMemo<ConversationComposerProps['submitAction']>(
@@ -177,8 +179,7 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
       onFoldPaste={foldPaste}
       onRestorePaste={restorePaste}
       model={model}
-      permission={permission}
-      usage={draft ? undefined : usage}
+      usage={usage}
       header={<ConversationComposerTray id={id} disabled={readOnly} />}
       accessory={accessory}
       feedback={

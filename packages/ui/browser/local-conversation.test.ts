@@ -153,3 +153,40 @@ test('quotes selected transcript text without replacing the current prompt', asy
   await expect(quoteToggle).toBeHidden();
   await expect(editor).toBeFocused();
 });
+
+test('drags the conversation sidebar handle to resize and preserves width across collapse', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto('/iframe.html?id=components-local-conversation--workspace&viewMode=story');
+  const list = page.locator('[data-slot="conversation-split-list"]');
+  const handle = page.getByRole('separator', { name: '调整会话列表宽度' });
+  await expect(list).toBeVisible();
+  await expect(handle).toBeVisible();
+
+  const initialBox = await list.boundingBox();
+  const handleBox = await handle.boundingBox();
+  if (!initialBox || !handleBox) {
+    throw new Error('Expected list pane and resize handle bounding boxes');
+  }
+  const startX = handleBox.x + handleBox.width / 2;
+  const startY = handleBox.y + handleBox.height / 2;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 40, startY, { steps: 5 });
+  await page.mouse.move(startX + 80, startY, { steps: 5 });
+  await page.mouse.up();
+
+  await expect
+    .poll(async () => (await list.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(initialBox.width + 60);
+  const resizedWidth = (await list.boundingBox())?.width ?? 0;
+
+  await page.getByRole('button', { name: '收起对话栏' }).click();
+  await expect(list).toBeHidden();
+  await page.getByRole('button', { name: '展开对话栏' }).click();
+  await expect(list).toBeVisible();
+  await expect
+    .poll(async () => Math.abs(((await list.boundingBox())?.width ?? 0) - resizedWidth))
+    .toBeLessThan(4);
+});

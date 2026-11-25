@@ -70,10 +70,14 @@ test('uses a static composer border and shows keyboard focus on toolbar controls
   await expect(send).toHaveCSS('height', '28px');
   await expect(send.locator('svg[data-icon="arrow-up"]')).toHaveCSS('width', '14px');
   await expect(send).toHaveClass(/rounded-full/);
+  const quota = composer.getByRole('button', { name: '用量与额度', exact: true });
+  await expect(quota).toHaveCSS('width', '28px');
+  await expect(quota).toHaveCSS('height', '28px');
+  await expect(quota).toHaveClass(/rounded-full/);
+  await expect(quota.locator('svg')).toHaveCSS('width', '16px');
+  await expect(quota.locator('svg')).toHaveCSS('height', '16px');
   expect(
-    await composer
-      .getByRole('button', { name: /^访问权限/ })
-      .evaluate((element) => getComputedStyle(element).backgroundColor.endsWith(', 0)')),
+    await quota.evaluate((element) => getComputedStyle(element).backgroundColor.endsWith(', 0)')),
   ).toBe(true);
 
   await expect(surface).toHaveCSS('border-radius', '13px');
@@ -115,18 +119,16 @@ test('keeps both toolbar groups compact and anchors them to opposite sides', asy
     }, width);
     const addButton = composer.getByRole('button', { name: '添加附件' });
     const referenceButton = composer.getByRole('button', { name: '插入引用' });
-    const [add, reference, addIcon, referenceIcon, model, quota, permission, send, bar] =
-      await Promise.all([
-        bounds(addButton),
-        bounds(referenceButton),
-        bounds(addButton.locator('svg')),
-        bounds(referenceButton.locator('svg')),
-        bounds(composer.getByRole('button', { name: /^模型与推理强度/ })),
-        bounds(composer.getByRole('button', { name: '额度', exact: true })),
-        bounds(composer.getByRole('button', { name: /^访问权限/ })),
-        bounds(composer.getByRole('button', { name: '发送', exact: true })),
-        bounds(toolbar),
-      ]);
+    const [add, reference, addIcon, referenceIcon, model, quota, send, bar] = await Promise.all([
+      bounds(addButton),
+      bounds(referenceButton),
+      bounds(addButton.locator('svg')),
+      bounds(referenceButton.locator('svg')),
+      bounds(composer.getByRole('button', { name: /^模型与推理强度/ })),
+      bounds(composer.getByRole('button', { name: '用量与额度', exact: true })),
+      bounds(composer.getByRole('button', { name: '发送', exact: true })),
+      bounds(toolbar),
+    ]);
     expect(add.left).toBeCloseTo(bar.left, 0);
     expect(reference.center).toBeCloseTo(add.center, 0);
     expect(add.right - add.left).toBeCloseTo(24, 0);
@@ -137,10 +139,8 @@ test('keeps both toolbar groups compact and anchors them to opposite sides', asy
     expect(model.left).toBeCloseTo(reference.right + 4, 0);
     expect(quota.center).toBeCloseTo(add.center, 0);
     expect(quota.left - model.right).toBeGreaterThanOrEqual(4);
-    expect(permission.center).toBeCloseTo(quota.center, 0);
-    expect(permission.left).toBeCloseTo(quota.right + 2, 0);
     expect(send.center).toBeCloseTo(quota.center, 0);
-    expect(send.left - permission.right).toBeGreaterThanOrEqual(0);
+    expect(send.left).toBeCloseTo(quota.right + 4, 0);
     expect(send.right).toBeCloseTo(bar.right, 0);
   }
 });
@@ -258,7 +258,10 @@ test('uses files, references, settings and usage in a single composer', async ({
   await expect(editor).toBeFocused();
   expect(await editor.evaluate((element: HTMLTextAreaElement) => element.selectionStart)).toBe(9);
 
-  const permission = composer.getByRole('button', { name: /^访问权限/ });
+  const modelTrigger = composer.getByRole('button', { name: /^模型与推理强度/ });
+  await modelTrigger.click();
+  const modelDialog = page.getByRole('dialog', { name: '模型与推理强度' });
+  const permission = modelDialog.getByRole('button', { name: /^访问权限/ });
   await expect(permission.locator('[data-icon="chevron-down"]')).toHaveCount(0);
   await expect(permission).toHaveCSS('padding-right', '8px');
   await expect(permission).toHaveCSS('padding-left', '8px');
@@ -286,25 +289,39 @@ test('uses files, references, settings and usage in a single composer', async ({
   await permissionDialog.getByRole('radio', { name: /完全自动/ }).click();
   await expect(permission).toHaveText('完全自动');
   await expect(permission.locator('svg[data-icon="lock-open"]')).toBeVisible();
-  const quota = composer.getByRole('button', { name: '额度', exact: true });
-  const details = page.getByRole('dialog', { name: '额度' });
+  await page.keyboard.press('Escape');
+  await expect(modelDialog).toBeHidden();
+
+  const quota = composer.getByRole('button', { name: '用量与额度', exact: true });
+  const details = page.getByRole('dialog', { name: '用量与额度' });
   await expect(quota.locator('svg')).toHaveCount(1);
-  await expect(quota.locator('circle[pathLength]')).toHaveAttribute('stroke-dashoffset', '17');
+  await expect(quota.locator('circle[pathLength]')).toHaveAttribute('stroke-dashoffset', '57.9');
+  await expect(quota.locator('circle[pathLength]')).toHaveAttribute('data-tone', 'neutral');
   await expect(quota).toHaveText('');
   await expect(details).toBeHidden();
   await quota.hover();
-  await expect(page.getByRole('tooltip')).toHaveText('额度');
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toContainText('上下文 42.1%');
+  await expect(tooltip).toContainText('200.1k / 475k');
   await quota.press('Enter');
-  await expect(details.getByRole('progressbar', { name: '当前会话上下文剩余' })).toHaveAttribute(
+  await expect(details.getByRole('progressbar', { name: '当前会话上下文已用' })).toHaveAttribute(
     'aria-valuenow',
-    '57.9',
+    '42.1',
   );
-  await expect(details.getByText('剩余 57.9%')).toBeVisible();
-  await expect(details.getByText('274,866 / 475,000 tokens 可用')).toBeVisible();
-  await expect(details.getByRole('progressbar', { name: '周额度剩余' })).toHaveAttribute(
+  await expect(details.getByText('已用 42.1%')).toBeVisible();
+  await expect(details.getByText('200,134 / 475,000 tokens')).toBeVisible();
+  await expect(details.getByText('剩余 274,866')).toBeVisible();
+  await expect(details.getByRole('progressbar', { name: '5 小时窗口 已用' })).toHaveAttribute(
     'aria-valuenow',
-    '83',
+    '38',
   );
+  await expect(details.getByText('已用 38%')).toBeVisible();
+  await expect(details.getByText('剩余 62%')).toBeVisible();
+  await expect(details.getByRole('progressbar', { name: '周额度 已用' })).toHaveAttribute(
+    'aria-valuenow',
+    '17',
+  );
+  await expect(details.getByText('已用 17%')).toBeVisible();
   await expect(details.getByText('剩余 83%')).toBeVisible();
   const resetTime = details.locator('time');
   await expect(resetTime).toHaveText('11月25日 11:35');

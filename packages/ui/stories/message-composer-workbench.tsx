@@ -84,6 +84,7 @@ const modelProviders = [
 ] satisfies readonly ComposerModelProvider[];
 const usage = {
   context: { usedTokens: 200_134, limitTokens: 475_000 },
+  windows: [{ id: 'five-hour', label: '5 小时窗口', usedPercent: 38 }],
   weeklyQuota: { remainingPercent: 83, resetAt: '2026-11-25T11:35:00+08:00' },
 } satisfies ComposerUsageDetails;
 
@@ -144,8 +145,13 @@ export function MessageComposerWorkbench({
     [permission],
   );
   const modelSelection = useMemo(
-    () => ({ value: model, providers: modelProviders, onValueChange: setModel }),
-    [model],
+    () => ({
+      value: model,
+      providers: modelProviders,
+      permissionMode: permissionSelection,
+      onValueChange: setModel,
+    }),
+    [model, permissionSelection],
   );
   const composer = useMemo<ConversationComposerProps>(
     () => ({
@@ -158,7 +164,6 @@ export function MessageComposerWorkbench({
       onFilesAdded: addFiles,
       onRemoveAttachment: removeAttachment,
       references: composerReferenceExamples,
-      permission: permissionSelection,
       model: modelSelection,
       usage,
       feedback: (
@@ -167,7 +172,7 @@ export function MessageComposerWorkbench({
         </p>
       ),
     }),
-    [draft, submitAction, attachments, permissionSelection, modelSelection, sentCount],
+    [draft, submitAction, attachments, modelSelection, sentCount],
   );
 
   return (

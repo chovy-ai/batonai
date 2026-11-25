@@ -37,13 +37,26 @@ describe('Progress', () => {
   it('keeps accessibility values without rendering a visible label on the icon ring', () => {
     const container = document.createElement('div');
     container.innerHTML = renderToStaticMarkup(
-      <Progress label="上下文" value={60} variant="icon-ring" />,
+      <Progress label="上下文" value={60} variant="icon-ring" tone="warning" />,
     );
 
     const progress = container.querySelector('[role="progressbar"]');
     expect(progress?.getAttribute('aria-label')).toBe('上下文');
     expect(progress?.getAttribute('aria-valuenow')).toBe('60');
+    expect(container.querySelector('circle[pathLength]')?.getAttribute('data-tone')).toBe(
+      'warning',
+    );
     expect(container.textContent).toBe('');
+  });
+
+  it('omits the active arc when icon-ring progress is zero', () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderToStaticMarkup(
+      <Progress label="用量与额度" value={0} variant="icon-ring" tone="neutral" />,
+    );
+
+    expect(container.querySelectorAll('circle')).toHaveLength(1);
+    expect(container.querySelector('circle[pathLength]')).toBeNull();
   });
 
   it.each(['ring', 'inline-ring'] as const)(
