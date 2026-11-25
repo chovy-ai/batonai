@@ -348,7 +348,7 @@ func RunFollowups(ctx context.Context, actions []Followup) error {
 // ValidProvider reports whether provider is supported for conversation operations.
 func ValidProvider(provider contract.Provider) bool {
 	switch provider {
-	case contract.ProviderClaude, contract.ProviderCodex, contract.ProviderScripted:
+	case contract.ProviderClaude, contract.ProviderCodex, contract.ProviderAntigravity, contract.ProviderScripted:
 		return true
 	default:
 		return false

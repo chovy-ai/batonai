@@ -33,7 +33,7 @@ export const ConversationDelegationEntry = observer(function ConversationDelegat
   }
   const rawProvider = item.data.provider ?? childSummary?.provider ?? '';
   const icon =
-    rawProvider === 'claude' || rawProvider === 'codex'
+    rawProvider === 'claude' || rawProvider === 'codex' || rawProvider === 'antigravity'
       ? conversationProviderIcons[rawProvider]
       : undefined;
   return (

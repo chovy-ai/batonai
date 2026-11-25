@@ -1,7 +1,7 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { IDaemonSubscription } from '@batonai/infra';
 
-export type Provider = 'claude' | 'codex';
+export type Provider = 'claude' | 'codex' | 'antigravity';
 export type PermissionMode = 'default' | 'auto' | 'full_access';
 export interface Reason {
   code: number;

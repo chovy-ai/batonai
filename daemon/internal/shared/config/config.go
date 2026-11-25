@@ -66,6 +66,7 @@ type AgentCLI struct {
 type Agents struct {
 	Claude             AgentCLI `json:"claude"`
 	Codex              AgentCLI `json:"codex"`
+	Antigravity        AgentCLI `json:"antigravity"`
 	MaxRunningTurns    int      `json:"max_running_turns"`
 	MaxIdleProcesses   int      `json:"max_idle_processes"`
 	IdleTimeoutMinutes int      `json:"idle_timeout_minutes"`
@@ -253,7 +254,7 @@ func configKeys(group string) []string {
 	case "log":
 		return []string{"max_size_mb", "max_files"}
 	case "agents":
-		return []string{"claude", "codex", "max_running_turns", "max_idle_processes", "idle_timeout_minutes"}
+		return []string{"claude", "codex", "antigravity", "max_running_turns", "max_idle_processes", "idle_timeout_minutes"}
 	default:
 		return []string{"agent_provider", "scenario"}
 	}

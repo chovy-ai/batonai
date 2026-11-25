@@ -43,9 +43,10 @@ type Provider = agentrun.Provider
 
 // Known agent providers.
 const (
-	ProviderClaude   Provider = agentrun.ProviderClaude
-	ProviderCodex    Provider = agentrun.ProviderCodex
-	ProviderScripted Provider = agentrun.ProviderScripted
+	ProviderClaude      Provider = agentrun.ProviderClaude
+	ProviderCodex       Provider = agentrun.ProviderCodex
+	ProviderAntigravity Provider = agentrun.ProviderAntigravity
+	ProviderScripted    Provider = agentrun.ProviderScripted
 )
 
 // PermissionModeDefault is the default permission mode for newly created agents.

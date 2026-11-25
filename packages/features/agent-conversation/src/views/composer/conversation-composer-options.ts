@@ -28,7 +28,7 @@ const effortLabelKeys: Record<string, (typeof conversationMessages.keys)[number]
 };
 
 function isProvider(value: string): value is Provider {
-  return value === 'claude' || value === 'codex';
+  return value === 'claude' || value === 'codex' || value === 'antigravity';
 }
 
 function modelOption(model: ProviderModel, t: Translator): ComposerModelOption {
@@ -72,10 +72,16 @@ export function useConversationComposerOptions(service: IAgentConversationServic
   const conversation = service.conversation(id);
   const provider = draft?.provider ?? conversation?.summary?.provider;
   const providers = service.providers.providers;
-  // Read observable map entries during render so either provider's catalog can refresh the picker.
+  // Read observable map entries during render so any provider's catalog can refresh the picker.
   const claudeModels = service.providers.models.get('claude');
   const codexModels = service.providers.models.get('codex');
-  const models = provider === 'claude' ? claudeModels : codexModels;
+  const antigravityModels = service.providers.models.get('antigravity');
+  const models =
+    provider === 'claude'
+      ? claudeModels
+      : provider === 'antigravity'
+        ? antigravityModels
+        : codexModels;
   const { settings, savingPermission } = service.composer(id);
   const permissionBlocked =
     savingPermission ||
@@ -163,7 +169,11 @@ export function useConversationComposerOptions(service: IAgentConversationServic
         label: providerLabels[target],
         icon: conversationProviderIcons[target],
         models: modelOptions(
-          target === 'claude' ? claudeModels : codexModels,
+          target === 'claude'
+            ? claudeModels
+            : target === 'antigravity'
+              ? antigravityModels
+              : codexModels,
           target === provider ? settings.model : '',
           isDraft &&
             providersReady &&
@@ -182,6 +192,7 @@ export function useConversationComposerOptions(service: IAgentConversationServic
     providersReady,
     claudeModels,
     codexModels,
+    antigravityModels,
     isDraft,
     permission,
     provider,

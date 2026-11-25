@@ -2,14 +2,14 @@
 
 [agentrun.go](agentrun.go) 定义 provider 中性的会话契约。调用方通过 `Service` 管理持久化会话。运行时通过 `Sink` 把 provider 事件按顺序交给本模块。
 
-| 词                 | 含义                                                 | 定义                                                                                        |
-| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `provider`         | 会话运行的 Claude Code、Codex 或开发用脚本实现。     | `Provider`、`ProviderClaude`、`ProviderCodex`、`ProviderScripted`                           |
-| `permission_mode`  | 权限档位 `default`、`auto` 或 `full_access`。        | `PermissionMode`、`PermissionModeDefault`、`PermissionModeAuto`、`PermissionModeFullAccess` |
-| `reasoning_effort` | 选定模型支持的推理强度。                             | `Spec.ReasoningEffort`、`Model.ReasoningEfforts`、`ReasoningEffort`                         |
-| `native_ref`       | adapter 提供的原生会话引用，由本模块原样保存和回传。 | `Spec.NativeRef`、`Event.NativeRef`                                                         |
-| `turn_ref`         | adapter 提供的原生轮次引用，可作为 fork 的边界。     | `Event.TurnRef`、`ForkSpec.SourceTurnRef`                                                   |
-| `cwd`              | agent 或执行命令的工作目录。                         | `Spec.Cwd`、`Item.Cwd`、`Approval.Cwd`                                                      |
+| 词                 | 含义                                                          | 定义                                                                                        |
+| ------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `provider`         | 会话运行的 Claude Code、Codex、Antigravity 或开发用脚本实现。 | `Provider`、`ProviderClaude`、`ProviderCodex`、`ProviderAntigravity`、`ProviderScripted`    |
+| `permission_mode`  | 权限档位 `default`、`auto` 或 `full_access`。                 | `PermissionMode`、`PermissionModeDefault`、`PermissionModeAuto`、`PermissionModeFullAccess` |
+| `reasoning_effort` | 选定模型支持的推理强度。                                      | `Spec.ReasoningEffort`、`Model.ReasoningEfforts`、`ReasoningEffort`                         |
+| `native_ref`       | adapter 提供的原生会话引用，由本模块原样保存和回传。          | `Spec.NativeRef`、`Event.NativeRef`                                                         |
+| `turn_ref`         | adapter 提供的原生轮次引用，可作为 fork 的边界。              | `Event.TurnRef`、`ForkSpec.SourceTurnRef`                                                   |
+| `cwd`              | agent 或执行命令的工作目录。                                  | `Spec.Cwd`、`Item.Cwd`、`Approval.Cwd`                                                      |
 
 ## 启动配置
 

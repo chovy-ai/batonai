@@ -1,5 +1,12 @@
 import { uiMessages } from '../../i18n/ui-messages';
-import { Bot, ClaudeLogo, LockOpen, OpenAIBlossom, ShieldCheck } from '../../icons';
+import {
+  AntigravityLogo,
+  Bot,
+  ClaudeLogo,
+  LockOpen,
+  OpenAIBlossom,
+  ShieldCheck,
+} from '../../icons';
 
 export const conversationPermissionOptions = [
   {
@@ -40,4 +47,5 @@ export const conversationPermissionOptions = [
 export const conversationProviderIcons = {
   claude: <ClaudeLogo size={16} aria-hidden="true" />,
   codex: <OpenAIBlossom size={16} aria-hidden="true" />,
+  antigravity: <AntigravityLogo size={16} aria-hidden="true" />,
 };

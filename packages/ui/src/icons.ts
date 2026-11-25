@@ -1,3 +1,4 @@
+export { AntigravityLogo } from './icons/antigravity-logo';
 export { BatonMark } from './icons/baton-mark';
 export { ClaudeLogo } from './icons/claude-logo';
 export { type KanbanPriority, KanbanPriorityIcon } from './icons/kanban-priority-icon';

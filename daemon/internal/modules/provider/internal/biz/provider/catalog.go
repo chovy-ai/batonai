@@ -36,6 +36,7 @@ func (c *Catalog) ListProviders(ctx context.Context) ([]contract.Runtime, error)
 	providers := []contract.Runtime{
 		{Provider: contract.ProviderClaude, Command: "claude"},
 		{Provider: contract.ProviderCodex, Command: "codex app-server"},
+		{Provider: contract.ProviderAntigravity, Command: "agy acp"},
 		{Provider: contract.ProviderScripted},
 	}
 	out := make([]contract.Runtime, 0, len(providers))
@@ -56,7 +57,7 @@ func (c *Catalog) ListProviders(ctx context.Context) ([]contract.Runtime, error)
 // ListModels returns one provider's supported model settings.
 func (c *Catalog) ListModels(ctx context.Context, provider contract.Provider) ([]contract.Model, error) {
 	switch provider {
-	case contract.ProviderClaude, contract.ProviderCodex, contract.ProviderScripted:
+	case contract.ProviderClaude, contract.ProviderCodex, contract.ProviderAntigravity, contract.ProviderScripted:
 		models, err := c.probe.Models(ctx, provider)
 		if err != nil {
 			return nil, fmt.Errorf("list %s models: %w", provider, err)

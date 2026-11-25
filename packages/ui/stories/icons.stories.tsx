@@ -9,6 +9,7 @@ const meta = { title: 'Foundations/Icons', tags: ['catalog'] } satisfies Meta;
 export default meta;
 
 const iconUsages: Partial<Record<keyof typeof icons, string>> = {
+  AntigravityLogo: 'Antigravity · 对话',
   ArrowUp: '发送消息',
   AtSign: '插入引用 · 提及（@）',
   Bot: '访问权限 · 帮我批准',

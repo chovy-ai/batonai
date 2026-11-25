@@ -3,11 +3,14 @@ import { conversationMessages } from './i18n';
 export const providerLabels = {
   claude: 'Claude Code',
   codex: 'Codex',
+  antigravity: 'Antigravity',
 };
 
 /** Display name of a provider; unknown providers such as dev fixtures show their ID. */
 export function providerName(provider: string): string {
-  return provider === 'claude' || provider === 'codex' ? providerLabels[provider] : provider;
+  return provider === 'claude' || provider === 'codex' || provider === 'antigravity'
+    ? providerLabels[provider]
+    : provider;
 }
 
 export function conversationTitle(title: string | undefined): string {

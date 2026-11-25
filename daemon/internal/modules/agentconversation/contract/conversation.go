@@ -119,6 +119,7 @@ type (
 const (
 	ProviderClaude        = agentrun.ProviderClaude
 	ProviderCodex         = agentrun.ProviderCodex
+	ProviderAntigravity   = agentrun.ProviderAntigravity
 	ProviderScripted      = agentrun.ProviderScripted
 	PermissionModeDefault = agentrun.PermissionModeDefault
 	ItemInProgress        = agentrun.ItemInProgress

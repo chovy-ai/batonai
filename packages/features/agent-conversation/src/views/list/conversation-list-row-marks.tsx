@@ -1,5 +1,5 @@
 import { ProjectIcon, Spinner } from '@batonai/ui/components';
-import { CircleCheck, ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
+import { AntigravityLogo, CircleCheck, ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
 import type { ReactNode } from 'react';
 import { conversationMessages } from '../i18n';
 
@@ -36,7 +36,13 @@ export function renderProviderMark(provider: string, isRunning: boolean, hasPend
         />
       )}
       <span aria-hidden="true" className={iconTone}>
-        {provider === 'codex' ? <OpenAIBlossom size={16} /> : <ClaudeLogo size={16} />}
+        {provider === 'codex' ? (
+          <OpenAIBlossom size={16} />
+        ) : provider === 'antigravity' ? (
+          <AntigravityLogo size={16} />
+        ) : (
+          <ClaudeLogo size={16} />
+        )}
       </span>
     </span>
   );

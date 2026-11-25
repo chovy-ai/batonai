@@ -2,7 +2,7 @@ import { create, fromJson, toJson } from '@bufbuild/protobuf';
 import { type Timestamp, TimestampSchema } from '@bufbuild/protobuf/wkt';
 import { z } from 'zod';
 
-export const agentProvider = z.enum(['claude', 'codex', 'scripted']);
+export const agentProvider = z.enum(['claude', 'codex', 'antigravity', 'scripted']);
 export const stringMap = z.record(z.string(), z.string());
 export const timestamp = z
   .object({

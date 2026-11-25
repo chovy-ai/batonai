@@ -23,9 +23,10 @@ type Provider string
 
 // Known provider kinds.
 const (
-	ProviderClaude   Provider = "claude"
-	ProviderCodex    Provider = "codex"
-	ProviderScripted Provider = "scripted" // dev builds only
+	ProviderClaude      Provider = "claude"
+	ProviderCodex       Provider = "codex"
+	ProviderAntigravity Provider = "antigravity"
+	ProviderScripted    Provider = "scripted" // dev builds only
 )
 
 // PermissionMode is a neutral permission level mapped by each provider.

@@ -158,7 +158,7 @@ export class NewConversationManager extends Disposable {
   }
 
   supplyPermissionDefaults(permissions: ConversationListSnapshot['providerPermissions']): void {
-    for (const provider of ['claude', 'codex'] as const) {
+    for (const provider of ['claude', 'codex', 'antigravity'] as const) {
       const mode = permissions?.[provider];
       if (!mode || this.permissionDefaults.has(provider)) {
         continue;

@@ -63,6 +63,14 @@ func reservedArg(provider agentrun.Provider, flag string) bool {
 		}, flag)
 	case agentrun.ProviderCodex:
 		return slices.Contains([]string{"--listen"}, flag)
+	case agentrun.ProviderAntigravity:
+		return slices.Contains([]string{
+			"--stdio", "--worker", "--login", "--process-per-session",
+			"--dangerously-skip-permissions",
+			"--gemini-dir", "--gemini_dir",
+			"--app-data-dir", "--app_data_dir",
+			"--cli_dir_name",
+		}, flag)
 	case agentrun.ProviderScripted:
 		return false
 	}

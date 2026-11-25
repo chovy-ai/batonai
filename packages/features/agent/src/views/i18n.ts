@@ -96,7 +96,8 @@ export const agentMessages = defineMessages('agent', {
     noMatchingAgents: '没有匹配的智能体',
     noArchivedAgents: '没有已归档的智能体',
     guideAgentTitle: '创建第一个智能体',
-    guideAgentDescription: '配置专用指令和技能，让智能体在本机使用 Claude Code 或 Codex 完成工作。',
+    guideAgentDescription:
+      '配置专用指令和技能，让智能体在本机使用 Claude Code、Codex 或 Antigravity 完成工作。',
     guideAgentCarouselLabel: '智能体示例',
     guideAgentReviewTitle: '审查代码',
     guideAgentReviewDetail: '审查前端 PR，重点看可访问性和性能，结论写在 PR 评论里。',
@@ -427,7 +428,7 @@ export const agentMessages = defineMessages('agent', {
     noArchivedAgents: 'No archived agents',
     guideAgentTitle: 'Create your first agent',
     guideAgentDescription:
-      'Configure dedicated instructions and skills so your agent can work locally with Claude Code or Codex.',
+      'Configure dedicated instructions and skills so your agent can work locally with Claude Code, Codex, or Antigravity.',
     guideAgentCarouselLabel: 'Agent examples',
     guideAgentReviewTitle: 'Code review',
     guideAgentReviewDetail:
