@@ -71,7 +71,7 @@ export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
         </h2>
         <TooltipProvider>
           <Tooltip content={closeLabel}>
-            <Button variant="ghost" size="icon-xs" aria-label={closeLabel} onClick={onClose}>
+            <Button variant="ghost" size="icon-sm" aria-label={closeLabel} onClick={onClose}>
               <X aria-hidden="true" />
             </Button>
           </Tooltip>

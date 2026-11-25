@@ -139,10 +139,10 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
               colorKey={cwd}
             />
           ) : (
-            <Folder size={13} aria-hidden="true" className="shrink-0" />
+            <Folder aria-hidden="true" />
           )}
           <span className="max-w-52 truncate text-foreground">{triggerLabel}</span>
-          <ChevronDown size={12} aria-hidden="true" className="shrink-0 opacity-60" />
+          <ChevronDown aria-hidden="true" className="opacity-60" />
         </Button>
       }
     >

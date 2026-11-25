@@ -26,7 +26,7 @@ function renderTrailingMeta(
     >
       {statusBadge ?? (
         <>
-          {pinned && <Pin className="size-2.5 shrink-0" aria-hidden="true" />}
+          {pinned && <Pin className="size-3 shrink-0" aria-hidden="true" />}
           {timestamp && <span>{timestamp}</span>}
         </>
       )}
@@ -114,7 +114,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
             onCancel={onCancelRename}
           />
         ) : (
-          <span className="truncate text-caption font-medium text-foreground">{title}</span>
+          <span className="truncate text-label font-medium text-foreground">{title}</span>
         )}
       </span>
       {(meta || provider) && (

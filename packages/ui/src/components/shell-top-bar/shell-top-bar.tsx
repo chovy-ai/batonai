@@ -76,7 +76,7 @@ export const ShellTopBar = memo(function ShellTopBar({
             >
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={t('back')}
                 disabled={!history.canGoBack}
                 onClick={history.onBack}
@@ -94,7 +94,7 @@ export const ShellTopBar = memo(function ShellTopBar({
             >
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={t('forward')}
                 disabled={!history.canGoForward}
                 onClick={history.onForward}

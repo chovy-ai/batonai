@@ -75,7 +75,7 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
       {hasLeadingTools && (
         <div className="flex min-h-7 min-w-0 flex-1 items-center gap-1">
           {(hasFilesAction || hasReferences) && (
-            <div className="flex shrink-0 items-center [&>button>svg]:size-3.5">
+            <div className="flex shrink-0 items-center">
               {hasFilesAction && (
                 <>
                   <input

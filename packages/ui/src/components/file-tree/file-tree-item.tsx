@@ -61,9 +61,9 @@ export const FileTreeItem = memo(function FileTreeItem({
           style={{ width: `calc(var(--baton-space-unit) * ${(level - 1) * 4.75})` }}
         />
       )}
-      <span className="w-3 shrink-0 text-muted-foreground">
+      <span className="flex w-3.5 shrink-0 items-center justify-center text-muted-foreground">
         {folder && (
-          <ChevronRight size={12} aria-hidden="true" className={open ? 'rotate-90' : undefined} />
+          <ChevronRight size={14} aria-hidden="true" className={open ? 'rotate-90' : undefined} />
         )}
       </span>
       <Icon

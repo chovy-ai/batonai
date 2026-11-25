@@ -97,7 +97,15 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       return;
     }
     if (value.startsWith('page:')) {
-      configuration.openPage(value.slice('page:'.length));
+      const pageId = value.slice('page:'.length);
+      const target = configuration.getPage(pageId);
+      const current = configuration.model.tabs.find(
+        ({ id }) => id === configuration.model.activeTabId,
+      );
+      if (target?.navigation?.keepChildRoute && current?.ownerPageId === pageId) {
+        return;
+      }
+      configuration.navigatePage(pageId);
     }
   });
 

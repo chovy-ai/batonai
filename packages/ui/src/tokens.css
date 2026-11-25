@@ -199,10 +199,10 @@
     0 0 0 0.5px rgb(15 23 32 / 9%), 0 4px 10px rgb(15 23 32 / 8%),
     0 16px 38px -6px rgb(15 23 32 / 17%);
   --baton-shadow-composer-tray:
-    0 0 0 0.5px rgb(15 23 32 / 5.5%), 0 1px 4px rgb(15 23 32 / 5%),
-    0 3.5px 15px rgb(15 23 32 / 9.5%);
-  --baton-shadow-composer: 0 0 0 0.5px rgb(15 23 32 / 9%);
-  --baton-shadow-composer-active: 0 0 0 0.5px rgb(15 23 32 / 15%);
+    0 0 0 0.5px rgb(15 23 32 / 7.5%), 0 1px 2px rgb(15 23 32 / 4%),
+    0 4px 12px -2px rgb(15 23 32 / 6.5%);
+  --baton-shadow-composer: 0 0 0 0.5px rgb(15 23 32 / 10%), 0 1px 2px rgb(15 23 32 / 3%);
+  --baton-shadow-composer-active: 0 0 0 0.5px rgb(15 23 32 / 18%), 0 1px 3px rgb(15 23 32 / 5%);
   --baton-swatch-ocean: #0369a1;
   --baton-swatch-indigo: #4338ca;
   --baton-swatch-violet: #6d28d9;
@@ -278,13 +278,13 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --baton-surface-shell: #090a0d;
-  --baton-surface-canvas: #12141a;
-  --baton-surface-sidebar: #0d0f13;
+  --baton-surface-shell: #08090c;
+  --baton-surface-canvas: #151821;
+  --baton-surface-sidebar: #0f1117;
   --baton-text-default: #eef1f6;
-  --baton-surface-panel: #12141a;
-  --baton-surface-elevated: #181c24;
-  --baton-surface-input: #151820;
+  --baton-surface-panel: #151821;
+  --baton-surface-elevated: #1c212c;
+  --baton-surface-input: #171b24;
   --baton-surface-code: #0e1117;
   --baton-surface-chip: #171b24;
   --baton-surface-attachment: #1d222e;
@@ -293,8 +293,8 @@
   --baton-surface-media-scrim: rgb(0 0 0 / 56%);
   --baton-surface-media-frosted: rgb(255 255 255 / 24%);
   --baton-surface-highlight: #1f2532;
-  --baton-surface-composer-tray: #14171f;
-  --baton-surface-composer: #181c25;
+  --baton-surface-composer-tray: #181c26;
+  --baton-surface-composer: #1d222e;
   --baton-action-fill: #eef1f6;
   --baton-action-text: #0b0d11;
   --baton-action-hover-fill: #d8dde6;
@@ -309,13 +309,13 @@
   --baton-selection-pressed-fill: rgb(255 255 255 / 10.5%);
   --baton-hover-fill: rgb(255 255 255 / 3.2%);
   --baton-surface-tray-pill-active: rgb(255 255 255 / 8%);
-  --baton-secondary-fill: #151820;
-  --baton-surface-message: #171b23;
+  --baton-secondary-fill: #171b24;
+  --baton-surface-message: #1a1f2a;
   --baton-text-muted: #8b94a3;
-  --baton-border-shell: rgb(255 255 255 / 7%);
-  --baton-border-subtle: rgb(255 255 255 / 7.5%);
-  --baton-border-divider: rgb(255 255 255 / 5.5%);
-  --baton-border-control: rgb(255 255 255 / 12%);
+  --baton-border-shell: rgb(255 255 255 / 10%);
+  --baton-border-subtle: rgb(255 255 255 / 9%);
+  --baton-border-divider: rgb(255 255 255 / 7%);
+  --baton-border-control: rgb(255 255 255 / 14%);
   --baton-rail-line: rgb(255 255 255 / 10%);
   --baton-scrollbar-thumb: rgb(255 255 255 / 36%);
   --baton-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
@@ -373,9 +373,9 @@
     0 0 0 0.5px rgb(255 255 255 / 11%), 0 4px 12px rgb(0 0 0 / 44%),
     0 18px 44px -6px rgb(0 0 0 / 66%);
   --baton-shadow-composer-tray:
-    0 0 0 0.5px rgb(255 255 255 / 5.5%), 0 1.5px 4.5px rgb(0 0 0 / 24%), 0 4px 16px rgb(0 0 0 / 42%);
-  --baton-shadow-composer: 0 0 0 0.5px rgb(255 255 255 / 9%);
-  --baton-shadow-composer-active: 0 0 0 0.5px rgb(255 255 255 / 16%);
+    0 0 0 0.5px rgb(255 255 255 / 9%), 0 1px 3px rgb(0 0 0 / 28%), 0 6px 18px -2px rgb(0 0 0 / 44%);
+  --baton-shadow-composer: 0 0 0 0.5px rgb(255 255 255 / 12%);
+  --baton-shadow-composer-active: 0 0 0 0.5px rgb(255 255 255 / 22%);
   --baton-swatch-ocean: #38bdf8;
   --baton-swatch-indigo: #818cf8;
   --baton-swatch-violet: #a78bfa;

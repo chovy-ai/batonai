@@ -29,6 +29,8 @@ export interface UIPageRegistration {
   readonly navigation?: {
     readonly area: 'primary' | 'footer';
     readonly order: number;
+    /** Keeps an active child route (e.g. an open conversation) when clicking the already-active nav item. */
+    readonly keepChildRoute?: boolean;
   };
   readonly ownerPageId?: string;
   readonly transient?: boolean;

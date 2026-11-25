@@ -14,6 +14,7 @@ import { HostWebPreviewService } from './host-web-preview/impl/host-web-preview-
 import { appStartupJobs } from './startup';
 import { UiConfigurationService } from './ui-configuration/impl/ui-configuration-service';
 import { agentModule } from './ui-configuration/registrations/agent/register';
+import { conversationRoutes } from './ui-configuration/registrations/agent-conversation/conversation-routes';
 import { agentConversationModule } from './ui-configuration/registrations/agent-conversation/register';
 import { daemonStatusModule } from './ui-configuration/registrations/daemon-status';
 import { plannedPages } from './ui-configuration/registrations/planned-pages';
@@ -23,7 +24,7 @@ import {
 } from './ui-configuration/ui-configuration.interface';
 
 const uiConfiguration: UIConfiguration = {
-  defaultPageId: 'settings',
+  defaultPageId: conversationRoutes.list,
   pages: [
     ...daemonStatusModule.pages,
     ...agentConversationModule.pages,

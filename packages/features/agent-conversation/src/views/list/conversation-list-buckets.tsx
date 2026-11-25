@@ -34,6 +34,7 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
       {workingItems.length > 0 && (
         <ConversationArchivedSection
           label={t('bucketWorking')}
+          count={workingItems.length}
           open={workingOpen}
           onOpenChange={onWorkingOpenChange}
           emphasized
@@ -56,6 +57,7 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
       {archivedItems.length > 0 && (
         <ConversationArchivedSection
           label={t('bucketArchived')}
+          count={archivedItems.length}
           open={archivedOpen}
           onOpenChange={onArchivedOpenChange}
         >

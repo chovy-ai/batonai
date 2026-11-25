@@ -67,7 +67,7 @@ export const InlineTitleEditor = memo(function InlineTitleEditor({
       onChange={handleChange}
       onBlur={commit}
       onKeyDown={handleKeyDown}
-      className="h-4.5 w-full min-w-0 rounded-xs border border-control bg-card px-1.5 text-caption font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+      className="h-5 w-full min-w-0 rounded-xs border border-control bg-card px-1.5 text-label font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring"
     />
   );
 });

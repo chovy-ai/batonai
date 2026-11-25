@@ -47,8 +47,8 @@ export const ConversationSidebarHeader = memo(function ConversationSidebarHeader
         <h1 className="truncate text-body font-medium text-foreground">{resolvedTitle}</h1>
         {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
       </header>
-      <div className="px-2.5 py-2 [&>button]:h-7 [&>button]:w-full [&>button]:justify-between [&>button]:px-2 [&>button]:text-label">
-        <Button variant="secondary" size="sm" onClick={onNewConversation}>
+      <div className="px-2.5 py-2 [&>button]:h-8 [&>button]:w-full [&>button]:justify-between [&>button]:px-2.5 [&>button]:text-label">
+        <Button variant="outline" size="sm" onClick={onNewConversation}>
           <span className="flex items-center gap-1.5">
             <Plus className="size-3.5 text-muted-foreground" aria-hidden="true" />
             <span>{resolvedActionLabel}</span>

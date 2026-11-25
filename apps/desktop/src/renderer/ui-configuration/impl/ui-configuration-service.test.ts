@@ -384,3 +384,41 @@ it('restores the current draft step, confirms closing it, and clears completed s
     restored.dispose();
   }
 });
+
+it('switches to an existing tab on navigate and deduplicates persisted tabs on restore', () => {
+  const storage = new Map([
+    [
+      'batonai.ui.tabs.v1',
+      JSON.stringify({
+        tabs: [
+          { entries: ['/conversations/22'], index: 0 },
+          { entries: ['/settings'], index: 0 },
+          { entries: ['/conversations/hi', '/conversations/22'], index: 1 },
+          { entries: ['/conversations/hi'], index: 0 },
+        ],
+        active: 2,
+      }),
+    ],
+  ]);
+  const service = start(storage);
+  try {
+    expect(
+      service.model.tabs.map((tab) => service.getRouter(tab.id)?.state.location.pathname),
+    ).toEqual(['/conversations/22', '/settings', '/conversations/hi']);
+    expect(active(service).tab.params.conversationId).toBe('22');
+    expect(active(service).tab.canGoBack).toBe(true);
+
+    const hiTab = requireNonNil(service.model.tabs[2]);
+    service.selectTab(hiTab.id);
+    service.navigatePage('conversation', { conversationId: '22' });
+    expect(active(service).tab.id).toBe(service.model.tabs[0]?.id);
+    expect(service.model.tabs).toHaveLength(3);
+    expect(service.getRouter(hiTab.id)?.state.location.pathname).toBe('/conversations/hi');
+
+    service.navigateTab(hiTab.id, 'settings');
+    expect(service.getRouter(hiTab.id)?.state.location.pathname).toBe('/conversations/hi');
+    expect(active(service).tab.id).toBe(service.model.tabs[0]?.id);
+  } finally {
+    service.dispose();
+  }
+});

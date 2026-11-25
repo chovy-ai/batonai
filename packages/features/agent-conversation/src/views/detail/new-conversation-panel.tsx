@@ -71,7 +71,7 @@ export const NewConversationPanel = observer(function NewConversationPanel({
               {showBack && (
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size="icon-sm"
                   aria-label={t('backToConversationList')}
                   onClick={onOpenList}
                 >
@@ -84,7 +84,7 @@ export const NewConversationPanel = observer(function NewConversationPanel({
                 <Tooltip content={sideOpen ? t('collapseSidePanel') : t('expandSidePanel')}>
                   <Button
                     variant="ghost"
-                    size="icon-xs"
+                    size="icon-sm"
                     aria-label={sideOpen ? t('closeSidePanel') : t('openSidePanel')}
                     aria-expanded={sideOpen}
                     onClick={toggleSide}

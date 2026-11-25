@@ -69,7 +69,7 @@ test('keeps a static outer tray and shows subtle hairline focus plus keyboard fo
   expect(placeholder).toEqual({ fontSize: '14px', lineHeight: '22.75px' });
   await expect(send).toHaveCSS('width', '28px');
   await expect(send).toHaveCSS('height', '28px');
-  await expect(send.locator('svg[data-icon="arrow-up"]')).toHaveCSS('width', '14px');
+  await expect(send.locator('svg[data-icon="arrow-up"]')).toHaveCSS('width', '16px');
   await expect(send).toHaveClass(/rounded-full/);
   const quota = composer.getByRole('button', { name: '用量与额度', exact: true });
   await expect(quota).toHaveCSS('width', '28px');

@@ -103,7 +103,7 @@ export const App = observer(function App() {
     restoreFocus.current = null;
   });
 
-  const openSettings = usePersistCallback(() => configuration.openPage('settings'));
+  const openSettings = usePersistCallback(() => configuration.navigatePage('settings'));
   const confirmLeave = usePersistCallback(() => configuration.resolveLeave(true));
   const cancelLeave = usePersistCallback((open: boolean) => {
     if (!open) {

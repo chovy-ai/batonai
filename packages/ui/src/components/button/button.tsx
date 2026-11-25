@@ -5,7 +5,7 @@ import { cn } from '../../lib/cn';
 import type { WithoutStyleOverrides } from '../../lib/component-props';
 
 const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-(--baton-control-icon-gap) rounded-md text-body font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 max-sm:text-section [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  "inline-flex shrink-0 items-center justify-center gap-(--baton-control-icon-gap) rounded-md text-body font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 max-sm:text-section [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -28,13 +28,14 @@ const buttonVariants = cva(
         link: 'text-link underline-offset-4 hover:underline',
       },
       size: {
-        inline: 'h-4 gap-1 rounded-sm px-0.5 text-caption max-sm:text-caption [&_svg]:size-3',
-        xs: 'h-[var(--baton-control-height-xs)] gap-(--baton-control-icon-gap-compact) px-[var(--baton-control-padding-compact)] text-caption max-sm:text-body [&_svg]:size-3',
+        inline:
+          "h-4 gap-1 rounded-sm px-0.5 text-caption max-sm:text-caption [&_svg:not([class*='size-'])]:size-3",
+        xs: "h-[var(--baton-control-height-xs)] gap-(--baton-control-icon-gap-compact) px-[var(--baton-control-padding-compact)] text-caption max-sm:text-body [&_svg:not([class*='size-'])]:size-3.5",
         default: 'h-[var(--baton-control-height-md)] px-[var(--baton-control-padding-standard)]',
-        sm: 'h-[var(--baton-control-height-sm)] gap-1.5 px-(--baton-control-padding-compact) [&_svg]:size-3.5',
+        sm: 'h-[var(--baton-control-height-sm)] gap-1.5 px-(--baton-control-padding-compact)',
         lg: 'h-[var(--baton-control-height-lg)] rounded-lg px-[var(--baton-control-padding-wide)]',
-        'icon-xs': 'size-[var(--baton-control-height-xs)] [&_svg]:size-3',
-        'icon-sm': 'size-[var(--baton-control-height-sm)] [&_svg]:size-3.5',
+        'icon-xs': "size-[var(--baton-control-height-xs)] [&_svg:not([class*='size-'])]:size-3.5",
+        'icon-sm': 'size-[var(--baton-control-height-sm)]',
         icon: 'size-[var(--baton-control-height-md)]',
         'icon-lg': 'size-[var(--baton-control-height-lg)] rounded-lg',
       },

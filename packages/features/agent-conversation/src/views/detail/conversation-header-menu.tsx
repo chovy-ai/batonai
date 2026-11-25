@@ -125,7 +125,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
       trigger={
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="icon-sm"
           aria-label={t('moreConversationActions')}
           disabled={busy}
           aria-busy={busy || undefined}

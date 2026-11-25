@@ -178,7 +178,7 @@ export const Dialog = memo(function Dialog({
           {!hideHeader && (
             <div className={cn('absolute', layout.close)}>
               <Primitive.Close asChild>
-                <Button variant="ghost" size="icon-xs" disabled={busy} aria-label={t('close')}>
+                <Button variant="ghost" size="icon-sm" disabled={busy} aria-label={t('close')}>
                   <X aria-hidden="true" />
                 </Button>
               </Primitive.Close>

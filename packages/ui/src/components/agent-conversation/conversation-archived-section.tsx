@@ -34,35 +34,35 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
     <div
       data-slot="conversation-archived-section"
       data-open={open || undefined}
-      className="flex shrink-0 flex-col bg-sidebar"
+      className="flex shrink-0 flex-col border-t border-divider bg-sidebar"
     >
-      <div className="px-1.5">
+      <div className="px-1.5 py-0.5">
         <button
           type="button"
           aria-expanded={open}
           onClick={toggle}
           className={
             emphasized
-              ? 'flex h-5.5 w-full items-center justify-between rounded-md px-3 text-micro font-medium text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
-              : 'flex h-5.5 w-full items-center justify-between rounded-md px-3 text-micro text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+              ? 'flex h-8 w-full items-center justify-between rounded-md px-2.5 text-caption font-medium text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+              : 'flex h-8 w-full items-center justify-between rounded-md px-2.5 text-caption text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
           }
         >
           <span>{resolvedLabel}</span>
-          <span className="flex items-center gap-1 font-mono text-micro text-muted-foreground tabular-nums">
+          <span className="flex items-center gap-1.5 font-mono text-micro text-muted-foreground tabular-nums">
             {count !== undefined && <span>{count}</span>}
             <ChevronRight
               aria-hidden="true"
               className={
                 open
-                  ? 'size-2.5 rotate-90 motion-safe:transition-transform'
-                  : 'size-2.5 motion-safe:transition-transform'
+                  ? 'size-3.5 rotate-90 motion-safe:transition-transform'
+                  : 'size-3.5 motion-safe:transition-transform'
               }
             />
           </span>
         </button>
       </div>
       {open && (
-        <div className="baton-scrollbar flex max-h-56 flex-col gap-0.5 overflow-auto px-1.5 pb-1">
+        <div className="baton-scrollbar flex max-h-56 flex-col gap-1 overflow-auto px-1.5 pb-1.5">
           {children}
         </div>
       )}

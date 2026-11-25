@@ -39,6 +39,11 @@ describe('CommandDialog', () => {
     const dialog = document.querySelector('[data-slot="command-dialog"]');
     assert(dialog, 'Expected command dialog after Cmd+K');
 
+    const overlay = document.querySelector('[data-slot="command-dialog-overlay"]');
+    assert(overlay, 'Expected command dialog overlay');
+    expect(overlay.className).toContain('backdrop-blur-sm');
+    expect(overlay.className).not.toContain('backdrop-blur-none');
+
     const input = dialog.querySelector('input');
     assert(input, 'Expected command search input');
     expect(document.activeElement).toBe(input);
