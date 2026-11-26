@@ -91,7 +91,7 @@ export const CodeBlock = memo(function CodeBlock({
       className={
         log || frameless
           ? 'min-w-0'
-          : 'min-w-0 overflow-hidden rounded-lg border border-divider bg-code'
+          : 'min-w-0 overflow-hidden rounded-lg bg-code ring-shadow-divider forced-colors:border forced-colors:border-divider'
       }
     >
       <header
@@ -103,13 +103,21 @@ export const CodeBlock = memo(function CodeBlock({
               : 'flex items-center justify-between gap-3 border-b border-divider px-3 py-0.5'
         }
       >
-        <span className="truncate font-mono text-meta text-muted-foreground">{label}</span>
+        <span
+          className={
+            frameless
+              ? 'truncate font-mono text-micro text-muted-foreground'
+              : 'truncate font-mono text-meta text-muted-foreground'
+          }
+        >
+          {label}
+        </span>
         <CopyButton value={code} label={t('copyCode')} size="icon-xs" />
       </header>
       <pre
         ref={bindViewport}
         {...scrollRegion}
-        className={`baton-scrollbar font-mono text-code focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${log ? 'rounded-md bg-code px-2 py-1.5 leading-relaxed' : frameless ? 'bg-transparent py-1 leading-snug' : 'bg-code px-3 py-2'} ${showNumbers || enabled ? 'max-h-144 overflow-auto overscroll-contain' : 'overflow-x-auto overscroll-x-contain'}`}
+        className={`baton-scrollbar font-mono text-code focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${log ? 'rounded-md bg-code px-2 py-1.5 leading-relaxed' : frameless ? 'bg-transparent py-1.5 leading-snug' : 'bg-code px-3 py-2'} ${showNumbers || enabled ? 'max-h-144 overflow-auto overscroll-contain' : 'overflow-x-auto overscroll-x-contain'}`}
       >
         <code
           className="relative block min-w-max"

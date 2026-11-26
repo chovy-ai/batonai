@@ -83,8 +83,8 @@ const DARK = {
   surfaceMuted: '#171b24',
   card: '#151821',
   popover: '#1c212c',
-  composerTray: '#181c26',
-  composerInner: '#1d222e',
+  composerTray: '#1b202b',
+  composerInner: '#232937',
   selection: '#ffffff',
   selectionOp: '0.06',
   hover: '#ffffff',
@@ -372,7 +372,7 @@ function renderCommentComposer(x, y, w, h, placeholder, theme) {
   const sendY = y + h - 6 - sendSize;
   return `<g>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${theme.composerTray}" stroke="${theme.borderControl}" stroke-opacity="${theme.borderSubtleOp}" stroke-width="0.8"/>
-    <rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${innerH}" rx="13" fill="${theme.composerInner}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="0.6"/>
+    <rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${innerH}" rx="13" fill="${theme.composerInner}" stroke="${theme.borderSubtle}" stroke-opacity="${theme.slug === 'dark' ? '0.11' : '0.1'}" stroke-width="0.5"/>
     ${tx(x + 15, y + 25, placeholder, { size: 11.5, fill: theme.textMuted })}
     ${icon(x + 14, y + h - 25.5, 14, theme.textMuted, 'paperclip', 1.75)}
     <circle cx="${sendX + sendSize / 2}" cy="${sendY + sendSize / 2}" r="${sendSize / 2}" fill="${theme.actionFill}"/>

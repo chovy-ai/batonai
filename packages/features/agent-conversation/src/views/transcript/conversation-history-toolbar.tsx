@@ -56,12 +56,12 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
   return (
     <div
       data-slot="conversation-context-bar"
-      className="flex min-h-7 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider bg-sidebar px-3 py-0.5 text-micro text-muted-foreground"
+      className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider bg-sidebar px-3 py-1 text-micro text-muted-foreground"
     >
       <div className="flex min-w-0 items-center gap-2">
         {forkOrigin && (
-          <span className="flex min-w-0 items-center gap-1.5">
-            <GitFork className="size-3 shrink-0" aria-hidden="true" />
+          <span className="flex min-w-0 items-center gap-1.5 [&>button]:text-micro">
+            <GitFork className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="truncate">{t('forkedFromTurn')}</span>
             {onOpenConversation && (
               <Button variant="link" size="inline" onClick={openForkSource}>
@@ -71,8 +71,8 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
           </span>
         )}
         {parentId && (
-          <span className="flex min-w-0 items-center gap-1.5">
-            <GitFork className="size-3 shrink-0" aria-hidden="true" />
+          <span className="flex min-w-0 items-center gap-1.5 [&>button]:text-micro">
+            <GitFork className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="truncate">{t('delegatedFromParent', { title: parentTitle })}</span>
             {onOpenConversation && (
               <Button variant="link" size="inline" onClick={openParent}>
@@ -82,7 +82,7 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
           </span>
         )}
       </div>
-      <div className="ms-auto flex flex-wrap items-center gap-1.5">
+      <div className="ms-auto flex flex-wrap items-center gap-1.5 [&>button]:h-5 [&>button]:px-2 [&>button]:text-micro [&>button]:text-muted-foreground [&>button]:hover:text-foreground">
         {error && (
           <span role="alert" className="text-micro text-destructive">
             {error}
@@ -90,7 +90,7 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
         )}
         {onEarlier && (
           <Button
-            variant="subtle"
+            variant="pill"
             size="xs"
             onClick={onEarlier}
             disabled={loading}
@@ -101,12 +101,12 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
           </Button>
         )}
         {onLater && (
-          <Button variant="subtle" size="xs" onClick={onLater} disabled={loading}>
+          <Button variant="pill" size="xs" onClick={onLater} disabled={loading}>
             {t('loadLaterMessages')}
           </Button>
         )}
         {onLatest && (
-          <Button variant="subtle" size="xs" onClick={onLatest}>
+          <Button variant="pill" size="xs" onClick={onLatest}>
             {t('backToLatestTurn')}
           </Button>
         )}

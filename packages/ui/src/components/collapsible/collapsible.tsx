@@ -9,6 +9,8 @@ interface CollapsibleProps
     'open' | 'defaultOpen' | 'onOpenChange' | 'disabled'
   > {
   title: string;
+  subtitle?: string;
+  monospaceTitle?: boolean;
   triggerDescription?: string;
   icon?: ReactNode;
   summary?: ReactNode;
@@ -20,7 +22,7 @@ interface CollapsibleProps
 
 const appearanceStyles = {
   card: {
-    root: 'rounded-lg border border-border bg-card',
+    root: 'rounded-lg bg-card ring-shadow-control forced-colors:border forced-colors:border-border',
     trigger: 'min-h-9 w-full rounded-lg px-3 py-2 text-body font-medium hover:bg-hover',
     content: 'border-t border-divider p-3',
   },
@@ -33,8 +35,8 @@ const appearanceStyles = {
   'log-entry': {
     root: 'min-w-0',
     trigger:
-      'min-h-7 w-full rounded-md px-1.5 py-1 text-caption text-muted-foreground hover:bg-hover',
-    content: 'mt-1 border-s border-rail ps-3 text-label leading-relaxed',
+      'min-h-5 w-full rounded-md px-1.5 py-0.5 text-caption leading-snug text-muted-foreground hover:bg-hover',
+    content: 'mt-0.5 ps-5.5 text-label leading-relaxed',
   },
   plain: {
     root: 'min-w-0',
@@ -42,16 +44,18 @@ const appearanceStyles = {
     content: '',
   },
   tray: {
-    root: 'grid min-w-0 rounded-(--baton-radius-2xl) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
+    root: 'grid min-w-0 rounded-(--baton-radius-composer) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
     trigger:
-      'min-h-6 w-full rounded-lg px-2 py-0.5 text-caption font-medium text-muted-foreground hover:text-foreground',
+      'min-h-6.5 w-full rounded-md px-2 py-0.5 text-caption font-medium text-muted-foreground hover:text-foreground',
     content:
-      'mt-0.5 rounded-xl bg-composer p-1 shadow-composer forced-colors:border forced-colors:border-border',
+      'mt-0.5 rounded-(--baton-radius-sheet) bg-composer p-1 ring-shadow-composer forced-colors:border forced-colors:border-border',
   },
 };
 
 export const Collapsible = memo(function Collapsible({
   title,
+  subtitle,
+  monospaceTitle = false,
   triggerDescription,
   icon,
   summary,
@@ -70,14 +74,14 @@ export const Collapsible = memo(function Collapsible({
       aria-description={triggerDescription}
       className={cn(
         'group flex min-w-0 items-center gap-1.5 text-start focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
-        !tray && 'gap-2',
+        !tray && !logEntry && 'gap-2',
         styles.trigger,
         tone === 'warning' && 'text-warning-foreground hover:text-warning-foreground',
         actions && 'flex-1',
       )}
     >
       <ChevronRight
-        size={tray ? 13 : 14}
+        size={tray ? 12 : 14}
         aria-hidden="true"
         className={cn(
           'shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel group-data-[state=open]:rotate-90',
@@ -85,18 +89,41 @@ export const Collapsible = memo(function Collapsible({
         )}
       />
       {icon && (
-        <span aria-hidden="true" className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'flex shrink-0 text-muted-foreground',
+            logEntry ? '[&_svg]:size-3' : '[&_svg]:size-3.5',
+          )}
+        >
           {icon}
         </span>
       )}
       <span
         className={cn(
           'min-w-0',
-          tray ? 'truncate' : logEntry ? 'flex-1 truncate' : 'flex-1 [overflow-wrap:anywhere]',
+          monospaceTitle && 'font-mono',
+          tray
+            ? 'truncate'
+            : logEntry
+              ? subtitle
+                ? 'shrink-0 truncate font-medium text-foreground'
+                : 'flex-1 truncate font-medium text-foreground'
+              : 'flex-1 [overflow-wrap:anywhere]',
         )}
       >
         {title}
       </span>
+      {subtitle && (
+        <span
+          className={cn(
+            'min-w-0 flex-1 truncate text-muted-foreground',
+            monospaceTitle && 'font-mono',
+          )}
+        >
+          {subtitle}
+        </span>
+      )}
       {logEntry && summary ? (
         <span className="max-w-1/2 shrink-0 truncate">{summary}</span>
       ) : (

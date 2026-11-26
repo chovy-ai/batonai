@@ -94,6 +94,13 @@
   --radius-lg: var(--baton-radius-lg);
   --radius-xl: var(--baton-radius-xl);
   --shadow-*: initial;
+  --shadow-ring: var(--baton-shadow-ring);
+  --shadow-ring-shell: var(--baton-shadow-ring-shell);
+  --shadow-ring-divider: var(--baton-shadow-ring-divider);
+  --shadow-ring-control: var(--baton-shadow-ring-control);
+  --shadow-ring-kbd: var(--baton-shadow-ring-kbd);
+  --shadow-ring-accent: var(--baton-shadow-ring-accent);
+  --shadow-ring-danger: var(--baton-shadow-ring-danger);
   --shadow-panel-sm: var(--baton-shadow-panel-sm);
   --shadow-menu: var(--baton-shadow-menu);
   --shadow-floating: var(--baton-shadow-floating);
@@ -383,6 +390,42 @@
     [tabindex]:not([tabindex="-1"])
   ) {
   -webkit-app-region: no-drag;
+}
+
+@utility ring-shadow {
+  box-shadow: var(--baton-shadow-ring);
+}
+
+@utility ring-shadow-shell {
+  box-shadow: var(--baton-shadow-ring-shell);
+}
+
+@utility ring-shadow-divider {
+  box-shadow: var(--baton-shadow-ring-divider);
+}
+
+@utility ring-shadow-control {
+  box-shadow: var(--baton-shadow-ring-control);
+}
+
+@utility ring-shadow-kbd {
+  box-shadow: var(--baton-shadow-ring-kbd);
+}
+
+@utility ring-shadow-composer {
+  box-shadow: var(--baton-shadow-composer);
+}
+
+@utility ring-shadow-composer-active {
+  box-shadow: var(--baton-shadow-composer-active);
+}
+
+@utility ring-shadow-accent {
+  box-shadow: var(--baton-shadow-ring-accent);
+}
+
+@utility ring-shadow-danger {
+  box-shadow: var(--baton-shadow-ring-danger);
 }
 
 @utility baton-carousel-art {

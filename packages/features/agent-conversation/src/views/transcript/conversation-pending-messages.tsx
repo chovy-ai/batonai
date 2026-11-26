@@ -34,11 +34,11 @@ export const ConversationPendingMessages = observer(function ConversationPending
             label={t('yourMessage')}
             variant="bubble"
             footer={
-              <div className="flex items-center justify-end gap-2 text-caption text-muted-foreground">
+              <div className="flex items-center justify-end gap-2 text-micro text-muted-foreground [&>button]:px-1.5 [&>button]:text-micro">
                 {pending.status === 'failed' ? (
                   <>
                     <span role="alert" className="flex items-center gap-1 text-destructive">
-                      <CircleAlert size={13} aria-hidden="true" className="shrink-0" />
+                      <CircleAlert size={12} aria-hidden="true" className="shrink-0" />
                       <span>{pending.error?.message || t('sendFailed')}</span>
                     </span>
                     <Button
@@ -47,7 +47,7 @@ export const ConversationPendingMessages = observer(function ConversationPending
                       data-message-key={pending.key}
                       onClick={retry}
                     >
-                      <RotateCcw size={12} aria-hidden="true" />
+                      <RotateCcw size={11} aria-hidden="true" />
                       {t('retry')}
                     </Button>
                   </>
@@ -69,7 +69,9 @@ export const ConversationPendingMessages = observer(function ConversationPending
                   </>
                 ) : (
                   <span role="status" className="flex items-center gap-1">
-                    <Spinner size="sm" />
+                    <span className="inline-flex text-accent-subtle">
+                      <Spinner size="sm" />
+                    </span>
                     {t('sending')}
                   </span>
                 )}

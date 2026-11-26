@@ -25,8 +25,11 @@ export interface ConversationResourceCardProps {
   readonly items: readonly ConversationResourceCardItem[];
 }
 
+const headerRowClassName =
+  'group flex h-8.5 w-full min-w-0 items-center gap-2 rounded-md px-1.5 text-start text-[12.5px] leading-tight text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45';
+
 const rowClassName =
-  'group flex min-h-7.5 w-full min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-1 text-start text-caption text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45';
+  'group flex h-7.5 w-full min-w-0 items-center gap-2 rounded-md px-2 text-start text-[12.5px] leading-tight text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45';
 
 /** Compact overview card for conversation resources (changes, pull requests, files, previews). */
 export const ConversationResourceCard = memo(function ConversationResourceCard({
@@ -40,12 +43,12 @@ export const ConversationResourceCard = memo(function ConversationResourceCard({
     <aside
       aria-label={resolvedLabel}
       data-slot="conversation-resource-card"
-      className="w-full rounded-xl bg-popover px-1.5 py-2 text-popover-foreground shadow-panel-sm forced-colors:border forced-colors:border-border"
+      className="w-full rounded-xl bg-popover p-1.5 text-popover-foreground shadow-panel-sm forced-colors:border forced-colors:border-border"
     >
       {header && (
         <>
           {header.onSelect ? (
-            <button type="button" className={rowClassName} onClick={header.onSelect}>
+            <button type="button" className={headerRowClassName} onClick={header.onSelect}>
               {header.icon && <span className="flex shrink-0 items-center">{header.icon}</span>}
               <span className="min-w-0 flex-1 truncate font-medium text-foreground">
                 {header.title}
@@ -57,7 +60,7 @@ export const ConversationResourceCard = memo(function ConversationResourceCard({
               )}
             </button>
           ) : (
-            <div className="flex min-h-7.5 min-w-0 items-center gap-2 px-1.5 py-1 text-caption">
+            <div className="flex h-8.5 min-w-0 items-center gap-2 px-1.5 text-[12.5px] leading-tight">
               {header.icon && <span className="flex shrink-0 items-center">{header.icon}</span>}
               <span className="min-w-0 flex-1 truncate font-medium text-foreground">
                 {header.title}
@@ -69,7 +72,7 @@ export const ConversationResourceCard = memo(function ConversationResourceCard({
               )}
             </div>
           )}
-          <hr className="my-1.5 border-0 border-t border-divider" />
+          <hr className="mx-1 my-1 border-0 border-t border-divider" />
         </>
       )}
       <div className="grid min-w-0 gap-0.5">

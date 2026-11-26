@@ -107,7 +107,7 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
         return (
           <Menu.Label
             key={item.id}
-            className="px-2 py-1 text-micro font-medium text-muted-foreground"
+            className="px-2 pt-1 pb-0.5 text-[10.5px] leading-tight font-medium text-muted-foreground"
           >
             {item.label}
           </Menu.Label>

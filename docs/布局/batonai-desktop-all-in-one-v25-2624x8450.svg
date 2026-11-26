@@ -363,7 +363,7 @@
     <rect x="54" y="188" width="276" height="68" rx="8" fill="#0f1720" fill-opacity="0.048"/>
     <rect x="66" y="197" width="18" height="18" rx="3" fill="#edf7fe"/><text x="75" y="209.5" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">BA</text>
     <text x="90" y="209.5" fill="#646e7c" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-ai/batonai</text>
-    <g transform="translate(284 200) scale(0.50000)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g><text x="318" y="209.5" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">6m</text>
+    <g transform="translate(284 200) scale(0.04688)" fill="#646e7c" stroke="none"><path d="M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224c.38,0,.75,0,1.13,0a15.93,15.93,0,0,0,11.64-6.33c19.64-26.1,17.75-47.32,13.19-60L235.33,104A16,16,0,0,0,235.32,81.37ZM224,92.69h0l-57.27,57.46a8,8,0,0,0-1.49,9.22c9.46,18.93-1.8,38.59-9.34,48.62L48,100.08c12.08-9.74,23.64-12.31,32.48-12.31A40.13,40.13,0,0,1,96.81,91a8,8,0,0,0,9.25-1.51L163.32,32,224,92.68Z"/></g><text x="318" y="209.5" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">6m</text>
     <text x="66" y="228" fill="#111418" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">Restart Desktop app process</text>
     <text x="66" y="245" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/new-multica</text>
     <g id="Claude_Code_Icon" transform="translate(302 232) scale(0.66667)"><path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
@@ -433,7 +433,7 @@
 
           <!-- 内层输入卡片：以 shadow 模拟 0.5px 极细外边框与接触影 -->
           <g id="输入框内层卡片_r14">
-            <rect x="439" y="694" width="732" height="92" rx="14" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+            <rect x="439" y="694" width="732" height="92" rx="14" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
             <text x="455" y="722" fill="#646e7c" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="400" text-anchor="start">Describe what you want to build, @ to reference files or skills, / for commands</text>
 
             <!-- 底部左侧：附件 + 柔底高亮模型选择器（无向下箭头） -->
@@ -536,7 +536,7 @@
         <g id="侧栏头部_Devin风格">
           <text x="60" y="65" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="start">Conversations</text>
           <g transform="translate(310 53) scale(0.58333)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g>
-          <rect x="58" y="80" width="268" height="28" rx="6" fill="#1d222e"/>
+          <rect x="58" y="80" width="268" height="28" rx="6" fill="#1c212c"/>
           <g transform="translate(66 87) scale(0.58333)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
           <text x="86" y="98.5" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">New conversation</text>
           <text x="318" y="98" fill="#8b94a3" fill-opacity="0.8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="end">⌘ N</text>
@@ -556,7 +556,7 @@
     <rect x="54" y="188" width="276" height="68" rx="8" fill="#ffffff" fill-opacity="0.052"/>
     <rect x="66" y="197" width="18" height="18" rx="3" fill="#132030"/><text x="75" y="209.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="600" text-anchor="middle">BA</text>
     <text x="90" y="209.5" fill="#8b94a3" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">chovy-ai/batonai</text>
-    <g transform="translate(284 200) scale(0.50000)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g><text x="318" y="209.5" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">6m</text>
+    <g transform="translate(284 200) scale(0.04688)" fill="#8b94a3" stroke="none"><path d="M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224c.38,0,.75,0,1.13,0a15.93,15.93,0,0,0,11.64-6.33c19.64-26.1,17.75-47.32,13.19-60L235.33,104A16,16,0,0,0,235.32,81.37ZM224,92.69h0l-57.27,57.46a8,8,0,0,0-1.49,9.22c9.46,18.93-1.8,38.59-9.34,48.62L48,100.08c12.08-9.74,23.64-12.31,32.48-12.31A40.13,40.13,0,0,1,96.81,91a8,8,0,0,0,9.25-1.51L163.32,32,224,92.68Z"/></g><text x="318" y="209.5" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">6m</text>
     <text x="66" y="228" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">Restart Desktop app process</text>
     <text x="66" y="245" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">~/Desktop/new-multica</text>
     <g id="Claude_Code_Icon" transform="translate(302 232) scale(0.66667)"><path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
@@ -615,7 +615,7 @@
           <!-- 外层托盘：以 shadow 模拟 0.5px 极细外边框与柔底影（无硬 1px border） -->
           <rect x="435" y="662" width="740" height="132" rx="18" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="435" y="659.5" width="740" height="132" rx="18" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="435" y="658" width="740" height="132" rx="18" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="435" y="658" width="740" height="132" rx="18" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
           <g id="输入框顶部上下文栏">
             <g transform="translate(452 669.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
             <text x="471" y="680" fill="#8b94a3" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
@@ -626,7 +626,7 @@
 
           <!-- 内层输入卡片：以 shadow 模拟 0.5px 极细外边框与接触影 -->
           <g id="输入框内层卡片_r14">
-            <rect x="439" y="694" width="732" height="92" rx="14" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+            <rect x="439" y="694" width="732" height="92" rx="14" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
             <text x="455" y="722" fill="#8b94a3" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="400" text-anchor="start">Describe what you want to build, @ to reference files or skills, / for commands</text>
 
             <!-- 底部左侧：附件 + 柔底高亮模型选择器（无向下箭头） -->
@@ -670,7 +670,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="24" y="312" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="24" y="312" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
       <text x="38" y="338" fill="#646e7c" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Describe what you want to build, @ to reference files or skills, / for commands</text>
 
       <g transform="translate(36 372) scale(0.62500)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -747,7 +747,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="676" y="312" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="676" y="312" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
       <text x="690" y="338" fill="#646e7c" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Describe what you want to build, @ to reference files or skills, / for commands</text>
 
       <g transform="translate(688 372) scale(0.62500)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -820,7 +820,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="24" y="764" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="24" y="764" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
       <text x="38" y="790" fill="#646e7c" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Describe what you want to build, @ to reference files or skills, / for commands</text>
 
       <g transform="translate(36 824) scale(0.62500)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -940,7 +940,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="676" y="764" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="676" y="764" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
       <text x="690" y="790" fill="#646e7c" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Ask anything, @ files, / commands</text>
 
       <g transform="translate(688 824) scale(0.62500)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -1002,7 +1002,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="24" y="1204" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+      <rect x="24" y="1204" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
       <text x="38" y="1230" fill="#111418" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"></text>
        <text x="38" y="1230" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="13" font-weight="500" text-anchor="start">/rev</text>
        <rect x="69" y="1218" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
@@ -1098,7 +1098,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="676" y="1204" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+      <rect x="676" y="1204" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
       <text x="690" y="1230" fill="#111418" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Check </text>
        <text x="732" y="1230" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="13" font-weight="500" text-anchor="start">@app</text>
        <rect x="766" y="1218" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
@@ -1187,7 +1187,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="24" y="1668" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="24" y="1668" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
       <text x="38" y="1694" fill="#646e7c" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Ask anything, @ files, / commands</text>
 
       <g transform="translate(36 1728) scale(0.62500)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -1264,7 +1264,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="676" y="1668" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+      <rect x="676" y="1668" width="580" height="90" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
       <text x="690" y="1694" fill="#111418" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Refine </text>
        <text x="737" y="1694" fill="#0369a1" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">quota ring</text>
        <rect x="802" y="1682" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
@@ -1356,7 +1356,7 @@
         <g id="双层嵌套输入框">
     <rect x="20" y="282" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="20" y="279.5" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="20" y="278" width="588" height="128" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="20" y="278" width="588" height="128" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <g id="顶部上下文栏">
       <rect x="29" y="284" width="108" height="22" rx="6" fill="#ffffff" fill-opacity="0.08"/>
       <g transform="translate(36 288.5) scale(0.05078)" fill="#eef1f6" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
@@ -1368,7 +1368,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="24" y="312" width="580" height="90" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="24" y="312" width="580" height="90" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
       <text x="38" y="338" fill="#8b94a3" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Describe what you want to build, @ to reference files or skills, / for commands</text>
 
       <g transform="translate(36 372) scale(0.62500)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -1433,7 +1433,7 @@
         <g id="双层嵌套输入框">
     <rect x="672" y="282" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="672" y="279.5" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="672" y="278" width="588" height="128" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="672" y="278" width="588" height="128" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <g id="顶部上下文栏">
       
       <g transform="translate(688 288.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
@@ -1445,7 +1445,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="676" y="312" width="580" height="90" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="676" y="312" width="580" height="90" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
       <text x="690" y="338" fill="#8b94a3" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Describe what you want to build, @ to reference files or skills, / for commands</text>
 
       <g transform="translate(688 372) scale(0.62500)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -1506,7 +1506,7 @@
         <g id="双层嵌套输入框">
     <rect x="20" y="734" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="20" y="731.5" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="20" y="730" width="588" height="128" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="20" y="730" width="588" height="128" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <g id="顶部上下文栏">
       
       <g transform="translate(36 740.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
@@ -1518,7 +1518,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="24" y="764" width="580" height="90" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="24" y="764" width="580" height="90" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
       <text x="38" y="790" fill="#8b94a3" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Describe what you want to build, @ to reference files or skills, / for commands</text>
 
       <g transform="translate(36 824) scale(0.62500)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -1626,7 +1626,7 @@
         <g id="双层嵌套输入框">
     <rect x="672" y="734" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="672" y="731.5" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="672" y="730" width="588" height="128" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="672" y="730" width="588" height="128" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <g id="顶部上下文栏">
       
       <g transform="translate(688 740.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
@@ -1638,7 +1638,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="676" y="764" width="580" height="90" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="676" y="764" width="580" height="90" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
       <text x="690" y="790" fill="#8b94a3" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Ask anything, @ files, / commands</text>
 
       <g transform="translate(688 824) scale(0.62500)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -1688,7 +1688,7 @@
         <g id="双层嵌套输入框">
     <rect x="20" y="1174" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="20" y="1171.5" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="20" y="1170" width="588" height="128" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="20" y="1170" width="588" height="128" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <g id="顶部上下文栏">
       
       <g transform="translate(36 1180.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
@@ -1700,7 +1700,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="24" y="1204" width="580" height="90" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+      <rect x="24" y="1204" width="580" height="90" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
       <text x="38" y="1230" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"></text>
        <text x="38" y="1230" fill="#38bdf8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="13" font-weight="500" text-anchor="start">/rev</text>
        <rect x="69" y="1218" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
@@ -1784,7 +1784,7 @@
         <g id="双层嵌套输入框">
     <rect x="672" y="1174" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="672" y="1171.5" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="672" y="1170" width="588" height="128" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="672" y="1170" width="588" height="128" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <g id="顶部上下文栏">
       
       <g transform="translate(688 1180.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
@@ -1796,7 +1796,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="676" y="1204" width="580" height="90" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+      <rect x="676" y="1204" width="580" height="90" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
       <text x="690" y="1230" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Check </text>
        <text x="732" y="1230" fill="#38bdf8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="13" font-weight="500" text-anchor="start">@app</text>
        <rect x="766" y="1218" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
@@ -1873,7 +1873,7 @@
         <g id="双层嵌套输入框">
     <rect x="20" y="1638" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="20" y="1635.5" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="20" y="1634" width="588" height="128" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="20" y="1634" width="588" height="128" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <g id="顶部上下文栏">
       
       <g transform="translate(36 1644.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
@@ -1885,7 +1885,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="24" y="1668" width="580" height="90" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+      <rect x="24" y="1668" width="580" height="90" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
       <text x="38" y="1694" fill="#8b94a3" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Ask anything, @ files, / commands</text>
 
       <g transform="translate(36 1728) scale(0.62500)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
@@ -1950,7 +1950,7 @@
         <g id="双层嵌套输入框">
     <rect x="672" y="1638" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="672" y="1635.5" width="588" height="128" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="672" y="1634" width="588" height="128" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="672" y="1634" width="588" height="128" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <g id="顶部上下文栏">
       
       <g transform="translate(688 1644.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
@@ -1962,7 +1962,7 @@
     </g>
 
     <g id="内层输入卡片">
-      <rect x="676" y="1668" width="580" height="90" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+      <rect x="676" y="1668" width="580" height="90" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
       <text x="690" y="1694" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Refine </text>
        <text x="737" y="1694" fill="#38bdf8" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="500" text-anchor="start">quota ring</text>
        <rect x="802" y="1682" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
@@ -2359,7 +2359,7 @@
     <g id="对话流元素板_暗色" transform="translate(1344 2712)">
       
       <g id="对话流元素板标题_dark">
-        <rect x="0" y="0" width="1280" height="34" rx="8" fill="#181c26" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+        <rect x="0" y="0" width="1280" height="34" rx="8" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
         <text x="14" y="21.5" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="600" text-anchor="start">Conversation Stream Elements · Dark</text>
       </g>
       <g transform="translate(0 44)">
@@ -2814,7 +2814,7 @@
           <text x="344" y="537" fill="#646e7c" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">new-multica</text>
           <g transform="translate(424 527.5) scale(0.50000)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></g>
           <text x="440" y="537" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">codex/devin-ui-architecture</text>
-          <rect x="318" y="547" width="578" height="69" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+          <rect x="318" y="547" width="578" height="69" rx="12" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
           <text x="330" y="569" fill="#646e7c" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">Add follow-up instructions, @ for files or skills, / for commands</text>
           <g transform="translate(328 592) scale(0.54167)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
           <rect x="348" y="587" width="166" height="23" rx="6" fill="#0f1720" fill-opacity="0.034"/>
@@ -2967,7 +2967,7 @@
     <g id="整页对齐板_暗色" transform="translate(1344 3712)">
       
       <g id="整页对齐板标题_dark">
-        <rect x="0" y="0" width="1280" height="34" rx="8" fill="#181c26" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+        <rect x="0" y="0" width="1280" height="34" rx="8" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
         <text x="14" y="21.5" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13.5" font-weight="600" text-anchor="start">Three-Pane Workspace &amp; Shared Overlays · Dark</text>
       </g>
       
@@ -3009,7 +3009,7 @@
         <g transform="translate(270 53) scale(0.58333)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g>
         <line x1="48" y1="80" x2="1274" y2="80" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
 
-        <rect x="58" y="86" width="228" height="26" rx="6" fill="#1d222e"/>
+        <rect x="58" y="86" width="228" height="26" rx="6" fill="#1c212c"/>
         <g transform="translate(66 92.5) scale(0.54167)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
         <text x="84" y="103" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">New conversation</text>
         <text x="280" y="103" fill="#8b94a3" fill-opacity="0.78" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="end">⌘ N</text>
@@ -3108,12 +3108,12 @@
           <rect x="296" y="494" width="622" height="140" fill="url(#composer-underlay-fade-dark)"/>
           <rect x="314" y="522" width="586" height="102" rx="15" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="314" y="519.5" width="586" height="102" rx="15" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="314" y="518" width="586" height="102" rx="15" fill="#181c26" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="314" y="518" width="586" height="102" rx="15" fill="#1b202b" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
           <g transform="translate(328 527.5) scale(0.04688)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
           <text x="344" y="537" fill="#8b94a3" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11" font-weight="400" text-anchor="start">new-multica</text>
           <g transform="translate(424 527.5) scale(0.50000)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></g>
           <text x="440" y="537" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11" font-weight="400" text-anchor="start">codex/devin-ui-architecture</text>
-          <rect x="318" y="547" width="578" height="69" rx="12" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+          <rect x="318" y="547" width="578" height="69" rx="12" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
           <text x="330" y="569" fill="#8b94a3" fill-opacity="0.78" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">Add follow-up instructions, @ for files or skills, / for commands</text>
           <g transform="translate(328 592) scale(0.54167)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
           <rect x="348" y="587" width="166" height="23" rx="6" fill="#ffffff" fill-opacity="0.036"/>
@@ -3975,7 +3975,7 @@
     <text x="991" y="543.5" fill="#646e7c" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="end">Pause</text>
 
     <!-- 内嵌白色列表卡（与输入框内层卡完全一致的圆角与 0.5px 极细发丝轮廓） -->
-    <rect x="323" y="554" width="676" height="68" rx="10" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+    <rect x="323" y="554" width="676" height="68" rx="10" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
 
     <!-- Row 1：Hover 态（悬停时才展开完整操作，避免每行堆砌按钮） -->
     <rect x="327" y="558" width="668" height="29" rx="7" fill="#0f1720" fill-opacity="0.03"/>
@@ -3999,7 +3999,7 @@
     <rect x="319" y="637.5" width="684" height="92" rx="16" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
     <rect x="319" y="635" width="684" height="92" rx="16" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-card-light)"/>
     <rect x="319" y="634" width="684" height="92" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
-    <rect x="323" y="638" width="676" height="84" rx="12.5" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+    <rect x="323" y="638" width="676" height="84" rx="12.5" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
     <text x="337" y="663" fill="#646e7c" fill-opacity="0.76" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Continue conversation, @ to mention, / for commands</text>
 
     <!-- 底部工具栏 -->
@@ -4016,7 +4016,7 @@
     <circle cx="889" cy="699" r="7.25" fill="none" stroke="#0f1720" stroke-opacity="0.14" stroke-width="2.1"/>
     <path d="M 889.00 691.75 A 7.25 7.25 0 0 1 895.12 702.88" fill="none" stroke="#4b5563" stroke-width="2.1" stroke-linecap="round"/>
   </g>
-    <rect x="909" y="687" width="52" height="24" rx="12" fill="#f3f5f8" stroke="#0f1720" stroke-opacity="0.085" stroke-width="0.75"/>
+    <rect x="909" y="687" width="52" height="24" rx="12" fill="#0f1720" fill-opacity="0.048" stroke="#0f1720" stroke-opacity="0.085" stroke-width="0.75"/>
     <text x="935" y="702.5" fill="#111418" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">Queue</text>
     <circle cx="978" cy="699" r="12.5" fill="#111418"/>
     <g transform="translate(973 694) scale(0.41667)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" fill="#ffffff"/></g>
@@ -4237,7 +4237,7 @@
     <text x="1252" y="85.5" fill="#0369a1" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="end">Resume</text>
 
     <!-- 内嵌白色列表卡（与输入框内层卡完全一致的圆角与 0.5px 极细发丝轮廓） -->
-    <rect x="890" y="96" width="370" height="68" rx="10" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+    <rect x="890" y="96" width="370" height="68" rx="10" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
 
     <!-- Row 1：Hover 态（悬停时才展开完整操作，避免每行堆砌按钮） -->
     <rect x="894" y="100" width="362" height="29" rx="7" fill="#0f1720" fill-opacity="0.03"/>
@@ -4367,7 +4367,7 @@
     <g id="v24_活跃对话工作台_暗色" transform="translate(1344 5354)">
       
       <g id="v24_板块标题_dark">
-        <rect x="0" y="0" width="1280" height="34" rx="8" fill="#181c26" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+        <rect x="0" y="0" width="1280" height="34" rx="8" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
         <text x="14" y="21.5" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start">v24 · Active Conversation Workspace (Reserved Resource Rail · Queue Tray · Breadcrumb) · Dark</text>
       </g>
       <g id="v24_完整对话页_dark" transform="translate(0 44)">
@@ -4407,7 +4407,7 @@
         <line x1="296" y1="40" x2="296" y2="742" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
         <text x="60" y="65" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="500" text-anchor="start">Conversations</text>
         <g transform="translate(270 53) scale(0.58333)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></g>
-        <rect x="58" y="80" width="228" height="28" rx="6" fill="#1d222e"/>
+        <rect x="58" y="80" width="228" height="28" rx="6" fill="#1c212c"/>
         <g transform="translate(66 87) scale(0.58333)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
         <text x="86" y="98.5" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12.5" font-weight="500" text-anchor="start">New conversation</text>
         <text x="278" y="98" fill="#8b94a3" fill-opacity="0.8" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="400" text-anchor="end">⌘ N</text>
@@ -4586,7 +4586,7 @@
           <g id="队列卡_expanded_dark">
     <rect x="319" y="528" width="684" height="102" rx="14" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="319" y="525.5" width="684" height="102" rx="14" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="319" y="524" width="684" height="102" rx="14" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="319" y="524" width="684" height="102" rx="14" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <!-- 顶条（与下方输入托盘视觉同源：无硬边框，0.5px 极细发丝） -->
     <g transform="translate(330 533.5) scale(0.50000)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
     <text x="347" y="543.5" fill="#8b94a3" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">Queued messages</text>
@@ -4595,7 +4595,7 @@
     <text x="991" y="543.5" fill="#8b94a3" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="end">Pause</text>
 
     <!-- 内嵌白色列表卡（与输入框内层卡完全一致的圆角与 0.5px 极细发丝轮廓） -->
-    <rect x="323" y="554" width="676" height="68" rx="10" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+    <rect x="323" y="554" width="676" height="68" rx="10" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
 
     <!-- Row 1：Hover 态（悬停时才展开完整操作，避免每行堆砌按钮） -->
     <rect x="327" y="558" width="668" height="29" rx="7" fill="#ffffff" fill-opacity="0.032"/>
@@ -4618,8 +4618,8 @@
     <!-- 有对话内容时顶部目录选择条收起，仅保留 4px 外层托盘包裹白色输入卡 -->
     <rect x="319" y="638" width="684" height="92" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="319" y="635.5" width="684" height="92" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="319" y="634" width="684" height="92" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
-    <rect x="323" y="638" width="676" height="84" rx="12.5" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+    <rect x="319" y="634" width="684" height="92" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
+    <rect x="323" y="638" width="676" height="84" rx="12.5" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
     <text x="337" y="663" fill="#8b94a3" fill-opacity="0.76" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Continue conversation, @ to mention, / for commands</text>
 
     <!-- 底部工具栏 -->
@@ -4636,7 +4636,7 @@
     <circle cx="889" cy="699" r="7.25" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2.1"/>
     <path d="M 889.00 691.75 A 7.25 7.25 0 0 1 895.12 702.88" fill="none" stroke="#c5cdd8" stroke-width="2.1" stroke-linecap="round"/>
   </g>
-    <rect x="909" y="687" width="52" height="24" rx="12" fill="#171b24" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.75"/>
+    <rect x="909" y="687" width="52" height="24" rx="12" fill="#ffffff" fill-opacity="0.052" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.75"/>
     <text x="935" y="702.5" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">Queue</text>
     <circle cx="978" cy="699" r="12.5" fill="#eef1f6"/>
     <g transform="translate(973 694) scale(0.41667)" fill="none" stroke="#0b0d11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" fill="#0b0d11"/></g>
@@ -4848,7 +4848,7 @@
     <g id="队列卡_paused_dark">
     <rect x="886" y="70" width="378" height="102" rx="14" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="886" y="67.5" width="378" height="102" rx="14" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="886" y="66" width="378" height="102" rx="14" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="886" y="66" width="378" height="102" rx="14" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
     <!-- 顶条（与下方输入托盘视觉同源：无硬边框，0.5px 极细发丝） -->
     <g transform="translate(897 75.5) scale(0.50000)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g>
     <text x="914" y="85.5" fill="#fbbf24" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">Queue paused</text>
@@ -4857,7 +4857,7 @@
     <text x="1252" y="85.5" fill="#7dd3fc" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="500" text-anchor="end">Resume</text>
 
     <!-- 内嵌白色列表卡（与输入框内层卡完全一致的圆角与 0.5px 极细发丝轮廓） -->
-    <rect x="890" y="96" width="370" height="68" rx="10" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+    <rect x="890" y="96" width="370" height="68" rx="10" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
 
     <!-- Row 1：Hover 态（悬停时才展开完整操作，避免每行堆砌按钮） -->
     <rect x="894" y="100" width="362" height="29" rx="7" fill="#ffffff" fill-opacity="0.032"/>
@@ -4881,7 +4881,7 @@
     <g id="队列卡_收起态_dark">
       <rect x="886" y="202" width="378" height="34" rx="12" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="886" y="199.5" width="378" height="34" rx="12" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
-    <rect x="886" y="198" width="378" height="34" rx="12" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="886" y="198" width="378" height="34" rx="12" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
       <g transform="translate(897 209) scale(0.50000)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></g>
       <text x="914" y="219" fill="#8b94a3" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">Queued messages</text>
       <rect x="1022" y="207" width="20" height="16" rx="8" fill="#202632"/>
@@ -5257,7 +5257,7 @@
     </g>
 <g>
       <rect x="123" y="426" width="98" height="48" rx="7" fill="#f8f9fb" stroke="#0f1720" stroke-opacity="0.06" stroke-width="0.75"/>
-      <g transform="translate(164 435) scale(0.66667)" fill="none" stroke="#111418" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g>
+      <g transform="translate(164 435) scale(0.06250)" fill="#111418" stroke="none"><path d="M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224c.38,0,.75,0,1.13,0a15.93,15.93,0,0,0,11.64-6.33c19.64-26.1,17.75-47.32,13.19-60L235.33,104A16,16,0,0,0,235.32,81.37ZM224,92.69h0l-57.27,57.46a8,8,0,0,0-1.49,9.22c9.46,18.93-1.8,38.59-9.34,48.62L48,100.08c12.08-9.74,23.64-12.31,32.48-12.31A40.13,40.13,0,0,1,96.81,91a8,8,0,0,0,9.25-1.51L163.32,32,224,92.68Z"/></g>
       <text x="172" y="465" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="7.8" font-weight="400" text-anchor="middle">Pin</text>
     </g>
 <g>
@@ -5437,7 +5437,7 @@
     <g id="v25_自研图标体系_暗色" transform="translate(1344 6818)">
       
       <g id="v25_图标体系板块标题_dark">
-        <rect x="0" y="0" width="1280" height="34" rx="8" fill="#181c26" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+        <rect x="0" y="0" width="1280" height="34" rx="8" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
         <text x="14" y="21.5" fill="#eef1f6" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="start">v25 · Self-Owned Icon System (Lucide 2.0 + 8 Phosphor Bold + Providers) · Dark</text>
       </g>
       <g transform="translate(0 44)">
@@ -5707,7 +5707,7 @@
     </g>
 <g>
       <rect x="123" y="426" width="98" height="48" rx="7" fill="#0f1117" stroke="#ffffff" stroke-opacity="0.07" stroke-width="0.75"/>
-      <g transform="translate(164 435) scale(0.66667)" fill="none" stroke="#eef1f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g>
+      <g transform="translate(164 435) scale(0.06250)" fill="#eef1f6" stroke="none"><path d="M235.32,81.37,174.63,20.69a16,16,0,0,0-22.63,0L98.37,74.49c-10.66-3.34-35-7.37-60.4,13.14a16,16,0,0,0-1.29,23.78L85,159.71,42.34,202.34a8,8,0,0,0,11.32,11.32L96.29,171l48.29,48.29A16,16,0,0,0,155.9,224c.38,0,.75,0,1.13,0a15.93,15.93,0,0,0,11.64-6.33c19.64-26.1,17.75-47.32,13.19-60L235.33,104A16,16,0,0,0,235.32,81.37ZM224,92.69h0l-57.27,57.46a8,8,0,0,0-1.49,9.22c9.46,18.93-1.8,38.59-9.34,48.62L48,100.08c12.08-9.74,23.64-12.31,32.48-12.31A40.13,40.13,0,0,1,96.81,91a8,8,0,0,0,9.25-1.51L163.32,32,224,92.68Z"/></g>
       <text x="172" y="465" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="7.8" font-weight="400" text-anchor="middle">Pin</text>
     </g>
 <g>
@@ -6128,7 +6128,10 @@
     </g>
 
     <!-- Composer Trigger Strip showing newly switched model -->
-    <rect x="46" y="784" width="540" height="34" rx="10" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.09" stroke-width="0.5"/>
+    <rect x="42" y="783.5" width="548" height="42" rx="13" fill="#0f1720" fill-opacity="0.095" filter="url(#shadow-composer-tray-light)"/>
+    <rect x="42" y="781" width="548" height="42" rx="13" fill="#0f1720" fill-opacity="0.05" filter="url(#shadow-composer-card-light)"/>
+    <rect x="42" y="780" width="548" height="42" rx="13" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="46" y="784" width="540" height="34" rx="10" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
     <g transform="translate(58 794) scale(0.58333)" fill="none" stroke="#646e7c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
     <rect x="80" y="789" width="212" height="24" rx="7" fill="rgba(37,99,235,0.08)"/>
     <g id="Claude_Code_Icon" transform="translate(88 794) scale(0.58333)"><path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>
@@ -6514,7 +6517,10 @@
     </g>
 
     <!-- Composer Trigger Strip showing newly switched model -->
-    <rect x="46" y="784" width="540" height="34" rx="10" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.5"/>
+    <rect x="42" y="784" width="548" height="42" rx="13" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
+    <rect x="42" y="781.5" width="548" height="42" rx="13" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-card-dark)"/>
+    <rect x="42" y="780" width="548" height="42" rx="13" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
+    <rect x="46" y="784" width="540" height="34" rx="10" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
     <g transform="translate(58 794) scale(0.58333)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></g>
     <rect x="80" y="789" width="212" height="24" rx="7" fill="rgba(99,144,255,0.14)"/>
     <g id="Claude_Code_Icon" transform="translate(88 794) scale(0.58333)"><path fill="#D97757" d="M11.376 24L10.776 23.544L10.44 22.8L10.776 21.312L11.16 19.392L11.472 17.856L11.76 15.96 L11.928 15.336L11.904 15.288L11.784 15.312L10.344 17.28L8.16 20.232L6.432 22.056 L6.024 22.224L5.304 21.864L5.376 21.192L5.784 20.616L8.16 17.568L9.6 15.672L10.536 14.592 L10.512 14.448H10.464L4.128 18.576L3 18.72L2.496 18.264L2.568 17.52L2.808 17.28L4.704 15.96 L9.432 13.32L9.504 13.08L9.432 12.96H9.192L8.4 12.912L5.712 12.84L3.384 12.744L1.104 12.624 L0.528 12.504L0 11.784L0.048 11.424L0.528 11.112L1.224 11.16L2.736 11.28L5.016 11.424 L6.672 11.52L9.12 11.784H9.504L9.552 11.616L9.432 11.52L9.336 11.424L6.96 9.84L4.416 8.16 L3.072 7.176L2.352 6.672L1.992 6.216L1.848 5.208L2.496 4.488L3.384 4.56L3.6 4.608 L4.488 5.304L6.384 6.768L8.88 8.616L9.24 8.904L9.408 8.808V8.736L9.24 8.472L7.896 6.024 L6.456 3.528L5.808 2.496L5.64 1.872C5.576 1.656 5.544 1.416 5.544 1.152L6.288 0.144001 L6.696 0L7.704 0.144001L8.112 0.504001L8.736 1.92L9.72 4.152L11.28 7.176L11.736 8.088 L11.976 8.904L12.072 9.168H12.24V9.024L12.36 7.296L12.6 5.208L12.84 2.52L12.912 1.752 L13.296 0.840001L14.04 0.360001L14.616 0.624001L15.096 1.32L15.024 1.752L14.76 3.6 L14.184 6.504L13.824 8.472H14.04L14.28 8.208L15.264 6.912L16.92 4.848L17.64 4.032 L18.504 3.12L19.056 2.688H20.088L20.832 3.816L20.496 4.992L19.44 6.336L18.552 7.464 L17.28 9.168L16.512 10.536L16.584 10.632H16.752L19.608 10.008L21.168 9.744L22.992 9.432 L23.832 9.816L23.928 10.2L23.592 11.016L21.624 11.496L19.32 11.952L15.888 12.768 L15.84 12.792L15.888 12.864L17.424 13.008L18.096 13.056H19.728L22.752 13.272L23.544 13.8 L24 14.424L23.928 14.928L22.704 15.528L21.072 15.144L17.232 14.232L15.936 13.92H15.744 V14.016L16.848 15.096L18.84 16.896L21.36 19.224L21.48 19.8L21.168 20.28L20.832 20.232 L18.624 18.552L17.76 17.808L15.84 16.2H15.72V16.368L16.152 17.016L18.504 20.544 L18.624 21.624L18.456 21.96L17.832 22.176L17.184 22.056L15.792 20.136L14.376 17.952 L13.224 16.008L13.104 16.104L12.408 23.352L12.096 23.712L11.376 24Z"/></g>

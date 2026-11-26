@@ -18,15 +18,21 @@ export interface CommandItemRowProps {
   readonly selectionIndicatorPosition: 'start' | 'end';
   readonly shortcutVariant: 'kbd' | 'plain';
   readonly iconAlign: 'center' | 'start';
+  readonly density?: 'default' | 'compact';
   readonly selectedLabel: string;
   readonly onSelect?: (value: string) => void;
 }
 
-function renderShortcut(shortcut: CommandOption['shortcut'], variant: 'kbd' | 'plain'): ReactNode {
+function renderShortcut(
+  shortcut: CommandOption['shortcut'],
+  variant: 'kbd' | 'plain',
+  compact: boolean,
+): ReactNode {
   if (!shortcut) {
     return null;
   }
-  const label = typeof shortcut === 'string' ? shortcut.trim() : formatShortcut(shortcut);
+  const rawLabel = typeof shortcut === 'string' ? shortcut.trim() : formatShortcut(shortcut);
+  const label = variant === 'plain' && compact ? rawLabel.replace(/([⌘⌃⌥⇧])\s+/g, '$1') : rawLabel;
   if (!label) {
     return null;
   }
@@ -34,13 +40,63 @@ function renderShortcut(shortcut: CommandOption['shortcut'], variant: 'kbd' | 'p
     return (
       <span
         data-slot="command-shortcut"
-        className="min-w-6 text-right font-mono text-meta text-muted-foreground tabular-nums"
+        className={cn(
+          'min-w-6 text-right font-mono tabular-nums',
+          compact ? 'text-micro text-muted-foreground/75' : 'text-meta text-muted-foreground',
+        )}
       >
         {label}
       </span>
     );
   }
   return typeof shortcut === 'string' ? <Kbd>{label}</Kbd> : <Kbd keys={shortcut} />;
+}
+
+function commandItemSpacingClass(
+  richRow: boolean,
+  hasDescription: boolean,
+  compact: boolean,
+): string {
+  if (richRow) {
+    return hasDescription
+      ? 'items-start gap-2.5 rounded-lg py-2 pr-3 pl-2.5'
+      : 'min-h-10 items-center gap-2.5 rounded-lg py-2 pr-3 pl-2.5';
+  }
+  return compact
+    ? 'min-h-6.75 items-center gap-2 rounded-md px-2 py-0.5'
+    : 'min-h-8 items-center gap-2 rounded-md px-2 py-1';
+}
+
+function renderEndSlot({
+  trailing,
+  value,
+  endIndicator,
+  shortcutNode,
+  richRow,
+}: {
+  trailing?: ReactNode;
+  value: string;
+  endIndicator: ReactNode;
+  shortcutNode: ReactNode;
+  richRow: boolean;
+}): ReactNode {
+  if (!trailing && !shortcutNode && !endIndicator) {
+    return null;
+  }
+  return (
+    <div className={cn('flex shrink-0 items-center self-center', richRow ? 'gap-2.5' : 'gap-2')}>
+      {trailing && (
+        <span
+          data-slot="command-trailing-anchor"
+          data-option-value={value}
+          aria-hidden="true"
+          className="block size-6 shrink-0"
+        />
+      )}
+      {endIndicator}
+      {shortcutNode}
+    </div>
+  );
 }
 
 export const CommandItemRow = memo(function CommandItemRow({
@@ -50,17 +106,23 @@ export const CommandItemRow = memo(function CommandItemRow({
   selectionIndicatorPosition,
   shortcutVariant,
   iconAlign,
+  density = 'default',
   selectedLabel,
   onSelect,
 }: CommandItemRowProps) {
+  const compact = density === 'compact';
   const selectionIndicator = showSelectionIndicator ? (
-    <span className="w-4 shrink-0">
-      {isSelected && <Check size={14} aria-label={selectedLabel} />}
+    <span className={cn('shrink-0', compact ? 'w-3.5 text-muted-foreground' : 'w-4')}>
+      {isSelected && <Check size={compact ? 12 : 14} aria-label={selectedLabel} />}
     </span>
   ) : null;
   const richRow = iconAlign === 'start';
   const hasDescription = Boolean(item.description);
-  const shortcutNode = renderShortcut(item.shortcut, shortcutVariant);
+  const shortcutNode = renderShortcut(item.shortcut, shortcutVariant, compact);
+  const endIndicator =
+    selectionIndicatorPosition === 'end' && (isSelected || !shortcutNode)
+      ? selectionIndicator
+      : null;
 
   return (
     <Primitive.Item
@@ -70,12 +132,9 @@ export const CommandItemRow = memo(function CommandItemRow({
       disabled={item.disabled}
       data-current={isSelected || undefined}
       className={cn(
-        'group/command-item flex cursor-default text-body data-[disabled=true]:opacity-50 data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2',
-        richRow
-          ? hasDescription
-            ? 'items-start gap-2.5 rounded-lg py-2 pr-3 pl-2.5'
-            : 'min-h-10 items-center gap-2.5 rounded-lg py-2 pr-3 pl-2.5'
-          : 'min-h-8 items-center gap-2 rounded-md px-2 py-1',
+        'group/command-item flex cursor-default data-[disabled=true]:opacity-50 data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2',
+        compact ? 'text-caption' : 'text-body',
+        commandItemSpacingClass(richRow, hasDescription, compact),
       )}
     >
       {selectionIndicatorPosition === 'start' && selectionIndicator}
@@ -83,7 +142,8 @@ export const CommandItemRow = memo(function CommandItemRow({
         <span
           aria-hidden="true"
           className={cn(
-            'inline-flex shrink-0 items-center justify-center text-muted-foreground [&>svg]:size-4',
+            'inline-flex shrink-0 items-center justify-center text-muted-foreground',
+            compact ? '[&>svg]:size-3.5 [&>img]:size-3.5' : '[&>svg]:size-4',
             richRow && hasDescription && 'mt-0.5',
           )}
         >
@@ -93,9 +153,17 @@ export const CommandItemRow = memo(function CommandItemRow({
       <div className={cn('min-w-0 flex-1', hasDescription && 'space-y-0.5')}>
         <div
           data-slot="command-item-label"
-          className={richRow ? 'group-data-[selected=true]/command-item:font-medium' : undefined}
+          className={cn(
+            item.inlineHint && 'flex min-w-0 items-baseline gap-1.5',
+            richRow && 'group-data-[selected=true]/command-item:font-medium',
+          )}
         >
           <TruncatedText text={item.label} focusable={false} />
+          {item.inlineHint && (
+            <span className="truncate text-micro font-normal text-muted-foreground">
+              {item.inlineHint}
+            </span>
+          )}
         </div>
         {item.description && (
           <div className="text-meta text-muted-foreground">
@@ -103,22 +171,13 @@ export const CommandItemRow = memo(function CommandItemRow({
           </div>
         )}
       </div>
-      {(item.trailing || shortcutNode) && (
-        <div
-          className={cn('flex shrink-0 items-center self-center', richRow ? 'gap-2.5' : 'gap-2')}
-        >
-          {item.trailing && (
-            <span
-              data-slot="command-trailing-anchor"
-              data-option-value={item.value}
-              aria-hidden="true"
-              className="block size-6 shrink-0"
-            />
-          )}
-          {shortcutNode}
-        </div>
-      )}
-      {selectionIndicatorPosition === 'end' && selectionIndicator}
+      {renderEndSlot({
+        trailing: item.trailing,
+        value: item.value,
+        endIndicator,
+        shortcutNode,
+        richRow,
+      })}
     </Primitive.Item>
   );
 });

@@ -304,7 +304,7 @@ function renderCollapsedComposer(x, y, w, theme, helpers) {
 
     <!-- 右侧：额度圆环 + 排队发送 + 停止 -->
     ${renderQuotaRing(innerX + innerW - 110, innerY + 61, 0.34, theme)}
-    <rect x="${innerX + innerW - 90}" y="${innerY + 49}" width="52" height="24" rx="12" fill="${theme.secondary}" stroke="${theme.borderSubtle}" stroke-opacity="${theme.borderSubtleOp}" stroke-width="0.75"/>
+    <rect x="${innerX + innerW - 90}" y="${innerY + 49}" width="52" height="24" rx="12" fill="${theme.selection}" fill-opacity="${theme.selectionOp}" stroke="${theme.borderSubtle}" stroke-opacity="${theme.borderSubtleOp}" stroke-width="0.75"/>
     ${text(innerX + innerW - 64, innerY + 64.5, 'Queue', { fill: theme.text, size: 11.5, weight: 500, anchor: 'middle' })}
     <circle cx="${innerX + innerW - 21}" cy="${innerY + 61}" r="12.5" fill="${theme.actionFill}"/>
     ${icon(innerX + innerW - 26, innerY + 56, 10, theme.actionText, V24_ICONS.stop, 1.8)}
@@ -504,7 +504,7 @@ function renderFullActiveWindow(yOff, theme, helpers) {
         <line x1="${mainX}" y1="${sheetY}" x2="${mainX}" y2="${sheetY + sheetH}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
         ${text(sheetX + 12, sheetY + 25, 'Conversations', { fill: theme.text, size: 14, weight: 500 })}
         ${icon(mainX - 26, sheetY + 13, 14, theme.textMuted, V24_ICONS.ellipsis, 1.8)}
-        <rect x="${sheetX + 10}" y="${sheetY + 40}" width="${sideW - 20}" height="28" rx="6" fill="${theme.slug === 'dark' ? theme.composerInner : theme.secondary}"/>
+        <rect x="${sheetX + 10}" y="${sheetY + 40}" width="${sideW - 20}" height="28" rx="6" fill="${theme.slug === 'dark' ? theme.popover : theme.secondary}"/>
         ${icon(sheetX + 18, sheetY + 47, 14, theme.textMuted, V24_ICONS.plus, 1.8)}
         ${text(sheetX + 38, sheetY + 58.5, 'New conversation', { fill: theme.text, size: 12.5, weight: 500 })}
         ${text(mainX - 18, sheetY + 58, '⌘ N', { fill: theme.textMuted, size: 11.5, font: MONO, anchor: 'end', opacity: '0.8' })}

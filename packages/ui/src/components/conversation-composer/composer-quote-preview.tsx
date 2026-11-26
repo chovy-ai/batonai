@@ -2,7 +2,7 @@ import { type FocusEvent, type MouseEvent, memo, useEffect, useRef, useState } f
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { ChatCenteredText, X } from '../../icons';
+import { ChatCenteredText } from '../../icons';
 import { Button } from '../button/button';
 import { ComposerQuoteList } from './composer-quote-list';
 import type { ComposerQuote } from './conversation-composer-types';
@@ -128,37 +128,24 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
       data-slot="composer-quote-capsule"
       className="relative inline-flex max-w-full items-center"
     >
-      <div className="inline-flex h-7 max-w-full items-center gap-0.5 rounded-full border border-control bg-popover pr-1 pl-2.5 text-caption text-foreground motion-safe:transition-colors hover:bg-hover">
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-expanded={open}
-          aria-label={viewLabel}
-          className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          onClick={handleToggle}
-          onFocus={handleFocusTrigger}
-          onMouseEnter={handleOpenHover}
-          onMouseLeave={handleScheduleClose}
-        >
-          <ChatCenteredText
-            size={14}
-            aria-hidden="true"
-            className="shrink-0 text-muted-foreground"
-          />
-          <span className="truncate tabular-nums">{countLabel}</span>
-        </button>
-        {onClearAll && (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            shape="pill"
-            aria-label={t('composerRemoveQuotes')}
-            onClick={handleClear}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        )}
-      </div>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-expanded={open}
+        aria-label={viewLabel}
+        className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-composer px-2.5 text-caption font-medium text-foreground ring-shadow-control motion-safe:transition-colors hover:bg-hover aria-expanded:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring forced-colors:border forced-colors:border-control"
+        onClick={handleToggle}
+        onFocus={handleFocusTrigger}
+        onMouseEnter={handleOpenHover}
+        onMouseLeave={handleScheduleClose}
+      >
+        <ChatCenteredText
+          size={14}
+          aria-hidden="true"
+          className={open ? 'shrink-0 text-foreground' : 'shrink-0 text-muted-foreground'}
+        />
+        <span className="truncate tabular-nums">{countLabel}</span>
+      </button>
 
       {open && (
         <div

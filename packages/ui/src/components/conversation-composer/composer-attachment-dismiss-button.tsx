@@ -28,8 +28,8 @@ export const AttachmentDismissButton = memo(function AttachmentDismissButton({
       className={cn(
         'absolute top-1 right-1 z-10 inline-flex size-4.5 items-center justify-center rounded-full motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
         variant === 'media'
-          ? 'border border-media-frosted bg-media-badge text-media-badge-foreground hover:bg-media-scrim'
-          : 'bg-muted text-muted-foreground hover:bg-secondary-hover hover:text-foreground',
+          ? 'bg-media-badge text-media-badge-foreground ring-shadow-control hover:bg-media-scrim'
+          : 'bg-selection-hover text-muted-foreground hover:bg-selection-pressed hover:text-foreground',
       )}
     >
       <X size={12} weight="bold" aria-hidden="true" />

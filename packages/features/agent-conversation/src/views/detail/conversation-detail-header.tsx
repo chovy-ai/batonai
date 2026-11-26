@@ -130,11 +130,11 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
         {projectLabel && (
           <>
             <Tooltip content={compactWorkdir(summary?.cwd ?? '')}>
-              <span className="max-w-44 shrink-0 truncate text-body text-muted-foreground">
+              <span className="max-w-44 shrink-0 truncate text-label text-muted-foreground">
                 {projectLabel}
               </span>
             </Tooltip>
-            <span aria-hidden="true" className="shrink-0 text-body text-muted-foreground/50">
+            <span aria-hidden="true" className="shrink-0 text-label text-muted-foreground/50">
               /
             </span>
           </>
@@ -153,7 +153,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
           </form>
         ) : (
           <h1
-            className="min-w-0 flex-1 truncate text-body font-medium text-foreground"
+            className="min-w-0 flex-1 truncate text-label font-medium text-foreground"
             onDoubleClick={startRename}
           >
             <TruncatedText text={title} focusable={false} />

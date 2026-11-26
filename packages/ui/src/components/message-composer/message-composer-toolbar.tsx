@@ -33,7 +33,7 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
       data-slot="message-composer-toolbar"
       className={cn(
         'flex min-w-0 justify-end',
-        dock ? 'items-center gap-1' : 'flex-wrap items-center gap-2',
+        dock ? 'items-center gap-1 pt-1.5' : 'flex-wrap items-center gap-2',
       )}
     >
       {tools && (

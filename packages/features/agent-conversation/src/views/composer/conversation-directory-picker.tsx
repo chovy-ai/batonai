@@ -141,7 +141,7 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
           ) : (
             <Folder aria-hidden="true" />
           )}
-          <span className="max-w-52 truncate text-foreground">{triggerLabel}</span>
+          <span className="max-w-52 truncate">{triggerLabel}</span>
           <ChevronDown aria-hidden="true" className="opacity-60" />
         </Button>
       }

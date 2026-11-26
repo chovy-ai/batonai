@@ -107,7 +107,7 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
       data-density="compact"
       data-selected={selected || undefined}
       data-actions-visible={actionsVisible || undefined}
-      className="group/archived relative min-w-0 rounded-md motion-safe:transition-colors hover:bg-secondary data-selected:bg-selection data-selected:hover:bg-selection-hover"
+      className="group/archived relative min-w-0 rounded-md motion-safe:transition-colors hover:bg-selection data-selected:bg-selection data-selected:hover:bg-selection-hover"
     >
       {renaming ? (
         <div className="flex h-7 w-full min-w-0 items-center gap-2 px-2 text-start">

@@ -1,20 +1,18 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  Alert,
-  Button,
-  Collapsible,
-  DiffViewer,
-  PathText,
-  Select,
-  Skeleton,
-} from '@batonai/ui/components';
+import { Button, Collapsible, DiffViewer, Skeleton } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { useConversationCapabilities } from '../conversation-capabilities-context';
 import { conversationMessages } from '../i18n';
 import { FileChangeFooter } from './conversation-file-change-footer';
+import {
+  renderFileChangeHeader,
+  renderFileChangeNotices,
+  resolveEditorPath,
+  resolvePreviewPatch,
+} from './conversation-file-change-helpers';
 
 interface ConversationFileChangesProps {
   readonly conversationId: string;
@@ -28,13 +26,6 @@ const changeTypeKeys = {
   update: 'changeKindUpdate',
   move: 'changeKindMove',
 } as const;
-
-function resolveEditorPath(path: string, cwd?: string): string {
-  if (path.startsWith('/') || !cwd) {
-    return path;
-  }
-  return `${cwd.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
-}
 
 export const ConversationFileChanges = observer(function ConversationFileChanges({
   conversationId,
@@ -110,11 +101,7 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
     [revisions, t],
   );
 
-  const patch = selected?.change.hasDiff
-    ? preview?.status === 'ready'
-      ? preview.value.diff
-      : previousPatch
-    : undefined;
+  const patch = resolvePreviewPatch(selected?.change.hasDiff, preview, previousPatch);
 
   const handleCopyPatch = usePersistCallback(() => {
     if (!patch || typeof navigator === 'undefined' || !navigator.clipboard) {
@@ -130,31 +117,30 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
     return null;
   }
 
+  const embedFooter = Boolean(expanded && patch);
+  const footerNode =
+    onOpenInEditor || patch ? (
+      <FileChangeFooter
+        hasEditorAction={Boolean(onOpenInEditor)}
+        hasPatch={Boolean(patch)}
+        copied={copied}
+        embedded={embedFooter}
+        onOpenInEditor={handleOpenInEditor}
+        onCopyPatch={handleCopyPatch}
+      />
+    ) : null;
+
   const content = (
     <div className="grid min-w-0 gap-2">
-      <div className="flex min-w-0 items-center justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <PathText value={path} copyable={false} />
-        </div>
-        {options.length > 1 && (
-          <Select
-            aria-label={t('changeRevisionAria')}
-            size="sm"
-            options={options}
-            value={selected.revision}
-            onValueChange={select}
-          />
-        )}
-      </div>
-      {selected.change.movePath && (
-        <p className="text-caption">{t('changeMovedTo', { path: selected.change.movePath })}</p>
-      )}
-      {selected.change.status !== 'completed' && (
-        <Alert variant="info" title={t('changeUnconfirmed')} />
-      )}
-      {selected.change.evidence === 'workspace' && (
-        <Alert variant="info" title={t('changeObservedWorkspace')} />
-      )}
+      {renderFileChangeHeader({
+        expanded,
+        path,
+        options,
+        revision: selected.revision,
+        onSelect: select,
+        ariaLabel: t('changeRevisionAria'),
+      })}
+      {renderFileChangeNotices(selected.change, t)}
       {preview?.status === 'loading' && <Skeleton shape="block" />}
       {preview?.status === 'error' && (
         <div className="flex flex-wrap items-center gap-2">
@@ -166,17 +152,18 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
           </Button>
         </div>
       )}
-      {patch && <DiffViewer patch={patch} />}
-      {!selected.change.hasDiff && (
-        <p className="text-caption text-muted-foreground">{t('changeNoDiff')}</p>
+      {patch ? (
+        <DiffViewer
+          patch={patch}
+          density={expanded ? 'compact' : 'default'}
+          footer={embedFooter ? footerNode : undefined}
+        />
+      ) : (
+        !selected.change.hasDiff && (
+          <p className="text-caption text-muted-foreground">{t('changeNoDiff')}</p>
+        )
       )}
-      <FileChangeFooter
-        hasEditorAction={Boolean(onOpenInEditor)}
-        hasPatch={Boolean(patch)}
-        copied={copied}
-        onOpenInEditor={handleOpenInEditor}
-        onCopyPatch={handleCopyPatch}
-      />
+      {!embedFooter && footerNode}
     </div>
   );
   return expanded ? (

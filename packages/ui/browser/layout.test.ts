@@ -26,8 +26,8 @@ for (const layout of layouts) {
         await expect(shell.getByRole('tablist')).toHaveCount(0);
         const panel = shell.locator('[data-slot="app-shell-panel"]');
         await expect(panel).toHaveCSS('border-radius', '10px');
-        await expect(panel).toHaveCSS('border-top-width', '1px');
-        await expect(panel).toHaveCSS('box-shadow', 'none');
+        await expect(panel).toHaveCSS('border-top-width', '0px');
+        await expect(panel).toHaveCSS('box-shadow', /0px 0px 0px 0\.125px/);
         if (layout === 'detail') {
           const mode = width === 1440 ? 'wide' : width === 960 ? 'medium' : 'compact';
           await expect(page.locator('[data-slot="detail-layout"]')).toHaveAttribute(

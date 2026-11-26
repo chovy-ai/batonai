@@ -24,11 +24,11 @@ type KbdProps =
     };
 
 const keycapBaseStyle =
-  'inline-flex items-center justify-center border text-micro leading-none font-medium whitespace-nowrap tabular-nums';
+  'inline-flex items-center justify-center text-micro leading-none font-medium whitespace-nowrap tabular-nums forced-colors:border';
 
 const keycapSizeStyle: Record<KbdSize, string> = {
-  sm: 'h-4 min-w-4 rounded-xs border-border bg-muted px-1 font-mono text-muted-foreground',
-  md: 'h-5 min-w-5 rounded-sm border-kbd bg-kbd font-sans text-subtle-foreground',
+  sm: 'h-4 min-w-4 rounded-xs bg-muted px-1 font-mono text-muted-foreground ring-shadow-control forced-colors:border-border',
+  md: 'h-5 min-w-5 rounded-sm bg-kbd font-sans text-subtle-foreground ring-shadow-kbd forced-colors:border-kbd',
 };
 
 const keycapGroupGapStyle: Record<KbdSize, string> = {
@@ -98,11 +98,7 @@ export const Kbd = memo(function Kbd(props: KbdProps) {
     return (
       <kbd
         data-slot="kbd"
-        className={
-          plain
-            ? cn(plainStyle, 'gap-0.5')
-            : cn('inline-flex items-center', keycapGroupGapStyle[size])
-        }
+        className={plain ? plainStyle : cn('inline-flex items-center', keycapGroupGapStyle[size])}
       >
         {formatted.map((label, index) => (
           <kbd

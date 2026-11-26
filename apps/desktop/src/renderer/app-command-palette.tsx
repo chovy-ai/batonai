@@ -62,10 +62,7 @@ export const AppCommandPalette = observer(function AppCommandPalette({
     }
     onOpenChange(next);
   });
-
-  const handleLoadMore = usePersistCallback(() => {
-    setLimit((current) => current + conversationLimitStep);
-  });
+  const handleLoadMore = usePersistCallback(() => setLimit((n) => n + conversationLimitStep));
 
   const handleSelect = usePersistCallback((value: string) => {
     if (value === 'action:new-conversation') {
@@ -130,7 +127,7 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       return {
         value: `conversation:${summary.conversationId}`,
         label: summary.title.trim() || t('untitledConversation'),
-        description: location,
+        shortcut: location,
         icon: <MessageSquare />,
         group: t('commandGroupRecent'),
         keywords: [summary.cwd, projectTitle].filter((item): item is string => Boolean(item)),
@@ -162,7 +159,6 @@ export const AppCommandPalette = observer(function AppCommandPalette({
         group: t('commandGroupNavigation'),
       }),
     );
-
     const skillOptions: CommandOption[] = agents.skills.catalog.map(({ skill }) => ({
       value: `skill:${skill.skillId}`,
       label: skill.name,
@@ -170,7 +166,6 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       icon: <BookOpen />,
       group: t('commandGroupSkills'),
     }));
-
     options = [
       ...recentConversationOptions,
       ...quickActionOptions,
@@ -188,9 +183,11 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       options={options}
       onSelect={handleSelect}
       placeholder={t('commandPlaceholder')}
+      density="compact"
+      shortcutVariant="plain"
       footer={
         hasMoreResults ? (
-          <Button size="xs" variant="link" onClick={handleLoadMore}>
+          <Button size="inline" variant="link" onClick={handleLoadMore}>
             {t('loadMoreResults')}
           </Button>
         ) : undefined

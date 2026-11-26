@@ -23,7 +23,7 @@ export interface ConversationQuestionChoicesProps {
 }
 
 const choiceRowClass =
-  'flex min-h-6.5 min-w-0 items-center gap-2 rounded-md px-2 py-0.5 text-start text-caption text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-selection data-[state=checked]:bg-selection disabled:opacity-50';
+  'flex min-h-8 min-w-0 items-center gap-2 rounded-md px-2 py-1 text-start text-caption text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-selection data-[state=checked]:bg-selection disabled:opacity-50';
 
 function renderChoiceContent(
   option: ConversationQuestionChoice,
@@ -39,7 +39,7 @@ function renderChoiceContent(
           'flex size-4 shrink-0 items-center justify-center rounded-sm font-mono text-micro leading-none tabular-nums',
           active
             ? 'bg-primary font-semibold text-primary-foreground'
-            : 'border border-control text-muted-foreground',
+            : 'text-muted-foreground ring-shadow-control forced-colors:border forced-colors:border-control',
         )}
       >
         {index + 1}
@@ -92,7 +92,7 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
       <fieldset
         data-slot="conversation-question-choices"
         aria-label={label}
-        className="m-0 grid min-w-0 gap-0.5 border-0 p-0"
+        className="m-0 grid min-w-0 gap-1 border-0 p-0"
       >
         {options.map((option, index) => {
           const active = selected.includes(option.value);
@@ -122,7 +122,7 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
       value={selected[0] ?? ''}
       onValueChange={onToggle}
       disabled={disabled}
-      className="grid min-w-0 gap-0.5"
+      className="grid min-w-0 gap-1"
     >
       {options.map((option, index) => {
         const active = selected.includes(option.value);

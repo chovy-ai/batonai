@@ -39,7 +39,7 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
     <div
       data-slot="conversation-archived-section"
       data-open={open || undefined}
-      className="flex shrink-0 flex-col border-t border-divider bg-background"
+      className="flex shrink-0 flex-col bg-background"
     >
       <div className="px-1.5">
         <button
@@ -49,7 +49,7 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
           className={
             emphasized
               ? 'flex h-6.5 w-full items-center justify-between rounded-md px-2.5 text-micro font-medium text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
-              : 'flex h-6.5 w-full items-center justify-between rounded-md px-2.5 text-micro font-medium text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+              : 'flex h-6.5 w-full items-center justify-between rounded-md px-2.5 text-micro font-normal text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
           }
         >
           <span>{resolvedLabel}</span>
@@ -67,7 +67,7 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
         </button>
       </div>
       {open && (
-        <div className="baton-scrollbar flex max-h-96 flex-col gap-0.5 overflow-auto px-1.5 pb-1.5">
+        <div className="baton-scrollbar flex max-h-96 flex-col gap-0.5 overflow-auto px-1.5 pb-0.5">
           {children}
           {loadMoreLabel && onLoadMore && (
             <button

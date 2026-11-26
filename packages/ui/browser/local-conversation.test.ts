@@ -149,7 +149,8 @@ test('quotes selected transcript text without replacing the current prompt', asy
   await expect(quoteToggle).toHaveAttribute('aria-expanded', 'false');
   await editor.fill('');
   await expect(send).toBeDisabled();
-  await page.getByRole('button', { name: '移除引用' }).click();
+  await quoteToggle.click();
+  await page.getByRole('button', { name: '清空全部' }).click();
   await expect(quoteToggle).toBeHidden();
   await expect(editor).toBeFocused();
 });

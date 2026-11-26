@@ -23,6 +23,7 @@ export interface CommandListContentProps {
   readonly selectionIndicatorPosition: 'start' | 'end';
   readonly shortcutVariant: 'kbd' | 'plain';
   readonly iconAlign: 'center' | 'start';
+  readonly density: 'default' | 'compact';
   readonly selectedLabel: string;
   readonly onSelect: (value: string) => void;
 }
@@ -43,6 +44,7 @@ export const CommandListContent = memo(function CommandListContent({
   selectionIndicatorPosition,
   shortcutVariant,
   iconAlign,
+  density,
   selectedLabel,
   onSelect,
 }: CommandListContentProps) {
@@ -82,7 +84,11 @@ export const CommandListContent = memo(function CommandListContent({
         <Primitive.Group
           heading={group}
           key={group ?? ''}
-          className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
+          className={cn(
+            density === 'compact'
+              ? '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-1 [&_[cmdk-group-heading]]:pb-0.5 [&_[cmdk-group-heading]]:text-[10.5px] [&_[cmdk-group-heading]]:leading-tight [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-items]]:grid [&_[cmdk-group-items]]:gap-0.5'
+              : '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground',
+          )}
         >
           {items.map((item) => (
             <CommandItemRow
@@ -93,6 +99,7 @@ export const CommandListContent = memo(function CommandListContent({
               selectionIndicatorPosition={selectionIndicatorPosition}
               shortcutVariant={shortcutVariant}
               iconAlign={iconAlign}
+              density={density}
               selectedLabel={selectedLabel}
               onSelect={onSelect}
             />

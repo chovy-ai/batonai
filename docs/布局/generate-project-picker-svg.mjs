@@ -197,8 +197,8 @@ const DARK = {
   canvas: '#151821',
   popover: '#1a1e28',
   footerBg: '#161a23',
-  composerTray: '#181c26',
-  composerInner: '#1d222e',
+  composerTray: '#1b202b',
+  composerInner: '#232937',
   selection: '#ffffff',
   selectionOp: '0.065',
   selectionSoftOp: '0.036',
@@ -605,7 +605,7 @@ function renderDesktopBackground(theme, clipId) {
         ${text(podX + 36, podY + 22, 'new-multica', { fill: theme.textMuted, size: 12 })}
         ${icon(podX + 124, podY + 11.5, 13, theme.textMuted, ICONS.gitBranch)}
         ${text(podX + 142, podY + 22, 'codex/conversation-project-picker', { fill: theme.textMuted, size: 12, font: MONO })}
-        <rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" rx="14" fill="${theme.composerInner}" stroke="${theme.borderSubtle}" stroke-opacity="0.09" stroke-width="0.6"/>
+        <rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" rx="14" fill="${theme.composerInner}" stroke="${theme.borderSubtle}" stroke-opacity="${isDark ? '0.11' : '0.1'}" stroke-width="0.5"/>
         ${text(innerX + 16, innerY + 28, 'Describe what you want to build, @ to reference files or skills, / for commands', { fill: theme.textMuted, size: 13.5, opacity: '0.78' })}
         ${icon(innerX + 14, innerY + 62, 15, theme.textMuted, ICONS.plus)}
         <rect x="${innerX + 36}" y="${innerY + 55}" width="178" height="28" rx="7" fill="${theme.selection}" fill-opacity="${theme.selectionSoftOp}"/>

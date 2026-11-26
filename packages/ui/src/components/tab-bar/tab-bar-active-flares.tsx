@@ -15,8 +15,8 @@ export const TabBarActiveFlares = memo(function TabBarActiveFlares() {
         <path
           d="M 0,9.5 Q 9.5,9.5 9.5,0"
           fill="none"
-          stroke="var(--baton-border-shell)"
-          strokeWidth="1"
+          stroke="var(--baton-ring-shadow-color-shell)"
+          strokeWidth="0.3"
         />
       </svg>
       <svg
@@ -33,8 +33,8 @@ export const TabBarActiveFlares = memo(function TabBarActiveFlares() {
         <path
           d="M 10,9.5 Q 0.5,9.5 0.5,0"
           fill="none"
-          stroke="var(--baton-border-shell)"
-          strokeWidth="1"
+          stroke="var(--baton-ring-shadow-color-shell)"
+          strokeWidth="0.3"
         />
       </svg>
     </>

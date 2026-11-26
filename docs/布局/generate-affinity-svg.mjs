@@ -41,8 +41,8 @@ const DARK = {
   sidebar: '#0f1117',
   canvas: '#151821',
   popover: '#1c212c',
-  composerTray: '#181c26',
-  composerInner: '#1d222e',
+  composerTray: '#1b202b',
+  composerInner: '#232937',
   selection: '#ffffff',
   selectionOp: '0.052',
   selectionSoftOp: '0.036',
@@ -220,7 +220,7 @@ function renderComposerTrayRect(x, y, w, h, rx, theme, opts = {}) {
   const contactOp = isDark ? '0.24' : '0.05';
   const trayFilter = isDark ? 'shadow-composer-tray-dark' : 'shadow-composer-tray-light';
   const contactFilter = isDark ? 'shadow-composer-card-dark' : 'shadow-composer-card-light';
-  const hairlineOp = isDark ? '0.055' : '0.055';
+  const hairlineOp = isDark ? '0.08' : '0.055';
   return `<rect x="${x}" y="${y + ambientDy}" width="${w}" height="${h}" rx="${rx}" fill="${shadowColor}" fill-opacity="${ambientOp}" filter="url(#${trayFilter})"/>
     <rect x="${x}" y="${y + contactDy}" width="${w}" height="${h}" rx="${rx}" fill="${shadowColor}" fill-opacity="${contactOp}" filter="url(#${contactFilter})"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${theme.composerTray}"${fillOpAttr} stroke="${theme.borderSubtle}" stroke-opacity="${hairlineOp}" stroke-width="0.5"/>`;
@@ -229,7 +229,7 @@ function renderComposerTrayRect(x, y, w, h, rx, theme, opts = {}) {
 function renderComposerCardRect(x, y, w, h, rx, theme, opts = {}) {
   const isDark = theme.slug === 'dark';
   const active = Boolean(opts.active);
-  const hairlineOp = active ? (isDark ? '0.16' : '0.15') : '0.09';
+  const hairlineOp = active ? (isDark ? '0.2' : '0.18') : isDark ? '0.11' : '0.1';
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${theme.composerInner}" stroke="${active ? theme.borderControl : theme.borderSubtle}" stroke-opacity="${hairlineOp}" stroke-width="0.5"/>`;
 }
 
@@ -715,7 +715,7 @@ function buildWindowParts(theme) {
         <g id="侧栏头部_Devin风格">
           ${text(sheetX + 12, sheetY + 25, 'Conversations', { fill: theme.text, size: 14, weight: 500 })}
           ${icon(mainX - 26, sheetY + 13, 14, theme.textMuted, ICONS.ellipsis, 1.8)}
-          <rect x="${sheetX + 10}" y="${sheetY + 40}" width="${sideW - 20}" height="28" rx="6" fill="${theme.slug === 'dark' ? theme.composerInner : theme.secondary}"/>
+          <rect x="${sheetX + 10}" y="${sheetY + 40}" width="${sideW - 20}" height="28" rx="6" fill="${theme.slug === 'dark' ? theme.popover : theme.secondary}"/>
           ${icon(sheetX + 18, sheetY + 47, 14, theme.textMuted, ICONS.plus, 1.8)}
           ${text(sheetX + 38, sheetY + 58.5, 'New conversation', { fill: theme.text, size: 13, weight: 500 })}
           ${text(mainX - 18, sheetY + 58, '⌘ N', { fill: theme.textMuted, size: 12, font: MONO, anchor: 'end', opacity: '0.8' })}

@@ -227,7 +227,8 @@ function renderCard02ForkedProvenance(x, y, w, h, theme, helpers) {
 }
 
 function renderCard03MidConversationModelSwitch(x, y, w, h, theme, helpers) {
-  const { text, icon, MONO, renderPanelSurface, renderComposerCardRect } = helpers;
+  const { text, icon, MONO, renderPanelSurface, renderComposerTrayRect, renderComposerCardRect } =
+    helpers;
   const isDark = theme.slug === 'dark';
   const accentBg = isDark ? 'rgba(99,144,255,0.14)' : 'rgba(37,99,235,0.08)';
   const accentText = isDark ? '#7aa8ff' : '#1d4ed8';
@@ -337,6 +338,7 @@ function renderCard03MidConversationModelSwitch(x, y, w, h, theme, helpers) {
     </g>
 
     <!-- Composer Trigger Strip showing newly switched model -->
+    ${renderComposerTrayRect(popX - 4, compY - 4, popW + 8, 42, 13, theme)}
     ${renderComposerCardRect(popX, compY, popW, 34, 10, theme)}
     ${icon(popX + 12, compY + 10, 14, theme.textMuted, batonIcon('Plus'))}
     <rect x="${popX + 34}" y="${compY + 5}" width="212" height="24" rx="7" fill="${accentBg}"/>

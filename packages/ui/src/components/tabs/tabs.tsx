@@ -86,7 +86,10 @@ export const Tabs = memo(function Tabs({
           ? 'inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-muted p-0.5'
           : 'baton-scrollbar flex overflow-x-auto overscroll-x-contain',
         !segmented && !underlineToolbar && 'border-b border-divider',
-        underlineToolbar && 'min-w-0 flex-1 items-stretch gap-1',
+        underlineToolbar &&
+          (layout === 'fill'
+            ? 'min-w-0 flex-1 items-stretch gap-3'
+            : 'min-w-0 flex-1 items-stretch gap-3.5'),
       )}
     >
       {items.map(({ value, label, disabled, needsAttention, closable }) => (
@@ -97,15 +100,15 @@ export const Tabs = memo(function Tabs({
             onClick={onTabClick}
             aria-description={needsAttention ? t('tabsNeedsAttention') : undefined}
             className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50',
+              'inline-flex shrink-0 items-center gap-1.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50',
               segmented
-                ? 'h-7 rounded-md px-2.5 text-caption data-[state=active]:bg-popover data-[state=active]:text-foreground data-[state=active]:shadow-control'
+                ? 'h-7 rounded-md px-2.5 text-caption font-medium data-[state=active]:bg-popover data-[state=active]:text-foreground data-[state=active]:shadow-control'
                 : underline
                   ? cn(
-                      'border-b-2 border-transparent px-2.5 text-caption data-[state=active]:border-foreground data-[state=active]:text-foreground',
-                      layout === 'fill' ? 'h-(--baton-page-header-height)' : 'h-9',
+                      'border-b-2 border-transparent text-caption font-normal data-[state=active]:border-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground',
+                      layout === 'fill' ? 'h-(--baton-page-header-height) px-1' : 'h-8.5 px-0.5',
                     )
-                  : 'h-9 border-b-2 border-transparent px-3 text-label hover:bg-muted data-[state=active]:border-primary data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
+                  : 'h-9 border-b-2 border-transparent px-3 text-label font-medium hover:bg-muted data-[state=active]:border-primary data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
             )}
           >
             <span className="max-w-44 truncate">{label}</span>
@@ -147,8 +150,8 @@ export const Tabs = memo(function Tabs({
       ) : underlineToolbar ? (
         <div
           className={cn(
-            'flex shrink-0 items-center gap-2 border-b border-divider px-2',
-            layout === 'fill' ? 'h-(--baton-page-header-height)' : 'h-9',
+            'flex shrink-0 items-center gap-2 border-b border-divider',
+            layout === 'fill' ? 'h-(--baton-page-header-height) px-3' : 'h-8.5 px-3',
           )}
         >
           {toolbarStart && <div className="flex shrink-0 items-center">{toolbarStart}</div>}
@@ -167,7 +170,7 @@ export const Tabs = memo(function Tabs({
           forceMount={keepMounted ? true : undefined}
           className={cn(
             'text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[state=inactive]:hidden',
-            !segmented && !(underline && layout === 'fill') && (underline ? 'py-1.5' : 'py-3'),
+            !segmented && !(underline && layout === 'fill') && (underline ? 'py-1' : 'py-3'),
             layout === 'fill' && 'baton-scrollbar min-h-0 flex-1 overflow-auto',
           )}
         >

@@ -27,9 +27,9 @@ const DARK = {
   sidebar: '#0f1117',
   canvas: '#151821',
   popover: '#1c212c',
-  composerTray: '#181c26',
-  composerInner: '#1d222e',
-  chip: '#1d222e',
+  composerTray: '#1b202b',
+  composerInner: '#232937',
+  chip: '#2d3446',
   selection: '#ffffff',
   selectionOp: '0.052',
   selectionSoftOp: '0.036',
@@ -178,9 +178,9 @@ function buildDefs() {
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="scroll-fade-top-dark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1d222e" stop-opacity="0.96"/>
-      <stop offset="60%" stop-color="#1d222e" stop-opacity="0.65"/>
-      <stop offset="100%" stop-color="#1d222e" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#232937" stop-opacity="0.96"/>
+      <stop offset="60%" stop-color="#232937" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#232937" stop-opacity="0"/>
     </linearGradient>
 
     <!-- 背景对话流底部微弱渐隐（凸显输入框底置浮离） -->
@@ -199,8 +199,8 @@ function buildDefs() {
       <stop offset="100%" stop-color="#f6f8fb" stop-opacity="1"/>
     </linearGradient>
     <linearGradient id="pasted-fade-dark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1d222e" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#1d222e" stop-opacity="1"/>
+      <stop offset="0%" stop-color="#1b202b" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1b202b" stop-opacity="1"/>
     </linearGradient>
 
     <!-- 视频缩略图底部微暗遮罩（保障时长角标可读） -->
@@ -254,7 +254,7 @@ function renderComposerTrayRect(x, y, w, h, rx, theme) {
   const contactOp = isDark ? '0.24' : '0.05';
   const trayFilter = isDark ? 'shadow-composer-tray-dark' : 'shadow-composer-tray-light';
   const contactFilter = isDark ? 'shadow-composer-contact-dark' : 'shadow-composer-contact-light';
-  const hairlineOp = '0.055';
+  const hairlineOp = isDark ? '0.08' : '0.055';
   return `<rect x="${x}" y="${y + ambientDy}" width="${w}" height="${h}" rx="${rx}" fill="${shadowColor}" fill-opacity="${ambientOp}" filter="url(#${trayFilter})"/>
     <rect x="${x}" y="${y + contactDy}" width="${w}" height="${h}" rx="${rx}" fill="${shadowColor}" fill-opacity="${contactOp}" filter="url(#${contactFilter})"/>
     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${theme.composerTray}" stroke="${theme.borderSubtle}" stroke-opacity="${hairlineOp}" stroke-width="0.5"/>`;
@@ -262,7 +262,7 @@ function renderComposerTrayRect(x, y, w, h, rx, theme) {
 
 function renderComposerCardRect(x, y, w, h, rx, theme, active = false) {
   const isDark = theme.slug === 'dark';
-  const hairlineOp = active ? (isDark ? '0.16' : '0.15') : '0.09';
+  const hairlineOp = active ? (isDark ? '0.2' : '0.18') : isDark ? '0.11' : '0.1';
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${theme.composerInner}" stroke="${active ? theme.borderControl : theme.borderSubtle}" stroke-opacity="${hairlineOp}" stroke-width="0.5"/>`;
 }
 
@@ -382,7 +382,7 @@ function renderQuotePill(px, py, count, hovered, theme) {
   const label = count === 1 ? '1 quote' : `${count} quotes`;
   const pillH = 28;
   const pillW = Math.max(88, measureTextWidth(label, 12) + 38);
-  const fill = hovered ? (isDark ? '#232938' : '#f4f6f9') : isDark ? '#1d222e' : '#ffffff';
+  const fill = hovered ? (isDark ? '#2c3345' : '#f4f6f9') : isDark ? '#232937' : '#ffffff';
   const strokeOp = hovered ? (isDark ? '0.2' : '0.18') : isDark ? '0.13' : '0.13';
   const iconColor = hovered ? theme.text : theme.textMuted;
 
@@ -454,7 +454,7 @@ function renderCardDismissButton(cx, cy, style, theme) {
       ${icon(cx - 5.5, cy - 5.5, 11, '#ffffff', ICONS.xBold)}
     </g>`;
   }
-  const bg = theme.slug === 'dark' ? '#252b39' : '#e7ebf0';
+  const bg = theme.slug === 'dark' ? '#2a3142' : '#e7ebf0';
   return `<g>
     <circle cx="${cx}" cy="${cy}" r="9" fill="${bg}"/>
     ${icon(cx - 5.5, cy - 5.5, 11, theme.textMuted, ICONS.xBold)}
@@ -468,7 +468,7 @@ function renderCardDismissButton(cx, cy, style, theme) {
 function renderPastedAttachmentCard(cx, cy, att, theme, clipId) {
   const w = 178;
   const h = 68;
-  const bg = theme.slug === 'dark' ? '#1d222e' : '#f6f8fb';
+  const bg = theme.slug === 'dark' ? '#1b202b' : '#f6f8fb';
   const fadeId = theme.slug === 'dark' ? 'pasted-fade-dark' : 'pasted-fade-light';
   const previewLines = att.previewLines ?? [
     'FAIL packages/ui/composer.spec.ts',
@@ -623,7 +623,7 @@ function renderVideoAttachmentCard(cx, cy, att, theme, clipId) {
 function renderFileAttachmentCard(cx, cy, att, theme) {
   const w = 158;
   const h = 68;
-  const bg = theme.slug === 'dark' ? '#1d222e' : '#f6f8fb';
+  const bg = theme.slug === 'dark' ? '#1b202b' : '#f6f8fb';
   const tileBg = theme.slug === 'dark' ? '#12263a' : '#e6f4fe';
   const tileFg = theme.slug === 'dark' ? '#38bdf8' : '#0284c7';
 
@@ -873,13 +873,13 @@ function renderAnatomyCard(fx, fy, cardW, cardH, theme) {
   const rows = [
     {
       label: 'Outer context tray',
-      value: 'r16 · 0.5px / 5.5% hairline + soft dual shadow',
+      value: 'r16 · inset ring shadow (1px*0.125) + soft shadow',
       note: 'Pinned 34px top strip (working directory / Git branch)',
     },
     {
       label: 'Inner input card',
-      value: 'r13 · no shadow · 0.5px ring (9% → 15% focus)',
-      note: 'Separated from tray via surface contrast and crisp ring',
+      value: 'r13 · inset ring shadow (1px*0.125) · no focus outline',
+      note: 'Shared .ring-shadow-composer token class; active on focus',
     },
     {
       label: 'Short → auto-grow up',
@@ -1012,8 +1012,8 @@ function buildThemeBoard(theme) {
       mode: 'ready',
       lines: [
         ['Update the composer hierarchy to match the v21 spec:'],
-        ['1. Outer context tray uses a 0.5px faint shadow ring (5.5%)'],
-        ['2. Inner card drops shadow; focus/draft ring darkens to 15%'],
+        ['1. Outer context tray uses an inset ring shadow (1px * 0.125)'],
+        ['2. Inner card uses shared .ring-shadow-composer (no outline)'],
         [
           '3. Verify contrast in ',
           { kind: 'mention', text: '@tokens.css' },

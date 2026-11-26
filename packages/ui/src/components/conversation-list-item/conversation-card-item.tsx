@@ -98,7 +98,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
         </span>
         {renderTrailingMeta(statusBadge, pinned, timestamp, Boolean(actions))}
       </span>
-      <span className="flex min-h-4.5 min-w-0 items-center gap-1.5">
+      <span className="flex min-h-4 min-w-0 items-center gap-1.5">
         {unread && (
           <span
             className="size-2 shrink-0 rounded-full bg-accent"
@@ -114,7 +114,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
             onCancel={onCancelRename}
           />
         ) : (
-          <span className="truncate text-label font-medium text-foreground">{title}</span>
+          <span className="truncate text-caption font-medium text-foreground">{title}</span>
         )}
       </span>
       {(meta || provider) && (
@@ -122,7 +122,11 @@ export const ConversationCardItem = memo(function ConversationCardItem({
           <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate font-mono text-micro text-muted-foreground">
             {meta}
           </span>
-          {provider && <span className="flex shrink-0 items-center gap-1.5">{provider}</span>}
+          {provider && (
+            <span className="flex shrink-0 items-center gap-1.5 opacity-78 motion-safe:transition-opacity group-hover/card:opacity-100 group-data-selected/card:opacity-100">
+              {provider}
+            </span>
+          )}
         </span>
       )}
     </>
@@ -139,7 +143,9 @@ export const ConversationCardItem = memo(function ConversationCardItem({
       )}
     >
       {renaming ? (
-        <div className="flex w-full min-w-0 flex-col gap-0.5 px-2.5 py-1.5 text-start">{body}</div>
+        <div className="flex w-full min-w-0 flex-col gap-0.5 px-3 pt-[7px] pb-[6px] text-start">
+          {body}
+        </div>
       ) : (
         <button
           type="button"
@@ -148,7 +154,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
           onMouseDown={handleMouseDown}
           onAuxClick={handleAuxClick}
           onDoubleClick={handleDoubleClick}
-          className="flex w-full min-w-0 flex-col gap-0.5 rounded-lg px-2.5 py-1.5 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className="flex w-full min-w-0 flex-col gap-0.5 rounded-lg px-3 pt-[7px] pb-[6px] text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           {body}
         </button>

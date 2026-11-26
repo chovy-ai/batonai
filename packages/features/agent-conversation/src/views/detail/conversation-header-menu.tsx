@@ -64,7 +64,9 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
   });
 
   const items = useMemo<MenuEntry[]>(() => {
-    const entries: MenuEntry[] = [];
+    const entries: MenuEntry[] = [
+      { id: 'label-current', type: 'label', label: t('currentThreadLabel') },
+    ];
     if (hasTurns && onOpenTurnDirectory) {
       entries.push({
         id: 'turn-directory',
@@ -86,6 +88,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
         id: 'compact',
         label: t('compactContext'),
         icon: <Layers className="size-3.5 text-muted-foreground" aria-hidden="true" />,
+        shortcut: '/compact',
         onSelect: compact,
       });
     }
@@ -97,7 +100,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
         onSelect: onStartRename,
       });
     }
-    if (entries.length > 0) {
+    if (entries.length > 1) {
       entries.push({ id: 'sep-archive', type: 'separator' });
     }
     entries.push({
@@ -120,7 +123,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
   return (
     <DropdownMenu
       align="end"
-      width="compact"
+      width="wide"
       items={items}
       trigger={
         <Button
