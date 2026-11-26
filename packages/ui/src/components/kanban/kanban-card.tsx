@@ -41,6 +41,29 @@ const arrowDirectionMap: Partial<Record<string, KanbanMoveDirection>> = {
   ArrowRight: 'right',
 };
 
+function getCardToneClass(isCompact: boolean, active: boolean, selected: boolean): string {
+  if (isCompact) {
+    if (active) {
+      return 'border-accent bg-accent-surface/40 ring-1 ring-accent';
+    }
+    if (selected) {
+      return 'border-control bg-selection hover:bg-selection-hover';
+    }
+    return 'hover:border-control hover:bg-muted/50';
+  }
+  return selected || active
+    ? 'border-control bg-selection hover:bg-selection-hover'
+    : 'hover:border-control hover:bg-muted';
+}
+
+function getCardDropEdge(
+  sourceItemId: unknown,
+  itemId: string,
+  data: Record<string | symbol, unknown>,
+): KanbanVerticalEdge | null {
+  return sourceItemId === itemId ? null : extractVerticalEdge(data);
+}
+
 export const KanbanCard = memo(function KanbanCard({
   itemId,
   columnId: columnIdProp,
@@ -63,11 +86,12 @@ export const KanbanCard = memo(function KanbanCard({
 
   const columnId = columnIdProp ?? column?.columnId;
   const swimlaneId = swimlaneIdProp ?? column?.swimlaneId ?? swimlane?.swimlaneId;
+  const isCompact = board?.density === 'compact';
+  const isNarrow = board?.columnWidth === 'narrow';
   const canDrag = isDraggableProp && !board?.dragDisabled;
   const sortingDisabled = board?.cardSortingDisabled ?? false;
   const dropDisabled = column?.dropDisabled ?? false;
   const isJustDropped = board?.lastDroppedItemId === itemId;
-  const isHighlighted = selected || active;
 
   useEffect(() => {
     const element = cardRef.current;
@@ -99,9 +123,9 @@ export const KanbanCard = memo(function KanbanCard({
           !dropDisabled && !sortingDisabled && isCardDragData(source.data, boardId),
         getData: ({ input }) => createCardDropData(baseData, element, input),
         onDragEnter: ({ self, source }) =>
-          setClosestEdge(source.data.itemId === itemId ? null : extractVerticalEdge(self.data)),
+          setClosestEdge(getCardDropEdge(source.data.itemId, itemId, self.data)),
         onDrag: ({ self, source }) =>
-          setClosestEdge(source.data.itemId === itemId ? null : extractVerticalEdge(self.data)),
+          setClosestEdge(getCardDropEdge(source.data.itemId, itemId, self.data)),
         onDragLeave: () => setClosestEdge(null),
         onDrop: () => setClosestEdge(null),
       }),
@@ -144,11 +168,14 @@ export const KanbanCard = memo(function KanbanCard({
       data-just-dropped={isJustDropped ? 'true' : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        'group/kanban-card relative flex flex-col rounded-lg border border-border bg-card px-2.5 py-3 text-body text-card-foreground antialiased outline-none motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+        'group/kanban-card relative flex flex-col rounded-lg border border-border bg-card text-card-foreground antialiased outline-none motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+        isCompact
+          ? isNarrow
+            ? 'px-2.5 py-2.5 text-caption'
+            : 'px-3 py-2.5 text-caption'
+          : 'px-2.5 py-3 text-body',
         canDrag && 'cursor-grab active:cursor-grabbing',
-        isHighlighted
-          ? 'border-control bg-selection hover:bg-selection-hover'
-          : 'hover:border-control hover:bg-muted',
+        getCardToneClass(isCompact, active, selected),
         isJustDropped && 'ring-2 ring-ring',
         isDragging && 'opacity-50 shadow-floating ring-1 ring-ring',
         className,

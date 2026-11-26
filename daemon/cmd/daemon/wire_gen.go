@@ -56,8 +56,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	agentmemoryimplService := agentmemoryimpl.New(paths, clock, logger)
 	agentModule := provideAgentModule(store, clock, generator, filestoreimplService, sessions, agentmemoryimplService, credentialimplService, httpserverimplServer, paths, hub, logger, executable)
 	worktreeimplService := worktreeimpl.New(manager, paths)
-	projectModule := provideProjectModule(store, clock, generator, agentModule, worktreeimplService, paths, hub, logger)
-	issueModule := provideIssueModule(store, clock, generator, filestoreimplService, sessions, credentialimplService, httpserverimplServer, worktreeimplService, service, paths, hub, logger, executable, projectModule, agentModule)
+	issueModule := provideIssueModule(store, clock, generator, filestoreimplService, sessions, credentialimplService, httpserverimplServer, worktreeimplService, service, paths, hub, logger, executable, agentModule)
 	imimplAdapters := provideIMAdapters(clock, logger)
 	imimplManager := imimpl.New(imimplAdapters, clock, logger)
 	imModule := provideIMModule(store, clock, generator, credentialimplService, imimplManager, service, filestoreimplService, hub, agentModule, logger)
@@ -71,7 +70,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	githubimplService := githubimpl.New(manager, clock, generator, logger)
 	githubModule := provideGitHubModule(githubimplService, worktreeimplService, paths, hub, logger)
 	fileModule := provideFileModule(filestoreimplService, logger)
-	routes := provideRoutes(handler, wsHandler, providerModule, agentModule, projectModule, issueModule, githubModule, module, fileModule, imModule)
+	routes := provideRoutes(handler, wsHandler, providerModule, agentModule, issueModule, githubModule, module, fileModule, imModule)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {

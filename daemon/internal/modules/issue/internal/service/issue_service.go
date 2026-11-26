@@ -116,6 +116,7 @@ func (s *IssueService) UpdateIssue(ctx context.Context, req *connect.Request[v1.
 		ClearStartAt:     msg.GetClearStartAt(),
 		DueAt:            protoTimePtr(msg.GetDueAt()),
 		ClearDueAt:       msg.GetClearDueAt(),
+		Pinned:           msg.Pinned,
 		ActorKind:        contract.ActorKindUser,
 	}
 	if msg.Priority != nil {

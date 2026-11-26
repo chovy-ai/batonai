@@ -2,6 +2,8 @@ import { type KeyboardEvent, type MouseEvent, memo, type ReactNode, useId } from
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { KanbanCard, type KanbanCardProps } from './kanban-card';
+import { useKanbanBoardContext } from './kanban-context';
+import { activateTaskCard, KanbanTaskCardHeader } from './kanban-task-card-header';
 
 export interface KanbanTaskCardProps extends Omit<KanbanCardProps, 'children' | 'title'> {
   title: string;
@@ -13,6 +15,11 @@ export interface KanbanTaskCardProps extends Omit<KanbanCardProps, 'children' | 
   assignee?: ReactNode;
   metadata?: ReactNode;
   actions?: ReactNode;
+  /** Default single-click behavior: 'full' opens directly, 'peek' opens preview while Cmd/Ctrl+Click opens full page. */
+  openMode?: 'full' | 'peek';
+  /** When provided, renders a subtle selection checkbox on hover or while selected/in selection mode. */
+  selectionMode?: boolean;
+  onSelectedChange?: (selected: boolean) => void;
   onOpen?: () => void;
   onPreview?: () => void;
 }
@@ -28,20 +35,20 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
   assignee,
   metadata,
   actions,
+  openMode = 'full',
+  selectionMode = false,
+  onSelectedChange,
   onOpen,
   onPreview,
   onKeyDown,
   onClick,
+  selected = false,
+  className,
   ...props
 }: KanbanTaskCardProps) {
+  const board = useKanbanBoardContext();
+  const isCompact = board?.density === 'compact';
   const titleId = useId();
-  const activate = usePersistCallback((event: MouseEvent<HTMLElement>) => {
-    if (event.shiftKey && !event.metaKey && !event.ctrlKey && onPreview) {
-      onPreview();
-      return;
-    }
-    onOpen?.();
-  });
 
   const handleClick = usePersistCallback((event: MouseEvent<HTMLElement>) => {
     onClick?.(event);
@@ -51,9 +58,11 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
     if (!event.currentTarget.contains(event.target)) {
       return;
     }
-    const control = event.target.closest('button, a, input, select, textarea, [role="button"]');
+    const control = event.target.closest(
+      'button, a, input, select, textarea, [role="button"], [role="checkbox"]',
+    );
     if (!control || control.id === titleId) {
-      activate(event);
+      activateTaskCard(event, openMode, onOpen, onPreview);
     }
   });
 
@@ -68,30 +77,43 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
     }
   });
 
-  const hasHeader = identifier || priority || activity || actions;
+  const handleCheckedChange = usePersistCallback((checked: boolean | 'indeterminate') => {
+    onSelectedChange?.(checked === true);
+  });
+
+  const hasHeader = Boolean(identifier || priority || activity || actions || onSelectedChange);
   const titleStyle = cn(
-    'line-clamp-2 text-left text-body leading-normal font-medium',
-    hasHeader && 'mt-1',
+    'line-clamp-2 text-left font-medium',
+    isCompact ? 'text-[11.5px] leading-4' : 'text-body leading-normal',
+    hasHeader && (isCompact ? 'mt-1.5' : 'mt-1'),
   );
+  const canClickTitle = Boolean(onOpen || onPreview);
 
   return (
-    <KanbanCard aria-labelledby={titleId} {...props} onClick={handleClick} onKeyDown={handleKeys}>
+    <KanbanCard
+      aria-labelledby={titleId}
+      selected={selected}
+      className={className}
+      {...props}
+      onClick={handleClick}
+      onKeyDown={handleKeys}
+    >
       {hasHeader && (
-        <div className="flex h-5 min-w-0 items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1.5 text-caption text-kanban-muted">
-            {priority}
-            {identifier && <span className="truncate font-mono">{identifier}</span>}
-          </div>
-          {(activity || actions) && (
-            <div className="flex shrink-0 items-center gap-1">
-              {activity}
-              {actions}
-            </div>
-          )}
-        </div>
+        <KanbanTaskCardHeader
+          title={title}
+          identifier={identifier}
+          priority={priority}
+          activity={activity}
+          actions={actions}
+          isCompact={isCompact}
+          selected={selected}
+          selectionMode={selectionMode}
+          hasSelection={Boolean(onSelectedChange)}
+          onCheckedChange={handleCheckedChange}
+        />
       )}
 
-      {onOpen ? (
+      {canClickTitle ? (
         <button
           id={titleId}
           type="button"
@@ -111,11 +133,25 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
       {description && (
         <p className="mt-1 line-clamp-1 text-caption text-kanban-muted">{description}</p>
       )}
-      {tags && <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5">{tags}</div>}
+      {tags && (
+        <div
+          className={cn(
+            'flex min-w-0 flex-wrap items-center',
+            isCompact ? 'mt-2 gap-1' : 'mt-1.5 gap-1.5',
+          )}
+        >
+          {tags}
+        </div>
+      )}
 
       {(assignee || metadata) && (
-        <div className="mt-2 flex min-w-0 items-center justify-between gap-2 text-caption text-kanban-muted">
-          {assignee && <div className="min-w-0">{assignee}</div>}
+        <div
+          className={cn(
+            'flex min-w-0 items-center justify-between gap-2 text-kanban-muted',
+            isCompact ? 'mt-2.5 text-micro' : 'mt-2 text-caption',
+          )}
+        >
+          {assignee && <div className="flex min-w-0 items-center">{assignee}</div>}
           {metadata && <div className="ml-auto flex shrink-0 items-center gap-2">{metadata}</div>}
         </div>
       )}

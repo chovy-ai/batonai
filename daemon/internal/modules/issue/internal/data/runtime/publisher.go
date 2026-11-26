@@ -9,18 +9,20 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/board"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/comment"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/execution"
+	bizproject "github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/project"
 )
 
-// Publisher delivers post-commit issue, comment, activity, and task notifications over stream.Hub.
+// Publisher delivers post-commit project, issue, comment, activity, and task notifications over stream.Hub.
 type Publisher struct {
 	hub    stream.Hub
 	logger *slog.Logger
 }
 
 var (
-	_ board.EventPublisher     = (*Publisher)(nil)
-	_ comment.EventPublisher   = (*Publisher)(nil)
-	_ execution.EventPublisher = (*Publisher)(nil)
+	_ bizproject.EventPublisher = (*Publisher)(nil)
+	_ board.EventPublisher      = (*Publisher)(nil)
+	_ comment.EventPublisher    = (*Publisher)(nil)
+	_ execution.EventPublisher  = (*Publisher)(nil)
 )
 
 // NewPublisher constructs an EventPublisher backed by stream.Hub.
@@ -29,6 +31,27 @@ func NewPublisher(hub stream.Hub, logger *slog.Logger) *Publisher {
 		logger = slog.Default()
 	}
 	return &Publisher{hub: hub, logger: logger.With("module", "issue")}
+}
+
+// PublishProjectUpdated pushes a committed project summary change.
+func (p *Publisher) PublishProjectUpdated(ctx context.Context, listSeq int64, item *contract.Project) {
+	if item == nil {
+		return
+	}
+	p.publish(ctx, contract.TopicProjects, projectSummariesMessage{
+		Type:     contract.PushProjectSummary,
+		ListSeq:  listSeq,
+		Projects: []contract.Project{*item},
+	})
+}
+
+// PublishProjectDeleted pushes a committed project deletion event.
+func (p *Publisher) PublishProjectDeleted(ctx context.Context, projectID string, listSeq int64) {
+	p.publish(ctx, contract.TopicProjects, projectDeletedMessage{
+		Type:      contract.PushProjectDeleted,
+		ProjectID: projectID,
+		ListSeq:   listSeq,
+	})
 }
 
 // PublishIssueUpdated pushes an issue summary to the global "issues" topic and detail update to "issue:<id>".
@@ -128,6 +151,18 @@ func (p *Publisher) publish(ctx context.Context, topic string, value any) {
 	if err := p.hub.Publish(topic, value); err != nil {
 		p.logger.WarnContext(ctx, "publish issue stream event", "topic", topic, "error", err)
 	}
+}
+
+type projectSummariesMessage struct {
+	Type     string             `json:"type"`
+	ListSeq  int64              `json:"list_seq"`
+	Projects []contract.Project `json:"projects"`
+}
+
+type projectDeletedMessage struct {
+	Type      string `json:"type"`
+	ProjectID string `json:"project_id"`
+	ListSeq   int64  `json:"list_seq"`
 }
 
 type issueSummariesMessage struct {

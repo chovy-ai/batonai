@@ -31,6 +31,8 @@ export interface SelectionBarProps {
    * 'overlay' anchors absolutely at the bottom of a relative non-scrolling container (e.g. VirtualList).
    */
   position?: 'sticky' | 'overlay';
+  /** Fits bar width to content with subtle border and compact controls. */
+  compact?: boolean;
 }
 
 export const SelectionBar = memo(function SelectionBar({
@@ -41,6 +43,7 @@ export const SelectionBar = memo(function SelectionBar({
   actions,
   label,
   position = 'sticky',
+  compact = false,
 }: SelectionBarProps) {
   const t = useTranslator(uiMessages);
   const clear = usePersistCallback(() => {
@@ -77,23 +80,37 @@ export const SelectionBar = memo(function SelectionBar({
       data-position={position}
       className={cn(
         'pointer-events-none z-20 px-3',
-        position === 'overlay' ? 'absolute inset-x-0 bottom-3' : 'sticky bottom-3 pb-3',
+        position === 'overlay'
+          ? compact
+            ? 'absolute inset-x-0 bottom-3.5'
+            : 'absolute inset-x-0 bottom-3'
+          : 'sticky bottom-3 pb-3',
       )}
     >
       <section
         aria-label={label ?? t('selectionBarLabel')}
-        className="pointer-events-auto mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 rounded-xl bg-popover px-3 py-2 text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]"
+        className={cn(
+          'pointer-events-auto mx-auto flex flex-wrap items-center rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]',
+          compact
+            ? 'w-fit gap-5 border border-control px-4 py-2'
+            : 'max-w-xl justify-between gap-2 px-3 py-2',
+        )}
       >
         <p
           role="status"
           aria-live="polite"
-          className="text-caption font-medium text-muted-foreground tabular-nums"
+          className={cn(
+            'font-medium text-muted-foreground tabular-nums',
+            compact ? 'text-[11.5px]' : 'text-caption',
+          )}
         >
           {summary ?? t('multiSelectCount', { count })}
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={cn('flex flex-wrap items-center', compact ? 'gap-1.5' : 'gap-2')}>
           <Button size="sm" variant="outline" onClick={clear}>
-            {clearLabel ?? t('selectionBarClear')}
+            <span className={compact ? 'text-[11.5px]' : undefined}>
+              {clearLabel ?? t('selectionBarClear')}
+            </span>
           </Button>
           {actions}
         </div>

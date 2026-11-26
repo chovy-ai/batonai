@@ -13,7 +13,9 @@
     "./daemon/v1/skill": "./src/batonai/daemon/v1/skill_pb.ts",
     "./daemon/v1/provider": "./src/batonai/daemon/v1/provider_pb.ts",
     "./daemon/v1/agent-conversation": "./src/batonai/daemon/v1/agent_conversation_pb.ts",
-    "./daemon/v1/file": "./src/batonai/daemon/v1/file_pb.ts"
+    "./daemon/v1/file": "./src/batonai/daemon/v1/file_pb.ts",
+    "./daemon/v1/project": "./src/batonai/daemon/v1/project_pb.ts",
+    "./daemon/v1/issue": "./src/batonai/daemon/v1/issue_pb.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

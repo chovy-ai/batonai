@@ -346,6 +346,7 @@ func (m *Manager) archiveIssueInTx(ctx context.Context, issueID string) (contrac
 		return contract.Issue{}, fmt.Errorf("allocate issue list seq: %w", err)
 	}
 	current.ArchivedAt = &now
+	current.PinnedAt = nil
 	current.Revision++
 	current.ListSeq = seq
 	current.LastActivityAt = now
@@ -488,6 +489,7 @@ func (m *Manager) applyUpdateInTx(
 	assigneeChanged := prevAssigneeKind != current.AssigneeKind || prevAssigneeID != current.AssigneeID
 
 	now := m.clock.Now().UTC()
+	applyPinnedPatch(&current, patch.Pinned, now)
 	seq, err := m.repo.NextIssueListSeq(ctx)
 	if err != nil {
 		return contract.Issue{}, fmt.Errorf("allocate issue list seq: %w", err)
@@ -528,6 +530,20 @@ func (m *Manager) applyUpdateInTx(
 		}
 	})
 	return hydrated, nil
+}
+
+func applyPinnedPatch(current *contract.Issue, pinned *bool, now time.Time) {
+	if pinned == nil {
+		return
+	}
+	if !*pinned {
+		current.PinnedAt = nil
+		return
+	}
+	if current.PinnedAt == nil {
+		pinnedAt := now
+		current.PinnedAt = &pinnedAt
+	}
 }
 
 func (m *Manager) syncUpdateAttachmentsAndOrderInTx(

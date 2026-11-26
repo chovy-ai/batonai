@@ -1405,15 +1405,15 @@ packages/features/conversation/          @batonai/feature-conversation
         └── conversation-panel.tsx
 ```
 
-| 规则         | 说明                                                                                                                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 一个对外服务 | 每个 feature 对外只暴露一个 service，它的能力就是这个模块的全部对外能力。对外服务的目录名和包名相同（`@batonai/feature-conversation` → `conversation/` → `IConversationService`）          |
-| 容器         | 默认不用子容器：包里的 service 都注册到 app 的根容器；内部 service 的契约不从 `index.ts` 导出，其他包拿不到它的标识，也就用不了它。大 feature 可以由对外服务在内部启动一个子容器（见下）   |
-| 三个入口     | `.` 只有对外服务的契约，任何包都可以引用；`./views` 和 `./register` 只有 apps 能引用                                                                                                       |
-| feature 之间 | service 可以依赖其他 feature 的对外契约，依赖写进 `package.json`，包之间不能有环；**视图不能跨 feature 引用**，确实通用的组件放到 `ui`，只用 props 传数据                                  |
-| 视图         | 只引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；不引用 `impl/`、内部服务、data-service、infra。视图需要的东西对外服务没有提供，就补全对外服务的能力 |
-| 数据和状态   | 业务数据只能通过 `IXxxDataService` 获取和写入；model 是界面状态的唯一来源，缓存和去重也放在这里                                                                                            |
-| 测试         | service 的测试替换 `IXxxDataService`                                                                                                                                                       |
+| 规则         | 说明                                                                                                                                                                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 一个对外服务 | 每个 feature 对外只暴露一个 service，它的能力就是这个模块的全部对外能力。对外服务的目录名和包名相同（`@batonai/feature-conversation` → `conversation/` → `IConversationService`）                                                      |
+| 容器         | 默认不用子容器：包里的 service 都注册到 app 的根容器；内部 service 的契约不从 `index.ts` 导出，其他包拿不到它的标识，也就用不了它。大 feature 可以由对外服务在内部启动一个子容器（见下）                                               |
+| 三个入口     | `.` 只有对外服务的契约，任何包都可以引用；`./views` 和 `./register` 只有 apps 能引用                                                                                                                                                   |
+| feature 之间 | service 可以依赖其他 feature 的对外契约，依赖写进 `package.json`，包之间不能有环；**跨 feature 复用的 UI 组件必须沉淀到 `packages/ui`**，禁止跨 feature 引用视图、复制视图或借 `apps/*` 中转透传视图（见 7.12「跨 feature 组件复用」） |
+| 视图         | 只引用本包对外服务的契约、`ui`、`@batonai/bedrock/di/react`、`mobx-react-lite`、React；不引用 `impl/`、内部服务、data-service、infra。视图需要的东西对外服务没有提供，就补全对外服务的能力                                             |
+| 数据和状态   | 业务数据只能通过 `IXxxDataService` 获取和写入；model 是界面状态的唯一来源，缓存和去重也放在这里                                                                                                                                        |
+| 测试         | service 的测试替换 `IXxxDataService`                                                                                                                                                                                                   |
 
 #### 大 feature 的子容器（2026-11-18 补充）
 
@@ -1676,6 +1676,17 @@ startup.start();
 | 单测          | 不写（2026-11-19 修订）；逻辑由服务、model 的测试和无界面启动测试覆盖      | 写 `<组件>.test.tsx`                   |
 
 - 启动反馈由 `AppStartup` 的视图适配器按启动状态渲染。应用根组件 `App` 在 `Render` 阶段挂载，和页面组件一样通过 `useService` 读取服务。
+
+#### 跨 feature 组件复用：沉淀到 `packages/ui`（2026-11-26 确认）
+
+只要一个 UI 展示组件（包括基础控件和带领域展示结构的复合组件，例如对话轮次/工具执行流、侧栏树、进度环、卡片骨架等）会被两个及以上 `packages/features/*` 复用，就必须下沉到 `packages/ui`（`@batonai/ui`），不能留在某个 feature 的 `views/` 里。
+
+- **下沉方式**：剥离 `useService`、MobX、feature 领域服务与路由依赖，收敛为 `memo` 包裹的纯展示组件，只通过 props、插槽和回调接收数据与操作（配套纯展示格式化函数一起下沉），从 `@batonai/ui/components` 导出，并补齐 `<组件>.test.tsx` 单测和 Storybook 示例。
+- **业务接入**：各 feature 的 `views/` 只保留薄 `observer` 适配层，从本包对外服务的 `model` 取数并绑定命令回调后传给共享 UI 组件。
+- **禁止的绕行做法**：
+  1. 禁止 feature 引用其他 feature 的 `./views`（由 `TS-FEAT-01`、`TS-FEAT-03` 静态拦截）；
+  2. 禁止在多个 feature 之间复制粘贴同类视图实现；
+  3. 禁止借 `apps/*` 组装层把 feature B 的视图作为 prop 或插槽注入给 feature A 来规避 `TS-FEAT-01`（`apps/*` 只负责路由和顶层页面骨架组合，不充当跨 feature 纯展示组件复用的中转层）。
 
 #### 状态和逻辑
 

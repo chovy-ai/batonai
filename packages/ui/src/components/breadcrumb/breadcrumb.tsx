@@ -21,6 +21,9 @@ interface BreadcrumbProps {
   label?: string;
   /** Prevents wrapping so the breadcrumb stays on a single row (for example inside PageHeader). */
   singleLine?: boolean;
+  separator?: 'chevron' | 'slash';
+  currentMono?: boolean;
+  size?: 'default' | 'compact';
 }
 
 export const Breadcrumb = memo(function Breadcrumb({
@@ -29,6 +32,9 @@ export const Breadcrumb = memo(function Breadcrumb({
   currentIcon,
   label,
   singleLine = false,
+  separator = 'chevron',
+  currentMono = false,
+  size = 'default',
 }: BreadcrumbProps) {
   const t = useTranslator(uiMessages);
   const resolvedLabel = label ?? t('breadcrumbLabel');
@@ -37,7 +43,8 @@ export const Breadcrumb = memo(function Breadcrumb({
       <nav aria-label={resolvedLabel} data-slot="breadcrumb" className="min-w-0">
         <ol
           className={cn(
-            'flex min-w-0 items-center gap-1.5 text-body font-medium text-muted-foreground',
+            'flex min-w-0 items-center gap-1.5 font-medium text-muted-foreground',
+            size === 'compact' ? 'text-[12.5px] font-normal' : 'text-body',
             singleLine ? '-m-1 flex-nowrap overflow-hidden p-1' : 'flex-wrap',
           )}
         >
@@ -56,13 +63,20 @@ export const Breadcrumb = memo(function Breadcrumb({
                   {item.label}
                 </Link>
               </Tooltip>
-              <ChevronRight size={13} aria-hidden="true" className="shrink-0" />
+              {separator === 'slash' ? (
+                <span aria-hidden="true" className="shrink-0 text-muted-foreground/60">
+                  /
+                </span>
+              ) : (
+                <ChevronRight size={13} aria-hidden="true" className="shrink-0" />
+              )}
             </li>
           ))}
           <li
             aria-current="page"
             className={cn(
               'min-w-0 truncate text-foreground',
+              currentMono && 'font-mono font-semibold',
               singleLine && 'flex-1',
               currentIcon && 'flex items-center gap-1.5',
             )}

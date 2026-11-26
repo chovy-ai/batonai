@@ -1,9 +1,11 @@
 import { createContext, type RefObject, useContext } from 'react';
-import type { KanbanLayout } from './kanban-types';
+import type { KanbanColumnWidth, KanbanDensity, KanbanLayout } from './kanban-types';
 
 export interface KanbanBoardContextValue {
   boardId: string;
   layout: KanbanLayout;
+  density: KanbanDensity;
+  columnWidth: KanbanColumnWidth;
   dragDisabled: boolean;
   cardSortingDisabled: boolean;
   columnDragDisabled: boolean;

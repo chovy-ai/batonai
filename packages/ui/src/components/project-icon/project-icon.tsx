@@ -41,13 +41,23 @@ export interface ProjectIconProps {
   readonly iconDataUrl?: string;
   /** Directory or canonical project path used to deterministically assign a Tier 3 hue. */
   readonly colorKey?: string;
-  /** Visual size preset: 'sm' (18px, sidebar) or 'md' (20px, picker dialogs). Default 'sm'. */
-  readonly size?: 'sm' | 'md';
+  /** Visual size preset: 'sm' (18px, sidebar), 'md' (20px, picker dialogs), or 'lg' (30px, inspector header). Default 'sm'. */
+  readonly size?: 'sm' | 'md' | 'lg';
 }
 
-const iconSizeStyle = {
-  sm: 'size-4.5 rounded-sm',
-  md: 'size-5 rounded-sm',
+const SIZE_CLASSES = {
+  sm: {
+    box: 'size-4.5 rounded-sm',
+    text: 'text-micro tracking-tight',
+  },
+  md: {
+    box: 'size-5 rounded-sm',
+    text: 'text-micro tracking-tight',
+  },
+  lg: {
+    box: 'size-7.5 rounded-md',
+    text: 'text-caption',
+  },
 } as const;
 
 /**
@@ -67,7 +77,7 @@ export const ProjectIcon = memo(function ProjectIcon({
   const handleError = usePersistCallback(() => {
     setFailedUrl(iconDataUrl);
   });
-  const sizeClass = iconSizeStyle[size];
+  const sizing = SIZE_CLASSES[size];
 
   if (isDefault || (!iconDataUrl && !monogram)) {
     return (
@@ -77,7 +87,7 @@ export const ProjectIcon = memo(function ProjectIcon({
         data-tier="empty"
         className={cn(
           'inline-block shrink-0 border border-dashed border-muted-foreground/45',
-          sizeClass,
+          sizing.box,
         )}
       />
     );
@@ -91,7 +101,7 @@ export const ProjectIcon = memo(function ProjectIcon({
         data-tier="repo"
         className={cn(
           'inline-grid shrink-0 place-items-center overflow-hidden border border-divider bg-card p-px',
-          sizeClass,
+          sizing.box,
         )}
       >
         <Image
@@ -112,8 +122,9 @@ export const ProjectIcon = memo(function ProjectIcon({
       data-tier="monogram"
       data-tone={toneIndex}
       className={cn(
-        'inline-grid shrink-0 place-items-center font-mono text-micro leading-none font-semibold tracking-tight',
-        sizeClass,
+        'inline-grid shrink-0 place-items-center font-mono leading-none font-semibold',
+        sizing.box,
+        sizing.text,
         BADGE_TONES[toneIndex],
       )}
     >

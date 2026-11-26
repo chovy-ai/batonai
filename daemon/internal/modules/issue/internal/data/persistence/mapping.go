@@ -60,6 +60,7 @@ func issueFromRow(row *Issue) (contract.Issue, error) {
 		StartAt:             timePtr(row.StartAt),
 		DueAt:               timePtr(row.DueAt),
 		ArchivedAt:          timePtr(row.ArchivedAt),
+		PinnedAt:            timePtr(row.PinnedAt),
 		Revision:            row.Revision,
 		StatusRevision:      row.StatusRevision,
 		ListSeq:             row.ListSeq,

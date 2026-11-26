@@ -443,7 +443,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 
 1. 按用途从 `@batonai/ui/components` 选控件，从 `@batonai/ui/icons` 选图标，通过 `@batonai/ui/styles.css` 读取主题。业务层用 `main`、`section`、`form`、`label` 等语义 HTML 和普通布局容器组织页面，负责数据、路由与平台行为。
 2. 使用共享组件的 `variant`、`size` 和状态属性。新档位在公共组件中定义并复用尺寸 token。父容器负责宽度、对齐和换行。
-3. 缺少基础控件时，先在共享 UI 中补公共组件，再补 Storybook 示例，最后接入业务。出现重复的页面组合时，将可复用的展示结构提炼成共享模式，业务数据与操作由调用方传入。
+3. 缺少基础控件，或某个展示组件/复合视图需要跨 feature 复用时，必须先剥离业务服务与状态依赖，沉淀到 `packages/ui`（`@batonai/ui`）并补齐单测与 Storybook 示例，再由各 feature 分别传入业务数据与回调接入；禁止跨 feature 引用 `views/`、禁止在多个 feature 间复制视图，也不借应用层中转复用纯展示组件。
 4. 共享 token 的取值集中维护，应用读取已发布的取值。
 
 原生 `<img>` 和 `<a>` 由 `Image` 和 `Link` 封装，应用、UI 组合组件和 Storybook 示例都复用这两个组件。图片通过 `alt` 提供替代文字，装饰图传空字符串。桌面端的外部网页链接传 `target="_blank"`，由应用交给系统浏览器打开。 [图片与链接示例](packages/ui/stories/data-display.stories.tsx)

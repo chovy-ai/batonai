@@ -83,6 +83,60 @@ func TestBoardCRUDStatusRevisionOptimisticLockAndTriggers(t *testing.T) {
 	}
 }
 
+func TestBoardPinUnpinAndArchiveClearsPin(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	f := newBoardFixture()
+
+	iss, err := f.mgr.CreateIssue(ctx, &contract.CreateIssueInput{Title: "Pin me"})
+	if err != nil {
+		t.Fatalf("create issue: %v", err)
+	}
+	if iss.PinnedAt != nil {
+		t.Fatalf("expected new issue unpinned, got %v", iss.PinnedAt)
+	}
+
+	pinTrue := true
+	pinned, err := f.mgr.UpdateIssue(ctx, iss.ID, &contract.UpdateIssuePatch{Pinned: &pinTrue})
+	if err != nil {
+		t.Fatalf("pin issue: %v", err)
+	}
+	if pinned.PinnedAt == nil {
+		t.Fatal("expected PinnedAt to be set")
+	}
+	firstPinnedAt := *pinned.PinnedAt
+
+	// Pinning again keeps original PinnedAt timestamp.
+	pinnedAgain, err := f.mgr.UpdateIssue(ctx, iss.ID, &contract.UpdateIssuePatch{Pinned: &pinTrue})
+	if err != nil {
+		t.Fatalf("re-pin issue: %v", err)
+	}
+	if pinnedAgain.PinnedAt == nil || !pinnedAgain.PinnedAt.Equal(firstPinnedAt) {
+		t.Fatalf("expected original PinnedAt %v, got %v", firstPinnedAt, pinnedAgain.PinnedAt)
+	}
+
+	pinFalse := false
+	unpinned, err := f.mgr.UpdateIssue(ctx, iss.ID, &contract.UpdateIssuePatch{Pinned: &pinFalse})
+	if err != nil {
+		t.Fatalf("unpin issue: %v", err)
+	}
+	if unpinned.PinnedAt != nil {
+		t.Fatalf("expected PinnedAt cleared, got %v", unpinned.PinnedAt)
+	}
+
+	// Re-pin then archive clears PinnedAt.
+	if _, err := f.mgr.UpdateIssue(ctx, iss.ID, &contract.UpdateIssuePatch{Pinned: &pinTrue}); err != nil {
+		t.Fatalf("re-pin before archive: %v", err)
+	}
+	archived, err := f.mgr.ArchiveIssue(ctx, iss.ID)
+	if err != nil {
+		t.Fatalf("archive issue: %v", err)
+	}
+	if archived.PinnedAt != nil {
+		t.Fatalf("expected archive to clear PinnedAt, got %v", archived.PinnedAt)
+	}
+}
+
 func TestBoardParentCycleLabelPruningAndProjectDeletion(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()

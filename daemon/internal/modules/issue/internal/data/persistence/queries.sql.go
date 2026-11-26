@@ -10,6 +10,47 @@ import (
 	"database/sql"
 )
 
+const archiveProject = `-- name: ArchiveProject :one
+UPDATE project
+SET archived_at = ?, list_seq = ?, updated_at = ?
+WHERE id = ?
+RETURNING id, title, description, icon, status, priority, lead_kind, lead_id, start_at, due_at, archived_at, list_seq, created_at, updated_at
+`
+
+type ArchiveProjectParams struct {
+	ArchivedAt sql.NullInt64
+	ListSeq    int64
+	UpdatedAt  int64
+	ID         string
+}
+
+func (q *Queries) ArchiveProject(ctx context.Context, arg ArchiveProjectParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, archiveProject,
+		arg.ArchivedAt,
+		arg.ListSeq,
+		arg.UpdatedAt,
+		arg.ID,
+	)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Description,
+		&i.Icon,
+		&i.Status,
+		&i.Priority,
+		&i.LeadKind,
+		&i.LeadID,
+		&i.StartAt,
+		&i.DueAt,
+		&i.ArchivedAt,
+		&i.ListSeq,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const attachIssueLabel = `-- name: AttachIssueLabel :exec
 INSERT OR IGNORE INTO issue_to_label (issue_id, label_id) VALUES (?, ?)
 `
@@ -205,16 +246,16 @@ INSERT INTO issue (
     id, number, project_id, parent_issue_id, title, description, paths,
     status, priority, position, cwd, assignee_kind, assignee_id,
     creator_kind, creator_id, active_task_id, pending_interactions,
-    worktree_path, branch_name, start_at, due_at, archived_at,
+    worktree_path, branch_name, start_at, due_at, archived_at, pinned_at,
     revision, status_revision, list_seq, last_activity_at, created_at, updated_at
 ) VALUES (
     ?, ?, ?, ?, ?, ?, ?,
     ?, ?, ?, ?, ?, ?,
     ?, ?, ?, ?,
-    ?, ?, ?, ?, ?,
+    ?, ?, ?, ?, ?, ?,
     ?, ?, ?, ?, ?, ?
 )
-RETURNING id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at
+RETURNING id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at, pinned_at
 `
 
 type CreateIssueParams struct {
@@ -240,6 +281,7 @@ type CreateIssueParams struct {
 	StartAt             sql.NullInt64
 	DueAt               sql.NullInt64
 	ArchivedAt          sql.NullInt64
+	PinnedAt            sql.NullInt64
 	Revision            int64
 	StatusRevision      int64
 	ListSeq             int64
@@ -273,6 +315,7 @@ func (q *Queries) CreateIssue(ctx context.Context, arg CreateIssueParams) (Issue
 		arg.StartAt,
 		arg.DueAt,
 		arg.ArchivedAt,
+		arg.PinnedAt,
 		arg.Revision,
 		arg.StatusRevision,
 		arg.ListSeq,
@@ -310,6 +353,7 @@ func (q *Queries) CreateIssue(ctx context.Context, arg CreateIssueParams) (Issue
 		&i.LastActivityAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PinnedAt,
 	)
 	return i, err
 }
@@ -450,6 +494,113 @@ func (q *Queries) CreateLabel(ctx context.Context, arg CreateLabelParams) (Issue
 	return i, err
 }
 
+const createProject = `-- name: CreateProject :one
+INSERT INTO project (
+    id, title, description, icon, status, priority, lead_kind, lead_id,
+    start_at, due_at, list_seq, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, title, description, icon, status, priority, lead_kind, lead_id, start_at, due_at, archived_at, list_seq, created_at, updated_at
+`
+
+type CreateProjectParams struct {
+	ID          string
+	Title       string
+	Description string
+	Icon        string
+	Status      string
+	Priority    string
+	LeadKind    sql.NullString
+	LeadID      sql.NullString
+	StartAt     sql.NullInt64
+	DueAt       sql.NullInt64
+	ListSeq     int64
+	CreatedAt   int64
+	UpdatedAt   int64
+}
+
+func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, createProject,
+		arg.ID,
+		arg.Title,
+		arg.Description,
+		arg.Icon,
+		arg.Status,
+		arg.Priority,
+		arg.LeadKind,
+		arg.LeadID,
+		arg.StartAt,
+		arg.DueAt,
+		arg.ListSeq,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+	)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Description,
+		&i.Icon,
+		&i.Status,
+		&i.Priority,
+		&i.LeadKind,
+		&i.LeadID,
+		&i.StartAt,
+		&i.DueAt,
+		&i.ArchivedAt,
+		&i.ListSeq,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createProjectResource = `-- name: CreateProjectResource :one
+INSERT INTO project_resource (
+    id, project_id, kind, path, label, execution_mode, position, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(project_id, path) DO NOTHING
+RETURNING id, project_id, kind, path, label, execution_mode, position, created_at, updated_at
+`
+
+type CreateProjectResourceParams struct {
+	ID            string
+	ProjectID     string
+	Kind          string
+	Path          string
+	Label         string
+	ExecutionMode string
+	Position      int64
+	CreatedAt     int64
+	UpdatedAt     int64
+}
+
+func (q *Queries) CreateProjectResource(ctx context.Context, arg CreateProjectResourceParams) (ProjectResource, error) {
+	row := q.db.QueryRowContext(ctx, createProjectResource,
+		arg.ID,
+		arg.ProjectID,
+		arg.Kind,
+		arg.Path,
+		arg.Label,
+		arg.ExecutionMode,
+		arg.Position,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+	)
+	var i ProjectResource
+	err := row.Scan(
+		&i.ID,
+		&i.ProjectID,
+		&i.Kind,
+		&i.Path,
+		&i.Label,
+		&i.ExecutionMode,
+		&i.Position,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const currentIssueListSeq = `-- name: CurrentIssueListSeq :one
 SELECT last_list_seq FROM issue_counter WHERE id = 1
 `
@@ -459,6 +610,17 @@ func (q *Queries) CurrentIssueListSeq(ctx context.Context) (int64, error) {
 	var last_list_seq int64
 	err := row.Scan(&last_list_seq)
 	return last_list_seq, err
+}
+
+const currentProjectListSeq = `-- name: CurrentProjectListSeq :one
+SELECT last_seq FROM project_list_counter WHERE id = 1
+`
+
+func (q *Queries) CurrentProjectListSeq(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, currentProjectListSeq)
+	var last_seq int64
+	err := row.Scan(&last_seq)
+	return last_seq, err
 }
 
 const deleteCommentFiles = `-- name: DeleteCommentFiles :exec
@@ -503,6 +665,18 @@ func (q *Queries) DeleteLabel(ctx context.Context, id string) (int64, error) {
 	return result.RowsAffected()
 }
 
+const deleteProject = `-- name: DeleteProject :execrows
+DELETE FROM project WHERE id = ?
+`
+
+func (q *Queries) DeleteProject(ctx context.Context, id string) (int64, error) {
+	result, err := q.db.ExecContext(ctx, deleteProject, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const deleteProjectLabels = `-- name: DeleteProjectLabels :exec
 DELETE FROM issue_label WHERE project_id = ?
 `
@@ -510,6 +684,24 @@ DELETE FROM issue_label WHERE project_id = ?
 func (q *Queries) DeleteProjectLabels(ctx context.Context, projectID sql.NullString) error {
 	_, err := q.db.ExecContext(ctx, deleteProjectLabels, projectID)
 	return err
+}
+
+const deleteProjectResource = `-- name: DeleteProjectResource :execrows
+DELETE FROM project_resource
+WHERE id = ? AND project_id = ?
+`
+
+type DeleteProjectResourceParams struct {
+	ID        string
+	ProjectID string
+}
+
+func (q *Queries) DeleteProjectResource(ctx context.Context, arg DeleteProjectResourceParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, deleteProjectResource, arg.ID, arg.ProjectID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const detachIssuesFromProject = `-- name: DetachIssuesFromProject :exec
@@ -724,7 +916,7 @@ func (q *Queries) GetComment(ctx context.Context, id string) (IssueComment, erro
 }
 
 const getIssue = `-- name: GetIssue :one
-SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at FROM issue WHERE id = ?
+SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at, pinned_at FROM issue WHERE id = ?
 `
 
 func (q *Queries) GetIssue(ctx context.Context, id string) (Issue, error) {
@@ -759,6 +951,7 @@ func (q *Queries) GetIssue(ctx context.Context, id string) (Issue, error) {
 		&i.LastActivityAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PinnedAt,
 	)
 	return i, err
 }
@@ -839,6 +1032,32 @@ func (q *Queries) GetLabel(ctx context.Context, id string) (IssueLabel, error) {
 	return i, err
 }
 
+const getProject = `-- name: GetProject :one
+SELECT id, title, description, icon, status, priority, lead_kind, lead_id, start_at, due_at, archived_at, list_seq, created_at, updated_at FROM project WHERE id = ?
+`
+
+func (q *Queries) GetProject(ctx context.Context, id string) (Project, error) {
+	row := q.db.QueryRowContext(ctx, getProject, id)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Description,
+		&i.Icon,
+		&i.Status,
+		&i.Priority,
+		&i.LeadKind,
+		&i.LeadID,
+		&i.StartAt,
+		&i.DueAt,
+		&i.ArchivedAt,
+		&i.ListSeq,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getProjectIssueStatsRows = `-- name: GetProjectIssueStatsRows :many
 SELECT
     i.project_id,
@@ -884,6 +1103,33 @@ func (q *Queries) GetProjectIssueStatsRows(ctx context.Context) ([]GetProjectIss
 		return nil, err
 	}
 	return items, nil
+}
+
+const getProjectResource = `-- name: GetProjectResource :one
+SELECT id, project_id, kind, path, label, execution_mode, position, created_at, updated_at FROM project_resource
+WHERE id = ? AND project_id = ?
+`
+
+type GetProjectResourceParams struct {
+	ID        string
+	ProjectID string
+}
+
+func (q *Queries) GetProjectResource(ctx context.Context, arg GetProjectResourceParams) (ProjectResource, error) {
+	row := q.db.QueryRowContext(ctx, getProjectResource, arg.ID, arg.ProjectID)
+	var i ProjectResource
+	err := row.Scan(
+		&i.ID,
+		&i.ProjectID,
+		&i.Kind,
+		&i.Path,
+		&i.Label,
+		&i.ExecutionMode,
+		&i.Position,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const getQueuedTaskForIssueAgent = `-- name: GetQueuedTaskForIssueAgent :one
@@ -1230,6 +1476,44 @@ func (q *Queries) ListAllIssueLabels(ctx context.Context) ([]ListAllIssueLabelsR
 			&i.Name,
 			&i.Color,
 			&i.Description,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listAllProjectResources = `-- name: ListAllProjectResources :many
+SELECT id, project_id, kind, path, label, execution_mode, position, created_at, updated_at FROM project_resource
+ORDER BY project_id ASC, position ASC, created_at ASC, id ASC
+`
+
+func (q *Queries) ListAllProjectResources(ctx context.Context) ([]ProjectResource, error) {
+	rows, err := q.db.QueryContext(ctx, listAllProjectResources)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ProjectResource
+	for rows.Next() {
+		var i ProjectResource
+		if err := rows.Scan(
+			&i.ID,
+			&i.ProjectID,
+			&i.Kind,
+			&i.Path,
+			&i.Label,
+			&i.ExecutionMode,
+			&i.Position,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {
@@ -1629,7 +1913,7 @@ func (q *Queries) ListIssueTasksByIssue(ctx context.Context, issueID string) ([]
 }
 
 const listIssues = `-- name: ListIssues :many
-SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at FROM issue
+SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at, pinned_at FROM issue
 WHERE (?1 = 1 OR archived_at IS NULL)
   AND (?2 = 0 OR project_id = ?3)
   AND (?4 = 0 OR parent_issue_id = ?5)
@@ -1703,6 +1987,7 @@ func (q *Queries) ListIssues(ctx context.Context, arg ListIssuesParams) ([]Issue
 			&i.LastActivityAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.PinnedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -1718,7 +2003,7 @@ func (q *Queries) ListIssues(ctx context.Context, arg ListIssuesParams) ([]Issue
 }
 
 const listIssuesAfterSeq = `-- name: ListIssuesAfterSeq :many
-SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at FROM issue
+SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at, pinned_at FROM issue
 WHERE list_seq > ?1
 ORDER BY list_seq ASC, id ASC
 `
@@ -1761,6 +2046,7 @@ func (q *Queries) ListIssuesAfterSeq(ctx context.Context, afterListSeq int64) ([
 			&i.LastActivityAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.PinnedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -1776,7 +2062,7 @@ func (q *Queries) ListIssuesAfterSeq(ctx context.Context, afterListSeq int64) ([
 }
 
 const listIssuesByProject = `-- name: ListIssuesByProject :many
-SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at FROM issue
+SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at, pinned_at FROM issue
 WHERE project_id = ?
 `
 
@@ -1818,6 +2104,7 @@ func (q *Queries) ListIssuesByProject(ctx context.Context, projectID sql.NullStr
 			&i.LastActivityAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.PinnedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -1860,6 +2147,133 @@ func (q *Queries) ListLabels(ctx context.Context, arg ListLabelsParams) ([]Issue
 			&i.Name,
 			&i.Color,
 			&i.Description,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listProjectResources = `-- name: ListProjectResources :many
+SELECT id, project_id, kind, path, label, execution_mode, position, created_at, updated_at FROM project_resource
+WHERE project_id = ?
+ORDER BY position ASC, created_at ASC, id ASC
+`
+
+func (q *Queries) ListProjectResources(ctx context.Context, projectID string) ([]ProjectResource, error) {
+	rows, err := q.db.QueryContext(ctx, listProjectResources, projectID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ProjectResource
+	for rows.Next() {
+		var i ProjectResource
+		if err := rows.Scan(
+			&i.ID,
+			&i.ProjectID,
+			&i.Kind,
+			&i.Path,
+			&i.Label,
+			&i.ExecutionMode,
+			&i.Position,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listProjects = `-- name: ListProjects :many
+SELECT id, title, description, icon, status, priority, lead_kind, lead_id, start_at, due_at, archived_at, list_seq, created_at, updated_at FROM project
+WHERE (?1 = 1 OR archived_at IS NULL)
+ORDER BY created_at DESC, id DESC
+`
+
+func (q *Queries) ListProjects(ctx context.Context, includeArchived interface{}) ([]Project, error) {
+	rows, err := q.db.QueryContext(ctx, listProjects, includeArchived)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Project
+	for rows.Next() {
+		var i Project
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Description,
+			&i.Icon,
+			&i.Status,
+			&i.Priority,
+			&i.LeadKind,
+			&i.LeadID,
+			&i.StartAt,
+			&i.DueAt,
+			&i.ArchivedAt,
+			&i.ListSeq,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listProjectsAfterSeq = `-- name: ListProjectsAfterSeq :many
+SELECT id, title, description, icon, status, priority, lead_kind, lead_id, start_at, due_at, archived_at, list_seq, created_at, updated_at FROM project
+WHERE list_seq > ?1
+ORDER BY list_seq ASC, id ASC
+`
+
+func (q *Queries) ListProjectsAfterSeq(ctx context.Context, afterListSeq int64) ([]Project, error) {
+	rows, err := q.db.QueryContext(ctx, listProjectsAfterSeq, afterListSeq)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Project
+	for rows.Next() {
+		var i Project
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Description,
+			&i.Icon,
+			&i.Status,
+			&i.Priority,
+			&i.LeadKind,
+			&i.LeadID,
+			&i.StartAt,
+			&i.DueAt,
+			&i.ArchivedAt,
+			&i.ListSeq,
 			&i.CreatedAt,
 			&i.UpdatedAt,
 		); err != nil {
@@ -1978,7 +2392,7 @@ func (q *Queries) ListRecentCommentsByIssue(ctx context.Context, arg ListRecentC
 }
 
 const listSubIssues = `-- name: ListSubIssues :many
-SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at FROM issue
+SELECT id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at, pinned_at FROM issue
 WHERE parent_issue_id = ? AND archived_at IS NULL
 ORDER BY position ASC, id ASC
 `
@@ -2021,6 +2435,7 @@ func (q *Queries) ListSubIssues(ctx context.Context, parentIssueID sql.NullStrin
 			&i.LastActivityAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.PinnedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -2162,6 +2577,18 @@ func (q *Queries) MaxIssuePositionInStatus(ctx context.Context, status string) (
 	return coalesce, err
 }
 
+const maxProjectResourcePosition = `-- name: MaxProjectResourcePosition :one
+SELECT COALESCE(MAX(position), -1) FROM project_resource
+WHERE project_id = ?
+`
+
+func (q *Queries) MaxProjectResourcePosition(ctx context.Context, projectID string) (interface{}, error) {
+	row := q.db.QueryRowContext(ctx, maxProjectResourcePosition, projectID)
+	var coalesce interface{}
+	err := row.Scan(&coalesce)
+	return coalesce, err
+}
+
 const nextIssueListSeq = `-- name: NextIssueListSeq :one
 UPDATE issue_counter
 SET last_list_seq = last_list_seq + 1
@@ -2190,6 +2617,22 @@ func (q *Queries) NextIssueNumber(ctx context.Context) (int64, error) {
 	var column_1 int64
 	err := row.Scan(&column_1)
 	return column_1, err
+}
+
+const nextProjectListSeq = `-- name: NextProjectListSeq :one
+
+UPDATE project_list_counter
+SET last_seq = last_seq + 1
+WHERE id = 1
+RETURNING last_seq
+`
+
+// Projects --
+func (q *Queries) NextProjectListSeq(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, nextProjectListSeq)
+	var last_seq int64
+	err := row.Scan(&last_seq)
+	return last_seq, err
 }
 
 const replaceIssueFile = `-- name: ReplaceIssueFile :exec
@@ -2232,6 +2675,41 @@ func (q *Queries) RequeuePreparingTask(ctx context.Context, id string) (int64, e
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const restoreProject = `-- name: RestoreProject :one
+UPDATE project
+SET archived_at = NULL, list_seq = ?, updated_at = ?
+WHERE id = ?
+RETURNING id, title, description, icon, status, priority, lead_kind, lead_id, start_at, due_at, archived_at, list_seq, created_at, updated_at
+`
+
+type RestoreProjectParams struct {
+	ListSeq   int64
+	UpdatedAt int64
+	ID        string
+}
+
+func (q *Queries) RestoreProject(ctx context.Context, arg RestoreProjectParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, restoreProject, arg.ListSeq, arg.UpdatedAt, arg.ID)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Description,
+		&i.Icon,
+		&i.Status,
+		&i.Priority,
+		&i.LeadKind,
+		&i.LeadID,
+		&i.StartAt,
+		&i.DueAt,
+		&i.ArchivedAt,
+		&i.ListSeq,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const setCommentResolved = `-- name: SetCommentResolved :one
@@ -2306,7 +2784,7 @@ const touchIssueListSeq = `-- name: TouchIssueListSeq :one
 UPDATE issue
 SET list_seq = ?, last_activity_at = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at
+RETURNING id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at, pinned_at
 `
 
 type TouchIssueListSeqParams struct {
@@ -2351,6 +2829,42 @@ func (q *Queries) TouchIssueListSeq(ctx context.Context, arg TouchIssueListSeqPa
 		&i.StatusRevision,
 		&i.ListSeq,
 		&i.LastActivityAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.PinnedAt,
+	)
+	return i, err
+}
+
+const touchProjectListSeq = `-- name: TouchProjectListSeq :one
+UPDATE project
+SET list_seq = ?, updated_at = ?
+WHERE id = ?
+RETURNING id, title, description, icon, status, priority, lead_kind, lead_id, start_at, due_at, archived_at, list_seq, created_at, updated_at
+`
+
+type TouchProjectListSeqParams struct {
+	ListSeq   int64
+	UpdatedAt int64
+	ID        string
+}
+
+func (q *Queries) TouchProjectListSeq(ctx context.Context, arg TouchProjectListSeqParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, touchProjectListSeq, arg.ListSeq, arg.UpdatedAt, arg.ID)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Description,
+		&i.Icon,
+		&i.Status,
+		&i.Priority,
+		&i.LeadKind,
+		&i.LeadID,
+		&i.StartAt,
+		&i.DueAt,
+		&i.ArchivedAt,
+		&i.ListSeq,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -2404,11 +2918,11 @@ SET project_id = ?, parent_issue_id = ?, title = ?, description = ?, paths = ?,
     assignee_kind = ?, assignee_id = ?,
     active_task_id = ?, pending_interactions = ?,
     worktree_path = ?, branch_name = ?,
-    start_at = ?, due_at = ?, archived_at = ?,
+    start_at = ?, due_at = ?, archived_at = ?, pinned_at = ?,
     revision = ?, status_revision = ?, list_seq = ?,
     last_activity_at = ?, updated_at = ?
 WHERE id = ?
-RETURNING id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at
+RETURNING id, number, project_id, parent_issue_id, title, description, paths, status, priority, position, cwd, assignee_kind, assignee_id, creator_kind, creator_id, active_task_id, pending_interactions, worktree_path, branch_name, start_at, due_at, archived_at, revision, status_revision, list_seq, last_activity_at, created_at, updated_at, pinned_at
 `
 
 type UpdateIssueParams struct {
@@ -2430,6 +2944,7 @@ type UpdateIssueParams struct {
 	StartAt             sql.NullInt64
 	DueAt               sql.NullInt64
 	ArchivedAt          sql.NullInt64
+	PinnedAt            sql.NullInt64
 	Revision            int64
 	StatusRevision      int64
 	ListSeq             int64
@@ -2458,6 +2973,7 @@ func (q *Queries) UpdateIssue(ctx context.Context, arg UpdateIssueParams) (Issue
 		arg.StartAt,
 		arg.DueAt,
 		arg.ArchivedAt,
+		arg.PinnedAt,
 		arg.Revision,
 		arg.StatusRevision,
 		arg.ListSeq,
@@ -2495,6 +3011,7 @@ func (q *Queries) UpdateIssue(ctx context.Context, arg UpdateIssueParams) (Issue
 		&i.LastActivityAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.PinnedAt,
 	)
 	return i, err
 }
@@ -2543,6 +3060,105 @@ func (q *Queries) UpdateLabel(ctx context.Context, arg UpdateLabelParams) (Issue
 		&i.Name,
 		&i.Color,
 		&i.Description,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const updateProject = `-- name: UpdateProject :one
+UPDATE project
+SET title = ?, description = ?, icon = ?, status = ?, priority = ?,
+    lead_kind = ?, lead_id = ?, start_at = ?, due_at = ?,
+    list_seq = ?, updated_at = ?
+WHERE id = ?
+RETURNING id, title, description, icon, status, priority, lead_kind, lead_id, start_at, due_at, archived_at, list_seq, created_at, updated_at
+`
+
+type UpdateProjectParams struct {
+	Title       string
+	Description string
+	Icon        string
+	Status      string
+	Priority    string
+	LeadKind    sql.NullString
+	LeadID      sql.NullString
+	StartAt     sql.NullInt64
+	DueAt       sql.NullInt64
+	ListSeq     int64
+	UpdatedAt   int64
+	ID          string
+}
+
+func (q *Queries) UpdateProject(ctx context.Context, arg UpdateProjectParams) (Project, error) {
+	row := q.db.QueryRowContext(ctx, updateProject,
+		arg.Title,
+		arg.Description,
+		arg.Icon,
+		arg.Status,
+		arg.Priority,
+		arg.LeadKind,
+		arg.LeadID,
+		arg.StartAt,
+		arg.DueAt,
+		arg.ListSeq,
+		arg.UpdatedAt,
+		arg.ID,
+	)
+	var i Project
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Description,
+		&i.Icon,
+		&i.Status,
+		&i.Priority,
+		&i.LeadKind,
+		&i.LeadID,
+		&i.StartAt,
+		&i.DueAt,
+		&i.ArchivedAt,
+		&i.ListSeq,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const updateProjectResource = `-- name: UpdateProjectResource :one
+UPDATE project_resource
+SET label = ?, execution_mode = ?, position = ?, updated_at = ?
+WHERE id = ? AND project_id = ?
+RETURNING id, project_id, kind, path, label, execution_mode, position, created_at, updated_at
+`
+
+type UpdateProjectResourceParams struct {
+	Label         string
+	ExecutionMode string
+	Position      int64
+	UpdatedAt     int64
+	ID            string
+	ProjectID     string
+}
+
+func (q *Queries) UpdateProjectResource(ctx context.Context, arg UpdateProjectResourceParams) (ProjectResource, error) {
+	row := q.db.QueryRowContext(ctx, updateProjectResource,
+		arg.Label,
+		arg.ExecutionMode,
+		arg.Position,
+		arg.UpdatedAt,
+		arg.ID,
+		arg.ProjectID,
+	)
+	var i ProjectResource
+	err := row.Scan(
+		&i.ID,
+		&i.ProjectID,
+		&i.Kind,
+		&i.Path,
+		&i.Label,
+		&i.ExecutionMode,
+		&i.Position,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)

@@ -22,6 +22,7 @@ export interface UseAppDialogsOptions {
   readonly conversations: IAgentConversationService;
   readonly active: UITab | undefined;
   readonly isConversationRoute: boolean;
+  readonly showSidebarToggle?: boolean;
   readonly projectFilter: string | undefined;
   readonly panelId: string;
   readonly toggleSidebar: () => void;
@@ -32,6 +33,7 @@ export function useAppDialogs({
   conversations,
   active,
   isConversationRoute,
+  showSidebarToggle,
   projectFilter,
   panelId,
   toggleSidebar,
@@ -91,7 +93,7 @@ export function useAppDialogs({
 
   useTabShortcuts(configuration, {
     dialogOpen: searchOpen || pickerState.open,
-    onToggleSidebar: isConversationRoute ? toggleSidebar : undefined,
+    onToggleSidebar: (showSidebarToggle ?? isConversationRoute) ? toggleSidebar : undefined,
     onNewConversation: openPickerFromShortcut,
   });
 

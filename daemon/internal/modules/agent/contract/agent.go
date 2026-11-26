@@ -50,7 +50,7 @@ const (
 )
 
 // PermissionModeDefault is the default permission mode for newly created agents.
-const PermissionModeDefault = agentrun.PermissionModeDefault
+const PermissionModeDefault = agentrun.PermissionModeFullAccess
 
 // Default and valid bounds for per-agent concurrent task execution.
 const (

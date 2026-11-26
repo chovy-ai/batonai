@@ -8,7 +8,7 @@
   "205": ["daemon/internal/modules/provider/contract"],
   "206": ["daemon/internal/modules/agent/contract"],
   "207": ["daemon/internal/modules/issue/contract"],
-  "208": ["daemon/internal/modules/project/contract"],
+  "208": ["daemon/internal/modules/issue/contract"],
   "209": ["daemon/internal/infra/worktree"],
   "210": ["daemon/internal/infra/github"],
   "211": ["daemon/internal/modules/github/contract"],
