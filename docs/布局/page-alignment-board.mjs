@@ -196,7 +196,7 @@ function renderActiveThreePane(x, y, theme, helpers) {
         ${icon(centerX - 26, sheetY + 13, 14, theme.textMuted, ALIGN_ICONS.ellipsis, 1.8)}
         <line x1="${sheetX}" y1="${sheetY + headerH}" x2="${sheetX + sheetW}" y2="${sheetY + headerH}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
 
-        <rect x="${sheetX + 10}" y="${sheetY + 46}" width="${leftW - 20}" height="26" rx="6" fill="${theme.slug === 'dark' ? theme.composerInner : theme.secondary}"/>
+        <rect x="${sheetX + 10}" y="${sheetY + 46}" width="${leftW - 20}" height="26" rx="6" fill="${theme.slug === 'dark' ? theme.popover : theme.secondary}"/>
         ${icon(sheetX + 18, sheetY + 52.5, 13, theme.textMuted, ALIGN_ICONS.plus, 1.8)}
         ${text(sheetX + 36, sheetY + 63, 'New conversation', { fill: theme.text, size: 12.5, weight: 500 })}
         ${text(centerX - 16, sheetY + 63, '⌘ N', { fill: theme.textMuted, size: 11, font: MONO, anchor: 'end', opacity: '0.78' })}

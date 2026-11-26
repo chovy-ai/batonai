@@ -83,8 +83,8 @@ export const NewConversationPanel = observer(function NewConversationPanel({
               <div className="flex items-center gap-1">
                 <Tooltip content={sideOpen ? t('collapseSidePanel') : t('expandSidePanel')}>
                   <Button
-                    variant="ghost"
-                    size="icon-sm"
+                    variant="subtle"
+                    size="icon-xs"
                     aria-label={sideOpen ? t('closeSidePanel') : t('openSidePanel')}
                     aria-expanded={sideOpen}
                     onClick={toggleSide}

@@ -93,7 +93,7 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
       }
     >
       {quote && (
-        <blockquote className="mb-1.5 border-s-2 border-border-strong ps-2.5 text-caption text-muted-foreground whitespace-pre-wrap wrap-anywhere">
+        <blockquote className="mb-1.5 border-s-2 border-muted-foreground/45 ps-2.5 text-micro text-muted-foreground whitespace-pre-wrap wrap-anywhere">
           {quote}
         </blockquote>
       )}

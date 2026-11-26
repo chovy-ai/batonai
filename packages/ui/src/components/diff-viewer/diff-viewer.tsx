@@ -1,26 +1,31 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, type ReactNode, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 import { CopyButton } from '../copy-button/copy-button';
 import { useTextRowWindow, widestRow } from '../virtual-list/use-text-row-window';
-import { type DiffLine, pairChanges, parseDiff } from './parse-diff';
+import { renderDiffRow } from './diff-viewer-row';
+import { pairChanges, parseDiff } from './parse-diff';
 
-const lineColor = {
-  added: 'bg-success text-success-foreground',
-  removed: 'bg-destructive-muted text-destructive',
-  context: '',
-  header: 'text-muted-foreground',
-};
+export interface DiffViewerProps {
+  readonly patch: string;
+  readonly density?: 'default' | 'compact';
+  readonly footer?: ReactNode;
+}
 
-export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: string }) {
+export const DiffViewer = memo(function DiffViewer({
+  patch,
+  density = 'default',
+  footer,
+}: DiffViewerProps) {
+  const compact = density === 'compact';
   const t = useTranslator(uiMessages);
   const lines = useMemo(() => parseDiff(patch), [patch]);
   const [mode, setMode] = useState<'unified' | 'split'>('unified');
   const [canSplit, setCanSplit] = useState(false);
   const [overflows, setOverflows] = useState(false);
-  const split = canSplit && mode === 'split';
+  const split = !compact && canSplit && mode === 'split';
   const rows = useMemo(
     () =>
       split
@@ -73,104 +78,90 @@ export const DiffViewer = memo(function DiffViewer({ patch }: { readonly patch: 
   });
   return (
     <section aria-label={t('diffViewerRegion')} className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1">
-        <span className="text-meta text-muted-foreground">
-          {t('readOnly')} ·{' '}
-          <span className="sr-only">
-            {t('diffViewerStats', { added: count.added, removed: count.removed })}
-          </span>{' '}
-          <span aria-hidden="true" className="text-success-foreground">
-            +{count.added}
-          </span>{' '}
-          <span aria-hidden="true" className="text-destructive">
-            −{count.removed}
+      {!compact && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-1">
+          <span className="text-meta text-muted-foreground">
+            {t('readOnly')} ·{' '}
+            <span className="sr-only">
+              {t('diffViewerStats', { added: count.added, removed: count.removed })}
+            </span>{' '}
+            <span aria-hidden="true" className="text-diff-add-foreground">
+              +{count.added}
+            </span>{' '}
+            <span aria-hidden="true" className="text-diff-del-foreground">
+              −{count.removed}
+            </span>
           </span>
-        </span>
-        <div className="flex items-center gap-1">
-          <Button
-            size="xs"
-            variant={split ? 'ghost' : 'selected'}
-            aria-pressed={!split}
-            onClick={unifiedMode}
-          >
-            {t('diffViewerUnified')}
-          </Button>
-          <Button
-            size="xs"
-            variant={split ? 'selected' : 'ghost'}
-            aria-pressed={split}
-            disabled={!canSplit}
-            onClick={splitMode}
-          >
-            {t('diffViewerSplit')}
-          </Button>
-          <CopyButton size="icon-xs" label={t('copyDiff')} value={patch} />
+          <div className="flex items-center gap-1">
+            <Button
+              size="xs"
+              variant={split ? 'ghost' : 'selected'}
+              aria-pressed={!split}
+              onClick={unifiedMode}
+            >
+              {t('diffViewerUnified')}
+            </Button>
+            <Button
+              size="xs"
+              variant={split ? 'selected' : 'ghost'}
+              aria-pressed={split}
+              disabled={!canSplit}
+              onClick={splitMode}
+            >
+              {t('diffViewerSplit')}
+            </Button>
+            <CopyButton size="icon-xs" label={t('copyDiff')} value={patch} />
+          </div>
         </div>
-      </div>
-      <section
-        ref={mount}
-        aria-label={t('diffViewerContent')}
-        tabIndex={overflows ? 0 : undefined}
-        className="baton-scrollbar max-h-144 overflow-auto overscroll-contain rounded-md bg-muted py-1.5 font-mono text-code leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-      >
-        <div
-          className="relative min-w-max"
-          style={enabled ? { height: virtualizer.getTotalSize() } : undefined}
+      )}
+      <div className="overflow-hidden rounded-lg bg-code ring-shadow-control forced-colors:border forced-colors:border-border">
+        <section
+          ref={mount}
+          aria-label={t('diffViewerContent')}
+          tabIndex={overflows ? 0 : undefined}
+          className={
+            compact
+              ? 'baton-scrollbar max-h-144 overflow-auto overscroll-contain py-1.5 font-mono text-[10.5px] leading-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+              : 'baton-scrollbar max-h-144 overflow-auto overscroll-contain py-1.5 font-mono text-code leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+          }
         >
-          {widest && (
-            <div aria-hidden="true" className="invisible h-0 overflow-hidden">
-              {diffRow(widest.left, widest.right, split)}
-            </div>
-          )}
-          {visible.map(({ index, start }) => {
-            const row = rows[index];
-            return (
-              row && (
-                <div
-                  key={row.id}
-                  className={enabled ? 'absolute inset-x-0 top-0' : undefined}
-                  style={enabled ? { transform: `translateY(${start}px)` } : undefined}
-                >
-                  {diffRow(row.left, row.right, split)}
-                </div>
-              )
-            );
-          })}
-        </div>
-      </section>
+          <div
+            className="relative min-w-max"
+            style={enabled ? { height: virtualizer.getTotalSize() } : undefined}
+          >
+            {widest && (
+              <div aria-hidden="true" className="invisible h-0 overflow-hidden">
+                {renderDiffRow(widest.left, widest.right, split, compact)}
+              </div>
+            )}
+            {visible.map(({ index, start }) => {
+              const row = rows[index];
+              return (
+                row && (
+                  <div
+                    key={row.id}
+                    className={enabled ? 'absolute inset-x-0 top-0' : undefined}
+                    style={enabled ? { transform: `translateY(${start}px)` } : undefined}
+                  >
+                    {renderDiffRow(row.left, row.right, split, compact)}
+                  </div>
+                )
+              );
+            })}
+          </div>
+        </section>
+        {footer && (
+          <div
+            className={
+              compact
+                ? 'border-t border-divider px-2.5 py-2'
+                : 'border-t border-divider px-2.5 py-1.5'
+            }
+          >
+            {footer}
+          </div>
+        )}
+      </div>
     </section>
   );
 });
-
-function diffRow(left: DiffLine | undefined, right: DiffLine | undefined, split: boolean) {
-  if (!split) {
-    return lineContent(left, 'both');
-  }
-  if (left?.kind === 'header') {
-    return lineContent(left, 'before');
-  }
-  return (
-    <div className="grid grid-cols-2 divide-x divide-border">
-      {lineContent(left, 'before')}
-      {lineContent(right, 'after')}
-    </div>
-  );
-}
-
-function lineContent(line: DiffLine | undefined, side: 'before' | 'after' | 'both') {
-  return (
-    <div className={`flex min-h-5 items-start gap-1 ${lineColor[line?.kind ?? 'header']}`}>
-      {side !== 'after' && (
-        <span aria-hidden="true" className="w-10 shrink-0 pr-1 text-right text-muted-foreground">
-          {line?.before}
-        </span>
-      )}
-      {side !== 'before' && (
-        <span aria-hidden="true" className="w-10 shrink-0 pr-1 text-right text-muted-foreground">
-          {line?.after}
-        </span>
-      )}
-      <code className="whitespace-pre px-1">{line?.text || ' '}</code>
-    </div>
-  );
-}

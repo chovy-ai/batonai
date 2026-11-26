@@ -167,8 +167,8 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
       items={menuItems}
       trigger={
         <Button
-          variant={filterMode !== 'all' ? 'selected' : 'ghost'}
-          size="icon-sm"
+          variant={filterMode !== 'all' ? 'selected' : 'subtle'}
+          size="icon-xs"
           aria-label={t('toolbarListOptions')}
         >
           <Ellipsis aria-hidden="true" />

@@ -18,7 +18,7 @@ interface TabBarHistoryProps {
 export const TabBarHistory = memo(function TabBarHistory({ history }: TabBarHistoryProps) {
   const t = useTranslator(uiMessages);
   return (
-    <div data-slot="tab-bar-history" className="flex shrink-0 items-center gap-0.5">
+    <div data-slot="tab-bar-history" className="flex shrink-0 items-center gap-1">
       <Tooltip
         side="bottom"
         content={
@@ -28,8 +28,8 @@ export const TabBarHistory = memo(function TabBarHistory({ history }: TabBarHist
         }
       >
         <Button
-          variant="ghost"
-          size="icon-sm"
+          variant="subtle"
+          size="icon-xs"
           aria-label={t('back')}
           disabled={!history.canGoBack}
           onClick={history.onBack}
@@ -46,8 +46,8 @@ export const TabBarHistory = memo(function TabBarHistory({ history }: TabBarHist
         }
       >
         <Button
-          variant="ghost"
-          size="icon-sm"
+          variant="subtle"
+          size="icon-xs"
           aria-label={t('forward')}
           disabled={!history.canGoForward}
           onClick={history.onForward}

@@ -4,6 +4,7 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { ArrowLeft, Search } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Spinner } from '../spinner/spinner';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
 import type { SearchableCommandOption } from './command-item-row';
@@ -35,7 +36,9 @@ export const Command = memo(function Command({
   listFooter,
   shortcutVariant = 'kbd',
   iconAlign = 'center',
+  density = 'default',
 }: CommandProps) {
+  const compact = density === 'compact';
   const t = useTranslator(uiMessages);
   const resolvedLoadingText = loadingText ?? t('loading');
   const resolvedBackLabel = backLabel ?? t('commandDialogBack');
@@ -92,13 +95,17 @@ export const Command = memo(function Command({
       <Primitive
         label={label}
         loop
+        defaultValue={selectedValue}
         shouldFilter={filterLocally}
         data-slot="command"
         className="flex min-h-0 min-w-0 flex-col text-card-foreground"
       >
         <div
           data-slot="command-search"
-          className="flex shrink-0 items-center gap-2.5 border-b border-divider bg-input px-3 text-muted-foreground"
+          className={cn(
+            'flex shrink-0 items-center border-b border-divider px-3 text-muted-foreground',
+            compact ? 'h-8.5 gap-2 bg-transparent' : 'gap-2.5 bg-input',
+          )}
         >
           {onBack ? (
             <button
@@ -113,7 +120,11 @@ export const Command = memo(function Command({
             </button>
           ) : (
             <span className="flex size-4 shrink-0 items-center justify-center">
-              {loading ? <Spinner size="sm" /> : <Search size={15} aria-hidden="true" />}
+              {loading ? (
+                <Spinner size="sm" />
+              ) : (
+                <Search size={compact ? 13 : 15} aria-hidden="true" />
+              )}
             </span>
           )}
           <Primitive.Input
@@ -123,7 +134,12 @@ export const Command = memo(function Command({
             onValueChange={onSearchChange}
             onKeyDown={handleInputKeyDown}
             placeholder={placeholder ?? t('searchPlaceholder')}
-            className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-body text-foreground caret-accent outline-none placeholder:text-dim-foreground max-sm:text-section"
+            className={cn(
+              'w-full min-w-0 bg-transparent text-foreground caret-accent outline-none focus:outline-none focus-visible:outline-none max-sm:text-section',
+              compact
+                ? 'h-full text-caption placeholder:text-muted-foreground/80'
+                : 'h-(--baton-control-height-lg) text-body placeholder:text-dim-foreground',
+            )}
           />
         </div>
         <CommandListContent
@@ -142,6 +158,7 @@ export const Command = memo(function Command({
           selectionIndicatorPosition={selectionIndicatorPosition}
           shortcutVariant={shortcutVariant}
           iconAlign={iconAlign}
+          density={density}
           selectedLabel={t('selected')}
           onSelect={onSelect}
         />

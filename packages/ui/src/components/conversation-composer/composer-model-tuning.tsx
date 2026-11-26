@@ -1,7 +1,10 @@
-import { memo, type RefObject, useMemo } from 'react';
+import { memo, type RefObject, useMemo, useState } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
+import { ChevronRight } from '../../icons';
 import { ChoiceList } from '../choice-list/choice-list';
+import { Popover } from '../popover/popover';
 import type { ComposerModelOption, ComposerSelection } from './conversation-composer-types';
 
 export const ComposerModelTuning = memo(function ComposerModelTuning({
@@ -20,6 +23,7 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
   onSelectContextWindow: (contextWindow: string) => void;
 }) {
   const t = useTranslator(uiMessages);
+  const [contextOpen, setContextOpen] = useState(false);
   const levels = useMemo(
     () =>
       model?.efforts?.map((level) => ({
@@ -40,6 +44,19 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
       })) ?? [],
     [contextWindows],
   );
+  const pickContextWindow = usePersistCallback((nextWindow: string) => {
+    onSelectContextWindow(nextWindow);
+    setContextOpen(false);
+  });
+
+  const currentContextWindow = contextWindows?.options.find(
+    (item) => item.value === contextWindows.value,
+  );
+  const currentContextWindowLabel =
+    contextWindows?.selectedLabel ??
+    currentContextWindow?.selectedLabel ??
+    currentContextWindow?.label ??
+    '';
 
   const shortModelLabel = model?.label.replace(/^Claude\s+/i, '');
 
@@ -65,13 +82,46 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
       )}
       {contextWindows && contextWindowOptions.length > 0 && (
         <div className="mt-auto border-t border-divider">
-          <ChoiceList
+          <Popover
             label={t('composerContextWindow')}
-            density="compact"
-            options={contextWindowOptions}
-            value={contextWindows.value}
-            onValueChange={onSelectContextWindow}
-          />
+            side="right"
+            align="end"
+            padding="none"
+            open={contextOpen}
+            onOpenChange={setContextOpen}
+            trigger={
+              <button
+                type="button"
+                data-slot="composer-context-window-trigger"
+                disabled={contextWindows.disabled}
+                className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-start motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+              >
+                <span className="grid min-w-0 gap-0.5">
+                  <span className="truncate text-micro text-muted-foreground">
+                    {t('composerContextWindow')}
+                  </span>
+                  <span className="truncate text-caption font-medium text-foreground">
+                    {currentContextWindowLabel}
+                  </span>
+                </span>
+                <ChevronRight
+                  size={12}
+                  aria-hidden="true"
+                  className="shrink-0 text-muted-foreground"
+                />
+              </button>
+            }
+          >
+            <div className="w-44 p-1">
+              <ChoiceList
+                label={t('composerContextWindow')}
+                density="compact"
+                options={contextWindowOptions}
+                value={contextWindows.value}
+                onValueChange={pickContextWindow}
+              />
+            </div>
+          </Popover>
         </div>
       )}
     </div>

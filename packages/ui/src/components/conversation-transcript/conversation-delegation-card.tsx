@@ -52,7 +52,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
           {icon}
           <span
             className={cn(
-              'absolute -end-0.5 -bottom-0.5 size-2 rounded-full ring-2 ring-background',
+              'absolute -end-0.5 -bottom-0.5 size-1.5 rounded-full ring-2 ring-background',
               statusDotStyles[status],
             )}
           />

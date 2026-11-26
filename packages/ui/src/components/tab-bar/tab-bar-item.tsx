@@ -94,7 +94,7 @@ export const TabBarItem = memo(function TabBarItem({
       className={cn(
         'group/tab relative flex shrink-0 items-end',
         active
-          ? 'z-10 h-9 w-48 max-w-48 min-w-32 pt-0'
+          ? 'z-10 h-[35px] w-[190px] max-w-[190px] min-w-32 pt-0'
           : 'h-full min-w-20 max-w-44 items-center px-0.5 py-1.5',
       )}
     >
@@ -118,10 +118,11 @@ export const TabBarItem = memo(function TabBarItem({
           onAuxClick={handleAuxClick}
           onKeyDown={handleKeyDown}
           className={cn(
-            'relative flex min-w-0 items-center gap-2 px-2.5 text-caption select-none motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-            closable && (active ? 'pr-7' : 'pr-6'),
+            'relative flex min-w-0 items-center gap-1.5 px-2.5 text-caption select-none motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+            closable && active && 'pr-7',
+            closable && !active && 'group-hover/tab:pr-6',
             active
-              ? 'h-full w-full rounded-t-lg border border-b-0 border-shell bg-background pb-px font-medium text-foreground'
+              ? 'h-full w-full rounded-t-lg bg-background pb-1.5 font-medium text-foreground shadow-[inset_0_var(--baton-ring-shadow-width)_0_0_var(--baton-ring-shadow-color-shell),inset_var(--baton-ring-shadow-width)_0_0_0_var(--baton-ring-shadow-color-shell),inset_calc(var(--baton-ring-shadow-width)*-1)_0_0_0_var(--baton-ring-shadow-color-shell)] forced-colors:border forced-colors:border-b-0 forced-colors:border-shell'
               : 'h-7 w-full rounded-md border border-transparent text-muted-foreground hover:bg-selection hover:text-foreground',
           )}
         >
@@ -149,9 +150,9 @@ export const TabBarItem = memo(function TabBarItem({
           aria-label={t('tabBarCloseNamed', { title })}
           onClick={close}
           className={cn(
-            'absolute right-1.5 z-10 flex size-5 items-center justify-center rounded-xs text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3.5',
+            'absolute right-1.5 z-10 flex size-5 items-center justify-center rounded-xs text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3',
             active
-              ? 'top-1/2 -translate-y-1/2 opacity-80 hover:opacity-100'
+              ? 'top-1/2 -translate-y-[62%] opacity-80 hover:opacity-100'
               : 'top-1/2 -translate-y-1/2 opacity-0 group-hover/tab:opacity-100',
           )}
         >

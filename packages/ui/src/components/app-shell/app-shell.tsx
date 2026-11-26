@@ -82,7 +82,7 @@ export const AppShell = memo(function AppShell({
           </div>
           <ContentElement
             data-slot="app-shell-panel"
-            className="relative me-(--baton-shell-gutter) mb-(--baton-shell-gutter) flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--baton-radius-sheet) border border-shell bg-background text-foreground"
+            className="relative me-(--baton-shell-gutter) mb-(--baton-shell-gutter) flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--baton-radius-sheet) bg-background text-foreground ring-shadow-shell forced-colors:border forced-colors:border-shell"
           >
             {children}
           </ContentElement>

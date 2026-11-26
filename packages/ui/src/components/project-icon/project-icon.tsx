@@ -48,7 +48,7 @@ export interface ProjectIconProps {
 const SIZE_CLASSES = {
   sm: {
     box: 'size-4.5 rounded-sm',
-    text: 'text-micro tracking-tight',
+    text: 'text-[9.5px] tracking-tight',
   },
   md: {
     box: 'size-5 rounded-sm',
@@ -85,10 +85,7 @@ export const ProjectIcon = memo(function ProjectIcon({
         aria-hidden="true"
         data-slot="project-icon"
         data-tier="empty"
-        className={cn(
-          'inline-block shrink-0 border border-dashed border-muted-foreground/45',
-          sizing.box,
-        )}
+        className={cn('inline-block shrink-0 border border-dashed border-control', sizing.box)}
       />
     );
   }
@@ -100,7 +97,7 @@ export const ProjectIcon = memo(function ProjectIcon({
         data-slot="project-icon"
         data-tier="repo"
         className={cn(
-          'inline-grid shrink-0 place-items-center overflow-hidden border border-divider bg-card p-px',
+          'inline-grid shrink-0 place-items-center overflow-hidden bg-card p-px ring-shadow-divider forced-colors:border forced-colors:border-divider',
           sizing.box,
         )}
       >

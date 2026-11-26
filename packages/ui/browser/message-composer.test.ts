@@ -60,7 +60,7 @@ test('keeps a static outer tray and shows subtle hairline focus plus keyboard fo
   const editor = composer.getByRole('textbox', { name: '消息' });
   const send = composer.getByRole('button', { name: '发送', exact: true });
 
-  await expect(editor).toHaveCSS('min-height', '48px');
+  await expect(editor).toHaveCSS('min-height', '38px');
   await expect(editor).toHaveCSS('line-height', '22.75px');
   const placeholder = await editor.evaluate((element) => {
     const { fontSize, lineHeight } = getComputedStyle(element, '::placeholder');
@@ -81,7 +81,7 @@ test('keeps a static outer tray and shows subtle hairline focus plus keyboard fo
     await quota.evaluate((element) => getComputedStyle(element).backgroundColor.endsWith(', 0)')),
   ).toBe(true);
 
-  await expect(surface).toHaveCSS('border-radius', '13px');
+  await expect(surface).toHaveCSS('border-radius', '14px');
   const restingTrayShadow = await tray.evaluate((element) => getComputedStyle(element).boxShadow);
   const restingSurfaceShadow = await surface.evaluate(
     (element) => getComputedStyle(element).boxShadow,
@@ -90,7 +90,7 @@ test('keeps a static outer tray and shows subtle hairline focus plus keyboard fo
   await expect(editor).toBeFocused();
   await expect(tray).toHaveCSS('box-shadow', restingTrayShadow);
   await expect(surface).not.toHaveCSS('box-shadow', restingSurfaceShadow);
-  await expect(surface).toHaveCSS('box-shadow', /0px 0px 0px 0\.5px/);
+  await expect(surface).toHaveCSS('box-shadow', /0px 0px 0px 0\.125px/);
   await expect(editor).toHaveCSS('outline-style', 'none');
 
   await page.keyboard.press('Tab');

@@ -27,7 +27,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   const trigger = (
     <Button
       aria-label={t('composerModelAndEffortValue', { label })}
-      size="xs"
+      size="sm"
       variant="pill"
       disabled={disabled}
     >
@@ -36,11 +36,13 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
           {provider.icon}
         </span>
       )}
-      <span className="truncate font-medium text-foreground">{modelLabel}</span>
+      <span className="truncate text-caption font-medium text-foreground">{modelLabel}</span>
       {effort && (
         <>
           {' '}
-          <span className="shrink-0 font-normal text-muted-foreground">{effort.label}</span>
+          <span className="shrink-0 text-caption font-normal text-muted-foreground">
+            {effort.label}
+          </span>
         </>
       )}
     </Button>

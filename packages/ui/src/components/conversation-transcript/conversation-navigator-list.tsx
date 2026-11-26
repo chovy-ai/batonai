@@ -11,7 +11,6 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
-import { floatingMenuStyle } from '../shared/overlay-styles';
 
 export interface ConversationLocatorItem {
   id: string;
@@ -20,9 +19,9 @@ export interface ConversationLocatorItem {
   detail?: string;
 }
 
-const markerHeight = () => 20;
+const markerHeight = () => 16;
 const previewHeight = () => 28;
-const detailedPreviewHeight = () => 46;
+const detailedPreviewHeight = () => 40;
 
 export const ConversationNavigatorList = memo(function ConversationNavigatorList({
   kind,
@@ -86,10 +85,10 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
   const rowClass = cn(
     'grid min-w-0',
     rail
-      ? 'group/marker relative h-5 justify-items-end [&>button]:h-5 [&>button]:w-7 [&>button]:justify-end [&>button]:px-1.5 [&>button]:hover:bg-transparent'
+      ? 'group/marker relative h-4 justify-items-end [&>button]:h-4 [&>button]:w-7 [&>button]:justify-end [&>button]:px-1.5 [&>button]:hover:bg-transparent'
       : hasDetail
-        ? '[&>button]:h-auto [&>button]:justify-start [&>button]:px-2 [&>button]:py-1.5 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground'
-        : '[&>button]:justify-start [&>button]:px-1.5 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground',
+        ? '[&>button]:h-auto [&>button]:justify-start [&>button]:px-2 [&>button]:py-1 [&>button]:text-muted-foreground [&>button[data-previewed]]:bg-selection [&>button[data-previewed]]:text-foreground'
+        : '[&>button]:h-7 [&>button]:justify-start [&>button]:px-2 [&>button]:text-caption [&>button]:text-muted-foreground [&>button[data-previewed]]:bg-selection [&>button[data-previewed]]:text-foreground',
     virtualized && 'absolute inset-x-0 top-0',
   );
   const size = rail ? 'icon' : 'sm';
@@ -101,10 +100,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
       className={
         rail
           ? 'pointer-events-auto max-h-full w-9 overflow-y-auto overscroll-contain [scrollbar-width:none]'
-          : cn(
-              floatingMenuStyle,
-              'baton-scrollbar pointer-events-auto absolute end-9 top-1/2 max-h-[calc(100%-2rem)] w-90 max-w-[calc(100%-2.5rem)] -translate-y-1/2 overflow-y-auto overscroll-contain p-3',
-            )
+          : 'baton-scrollbar pointer-events-auto absolute end-8 top-1/2 max-h-[calc(100%-2rem)] w-60 max-w-[calc(100%-2.5rem)] -translate-y-1/2 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1.5 text-popover-foreground shadow-panel-sm forced-colors:border forced-colors:border-border'
       }
     >
       <ol
@@ -150,18 +146,18 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
                     data-slot="conversation-turn-dot"
                     className={cn(
                       'h-0.5 w-2.5 shrink-0 rounded-full bg-muted-foreground/35 motion-safe:transition-all group-focus-within/marker:w-3.5 group-focus-within/marker:bg-foreground group-hover/marker:w-3.5 group-hover/marker:bg-foreground',
-                      active && 'w-3.5 bg-foreground',
+                      active && 'h-[2.5px] w-3.5 bg-foreground',
                     )}
                   />
                 ) : detail ? (
-                  <span className="grid min-w-0 flex-1 gap-0.5 text-start">
-                    <span className="truncate font-medium">{summary}</span>
-                    <span className="truncate text-caption font-normal text-muted-foreground">
+                  <span className="grid min-w-0 flex-1 text-start">
+                    <span className="truncate text-caption font-semibold">{summary}</span>
+                    <span className="truncate text-micro font-normal text-muted-foreground">
                       {detail}
                     </span>
                   </span>
                 ) : (
-                  <span className="min-w-0 truncate text-start">{summary}</span>
+                  <span className="min-w-0 truncate text-start text-caption">{summary}</span>
                 )}
               </Button>
             </li>

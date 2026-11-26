@@ -3,8 +3,25 @@ import { extendTailwindMerge } from 'tailwind-merge';
 
 // Register the type scale from tokens.css. Unregistered, tailwind-merge reads `text-caption`
 // as a text color and drops it whenever a real color such as `text-muted-foreground` follows.
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<'ring-shadow'>({
   extend: {
+    classGroups: {
+      'ring-shadow': [
+        'ring-shadow',
+        'ring-shadow-shell',
+        'ring-shadow-divider',
+        'ring-shadow-control',
+        'ring-shadow-kbd',
+        'ring-shadow-composer',
+        'ring-shadow-composer-active',
+        'ring-shadow-accent',
+        'ring-shadow-danger',
+      ],
+    },
+    conflictingClassGroups: {
+      'ring-shadow': ['shadow'],
+      shadow: ['ring-shadow'],
+    },
     theme: {
       text: [
         'micro',

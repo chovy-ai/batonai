@@ -6,6 +6,7 @@ import {
   ConversationToolDetails,
   countDiffLines,
 } from '@batonai/ui/components';
+import { Check, Sparkle, Terminal, Wrench } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import {
   IAgentConversationService,
@@ -34,6 +35,36 @@ const toolLabelKeys = new Map<
   ['error', 'toolError'],
   ['reasoning', 'toolReasoning'],
 ]);
+
+function resolveToolIcon(kind: IItemModel['kind']) {
+  if (kind === 'reasoning') {
+    return <Sparkle />;
+  }
+  if (kind === 'command') {
+    return <Terminal />;
+  }
+  if (kind === 'tool_call') {
+    return <Wrench />;
+  }
+  return undefined;
+}
+
+function resolveStatusSummary(
+  status: IItemModel['status'],
+  failedLabel: string,
+  runningLabel: string,
+) {
+  if (status === 'failed') {
+    return <span className="text-destructive">{failedLabel}</span>;
+  }
+  if (status === 'in_progress') {
+    return <span className="text-info-foreground">{runningLabel}</span>;
+  }
+  if (status === 'completed') {
+    return <Check size={12} aria-hidden="true" className="text-success-foreground" />;
+  }
+  return undefined;
+}
 
 interface ConversationToolEntryProps {
   readonly conversationId: string;
@@ -87,15 +118,11 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
   return (
     <ConversationToolDetails
       title={data.tool || (labelKey ? t(labelKey) : t('workProcess'))}
+      monospaceTitle={kind === 'tool_call' || kind === 'command'}
+      icon={resolveToolIcon(kind)}
       command={data.command}
       output={result}
-      summary={
-        item.status === 'failed'
-          ? t('statusFailed')
-          : item.status === 'in_progress'
-            ? t('statusRunning')
-            : undefined
-      }
+      summary={resolveStatusSummary(item.status, t('statusFailed'), t('statusRunning'))}
     />
   );
 });

@@ -85,7 +85,7 @@ export const ConversationChangesView = observer(function ConversationChangesView
   });
 
   return (
-    <section className="grid min-w-0 gap-3" aria-label={t('sideChangesRegion')}>
+    <section className="grid min-w-0 gap-2.5" aria-label={t('sideChangesRegion')}>
       {resources?.error && (
         <Alert
           variant="destructive"

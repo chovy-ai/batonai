@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
+import { Layers } from '../../icons';
 import { cn } from '../../lib/cn';
 
 export interface ConversationCompactionDividerProps {
@@ -24,11 +25,13 @@ export const ConversationCompactionDivider = memo(function ConversationCompactio
     <div
       role="status"
       data-slot="conversation-compaction-divider"
-      className={cn('flex items-center gap-2 py-1 text-micro text-muted-foreground', className)}
+      className={cn(
+        'flex min-h-5 items-center gap-1.5 px-1.5 py-0.5 text-[10px] leading-tight text-muted-foreground',
+        className,
+      )}
     >
-      <span className="h-px flex-1 bg-divider" aria-hidden="true" />
+      <Layers size={10} aria-hidden="true" className="shrink-0 text-muted-foreground" />
       <span>{text}</span>
-      <span className="h-px flex-1 bg-divider" aria-hidden="true" />
     </div>
   );
 });

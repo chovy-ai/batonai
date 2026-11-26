@@ -33,7 +33,7 @@ export const ProjectPickerEmpty = memo(function ProjectPickerEmpty({
     >
       <p className="text-label font-medium text-muted-foreground">{title}</p>
       <p className="text-meta text-dim-foreground">{hint}</p>
-      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 [&>button]:h-7.5 [&>button]:rounded-md [&>button]:px-3 [&>button]:text-meta [&>button:last-child]:border [&>button:last-child]:border-control">
+      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 [&>button]:h-7.5 [&>button]:rounded-md [&>button]:px-3 [&>button]:text-meta [&>button:last-child]:ring-shadow-control [&>button:last-child]:forced-colors:border [&>button:last-child]:forced-colors:border-control">
         <Button size="sm" onClick={onAddFolder} disabled={addingFolder}>
           <FolderPlus size={14} className="size-3.5" aria-hidden="true" />
           <span>{addFolderLabel}</span>

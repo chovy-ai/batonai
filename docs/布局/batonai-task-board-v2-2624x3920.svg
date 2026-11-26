@@ -1257,7 +1257,7 @@
     <!-- Sticky Bottom Comment Composer (Aligned 1:1 with Agent GUI MessageComposer) -->
     <g>
     <rect x="806" y="704" width="440" height="86" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.085" stroke-width="0.8"/>
-    <rect x="810" y="708" width="432" height="48" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.06" stroke-width="0.6"/>
+    <rect x="810" y="708" width="432" height="48" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
     <text x="821" y="729" fill="#5d6775" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">Reply or @mention Claude Code to steer next turn…</text>
     <g transform="translate(820 764.5) scale(0.5833)" fill="none" stroke="#5d6775" color="#5d6775" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></g>
     <circle cx="1225" cy="771" r="13" fill="#111418"/>
@@ -1681,8 +1681,8 @@
 
     <!-- Sticky Bottom Comment Composer (Aligned 1:1 with Agent GUI MessageComposer) -->
     <g>
-    <rect x="806" y="704" width="440" height="86" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.8"/>
-    <rect x="810" y="708" width="432" height="48" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.07" stroke-width="0.6"/>
+    <rect x="806" y="704" width="440" height="86" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.8"/>
+    <rect x="810" y="708" width="432" height="48" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
     <text x="821" y="729" fill="#8b94a3" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">Reply or @mention Claude Code to steer next turn…</text>
     <g transform="translate(820 764.5) scale(0.5833)" fill="none" stroke="#8b94a3" color="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></g>
     <circle cx="1225" cy="771" r="13" fill="#eef1f6"/>
@@ -1881,7 +1881,7 @@
     <!-- Sticky Bottom Comment Composer (Aligned 1:1 with Agent GUI MessageComposer) -->
     <g>
     <rect x="325" y="712" width="636" height="86" rx="16" fill="#f5f7fa" stroke="#0f1720" stroke-opacity="0.085" stroke-width="0.8"/>
-    <rect x="329" y="716" width="628" height="48" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.06" stroke-width="0.6"/>
+    <rect x="329" y="716" width="628" height="48" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.5"/>
     <text x="340" y="737" fill="#5d6775" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">Comment or @mention Claude Code to continue in this worktree…</text>
     <g transform="translate(339 772.5) scale(0.5833)" fill="none" stroke="#5d6775" color="#5d6775" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></g>
     <circle cx="940" cy="779" r="13" fill="#111418"/>
@@ -2146,8 +2146,8 @@
 
     <!-- Sticky Bottom Comment Composer (Aligned 1:1 with Agent GUI MessageComposer) -->
     <g>
-    <rect x="325" y="712" width="636" height="86" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.8"/>
-    <rect x="329" y="716" width="628" height="48" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.07" stroke-width="0.6"/>
+    <rect x="325" y="712" width="636" height="86" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.09" stroke-width="0.8"/>
+    <rect x="329" y="716" width="628" height="48" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.5"/>
     <text x="340" y="737" fill="#8b94a3" font-family="Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="400" text-anchor="start">Comment or @mention Claude Code to continue in this worktree…</text>
     <g transform="translate(339 772.5) scale(0.5833)" fill="none" stroke="#8b94a3" color="#8b94a3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></g>
     <circle cx="940" cy="779" r="13" fill="#eef1f6"/>

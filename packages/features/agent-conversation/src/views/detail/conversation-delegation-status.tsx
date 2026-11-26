@@ -31,7 +31,7 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
     return null;
   }
   return (
-    <div className="flex min-w-0 items-center gap-2 px-1 py-0.5 text-caption text-muted-foreground">
+    <div className="flex min-w-0 items-center gap-2 px-1 py-0.5 text-meta text-foreground">
       <span role="status" className="flex min-w-0 flex-1 items-center gap-1.5">
         <RunStatusIcon status="running" decorative />
         {t('backgroundDelegationRunning')}
@@ -43,8 +43,8 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
         aria-busy={stopping || undefined}
         onClick={stop}
       >
-        <Square size={12} aria-hidden="true" />
-        {t('stopDelegation')}
+        <Square size={11} aria-hidden="true" />
+        <span className="text-muted-foreground">{t('stopDelegation')}</span>
       </Button>
     </div>
   );

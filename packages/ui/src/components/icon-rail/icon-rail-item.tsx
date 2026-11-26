@@ -52,7 +52,7 @@ export const IconRailItem = memo(function IconRailItem({
     <li
       data-slot="icon-rail-item"
       data-active={active || undefined}
-      className="relative flex w-full min-w-0 list-none justify-center"
+      className="relative flex w-full min-w-0 list-none justify-center [&_[data-slot=button]>span>svg]:size-4.5"
     >
       {active && (
         <span

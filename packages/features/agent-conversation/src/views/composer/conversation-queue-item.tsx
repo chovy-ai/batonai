@@ -87,7 +87,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
     <li
       data-submission-id={id}
       data-drop-target={dropTarget || undefined}
-      className="group flex min-h-7 min-w-0 items-center gap-1 rounded-lg px-1.5 py-0.5 text-caption motion-safe:transition-colors hover:bg-hover focus-within:bg-hover data-drop-target:bg-selection"
+      className="group flex min-h-7 min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-meta motion-safe:transition-colors hover:bg-hover focus-within:bg-hover data-drop-target:bg-selection"
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
@@ -106,7 +106,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
           <GripVertical />
         </Button>
       </span>
-      <span className="min-w-0 flex-1 truncate text-foreground">
+      <span className="min-w-0 flex-1 truncate text-muted-foreground motion-safe:transition-colors group-hover:text-foreground group-focus-within:text-foreground">
         {item?.text || item?.files[0]?.name || item?.paths[0]?.path || t('queueItemFallback')}
       </span>
       <div
@@ -121,11 +121,11 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
           onClick={sendNow}
         >
           {switching ? <Spinner size="sm" /> : <ArrowUp aria-hidden="true" />}
-          <span>{t('queueSendNow')}</span>
+          <span className="font-medium text-foreground">{t('queueSendNow')}</span>
         </Button>
         {editable && (
-          <Button size="xs" variant="subtle" disabled={blocked} onClick={edit}>
-            {t('edit')}
+          <Button size="xs" variant="ghost" disabled={blocked} onClick={edit}>
+            <span className="text-muted-foreground">{t('edit')}</span>
           </Button>
         )}
         <Tooltip content={t('queueCancel')}>

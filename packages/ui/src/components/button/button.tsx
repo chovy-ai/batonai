@@ -10,20 +10,20 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'border border-primary bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:outline-primary-foreground disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:aria-busy:bg-primary disabled:aria-busy:text-primary-foreground',
+          'bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:outline-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:aria-busy:bg-primary disabled:aria-busy:text-primary-foreground',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-selection-pressed',
         destructive:
-          'border border-destructive/20 bg-destructive-muted text-destructive hover:bg-destructive-hover active:border-destructive/40 active:bg-destructive-hover',
+          'bg-destructive-muted text-destructive ring-shadow-danger hover:bg-destructive-hover active:bg-destructive-hover forced-colors:border forced-colors:border-destructive/20',
         outline:
-          'border border-control bg-input text-foreground hover:bg-muted active:bg-secondary',
+          'bg-input text-foreground ring-shadow-control hover:bg-muted active:bg-secondary forced-colors:border forced-colors:border-control',
         ghost: 'text-foreground hover:bg-selection active:bg-selection-hover',
         subtle:
-          'text-muted-foreground hover:bg-selection hover:text-foreground active:bg-selection-hover aria-expanded:bg-selection aria-expanded:text-foreground',
-        pill: 'bg-selection-soft text-foreground hover:bg-selection active:bg-selection-hover aria-expanded:bg-selection',
-        tray: 'border border-transparent bg-transparent text-muted-foreground hover:border-divider hover:bg-tray-pill-active hover:text-foreground aria-expanded:border-divider aria-expanded:bg-tray-pill-active aria-expanded:text-foreground',
+          'text-muted-foreground hover:bg-selection hover:text-foreground active:bg-selection-hover [&[aria-haspopup][aria-expanded="true"]]:bg-selection [&[aria-haspopup][aria-expanded="true"]]:text-foreground',
+        pill: 'bg-selection-soft text-foreground hover:bg-selection active:bg-selection-hover [&[aria-haspopup][aria-expanded="true"]]:bg-selection',
+        tray: 'bg-transparent text-muted-foreground hover:bg-tray-pill-active hover:text-foreground hover:ring-shadow-divider [&[aria-haspopup][aria-expanded="true"]]:bg-tray-pill-active [&[aria-haspopup][aria-expanded="true"]]:text-foreground [&[aria-haspopup][aria-expanded="true"]]:ring-shadow-divider forced-colors:border forced-colors:border-transparent forced-colors:hover:border-divider',
         selected:
-          'border border-transparent bg-selection font-semibold text-foreground hover:bg-selection-hover active:bg-selection-pressed',
+          'bg-selection font-semibold text-foreground hover:bg-selection-hover active:bg-selection-pressed',
         accent: 'bg-muted text-foreground hover:bg-secondary-hover active:bg-selection',
         link: 'text-link underline-offset-4 hover:underline',
       },

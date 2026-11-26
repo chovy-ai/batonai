@@ -13,7 +13,7 @@ export const ConversationWorkTimeline = memo(function ConversationWorkTimeline({
   return (
     <div
       data-slot="conversation-work-timeline"
-      className={cn('grid min-w-0 gap-1 border-s border-divider ps-3', className)}
+      className={cn('ms-2 grid min-w-0 gap-0.5 border-s border-divider ps-2', className)}
     >
       {children}
     </div>

@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, CodeBlock } from '@batonai/ui/components';
-import { ShieldCheck } from '@batonai/ui/icons';
+import { ShieldWarning } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationMessages } from '../i18n';
@@ -37,13 +37,17 @@ export const ConversationInteraction = observer(function ConversationInteraction
   return (
     <div data-slot="conversation-approval-bar" className="grid min-w-0 gap-1 px-1 py-0.5">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <ShieldCheck size={15} aria-hidden="true" className="shrink-0 text-warning-foreground" />
-          <span className="min-w-0 truncate text-caption font-medium text-warning-foreground">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <ShieldWarning
+            size={12}
+            aria-hidden="true"
+            className="shrink-0 text-warning-foreground"
+          />
+          <span className="min-w-0 truncate text-meta font-medium text-warning-foreground">
             {summaryText}
           </span>
           {request.command && !hasMultilineCommand && (
-            <code className="min-w-0 truncate font-mono text-caption text-foreground">
+            <code className="min-w-0 truncate font-mono text-meta text-foreground">
               {request.command}
             </code>
           )}

@@ -7,7 +7,7 @@ import { Button } from '../button/button';
 import { measureRowHeight, observeScrollRect } from '../virtual-list/virtual-list-helpers';
 import type { ComposerQuote } from './conversation-composer-types';
 
-const estimateQuoteHeight = () => 56;
+const estimateQuoteHeight = () => 54;
 const initialQuoteRect = { width: 320, height: 240 };
 
 export interface ComposerQuoteListProps {
@@ -34,7 +34,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
     measureElement: measureRowHeight,
     observeElementRect: observeScrollRect,
     overscan: 5,
-    gap: 2,
+    gap: 4,
     initialRect: initialQuoteRect,
   });
 
@@ -43,7 +43,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
   return (
     <div
       ref={scrollRef}
-      className="baton-scrollbar-slim max-h-60 overflow-y-auto overscroll-contain p-1"
+      className="baton-scrollbar-slim max-h-60 overflow-y-auto overscroll-contain p-1.5"
     >
       <ul
         aria-label={t('composerQuotedSnippets')}
@@ -61,7 +61,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
               data-index={row.index}
               ref={virtualizer.measureElement}
               style={{ transform: `translateY(${row.start}px)` }}
-              className="group absolute top-0 left-0 flex w-full min-w-0 items-start gap-2 rounded-lg px-2 py-1 motion-safe:transition-colors hover:bg-hover"
+              className="group absolute top-0 left-0 flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-1.25 motion-safe:transition-colors hover:bg-hover"
             >
               <span
                 aria-hidden="true"
@@ -69,36 +69,40 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
               />
               <div className="min-w-0 flex-1">
                 {item.source && (
-                  <p className="truncate text-micro font-medium text-muted-foreground">
+                  <p className="truncate text-[10.5px] leading-tight font-medium text-muted-foreground">
                     {item.source}
                   </p>
                 )}
-                <blockquote className="line-clamp-2 break-words whitespace-pre-wrap text-caption text-foreground">
+                <blockquote className="mt-0.5 line-clamp-2 break-words whitespace-pre-wrap text-[11.5px] leading-[1.24] text-foreground">
                   {item.text}
                 </blockquote>
               </div>
-              <div className="flex shrink-0 items-center gap-0.5 opacity-80 group-hover:opacity-100">
+              <div className="-mt-0.5 flex shrink-0 items-center gap-0.5 [&_button]:size-5 [&_svg]:size-3">
                 {onJumpItem && (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={t('composerJumpToQuote')}
-                    value={item.id}
-                    onClick={onJumpItem}
-                  >
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                  </Button>
+                  <span className="inline-flex opacity-0 motion-safe:transition-opacity group-focus-within:opacity-80 group-hover:opacity-80">
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={t('composerJumpToQuote')}
+                      value={item.id}
+                      onClick={onJumpItem}
+                    >
+                      <ArrowUpRight aria-hidden="true" />
+                    </Button>
+                  </span>
                 )}
                 {onRemoveItem && (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={t('composerRemoveQuoteItem')}
-                    value={item.id}
-                    onClick={onRemoveItem}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
+                  <span className="inline-flex opacity-45 motion-safe:transition-opacity group-focus-within:opacity-85 group-hover:opacity-85">
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={t('composerRemoveQuoteItem')}
+                      value={item.id}
+                      onClick={onRemoveItem}
+                    >
+                      <X aria-hidden="true" />
+                    </Button>
+                  </span>
                 )}
               </div>
             </li>

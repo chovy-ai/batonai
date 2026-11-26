@@ -43,7 +43,7 @@ export const ConversationLayout = memo(function ConversationLayout({
       {floating != null && (
         <div
           data-slot="conversation-floating-panel"
-          className="hidden w-62 shrink-0 px-3 pt-3 @4xl:block"
+          className="hidden w-62 shrink-0 px-3 pt-4 @4xl:block"
         >
           {floating}
         </div>

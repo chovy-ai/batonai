@@ -39,7 +39,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
           value={serviceTier.value}
           onValueChange={selectServiceTier}
           disabled={serviceTier.disabled}
-          className="inline-flex items-center rounded-md border border-divider bg-secondary p-0.5"
+          className="inline-flex items-center rounded-md bg-secondary p-0.5 ring-shadow-divider forced-colors:border forced-colors:border-divider"
         >
           {serviceTier.options.map((tier) => {
             const selected = tier.value === serviceTier.value;

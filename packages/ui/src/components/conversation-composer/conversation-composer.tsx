@@ -142,22 +142,26 @@ export const ConversationComposer = memo(function ConversationComposer(
       }
       attachments={
         (resolvedQuotes.length > 0 || Boolean(attachments?.length)) && (
-          <div className="grid min-w-0 gap-2">
+          <div className="grid min-w-0">
             {resolvedQuotes.length > 0 && (
-              <ComposerQuotePreview
-                items={resolvedQuotes}
-                onRemoveItem={canModifyQuotes ? handleRemoveQuoteItem : undefined}
-                onClearAll={canModifyQuotes ? handleClearQuotes : undefined}
-                onJumpToQuote={props.onJumpToQuote}
-              />
+              <div className="mb-2 min-w-0">
+                <ComposerQuotePreview
+                  items={resolvedQuotes}
+                  onRemoveItem={canModifyQuotes ? handleRemoveQuoteItem : undefined}
+                  onClearAll={canModifyQuotes ? handleClearQuotes : undefined}
+                  onJumpToQuote={props.onJumpToQuote}
+                />
+              </div>
             )}
             {attachments && attachments.length > 0 && (
-              <ComposerAttachments
-                items={attachments}
-                onRemove={props.onRemoveAttachment}
-                onRestorePaste={props.onRestorePaste}
-                readOnly={readOnly}
-              />
+              <div className="mb-2.5 min-w-0">
+                <ComposerAttachments
+                  items={attachments}
+                  onRemove={props.onRemoveAttachment}
+                  onRestorePaste={props.onRestorePaste}
+                  readOnly={readOnly}
+                />
+              </div>
             )}
           </div>
         )

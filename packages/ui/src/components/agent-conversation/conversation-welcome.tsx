@@ -40,10 +40,10 @@ export const ConversationWelcome = memo(function ConversationWelcome({
       )}
       <div
         data-slot="conversation-welcome-content"
-        className="flex min-h-full w-full flex-1 flex-col gap-6 pt-6 pb-6"
+        className="flex min-h-0 w-full flex-1 flex-col gap-6 pt-6 pb-6"
       >
-        <div className="my-auto flex shrink-0 flex-col items-center pb-24">
-          <div className="flex shrink-0 flex-col items-center justify-center gap-3 px-4 @lg:px-6">
+        <div className="my-auto flex shrink-0 flex-col items-center pb-32">
+          <div className="flex shrink-0 flex-col items-center justify-center gap-2 px-4 @lg:px-6">
             <BatonMark size={36} className="text-foreground opacity-85" aria-hidden="true" />
             {title && (
               <h2

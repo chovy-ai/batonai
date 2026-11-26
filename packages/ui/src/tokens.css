@@ -44,13 +44,13 @@
   --baton-radius-2xl: calc(var(--baton-radius-base) * 1.75);
   --baton-radius-sheet: 10px;
   --baton-radius-command: 12px;
-  --baton-radius-composer-tray: 16px;
-  --baton-radius-composer: 13px;
+  --baton-radius-composer-tray: 18px;
+  --baton-radius-composer: 14px;
   --baton-radius-full: 9999px;
   --baton-page-header-height: 40px;
   --baton-page-padding-x: 16px;
   --baton-reading-width: 760px;
-  --baton-conversation-width: 724px;
+  --baton-conversation-width: 740px;
   --baton-row-height: 36px;
   --baton-settings-dialog-height: 85dvh;
   --baton-settings-dialog-max-height: 832px;
@@ -75,7 +75,7 @@
   --baton-width-video-card: 98px;
   --baton-width-file-card: 158px;
   --baton-height-attachment-card: 68px;
-  --baton-mac-traffic-light-width: 78px;
+  --baton-mac-traffic-light-width: 79px;
   --baton-duration-overlay: 100ms;
   --baton-duration-panel: 220ms;
   --baton-ease-overlay: ease;
@@ -142,6 +142,32 @@
   --baton-border-control: rgb(15 23 32 / 12%);
   --baton-border-kbd: rgb(15 23 32 / 11%);
   --baton-rail-line: rgb(15 23 32 / 10%);
+  --baton-ring-shadow-width: calc(1px * 0.125);
+  --baton-ring-shadow-color: var(--baton-border-subtle);
+  --baton-ring-shadow-color-shell: var(--baton-border-shell);
+  --baton-ring-shadow-color-divider: var(--baton-border-divider);
+  --baton-ring-shadow-color-control: var(--baton-border-control);
+  --baton-ring-shadow-color-kbd: var(--baton-border-kbd);
+  --baton-ring-shadow-color-panel: rgb(15 23 32 / 9%);
+  --baton-ring-shadow-color-command: rgb(15 23 32 / 10%);
+  --baton-ring-shadow-color-composer-tray: rgb(15 23 32 / 7.5%);
+  --baton-ring-shadow-color-composer: rgb(15 23 32 / 10%);
+  --baton-ring-shadow-color-composer-active: rgb(15 23 32 / 18%);
+  --baton-ring-shadow-color-accent: var(--baton-accent-fill);
+  --baton-ring-shadow-color-danger: var(--baton-danger);
+  --baton-shadow-ring: inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color);
+  --baton-shadow-ring-shell: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-shell);
+  --baton-shadow-ring-divider: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-divider);
+  --baton-shadow-ring-control: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-control);
+  --baton-shadow-ring-kbd: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-kbd);
+  --baton-shadow-ring-accent: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-accent);
+  --baton-shadow-ring-danger: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-danger);
   --baton-scrollbar-thumb: color-mix(in srgb, var(--baton-text-muted) 15%, transparent);
   --baton-scrollbar-thumb-hover: color-mix(in srgb, var(--baton-text-muted) 30%, transparent);
   --baton-scrollbar-size: 6px;
@@ -196,22 +222,26 @@
   --baton-danger-hover-fill: color-mix(in srgb, var(--baton-danger-fill) 90%, var(--baton-danger));
   --baton-shadow-control: 0 1px 2px rgb(0 0 0 / 8%);
   --baton-shadow-panel-sm:
-    0 0 0 0.5px rgb(15 23 32 / 9%), 0 1px 3px rgb(15 23 32 / 6%), 0 4px 12px rgb(15 23 32 / 11%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
+    0 1px 3px rgb(15 23 32 / 6%), 0 4px 12px rgb(15 23 32 / 11%);
   --baton-shadow-menu:
-    0 0 0 0.5px rgb(15 23 32 / 9%), 0 2.5px 6px rgb(15 23 32 / 6.5%),
-    0 9px 22px -2px rgb(15 23 32 / 12%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
+    0 2.5px 6px rgb(15 23 32 / 6.5%), 0 9px 22px -2px rgb(15 23 32 / 12%);
   --baton-shadow-floating:
-    0 0 0 0.5px rgb(15 23 32 / 9%), 0 3.5px 8px rgb(15 23 32 / 7.5%),
-    0 13px 32px -4px rgb(15 23 32 / 15%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
+    0 3.5px 8px rgb(15 23 32 / 7.5%), 0 13px 32px -4px rgb(15 23 32 / 15%);
   --baton-shadow-command:
-    0 0 0 0.5px rgb(15 23 32 / 10%), 0 4px 10px rgb(15 23 32 / 8%),
-    0 16px 38px -6px rgb(15 23 32 / 17%);
-  --baton-shadow-command-inset: inset 0 0 0 0.5px rgb(15 23 32 / 10%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-command),
+    0 4px 10px rgb(15 23 32 / 8%), 0 16px 38px -6px rgb(15 23 32 / 17%);
+  --baton-shadow-command-inset: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-command);
   --baton-shadow-composer-tray:
-    0 0 0 0.5px rgb(15 23 32 / 7.5%), 0 1px 2px rgb(15 23 32 / 4%),
-    0 4px 12px -2px rgb(15 23 32 / 6.5%);
-  --baton-shadow-composer: 0 0 0 0.5px rgb(15 23 32 / 10%), 0 1px 2px rgb(15 23 32 / 3%);
-  --baton-shadow-composer-active: 0 0 0 0.5px rgb(15 23 32 / 18%), 0 1px 3px rgb(15 23 32 / 5%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-composer-tray),
+    0 1px 2px rgb(15 23 32 / 4%), 0 4px 12px -2px rgb(15 23 32 / 6.5%);
+  --baton-shadow-composer: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-composer);
+  --baton-shadow-composer-active: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-composer-active);
   --baton-swatch-ocean: #0369a1;
   --baton-swatch-indigo: #4338ca;
   --baton-swatch-violet: #6d28d9;
@@ -298,15 +328,15 @@
   --baton-surface-kbd: #232936;
   --baton-surface-input: #171b24;
   --baton-surface-code: #0e1117;
-  --baton-surface-chip: #171b24;
-  --baton-surface-attachment: #1d222e;
+  --baton-surface-chip: #2d3446;
+  --baton-surface-attachment: #1b202b;
   --baton-surface-media-badge: rgb(0 0 0 / 68%);
   --baton-text-media-badge: #ffffff;
   --baton-surface-media-scrim: rgb(0 0 0 / 56%);
   --baton-surface-media-frosted: rgb(255 255 255 / 24%);
   --baton-surface-highlight: #1f2532;
-  --baton-surface-composer-tray: #181c26;
-  --baton-surface-composer: #1d222e;
+  --baton-surface-composer-tray: #1b202b;
+  --baton-surface-composer: #232937;
   --baton-action-fill: #eef1f6;
   --baton-action-text: #0b0d11;
   --baton-action-hover-fill: #d8dde6;
@@ -332,6 +362,11 @@
   --baton-border-control: rgb(255 255 255 / 14%);
   --baton-border-kbd: rgb(255 255 255 / 11%);
   --baton-rail-line: rgb(255 255 255 / 10%);
+  --baton-ring-shadow-color-panel: rgb(255 255 255 / 11%);
+  --baton-ring-shadow-color-command: rgb(255 255 255 / 13%);
+  --baton-ring-shadow-color-composer-tray: rgb(255 255 255 / 9%);
+  --baton-ring-shadow-color-composer: rgb(255 255 255 / 11%);
+  --baton-ring-shadow-color-composer-active: rgb(255 255 255 / 20%);
   --baton-scrollbar-thumb: rgb(255 255 255 / 36%);
   --baton-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
   --baton-success-fill: #10241c;
@@ -377,21 +412,26 @@
   --baton-danger-fill: #271519;
   --baton-shadow-control: 0 1px 2px rgb(0 0 0 / 24%);
   --baton-shadow-panel-sm:
-    0 0 0 0.5px rgb(255 255 255 / 11%), 0 1.5px 4px rgb(0 0 0 / 30%), 0 5px 14px rgb(0 0 0 / 48%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
+    0 1.5px 4px rgb(0 0 0 / 30%), 0 5px 14px rgb(0 0 0 / 48%);
   --baton-shadow-menu:
-    0 0 0 0.5px rgb(255 255 255 / 11%), 0 3px 8px rgb(0 0 0 / 36%),
-    0 11px 26px -2px rgb(0 0 0 / 54%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
+    0 3px 8px rgb(0 0 0 / 36%), 0 11px 26px -2px rgb(0 0 0 / 54%);
   --baton-shadow-floating:
-    0 0 0 0.5px rgb(255 255 255 / 11%), 0 4px 10px rgb(0 0 0 / 40%),
-    0 15px 36px -4px rgb(0 0 0 / 62%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-panel),
+    0 4px 10px rgb(0 0 0 / 40%), 0 15px 36px -4px rgb(0 0 0 / 62%);
   --baton-shadow-command:
-    0 0 0 0.5px rgb(255 255 255 / 13%), 0 4px 12px rgb(0 0 0 / 44%),
-    0 18px 44px -6px rgb(0 0 0 / 66%);
-  --baton-shadow-command-inset: inset 0 0 0 0.5px rgb(255 255 255 / 13%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-command),
+    0 4px 12px rgb(0 0 0 / 44%), 0 18px 44px -6px rgb(0 0 0 / 66%);
+  --baton-shadow-command-inset: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-command);
   --baton-shadow-composer-tray:
-    0 0 0 0.5px rgb(255 255 255 / 9%), 0 1px 3px rgb(0 0 0 / 28%), 0 6px 18px -2px rgb(0 0 0 / 44%);
-  --baton-shadow-composer: 0 0 0 0.5px rgb(255 255 255 / 12%);
-  --baton-shadow-composer-active: 0 0 0 0.5px rgb(255 255 255 / 22%);
+    inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-composer-tray),
+    0 1px 3px rgb(0 0 0 / 28%), 0 6px 18px -2px rgb(0 0 0 / 44%);
+  --baton-shadow-composer: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-composer);
+  --baton-shadow-composer-active: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-composer-active);
   --baton-swatch-ocean: #38bdf8;
   --baton-swatch-indigo: #818cf8;
   --baton-swatch-violet: #a78bfa;

@@ -2,7 +2,7 @@ import { memo, type ReactNode, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Layers, RotateCcw } from '../../icons';
+import { CircleAlert, Layers, RotateCcw } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { RunStatus } from '../run-status/run-status';
@@ -91,19 +91,22 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
       )}
       {footer}
       {failure && (
-        <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-          <RunStatus status={failure.status} />
-          {failure.errorMessage && (
-            <span className="min-w-0 wrap-anywhere">{failure.errorMessage}</span>
-          )}
+        <div className="flex flex-wrap items-center gap-2 text-caption text-destructive">
+          <CircleAlert size={13} aria-hidden="true" className="shrink-0" />
+          <span className="min-w-0 wrap-anywhere">
+            {failure.status === 'interrupted' ? t('runStatusInterrupted') : t('runStatusFailed')}
+            {failure.errorMessage ? ` · ${failure.errorMessage}` : ''}
+          </span>
           {failure.onRetry && (
-            <Button size="xs" variant="ghost" onClick={failure.onRetry}>
-              <RotateCcw size={12} aria-hidden="true" />
-              {failure.retryLabel ??
-                (failure.status === 'interrupted'
-                  ? t('conversationContinueGenerating')
-                  : t('retry'))}
-            </Button>
+            <span className="ms-auto inline-flex [&>button]:px-1.5">
+              <Button size="xs" variant="ghost" onClick={failure.onRetry}>
+                <RotateCcw size={12} aria-hidden="true" />
+                {failure.retryLabel ??
+                  (failure.status === 'interrupted'
+                    ? t('conversationContinueGenerating')
+                    : t('retry'))}
+              </Button>
+            </span>
           )}
         </div>
       )}

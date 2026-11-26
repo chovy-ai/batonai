@@ -36,10 +36,10 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
     return (
       <div
         data-slot="composer-attachment-pasted"
-        className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-pasted-card) flex-col justify-between overflow-hidden rounded-xl border border-border bg-attachment px-2.5 pt-1.5 pb-1.5"
+        className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-pasted-card) flex-col justify-between overflow-hidden rounded-xl bg-attachment px-2.5 pt-1.5 pb-1.5 ring-shadow forced-colors:border forced-colors:border-border"
       >
         <div className="relative h-9.5 overflow-hidden pr-4">
-          <p className="line-clamp-3 break-words whitespace-pre-wrap font-mono text-[10px] leading-[1.26] text-foreground/75">
+          <p className="line-clamp-3 break-words whitespace-pre-wrap font-mono text-[9.5px] leading-[1.24] text-foreground/75">
             {snippet}
           </p>
           <div
@@ -49,10 +49,12 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
         </div>
         <div className="flex min-w-0 items-center justify-between gap-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 rounded-xs bg-selection px-1 py-0.5 font-mono text-micro leading-none font-semibold text-muted-foreground">
+            <span className="shrink-0 rounded-xs bg-selection px-1 py-0.5 font-mono text-[8.5px] leading-none font-semibold text-muted-foreground">
               PASTED
             </span>
-            <span className="truncate text-micro text-muted-foreground tabular-nums">{meta}</span>
+            <span className="truncate text-[9.5px] leading-none text-muted-foreground tabular-nums">
+              {meta}
+            </span>
           </div>
           {canExpand && (
             <button
@@ -85,7 +87,7 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
   return (
     <div
       data-slot="composer-attachment-file"
-      className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-file-card) items-center gap-2 overflow-hidden rounded-xl border border-border bg-attachment px-2.5"
+      className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-file-card) items-center gap-2 overflow-hidden rounded-xl bg-attachment px-2.5 ring-shadow forced-colors:border forced-colors:border-border"
     >
       <div
         aria-hidden="true"
@@ -94,10 +96,14 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
         {isCode ? <FileCode size={18} /> : <FileText size={18} />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate pr-4 font-mono text-caption font-medium text-foreground">
+        <p className="truncate pr-4 font-mono text-[11.5px] leading-tight font-medium text-foreground">
           {item.name}
         </p>
-        {meta && <p className="truncate text-micro text-muted-foreground tabular-nums">{meta}</p>}
+        {meta && (
+          <p className="mt-0.5 truncate text-[10px] leading-tight text-muted-foreground tabular-nums">
+            {meta}
+          </p>
+        )}
       </div>
       {onRemove && !readOnly && (
         <AttachmentDismissButton id={item.id} name={item.name} variant="card" onRemove={onRemove} />

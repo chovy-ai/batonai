@@ -23,7 +23,7 @@ function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean)
   if (stopping) {
     return (
       <span className="inline-flex">
-        <Square aria-hidden="true" fill="currentColor" />
+        <Square aria-hidden="true" fill="currentColor" className="size-2.5" />
       </span>
     );
   }
@@ -48,7 +48,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   const ready = action.status === 'ready';
   const pending = action.status === 'pending';
   const size = iconOnly ? 'icon-sm' : pill ? 'xs' : 'sm';
-  const variant = primary ? 'default' : pill ? 'secondary' : 'outline';
+  const variant = primary ? 'default' : pill ? 'pill' : 'outline';
 
   const button = (
     <Button
@@ -67,6 +67,13 @@ export const ComposerActionButton = memo(function ComposerActionButton({
     </Button>
   );
   if (!iconOnly) {
+    if (!primary && pill) {
+      return (
+        <span className="inline-flex [&>button]:h-6.5 [&>button]:bg-selection [&>button]:px-3.5 [&>button]:ring-shadow forced-colors:[&>button]:border forced-colors:[&>button]:border-border">
+          {button}
+        </span>
+      );
+    }
     return button;
   }
   return (

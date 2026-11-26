@@ -10,13 +10,9 @@ import { ComposerModelProviderRail } from './composer-model-provider-rail';
 import { ComposerModelTuning } from './composer-model-tuning';
 import type { ComposerModelOption, ComposerModelSelection } from './conversation-composer-types';
 
-const modelQuickShortcuts: readonly (readonly ShortcutKey[])[] = [
-  ['Mod', '1'],
-  ['Mod', '2'],
-  ['Mod', '3'],
-  ['Mod', '4'],
-  ['Mod', '5'],
-];
+const modelQuickShortcuts: readonly (readonly ShortcutKey[])[] = ['1', '2', '3', '4', '5'].map(
+  (digit) => ['Mod', digit] as const,
+);
 
 export const ComposerModelPanel = memo(function ComposerModelPanel({
   selection,
@@ -65,10 +61,13 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
       visibleModels.map(({ key, option }, index) => ({
         value: key,
         label: option.label,
+        inlineHint:
+          option.shortLabel !== option.label
+            ? option.shortLabel?.replace(/^Claude\s+/i, '')
+            : undefined,
         icon: provider?.icon,
         keywords: provider ? [provider.label] : undefined,
-        shortcut:
-          !searching && index < modelQuickShortcuts.length ? modelQuickShortcuts[index] : undefined,
+        shortcut: !searching ? modelQuickShortcuts[index] : undefined,
         disabled: option.disabled,
       })),
     [provider, searching, visibleModels],
@@ -107,9 +106,9 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
       );
     }
   });
-  const selectEffort = usePersistCallback((nextEffort: string) => {
-    onValueChange({ ...value, effort: nextEffort });
-  });
+  const selectEffort = usePersistCallback((next: string) =>
+    onValueChange({ ...value, effort: next }),
+  );
   const selectContextWindow = usePersistCallback((nextWindow: string) => {
     if (contextWindows && nextWindow !== contextWindows.value) {
       contextWindows.onValueChange(nextWindow);
@@ -163,6 +162,8 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
             options={options}
             selectedValue={activeKey}
             selectionIndicatorPosition="end"
+            shortcutVariant="plain"
+            density="compact"
             onSelect={selectModel}
             searchValue={search}
             onSearchChange={setSearch}

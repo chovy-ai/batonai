@@ -163,7 +163,7 @@ export const Progress = memo(function Progress({
         className={cn(
           'rounded-full overflow-hidden',
           track === 'card' ? 'bg-card' : 'bg-muted',
-          variant === 'bar-only' ? 'h-1.5' : 'h-2',
+          variant === 'bar-only' ? 'h-[5px]' : 'h-2',
         )}
       >
         <Primitive.Indicator

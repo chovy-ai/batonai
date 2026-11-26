@@ -36,7 +36,14 @@ export const ComposerModelProviderRail = memo(function ComposerModelProviderRail
                 onClick={onSelectProvider}
               >
                 {icon ? (
-                  <span aria-hidden="true" className="flex">
+                  <span
+                    aria-hidden="true"
+                    className={
+                      activeProviderId === id
+                        ? 'flex opacity-100'
+                        : 'flex opacity-72 motion-safe:transition-opacity hover:opacity-100'
+                    }
+                  >
                     {icon}
                   </span>
                 ) : (

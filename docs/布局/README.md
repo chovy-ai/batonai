@@ -30,7 +30,8 @@ open -a Affinity docs/布局/batonai-task-board-v2-2624x3920.svg
 ### 0. 浮层立体阴影与输入框阴影边框规范（v21 起，同步写入 `design.md`）
 
 - **所有浮层 Panel 统一带多层立体投影**：包括权限、工作目录、Git 分支、三栏模型选择器、`/` 斜杠指令、`@` 引用菜单、引用胶囊 Hover 浮层面板、侧栏/页头 `…` 菜单、`⌘ K` 命令面板、划词浮条与回合悬停浮卡；采用「漫射环境影 + 近景接触影 + `0.6px` 极细外轮廓」，营造明确的抬升立体感（分 `sm` / `md` / `lg` 三档，亮/暗主题独立调优）。
-- **对话撰写区以 shadow 模拟极细外边框**：取消硬 `1px` `border`；**外层上下文托盘**叠加更淡但仍可辨的极细外环（`0.5px` / `5.5%`，轻于内层输入卡）与略明显的轻浮柔影（漫射柔影 + 近景接触影，整体弱于浮层 Panel），**内层输入卡不加投影**，仅以极细发丝外环（`0.5px` / `9%`）与托盘拉开层次。
+- **所有描边统一用 Ring Shadow（`box-shadow`）通用 class + 仓库 token & 输入框聚焦永无 `outline`**：凡需要描边的场景一律通过 `packages/ui/src/tokens.css` 的 `--baton-ring-shadow-width: calc(1px * 0.125)` 与 `--baton-ring-shadow-color-*` token，调用 `styles.css` 定义的通用 `ring-shadow*` class（`ring-shadow` / `ring-shadow-control` / `ring-shadow-composer` / `ring-shadow-composer-active` 等）模拟内描边，不使用硬 `border`；所有输入框聚焦时永不出现 `outline`。
+- **对话撰写区双层表面与 Ring Shadow 规范**：亮色采用 `#ffffff` 画布 → `#f5f7fa` 外托盘 → `#ffffff` 内卡，暗色采用自然抬升阶梯 `#151821` 画布 → `#1b202b` 外托盘 → `#232937` 内卡（外托盘与对话流背景清晰分离）。**外层上下文托盘**使用 `shadow-composer-tray`（极细 `inset` ring shadow + 克制轻浮柔影，整体弱于浮层 Panel）；**内层输入卡**使用通用类 `ring-shadow-composer`（激活/聚焦切换为 `ring-shadow-composer-active`），无硬 `border`、无投影、聚焦永无 `outline`。
 - **输入框字符长度自适应拉高、引用胶囊与附件可视化渲染规范（专项 v3）**：底边锚定向上生长，编辑区默认 `min-h: 48px`（1–2 行稳定不跳动），随内容增多经 `field-sizing: content` 平滑拉高，触达最大上限 `MAX 192px`（`max-h-48`，约 8.5 行，整框 `284px`）后锁高并在内部纵向滚动（`overscroll-contain` + 上沿 `22px` 渐隐遮罩 + `3px` 细滚动条）；引用对话流内容时不内联展开正文，收敛为 `28px` 全圆角胶囊（如 `2 条引用`），hover 胶囊上方弹出带立体阴影的预览面板（支持定位原消息、单条移除与清空全部）；附件预览条统一 `68px` 高度（`rx: 10px`）：超长粘贴（≥ `5,000` 字 / `> 1,000` 行）渲染为 ChatGPT 风格 `178×68` 文本预览卡片（真实前 3 行渐隐 + `PASTED` 徽标 + 字数 + 展开按钮），图片渲染为 `68×68` 缩略图，视频渲染为 `98×68` 首帧缩略图（居中毛玻璃播放钮 + 左下时长角标），仅非媒体文件走同高结构化文件卡。
 
 ## 已沉淀的 UI 规范与实现对照

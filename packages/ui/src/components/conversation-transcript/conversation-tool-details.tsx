@@ -7,6 +7,9 @@ import { Collapsible } from '../collapsible/collapsible';
 
 export interface ConversationToolDetailsProps {
   title: string;
+  detail?: string;
+  monospaceTitle?: boolean;
+  icon?: ReactNode;
   summary?: ReactNode;
   command?: string;
   output?: string;
@@ -16,6 +19,9 @@ export interface ConversationToolDetailsProps {
 
 export const ConversationToolDetails = memo(function ConversationToolDetails({
   title,
+  detail,
+  monospaceTitle,
+  icon,
   summary,
   command,
   output,
@@ -31,8 +37,10 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
   return (
     <Collapsible
       title={preview || title}
+      subtitle={detail}
+      monospaceTitle={monospaceTitle ?? Boolean(preview)}
       triggerDescription={preview ? title : undefined}
-      icon={preview ? <Terminal /> : <Settings />}
+      icon={icon ?? (preview ? <Terminal /> : <Settings />)}
       summary={summary}
       appearance="log-entry"
       open={open}
@@ -40,9 +48,11 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
     >
       <div className="grid min-w-0 gap-1.5">
         {command && preview && (
-          <CodeBlock code={command} title={t('conversationToolCommand')} appearance="log" />
+          <CodeBlock code={command} title={t('conversationToolCommand')} appearance="frameless" />
         )}
-        {output && <CodeBlock code={output} title={t('conversationToolOutput')} appearance="log" />}
+        {output && (
+          <CodeBlock code={output} title={t('conversationToolOutput')} appearance="frameless" />
+        )}
         {!preview && !output && (
           <p className="text-muted-foreground">{t('conversationToolNoOutput')}</p>
         )}

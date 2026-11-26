@@ -97,7 +97,7 @@ export const TabBar = memo(function TabBar({
   });
 
   return (
-    <div data-slot="tab-bar" className="flex h-full min-w-0 flex-1 items-center gap-1">
+    <div data-slot="tab-bar" className="flex h-full min-w-0 flex-1 items-center gap-1.5">
       {leading && <div className="flex shrink-0 items-center gap-1">{leading}</div>}
       {history && <TabBarHistory history={history} />}
       <div
@@ -107,7 +107,7 @@ export const TabBar = memo(function TabBar({
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
         style={fadeStyle}
-        className="-mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end overflow-x-auto overflow-y-hidden overscroll-x-contain px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-ms-1.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab, index) => (
           <TabBarItem
@@ -124,23 +124,25 @@ export const TabBar = memo(function TabBar({
         ))}
       </div>
       {onNewTab && (
-        <Tooltip
-          side="bottom"
-          content={
-            <span className="flex items-center gap-2">
-              {t('tabBarNewConversation')} <Kbd keys={newTabShortcut} />
-            </span>
-          }
-        >
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t('tabBarNewConversation')}
-            onClick={onNewTab}
+        <div className="-ms-1 flex shrink-0 items-center">
+          <Tooltip
+            side="bottom"
+            content={
+              <span className="flex items-center gap-2">
+                {t('tabBarNewConversation')} <Kbd keys={newTabShortcut} />
+              </span>
+            }
           >
-            <Plus aria-hidden="true" />
-          </Button>
-        </Tooltip>
+            <Button
+              variant="subtle"
+              size="icon-xs"
+              aria-label={t('tabBarNewConversation')}
+              onClick={onNewTab}
+            >
+              <Plus aria-hidden="true" />
+            </Button>
+          </Tooltip>
+        </div>
       )}
       {trailing && (
         <div data-slot="tab-bar-trailing" className="ms-auto flex shrink-0 items-center gap-1.5">

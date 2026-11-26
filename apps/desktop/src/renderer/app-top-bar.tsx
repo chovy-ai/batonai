@@ -107,8 +107,8 @@ export const AppTopBar = observer(function AppTopBar({
       }
     >
       <Button
-        variant="ghost"
-        size="icon-sm"
+        variant="subtle"
+        size="icon-xs"
         aria-label={sidebarToggleLabel}
         aria-expanded={sidebarOpen}
         onClick={onToggleSidebar}

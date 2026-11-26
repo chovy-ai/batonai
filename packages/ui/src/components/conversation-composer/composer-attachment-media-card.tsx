@@ -22,7 +22,7 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
     return (
       <div
         data-slot="composer-attachment-image"
-        className="relative size-(--baton-height-attachment-card) overflow-hidden rounded-xl border border-border bg-attachment"
+        className="relative size-(--baton-height-attachment-card) overflow-hidden rounded-xl bg-attachment forced-colors:border forced-colors:border-border"
       >
         {item.previewUrl ? (
           <Image src={item.previewUrl} alt={item.name} className="size-full object-cover" />
@@ -32,6 +32,10 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
             <span className="max-w-full truncate text-micro">{item.name}</span>
           </div>
         )}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-xl ring-shadow-control"
+        />
         {onRemove && !readOnly && (
           <AttachmentDismissButton
             id={item.id}
@@ -50,7 +54,7 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
   return (
     <div
       data-slot="composer-attachment-video"
-      className="relative h-(--baton-height-attachment-card) w-(--baton-width-video-card) overflow-hidden rounded-xl border border-border bg-attachment"
+      className="relative h-(--baton-height-attachment-card) w-(--baton-width-video-card) overflow-hidden rounded-xl bg-attachment forced-colors:border forced-colors:border-border"
     >
       {item.previewUrl ? (
         streamVideo ? (
@@ -74,14 +78,18 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-media-scrim via-transparent to-transparent"
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-xl ring-shadow-control"
+      />
       <span
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-media-frosted bg-media-badge text-media-badge-foreground backdrop-blur-xs"
       >
-        <Play size={11} weight="fill" />
+        <Play size={11} weight="fill" className="ml-0.5" />
       </span>
       {item.duration && (
-        <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-xs bg-media-badge px-1 py-0.5 font-mono text-micro leading-none font-semibold text-media-badge-foreground tabular-nums">
+        <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-sm bg-media-badge px-1 py-0.5 font-mono text-[9px] leading-none font-semibold text-media-badge-foreground tabular-nums">
           {item.duration}
         </span>
       )}

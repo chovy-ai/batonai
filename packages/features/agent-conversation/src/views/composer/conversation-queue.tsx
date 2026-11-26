@@ -66,35 +66,24 @@ export const ConversationQueue = observer(function ConversationQueue({
     : paused
       ? t('queuePaused')
       : t('queuePendingTitle');
-  const countBadge =
-    submissionIds.length > 0 ? (
-      <span
-        className={
-          paused
-            ? 'inline-flex h-4 min-w-5 shrink-0 items-center justify-center rounded-full bg-warning px-1.5 text-micro font-semibold text-warning-foreground tabular-nums'
-            : 'inline-flex h-4 min-w-5 shrink-0 items-center justify-center rounded-full bg-secondary px-1.5 text-micro font-semibold text-muted-foreground tabular-nums'
-        }
-      >
-        {submissionIds.length}
-      </span>
-    ) : undefined;
   return (
     <section aria-label={t('queueRegion')} className="grid min-w-0 gap-1.5">
       {queueErrorMessage && <Alert variant="destructive" title={queueErrorMessage} announce />}
       <Collapsible
         title={titleBase}
-        summary={countBadge}
         appearance="tray"
         tone={paused ? 'warning' : 'default'}
         defaultOpen
         actions={
           <Button
             size="xs"
-            variant={paused ? 'link' : 'subtle'}
+            variant={paused ? 'link' : 'ghost'}
             disabled={Boolean(prioritySubmissionId)}
             onClick={paused ? resume : pause}
           >
-            {paused ? t('queueResume') : t('queuePause')}
+            <span className={paused ? undefined : 'text-muted-foreground'}>
+              {paused ? t('queueResume') : t('queuePause')}
+            </span>
           </Button>
         }
       >

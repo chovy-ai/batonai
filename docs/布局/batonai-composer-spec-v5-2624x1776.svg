@@ -38,9 +38,9 @@
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="scroll-fade-top-dark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1d222e" stop-opacity="0.96"/>
-      <stop offset="60%" stop-color="#1d222e" stop-opacity="0.65"/>
-      <stop offset="100%" stop-color="#1d222e" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#232937" stop-opacity="0.96"/>
+      <stop offset="60%" stop-color="#232937" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#232937" stop-opacity="0"/>
     </linearGradient>
 
     <!-- 背景对话流底部微弱渐隐（凸显输入框底置浮离） -->
@@ -59,8 +59,8 @@
       <stop offset="100%" stop-color="#f6f8fb" stop-opacity="1"/>
     </linearGradient>
     <linearGradient id="pasted-fade-dark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1d222e" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#1d222e" stop-opacity="1"/>
+      <stop offset="0%" stop-color="#1b202b" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1b202b" stop-opacity="1"/>
     </linearGradient>
 
     <!-- 视频缩略图底部微暗遮罩（保障时长角标可读） -->
@@ -123,7 +123,7 @@
         <text x="160" y="351" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="阶梯01_空态与短输入_内层输入卡片">
-        <rect x="24" y="364" width="560" height="102" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <rect x="24" y="364" width="560" height="102" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
         
         <text x="38" y="391" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Soften the outer tray hairline one step while keeping the glow.</text>
 <rect x="430" y="379" width="1.5" height="15" rx="0.75" fill="#0369a1"/>
@@ -174,11 +174,11 @@
         <text x="812" y="307" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="阶梯02_中等输入自动拉高_内层输入卡片">
-        <rect x="676" y="320" width="560" height="146" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <rect x="676" y="320" width="560" height="146" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
         
         <text x="690" y="347" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Update the composer hierarchy to match the v21 spec:</text>
-<text x="690" y="368.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">1. Outer context tray uses a 0.5px faint shadow ring (5.5%)</text>
-<text x="690" y="390" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">2. Inner card drops shadow; focus/draft ring darkens to 15%</text>
+<text x="690" y="368.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">1. Outer context tray uses an inset ring shadow (1px * 0.125)</text>
+<text x="690" y="390" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">2. Inner card uses shared .ring-shadow-composer (no outline)</text>
 <text x="690" y="411.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">3. Verify contrast in </text>
 <rect x="821" y="399" width="87" height="17" rx="4" fill="#edf7fe"/>
 <text x="826" y="411" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@tokens.css</text>
@@ -227,7 +227,7 @@
         <text x="160" y="639" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="阶梯03_长输入逼近上限_内层输入卡片">
-        <rect x="24" y="652" width="560" height="222" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <rect x="24" y="652" width="560" height="222" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
         
         <text x="38" y="679" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Refactor the desktop composer into an auto-sizing composite:</text>
 <text x="38" y="700.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Keep default editor at </text>
@@ -289,7 +289,7 @@
         <text x="812" y="615" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="阶梯04_超出最大高度锁高滚动_内层输入卡片">
-        <rect x="676" y="628" width="560" height="246" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <rect x="676" y="628" width="560" height="246" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
         
         <g clip-path="url(#clip-overflow-light)"><text x="690" y="648" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Verify crisp 0.5px shadow rings on Windows &amp; macOS HiDPI screens</text>
 <text x="690" y="668.5" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Ensure IME Enter never triggers send; Cmd+Enter still submits</text>
@@ -368,7 +368,7 @@
         <text x="160" y="1119" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="状态05_粘贴卡片与媒体渲染_内层输入卡片">
-        <rect x="24" y="1132" width="560" height="180" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <rect x="24" y="1132" width="560" height="180" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
         <g id="状态05_粘贴卡片与媒体渲染_附件栏"><g>
       <rect x="36" y="1144" width="178" height="68" rx="10" fill="#f6f8fb" stroke="#0f1720" stroke-opacity="0.1" stroke-width="0.75"/>
       <g clip-path="url(#clip-att-light-状态05_粘贴卡片与媒体渲染-0)"><text x="45" y="1160" fill="#111418" fill-opacity="0.76" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.2" font-weight="400" text-anchor="start">FAIL composer.spec.ts</text>
@@ -493,7 +493,7 @@
         <text x="812" y="1161" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="状态06_引用胶囊与Hover面板_内层输入卡片">
-        <rect x="676" y="1174" width="560" height="138" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <rect x="676" y="1174" width="560" height="138" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
         <g id="状态06_引用胶囊与Hover面板_引用胶囊"><g>
       <rect x="688" y="1186" width="88" height="28" rx="14" fill="#f4f6f9" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.85"/>
       <g transform="translate(699 1193) scale(0.58333)" fill="none" stroke="#111418" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></g>
@@ -576,7 +576,7 @@
         <text x="160" y="1579" fill="#646e7c" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="状态07_运行中多行排队_内层输入卡片">
-        <rect x="24" y="1592" width="560" height="128" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.15" stroke-width="0.5"/>
+        <rect x="24" y="1592" width="560" height="128" rx="13" fill="#ffffff" stroke="#0f1720" stroke-opacity="0.18" stroke-width="0.5"/>
         
         <text x="38" y="1619" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Once this pass finishes, run </text>
 <rect x="212" y="1606.5" width="104" height="17" rx="4" fill="#f3f5f8"/>
@@ -630,12 +630,12 @@
         <text x="1162" y="1495" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">500+ chars</text>
     
         <text x="672" y="1521" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">Outer context tray</text>
-        <text x="1260" y="1521" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">r16 · 0.5px / 5.5% hairline + soft dual shadow</text>
+        <text x="1260" y="1521" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">r16 · inset ring shadow (1px*0.125) + soft shadow</text>
         <text x="672" y="1535" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">Pinned 34px top strip (working directory / Git branch)</text>
 <line x1="672" y1="1539" x2="1260" y2="1539" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
         <text x="672" y="1554" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">Inner input card</text>
-        <text x="1260" y="1554" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">r13 · no shadow · 0.5px ring (9% → 15% focus)</text>
-        <text x="672" y="1568" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">Separated from tray via surface contrast and crisp ring</text>
+        <text x="1260" y="1554" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">r13 · inset ring shadow (1px*0.125) · no focus outline</text>
+        <text x="672" y="1568" fill="#646e7c" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">Shared .ring-shadow-composer token class; active on focus</text>
 <line x1="672" y1="1572" x2="1260" y2="1572" stroke="#0f1720" stroke-opacity="0.06" stroke-width="1"/>
         <text x="672" y="1587" fill="#111418" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">Short → auto-grow up</text>
         <text x="1260" y="1587" fill="#0369a1" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">min-h 48px → field-sizing: content smooth rise</text>
@@ -685,7 +685,7 @@
         <g id="阶梯01_空态与短输入">
       <rect x="20" y="334" width="568" height="140" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="20" y="331.5" width="568" height="140" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
-    <rect x="20" y="330" width="568" height="140" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="20" y="330" width="568" height="140" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
       <g id="阶梯01_空态与短输入_顶部上下文栏">
         <g transform="translate(36 340.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
         <text x="55" y="351" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
@@ -693,7 +693,7 @@
         <text x="160" y="351" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="阶梯01_空态与短输入_内层输入卡片">
-        <rect x="24" y="364" width="560" height="102" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <rect x="24" y="364" width="560" height="102" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
         
         <text x="38" y="391" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Soften the outer tray hairline one step while keeping the glow.</text>
 <rect x="430" y="379" width="1.5" height="15" rx="0.75" fill="#38bdf8"/>
@@ -736,7 +736,7 @@
         <g id="阶梯02_中等输入自动拉高">
       <rect x="672" y="290" width="568" height="184" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="672" y="287.5" width="568" height="184" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
-    <rect x="672" y="286" width="568" height="184" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="672" y="286" width="568" height="184" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
       <g id="阶梯02_中等输入自动拉高_顶部上下文栏">
         <g transform="translate(688 296.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
         <text x="707" y="307" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
@@ -744,11 +744,11 @@
         <text x="812" y="307" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="阶梯02_中等输入自动拉高_内层输入卡片">
-        <rect x="676" y="320" width="560" height="146" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <rect x="676" y="320" width="560" height="146" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
         
         <text x="690" y="347" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Update the composer hierarchy to match the v21 spec:</text>
-<text x="690" y="368.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">1. Outer context tray uses a 0.5px faint shadow ring (5.5%)</text>
-<text x="690" y="390" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">2. Inner card drops shadow; focus/draft ring darkens to 15%</text>
+<text x="690" y="368.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">1. Outer context tray uses an inset ring shadow (1px * 0.125)</text>
+<text x="690" y="390" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">2. Inner card uses shared .ring-shadow-composer (no outline)</text>
 <text x="690" y="411.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">3. Verify contrast in </text>
 <rect x="821" y="399" width="87" height="17" rx="4" fill="#132030"/>
 <text x="826" y="411" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.8" font-weight="500" text-anchor="start">@tokens.css</text>
@@ -789,7 +789,7 @@
         <g id="阶梯03_长输入逼近上限">
       <rect x="20" y="622" width="568" height="260" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="20" y="619.5" width="568" height="260" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
-    <rect x="20" y="618" width="568" height="260" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="20" y="618" width="568" height="260" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
       <g id="阶梯03_长输入逼近上限_顶部上下文栏">
         <g transform="translate(36 628.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
         <text x="55" y="639" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
@@ -797,15 +797,15 @@
         <text x="160" y="639" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="阶梯03_长输入逼近上限_内层输入卡片">
-        <rect x="24" y="652" width="560" height="222" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <rect x="24" y="652" width="560" height="222" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
         
         <text x="38" y="679" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Refactor the desktop composer into an auto-sizing composite:</text>
 <text x="38" y="700.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Keep default editor at </text>
-<rect x="189" y="688" width="84" height="17" rx="4" fill="#1d222e"/>
+<rect x="189" y="688" width="84" height="17" rx="4" fill="#2d3446"/>
 <text x="194" y="700" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">min-h: 48px</text>
 <text x="275" y="700.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> (~2 lines) with zero layout jump</text>
 <text x="38" y="722" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Expand smoothly upward via </text>
-<rect x="223" y="709.5" width="151" height="17" rx="4" fill="#1d222e"/>
+<rect x="223" y="709.5" width="151" height="17" rx="4" fill="#2d3446"/>
 <text x="228" y="721.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">field-sizing: content</text>
 <text x="376" y="722" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> as text grows</text>
 <text x="38" y="743.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Keep bottom toolbar pinned while top context bar rises</text>
@@ -851,7 +851,7 @@
         <g id="阶梯04_超出最大高度锁高滚动">
       <rect x="672" y="598" width="568" height="284" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="672" y="595.5" width="568" height="284" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
-    <rect x="672" y="594" width="568" height="284" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="672" y="594" width="568" height="284" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
       <g id="阶梯04_超出最大高度锁高滚动_顶部上下文栏">
         <g transform="translate(688 604.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
         <text x="707" y="615" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
@@ -859,21 +859,21 @@
         <text x="812" y="615" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="阶梯04_超出最大高度锁高滚动_内层输入卡片">
-        <rect x="676" y="628" width="560" height="246" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <rect x="676" y="628" width="560" height="246" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
         
         <g clip-path="url(#clip-overflow-dark)"><text x="690" y="648" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Verify crisp 0.5px shadow rings on Windows &amp; macOS HiDPI screens</text>
 <text x="690" y="668.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Ensure IME Enter never triggers send; Cmd+Enter still submits</text>
 <text x="690" y="689" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Lock outer height once editor reaches </text>
-<rect x="938" y="676.5" width="118" height="17" rx="4" fill="#1d222e"/>
+<rect x="938" y="676.5" width="118" height="17" rx="4" fill="#2d3446"/>
 <text x="943" y="688.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">max-h-48 (192px)</text>
 <text x="690" y="709.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Enable inner vertical scroll (</text>
-<rect x="877" y="697" width="131" height="17" rx="4" fill="#1d222e"/>
+<rect x="877" y="697" width="131" height="17" rx="4" fill="#2d3446"/>
 <text x="882" y="709" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">overscroll-contain</text>
 <text x="1010" y="709.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">) with no bleed</text>
 <text x="690" y="730" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Render a subtle 22px top fade whenever scrolled away from top</text>
 <text x="690" y="750.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Use a 3px muted scrollbar track to avoid harsh visual splits</text>
 <text x="690" y="771" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Collapse pastes ≥ 5,000 chars or 1,000 lines into </text>
-<rect x="1002" y="758.5" width="50" height="17" rx="4" fill="#1d222e"/>
+<rect x="1002" y="758.5" width="50" height="17" rx="4" fill="#2d3446"/>
 <text x="1007" y="770.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">PASTED</text>
 <text x="1054" y="771" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> card</text>
 <text x="690" y="791.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">- Keep ≥ 45% transcript height visible at 960×640 min window</text>
@@ -930,7 +930,7 @@
       <g id="状态05_粘贴卡片与媒体渲染">
       <rect x="20" y="1102" width="568" height="218" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="20" y="1099.5" width="568" height="218" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
-    <rect x="20" y="1098" width="568" height="218" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="20" y="1098" width="568" height="218" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
       <g id="状态05_粘贴卡片与媒体渲染_顶部上下文栏">
         <g transform="translate(36 1108.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
         <text x="55" y="1119" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
@@ -938,9 +938,9 @@
         <text x="160" y="1119" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="状态05_粘贴卡片与媒体渲染_内层输入卡片">
-        <rect x="24" y="1132" width="560" height="180" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <rect x="24" y="1132" width="560" height="180" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
         <g id="状态05_粘贴卡片与媒体渲染_附件栏"><g>
-      <rect x="36" y="1144" width="178" height="68" rx="10" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.75"/>
+      <rect x="36" y="1144" width="178" height="68" rx="10" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.75"/>
       <g clip-path="url(#clip-att-dark-状态05_粘贴卡片与媒体渲染-0)"><text x="45" y="1160" fill="#eef1f6" fill-opacity="0.76" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.2" font-weight="400" text-anchor="start">FAIL composer.spec.ts</text>
 <text x="45" y="1171.5" fill="#eef1f6" fill-opacity="0.76" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.2" font-weight="400" text-anchor="start">TimeoutError: screenshot</text>
 <text x="45" y="1183" fill="#eef1f6" fill-opacity="0.76" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.2" font-weight="400" text-anchor="start">exceeded 30000ms wait…</text></g>
@@ -950,7 +950,7 @@
       <text x="93" y="1201.5" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="9.5" font-weight="400" text-anchor="start">6,420 chars</text>
       <g transform="translate(196 1193) scale(0.43750)" fill="none" stroke="#8b94a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></g>
       <g>
-    <circle cx="202" cy="1156" r="9" fill="#252b39"/>
+    <circle cx="202" cy="1156" r="9" fill="#2a3142"/>
     <g transform="translate(196.5 1150.5) scale(0.45833)" fill="none" stroke="#8b94a3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
   </g>
     </g>
@@ -1005,18 +1005,18 @@
     </g>
     </g>
 <g>
-      <rect x="404" y="1144" width="158" height="68" rx="10" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.75"/>
+      <rect x="404" y="1144" width="158" height="68" rx="10" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.75"/>
       <rect x="414" y="1159" width="38" height="38" rx="8" fill="#12263a"/>
       <g transform="translate(424 1169) scale(0.75000)" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></g>
       <text x="460" y="1175" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">tokens.css</text>
       <text x="460" y="1191" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="400" text-anchor="start">CSS · 4.2 KB</text>
       <g>
-    <circle cx="550" cy="1156" r="9" fill="#252b39"/>
+    <circle cx="550" cy="1156" r="9" fill="#2a3142"/>
     <g transform="translate(544.5 1150.5) scale(0.45833)" fill="none" stroke="#8b94a3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
   </g>
     </g></g>
         <text x="38" y="1237" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Using the pasted CI log, screenshot, 18s repro clip, and </text>
-<rect x="376" y="1224.5" width="77" height="17" rx="4" fill="#1d222e"/>
+<rect x="376" y="1224.5" width="77" height="17" rx="4" fill="#2d3446"/>
 <text x="381" y="1236.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">tokens.css</text>
 <text x="455" y="1237" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">,</text>
 <text x="38" y="1258.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">find the Storybook timeout cause and verify 68px card alignment.</text>
@@ -1055,7 +1055,7 @@
       <g id="状态06_引用胶囊与Hover面板">
       <rect x="672" y="1144" width="568" height="176" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="672" y="1141.5" width="568" height="176" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
-    <rect x="672" y="1140" width="568" height="176" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="672" y="1140" width="568" height="176" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
       <g id="状态06_引用胶囊与Hover面板_顶部上下文栏">
         <g transform="translate(688 1150.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
         <text x="707" y="1161" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
@@ -1063,9 +1063,9 @@
         <text x="812" y="1161" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="状态06_引用胶囊与Hover面板_内层输入卡片">
-        <rect x="676" y="1174" width="560" height="138" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <rect x="676" y="1174" width="560" height="138" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
         <g id="状态06_引用胶囊与Hover面板_引用胶囊"><g>
-      <rect x="688" y="1186" width="88" height="28" rx="14" fill="#232938" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.85"/>
+      <rect x="688" y="1186" width="88" height="28" rx="14" fill="#2c3345" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.85"/>
       <g transform="translate(699 1193) scale(0.58333)" fill="none" stroke="#eef1f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></g>
       <text x="718.5" y="1204.2" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="start">2 quotes</text>
     </g></g>
@@ -1138,7 +1138,7 @@
       <g id="状态07_运行中多行排队">
       <rect x="20" y="1562" width="568" height="166" rx="16" fill="#000000" fill-opacity="0.42" filter="url(#shadow-composer-tray-dark)"/>
     <rect x="20" y="1559.5" width="568" height="166" rx="16" fill="#000000" fill-opacity="0.24" filter="url(#shadow-composer-contact-dark)"/>
-    <rect x="20" y="1558" width="568" height="166" rx="16" fill="#181c26" stroke="#ffffff" stroke-opacity="0.055" stroke-width="0.5"/>
+    <rect x="20" y="1558" width="568" height="166" rx="16" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.08" stroke-width="0.5"/>
       <g id="状态07_运行中多行排队_顶部上下文栏">
         <g transform="translate(36 1568.5) scale(0.05078)" fill="#8b94a3" stroke="none"><path d="M216,68H133.39l-26-29.29a20,20,0,0,0-15-6.71H40A20,20,0,0,0,20,52V200.62A19.41,19.41,0,0,0,39.38,220H216.89A19.13,19.13,0,0,0,236,200.89V88A20,20,0,0,0,216,68ZM44,56H90.61l10.67,12H44ZM212,196H44V92H212Z"/></g>
         <text x="55" y="1579" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start">new-multica</text>
@@ -1146,10 +1146,10 @@
         <text x="160" y="1579" fill="#8b94a3" font-family="SF Mono, Menlo, Monaco, monospace" font-size="12" font-weight="400" text-anchor="start">codex/devin-ui-architec…</text>
       </g>
       <g id="状态07_运行中多行排队_内层输入卡片">
-        <rect x="24" y="1592" width="560" height="128" rx="13" fill="#1d222e" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.5"/>
+        <rect x="24" y="1592" width="560" height="128" rx="13" fill="#232937" stroke="#ffffff" stroke-opacity="0.2" stroke-width="0.5"/>
         
         <text x="38" y="1619" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">Once this pass finishes, run </text>
-<rect x="212" y="1606.5" width="104" height="17" rx="4" fill="#1d222e"/>
+<rect x="212" y="1606.5" width="104" height="17" rx="4" fill="#2d3446"/>
 <text x="217" y="1618.5" fill="#eef1f6" font-family="SF Mono, Menlo, Monaco, monospace" font-size="11.5" font-weight="500" text-anchor="start">pnpm typecheck</text>
 <text x="318" y="1619" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start"> and the UI</text>
 <text x="38" y="1640.5" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start">architecture checks; fix any violations without pausing to ask.</text>
@@ -1183,7 +1183,7 @@
     <rect x="1180" y="1375" width="82" height="20" rx="5" fill="#132030"/>
     <text x="1221" y="1388.5" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="10.5" font-weight="500" text-anchor="middle">SPEC · 1:1</text>
 
-    <rect x="672" y="1408" width="588" height="98" rx="8" fill="#181c26" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    <rect x="672" y="1408" width="588" height="98" rx="8" fill="#1b202b" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
     <line x1="684" y1="1428" x2="1248" y2="1428" stroke="#fcd34d" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 3"/>
     <text x="1246" y="1424" fill="#fcd34d" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.5" font-weight="400" text-anchor="end">MAX 192px cap line</text>
     <rect x="698" y="1465" width="112" height="17" rx="5" fill="#132030" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
@@ -1200,12 +1200,12 @@
         <text x="1162" y="1495" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle">500+ chars</text>
     
         <text x="672" y="1521" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">Outer context tray</text>
-        <text x="1260" y="1521" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">r16 · 0.5px / 5.5% hairline + soft dual shadow</text>
+        <text x="1260" y="1521" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">r16 · inset ring shadow (1px*0.125) + soft shadow</text>
         <text x="672" y="1535" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">Pinned 34px top strip (working directory / Git branch)</text>
 <line x1="672" y1="1539" x2="1260" y2="1539" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
         <text x="672" y="1554" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">Inner input card</text>
-        <text x="1260" y="1554" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">r13 · no shadow · 0.5px ring (9% → 15% focus)</text>
-        <text x="672" y="1568" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">Separated from tray via surface contrast and crisp ring</text>
+        <text x="1260" y="1554" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">r13 · inset ring shadow (1px*0.125) · no focus outline</text>
+        <text x="672" y="1568" fill="#8b94a3" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start">Shared .ring-shadow-composer token class; active on focus</text>
 <line x1="672" y1="1572" x2="1260" y2="1572" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
         <text x="672" y="1587" fill="#eef1f6" font-family="PingFang SC, Helvetica Neue, Arial, sans-serif" font-size="11.5" font-weight="600" text-anchor="start">Short → auto-grow up</text>
         <text x="1260" y="1587" fill="#7dd3fc" font-family="SF Mono, Menlo, Monaco, monospace" font-size="9.8" font-weight="500" text-anchor="end">min-h 48px → field-sizing: content smooth rise</text>

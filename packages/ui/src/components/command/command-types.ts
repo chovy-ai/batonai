@@ -4,6 +4,8 @@ import type { ShortcutKey } from '../../lib/shortcut';
 export interface CommandOption {
   value: string;
   label: string;
+  /** Optional muted inline hint rendered beside the primary label (e.g., resolved default model name). */
+  inlineHint?: string;
   description?: string;
   icon?: ReactNode;
   trailing?: ReactNode;
@@ -45,4 +47,6 @@ export interface CommandProps {
   shortcutVariant?: 'kbd' | 'plain';
   /** Vertical alignment for row icons when rows include descriptions. Default 'center'. */
   iconAlign?: 'center' | 'start';
+  /** Row and search bar density. Compact matches inline popover menus such as the model picker. */
+  density?: 'default' | 'compact';
 }

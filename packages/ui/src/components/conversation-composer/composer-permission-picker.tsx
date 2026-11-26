@@ -3,7 +3,7 @@ import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Check, ShieldCheck } from '../../icons';
+import { Check, ChevronUp, ShieldCheck } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
@@ -63,6 +63,9 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
         {current?.icon ?? <ShieldCheck className="size-3.5" />}
       </span>
       <span className="truncate font-normal text-muted-foreground">{currentLabel}</span>
+      {side === 'top' && (
+        <ChevronUp size={11} aria-hidden="true" className="shrink-0 text-muted-foreground/70" />
+      )}
     </Button>
   );
 
@@ -85,17 +88,17 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
           data-slot="composer-permission-panel"
           className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
         >
-          <header className="flex h-8 items-center justify-between gap-2 border-b border-divider px-3">
-            <span className="text-caption font-medium text-muted-foreground">
+          <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
+            <span className="text-caption font-normal text-muted-foreground">
               {t('composerPermissionMode')}
             </span>
-            <span className="truncate text-micro text-muted-foreground">{currentLabel}</span>
+            <span className="truncate text-micro text-muted-foreground/80">{currentLabel}</span>
           </header>
           <Primitive.Root
             aria-label={t('composerPermissionMode')}
             value={selection.value}
             onValueChange={pickOption}
-            className="grid gap-0.5 p-1"
+            className="grid gap-1 p-1.25"
           >
             {selection.options.map((option) => {
               const selected = option.value === selection.value;
@@ -105,27 +108,35 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'flex w-full items-start gap-2 rounded-md px-2 py-1 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                    'flex min-h-10.5 w-full items-center gap-2 rounded-md px-2 py-1 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
                     selected ? 'bg-selection' : 'hover:bg-hover',
                   )}
                 >
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 flex size-4 shrink-0 items-center justify-center text-muted-foreground [&>svg]:size-3.5"
+                    className={cn(
+                      'flex size-4 shrink-0 items-center justify-center [&>svg]:size-3.5',
+                      selected ? 'text-foreground' : 'text-muted-foreground',
+                    )}
                   >
                     {option.icon ?? <ShieldCheck />}
                   </span>
                   <span className="grid min-w-0 flex-1 gap-0.5">
-                    <span className="truncate text-caption font-medium text-foreground">
+                    <span
+                      className={cn(
+                        'truncate text-caption leading-[1.2] text-foreground',
+                        selected ? 'font-medium' : 'font-normal',
+                      )}
+                    >
                       {option.label}
                     </span>
                     {option.description && (
-                      <span className="text-micro leading-snug text-muted-foreground">
+                      <span className="text-[10.5px] leading-[1.2] text-muted-foreground">
                         {option.description}
                       </span>
                     )}
                   </span>
-                  <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center text-foreground">
+                  <span className="flex size-4 shrink-0 items-center justify-center text-foreground">
                     {selected && <Check size={12} aria-hidden="true" />}
                   </span>
                 </Primitive.Item>
