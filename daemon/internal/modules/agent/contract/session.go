@@ -116,6 +116,10 @@ type SessionInput struct {
 	Paths []PathRef
 }
 
+// SessionEventObserver receives committed session events after the agent transaction commits.
+// Observers must return promptly without performing synchronous network I/O.
+type SessionEventObserver func(ctx context.Context, agentID, sessionID string, events []SessionEvent)
+
 // SessionService owns the lazy sessions associated with an agent. Mutations
 // check ownership and archival and publish only after the transaction commits.
 type SessionService interface {
@@ -132,4 +136,5 @@ type SessionService interface {
 	Steer(context.Context, SessionKey, string, *SessionInput) (Message, error)
 	Interrupt(context.Context, SessionKey, string) error
 	AnswerInteraction(context.Context, SessionKey, string, string, string) error
+	ObserveEvents(SessionEventObserver)
 }

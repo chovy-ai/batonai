@@ -5090,6 +5090,23 @@ Claude：Codex 加了 6 个测试，我看过了……
 - 子任务的授权和提问转给父对话处理（9.3.25 方向 2）。
 - 智能体的对话里委派、派给智能体、多层任务树（9.3.25 第 3、4 层）。
 
+#### 9.3.28 IM 机器人接入（一期飞书，2026-11-26 确认）
+
+详细后端设计见 [im-daemon-design.md](./im-daemon-design.md)。本节记录核心边界与模块关系：
+
+- **定位与一期范围**：聚焦将外部 IM 系统的机器人接入本机 BatonAI 智能体。一期仅接入**飞书 / 国际版 Lark（`feishu`）**，并附带仅 dev 构建的 `scripted` 模拟适配器用于离线自动化测试；Slack、Weixin Bot 留待二期扩展。接入方式同时支持**飞书扫码一键创建 `PersonalAgent`**（RFC 8628 Device Flow，参考 `chovy-multica`）与**手动填写企业自建应用 `App ID` + `App Secret`**，落库形态完全统一。
+- **分层拆分（遵循 9.3.2、9.3.6、9.3.8）**：
+  - `infra/credential`：补齐 `Seal(purpose, plaintext)` / `Open(purpose, ciphertext)`，基于本机 `0600` 主密钥经 HKDF-SHA256 派生独立密钥做 AES-256-GCM 认证加密（`purpose` 作为 AAD 绑定），专门保护 SQLite 中的 Bot 凭据，不破坏现有 HMAC `Sign` / `Verify`。
+  - `infra/im`（状态码前缀 `210`）：中性传输底座，零业务概念，是唯一持有常驻长连接与扫码轮询协程的 `lifecycle.Runner` + `Stopper`。按 9.3.6 约定通过 `StartBot(ctx, cfg, sink)` / `ReloadBot` 按 `botID` 传入独立 `BotSink`、通过 `BeginRegistration` 按 `registrationID` 传入独立 `RegistrationSink`（禁止全局单监听）；`Running` 前调用仅登记目标态，待 `httpserver` 启动后在 `Running` 阶段并发拉起，绝不阻塞 daemon 启动预算。所有出站/建连入口断言 `!store.InWriteTx(ctx)`。
+  - `infra/im/imimpl/adapter/feishu`：采用飞书官方 Go SDK **`github.com/larksuite/oapi-sdk-go/v3`**（严格隔离在适配器包内，不外泄 SDK 类型）加轻量级 `PersonalAgent` RFC 8628 注册客户端。下行使用飞书长连接（`larkws.Client`，主动出站 `wss://`，**无需公网域名，也无需安装飞书桌面端或 `lark cli`**），上行使用开放接口（`lark.Client`，自动刷新 `tenant_access_token`）。启动前先调用 `bot/v3/info` 校验凭据并获取 `bot_open_id`；重连/热重载必须先停旧连接再建新连接，避免飞书同 `AppID` 集群分发抢消息。
+  - `modules/im`（状态码前缀 `211`）：自治业务模块（`service → biz ← data`，无常驻 goroutine），专属 6 张表（`0027_im.sql`：`im_bot`、`im_binding`、`im_inbound_dedup`、`im_pending_message`、`im_turn_delivery`、`im_interaction_msg`）。单向依赖 `modules/agent/contract`（经 `data/downstream` ACL，符合 `GO-LAYER-04`）。
+- **绑定与桥接语义**：
+  - 一期固定绑定到 **`modules/agent`**（`im_bot.agent_id`，同一智能体同平台最多启用 1 个 Bot），直接继承智能体的提示词、技能、记忆、`permission_mode` 与 Provider 配置。
+  - **无白名单限制 + 智能体权限守门**：不做 `im_allowlist` / 配对码拦截，任何人单聊、任何群里按 `group_trigger_mode`（默认 `mention_only` 仅 `@本机器人`）触发都可直接对话；工具执行安全边界由所绑智能体自身的 `permission_mode` 守门，卡片按钮回调校验 `chat_id` 匹配防跨群伪造。
+  - **两阶段幂等与路由隔离**：`OnP2MessageReceiveV1` 在 `im_inbound_dedup` 上按 `(bot_id, external_message_id)` 做 Claim → Mark/Release 两阶段认领去重并投入 `infra/asyncjobqueue`（按 `im-in:<bot_id>:<binding_key>` 串行），几十毫秒内即返回 ACK；路由借鉴 `chovy-multica` `larkSessionRouting`：单聊（`p2p`）与普通群聊（`group` 且无 `thread_id`）按 `binding_key = chat_id` 复用会话（支持 `/new`、`/stop`、`/status`），群内飞书话题按 `binding_key = chat_id:thread_id` 隔离独立会话。目标会话忙碌（`ErrSessionBusy`）时入 `im_pending_message` FIFO 排队，当前轮结束后自动依次发送。
+  - **出站游标追平与按轮隔离（零事务内网络 IO）**：`modules/agent` 在提交后的 `AfterCommit` 回调里通过轻量事件钩子通知 `(agentID, sessionID, lastSeq)`，`modules/im` 经 `infra/asyncjobqueue` 按 `im-out:<binding_id>` 串行拉取 `ListEvents(afterSeq=delivered_seq)`；仅 `im_turn_delivery` 有记录的轮次向飞书出站（桌面端直接追问不写该表，不会误刷飞书群），用飞书 Schema 2.0 Markdown 卡片（必设 `update_multi: true`）按 `~1s` 节流 `PATCH` 刷新并在轮次终态定稿为 `settled`，群聊支持定位原话题与原生 `<at id=ou_x></at>`，投递成功后推进 `delivered_seq`。
+  - **审批双向同步（9.3.7）**：`interaction.requested` 渲染飞书交互按钮卡片并记录 `im_interaction_msg`；`card.action.trigger` 校验 `chat_id` 后异步调用 `AnswerInteraction`；无论从飞书还是桌面端解决，`interaction.resolved` 后统一 `PATCH` 更新飞书卡片为终态并移除按钮。
+
 ### 9.4 server 的设计（第一版）
 
 - 结构和 daemon 相同：模块有 `config`、`info`、`rpc`（实现 `ServerService`）、`httpserver`。
@@ -5565,6 +5582,24 @@ agent：
   - `issues`：`issue.summaries`、`issue.deleted`
   - `issue:<issue_id>`：`issue.updated`、`issue_comment.created`、`issue_comment.updated`、`issue_comment.deleted`、`issue_activity.created`、`issue_task.updated`
   - `issue_task:<task_id>`：`issue_task.events`
+
+**2026-11-26 的补充（IM 机器人接入：一期飞书）**
+
+详细后端设计见 [im-daemon-design.md](./im-daemon-design.md)。新增底座与业务模块的统一词汇（代码实现后以各模块契约常量和 `<模块>.md` 为准）：
+
+- **模块与错误码前缀**（`shared/errs/prefixes.json`）：
+  - `infra/im`（`210`）：外部 IM 机器人常驻长连接与收发传输底座（一期含 `feishu` 与 dev 用的 `scripted`）。
+  - `modules/im`（`211`）：IM 机器人配置、准入白名单、会话映射、待发队列与双向桥接业务模块。
+- **对象名**（避开已有 `provider`、`channel`）：`im_bot`、`im_binding`、`im_inbound_dedup`、`im_pending_message`、`im_turn_delivery`、`im_interaction_msg`。
+- **状态与分类枚举**（小写下划线）：
+  - `platform`：`feishu`、`scripted`（后续扩展 `slack`、`weixin`）。
+  - `feishu_region`：`feishu`、`lark`。
+  - `im_bot.runtime_status`：`stopped`、`connecting`、`connected`、`reconnecting`、`failed`。
+  - `im_registration.status`：`pending`、`completed`、`expired`、`denied`、`failed`。
+  - `chat_type`：`p2p`、`group`；`group_trigger_mode`：`mention_only`、`all`。
+  - `im_turn_delivery.phase`：`pending`、`streaming`、`settled`。
+- **实时推送主题与事件名**（`infra/stream`）：
+  - `im`：`im_bot.updated`、`im_bot.deleted`、`im_bot.status_updated`、`im_binding.updated`
 
 ### 9.9 agent 对话的前端（2026-11-21 确认）
 
@@ -6790,3 +6825,4 @@ subagent 评审提了 14 条，都已改进本节、design.md 和阶段 19：迁
 | 2026-11-22 | 智能体恢复启动后的指令（9.3.26）：支持的 Claude Code 用 `--system-prompt-snapshot off` 重新生成提示，旧版沿用原有行为并记日志；Codex 在恢复或 fork 后需要更新指令时通过 `thread/inject_items` 追加 developer 消息，成功后在 `native_ref` 记录指令摘要。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 真实 CLI 验证了 Claude 的快照复用和 Codex 历史里的旧指令。重启或 fork 后能使用新指令、保留历史，只改技能再次恢复时 Codex 不重复追加。                                                                                                                                                                 |
 | 2026-11-22 | 智能体的界面（9.10、design.md「智能体页面」）：按 chovy-multica 1:1 复刻版式、交互和文案结构，代码按本项目分层重写；和 design.md 冲突的条款改 design.md；Provider 在界面上直接写 Provider；技能在图标栏单独一个入口；和对话有关的部分随对话界面再做；开场建议改成 `{label, prompt}`；参考截图先放进仓库，验收后删除；记忆文件由 daemon 解析                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 用户要求界面和 multica 一致；截图是比对验收的标准；业务规则只在 daemon                                                                                                                                                                                                                                |
 | 2026-11-23 | 子 session（9.3.27）：父子关系在 `platform/agentrun` 闭环，`session` 加 `kind`（`main`、`subagent`、`delegation`）、`parent_session_id`、`parent_item_id`，删掉没用到的 `source_session_id`、`source_turn_id`；`subagent` 只指 provider 自己开的子 agent，改成只读的子 session，owner 沿用父 session（推翻 9.8“只带 `parent_item_id`”）；`delegation` 是 BatonAI 的跨 provider 调用，子任务有自己的对话和队列，`conversation` 加 `parent_conversation_id`；上层直接调 agentrun；只有异步，子任务第一轮结束就算完成，权限复制父 session，只有一层；agentrun 派出时往父 session 插 `delegation` 条目，子任务结束时写它的 `item.completed`，对话模块据此提交唤醒消息（`message.kind = delegation`，结果放在 `Context`）；父对话只显示子任务卡片，委派工具的调用行不显示；停止照 T3 Code，随父对话停下的不唤醒；先做委派（阶段 20），再做 subagent（阶段 21） | 用户逐条确认；参考 T3 Code `322f6544df` 的 `delegate_task`、子任务表、停止和唤醒的实现                                                                                                                                                                                                                |
+| 2026-11-26 | IM 机器人接入（9.3.28、`docs/im-daemon-design.md`）：拆为 `infra/im`（前缀 `210`，常驻长连接与扫码轮询 `Runner` + 按 bot 传入的 `BotSink`）与 `modules/im`（前缀 `211`，业务编排与 6 张 `im_*` 表：`im_bot`/`im_binding`/`im_inbound_dedup`/`im_pending_message`/`im_turn_delivery`/`im_interaction_msg`）；一期只接入飞书并绑定到 `modules/agent` 智能体（同智能体同平台最多启用 1 个 Bot），**同时支持飞书扫码一键创建 `PersonalAgent`（RFC 8628）与手动填自建应用 AppID/Secret**；不做白名单限制，由智能体自身 `permission_mode` 守门；借鉴 `chovy-multica` 采用 `binding_key`（单聊/普通群=`chat_id`，群话题=`chat_id:thread_id`）、按 `message_id` 两阶段认领去重与按 `turn_id` 隔离出站卡片（防桌面端追问误刷飞书群）；`infra/credential` 补齐 `Seal`/`Open`（AES-256-GCM）保护凭据                                                                 | 保持 IM 机器人专注清晰，不与通用连接器混做；主动出站长连接适配本机无公网场景；扫码 + 自建应用兼顾零配置体验与企业自定义；借鉴 `chovy-multica` 规避群聊会话断裂、崩溃丢消息与多轮串卡片问题；用户确认不做白名单限制、双模式接入并一期只接飞书                                                          |

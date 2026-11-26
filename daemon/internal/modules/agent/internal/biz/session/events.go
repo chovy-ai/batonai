@@ -75,9 +75,11 @@ func (s *AgentSession) recordEvents(
 		}
 	}
 	if len(events) > 0 {
+		agentID := rec.AgentID
 		sessionID := rec.ID
 		s.tx.AfterCommit(ctx, func(postCtx context.Context) {
 			s.publisher.PublishSessionEvents(postCtx, sessionID, events)
+			s.notifyObservers(postCtx, agentID, sessionID, events)
 		})
 	}
 	if update {
