@@ -16,6 +16,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/asyncjobqueue/asyncjobqueueimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/github/githubimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
@@ -63,8 +64,10 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	requester := nativeimpl.New(hub, logger)
 	wsHandler := ws.New(cfg, ticketimplService, hub, requester, logger, tracer)
 	providerModule := provideProviderModule(sessions)
+	githubimplService := githubimpl.New(manager, clock, generator, logger)
+	githubModule := provideGitHubModule(githubimplService, worktreeimplService, paths, hub, logger)
 	fileModule := provideFileModule(filestoreimplService, logger)
-	routes := provideRoutes(handler, wsHandler, providerModule, agentModule, projectModule, issueModule, module, fileModule)
+	routes := provideRoutes(handler, wsHandler, providerModule, agentModule, projectModule, issueModule, githubModule, module, fileModule)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {

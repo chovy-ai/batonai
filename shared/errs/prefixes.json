@@ -10,6 +10,8 @@
   "207": ["daemon/internal/modules/issue/contract"],
   "208": ["daemon/internal/modules/project/contract"],
   "209": ["daemon/internal/infra/worktree"],
+  "210": ["daemon/internal/infra/github"],
+  "211": ["daemon/internal/modules/github/contract"],
   "299": ["daemon/internal/modules/example/contract"],
   "300": ["server/internal"]
 }

@@ -116,4 +116,25 @@
 | `209003` | `worktree_git_failed`                      | `daemon/internal/infra/worktree`                     | git worktree command failed                                          |
 | `209004` | `worktree_path_outside_repo`               | `daemon/internal/infra/worktree`                     | worktree path is outside the allowed root                            |
 | `209005` | `worktree_invalid_owner_id`                | `daemon/internal/infra/worktree`                     | invalid worktree owner identifier or branch name                     |
+| `210001` | `gh_not_installed`                         | `daemon/internal/infra/github`                       | gh CLI is not installed                                              |
+| `210002` | `gh_not_authenticated`                     | `daemon/internal/infra/github`                       | not authenticated with GitHub via gh CLI                             |
+| `210003` | `gh_token_expired`                         | `daemon/internal/infra/github`                       | GitHub token is expired or revoked                                   |
+| `210004` | `gh_insufficient_scope`                    | `daemon/internal/infra/github`                       | GitHub token lacks required OAuth scope                              |
+| `210005` | `gh_cli_failed`                            | `daemon/internal/infra/github`                       | gh CLI command failed                                                |
+| `210006` | `gh_login_in_progress`                     | `daemon/internal/infra/github`                       | GitHub login is already in progress for this host                    |
+| `210007` | `gh_login_not_found`                       | `daemon/internal/infra/github`                       | GitHub login session not found                                       |
+| `210008` | `gh_login_failed`                          | `daemon/internal/infra/github`                       | GitHub login failed                                                  |
+| `210009` | `github_rate_limited`                      | `daemon/internal/infra/github`                       | GitHub API rate limit exceeded                                       |
+| `210010` | `github_secondary_rate_limited`            | `daemon/internal/infra/github`                       | GitHub API secondary rate limit exceeded                             |
+| `210011` | `github_network_error`                     | `daemon/internal/infra/github`                       | failed to reach GitHub API                                           |
+| `210012` | `github_upstream_error`                    | `daemon/internal/infra/github`                       | unexpected GitHub API error                                          |
+| `211001` | `github_invalid_repo_ref`                  | `daemon/internal/modules/github/contract`            | invalid GitHub repository reference                                  |
+| `211002` | `github_invalid_input`                     | `daemon/internal/modules/github/contract`            | invalid GitHub request input                                         |
+| `211003` | `github_repo_not_found`                    | `daemon/internal/modules/github/contract`            | GitHub repository not found                                          |
+| `211004` | `github_pr_not_found`                      | `daemon/internal/modules/github/contract`            | GitHub pull request not found                                        |
+| `211005` | `github_pr_merge_conflict`                 | `daemon/internal/modules/github/contract`            | GitHub pull request cannot be merged due to conflicts or policy      |
+| `211006` | `github_pr_head_mismatch`                  | `daemon/internal/modules/github/contract`            | GitHub pull request head commit SHA does not match expected head     |
+| `211007` | `github_pr_thread_not_found`               | `daemon/internal/modules/github/contract`            | GitHub pull request review thread not found                          |
+| `211008` | `github_issue_not_found`                   | `daemon/internal/modules/github/contract`            | GitHub issue not found                                               |
+| `211009` | `github_permission_denied`                 | `daemon/internal/modules/github/contract`            | GitHub permission denied for requested operation                     |
 | `299001` | `example_not_found`                        | `daemon/internal/modules/example/contract`           | example record not found                                             |

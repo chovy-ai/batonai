@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 
@@ -239,7 +240,91 @@ func (s *Service) probeCanonical(ctx context.Context, canonicalDir string) (work
 		probe.HasHead = true
 		probe.HeadSHA = strings.TrimSpace(headRes.stdout)
 	}
+	branch, err := s.probeCurrentBranch(ctx, gitRoot)
+	if err != nil {
+		return worktree.RepoProbe{}, err
+	}
+	probe.CurrentBranch = branch
+	remotes, err := s.probeRemotes(ctx, gitRoot)
+	if err != nil {
+		return worktree.RepoProbe{}, err
+	}
+	probe.Remotes = remotes
 	return probe, nil
+}
+
+func (s *Service) probeCurrentBranch(ctx context.Context, gitRoot string) (string, error) {
+	res, err := runGit(ctx, s.processes, gitRoot, "symbolic-ref", "--short", "HEAD")
+	if err != nil {
+		return "", fmt.Errorf("read current branch: %w: %w", worktree.ErrGitFailed, err)
+	}
+	if res.exitCode != 0 {
+		return "", nil
+	}
+	return strings.TrimSpace(res.stdout), nil
+}
+
+func (s *Service) probeRemotes(ctx context.Context, gitRoot string) ([]worktree.Remote, error) {
+	res, err := runGit(ctx, s.processes, gitRoot, "remote", "-v")
+	if err != nil {
+		return nil, fmt.Errorf("read git remotes: %w: %w", worktree.ErrGitFailed, err)
+	}
+	if res.exitCode != 0 {
+		return nil, nil
+	}
+	return parseGitRemotes(res.stdout), nil
+}
+
+func parseGitRemotes(stdout string) []worktree.Remote {
+	byName := make(map[string]*worktree.Remote)
+	for _, line := range splitNonEmptyLines(stdout) {
+		name, rest, ok := strings.Cut(line, "\t")
+		if !ok {
+			continue
+		}
+		name = strings.TrimSpace(name)
+		if name == "" {
+			continue
+		}
+		urlPart, role, ok := parseRemoteTarget(strings.TrimSpace(rest))
+		if !ok {
+			continue
+		}
+		entry, exists := byName[name]
+		if !exists {
+			entry = &worktree.Remote{Name: name}
+			byName[name] = entry
+		}
+		switch role {
+		case "fetch":
+			entry.FetchURL = urlPart
+		case "push":
+			entry.PushURL = urlPart
+		}
+	}
+	if len(byName) == 0 {
+		return nil
+	}
+	names := make([]string, 0, len(byName))
+	for name := range byName {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	out := make([]worktree.Remote, 0, len(names))
+	for _, name := range names {
+		out = append(out, *byName[name])
+	}
+	return out
+}
+
+func parseRemoteTarget(rest string) (urlPart, role string, ok bool) {
+	if prefix, found := strings.CutSuffix(rest, " (fetch)"); found {
+		return strings.TrimSpace(prefix), "fetch", true
+	}
+	if prefix, found := strings.CutSuffix(rest, " (push)"); found {
+		return strings.TrimSpace(prefix), "push", true
+	}
+	return "", "", false
 }
 
 func (s *Service) tryReuse(ctx context.Context, targetPath, expectedCommonDir, expectedBranch string) (bool, error) {

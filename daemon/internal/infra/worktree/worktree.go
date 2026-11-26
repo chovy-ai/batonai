@@ -20,14 +20,23 @@ var (
 	ErrInvalidOwnerID = errs.New(209005, "worktree_invalid_owner_id", "invalid worktree owner identifier or branch name")
 )
 
+// Remote describes one configured Git remote of a local repository.
+type Remote struct {
+	Name     string
+	FetchURL string
+	PushURL  string
+}
+
 // RepoProbe describes the Git status of a local directory.
 type RepoProbe struct {
-	IsGitRepo bool
-	GitRoot   string // symlink-resolved repository top-level directory
-	CommonDir string // symlink-resolved git-common-dir (per-repo lock key)
-	RelPath   string // offset of queried dir inside GitRoot ("." when at root)
-	HasHead   bool
-	HeadSHA   string
+	IsGitRepo     bool
+	GitRoot       string // symlink-resolved repository top-level directory
+	CommonDir     string // symlink-resolved git-common-dir (per-repo lock key)
+	RelPath       string // offset of queried dir inside GitRoot ("." when at root)
+	HasHead       bool
+	HeadSHA       string
+	CurrentBranch string   // current checked-out branch name (empty when detached or unborn)
+	Remotes       []Remote // configured git remotes sorted by name
 }
 
 // EnsureSpec identifies a worktree to create or reuse.
