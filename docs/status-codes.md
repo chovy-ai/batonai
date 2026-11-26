@@ -137,4 +137,24 @@
 | `211007` | `github_pr_thread_not_found`               | `daemon/internal/modules/github/contract`            | GitHub pull request review thread not found                          |
 | `211008` | `github_issue_not_found`                   | `daemon/internal/modules/github/contract`            | GitHub issue not found                                               |
 | `211009` | `github_permission_denied`                 | `daemon/internal/modules/github/contract`            | GitHub permission denied for requested operation                     |
+| `212001` | `im_platform_unsupported`                  | `daemon/internal/infra/im`                           | im platform is not supported                                         |
+| `212002` | `im_bot_not_running`                       | `daemon/internal/infra/im`                           | im bot is not running                                                |
+| `212003` | `im_credentials_invalid`                   | `daemon/internal/infra/im`                           | im bot credentials are invalid                                       |
+| `212004` | `im_connection_failed`                     | `daemon/internal/infra/im`                           | im bot connection failed                                             |
+| `212005` | `im_rate_limited`                          | `daemon/internal/infra/im`                           | im platform rate limit reached                                       |
+| `212006` | `im_send_failed`                           | `daemon/internal/infra/im`                           | im message send failed                                               |
+| `212007` | `im_media_download_failed`                 | `daemon/internal/infra/im`                           | im media download failed                                             |
+| `212008` | `im_media_upload_failed`                   | `daemon/internal/infra/im`                           | im media upload failed                                               |
+| `212009` | `im_message_too_large`                     | `daemon/internal/infra/im`                           | im message exceeds platform limit                                    |
+| `212010` | `im_registration_upstream_failed`          | `daemon/internal/infra/im`                           | im bot registration upstream failed                                  |
+| `213001` | `im_bot_not_found`                         | `daemon/internal/modules/im/contract`                | im bot not found                                                     |
+| `213002` | `im_bot_agent_conflict`                    | `daemon/internal/modules/im/contract`                | an enabled bot already exists for this agent and platform            |
+| `213003` | `im_bot_app_conflict`                      | `daemon/internal/modules/im/contract`                | an enabled bot already exists for this platform app                  |
+| `213004` | `im_invalid_bot_config`                    | `daemon/internal/modules/im/contract`                | invalid im bot configuration                                         |
+| `213005` | `im_binding_not_found`                     | `daemon/internal/modules/im/contract`                | im binding not found                                                 |
+| `213006` | `im_agent_unavailable`                     | `daemon/internal/modules/im/contract`                | bound agent is missing or archived                                   |
+| `213007` | `im_registration_not_found`                | `daemon/internal/modules/im/contract`                | im registration session not found                                    |
+| `213008` | `im_registration_in_progress`              | `daemon/internal/modules/im/contract`                | im registration is already in progress                               |
+| `213009` | `im_queue_full`                            | `daemon/internal/modules/im/contract`                | im pending message queue is full                                     |
+| `213010` | `im_action_forbidden`                      | `daemon/internal/modules/im/contract`                | im card action does not match target chat                            |
 | `299001` | `example_not_found`                        | `daemon/internal/modules/example/contract`           | example record not found                                             |

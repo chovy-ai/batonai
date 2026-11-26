@@ -12,6 +12,8 @@
   "209": ["daemon/internal/infra/worktree"],
   "210": ["daemon/internal/infra/github"],
   "211": ["daemon/internal/modules/github/contract"],
+  "212": ["daemon/internal/infra/im"],
+  "213": ["daemon/internal/modules/im/contract"],
   "299": ["daemon/internal/modules/example/contract"],
   "300": ["server/internal"]
 }

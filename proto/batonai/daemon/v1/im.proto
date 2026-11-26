@@ -1,0 +1,304 @@
+syntax = "proto3";
+
+package batonai.daemon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1";
+
+service ImService {
+  rpc ListPlatforms(ListPlatformsRequest) returns (ListPlatformsResponse);
+  rpc BeginBotRegistration(BeginBotRegistrationRequest) returns (BeginBotRegistrationResponse);
+  rpc GetBotRegistration(GetBotRegistrationRequest) returns (GetBotRegistrationResponse);
+  rpc CancelBotRegistration(CancelBotRegistrationRequest) returns (CancelBotRegistrationResponse);
+  rpc ListBots(ListBotsRequest) returns (ListBotsResponse);
+  rpc GetBot(GetBotRequest) returns (GetBotResponse);
+  rpc CreateBot(CreateBotRequest) returns (CreateBotResponse);
+  rpc UpdateBot(UpdateBotRequest) returns (UpdateBotResponse);
+  rpc DeleteBot(DeleteBotRequest) returns (DeleteBotResponse);
+  rpc SetBotEnabled(SetBotEnabledRequest) returns (SetBotEnabledResponse);
+  rpc TestBot(TestBotRequest) returns (TestBotResponse);
+  rpc ListBindings(ListBindingsRequest) returns (ListBindingsResponse);
+  rpc ResetBinding(ResetBindingRequest) returns (ResetBindingResponse);
+}
+
+message ImPlatformCapabilities {
+  string platform = 1;
+  bool supports_markdown_card = 2;
+  bool supports_message_edit = 3;
+  int32 edit_min_interval_ms = 4;
+  int32 max_message_chars = 5;
+  bool supports_interaction_card = 6;
+  bool supports_reactions = 7;
+  bool supports_threads = 8;
+  bool supports_media_download = 9;
+  bool supports_media_upload = 10;
+  bool supports_qr_registration = 11;
+}
+
+message ImCredentialsInput {
+  string app_id = 1;
+  string app_secret = 2;
+  string region = 3;
+  string raw_json = 4;
+}
+
+message ImCredentialsSummary {
+  string app_id = 1;
+  string app_secret_masked = 2;
+  string region = 3;
+}
+
+message ImBot {
+  string bot_id = 1;
+  string name = 2;
+  string platform = 3;
+  string app_key = 4;
+  string bot_external_id = 5;
+  string agent_id = 6;
+  string default_cwd = 7;
+  string group_trigger_mode = 8;
+  bool enabled = 9;
+  string runtime_status = 10;
+  string last_error = 11;
+  google.protobuf.Timestamp connected_at = 12;
+  ImCredentialsSummary credentials_summary = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+}
+
+message ImBinding {
+  string binding_id = 1;
+  string bot_id = 2;
+  string binding_key = 3;
+  string chat_type = 4;
+  string chat_id = 5;
+  string thread_id = 6;
+  string agent_id = 7;
+  string agent_session_id = 8;
+  int64 delivered_seq = 9;
+  google.protobuf.Timestamp archived_at = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message ImBotRegistration {
+  string registration_id = 1;
+  string platform = 2;
+  string agent_id = 3;
+  string status = 4;
+  string verification_uri = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  int32 poll_interval_seconds = 7;
+  ImBot bot = 8;
+  string error_reason = 9;
+}
+
+message ListPlatformsRequest {}
+
+message ListPlatformsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListPlatformsData data = 4;
+}
+
+message ListPlatformsData {
+  repeated ImPlatformCapabilities platforms = 1;
+}
+
+message BeginBotRegistrationRequest {
+  string platform = 1;
+  string agent_id = 2;
+  string name = 3;
+  string region = 4;
+  string default_cwd = 5;
+  string group_trigger_mode = 6;
+}
+
+message BeginBotRegistrationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  BeginBotRegistrationData data = 4;
+}
+
+message BeginBotRegistrationData {
+  ImBotRegistration registration = 1;
+}
+
+message GetBotRegistrationRequest {
+  string registration_id = 1;
+}
+
+message GetBotRegistrationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetBotRegistrationData data = 4;
+}
+
+message GetBotRegistrationData {
+  ImBotRegistration registration = 1;
+}
+
+message CancelBotRegistrationRequest {
+  string registration_id = 1;
+}
+
+message CancelBotRegistrationResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CancelBotRegistrationData data = 4;
+}
+
+message CancelBotRegistrationData {}
+
+message ListBotsRequest {
+  optional string agent_id = 1;
+}
+
+message ListBotsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListBotsData data = 4;
+}
+
+message ListBotsData {
+  repeated ImBot bots = 1;
+}
+
+message GetBotRequest {
+  string bot_id = 1;
+}
+
+message GetBotResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  GetBotData data = 4;
+}
+
+message GetBotData {
+  ImBot bot = 1;
+}
+
+message CreateBotRequest {
+  string name = 1;
+  string platform = 2;
+  string agent_id = 3;
+  ImCredentialsInput credentials = 4;
+  string default_cwd = 5;
+  string group_trigger_mode = 6;
+  bool enabled = 7;
+}
+
+message CreateBotResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  CreateBotData data = 4;
+}
+
+message CreateBotData {
+  ImBot bot = 1;
+}
+
+message UpdateBotRequest {
+  string bot_id = 1;
+  optional string name = 2;
+  optional string agent_id = 3;
+  ImCredentialsInput credentials = 4;
+  optional string default_cwd = 5;
+  optional string group_trigger_mode = 6;
+}
+
+message UpdateBotResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  UpdateBotData data = 4;
+}
+
+message UpdateBotData {
+  ImBot bot = 1;
+}
+
+message DeleteBotRequest {
+  string bot_id = 1;
+}
+
+message DeleteBotResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  DeleteBotData data = 4;
+}
+
+message DeleteBotData {}
+
+message SetBotEnabledRequest {
+  string bot_id = 1;
+  bool enabled = 2;
+}
+
+message SetBotEnabledResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  SetBotEnabledData data = 4;
+}
+
+message SetBotEnabledData {
+  ImBot bot = 1;
+}
+
+message TestBotRequest {
+  string platform = 1;
+  ImCredentialsInput credentials = 2;
+  optional string bot_id = 3;
+}
+
+message TestBotResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  TestBotData data = 4;
+}
+
+message TestBotData {
+  string bot_external_id = 1;
+  string bot_display_name = 2;
+}
+
+message ListBindingsRequest {
+  string bot_id = 1;
+  bool include_archived = 2;
+}
+
+message ListBindingsResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ListBindingsData data = 4;
+}
+
+message ListBindingsData {
+  repeated ImBinding bindings = 1;
+}
+
+message ResetBindingRequest {
+  string bot_id = 1;
+  string binding_id = 2;
+}
+
+message ResetBindingResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  ResetBindingData data = 4;
+}
+
+message ResetBindingData {}

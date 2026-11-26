@@ -65,6 +65,14 @@ func ownedTables() map[string]map[string]bool {
 			"issue_label":        true,
 			"issue_to_label":     true,
 		},
+		"modules/im": {
+			"im_bot":             true,
+			"im_binding":         true,
+			"im_inbound_dedup":   true,
+			"im_pending_message": true,
+			"im_turn_delivery":   true,
+			"im_interaction_msg": true,
+		},
 		"modules/agentconversation": {
 			"conversation":                     true,
 			"submission":                       true,
