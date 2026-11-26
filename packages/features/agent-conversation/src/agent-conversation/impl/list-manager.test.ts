@@ -229,3 +229,59 @@ it('moves conversations between the sidebar sections as activity and archive sta
     harness.dispose();
   }
 });
+
+it('persists pinned project order and returns the newly bound project from chooseProjectFolder', async () => {
+  const harness = createHarness();
+  const { data, host, service, presentationData } = harness;
+  const defaultProject = { id: 'unassigned', path: '/workspace', title: '', isDefault: true };
+  const projA = { id: 'proj-a', path: '/Users/dev/a', title: 'Alpha', isDefault: false };
+  const projB = { id: 'proj-b', path: '/Users/dev/b', title: 'Beta', isDefault: false };
+  const addedProject = {
+    id: 'proj-added',
+    path: '/Users/dev/new-repo',
+    title: 'new-repo',
+    isDefault: false,
+  };
+  data.listConversations
+    .mockResolvedValueOnce({
+      listSeq: 1,
+      conversations: [],
+      projects: [defaultProject, projA, projB],
+    })
+    .mockResolvedValueOnce({
+      listSeq: 2,
+      conversations: [],
+      projects: [defaultProject, projA, projB, addedProject],
+    });
+  host.chooseDirectory.mockResolvedValueOnce('/Users/dev/new-repo');
+  data.addFolderProject.mockResolvedValueOnce(addedProject);
+  try {
+    service.startListSync();
+    harness.list()?.ready.resolve(true);
+    await settle();
+
+    expect(service.list.pinnedProjectIds).toEqual([]);
+    expect(service.setProjectPinned('unassigned', true)).toBe(false);
+    expect(service.setProjectPinned('missing', true)).toBe(false);
+
+    expect(service.setProjectPinned('proj-a', true)).toBe(true);
+    expect(service.setProjectPinned('proj-b', true)).toBe(true);
+    expect(service.setProjectPinned('proj-a', true)).toBe(true);
+    expect(service.list.pinnedProjectIds).toEqual(['proj-a', 'proj-b']);
+    expect(presentationData.savePinnedProjects).toHaveBeenLastCalledWith(['proj-a', 'proj-b']);
+
+    expect(service.setProjectPinned('proj-a', false)).toBe(true);
+    expect(service.list.pinnedProjectIds).toEqual(['proj-b']);
+    expect(presentationData.savePinnedProjects).toHaveBeenLastCalledWith(['proj-b']);
+
+    const returned = await service.chooseProjectFolder();
+    expect(data.addFolderProject).toHaveBeenCalledWith('/Users/dev/new-repo');
+    expect(returned).toEqual(addedProject);
+    expect(service.list.projects).toContainEqual(addedProject);
+
+    host.chooseDirectory.mockResolvedValueOnce(undefined);
+    expect(await service.chooseProjectFolder()).toBeUndefined();
+  } finally {
+    harness.dispose();
+  }
+});

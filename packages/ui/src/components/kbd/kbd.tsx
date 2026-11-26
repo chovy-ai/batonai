@@ -1,30 +1,79 @@
 import { memo, type ReactNode } from 'react';
+import { ArrowDown, ArrowUp } from '../../icons';
+import { cn } from '../../lib/cn';
 import { formatShortcutKey, type ShortcutKey, type ShortcutPlatform } from '../../lib/shortcut';
+
+type KbdSize = 'sm' | 'md';
 
 type KbdProps =
   | {
       /** Structured shortcut key sequence formatted for the active platform. */
       keys: readonly ShortcutKey[];
       platform?: ShortcutPlatform;
+      size?: KbdSize;
       appearance?: 'keycap' | 'plain';
       children?: never;
     }
   | {
       /** Literal key label for single-key or pre-formatted shortcut display. */
       children: ReactNode;
+      size?: KbdSize;
       platform?: never;
       keys?: never;
       appearance?: 'keycap' | 'plain';
     };
 
-const keycapStyle =
-  'inline-flex h-4 min-w-4 items-center justify-center rounded-xs border border-border bg-muted px-1 font-mono text-micro leading-none font-medium whitespace-nowrap text-muted-foreground tabular-nums';
+const keycapBaseStyle =
+  'inline-flex items-center justify-center border text-micro leading-none font-medium whitespace-nowrap tabular-nums';
+
+const keycapSizeStyle: Record<KbdSize, string> = {
+  sm: 'h-4 min-w-4 rounded-xs border-border bg-muted px-1 font-mono text-muted-foreground',
+  md: 'h-5 min-w-5 rounded-sm border-kbd bg-kbd font-sans text-subtle-foreground',
+};
+
+const keycapGroupGapStyle: Record<KbdSize, string> = {
+  sm: 'gap-0.5',
+  md: 'gap-1',
+};
+
+function keycapPadding(size: KbdSize, content: ReactNode): string {
+  if (size !== 'md') {
+    return '';
+  }
+  if (content === '↑' || content === '↓') {
+    return 'w-5 px-0';
+  }
+  return typeof content === 'string' && content.trim().length <= 1 ? 'px-1' : 'px-2';
+}
+
+function renderKeycapLabel(size: KbdSize, label: string): ReactNode {
+  if (size === 'md' && label === '↑') {
+    return (
+      <>
+        <ArrowUp size={11} aria-hidden="true" />
+        <span className="sr-only">↑</span>
+      </>
+    );
+  }
+  if (size === 'md' && label === '↓') {
+    return (
+      <>
+        <ArrowDown size={11} aria-hidden="true" />
+        <span className="sr-only">↓</span>
+      </>
+    );
+  }
+  return label;
+}
 
 const plainStyle =
   'inline-flex items-center font-mono text-micro leading-none font-normal whitespace-nowrap text-muted-foreground/75 tabular-nums';
 
 export const Kbd = memo(function Kbd(props: KbdProps) {
   const plain = props.appearance === 'plain';
+  const size = props.size ?? 'sm';
+  const baseStyle = cn(keycapBaseStyle, keycapSizeStyle[size]);
+
   if ('keys' in props && props.keys !== undefined) {
     const formatted = props.keys
       .map((key) => formatShortcutKey(key, props.platform))
@@ -34,10 +83,14 @@ export const Kbd = memo(function Kbd(props: KbdProps) {
       return null;
     }
 
-    if (formatted.length === 1) {
+    const [onlyKey] = formatted;
+    if (formatted.length === 1 && onlyKey !== undefined) {
       return (
-        <kbd data-slot="kbd" className={plain ? plainStyle : keycapStyle}>
-          {formatted[0]}
+        <kbd
+          data-slot="kbd"
+          className={plain ? plainStyle : cn(baseStyle, keycapPadding(size, onlyKey))}
+        >
+          {plain ? onlyKey : renderKeycapLabel(size, onlyKey)}
         </kbd>
       );
     }
@@ -45,15 +98,19 @@ export const Kbd = memo(function Kbd(props: KbdProps) {
     return (
       <kbd
         data-slot="kbd"
-        className={plain ? `${plainStyle} gap-0.5` : 'inline-flex items-center gap-0.5'}
+        className={
+          plain
+            ? cn(plainStyle, 'gap-0.5')
+            : cn('inline-flex items-center', keycapGroupGapStyle[size])
+        }
       >
         {formatted.map((label, index) => (
           <kbd
             key={`${index}-${label}`}
             data-slot="kbd-key"
-            className={plain ? undefined : keycapStyle}
+            className={plain ? undefined : cn(baseStyle, keycapPadding(size, label))}
           >
-            {label}
+            {plain ? label : renderKeycapLabel(size, label)}
           </kbd>
         ))}
       </kbd>
@@ -61,7 +118,10 @@ export const Kbd = memo(function Kbd(props: KbdProps) {
   }
 
   return (
-    <kbd data-slot="kbd" className={plain ? plainStyle : keycapStyle}>
+    <kbd
+      data-slot="kbd"
+      className={plain ? plainStyle : cn(baseStyle, keycapPadding(size, props.children))}
+    >
       {props.children}
     </kbd>
   );

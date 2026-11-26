@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, ConversationWorkToggle, RunStatus } from '@batonai/ui/components';
-import { RotateCcw, Wrench } from '@batonai/ui/icons';
+import { ConversationTurnBlock, ConversationWorkToggle } from '@batonai/ui/components';
+import { Wrench } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useState } from 'react';
 import {
@@ -50,32 +50,6 @@ function collectWorkKinds(
     }
   }
   return kinds;
-}
-
-function TurnFailureFooter({
-  status,
-  errorMessage,
-  archived,
-  onRetry,
-}: {
-  readonly status: 'failed' | 'interrupted';
-  readonly errorMessage?: string;
-  readonly archived?: boolean;
-  readonly onRetry: () => void;
-}) {
-  const t = useTranslator(conversationMessages);
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-      <RunStatus status={status} />
-      {errorMessage && <span className="min-w-0 wrap-anywhere">{errorMessage}</span>}
-      {!archived && (
-        <Button size="xs" variant="ghost" onClick={onRetry}>
-          <RotateCcw size={12} aria-hidden="true" />
-          {status === 'interrupted' ? t('continueGenerating') : t('retry')}
-        </Button>
-      )}
-    </div>
-  );
 }
 
 export const ConversationTurnPanel = observer(function ConversationTurnPanel({
@@ -131,7 +105,21 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
       : undefined;
 
   return (
-    <section className="grid min-w-0 gap-3" aria-label={t('conversationTurnRegion')}>
+    <ConversationTurnBlock
+      label={t('conversationTurnRegion')}
+      running={turn.showProcessing}
+      footer={!finalItemId ? forkAction : undefined}
+      failure={
+        failureStatus
+          ? {
+              status: failureStatus,
+              errorMessage: turn.errorMessage,
+              retryLabel: failureStatus === 'interrupted' ? t('continueGenerating') : t('retry'),
+              onRetry: summary?.archived ? undefined : retryTurn,
+            }
+          : undefined
+      }
+    >
       {turn.rows.map((row, index) => {
         const key = row.type === 'tool_group' ? row.ids[0] : row.id;
         const visible = open || !isWork(row, finalItemId);
@@ -167,20 +155,6 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
           </Fragment>
         );
       })}
-      {turn.showProcessing && (
-        <div role="status">
-          <RunStatus status="running" />
-        </div>
-      )}
-      {!finalItemId && forkAction}
-      {failureStatus && (
-        <TurnFailureFooter
-          status={failureStatus}
-          errorMessage={turn.errorMessage}
-          archived={summary?.archived}
-          onRetry={retryTurn}
-        />
-      )}
-    </section>
+    </ConversationTurnBlock>
   );
 });

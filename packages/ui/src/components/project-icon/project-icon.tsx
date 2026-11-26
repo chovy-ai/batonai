@@ -41,7 +41,24 @@ export interface ProjectIconProps {
   readonly iconDataUrl?: string;
   /** Directory or canonical project path used to deterministically assign a Tier 3 hue. */
   readonly colorKey?: string;
+  /** Visual size preset: 'sm' (18px, sidebar), 'md' (20px, picker dialogs), or 'lg' (30px, inspector header). Default 'sm'. */
+  readonly size?: 'sm' | 'md' | 'lg';
 }
+
+const SIZE_CLASSES = {
+  sm: {
+    box: 'size-4.5 rounded-sm',
+    text: 'text-micro tracking-tight',
+  },
+  md: {
+    box: 'size-5 rounded-sm',
+    text: 'text-micro tracking-tight',
+  },
+  lg: {
+    box: 'size-7.5 rounded-md',
+    text: 'text-caption',
+  },
+} as const;
 
 /**
  * Three-tier project identity icon:
@@ -54,11 +71,13 @@ export const ProjectIcon = memo(function ProjectIcon({
   isDefault = false,
   iconDataUrl,
   colorKey,
+  size = 'sm',
 }: ProjectIconProps) {
   const [failedUrl, setFailedUrl] = useState<string | undefined>();
   const handleError = usePersistCallback(() => {
     setFailedUrl(iconDataUrl);
   });
+  const sizing = SIZE_CLASSES[size];
 
   if (isDefault || (!iconDataUrl && !monogram)) {
     return (
@@ -66,7 +85,10 @@ export const ProjectIcon = memo(function ProjectIcon({
         aria-hidden="true"
         data-slot="project-icon"
         data-tier="empty"
-        className="inline-block size-4.5 shrink-0 rounded-xs border border-dashed border-control opacity-70"
+        className={cn(
+          'inline-block shrink-0 border border-dashed border-muted-foreground/45',
+          sizing.box,
+        )}
       />
     );
   }
@@ -77,7 +99,10 @@ export const ProjectIcon = memo(function ProjectIcon({
         aria-hidden="true"
         data-slot="project-icon"
         data-tier="repo"
-        className="inline-grid size-4.5 shrink-0 place-items-center overflow-hidden rounded-xs border border-divider bg-card p-px"
+        className={cn(
+          'inline-grid shrink-0 place-items-center overflow-hidden border border-divider bg-card p-px',
+          sizing.box,
+        )}
       >
         <Image
           src={iconDataUrl}
@@ -97,7 +122,9 @@ export const ProjectIcon = memo(function ProjectIcon({
       data-tier="monogram"
       data-tone={toneIndex}
       className={cn(
-        'inline-grid size-4.5 shrink-0 place-items-center rounded-xs font-mono text-[10px] leading-none font-semibold',
+        'inline-grid shrink-0 place-items-center font-mono leading-none font-semibold',
+        sizing.box,
+        sizing.text,
         BADGE_TONES[toneIndex],
       )}
     >

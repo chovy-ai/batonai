@@ -195,7 +195,7 @@ type AgentProvider interface {
 	GetMemoryIndex(ctx context.Context, agentID string) (string, error)
 }
 
-// ProjectProvider reads project resources via modules/project/contract.
+// ProjectProvider reads project resources from the embedded project sub-domain.
 type ProjectProvider interface {
 	GetProject(ctx context.Context, projectID string) (ProjectInfo, error)
 }

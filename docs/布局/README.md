@@ -6,7 +6,9 @@
 
 - `batonai-desktop-all-in-one-v25-2624x8450.svg`：最新全景 1:1 纯矢量稿（左右并排 Light / Dark；全稿图标已从废弃的 Phosphor 运行时切换为仓库自研 `@batonai/ui/icons` 体系——Lucide 2.0 描边 + 8 枚精选 Phosphor Bold 几何 + `OpenAIBlossom` 358² 紧裁 + `AntigravityLogo` + `3407f94` 图标尺寸与暗色层次微调，并在底部增量追加 **v25 自研图标体系规范板** 与 **v25 Fork 场景 / 会话内修改模型 / 多 Provider 切换与降级场景板**；完整保留整页欢迎态、输入框 8 态、对话流元素、三栏工作台、侧栏/对话菜单、`⌘ K` 命令面板、应用图标与 v24 活跃对话工作台及「已归档」紧凑单行列表规范）。
 - `batonai-composer-spec-v5-2624x1776.svg`：**输入框专项 1:1 纯矢量稿（v5 · 全英文文案）**（左右并排 Light / Dark，同步切换为自研 `@batonai/ui/icons`、修复描边/关闭按钮尺寸与暗色表面 Token；涵盖 4 档字符长度阶梯向上拉高、触达最大高度 `192px` 锁高内部滚动、ChatGPT 风格粘贴文本预览卡片、图片 / 视频真实缩略图渲染、对话流引用胶囊收起态 + Hover 浮层面板、运行中追问排队与工程尺寸规格表）。
-- `batonai-desktop-all-in-one-v24-2624x6514.svg` / `batonai-composer-spec-v4-2624x1776.svg`：历史迭代归档稿（保留不覆盖）。
+- `batonai-desktop-all-in-one-v24-2624x6514.svg` / `batonai-desktop-all-in-one-v23-2624x5298.svg` / `batonai-composer-spec-v4-2624x1776.svg`：历史迭代归档稿（保留不覆盖）。
+- `batonai-task-board-v2-2624x3920.svg`：**任务看板统一侧栏与 Peek/全页交互 1:1 纯矢量稿（v2 · 增量新增，最新）**（左右并排 Light / Dark，由 `generate-task-board-v2-svg.mjs` 生成；移除左侧图标栏独立 Projects 入口，在 Tasks 内 1:1 复刻 `chovy-multica` 最新单侧栏 `WorkPanel`（`Views / Pinned / Projects` 树状折叠、Hover 无位移切换 `▸` 与 `+`、子节点 1px 连接线与活跃 Issue 保留高亮）；涵盖 01 全局看板+单侧栏、02 右侧 480px 浮层 Peek 预览与键鼠触发规范、03 `/tasks/:id` 全页详情双栏布局、04 从 WorkPanel 项目树进入的项目级看板与可折叠本地目录/Worktree 抽屉、以及 05 交互触发矩阵对照表）。
+- `batonai-task-board-v1-2624x4460.svg`：**任务看板与项目分类 1:1 纯矢量稿（v1 · 历史留档）**（左右并排 Light / Dark，由 `generate-task-board-svg.mjs` 生成；早期双入口版，含独立 `/projects` 列表页）。
 - `batonai-desktop-light-dark-1280x820.svg`：早期基础窗口稿（单窗口 `1280×820`）。
 - `generate-affinity-svg.mjs`、`baton-icons-svg.mjs`（以及 `composer-state-panels.mjs`、`conversation-stream-board.mjs`、`page-alignment-board.mjs`、`conversation-workspace-v24-board.mjs`、`icon-system-v25-board.mjs`、`fork-model-provider-v25-board.mjs`、`generate-composer-spec-svg.mjs`）：与仓库 `design.md`、`packages/ui/src/icons/` 及代码 Token 保持 1:1 同步的矢量生成脚本，直接读取 `packages/ui/src/icons/sets/*.ts` 及官方 `claude.svg`、`openai-blossom-black.svg`。
 
@@ -19,6 +21,10 @@ open -a Affinity docs/布局/batonai-desktop-all-in-one-v25-2624x8450.svg
 # 输入框专项稿
 node docs/布局/generate-composer-spec-svg.mjs
 open -a Affinity docs/布局/batonai-composer-spec-v5-2624x1776.svg
+
+# 任务看板交互稿 v2（统一 Tasks 单侧栏 + Peek/全页规范）
+node docs/布局/generate-task-board-v2-svg.mjs
+open -a Affinity docs/布局/batonai-task-board-v2-2624x3920.svg
 ```
 
 ### 0. 浮层立体阴影与输入框阴影边框规范（v21 起，同步写入 `design.md`）

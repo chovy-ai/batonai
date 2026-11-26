@@ -104,9 +104,18 @@ export {
   useConversationSplitContext,
 } from './components/conversation-split-layout/conversation-split-layout';
 export {
+  ConversationCompactionDivider,
+  type ConversationCompactionDividerProps,
+} from './components/conversation-transcript/conversation-compaction-divider';
+export {
   ConversationDelegationCard,
   type ConversationDelegationCardProps,
 } from './components/conversation-transcript/conversation-delegation-card';
+export {
+  ConversationFileChangeEntry,
+  type ConversationFileChangeEntryProps,
+  type ConversationFileChangeItem,
+} from './components/conversation-transcript/conversation-file-change-entry';
 export {
   ConversationMarkdown,
   type ConversationMarkdownProps,
@@ -134,6 +143,18 @@ export {
   type ConversationToolGroupProps,
 } from './components/conversation-transcript/conversation-tool-group';
 export {
+  ConversationTurnBlock,
+  type ConversationTurnBlockProps,
+  type ConversationTurnFailure,
+} from './components/conversation-transcript/conversation-turn-block';
+export {
+  compactWorkdir,
+  countDiffLines,
+  type DiffLineStats,
+  formatTurnDuration,
+  summarizeTurnWork,
+} from './components/conversation-transcript/conversation-turn-format';
+export {
   ConversationTurnNavigator,
   type ConversationTurnNavigatorProps,
 } from './components/conversation-transcript/conversation-turn-navigator';
@@ -142,6 +163,10 @@ export {
   type ConversationViewportHandle,
   type ConversationViewportProps,
 } from './components/conversation-transcript/conversation-viewport';
+export {
+  ConversationWorkTimeline,
+  type ConversationWorkTimelineProps,
+} from './components/conversation-transcript/conversation-work-timeline';
 export {
   ConversationWorkToggle,
   type ConversationWorkToggleProps,
@@ -278,6 +303,7 @@ export {
 export { PathText, type PathTextProps } from './components/path-text/path-text';
 export { Popover } from './components/popover/popover';
 export { Progress } from './components/progress/progress';
+export { ProgressRing, type ProgressRingProps } from './components/progress-ring/progress-ring';
 export { ProjectIcon, type ProjectIconProps } from './components/project-icon/project-icon';
 export { PropertyList } from './components/property-list/property-list';
 export { type PropertyEditorControls, PropertyRow } from './components/property-row/property-row';
@@ -309,6 +335,15 @@ export {
   type ShellTopBarHistory,
   type ShellTopBarProps,
 } from './components/shell-top-bar/shell-top-bar';
+export { SidebarTree, type SidebarTreeProps } from './components/sidebar-tree/sidebar-tree';
+export {
+  SidebarTreeItem,
+  type SidebarTreeItemProps,
+} from './components/sidebar-tree/sidebar-tree-item';
+export {
+  SidebarTreeSection,
+  type SidebarTreeSectionProps,
+} from './components/sidebar-tree/sidebar-tree-section';
 export { Skeleton } from './components/skeleton/skeleton';
 export { Spinner } from './components/spinner/spinner';
 export { Stepper, type StepperProps } from './components/stepper/stepper';

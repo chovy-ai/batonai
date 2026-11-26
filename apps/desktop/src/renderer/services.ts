@@ -18,6 +18,7 @@ import { conversationRoutes } from './ui-configuration/registrations/agent-conve
 import { agentConversationModule } from './ui-configuration/registrations/agent-conversation/register';
 import { daemonStatusModule } from './ui-configuration/registrations/daemon-status';
 import { plannedPages } from './ui-configuration/registrations/planned-pages';
+import { taskBoardModule } from './ui-configuration/registrations/task-board/register';
 import {
   IUiConfigurationService,
   type UIConfiguration,
@@ -28,6 +29,7 @@ const uiConfiguration: UIConfiguration = {
   pages: [
     ...daemonStatusModule.pages,
     ...agentConversationModule.pages,
+    ...taskBoardModule.pages,
     ...agentModule.pages,
     ...plannedPages,
   ],
@@ -37,6 +39,7 @@ const { serviceIds: agentServiceIds, jobs: agentJobs } = agentModule;
 const { serviceIds: daemonStatusServiceIds, jobs: daemonStatusJobs } = daemonStatusModule;
 const { serviceIds: agentConversationServiceIds, jobs: agentConversationJobs } =
   agentConversationModule;
+const { serviceIds: taskBoardServiceIds, jobs: taskBoardJobs } = taskBoardModule;
 
 function getTabStorage() {
   return typeof window === 'undefined' ? undefined : window.localStorage;
@@ -61,7 +64,8 @@ export function createRendererServices(
   const withDaemonStatus = daemonStatusModule.configureServices(withData);
   const withAgentConversation = agentConversationModule.configureServices(withDaemonStatus);
   const withAgent = agentModule.configureServices(withAgentConversation);
-  return new InstantiationService(withAgent);
+  const withTaskBoard = taskBoardModule.configureServices(withAgent);
+  return new InstantiationService(withTaskBoard);
 }
 
 export const rendererServiceIds = [
@@ -74,6 +78,7 @@ export const rendererServiceIds = [
   // new:feature:ids
   ...agentServiceIds,
   ...agentConversationServiceIds,
+  ...taskBoardServiceIds,
   // new:service:ids
   IHostWebPreviewService,
   IUiConfigurationService,
@@ -86,4 +91,5 @@ export const rendererJobs = [
   // new:feature:jobs
   ...agentJobs,
   ...agentConversationJobs,
+  ...taskBoardJobs,
 ] as const satisfies readonly JobContribution[];

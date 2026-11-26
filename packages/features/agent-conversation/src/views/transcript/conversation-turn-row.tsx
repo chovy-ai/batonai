@@ -1,6 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { useTranslator } from '@batonai/ui';
-import { ConversationMessage, ConversationMessageActions } from '@batonai/ui/components';
+import {
+  ConversationMessage,
+  ConversationMessageActions,
+  ConversationWorkTimeline,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import {
@@ -63,14 +67,11 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   }
   if (row.type === 'tool_group') {
     return (
-      <div
-        data-slot="conversation-work-timeline"
-        className="grid min-w-0 gap-1 border-s border-divider ps-3"
-      >
+      <ConversationWorkTimeline>
         {row.ids.map((id) => (
           <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
         ))}
-      </div>
+      </ConversationWorkTimeline>
     );
   }
   const item = conversation?.items.get(row.id);

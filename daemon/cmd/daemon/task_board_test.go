@@ -25,8 +25,6 @@ import (
 	agentcontract "github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
 	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
 	issuecontract "github.com/chovy-ai/batonai/daemon/internal/modules/issue/contract"
-	modproject "github.com/chovy-ai/batonai/daemon/internal/modules/project"
-	projectcontract "github.com/chovy-ai/batonai/daemon/internal/modules/project/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
@@ -62,7 +60,6 @@ type taskBoardFixture struct {
 	wt       worktree.Service
 	jobs     *asyncjobqueueimpl.Service
 	agentMod *modagent.Module
-	projMod  *modproject.Module
 	issueMod *modissue.Module
 	agentID  string
 }
@@ -149,13 +146,10 @@ func newTaskBoardFixture(t *testing.T, scenario string) *taskBoardFixture {
 		Memory: agentmemoryimpl.New(paths, clk, logger), Credentials: keys, Listener: fixtureEndpoint{},
 		Paths: paths, Stream: conv.hub, Logger: logger, Executable: exe,
 	})
-	projMod := modproject.New(&modproject.Deps{
-		Store: conv.storage, Clock: clk, IDs: ids, Worktrees: wt, Agents: agentMod.Definitions, Stream: conv.hub, Logger: logger,
-	})
 	issueMod := modissue.New(&modissue.Deps{
 		Store: conv.storage, Clock: clk, IDs: ids, Files: conv.files, Runtime: conv.sessions,
 		Credentials: keys, Listener: fixtureEndpoint{}, Worktrees: wt, Jobs: jobs, Paths: paths,
-		Stream: conv.hub, Logger: logger, Executable: exe, Projects: projMod.Service,
+		Stream: conv.hub, Logger: logger, Executable: exe,
 		AgentDefs: agentMod.Definitions, AgentSkills: agentMod.Skills, AgentMemory: agentMod.Memory,
 	})
 	startUnitIfStarter(conv.ctx, t, issueMod.RecoverUnit.Service)
@@ -169,7 +163,7 @@ func newTaskBoardFixture(t *testing.T, scenario string) *taskBoardFixture {
 	}
 	return &taskBoardFixture{
 		conv: conv, paths: paths, procs: procs, wt: wt, jobs: jobs,
-		agentMod: agentMod, projMod: projMod, issueMod: issueMod, agentID: ag.ID,
+		agentMod: agentMod, issueMod: issueMod, agentID: ag.ID,
 	}
 }
 
@@ -293,7 +287,7 @@ func assertProjectDeleteDetachesIssue(t *testing.T, f *taskBoardFixture, projID,
 	if err != nil {
 		t.Fatalf("CreateLabel: %v", err)
 	}
-	if err := f.projMod.Service.DeleteProject(ctx, projID); err != nil {
+	if err := f.issueMod.Projects.DeleteProject(ctx, projID); err != nil {
 		t.Fatalf("DeleteProject: %v", err)
 	}
 	detached, err := f.issueMod.Issues.GetIssue(ctx, issueID)
@@ -318,16 +312,16 @@ func TestDevBuildTaskBoardAutoExecutionWorktreeCommentResumeAndCleanup(t *testin
 	repoDir := f.initTempGitRepo(t)
 
 	// 1. Create project and bind real Git directory resource.
-	proj, err := f.projMod.Service.CreateProject(ctx, &projectcontract.CreateInput{Title: "Core Engine"})
+	proj, err := f.issueMod.Projects.CreateProject(ctx, &issuecontract.CreateProjectInput{Title: "Core Engine"})
 	if err != nil {
 		t.Fatalf("CreateProject: %v", err)
 	}
-	res, err := f.projMod.Service.AddResource(ctx, proj.ID, projectcontract.ResourceInput{
+	res, err := f.issueMod.Projects.AddResource(ctx, proj.ID, issuecontract.ProjectResourceInput{
 		Path:          repoDir,
 		Label:         "main-repo",
-		ExecutionMode: new(projectcontract.ExecutionModeWorktree),
+		ExecutionMode: new(issuecontract.ProjectExecutionModeWorktree),
 	})
-	if err != nil || res.ExecutionMode != projectcontract.ExecutionModeWorktree {
+	if err != nil || res.ExecutionMode != issuecontract.ProjectExecutionModeWorktree {
 		t.Fatalf("AddResource: %+v, err=%v", res, err)
 	}
 
@@ -398,26 +392,26 @@ func TestDevBuildTaskBoardFailClosedNonGitAndBacklogMove(t *testing.T) {
 	nonGitDir := t.TempDir()
 
 	// 1. Project AddResource rejects worktree mode on non-Git directory up front (208009).
-	proj, err := f.projMod.Service.CreateProject(ctx, &projectcontract.CreateInput{Title: "Non-Git Project"})
+	proj, err := f.issueMod.Projects.CreateProject(ctx, &issuecontract.CreateProjectInput{Title: "Non-Git Project"})
 	if err != nil {
 		t.Fatalf("CreateProject: %v", err)
 	}
-	probe, err := f.projMod.Service.ProbeDirectory(ctx, nonGitDir)
+	probe, err := f.issueMod.Projects.ProbeDirectory(ctx, nonGitDir)
 	if err != nil || probe.IsGitRepo {
 		t.Fatalf("expected non-git probe, got %+v, err=%v", probe, err)
 	}
-	if _, err := f.projMod.Service.AddResource(ctx, proj.ID, projectcontract.ResourceInput{
+	if _, err := f.issueMod.Projects.AddResource(ctx, proj.ID, issuecontract.ProjectResourceInput{
 		Path:          nonGitDir,
-		ExecutionMode: new(projectcontract.ExecutionModeWorktree),
-	}); !errors.Is(err, projectcontract.ErrWorktreeRequiresGit) {
+		ExecutionMode: new(issuecontract.ProjectExecutionModeWorktree),
+	}); !errors.Is(err, issuecontract.ErrWorktreeRequiresGit) {
 		t.Fatalf("expected ErrWorktreeRequiresGit, got %v", err)
 	}
 
 	// 2. If a git repo loses its .git directory before task launch, execution fails closed with 209001.
 	vanishingRepo := f.initTempGitRepo(t)
-	if _, err := f.projMod.Service.AddResource(ctx, proj.ID, projectcontract.ResourceInput{
+	if _, err := f.issueMod.Projects.AddResource(ctx, proj.ID, issuecontract.ProjectResourceInput{
 		Path:          vanishingRepo,
-		ExecutionMode: new(projectcontract.ExecutionModeWorktree),
+		ExecutionMode: new(issuecontract.ProjectExecutionModeWorktree),
 	}); err != nil {
 		t.Fatalf("AddResource valid git repo: %v", err)
 	}
@@ -449,13 +443,13 @@ func TestDevBuildTaskBoardFailClosedNonGitAndBacklogMove(t *testing.T) {
 	}
 
 	// 3. Explicit in_place project on non-Git dir: backlog does NOT auto-trigger; moving backlog->todo succeeds.
-	inPlaceProj, err := f.projMod.Service.CreateProject(ctx, &projectcontract.CreateInput{Title: "In-Place Project"})
+	inPlaceProj, err := f.issueMod.Projects.CreateProject(ctx, &issuecontract.CreateProjectInput{Title: "In-Place Project"})
 	if err != nil {
 		t.Fatalf("CreateProject in_place: %v", err)
 	}
-	if _, err := f.projMod.Service.AddResource(ctx, inPlaceProj.ID, projectcontract.ResourceInput{
+	if _, err := f.issueMod.Projects.AddResource(ctx, inPlaceProj.ID, issuecontract.ProjectResourceInput{
 		Path:          nonGitDir,
-		ExecutionMode: new(projectcontract.ExecutionModeInPlace),
+		ExecutionMode: new(issuecontract.ProjectExecutionModeInPlace),
 	}); err != nil {
 		t.Fatalf("AddResource in_place: %v", err)
 	}

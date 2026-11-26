@@ -47,19 +47,19 @@ sql:
         omit_unused_structs: true
   - engine: sqlite
     schema: internal/infra/store/migrations
-    queries: internal/modules/project/internal/data/persistence/queries.sql
-    gen:
-      go:
-        package: persistence
-        out: internal/modules/project/internal/data/persistence
-        emit_interface: true
-        omit_unused_structs: true
-  - engine: sqlite
-    schema: internal/infra/store/migrations
     queries: internal/modules/issue/internal/data/persistence/queries.sql
     gen:
       go:
         package: persistence
         out: internal/modules/issue/internal/data/persistence
+        emit_interface: true
+        omit_unused_structs: true
+  - engine: sqlite
+    schema: internal/infra/store/migrations
+    queries: internal/modules/im/internal/data/persistence/queries.sql
+    gen:
+      go:
+        package: persistence
+        out: internal/modules/im/internal/data/persistence
         emit_interface: true
         omit_unused_structs: true

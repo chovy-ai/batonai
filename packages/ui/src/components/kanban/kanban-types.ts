@@ -1,5 +1,9 @@
 export type KanbanLayout = 'columns' | 'swimlanes';
 
+export type KanbanDensity = 'default' | 'compact';
+
+export type KanbanColumnWidth = 'default' | 'compact' | 'narrow';
+
 export type KanbanVerticalEdge = 'top' | 'bottom';
 
 export type KanbanHorizontalEdge = 'left' | 'right';

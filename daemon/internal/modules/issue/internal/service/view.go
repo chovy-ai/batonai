@@ -62,6 +62,7 @@ func issueView(in *contract.Issue) *v1.Issue {
 		StartAt:             optionalTime(in.StartAt),
 		DueAt:               optionalTime(in.DueAt),
 		ArchivedAt:          optionalTime(in.ArchivedAt),
+		PinnedAt:            optionalTime(in.PinnedAt),
 		Revision:            in.Revision,
 		StatusRevision:      in.StatusRevision,
 		ListSeq:             in.ListSeq,

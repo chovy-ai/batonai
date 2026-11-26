@@ -11,3 +11,5 @@ export * from './daemon-info-data/daemon-info-data.interface';
 export * from './file-data/file-data.interface';
 export * from './provider-data/provider-data.interface';
 export * from './skill-data/skill-data.interface';
+export * from './task-board-data/task-board-data.interface';
+export * from './task-board-presentation-data/task-board-presentation-data.interface';

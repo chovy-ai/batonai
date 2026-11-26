@@ -42,6 +42,11 @@ import type {
 } from '@batonai/infra/host-web-preview';
 import type { IComposerModel } from '../composer/composer.interface';
 
+export {
+  type ProjectedItem,
+  projectTurnRows,
+  type TurnEntry,
+} from '../common/project-turn-rows';
 export type { IComposerModel } from '../composer/composer.interface';
 export type {
   CompletionPosition,
@@ -113,6 +118,7 @@ export type SyncState =
 export interface IConversationListModel {
   readonly projects: readonly FolderProject[];
   readonly hiddenProjects: readonly FolderProject[];
+  readonly pinnedProjectIds: readonly string[];
   readonly referenceConversations: readonly ConversationSummary[];
   readonly summaries: ReadonlyMap<string, ConversationSummary>;
   readonly deleted: ReadonlyMap<string, number>;
@@ -317,8 +323,9 @@ export interface IAgentConversationService extends BrandedService {
   landingDraftKey(scope: object): string | undefined;
   renewLandingDraft(scope: object & { readonly persistenceKey?: string }): void;
   releaseLandingDraft(scope: object & { readonly persistenceKey?: string }): void;
-  chooseProjectFolder(): Promise<void>;
+  chooseProjectFolder(): Promise<FolderProject | undefined>;
   setProjectHidden(id: string, hidden: boolean): boolean;
+  setProjectPinned(id: string, pinned: boolean): boolean;
   draft(key: string): INewConversationModel | undefined;
   discardDraft(key: string): void;
   selectDraftProvider(key: string, provider: Provider): boolean;

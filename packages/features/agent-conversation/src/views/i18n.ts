@@ -58,6 +58,25 @@ export const conversationMessages = defineMessages('agentConversation', {
     archiveConversation: '归档对话',
     moreConversationActions: '更多对话操作',
 
+    // Project picker dialog
+    projectPickerTitle: '选择项目',
+    projectPickerPlaceholder: '搜索项目或路径…',
+    projectPickerBackPlaceholder: '搜索…',
+    projectPickerGroup: '项目',
+    projectPickerMatchingGroup: '匹配的项目 ({count})',
+    projectPickerCurrent: '当前',
+    projectPickerLocal: '本地',
+    projectPickerNoProject: '无项目',
+    projectPickerAddFolder: '添加项目文件夹…',
+    projectPickerPin: '置顶项目 {name}',
+    projectPickerUnpin: '取消置顶 {name}',
+    projectPickerEmptyTitle: '没有匹配的项目',
+    projectPickerEmptyQuery: '没有匹配「{query}」的已绑定项目',
+    projectPickerEmptyHint: '绑定本地文件夹，或直接开始无项目对话',
+    projectPickerBoundCountOne: '1 个已绑定项目',
+    projectPickerBoundCount: '{count} 个已绑定项目',
+    projectPickerFiltered: '已筛选',
+
     // New conversation
     loadingAgents: '正在读取智能体',
     retryLoadAgentsToSend: '重试加载智能体后可发送消息',
@@ -424,6 +443,25 @@ export const conversationMessages = defineMessages('agentConversation', {
     restoreConversation: 'Restore conversation',
     archiveConversation: 'Archive conversation',
     moreConversationActions: 'More conversation actions',
+
+    // Project picker dialog
+    projectPickerTitle: 'Select project',
+    projectPickerPlaceholder: 'Search projects or paths…',
+    projectPickerBackPlaceholder: 'Search…',
+    projectPickerGroup: 'Projects',
+    projectPickerMatchingGroup: 'Matching projects ({count})',
+    projectPickerCurrent: 'Current',
+    projectPickerLocal: 'Local',
+    projectPickerNoProject: 'No project',
+    projectPickerAddFolder: 'Add project folder…',
+    projectPickerPin: 'Pin project {name}',
+    projectPickerUnpin: 'Unpin project {name}',
+    projectPickerEmptyTitle: 'No matching projects',
+    projectPickerEmptyQuery: 'No bound projects matching "{query}"',
+    projectPickerEmptyHint: 'Bind a local folder or start an unassigned conversation',
+    projectPickerBoundCountOne: '1 bound project',
+    projectPickerBoundCount: '{count} bound projects',
+    projectPickerFiltered: 'Filtered',
 
     // New conversation
     loadingAgents: 'Loading agents',

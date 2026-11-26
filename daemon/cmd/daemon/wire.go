@@ -18,6 +18,7 @@ import (
 	platformfilestoreimpl "github.com/chovy-ai/batonai/daemon/internal/infra/filestore/filestoreimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/github/githubimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
+	platformimimpl "github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
@@ -42,10 +43,12 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		provideProviderModule,
 		provideFileModule,
 		provideAgentModule,
-		provideProjectModule,
 		provideIssueModule,
 		provideGitHubModule,
 		provideAgentConversationModule,
+		provideIMAdapters,
+		platformimimpl.ProviderSet,
+		provideIMModule,
 		// new-module:providers
 		wire.Bind(new(platformfilestoreimpl.Location), new(home.Paths)),
 		wire.Bind(new(processimpl.Location), new(home.Paths)), processimpl.ProviderSet, provideAdapters, agentrunimpl.ProviderSet, wire.Bind(new(storeimpl.Location), new(home.Paths)), storeimpl.ProviderSet, provideClock, provideIDs, trace.New, system.New, ws.New, server.New, provideRoutes, nativeimpl.ProviderSet, streamimpl.ProviderSet,

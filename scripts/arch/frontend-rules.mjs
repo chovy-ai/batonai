@@ -193,8 +193,15 @@ function inspectReference(file, { name, line }, graph, reject) {
   ) {
     reject('TS-LAYER-02', file, line, 'Keep protocol types in the data-service implementation.');
   }
-  if (/^@batonai\/feature-[^/]+\/(?:views|register)(?:\/|$)/.test(name) && owner !== 'app') {
-    reject('TS-FEAT-01', file, line, 'Only apps can import feature views or registration.');
+  if (/^@batonai\/feature-[^/]+\/views(?:\/|$)/.test(name) && owner !== 'app') {
+    reject(
+      'TS-FEAT-01',
+      file,
+      line,
+      'Only apps can import feature views; move cross-feature UI components to packages/ui.',
+    );
+  } else if (/^@batonai\/feature-[^/]+\/register(?:\/|$)/.test(name) && owner !== 'app') {
+    reject('TS-FEAT-01', file, line, 'Only apps can import feature registration.');
   }
   if (feature && file.includes('/src/views/')) {
     checkViewReference(file, feature, target, name, line, reject);

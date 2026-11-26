@@ -60,13 +60,16 @@ func (g *Gateway) Create(
 	issueID, agentID, provider, cwd string,
 	cfg *execution.AgentConfig,
 ) (execution.RuntimeSession, error) {
-	settings := agentrun.Settings{}
+	// Issue bots default to full_access so autonomous execution never blocks on permission prompts.
+	settings := agentrun.Settings{
+		PermissionMode: agentrun.PermissionModeFullAccess,
+	}
 	if cfg != nil {
-		settings = agentrun.Settings{
-			Model:           cfg.Model,
-			ReasoningEffort: cfg.ReasoningEffort,
-			ServiceTier:     cfg.ServiceTier,
-			PermissionMode:  agentrun.PermissionMode(cfg.PermissionMode),
+		settings.Model = cfg.Model
+		settings.ReasoningEffort = cfg.ReasoningEffort
+		settings.ServiceTier = cfg.ServiceTier
+		if cfg.PermissionMode != "" && cfg.PermissionMode != string(agentrun.PermissionModeDefault) {
+			settings.PermissionMode = agentrun.PermissionMode(cfg.PermissionMode)
 		}
 	}
 	rt, err := g.runtime.Create(ctx, &agentrun.CreateInput{

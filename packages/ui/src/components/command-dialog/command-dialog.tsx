@@ -4,7 +4,7 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
-import { Command, type CommandOption } from '../command/command';
+import { Command, type CommandProps } from '../command/command';
 import { Kbd } from '../kbd/kbd';
 import {
   centeredModalStyle,
@@ -14,7 +14,27 @@ import {
 
 const navigationKeys = ['ArrowUp', 'ArrowDown'] as const;
 
-export interface CommandDialogProps {
+type ForwardedCommandProps = Pick<
+  CommandProps,
+  | 'options'
+  | 'onSelect'
+  | 'placeholder'
+  | 'emptyText'
+  | 'emptyContent'
+  | 'selectedValue'
+  | 'searchValue'
+  | 'onSearchChange'
+  | 'shouldFilter'
+  | 'loading'
+  | 'loadingText'
+  | 'onBack'
+  | 'backLabel'
+  | 'listFooter'
+  | 'shortcutVariant'
+  | 'iconAlign'
+>;
+
+export interface CommandDialogProps extends ForwardedCommandProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -25,16 +45,8 @@ export interface CommandDialogProps {
   title?: string;
   /** Optional accessible dialog description (visually hidden). */
   description?: string;
-  options: readonly CommandOption[];
-  onSelect: (value: string) => void;
-  placeholder?: string;
-  emptyText?: string;
-  selectedValue?: string;
-  searchValue?: string;
-  onSearchChange?: (search: string) => void;
-  shouldFilter?: boolean;
-  loading?: boolean;
-  loadingText?: string;
+  /** Footer surface treatment: 'transparent' shares the dialog canvas, 'subtle' adds a tinted footer band. Default 'transparent'. */
+  footerSurface?: 'transparent' | 'subtle';
   /** Automatically close the dialog after selecting an option. Default true. */
   closeOnSelect?: boolean;
   /** Bind global ⌘K / Ctrl+K shortcut to toggle the dialog. Default true. */
@@ -51,19 +63,15 @@ export const CommandDialog = memo(function CommandDialog({
   trigger,
   title,
   description,
-  options,
   onSelect,
   placeholder,
-  emptyText,
-  selectedValue,
-  searchValue,
-  onSearchChange,
-  shouldFilter,
-  loading,
-  loadingText,
+  onBack,
+  backLabel,
+  footerSurface = 'transparent',
   closeOnSelect = true,
   shortcut = true,
   footer,
+  ...commandProps
 }: CommandDialogProps) {
   const t = useTranslator(uiMessages);
   const resolvedTitle = title ?? t('commandDialogTitle');
@@ -125,10 +133,12 @@ export const CommandDialog = memo(function CommandDialog({
           className={cn(
             modalSurfaceStyle,
             centeredModalStyle,
-            'top-[10dvh] max-h-[calc(90dvh-1rem)] max-w-xl translate-y-0 shadow-command',
-            '[&_[data-slot=command-search]]:px-3.5',
-            '[&_[cmdk-input]]:h-9 [&_[cmdk-input]]:text-caption',
-            '[&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:max-h-96 [&_[cmdk-list]]:p-1.5',
+            'top-[12dvh] max-h-[calc(88dvh-1rem)] max-w-(--baton-width-command-dialog) translate-y-0 rounded-(--baton-radius-command) bg-command-surface shadow-command after:pointer-events-none after:absolute after:inset-0 after:rounded-(--baton-radius-command) after:shadow-command-inset',
+            '[&_[data-slot=command-search]]:h-12 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:border-b [&_[data-slot=command-search]]:border-divider [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:pr-4 [&_[data-slot=command-search]]:pl-4.5',
+            '[&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-body max-sm:[&_[cmdk-input]]:text-section',
+            '[&_[data-slot=command-list-viewport][data-scrollable=true]]:min-h-0 [&_[data-slot=command-list-viewport][data-scrollable=true]]:max-h-96',
+            '[&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-2 [&_[cmdk-list][data-empty=true]]:p-0',
+            '[&_[cmdk-list]:not([data-viewport-scroll=true])]:max-h-96',
           )}
         >
           <Primitive.Title className="sr-only">{resolvedTitle}</Primitive.Title>
@@ -136,30 +146,34 @@ export const CommandDialog = memo(function CommandDialog({
             <Primitive.Description className="sr-only">{description}</Primitive.Description>
           )}
           <Command
+            {...commandProps}
             label={resolvedTitle}
-            options={options}
             onSelect={handleSelect}
             placeholder={resolvedPlaceholder}
-            emptyText={emptyText}
-            selectedValue={selectedValue}
-            searchValue={searchValue}
-            onSearchChange={onSearchChange}
-            shouldFilter={shouldFilter}
-            loading={loading}
-            loadingText={loadingText}
-            searchTrailing={<Kbd>Esc</Kbd>}
+            onBack={onBack}
+            backLabel={backLabel}
             autoFocus
           />
-          <footer className="flex h-8 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-divider px-3.5 text-micro text-muted-foreground">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="flex items-center gap-1">
-                <Kbd keys={navigationKeys} appearance="plain" /> {t('commandDialogNavigate')}
+          <footer
+            className={cn(
+              'flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-divider py-2 pr-4.5 pl-4 text-meta text-muted-foreground',
+              footerSurface === 'subtle' && 'bg-command-footer',
+            )}
+          >
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span className="flex items-center gap-1.75">
+                <Kbd size="md" keys={navigationKeys} /> {t('commandDialogNavigate')}
               </span>
-              <span className="flex items-center gap-1">
-                <Kbd appearance="plain">↵</Kbd> {t('commandDialogSelect')}
+              <span className="flex items-center gap-1.75">
+                <Kbd size="md">Enter</Kbd> {t('commandDialogSelect')}
               </span>
-              <span className="flex items-center gap-1">
-                <Kbd appearance="plain">Esc</Kbd> {t('close')}
+              {onBack && (
+                <span className="flex items-center gap-1.75">
+                  <Kbd size="md">Backspace</Kbd> {backLabel ?? t('commandDialogBack')}
+                </span>
+              )}
+              <span className="flex items-center gap-1.75">
+                <Kbd size="md">Esc</Kbd> {t('close')}
               </span>
             </div>
             {footer && <div className="flex shrink-0 items-center gap-2">{footer}</div>}

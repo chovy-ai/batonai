@@ -121,7 +121,7 @@ export function useAgentExecutionField(
     changeOpen(false);
   });
   const value = field === 'provider' ? provider : (input?.[field] ?? agent?.[field]);
-  const selected = value || (field === 'permissionMode' ? 'default' : defaultValue);
+  const selected = value || (field === 'permissionMode' ? 'full_access' : defaultValue);
   const label = t(labelKeys[field]);
   const currentProvider = providers[provider ?? 'scripted'];
   const current =

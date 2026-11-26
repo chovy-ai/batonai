@@ -1,6 +1,3 @@
-import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
-import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
-import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element';
 import {
   type ComponentProps,
   memo,
@@ -15,17 +12,12 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
 import { KanbanBoardProvider } from './kanban-context';
-import {
-  extractCardMoveFromDrop,
-  extractColumnMoveFromDrop,
-  extractSwimlaneMoveFromDrop,
-  isCardDragData,
-  isColumnDragData,
-  isSwimlaneDragData,
-} from './kanban-dnd';
+import { bindKanbanBoardMonitor } from './kanban-dnd';
 import type {
   KanbanCardMoveEvent,
   KanbanColumnMoveEvent,
+  KanbanColumnWidth,
+  KanbanDensity,
   KanbanLayout,
   KanbanSwimlaneMoveEvent,
 } from './kanban-types';
@@ -34,6 +26,8 @@ const DROP_HIGHLIGHT_DURATION_MS = 1200;
 
 export interface KanbanBoardProps extends Omit<ComponentProps<'div'>, 'children'> {
   layout?: KanbanLayout;
+  density?: KanbanDensity;
+  columnWidth?: KanbanColumnWidth;
   dragDisabled?: boolean;
   columnDragDisabled?: boolean;
   cardSortingDisabled?: boolean;
@@ -45,6 +39,8 @@ export interface KanbanBoardProps extends Omit<ComponentProps<'div'>, 'children'
 
 export const KanbanBoard = memo(function KanbanBoard({
   layout = 'columns',
+  density = 'default',
+  columnWidth = 'default',
   dragDisabled = false,
   columnDragDisabled = false,
   cardSortingDisabled = false,
@@ -111,49 +107,24 @@ export const KanbanBoard = memo(function KanbanBoard({
     };
   }, []);
 
-  useEffect(() => {
-    const element = scrollRef.current;
-    const isBoardDrag = ({ source }: { source: { data: Record<string | symbol, unknown> } }) =>
-      isCardDragData(source.data, boardId) ||
-      isColumnDragData(source.data, boardId) ||
-      isSwimlaneDragData(source.data, boardId);
-    const cleanups: Array<() => void> = [
-      monitorForElements({
-        canMonitor: isBoardDrag,
-        onDrop: (payload) => {
-          const cardMove = extractCardMoveFromDrop(payload, boardId);
-          if (cardMove) {
-            handleCardMove(cardMove);
-            return;
-          }
-          const columnMove = extractColumnMoveFromDrop(payload, boardId);
-          if (columnMove) {
-            handleColumnMove(columnMove);
-          }
-          const swimlaneMove = extractSwimlaneMoveFromDrop(payload, boardId);
-          if (swimlaneMove) {
-            handleSwimlaneMove(swimlaneMove);
-          }
-        },
+  useEffect(
+    () =>
+      bindKanbanBoardMonitor({
+        boardId,
+        element: scrollRef.current,
+        onCardMove: handleCardMove,
+        onColumnMove: handleColumnMove,
+        onSwimlaneMove: handleSwimlaneMove,
       }),
-    ];
-
-    if (element) {
-      cleanups.push(
-        autoScrollForElements({
-          element,
-          canScroll: isBoardDrag,
-        }),
-      );
-    }
-
-    return combine(...cleanups);
-  }, [boardId]);
+    [boardId],
+  );
 
   const contextValue = useMemo(
     () => ({
       boardId,
       layout,
+      density,
+      columnWidth,
       dragDisabled,
       cardSortingDisabled,
       columnDragDisabled: dragDisabled || columnDragDisabled || !onColumnMove,
@@ -166,6 +137,8 @@ export const KanbanBoard = memo(function KanbanBoard({
       boardId,
       cardSortingDisabled,
       columnDragDisabled,
+      columnWidth,
+      density,
       dragDisabled,
       hoveredCollapsedColumnId,
       lastDroppedItemId,
@@ -182,11 +155,14 @@ export const KanbanBoard = memo(function KanbanBoard({
         ref={scrollRef}
         data-slot="kanban-board"
         data-layout={layout}
+        data-density={density}
         className={cn(
           'baton-scrollbar relative flex h-full w-full min-w-0 bg-kanban antialiased overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
           layout === 'swimlanes'
             ? 'flex-col overflow-auto pt-4'
-            : 'flex-row items-stretch gap-4 overflow-x-auto overflow-y-hidden p-2',
+            : density === 'compact'
+              ? 'flex-row items-stretch gap-2.5 overflow-x-auto overflow-y-hidden px-4 py-3'
+              : 'flex-row items-stretch gap-4 overflow-x-auto overflow-y-hidden p-2',
           className,
         )}
       >

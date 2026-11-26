@@ -98,6 +98,7 @@ export {
   ListFilter,
   PanelLeftClose,
   PanelLeftOpen,
+  PanelRight,
   PanelRightClose,
   PanelRightOpen,
   RectangleHorizontal,

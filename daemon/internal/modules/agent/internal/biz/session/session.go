@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agent/contract"
@@ -160,19 +161,31 @@ type EventPublisher interface {
 
 // AgentSession manages lazy sessions owned by agents, turn dispatch, summaries, and recovery.
 type AgentSession struct {
-	repo      Repo
-	agents    AgentLookup
-	skills    SkillLoader
-	memory    MemoryContext
-	runtime   RuntimeGateway
-	publisher EventPublisher
-	tx        Tx
-	clock     clock.Clock
-	ids       idgen.Generator
-	logger    *slog.Logger
+	repo       Repo
+	agents     AgentLookup
+	skills     SkillLoader
+	memory     MemoryContext
+	runtime    RuntimeGateway
+	publisher  EventPublisher
+	tx         Tx
+	clock      clock.Clock
+	ids        idgen.Generator
+	logger     *slog.Logger
+	observerMu sync.RWMutex
+	observers  []contract.SessionEventObserver
 }
 
 var _ contract.SessionService = (*AgentSession)(nil)
+
+// ObserveEvents registers a post-commit observer for committed session events.
+func (s *AgentSession) ObserveEvents(observer contract.SessionEventObserver) {
+	if observer == nil {
+		return
+	}
+	s.observerMu.Lock()
+	defer s.observerMu.Unlock()
+	s.observers = append(s.observers, observer)
+}
 
 // New constructs an AgentSession domain service.
 func New(
@@ -382,6 +395,16 @@ func (s *AgentSession) DeleteSession(ctx context.Context, key contract.SessionKe
 		})
 		return nil
 	})
+}
+
+func (s *AgentSession) notifyObservers(ctx context.Context, agentID, sessionID string, events []contract.SessionEvent) {
+	s.observerMu.RLock()
+	observers := make([]contract.SessionEventObserver, len(s.observers))
+	copy(observers, s.observers)
+	s.observerMu.RUnlock()
+	for _, fn := range observers {
+		fn(ctx, agentID, sessionID, events)
+	}
 }
 
 func (s *AgentSession) applyPermission(ctx context.Context, key contract.SessionKey, patch contract.SettingsPatch) error {

@@ -63,6 +63,15 @@ export class ConversationPresentationDataService
     this.storage.write('conversation-hidden-projects:v1', JSON.stringify(ids));
   }
 
+  readPinnedProjects(): readonly string[] {
+    const value = this.storage.read('conversation-pinned-projects:v1');
+    return value === null ? [] : z.array(z.string()).parse(JSON.parse(value));
+  }
+
+  savePinnedProjects(ids: readonly string[]): void {
+    this.storage.write('conversation-pinned-projects:v1', JSON.stringify(ids));
+  }
+
   readSidebarSections(): SidebarSectionExpansion {
     const value = this.storage.read('conversation-sidebar-sections:v1');
     return value === null ? {} : sidebarSections.parse(JSON.parse(value));

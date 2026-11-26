@@ -30,8 +30,9 @@ interface SelectProps
   /** Displays a decorative icon for the current value. Include the value in the accessible label. */
   selectedIcon?: ReactNode;
   size?: FieldSize;
-  appearance?: 'field' | 'toolbar' | 'heading' | 'directory' | 'tray';
+  appearance?: 'field' | 'toolbar' | 'heading' | 'directory' | 'tray' | 'pill' | 'inline';
   leadingIcon?: ReactNode;
+  showChevron?: boolean;
 }
 
 export const Select = memo(function Select({
@@ -43,6 +44,7 @@ export const Select = memo(function Select({
   size = 'default',
   appearance = 'field',
   leadingIcon,
+  showChevron,
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
@@ -50,6 +52,7 @@ export const Select = memo(function Select({
   ...props
 }: SelectProps) {
   const t = useTranslator(uiMessages);
+  const displayChevron = showChevron ?? (appearance !== 'toolbar' && appearance !== 'inline');
   const trigger = (
     <Primitive.Trigger
       id={id}
@@ -60,13 +63,17 @@ export const Select = memo(function Select({
       data-slot="select"
       className={cn(
         fieldStyle,
-        fieldSizeStyle[size],
+        appearance !== 'inline' && fieldSizeStyle[size],
         'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
         appearance === 'field' && 'aria-expanded:bg-selection',
         appearance === 'toolbar' &&
-          'gap-1.5 rounded-md border-transparent bg-transparent px-1.5 hover:bg-selection aria-expanded:bg-selection',
+          'w-auto max-w-full gap-1 rounded-md border-transparent bg-transparent px-1.5 text-caption text-muted-foreground hover:bg-selection hover:text-foreground aria-expanded:bg-selection',
         appearance === 'tray' &&
           'w-auto max-w-full gap-1.5 rounded-md border border-transparent bg-transparent px-2 text-caption text-muted-foreground hover:border-divider hover:bg-tray-pill-active hover:text-foreground aria-expanded:border-divider aria-expanded:bg-tray-pill-active aria-expanded:text-foreground max-sm:text-caption',
+        appearance === 'pill' &&
+          'w-auto max-w-full gap-1 rounded-md border border-control bg-input px-2.5 text-micro font-medium text-foreground hover:bg-muted aria-expanded:bg-selection',
+        appearance === 'inline' &&
+          'h-auto w-auto max-w-full gap-1 rounded-sm border-0 bg-transparent p-0 text-caption hover:opacity-85 aria-expanded:opacity-85',
         appearance === 'heading' &&
           'inline-flex h-auto w-auto max-w-full justify-center gap-0.5 rounded-none border-0 bg-transparent p-0 align-baseline text-heading font-medium disabled:bg-transparent',
         appearance === 'directory' &&
@@ -83,10 +90,10 @@ export const Select = memo(function Select({
           selectedLabel
         )}
       </Primitive.Value>
-      {appearance !== 'toolbar' && (
+      {displayChevron && (
         <Primitive.Icon asChild>
           <ChevronDown
-            size={appearance === 'heading' ? 20 : 14}
+            size={appearance === 'heading' ? 20 : appearance === 'pill' ? 11 : 13}
             className={cn(
               'shrink-0',
               appearance === 'heading' ? 'mt-px ml-0.5 opacity-75' : 'text-muted-foreground',

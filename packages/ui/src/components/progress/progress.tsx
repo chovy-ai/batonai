@@ -4,7 +4,7 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 
-type ProgressTone = 'accent' | 'neutral' | 'warning' | 'danger';
+type ProgressTone = 'accent' | 'primary' | 'neutral' | 'warning' | 'danger';
 
 interface ProgressProps {
   label: string;
@@ -12,10 +12,12 @@ interface ProgressProps {
   max?: number;
   variant?: 'bar' | 'bar-only' | 'ring' | 'inline-ring' | 'icon-ring';
   tone?: ProgressTone;
+  track?: 'muted' | 'card';
 }
 
 const ringStrokeByTone: Record<ProgressTone, string> = {
   accent: 'stroke-accent',
+  primary: 'stroke-primary',
   neutral:
     'stroke-quota-normal in-[button:hover]:stroke-foreground in-[button[aria-expanded=true]]:stroke-foreground',
   warning: 'stroke-quota-warn',
@@ -24,6 +26,7 @@ const ringStrokeByTone: Record<ProgressTone, string> = {
 
 const barFillByTone: Record<ProgressTone, string> = {
   accent: 'bg-accent',
+  primary: 'bg-primary',
   neutral: 'bg-quota-normal',
   warning: 'bg-quota-warn',
   danger: 'bg-quota-critical',
@@ -86,6 +89,7 @@ export const Progress = memo(function Progress({
   max = 100,
   variant = 'bar',
   tone = 'accent',
+  track = 'muted',
 }: ProgressProps) {
   const t = useTranslator(uiMessages);
   const maximum = Number.isFinite(max) && max > 0 ? max : 100;
@@ -157,7 +161,8 @@ export const Progress = memo(function Progress({
         max={maximum}
         value={current}
         className={cn(
-          'overflow-hidden rounded-full bg-muted',
+          'rounded-full overflow-hidden',
+          track === 'card' ? 'bg-card' : 'bg-muted',
           variant === 'bar-only' ? 'h-1.5' : 'h-2',
         )}
       >

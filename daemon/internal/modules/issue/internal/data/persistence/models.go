@@ -37,6 +37,7 @@ type Issue struct {
 	LastActivityAt      int64
 	CreatedAt           int64
 	UpdatedAt           int64
+	PinnedAt            sql.NullInt64
 }
 
 type IssueActivity struct {
@@ -132,4 +133,33 @@ type IssueTask struct {
 	QueuedAt            int64
 	StartedAt           sql.NullInt64
 	EndedAt             sql.NullInt64
+}
+
+type Project struct {
+	ID          string
+	Title       string
+	Description string
+	Icon        string
+	Status      string
+	Priority    string
+	LeadKind    sql.NullString
+	LeadID      sql.NullString
+	StartAt     sql.NullInt64
+	DueAt       sql.NullInt64
+	ArchivedAt  sql.NullInt64
+	ListSeq     int64
+	CreatedAt   int64
+	UpdatedAt   int64
+}
+
+type ProjectResource struct {
+	ID            string
+	ProjectID     string
+	Kind          string
+	Path          string
+	Label         string
+	ExecutionMode string
+	Position      int64
+	CreatedAt     int64
+	UpdatedAt     int64
 }

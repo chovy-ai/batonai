@@ -127,4 +127,186 @@ describe('CommandDialog', () => {
     expect(dialog.querySelector('[data-slot="spinner"]')).not.toBeNull();
     expect(dialog.textContent).toContain('正在搜索远程任务…');
   });
+
+  it('supports drill-in back button, Backspace when empty, trailing actions, plain shortcuts, and listFooter', () => {
+    const onSelect = vi.fn();
+    const onBack = vi.fn();
+    const onPin = vi.fn();
+
+    const drillOptions: readonly CommandOption[] = [
+      {
+        value: 'proj-1',
+        label: 'chovy-ai/batonai',
+        description: 'Current · Local · ~/Desktop/new-multica',
+        shortcut: ['Mod', '1'],
+        trailing: (
+          <button
+            type="button"
+            aria-label="Pin project"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPin();
+            }}
+          >
+            Pin
+          </button>
+        ),
+      },
+    ];
+
+    act(() =>
+      root.render(
+        <CommandDialog
+          open
+          shortcut={false}
+          options={drillOptions}
+          onSelect={onSelect}
+          onBack={onBack}
+          shortcutVariant="plain"
+          iconAlign="start"
+          footerSurface="subtle"
+          listFooter={<button type="button">Add project folder…</button>}
+        />,
+      ),
+    );
+
+    const dialog = document.querySelector('[data-slot="command-dialog"]');
+    assert(dialog, 'Expected open command dialog');
+    expect(dialog.querySelector('footer')?.className).toContain('bg-command-footer');
+    expect(dialog.querySelector('[data-slot="command-list-footer"]')?.textContent).toContain(
+      'Add project folder…',
+    );
+    expect(dialog.querySelector('[data-slot="command-shortcut"]')).not.toBeNull();
+    expect(dialog.querySelector('footer')?.textContent).toContain('Backspace');
+
+    // Clicking trailing Pin should not select the option, and Pin lives outside role="option"/role="listbox".
+    const pinButton = dialog.querySelector<HTMLButtonElement>('button[aria-label="Pin project"]');
+    assert(pinButton, 'Expected pin button');
+    expect(pinButton.closest('[role="option"]')).toBeNull();
+    expect(pinButton.closest('[role="listbox"]')).toBeNull();
+    act(() => pinButton.click());
+    expect(onPin).toHaveBeenCalledOnce();
+    expect(onSelect).not.toHaveBeenCalled();
+
+    // Pressing Enter while focused on Pin or listFooter should not select the active cmdk option.
+    act(() => {
+      pinButton.focus();
+      pinButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(onSelect).not.toHaveBeenCalled();
+
+    const footerButton = dialog.querySelector<HTMLButtonElement>(
+      '[data-slot="command-list-footer"] button',
+    );
+    assert(footerButton, 'Expected footer button');
+    act(() => {
+      footerButton.focus();
+      footerButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(onSelect).not.toHaveBeenCalled();
+
+    // Backspace on empty input triggers onBack, but ignores IME composition.
+    const input = dialog.querySelector<HTMLInputElement>('input');
+    assert(input, 'Expected search input');
+    act(() => {
+      input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Backspace', isComposing: true, bubbles: true }),
+      );
+    });
+    expect(onBack).not.toHaveBeenCalled();
+
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+    });
+    expect(onBack).toHaveBeenCalledOnce();
+
+    // Clicking the back arrow button also invokes onBack.
+    const backButton = dialog.querySelector<HTMLButtonElement>('[data-slot="command-back"]');
+    assert(backButton, 'Expected back button');
+    act(() => backButton.click());
+    expect(onBack).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not trigger onBack on Backspace when input has text, and renders custom emptyContent', () => {
+    const onBack = vi.fn();
+
+    act(() =>
+      root.render(
+        <CommandDialog
+          open
+          shortcut={false}
+          options={[]}
+          onSelect={vi.fn()}
+          onBack={onBack}
+          searchValue="missing"
+          onSearchChange={vi.fn()}
+          shouldFilter={false}
+          emptyContent={<div data-testid="custom-empty">No matching projects</div>}
+        />,
+      ),
+    );
+
+    const dialog = document.querySelector('[data-slot="command-dialog"]');
+    assert(dialog, 'Expected open command dialog');
+    const customEmpty = dialog.querySelector('[data-testid="custom-empty"]');
+    expect(customEmpty?.textContent).toBe('No matching projects');
+    expect(customEmpty?.closest('[role="listbox"]')).toBeNull();
+
+    const input = dialog.querySelector<HTMLInputElement>('input');
+    assert(input, 'Expected search input');
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }));
+    });
+    expect(onBack).not.toHaveBeenCalled();
+  });
+
+  it('restores aria-activedescendant after transitioning through an empty search result', async () => {
+    const options = [
+      {
+        value: 'alpha',
+        label: 'Alpha',
+        trailing: <button type="button">Pin Alpha</button>,
+      },
+      { value: 'beta', label: 'Beta' },
+    ];
+
+    const renderDialog = (currentOptions: typeof options, query: string) => {
+      act(() =>
+        root.render(
+          <CommandDialog
+            open
+            shortcut={false}
+            options={currentOptions}
+            onSelect={vi.fn()}
+            searchValue={query}
+            onSearchChange={vi.fn()}
+            shouldFilter={false}
+            footerSurface="subtle"
+            emptyContent={<div data-testid="empty-roundtrip">No results</div>}
+          />,
+        ),
+      );
+    };
+
+    renderDialog(options, '');
+    await Promise.resolve();
+    const dialog = document.querySelector('[data-slot="command-dialog"]');
+    assert(dialog, 'Expected open command dialog');
+    const input = dialog.querySelector<HTMLInputElement>('input');
+    assert(input, 'Expected search input');
+    expect(input.getAttribute('aria-activedescendant')).toBeTruthy();
+    expect(dialog.querySelector('footer')?.className).toContain('bg-command-footer');
+
+    // Empty search removes trailing layer and switches list viewport, clearing active descendant.
+    renderDialog([], 'missing');
+    await Promise.resolve();
+    expect(dialog.querySelector('[data-testid="empty-roundtrip"]')).not.toBeNull();
+    expect(input.getAttribute('aria-activedescendant')).toBeNull();
+
+    // Clearing the query remounts/restores options and must keep aria-activedescendant synced.
+    renderDialog(options, '');
+    await Promise.resolve();
+    expect(input.getAttribute('aria-activedescendant')).toBeTruthy();
+  });
 });
