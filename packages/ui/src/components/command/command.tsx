@@ -37,10 +37,9 @@ export interface CommandProps {
   onSearchChange?: (value: string) => void;
   /** Enables local cmdk filtering; defaults to false when onSearchChange is provided. */
   shouldFilter?: boolean;
-  /** Shows a loading indicator while async results are being fetched. */
   loading?: boolean;
-  /** Status label displayed while loading with no options. */
   loadingText?: string;
+  searchTrailing?: ReactNode;
 }
 
 interface SearchableCommandOption extends CommandOption {
@@ -62,6 +61,7 @@ export const Command = memo(function Command({
   shouldFilter,
   loading = false,
   loadingText,
+  searchTrailing,
 }: CommandProps) {
   const t = useTranslator(uiMessages);
   const resolvedLoadingText = loadingText ?? t('loading');
@@ -76,13 +76,10 @@ export const Command = memo(function Command({
     void t;
     const result = new Map<string | undefined, SearchableCommandOption[]>();
     for (const option of options) {
-      const group = result.get(option.group);
       const searchable = { ...option, searchTerms: [option.label, ...(option.keywords ?? [])] };
-      if (group) {
-        group.push(searchable);
-      } else {
-        result.set(option.group, [searchable]);
-      }
+      const group = result.get(option.group) ?? [];
+      group.push(searchable);
+      result.set(option.group, group);
     }
     return result;
   }, [options, t]);
@@ -98,10 +95,10 @@ export const Command = memo(function Command({
       >
         <div
           data-slot="command-search"
-          className="flex shrink-0 items-center gap-2 border-b border-border bg-input px-3 text-muted-foreground"
+          className="flex shrink-0 items-center gap-2 border-b border-divider bg-transparent px-3 text-muted-foreground"
         >
           <span className="flex size-3.5 shrink-0 items-center justify-center">
-            {loading ? <Spinner size="sm" /> : <Search size={14} aria-hidden="true" />}
+            {loading ? <Spinner size="sm" /> : <Search size={13} aria-hidden="true" />}
           </span>
           <Primitive.Input
             ref={inputRef}
@@ -109,8 +106,9 @@ export const Command = memo(function Command({
             value={searchValue}
             onValueChange={onSearchChange}
             placeholder={placeholder ?? t('searchPlaceholder')}
-            className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-body text-foreground outline-none placeholder:text-muted-foreground max-sm:text-section"
+            className="h-8.5 w-full min-w-0 bg-transparent text-caption text-foreground outline-none placeholder:text-muted-foreground max-sm:text-section"
           />
+          {searchTrailing && <span className="shrink-0">{searchTrailing}</span>}
         </div>
         <Primitive.List
           ref={listRef}
@@ -120,7 +118,7 @@ export const Command = memo(function Command({
           {loading && options.length === 0 ? (
             <Primitive.Loading
               label={resolvedLoadingText}
-              className="p-3 text-center text-label text-muted-foreground"
+              className="p-3 text-center text-caption text-muted-foreground"
             >
               <span className="inline-flex items-center justify-center gap-2">
                 <Spinner size="sm" />
@@ -129,7 +127,7 @@ export const Command = memo(function Command({
             </Primitive.Loading>
           ) : (
             !loading && (
-              <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
+              <Primitive.Empty className="p-3 text-center text-caption text-muted-foreground">
                 {emptyText ?? t('noMatchingResults')}
               </Primitive.Empty>
             )
@@ -143,17 +141,18 @@ export const Command = memo(function Command({
             <Primitive.Group
               heading={group}
               key={group ?? ''}
-              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
+              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-1.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
             >
               {items.map((item) => {
                 const isSelected = selectedSet
                   ? selectedSet.has(item.value)
                   : item.value === selectedValue;
-                const selectionIndicator = showSelectionIndicator && (
-                  <span className="w-4 shrink-0">
-                    {isSelected && <Check size={14} aria-label={t('selected')} />}
-                  </span>
-                );
+                const selectionIndicator = showSelectionIndicator &&
+                  (isSelected || selectionIndicatorPosition === 'start' || !item.shortcut) && (
+                    <span className="flex w-3.5 shrink-0 items-center justify-center text-foreground">
+                      {isSelected && <Check size={12} aria-label={t('selected')} />}
+                    </span>
+                  );
                 return (
                   <Primitive.Item
                     key={item.value}
@@ -162,13 +161,13 @@ export const Command = memo(function Command({
                     onSelect={onSelect}
                     disabled={item.disabled}
                     data-current={isSelected || undefined}
-                    className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-body data-[disabled=true]:opacity-50 data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2"
+                    className="flex min-h-7 cursor-default items-center gap-2 rounded-md px-2 py-1 text-caption data-[disabled=true]:opacity-50 data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2"
                   >
                     {selectionIndicatorPosition === 'start' && selectionIndicator}
                     {item.icon && (
                       <span
                         aria-hidden="true"
-                        className="shrink-0 text-muted-foreground [&>svg]:size-4"
+                        className="flex shrink-0 items-center justify-center text-muted-foreground [&>svg]:size-3.5"
                       >
                         {item.icon}
                       </span>
@@ -176,18 +175,18 @@ export const Command = memo(function Command({
                     <div className="min-w-0 flex-1">
                       <TruncatedText text={item.label} focusable={false} />
                       {item.description && (
-                        <div className="text-caption text-muted-foreground">
+                        <div className="text-micro text-muted-foreground">
                           <TruncatedText text={item.description} focusable={false} />
                         </div>
                       )}
                     </div>
+                    {selectionIndicatorPosition === 'end' && selectionIndicator}
                     {item.shortcut &&
                       (typeof item.shortcut === 'string' ? (
-                        item.shortcut.trim() && <Kbd>{item.shortcut}</Kbd>
+                        item.shortcut.trim() && <Kbd appearance="plain">{item.shortcut}</Kbd>
                       ) : (
-                        <Kbd keys={item.shortcut} />
+                        <Kbd keys={item.shortcut} appearance="plain" />
                       ))}
-                    {selectionIndicatorPosition === 'end' && selectionIndicator}
                   </Primitive.Item>
                 );
               })}

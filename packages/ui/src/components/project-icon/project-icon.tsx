@@ -97,7 +97,7 @@ export const ProjectIcon = memo(function ProjectIcon({
       data-tier="monogram"
       data-tone={toneIndex}
       className={cn(
-        'inline-grid size-4.5 shrink-0 place-items-center rounded-xs font-mono text-micro leading-none font-semibold',
+        'inline-grid size-4.5 shrink-0 place-items-center rounded-xs font-mono text-[10px] leading-none font-semibold',
         BADGE_TONES[toneIndex],
       )}
     >

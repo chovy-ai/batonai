@@ -108,7 +108,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
   return (
     <header
       data-slot="conversation-detail-header"
-      className="flex h-(--baton-page-header-height) shrink-0 items-center gap-2 border-b border-divider bg-card px-3"
+      className="flex h-(--baton-page-header-height) shrink-0 items-center gap-2 border-b border-divider bg-background px-3.5"
     >
       {split?.isSinglePane && (
         <Button

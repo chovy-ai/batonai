@@ -24,7 +24,7 @@ export const ConversationLayout = memo(function ConversationLayout({
         className={cn(
           '@container grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto]',
           floating != null &&
-            '[--baton-floating-rail-width:0px] @4xl:[--baton-floating-rail-width:15rem] @5xl:[--baton-floating-rail-width:15.5rem]',
+            '[--baton-floating-rail-width:0px] @4xl:[--baton-floating-rail-width:15.5rem]',
         )}
       >
         {transcript}
@@ -43,7 +43,7 @@ export const ConversationLayout = memo(function ConversationLayout({
       {floating != null && (
         <div
           data-slot="conversation-floating-panel"
-          className="hidden w-60 shrink-0 px-3 pt-3 @4xl:block @5xl:w-62"
+          className="hidden w-62 shrink-0 px-3 pt-3 @4xl:block"
         >
           {floating}
         </div>

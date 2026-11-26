@@ -60,7 +60,7 @@ test('keeps a static outer tray and shows subtle hairline focus plus keyboard fo
   const editor = composer.getByRole('textbox', { name: '消息' });
   const send = composer.getByRole('button', { name: '发送', exact: true });
 
-  await expect(editor).toHaveCSS('min-height', '60px');
+  await expect(editor).toHaveCSS('min-height', '48px');
   await expect(editor).toHaveCSS('line-height', '22.75px');
   const placeholder = await editor.evaluate((element) => {
     const { fontSize, lineHeight } = getComputedStyle(element, '::placeholder');
@@ -196,7 +196,7 @@ test('filters models and updates their supported reasoning levels in the compose
   const search = picker.getByRole('combobox', { name: '可用模型' });
   await expect(search).toBeFocused();
   const selectedModel = picker.getByRole('option', { name: /Claude Fable 5\.2/ });
-  await expect(selectedModel.locator('span:last-child > svg[data-icon="check"]')).toBeVisible();
+  await expect(selectedModel.locator('svg[data-icon="check"]')).toBeVisible();
   await expect(picker.getByRole('option', { name: 'Claude Sonnet 5.5' })).toHaveCSS('opacity', '1');
   const efforts = picker.getByRole('radiogroup', { name: '推理强度' });
   const high = efforts.getByRole('radio', { name: 'High', exact: true });

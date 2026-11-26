@@ -29,10 +29,7 @@ export const ComposerAttachments = memo(function ComposerAttachments({
   const restoreHandler = onRestorePaste ? restore : undefined;
 
   return (
-    <ul
-      aria-label={t('composerAttachmentsLabel')}
-      className="flex min-w-0 flex-wrap gap-2 px-0.5 pt-0.5"
-    >
+    <ul aria-label={t('composerAttachmentsLabel')} className="flex min-w-0 flex-wrap gap-2">
       {items.map((item) => {
         const kind = resolveAttachmentKind(item);
         return (

@@ -99,8 +99,8 @@ export const CodeBlock = memo(function CodeBlock({
           log
             ? 'flex items-center justify-between gap-3 px-2'
             : frameless
-              ? 'flex items-center justify-between gap-3 border-b border-divider py-1'
-              : 'flex items-center justify-between gap-3 border-b border-divider px-3 py-1'
+              ? 'flex items-center justify-between gap-3 border-b border-divider py-0.5'
+              : 'flex items-center justify-between gap-3 border-b border-divider px-3 py-0.5'
         }
       >
         <span className="truncate font-mono text-meta text-muted-foreground">{label}</span>
@@ -109,7 +109,7 @@ export const CodeBlock = memo(function CodeBlock({
       <pre
         ref={bindViewport}
         {...scrollRegion}
-        className={`baton-scrollbar font-mono text-code focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${log ? 'rounded-md bg-code px-2 py-1.5 leading-relaxed' : frameless ? 'bg-transparent py-2.5' : 'bg-code p-3'} ${showNumbers || enabled ? 'max-h-144 overflow-auto overscroll-contain' : 'overflow-x-auto overscroll-x-contain'}`}
+        className={`baton-scrollbar font-mono text-code focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${log ? 'rounded-md bg-code px-2 py-1.5 leading-relaxed' : frameless ? 'bg-transparent py-1 leading-snug' : 'bg-code px-3 py-2'} ${showNumbers || enabled ? 'max-h-144 overflow-auto overscroll-contain' : 'overflow-x-auto overscroll-x-contain'}`}
       >
         <code
           className="relative block min-w-max"

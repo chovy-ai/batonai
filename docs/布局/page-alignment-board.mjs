@@ -35,7 +35,15 @@ const ALIGN_ICONS = {
 };
 
 function renderActiveThreePane(x, y, theme, helpers) {
-  const { text, icon, claudeBrandIcon, openaiBrandIcon, MONO } = helpers;
+  const {
+    text,
+    icon,
+    claudeBrandIcon,
+    openaiBrandIcon,
+    MONO,
+    renderMergedTabFill,
+    renderMergedSheetOutline,
+  } = helpers;
   const isDark = theme.slug === 'dark';
   const W = 1280;
   const H = 640;
@@ -52,6 +60,9 @@ function renderActiveThreePane(x, y, theme, helpers) {
   const centerW = sheetW - leftW - rightW;
   const rightX = centerX + centerW;
   const headerH = 40;
+  const activeTabX = 168;
+  const activeTabY = 5;
+  const activeTabW = 208;
 
   const accentText = isDark ? '#7dd3fc' : '#0369a1';
   const bubbleBg = isDark ? '#171b23' : '#f3f6f9';
@@ -87,7 +98,7 @@ function renderActiveThreePane(x, y, theme, helpers) {
       badge: 'BA',
       tone: theme.badgeTones[0],
       project: 'chovy-ai/batonai',
-      title: 'Align 3-pane header & resource panel',
+      title: 'Align 3-pane header & panel',
       cwd: '~/Desktop/new-multica',
       provider: 'claude',
       selected: true,
@@ -124,8 +135,8 @@ function renderActiveThreePane(x, y, theme, helpers) {
         : '';
       const prov =
         s.provider === 'claude'
-          ? claudeBrandIcon(sheetX + leftW - 26, cy + 33, 14, theme.claude, 1)
-          : openaiBrandIcon(sheetX + leftW - 26, cy + 33, 14, theme.openai, 0.9);
+          ? claudeBrandIcon(sheetX + leftW - 26, cy + 43, 14, theme.claude, 1)
+          : openaiBrandIcon(sheetX + leftW - 26, cy + 43, 14, theme.openai, 0.9);
       return `${bg}
         <rect x="${sheetX + 14}" y="${cy + 9}" width="16" height="16" rx="4" fill="${s.tone.fill}"/>
         ${text(sheetX + 22, cy + 20.5, s.badge, { fill: s.tone.text, size: 8.5, weight: 700, font: MONO, anchor: 'middle' })}
@@ -154,19 +165,20 @@ function renderActiveThreePane(x, y, theme, helpers) {
       <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="${theme.shell}"/>
 
       <!-- 顶栏 40px（保留多标签 + 侧栏开关 + 历史导航 + 异常静默） -->
-      <circle cx="20" cy="19" r="6" fill="#ff5f57"/>
-      <circle cx="40" cy="19" r="6" fill="#febc2e"/>
-      <circle cx="60" cy="19" r="6" fill="#28c840"/>
+      <circle cx="20" cy="20" r="6" fill="#ff5f57"/>
+      <circle cx="40" cy="20" r="6" fill="#febc2e"/>
+      <circle cx="60" cy="20" r="6" fill="#28c840"/>
       ${icon(84, 13, 14, theme.textMuted, ALIGN_ICONS.panelLeftClose, 1.75)}
       ${icon(112, 13, 14, theme.textMuted, ALIGN_ICONS.chevLeft, 1.8)}
       ${icon(138, 13, 14, theme.textMuted, ALIGN_ICONS.chevRight, 1.8, 0.35)}
-      <!-- 激活标签 -->
-      <path d="M168 38 L168 12 Q168 6 174 6 L370 6 Q376 6 376 12 L376 38 Z" fill="${theme.canvas}"/>
-      ${text(182, 24, 'Align 3-pane header & panel', { fill: theme.text, size: 11.5, weight: 500 })}
-      ${icon(358, 14, 11, theme.textMuted, ALIGN_ICONS.x, 1.8)}
+      <!-- 激活标签（底部反圆角融入工作台画布） -->
+      ${renderMergedTabFill(activeTabX, activeTabY, activeTabW, sheetY, theme.canvas, { topRadius: 8, flareRadius: 9 })}
+      ${icon(activeTabX + 10, activeTabY + 9, 13.5, theme.text, ALIGN_ICONS.messageSquareActive, 1.75)}
+      ${text(activeTabX + 29, activeTabY + 19.5, 'Align 3-pane workspace', { fill: theme.text, size: 11.5, weight: 500 })}
+      ${icon(activeTabX + activeTabW - 18, activeTabY + 10, 11, theme.textMuted, ALIGN_ICONS.x, 1.8)}
       <!-- 非激活标签 -->
-      ${text(392, 24, 'New thread', { fill: theme.textMuted, size: 11.5 })}
-      ${icon(472, 13, 13, theme.textMuted, ALIGN_ICONS.plus, 1.8)}
+      ${text(396, 24.5, 'New thread', { fill: theme.textMuted, size: 11.5 })}
+      ${icon(476, 13.5, 13, theme.textMuted, ALIGN_ICONS.plus, 1.8)}
 
       <!-- 左侧 48px IconRail（左下仅设置） -->
       ${railIcons}
@@ -176,15 +188,15 @@ function renderActiveThreePane(x, y, theme, helpers) {
       <g clip-path="url(#${clipId})">
         <rect x="${sheetX}" y="${sheetY}" width="${sheetW}" height="${sheetH}" rx="10" fill="${theme.canvas}"/>
 
-        <!-- 左栏：对话侧栏（无计数） -->
-        <rect x="${sheetX}" y="${sheetY}" width="${leftW}" height="${sheetH}" fill="${theme.sidebar}"/>
+        <!-- 左栏：对话侧栏（与一体化融合标签共用 canvas 表面，零色阶断层） -->
+        <rect x="${sheetX}" y="${sheetY}" width="${leftW}" height="${sheetH}" fill="${theme.canvas}"/>
         <line x1="${centerX}" y1="${sheetY}" x2="${centerX}" y2="${sheetY + sheetH}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
         <!-- 左栏头 40px -->
         ${text(sheetX + 12, sheetY + 25, 'Conversations', { fill: theme.text, size: 13.5, weight: 500 })}
         ${icon(centerX - 26, sheetY + 13, 14, theme.textMuted, ALIGN_ICONS.ellipsis, 1.8)}
         <line x1="${sheetX}" y1="${sheetY + headerH}" x2="${sheetX + sheetW}" y2="${sheetY + headerH}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
 
-        <rect x="${sheetX + 10}" y="${sheetY + 46}" width="${leftW - 20}" height="26" rx="6" fill="${theme.secondary}"/>
+        <rect x="${sheetX + 10}" y="${sheetY + 46}" width="${leftW - 20}" height="26" rx="6" fill="${theme.slug === 'dark' ? theme.composerInner : theme.secondary}"/>
         ${icon(sheetX + 18, sheetY + 52.5, 13, theme.textMuted, ALIGN_ICONS.plus, 1.8)}
         ${text(sheetX + 36, sheetY + 63, 'New conversation', { fill: theme.text, size: 12.5, weight: 500 })}
         ${text(centerX - 16, sheetY + 63, '⌘ N', { fill: theme.textMuted, size: 11, font: MONO, anchor: 'end', opacity: '0.78' })}
@@ -320,7 +332,7 @@ function renderActiveThreePane(x, y, theme, helpers) {
         ${text(rightX + rightW - 20, sheetY + 344, 'Copy patch', { fill: theme.textMuted, size: 11, anchor: 'end' })}
       </g>
 
-      <rect x="${sheetX + 0.5}" y="${sheetY + 0.5}" width="${sheetW - 1}" height="${sheetH - 1}" rx="10" fill="none" stroke="${theme.borderShell}" stroke-opacity="${theme.borderShellOp}" stroke-width="1"/>
+      ${renderMergedSheetOutline(sheetX, sheetY, sheetW, sheetH, 10, activeTabX, activeTabY, activeTabW, theme, { topRadius: 8, flareRadius: 9 })}
     </g>
     `,
   };
@@ -342,7 +354,7 @@ function renderSharedOverlays(x, y, theme, helpers) {
       <line x1="0" y1="38" x2="${cardW}" y2="38" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
 
       <!-- 侧栏 … 菜单浮层 -->
-      ${helpers.renderPanelSurface(18, 52, 286, 202, 10, theme, 'md')}
+      ${helpers.renderPanelSurface(18, 52, 286, 190, 10, theme, 'md')}
       ${text(30, 72, 'Display & filter', { fill: theme.textMuted, size: 10.5, weight: 500 })}
       <rect x="24" y="80" width="274" height="26" rx="6" fill="${theme.selection}" fill-opacity="${theme.selectionOp}"/>
       ${text(32, 97, 'Sort: Recently updated', { fill: theme.text, size: 11.5, weight: 500 })}

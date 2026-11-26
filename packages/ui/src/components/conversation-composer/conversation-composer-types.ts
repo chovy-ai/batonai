@@ -80,6 +80,8 @@ export interface ComposerModelSelection {
   permissionMode?: ComposerSelection;
   /** Optional context window selection rendered below reasoning efforts in the right column. */
   contextWindows?: ComposerSelection;
+  /** Shows a lock badge in the provider rail when the session is bound to a single provider. */
+  providerLocked?: boolean;
   disabled?: boolean;
 }
 

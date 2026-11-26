@@ -6,7 +6,7 @@ const V24_ICONS = {
   inbox: ph('Tray'),
   tasks: ph('CheckSquare'),
   agents: ph('Robot'),
-  skills: ph('BookOpenText'),
+  skills: ph('BookOpen'),
   projects: ph('Folder'),
   settings: ph('GearSix'),
   panelLeftClose: ph('SidebarSimple'),
@@ -37,14 +37,14 @@ function v24Palette(theme) {
   const isDark = theme.slug === 'dark';
   return {
     isDark,
-    bubbleBg: isDark ? '#171b23' : '#f3f6f9',
+    bubbleBg: isDark ? '#1a1f2a' : '#f3f6f9',
     pillBg: isDark ? '#202632' : '#eef1f5',
     pillText: isDark ? '#aeb7c4' : '#576270',
     accentBg: isDark ? '#132030' : '#edf7fe',
     accentText: isDark ? '#7dd3fc' : '#0369a1',
     diffAdd: isDark ? '#6ee7b7' : '#15803d',
     diffDel: isDark ? '#fda4af' : '#c81e1e',
-    warnBg: isDark ? '#261e12' : '#fefbf2',
+    warnBg: isDark ? '#332412' : '#fef3c7',
     warnText: isDark ? '#fbbf24' : '#b45309',
   };
 }
@@ -54,6 +54,41 @@ function renderMonogram(x, y, label, tone, helpers) {
   return `<g>
     <rect x="${x}" y="${y}" width="18" height="18" rx="5" fill="${tone.fill}"/>
     ${text(x + 9, y + 12.2, label, { fill: tone.text, size: 8.5, weight: 700, font: MONO, anchor: 'middle' })}
+  </g>`;
+}
+
+function renderArchivedBadge(x, y, letters, tone, theme, helpers, opts = {}) {
+  const { text, MONO } = helpers;
+  const isDark = theme.slug === 'dark';
+  const hovered = opts.hovered === true;
+  if (!letters) {
+    return `<rect x="${x + 0.5}" y="${y + 0.5}" width="15" height="15" rx="4" fill="none" stroke="${theme.textMuted}" stroke-opacity="${hovered ? '0.82' : '0.45'}" stroke-width="1" stroke-dasharray="2.5 2"/>`;
+  }
+  const fill = hovered ? tone.fill : isDark ? '#202531' : '#edf0f4';
+  const ink = hovered ? tone.text : isDark ? '#6d7686' : '#94a3b8';
+  return `<g>
+    <rect x="${x}" y="${y}" width="16" height="16" rx="4" fill="${fill}"/>
+    ${text(x + 8, y + 11, letters, { fill: ink, size: 7.5, weight: 700, font: MONO, anchor: 'middle' })}
+  </g>`;
+}
+
+function renderArchivedRow(x, y, w, item, theme, helpers) {
+  const { text, MONO } = helpers;
+  const isDark = theme.slug === 'dark';
+  const hovered = item.hovered === true;
+  const hoverBg = isDark ? '#1f2533' : '#f3f5f8';
+  const bg = hovered
+    ? `<rect x="${x}" y="${y}" width="${w}" height="28" rx="7" fill="${hoverBg}"/>`
+    : '';
+  const titleFill = hovered ? theme.text : theme.textMuted;
+  const titleWeight = hovered ? 500 : 400;
+  const titleOp = hovered ? '1' : '0.82';
+  const timeOp = hovered ? '0.9' : '0.7';
+  return `<g>
+    ${bg}
+    ${renderArchivedBadge(x + 8, y + 6, item.badge, item.tone, theme, helpers, { hovered })}
+    ${text(x + 32, y + 18, item.title, { fill: titleFill, size: 12, weight: titleWeight, opacity: titleOp })}
+    ${text(x + w - 8, y + 18, item.time, { fill: theme.textMuted, size: 11, font: MONO, anchor: 'end', opacity: timeOp })}
   </g>`;
 }
 
@@ -79,7 +114,7 @@ function renderResourceOverviewCard(x, y, w, theme, helpers, opts = {}) {
   const hasDiff = additions > 0 || deletions > 0;
 
   const prMetaSvg = prOpen
-    ? `<circle cx="${rowX + rowW - (prMeta.length * 6.5 + 26)}" cy="${y + 95}" r="3" fill="${p.diffAdd}"/>
+    ? `<circle cx="${rowX + rowW - (prMeta.length * 6.4 + 24)}" cy="${y + 95}" r="3" fill="${p.diffAdd}"/>
        ${text(rowX + rowW - 18, y + 99, prMeta, { fill: p.diffAdd, size: 11, weight: 500, font: MONO, anchor: 'end' })}`
     : text(rowX + rowW - 18, y + 99, prMeta, {
         fill: theme.textMuted,
@@ -88,6 +123,7 @@ function renderResourceOverviewCard(x, y, w, theme, helpers, opts = {}) {
         opacity: '0.8',
       });
 
+  const addOffset = w >= 200 ? 46 : 42;
   const rows = [
     {
       id: 'changes',
@@ -95,7 +131,7 @@ function renderResourceOverviewCard(x, y, w, theme, helpers, opts = {}) {
       ic: V24_ICONS.gitDiff,
       label: 'Changes',
       metaSvg: hasDiff
-        ? `${text(rowX + rowW - 44, y + 67, `+${additions}`, { fill: p.diffAdd, size: 11, weight: 500, font: MONO, anchor: 'end' })}
+        ? `${text(rowX + rowW - addOffset, y + 67, `+${additions}`, { fill: p.diffAdd, size: 11, weight: 500, font: MONO, anchor: 'end' })}
            ${text(rowX + rowW - 18, y + 67, `-${deletions}`, { fill: p.diffDel, size: 11, weight: 500, font: MONO, anchor: 'end' })}`
         : text(rowX + rowW - 18, y + 67, 'None', {
             fill: theme.textMuted,
@@ -148,7 +184,7 @@ function renderResourceOverviewCard(x, y, w, theme, helpers, opts = {}) {
         ${icon(rowX + 8, r.y + 8, 14, hoverRow === r.id ? theme.text : theme.textMuted, r.ic, 1.75)}
         ${text(rowX + 28, r.y + 19, r.label, { fill: theme.text, size: 12.5, weight: 500 })}
         ${r.metaSvg}
-        ${icon(rowX + rowW - 14, r.y + 9.5, 11, theme.textMuted, V24_ICONS.chevRight, 1.8, hoverRow === r.id ? 0.9 : 0.55)}
+        ${icon(rowX + rowW - 15, r.y + 8.5, 13, theme.textMuted, V24_ICONS.chevRight, 2, hoverRow === r.id ? 0.9 : 0.55)}
       </g>`;
     })
     .join('\n');
@@ -224,9 +260,9 @@ function renderQueuedCard(x, y, w, theme, helpers, opts = {}) {
     ${text(innerX + 27, innerY + 22.5, row1Label, { fill: theme.text, size: 12 })}
 
     <!-- Row 1 右侧操作（右边界与 Pause 齐平） -->
-    <rect x="${innerX + innerW - 146}" y="${innerY + 8}" width="66" height="21" rx="5.5" fill="${theme.selection}" fill-opacity="${theme.selectionOp}"/>
-    ${icon(innerX + innerW - 140, innerY + 13, 11, theme.text, V24_ICONS.arrowUp, 2)}
-    ${text(innerX + innerW - 126, innerY + 22, 'Run next', { fill: theme.text, size: 11, weight: 500 })}
+    <rect x="${innerX + innerW - 152}" y="${innerY + 8}" width="72" height="21" rx="5.5" fill="${theme.selection}" fill-opacity="${theme.selectionOp}"/>
+    ${icon(innerX + innerW - 145, innerY + 13, 11, theme.text, V24_ICONS.arrowUp, 2)}
+    ${text(innerX + innerW - 131, innerY + 22, 'Run next', { fill: theme.text, size: 11, weight: 500 })}
     ${text(innerX + innerW - 60, innerY + 22, 'Edit', { fill: theme.textMuted, size: 11, weight: 500, anchor: 'middle' })}
     ${icon(innerX + innerW - 41, innerY + 13, 11, theme.textMuted, V24_ICONS.x, 1.85)}
     ${icon(innerX + innerW - 22, innerY + 12.5, 12, theme.textMuted, V24_ICONS.ellipsis, 1.85)}
@@ -276,7 +312,15 @@ function renderCollapsedComposer(x, y, w, theme, helpers) {
 }
 
 function renderFullActiveWindow(yOff, theme, helpers) {
-  const { text, icon, claudeBrandIcon, openaiBrandIcon, MONO } = helpers;
+  const {
+    text,
+    icon,
+    claudeBrandIcon,
+    openaiBrandIcon,
+    MONO,
+    renderMergedTabFill,
+    renderMergedSheetOutline,
+  } = helpers;
   const p = v24Palette(theme);
   const W = 1280;
   const H = 748;
@@ -292,12 +336,17 @@ function renderFullActiveWindow(yOff, theme, helpers) {
   const mainW = sheetW - sideW;
   const headerH = 40;
   const bodyY = sheetY + headerH;
+  const activeTabX = 162;
+  const activeTabY = 5;
+  const activeTabW = 196;
 
-  // 核心改进：右侧 248px 占位栏（不遮挡左侧对话流与输入框！）
+  // 核心规则：右侧 248px 独立占位栏；左侧对话流与底部队列/输入框共用同一对齐主列（684px），严格不越过右侧悬浮面板
   const rightRailW = 248;
   const streamW = mainW - rightRailW;
-  const streamColW = 560;
+  const streamColW = 684;
   const streamColX = mainX + Math.round((streamW - streamColW) / 2);
+  const composerX = streamColX;
+  const composerW = streamColW;
   const rightRailX = mainX + streamW;
   const cardX = rightRailX + 12;
   const cardW = rightRailW - 24;
@@ -383,6 +432,41 @@ function renderFullActiveWindow(yOff, theme, helpers) {
     })
     .join('\n');
 
+  const archivedRows = [
+    { badge: 'NM', tone: theme.badgeTones[0], title: 'Antigravity ACP…', time: '13m' },
+    { badge: 'NM', tone: theme.badgeTones[0], title: 'Bind project on…', time: '26m' },
+    {
+      badge: 'NM',
+      tone: theme.badgeTones[0],
+      title: 'GitHub core layer…',
+      time: '42m',
+      hovered: true,
+    },
+    { badge: 'BA', tone: theme.badgeTones[1], title: 'Agent scheduler…', time: '5h' },
+    { badge: 'NM', tone: theme.badgeTones[0], title: 'Wire Antigravity…', time: '17h' },
+    { badge: 'BA', tone: theme.badgeTones[1], title: 'Worktree branch…', time: '18h' },
+    { badge: 'CM', tone: theme.badgeTones[3], title: 'Daemon module…', time: '20h' },
+    { badge: 'BA', tone: theme.badgeTones[1], title: 'Sync project icons…', time: '21h' },
+    { badge: 'NM', tone: theme.badgeTones[0], title: 'Start Application', time: '22h' },
+    { badge: null, tone: null, title: 'Inspect disk usage…', time: '22h' },
+  ];
+
+  const archivedHeaderY = sheetY + 312;
+  const archivedListStartY = archivedHeaderY + 26;
+  const archivedRowsSvg = archivedRows
+    .map((item, idx) =>
+      renderArchivedRow(
+        sheetX + 8,
+        archivedListStartY + idx * 30,
+        sideW - 16,
+        item,
+        theme,
+        helpers,
+      ),
+    )
+    .join('\n');
+  const showMoreY = archivedListStartY + archivedRows.length * 30 + 6;
+
   const composerY = sheetY + sheetH - 108;
   const queueY = composerY - 110;
 
@@ -393,19 +477,19 @@ function renderFullActiveWindow(yOff, theme, helpers) {
       <rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="${theme.shell}"/>
 
       <!-- 顶栏 40px -->
-      <circle cx="20" cy="19" r="5.5" fill="#ff5f57"/>
-      <circle cx="38" cy="19" r="5.5" fill="#febc2e"/>
-      <circle cx="56" cy="19" r="5.5" fill="#28c840"/>
-      ${icon(80, 13, 14, theme.textMuted, V24_ICONS.panelLeftClose, 1.75)}
-      ${icon(108, 13, 14, theme.textMuted, V24_ICONS.chevLeft, 1.8)}
-      ${icon(134, 13, 14, theme.textMuted, V24_ICONS.chevRight, 1.8, 0.35)}
-      <rect x="162" y="6" width="196" height="28" rx="7" fill="${theme.selection}" fill-opacity="${theme.selectionOp}"/>
-      ${icon(172, 13, 13.5, theme.text, V24_ICONS.chatActive, 1.75)}
-      ${text(192, 24, 'Align workspace…', { fill: theme.text, size: 12, weight: 500 })}
-      ${icon(338, 14, 11.5, theme.textMuted, V24_ICONS.x, 1.8, 0.7)}
-      ${icon(372, 13, 14, theme.textMuted, V24_ICONS.agents, 1.75, 0.7)}
-      ${text(392, 24, 'Agents', { fill: theme.textMuted, size: 12 })}
-      ${icon(452, 13, 14, theme.textMuted, V24_ICONS.plus, 1.8)}
+      <circle cx="20" cy="20" r="6" fill="#ff5f57"/>
+      <circle cx="40" cy="20" r="6" fill="#febc2e"/>
+      <circle cx="60" cy="20" r="6" fill="#28c840"/>
+      ${icon(84, 13, 14, theme.textMuted, V24_ICONS.panelLeftClose, 1.75)}
+      ${icon(112, 13, 14, theme.textMuted, V24_ICONS.chevLeft, 1.8)}
+      ${icon(138, 13, 14, theme.textMuted, V24_ICONS.chevRight, 1.8, 0.35)}
+      ${renderMergedTabFill(activeTabX, activeTabY, activeTabW, sheetY, theme.canvas, { topRadius: 8, flareRadius: 9 })}
+      ${icon(activeTabX + 10, activeTabY + 9, 13.5, theme.text, V24_ICONS.chatActive, 1.75)}
+      ${text(activeTabX + 30, activeTabY + 19.5, 'Align workspace…', { fill: theme.text, size: 12, weight: 500 })}
+      ${icon(activeTabX + activeTabW - 21, activeTabY + 9.5, 13, theme.textMuted, V24_ICONS.x, 2, 0.75)}
+      ${icon(378, 13.5, 14, theme.textMuted, V24_ICONS.agents, 2, 0.7)}
+      ${text(398, 24.5, 'Agents', { fill: theme.textMuted, size: 12 })}
+      ${icon(458, 13.5, 14, theme.textMuted, V24_ICONS.plus, 1.8)}
 
       <!-- 左侧 48px 图标栏 -->
       ${railIcons}
@@ -415,18 +499,25 @@ function renderFullActiveWindow(yOff, theme, helpers) {
       <g clip-path="url(#${clipId})">
         <rect x="${sheetX}" y="${sheetY}" width="${sheetW}" height="${sheetH}" rx="10" fill="${theme.canvas}"/>
 
-        <!-- 左侧对话列表 248px -->
-        <rect x="${sheetX}" y="${sheetY}" width="${sideW}" height="${sheetH}" fill="${theme.sidebar}"/>
+        <!-- 左侧对话列表 248px（与一体化融合标签共用 canvas 表面，零色阶断层） -->
+        <rect x="${sheetX}" y="${sheetY}" width="${sideW}" height="${sheetH}" fill="${theme.canvas}"/>
         <line x1="${mainX}" y1="${sheetY}" x2="${mainX}" y2="${sheetY + sheetH}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
         ${text(sheetX + 12, sheetY + 25, 'Conversations', { fill: theme.text, size: 14, weight: 500 })}
         ${icon(mainX - 26, sheetY + 13, 14, theme.textMuted, V24_ICONS.ellipsis, 1.8)}
-        <rect x="${sheetX + 10}" y="${sheetY + 40}" width="${sideW - 20}" height="28" rx="6" fill="${theme.secondary}"/>
+        <rect x="${sheetX + 10}" y="${sheetY + 40}" width="${sideW - 20}" height="28" rx="6" fill="${theme.slug === 'dark' ? theme.composerInner : theme.secondary}"/>
         ${icon(sheetX + 18, sheetY + 47, 14, theme.textMuted, V24_ICONS.plus, 1.8)}
         ${text(sheetX + 38, sheetY + 58.5, 'New conversation', { fill: theme.text, size: 12.5, weight: 500 })}
         ${text(mainX - 18, sheetY + 58, '⌘ N', { fill: theme.textMuted, size: 11.5, font: MONO, anchor: 'end', opacity: '0.8' })}
         ${sessionsSvg}
-        ${text(sheetX + 16, sheetY + sheetH - 18, 'Archived', { fill: theme.textMuted, size: 11.5 })}
-        ${icon(mainX - 24, sheetY + sheetH - 27, 11, theme.textMuted, V24_ICONS.chevRight, 1.8)}
+        <!-- 已归档紧凑单行列表（默认置灰，仅项目图标 + 标题 + 过去时间；Hover 还原项目图标配色与主色标题） -->
+        <g id="侧栏_已归档紧凑列表_${theme.slug}">
+          ${text(sheetX + 16, archivedHeaderY + 14, 'Archived', { fill: theme.textMuted, size: 11.5, weight: 500 })}
+          ${text(mainX - 32, archivedHeaderY + 14, '136', { fill: theme.textMuted, size: 11, font: MONO, anchor: 'end', opacity: '0.72' })}
+          ${icon(mainX - 24, archivedHeaderY + 5, 11, theme.textMuted, V24_ICONS.chevDown, 1.8, 0.72)}
+          ${archivedRowsSvg}
+          ${icon(sheetX + 17, showMoreY + 6, 11, theme.textMuted, V24_ICONS.chevDown, 1.8, 0.72)}
+          ${text(sheetX + 38, showMoreY + 15.5, 'Show 25 more', { fill: theme.textMuted, size: 11.5, opacity: '0.82' })}
+        </g>
 
         <!-- 对话页头 40px：目录面包屑 [NM] new-multica / Align workspace & queue -->
         <rect x="${mainX}" y="${sheetY}" width="${mainW}" height="${headerH}" fill="${theme.canvas}"/>
@@ -445,9 +536,9 @@ function renderFullActiveWindow(yOff, theme, helpers) {
           <rect x="${streamColX + streamColW - 356}" y="${bodyY + 24}" width="356" height="40" rx="12" fill="${p.bubbleBg}"/>
           ${text(streamColX + streamColW - 342, bodyY + 48.5, 'Make the right resource card occupy its own space.', { fill: theme.text, size: 13 })}
 
-          ${text(streamColX, bodyY + 96, 'Done — the resource overview card now lives in a dedicated 248px right column,', { fill: theme.text, size: 13.5 })}
-          ${text(streamColX, bodyY + 118, 'so conversation turns and user bubbles stay centered in the stream area with', { fill: theme.text, size: 13.5 })}
-          ${text(streamColX, bodyY + 140, 'zero overlap. Clicking Changes, Files, or Preview expands the full inspector.', { fill: theme.text, size: 13.5 })}
+          ${text(streamColX, bodyY + 96, 'Done — the resource overview card now lives in a dedicated 248px right column, so the', { fill: theme.text, size: 13.5 })}
+          ${text(streamColX, bodyY + 118, 'conversation turns, user bubbles, queue tray, and composer all share one aligned column', { fill: theme.text, size: 13.5 })}
+          ${text(streamColX, bodyY + 140, 'with zero overlap. Clicking Changes, Files, or Preview expands the full inspector.', { fill: theme.text, size: 13.5 })}
           ${icon(streamColX, bodyY + 156, 12, theme.textMuted, V24_ICONS.copy, 1.75, 0.75)}
           ${text(streamColX + 18, bodyY + 166, '2m ago', { fill: theme.textMuted, size: 11, font: MONO, opacity: '0.78' })}
 
@@ -464,9 +555,9 @@ function renderFullActiveWindow(yOff, theme, helpers) {
           <circle cx="${streamColX + 6}" cy="${bodyY + 304}" r="4.5" fill="none" stroke="${p.accentText}" stroke-width="1.6" stroke-dasharray="16 10"/>
           ${text(streamColX + 18, bodyY + 308, 'Refining queue row hover states and tray elevation…', { fill: theme.textMuted, size: 12.5 })}
 
-          <!-- 底部停靠：队列卡片 + 收起目录条的输入框 -->
-          ${renderQueuedCard(streamColX, queueY, streamColW, theme, helpers, { mode: 'expanded' })}
-          ${renderCollapsedComposer(streamColX, composerY, streamColW, theme, helpers)}
+          <!-- 底部停靠：与上方对话流左右严格齐平的队列卡片 + 收起目录条的输入框（684px，完全在右侧资源占位栏以内） -->
+          ${renderQueuedCard(composerX, queueY, composerW, theme, helpers, { mode: 'expanded' })}
+          ${renderCollapsedComposer(composerX, composerY, composerW, theme, helpers)}
         </g>
 
         <!-- ===== 区域 2：右侧 248px 独立占位栏（无硬分割线，视觉通透但物理占位防遮挡） ===== -->
@@ -487,7 +578,7 @@ function renderFullActiveWindow(yOff, theme, helpers) {
         </g>
       </g>
 
-      <rect x="${sheetX + 0.5}" y="${sheetY + 0.5}" width="${sheetW - 1}" height="${sheetH - 1}" rx="10" fill="none" stroke="${theme.borderShell}" stroke-opacity="${theme.borderShellOp}" stroke-width="1"/>
+      ${renderMergedSheetOutline(sheetX, sheetY, sheetW, sheetH, 10, activeTabX, activeTabY, activeTabW, theme, { topRadius: 8, flareRadius: 9 })}
     </g>`,
   };
 }
@@ -517,24 +608,27 @@ function renderSpecStrip(yOff, theme, helpers) {
     ${icon(c1x + cardW - 36, 80, 14, theme.textMuted, V24_ICONS.panelRightOpen, 1.75)}
 
     <!-- Tooltip hover note -->
-    <rect x="${c1x + 48}" y="112" width="166" height="22" rx="6" fill="${theme.popover}" stroke="${theme.borderControl}" stroke-opacity="${theme.borderControlOp}" stroke-width="0.7"/>
+    <rect x="${c1x + 48}" y="112" width="148" height="22" rx="6" fill="${theme.popover}" stroke="${theme.borderControl}" stroke-opacity="${theme.borderControlOp}" stroke-width="0.7"/>
     ${text(c1x + 58, 126.5, '~/Desktop/new-multica', { fill: theme.text, size: 10.5, font: MONO })}
 
     <!-- Layout allocation rule -->
-    ${text(c1x + 16, 158, 'Layout allocation (zero overlap)', { fill: theme.text, size: 11.5, weight: 600 })}
-    <rect x="${c1x + 16}" y="168" width="${cardW - 32}" height="56" rx="8" fill="${theme.sidebar}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
-    <!-- Left stream block -->
-    <rect x="${c1x + 22}" y="174" width="268" height="44" rx="6" fill="${theme.canvas}" stroke="${theme.borderSubtle}" stroke-opacity="${theme.borderSubtleOp}" stroke-width="1"/>
-    ${text(c1x + 156, 193, 'Stream flex-1', { fill: theme.text, size: 11, weight: 500, anchor: 'middle' })}
-    ${text(c1x + 156, 208, 'centered col · clamp(520px, 78%, 780px)', { fill: theme.textMuted, size: 9.5, font: MONO, anchor: 'middle' })}
-    <!-- Right reserved rail block -->
-    <rect x="${c1x + 296}" y="174" width="92" height="44" rx="6" fill="${p.accentBg}" stroke="${p.accentText}" stroke-opacity="0.35" stroke-width="1"/>
-    ${text(c1x + 342, 193, 'Right rail', { fill: p.accentText, size: 11, weight: 600, anchor: 'middle' })}
-    ${text(c1x + 342, 208, '248px shrink-0', { fill: p.accentText, size: 9.5, font: MONO, anchor: 'middle' })}
+    ${text(c1x + 16, 158, 'Layout allocation (aligned column · zero overlap)', { fill: theme.text, size: 11.5, weight: 600 })}
+    <rect x="${c1x + 16}" y="168" width="${cardW - 32}" height="68" rx="8" fill="${theme.sidebar}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    <!-- Left flex-1 column: Stream + Composer strictly aligned inside left column -->
+    <rect x="${c1x + 22}" y="174" width="268" height="32" rx="6" fill="${theme.canvas}" stroke="${theme.borderSubtle}" stroke-opacity="${theme.borderSubtleOp}" stroke-width="1"/>
+    ${text(c1x + 156, 188, 'Stream flex-1', { fill: theme.text, size: 10.5, weight: 500, anchor: 'middle' })}
+    ${text(c1x + 156, 200, '684px col (max 720px) · aligned', { fill: theme.textMuted, size: 8.5, font: MONO, anchor: 'middle' })}
+    <rect x="${c1x + 22}" y="210" width="268" height="20" rx="5" fill="${theme.canvas}" stroke="${p.accentText}" stroke-opacity="0.45" stroke-width="1"/>
+    ${text(c1x + 156, 223, 'Queue & composer · same 684px col', { fill: theme.text, size: 9, weight: 500, font: MONO, anchor: 'middle' })}
+    <!-- Right reserved rail (full height, never crossed by stream or composer) -->
+    <rect x="${c1x + 296}" y="174" width="92" height="56" rx="6" fill="${p.accentBg}" stroke="${p.accentText}" stroke-opacity="0.35" stroke-width="1"/>
+    ${text(c1x + 342, 198, 'Right rail', { fill: p.accentText, size: 10.5, weight: 600, anchor: 'middle' })}
+    ${text(c1x + 342, 212, '248px fixed', { fill: p.accentText, size: 8.5, font: MONO, anchor: 'middle' })}
 
-    ${text(c1x + 16, 246, '• Pane ≥ 1040px: 248px reserved rail visible (no overlap)', { fill: theme.textMuted, size: 11 })}
-    ${text(c1x + 16, 266, '• Pane < 1040px: rail hides; access via header toggle', { fill: theme.textMuted, size: 11 })}
-    ${text(c1x + 16, 286, '• Inspector open: 248px rail swaps to 356px full panel', { fill: theme.textMuted, size: 11 })}
+    ${text(c1x + 16, 256, '• Pane ≥ 1040px: 248px right rail reserved full-height', { fill: theme.textMuted, size: 11 })}
+    ${text(c1x + 16, 275, '• Stream & composer share one aligned column (≤ 720px)', { fill: theme.textMuted, size: 11 })}
+    ${text(c1x + 16, 294, '• Pane < 1040px: rail hides; access via header toggle', { fill: theme.textMuted, size: 11 })}
+    ${text(c1x + 16, 313, '• Inspector open: 248px rail swaps to 356px full panel', { fill: theme.textMuted, size: 11 })}
   </g>`;
 
   // Card 2: Resource Overview Card Variants
@@ -544,8 +638,8 @@ function renderSpecStrip(yOff, theme, helpers) {
     ${text(c2x + 16, 25, '02 · Resource overview card states', { fill: theme.text, size: 12.5, weight: 600 })}
     <line x1="${c2x}" y1="38" x2="${c2x + cardW}" y2="38" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
 
-    ${text(c2x + 18, 60, 'With diff, PR & preview', { fill: theme.textMuted, size: 10.5 })}
-    ${renderResourceOverviewCard(c2x + 16, 70, 184, theme, helpers, {
+    ${text(c2x + 14, 60, 'With diff, PR & preview', { fill: theme.textMuted, size: 10.5 })}
+    ${renderResourceOverviewCard(c2x + 12, 70, 188, theme, helpers, {
       workspace: 'new-multica',
       monogram: 'NM',
       tone: theme.badgeTones[0],
@@ -559,7 +653,7 @@ function renderSpecStrip(yOff, theme, helpers) {
     })}
 
     ${text(c2x + 212, 60, 'Clean workspace', { fill: theme.textMuted, size: 10.5 })}
-    ${renderResourceOverviewCard(c2x + 210, 70, 184, theme, helpers, {
+    ${renderResourceOverviewCard(c2x + 210, 70, 188, theme, helpers, {
       workspace: 'workspace',
       monogram: 'WO',
       tone: theme.badgeTones[4],
@@ -595,9 +689,97 @@ function renderSpecStrip(yOff, theme, helpers) {
     ${text(c3x + 16, 296, '• Header Pause/Resume aligns flush with row actions', { fill: theme.textMuted, size: 11 })}
   </g>`;
 
+  const c4y = cardH + 24;
+  const c4h = 224;
+  const c4W = 1280;
+  const specRows = [
+    {
+      badge: 'NM',
+      tone: theme.badgeTones[0],
+      title: 'Antigravity ACP…',
+      time: '13m',
+      hovered: false,
+      tag: 'Default · Muted',
+      tagAccent: false,
+    },
+    {
+      badge: 'NM',
+      tone: theme.badgeTones[0],
+      title: 'GitHub core layer…',
+      time: '42m',
+      hovered: true,
+      tag: 'Hover · Color',
+      tagAccent: true,
+    },
+    {
+      badge: null,
+      tone: null,
+      title: 'Inspect disk usage…',
+      time: '22h',
+      hovered: false,
+      tag: 'No project',
+      tagAccent: false,
+    },
+  ];
+  const specRowsSvg = specRows
+    .map((r, idx) => {
+      const ry = 80 + idx * 32;
+      const pillFill = r.tagAccent ? p.accentBg : p.pillBg;
+      const pillInk = r.tagAccent ? p.accentText : p.pillText;
+      return `
+        ${renderArchivedRow(448, ry, 250, r, theme, helpers)}
+        <line x1="706" y1="${ry + 14}" x2="716" y2="${ry + 14}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+        <rect x="718" y="${ry + 4}" width="108" height="20" rx="5" fill="${pillFill}"/>
+        ${text(772, ry + 17.5, r.tag, { fill: pillInk, size: 9.5, weight: r.tagAccent ? 600 : 500, font: MONO, anchor: 'middle' })}
+      `;
+    })
+    .join('\n');
+
+  const c4 = `<g id="v24_规范04_已归档紧凑行状态_${theme.slug}" transform="translate(0 ${c4y})">
+    <rect x="0" y="0" width="${c4W}" height="${c4h}" rx="12" fill="${theme.canvas}" stroke="${theme.borderShell}" stroke-opacity="${theme.borderShellOp}" stroke-width="1"/>
+    ${text(16, 25, '04 · Compact Archived rows (muted default → hover restores color)', { fill: theme.text, size: 12.5, weight: 600 })}
+    ${text(c4W - 16, 25, '28px row · 16×16 icon · title + elapsed time only', { fill: theme.textMuted, size: 10.5, font: MONO, anchor: 'end' })}
+    <line x1="0" y1="38" x2="${c4W}" y2="38" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+
+    <!-- Zone A: Active 3-line card vs Archived 1-line compact row -->
+    ${text(18, 60, 'Density contrast · Active 3-line (68px) vs Archived 1-line (28px)', { fill: theme.textMuted, size: 10.5 })}
+    <rect x="18" y="70" width="380" height="68" rx="8" fill="${theme.selection}" fill-opacity="${theme.selectionOp}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    ${renderMonogram(28, 78, 'NM', theme.badgeTones[0], helpers)}
+    ${text(52, 90.5, 'new-multica', { fill: theme.textMuted, size: 11, weight: 500 })}
+    ${text(384, 90.5, 'Running', { fill: p.accentText, size: 10.5, weight: 500, font: MONO, anchor: 'end' })}
+    ${text(28, 109.5, 'Align workspace & queue', { fill: theme.text, size: 12.5, weight: 500 })}
+    ${text(28, 126, '~/Desktop/new-multica', { fill: theme.textMuted, size: 10.5, font: MONO, opacity: '0.82' })}
+    ${text(384, 126, '68px · 3 lines', { fill: theme.textMuted, size: 9.5, font: MONO, anchor: 'end', opacity: '0.72' })}
+
+    <rect x="18" y="152" width="380" height="40" rx="8" fill="${theme.canvas}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    ${renderArchivedRow(24, 158, 224, { badge: 'NM', tone: theme.badgeTones[0], title: 'Antigravity ACP…', time: '13m', hovered: false }, theme, helpers)}
+    <line x1="258" y1="160" x2="258" y2="184" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    ${text(384, 176, '28px · 1 line (-59%)', { fill: p.accentText, size: 9.5, weight: 600, font: MONO, anchor: 'end' })}
+
+    <!-- Zone B: Interactive muted → hover color restore -->
+    <line x1="422" y1="52" x2="422" y2="${c4h - 14}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    ${text(440, 60, 'Archived', { fill: theme.textMuted, size: 11.5, weight: 500 })}
+    ${text(686, 60, '136', { fill: theme.textMuted, size: 10.5, font: MONO, anchor: 'end', opacity: '0.72' })}
+    ${icon(692, 51, 11, theme.textMuted, V24_ICONS.chevDown, 1.8, 0.72)}
+    <rect x="440" y="70" width="266" height="136" rx="9" fill="${theme.canvas}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    ${specRowsSvg}
+    ${icon(457, 181, 11, theme.textMuted, V24_ICONS.chevDown, 1.8, 0.72)}
+    ${text(476, 190.5, 'Show 25 more', { fill: theme.textMuted, size: 11.5, opacity: '0.82' })}
+
+    <!-- Zone C: Spec rules -->
+    <line x1="846" y1="52" x2="846" y2="${c4h - 14}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
+    ${text(866, 62, 'Visual & interaction rules', { fill: theme.text, size: 11.5, weight: 600 })}
+    ${text(866, 86, '• Shrinks archived items to a single 28px row (30px pitch)', { fill: theme.textMuted, size: 11 })}
+    ${text(866, 108, '• Displays only 16×16 project icon, title & relative elapsed time', { fill: theme.textMuted, size: 11 })}
+    ${text(866, 130, '• Drops cwd path & provider icon to visually recede history', { fill: theme.textMuted, size: 11 })}
+    ${text(866, 152, '• Resting state: desaturated gray badge + muted title & time', { fill: theme.textMuted, size: 11 })}
+    ${text(866, 174, '• Hover / selected: restores full project badge color & primary text', { fill: theme.textMuted, size: 11 })}
+    ${text(866, 196, '• Paginates long history via inline "Show 25 more" footer row', { fill: theme.textMuted, size: 11 })}
+  </g>`;
+
   return {
-    height: cardH,
-    body: `<g transform="translate(0 ${yOff})">${c1}${c2}${c3}</g>`,
+    height: c4y + c4h,
+    body: `<g transform="translate(0 ${yOff})">${c1}${c2}${c3}${c4}</g>`,
   };
 }
 

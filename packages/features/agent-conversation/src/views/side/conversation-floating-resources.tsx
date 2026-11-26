@@ -120,11 +120,15 @@ export const ConversationFloatingResources = observer(function ConversationFloat
       t('noneYet')
     );
 
-  const previewMeta = activePreviewTab
-    ? previewTabs.length > 1
-      ? t('sideTabsCount', { count: previewTabs.length })
-      : secondaryTabLabel(activePreviewTab)
-    : t('open');
+  const previewMeta = activePreviewTab ? (
+    <span className="font-mono text-info-foreground">
+      {previewTabs.length > 1
+        ? t('sideTabsCount', { count: previewTabs.length })
+        : secondaryTabLabel(activePreviewTab)}
+    </span>
+  ) : (
+    t('open')
+  );
 
   const items = useMemo<readonly ConversationResourceCardItem[]>(
     () => [

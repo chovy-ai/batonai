@@ -181,7 +181,7 @@ test('renders the local conversation layout and locates a turn by keyboard', asy
   await expect(reply.locator('code')).toHaveCSS('font-size', '11.9px');
   await expect(reply.getByRole('link', { name: 'Storybook' })).toBeVisible();
   await expect(reply.locator('time')).toHaveText(/\d{2}:\d{2}$/);
-  await expect(reply.locator('time')).toHaveCSS('font-size', '12px');
+  await expect(reply.locator('time')).toHaveCSS('font-size', '11px');
   await expect(previous).toHaveCSS('border-block-end-width', '1px');
 
   const rail = page.getByRole('list', { name: '回合标记' });

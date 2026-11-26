@@ -30,8 +30,9 @@ export const DropdownMenu = memo(function DropdownMenu({
           className={cn(
             floatingMenuStyle,
             'baton-scrollbar max-h-(--radix-dropdown-menu-content-available-height) min-w-40 overflow-y-auto overscroll-contain',
-            width === 'compact' && 'min-w-32 py-[5px] [&_[role=menuitem]]:min-h-8',
-            width === 'wide' && 'min-w-54',
+            width === 'compact' &&
+              'min-w-44 py-1 [&_[role=menuitem]]:min-h-6 [&_[role=menuitem]]:py-0.5',
+            width === 'wide' && 'min-w-72',
           )}
         >
           <MenuItems primitive={Primitive} items={items} />

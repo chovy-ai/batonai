@@ -146,7 +146,7 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
         </Button>
       }
     >
-      <div className="w-72">
+      <div className="w-(--baton-width-directory-menu)">
         <ComposerDirectoryMenu
           cwd={cwd}
           query={query}

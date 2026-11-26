@@ -42,11 +42,11 @@ const appearanceStyles = {
     content: '',
   },
   tray: {
-    root: 'grid min-w-0 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
+    root: 'grid min-w-0 rounded-(--baton-radius-2xl) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
     trigger:
-      'min-h-6.5 w-full rounded-lg px-2 py-1 text-caption font-medium text-muted-foreground hover:text-foreground',
+      'min-h-6 w-full rounded-lg px-2 py-0.5 text-caption font-medium text-muted-foreground hover:text-foreground',
     content:
-      'mt-1 rounded-(--baton-radius-composer) bg-composer p-1 shadow-composer forced-colors:border forced-colors:border-border',
+      'mt-0.5 rounded-xl bg-composer p-1 shadow-composer forced-colors:border forced-colors:border-border',
   },
 };
 

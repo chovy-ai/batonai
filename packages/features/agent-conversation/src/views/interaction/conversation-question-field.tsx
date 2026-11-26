@@ -5,8 +5,9 @@ import {
   ConversationQuestionChoices,
   Input,
 } from '@batonai/ui/components';
+import { Question } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { type ChangeEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationMessages } from '../i18n';
 
@@ -15,6 +16,7 @@ interface ConversationQuestionFieldProps {
   readonly interactionId: string;
   readonly questionId: string;
   readonly enableDigitShortcuts?: boolean;
+  readonly inlineActions?: ReactNode;
   readonly onChange: (questionId: string, value: readonly string[]) => void;
   readonly onConfirm?: () => void;
 }
@@ -31,6 +33,7 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
   interactionId,
   questionId,
   enableDigitShortcuts = false,
+  inlineActions,
   onChange,
   onConfirm,
 }: ConversationQuestionFieldProps) {
@@ -131,9 +134,20 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
   }
 
   const label = question.text || question.header || t('answerFallback');
+  const showCustomInput = question.allowOther || choiceOptions.length === 0;
   return (
     <div className="grid min-w-0 gap-2">
-      <p className="text-label font-medium text-foreground">{label}</p>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <p className="flex min-w-0 items-center gap-1.5 text-caption font-semibold text-foreground">
+          <Question size={13} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+          <span className="min-w-0 truncate">{label}</span>
+        </p>
+        {enableDigitShortcuts && choiceOptions.length > 0 && (
+          <span className="shrink-0 text-micro text-muted-foreground/75">
+            {t('pressNumberOrClick')}
+          </span>
+        )}
+      </div>
       {choiceOptions.length > 0 && (
         <ConversationQuestionChoices
           label={label}
@@ -144,15 +158,22 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
           onToggle={toggleOption}
         />
       )}
-      {(question.allowOther || choiceOptions.length === 0) && (
-        <Input
-          aria-label={t('customAnswerAria', { label })}
-          type={question.secret ? 'password' : 'text'}
-          placeholder={t('customAnswerPlaceholder')}
-          value={custom}
-          onChange={changeCustom}
-          disabled={entry?.answering}
-        />
+      {showCustomInput && (
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <Input
+              appearance={choiceOptions.length > 0 ? 'inline' : 'default'}
+              size="sm"
+              aria-label={t('customAnswerAria', { label })}
+              type={question.secret ? 'password' : 'text'}
+              placeholder={t('customAnswerPlaceholder')}
+              value={custom}
+              onChange={changeCustom}
+              disabled={entry?.answering}
+            />
+          </div>
+          {inlineActions}
+        </div>
       )}
     </div>
   );

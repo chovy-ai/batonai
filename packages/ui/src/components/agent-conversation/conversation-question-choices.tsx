@@ -1,12 +1,16 @@
 import { RadioGroup as Primitive } from 'radix-ui';
 import { type MouseEvent, memo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { uiMessages } from '../../i18n/ui-messages';
+import { useTranslator } from '../../i18n/use-i18n';
 import { Check } from '../../icons';
+import { cn } from '../../lib/cn';
 
 export interface ConversationQuestionChoice {
   readonly value: string;
   readonly label: string;
   readonly description?: string;
+  readonly recommended?: boolean;
 }
 
 export interface ConversationQuestionChoicesProps {
@@ -19,7 +23,48 @@ export interface ConversationQuestionChoicesProps {
 }
 
 const choiceRowClass =
-  'flex min-w-0 items-start gap-2.5 rounded-md px-2 py-1.5 text-start text-label text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-selection data-[state=checked]:bg-selection disabled:opacity-50';
+  'flex min-h-6.5 min-w-0 items-center gap-2 rounded-md px-2 py-0.5 text-start text-caption text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-selection data-[state=checked]:bg-selection disabled:opacity-50';
+
+function renderChoiceContent(
+  option: ConversationQuestionChoice,
+  index: number,
+  active: boolean,
+  recommendedLabel: string,
+) {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-4 shrink-0 items-center justify-center rounded-sm font-mono text-micro leading-none tabular-nums',
+          active
+            ? 'bg-primary font-semibold text-primary-foreground'
+            : 'border border-control text-muted-foreground',
+        )}
+      >
+        {index + 1}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span className={cn('wrap-anywhere', active ? 'font-semibold' : 'font-medium')}>
+          {option.label}
+        </span>
+        {option.description && (
+          <span className="wrap-anywhere text-micro text-muted-foreground">
+            {option.description}
+          </span>
+        )}
+      </span>
+      {(option.recommended || active) && (
+        <span className="ms-auto flex shrink-0 items-center gap-1.5">
+          {option.recommended && (
+            <span className="text-micro text-muted-foreground">{recommendedLabel}</span>
+          )}
+          {active && <Check size={12} aria-hidden="true" className="shrink-0 text-foreground" />}
+        </span>
+      )}
+    </>
+  );
+}
 
 export const ConversationQuestionChoices = memo(function ConversationQuestionChoices({
   label,
@@ -29,6 +74,8 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
   disabled = false,
   onToggle,
 }: ConversationQuestionChoicesProps) {
+  const t = useTranslator(uiMessages);
+  const recommendedLabel = t('recommended');
   const handleMultiClick = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     const value = event.currentTarget.dataset.option;
     if (value) {
@@ -60,20 +107,7 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
               onClick={handleMultiClick}
               className={choiceRowClass}
             >
-              <span
-                aria-hidden="true"
-                className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border border-border-subtle font-mono text-micro text-muted-foreground tabular-nums"
-              >
-                {active ? <Check size={11} /> : index + 1}
-              </span>
-              <span className="grid min-w-0 flex-1 gap-0.5">
-                <span className="wrap-anywhere font-medium">{option.label}</span>
-                {option.description && (
-                  <span className="wrap-anywhere text-caption text-muted-foreground">
-                    {option.description}
-                  </span>
-                )}
-              </span>
+              {renderChoiceContent(option, index, active, recommendedLabel)}
             </button>
           );
         })}
@@ -94,20 +128,7 @@ export const ConversationQuestionChoices = memo(function ConversationQuestionCho
         const active = selected.includes(option.value);
         return (
           <Primitive.Item key={option.value} value={option.value} className={choiceRowClass}>
-            <span
-              aria-hidden="true"
-              className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border border-border-subtle font-mono text-micro text-muted-foreground tabular-nums"
-            >
-              {active ? <Check size={11} /> : index + 1}
-            </span>
-            <span className="grid min-w-0 flex-1 gap-0.5">
-              <span className="wrap-anywhere font-medium">{option.label}</span>
-              {option.description && (
-                <span className="wrap-anywhere text-caption text-muted-foreground">
-                  {option.description}
-                </span>
-              )}
-            </span>
+            {renderChoiceContent(option, index, active, recommendedLabel)}
           </Primitive.Item>
         );
       })}

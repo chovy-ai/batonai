@@ -102,12 +102,12 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
   return items.map((item) => {
     switch (item.type) {
       case 'separator':
-        return <Menu.Separator key={item.id} className="my-1 h-px bg-border" />;
+        return <Menu.Separator key={item.id} className="my-1 h-px bg-divider" />;
       case 'label':
         return (
           <Menu.Label
             key={item.id}
-            className="px-2 py-1 text-caption font-medium text-muted-foreground"
+            className="px-2 py-1 text-micro font-medium text-muted-foreground"
           >
             {item.label}
           </Menu.Label>
@@ -156,7 +156,7 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
             {shortcutText && (
               <span
                 aria-hidden="true"
-                className="pl-3 text-caption font-medium tracking-widest text-muted-foreground"
+                className="pl-3 font-mono text-micro font-normal text-muted-foreground/75"
               >
                 {shortcutText}
               </span>

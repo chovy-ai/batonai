@@ -35,25 +35,25 @@ export const ConversationInteraction = observer(function ConversationInteraction
   const hasMultilineCommand = Boolean(request.command?.includes('\n'));
   const summaryText = request.reason || request.tool || t('agentRequestsApproval');
   return (
-    <div data-slot="conversation-approval-bar" className="grid min-w-0 gap-1.5 px-1 py-2">
+    <div data-slot="conversation-approval-bar" className="grid min-w-0 gap-1 px-1 py-0.5">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <ShieldCheck size={15} aria-hidden="true" className="shrink-0 text-warning" />
-          <span className="min-w-0 truncate text-label font-medium text-foreground">
+          <ShieldCheck size={15} aria-hidden="true" className="shrink-0 text-warning-foreground" />
+          <span className="min-w-0 truncate text-caption font-medium text-warning-foreground">
             {summaryText}
           </span>
           {request.command && !hasMultilineCommand && (
-            <code className="min-w-0 truncate rounded-sm bg-subtle px-1.5 py-0.5 font-mono text-caption text-muted-foreground">
+            <code className="min-w-0 truncate font-mono text-caption text-foreground">
               {request.command}
             </code>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <Button size="xs" variant="ghost" onClick={approve} disabled={entry.answering}>
-            {t('approveOnce')}
+            <span className="font-semibold text-foreground">{t('approveOnce')}</span>
           </Button>
-          <Button size="xs" variant="subtle" onClick={decline} disabled={entry.answering}>
-            {t('decline')}
+          <Button size="xs" variant="ghost" onClick={decline} disabled={entry.answering}>
+            <span className="text-muted-foreground">{t('decline')}</span>
           </Button>
         </div>
       </div>

@@ -1,12 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  batonIcon,
+  ph,
+  renderAntigravityLogo,
+  renderBatonIcon,
+  renderBatonMark,
+} from './baton-icons-svg.mjs';
 import { buildComposerStateBoard } from './composer-state-panels.mjs';
 import { buildConversationStreamBoard } from './conversation-stream-board.mjs';
 import { buildConversationWorkspaceV24Board } from './conversation-workspace-v24-board.mjs';
+import { buildForkModelProviderV25Board } from './fork-model-provider-v25-board.mjs';
 import { buildHumanistIconSection, buildMaestroIconH } from './icon-humanist-section.mjs';
+import { buildIconSystemV25Board } from './icon-system-v25-board.mjs';
 import { buildPageAlignmentBoard } from './page-alignment-board.mjs';
-import { ph, renderBatonMark, renderPhosphorIcon } from './phosphor-svg.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -29,26 +37,26 @@ const OPENAI_PATH_D = extractPathD('packages/ui/src/icons/assets/openai-blossom-
 
 const DARK = {
   slug: 'dark',
-  shell: '#090a0d',
-  sidebar: '#0d0f13',
-  canvas: '#12141a',
-  popover: '#181c24',
-  composerTray: '#14171f',
-  composerInner: '#181c25',
+  shell: '#08090c',
+  sidebar: '#0f1117',
+  canvas: '#151821',
+  popover: '#1c212c',
+  composerTray: '#181c26',
+  composerInner: '#1d222e',
   selection: '#ffffff',
   selectionOp: '0.052',
   selectionSoftOp: '0.036',
   hover: '#ffffff',
   hoverOp: '0.032',
-  secondary: '#151820',
+  secondary: '#171b24',
   borderShell: '#ffffff',
-  borderShellOp: '0.07',
+  borderShellOp: '0.1',
   borderSubtle: '#ffffff',
-  borderSubtleOp: '0.075',
+  borderSubtleOp: '0.09',
   borderDivider: '#ffffff',
-  borderDividerOp: '0.055',
+  borderDividerOp: '0.07',
   borderControl: '#ffffff',
-  borderControlOp: '0.12',
+  borderControlOp: '0.14',
   text: '#eef1f6',
   textMuted: '#8b94a3',
   actionFill: '#eef1f6',
@@ -225,6 +233,75 @@ function renderComposerCardRect(x, y, w, h, rx, theme, opts = {}) {
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${theme.composerInner}" stroke="${active ? theme.borderControl : theme.borderSubtle}" stroke-opacity="${hairlineOp}" stroke-width="0.5"/>`;
 }
 
+function renderMergedTabFill(tabX, tabY, tabW, sheetY, fill, opts = {}) {
+  const rt = opts.topRadius ?? 8;
+  const rb = opts.flareRadius ?? 9;
+  const tx1 = tabX + 0.5;
+  const tx2 = tabX + tabW - 0.5;
+  const ty = tabY + 0.5;
+  const sy = sheetY + 0.5;
+  const bottomY = sheetY + 1.5;
+  const d = [
+    `M ${tx1 - rb} ${bottomY}`,
+    `L ${tx1 - rb} ${sy}`,
+    `A ${rb} ${rb} 0 0 0 ${tx1} ${sy - rb}`,
+    `L ${tx1} ${ty + rt}`,
+    `A ${rt} ${rt} 0 0 1 ${tx1 + rt} ${ty}`,
+    `L ${tx2 - rt} ${ty}`,
+    `A ${rt} ${rt} 0 0 1 ${tx2} ${ty + rt}`,
+    `L ${tx2} ${sy - rb}`,
+    `A ${rb} ${rb} 0 0 0 ${tx2 + rb} ${sy}`,
+    `L ${tx2 + rb} ${bottomY}`,
+    'Z',
+  ].join(' ');
+  return `<path d="${d}" fill="${fill}"/>`;
+}
+
+function renderMergedSheetOutline(
+  sheetX,
+  sheetY,
+  sheetW,
+  sheetH,
+  sheetR,
+  tabX,
+  tabY,
+  tabW,
+  theme,
+  opts = {},
+) {
+  const rt = opts.topRadius ?? 8;
+  const rb = opts.flareRadius ?? 9;
+  const sx = sheetX + 0.5;
+  const sy = sheetY + 0.5;
+  const ex = sheetX + sheetW - 0.5;
+  const ey = sheetY + sheetH - 0.5;
+  const sr = sheetR - 0.5;
+  const tx1 = tabX + 0.5;
+  const tx2 = tabX + tabW - 0.5;
+  const ty = tabY + 0.5;
+  const d = [
+    `M ${sx + sr} ${sy}`,
+    `L ${tx1 - rb} ${sy}`,
+    `A ${rb} ${rb} 0 0 0 ${tx1} ${sy - rb}`,
+    `L ${tx1} ${ty + rt}`,
+    `A ${rt} ${rt} 0 0 1 ${tx1 + rt} ${ty}`,
+    `L ${tx2 - rt} ${ty}`,
+    `A ${rt} ${rt} 0 0 1 ${tx2} ${ty + rt}`,
+    `L ${tx2} ${sy - rb}`,
+    `A ${rb} ${rb} 0 0 0 ${tx2 + rb} ${sy}`,
+    `L ${ex - sr} ${sy}`,
+    `A ${sr} ${sr} 0 0 1 ${ex} ${sy + sr}`,
+    `L ${ex} ${ey - sr}`,
+    `A ${sr} ${sr} 0 0 1 ${ex - sr} ${ey}`,
+    `L ${sx + sr} ${ey}`,
+    `A ${sr} ${sr} 0 0 1 ${sx} ${ey - sr}`,
+    `L ${sx} ${sy + sr}`,
+    `A ${sr} ${sr} 0 0 1 ${sx + sr} ${sy}`,
+    'Z',
+  ].join(' ');
+  return `<path d="${d}" fill="none" stroke="${theme.borderShell}" stroke-opacity="${theme.borderShellOp}" stroke-width="1"/>`;
+}
+
 function esc(s) {
   return String(s)
     .replace(/&/g, '&amp;')
@@ -246,9 +323,9 @@ function text(x, y, content, opts = {}) {
   return `<text x="${x}" y="${y}" fill="${fill}"${op} font-family="${font}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${esc(content)}</text>`;
 }
 
-function icon(x, y, size, color, inner, strokeWidth = 1.8, opacity) {
-  if (inner && typeof inner === 'object' && inner.phosphor) {
-    return renderPhosphorIcon(x, y, size, color, inner, opacity);
+function icon(x, y, size, color, inner, strokeWidth = 2, opacity) {
+  if (inner && typeof inner === 'object' && (inner.baton || inner.phosphor)) {
+    return renderBatonIcon(x, y, size, color, inner, opacity);
   }
   const scale = size / 24;
   const op = opacity !== undefined ? ` stroke-opacity="${opacity}"` : '';
@@ -262,9 +339,13 @@ function claudeBrandIcon(x, y, size, fill = '#D97757', opacity = 1) {
 }
 
 function openaiBrandIcon(x, y, size, fill, opacity = 1) {
-  const scale = size / 360;
+  const scale = size / 358;
   const op = opacity < 1 ? ` fill-opacity="${opacity}"` : '';
-  return `<g id="OpenAI_Codex_Icon" transform="translate(${x} ${y}) scale(${scale.toFixed(5)}) translate(-178 -178)"><path fill="${fill}"${op} d="${OPENAI_PATH_D}"/></g>`;
+  return `<g id="OpenAI_Codex_Icon" transform="translate(${x} ${y}) scale(${scale.toFixed(5)}) translate(-179 -179)"><path fill="${fill}"${op} d="${OPENAI_PATH_D}"/></g>`;
+}
+
+function antigravityBrandIcon(x, y, size, color, opacity = 1) {
+  return renderAntigravityLogo(x, y, size, color, opacity);
 }
 
 function quotaRingTone(ratio, theme, active = false) {
@@ -346,6 +427,7 @@ const ICONS = {
   arrowUp: ph('ArrowUp'),
   atSign: ph('At'),
   shield: ph('ShieldCheck'),
+  lockOpen: batonIcon('LockOpen'),
   refresh: ph('ArrowClockwise'),
 };
 
@@ -387,7 +469,7 @@ function renderCard(c, cx, cy, cw, theme) {
       });
   } else {
     rightLine1 =
-      (c.pinned ? icon(cx + cw - 44, cy + 13, 10, theme.textMuted, ICONS.pin, 1.8) : '') +
+      (c.pinned ? icon(cx + cw - 46, cy + 12, 12, theme.textMuted, ICONS.pin, 2) : '') +
       text(cx + cw - 12, cy + 21.5, c.time, {
         fill: theme.textMuted,
         size: 11,
@@ -453,34 +535,45 @@ function buildWindowParts(theme) {
     })
     .join('\n');
 
+  const activeTabX = 172;
+  const activeTabY = 5;
+  const activeTabW = 190;
   const tabs = [
     {
       id: '标签_01_重启本地进程',
       title: 'Restart Desktop app',
       icon: ICONS.chatActive,
       active: true,
+      x: activeTabX,
+      w: activeTabW,
     },
-    { id: '标签_02_新对话', title: 'New chat', icon: ICONS.pencil, active: false },
+    {
+      id: '标签_02_新对话',
+      title: 'New chat',
+      icon: ICONS.pencil,
+      active: false,
+      x: activeTabX + activeTabW + 14,
+      w: 96,
+    },
   ];
 
   const tabsSvg = tabs
-    .map((t, i) => {
-      const tx = 172 + i * 184;
-      const tw = 178;
-      const ty = 6;
-      const th = 28;
+    .map((t) => {
+      const tx = t.x;
+      const tw = t.w;
+      const ty = activeTabY;
       const bg = t.active
-        ? `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="6" fill="${theme.selection}" fill-opacity="${theme.selectionOp}" stroke="${theme.borderControl}" stroke-opacity="${theme.borderControlOp}" stroke-width="1"/>`
+        ? renderMergedTabFill(tx, ty, tw, sheetY, theme.canvas, { topRadius: 8, flareRadius: 9 })
         : '';
       return `<g id="${t.id}">
         ${bg}
-        ${icon(tx + 9, ty + 8, 12, t.active ? theme.text : theme.textMuted, t.icon, 1.8, 0.8)}
-        ${text(tx + 27, ty + 18, t.title, {
+        ${icon(tx + 10, ty + 9, 13, t.active ? theme.text : theme.textMuted, t.icon, 1.8, t.active ? 0.92 : 0.78)}
+        ${text(tx + 28, ty + 19.5, t.title, {
           fill: t.active ? theme.text : theme.textMuted,
           size: 12,
           weight: t.active ? 500 : 400,
         })}
-        ${t.active ? icon(tx + tw - 18, ty + 9, 10, theme.textMuted, ICONS.close, 2) : ''}
+        ${t.active ? icon(tx + tw - 20, ty + 10, 11, theme.textMuted, ICONS.close, 2, 0.78) : ''}
       </g>`;
     })
     .join('\n');
@@ -568,7 +661,7 @@ function buildWindowParts(theme) {
     theme,
   );
 
-  const podW = 720;
+  const podW = 740;
   const podH = 132;
   const podX = mainX + Math.round((mainW - podW) / 2);
   const podY = sheetY + sheetH - podH - 24;
@@ -590,9 +683,9 @@ function buildWindowParts(theme) {
 
     <g id="顶栏_40px">
       <g id="窗口红绿灯">
-        <circle cx="20" cy="19" r="6" fill="#ff5f57"/>
-        <circle cx="40" cy="19" r="6" fill="#febc2e"/>
-        <circle cx="60" cy="19" r="6" fill="#28c840"/>
+        <circle cx="20" cy="20" r="6" fill="#ff5f57"/>
+        <circle cx="40" cy="20" r="6" fill="#febc2e"/>
+        <circle cx="60" cy="20" r="6" fill="#28c840"/>
       </g>
       <g id="侧栏开关与历史导航">
         ${icon(84, 13, 14, theme.textMuted, ICONS.panelLeftClose, 1.75)}
@@ -601,7 +694,7 @@ function buildWindowParts(theme) {
       </g>
       <g id="多标签条">
         ${tabsSvg}
-        ${icon(172 + tabs.length * 184 + 6, 13, 14, theme.textMuted, ICONS.plus, 1.8)}
+        ${icon(tabs[tabs.length - 1].x + tabs[tabs.length - 1].w + 6, 13, 14, theme.textMuted, ICONS.plus, 1.8)}
       </g>
     </g>
 
@@ -616,13 +709,13 @@ function buildWindowParts(theme) {
       <rect x="${sheetX}" y="${sheetY}" width="${sheetW}" height="${sheetH}" rx="${sheetR}" fill="${theme.canvas}"/>
 
       <g id="对话侧栏_288px">
-        <rect x="${sheetX}" y="${sheetY}" width="${sideW}" height="${sheetH}" fill="${theme.sidebar}"/>
+        <rect x="${sheetX}" y="${sheetY}" width="${sideW}" height="${sheetH}" fill="${theme.canvas}"/>
         <line x1="${mainX}" y1="${sheetY}" x2="${mainX}" y2="${sheetY + sheetH}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
 
         <g id="侧栏头部_Devin风格">
           ${text(sheetX + 12, sheetY + 25, 'Conversations', { fill: theme.text, size: 14, weight: 500 })}
           ${icon(mainX - 26, sheetY + 13, 14, theme.textMuted, ICONS.ellipsis, 1.8)}
-          <rect x="${sheetX + 10}" y="${sheetY + 40}" width="${sideW - 20}" height="28" rx="6" fill="${theme.secondary}"/>
+          <rect x="${sheetX + 10}" y="${sheetY + 40}" width="${sideW - 20}" height="28" rx="6" fill="${theme.slug === 'dark' ? theme.composerInner : theme.secondary}"/>
           ${icon(sheetX + 18, sheetY + 47, 14, theme.textMuted, ICONS.plus, 1.8)}
           ${text(sheetX + 38, sheetY + 58.5, 'New conversation', { fill: theme.text, size: 13, weight: 500 })}
           ${text(mainX - 18, sheetY + 58, '⌘ N', { fill: theme.textMuted, size: 12, font: MONO, anchor: 'end', opacity: '0.8' })}
@@ -634,13 +727,13 @@ function buildWindowParts(theme) {
 
         <g id="分类_进行中_Working">
           ${text(sheetX + 18, workingHeaderY + 15, 'In progress', { fill: theme.textMuted, size: 11, weight: 500 })}
-          ${icon(mainX - 23, workingHeaderY + 6, 10, theme.textMuted, ICONS.chevDown, 1.9)}
+          ${icon(mainX - 24, workingHeaderY + 5, 13, theme.textMuted, ICONS.chevDown, 2)}
           ${workingCardSvg}
         </g>
 
         <g id="分类_已归档_Settled">
           ${text(sheetX + 18, settledY + 15, 'Archived', { fill: theme.textMuted, size: 11, weight: 400 })}
-          ${icon(mainX - 23, settledY + 6, 10, theme.textMuted, ICONS.chevRight, 1.9)}
+          ${icon(mainX - 24, settledY + 5, 13, theme.textMuted, ICONS.chevRight, 2)}
         </g>
       </g>
 
@@ -686,7 +779,7 @@ function buildWindowParts(theme) {
       </g>
     </g>
 
-    <rect x="${sheetX + 0.5}" y="${sheetY + 0.5}" width="${sheetW - 1}" height="${sheetH - 1}" rx="${sheetR}" fill="none" stroke="${theme.borderShell}" stroke-opacity="${theme.borderShellOp}" stroke-width="1"/>`,
+    ${renderMergedSheetOutline(sheetX, sheetY, sheetW, sheetH, sheetR, activeTabX, activeTabY, activeTabW, theme, { topRadius: 8, flareRadius: 9 })}`,
   };
 }
 
@@ -703,6 +796,7 @@ function buildSideBySideSvg() {
     icon,
     claudeBrandIcon,
     openaiBrandIcon,
+    antigravityBrandIcon,
     renderQuotaRing,
     quotaRingTone,
     ICONS,
@@ -710,6 +804,8 @@ function buildSideBySideSvg() {
     renderPanelSurface,
     renderComposerTrayRect,
     renderComposerCardRect,
+    renderMergedTabFill,
+    renderMergedSheetOutline,
   };
   const lightBoard = buildComposerStateBoard(LIGHT, helpers);
   const darkBoard = buildComposerStateBoard(DARK, helpers);
@@ -724,7 +820,13 @@ function buildSideBySideSvg() {
   const v24OffsetY = iconOffsetY + iconSection.height + 56;
   const lightV24 = buildConversationWorkspaceV24Board(LIGHT, helpers);
   const darkV24 = buildConversationWorkspaceV24Board(DARK, helpers);
-  const totalH = v24OffsetY + lightV24.height;
+  const v25IconOffsetY = v24OffsetY + lightV24.height + 56;
+  const lightV25Icons = buildIconSystemV25Board(LIGHT, helpers);
+  const darkV25Icons = buildIconSystemV25Board(DARK, helpers);
+  const v25FlowOffsetY = v25IconOffsetY + lightV25Icons.height + 56;
+  const lightV25Flows = buildForkModelProviderV25Board(LIGHT, helpers);
+  const darkV25Flows = buildForkModelProviderV25Board(DARK, helpers);
+  const totalH = v25FlowOffsetY + lightV25Flows.height;
 
   return {
     totalW,
@@ -733,7 +835,7 @@ function buildSideBySideSvg() {
     v24Height: lightV24.height,
     svg: `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
-  <title>BatonAI Desktop UI All-in-One Spec v24 (Reserved Resource Rail, Queue Tray &amp; Breadcrumb)</title>
+  <title>BatonAI Desktop UI All-in-One Spec v25 (Self-Owned Icons, Fork, Model &amp; Provider Flows)</title>
   <defs>
     ${buildElevationDefs()}
     ${light.clipDef}
@@ -778,6 +880,18 @@ function buildSideBySideSvg() {
     <g id="v24_活跃对话工作台_暗色" transform="translate(${winW + gap} ${v24OffsetY})">
       ${darkV24.body}
     </g>
+    <g id="v25_自研图标体系_亮色" transform="translate(0 ${v25IconOffsetY})">
+      ${lightV25Icons.body}
+    </g>
+    <g id="v25_自研图标体系_暗色" transform="translate(${winW + gap} ${v25IconOffsetY})">
+      ${darkV25Icons.body}
+    </g>
+    <g id="v25_分叉改模型与Provider场景_亮色" transform="translate(0 ${v25FlowOffsetY})">
+      ${lightV25Flows.body}
+    </g>
+    <g id="v25_分叉改模型与Provider场景_暗色" transform="translate(${winW + gap} ${v25FlowOffsetY})">
+      ${darkV25Flows.body}
+    </g>
   </g>
 </svg>
 `,
@@ -787,7 +901,7 @@ function buildSideBySideSvg() {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const { totalW, totalH, svg } = buildSideBySideSvg();
-const outPath = path.join(OUT_DIR, `batonai-desktop-all-in-one-v24-${totalW}x${totalH}.svg`);
+const outPath = path.join(OUT_DIR, `batonai-desktop-all-in-one-v25-${totalW}x${totalH}.svg`);
 fs.writeFileSync(outPath, svg, 'utf8');
 process.stdout.write(
   `Written 1:1 side-by-side SVG: ${outPath} (${Buffer.byteLength(svg)} bytes)\n`,

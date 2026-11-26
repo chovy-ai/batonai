@@ -6,9 +6,9 @@ import { cn } from '../../lib/cn';
 
 const kindMarks = { add: 'A', delete: 'D', update: 'M', move: 'R' } as const;
 const kindTone = {
-  add: 'text-success',
-  delete: 'text-destructive',
-  update: 'text-warning',
+  add: 'text-diff-add-foreground',
+  delete: 'text-diff-del-foreground',
+  update: 'text-warning-foreground',
   move: 'text-muted-foreground',
 } as const;
 
@@ -80,9 +80,9 @@ export const ConversationChangeList = memo(function ConversationChangeList({
                 )}
               </span>
               {(additions > 0 || deletions > 0) && (
-                <span className="flex shrink-0 items-center gap-1 font-mono text-micro">
-                  {additions > 0 && <span className="text-success">+{additions}</span>}
-                  {deletions > 0 && <span className="text-destructive">-{deletions}</span>}
+                <span className="flex shrink-0 items-center gap-1 font-mono text-micro tabular-nums">
+                  {additions > 0 && <span className="text-diff-add-foreground">+{additions}</span>}
+                  {deletions > 0 && <span className="text-diff-del-foreground">-{deletions}</span>}
                 </span>
               )}
             </button>

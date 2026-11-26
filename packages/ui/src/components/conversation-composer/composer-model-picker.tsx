@@ -28,7 +28,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
     <Button
       aria-label={t('composerModelAndEffortValue', { label })}
       size="xs"
-      variant="subtle"
+      variant="pill"
       disabled={disabled}
     >
       {provider?.icon && (

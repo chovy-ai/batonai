@@ -126,9 +126,9 @@ export const CommandDialog = memo(function CommandDialog({
             modalSurfaceStyle,
             centeredModalStyle,
             'top-[10dvh] max-h-[calc(90dvh-1rem)] max-w-xl translate-y-0 shadow-command',
-            '[&_[data-slot=command-search]]:border-b-0 [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:px-4',
-            '[&_[cmdk-input]]:h-11 [&_[cmdk-input]]:text-section',
-            '[&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:max-h-96 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0 [&_[cmdk-list]]:pb-2',
+            '[&_[data-slot=command-search]]:px-3.5',
+            '[&_[cmdk-input]]:h-9 [&_[cmdk-input]]:text-caption',
+            '[&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:max-h-96 [&_[cmdk-list]]:p-1.5',
           )}
         >
           <Primitive.Title className="sr-only">{resolvedTitle}</Primitive.Title>
@@ -147,18 +147,19 @@ export const CommandDialog = memo(function CommandDialog({
             shouldFilter={shouldFilter}
             loading={loading}
             loadingText={loadingText}
+            searchTrailing={<Kbd>Esc</Kbd>}
             autoFocus
           />
-          <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-divider px-4 py-2 text-caption text-muted-foreground">
+          <footer className="flex h-8 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-divider px-3.5 text-micro text-muted-foreground">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="flex items-center gap-1">
-                <Kbd keys={navigationKeys} /> {t('commandDialogNavigate')}
+                <Kbd keys={navigationKeys} appearance="plain" /> {t('commandDialogNavigate')}
               </span>
               <span className="flex items-center gap-1">
-                <Kbd>Enter</Kbd> {t('commandDialogSelect')}
+                <Kbd appearance="plain">↵</Kbd> {t('commandDialogSelect')}
               </span>
               <span className="flex items-center gap-1">
-                <Kbd>Esc</Kbd> {t('close')}
+                <Kbd appearance="plain">Esc</Kbd> {t('close')}
               </span>
             </div>
             {footer && <div className="flex shrink-0 items-center gap-2">{footer}</div>}

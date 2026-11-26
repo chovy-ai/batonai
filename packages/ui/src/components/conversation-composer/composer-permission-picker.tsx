@@ -83,10 +83,10 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
       >
         <div
           data-slot="composer-permission-panel"
-          className="w-72 max-w-(--radix-popover-content-available-width)"
+          className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
         >
-          <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
-            <span className="text-caption font-medium text-foreground">
+          <header className="flex h-8 items-center justify-between gap-2 border-b border-divider px-3">
+            <span className="text-caption font-medium text-muted-foreground">
               {t('composerPermissionMode')}
             </span>
             <span className="truncate text-micro text-muted-foreground">{currentLabel}</span>
@@ -105,7 +105,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                    'flex w-full items-start gap-2 rounded-md px-2 py-1 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
                     selected ? 'bg-selection' : 'hover:bg-hover',
                   )}
                 >
@@ -116,7 +116,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                     {option.icon ?? <ShieldCheck />}
                   </span>
                   <span className="grid min-w-0 flex-1 gap-0.5">
-                    <span className="truncate text-label font-medium text-foreground">
+                    <span className="truncate text-caption font-medium text-foreground">
                       {option.label}
                     </span>
                     {option.description && (
@@ -126,7 +126,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                     )}
                   </span>
                   <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center text-foreground">
-                    {selected && <Check size={14} aria-hidden="true" />}
+                    {selected && <Check size={12} aria-hidden="true" />}
                   </span>
                 </Primitive.Item>
               );

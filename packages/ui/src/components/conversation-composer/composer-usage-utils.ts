@@ -28,7 +28,7 @@ export function formatResetTime(date: Date, locale = i18n.getLocale()): string {
   let formatter = resetTimeFormatters.get(locale);
   if (!formatter) {
     formatter = new Intl.DateTimeFormat(locale, {
-      month: 'long',
+      month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',

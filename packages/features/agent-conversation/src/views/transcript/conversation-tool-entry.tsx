@@ -87,8 +87,8 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
                 <span className="max-w-96 truncate font-mono">{compactWorkdir(path)}</span>
                 {stats && (
                   <span className="flex shrink-0 items-center gap-1 font-mono text-micro tabular-nums">
-                    <span className="text-success">+{stats.additions}</span>
-                    <span className="text-destructive">-{stats.deletions}</span>
+                    <span className="text-diff-add-foreground">+{stats.additions}</span>
+                    <span className="text-diff-del-foreground">-{stats.deletions}</span>
                   </span>
                 )}
               </Button>

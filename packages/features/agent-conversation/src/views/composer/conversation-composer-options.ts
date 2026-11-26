@@ -183,6 +183,7 @@ export function useConversationComposerOptions(service: IAgentConversationServic
       })),
       serviceTier,
       permissionMode: permission,
+      providerLocked: !isDraft,
       onBrowseProvider: browseProvider,
       onValueChange: changeModel,
       disabled: savingPermission,

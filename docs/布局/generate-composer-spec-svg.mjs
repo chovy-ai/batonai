@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ph, renderPhosphorIcon } from './phosphor-svg.mjs';
+import { batonIcon, ph, renderBatonIcon } from './baton-icons-svg.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -23,27 +23,27 @@ const CLAUDE_PATH_D = extractPathD('packages/ui/src/icons/assets/claude.svg');
 
 const DARK = {
   slug: 'dark',
-  shell: '#090a0d',
-  sidebar: '#0d0f13',
-  canvas: '#12141a',
-  popover: '#181c24',
-  composerTray: '#14171f',
-  composerInner: '#181c25',
+  shell: '#08090c',
+  sidebar: '#0f1117',
+  canvas: '#151821',
+  popover: '#1c212c',
+  composerTray: '#181c26',
+  composerInner: '#1d222e',
   chip: '#1d222e',
   selection: '#ffffff',
   selectionOp: '0.052',
   selectionSoftOp: '0.036',
   hover: '#ffffff',
   hoverOp: '0.032',
-  secondary: '#151820',
+  secondary: '#171b24',
   borderShell: '#ffffff',
-  borderShellOp: '0.07',
+  borderShellOp: '0.1',
   borderSubtle: '#ffffff',
-  borderSubtleOp: '0.075',
+  borderSubtleOp: '0.09',
   borderDivider: '#ffffff',
-  borderDividerOp: '0.055',
+  borderDividerOp: '0.07',
   borderControl: '#ffffff',
-  borderControlOp: '0.12',
+  borderControlOp: '0.14',
   text: '#eef1f6',
   textMuted: '#8b94a3',
   actionFill: '#eef1f6',
@@ -102,7 +102,8 @@ const ICONS = {
   arrowUpRight: ph('ArrowUpRight'),
   file: ph('FileText'),
   fileCode: ph('FileCode'),
-  x: ph('X'),
+  x: batonIcon('X'),
+  xBold: batonIcon('X', { weight: 'bold' }),
   chatText: ph('ChatCenteredText'),
   chevDown: ph('CaretDown'),
   play: ph('Play', { weight: 'fill' }),
@@ -130,8 +131,8 @@ function text(x, y, content, opts = {}) {
   return `<text x="${x}" y="${y}" fill="${fill}"${op} font-family="${font}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${esc(content)}</text>`;
 }
 
-function icon(x, y, size, color, innerPaths, strokeWidth = 1.75) {
-  return renderPhosphorIcon(x, y, size, color, innerPaths, strokeWidth);
+function icon(x, y, size, color, descriptor, _strokeWidth, opacity) {
+  return renderBatonIcon(x, y, size, color, descriptor, opacity);
 }
 
 function claudeBrandIcon(x, y, size, color, opacity = 1) {
@@ -177,9 +178,9 @@ function buildDefs() {
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="scroll-fade-top-dark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#181c25" stop-opacity="0.96"/>
-      <stop offset="60%" stop-color="#181c25" stop-opacity="0.65"/>
-      <stop offset="100%" stop-color="#181c25" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#1d222e" stop-opacity="0.96"/>
+      <stop offset="60%" stop-color="#1d222e" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#1d222e" stop-opacity="0"/>
     </linearGradient>
 
     <!-- 背景对话流底部微弱渐隐（凸显输入框底置浮离） -->
@@ -188,8 +189,8 @@ function buildDefs() {
       <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
     </linearGradient>
     <linearGradient id="canvas-fade-dark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#12141a" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#12141a" stop-opacity="1"/>
+      <stop offset="0%" stop-color="#151821" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#151821" stop-opacity="1"/>
     </linearGradient>
 
     <!-- GPT 风格粘贴文本卡片底部渐隐 -->
@@ -323,9 +324,9 @@ function renderStyledLine(x, y, segments, theme) {
       cursor += measureTextWidth(seg.text, 13);
     } else if (seg.kind === 'caret') {
       parts.push(
-        `<rect x="${cursor + 1}" y="${y - 12}" width="1.5" height="15" rx="0.75" fill="${theme.accent}"/>`,
+        `<rect x="${cursor + 4}" y="${y - 12}" width="1.5" height="15" rx="0.75" fill="${theme.accent}"/>`,
       );
-      cursor += 4;
+      cursor += 7;
     }
   }
   return parts.join('\n');
@@ -449,14 +450,14 @@ function renderQuoteHoverPanel(anchorX, pillY, quotes, theme) {
 function renderCardDismissButton(cx, cy, style, theme) {
   if (style === 'media') {
     return `<g>
-      <circle cx="${cx}" cy="${cy}" r="8" fill="#0b0f17" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.24" stroke-width="0.75"/>
-      ${icon(cx - 4.5, cy - 4.5, 9, '#ffffff', ICONS.x, 2.2)}
+      <circle cx="${cx}" cy="${cy}" r="9" fill="#0b0f17" fill-opacity="0.72" stroke="#ffffff" stroke-opacity="0.24" stroke-width="0.75"/>
+      ${icon(cx - 5.5, cy - 5.5, 11, '#ffffff', ICONS.xBold)}
     </g>`;
   }
   const bg = theme.slug === 'dark' ? '#252b39' : '#e7ebf0';
   return `<g>
-    <circle cx="${cx}" cy="${cy}" r="8" fill="${bg}"/>
-    ${icon(cx - 4.5, cy - 4.5, 9, theme.textMuted, ICONS.x, 2.1)}
+    <circle cx="${cx}" cy="${cy}" r="9" fill="${bg}"/>
+    ${icon(cx - 5.5, cy - 5.5, 11, theme.textMuted, ICONS.xBold)}
   </g>`;
 }
 
@@ -911,19 +912,19 @@ function renderAnatomyCard(fx, fy, cardW, cardH, theme) {
   const chartX = fx + 20;
   const chartY = fy + 44;
   const chartW = cardW - 40;
-  const chartH = 82;
+  const chartH = 84;
 
   const bars = [
-    { name: '0–30 chars', h: 15, val: '48px', max: false },
-    { name: '120 chars', h: 27, val: '92px', max: false },
-    { name: '290 chars', h: 46, val: '168px', max: false },
-    { name: '500+ chars', h: 52, val: 'MAX 192px', max: true },
+    { name: '0–30 chars', h: 17, val: '48px', max: false },
+    { name: '120 chars', h: 28, val: '92px', max: false },
+    { name: '290 chars', h: 44, val: '168px', max: false },
+    { name: '500+ chars', h: 50, val: 'MAX 192px', max: true },
   ];
 
   const barW = 112;
   const barGap = 24;
   const startX = chartX + 26;
-  const baseY = chartY + chartH - 12;
+  const baseY = chartY + chartH - 10;
 
   const barsSvg = bars
     .map((b, i) => {
@@ -932,12 +933,12 @@ function renderAnatomyCard(fx, fy, cardW, cardH, theme) {
       const fill = b.max ? theme.warnBg : theme.rulerBg;
       const stroke = b.max ? theme.warnText : theme.ruler;
       return `<rect x="${bx}" y="${by}" width="${barW}" height="${b.h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-opacity="0.45" stroke-width="1"/>
-        ${text(bx + barW / 2, by + Math.min(b.h - 4, 13), b.val, { fill: stroke, size: 10, font: MONO, weight: 600, anchor: 'middle' })}
-        ${text(bx + barW / 2, baseY + 12, b.name, { fill: theme.textMuted, size: 10.5, anchor: 'middle' })}`;
+        ${text(bx + barW / 2, by + Math.min(b.h - 4.5, 13), b.val, { fill: stroke, size: 10, font: MONO, weight: 600, anchor: 'middle' })}
+        ${text(bx + barW / 2, baseY + 13, b.name, { fill: theme.textMuted, size: 10.5, anchor: 'middle' })}`;
     })
     .join('\n');
 
-  const maxLineY = baseY - 52;
+  const maxLineY = baseY - 54;
   const rowsStartY = chartY + chartH + 24;
   const rowStep = 33;
 
@@ -950,7 +951,7 @@ function renderAnatomyCard(fx, fy, cardW, cardH, theme) {
           : '';
       return `${divider}
         ${text(fx + 20, ry + 5, r.label, { fill: theme.text, size: 11.5, weight: 600 })}
-        ${text(fx + cardW - 20, ry + 5, r.value, { fill: i === 3 ? theme.warnText : theme.rulerText, size: 10.5, font: MONO, weight: 500, anchor: 'end' })}
+        ${text(fx + cardW - 20, ry + 5, r.value, { fill: i === 3 ? theme.warnText : theme.rulerText, size: 9.8, font: MONO, weight: 500, anchor: 'end' })}
         ${text(fx + 20, ry + 19, r.note, { fill: theme.textMuted, size: 10.5 })}`;
     })
     .join('\n');
@@ -972,7 +973,7 @@ function buildThemeBoard(theme) {
   const boardW = 1280;
   const cardW = 628;
   const gap = 24;
-  const podW = 576;
+  const podW = 568;
   const podX = 20;
   const clips = [];
 
@@ -1127,7 +1128,7 @@ function buildThemeBoard(theme) {
 
       const ghostY = fy + 52;
       const ghostAvailable = podY - ghostY > 52;
-      const rulerX = fx + podX + podW + 14;
+      const rulerX = fx + podX + podW + 16;
       const badgeBg = cfg.badgeTone === 'warn' ? theme.warnBg : theme.rulerBg;
       const badgeFg = cfg.badgeTone === 'warn' ? theme.warnText : theme.rulerText;
 
@@ -1330,7 +1331,7 @@ function buildSvg() {
     totalH,
     svg: `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
-  <title>BatonAI Composer Spec v4 (Circular Quota Ring + Auto-Grow + Rich Media Cards + Quote Pill)</title>
+  <title>BatonAI Composer Spec v5 (Self-Owned Icons + Circular Quota Ring + Auto-Grow + Rich Media Cards + Quote Pill)</title>
   <defs>
     ${buildDefs()}
     ${light.clipDefs}
@@ -1351,6 +1352,6 @@ function buildSvg() {
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 const { totalW, totalH, svg } = buildSvg();
-const outPath = path.join(OUT_DIR, `batonai-composer-spec-v4-${totalW}x${totalH}.svg`);
+const outPath = path.join(OUT_DIR, `batonai-composer-spec-v5-${totalW}x${totalH}.svg`);
 fs.writeFileSync(outPath, svg, 'utf8');
 process.stdout.write(`Written composer spec SVG: ${outPath} (${Buffer.byteLength(svg)} bytes)\n`);

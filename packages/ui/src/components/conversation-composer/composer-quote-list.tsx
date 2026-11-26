@@ -43,7 +43,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
   return (
     <div
       ref={scrollRef}
-      className="baton-scrollbar-slim max-h-60 overflow-y-auto overscroll-contain p-1.5"
+      className="baton-scrollbar-slim max-h-60 overflow-y-auto overscroll-contain p-1"
     >
       <ul
         aria-label={t('composerQuotedSnippets')}
@@ -61,11 +61,11 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
               data-index={row.index}
               ref={virtualizer.measureElement}
               style={{ transform: `translateY(${row.start}px)` }}
-              className="group absolute top-0 left-0 flex w-full min-w-0 items-start gap-2 rounded-lg px-2 py-1.5 motion-safe:transition-colors hover:bg-hover"
+              className="group absolute top-0 left-0 flex w-full min-w-0 items-start gap-2 rounded-lg px-2 py-1 motion-safe:transition-colors hover:bg-hover"
             >
               <span
                 aria-hidden="true"
-                className="mt-0.5 w-0.5 shrink-0 self-stretch rounded-full bg-accent/60"
+                className="mt-0.5 w-0.5 shrink-0 self-stretch rounded-full bg-muted-foreground/30 motion-safe:transition-colors group-hover:bg-foreground/45"
               />
               <div className="min-w-0 flex-1">
                 {item.source && (
@@ -86,7 +86,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
                     value={item.id}
                     onClick={onJumpItem}
                   >
-                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </Button>
                 )}
                 {onRemoveItem && (

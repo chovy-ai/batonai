@@ -24,9 +24,9 @@ export interface ConversationDelegationCardProps {
 
 const statusDotStyles: Record<RunStatusValue, string> = {
   queued: 'bg-muted-foreground',
-  running: 'bg-info',
-  pending: 'bg-warning',
-  completed: 'bg-success',
+  running: 'bg-info-foreground',
+  pending: 'bg-warning-foreground',
+  completed: 'bg-success-foreground',
   failed: 'bg-destructive',
   interrupted: 'bg-muted-foreground',
 };
@@ -43,11 +43,11 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
 }: ConversationDelegationCardProps) {
   const t = useTranslator(uiMessages);
   const body: ReactNode = (
-    <span className="flex min-w-0 items-center gap-2.5">
+    <span className="flex min-w-0 items-center gap-2">
       {icon && (
         <span
           aria-hidden="true"
-          className="relative flex size-6 shrink-0 items-center justify-center text-foreground"
+          className="relative flex size-5.5 shrink-0 items-center justify-center text-foreground"
         >
           {icon}
           <span
@@ -58,19 +58,20 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
           />
         </span>
       )}
-      <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className="min-w-0 truncate text-label font-medium text-foreground">
+      <span className="grid min-w-0 flex-1">
+        <span className="min-w-0 truncate text-caption font-medium text-foreground">
           <TruncatedText
             text={title}
             fallback={t('conversationUntitledSubtask')}
             focusable={false}
           />
         </span>
-        {summary && <span className="truncate text-caption text-muted-foreground">{summary}</span>}
+        {summary && <span className="truncate text-micro text-muted-foreground">{summary}</span>}
       </span>
-      <span className="flex shrink-0 items-center gap-2">
+      <span className="flex shrink-0 items-center gap-1.5">
         <RunStatus
           status={status}
+          hideIcon={Boolean(icon)}
           label={status === 'pending' ? t('conversationAwaitingConfirm') : undefined}
         />
         {timestamp && (
@@ -89,7 +90,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
     </span>
   );
   const className =
-    'group/delegation block w-full min-w-0 rounded-lg border border-transparent px-2.5 py-2 text-start motion-safe:transition-colors';
+    'group/delegation block w-full min-w-0 rounded-lg border border-transparent px-2 py-1.5 text-start motion-safe:transition-colors';
   return onOpen ? (
     <button
       type="button"

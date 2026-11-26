@@ -40,9 +40,17 @@ export const ConversationWelcomeTray = memo(function ConversationWelcomeTray({
   return (
     <div
       data-slot="conversation-welcome-tray"
-      className="mt-1 flex min-h-9 min-w-0 items-center justify-between gap-2 px-2 py-1"
+      className="mt-1 flex min-h-7.5 min-w-0 items-center justify-between gap-2 px-1.5 py-0.5"
     >
-      <div className="min-w-0 max-w-[min(15rem,50%)] shrink-0 font-mono">{directory}</div>
+      <div
+        className={
+          tip
+            ? 'min-w-0 max-w-[min(15rem,50%)] shrink-0 overflow-hidden whitespace-nowrap font-mono'
+            : 'min-w-0 flex-1 overflow-hidden whitespace-nowrap font-mono'
+        }
+      >
+        {directory}
+      </div>
       {tip && (
         <div
           ref={tipRef}

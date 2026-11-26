@@ -41,18 +41,15 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
     setHovered(false);
     setPinned(false);
   });
-
   const handleOpenHover = usePersistCallback(() => {
     cancelClose();
     setHovered(true);
   });
-
   const handleFocusTrigger = usePersistCallback((event: FocusEvent<HTMLButtonElement>) => {
     if (event.currentTarget.matches(':focus-visible')) {
       handleOpenHover();
     }
   });
-
   const handleScheduleClose = usePersistCallback(() => {
     cancelClose();
     closeTimerRef.current = setTimeout(() => {
@@ -60,24 +57,20 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
       closeTimerRef.current = null;
     }, 120);
   });
-
   const handleToggle = usePersistCallback(() => {
     cancelClose();
     setHovered(false);
     setPinned((current) => !current);
   });
-
   const handleRemoveItem = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     onRemoveItem?.(event.currentTarget.value);
   });
-
   const handleJumpItem = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     onJumpToQuote?.(event.currentTarget.value);
     handleClose();
   });
-
   const handleClear = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     onClearAll?.();
@@ -178,12 +171,15 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
         >
           <div className="w-(--baton-width-quote-panel) max-w-full overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border">
             <div className="flex h-8 items-center justify-between gap-2 border-b border-divider px-3">
-              <span className="text-micro font-medium text-muted-foreground tabular-nums">
-                {snippetLabel}
+              <span className="inline-flex items-center gap-1.5 text-micro font-medium text-muted-foreground tabular-nums">
+                <ChatCenteredText size={13} aria-hidden="true" className="shrink-0" />
+                <span>{snippetLabel}</span>
               </span>
               {onClearAll && (
                 <Button variant="ghost" size="inline" onClick={handleClear}>
-                  {t('composerClearAllQuotes')}
+                  <span className="text-micro font-normal text-muted-foreground">
+                    {t('composerClearAllQuotes')}
+                  </span>
                 </Button>
               )}
             </div>

@@ -29,9 +29,11 @@ function renderContextDetail(context: ContextSummary): ReactNode {
   if (context.usedTokens !== undefined && context.limitTokens !== undefined) {
     const remaining = formatNumber(context.remainingTokens);
     return (
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 font-mono text-micro text-muted-foreground tabular-nums">
-        <span>{`${formatNumber(context.usedTokens)} / ${formatNumber(context.limitTokens)} tokens`}</span>
-        <span>{uiMessages.t('composerUsageRemainingTokens', { count: remaining })}</span>
+      <div className="flex items-baseline justify-between gap-x-2 font-mono text-micro text-muted-foreground tabular-nums">
+        <span className="truncate">{`${formatNumber(context.usedTokens)} / ${formatNumber(context.limitTokens)} tokens`}</span>
+        <span className="shrink-0">
+          {uiMessages.t('composerUsageRemainingTokens', { count: remaining })}
+        </span>
       </div>
     );
   }
@@ -70,10 +72,10 @@ function renderQuotaWindow(window: QuotaWindowItem, locale: Locale): ReactNode {
     ''
   );
   return (
-    <div className="grid gap-1.5" key={window.id}>
+    <div className="grid gap-1" key={window.id}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-        <span className="text-label text-foreground">{window.label}</span>
-        <span className="font-mono text-caption font-medium text-foreground tabular-nums">
+        <span className="text-caption text-foreground">{window.label}</span>
+        <span className="font-mono text-micro font-medium text-foreground tabular-nums">
           {formatUsed(window.usedPercent)}
         </span>
       </div>
@@ -85,9 +87,9 @@ function renderQuotaWindow(window: QuotaWindowItem, locale: Locale): ReactNode {
           tone={barToneForPercent(window.usedPercent)}
         />
       )}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-micro text-muted-foreground tabular-nums">
-        <span>{resetLabel}</span>
-        <span>{formatRemaining(window.remainingPercent)}</span>
+      <div className="flex items-baseline justify-between gap-x-2 font-mono text-micro text-muted-foreground tabular-nums">
+        <span className="truncate">{resetLabel}</span>
+        <span className="shrink-0">{formatRemaining(window.remainingPercent)}</span>
       </div>
     </div>
   );
@@ -111,10 +113,10 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
   return (
     <div
       data-slot="composer-usage-panel"
-      className="w-72 max-w-(--radix-popover-content-available-width)"
+      className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
     >
-      <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
-        <span className="text-caption font-medium text-foreground">{label}</span>
+      <header className="flex h-8 items-center justify-between gap-2 border-b border-divider px-3">
+        <span className="text-caption font-medium text-muted-foreground">{label}</span>
         {details?.onRefresh && (
           <Button
             size="icon-xs"
@@ -133,7 +135,7 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
       </header>
 
       {(details?.error || details?.stale) && (
-        <div className="grid gap-1 px-3 pt-2.5">
+        <div className="grid gap-1 px-3 pt-2">
           {details.error && (
             <p role="alert" className="text-caption text-destructive">
               {details.error}
@@ -145,12 +147,12 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
         </div>
       )}
 
-      <section className="grid gap-2 p-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="text-label font-medium text-foreground">
+      <section className="grid gap-1.5 px-3 py-1.5">
+        <div className="flex items-baseline justify-between gap-x-2">
+          <span className="text-caption font-medium text-foreground">
             {t('composerUsageCurrentContext')}
           </span>
-          <span className="font-mono text-caption font-medium text-foreground tabular-nums">
+          <span className="font-mono text-micro font-medium text-foreground tabular-nums">
             {formatUsed(context.usedPercent)}
           </span>
         </div>
@@ -164,7 +166,7 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
         )}
         {renderContextDetail(context)}
         {details?.compact && (
-          <div className="grid pt-0.5">
+          <div className="grid pt-1 [&>button]:h-6.5 [&>button]:border [&>button]:border-border [&>button]:text-micro">
             <Button
               size="xs"
               variant="secondary"
@@ -178,7 +180,7 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
       </section>
 
       {hasAccountSection && (
-        <section className="grid gap-2.5 border-t border-divider p-3">
+        <section className="grid gap-1.5 border-t border-divider px-3 py-1.5">
           <p className="text-micro font-medium text-muted-foreground">
             {t('composerUsageAccountQuota')}
           </p>

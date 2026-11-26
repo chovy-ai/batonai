@@ -1,9 +1,11 @@
-import { useTranslator } from '@batonai/ui';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { ConversationArchivedSection } from '@batonai/ui/components';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { conversationMessages } from '../i18n';
 import type { FlatSessionEntry } from './conversation-list-entries';
 import { ConversationListRow } from './conversation-list-row';
+
+const ARCHIVED_PAGE_SIZE = 25;
 
 interface ConversationListBucketsProps {
   readonly workingItems: readonly FlatSessionEntry[];
@@ -29,6 +31,14 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
   onOpenInTab,
 }: ConversationListBucketsProps) {
   const t = useTranslator(conversationMessages);
+  const [archivedLimit, setArchivedLimit] = useState(ARCHIVED_PAGE_SIZE);
+  const showMoreArchived = usePersistCallback(() => {
+    setArchivedLimit((current) => current + ARCHIVED_PAGE_SIZE);
+  });
+  const visibleArchivedItems = archivedItems.slice(0, archivedLimit);
+  const remainingArchived = archivedItems.length - visibleArchivedItems.length;
+  const nextBatchCount = Math.min(ARCHIVED_PAGE_SIZE, remainingArchived);
+
   return (
     <>
       {workingItems.length > 0 && (
@@ -60,8 +70,12 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
           count={archivedItems.length}
           open={archivedOpen}
           onOpenChange={onArchivedOpenChange}
+          loadMoreLabel={
+            remainingArchived > 0 ? t('showMoreArchived', { count: nextBatchCount }) : undefined
+          }
+          onLoadMore={showMoreArchived}
         >
-          {archivedItems.map((item) => (
+          {visibleArchivedItems.map((item) => (
             <ConversationListRow
               key={item.id}
               conversationId={item.id}
