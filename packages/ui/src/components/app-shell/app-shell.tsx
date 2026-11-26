@@ -71,7 +71,7 @@ export const AppShell = memo(function AppShell({
           <div
             data-slot="app-shell-titlebar"
             className={cn(
-              'baton-drag-region relative z-10 col-span-2 flex min-w-0 items-center pe-(--baton-shell-gutter)',
+              'baton-drag-region relative z-20 col-span-2 flex min-w-0 items-center pe-(--baton-shell-gutter)',
               inset,
             )}
           >
@@ -82,7 +82,7 @@ export const AppShell = memo(function AppShell({
           </div>
           <ContentElement
             data-slot="app-shell-panel"
-            className="relative me-(--baton-shell-gutter) mb-(--baton-shell-gutter) flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--baton-radius-sheet) border border-shell bg-card text-foreground"
+            className="relative me-(--baton-shell-gutter) mb-(--baton-shell-gutter) flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--baton-radius-sheet) border border-shell bg-background text-foreground"
           >
             {children}
           </ContentElement>

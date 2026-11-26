@@ -25,7 +25,7 @@ export interface RunStatusConfig {
 
 export const runStatusConfig: Record<RunStatusValue, RunStatusConfig> = {
   queued: { labelKey: 'runStatusQueued', color: 'text-muted-foreground', icon: Clock },
-  running: { labelKey: 'runStatusRunning', color: 'text-muted-foreground', icon: null },
+  running: { labelKey: 'runStatusRunning', color: 'text-info-foreground', icon: null },
   pending: { labelKey: 'runStatusPending', color: 'text-warning-foreground', icon: TriangleAlert },
   completed: {
     labelKey: 'runStatusCompleted',

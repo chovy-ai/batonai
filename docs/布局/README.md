@@ -4,22 +4,23 @@
 
 ## 文件说明
 
-- `batonai-desktop-all-in-one-v23-2624x5298.svg`：最新全景 1:1 纯矢量稿（全英文界面文案，左右并排 Light / Dark，涵盖整页、输入框 8 态浮层面板含新增 **07 圆圈额度展示浮层** 与 **08 额度圆环阈值/悬停态规范**、对话流元素、三栏工作台、侧栏/对话菜单、`⌘ K` 命令面板与图标规范；输入框右下角由权限胶囊切换为圆圈额度展示 Icon，权限切换收敛在模型面板底栏并保留 04 权限面板规范）。
-- `batonai-composer-spec-v4-2624x1776.svg`：**输入框专项 1:1 纯矢量稿（v4 · 全英文文案）**（左右并排 Light / Dark，右下角同步更新为圆圈额度展示 Icon；涵盖 4 档字符长度阶梯向上拉高、触达最大高度 `192px` 锁高内部滚动、**ChatGPT 风格粘贴文本预览卡片**、**图片 / 视频真实缩略图渲染**、**对话流引用胶囊收起态 + Hover 浮层面板**、运行中追问排队与工程尺寸规格表）。
+- `batonai-desktop-all-in-one-v25-2624x8450.svg`：最新全景 1:1 纯矢量稿（左右并排 Light / Dark；全稿图标已从废弃的 Phosphor 运行时切换为仓库自研 `@batonai/ui/icons` 体系——Lucide 2.0 描边 + 8 枚精选 Phosphor Bold 几何 + `OpenAIBlossom` 358² 紧裁 + `AntigravityLogo` + `3407f94` 图标尺寸与暗色层次微调，并在底部增量追加 **v25 自研图标体系规范板** 与 **v25 Fork 场景 / 会话内修改模型 / 多 Provider 切换与降级场景板**；完整保留整页欢迎态、输入框 8 态、对话流元素、三栏工作台、侧栏/对话菜单、`⌘ K` 命令面板、应用图标与 v24 活跃对话工作台及「已归档」紧凑单行列表规范）。
+- `batonai-composer-spec-v5-2624x1776.svg`：**输入框专项 1:1 纯矢量稿（v5 · 全英文文案）**（左右并排 Light / Dark，同步切换为自研 `@batonai/ui/icons`、修复描边/关闭按钮尺寸与暗色表面 Token；涵盖 4 档字符长度阶梯向上拉高、触达最大高度 `192px` 锁高内部滚动、ChatGPT 风格粘贴文本预览卡片、图片 / 视频真实缩略图渲染、对话流引用胶囊收起态 + Hover 浮层面板、运行中追问排队与工程尺寸规格表）。
+- `batonai-desktop-all-in-one-v24-2624x6514.svg` / `batonai-desktop-all-in-one-v23-2624x5298.svg` / `batonai-composer-spec-v4-2624x1776.svg`：历史迭代归档稿（保留不覆盖）。
 - `batonai-task-board-v2-2624x3920.svg`：**任务看板统一侧栏与 Peek/全页交互 1:1 纯矢量稿（v2 · 增量新增，最新）**（左右并排 Light / Dark，由 `generate-task-board-v2-svg.mjs` 生成；移除左侧图标栏独立 Projects 入口，在 Tasks 内 1:1 复刻 `chovy-multica` 最新单侧栏 `WorkPanel`（`Views / Pinned / Projects` 树状折叠、Hover 无位移切换 `▸` 与 `+`、子节点 1px 连接线与活跃 Issue 保留高亮）；涵盖 01 全局看板+单侧栏、02 右侧 480px 浮层 Peek 预览与键鼠触发规范、03 `/tasks/:id` 全页详情双栏布局、04 从 WorkPanel 项目树进入的项目级看板与可折叠本地目录/Worktree 抽屉、以及 05 交互触发矩阵对照表）。
 - `batonai-task-board-v1-2624x4460.svg`：**任务看板与项目分类 1:1 纯矢量稿（v1 · 历史留档）**（左右并排 Light / Dark，由 `generate-task-board-svg.mjs` 生成；早期双入口版，含独立 `/projects` 列表页）。
 - `batonai-desktop-light-dark-1280x820.svg`：早期基础窗口稿（单窗口 `1280×820`）。
-- `generate-affinity-svg.mjs`（以及 `composer-state-panels.mjs`、`conversation-stream-board.mjs`、`page-alignment-board.mjs`、`generate-composer-spec-svg.mjs`）：与仓库 `design.md` 及代码 Token 保持 1:1 同步的矢量生成脚本，内嵌仓库官方 `claude.svg` 与 `openai-blossom-black.svg` 原始矢量路径。
+- `generate-affinity-svg.mjs`、`baton-icons-svg.mjs`（以及 `composer-state-panels.mjs`、`conversation-stream-board.mjs`、`page-alignment-board.mjs`、`conversation-workspace-v24-board.mjs`、`icon-system-v25-board.mjs`、`fork-model-provider-v25-board.mjs`、`generate-composer-spec-svg.mjs`）：与仓库 `design.md`、`packages/ui/src/icons/` 及代码 Token 保持 1:1 同步的矢量生成脚本，直接读取 `packages/ui/src/icons/sets/*.ts` 及官方 `claude.svg`、`openai-blossom-black.svg`。
 
 重新生成并打开：
 
 ```bash
 node docs/布局/generate-affinity-svg.mjs
-open -a Affinity docs/布局/batonai-desktop-all-in-one-v23-2624x5298.svg
+open -a Affinity docs/布局/batonai-desktop-all-in-one-v25-2624x8450.svg
 
 # 输入框专项稿
 node docs/布局/generate-composer-spec-svg.mjs
-open -a Affinity docs/布局/batonai-composer-spec-v4-2624x1776.svg
+open -a Affinity docs/布局/batonai-composer-spec-v5-2624x1776.svg
 
 # 任务看板交互稿 v2（统一 Tasks 单侧栏 + Peek/全页规范）
 node docs/布局/generate-task-board-v2-svg.mjs
@@ -36,7 +37,7 @@ open -a Affinity docs/布局/batonai-task-board-v2-2624x3920.svg
 
 ### 1. 窗口与壳层尺寸
 
-- **顶栏（`AppTopBar` / `TabBar`）**：高度 `40px`，保留多标签页、macOS 红绿灯（`x: 14, y: 13`）、侧栏折叠（`⌘B`）、前进/后退历史（`⌘[` / `⌘]`）、新建标签 `+` 与静默守护进程状态。
+- **顶栏（`AppTopBar` / `TabBar`）**：高度 `40px`，保留多标签页、macOS 红绿灯（`x: 14, y: 13`）、侧栏折叠（`⌘B`）、前进/后退历史（`⌘[` / `⌘]`）、新建标签 `+` 与静默守护进程状态；激活标签采用类 Multica 底部反圆角（`r=9`）一体化连接样式，与下方工作台画布共用 `canvas` 表面及连续 `1px` `borderShell` 轮廓线，零色阶断层。
 - **左侧图标栏（`IconRail`）**：宽度 `48px`，保留全局「搜索（`⌘K`）」，激活态左侧 `2px` 竖条指示器；左下角仅保留「设置」。
 - **工作台画布**：外边距 `6px`，圆角 `10px`（`--baton-radius-sheet`）；主撰写框圆角 `14px`（`--baton-radius-composer`），最大内容宽度 `720px`。
 
@@ -51,8 +52,8 @@ open -a Affinity docs/布局/batonai-task-board-v2-2624x3920.svg
   - 第 2 行：会话标题（`12px font-medium`），双击原位重命名，`⌘+Click`/中键在新标签打开。
   - 第 3 行：精简等宽工作目录（`11px`）+ `16px` 官方 Claude Code / OpenAI Codex 矢量图标。
 - **状态分组（`ConversationArchivedSection`）**：
-  - 主列表直接展示活跃/已完成对话；底部原位折叠「进行中（默认展开）」与「已归档（默认收起）」。
-  - 无水平分割线；分类头高度 `22px`、字号 `11px`（`text-micro`）、箭头 `10px`；空分类不渲染。
+  - 主列表直接展示活跃/已完成三行工程卡片（`68px`）；底部原位折叠「进行中」与「已归档（`Archived`）」。
+  - **已归档紧凑单行列表**：展开后每项压缩为单行 `28px`（`30px` 行距），仅展示 `16×16` 项目图标 + 单行截断标题（`12px`）+ 右对齐等宽相对时间（`11px`），隐藏工作目录与 Provider 图标；默认置灰（灰度项目徽标 + 次要灰文字），仅在 Hover / 选中时出现柔底胶囊并还原项目确定性彩色徽标与主色标题；无项目条目使用虚线方框图标；长列表底部以 `⌄ Show 25 more` 分页展开。
 
 ### 3. 项目图标三层降级（`ProjectIcon` + Daemon 本地探测）
 

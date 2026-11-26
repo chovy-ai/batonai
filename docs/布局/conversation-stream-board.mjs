@@ -70,7 +70,8 @@ function renderCard01(x, y, w, h, theme, helpers) {
 
       <!-- 顶部单行轻量上下文细条 -->
       ${icon(ix, y + 52.5, 9, p.accentText, STREAM_ICONS.gitFork, 1.85)}
-      <text x="${ix + 12}" y="${y + 59.5}" fill="${theme.textMuted}" fill-opacity="0.84" font-family="-apple-system, BlinkMacSystemFont, Inter, Helvetica Neue, Arial, sans-serif" font-size="8">Forked from &quot;Align Devin layout scale&quot;<tspan dx="6" fill="${p.accentText}" fill-opacity="1" font-weight="500">Open source</tspan></text>
+      ${text(ix + 12, y + 59.5, 'Forked from "Align Devin layout scale"', { fill: theme.textMuted, size: 8, opacity: '0.84' })}
+      ${text(ix + 180, y + 59.5, 'Open source', { fill: p.accentText, size: 8, weight: 500 })}
       ${icon(ix + iw - 108, y + 52.5, 9, theme.textMuted, STREAM_ICONS.list, 1.75)}
       ${text(ix + iw - 96, y + 59.5, 'Turns', { fill: theme.textMuted, size: 8, opacity: '0.84' })}
       ${text(ix + iw, y + 59.5, 'Load earlier', { fill: theme.textMuted, size: 8, anchor: 'end', opacity: '0.84' })}
@@ -105,7 +106,8 @@ function renderCard01(x, y, w, h, theme, helpers) {
         <line x1="${ix + iw - 172}" y1="${y + 232}" x2="${ix + iw}" y2="${y + 232}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
 
         <line x1="${ix}" y1="${y + 254}" x2="${ix + 176}" y2="${y + 254}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
-        <text x="${ix + iw / 2}" y="${y + 256.5}" fill="${theme.textMuted}" fill-opacity="0.82" font-family="-apple-system, BlinkMacSystemFont, Inter, Helvetica Neue, Arial, sans-serif" font-size="8" text-anchor="middle">Subtask &quot;Check dark border contrast&quot; done<tspan dx="6" fill="${p.accentText}" fill-opacity="1" font-weight="500">View</tspan></text>
+        ${text(ix + iw / 2 + 70, y + 256.5, 'Subtask "Check dark border contrast" done', { fill: theme.textMuted, size: 8, anchor: 'end', opacity: '0.82' })}
+        ${text(ix + iw / 2 + 78, y + 256.5, 'View', { fill: p.accentText, size: 8, weight: 500 })}
         <line x1="${ix + iw - 176}" y1="${y + 254}" x2="${ix + iw}" y2="${y + 254}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
       </g>
 
@@ -145,7 +147,7 @@ function renderCard02(x, y, w, h, theme, helpers) {
       <!-- A. 默认态：工具调用自动收起为两行极简摘要 -->
       <g id="工作过程_默认收起态">
         ${text(ix, y + 54, 'Worked for 1m 24s', { fill: theme.textMuted, size: 10 })}
-        ${icon(ix + 90, y + 46, 10, theme.textMuted, STREAM_ICONS.chevRight, 1.85)}
+        ${icon(ix + 96, y + 46, 10, theme.textMuted, STREAM_ICONS.chevRight, 1.85)}
         <line x1="${ix}" y1="${y + 60}" x2="${ix + iw}" y2="${y + 60}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
         ${icon(ix, y + 66.5, 10, theme.textMuted, STREAM_ICONS.wrench, 1.7)}
         ${text(ix + 14, y + 75, 'Edited workspace files, ran checks, and searched code', { fill: theme.textMuted, size: 10 })}
@@ -161,9 +163,9 @@ function renderCard02(x, y, w, h, theme, helpers) {
         <circle cx="${ix + 27.5}" cy="${y + 138.5}" r="3.2" fill="${p.accentText}" stroke="${p.cardBg}" stroke-width="1.8"/>
         ${text(ix + 38, y + 126, 'Verify dark-mode border contrast across theme tokens', { fill: theme.text, size: 11.5, weight: 500 })}
         ${text(ix + 38, y + 141, 'Checked 12 light/dark border & overlay pairs, summarizing…', { fill: theme.textMuted, size: 10 })}
-        ${text(ix + iw - 52, y + 133.5, 'Running', { fill: p.accentText, size: 9.5, weight: 500, anchor: 'end' })}
-        ${text(ix + iw - 18, y + 133.5, '22:14', { fill: theme.textMuted, size: 9, font: MONO, anchor: 'end', opacity: '0.82' })}
-        ${icon(ix + iw - 11, y + 125, 10.5, theme.textMuted, STREAM_ICONS.chevRight, 1.8)}
+        ${text(ix + iw - 62, y + 133.5, 'Running', { fill: p.accentText, size: 9.5, weight: 500, anchor: 'end' })}
+        ${text(ix + iw - 22, y + 133.5, '22:14', { fill: theme.textMuted, size: 9, font: MONO, anchor: 'end', opacity: '0.82' })}
+        ${icon(ix + iw - 16, y + 125, 10.5, theme.textMuted, STREAM_ICONS.chevRight, 1.8)}
 
         <!-- 第 2 条：Hover 态 -->
         <rect x="${ix}" y="${y + 158}" width="${iw}" height="46" rx="9" fill="${p.subtleBg}" fill-opacity="${p.subtleBgOp}"/>
@@ -171,7 +173,7 @@ function renderCard02(x, y, w, h, theme, helpers) {
         <circle cx="${ix + 27.5}" cy="${y + 189.5}" r="3.2" fill="${p.warnBorder}" stroke="${p.hoverBgSolid}" stroke-width="1.8"/>
         ${text(ix + 38, y + 177, 'Add Storybook dark visual regression baselines', { fill: theme.text, size: 11.5, weight: 500 })}
         ${text(ix + 38, y + 192, 'Captured light & dark baselines, waiting to overwrite snapshots…', { fill: theme.textMuted, size: 10 })}
-        ${text(ix + iw - 58, y + 184.5, 'Needs input', { fill: p.warnText, size: 9.5, weight: 500, anchor: 'end' })}
+        ${text(ix + iw - 62, y + 184.5, 'Needs input', { fill: p.warnText, size: 9.5, weight: 500, anchor: 'end' })}
         ${text(ix + iw - 22, y + 184.5, '22:13', { fill: theme.textMuted, size: 9, font: MONO, anchor: 'end', opacity: '0.82' })}
         ${icon(ix + iw - 16, y + 176, 10.5, theme.text, STREAM_ICONS.chevRight, 1.8)}
       </g>
@@ -180,7 +182,7 @@ function renderCard02(x, y, w, h, theme, helpers) {
       <line x1="${ix}" y1="${y + 224}" x2="${ix + iw}" y2="${y + 224}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
       <g id="工作过程_展开明细态">
         ${text(ix, y + 240, 'Worked for 1m 24s', { fill: theme.textMuted, size: 10 })}
-        ${icon(ix + 90, y + 232, 10, theme.textMuted, STREAM_ICONS.chevDown, 1.85)}
+        ${icon(ix + 96, y + 232, 10, theme.textMuted, STREAM_ICONS.chevDown, 1.85)}
 
         <line x1="${railX}" y1="${y + 248}" x2="${railX}" y2="${y + 346}" stroke="${p.railLine}" stroke-opacity="${p.railLineOp}" stroke-width="1"/>
 
@@ -245,7 +247,7 @@ function renderCard03(x, y, w, h, theme, helpers) {
       <!-- 正文段落（12px 一级字阶 · 默认无底无框，Hover 显极轻背景） -->
       <g id="智能体Markdown回复">
         ${text(ix, y + 102, 'Fixed the sync issue between top project filter and active thread:', { fill: theme.text, size: 12, weight: 500 })}
-        <rect x="${ix + 96}" y="${y + 113}" width="222" height="17" rx="3" fill="${p.highlightBg}"/>
+        <rect x="${ix + 114}" y="${y + 113}" width="214" height="17" rx="3" fill="${p.highlightBg}"/>
         ${text(ix, y + 125.5, '1. Persist and reset projectFilter centrally in context state,', { fill: theme.text, size: 12 })}
         ${text(ix, y + 147.5, '2. See', { fill: theme.text, size: 12 })}
         ${icon(ix + 40, y + 138.5, 10.5, p.accentText, STREAM_ICONS.fileText, 1.8)}
@@ -280,15 +282,15 @@ function renderCard03(x, y, w, h, theme, helpers) {
 
       <!-- 右侧边缘极简回合定位刻度轨 + 悬停预览浮卡 -->
       <g id="右侧回合刻度轨">
+        <rect x="${railX - 8}" y="${y + 110}" width="10" height="2" rx="1" fill="${theme.textMuted}" fill-opacity="0.35"/>
         <rect x="${railX - 8}" y="${y + 124}" width="10" height="2" rx="1" fill="${theme.textMuted}" fill-opacity="0.35"/>
-        <rect x="${railX - 8}" y="${y + 138}" width="10" height="2" rx="1" fill="${theme.textMuted}" fill-opacity="0.35"/>
-        <rect x="${railX - 12}" y="${y + 152}" width="14" height="2.5" rx="1.25" fill="${theme.text}"/>
+        <rect x="${railX - 12}" y="${y + 138}" width="14" height="2.5" rx="1.25" fill="${theme.text}"/>
+        <rect x="${railX - 8}" y="${y + 153}" width="10" height="2" rx="1" fill="${theme.textMuted}" fill-opacity="0.35"/>
         <rect x="${railX - 8}" y="${y + 167}" width="10" height="2" rx="1" fill="${theme.textMuted}" fill-opacity="0.35"/>
-        <rect x="${railX - 8}" y="${y + 181}" width="10" height="2" rx="1" fill="${theme.textMuted}" fill-opacity="0.35"/>
         <!-- 轨道悬停浮卡提示（标题主色加粗 + 正文摘要） -->
-        ${helpers.renderPanelSurface(railX - 212, y + 132, 192, 40, 8, theme, 'sm')}
-        ${text(railX - 202, y + 148, 'Fix top project filter sync', { fill: theme.text, size: 11, weight: 600 })}
-        ${text(railX - 202, y + 163, 'Unified context persistence & reset…', { fill: theme.textMuted, size: 10 })}
+        ${helpers.renderPanelSurface(railX - 212, y + 118, 192, 40, 8, theme, 'sm')}
+        ${text(railX - 202, y + 134, 'Fix top project filter sync', { fill: theme.text, size: 11, weight: 600 })}
+        ${text(railX - 202, y + 149, 'Unified context persistence & reset…', { fill: theme.textMuted, size: 10 })}
       </g>
     </g>
   `;
@@ -314,15 +316,15 @@ function renderCard04(x, y, w, h, theme, helpers) {
         ${icon(ix, y + 55.5, 11, p.warnText, STREAM_ICONS.shieldAlert, 1.85)}
         ${text(ix + 16, y + 64.5, 'Run', { fill: p.warnText, size: 10.5, weight: 500 })}
         ${text(ix + 44, y + 64.5, '$ git push -u origin codex/devin-ui-architecture', { fill: theme.text, size: 10.5, font: MONO })}
-        ${text(ix + iw - 36, y + 64.5, 'Allow once', { fill: theme.text, size: 10.5, weight: 600, anchor: 'end' })}
+        ${text(ix + iw - 40, y + 64.5, 'Allow once', { fill: theme.text, size: 10.5, weight: 600, anchor: 'end' })}
         ${text(ix + iw, y + 64.5, 'Deny', { fill: theme.textMuted, size: 10.5, anchor: 'end' })}
 
         <!-- 按钮 Hover 态示例（仅文字按钮浮现极轻中性背景，无边框） -->
         ${icon(ix, y + 85.5, 11, p.warnText, STREAM_ICONS.shieldAlert, 1.85)}
         ${text(ix + 16, y + 94.5, 'Write', { fill: p.warnText, size: 10.5, weight: 500 })}
         ${text(ix + 50, y + 94.5, 'apps/desktop/src/renderer/app-top-bar.tsx', { fill: theme.text, size: 10.5, font: MONO })}
-        <rect x="${ix + iw - 96}" y="${y + 81}" width="66" height="20" rx="5" fill="${p.subtleBg}" fill-opacity="${p.subtleBgOp}"/>
-        ${text(ix + iw - 36, y + 94.5, 'Allow once', { fill: theme.text, size: 10.5, weight: 600, anchor: 'end' })}
+        <rect x="${ix + iw - 102}" y="${y + 81}" width="68" height="20" rx="5" fill="${p.subtleBg}" fill-opacity="${p.subtleBgOp}"/>
+        ${text(ix + iw - 40, y + 94.5, 'Allow once', { fill: theme.text, size: 10.5, weight: 600, anchor: 'end' })}
         ${text(ix + iw, y + 94.5, 'Deny', { fill: theme.textMuted, size: 10.5, anchor: 'end' })}
       </g>
 
@@ -339,7 +341,7 @@ function renderCard04(x, y, w, h, theme, helpers) {
         <rect x="${ix + 8}" y="${y + 152}" width="16" height="16" rx="4" fill="${theme.actionFill}"/>
         ${text(ix + 16, y + 163.5, '1', { fill: theme.actionText, size: 9.5, weight: 600, font: MONO, anchor: 'middle' })}
         ${text(ix + 32, y + 163.5, 'Collapse to summary', { fill: theme.text, size: 11, weight: 600 })}
-        ${text(ix + 148, y + 163.5, 'Keep subagents visible; click to expand', { fill: theme.textMuted, size: 10 })}
+        ${text(ix + 166, y + 163.5, 'Keep subagents visible; click to expand', { fill: theme.textMuted, size: 10 })}
         ${text(ix + iw - 26, y + 163.5, 'Recommended', { fill: theme.textMuted, size: 9.5, anchor: 'end' })}
         ${icon(ix + iw - 19, y + 154.5, 11, theme.text, STREAM_ICONS.check, 2)}
 
@@ -347,7 +349,7 @@ function renderCard04(x, y, w, h, theme, helpers) {
         <rect x="${ix + 8}" y="${y + 184}" width="16" height="16" rx="4" fill="none" stroke="${theme.borderControl}" stroke-opacity="${theme.borderControlOp}" stroke-width="1"/>
         ${text(ix + 16, y + 195.5, '2', { fill: theme.textMuted, size: 9.5, font: MONO, anchor: 'middle' })}
         ${text(ix + 32, y + 195.5, 'Always expand details', { fill: theme.text, size: 11 })}
-        ${text(ix + 156, y + 195.5, 'Stream every thought and tool log live', { fill: theme.textMuted, size: 10 })}
+        ${text(ix + 166, y + 195.5, 'Stream every thought and tool log live', { fill: theme.textMuted, size: 10 })}
 
         <!-- 底部自定义补充提示 + 纯文字提交按钮 -->
         ${text(ix + 8, y + 224, 'Or type additional notes…', { fill: theme.textMuted, size: 10, opacity: '0.68' })}
@@ -376,8 +378,8 @@ function renderCard04(x, y, w, h, theme, helpers) {
         <rect x="${ix}" y="${y + 319}" width="${iw}" height="24" rx="6" fill="${p.subtleBg}" fill-opacity="${p.subtleBgOp}"/>
         ${icon(ix + 6, y + 326, 10, theme.textMuted, STREAM_ICONS.gripVertical, 1.75)}
         ${text(ix + 21, y + 335, 'Also check input focus ring contrast in dark mode', { fill: theme.text, size: 10.5 })}
-        ${icon(ix + iw - 84, y + 326, 10, theme.text, STREAM_ICONS.arrowUp, 1.9)}
-        ${text(ix + iw - 70, y + 335, 'Run next', { fill: theme.text, size: 9.5, weight: 500 })}
+        ${icon(ix + iw - 96, y + 326, 10, theme.text, STREAM_ICONS.arrowUp, 1.9)}
+        ${text(ix + iw - 82, y + 335, 'Run next', { fill: theme.text, size: 9.5, weight: 500 })}
         ${text(ix + iw - 8, y + 335, 'Edit', { fill: theme.textMuted, size: 9.5, anchor: 'end' })}
 
         <!-- 队列项 2（默认无底无框） -->

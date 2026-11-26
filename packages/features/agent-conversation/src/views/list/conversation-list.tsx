@@ -88,7 +88,7 @@ export const ConversationList = observer(function ConversationList({
   return (
     <aside
       aria-label={t('conversationListRegion')}
-      className="flex size-full min-h-0 min-w-0 flex-col bg-sidebar"
+      className="flex size-full min-h-0 min-w-0 flex-col bg-background"
     >
       <ConversationSidebarHeader
         title={t('conversationsTitle')}

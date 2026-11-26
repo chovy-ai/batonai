@@ -41,25 +41,33 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
     [contextWindows],
   );
 
+  const shortModelLabel = model?.label.replace(/^Claude\s+/i, '');
+
   return (
     <div
       ref={effortRef}
-      className="flex min-w-0 flex-col border-t border-divider p-1 pt-3 @md:border-t-0 @md:border-l"
+      className="flex min-w-0 flex-col border-t border-divider @md:border-t-0 @md:border-l"
     >
       {levels.length > 0 ? (
         <ChoiceList
           label={t('composerReasoningEffort')}
+          meta={shortModelLabel}
+          density="compact"
+          headerDivider
           options={levels}
           value={effort ?? ''}
           onValueChange={onSelectEffort}
         />
       ) : (
-        <p className="px-2 text-caption text-muted-foreground">{t('composerNoAdjustableEffort')}</p>
+        <p className="px-3 py-2.5 text-caption text-muted-foreground">
+          {t('composerNoAdjustableEffort')}
+        </p>
       )}
       {contextWindows && contextWindowOptions.length > 0 && (
-        <div className="mt-2 border-t border-divider pt-2">
+        <div className="mt-auto border-t border-divider">
           <ChoiceList
             label={t('composerContextWindow')}
+            density="compact"
             options={contextWindowOptions}
             value={contextWindows.value}
             onValueChange={onSelectContextWindow}

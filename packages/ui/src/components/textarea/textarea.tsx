@@ -39,7 +39,7 @@ const variantStyle = {
     fieldStyle,
     'py-2',
     embeddedStyle,
-    'baton-scrollbar-slim min-h-15 max-h-52 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
+    'baton-scrollbar-slim min-h-12 max-h-48 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
   ),
   'dock-compact': cn(
     fieldStyle,

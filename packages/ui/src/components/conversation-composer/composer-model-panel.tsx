@@ -147,11 +147,12 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
   }, [open, searching, visibleModels]);
 
   return (
-    <div className="@container w-128 max-w-(--radix-popover-content-available-width)">
-      <div className="grid min-w-0 @md:grid-cols-[auto_minmax(0,1fr)_10rem]">
+    <div className="@container w-(--baton-width-model-panel) max-w-(--radix-popover-content-available-width)">
+      <div className="grid min-w-0 @md:grid-cols-[2.5rem_minmax(0,1fr)_10rem]">
         <ComposerModelProviderRail
           providers={providers}
           activeProviderId={provider?.id}
+          locked={selection.providerLocked}
           onSelectProvider={selectProvider}
         />
         <div className="min-w-0">
@@ -169,7 +170,7 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
             autoFocus
           />
           {showMore && !searching && (
-            <div className="px-2 pb-1">
+            <div className="px-2 pb-1.5 [&>button]:px-1.5 [&>button]:text-micro [&>button]:font-normal [&>button]:text-muted-foreground">
               <Button variant="ghost" size="xs" aria-expanded={expanded} onClick={toggleExpanded}>
                 {expanded ? t('composerCollapseModels') : t('composerShowMoreModels')}
               </Button>

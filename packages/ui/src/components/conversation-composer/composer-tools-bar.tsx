@@ -57,7 +57,7 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
   const hasTrailingTools = Boolean(usage || permission);
 
   return (
-    <div className="flex min-w-0 items-center gap-1 py-0.5">
+    <div className="flex min-w-0 items-center gap-1">
       {hasCommands && (
         <ComposerSlashMenu
           open={commandPicker.open}

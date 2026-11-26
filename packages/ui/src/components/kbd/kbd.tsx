@@ -11,6 +11,7 @@ type KbdProps =
       keys: readonly ShortcutKey[];
       platform?: ShortcutPlatform;
       size?: KbdSize;
+      appearance?: 'keycap' | 'plain';
       children?: never;
     }
   | {
@@ -19,6 +20,7 @@ type KbdProps =
       size?: KbdSize;
       platform?: never;
       keys?: never;
+      appearance?: 'keycap' | 'plain';
     };
 
 const keycapBaseStyle =
@@ -64,7 +66,11 @@ function renderKeycapLabel(size: KbdSize, label: string): ReactNode {
   return label;
 }
 
+const plainStyle =
+  'inline-flex items-center font-mono text-micro leading-none font-normal whitespace-nowrap text-muted-foreground/75 tabular-nums';
+
 export const Kbd = memo(function Kbd(props: KbdProps) {
+  const plain = props.appearance === 'plain';
   const size = props.size ?? 'sm';
   const baseStyle = cn(keycapBaseStyle, keycapSizeStyle[size]);
 
@@ -80,21 +86,31 @@ export const Kbd = memo(function Kbd(props: KbdProps) {
     const [onlyKey] = formatted;
     if (formatted.length === 1 && onlyKey !== undefined) {
       return (
-        <kbd data-slot="kbd" className={cn(baseStyle, keycapPadding(size, onlyKey))}>
-          {renderKeycapLabel(size, onlyKey)}
+        <kbd
+          data-slot="kbd"
+          className={plain ? plainStyle : cn(baseStyle, keycapPadding(size, onlyKey))}
+        >
+          {plain ? onlyKey : renderKeycapLabel(size, onlyKey)}
         </kbd>
       );
     }
 
     return (
-      <kbd data-slot="kbd" className={cn('inline-flex items-center', keycapGroupGapStyle[size])}>
+      <kbd
+        data-slot="kbd"
+        className={
+          plain
+            ? cn(plainStyle, 'gap-0.5')
+            : cn('inline-flex items-center', keycapGroupGapStyle[size])
+        }
+      >
         {formatted.map((label, index) => (
           <kbd
             key={`${index}-${label}`}
             data-slot="kbd-key"
-            className={cn(baseStyle, keycapPadding(size, label))}
+            className={plain ? undefined : cn(baseStyle, keycapPadding(size, label))}
           >
-            {renderKeycapLabel(size, label)}
+            {plain ? label : renderKeycapLabel(size, label)}
           </kbd>
         ))}
       </kbd>
@@ -102,7 +118,10 @@ export const Kbd = memo(function Kbd(props: KbdProps) {
   }
 
   return (
-    <kbd data-slot="kbd" className={cn(baseStyle, keycapPadding(size, props.children))}>
+    <kbd
+      data-slot="kbd"
+      className={plain ? plainStyle : cn(baseStyle, keycapPadding(size, props.children))}
+    >
       {props.children}
     </kbd>
   );

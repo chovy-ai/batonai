@@ -88,7 +88,7 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
   const listPane = (
     <div
       data-slot="conversation-split-list"
-      className="flex size-full min-h-0 min-w-0 flex-col bg-sidebar"
+      className="flex size-full min-h-0 min-w-0 flex-col bg-background"
     >
       {list}
     </div>
@@ -96,7 +96,7 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
   const detailPane = (
     <div
       data-slot="conversation-split-detail"
-      className="flex size-full min-h-0 min-w-0 flex-col bg-card"
+      className="flex size-full min-h-0 min-w-0 flex-col bg-background"
     >
       {detail}
     </div>

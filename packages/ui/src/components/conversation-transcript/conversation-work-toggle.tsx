@@ -28,8 +28,8 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
   const toggle = usePersistCallback(() => onOpenChange(!open));
   const showSummary = !open && (summary !== undefined || timestamp !== undefined);
   return (
-    <div data-slot="conversation-work-toggle" className="grid min-w-0 gap-1">
-      <div className="-ms-2 flex [&>button]:gap-1 [&>button]:px-2 [&>button]:text-caption [&>button]:font-normal [&>button]:text-muted-foreground">
+    <div data-slot="conversation-work-toggle" className="grid min-w-0">
+      <div className="-ms-2 flex [&>button]:h-5 [&>button]:gap-1 [&>button]:px-2 [&>button]:text-caption [&>button]:font-normal [&>button]:text-muted-foreground">
         <Button
           size="xs"
           variant="ghost"
@@ -42,12 +42,9 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
         </Button>
       </div>
       {showSummary && (
-        <div className="flex min-w-0 items-center gap-2 border-t border-divider pt-1 text-caption text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-1.5 border-t border-divider pt-0.5 text-caption text-muted-foreground">
           {icon && (
-            <span
-              aria-hidden="true"
-              className="flex shrink-0 text-muted-foreground [&>svg]:size-3.5"
-            >
+            <span aria-hidden="true" className="flex shrink-0 text-muted-foreground [&>svg]:size-3">
               {icon}
             </span>
           )}

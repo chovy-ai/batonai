@@ -144,7 +144,8 @@ export const conversationMessages = defineMessages('agentConversation', {
     requestedCommand: '请求执行的命令',
     answerFallback: '回答',
     customAnswerAria: '{label}，自定义回答',
-    customAnswerPlaceholder: '输入补充说明…',
+    customAnswerPlaceholder: '或输入补充说明…',
+    pressNumberOrClick: '按数字键或点击选择',
     questionsRegion: '智能体需要你补充信息',
 
     // List & archive & import
@@ -158,6 +159,7 @@ export const conversationMessages = defineMessages('agentConversation', {
     clearFilters: '清空筛选',
     bucketWorking: '进行中',
     bucketArchived: '已归档',
+    showMoreArchived: '显示更多 {count} 条',
     waitingForConfirmation: '等待你确认',
     statusPending: '待确认',
     statusRunning: '进行中',
@@ -528,7 +530,8 @@ export const conversationMessages = defineMessages('agentConversation', {
     requestedCommand: 'Requested command',
     answerFallback: 'Answer',
     customAnswerAria: '{label}, custom answer',
-    customAnswerPlaceholder: 'Add details…',
+    customAnswerPlaceholder: 'Or type additional notes…',
+    pressNumberOrClick: 'Press number or click',
     questionsRegion: 'Agent needs additional input',
 
     // List & archive & import
@@ -542,6 +545,7 @@ export const conversationMessages = defineMessages('agentConversation', {
     clearFilters: 'Clear filters',
     bucketWorking: 'In progress',
     bucketArchived: 'Archived',
+    showMoreArchived: 'Show {count} more',
     waitingForConfirmation: 'Waiting for your confirmation',
     statusPending: 'Needs input',
     statusRunning: 'Running',

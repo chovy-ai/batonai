@@ -38,13 +38,13 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
         data-slot="composer-attachment-pasted"
         className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-pasted-card) flex-col justify-between overflow-hidden rounded-xl border border-border bg-attachment px-2.5 pt-1.5 pb-1.5"
       >
-        <div className="relative h-9 overflow-hidden pr-4">
-          <p className="line-clamp-3 break-all whitespace-pre-wrap font-mono text-micro text-foreground/75">
+        <div className="relative h-9.5 overflow-hidden pr-4">
+          <p className="line-clamp-3 break-words whitespace-pre-wrap font-mono text-[10px] leading-[1.26] text-foreground/75">
             {snippet}
           </p>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-b from-transparent to-attachment"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-3 bg-gradient-to-b from-transparent to-attachment"
           />
         </div>
         <div className="flex min-w-0 items-center justify-between gap-1.5">
@@ -85,7 +85,7 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
   return (
     <div
       data-slot="composer-attachment-file"
-      className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-file-card) items-center gap-2.5 overflow-hidden rounded-xl border border-border bg-attachment pr-6 pl-2.5"
+      className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-file-card) items-center gap-2 overflow-hidden rounded-xl border border-border bg-attachment px-2.5"
     >
       <div
         aria-hidden="true"
@@ -94,7 +94,9 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
         {isCode ? <FileCode size={18} /> : <FileText size={18} />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-mono text-caption font-medium text-foreground">{item.name}</p>
+        <p className="truncate pr-4 font-mono text-caption font-medium text-foreground">
+          {item.name}
+        </p>
         {meta && <p className="truncate text-micro text-muted-foreground tabular-nums">{meta}</p>}
       </div>
       {onRemove && !readOnly && (

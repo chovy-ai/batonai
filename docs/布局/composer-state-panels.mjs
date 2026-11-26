@@ -36,31 +36,36 @@ function renderComposerDock(x, y, w, theme, activeTrigger, helpers, draftText, q
     return '';
   };
 
+  const placeholderText =
+    activeTrigger === 'permission' || activeTrigger === 'quota'
+      ? 'Ask anything, @ files, / commands'
+      : 'Describe what you want to build, @ to reference files or skills, / for commands';
+
+  const branchLabel =
+    activeTrigger === 'permission' || activeTrigger === 'quota'
+      ? 'codex/ui-polish'
+      : 'codex/devin-ui-architec...';
+
   const editorLine = draftText
     ? `${text(innerX + 14, innerY + 26, draftText.prefix, { fill: theme.text, size: 13 })}
        ${text(innerX + 14 + draftText.tokenOffset, innerY + 26, draftText.token, { fill: theme.accent, size: 13, font: draftText.mono ? MONO : undefined, weight: 500 })}
        <rect x="${innerX + 14 + draftText.caretX}" y="${innerY + 14}" width="1.5" height="15" rx="0.75" fill="${theme.accent}"/>`
-    : text(
-        innerX + 14,
-        innerY + 26,
-        'Describe what you want to build, @ to reference files or skills, / for commands',
-        {
-          fill: theme.textMuted,
-          size: 13,
-          opacity: '0.78',
-        },
-      );
+    : text(innerX + 14, innerY + 26, placeholderText, {
+        fill: theme.textMuted,
+        size: 13,
+        opacity: '0.78',
+      });
 
   return `<g id="双层嵌套输入框">
     ${helpers.renderComposerTrayRect(x, y, w, h, 16, theme)}
     <g id="顶部上下文栏">
-      ${triggerPill(x + 9, y + 6, 100, 22, activeTrigger === 'directory', false, true)}
+      ${triggerPill(x + 9, y + 6, 108, 22, activeTrigger === 'directory', false, true)}
       ${icon(x + 16, y + 10.5, 13, activeTrigger === 'directory' ? theme.text : theme.textMuted, ICONS.folder, 1.75)}
       ${text(x + 35, y + 21, 'new-multica', { fill: activeTrigger === 'directory' ? theme.text : theme.textMuted, size: 12, weight: activeTrigger === 'directory' ? 500 : 400 })}
 
-      ${triggerPill(x + 115, y + 6, 208, 22, activeTrigger === 'branch', false, true)}
-      ${icon(x + 122, y + 10.5, 13, activeTrigger === 'branch' ? theme.text : theme.textMuted, ICONS.gitBranch, 1.75)}
-      ${text(x + 140, y + 21, 'codex/devin-ui-architec...', { fill: activeTrigger === 'branch' ? theme.text : theme.textMuted, size: 12, font: MONO, weight: activeTrigger === 'branch' ? 500 : 400 })}
+      ${triggerPill(x + 121, y + 6, 228, 22, activeTrigger === 'branch', false, true)}
+      ${icon(x + 128, y + 10.5, 13, activeTrigger === 'branch' ? theme.text : theme.textMuted, ICONS.gitBranch, 1.75)}
+      ${text(x + 146, y + 21, branchLabel, { fill: activeTrigger === 'branch' ? theme.text : theme.textMuted, size: 12, font: MONO, weight: activeTrigger === 'branch' ? 500 : 400 })}
     </g>
 
     <g id="内层输入卡片">
@@ -68,16 +73,16 @@ function renderComposerDock(x, y, w, theme, activeTrigger, helpers, draftText, q
       ${editorLine}
 
       ${icon(innerX + 12, innerY + 60, 15, theme.textMuted, ICONS.plus, 1.85)}
-      ${triggerPill(innerX + 34, innerY + 54, 176, 26, activeTrigger === 'model', true)}
+      ${triggerPill(innerX + 34, innerY + 54, 178, 26, activeTrigger === 'model', true)}
       ${claudeBrandIcon(innerX + 41, innerY + 60, 14, theme.claude, 1)}
       ${text(innerX + 61, innerY + 71.5, 'Claude Sonnet 4.6', { fill: theme.text, size: 12.5, weight: 500 })}
       ${text(innerX + 176, innerY + 71.5, 'High', { fill: theme.textMuted, size: 12, weight: 400 })}
 
       ${
         activeTrigger === 'permission'
-          ? `${triggerPill(innerX + innerW - 144, innerY + 55, 68, 24, true)}
-      ${icon(innerX + innerW - 137, innerY + 60, 14, theme.text, ICONS.shield, 1.75)}
-      ${text(innerX + innerW - 119, innerY + 71.5, 'Default', { fill: theme.text, size: 12, weight: 500 })}`
+          ? `${triggerPill(innerX + innerW - 152, innerY + 55, 78, 24, true)}
+      ${icon(innerX + innerW - 144, innerY + 60, 14, theme.text, ICONS.shield, 1.75)}
+      ${text(innerX + innerW - 126, innerY + 71.5, 'Default', { fill: theme.text, size: 12, weight: 500 })}`
           : ''
       }
       ${renderQuotaRing(innerX + innerW - 53, innerY + 67, quotaRatio, theme, {
@@ -113,11 +118,11 @@ function renderPermissionPanel(px, py, theme, helpers) {
     ${text(px + 33, py + headerH + 37, 'Ask before file edits & commands', { fill: theme.textMuted, size: 10.5 })}
     ${icon(px + w - 23, py + headerH + 20, 12.5, theme.text, ICONS.check, 2.1)}
 
-    ${icon(px + 13, py + headerH + 65, 14, theme.textMuted, ICONS.pencil, 1.8)}
+    ${icon(px + 13, py + headerH + 65, 14, theme.textMuted, ICONS.bot, 1.8)}
     ${text(px + 33, py + headerH + 68, 'Auto-edit', { fill: theme.text, size: 12, weight: 400 })}
     ${text(px + 33, py + headerH + 83, 'Auto-approve edits, ask on commands', { fill: theme.textMuted, size: 10.5 })}
 
-    ${icon(px + 13, py + headerH + 111, 14, theme.textMuted, ICONS.zap, 1.8)}
+    ${icon(px + 13, py + headerH + 111, 14, theme.textMuted, ICONS.lockOpen, 1.8)}
     ${text(px + 33, py + headerH + 114, 'Full auto', { fill: theme.text, size: 12, weight: 400 })}
     ${text(px + 33, py + headerH + 129, 'Run edits and commands automatically', { fill: theme.textMuted, size: 10.5 })}
   </g>`;
@@ -132,7 +137,7 @@ function renderDirectoryPanel(px, py, theme, helpers) {
   const h = headerH + bodyH + footerH;
   const footerY = py + headerH + bodyH;
   const rows = [
-    { monogram: 'BA', tone: 0, title: 'new-multica', path: '~/Desktop/new-multica', active: true },
+    { monogram: 'NM', tone: 0, title: 'new-multica', path: '~/Desktop/new-multica', active: true },
     { monogram: 'CM', tone: 3, title: 'chovy-multica', path: '~/Desktop/chovy-multica' },
     { monogram: 'BD', tone: 5, title: 'batonai-docs', path: '~/workspace/batonai-docs' },
     { monogram: '', tone: 0, title: 'Unassigned', path: '~/.baton/workspace' },
@@ -236,7 +241,8 @@ function renderBranchPanel(px, py, theme, helpers) {
 }
 
 function renderModelPanel(px, py, theme, helpers) {
-  const { text, icon, claudeBrandIcon, openaiBrandIcon, ICONS, MONO } = helpers;
+  const { text, icon, claudeBrandIcon, openaiBrandIcon, antigravityBrandIcon, ICONS, MONO } =
+    helpers;
   const w = 488;
   const headerH = 34;
   const bodyH = 216;
@@ -300,10 +306,11 @@ function renderModelPanel(px, py, theme, helpers) {
     <line x1="${cmdX}" y1="${py}" x2="${cmdX}" y2="${footerY}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
     <line x1="${effX}" y1="${py}" x2="${effX}" y2="${footerY}" stroke="${theme.borderDivider}" stroke-opacity="${theme.borderDividerOp}" stroke-width="1"/>
 
-    <!-- 左栏 40px：纯 Provider 品牌图标纵栏（无收藏星标） -->
+    <!-- 左栏 40px：纯 Provider 品牌图标纵栏（Claude / Codex / Antigravity） -->
     <rect x="${px + 5}" y="${py + 5}" width="30" height="30" rx="6" fill="${theme.selection}" fill-opacity="${theme.selectionOp}"/>
-    ${claudeBrandIcon(px + 12.5, py + 12.5, 15, theme.claude, 1)}
-    ${openaiBrandIcon(px + 12.5, py + 47.5, 15, theme.openai, 0.72)}
+    ${claudeBrandIcon(px + 12, py + 12, 16, theme.claude, 1)}
+    ${openaiBrandIcon(px + 12, py + 47, 16, theme.openai, 0.72)}
+    ${antigravityBrandIcon ? antigravityBrandIcon(px + 12, py + 82, 16, theme.textMuted, 0.85) : ''}
 
     <!-- 中栏 288px：搜索模型 + 紧凑列表 + 显示更多（规范：不展示剩余数量） -->
     ${icon(cmdX + 12, py + 11, 12.5, theme.textMuted, ICONS.search, 1.8)}
@@ -595,12 +602,12 @@ function renderQuotaStatesShowcase(fx, fy, podX, podW, podY, theme, helpers) {
   const innerX = fx + podX + 4;
   const innerW = podW - 8;
   const innerY = fy + podY + 34;
-  const ringCx = innerX + innerW - 53;
-  const tipW = 166;
+  const tipW = 176;
   const tipH = 26;
-  const tipX = Math.min(innerX + innerW - tipW, Math.round(ringCx - tipW / 2));
-  const tipY = innerY + 24;
-  const tipBg = isDark ? '#232730' : '#111418';
+  const tipX = innerX + innerW - tipW - 10;
+  const tipY = innerY + 14;
+  const tipBg = isDark ? '#232834' : '#111418';
+  const tipBorder = isDark ? ' stroke="#ffffff" stroke-opacity="0.14" stroke-width="0.8"' : '';
   const tipFg = '#ffffff';
 
   return `<g id="额度圆环状态与规范说明">
@@ -611,7 +618,7 @@ function renderQuotaStatesShowcase(fx, fy, podX, podW, podY, theme, helpers) {
 
     <!-- 悬停提示胶囊示例（悬浮于底部输入框 82% 预警圆环正上方） -->
     ${renderPanelSurface(tipX, tipY, tipW, tipH, 7, theme, 'sm')}
-    <rect x="${tipX}" y="${tipY}" width="${tipW}" height="${tipH}" rx="7" fill="${tipBg}"/>
+    <rect x="${tipX}" y="${tipY}" width="${tipW}" height="${tipH}" rx="7" fill="${tipBg}"${tipBorder}/>
     ${text(tipX + tipW / 2, tipY + 16.5, 'Context 82% · 164K / 200K', { fill: tipFg, size: 10.5, font: MONO, weight: 500, anchor: 'middle' })}
   </g>`;
 }
@@ -649,7 +656,7 @@ export function buildComposerStateBoard(theme, helpers) {
       h: row0H,
       podY: 278,
       trigger: 'branch',
-      panel: (fx, fy, podY) => renderBranchPanel(fx + podX + 115, fy + podY - 218, theme, helpers),
+      panel: (fx, fy, podY) => renderBranchPanel(fx + podX + 121, fy + podY - 218, theme, helpers),
     },
     {
       id: '状态03_模型与推理强度',
@@ -661,7 +668,7 @@ export function buildComposerStateBoard(theme, helpers) {
       podY: 282,
       trigger: 'model',
       panel: (fx, fy, podY) =>
-        renderModelPanel(fx + podX + 34, fy + podY + 84 - 262, theme, helpers),
+        renderModelPanel(fx + podX + 12, fy + podY + 80 - 254, theme, helpers),
     },
     {
       id: '状态04_权限模式选择',
@@ -673,7 +680,7 @@ export function buildComposerStateBoard(theme, helpers) {
       podY: 282,
       trigger: 'permission',
       panel: (fx, fy, podY) =>
-        renderPermissionPanel(fx + podX + podW - 320, fy + podY + 84 - 186, theme, helpers),
+        renderPermissionPanel(fx + podX + podW - 284, fy + podY + 80 - 178, theme, helpers),
     },
     {
       id: '状态05_Slash斜杠指令',

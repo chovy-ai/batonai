@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { ConversationTurnBlock, ConversationWorkToggle } from '@batonai/ui/components';
-import { Layers } from '@batonai/ui/icons';
+import { Wrench } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useState } from 'react';
 import {
@@ -141,7 +141,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
                 label={workLabel}
                 summary={workSummary}
                 timestamp={workTimestamp}
-                icon={<Layers aria-hidden="true" />}
+                icon={<Wrench aria-hidden="true" />}
                 open={open}
                 onOpenChange={changeExpanded}
               />

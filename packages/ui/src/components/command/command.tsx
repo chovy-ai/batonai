@@ -56,13 +56,10 @@ export const Command = memo(function Command({
     void t;
     const result = new Map<string | undefined, SearchableCommandOption[]>();
     for (const option of options) {
-      const group = result.get(option.group);
       const searchable = { ...option, searchTerms: [option.label, ...(option.keywords ?? [])] };
-      if (group) {
-        group.push(searchable);
-      } else {
-        result.set(option.group, [searchable]);
-      }
+      const group = result.get(option.group) ?? [];
+      group.push(searchable);
+      result.set(option.group, group);
     }
     return result;
   }, [options, t]);

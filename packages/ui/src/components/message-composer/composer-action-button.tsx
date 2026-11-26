@@ -48,7 +48,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   const ready = action.status === 'ready';
   const pending = action.status === 'pending';
   const size = iconOnly ? 'icon-sm' : pill ? 'xs' : 'sm';
-  const variant = primary ? 'default' : pill ? 'pill' : 'outline';
+  const variant = primary ? 'default' : pill ? 'secondary' : 'outline';
 
   const button = (
     <Button

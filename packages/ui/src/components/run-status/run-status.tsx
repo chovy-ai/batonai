@@ -11,10 +11,16 @@ interface RunStatusProps {
   status: RunStatusValue;
   /** Replaces the shared label where a surface words the status for its own context. */
   label?: string;
+  /** Omits the leading status icon when an adjacent avatar already displays the status dot. */
+  hideIcon?: boolean;
 }
 
 /** Shared status label, color, and icon for agent runs across lists, details, and logs. */
-export const RunStatus = memo(function RunStatus({ status, label }: RunStatusProps) {
+export const RunStatus = memo(function RunStatus({
+  status,
+  label,
+  hideIcon = false,
+}: RunStatusProps) {
   const t = useTranslator(uiMessages);
   const config = runStatusConfig[status];
   return (
@@ -26,7 +32,7 @@ export const RunStatus = memo(function RunStatus({ status, label }: RunStatusPro
         config.color,
       )}
     >
-      <RunStatusIcon status={status} decorative />
+      {!hideIcon && <RunStatusIcon status={status} decorative />}
       {label ?? t(config.labelKey)}
     </span>
   );

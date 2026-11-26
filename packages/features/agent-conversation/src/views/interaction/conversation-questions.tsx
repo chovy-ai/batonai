@@ -1,13 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, Kbd } from '@batonai/ui/components';
+import { Button } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationMessages } from '../i18n';
 import { ConversationQuestionField } from './conversation-question-field';
-
-const enterKey = ['Enter'] as const;
 
 interface ConversationQuestionsProps {
   readonly conversationId: string;
@@ -37,13 +35,30 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   }
   const complete = request.questions.every(({ id }) => Boolean(answers[id]?.length));
   const singleQuestion = request.questions.length === 1;
+  const firstQuestion = singleQuestion ? request.questions[0] : undefined;
+  const inlineWithSingleInput = Boolean(
+    firstQuestion && (firstQuestion.allowOther || firstQuestion.options.length === 0),
+  );
+  const actionButtons = (
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+      <Button size="xs" variant="ghost" onClick={cancel} disabled={entry.answering}>
+        <span className="text-muted-foreground">{t('skip')}</span>
+      </Button>
+      <Button size="xs" variant="ghost" onClick={submit} disabled={!complete || entry.answering}>
+        <span className="font-semibold text-foreground">{t('confirm')}</span>
+        <span aria-hidden="true" className="font-mono text-foreground opacity-75">
+          ↵
+        </span>
+      </Button>
+    </div>
+  );
   return (
     <section
       data-slot="conversation-questions"
       aria-label={t('questionsRegion')}
-      className="grid min-w-0 gap-3 border-t border-divider py-3"
+      className="grid min-w-0 gap-2.5 border-t border-divider py-2.5"
     >
-      <div className="grid min-w-0 gap-4">
+      <div className="grid min-w-0 gap-3.5">
         {request.questions.map(({ id }) => (
           <ConversationQuestionField
             key={id}
@@ -51,6 +66,7 @@ export const ConversationQuestions = observer(function ConversationQuestions({
             interactionId={interactionId}
             questionId={id}
             enableDigitShortcuts={singleQuestion}
+            inlineActions={inlineWithSingleInput ? actionButtons : undefined}
             onChange={change}
             onConfirm={complete && !entry.answering ? submit : undefined}
           />
@@ -61,15 +77,7 @@ export const ConversationQuestions = observer(function ConversationQuestions({
           {entry.error.message}
         </p>
       )}
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button size="xs" variant="ghost" onClick={cancel} disabled={entry.answering}>
-          {t('skip')}
-        </Button>
-        <Button size="xs" onClick={submit} disabled={!complete || entry.answering}>
-          {t('confirm')}
-          <Kbd keys={enterKey} />
-        </Button>
-      </div>
+      {!inlineWithSingleInput && actionButtons}
     </section>
   );
 });

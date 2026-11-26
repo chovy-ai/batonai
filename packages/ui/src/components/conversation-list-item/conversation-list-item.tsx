@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { cn } from '../../lib/cn';
 import { ConversationCardItem } from './conversation-card-item';
+import { ConversationCompactItem } from './conversation-compact-item';
 import type { ConversationListItemProps } from './conversation-list-item-types';
 
 export type { ConversationListItemProps } from './conversation-list-item-types';
@@ -8,6 +9,9 @@ export type { ConversationListItemProps } from './conversation-list-item-types';
 export const ConversationListItem = memo(function ConversationListItem(
   props: ConversationListItemProps,
 ) {
+  if (props.muted) {
+    return <ConversationCompactItem {...props} />;
+  }
   const isCardLayout = Boolean(
     props.projectName || props.projectBadge || props.meta || props.provider || props.timestamp,
   );

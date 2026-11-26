@@ -47,7 +47,7 @@ export const OverflowingTabs: Story = {
     expect(titleBar).not.toBeNull();
     const separator = titleBar?.getBoundingClientRect().bottom ?? 0;
     expect(panelBounds.top).toBe(separator);
-    expect(separator - tabBounds.bottom).toBe(6);
+    expect(tabBounds.bottom - separator).toBe(1);
     expect(tabBounds.left).toBeGreaterThan(panelBounds.left);
 
     lastTab.focus();

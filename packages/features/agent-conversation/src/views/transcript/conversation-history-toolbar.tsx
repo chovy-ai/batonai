@@ -56,7 +56,7 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
   return (
     <div
       data-slot="conversation-context-bar"
-      className="flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider px-3 py-1 text-micro text-muted-foreground"
+      className="flex min-h-7 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-divider bg-sidebar px-3 py-0.5 text-micro text-muted-foreground"
     >
       <div className="flex min-w-0 items-center gap-2">
         {forkOrigin && (

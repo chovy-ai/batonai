@@ -113,10 +113,15 @@ export const ConversationSelection = memo(function ConversationSelection({
           ref={toolbar}
           role="toolbar"
           aria-label={t('conversationSelectionActions')}
-          className="flex items-center gap-0.5 p-0.5"
+          className="flex h-7 items-center gap-0.5 px-0.5 [&_[data-slot=button]]:h-6 [&_[data-slot=button]]:gap-1 [&_[data-slot=button]]:px-1.5 [&_[data-slot=button]]:text-micro"
           onPointerDown={preserveSelection}
         >
-          <CopyButton value={text} label={t('conversationCopySelectedText')} onCopied={close} />
+          <CopyButton
+            value={text}
+            label={t('conversationCopySelectedText')}
+            text={t('copy')}
+            onCopied={close}
+          />
           {onQuote && (
             <>
               <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-divider" />

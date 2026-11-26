@@ -27,7 +27,7 @@ export function composerSurfaceClassName(dock: boolean, active: boolean): string
     ? 'shadow-composer-active'
     : 'shadow-composer focus-within:shadow-composer-active';
   return cn(
-    'grid min-w-0 gap-2 rounded-(--baton-radius-composer) bg-composer px-4 pt-3.5 pb-2.5 text-foreground motion-safe:transition-shadow forced-colors:border forced-colors:border-border',
+    'grid min-w-0 gap-0.5 rounded-(--baton-radius-composer) bg-composer px-3.5 pt-2.5 pb-1.5 text-foreground motion-safe:transition-shadow forced-colors:border forced-colors:border-border',
     shadow,
   );
 }

@@ -87,7 +87,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
     <li
       data-submission-id={id}
       data-drop-target={dropTarget || undefined}
-      className="group flex min-h-7.5 min-w-0 items-center gap-1 rounded-lg px-1.5 py-0.5 text-caption motion-safe:transition-colors hover:bg-hover focus-within:bg-hover data-drop-target:bg-selection"
+      className="group flex min-h-7 min-w-0 items-center gap-1 rounded-lg px-1.5 py-0.5 text-caption motion-safe:transition-colors hover:bg-hover focus-within:bg-hover data-drop-target:bg-selection"
       onDragOver={onDragOver}
       onDrop={onDrop}
     >

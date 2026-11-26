@@ -30,7 +30,7 @@ export const ConversationDock = observer(function ConversationDock({
     (id) => !conversation.interactions.get(id)?.interaction.detached,
   );
   return (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="grid min-w-0 gap-2">
       <div className="grid min-w-0 divide-y divide-divider empty:hidden">
         {approvals && approvals.length > 0 && (
           <section

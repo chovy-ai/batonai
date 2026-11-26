@@ -83,6 +83,7 @@ export const ConversationDetail = observer(function ConversationDetail({
       bodyLayout="fill"
       headerPlacement="content"
       inspectorPadding="none"
+      defaultInspectorWidth={356}
       inspectorTitle={t('conversationResources')}
       inspectorOpen={sideOpen}
       inspectorExpanded={sideLayout.expanded}

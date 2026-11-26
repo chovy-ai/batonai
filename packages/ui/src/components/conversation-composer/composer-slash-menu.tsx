@@ -36,7 +36,7 @@ type InteractOutsideEvent = Parameters<
   NonNullable<ComponentProps<typeof Popover>['onInteractOutside']>
 >[0];
 
-const categoryKeys = ['Tab', 'ArrowLeft', 'ArrowRight'] as const;
+const categoryKeys = ['Tab'] as const;
 const optionKeys = ['ArrowUp', 'ArrowDown'] as const;
 const hiddenTrigger = <span aria-hidden="true" className="hidden" />;
 
@@ -94,9 +94,9 @@ export const ComposerSlashMenu = memo(function ComposerSlashMenu({
               ref={listRef}
               role="listbox"
               aria-label={label}
-              className="baton-scrollbar max-h-56 overflow-y-auto overscroll-contain p-1.5"
+              className="baton-scrollbar max-h-56 overflow-y-auto overscroll-contain px-1.5"
             >
-              <div className="min-w-0 space-y-0.5 [&>button]:w-full [&>button]:justify-start">
+              <div className="min-w-0 space-y-0.5 [&>button]:h-7 [&>button]:w-full [&>button]:justify-start">
                 {items.map((item, index) => {
                   const optionId = `${listId}-${index}`;
                   const selected = optionId === activeOptionId;
@@ -120,16 +120,16 @@ export const ComposerSlashMenu = memo(function ComposerSlashMenu({
                       >
                         {item.icon ?? (item.category === 'skill' ? <BookOpen /> : <Terminal />)}
                       </span>
-                      <span className="shrink-0 font-mono text-label font-medium text-foreground">
+                      <span className="min-w-20 shrink-0 text-start font-mono text-caption font-medium text-foreground">
                         /{item.name}
                       </span>
                       {item.description && (
-                        <span className="min-w-0 flex-1 truncate text-caption font-normal text-muted-foreground">
+                        <span className="min-w-0 flex-1 truncate text-start text-micro font-normal text-muted-foreground">
                           {item.description}
                         </span>
                       )}
                       {category === 'all' && item.category === 'skill' && (
-                        <span className="shrink-0 rounded-sm bg-chip px-1.5 py-0.5 text-micro font-normal text-muted-foreground">
+                        <span className="shrink-0 rounded-sm bg-project-badge-1 px-1.5 py-0.5 text-micro font-medium text-project-badge-1-foreground">
                           {t('composerSlashSkillBadge')}
                         </span>
                       )}
@@ -183,7 +183,7 @@ export const ComposerSlashMenu = memo(function ComposerSlashMenu({
         onValueChange={selectCategory}
         onTabClick={restoreEditorFocus}
       />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-divider px-3 py-1.5 text-micro text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider px-3 py-1.5 text-micro text-muted-foreground">
         <span className="flex items-center gap-1">
           <Kbd keys={categoryKeys} /> {t('composerHintSwitchCategory')}
         </span>
@@ -191,7 +191,7 @@ export const ComposerSlashMenu = memo(function ComposerSlashMenu({
           <Kbd keys={optionKeys} /> {t('composerHintSwitchItem')}
         </span>
         <span className="flex items-center gap-1">
-          <Kbd>Enter</Kbd> {t('composerHintRunCommand')}
+          <Kbd>↵</Kbd> {t('composerHintRunCommand')}
         </span>
       </div>
     </Popover>

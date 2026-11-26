@@ -17,18 +17,7 @@ import { Popover } from '../popover/popover';
 import { Tabs } from '../tabs/tabs';
 import type { useComposerReferences } from './use-composer-references';
 
-type ReferenceMenuProps = Pick<
-  ReturnType<typeof useComposerReferences>,
-  | 'open'
-  | 'category'
-  | 'categories'
-  | 'groups'
-  | 'listId'
-  | 'activeOptionId'
-  | 'onOpenChange'
-  | 'selectCategory'
-  | 'selectOption'
-> & {
+type ReferenceMenuProps = ReturnType<typeof useComposerReferences> & {
   disabled: boolean;
   editorRef: RefObject<HTMLTextAreaElement | null>;
   anchorRef: RefObject<HTMLDivElement | null>;
@@ -38,7 +27,7 @@ type InteractOutsideEvent = Parameters<
   NonNullable<ComponentProps<typeof Popover>['onInteractOutside']>
 >[0];
 
-const categoryKeys = ['Tab', 'ArrowLeft', 'ArrowRight'] as const;
+const categoryKeys = ['Tab'] as const;
 const optionKeys = ['ArrowUp', 'ArrowDown'] as const;
 const keepFocus = (event: Event) => event.preventDefault();
 
@@ -96,10 +85,10 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
                 <fieldset
                   key={group ?? ''}
                   aria-label={group}
-                  className="min-w-0 space-y-0.5 [&>button]:w-full [&>button]:justify-start"
+                  className="min-w-0 space-y-0.5 [&>button]:h-7 [&>button]:w-full [&>button]:justify-start"
                 >
                   {group && (
-                    <p className="px-2.5 py-1 text-caption font-medium text-muted-foreground">
+                    <p className="px-2 pt-1 pb-0.5 text-micro font-medium text-muted-foreground">
                       {group}
                     </p>
                   )}
@@ -125,7 +114,9 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
                             {item.icon}
                           </span>
                         )}
-                        <span className="min-w-0 flex-1 truncate text-start">{item.label}</span>
+                        <span className="min-w-0 flex-1 truncate text-start text-caption">
+                          {item.label}
+                        </span>
                         {item.description && (
                           <span className="max-w-44 shrink-0 truncate font-mono text-micro text-muted-foreground">
                             {item.description}
@@ -177,12 +168,17 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
       <Tabs
         label={t('composerReferenceCategories')}
         appearance="underline"
+        toolbarEnd={
+          <span className="font-mono text-micro text-muted-foreground">
+            {t('composerReferenceTag')}
+          </span>
+        }
         items={tabs}
         value={category}
         onValueChange={selectCategory}
         onTabClick={restoreEditorFocus}
       />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-divider px-3 py-2 text-caption text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider px-3 py-1.5 text-micro text-muted-foreground">
         <span className="flex items-center gap-1">
           <Kbd keys={categoryKeys} /> {t('composerHintSwitchCategory')}
         </span>
@@ -190,7 +186,7 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
           <Kbd keys={optionKeys} /> {t('composerHintSwitchItem')}
         </span>
         <span className="flex items-center gap-1">
-          <Kbd>Enter</Kbd> {t('composerHintInsert')}
+          <Kbd>↵</Kbd> {t('composerHintInsert')}
         </span>
       </div>
     </Popover>

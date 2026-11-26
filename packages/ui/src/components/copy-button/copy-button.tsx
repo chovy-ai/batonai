@@ -9,9 +9,11 @@ import { CopyFeedbackIcon } from './copy-feedback-icon';
 export interface CopyButtonProps {
   value: string;
   label?: string;
+  /** Optional visible button text beside the copy icon (for floating toolbars). */
+  text?: string;
   copiedLabel?: string;
   errorLabel?: string;
-  size?: 'icon-xs' | 'icon-sm' | 'icon';
+  size?: 'icon-xs' | 'icon-sm' | 'icon' | 'xs';
   variant?: 'ghost' | 'outline';
   resetDelayMs?: number;
   onCopied?: (value: string) => void;
@@ -23,6 +25,7 @@ export interface CopyButtonProps {
 export const CopyButton = memo(function CopyButton({
   value,
   label,
+  text,
   copiedLabel,
   errorLabel,
   size = 'icon-xs',
@@ -49,12 +52,13 @@ export const CopyButton = memo(function CopyButton({
       <Tooltip content={tooltipText}>
         <Button
           variant={variant}
-          size={size}
+          size={text ? 'xs' : size}
           disabled={disabled}
           aria-label={tooltipText}
           onClick={copy}
         >
           <CopyFeedbackIcon status={status} />
+          {text && <span>{text}</span>}
         </Button>
       </Tooltip>
       <span role="status" className="sr-only">

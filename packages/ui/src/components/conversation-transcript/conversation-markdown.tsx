@@ -54,7 +54,13 @@ const markdownComponents: Components = {
       .map((child) => (child.type === 'text' ? child.value : ''))
       .join('')
       .replace(/\n$/, '');
-    return <CodeBlock code={text} language={language ? String(language).slice(9) : undefined} />;
+    return (
+      <CodeBlock
+        code={text}
+        language={language ? String(language).slice(9) : undefined}
+        appearance="frameless"
+      />
+    );
   },
   table: ({ children }) => (
     <div className="baton-scrollbar overflow-x-auto">
