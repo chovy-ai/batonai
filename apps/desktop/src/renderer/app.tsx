@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { IAgentConversationService } from '@batonai/feature-agent-conversation';
 import { ConversationProjectPickerDialog } from '@batonai/feature-agent-conversation/views';
+import { ITaskBoardService } from '@batonai/feature-task-board';
 import { detectShortcutPlatform, usePersistCallback, useTranslator } from '@batonai/ui';
 import { AlertDialog, AppShell, IconRail, IconRailItem, Toaster } from '@batonai/ui/components';
 import { Search } from '@batonai/ui/icons';
@@ -14,6 +15,7 @@ import {
   type ConversationChromeValue,
 } from './ui-configuration/registrations/agent-conversation/conversation-chrome-context';
 import { conversationRoutes } from './ui-configuration/registrations/agent-conversation/conversation-routes';
+import { taskBoardRoutes } from './ui-configuration/registrations/task-board/task-board-routes';
 import { IUiConfigurationService } from './ui-configuration/ui-configuration.interface';
 import { NavigationEntry } from './ui-configuration/views/navigation-entry';
 import { PageContainer } from './ui-configuration/views/page-container';
@@ -52,9 +54,11 @@ export const App = observer(function App() {
   const t = useTranslator(desktopMessages);
   const configuration = useService(IUiConfigurationService);
   const conversations = useService(IAgentConversationService);
+  const taskBoard = useService(ITaskBoardService);
   const { navigation, tabs, activeTabId, leaveConfirmation } = configuration.model;
   const active = tabs.find(({ id }) => id === activeTabId);
   const isConversationRoute = active?.ownerPageId === conversationRoutes.list;
+  const isTaskBoardRoute = active?.ownerPageId === taskBoardRoutes.board;
   const panelId = useId();
   const [sidebarOpen, setSidebarOpen] = useState(readSidebarOpen);
   const [sidebarWidth, setSidebarWidthState] = useState(readSidebarWidth);
@@ -82,14 +86,20 @@ export const App = observer(function App() {
     });
   });
 
+  const toggleWorkPanel = usePersistCallback(() => taskBoard.toggleWorkPanel());
+  const showSidebarToggle = isConversationRoute || isTaskBoardRoute;
+  const activeSidebarOpen = isTaskBoardRoute ? taskBoard.board.workPanelOpen : sidebarOpen;
+  const activeToggleSidebar = isTaskBoardRoute ? toggleWorkPanel : toggleSidebar;
+
   const dialogs = useAppDialogs({
     configuration,
     conversations,
     active,
     isConversationRoute,
+    showSidebarToggle,
     projectFilter,
     panelId,
-    toggleSidebar,
+    toggleSidebar: activeToggleSidebar,
   });
 
   const openSettings = usePersistCallback(() => configuration.navigatePage('settings'));
@@ -149,9 +159,9 @@ export const App = observer(function App() {
         topBar={
           <AppTopBar
             panelId={panelId}
-            isConversationRoute={isConversationRoute}
-            sidebarOpen={sidebarOpen}
-            onToggleSidebar={toggleSidebar}
+            showSidebarToggle={showSidebarToggle}
+            sidebarOpen={activeSidebarOpen}
+            onToggleSidebar={activeToggleSidebar}
             onOpenSettings={openSettings}
           />
         }

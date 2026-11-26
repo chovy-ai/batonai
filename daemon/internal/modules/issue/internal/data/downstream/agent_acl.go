@@ -11,9 +11,10 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/board"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/execution"
+	bizproject "github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/project"
 )
 
-// AgentACL adapts modules/agent/contract services to issue board and execution ports.
+// AgentACL adapts modules/agent/contract services to issue project, board, and execution ports.
 type AgentACL struct {
 	definitions agentcontract.DefinitionService
 	skills      agentcontract.SkillService
@@ -21,6 +22,7 @@ type AgentACL struct {
 }
 
 var (
+	_ bizproject.AgentLookup  = (*AgentACL)(nil)
 	_ board.AgentLookup       = (*AgentACL)(nil)
 	_ execution.AgentProvider = (*AgentACL)(nil)
 )
@@ -38,22 +40,14 @@ func NewAgentACL(
 	}
 }
 
-// VerifyActiveAgent checks that agentID exists and is not archived.
+// VerifyActiveAgent checks that agentID exists and is not archived for issue assignment.
 func (a *AgentACL) VerifyActiveAgent(ctx context.Context, agentID string) error {
-	if a.definitions == nil {
-		return contract.ErrIssueAssigneeUnavailable
-	}
-	item, err := a.definitions.GetAgent(ctx, agentID)
-	if err != nil {
-		if errors.Is(err, agentcontract.ErrAgentNotFound) || errors.Is(err, agentcontract.ErrAgentArchived) {
-			return contract.ErrIssueAssigneeUnavailable
-		}
-		return fmt.Errorf("lookup agent %s: %w", agentID, err)
-	}
-	if item.ArchivedAt != nil {
-		return contract.ErrIssueAssigneeUnavailable
-	}
-	return nil
+	return a.verifyActiveAgent(ctx, agentID, contract.ErrIssueAssigneeUnavailable)
+}
+
+// VerifyActiveLeadAgent checks that agentID exists and is not archived for project lead assignment.
+func (a *AgentACL) VerifyActiveLeadAgent(ctx context.Context, agentID string) error {
+	return a.verifyActiveAgent(ctx, agentID, contract.ErrProjectLeadUnavailable)
 }
 
 // GetAgent loads an agent's execution configuration for task preparation.
@@ -131,4 +125,21 @@ func (a *AgentACL) GetMemoryIndex(ctx context.Context, agentID string) (string, 
 		return "", fmt.Errorf("load memory index for agent %s: %w", agentID, err)
 	}
 	return idx.Index, nil
+}
+
+func (a *AgentACL) verifyActiveAgent(ctx context.Context, agentID string, unavailableErr error) error {
+	if a.definitions == nil {
+		return unavailableErr
+	}
+	item, err := a.definitions.GetAgent(ctx, agentID)
+	if err != nil {
+		if errors.Is(err, agentcontract.ErrAgentNotFound) || errors.Is(err, agentcontract.ErrAgentArchived) {
+			return unavailableErr
+		}
+		return fmt.Errorf("lookup agent %s: %w", agentID, err)
+	}
+	if item.ArchivedAt != nil {
+		return unavailableErr
+	}
+	return nil
 }

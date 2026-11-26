@@ -33,6 +33,20 @@ export interface KanbanColumnProps extends Omit<ComponentProps<'section'>, 'chil
   children: ReactNode;
 }
 
+function getColumnSizeClass(
+  collapsed: boolean,
+  isSwimlaneHeader: boolean,
+  columnWidth: 'default' | 'compact' | 'narrow',
+  isCompact: boolean,
+): string {
+  if (collapsed) {
+    return isSwimlaneHeader ? 'w-12 self-stretch items-center justify-center' : 'w-11 items-center';
+  }
+  const widthClass =
+    columnWidth === 'narrow' ? 'w-[214px]' : columnWidth === 'compact' ? 'w-[231px]' : 'w-70';
+  return cn(widthClass, isCompact ? 'px-2 py-2' : 'px-3 py-2');
+}
+
 export const KanbanColumn = memo(function KanbanColumn({
   columnId,
   title,
@@ -57,6 +71,8 @@ export const KanbanColumn = memo(function KanbanColumn({
 
   const collapsed = controlledCollapsed ?? internalCollapsed;
   const isSwimlaneHeader = board?.layout === 'swimlanes';
+  const isCompact = board?.density === 'compact';
+  const columnWidth = board?.columnWidth ?? 'default';
   const canDragColumn = isDraggableProp && !board?.columnDragDisabled;
 
   const setCollapsed = usePersistCallback((next: boolean) => {
@@ -142,11 +158,7 @@ export const KanbanColumn = memo(function KanbanColumn({
         onMouseLeave={handleMouseLeave}
         className={cn(
           'group/kanban-column relative flex shrink-0 flex-col rounded-lg bg-kanban-column inset-ring inset-ring-border/75 motion-safe:transition-colors',
-          collapsed
-            ? isSwimlaneHeader
-              ? 'w-12 self-stretch items-center justify-center'
-              : 'w-11 items-center'
-            : 'w-70 px-3 py-2',
+          getColumnSizeClass(collapsed, isSwimlaneHeader, columnWidth, isCompact),
           isCollapsedSyncedHover && 'bg-selection',
           isDragging && 'opacity-50 shadow-floating',
           className,

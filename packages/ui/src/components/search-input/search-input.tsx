@@ -141,7 +141,11 @@ export const SearchInput = memo(function SearchInput({
         surface === 'card' && 'bg-input',
       )}
     >
-      <Search size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+      <Search
+        size={size === 'sm' ? 13 : 14}
+        aria-hidden="true"
+        className="shrink-0 text-muted-foreground"
+      />
       <input
         ref={inputRef}
         id={id}
@@ -155,7 +159,10 @@ export const SearchInput = memo(function SearchInput({
         disabled={disabled}
         readOnly={readOnly}
         {...aria}
-        className="h-full w-full min-w-0 bg-transparent text-body font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:text-muted-foreground max-sm:text-section [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+        className={cn(
+          'h-full w-full min-w-0 bg-transparent font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:text-muted-foreground max-sm:text-section [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden',
+          size === 'sm' ? 'text-caption' : 'text-body',
+        )}
       />
       {showClear && (
         <Tooltip content={resolvedClearLabel}>

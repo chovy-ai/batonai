@@ -10,6 +10,7 @@ import (
 )
 
 type Querier interface {
+	ArchiveProject(ctx context.Context, arg ArchiveProjectParams) (Project, error)
 	AttachIssueLabel(ctx context.Context, arg AttachIssueLabelParams) error
 	CancelQueuedOrPreparingTasksByIssue(ctx context.Context, arg CancelQueuedOrPreparingTasksByIssueParams) error
 	ClaimQueuedTask(ctx context.Context, id string) (int64, error)
@@ -25,12 +26,17 @@ type Querier interface {
 	// Tasks --
 	CreateIssueTask(ctx context.Context, arg CreateIssueTaskParams) (IssueTask, error)
 	CreateLabel(ctx context.Context, arg CreateLabelParams) (IssueLabel, error)
+	CreateProject(ctx context.Context, arg CreateProjectParams) (Project, error)
+	CreateProjectResource(ctx context.Context, arg CreateProjectResourceParams) (ProjectResource, error)
 	CurrentIssueListSeq(ctx context.Context) (int64, error)
+	CurrentProjectListSeq(ctx context.Context) (int64, error)
 	DeleteCommentFiles(ctx context.Context, commentID string) error
 	DeleteIssue(ctx context.Context, id string) (int64, error)
 	DeleteIssueFiles(ctx context.Context, issueID string) error
 	DeleteLabel(ctx context.Context, id string) (int64, error)
+	DeleteProject(ctx context.Context, id string) (int64, error)
 	DeleteProjectLabels(ctx context.Context, projectID sql.NullString) error
+	DeleteProjectResource(ctx context.Context, arg DeleteProjectResourceParams) (int64, error)
 	DetachIssuesFromProject(ctx context.Context, arg DetachIssuesFromProjectParams) error
 	FindLatestSessionTaskByIssue(ctx context.Context, issueID string) (IssueTask, error)
 	FindReusableSessionTask(ctx context.Context, arg FindReusableSessionTaskParams) (IssueTask, error)
@@ -41,7 +47,9 @@ type Querier interface {
 	GetIssueStatus(ctx context.Context, key string) (IssueStatus, error)
 	GetIssueTask(ctx context.Context, id string) (IssueTask, error)
 	GetLabel(ctx context.Context, id string) (IssueLabel, error)
+	GetProject(ctx context.Context, id string) (Project, error)
 	GetProjectIssueStatsRows(ctx context.Context) ([]GetProjectIssueStatsRowsRow, error)
+	GetProjectResource(ctx context.Context, arg GetProjectResourceParams) (ProjectResource, error)
 	GetQueuedTaskForIssueAgent(ctx context.Context, arg GetQueuedTaskForIssueAgentParams) (IssueTask, error)
 	GetRunningTaskForTool(ctx context.Context, arg GetRunningTaskForToolParams) (IssueTask, error)
 	GetTaskByTurnID(ctx context.Context, turnID sql.NullString) (IssueTask, error)
@@ -52,6 +60,7 @@ type Querier interface {
 	ListAllCommentIDsByIssue(ctx context.Context, issueID string) ([]string, error)
 	ListAllIssueFiles(ctx context.Context) ([]IssueFile, error)
 	ListAllIssueLabels(ctx context.Context) ([]ListAllIssueLabelsRow, error)
+	ListAllProjectResources(ctx context.Context) ([]ProjectResource, error)
 	ListCommentFiles(ctx context.Context, commentID string) ([]IssueCommentFile, error)
 	ListCommentFilesByIssue(ctx context.Context, issueID string) ([]IssueCommentFile, error)
 	// Comments & Comment Files --
@@ -70,24 +79,34 @@ type Querier interface {
 	ListIssuesByProject(ctx context.Context, projectID sql.NullString) ([]Issue, error)
 	// Labels --
 	ListLabels(ctx context.Context, arg ListLabelsParams) ([]IssueLabel, error)
+	ListProjectResources(ctx context.Context, projectID string) ([]ProjectResource, error)
+	ListProjects(ctx context.Context, includeArchived interface{}) ([]Project, error)
+	ListProjectsAfterSeq(ctx context.Context, afterListSeq int64) ([]Project, error)
 	ListQueuedTasksByAgent(ctx context.Context, agentID string) ([]IssueTask, error)
 	ListRecentCommentsByIssue(ctx context.Context, arg ListRecentCommentsByIssueParams) ([]IssueComment, error)
 	ListSubIssues(ctx context.Context, parentIssueID sql.NullString) ([]Issue, error)
 	ListUnfinishedTasks(ctx context.Context) ([]IssueTask, error)
 	MarkTaskRunning(ctx context.Context, arg MarkTaskRunningParams) (IssueTask, error)
 	MaxIssuePositionInStatus(ctx context.Context, status string) (interface{}, error)
+	MaxProjectResourcePosition(ctx context.Context, projectID string) (interface{}, error)
 	NextIssueListSeq(ctx context.Context) (int64, error)
 	// Counters --
 	NextIssueNumber(ctx context.Context) (int64, error)
+	// Projects --
+	NextProjectListSeq(ctx context.Context) (int64, error)
 	ReplaceIssueFile(ctx context.Context, arg ReplaceIssueFileParams) error
 	RequeuePreparingTask(ctx context.Context, id string) (int64, error)
+	RestoreProject(ctx context.Context, arg RestoreProjectParams) (Project, error)
 	SetCommentResolved(ctx context.Context, arg SetCommentResolvedParams) (IssueComment, error)
 	SoftDeleteComment(ctx context.Context, arg SoftDeleteCommentParams) (IssueComment, error)
 	TouchIssueListSeq(ctx context.Context, arg TouchIssueListSeqParams) (Issue, error)
+	TouchProjectListSeq(ctx context.Context, arg TouchProjectListSeqParams) (Project, error)
 	UpdateComment(ctx context.Context, arg UpdateCommentParams) (IssueComment, error)
 	UpdateIssue(ctx context.Context, arg UpdateIssueParams) (Issue, error)
 	UpdateIssuePosition(ctx context.Context, arg UpdateIssuePositionParams) error
 	UpdateLabel(ctx context.Context, arg UpdateLabelParams) (IssueLabel, error)
+	UpdateProject(ctx context.Context, arg UpdateProjectParams) (Project, error)
+	UpdateProjectResource(ctx context.Context, arg UpdateProjectResourceParams) (ProjectResource, error)
 	UpdateTaskCoalescedComments(ctx context.Context, arg UpdateTaskCoalescedCommentsParams) (IssueTask, error)
 }
 

@@ -100,17 +100,17 @@
 | `207020` | `issue_invalid_batch_size`                 | `daemon/internal/modules/issue/contract`             | batch size must be between 1 and 100                                 |
 | `207021` | `issue_interaction_not_pending`            | `daemon/internal/modules/issue/contract`             | issue interaction is not pending                                     |
 | `207022` | `issue_invalid_answer`                     | `daemon/internal/modules/issue/contract`             | invalid issue interaction answer                                     |
-| `208001` | `project_not_found`                        | `daemon/internal/modules/project/contract`           | project not found                                                    |
-| `208002` | `project_archived`                         | `daemon/internal/modules/project/contract`           | project is archived                                                  |
-| `208003` | `invalid_project_title`                    | `daemon/internal/modules/project/contract`           | invalid project title                                                |
-| `208004` | `invalid_project_status`                   | `daemon/internal/modules/project/contract`           | invalid project status                                               |
-| `208005` | `project_resource_not_found`               | `daemon/internal/modules/project/contract`           | project resource not found                                           |
-| `208006` | `project_resource_path_used`               | `daemon/internal/modules/project/contract`           | project resource path is already bound                               |
-| `208007` | `invalid_project_resource_path`            | `daemon/internal/modules/project/contract`           | invalid project resource path                                        |
-| `208008` | `invalid_project_execution_mode`           | `daemon/internal/modules/project/contract`           | invalid project resource kind or execution mode                      |
-| `208009` | `project_worktree_requires_git`            | `daemon/internal/modules/project/contract`           | worktree execution mode requires a git repository with a HEAD commit |
-| `208010` | `invalid_project_priority`                 | `daemon/internal/modules/project/contract`           | invalid project priority                                             |
-| `208011` | `project_lead_unavailable`                 | `daemon/internal/modules/project/contract`           | project lead is unavailable                                          |
+| `208001` | `project_not_found`                        | `daemon/internal/modules/issue/contract`             | project not found                                                    |
+| `208002` | `project_archived`                         | `daemon/internal/modules/issue/contract`             | project is archived                                                  |
+| `208003` | `invalid_project_title`                    | `daemon/internal/modules/issue/contract`             | invalid project title                                                |
+| `208004` | `invalid_project_status`                   | `daemon/internal/modules/issue/contract`             | invalid project status                                               |
+| `208005` | `project_resource_not_found`               | `daemon/internal/modules/issue/contract`             | project resource not found                                           |
+| `208006` | `project_resource_path_used`               | `daemon/internal/modules/issue/contract`             | project resource path is already bound                               |
+| `208007` | `invalid_project_resource_path`            | `daemon/internal/modules/issue/contract`             | invalid project resource path                                        |
+| `208008` | `invalid_project_execution_mode`           | `daemon/internal/modules/issue/contract`             | invalid project resource kind or execution mode                      |
+| `208009` | `project_worktree_requires_git`            | `daemon/internal/modules/issue/contract`             | worktree execution mode requires a git repository with a HEAD commit |
+| `208010` | `invalid_project_priority`                 | `daemon/internal/modules/issue/contract`             | invalid project priority                                             |
+| `208011` | `project_lead_unavailable`                 | `daemon/internal/modules/issue/contract`             | project lead is unavailable                                          |
 | `209001` | `worktree_not_git_repo`                    | `daemon/internal/infra/worktree`                     | directory is not a git repository                                    |
 | `209002` | `worktree_no_head_commit`                  | `daemon/internal/infra/worktree`                     | git repository has no HEAD commit                                    |
 | `209003` | `worktree_git_failed`                      | `daemon/internal/infra/worktree`                     | git worktree command failed                                          |

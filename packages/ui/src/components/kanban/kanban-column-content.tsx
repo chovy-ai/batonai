@@ -58,7 +58,8 @@ export const KanbanColumnContent = memo(function KanbanColumnContent({
       data-dragging-over={isDraggingOver ? 'true' : undefined}
       data-drop-disabled={dropDisabled ? 'true' : undefined}
       className={cn(
-        'baton-scrollbar relative flex min-h-20 flex-1 flex-col gap-2 overflow-y-auto -mx-0.5 px-0.5 pt-1 pb-0.5 transition-colors',
+        'baton-scrollbar relative flex min-h-20 flex-1 flex-col gap-2 overflow-y-auto -mx-0.5 px-0.5 pb-0.5 transition-colors',
+        board?.density === 'compact' ? 'pt-0' : 'pt-1',
         isDraggingOver && !dropDisabled && 'rounded-lg bg-selection/50',
         className,
       )}

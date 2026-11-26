@@ -32,7 +32,6 @@ import (
 	modgithub "github.com/chovy-ai/batonai/daemon/internal/modules/github"
 	modim "github.com/chovy-ai/batonai/daemon/internal/modules/im"
 	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
-	modproject "github.com/chovy-ai/batonai/daemon/internal/modules/project"
 	modprovider "github.com/chovy-ai/batonai/daemon/internal/modules/provider"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/home"
@@ -108,28 +107,6 @@ func provideAgentConversationModule(
 	})
 }
 
-func provideProjectModule(
-	storage store.Store,
-	clk clock.Clock,
-	ids idgen.Generator,
-	agents *modagent.Module,
-	worktrees worktree.Service,
-	paths home.Paths,
-	hub stream.Hub,
-	logger *slog.Logger,
-) *modproject.Module {
-	return modproject.New(&modproject.Deps{
-		Store:     storage,
-		Clock:     clk,
-		IDs:       ids,
-		Agents:    agents.Definitions,
-		Worktrees: worktrees,
-		Paths:     paths,
-		Stream:    hub,
-		Logger:    logger,
-	})
-}
-
 func provideIssueModule(
 	storage store.Store,
 	clk clock.Clock,
@@ -144,7 +121,6 @@ func provideIssueModule(
 	hub stream.Hub,
 	logger *slog.Logger,
 	executable string,
-	projects *modproject.Module,
 	agents *modagent.Module,
 ) *modissue.Module {
 	return modissue.New(&modissue.Deps{
@@ -161,7 +137,6 @@ func provideIssueModule(
 		Stream:      hub,
 		Logger:      logger,
 		Executable:  executable,
-		Projects:    projects.Service,
 		AgentDefs:   agents.Definitions,
 		AgentSkills: agents.Skills,
 		AgentMemory: agents.Memory,
@@ -211,11 +186,10 @@ func provideIMModule(
 	})
 }
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, projects *modproject.Module, issues *modissue.Module, githubMod *modgithub.Module, conversations *modagentconv.Module, files *modfile.Module, imMod *modim.Module) *server.Routes {
+func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, issues *modissue.Module, githubMod *modgithub.Module, conversations *modagentconv.Module, files *modfile.Module, imMod *modim.Module) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
 	connectRoutes = append(connectRoutes, providers.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
-	connectRoutes = append(connectRoutes, projects.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, issues.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, githubMod.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)

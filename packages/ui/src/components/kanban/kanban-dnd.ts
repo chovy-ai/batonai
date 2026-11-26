@@ -1,3 +1,6 @@
+import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
+import { monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
+import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element';
 import {
   attachClosestEdge,
   type Edge,
@@ -238,4 +241,52 @@ export function reorderKanbanIds(
   const next = [...withoutSource];
   next.splice(nextIndex, 0, sourceId);
   return next;
+}
+
+export interface KanbanBoardMonitorOptions {
+  boardId: string;
+  element: HTMLElement | null;
+  onCardMove: (event: KanbanCardMoveEvent) => void;
+  onColumnMove: (event: KanbanColumnMoveEvent) => void;
+  onSwimlaneMove: (event: KanbanSwimlaneMoveEvent) => void;
+}
+
+export function bindKanbanBoardMonitor({
+  boardId,
+  element,
+  onCardMove,
+  onColumnMove,
+  onSwimlaneMove,
+}: KanbanBoardMonitorOptions): () => void {
+  const isBoardDrag = ({ source }: { source: { data: Record<string | symbol, unknown> } }) =>
+    isCardDragData(source.data, boardId) ||
+    isColumnDragData(source.data, boardId) ||
+    isSwimlaneDragData(source.data, boardId);
+
+  const cleanups: Array<() => void> = [
+    monitorForElements({
+      canMonitor: isBoardDrag,
+      onDrop: (payload) => {
+        const cardMove = extractCardMoveFromDrop(payload, boardId);
+        if (cardMove) {
+          onCardMove(cardMove);
+          return;
+        }
+        const columnMove = extractColumnMoveFromDrop(payload, boardId);
+        if (columnMove) {
+          onColumnMove(columnMove);
+        }
+        const swimlaneMove = extractSwimlaneMoveFromDrop(payload, boardId);
+        if (swimlaneMove) {
+          onSwimlaneMove(swimlaneMove);
+        }
+      },
+    }),
+  ];
+
+  if (element) {
+    cleanups.push(autoScrollForElements({ element, canScroll: isBoardDrag }));
+  }
+
+  return combine(...cleanups);
 }

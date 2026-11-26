@@ -113,6 +113,7 @@ message Issue {
   google.protobuf.Timestamp created_at = 28;
   google.protobuf.Timestamp updated_at = 29;
   repeated IssueLabel labels = 30;
+  google.protobuf.Timestamp pinned_at = 31;
 }
 
 message IssueComment {
@@ -301,6 +302,7 @@ message UpdateIssueRequest {
   bool clear_start_at = 20;
   google.protobuf.Timestamp due_at = 21;
   bool clear_due_at = 22;
+  optional bool pinned = 23;
 }
 
 message UpdateIssueResponse {

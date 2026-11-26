@@ -43,7 +43,6 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 		provideProviderModule,
 		provideFileModule,
 		provideAgentModule,
-		provideProjectModule,
 		provideIssueModule,
 		provideGitHubModule,
 		provideAgentConversationModule,

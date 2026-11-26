@@ -5,15 +5,15 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/board"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/execution"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/issue/internal/biz/label"
-	projectcontract "github.com/chovy-ai/batonai/daemon/internal/modules/project/contract"
 )
 
-// ProjectACL adapts modules/project/contract to issue board, label, and execution ports.
+// ProjectACL adapts contract.ProjectService to issue board, label, and execution ports.
 type ProjectACL struct {
-	projects projectcontract.Service
+	projects contract.ProjectService
 }
 
 var (
@@ -22,22 +22,22 @@ var (
 	_ execution.ProjectProvider = (*ProjectACL)(nil)
 )
 
-// NewProjectACL constructs a ProjectACL backed by modules/project/contract.Service.
-func NewProjectACL(projects projectcontract.Service) *ProjectACL {
+// NewProjectACL constructs a ProjectACL backed by contract.ProjectService.
+func NewProjectACL(projects contract.ProjectService) *ProjectACL {
 	return &ProjectACL{projects: projects}
 }
 
 // VerifyProjectExists verifies that projectID exists and is not archived.
 func (a *ProjectACL) VerifyProjectExists(ctx context.Context, projectID string) error {
 	if a.projects == nil {
-		return projectcontract.ErrProjectNotFound
+		return contract.ErrProjectNotFound
 	}
 	item, err := a.projects.GetProject(ctx, projectID)
 	if err != nil {
 		return fmt.Errorf("lookup project %s: %w", projectID, err)
 	}
 	if item.ArchivedAt != nil {
-		return projectcontract.ErrProjectArchived
+		return contract.ErrProjectArchived
 	}
 	return nil
 }
@@ -45,7 +45,7 @@ func (a *ProjectACL) VerifyProjectExists(ctx context.Context, projectID string) 
 // GetProject loads project metadata and bound local directory resources for execution preparation.
 func (a *ProjectACL) GetProject(ctx context.Context, projectID string) (execution.ProjectInfo, error) {
 	if a.projects == nil {
-		return execution.ProjectInfo{}, projectcontract.ErrProjectNotFound
+		return execution.ProjectInfo{}, contract.ErrProjectNotFound
 	}
 	item, err := a.projects.GetProject(ctx, projectID)
 	if err != nil {

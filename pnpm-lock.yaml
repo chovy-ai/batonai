@@ -100,6 +100,9 @@ importers:
       '@batonai/feature-daemon-status':
         specifier: workspace:*
         version: link:../../packages/features/daemon-status
+      '@batonai/feature-task-board':
+        specifier: workspace:*
+        version: link:../../packages/features/task-board
       '@batonai/infra':
         specifier: workspace:*
         version: link:../../packages/infra
@@ -332,6 +335,58 @@ importers:
       '@batonai/data-service':
         specifier: workspace:*
         version: link:../../data-service
+      '@batonai/infra':
+        specifier: workspace:*
+        version: link:../../infra
+      '@batonai/ui':
+        specifier: workspace:*
+        version: link:../../ui
+      mobx:
+        specifier: 6.16.1
+        version: 6.16.1
+      mobx-react-lite:
+        specifier: 4.1.1
+        version: 4.1.1(mobx@6.16.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@batonai/tsconfig':
+        specifier: workspace:*
+        version: link:../../tsconfig
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 8.3.8
+        version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@types/node@24.19.2)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/features/task-board:
+    dependencies:
+      '@batonai/bedrock':
+        specifier: workspace:*
+        version: link:../../bedrock
+      '@batonai/data-service':
+        specifier: workspace:*
+        version: link:../../data-service
+      '@batonai/feature-agent-conversation':
+        specifier: workspace:*
+        version: link:../agent-conversation
       '@batonai/infra':
         specifier: workspace:*
         version: link:../../infra

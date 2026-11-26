@@ -12,10 +12,12 @@ import {
   KanbanColumnHeader,
   KanbanColumnSkeleton,
   KanbanDropIndicator,
+  KanbanPreviewPanel,
   KanbanQuickAdd,
   KanbanSwimlane,
   KanbanSwimlaneCell,
   KanbanSwimlaneHeader,
+  KanbanTaskCard,
 } from '../../components';
 
 const roots: Array<{ root: Root; container: HTMLDivElement }> = [];
@@ -252,5 +254,73 @@ describe('Kanban UI primitives', () => {
 
     const cell = container.querySelector('[data-slot="kanban-swimlane-cell"]');
     expect(cell?.classList.contains('rounded-lg')).toBe(true);
+  });
+
+  it('supports peek openMode, Cmd+Click full open, and selection checkbox in KanbanTaskCard', () => {
+    const onOpen = vi.fn();
+    const onPreview = vi.fn();
+    const onSelectedChange = vi.fn();
+    const container = render(
+      <KanbanBoard>
+        <KanbanColumn columnId="todo" title="待处理">
+          <KanbanColumnContent>
+            <KanbanTaskCard
+              itemId="task-peek"
+              identifier="BAT-101"
+              title="支持 Peek 与全页切换"
+              openMode="peek"
+              onOpen={onOpen}
+              onPreview={onPreview}
+              onSelectedChange={onSelectedChange}
+            />
+          </KanbanColumnContent>
+        </KanbanColumn>
+      </KanbanBoard>,
+    );
+
+    const card = container.querySelector<HTMLElement>('[data-slot="kanban-card"]');
+    act(() => {
+      card?.click();
+    });
+    expect(onPreview).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+
+    act(() => {
+      card?.dispatchEvent(new MouseEvent('click', { bubbles: true, metaKey: true }));
+    });
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    const checkbox = container.querySelector<HTMLButtonElement>('[data-slot="checkbox"]');
+    act(() => {
+      checkbox?.click();
+    });
+    expect(onSelectedChange).toHaveBeenCalledWith(true);
+  });
+
+  it('renders labeled full-page action in KanbanPreviewPanel when openLabel is set', () => {
+    const onOpen = vi.fn();
+    const container = render(
+      <div className="relative h-96">
+        <KanbanPreviewPanel
+          title="执行流组件下沉"
+          identifier="BAT-142"
+          position={1}
+          total={4}
+          openLabel="全页打开"
+          onNavigate={vi.fn()}
+          onOpen={onOpen}
+          onClose={vi.fn()}
+        />
+      </div>,
+    );
+
+    const fullPageButton = Array.from(container.querySelectorAll('button')).find((btn) =>
+      btn.textContent?.includes('全页打开'),
+    );
+    expect(fullPageButton).toBeDefined();
+    act(() => {
+      fullPageButton?.click();
+    });
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 });

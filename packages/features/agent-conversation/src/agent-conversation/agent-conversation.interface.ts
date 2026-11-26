@@ -42,6 +42,11 @@ import type {
 } from '@batonai/infra/host-web-preview';
 import type { IComposerModel } from '../composer/composer.interface';
 
+export {
+  type ProjectedItem,
+  projectTurnRows,
+  type TurnEntry,
+} from '../common/project-turn-rows';
 export type { IComposerModel } from '../composer/composer.interface';
 export type {
   CompletionPosition,

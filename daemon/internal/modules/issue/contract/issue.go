@@ -196,6 +196,7 @@ type Issue struct {
 	StartAt             *time.Time   `json:"start_at,omitempty"`
 	DueAt               *time.Time   `json:"due_at,omitempty"`
 	ArchivedAt          *time.Time   `json:"archived_at,omitempty"`
+	PinnedAt            *time.Time   `json:"pinned_at,omitempty"`
 	Revision            int64        `json:"revision"`
 	StatusRevision      int64        `json:"status_revision"`
 	ListSeq             int64        `json:"list_seq"`
@@ -278,6 +279,7 @@ type UpdateIssuePatch struct {
 	ClearStartAt     bool
 	DueAt            *time.Time
 	ClearDueAt       bool
+	Pinned           *bool
 	ActorKind        ActorKind
 	ActorID          string
 	CallerTaskID     string

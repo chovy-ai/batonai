@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { cn } from '../../lib/cn';
 
 const sizes = {
+  '2xs': 'size-4 text-[9px] leading-none',
   xs: 'size-5 text-micro',
   sm: 'size-6 text-micro',
   default: 'size-8 text-caption',
@@ -13,6 +14,7 @@ const sizes = {
 };
 
 const squareRadii = {
+  '2xs': 'rounded-xs',
   xs: 'rounded-sm',
   sm: 'rounded-md',
   default: 'rounded-lg',
@@ -28,6 +30,7 @@ interface AvatarProps {
   fallback?: string;
   size?: keyof typeof sizes;
   shape?: 'circle' | 'square';
+  tone?: 'default' | 'accent';
   decorative?: boolean;
 }
 
@@ -37,6 +40,7 @@ export const Avatar = memo(function Avatar({
   fallback,
   size = 'default',
   shape = 'circle',
+  tone = 'default',
   decorative,
 }: AvatarProps) {
   const initials = name.trim().split(/\s+/u);
@@ -59,7 +63,10 @@ export const Avatar = memo(function Avatar({
       data-slot="avatar"
       data-shape={shape}
       className={cn(
-        'inline-flex shrink-0 overflow-hidden border border-border bg-secondary font-medium text-secondary-foreground',
+        'inline-flex shrink-0 overflow-hidden font-medium',
+        tone === 'accent'
+          ? 'border border-transparent bg-project-badge-1 text-project-badge-1-foreground'
+          : 'border border-border bg-secondary text-secondary-foreground',
         shape === 'square' ? squareRadii[size] : 'rounded-full',
         sizes[size],
       )}

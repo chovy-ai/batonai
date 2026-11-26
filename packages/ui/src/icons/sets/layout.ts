@@ -10,6 +10,10 @@ export const PanelLeftOpen = createStrokeIcon('panel-left-open', [
   ['path', { d: 'M9 3v18' }],
   ['path', { d: 'm14 9 3 3-3 3' }],
 ]);
+export const PanelRight = createStrokeIcon('panel-right', [
+  ['rect', { width: '18', height: '16', x: '3', y: '4', rx: '2' }],
+  ['path', { d: 'M15 4v16' }],
+]);
 export const PanelRightClose = createStrokeIcon('panel-right-close', [
   ['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],
   ['path', { d: 'M15 3v18' }],

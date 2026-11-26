@@ -254,6 +254,7 @@ type Issue struct {
 	CreatedAt           *timestamppb.Timestamp `protobuf:"bytes,28,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt           *timestamppb.Timestamp `protobuf:"bytes,29,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	Labels              []*IssueLabel          `protobuf:"bytes,30,rep,name=labels,proto3" json:"labels,omitempty"`
+	PinnedAt            *timestamppb.Timestamp `protobuf:"bytes,31,opt,name=pinned_at,json=pinnedAt,proto3" json:"pinned_at,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -494,6 +495,13 @@ func (x *Issue) GetUpdatedAt() *timestamppb.Timestamp {
 func (x *Issue) GetLabels() []*IssueLabel {
 	if x != nil {
 		return x.Labels
+	}
+	return nil
+}
+
+func (x *Issue) GetPinnedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PinnedAt
 	}
 	return nil
 }
@@ -2050,6 +2058,7 @@ type UpdateIssueRequest struct {
 	ClearStartAt     bool                   `protobuf:"varint,20,opt,name=clear_start_at,json=clearStartAt,proto3" json:"clear_start_at,omitempty"`
 	DueAt            *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
 	ClearDueAt       bool                   `protobuf:"varint,22,opt,name=clear_due_at,json=clearDueAt,proto3" json:"clear_due_at,omitempty"`
+	Pinned           *bool                  `protobuf:"varint,23,opt,name=pinned,proto3,oneof" json:"pinned,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -2234,6 +2243,13 @@ func (x *UpdateIssueRequest) GetDueAt() *timestamppb.Timestamp {
 func (x *UpdateIssueRequest) GetClearDueAt() bool {
 	if x != nil {
 		return x.ClearDueAt
+	}
+	return false
+}
+
+func (x *UpdateIssueRequest) GetPinned() bool {
+	if x != nil && x.Pinned != nil {
+		return *x.Pinned
 	}
 	return false
 }
@@ -8358,7 +8374,7 @@ const file_batonai_daemon_v1_issue_proto_rawDesc = "" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\r\n" +
-	"\v_project_id\"\x91\n" +
+	"\v_project_id\"\xca\n" +
 	"\n" +
 	"\x05Issue\x12\x19\n" +
 	"\bissue_id\x18\x01 \x01(\tR\aissueId\x12\x16\n" +
@@ -8398,7 +8414,8 @@ const file_batonai_daemon_v1_issue_proto_rawDesc = "" +
 	"created_at\x18\x1c \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\x1d \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x125\n" +
-	"\x06labels\x18\x1e \x03(\v2\x1d.batonai.daemon.v1.IssueLabelR\x06labelsB\r\n" +
+	"\x06labels\x18\x1e \x03(\v2\x1d.batonai.daemon.v1.IssueLabelR\x06labels\x127\n" +
+	"\tpinned_at\x18\x1f \x01(\v2\x1a.google.protobuf.TimestampR\bpinnedAtB\r\n" +
 	"\v_project_idB\x12\n" +
 	"\x10_parent_issue_idB\x10\n" +
 	"\x0e_assignee_kindB\x0e\n" +
@@ -8570,7 +8587,7 @@ const file_batonai_daemon_v1_issue_proto_rawDesc = "" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x126\n" +
 	"\x04data\x18\x04 \x01(\v2\".batonai.daemon.v1.CreateIssueDataR\x04data\"A\n" +
 	"\x0fCreateIssueData\x12.\n" +
-	"\x05issue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.IssueR\x05issue\"\xaa\b\n" +
+	"\x05issue\x18\x01 \x01(\v2\x18.batonai.daemon.v1.IssueR\x05issue\"\xd2\b\n" +
 	"\x12UpdateIssueRequest\x12\x19\n" +
 	"\bissue_id\x18\x01 \x01(\tR\aissueId\x120\n" +
 	"\x11expected_revision\x18\x02 \x01(\x03H\x00R\x10expectedRevision\x88\x01\x01\x12\"\n" +
@@ -8598,7 +8615,8 @@ const file_batonai_daemon_v1_issue_proto_rawDesc = "" +
 	"\x0eclear_start_at\x18\x14 \x01(\bR\fclearStartAt\x121\n" +
 	"\x06due_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\x05dueAt\x12 \n" +
 	"\fclear_due_at\x18\x16 \x01(\bR\n" +
-	"clearDueAtB\x14\n" +
+	"clearDueAt\x12\x1b\n" +
+	"\x06pinned\x18\x17 \x01(\bH\vR\x06pinned\x88\x01\x01B\x14\n" +
 	"\x12_expected_revisionB\r\n" +
 	"\v_project_idB\x12\n" +
 	"\x10_parent_issue_idB\b\n" +
@@ -8609,7 +8627,8 @@ const file_batonai_daemon_v1_issue_proto_rawDesc = "" +
 	"\t_positionB\x06\n" +
 	"\x04_cwdB\x10\n" +
 	"\x0e_assignee_kindB\x0e\n" +
-	"\f_assignee_id\"\x8e\x01\n" +
+	"\f_assignee_idB\t\n" +
+	"\a_pinned\"\x8e\x01\n" +
 	"\x13UpdateIssueResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
@@ -9233,195 +9252,196 @@ var file_batonai_daemon_v1_issue_proto_depIdxs = []int32{
 	133, // 9: batonai.daemon.v1.Issue.created_at:type_name -> google.protobuf.Timestamp
 	133, // 10: batonai.daemon.v1.Issue.updated_at:type_name -> google.protobuf.Timestamp
 	1,   // 11: batonai.daemon.v1.Issue.labels:type_name -> batonai.daemon.v1.IssueLabel
-	135, // 12: batonai.daemon.v1.IssueComment.files:type_name -> batonai.daemon.v1.FileRef
-	134, // 13: batonai.daemon.v1.IssueComment.paths:type_name -> batonai.daemon.v1.PathRef
-	133, // 14: batonai.daemon.v1.IssueComment.resolved_at:type_name -> google.protobuf.Timestamp
-	133, // 15: batonai.daemon.v1.IssueComment.deleted_at:type_name -> google.protobuf.Timestamp
-	133, // 16: batonai.daemon.v1.IssueComment.created_at:type_name -> google.protobuf.Timestamp
-	133, // 17: batonai.daemon.v1.IssueComment.updated_at:type_name -> google.protobuf.Timestamp
-	133, // 18: batonai.daemon.v1.IssueActivity.created_at:type_name -> google.protobuf.Timestamp
-	133, // 19: batonai.daemon.v1.IssueTask.queued_at:type_name -> google.protobuf.Timestamp
-	133, // 20: batonai.daemon.v1.IssueTask.started_at:type_name -> google.protobuf.Timestamp
-	133, // 21: batonai.daemon.v1.IssueTask.ended_at:type_name -> google.protobuf.Timestamp
-	134, // 22: batonai.daemon.v1.PathRefList.values:type_name -> batonai.daemon.v1.PathRef
-	13,  // 23: batonai.daemon.v1.ListStatusesResponse.data:type_name -> batonai.daemon.v1.ListStatusesData
-	0,   // 24: batonai.daemon.v1.ListStatusesData.statuses:type_name -> batonai.daemon.v1.IssueStatus
-	16,  // 25: batonai.daemon.v1.ListIssuesResponse.data:type_name -> batonai.daemon.v1.ListIssuesData
-	2,   // 26: batonai.daemon.v1.ListIssuesData.issues:type_name -> batonai.daemon.v1.Issue
-	19,  // 27: batonai.daemon.v1.GetIssueResponse.data:type_name -> batonai.daemon.v1.GetIssueData
-	2,   // 28: batonai.daemon.v1.GetIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	134, // 29: batonai.daemon.v1.CreateIssueRequest.paths:type_name -> batonai.daemon.v1.PathRef
-	133, // 30: batonai.daemon.v1.CreateIssueRequest.start_at:type_name -> google.protobuf.Timestamp
-	133, // 31: batonai.daemon.v1.CreateIssueRequest.due_at:type_name -> google.protobuf.Timestamp
-	22,  // 32: batonai.daemon.v1.CreateIssueResponse.data:type_name -> batonai.daemon.v1.CreateIssueData
-	2,   // 33: batonai.daemon.v1.CreateIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	8,   // 34: batonai.daemon.v1.UpdateIssueRequest.file_ids:type_name -> batonai.daemon.v1.FileIdList
-	9,   // 35: batonai.daemon.v1.UpdateIssueRequest.paths:type_name -> batonai.daemon.v1.PathRefList
-	10,  // 36: batonai.daemon.v1.UpdateIssueRequest.label_ids:type_name -> batonai.daemon.v1.LabelIdList
-	133, // 37: batonai.daemon.v1.UpdateIssueRequest.start_at:type_name -> google.protobuf.Timestamp
-	133, // 38: batonai.daemon.v1.UpdateIssueRequest.due_at:type_name -> google.protobuf.Timestamp
-	25,  // 39: batonai.daemon.v1.UpdateIssueResponse.data:type_name -> batonai.daemon.v1.UpdateIssueData
-	2,   // 40: batonai.daemon.v1.UpdateIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	28,  // 41: batonai.daemon.v1.MoveIssueResponse.data:type_name -> batonai.daemon.v1.MoveIssueData
-	2,   // 42: batonai.daemon.v1.MoveIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	31,  // 43: batonai.daemon.v1.BatchUpdateIssuesResponse.data:type_name -> batonai.daemon.v1.BatchUpdateIssuesData
-	2,   // 44: batonai.daemon.v1.BatchUpdateIssuesData.issues:type_name -> batonai.daemon.v1.Issue
-	34,  // 45: batonai.daemon.v1.ArchiveIssueResponse.data:type_name -> batonai.daemon.v1.ArchiveIssueData
-	2,   // 46: batonai.daemon.v1.ArchiveIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	37,  // 47: batonai.daemon.v1.RestoreIssueResponse.data:type_name -> batonai.daemon.v1.RestoreIssueData
-	2,   // 48: batonai.daemon.v1.RestoreIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	40,  // 49: batonai.daemon.v1.DeleteIssueResponse.data:type_name -> batonai.daemon.v1.DeleteIssueData
-	43,  // 50: batonai.daemon.v1.GetProjectIssueStatsResponse.data:type_name -> batonai.daemon.v1.GetProjectIssueStatsData
-	6,   // 51: batonai.daemon.v1.GetProjectIssueStatsData.stats:type_name -> batonai.daemon.v1.ProjectIssueStats
-	46,  // 52: batonai.daemon.v1.ListLabelsResponse.data:type_name -> batonai.daemon.v1.ListLabelsData
-	1,   // 53: batonai.daemon.v1.ListLabelsData.labels:type_name -> batonai.daemon.v1.IssueLabel
-	49,  // 54: batonai.daemon.v1.CreateLabelResponse.data:type_name -> batonai.daemon.v1.CreateLabelData
-	1,   // 55: batonai.daemon.v1.CreateLabelData.label:type_name -> batonai.daemon.v1.IssueLabel
-	52,  // 56: batonai.daemon.v1.UpdateLabelResponse.data:type_name -> batonai.daemon.v1.UpdateLabelData
-	1,   // 57: batonai.daemon.v1.UpdateLabelData.label:type_name -> batonai.daemon.v1.IssueLabel
-	55,  // 58: batonai.daemon.v1.DeleteLabelResponse.data:type_name -> batonai.daemon.v1.DeleteLabelData
-	58,  // 59: batonai.daemon.v1.SetIssueLabelsResponse.data:type_name -> batonai.daemon.v1.SetIssueLabelsData
-	2,   // 60: batonai.daemon.v1.SetIssueLabelsData.issue:type_name -> batonai.daemon.v1.Issue
-	61,  // 61: batonai.daemon.v1.ListCommentsResponse.data:type_name -> batonai.daemon.v1.ListCommentsData
-	3,   // 62: batonai.daemon.v1.ListCommentsData.comments:type_name -> batonai.daemon.v1.IssueComment
-	134, // 63: batonai.daemon.v1.CreateCommentRequest.paths:type_name -> batonai.daemon.v1.PathRef
-	64,  // 64: batonai.daemon.v1.CreateCommentResponse.data:type_name -> batonai.daemon.v1.CreateCommentData
-	3,   // 65: batonai.daemon.v1.CreateCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
-	8,   // 66: batonai.daemon.v1.UpdateCommentRequest.file_ids:type_name -> batonai.daemon.v1.FileIdList
-	9,   // 67: batonai.daemon.v1.UpdateCommentRequest.paths:type_name -> batonai.daemon.v1.PathRefList
-	67,  // 68: batonai.daemon.v1.UpdateCommentResponse.data:type_name -> batonai.daemon.v1.UpdateCommentData
-	3,   // 69: batonai.daemon.v1.UpdateCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
-	70,  // 70: batonai.daemon.v1.DeleteCommentResponse.data:type_name -> batonai.daemon.v1.DeleteCommentData
-	73,  // 71: batonai.daemon.v1.ResolveCommentResponse.data:type_name -> batonai.daemon.v1.ResolveCommentData
-	3,   // 72: batonai.daemon.v1.ResolveCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
-	76,  // 73: batonai.daemon.v1.ListActivitiesResponse.data:type_name -> batonai.daemon.v1.ListActivitiesData
-	4,   // 74: batonai.daemon.v1.ListActivitiesData.activities:type_name -> batonai.daemon.v1.IssueActivity
-	79,  // 75: batonai.daemon.v1.ListIssueTasksResponse.data:type_name -> batonai.daemon.v1.ListIssueTasksData
-	5,   // 76: batonai.daemon.v1.ListIssueTasksData.tasks:type_name -> batonai.daemon.v1.IssueTask
-	82,  // 77: batonai.daemon.v1.GetIssueTaskResponse.data:type_name -> batonai.daemon.v1.GetIssueTaskData
-	5,   // 78: batonai.daemon.v1.GetIssueTaskData.task:type_name -> batonai.daemon.v1.IssueTask
-	85,  // 79: batonai.daemon.v1.RunIssueResponse.data:type_name -> batonai.daemon.v1.RunIssueData
-	5,   // 80: batonai.daemon.v1.RunIssueData.task:type_name -> batonai.daemon.v1.IssueTask
-	88,  // 81: batonai.daemon.v1.RerunIssueResponse.data:type_name -> batonai.daemon.v1.RerunIssueData
-	5,   // 82: batonai.daemon.v1.RerunIssueData.task:type_name -> batonai.daemon.v1.IssueTask
-	91,  // 83: batonai.daemon.v1.CancelIssueTaskResponse.data:type_name -> batonai.daemon.v1.CancelIssueTaskData
-	5,   // 84: batonai.daemon.v1.CancelIssueTaskData.task:type_name -> batonai.daemon.v1.IssueTask
-	94,  // 85: batonai.daemon.v1.ListTaskTurnsResponse.data:type_name -> batonai.daemon.v1.ListTaskTurnsData
-	136, // 86: batonai.daemon.v1.ListTaskTurnsData.turns:type_name -> batonai.daemon.v1.TurnContent
-	97,  // 87: batonai.daemon.v1.ListTaskEventsResponse.data:type_name -> batonai.daemon.v1.ListTaskEventsData
-	137, // 88: batonai.daemon.v1.ListTaskEventsData.events:type_name -> batonai.daemon.v1.ConversationEvent
-	100, // 89: batonai.daemon.v1.ReadTaskTurnResponse.data:type_name -> batonai.daemon.v1.ReadTaskTurnData
-	136, // 90: batonai.daemon.v1.ReadTaskTurnData.turn:type_name -> batonai.daemon.v1.TurnContent
-	103, // 91: batonai.daemon.v1.ReadTaskChangeResponse.data:type_name -> batonai.daemon.v1.ReadTaskChangeData
-	106, // 92: batonai.daemon.v1.AnswerIssueInteractionResponse.data:type_name -> batonai.daemon.v1.AnswerIssueInteractionData
-	109, // 93: batonai.daemon.v1.InspectIssueWorktreeResponse.data:type_name -> batonai.daemon.v1.InspectIssueWorktreeData
-	7,   // 94: batonai.daemon.v1.InspectIssueWorktreeData.status:type_name -> batonai.daemon.v1.IssueWorktreeStatus
-	112, // 95: batonai.daemon.v1.RemoveIssueWorktreeResponse.data:type_name -> batonai.daemon.v1.RemoveIssueWorktreeData
-	113, // 96: batonai.daemon.v1.ToolGetIssueRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	117, // 97: batonai.daemon.v1.ToolGetIssueResponse.data:type_name -> batonai.daemon.v1.ToolGetIssueData
-	2,   // 98: batonai.daemon.v1.ToolGetIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	3,   // 99: batonai.daemon.v1.ToolGetIssueData.recent_comments:type_name -> batonai.daemon.v1.IssueComment
-	113, // 100: batonai.daemon.v1.ToolListIssueFilesRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	120, // 101: batonai.daemon.v1.ToolListIssueFilesResponse.data:type_name -> batonai.daemon.v1.ToolListIssueFilesData
-	114, // 102: batonai.daemon.v1.ToolListIssueFilesData.files:type_name -> batonai.daemon.v1.ToolFileEntry
-	134, // 103: batonai.daemon.v1.ToolListIssueFilesData.paths:type_name -> batonai.daemon.v1.PathRef
-	113, // 104: batonai.daemon.v1.ToolUpdateIssueStatusRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	123, // 105: batonai.daemon.v1.ToolUpdateIssueStatusResponse.data:type_name -> batonai.daemon.v1.ToolUpdateIssueStatusData
-	2,   // 106: batonai.daemon.v1.ToolUpdateIssueStatusData.issue:type_name -> batonai.daemon.v1.Issue
-	113, // 107: batonai.daemon.v1.ToolAddCommentRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	126, // 108: batonai.daemon.v1.ToolAddCommentResponse.data:type_name -> batonai.daemon.v1.ToolAddCommentData
-	3,   // 109: batonai.daemon.v1.ToolAddCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
-	113, // 110: batonai.daemon.v1.ToolListSubIssuesRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	129, // 111: batonai.daemon.v1.ToolListSubIssuesResponse.data:type_name -> batonai.daemon.v1.ToolListSubIssuesData
-	2,   // 112: batonai.daemon.v1.ToolListSubIssuesData.issues:type_name -> batonai.daemon.v1.Issue
-	113, // 113: batonai.daemon.v1.ToolCreateSubIssueRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
-	132, // 114: batonai.daemon.v1.ToolCreateSubIssueResponse.data:type_name -> batonai.daemon.v1.ToolCreateSubIssueData
-	2,   // 115: batonai.daemon.v1.ToolCreateSubIssueData.issue:type_name -> batonai.daemon.v1.Issue
-	11,  // 116: batonai.daemon.v1.IssueService.ListStatuses:input_type -> batonai.daemon.v1.ListStatusesRequest
-	14,  // 117: batonai.daemon.v1.IssueService.ListIssues:input_type -> batonai.daemon.v1.ListIssuesRequest
-	17,  // 118: batonai.daemon.v1.IssueService.GetIssue:input_type -> batonai.daemon.v1.GetIssueRequest
-	20,  // 119: batonai.daemon.v1.IssueService.CreateIssue:input_type -> batonai.daemon.v1.CreateIssueRequest
-	23,  // 120: batonai.daemon.v1.IssueService.UpdateIssue:input_type -> batonai.daemon.v1.UpdateIssueRequest
-	26,  // 121: batonai.daemon.v1.IssueService.MoveIssue:input_type -> batonai.daemon.v1.MoveIssueRequest
-	29,  // 122: batonai.daemon.v1.IssueService.BatchUpdateIssues:input_type -> batonai.daemon.v1.BatchUpdateIssuesRequest
-	32,  // 123: batonai.daemon.v1.IssueService.ArchiveIssue:input_type -> batonai.daemon.v1.ArchiveIssueRequest
-	35,  // 124: batonai.daemon.v1.IssueService.RestoreIssue:input_type -> batonai.daemon.v1.RestoreIssueRequest
-	38,  // 125: batonai.daemon.v1.IssueService.DeleteIssue:input_type -> batonai.daemon.v1.DeleteIssueRequest
-	41,  // 126: batonai.daemon.v1.IssueService.GetProjectIssueStats:input_type -> batonai.daemon.v1.GetProjectIssueStatsRequest
-	44,  // 127: batonai.daemon.v1.IssueService.ListLabels:input_type -> batonai.daemon.v1.ListLabelsRequest
-	47,  // 128: batonai.daemon.v1.IssueService.CreateLabel:input_type -> batonai.daemon.v1.CreateLabelRequest
-	50,  // 129: batonai.daemon.v1.IssueService.UpdateLabel:input_type -> batonai.daemon.v1.UpdateLabelRequest
-	53,  // 130: batonai.daemon.v1.IssueService.DeleteLabel:input_type -> batonai.daemon.v1.DeleteLabelRequest
-	56,  // 131: batonai.daemon.v1.IssueService.SetIssueLabels:input_type -> batonai.daemon.v1.SetIssueLabelsRequest
-	59,  // 132: batonai.daemon.v1.IssueCommentService.ListComments:input_type -> batonai.daemon.v1.ListCommentsRequest
-	62,  // 133: batonai.daemon.v1.IssueCommentService.CreateComment:input_type -> batonai.daemon.v1.CreateCommentRequest
-	65,  // 134: batonai.daemon.v1.IssueCommentService.UpdateComment:input_type -> batonai.daemon.v1.UpdateCommentRequest
-	68,  // 135: batonai.daemon.v1.IssueCommentService.DeleteComment:input_type -> batonai.daemon.v1.DeleteCommentRequest
-	71,  // 136: batonai.daemon.v1.IssueCommentService.ResolveComment:input_type -> batonai.daemon.v1.ResolveCommentRequest
-	74,  // 137: batonai.daemon.v1.IssueCommentService.ListActivities:input_type -> batonai.daemon.v1.ListActivitiesRequest
-	77,  // 138: batonai.daemon.v1.IssueTaskService.ListIssueTasks:input_type -> batonai.daemon.v1.ListIssueTasksRequest
-	80,  // 139: batonai.daemon.v1.IssueTaskService.GetIssueTask:input_type -> batonai.daemon.v1.GetIssueTaskRequest
-	83,  // 140: batonai.daemon.v1.IssueTaskService.RunIssue:input_type -> batonai.daemon.v1.RunIssueRequest
-	86,  // 141: batonai.daemon.v1.IssueTaskService.RerunIssue:input_type -> batonai.daemon.v1.RerunIssueRequest
-	89,  // 142: batonai.daemon.v1.IssueTaskService.CancelIssueTask:input_type -> batonai.daemon.v1.CancelIssueTaskRequest
-	92,  // 143: batonai.daemon.v1.IssueTaskService.ListTaskTurns:input_type -> batonai.daemon.v1.ListTaskTurnsRequest
-	95,  // 144: batonai.daemon.v1.IssueTaskService.ListTaskEvents:input_type -> batonai.daemon.v1.ListTaskEventsRequest
-	98,  // 145: batonai.daemon.v1.IssueTaskService.ReadTaskTurn:input_type -> batonai.daemon.v1.ReadTaskTurnRequest
-	101, // 146: batonai.daemon.v1.IssueTaskService.ReadTaskChange:input_type -> batonai.daemon.v1.ReadTaskChangeRequest
-	104, // 147: batonai.daemon.v1.IssueTaskService.AnswerIssueInteraction:input_type -> batonai.daemon.v1.AnswerIssueInteractionRequest
-	107, // 148: batonai.daemon.v1.IssueTaskService.InspectIssueWorktree:input_type -> batonai.daemon.v1.InspectIssueWorktreeRequest
-	110, // 149: batonai.daemon.v1.IssueTaskService.RemoveIssueWorktree:input_type -> batonai.daemon.v1.RemoveIssueWorktreeRequest
-	115, // 150: batonai.daemon.v1.IssueToolService.ToolGetIssue:input_type -> batonai.daemon.v1.ToolGetIssueRequest
-	118, // 151: batonai.daemon.v1.IssueToolService.ToolListIssueFiles:input_type -> batonai.daemon.v1.ToolListIssueFilesRequest
-	121, // 152: batonai.daemon.v1.IssueToolService.ToolUpdateIssueStatus:input_type -> batonai.daemon.v1.ToolUpdateIssueStatusRequest
-	124, // 153: batonai.daemon.v1.IssueToolService.ToolAddComment:input_type -> batonai.daemon.v1.ToolAddCommentRequest
-	127, // 154: batonai.daemon.v1.IssueToolService.ToolListSubIssues:input_type -> batonai.daemon.v1.ToolListSubIssuesRequest
-	130, // 155: batonai.daemon.v1.IssueToolService.ToolCreateSubIssue:input_type -> batonai.daemon.v1.ToolCreateSubIssueRequest
-	12,  // 156: batonai.daemon.v1.IssueService.ListStatuses:output_type -> batonai.daemon.v1.ListStatusesResponse
-	15,  // 157: batonai.daemon.v1.IssueService.ListIssues:output_type -> batonai.daemon.v1.ListIssuesResponse
-	18,  // 158: batonai.daemon.v1.IssueService.GetIssue:output_type -> batonai.daemon.v1.GetIssueResponse
-	21,  // 159: batonai.daemon.v1.IssueService.CreateIssue:output_type -> batonai.daemon.v1.CreateIssueResponse
-	24,  // 160: batonai.daemon.v1.IssueService.UpdateIssue:output_type -> batonai.daemon.v1.UpdateIssueResponse
-	27,  // 161: batonai.daemon.v1.IssueService.MoveIssue:output_type -> batonai.daemon.v1.MoveIssueResponse
-	30,  // 162: batonai.daemon.v1.IssueService.BatchUpdateIssues:output_type -> batonai.daemon.v1.BatchUpdateIssuesResponse
-	33,  // 163: batonai.daemon.v1.IssueService.ArchiveIssue:output_type -> batonai.daemon.v1.ArchiveIssueResponse
-	36,  // 164: batonai.daemon.v1.IssueService.RestoreIssue:output_type -> batonai.daemon.v1.RestoreIssueResponse
-	39,  // 165: batonai.daemon.v1.IssueService.DeleteIssue:output_type -> batonai.daemon.v1.DeleteIssueResponse
-	42,  // 166: batonai.daemon.v1.IssueService.GetProjectIssueStats:output_type -> batonai.daemon.v1.GetProjectIssueStatsResponse
-	45,  // 167: batonai.daemon.v1.IssueService.ListLabels:output_type -> batonai.daemon.v1.ListLabelsResponse
-	48,  // 168: batonai.daemon.v1.IssueService.CreateLabel:output_type -> batonai.daemon.v1.CreateLabelResponse
-	51,  // 169: batonai.daemon.v1.IssueService.UpdateLabel:output_type -> batonai.daemon.v1.UpdateLabelResponse
-	54,  // 170: batonai.daemon.v1.IssueService.DeleteLabel:output_type -> batonai.daemon.v1.DeleteLabelResponse
-	57,  // 171: batonai.daemon.v1.IssueService.SetIssueLabels:output_type -> batonai.daemon.v1.SetIssueLabelsResponse
-	60,  // 172: batonai.daemon.v1.IssueCommentService.ListComments:output_type -> batonai.daemon.v1.ListCommentsResponse
-	63,  // 173: batonai.daemon.v1.IssueCommentService.CreateComment:output_type -> batonai.daemon.v1.CreateCommentResponse
-	66,  // 174: batonai.daemon.v1.IssueCommentService.UpdateComment:output_type -> batonai.daemon.v1.UpdateCommentResponse
-	69,  // 175: batonai.daemon.v1.IssueCommentService.DeleteComment:output_type -> batonai.daemon.v1.DeleteCommentResponse
-	72,  // 176: batonai.daemon.v1.IssueCommentService.ResolveComment:output_type -> batonai.daemon.v1.ResolveCommentResponse
-	75,  // 177: batonai.daemon.v1.IssueCommentService.ListActivities:output_type -> batonai.daemon.v1.ListActivitiesResponse
-	78,  // 178: batonai.daemon.v1.IssueTaskService.ListIssueTasks:output_type -> batonai.daemon.v1.ListIssueTasksResponse
-	81,  // 179: batonai.daemon.v1.IssueTaskService.GetIssueTask:output_type -> batonai.daemon.v1.GetIssueTaskResponse
-	84,  // 180: batonai.daemon.v1.IssueTaskService.RunIssue:output_type -> batonai.daemon.v1.RunIssueResponse
-	87,  // 181: batonai.daemon.v1.IssueTaskService.RerunIssue:output_type -> batonai.daemon.v1.RerunIssueResponse
-	90,  // 182: batonai.daemon.v1.IssueTaskService.CancelIssueTask:output_type -> batonai.daemon.v1.CancelIssueTaskResponse
-	93,  // 183: batonai.daemon.v1.IssueTaskService.ListTaskTurns:output_type -> batonai.daemon.v1.ListTaskTurnsResponse
-	96,  // 184: batonai.daemon.v1.IssueTaskService.ListTaskEvents:output_type -> batonai.daemon.v1.ListTaskEventsResponse
-	99,  // 185: batonai.daemon.v1.IssueTaskService.ReadTaskTurn:output_type -> batonai.daemon.v1.ReadTaskTurnResponse
-	102, // 186: batonai.daemon.v1.IssueTaskService.ReadTaskChange:output_type -> batonai.daemon.v1.ReadTaskChangeResponse
-	105, // 187: batonai.daemon.v1.IssueTaskService.AnswerIssueInteraction:output_type -> batonai.daemon.v1.AnswerIssueInteractionResponse
-	108, // 188: batonai.daemon.v1.IssueTaskService.InspectIssueWorktree:output_type -> batonai.daemon.v1.InspectIssueWorktreeResponse
-	111, // 189: batonai.daemon.v1.IssueTaskService.RemoveIssueWorktree:output_type -> batonai.daemon.v1.RemoveIssueWorktreeResponse
-	116, // 190: batonai.daemon.v1.IssueToolService.ToolGetIssue:output_type -> batonai.daemon.v1.ToolGetIssueResponse
-	119, // 191: batonai.daemon.v1.IssueToolService.ToolListIssueFiles:output_type -> batonai.daemon.v1.ToolListIssueFilesResponse
-	122, // 192: batonai.daemon.v1.IssueToolService.ToolUpdateIssueStatus:output_type -> batonai.daemon.v1.ToolUpdateIssueStatusResponse
-	125, // 193: batonai.daemon.v1.IssueToolService.ToolAddComment:output_type -> batonai.daemon.v1.ToolAddCommentResponse
-	128, // 194: batonai.daemon.v1.IssueToolService.ToolListSubIssues:output_type -> batonai.daemon.v1.ToolListSubIssuesResponse
-	131, // 195: batonai.daemon.v1.IssueToolService.ToolCreateSubIssue:output_type -> batonai.daemon.v1.ToolCreateSubIssueResponse
-	156, // [156:196] is the sub-list for method output_type
-	116, // [116:156] is the sub-list for method input_type
-	116, // [116:116] is the sub-list for extension type_name
-	116, // [116:116] is the sub-list for extension extendee
-	0,   // [0:116] is the sub-list for field type_name
+	133, // 12: batonai.daemon.v1.Issue.pinned_at:type_name -> google.protobuf.Timestamp
+	135, // 13: batonai.daemon.v1.IssueComment.files:type_name -> batonai.daemon.v1.FileRef
+	134, // 14: batonai.daemon.v1.IssueComment.paths:type_name -> batonai.daemon.v1.PathRef
+	133, // 15: batonai.daemon.v1.IssueComment.resolved_at:type_name -> google.protobuf.Timestamp
+	133, // 16: batonai.daemon.v1.IssueComment.deleted_at:type_name -> google.protobuf.Timestamp
+	133, // 17: batonai.daemon.v1.IssueComment.created_at:type_name -> google.protobuf.Timestamp
+	133, // 18: batonai.daemon.v1.IssueComment.updated_at:type_name -> google.protobuf.Timestamp
+	133, // 19: batonai.daemon.v1.IssueActivity.created_at:type_name -> google.protobuf.Timestamp
+	133, // 20: batonai.daemon.v1.IssueTask.queued_at:type_name -> google.protobuf.Timestamp
+	133, // 21: batonai.daemon.v1.IssueTask.started_at:type_name -> google.protobuf.Timestamp
+	133, // 22: batonai.daemon.v1.IssueTask.ended_at:type_name -> google.protobuf.Timestamp
+	134, // 23: batonai.daemon.v1.PathRefList.values:type_name -> batonai.daemon.v1.PathRef
+	13,  // 24: batonai.daemon.v1.ListStatusesResponse.data:type_name -> batonai.daemon.v1.ListStatusesData
+	0,   // 25: batonai.daemon.v1.ListStatusesData.statuses:type_name -> batonai.daemon.v1.IssueStatus
+	16,  // 26: batonai.daemon.v1.ListIssuesResponse.data:type_name -> batonai.daemon.v1.ListIssuesData
+	2,   // 27: batonai.daemon.v1.ListIssuesData.issues:type_name -> batonai.daemon.v1.Issue
+	19,  // 28: batonai.daemon.v1.GetIssueResponse.data:type_name -> batonai.daemon.v1.GetIssueData
+	2,   // 29: batonai.daemon.v1.GetIssueData.issue:type_name -> batonai.daemon.v1.Issue
+	134, // 30: batonai.daemon.v1.CreateIssueRequest.paths:type_name -> batonai.daemon.v1.PathRef
+	133, // 31: batonai.daemon.v1.CreateIssueRequest.start_at:type_name -> google.protobuf.Timestamp
+	133, // 32: batonai.daemon.v1.CreateIssueRequest.due_at:type_name -> google.protobuf.Timestamp
+	22,  // 33: batonai.daemon.v1.CreateIssueResponse.data:type_name -> batonai.daemon.v1.CreateIssueData
+	2,   // 34: batonai.daemon.v1.CreateIssueData.issue:type_name -> batonai.daemon.v1.Issue
+	8,   // 35: batonai.daemon.v1.UpdateIssueRequest.file_ids:type_name -> batonai.daemon.v1.FileIdList
+	9,   // 36: batonai.daemon.v1.UpdateIssueRequest.paths:type_name -> batonai.daemon.v1.PathRefList
+	10,  // 37: batonai.daemon.v1.UpdateIssueRequest.label_ids:type_name -> batonai.daemon.v1.LabelIdList
+	133, // 38: batonai.daemon.v1.UpdateIssueRequest.start_at:type_name -> google.protobuf.Timestamp
+	133, // 39: batonai.daemon.v1.UpdateIssueRequest.due_at:type_name -> google.protobuf.Timestamp
+	25,  // 40: batonai.daemon.v1.UpdateIssueResponse.data:type_name -> batonai.daemon.v1.UpdateIssueData
+	2,   // 41: batonai.daemon.v1.UpdateIssueData.issue:type_name -> batonai.daemon.v1.Issue
+	28,  // 42: batonai.daemon.v1.MoveIssueResponse.data:type_name -> batonai.daemon.v1.MoveIssueData
+	2,   // 43: batonai.daemon.v1.MoveIssueData.issue:type_name -> batonai.daemon.v1.Issue
+	31,  // 44: batonai.daemon.v1.BatchUpdateIssuesResponse.data:type_name -> batonai.daemon.v1.BatchUpdateIssuesData
+	2,   // 45: batonai.daemon.v1.BatchUpdateIssuesData.issues:type_name -> batonai.daemon.v1.Issue
+	34,  // 46: batonai.daemon.v1.ArchiveIssueResponse.data:type_name -> batonai.daemon.v1.ArchiveIssueData
+	2,   // 47: batonai.daemon.v1.ArchiveIssueData.issue:type_name -> batonai.daemon.v1.Issue
+	37,  // 48: batonai.daemon.v1.RestoreIssueResponse.data:type_name -> batonai.daemon.v1.RestoreIssueData
+	2,   // 49: batonai.daemon.v1.RestoreIssueData.issue:type_name -> batonai.daemon.v1.Issue
+	40,  // 50: batonai.daemon.v1.DeleteIssueResponse.data:type_name -> batonai.daemon.v1.DeleteIssueData
+	43,  // 51: batonai.daemon.v1.GetProjectIssueStatsResponse.data:type_name -> batonai.daemon.v1.GetProjectIssueStatsData
+	6,   // 52: batonai.daemon.v1.GetProjectIssueStatsData.stats:type_name -> batonai.daemon.v1.ProjectIssueStats
+	46,  // 53: batonai.daemon.v1.ListLabelsResponse.data:type_name -> batonai.daemon.v1.ListLabelsData
+	1,   // 54: batonai.daemon.v1.ListLabelsData.labels:type_name -> batonai.daemon.v1.IssueLabel
+	49,  // 55: batonai.daemon.v1.CreateLabelResponse.data:type_name -> batonai.daemon.v1.CreateLabelData
+	1,   // 56: batonai.daemon.v1.CreateLabelData.label:type_name -> batonai.daemon.v1.IssueLabel
+	52,  // 57: batonai.daemon.v1.UpdateLabelResponse.data:type_name -> batonai.daemon.v1.UpdateLabelData
+	1,   // 58: batonai.daemon.v1.UpdateLabelData.label:type_name -> batonai.daemon.v1.IssueLabel
+	55,  // 59: batonai.daemon.v1.DeleteLabelResponse.data:type_name -> batonai.daemon.v1.DeleteLabelData
+	58,  // 60: batonai.daemon.v1.SetIssueLabelsResponse.data:type_name -> batonai.daemon.v1.SetIssueLabelsData
+	2,   // 61: batonai.daemon.v1.SetIssueLabelsData.issue:type_name -> batonai.daemon.v1.Issue
+	61,  // 62: batonai.daemon.v1.ListCommentsResponse.data:type_name -> batonai.daemon.v1.ListCommentsData
+	3,   // 63: batonai.daemon.v1.ListCommentsData.comments:type_name -> batonai.daemon.v1.IssueComment
+	134, // 64: batonai.daemon.v1.CreateCommentRequest.paths:type_name -> batonai.daemon.v1.PathRef
+	64,  // 65: batonai.daemon.v1.CreateCommentResponse.data:type_name -> batonai.daemon.v1.CreateCommentData
+	3,   // 66: batonai.daemon.v1.CreateCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
+	8,   // 67: batonai.daemon.v1.UpdateCommentRequest.file_ids:type_name -> batonai.daemon.v1.FileIdList
+	9,   // 68: batonai.daemon.v1.UpdateCommentRequest.paths:type_name -> batonai.daemon.v1.PathRefList
+	67,  // 69: batonai.daemon.v1.UpdateCommentResponse.data:type_name -> batonai.daemon.v1.UpdateCommentData
+	3,   // 70: batonai.daemon.v1.UpdateCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
+	70,  // 71: batonai.daemon.v1.DeleteCommentResponse.data:type_name -> batonai.daemon.v1.DeleteCommentData
+	73,  // 72: batonai.daemon.v1.ResolveCommentResponse.data:type_name -> batonai.daemon.v1.ResolveCommentData
+	3,   // 73: batonai.daemon.v1.ResolveCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
+	76,  // 74: batonai.daemon.v1.ListActivitiesResponse.data:type_name -> batonai.daemon.v1.ListActivitiesData
+	4,   // 75: batonai.daemon.v1.ListActivitiesData.activities:type_name -> batonai.daemon.v1.IssueActivity
+	79,  // 76: batonai.daemon.v1.ListIssueTasksResponse.data:type_name -> batonai.daemon.v1.ListIssueTasksData
+	5,   // 77: batonai.daemon.v1.ListIssueTasksData.tasks:type_name -> batonai.daemon.v1.IssueTask
+	82,  // 78: batonai.daemon.v1.GetIssueTaskResponse.data:type_name -> batonai.daemon.v1.GetIssueTaskData
+	5,   // 79: batonai.daemon.v1.GetIssueTaskData.task:type_name -> batonai.daemon.v1.IssueTask
+	85,  // 80: batonai.daemon.v1.RunIssueResponse.data:type_name -> batonai.daemon.v1.RunIssueData
+	5,   // 81: batonai.daemon.v1.RunIssueData.task:type_name -> batonai.daemon.v1.IssueTask
+	88,  // 82: batonai.daemon.v1.RerunIssueResponse.data:type_name -> batonai.daemon.v1.RerunIssueData
+	5,   // 83: batonai.daemon.v1.RerunIssueData.task:type_name -> batonai.daemon.v1.IssueTask
+	91,  // 84: batonai.daemon.v1.CancelIssueTaskResponse.data:type_name -> batonai.daemon.v1.CancelIssueTaskData
+	5,   // 85: batonai.daemon.v1.CancelIssueTaskData.task:type_name -> batonai.daemon.v1.IssueTask
+	94,  // 86: batonai.daemon.v1.ListTaskTurnsResponse.data:type_name -> batonai.daemon.v1.ListTaskTurnsData
+	136, // 87: batonai.daemon.v1.ListTaskTurnsData.turns:type_name -> batonai.daemon.v1.TurnContent
+	97,  // 88: batonai.daemon.v1.ListTaskEventsResponse.data:type_name -> batonai.daemon.v1.ListTaskEventsData
+	137, // 89: batonai.daemon.v1.ListTaskEventsData.events:type_name -> batonai.daemon.v1.ConversationEvent
+	100, // 90: batonai.daemon.v1.ReadTaskTurnResponse.data:type_name -> batonai.daemon.v1.ReadTaskTurnData
+	136, // 91: batonai.daemon.v1.ReadTaskTurnData.turn:type_name -> batonai.daemon.v1.TurnContent
+	103, // 92: batonai.daemon.v1.ReadTaskChangeResponse.data:type_name -> batonai.daemon.v1.ReadTaskChangeData
+	106, // 93: batonai.daemon.v1.AnswerIssueInteractionResponse.data:type_name -> batonai.daemon.v1.AnswerIssueInteractionData
+	109, // 94: batonai.daemon.v1.InspectIssueWorktreeResponse.data:type_name -> batonai.daemon.v1.InspectIssueWorktreeData
+	7,   // 95: batonai.daemon.v1.InspectIssueWorktreeData.status:type_name -> batonai.daemon.v1.IssueWorktreeStatus
+	112, // 96: batonai.daemon.v1.RemoveIssueWorktreeResponse.data:type_name -> batonai.daemon.v1.RemoveIssueWorktreeData
+	113, // 97: batonai.daemon.v1.ToolGetIssueRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	117, // 98: batonai.daemon.v1.ToolGetIssueResponse.data:type_name -> batonai.daemon.v1.ToolGetIssueData
+	2,   // 99: batonai.daemon.v1.ToolGetIssueData.issue:type_name -> batonai.daemon.v1.Issue
+	3,   // 100: batonai.daemon.v1.ToolGetIssueData.recent_comments:type_name -> batonai.daemon.v1.IssueComment
+	113, // 101: batonai.daemon.v1.ToolListIssueFilesRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	120, // 102: batonai.daemon.v1.ToolListIssueFilesResponse.data:type_name -> batonai.daemon.v1.ToolListIssueFilesData
+	114, // 103: batonai.daemon.v1.ToolListIssueFilesData.files:type_name -> batonai.daemon.v1.ToolFileEntry
+	134, // 104: batonai.daemon.v1.ToolListIssueFilesData.paths:type_name -> batonai.daemon.v1.PathRef
+	113, // 105: batonai.daemon.v1.ToolUpdateIssueStatusRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	123, // 106: batonai.daemon.v1.ToolUpdateIssueStatusResponse.data:type_name -> batonai.daemon.v1.ToolUpdateIssueStatusData
+	2,   // 107: batonai.daemon.v1.ToolUpdateIssueStatusData.issue:type_name -> batonai.daemon.v1.Issue
+	113, // 108: batonai.daemon.v1.ToolAddCommentRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	126, // 109: batonai.daemon.v1.ToolAddCommentResponse.data:type_name -> batonai.daemon.v1.ToolAddCommentData
+	3,   // 110: batonai.daemon.v1.ToolAddCommentData.comment:type_name -> batonai.daemon.v1.IssueComment
+	113, // 111: batonai.daemon.v1.ToolListSubIssuesRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	129, // 112: batonai.daemon.v1.ToolListSubIssuesResponse.data:type_name -> batonai.daemon.v1.ToolListSubIssuesData
+	2,   // 113: batonai.daemon.v1.ToolListSubIssuesData.issues:type_name -> batonai.daemon.v1.Issue
+	113, // 114: batonai.daemon.v1.ToolCreateSubIssueRequest.auth:type_name -> batonai.daemon.v1.ToolAuth
+	132, // 115: batonai.daemon.v1.ToolCreateSubIssueResponse.data:type_name -> batonai.daemon.v1.ToolCreateSubIssueData
+	2,   // 116: batonai.daemon.v1.ToolCreateSubIssueData.issue:type_name -> batonai.daemon.v1.Issue
+	11,  // 117: batonai.daemon.v1.IssueService.ListStatuses:input_type -> batonai.daemon.v1.ListStatusesRequest
+	14,  // 118: batonai.daemon.v1.IssueService.ListIssues:input_type -> batonai.daemon.v1.ListIssuesRequest
+	17,  // 119: batonai.daemon.v1.IssueService.GetIssue:input_type -> batonai.daemon.v1.GetIssueRequest
+	20,  // 120: batonai.daemon.v1.IssueService.CreateIssue:input_type -> batonai.daemon.v1.CreateIssueRequest
+	23,  // 121: batonai.daemon.v1.IssueService.UpdateIssue:input_type -> batonai.daemon.v1.UpdateIssueRequest
+	26,  // 122: batonai.daemon.v1.IssueService.MoveIssue:input_type -> batonai.daemon.v1.MoveIssueRequest
+	29,  // 123: batonai.daemon.v1.IssueService.BatchUpdateIssues:input_type -> batonai.daemon.v1.BatchUpdateIssuesRequest
+	32,  // 124: batonai.daemon.v1.IssueService.ArchiveIssue:input_type -> batonai.daemon.v1.ArchiveIssueRequest
+	35,  // 125: batonai.daemon.v1.IssueService.RestoreIssue:input_type -> batonai.daemon.v1.RestoreIssueRequest
+	38,  // 126: batonai.daemon.v1.IssueService.DeleteIssue:input_type -> batonai.daemon.v1.DeleteIssueRequest
+	41,  // 127: batonai.daemon.v1.IssueService.GetProjectIssueStats:input_type -> batonai.daemon.v1.GetProjectIssueStatsRequest
+	44,  // 128: batonai.daemon.v1.IssueService.ListLabels:input_type -> batonai.daemon.v1.ListLabelsRequest
+	47,  // 129: batonai.daemon.v1.IssueService.CreateLabel:input_type -> batonai.daemon.v1.CreateLabelRequest
+	50,  // 130: batonai.daemon.v1.IssueService.UpdateLabel:input_type -> batonai.daemon.v1.UpdateLabelRequest
+	53,  // 131: batonai.daemon.v1.IssueService.DeleteLabel:input_type -> batonai.daemon.v1.DeleteLabelRequest
+	56,  // 132: batonai.daemon.v1.IssueService.SetIssueLabels:input_type -> batonai.daemon.v1.SetIssueLabelsRequest
+	59,  // 133: batonai.daemon.v1.IssueCommentService.ListComments:input_type -> batonai.daemon.v1.ListCommentsRequest
+	62,  // 134: batonai.daemon.v1.IssueCommentService.CreateComment:input_type -> batonai.daemon.v1.CreateCommentRequest
+	65,  // 135: batonai.daemon.v1.IssueCommentService.UpdateComment:input_type -> batonai.daemon.v1.UpdateCommentRequest
+	68,  // 136: batonai.daemon.v1.IssueCommentService.DeleteComment:input_type -> batonai.daemon.v1.DeleteCommentRequest
+	71,  // 137: batonai.daemon.v1.IssueCommentService.ResolveComment:input_type -> batonai.daemon.v1.ResolveCommentRequest
+	74,  // 138: batonai.daemon.v1.IssueCommentService.ListActivities:input_type -> batonai.daemon.v1.ListActivitiesRequest
+	77,  // 139: batonai.daemon.v1.IssueTaskService.ListIssueTasks:input_type -> batonai.daemon.v1.ListIssueTasksRequest
+	80,  // 140: batonai.daemon.v1.IssueTaskService.GetIssueTask:input_type -> batonai.daemon.v1.GetIssueTaskRequest
+	83,  // 141: batonai.daemon.v1.IssueTaskService.RunIssue:input_type -> batonai.daemon.v1.RunIssueRequest
+	86,  // 142: batonai.daemon.v1.IssueTaskService.RerunIssue:input_type -> batonai.daemon.v1.RerunIssueRequest
+	89,  // 143: batonai.daemon.v1.IssueTaskService.CancelIssueTask:input_type -> batonai.daemon.v1.CancelIssueTaskRequest
+	92,  // 144: batonai.daemon.v1.IssueTaskService.ListTaskTurns:input_type -> batonai.daemon.v1.ListTaskTurnsRequest
+	95,  // 145: batonai.daemon.v1.IssueTaskService.ListTaskEvents:input_type -> batonai.daemon.v1.ListTaskEventsRequest
+	98,  // 146: batonai.daemon.v1.IssueTaskService.ReadTaskTurn:input_type -> batonai.daemon.v1.ReadTaskTurnRequest
+	101, // 147: batonai.daemon.v1.IssueTaskService.ReadTaskChange:input_type -> batonai.daemon.v1.ReadTaskChangeRequest
+	104, // 148: batonai.daemon.v1.IssueTaskService.AnswerIssueInteraction:input_type -> batonai.daemon.v1.AnswerIssueInteractionRequest
+	107, // 149: batonai.daemon.v1.IssueTaskService.InspectIssueWorktree:input_type -> batonai.daemon.v1.InspectIssueWorktreeRequest
+	110, // 150: batonai.daemon.v1.IssueTaskService.RemoveIssueWorktree:input_type -> batonai.daemon.v1.RemoveIssueWorktreeRequest
+	115, // 151: batonai.daemon.v1.IssueToolService.ToolGetIssue:input_type -> batonai.daemon.v1.ToolGetIssueRequest
+	118, // 152: batonai.daemon.v1.IssueToolService.ToolListIssueFiles:input_type -> batonai.daemon.v1.ToolListIssueFilesRequest
+	121, // 153: batonai.daemon.v1.IssueToolService.ToolUpdateIssueStatus:input_type -> batonai.daemon.v1.ToolUpdateIssueStatusRequest
+	124, // 154: batonai.daemon.v1.IssueToolService.ToolAddComment:input_type -> batonai.daemon.v1.ToolAddCommentRequest
+	127, // 155: batonai.daemon.v1.IssueToolService.ToolListSubIssues:input_type -> batonai.daemon.v1.ToolListSubIssuesRequest
+	130, // 156: batonai.daemon.v1.IssueToolService.ToolCreateSubIssue:input_type -> batonai.daemon.v1.ToolCreateSubIssueRequest
+	12,  // 157: batonai.daemon.v1.IssueService.ListStatuses:output_type -> batonai.daemon.v1.ListStatusesResponse
+	15,  // 158: batonai.daemon.v1.IssueService.ListIssues:output_type -> batonai.daemon.v1.ListIssuesResponse
+	18,  // 159: batonai.daemon.v1.IssueService.GetIssue:output_type -> batonai.daemon.v1.GetIssueResponse
+	21,  // 160: batonai.daemon.v1.IssueService.CreateIssue:output_type -> batonai.daemon.v1.CreateIssueResponse
+	24,  // 161: batonai.daemon.v1.IssueService.UpdateIssue:output_type -> batonai.daemon.v1.UpdateIssueResponse
+	27,  // 162: batonai.daemon.v1.IssueService.MoveIssue:output_type -> batonai.daemon.v1.MoveIssueResponse
+	30,  // 163: batonai.daemon.v1.IssueService.BatchUpdateIssues:output_type -> batonai.daemon.v1.BatchUpdateIssuesResponse
+	33,  // 164: batonai.daemon.v1.IssueService.ArchiveIssue:output_type -> batonai.daemon.v1.ArchiveIssueResponse
+	36,  // 165: batonai.daemon.v1.IssueService.RestoreIssue:output_type -> batonai.daemon.v1.RestoreIssueResponse
+	39,  // 166: batonai.daemon.v1.IssueService.DeleteIssue:output_type -> batonai.daemon.v1.DeleteIssueResponse
+	42,  // 167: batonai.daemon.v1.IssueService.GetProjectIssueStats:output_type -> batonai.daemon.v1.GetProjectIssueStatsResponse
+	45,  // 168: batonai.daemon.v1.IssueService.ListLabels:output_type -> batonai.daemon.v1.ListLabelsResponse
+	48,  // 169: batonai.daemon.v1.IssueService.CreateLabel:output_type -> batonai.daemon.v1.CreateLabelResponse
+	51,  // 170: batonai.daemon.v1.IssueService.UpdateLabel:output_type -> batonai.daemon.v1.UpdateLabelResponse
+	54,  // 171: batonai.daemon.v1.IssueService.DeleteLabel:output_type -> batonai.daemon.v1.DeleteLabelResponse
+	57,  // 172: batonai.daemon.v1.IssueService.SetIssueLabels:output_type -> batonai.daemon.v1.SetIssueLabelsResponse
+	60,  // 173: batonai.daemon.v1.IssueCommentService.ListComments:output_type -> batonai.daemon.v1.ListCommentsResponse
+	63,  // 174: batonai.daemon.v1.IssueCommentService.CreateComment:output_type -> batonai.daemon.v1.CreateCommentResponse
+	66,  // 175: batonai.daemon.v1.IssueCommentService.UpdateComment:output_type -> batonai.daemon.v1.UpdateCommentResponse
+	69,  // 176: batonai.daemon.v1.IssueCommentService.DeleteComment:output_type -> batonai.daemon.v1.DeleteCommentResponse
+	72,  // 177: batonai.daemon.v1.IssueCommentService.ResolveComment:output_type -> batonai.daemon.v1.ResolveCommentResponse
+	75,  // 178: batonai.daemon.v1.IssueCommentService.ListActivities:output_type -> batonai.daemon.v1.ListActivitiesResponse
+	78,  // 179: batonai.daemon.v1.IssueTaskService.ListIssueTasks:output_type -> batonai.daemon.v1.ListIssueTasksResponse
+	81,  // 180: batonai.daemon.v1.IssueTaskService.GetIssueTask:output_type -> batonai.daemon.v1.GetIssueTaskResponse
+	84,  // 181: batonai.daemon.v1.IssueTaskService.RunIssue:output_type -> batonai.daemon.v1.RunIssueResponse
+	87,  // 182: batonai.daemon.v1.IssueTaskService.RerunIssue:output_type -> batonai.daemon.v1.RerunIssueResponse
+	90,  // 183: batonai.daemon.v1.IssueTaskService.CancelIssueTask:output_type -> batonai.daemon.v1.CancelIssueTaskResponse
+	93,  // 184: batonai.daemon.v1.IssueTaskService.ListTaskTurns:output_type -> batonai.daemon.v1.ListTaskTurnsResponse
+	96,  // 185: batonai.daemon.v1.IssueTaskService.ListTaskEvents:output_type -> batonai.daemon.v1.ListTaskEventsResponse
+	99,  // 186: batonai.daemon.v1.IssueTaskService.ReadTaskTurn:output_type -> batonai.daemon.v1.ReadTaskTurnResponse
+	102, // 187: batonai.daemon.v1.IssueTaskService.ReadTaskChange:output_type -> batonai.daemon.v1.ReadTaskChangeResponse
+	105, // 188: batonai.daemon.v1.IssueTaskService.AnswerIssueInteraction:output_type -> batonai.daemon.v1.AnswerIssueInteractionResponse
+	108, // 189: batonai.daemon.v1.IssueTaskService.InspectIssueWorktree:output_type -> batonai.daemon.v1.InspectIssueWorktreeResponse
+	111, // 190: batonai.daemon.v1.IssueTaskService.RemoveIssueWorktree:output_type -> batonai.daemon.v1.RemoveIssueWorktreeResponse
+	116, // 191: batonai.daemon.v1.IssueToolService.ToolGetIssue:output_type -> batonai.daemon.v1.ToolGetIssueResponse
+	119, // 192: batonai.daemon.v1.IssueToolService.ToolListIssueFiles:output_type -> batonai.daemon.v1.ToolListIssueFilesResponse
+	122, // 193: batonai.daemon.v1.IssueToolService.ToolUpdateIssueStatus:output_type -> batonai.daemon.v1.ToolUpdateIssueStatusResponse
+	125, // 194: batonai.daemon.v1.IssueToolService.ToolAddComment:output_type -> batonai.daemon.v1.ToolAddCommentResponse
+	128, // 195: batonai.daemon.v1.IssueToolService.ToolListSubIssues:output_type -> batonai.daemon.v1.ToolListSubIssuesResponse
+	131, // 196: batonai.daemon.v1.IssueToolService.ToolCreateSubIssue:output_type -> batonai.daemon.v1.ToolCreateSubIssueResponse
+	157, // [157:197] is the sub-list for method output_type
+	117, // [117:157] is the sub-list for method input_type
+	117, // [117:117] is the sub-list for extension type_name
+	117, // [117:117] is the sub-list for extension extendee
+	0,   // [0:117] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_issue_proto_init() }

@@ -21,7 +21,7 @@ const sidebarShortcut = ['Mod', 'B'] as const;
 
 interface AppTopBarProps {
   readonly panelId: string;
-  readonly isConversationRoute: boolean;
+  readonly showSidebarToggle: boolean;
   readonly sidebarOpen: boolean;
   readonly onToggleSidebar: () => void;
   readonly onOpenSettings: () => void;
@@ -54,7 +54,7 @@ const DaemonTopBarStatus = observer(function DaemonTopBarStatus({
 
 export const AppTopBar = observer(function AppTopBar({
   panelId,
-  isConversationRoute,
+  showSidebarToggle,
   sidebarOpen,
   onToggleSidebar,
   onOpenSettings,
@@ -97,7 +97,7 @@ export const AppTopBar = observer(function AppTopBar({
   });
 
   const sidebarToggleLabel = sidebarOpen ? t('collapseSidebar') : t('expandSidebar');
-  const leading = isConversationRoute ? (
+  const leading = showSidebarToggle ? (
     <Tooltip
       side="bottom"
       content={

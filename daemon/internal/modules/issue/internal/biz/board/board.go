@@ -323,7 +323,7 @@ func (m *Manager) GetProjectIssueStats(ctx context.Context, projectIDs []string)
 	return out, nil
 }
 
-// HandleProjectDeleted runs inside modules/project.DeleteProject's SQLite write transaction
+// HandleProjectDeleted runs inside biz/project.DeleteProject's SQLite write transaction
 // to atomically detach issues, delete project-scoped labels, bump list_seq, and publish updates.
 func (m *Manager) HandleProjectDeleted(ctx context.Context, projectID string) error {
 	issues, err := m.repo.ListIssuesByProject(ctx, projectID)

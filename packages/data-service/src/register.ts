@@ -21,6 +21,10 @@ import { ProviderDataService } from './provider-data/impl/provider-data-service'
 import { IProviderDataService } from './provider-data/provider-data.interface';
 import { SkillDataService } from './skill-data/impl/skill-data-service';
 import { ISkillDataService } from './skill-data/skill-data.interface';
+import { TaskBoardDataService } from './task-board-data/impl/task-board-data-service';
+import { ITaskBoardDataService } from './task-board-data/task-board-data.interface';
+import { TaskBoardPresentationDataService } from './task-board-presentation-data/impl/task-board-presentation-data-service';
+import { ITaskBoardPresentationDataService } from './task-board-presentation-data/task-board-presentation-data.interface';
 
 type RequiredServices =
   | 'instantiation'
@@ -46,6 +50,8 @@ export const configureDataServices: DataRegistration = defineModule(
       .register(IFileDataService, FileDataService)
       .register(IProviderDataService, ProviderDataService)
       .register(IAgentConversationDataService, AgentConversationDataService)
+      .register(ITaskBoardDataService, TaskBoardDataService)
+      .register(ITaskBoardPresentationDataService, TaskBoardPresentationDataService)
       .register(IDaemonInfoDataService, DaemonInfoDataService),
 );
 
@@ -62,4 +68,6 @@ export const dataServiceIds = [
   IFileDataService,
   IProviderDataService,
   IAgentConversationDataService,
+  ITaskBoardDataService,
+  ITaskBoardPresentationDataService,
 ] as const;
