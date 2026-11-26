@@ -15,6 +15,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
 	platformcredentialimpl "github.com/chovy-ai/batonai/daemon/internal/infra/credential/credentialimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
+	infragh "github.com/chovy-ai/batonai/daemon/internal/infra/github"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
@@ -26,6 +27,7 @@ import (
 	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
 	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
 	modfile "github.com/chovy-ai/batonai/daemon/internal/modules/file"
+	modgithub "github.com/chovy-ai/batonai/daemon/internal/modules/github"
 	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
 	modproject "github.com/chovy-ai/batonai/daemon/internal/modules/project"
 	modprovider "github.com/chovy-ai/batonai/daemon/internal/modules/provider"
@@ -163,12 +165,29 @@ func provideIssueModule(
 	})
 }
 
-func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, projects *modproject.Module, issues *modissue.Module, conversations *modagentconv.Module, files *modfile.Module) *server.Routes {
+func provideGitHubModule(
+	gh infragh.Service,
+	worktrees worktree.Service,
+	paths home.Paths,
+	hub stream.Hub,
+	logger *slog.Logger,
+) *modgithub.Module {
+	return modgithub.New(&modgithub.Deps{
+		GitHub:    gh,
+		Worktrees: worktrees,
+		Paths:     paths,
+		Stream:    hub,
+		Logger:    logger,
+	})
+}
+
+func provideRoutes(system *system.Handler, socket *ws.Handler, providers *modprovider.Module, agents *modagent.Module, projects *modproject.Module, issues *modissue.Module, githubMod *modgithub.Module, conversations *modagentconv.Module, files *modfile.Module) *server.Routes {
 	connectRoutes := []route.Connect{system.Route}
 	connectRoutes = append(connectRoutes, providers.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, agents.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, projects.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, issues.ConnectRoutes...)
+	connectRoutes = append(connectRoutes, githubMod.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, conversations.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, files.ConnectRoutes...)
 	connectRoutes = append(connectRoutes, devRoutes()...)

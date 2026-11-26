@@ -324,3 +324,47 @@ func TestServiceSecurityValidationAndConcurrency(t *testing.T) {
 		t.Fatalf("concurrent Ensure failed: %v", err)
 	}
 }
+
+func TestServiceProbeBranchAndRemotes(t *testing.T) {
+	t.Parallel()
+	pm := newDirectProcessManager()
+	homePaths := home.Paths{Root: t.TempDir()}
+	svc := New(pm, homePaths)
+	repoDir := initGitRepo(t, pm, true)
+
+	mustGit(t, pm, repoDir, "checkout", "-b", "feat/github-test")
+	mustGit(t, pm, repoDir, "remote", "add", "origin", "git@github.com:octo/fork.git")
+	mustGit(t, pm, repoDir, "remote", "add", "upstream", "https://github.com/org/main-repo.git")
+	mustGit(t, pm, repoDir, "remote", "set-url", "--push", "origin", "git@github.com:octo/fork-push.git")
+
+	probe, err := svc.Probe(t.Context(), repoDir)
+	if err != nil {
+		t.Fatalf("Probe: %v", err)
+	}
+	if probe.CurrentBranch != "feat/github-test" {
+		t.Fatalf("CurrentBranch = %q, want %q", probe.CurrentBranch, "feat/github-test")
+	}
+	if len(probe.Remotes) != 2 {
+		t.Fatalf("len(Remotes) = %d, want 2: %+v", len(probe.Remotes), probe.Remotes)
+	}
+	if probe.Remotes[0].Name != "origin" ||
+		probe.Remotes[0].FetchURL != "git@github.com:octo/fork.git" ||
+		probe.Remotes[0].PushURL != "git@github.com:octo/fork-push.git" {
+		t.Fatalf("unexpected origin remote: %+v", probe.Remotes[0])
+	}
+	if probe.Remotes[1].Name != "upstream" ||
+		probe.Remotes[1].FetchURL != "https://github.com/org/main-repo.git" ||
+		probe.Remotes[1].PushURL != "https://github.com/org/main-repo.git" {
+		t.Fatalf("unexpected upstream remote: %+v", probe.Remotes[1])
+	}
+
+	// Detached HEAD reports empty CurrentBranch.
+	mustGit(t, pm, repoDir, "checkout", "--detach", "HEAD")
+	detached, err := svc.Probe(t.Context(), repoDir)
+	if err != nil {
+		t.Fatalf("Probe detached: %v", err)
+	}
+	if detached.CurrentBranch != "" {
+		t.Fatalf("detached CurrentBranch = %q, want empty", detached.CurrentBranch)
+	}
+}
