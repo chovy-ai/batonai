@@ -51,6 +51,7 @@ export class ListManager extends Disposable {
     }
     this.started = true;
     this.restoreHiddenProjects();
+    this.restorePinnedProjects();
     this.restoreSectionExpansion();
     const subscription = this._register(
       this.data.subscribeConversations((push) => this.receive(push)),
@@ -69,6 +70,20 @@ export class ListManager extends Disposable {
       const ids = this.presentation.readHiddenProjects();
       runInAction(() => {
         this.model.hiddenProjectIds = new Set(ids.filter((id) => id !== 'unassigned'));
+      });
+    } catch (error) {
+      runInAction(() => {
+        this.model.error = describeError(error);
+      });
+    }
+  }
+
+  private restorePinnedProjects(): void {
+    try {
+      const ids = this.presentation.readPinnedProjects();
+      const deduped = [...new Set(ids.filter((id) => id && id !== 'unassigned'))];
+      runInAction(() => {
+        this.model.pinnedProjectIds = deduped;
       });
     } catch (error) {
       runInAction(() => {
@@ -130,6 +145,32 @@ export class ListManager extends Disposable {
     }
   }
 
+  setProjectPinned(id: string, pinned: boolean): boolean {
+    if (!this.model.projects.some((project) => project.id === id && !project.isDefault)) {
+      return false;
+    }
+    const current = this.model.pinnedProjectIds;
+    const exists = current.includes(id);
+    const next = pinned
+      ? exists
+        ? current
+        : [...current, id]
+      : current.filter((entry) => entry !== id);
+    try {
+      this.presentation.savePinnedProjects(next);
+      runInAction(() => {
+        this.model.pinnedProjectIds = next;
+        this.model.error = undefined;
+      });
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        this.model.error = describeError(error);
+      });
+      return false;
+    }
+  }
+
   refresh(): void {
     if (!this.confirmed) {
       return;
@@ -171,7 +212,7 @@ export class ListManager extends Disposable {
     }
   }
 
-  async addFolderProject(path: string): Promise<void> {
+  async addFolderProject(path: string) {
     const project = await this.data.addFolderProject(path);
     runInAction(() => {
       const projects = this.model.projects;
@@ -185,6 +226,7 @@ export class ListManager extends Disposable {
       this.model.error = undefined;
     });
     this.refresh();
+    return project;
   }
 
   private async read(): Promise<void> {

@@ -25,6 +25,13 @@ it('creates and disposes the conversation-presentation-data service', () => {
     expect(service.readSidebarSections()).toEqual({});
     service.saveSidebarSections({ completed: false, archived: true });
     expect(service.readSidebarSections()).toEqual({ completed: false, archived: true });
+    expect(service.readPinnedProjects()).toEqual([]);
+    service.savePinnedProjects(['project-b', 'project-a']);
+    expect(service.readPinnedProjects()).toEqual(['project-b', 'project-a']);
+
+    // Wrong-shape storage is rejected by Zod validation.
+    values.set('conversation-pinned-projects:v1', JSON.stringify({ ids: ['a'] }));
+    expect(() => service.readPinnedProjects()).toThrow();
   } finally {
     container.dispose();
   }

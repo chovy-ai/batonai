@@ -43,6 +43,7 @@
   --baton-radius-xl: calc(var(--baton-radius-base) * 1.25);
   --baton-radius-2xl: calc(var(--baton-radius-base) * 1.75);
   --baton-radius-sheet: 10px;
+  --baton-radius-command: 12px;
   --baton-radius-composer-tray: 16px;
   --baton-radius-composer: 13px;
   --baton-radius-full: 9999px;
@@ -65,6 +66,7 @@
   --baton-inspector-min-width: 260px;
   --baton-inspector-max-width: 480px;
   --baton-width-composer-menu: 432px;
+  --baton-width-command-dialog: 556px;
   --baton-width-model-panel: 488px;
   --baton-width-directory-menu: 296px;
   --baton-width-permission-menu: 276px;
@@ -93,6 +95,9 @@
   --baton-text-default: #111418;
   --baton-surface-panel: #ffffff;
   --baton-surface-elevated: #ffffff;
+  --baton-surface-command: #ffffff;
+  --baton-surface-command-footer: #f9fafb;
+  --baton-surface-kbd: #f1f3f6;
   --baton-surface-input: #ffffff;
   --baton-surface-code: #f8fafc;
   --baton-surface-chip: #f2f5f8;
@@ -128,11 +133,14 @@
   --baton-surface-message: #f3f6f9;
   --baton-surface-composer-tray: #f5f7fa;
   --baton-surface-composer: #ffffff;
+  --baton-text-secondary: #3b4351;
   --baton-text-muted: #5d6775;
+  --baton-text-dim: #687280;
   --baton-border-shell: rgb(15 23 32 / 8.5%);
   --baton-border-subtle: rgb(15 23 32 / 8.5%);
   --baton-border-divider: rgb(15 23 32 / 6%);
   --baton-border-control: rgb(15 23 32 / 12%);
+  --baton-border-kbd: rgb(15 23 32 / 11%);
   --baton-rail-line: rgb(15 23 32 / 10%);
   --baton-scrollbar-thumb: color-mix(in srgb, var(--baton-text-muted) 15%, transparent);
   --baton-scrollbar-thumb-hover: color-mix(in srgb, var(--baton-text-muted) 30%, transparent);
@@ -180,7 +188,7 @@
   --baton-quota-ring-critical: var(--baton-danger);
   --baton-surface-scrim: rgb(20 23 28 / 44%);
   --baton-modal-scrim: color-mix(in srgb, var(--baton-surface-canvas) 56%, transparent);
-  --baton-command-scrim: rgb(0 0 0 / 12%);
+  --baton-command-scrim: rgb(246 248 251 / 68%);
   --baton-danger: #c81e1e;
   --baton-danger-text: #c81e1e;
   --baton-danger-on-solid: #fff;
@@ -196,8 +204,9 @@
     0 0 0 0.5px rgb(15 23 32 / 9%), 0 3.5px 8px rgb(15 23 32 / 7.5%),
     0 13px 32px -4px rgb(15 23 32 / 15%);
   --baton-shadow-command:
-    0 0 0 0.5px rgb(15 23 32 / 9%), 0 4px 10px rgb(15 23 32 / 8%),
+    0 0 0 0.5px rgb(15 23 32 / 10%), 0 4px 10px rgb(15 23 32 / 8%),
     0 16px 38px -6px rgb(15 23 32 / 17%);
+  --baton-shadow-command-inset: inset 0 0 0 0.5px rgb(15 23 32 / 10%);
   --baton-shadow-composer-tray:
     0 0 0 0.5px rgb(15 23 32 / 7.5%), 0 1px 2px rgb(15 23 32 / 4%),
     0 4px 12px -2px rgb(15 23 32 / 6.5%);
@@ -284,6 +293,9 @@
   --baton-text-default: #eef1f6;
   --baton-surface-panel: #151821;
   --baton-surface-elevated: #1c212c;
+  --baton-surface-command: #1a1e28;
+  --baton-surface-command-footer: #161a23;
+  --baton-surface-kbd: #232936;
   --baton-surface-input: #171b24;
   --baton-surface-code: #0e1117;
   --baton-surface-chip: #171b24;
@@ -311,11 +323,14 @@
   --baton-surface-tray-pill-active: rgb(255 255 255 / 8%);
   --baton-secondary-fill: #171b24;
   --baton-surface-message: #1a1f2a;
+  --baton-text-secondary: #c5cdd8;
   --baton-text-muted: #8b94a3;
+  --baton-text-dim: #7c8696;
   --baton-border-shell: rgb(255 255 255 / 10%);
   --baton-border-subtle: rgb(255 255 255 / 9%);
   --baton-border-divider: rgb(255 255 255 / 7%);
   --baton-border-control: rgb(255 255 255 / 14%);
+  --baton-border-kbd: rgb(255 255 255 / 11%);
   --baton-rail-line: rgb(255 255 255 / 10%);
   --baton-scrollbar-thumb: rgb(255 255 255 / 36%);
   --baton-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
@@ -355,7 +370,7 @@
   --baton-quota-ring-critical: var(--baton-danger);
   --baton-surface-scrim: rgb(0 0 0 / 62%);
   --baton-modal-scrim: rgb(0 0 0 / 42%);
-  --baton-command-scrim: rgb(0 0 0 / 32%);
+  --baton-command-scrim: rgb(5 6 8 / 62%);
   --baton-danger: #f87171;
   --baton-danger-text: #fda4af;
   --baton-danger-on-solid: #2b1015;
@@ -370,8 +385,9 @@
     0 0 0 0.5px rgb(255 255 255 / 11%), 0 4px 10px rgb(0 0 0 / 40%),
     0 15px 36px -4px rgb(0 0 0 / 62%);
   --baton-shadow-command:
-    0 0 0 0.5px rgb(255 255 255 / 11%), 0 4px 12px rgb(0 0 0 / 44%),
+    0 0 0 0.5px rgb(255 255 255 / 13%), 0 4px 12px rgb(0 0 0 / 44%),
     0 18px 44px -6px rgb(0 0 0 / 66%);
+  --baton-shadow-command-inset: inset 0 0 0 0.5px rgb(255 255 255 / 13%);
   --baton-shadow-composer-tray:
     0 0 0 0.5px rgb(255 255 255 / 9%), 0 1px 3px rgb(0 0 0 / 28%), 0 6px 18px -2px rgb(0 0 0 / 44%);
   --baton-shadow-composer: 0 0 0 0.5px rgb(255 255 255 / 12%);

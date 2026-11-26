@@ -55,3 +55,28 @@ export function findReusableEmptyDraftTab(
   }
   return undefined;
 }
+
+/** Reuses an untouched empty draft tab (updating its directory, including back to unassigned) or opens a new draft. */
+export function openConversationDraft(
+  ui: IUiConfigurationService,
+  conversations: IAgentConversationService,
+  directory: string | undefined,
+  mode: 'navigate' | 'new-tab' = 'navigate',
+): string {
+  const targetDirectory = directory ?? conversations.list.defaultDirectory;
+  const reusable = findReusableEmptyDraftTab(ui, conversations);
+  if (reusable) {
+    if (targetDirectory !== undefined) {
+      conversations.setDraftDirectory(reusable.draftKey, targetDirectory);
+    }
+    ui.selectTab(reusable.tabId);
+    return reusable.draftKey;
+  }
+  const draftKey = conversations.createDraft(targetDirectory);
+  if (mode === 'new-tab') {
+    ui.openPage(conversationRoutes.draft, { draftKey });
+  } else {
+    ui.navigatePage(conversationRoutes.draft, { draftKey });
+  }
+  return draftKey;
+}

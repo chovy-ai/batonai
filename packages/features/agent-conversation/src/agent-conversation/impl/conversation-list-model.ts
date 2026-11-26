@@ -19,6 +19,7 @@ export class ConversationListModel implements IConversationListModel {
   error?: ConversationError;
   projects: readonly FolderProject[] = [];
   hiddenProjectIds = new Set<string>();
+  pinnedProjectIds: readonly string[] = [];
   sectionExpansion: SidebarSectionExpansion = {};
   readonly returnedAt = new Map<string, number>();
 
@@ -29,6 +30,7 @@ export class ConversationListModel implements IConversationListModel {
       error: observable.ref,
       projects: observable.shallow,
       hiddenProjectIds: observable.shallow,
+      pinnedProjectIds: observable.shallow,
       sectionExpansion: observable.ref,
       returnedAt: observable.shallow,
     });

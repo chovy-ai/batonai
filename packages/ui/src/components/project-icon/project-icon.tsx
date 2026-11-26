@@ -41,7 +41,14 @@ export interface ProjectIconProps {
   readonly iconDataUrl?: string;
   /** Directory or canonical project path used to deterministically assign a Tier 3 hue. */
   readonly colorKey?: string;
+  /** Visual size preset: 'sm' (18px, sidebar) or 'md' (20px, picker dialogs). Default 'sm'. */
+  readonly size?: 'sm' | 'md';
 }
+
+const iconSizeStyle = {
+  sm: 'size-4.5 rounded-sm',
+  md: 'size-5 rounded-sm',
+} as const;
 
 /**
  * Three-tier project identity icon:
@@ -54,11 +61,13 @@ export const ProjectIcon = memo(function ProjectIcon({
   isDefault = false,
   iconDataUrl,
   colorKey,
+  size = 'sm',
 }: ProjectIconProps) {
   const [failedUrl, setFailedUrl] = useState<string | undefined>();
   const handleError = usePersistCallback(() => {
     setFailedUrl(iconDataUrl);
   });
+  const sizeClass = iconSizeStyle[size];
 
   if (isDefault || (!iconDataUrl && !monogram)) {
     return (
@@ -66,7 +75,10 @@ export const ProjectIcon = memo(function ProjectIcon({
         aria-hidden="true"
         data-slot="project-icon"
         data-tier="empty"
-        className="inline-block size-4.5 shrink-0 rounded-xs border border-dashed border-control opacity-70"
+        className={cn(
+          'inline-block shrink-0 border border-dashed border-muted-foreground/45',
+          sizeClass,
+        )}
       />
     );
   }
@@ -77,7 +89,10 @@ export const ProjectIcon = memo(function ProjectIcon({
         aria-hidden="true"
         data-slot="project-icon"
         data-tier="repo"
-        className="inline-grid size-4.5 shrink-0 place-items-center overflow-hidden rounded-xs border border-divider bg-card p-px"
+        className={cn(
+          'inline-grid shrink-0 place-items-center overflow-hidden border border-divider bg-card p-px',
+          sizeClass,
+        )}
       >
         <Image
           src={iconDataUrl}
@@ -97,7 +112,8 @@ export const ProjectIcon = memo(function ProjectIcon({
       data-tier="monogram"
       data-tone={toneIndex}
       className={cn(
-        'inline-grid size-4.5 shrink-0 place-items-center rounded-xs font-mono text-micro leading-none font-semibold',
+        'inline-grid shrink-0 place-items-center font-mono text-micro leading-none font-semibold tracking-tight',
+        sizeClass,
         BADGE_TONES[toneIndex],
       )}
     >

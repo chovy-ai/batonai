@@ -8,7 +8,7 @@ import { useEffect, useMemo } from 'react';
 import { IUiConfigurationService, type PageSlotProps } from '../../ui-configuration.interface';
 import { useConversationChrome } from './conversation-chrome-context';
 import { conversationRoutes } from './conversation-routes';
-import { findReusableEmptyDraftTab } from './empty-draft-tab';
+import { openConversationDraft } from './empty-draft-tab';
 
 export const ConversationRoute = observer(function ConversationRoute({
   params,
@@ -44,16 +44,11 @@ export const ConversationRoute = observer(function ConversationRoute({
     ui.openPage(conversationRoutes.detail, { conversationId }),
   );
   const openDraft = usePersistCallback((directory?: string) => {
-    const reusable = findReusableEmptyDraftTab(ui, service);
-    if (reusable) {
-      if (directory) {
-        service.setDraftDirectory(reusable.draftKey, directory);
-      }
-      ui.selectTab(reusable.tabId);
+    if (chrome) {
+      chrome.openNewConversationPicker({ mode: 'navigate', currentCwd: directory });
       return;
     }
-    const draftKey = service.createDraft(directory);
-    ui.navigatePage(conversationRoutes.draft, { draftKey });
+    openConversationDraft(ui, service, directory, 'navigate');
   });
   const openList = usePersistCallback(() => ui.navigatePage(conversationRoutes.list));
   return (

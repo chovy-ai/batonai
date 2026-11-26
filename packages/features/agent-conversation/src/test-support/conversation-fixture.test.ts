@@ -249,20 +249,33 @@ export function createHarness(
     },
     remove: (key) => storedDrafts.delete(key),
   };
+  const presentationData = {
+    _serviceBrand: undefined,
+    readHiddenProjects: vi
+      .fn<IConversationPresentationDataService['readHiddenProjects']>()
+      .mockReturnValue([]),
+    saveHiddenProjects: vi.fn<IConversationPresentationDataService['saveHiddenProjects']>(),
+    readPinnedProjects: vi
+      .fn<IConversationPresentationDataService['readPinnedProjects']>()
+      .mockReturnValue([]),
+    savePinnedProjects: vi.fn<IConversationPresentationDataService['savePinnedProjects']>(),
+    readSidebarSections: vi
+      .fn<IConversationPresentationDataService['readSidebarSections']>()
+      .mockReturnValue({}),
+    saveSidebarSections: vi.fn<IConversationPresentationDataService['saveSidebarSections']>(),
+    readModels: vi
+      .fn<IConversationPresentationDataService['readModels']>()
+      .mockReturnValue({ byProvider: {} }),
+    saveModels: vi.fn<IConversationPresentationDataService['saveModels']>(),
+    readSideLayout: vi
+      .fn<IConversationPresentationDataService['readSideLayout']>()
+      .mockReturnValue(undefined),
+    saveSideLayout: vi.fn<IConversationPresentationDataService['saveSideLayout']>(),
+  } satisfies IConversationPresentationDataService;
   const registry = new ServiceRegistry()
     .registerInstance(IAgentConversationDataService, data)
     .registerInstance(IConversationDraftDataService, drafts)
-    .registerInstance(IConversationPresentationDataService, {
-      _serviceBrand: undefined,
-      readHiddenProjects: () => [],
-      saveHiddenProjects() {},
-      readSidebarSections: () => ({}),
-      saveSidebarSections() {},
-      readModels: () => ({ byProvider: {} }),
-      saveModels() {},
-      readSideLayout: () => undefined,
-      saveSideLayout() {},
-    })
+    .registerInstance(IConversationPresentationDataService, presentationData)
     .registerInstance(IProviderDataService, {
       _serviceBrand: undefined,
       listProviders: async () => providers,
@@ -283,6 +296,7 @@ export function createHarness(
     composer,
     container,
     data,
+    presentationData,
     files,
     host,
     status,

@@ -45,6 +45,8 @@ export type SidebarSectionExpansion = Readonly<
 export interface IConversationPresentationDataService extends BrandedService {
   readHiddenProjects(): readonly string[];
   saveHiddenProjects(ids: readonly string[]): void;
+  readPinnedProjects(): readonly string[];
+  savePinnedProjects(ids: readonly string[]): void;
   readSidebarSections(): SidebarSectionExpansion;
   saveSidebarSections(expansion: SidebarSectionExpansion): void;
   readModels(): ModelPreferences;

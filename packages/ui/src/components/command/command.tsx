@@ -1,51 +1,18 @@
 import { Command as Primitive } from 'cmdk';
-import { memo, type ReactNode, useMemo } from 'react';
+import { type KeyboardEvent, memo, useMemo } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Check, Search } from '../../icons';
-import type { ShortcutKey } from '../../lib/shortcut';
-import { Kbd } from '../kbd/kbd';
+import { ArrowLeft, Search } from '../../icons';
 import { Spinner } from '../spinner/spinner';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
-import { TruncatedText } from '../truncated-text/truncated-text';
+import type { SearchableCommandOption } from './command-item-row';
+import { useIsolateCmdkActionKeys } from './command-key-guard';
+import { CommandListContent } from './command-list-content';
+import type { CommandProps } from './command-types';
 import { useCommandActiveOption } from './use-command-active-option';
 
-export interface CommandOption {
-  value: string;
-  label: string;
-  description?: string;
-  icon?: ReactNode;
-  keywords?: string[];
-  shortcut?: string | readonly ShortcutKey[];
-  group?: string;
-  disabled?: boolean;
-}
-
-export interface CommandProps {
-  options: readonly CommandOption[];
-  onSelect: (value: string) => void;
-  label: string;
-  placeholder?: string;
-  emptyText?: string;
-  selectedValue?: string;
-  selectedValues?: readonly string[];
-  selectionIndicatorPosition?: 'start' | 'end';
-  autoFocus?: boolean;
-  /** Controlled search query for async or external filtering. */
-  searchValue?: string;
-  /** Called whenever the search input changes. */
-  onSearchChange?: (value: string) => void;
-  /** Enables local cmdk filtering; defaults to false when onSearchChange is provided. */
-  shouldFilter?: boolean;
-  /** Shows a loading indicator while async results are being fetched. */
-  loading?: boolean;
-  /** Status label displayed while loading with no options. */
-  loadingText?: string;
-}
-
-interface SearchableCommandOption extends CommandOption {
-  searchTerms: string[];
-}
+export type { CommandOption, CommandProps } from './command-types';
 
 export const Command = memo(function Command({
   options,
@@ -53,6 +20,7 @@ export const Command = memo(function Command({
   label,
   placeholder,
   emptyText,
+  emptyContent,
   selectedValue,
   selectedValues,
   selectionIndicatorPosition = 'start',
@@ -62,16 +30,28 @@ export const Command = memo(function Command({
   shouldFilter,
   loading = false,
   loadingText,
+  onBack,
+  backLabel,
+  listFooter,
+  shortcutVariant = 'kbd',
+  iconAlign = 'center',
 }: CommandProps) {
   const t = useTranslator(uiMessages);
   const resolvedLoadingText = loadingText ?? t('loading');
-  const { inputRef, listRef } = useCommandActiveOption();
+  const resolvedBackLabel = backLabel ?? t('commandDialogBack');
+  const resolvedEmptyText = emptyText ?? t('noMatchingResults');
+  const { inputRef, listRef, setListRef } = useCommandActiveOption();
+  const listFooterRef = useIsolateCmdkActionKeys(Boolean(listFooter));
   const showSelectionIndicator = selectedValue !== undefined || selectedValues !== undefined;
   const selectedSet = useMemo(
     () => (selectedValues ? new Set(selectedValues) : undefined),
     [selectedValues],
   );
   const filterLocally = shouldFilter ?? onSearchChange === undefined;
+  const trailingItems = useMemo(
+    () => options.filter((option) => option.trailing !== undefined),
+    [options],
+  );
   const groups = useMemo(() => {
     void t;
     const result = new Map<string | undefined, SearchableCommandOption[]>();
@@ -87,6 +67,29 @@ export const Command = memo(function Command({
     return result;
   }, [options, t]);
 
+  const stopCmdkActionKeys = usePersistCallback((event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Enter' || event.key === 'Home' || event.key === 'End') {
+      event.stopPropagation();
+    }
+  });
+
+  const handleInputKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
+    if (
+      onBack &&
+      event.key === 'Backspace' &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !event.shiftKey &&
+      !event.repeat &&
+      !event.nativeEvent.isComposing &&
+      event.currentTarget.value === ''
+    ) {
+      event.preventDefault();
+      onBack();
+    }
+  });
+
   return (
     <TooltipProvider>
       <Primitive
@@ -98,102 +101,62 @@ export const Command = memo(function Command({
       >
         <div
           data-slot="command-search"
-          className="flex shrink-0 items-center gap-2 border-b border-border bg-input px-3 text-muted-foreground"
+          className="flex shrink-0 items-center gap-2.5 border-b border-divider bg-input px-3 text-muted-foreground"
         >
-          <span className="flex size-3.5 shrink-0 items-center justify-center">
-            {loading ? <Spinner size="sm" /> : <Search size={14} aria-hidden="true" />}
-          </span>
+          {onBack ? (
+            <button
+              type="button"
+              data-slot="command-back"
+              aria-label={resolvedBackLabel}
+              onClick={onBack}
+              onKeyDown={stopCmdkActionKeys}
+              className="-mx-1 flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+            </button>
+          ) : (
+            <span className="flex size-4 shrink-0 items-center justify-center">
+              {loading ? <Spinner size="sm" /> : <Search size={15} aria-hidden="true" />}
+            </span>
+          )}
           <Primitive.Input
             ref={inputRef}
             autoFocus={autoFocus}
             value={searchValue}
             onValueChange={onSearchChange}
+            onKeyDown={handleInputKeyDown}
             placeholder={placeholder ?? t('searchPlaceholder')}
-            className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-body text-foreground outline-none placeholder:text-muted-foreground max-sm:text-section"
+            className="h-(--baton-control-height-lg) w-full min-w-0 bg-transparent text-body text-foreground caret-accent outline-none placeholder:text-dim-foreground max-sm:text-section"
           />
         </div>
-        <Primitive.List
-          ref={listRef}
-          aria-busy={loading || undefined}
-          className="baton-scrollbar max-h-60 overflow-y-auto overscroll-contain p-1"
-        >
-          {loading && options.length === 0 ? (
-            <Primitive.Loading
-              label={resolvedLoadingText}
-              className="p-3 text-center text-label text-muted-foreground"
-            >
-              <span className="inline-flex items-center justify-center gap-2">
-                <Spinner size="sm" />
-                <span>{resolvedLoadingText}</span>
-              </span>
-            </Primitive.Loading>
-          ) : (
-            !loading && (
-              <Primitive.Empty className="p-3 text-center text-label text-muted-foreground">
-                {emptyText ?? t('noMatchingResults')}
-              </Primitive.Empty>
-            )
-          )}
-          {loading && options.length > 0 && (
-            <span role="status" className="sr-only">
-              {resolvedLoadingText}
-            </span>
-          )}
-          {[...groups].map(([group, items]) => (
-            <Primitive.Group
-              heading={group}
-              key={group ?? ''}
-              className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground"
-            >
-              {items.map((item) => {
-                const isSelected = selectedSet
-                  ? selectedSet.has(item.value)
-                  : item.value === selectedValue;
-                const selectionIndicator = showSelectionIndicator && (
-                  <span className="w-4 shrink-0">
-                    {isSelected && <Check size={14} aria-label={t('selected')} />}
-                  </span>
-                );
-                return (
-                  <Primitive.Item
-                    key={item.value}
-                    value={item.value}
-                    keywords={item.searchTerms}
-                    onSelect={onSelect}
-                    disabled={item.disabled}
-                    data-current={isSelected || undefined}
-                    className="flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1 text-body data-[disabled=true]:opacity-50 data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2"
-                  >
-                    {selectionIndicatorPosition === 'start' && selectionIndicator}
-                    {item.icon && (
-                      <span
-                        aria-hidden="true"
-                        className="shrink-0 text-muted-foreground [&>svg]:size-4"
-                      >
-                        {item.icon}
-                      </span>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <TruncatedText text={item.label} focusable={false} />
-                      {item.description && (
-                        <div className="text-caption text-muted-foreground">
-                          <TruncatedText text={item.description} focusable={false} />
-                        </div>
-                      )}
-                    </div>
-                    {item.shortcut &&
-                      (typeof item.shortcut === 'string' ? (
-                        item.shortcut.trim() && <Kbd>{item.shortcut}</Kbd>
-                      ) : (
-                        <Kbd keys={item.shortcut} />
-                      ))}
-                    {selectionIndicatorPosition === 'end' && selectionIndicator}
-                  </Primitive.Item>
-                );
-              })}
-            </Primitive.Group>
-          ))}
-        </Primitive.List>
+        <CommandListContent
+          listRef={listRef}
+          setListRef={setListRef}
+          options={options}
+          trailingItems={trailingItems}
+          groups={groups}
+          loading={loading}
+          resolvedLoadingText={resolvedLoadingText}
+          emptyContent={emptyContent}
+          resolvedEmptyText={resolvedEmptyText}
+          selectedValue={selectedValue}
+          selectedSet={selectedSet}
+          showSelectionIndicator={showSelectionIndicator}
+          selectionIndicatorPosition={selectionIndicatorPosition}
+          shortcutVariant={shortcutVariant}
+          iconAlign={iconAlign}
+          selectedLabel={t('selected')}
+          onSelect={onSelect}
+        />
+        {listFooter && (
+          <div
+            ref={listFooterRef}
+            data-slot="command-list-footer"
+            className="flex h-11 shrink-0 items-center border-t border-divider px-2"
+          >
+            {listFooter}
+          </div>
+        )}
       </Primitive>
     </TooltipProvider>
   );

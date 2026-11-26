@@ -32,6 +32,7 @@ interface AppCommandPaletteProps {
   readonly onCloseAutoFocus: (event: Event) => void;
   readonly sidebarOpen: boolean;
   readonly onToggleSidebar: () => void;
+  readonly onNewConversation: () => void;
 }
 
 function compactFolder(path: string): string {
@@ -45,6 +46,7 @@ export const AppCommandPalette = observer(function AppCommandPalette({
   onCloseAutoFocus,
   sidebarOpen,
   onToggleSidebar,
+  onNewConversation,
 }: AppCommandPaletteProps) {
   const t = useTranslator(desktopMessages);
   const { locale, locales, setLocale } = useI18n();
@@ -67,7 +69,7 @@ export const AppCommandPalette = observer(function AppCommandPalette({
 
   const handleSelect = usePersistCallback((value: string) => {
     if (value === 'action:new-conversation') {
-      configuration.openNewTab();
+      onNewConversation();
       return;
     }
     if (value === 'action:toggle-sidebar') {

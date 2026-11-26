@@ -1,8 +1,8 @@
 import type { IAgentConversationService } from '@batonai/feature-agent-conversation';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { IUiConfigurationService, UITab, UITabScope } from '../../ui-configuration.interface';
 import { conversationRoutes } from './conversation-routes';
-import { findReusableEmptyDraftTab, isEmptyDraft } from './empty-draft-tab';
+import { findReusableEmptyDraftTab, isEmptyDraft, openConversationDraft } from './empty-draft-tab';
 
 const Empty = () => null;
 
@@ -145,5 +145,70 @@ describe('empty-draft-tab', () => {
       '1',
     );
     expect(findReusableEmptyDraftTab(ui, conversations)).toBeUndefined();
+  });
+
+  it('reuses an empty draft tab and resets its directory back to defaultDirectory for No project', () => {
+    const setDraftDirectory = vi.fn();
+    const selectTab = vi.fn();
+    const createDraft = vi.fn(() => 'draft-created');
+    const navigatePage = vi.fn();
+    const openPage = vi.fn();
+
+    const conversations = {
+      ...makeConversations({ 'draft-a': { text: '' } }),
+      list: { defaultDirectory: '/Users/dev/.batonai/unassigned' },
+      setDraftDirectory,
+      createDraft,
+    } as unknown as IAgentConversationService;
+
+    const ui = {
+      ...makeUi([makeTab('tab-a', conversationRoutes.draft, { draftKey: 'draft-a' })], 'tab-a'),
+      selectTab,
+      navigatePage,
+      openPage,
+    } as unknown as IUiConfigurationService;
+
+    // Picking a bound project updates the reused draft directory.
+    expect(openConversationDraft(ui, conversations, '/Users/dev/proj-b', 'new-tab')).toBe(
+      'draft-a',
+    );
+    expect(setDraftDirectory).toHaveBeenLastCalledWith('draft-a', '/Users/dev/proj-b');
+    expect(selectTab).toHaveBeenLastCalledWith('tab-a');
+    expect(createDraft).not.toHaveBeenCalled();
+
+    // Picking No project (undefined) explicitly resets the reused draft back to defaultDirectory.
+    expect(openConversationDraft(ui, conversations, undefined, 'navigate')).toBe('draft-a');
+    expect(setDraftDirectory).toHaveBeenLastCalledWith('draft-a', '/Users/dev/.batonai/unassigned');
+    expect(selectTab).toHaveBeenCalledTimes(2);
+    expect(createDraft).not.toHaveBeenCalled();
+  });
+
+  it('creates a new draft and navigates or opens a new tab when no empty draft is reusable', () => {
+    const createDraft = vi.fn(() => 'draft-new');
+    const navigatePage = vi.fn();
+    const openPage = vi.fn();
+    const conversations = {
+      ...makeConversations({ 'has-text': { text: 'already typing' } }),
+      list: { defaultDirectory: '/Users/dev/.batonai/unassigned' },
+      setDraftDirectory: vi.fn(),
+      createDraft,
+    } as unknown as IAgentConversationService;
+
+    const ui = {
+      ...makeUi([makeTab('tab-1', conversationRoutes.draft, { draftKey: 'has-text' })], 'tab-1'),
+      selectTab: vi.fn(),
+      navigatePage,
+      openPage,
+    } as unknown as IUiConfigurationService;
+
+    expect(openConversationDraft(ui, conversations, '/Users/dev/proj-a', 'navigate')).toBe(
+      'draft-new',
+    );
+    expect(createDraft).toHaveBeenLastCalledWith('/Users/dev/proj-a');
+    expect(navigatePage).toHaveBeenCalledWith(conversationRoutes.draft, { draftKey: 'draft-new' });
+
+    expect(openConversationDraft(ui, conversations, undefined, 'new-tab')).toBe('draft-new');
+    expect(createDraft).toHaveBeenLastCalledWith('/Users/dev/.batonai/unassigned');
+    expect(openPage).toHaveBeenCalledWith(conversationRoutes.draft, { draftKey: 'draft-new' });
   });
 });
