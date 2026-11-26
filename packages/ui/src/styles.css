@@ -98,6 +98,7 @@
   --shadow-menu: var(--baton-shadow-menu);
   --shadow-floating: var(--baton-shadow-floating);
   --shadow-command: var(--baton-shadow-command);
+  --shadow-command-inset: var(--baton-shadow-command-inset);
   --shadow-control: var(--baton-shadow-control);
   --shadow-composer-tray: var(--baton-shadow-composer-tray);
   --shadow-composer: var(--baton-shadow-composer);
@@ -141,6 +142,9 @@
   --color-card-foreground: var(--baton-text-panel);
   --color-popover: var(--baton-surface-elevated);
   --color-popover-foreground: var(--baton-text-panel);
+  --color-command-surface: var(--baton-surface-command);
+  --color-command-footer: var(--baton-surface-command-footer);
+  --color-kbd: var(--baton-surface-kbd);
   --color-input: var(--baton-surface-input);
   --background-color-code: var(--baton-surface-code);
   --color-chip: var(--baton-surface-chip);
@@ -171,12 +175,15 @@
   --color-secondary-foreground: var(--baton-secondary-text);
   --color-secondary-hover: var(--baton-secondary-hover-fill);
   --color-muted: var(--baton-surface-muted);
+  --color-subtle-foreground: var(--baton-text-secondary);
   --color-muted-foreground: var(--baton-text-muted);
+  --color-dim-foreground: var(--baton-text-dim);
   --color-border: var(--baton-border-subtle);
   --border-color-shell: var(--baton-border-shell);
   --border-color-divider: var(--baton-border-divider);
   --background-color-divider: var(--baton-border-divider);
   --border-color-control: var(--baton-border-control);
+  --border-color-kbd: var(--baton-border-kbd);
   --border-color-rail: var(--baton-rail-line);
   --background-color-rail: var(--baton-rail-line);
   --color-ring: var(--baton-focus-ring);

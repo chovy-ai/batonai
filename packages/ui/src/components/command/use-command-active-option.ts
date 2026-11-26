@@ -1,19 +1,26 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePersistCallback } from '../../hooks/use-persist-callback';
 
 export function useCommandActiveOption() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [listElement, setListElement] = useState<HTMLDivElement | null>(null);
+
+  const setListRef = usePersistCallback((node: HTMLDivElement | null) => {
+    listRef.current = node;
+    setListElement(node);
+  });
 
   useEffect(() => {
     const input = inputRef.current;
-    const list = listRef.current;
-    if (!input || !list) {
+    if (!input || !listElement) {
       return;
     }
 
     // cmdk can mark an option selected before its ID reaches the combobox.
     const syncActiveOption = () => {
-      const activeId = list.querySelector('[role="option"][aria-selected="true"]')?.id ?? null;
+      const activeId =
+        listElement.querySelector('[role="option"][aria-selected="true"]')?.id ?? null;
       if (input.getAttribute('aria-activedescendant') === activeId) {
         return;
       }
@@ -25,10 +32,14 @@ export function useCommandActiveOption() {
     };
 
     const observer = new MutationObserver(syncActiveOption);
-    observer.observe(list, { subtree: true, childList: true, attributeFilter: ['aria-selected'] });
+    observer.observe(listElement, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['aria-selected'],
+    });
     syncActiveOption();
     return () => observer.disconnect();
-  }, []);
+  }, [listElement]);
 
-  return { inputRef, listRef };
+  return { inputRef, listRef, setListRef };
 }

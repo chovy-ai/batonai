@@ -156,4 +156,17 @@ describe('Kbd and shortcut formatting', () => {
       expect(noneItem.querySelectorAll('span')).toHaveLength(1);
     });
   });
+
+  it('renders crisp SVG arrows with screen-reader text for md arrow keycaps while keeping sm text-only', () => {
+    act(() => root.render(<Kbd size="md" keys={['ArrowUp', 'ArrowDown']} platform="mac" />));
+    const mdKeys = [...container.querySelectorAll('[data-slot="kbd-key"]')];
+    expect(mdKeys).toHaveLength(2);
+    expect(mdKeys.map((node) => node.textContent)).toEqual(['↑', '↓']);
+    expect(mdKeys.every((node) => node.querySelector('svg') !== null)).toBe(true);
+
+    act(() => root.render(<Kbd size="sm" keys={['ArrowUp', 'ArrowDown']} platform="mac" />));
+    const smKeys = [...container.querySelectorAll('[data-slot="kbd-key"]')];
+    expect(smKeys.map((node) => node.textContent)).toEqual(['↑', '↓']);
+    expect(smKeys.every((node) => node.querySelector('svg') === null)).toBe(true);
+  });
 });

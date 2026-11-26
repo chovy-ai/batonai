@@ -539,21 +539,27 @@ export class AgentConversationService extends Disposable implements IAgentConver
     }
   }
 
-  async chooseProjectFolder(): Promise<void> {
+  async chooseProjectFolder() {
     try {
       const directory = await this.host.chooseDirectory();
       if (directory) {
-        await this.listing.addFolderProject(directory);
+        return await this.listing.addFolderProject(directory);
       }
+      return undefined;
     } catch (error) {
       runInAction(() => {
         this.listing.model.error = describeError(error);
       });
+      return undefined;
     }
   }
 
   setProjectHidden(id: string, hidden: boolean): boolean {
     return this.listing.setProjectHidden(id, hidden);
+  }
+
+  setProjectPinned(id: string, pinned: boolean): boolean {
+    return this.listing.setProjectPinned(id, pinned);
   }
 
   draft(key: string): INewConversationModel | undefined {
