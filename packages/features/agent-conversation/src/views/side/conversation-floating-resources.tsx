@@ -11,11 +11,7 @@ import { useEffect, useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { countDiffLines, pathBasename, projectMonogram } from '../conversation-presentation';
 import { conversationMessages } from '../i18n';
-import {
-  isPreviewTab,
-  type SidePlaceholderTab,
-  secondaryTabLabel,
-} from './conversation-side-tab-utils';
+import { isPreviewTab, type SidePlaceholderTab } from './conversation-side-tab-utils';
 
 interface ConversationFloatingResourcesProps {
   readonly conversationId: string;
@@ -124,7 +120,7 @@ export const ConversationFloatingResources = observer(function ConversationFloat
     <span className="font-mono text-info-foreground">
       {previewTabs.length > 1
         ? t('sideTabsCount', { count: previewTabs.length })
-        : secondaryTabLabel(activePreviewTab)}
+        : t('sideTabCountOne')}
     </span>
   ) : (
     t('open')

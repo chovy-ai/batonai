@@ -99,7 +99,7 @@ export const ConversationTurnNavigator = memo(function ConversationTurnNavigator
   return (
     <nav
       aria-label={t('conversationTurnsLabel')}
-      className="pointer-events-none absolute inset-0 z-10 flex items-center justify-end"
+      className="pointer-events-none absolute inset-y-0 start-0 end-1.5 z-10 flex items-center justify-end pt-3.5"
       onBlur={handleBlur}
       onMouseEnter={cancelClose}
       onMouseLeave={closeSoon}

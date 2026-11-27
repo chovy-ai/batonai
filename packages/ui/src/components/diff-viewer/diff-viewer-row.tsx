@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { DiffLine } from './parse-diff';
 
 const lineColor = {
@@ -19,7 +20,32 @@ export function renderDiffRow(
   right: DiffLine | undefined,
   split: boolean,
   compact: boolean,
+  inline = false,
+  headerMeta?: ReactNode,
 ) {
+  if (inline) {
+    if (left?.kind === 'header') {
+      return (
+        <div className="flex min-h-6 items-center justify-between gap-2 bg-code-header px-2.5 text-[10.5px] text-muted-foreground">
+          <code className="whitespace-pre">{left.text}</code>
+          {headerMeta && <span className="shrink-0">{headerMeta}</span>}
+        </div>
+      );
+    }
+    return (
+      <div
+        className={`flex ${left?.kind === 'context' ? 'min-h-5.75' : 'min-h-4.75'} items-center ${compactLineColor[left?.kind ?? 'context']}`}
+      >
+        <span aria-hidden="true" className="w-7 shrink-0 text-right text-[10.5px] opacity-75">
+          {left?.after ?? left?.before}
+        </span>
+        <span aria-hidden="true" className="w-4.75 shrink-0 text-center">
+          {left?.kind === 'added' ? '+' : left?.kind === 'removed' ? '-' : ' '}
+        </span>
+        <code className="whitespace-pre">{left?.text.slice(1) || ' '}</code>
+      </div>
+    );
+  }
   if (!split) {
     return lineContent(left, 'both', compact);
   }

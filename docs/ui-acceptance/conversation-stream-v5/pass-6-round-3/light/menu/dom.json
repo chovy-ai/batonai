@@ -1,0 +1,838 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 212,
+      "height": 214
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(255, 255, 255)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": "button",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "inline-flex shrink-0 items-center justify-center gap-(--baton-control-icon-gap) rounded-md text-body font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 max-sm:text-section [&_svg]:pointer-events-none [&_svg]:shrink-0 text-foreground hover:bg-selection active:bg-selection-hover size-[var(--baton-control-height-xs)] [&_svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 24
+    },
+    "font": "500 14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 5,
+      "y": 5,
+      "width": 14,
+      "height": 14
+    },
+    "font": "500 14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "circle",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 11.416666030883789,
+      "y": 11.416666030883789,
+      "width": 1.1666679382324219,
+      "height": 1.1666679382324219
+    },
+    "font": "500 14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "circle",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 15.5,
+      "y": 11.416666030883789,
+      "width": 1.1666679382324219,
+      "height": 1.1666679382324219
+    },
+    "font": "500 14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "circle",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 7.3333330154418945,
+      "y": 11.416666030883789,
+      "width": 1.1666669845581055,
+      "height": 1.1666679382324219
+    },
+    "font": "500 14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "dropdown-menu",
+    "text": "CURRENT THREADTurn directoryFork conversationCompact context/compactRename conversationArchive conversationArchived threads show Restore",
+    "checked": null,
+    "active": null,
+    "class": "z-60 rounded-xl bg-popover text-popover-foreground shadow-menu forced-colors:border forced-colors:border-control motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)] baton-scrollbar max-h-(--radix-dropdown-menu-content-available-height) min-w-40 overflow-y-auto overscroll-contain p-1.5 [&_[role=menuitem]]:h-7 [&_[role=menuitem]]:min-h-7 [&_[role=menuitem]]:py-0 [&_[role=separator]]:my-1.5 baton-conversation w-[212px] [&_[role=menuitem]:hover]:outline-none [&_[role=menuitem]]:text-subtle-foreground [&_[role=menuitem][data-highlighted]]:font-medium [&_[role=menuitem]]:gap-1.5 [&_[role=menuitem]>span:first-of-type]:whitespace-nowrap [&_[role=menuitem]>span[aria-hidden]]:pl-0 [&_[role=menuitem]>span[aria-hidden]]:text-stream-badge [&_[role=menuitem]>svg]:size-3.25 [&_[data-slot=menu-label]]:h-5.5 [&_[data-slot=menu-label]]:font-semibold [&_[data-slot=menu-label]]:font-mono [&_[data-slot=menu-label]]:text-[9.5px] [&_[role=menuitem]]:text-caption",
+    "rect": {
+      "x": 8,
+      "y": 30,
+      "width": 212,
+      "height": 225
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(255, 255, 255)",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(15, 23, 32, 0.09) 0px 0px 0px 0.125px inset, rgba(15, 23, 32, 0.067) 0px 2.5px 6px 0px, rgba(15, 23, 32, 0.12) 0px 9px 22px -2px",
+    "overflow": "auto"
+  },
+  {
+    "tag": "DIV",
+    "slot": "menu-label",
+    "text": "CURRENT THREAD",
+    "checked": null,
+    "active": null,
+    "class": "px-2 pt-1 pb-0.5 text-[10.5px] leading-tight font-medium text-muted-foreground",
+    "rect": {
+      "x": 14,
+      "y": 36,
+      "width": 200,
+      "height": 22
+    },
+    "font": "600 9.5px / 11.875px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Turn directory",
+    "checked": null,
+    "active": null,
+    "class": "relative flex min-h-(--baton-control-height-sm) cursor-default select-none items-center gap-(--baton-control-icon-gap) rounded-md px-(--baton-control-padding-compact) py-1 text-caption outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring data-highlighted:bg-selection data-disabled:pointer-events-none data-disabled:opacity-50 max-sm:text-section [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 14,
+      "y": 58,
+      "width": 200,
+      "height": 28
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(15, 23, 32, 0.047)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 22,
+      "y": 65,
+      "width": 14,
+      "height": 14
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.75,
+      "y": 67.91666412353516,
+      "width": 0.005832672119140625,
+      "height": 0
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.75,
+      "y": 72,
+      "width": 0.005832672119140625,
+      "height": 0
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.75,
+      "y": 76.08333587646484,
+      "width": 0.005832672119140625,
+      "height": 0
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 26.66666603088379,
+      "y": 67.91666412353516,
+      "width": 7.583333969116211,
+      "height": 0
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 26.66666603088379,
+      "y": 72,
+      "width": 7.583333969116211,
+      "height": 0
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 26.66666603088379,
+      "y": 76.08333587646484,
+      "width": 7.583333969116211,
+      "height": 0
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Turn directory",
+    "checked": null,
+    "active": null,
+    "class": "flex-1",
+    "rect": {
+      "x": 42,
+      "y": 63.5,
+      "width": 164,
+      "height": 17
+    },
+    "font": "500 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Fork conversation",
+    "checked": null,
+    "active": null,
+    "class": "relative flex min-h-(--baton-control-height-sm) cursor-default select-none items-center gap-(--baton-control-icon-gap) rounded-md px-(--baton-control-padding-compact) py-1 text-caption outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring data-highlighted:bg-selection data-disabled:pointer-events-none data-disabled:opacity-50 max-sm:text-section [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 14,
+      "y": 86,
+      "width": 200,
+      "height": 28
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 22,
+      "y": 93.5,
+      "width": 13,
+      "height": 13
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "circle",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 26.875,
+      "y": 101.625,
+      "width": 3.25,
+      "height": 3.25
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "circle",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.625,
+      "y": 95.125,
+      "width": 3.25,
+      "height": 3.25
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "circle",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 30.125,
+      "y": 95.125,
+      "width": 3.25,
+      "height": 3.25
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 25.25,
+      "y": 98.375,
+      "width": 6.5,
+      "height": 1.625
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 28.5,
+      "y": 100,
+      "width": 0,
+      "height": 1.625
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Fork conversation",
+    "checked": null,
+    "active": null,
+    "class": "flex-1",
+    "rect": {
+      "x": 41,
+      "y": 91.5,
+      "width": 165,
+      "height": 17
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Compact context/compact",
+    "checked": null,
+    "active": null,
+    "class": "relative flex min-h-(--baton-control-height-sm) cursor-default select-none items-center gap-(--baton-control-icon-gap) rounded-md px-(--baton-control-padding-compact) py-1 text-caption outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring data-highlighted:bg-selection data-disabled:pointer-events-none data-disabled:opacity-50 max-sm:text-section [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 14,
+      "y": 114,
+      "width": 200,
+      "height": 28
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 22,
+      "y": 121.5,
+      "width": 13,
+      "height": 13
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.085205078125,
+      "y": 122.58313751220703,
+      "width": 10.840423583984375,
+      "height": 5.417060852050781
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.083332061767578,
+      "y": 128,
+      "width": 10.833351135253906,
+      "height": 2.7072906494140625
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.083332061767578,
+      "y": 130.7083282470703,
+      "width": 10.833351135253906,
+      "height": 2.707305908203125
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Compact context",
+    "checked": null,
+    "active": null,
+    "class": "flex-1",
+    "rect": {
+      "x": 41,
+      "y": 119.5,
+      "width": 110.828125,
+      "height": 17
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "/compact",
+    "checked": null,
+    "active": null,
+    "class": "pl-3 font-mono text-micro font-normal text-muted-foreground/75",
+    "rect": {
+      "x": 157.828125,
+      "y": 121,
+      "width": 48.171875,
+      "height": 14
+    },
+    "font": "10px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "oklab(0.510319 -0.00578912 -0.0247471 / 0.75)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Rename conversation",
+    "checked": null,
+    "active": null,
+    "class": "relative flex min-h-(--baton-control-height-sm) cursor-default select-none items-center gap-(--baton-control-icon-gap) rounded-md px-(--baton-control-padding-compact) py-1 text-caption outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring data-highlighted:bg-selection data-disabled:pointer-events-none data-disabled:opacity-50 max-sm:text-section [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 14,
+      "y": 142,
+      "width": 200,
+      "height": 28
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 22,
+      "y": 149.5,
+      "width": 13,
+      "height": 13
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.0833683013916,
+      "y": 150.5831298828125,
+      "width": 10.833234786987305,
+      "height": 10.833084106445312
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 30.125,
+      "y": 152.2083282470703,
+      "width": 2.166667938232422,
+      "height": 2.1666717529296875
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Rename conversation",
+    "checked": null,
+    "active": null,
+    "class": "flex-1",
+    "rect": {
+      "x": 41,
+      "y": 147.5,
+      "width": 165,
+      "height": 17
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "my-1 h-px bg-divider",
+    "rect": {
+      "x": 14,
+      "y": 176,
+      "width": 200,
+      "height": 1
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(15, 23, 32, 0.06)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Archive conversation",
+    "checked": null,
+    "active": null,
+    "class": "relative flex min-h-(--baton-control-height-sm) cursor-default select-none items-center gap-(--baton-control-icon-gap) rounded-md px-(--baton-control-padding-compact) py-1 text-caption outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring data-highlighted:bg-selection data-disabled:pointer-events-none data-disabled:opacity-50 max-sm:text-section [&>svg]:shrink-0 [&>svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 14,
+      "y": 183,
+      "width": 200,
+      "height": 28
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 22,
+      "y": 190.5,
+      "width": 13,
+      "height": 13
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "polyline",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.08333396911621,
+      "y": 197,
+      "width": 10.833333969116211,
+      "height": 1.625
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 23.08333396911621,
+      "y": 192.6666717529297,
+      "width": 10.833333969116211,
+      "height": 8.666656494140625
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Archive conversation",
+    "checked": null,
+    "active": null,
+    "class": "flex-1",
+    "rect": {
+      "x": 41,
+      "y": 188.5,
+      "width": 165,
+      "height": 17
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Archived threads show Restore",
+    "checked": null,
+    "active": null,
+    "class": "px-2 pt-2 pb-2.5 text-stream-badge text-muted-foreground",
+    "rect": {
+      "x": 14,
+      "y": 211,
+      "width": 200,
+      "height": 38
+    },
+    "font": "10px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

@@ -1,16 +1,13 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
-  Button,
   ConversationMessage,
   ConversationMessageActions,
+  ConversationMessageText,
   ConversationNotice,
 } from '@batonai/ui/components';
-import { FileText } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import type { MouseEvent } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-import { compactWorkdir } from '../conversation-presentation';
 import { conversationMessages } from '../i18n';
 import { ConversationAttachment } from './conversation-attachment';
 
@@ -60,11 +57,8 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
       onOpenConversation?.(child);
     }
   });
-  const openPath = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const target = event.currentTarget.dataset.path;
-    if (target) {
-      service.previewWorkspaceFile(conversationId, target);
-    }
+  const openPath = usePersistCallback((path: string) => {
+    service.previewWorkspaceFile(conversationId, path);
   });
   if (!message) {
     return null;
@@ -83,6 +77,22 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
     <ConversationMessage
       label={t('yourMessage')}
       variant="bubble"
+      compact={message.steered}
+      attachments={
+        message.files.length > 0 && (
+          <div className="flex max-w-full flex-wrap justify-end gap-2">
+            {message.files.map(({ fileId, name, mimeType }) => (
+              <ConversationAttachment
+                key={fileId}
+                conversationId={conversationId}
+                fileId={fileId}
+                name={name}
+                mimeType={mimeType}
+              />
+            ))}
+          </div>
+        )
+      }
       footer={
         <ConversationMessageActions
           copyText={message.text}
@@ -93,37 +103,22 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
       }
     >
       {quote && (
-        <blockquote className="mb-1.5 border-s-2 border-muted-foreground/45 ps-2.5 text-micro text-muted-foreground whitespace-pre-wrap wrap-anywhere">
+        <blockquote className="shadow-quote ps-2.5 text-stream-detail leading-4.5 text-muted-foreground whitespace-pre-wrap wrap-anywhere">
           {quote}
         </blockquote>
       )}
-      {body && <p className="whitespace-pre-wrap wrap-anywhere">{body}</p>}
-      {(message.files.length > 0 || message.paths.length > 0) && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          {message.files.map(({ fileId, name, mimeType }) => (
-            <ConversationAttachment
-              key={fileId}
-              conversationId={conversationId}
-              fileId={fileId}
-              name={name}
-              mimeType={mimeType}
-            />
-          ))}
-          {message.paths.map(({ path }) => (
-            <Button
-              key={path}
-              size="inline"
-              variant="link"
-              data-path={path}
-              aria-label={t('previewFileAria', { path })}
-              onClick={openPath}
-            >
-              <FileText size={12} aria-hidden="true" className="shrink-0" />
-              <span className="max-w-72 truncate font-mono">{compactWorkdir(path)}</span>
-            </Button>
-          ))}
-        </div>
-      )}
+      <ConversationMessageText
+        text={body}
+        paths={message.paths}
+        onOpenPath={openPath}
+        prefix={
+          message.steered && (
+            <span className="me-2 rounded-sm bg-info px-1.5 py-0.5 font-mono text-stream-chip font-semibold text-info-foreground">
+              {t('steered')}
+            </span>
+          )
+        }
+      />
     </ConversationMessage>
   );
 });

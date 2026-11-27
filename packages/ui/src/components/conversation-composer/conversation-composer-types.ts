@@ -119,6 +119,8 @@ export interface ComposerUsageDetails {
 }
 
 export interface ConversationComposerProps {
+  /** Starts an empty running composer as one row; focusing restores all controls. */
+  compact?: boolean;
   label: string;
   editorRef?: RefObject<HTMLTextAreaElement | null>;
   value: string;

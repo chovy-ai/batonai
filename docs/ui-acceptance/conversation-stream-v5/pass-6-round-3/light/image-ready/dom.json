@@ -1,0 +1,173 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "View image",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 250,
+      "height": 114
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(255, 255, 255)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "View image",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation min-w-0 max-w-full",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 250,
+      "height": 114
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "View image",
+    "checked": null,
+    "active": null,
+    "class": "grid w-62.5 max-w-full justify-items-start gap-2.5 rounded-(--baton-radius-media) bg-code px-3 pt-3 pb-2 ring-shadow-divider",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 250,
+      "height": 114
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(248, 250, 252)",
+    "shadow": "rgba(15, 23, 32, 0.067) 0px 0px 0px 0.35px inset, rgba(15, 23, 32, 0.067) 0px 0px 0px 0.35px",
+    "overflow": "visible"
+  },
+  {
+    "tag": "IMG",
+    "slot": "image",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "block h-17 w-full rounded-(--baton-radius-thumbnail) object-cover",
+    "rect": {
+      "x": 12,
+      "y": 12,
+      "width": 226,
+      "height": 68
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "clip"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "View image",
+    "checked": null,
+    "active": null,
+    "class": "flex [&_button]:h-4 [&_button]:gap-1.25 [&_button]:px-0 [&_button]:text-stream-detail [&_button]:text-subtle-foreground",
+    "rect": {
+      "x": 12,
+      "y": 90,
+      "width": 79.84375,
+      "height": 16
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": "button",
+    "text": "View image",
+    "checked": null,
+    "active": null,
+    "class": "inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 text-foreground hover:bg-selection active:bg-selection-hover h-[var(--baton-control-height-xs)] gap-(--baton-control-icon-gap-compact) px-[var(--baton-control-padding-compact)] text-caption max-sm:text-body [&_svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 12,
+      "y": 90,
+      "width": 79.84375,
+      "height": 16
+    },
+    "font": "500 11.5px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 12,
+      "y": 91,
+      "width": 14,
+      "height": 14
+    },
+    "font": "500 11.5px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 13.16637134552002,
+      "y": 93.91702270507812,
+      "width": 11.667256355285645,
+      "height": 8.165946960449219
+    },
+    "font": "500 11.5px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "circle",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 17.25,
+      "y": 96.25,
+      "width": 3.5,
+      "height": 3.5
+    },
+    "font": "500 11.5px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

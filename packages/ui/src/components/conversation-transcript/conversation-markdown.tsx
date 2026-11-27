@@ -5,6 +5,7 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { CodeBlock } from '../code-block/code-block';
 import { Link } from '../link/link';
+import { codeFenceMetadata } from './code-fence-metadata';
 import { remarkResourcePaths } from './remark-resource-paths';
 
 const plugins = [remarkGfm];
@@ -57,6 +58,7 @@ const markdownComponents: Components = {
     return (
       <CodeBlock
         code={text}
+        {...codeFenceMetadata(code.data?.meta)}
         language={language ? String(language).slice(9) : undefined}
         appearance="frameless"
       />
@@ -64,13 +66,13 @@ const markdownComponents: Components = {
   },
   table: ({ children }) => (
     <div className="baton-scrollbar overflow-x-auto">
-      <table className="w-full border-collapse text-label [&_td]:border-b [&_th]:border-b [&_td]:border-border [&_th]:border-border [&_td]:p-2 [&_th]:p-2 [&_th]:text-left">
+      <table className="w-full table-fixed border-collapse overflow-hidden rounded-lg text-stream-detail/4 mt-2.5 mb-3 ring-shadow-divider [&_tr]:ring-shadow-divider [&_thead]:bg-sidebar [&_td]:px-3 [&_td]:py-1.75 [&_th]:px-3 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-semibold [&_th]:text-subtle-foreground [&_th:first-child]:w-[32.05%] [&_th:nth-child(2)]:w-[33.8%] [&_td:not(:first-child)]:text-muted-foreground [&_code]:bg-transparent [&_code]:p-0">
         {children}
       </table>
     </div>
   ),
   code: ({ children }) => (
-    <code className="rounded-sm bg-muted px-1 font-mono text-inline-code">{children}</code>
+    <code className="rounded-sm bg-muted px-1 font-mono text-micro">{children}</code>
   ),
   ul: ({ children }) => (
     <ul data-slot="conversation-list" className={`list-disc ${listStyle}`}>
@@ -113,7 +115,12 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
       ...markdownComponents,
       a: ({ href, children }) =>
         href && canOpenResource(href) ? (
-          <Link href="#" className="font-medium" data-resource={href} onClick={open}>
+          <Link
+            href="#"
+            className="font-mono text-stream-detail font-medium"
+            data-resource={href}
+            onClick={open}
+          >
             {children}
           </Link>
         ) : (
@@ -125,12 +132,13 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
     <div
       data-slot="conversation-markdown"
       className={cn(
-        'min-w-0 wrap-anywhere [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_hr]:border-border',
+        'min-w-0 wrap-anywhere selection:bg-link/16 [&_blockquote]:shadow-quote [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_hr]:border-border',
+        appearance !== 'document' && 'baton-conversation',
         appearance === 'compact'
-          ? 'baton-markdown-document space-y-1.5 text-caption leading-relaxed text-inherit'
+          ? 'baton-markdown-document space-y-1.5 text-label leading-[20.8px] [&_[data-slot=conversation-list]]:ps-4 [&>ul]:space-y-0.5 text-inherit'
           : appearance === 'document'
             ? 'baton-markdown-document space-y-2 text-body text-foreground'
-            : 'baton-markdown-message pt-0.5 text-conversation text-foreground',
+            : "baton-markdown-message text-conversation text-foreground [&>ul[data-slot=conversation-list]]:list-inside [&>ul>li::marker]:content-['•_'] [&>ul_code]:mx-0.5 [&>ul[data-slot=conversation-list]]:ps-0 [&>[data-slot=conversation-list]]:text-label [&>[data-slot=conversation-list]]:leading-5.5 [&>[data-slot=conversation-list]]:text-subtle-foreground",
         className,
       )}
     >

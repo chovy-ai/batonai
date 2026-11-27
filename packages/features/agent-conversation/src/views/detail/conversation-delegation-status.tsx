@@ -31,14 +31,14 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
     return null;
   }
   return (
-    <div className="flex min-w-0 items-center gap-2 px-1 py-0.5 text-meta text-foreground">
+    <div className="baton-conversation flex min-h-10.5 min-w-0 items-center gap-2 rounded-lg bg-sidebar px-3 py-2 text-caption font-medium text-foreground ring-shadow-divider [&>button]:h-6 [&>button]:text-micro">
       <span role="status" className="flex min-w-0 flex-1 items-center gap-1.5">
         <RunStatusIcon status="running" decorative />
-        {t('backgroundDelegationRunning')}
+        {t('backgroundDelegationCount', { count: running })}
       </span>
       <Button
         size="xs"
-        variant="ghost"
+        variant="outline"
         disabled={stopping}
         aria-busy={stopping || undefined}
         onClick={stop}

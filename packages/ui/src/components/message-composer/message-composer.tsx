@@ -34,6 +34,7 @@ export interface MessageComposerProps {
   tools?: ReactNode;
   endTools?: ReactNode;
   appearance?: 'default' | 'dock' | 'comment';
+  compact?: boolean;
   /** Emphasizes the dock inner hairline ring when the draft has content. */
   active?: boolean;
   surfaceRef?: Ref<HTMLDivElement>;
@@ -53,6 +54,7 @@ export const MessageComposer = memo(function MessageComposer({
   tools,
   endTools,
   appearance = 'default',
+  compact = false,
   active = false,
   surfaceRef,
   accessory,
@@ -97,13 +99,14 @@ export const MessageComposer = memo(function MessageComposer({
     }
   }
 
-  const hasHeader = dock && Boolean(header);
+  const hasHeader = dock && !compact && Boolean(header);
   const hasTray = insetEditor && hasHeader;
   const toolbar = (
     <MessageComposerToolbar
       dock={dock}
       inTray={false}
-      tools={tools}
+      compact={compact}
+      tools={compact ? undefined : tools}
       endTools={endTools}
       submitAction={submitAction}
       secondaryAction={secondaryAction}
@@ -125,7 +128,7 @@ export const MessageComposer = memo(function MessageComposer({
       <div data-slot="message-composer-input-group" className="min-w-0">
         <div
           data-slot={hasTray ? 'message-composer-tray' : undefined}
-          className={composerTrayClassName(appearance, hasHeader)}
+          className={composerTrayClassName(compact ? 'default' : appearance, hasHeader)}
         >
           {hasHeader && (
             <div
@@ -139,11 +142,15 @@ export const MessageComposer = memo(function MessageComposer({
             ref={surfaceRef}
             data-slot="message-composer-surface"
             data-active={active ? 'true' : undefined}
-            className={cn(
-              composerSurfaceClassName(dock, active),
-              insetEditor && 'rounded-(--baton-radius-conversation-input)',
-              comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-3 pt-2.5 pb-2',
-            )}
+            className={
+              compact
+                ? 'baton-conversation grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-(--baton-radius-2xl) bg-composer px-3 py-2 shadow-composer-tray'
+                : cn(
+                    composerSurfaceClassName(dock, active),
+                    insetEditor && 'rounded-(--baton-radius-conversation-input)',
+                    comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-3 pt-2.5 pb-2',
+                  )
+            }
           >
             {attachments && (
               <div className={cn('min-w-0', insetEditor && 'px-1')}>{attachments}</div>

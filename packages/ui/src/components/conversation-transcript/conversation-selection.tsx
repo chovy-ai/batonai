@@ -2,7 +2,7 @@ import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Quote } from '../../icons';
+import { GitFork, Quote } from '../../icons';
 import { Button } from '../button/button';
 import { CopyButton } from '../copy-button/copy-button';
 import { Popover } from '../popover/popover';
@@ -24,6 +24,7 @@ function selectedMessage(root: HTMLElement, selection: Selection | null) {
 export const ConversationSelection = memo(function ConversationSelection({
   children,
   onQuote,
+  onSide,
 }: {
   children: ReactNode;
   onQuote?: (text: string) => void;
@@ -63,6 +64,14 @@ export const ConversationSelection = memo(function ConversationSelection({
     transcript.current?.ownerDocument.getSelection()?.removeAllRanges();
     close();
     onQuote?.(text);
+  });
+  const discuss = usePersistCallback(() => {
+    const context = anchor.current?.contextElement;
+    if (context) {
+      onSide?.(text, context);
+    }
+    transcript.current?.ownerDocument.getSelection()?.removeAllRanges();
+    close();
   });
   const keepFocus = usePersistCallback((event: Event) => event.preventDefault());
   const preserveSelection = usePersistCallback((event: { preventDefault(): void }) => {
@@ -104,7 +113,7 @@ export const ConversationSelection = memo(function ConversationSelection({
           ref={toolbar}
           role="toolbar"
           aria-label={t('conversationSelectionActions')}
-          className="grid h-7.5 w-33 grid-cols-[56px_4px_62px] items-center px-1 [&_[data-slot=button]]:h-6 [&_[data-slot=button]]:gap-1 [&_[data-slot=button]]:px-1.5 [&_[data-slot=button]_svg:not([class*=size-])]:size-3 [&_[data-slot=button]]:text-caption [&_[data-slot=copy-button]_button]:w-13 [&_[data-slot=copy-button]_button]:font-normal [&_[data-slot=copy-button]_svg]:text-muted-foreground [&>button]:w-15.5"
+          className="baton-conversation flex h-7 w-max items-center gap-1 px-1 [&_[data-slot=button]]:h-5.5 [&_[data-slot=button]]:gap-1.5 [&_[data-slot=button]]:px-1.5 [&_[data-slot=button]_svg:not([class*=size-])]:size-[11.5px] [&_[data-slot=button]]:text-[11.5px] [&_[data-slot=copy-button]_button]:font-medium [&_[data-slot=copy-button]_svg]:text-muted-foreground"
           onPointerDown={preserveSelection}
         >
           <CopyButton
@@ -119,6 +128,15 @@ export const ConversationSelection = memo(function ConversationSelection({
               <Button size="xs" variant="selected" onClick={confirm}>
                 <Quote size={12} aria-hidden="true" className="size-3" />
                 {t('conversationQuoteSelection')}
+              </Button>
+            </>
+          )}
+          {onSide && (
+            <>
+              <span aria-hidden="true" className="h-4 w-px bg-divider" />
+              <Button size="xs" variant="ghost" onClick={discuss}>
+                <GitFork aria-hidden="true" />
+                {t('conversationDiscussInSide')}
               </Button>
             </>
           )}

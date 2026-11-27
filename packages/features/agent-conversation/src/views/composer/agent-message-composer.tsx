@@ -141,8 +141,9 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
   return (
     <ConversationComposer
       label={t('composeMessageLabel')}
+      compact={running && !hasFeedback}
       editorRef={editorRef}
-      placeholder={placeholder}
+      placeholder={running ? t('runningComposerPlaceholder') : placeholder}
       value={draft?.firstText ?? text}
       onValueChange={updateText}
       references={referenceOptions}

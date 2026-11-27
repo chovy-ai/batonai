@@ -661,6 +661,8 @@ happy-dom 单测只验证 props、回调、可访问名称和键盘逻辑，算�
 - 成类的例外登记在 `scripts/arch/ui-exceptions.mjs`，每项写明原因，例如任意值白名单、品牌图标不受颜色规则限制。检查脚本只读这一份清单，不在脚本里写路径或取值的特殊判断。新增例外就要修改这份清单，随改动一起审查。
 - 单处例外先征得同意，再在目标行使用 `ui-ignore UI-COPY-01: 原因` 注释，或单独写在目标行的上一行。LINT-01 校验规则名和原因。
 
+对话流 v5 的用户指定视觉还原采用局部例外：`baton-conversation` 内的 divider/control/warning/danger/accent ring 分别匹配 SVG 的 0.7/0.75/0.85/0.85/1px 居中描边，由 `tokens.css` 的 `--baton-stream-ring-*` 定义两侧半宽 shadow，并映射到原有通用 ring class。全站默认仍为 0.125px。
+
 ## 规范演进
 
 - 遇到本文没有覆盖的场景时，按最接近的页面模式和容器选型实现，并在提交说明中写明偏差和理由。

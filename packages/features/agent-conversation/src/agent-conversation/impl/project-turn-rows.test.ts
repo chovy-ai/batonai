@@ -54,3 +54,21 @@ it('gives delegations their own row and hides delegation tool calls unless they 
     { type: 'assistant_text', id: 'a1', reasoningIds: [] },
   ]);
 });
+
+it('keeps background tasks visible between tools while hiding nested tool items', () => {
+  const items = new Map<string, ProjectedItem>([
+    ['read', { kind: 'tool_call' }],
+    ['background', { kind: 'background_task' }],
+    ['child', { kind: 'tool_call', parentItemId: 'background' }],
+  ]);
+  expect(
+    projectTurnRows(
+      [
+        { type: 'item', id: 'read', seq: 1 },
+        { type: 'item', id: 'background', seq: 2 },
+        { type: 'item', id: 'child', seq: 3 },
+      ],
+      items,
+    ),
+  ).toEqual([{ type: 'tool_group', ids: ['read', 'background'] }]);
+});

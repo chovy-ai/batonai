@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, Spinner, toast } from '@batonai/ui/components';
-import { Archive, Ellipsis, GitFork, Layers, Pencil, RotateCcw } from '@batonai/ui/icons';
+import { Archive, Ellipsis, GitFork, Layers, List, Pencil, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -19,6 +19,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
   conversationId,
   onOpenConversation,
   onStartRename,
+  onOpenTurnDirectory,
 }: ConversationHeaderMenuProps) {
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
@@ -66,6 +67,14 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
     const entries: MenuEntry[] = [
       { id: 'label-current', type: 'label', label: t('currentThreadLabel') },
     ];
+    if (onOpenTurnDirectory) {
+      entries.push({
+        id: 'directory',
+        label: t('turnDirectory'),
+        icon: <List size={12.5} aria-hidden="true" />,
+        onSelect: onOpenTurnDirectory,
+      });
+    }
     if (canFork) {
       entries.push({
         id: 'fork',
@@ -105,7 +114,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
       onSelect: toggleArchive,
     });
     return entries;
-  }, [archived, canFork, onStartRename, t]);
+  }, [archived, canFork, onStartRename, onOpenTurnDirectory, t]);
 
   if (!summary) {
     return null;
@@ -115,11 +124,12 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
     <DropdownMenu
       align="end"
       width="conversation"
+      footer={t('archivedHint')}
       items={items}
       trigger={
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           aria-label={t('moreConversationActions')}
           disabled={busy}
           aria-busy={busy || undefined}

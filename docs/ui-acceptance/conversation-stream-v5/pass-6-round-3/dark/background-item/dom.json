@@ -1,0 +1,249 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "BG TASKpnpm --filter @batonai/ui storybook --ciRunning · 14s",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 574,
+      "height": 24
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgb(21, 24, 33)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "conversation-work-timeline",
+    "text": "BG TASKpnpm --filter @batonai/ui storybook --ciRunning · 14s",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation relative ms-1.75 grid min-w-0 before:absolute before:inset-y-1 before:start-0 before:w-px before:bg-rail gap-1",
+    "rect": {
+      "x": 7,
+      "y": 0,
+      "width": 567,
+      "height": 24
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "conversation-tool-details",
+    "text": "BG TASKpnpm --filter @batonai/ui storybook --ciRunning · 14s",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation min-w-0 [&_[data-slot=collapsible-content]]:pb-0 [&_[data-slot=collapsible-icon]]:text-info-foreground",
+    "rect": {
+      "x": 7,
+      "y": 0,
+      "width": 567,
+      "height": 24
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "collapsible",
+    "text": "BG TASKpnpm --filter @batonai/ui storybook --ciRunning · 14s",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation min-w-0",
+    "rect": {
+      "x": 7,
+      "y": 0,
+      "width": 567,
+      "height": 24
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": null,
+    "text": "BG TASKpnpm --filter @batonai/ui storybook --ciRunning · 14s",
+    "checked": null,
+    "active": null,
+    "class": "group relative flex min-w-0 items-center gap-1.75 text-start focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 min-h-6 w-full rounded-md ps-2.75 pe-0 py-0 text-caption leading-4 text-muted-foreground hover:bg-hover",
+    "rect": {
+      "x": 7,
+      "y": 0,
+      "width": 567,
+      "height": 24
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": "collapsible-icon",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "flex shrink-0 text-muted-foreground [&_svg]:size-3.25",
+    "rect": {
+      "x": 18,
+      "y": 5.5,
+      "width": 13,
+      "height": 13
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(56, 189, 248)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": "spinner",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 18,
+      "y": 5.5,
+      "width": 13,
+      "height": 13
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(56, 189, 248)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 19.625,
+      "y": 7.124759674072266,
+      "width": 9.75,
+      "height": 9.75
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(56, 189, 248)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "BG TASK",
+    "checked": null,
+    "active": null,
+    "class": "rounded-sm bg-info px-1.5 font-mono text-stream-tag font-semibold text-info-foreground [&+span]:font-normal",
+    "rect": {
+      "x": 38,
+      "y": 4,
+      "width": 49.9375,
+      "height": 16
+    },
+    "font": "600 9px / 16px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(56, 189, 248)",
+    "background": "rgb(19, 29, 45)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": "collapsible-title",
+    "text": "pnpm --filter @batonai/ui storybook --ci",
+    "checked": null,
+    "active": null,
+    "class": "min-w-0 font-mono text-[11.5px] flex-1 truncate font-medium text-foreground",
+    "rect": {
+      "x": 94.9375,
+      "y": 4,
+      "width": 389.875,
+      "height": 16
+    },
+    "font": "11.5px / 16px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "SPAN",
+    "slot": "collapsible-summary",
+    "text": "Running · 14s",
+    "checked": null,
+    "active": null,
+    "class": "ms-auto max-w-1/3 shrink-0 truncate font-mono text-micro",
+    "rect": {
+      "x": 491.8125,
+      "y": 4.5,
+      "width": 82.1875,
+      "height": 15
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Running · 14s",
+    "checked": null,
+    "active": null,
+    "class": "text-info-foreground text-interaction",
+    "rect": {
+      "x": 491.8125,
+      "y": 5.5,
+      "width": 82.1875,
+      "height": 12
+    },
+    "font": "10.5px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(56, 189, 248)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "collapsible-content",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "min-w-0 motion-safe:animate-[baton-panel-in_var(--baton-duration-panel)_var(--baton-ease-panel)] ps-7.75 pb-1 text-label leading-relaxed",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0
+    },
+    "font": "13px / 21.125px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

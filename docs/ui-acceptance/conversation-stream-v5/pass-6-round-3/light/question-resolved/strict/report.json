@@ -1,0 +1,110 @@
+{
+  "report_version": 1,
+  "inputs": {
+    "reference": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/reference/light-question-resolved.png",
+    "candidate": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/actual.png"
+  },
+  "image": {
+    "width": 574,
+    "height": 24,
+    "valid_pixels": 13776
+  },
+  "ignored_rectangles": [],
+  "metrics": {
+    "pixel_similarity": 0.935903,
+    "changed_pixel_ratio": 0.064097,
+    "ssim": 0.985241,
+    "edge_difference_ratio": 0.017059,
+    "mean_absolute_channel_difference": 1.272842,
+    "p95_absolute_channel_difference": 5.0
+  },
+  "exact_changed_pixels": 883,
+  "changed_pixels": 883,
+  "suggested_verdict": "different",
+  "thresholds": {
+    "pixel_threshold": 0,
+    "similar_pixel_min": 0.995,
+    "similar_ssim_min": 0.99,
+    "similar_edge_max": 0.015,
+    "different_pixel_max": 0.97,
+    "different_ssim_max": 0.95,
+    "different_edge_min": 0.06
+  },
+  "regions": [
+    {
+      "x": 537,
+      "y": 6,
+      "width": 35,
+      "height": 13,
+      "bbox_area": 455,
+      "changed_pixels": 152,
+      "changed_density": 0.33406593406593404,
+      "impact_ratio": 0.011033681765389082,
+      "mean_channel_difference": 6.098684210526316,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-01-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-01-candidate.png"
+    },
+    {
+      "x": 224,
+      "y": 7,
+      "width": 27,
+      "height": 12,
+      "bbox_area": 324,
+      "changed_pixels": 110,
+      "changed_density": 0.3395061728395062,
+      "impact_ratio": 0.007984901277584205,
+      "mean_channel_difference": 18.775757575757577,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-02-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-02-candidate.png"
+    },
+    {
+      "x": 194,
+      "y": 5,
+      "width": 22,
+      "height": 14,
+      "bbox_area": 308,
+      "changed_pixels": 97,
+      "changed_density": 0.31493506493506496,
+      "impact_ratio": 0.0070412311265969805,
+      "mean_channel_difference": 17.694158075601376,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-03-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-03-candidate.png"
+    },
+    {
+      "x": 102,
+      "y": 7,
+      "width": 20,
+      "height": 12,
+      "bbox_area": 240,
+      "changed_pixels": 89,
+      "changed_density": 0.37083333333333335,
+      "impact_ratio": 0.006460511033681765,
+      "mean_channel_difference": 22.329588014981272,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-04-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-04-candidate.png"
+    },
+    {
+      "x": 266,
+      "y": 5,
+      "width": 16,
+      "height": 14,
+      "bbox_area": 224,
+      "changed_pixels": 68,
+      "changed_density": 0.30357142857142855,
+      "impact_ratio": 0.004936120789779327,
+      "mean_channel_difference": 22.583333333333332,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-05-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions/region-05-candidate.png"
+    }
+  ],
+  "artifacts": {
+    "comparison": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/comparison.png",
+    "overlay": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/overlay.png",
+    "diff_mask": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/diff-mask.png",
+    "diff_heatmap": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/diff-heatmap.png",
+    "diff_boxes": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/diff-boxes.png",
+    "edge_diff": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/edge-diff.png",
+    "regions_directory": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/regions",
+    "report": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/question-resolved/strict/report.json"
+  }
+}

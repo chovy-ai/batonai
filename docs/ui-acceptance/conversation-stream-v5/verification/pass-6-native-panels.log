@@ -1,0 +1,56 @@
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+renderer Electron Security Warning (Insecure Content-Security-Policy) This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+{"case":"light-web","kind":"web","area":{"x":1084,"y":72,"width":356,"height":576},"bounds":{"x":1084,"y":72,"width":356,"height":576},"url":"http://127.0.0.1:8765/docs/ui-acceptance/conversation-stream-v5/native-fixture.html","title":"Conversation layout","loading":false}
+renderer Electron Security Warning (Insecure Content-Security-Policy) This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+{"case":"light-html","kind":"html","area":{"x":1096,"y":116,"width":332,"height":576},"bounds":{"x":1096,"y":116,"width":332,"height":576},"url":"data:text/html (isolated)","title":"Conversation layout","loading":false}
+renderer Electron Security Warning (Insecure Content-Security-Policy) This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+{"case":"light-pdf","kind":"pdf","area":{"x":1096,"y":84,"width":332,"height":576},"bounds":{"x":1096,"y":84,"width":332,"height":576},"url":"https://baton-preview.invalid/2a681a68-01cf-4e47-9155-94bd54875085/conversation.pdf","title":"baton-preview.invalid/2a681a68-01cf-4e47-9155-94bd54875085/conversation.pdf","loading":true}
+renderer Electron Security Warning (Insecure Content-Security-Policy) This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+{"case":"dark-web","kind":"web","area":{"x":1084,"y":72,"width":356,"height":576},"bounds":{"x":1084,"y":72,"width":356,"height":576},"url":"http://127.0.0.1:8765/docs/ui-acceptance/conversation-stream-v5/native-fixture.html","title":"Conversation layout","loading":false}
+renderer Electron Security Warning (Insecure Content-Security-Policy) This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+{"case":"dark-html","kind":"html","area":{"x":1096,"y":116,"width":332,"height":576},"bounds":{"x":1096,"y":116,"width":332,"height":576},"url":"data:text/html (isolated)","title":"Conversation layout","loading":false}
+renderer Electron Security Warning (Insecure Content-Security-Policy) This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+{"case":"dark-pdf","kind":"pdf","area":{"x":1096,"y":84,"width":332,"height":576},"bounds":{"x":1096,"y":84,"width":332,"height":576},"url":"https://baton-preview.invalid/76acf0dc-e10f-4c91-bfa0-41b34f9ae8a6/conversation.pdf","title":"baton-preview.invalid/76acf0dc-e10f-4c91-bfa0-41b34f9ae8a6/conversation.pdf","loading":true}
+NATIVE_PANEL_CAPTURE_COMPLETE

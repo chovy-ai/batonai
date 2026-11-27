@@ -1,0 +1,18 @@
+{
+  "module": "13",
+  "frame": "directory",
+  "theme": "light",
+  "strict": {
+    "pixel_similarity": 0.731133,
+    "changed_pixel_ratio": 0.268867,
+    "ssim": 0.776258,
+    "edge_difference_ratio": 0.074936,
+    "mean_absolute_channel_difference": 8.967947,
+    "p95_absolute_channel_difference": 77.0
+  },
+  "aa_changed_pixels": 4728,
+  "aa_changed_ratio": 0.055681175805539856,
+  "aa_threshold": 0.1,
+  "includeAA": false,
+  "suggested_verdict": "different"
+}

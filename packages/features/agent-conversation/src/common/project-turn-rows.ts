@@ -99,6 +99,7 @@ function appendReasoning(rows: TurnRow[], ids: readonly string[]): void {
 function isTool(kind: VisibleEntry['type']): boolean {
   return (
     kind === 'command' ||
+    kind === 'background_task' ||
     kind === 'file_change' ||
     kind === 'tool_call' ||
     kind === 'image' ||

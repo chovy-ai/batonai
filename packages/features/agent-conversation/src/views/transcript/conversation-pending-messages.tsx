@@ -27,17 +27,27 @@ export const ConversationPendingMessages = observer(function ConversationPending
     return null;
   }
   return (
-    <div className="grid gap-2">
+    <div
+      data-slot="conversation-pending-messages"
+      className="baton-conversation grid gap-2 [&_[data-variant=bubble]>div:first-child]:w-99 [&_[data-variant=bubble]>div:first-child]:px-3 [&_[data-variant=bubble]>div:first-child]:py-1 [&_[data-variant=bubble]>div:first-child]:text-caption [&_[data-variant=bubble]>div:first-child]:leading-5 [&_[data-variant=bubble]>div:first-child]:rounded-(--baton-radius-compact-message)"
+    >
       {[...conversation.pending.values()].map((pending) => (
-        <div key={pending.key} className={pending.status === 'sending' ? 'opacity-75' : undefined}>
+        <div
+          key={pending.key}
+          className={
+            pending.status === 'sending'
+              ? '[&_[data-variant=bubble]>div:first-child]:opacity-75'
+              : undefined
+          }
+        >
           <ConversationMessage
             label={t('yourMessage')}
             variant="bubble"
             footer={
-              <div className="flex items-center justify-end gap-2 text-micro text-muted-foreground [&>button]:px-1.5 [&>button]:text-micro">
+              <div className="flex justify-end h-5 items-end gap-3 text-interaction text-muted-foreground [&>button]:h-4 [&>button]:px-0 [&>button]:text-interaction [&>button]:font-semibold [&>button]:gap-1">
                 {pending.status === 'failed' ? (
                   <>
-                    <span role="alert" className="flex items-center gap-1 text-destructive">
+                    <span role="alert" className="flex items-center gap-1.25 text-destructive">
                       <CircleAlert size={14} aria-hidden="true" className="size-3.5 shrink-0" />
                       <span>{pending.error?.message || t('sendFailed')}</span>
                     </span>
@@ -53,7 +63,7 @@ export const ConversationPendingMessages = observer(function ConversationPending
                   </>
                 ) : pending.status === 'uncertain' ? (
                   <>
-                    <span role="status">
+                    <span role="status" className="text-warning-foreground">
                       {t('uncertainSendPrefix', { message: pending.error?.message ?? '' })}
                     </span>
                     {pending.submitOnly && (
@@ -68,7 +78,7 @@ export const ConversationPendingMessages = observer(function ConversationPending
                     )}
                   </>
                 ) : (
-                  <span role="status" className="flex items-center gap-1">
+                  <span role="status" className="flex items-center gap-1.25">
                     <span className="inline-flex text-accent-subtle">
                       <Spinner size="sm" />
                     </span>

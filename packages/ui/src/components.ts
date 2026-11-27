@@ -109,6 +109,10 @@ export {
   useConversationSplitContext,
 } from './components/conversation-split-layout/conversation-split-layout';
 export {
+  ConversationApproval,
+  type ConversationApprovalProps,
+} from './components/conversation-transcript/conversation-approval';
+export {
   ConversationCompactionDivider,
   type ConversationCompactionDividerProps,
 } from './components/conversation-transcript/conversation-compaction-divider';
@@ -133,12 +137,15 @@ export {
   ConversationMessageActions,
   type ConversationMessageActionsProps,
 } from './components/conversation-transcript/conversation-message-actions';
+export { ConversationMessageText } from './components/conversation-transcript/conversation-message-text';
 export type { ConversationLocatorItem } from './components/conversation-transcript/conversation-navigator-list';
 export {
   ConversationNotice,
   type ConversationNoticeProps,
 } from './components/conversation-transcript/conversation-notice';
+export { ConversationOrigin } from './components/conversation-transcript/conversation-origin';
 export { ConversationSelection } from './components/conversation-transcript/conversation-selection';
+export { ConversationStreamState } from './components/conversation-transcript/conversation-stream-state';
 export {
   ConversationToolDetails,
   type ConversationToolDetailsProps,
