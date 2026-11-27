@@ -1,0 +1,110 @@
+{
+  "report_version": 1,
+  "inputs": {
+    "reference": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/reference/dark-thinking-live.png",
+    "candidate": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/actual.png"
+  },
+  "image": {
+    "width": 574,
+    "height": 80,
+    "valid_pixels": 45920
+  },
+  "ignored_rectangles": [],
+  "metrics": {
+    "pixel_similarity": 0.816529,
+    "changed_pixel_ratio": 0.183471,
+    "ssim": 0.704132,
+    "edge_difference_ratio": 0.1174,
+    "mean_absolute_channel_difference": 10.08599,
+    "p95_absolute_channel_difference": 87.0
+  },
+  "exact_changed_pixels": 8425,
+  "changed_pixels": 8425,
+  "suggested_verdict": "different",
+  "thresholds": {
+    "pixel_threshold": 0,
+    "similar_pixel_min": 0.995,
+    "similar_ssim_min": 0.99,
+    "similar_edge_max": 0.015,
+    "different_pixel_max": 0.97,
+    "different_ssim_max": 0.95,
+    "different_edge_min": 0.06
+  },
+  "regions": [
+    {
+      "x": 36,
+      "y": 48,
+      "width": 449,
+      "height": 18,
+      "bbox_area": 8082,
+      "changed_pixels": 3315,
+      "changed_density": 0.4101707498144024,
+      "impact_ratio": 0.07219076655052264,
+      "mean_channel_difference": 57.313926596279536,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-01-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-01-candidate.png"
+    },
+    {
+      "x": 36,
+      "y": 28,
+      "width": 525,
+      "height": 18,
+      "bbox_area": 9450,
+      "changed_pixels": 2957,
+      "changed_density": 0.3129100529100529,
+      "impact_ratio": 0.06439459930313589,
+      "mean_channel_difference": 52.814000676361175,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-02-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-02-candidate.png"
+    },
+    {
+      "x": 101,
+      "y": 4,
+      "width": 272,
+      "height": 17,
+      "bbox_area": 4624,
+      "changed_pixels": 1831,
+      "changed_density": 0.395977508650519,
+      "impact_ratio": 0.039873693379790943,
+      "mean_channel_difference": 59.003640997633354,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-03-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-03-candidate.png"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "width": 6,
+      "height": 78,
+      "bbox_area": 468,
+      "changed_pixels": 146,
+      "changed_density": 0.31196581196581197,
+      "impact_ratio": 0.0031794425087108016,
+      "mean_channel_difference": 11.534246575342467,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-04-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-04-candidate.png"
+    },
+    {
+      "x": 546,
+      "y": 5,
+      "width": 28,
+      "height": 14,
+      "bbox_area": 392,
+      "changed_pixels": 127,
+      "changed_density": 0.3239795918367347,
+      "impact_ratio": 0.0027656794425087107,
+      "mean_channel_difference": 38.123359580052494,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-05-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions/region-05-candidate.png"
+    }
+  ],
+  "artifacts": {
+    "comparison": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/comparison.png",
+    "overlay": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/overlay.png",
+    "diff_mask": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/diff-mask.png",
+    "diff_heatmap": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/diff-heatmap.png",
+    "diff_boxes": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/diff-boxes.png",
+    "edge_diff": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/edge-diff.png",
+    "regions_directory": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/regions",
+    "report": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/thinking-live/strict/report.json"
+  }
+}

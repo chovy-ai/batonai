@@ -18,13 +18,13 @@ export const ConversationLayout = memo(function ConversationLayout({
     <div
       data-slot="agent-conversation"
       data-docked={composer != null || undefined}
-      className="@container group/conversation flex size-full min-h-0 min-w-0"
+      className="baton-conversation @container group/conversation relative flex size-full min-h-0 min-w-0"
     >
       <div
         className={cn(
           '@container grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto]',
           floating != null &&
-            '[--baton-floating-rail-width:0px] @4xl:[--baton-floating-rail-width:15.5rem] @4xl:[--baton-conversation-width:var(--baton-conversation-workspace-width)]',
+            '@4xl:[&_.baton-conversation-column]:ml-6 @4xl:[&_.baton-conversation-column]:mr-auto',
         )}
       >
         {transcript}
@@ -34,7 +34,7 @@ export const ConversationLayout = memo(function ConversationLayout({
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-linear-to-t from-background via-background/75 to-transparent"
             />
-            <div className={cn('min-w-0 pt-1 pb-2 @xl:pb-4', conversationColumnInset)}>
+            <div className={cn('min-w-0 pt-1 pb-2 @xl:pb-3.5', conversationColumnInset)}>
               {composer}
             </div>
           </div>
@@ -43,7 +43,7 @@ export const ConversationLayout = memo(function ConversationLayout({
       {floating != null && (
         <div
           data-slot="conversation-floating-panel"
-          className="hidden w-62 shrink-0 px-3 pt-4 @4xl:block"
+          className="absolute start-[808px] top-11 hidden w-62 @4xl:block"
         >
           {floating}
         </div>

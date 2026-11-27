@@ -1,0 +1,705 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "Which checks should run before opening the PR?Multi-selectpnpm lint & typecheckpnpm test:boundariesStorybook Chromium visual snapshotsSkipConfirm↵",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 574,
+      "height": 96
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(255, 255, 255)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SECTION",
+    "slot": "conversation-questions",
+    "text": "Which checks should run before opening the PR?Multi-selectpnpm lint & typecheckpnpm test:boundariesStorybook Chromium visual snapshotsSkipConfirm↵",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation grid min-w-0 gap-2 rounded-(--baton-radius-sheet) bg-sidebar px-2.5 py-2 data-[secret=true]:px-3 data-[multi=true]:pb-1.5 ring-shadow-control",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 574,
+      "height": 96
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(248, 249, 251)",
+    "shadow": "rgba(15, 23, 32, 0.12) 0px 0px 0px 0.375px inset, rgba(15, 23, 32, 0.12) 0px 0px 0px 0.375px",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Which checks should run before opening the PR?Multi-selectpnpm lint & typecheckpnpm test:boundariesStorybook Chromium visual snapshotsSkipConfirm↵",
+    "checked": null,
+    "active": null,
+    "class": "grid min-w-0 gap-3.5",
+    "rect": {
+      "x": 10,
+      "y": 8,
+      "width": 554,
+      "height": 82
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Which checks should run before opening the PR?Multi-selectpnpm lint & typecheckpnpm test:boundariesStorybook Chromium visual snapshotsSkipConfirm↵",
+    "checked": null,
+    "active": null,
+    "class": "@container grid min-w-0 gap-1.75 data-[multi=true]:gap-1.25 data-[secret=true]:gap-2.5",
+    "rect": {
+      "x": 10,
+      "y": 8,
+      "width": 554,
+      "height": 82
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Which checks should run before opening the PR?Multi-select",
+    "checked": null,
+    "active": null,
+    "class": "flex min-h-5 min-w-0 items-center justify-between gap-2 px-0.5 data-[secret=true]:px-0",
+    "rect": {
+      "x": 10,
+      "y": 8,
+      "width": 554,
+      "height": 20
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "P",
+    "slot": null,
+    "text": "Which checks should run before opening the PR?",
+    "checked": null,
+    "active": null,
+    "class": "flex min-w-0 items-center gap-1.75 text-caption font-semibold text-foreground",
+    "rect": {
+      "x": 12,
+      "y": 9.5,
+      "width": 302.515625,
+      "height": 17
+    },
+    "font": "600 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "shrink-0 text-muted-foreground",
+    "rect": {
+      "x": 12,
+      "y": 11.25,
+      "width": 13.5,
+      "height": 13.5
+    },
+    "font": "600 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 12,
+      "y": 11.25,
+      "width": 13.5,
+      "height": 13.5
+    },
+    "font": "600 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 13.474591255187988,
+      "y": 13.146285057067871,
+      "width": 10.548846244812012,
+      "height": 9.705777168273926
+    },
+    "font": "600 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Which checks should run before opening the PR?",
+    "checked": null,
+    "active": null,
+    "class": "min-w-0 -translate-y-(--baton-stream-text-offset) wrap-anywhere",
+    "rect": {
+      "x": 32.5,
+      "y": 8.100000381469727,
+      "width": 282.015625,
+      "height": 17
+    },
+    "font": "600 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Multi-select",
+    "checked": null,
+    "active": null,
+    "class": "flex h-4.25 w-8.5 shrink-0 -translate-y-0.25 items-center justify-center rounded-full bg-muted font-mono text-stream-chip text-muted-foreground data-[multi=true]:w-18 data-[multi=true]:rounded-sm",
+    "rect": {
+      "x": 490,
+      "y": 8.5,
+      "width": 72,
+      "height": 17
+    },
+    "font": "9.5px / 20px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgb(243, 245, 248)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "FIELDSET",
+    "slot": "conversation-question-choices",
+    "text": "pnpm lint & typecheckpnpm test:boundariesStorybook Chromium visual snapshotsSkipConfirm↵",
+    "checked": null,
+    "active": null,
+    "class": "@container m-0 grid min-w-0 grid-cols-1 @sm:grid-cols-2 gap-x-2 gap-y-1.25 border-0 p-0",
+    "rect": {
+      "x": 10,
+      "y": 33,
+      "width": 554,
+      "height": 57
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": null,
+    "text": "pnpm lint & typecheck",
+    "checked": "true",
+    "active": "true",
+    "class": "baton-conversation flex min-w-0 items-center text-start text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-background data-active:ring-shadow-control data-[state=checked]:bg-background data-[state=checked]:ring-shadow-control disabled:opacity-50 min-h-6.5 gap-1.75 rounded-md px-2 py-0 text-[11.5px] [&>span:first-child]:size-3.5",
+    "rect": {
+      "x": 10,
+      "y": 33,
+      "width": 273,
+      "height": 26
+    },
+    "font": "11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(255, 255, 255)",
+    "shadow": "rgba(15, 23, 32, 0.12) 0px 0px 0px 0.375px inset, rgba(15, 23, 32, 0.12) 0px 0px 0px 0.375px",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "flex size-4.5 shrink-0 items-center justify-center rounded-sm font-mono text-[10.5px] leading-none tabular-nums bg-primary font-semibold text-primary-foreground",
+    "rect": {
+      "x": 18,
+      "y": 39,
+      "width": 14,
+      "height": 14
+    },
+    "font": "",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgb(17, 20, 24)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "translate-y-[0.25px]",
+    "rect": {
+      "x": 20,
+      "y": 41.25,
+      "width": 10,
+      "height": 10
+    },
+    "font": "",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 20,
+      "y": 41.25,
+      "width": 10,
+      "height": 10
+    },
+    "font": "",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 21.66666603088379,
+      "y": 43.75,
+      "width": 6.666666030883789,
+      "height": 4.583335876464844
+    },
+    "font": "",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "pnpm lint & typecheck",
+    "checked": null,
+    "active": null,
+    "class": "grid min-w-0 flex-1 gap-px",
+    "rect": {
+      "x": 39,
+      "y": 36,
+      "width": 236,
+      "height": 20
+    },
+    "font": "11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "pnpm lint & typecheck",
+    "checked": null,
+    "active": null,
+    "class": "min-w-31.5 wrap-anywhere font-medium",
+    "rect": {
+      "x": 39,
+      "y": 36,
+      "width": 236,
+      "height": 20
+    },
+    "font": "500 11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": null,
+    "text": "pnpm test:boundaries",
+    "checked": "true",
+    "active": "true",
+    "class": "baton-conversation flex min-w-0 items-center text-start text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-background data-active:ring-shadow-control data-[state=checked]:bg-background data-[state=checked]:ring-shadow-control disabled:opacity-50 min-h-6.5 gap-1.75 rounded-md px-2 py-0 text-[11.5px] [&>span:first-child]:size-3.5",
+    "rect": {
+      "x": 291,
+      "y": 33,
+      "width": 273,
+      "height": 26
+    },
+    "font": "11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(255, 255, 255)",
+    "shadow": "rgba(15, 23, 32, 0.12) 0px 0px 0px 0.375px inset, rgba(15, 23, 32, 0.12) 0px 0px 0px 0.375px",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "flex size-4.5 shrink-0 items-center justify-center rounded-sm font-mono text-[10.5px] leading-none tabular-nums bg-primary font-semibold text-primary-foreground",
+    "rect": {
+      "x": 299,
+      "y": 39,
+      "width": 14,
+      "height": 14
+    },
+    "font": "",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgb(17, 20, 24)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "translate-y-[0.25px]",
+    "rect": {
+      "x": 301,
+      "y": 41.25,
+      "width": 10,
+      "height": 10
+    },
+    "font": "",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 301,
+      "y": 41.25,
+      "width": 10,
+      "height": 10
+    },
+    "font": "",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 302.6666564941406,
+      "y": 43.75,
+      "width": 6.66668701171875,
+      "height": 4.583335876464844
+    },
+    "font": "",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "pnpm test:boundaries",
+    "checked": null,
+    "active": null,
+    "class": "grid min-w-0 flex-1 gap-px",
+    "rect": {
+      "x": 320,
+      "y": 36,
+      "width": 236,
+      "height": 20
+    },
+    "font": "11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "pnpm test:boundaries",
+    "checked": null,
+    "active": null,
+    "class": "min-w-31.5 wrap-anywhere font-medium",
+    "rect": {
+      "x": 320,
+      "y": 36,
+      "width": 236,
+      "height": 20
+    },
+    "font": "500 11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": null,
+    "text": "Storybook Chromium visual snapshots",
+    "checked": "false",
+    "active": null,
+    "class": "baton-conversation flex min-w-0 items-center text-start text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-background data-active:ring-shadow-control data-[state=checked]:bg-background data-[state=checked]:ring-shadow-control disabled:opacity-50 min-h-6.5 gap-1.75 rounded-md px-2 py-0 text-[11.5px] [&>span:first-child]:size-3.5",
+    "rect": {
+      "x": 10,
+      "y": 64,
+      "width": 273,
+      "height": 26
+    },
+    "font": "11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "flex size-4.5 shrink-0 items-center justify-center rounded-sm font-mono text-[10.5px] leading-none tabular-nums bg-background text-muted-foreground ring-shadow-control forced-colors:border forced-colors:border-control",
+    "rect": {
+      "x": 18,
+      "y": 70,
+      "width": 14,
+      "height": 14
+    },
+    "font": "",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgb(255, 255, 255)",
+    "shadow": "rgba(15, 23, 32, 0.12) 0px 0px 0px 0.375px inset, rgba(15, 23, 32, 0.12) 0px 0px 0px 0.375px",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "translate-y-[0.25px]",
+    "rect": {
+      "x": 25,
+      "y": 77.25,
+      "width": 0,
+      "height": 0
+    },
+    "font": "",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Storybook Chromium visual snapshots",
+    "checked": null,
+    "active": null,
+    "class": "grid min-w-0 flex-1 gap-px",
+    "rect": {
+      "x": 39,
+      "y": 67,
+      "width": 236,
+      "height": 20
+    },
+    "font": "11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Storybook Chromium visual snapshots",
+    "checked": null,
+    "active": null,
+    "class": "min-w-31.5 wrap-anywhere font-normal text-muted-foreground",
+    "rect": {
+      "x": 39,
+      "y": 67,
+      "width": 236,
+      "height": 20
+    },
+    "font": "11.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "SkipConfirm↵",
+    "checked": null,
+    "active": null,
+    "class": "flex shrink-0 flex-wrap items-center justify-end gap-3 [&>button]:text-stream-detail [&>button:last-child]:gap-0.25 [&>button:not(:last-child)]:px-0 pe-0.5 [&>button]:h-6 [&>button:last-child]:px-2.75 [&>button:last-child]:text-micro",
+    "rect": {
+      "x": 291,
+      "y": 64,
+      "width": 273,
+      "height": 26
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": "button",
+    "text": "Skip",
+    "checked": null,
+    "active": null,
+    "class": "inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 text-foreground hover:bg-selection active:bg-selection-hover h-[var(--baton-control-height-xs)] gap-(--baton-control-icon-gap-compact) px-[var(--baton-control-padding-compact)] text-caption max-sm:text-body [&_svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 450.1875,
+      "y": 65,
+      "width": 23.4375,
+      "height": 24
+    },
+    "font": "500 11.5px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Skip",
+    "checked": null,
+    "active": null,
+    "class": "text-muted-foreground",
+    "rect": {
+      "x": 450.1875,
+      "y": 68.5,
+      "width": 23.4375,
+      "height": 17
+    },
+    "font": "500 11.5px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(93, 103, 117)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": "button",
+    "text": "Confirm↵",
+    "checked": null,
+    "active": null,
+    "class": "inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:aria-busy:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:outline-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:aria-busy:bg-primary disabled:aria-busy:text-primary-foreground h-[var(--baton-control-height-xs)] gap-(--baton-control-icon-gap-compact) px-[var(--baton-control-padding-compact)] text-caption max-sm:text-body [&_svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 485.625,
+      "y": 65,
+      "width": 76.375,
+      "height": 24
+    },
+    "font": "500 11px / 14px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgb(17, 20, 24)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Confirm",
+    "checked": null,
+    "active": null,
+    "class": "font-semibold",
+    "rect": {
+      "x": 496.625,
+      "y": 70,
+      "width": 42.375,
+      "height": 14
+    },
+    "font": "600 11px / 14px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "↵",
+    "checked": null,
+    "active": null,
+    "class": "font-sans",
+    "rect": {
+      "x": 540,
+      "y": 70,
+      "width": 11,
+      "height": 14
+    },
+    "font": "500 11px / 14px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(255, 255, 255)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

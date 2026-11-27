@@ -28,15 +28,21 @@ export const SideConversation = observer(function SideConversation({
   const editor = useRef<HTMLTextAreaElement>(null);
   const retry = usePersistCallback(() => service.retry(conversationId));
   return (
-    <section aria-label={t('sideConversationRegion')} className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 items-center gap-2">
+    <section
+      aria-label={t('sideConversationRegion')}
+      className="baton-conversation flex min-w-0 flex-col gap-2 rounded-lg bg-sidebar ring-shadow-divider"
+    >
+      <div className="flex min-h-8.5 min-w-0 items-center gap-1.75 px-3 ring-shadow-divider [&_button]:size-3.25 [&_button_svg]:size-3.25">
         <Button aria-label={t('backToSideList')} size="icon-xs" variant="ghost" onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
         </Button>
-        <h3 className="truncate text-label font-medium">{conversationTitle(summary?.title)}</h3>
+        <h3 className="truncate text-caption font-semibold">{conversationTitle(summary?.title)}</h3>
+        <span className="ms-auto shrink-0 font-mono text-stream-badge text-muted-foreground">
+          {t('sideTab')}
+        </span>
       </div>
       {summary?.side?.quote && (
-        <blockquote className="baton-scrollbar max-h-36 overflow-auto whitespace-pre-wrap break-words rounded-md border-s-2 border-border px-2 py-1.5 text-caption text-muted-foreground">
+        <blockquote className="baton-scrollbar max-h-36 overflow-auto whitespace-pre-wrap break-words mx-3.5 shadow-quote px-2.5 py-1 text-micro text-muted-foreground">
           {summary.side.quote}
         </blockquote>
       )}
@@ -62,10 +68,14 @@ export const SideConversation = observer(function SideConversation({
       )}
       {conversation &&
         (conversation.sync.status === 'live' || conversation.sync.status === 'catching_up') && (
-          <div className="h-144 max-h-dvh min-h-64 min-w-0">
+          <div className="h-144 max-h-dvh min-h-64 min-w-0 [&_[data-slot=conversation-turn-block]]:gap-1 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:px-4.25 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:py-1 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:leading-4.5 [&_[data-slot=conversation-message]_p]:leading-4.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:text-stream-detail [&_[data-slot=conversation-markdown]]:text-stream-detail [&_[data-slot=conversation-markdown]]:leading-4.5 [&_[data-slot=conversation-viewport-list]>li:first-child]:pt-0">
             <ConversationLayout
               transcript={
-                <ConversationTranscript conversationId={conversationId} tabScope={tabScope} />
+                <ConversationTranscript
+                  conversationId={conversationId}
+                  tabScope={tabScope}
+                  showOrigin={false}
+                />
               }
               composer={
                 <ConversationDock

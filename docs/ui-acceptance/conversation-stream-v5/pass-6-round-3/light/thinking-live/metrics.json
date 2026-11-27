@@ -1,0 +1,18 @@
+{
+  "module": "01",
+  "frame": "thinking-live",
+  "theme": "light",
+  "strict": {
+    "pixel_similarity": 0.816093,
+    "changed_pixel_ratio": 0.183907,
+    "ssim": 0.698451,
+    "edge_difference_ratio": 0.119534,
+    "mean_absolute_channel_difference": 11.716209,
+    "p95_absolute_channel_difference": 99.0
+  },
+  "aa_changed_pixels": 3680,
+  "aa_changed_ratio": 0.08013937282229965,
+  "aa_threshold": 0.1,
+  "includeAA": false,
+  "suggested_verdict": "different"
+}

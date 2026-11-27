@@ -5,9 +5,8 @@ import {
   Button,
   ConversationLayout,
   ConversationSelection,
+  ConversationStreamState,
   DetailLayout,
-  EmptyState,
-  Skeleton,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useRef, useState } from 'react';
@@ -28,7 +27,6 @@ interface ConversationDetailProps {
   readonly onOpenList: () => void;
   readonly onOpenConversation: (id: string) => void;
 }
-
 export const ConversationDetail = observer(function ConversationDetail({
   conversationId,
   tabScope,
@@ -75,14 +73,11 @@ export const ConversationDetail = observer(function ConversationDetail({
   const selection = useMemo(
     () =>
       canUseSelection
-        ? showSideEntries
-          ? { onQuote: quote, onSide: side.quote }
-          : { onQuote: quote }
+        ? { onQuote: quote, onSide: showSideEntries ? side.quote : undefined }
         : undefined,
     [canUseSelection, showSideEntries, side.quote],
   );
   const blockedReason = sync?.status === 'error' ? t('blockedSyncToSend') : undefined;
-
   return (
     <DetailLayout
       bodyLayout="fill"
@@ -104,6 +99,7 @@ export const ConversationDetail = observer(function ConversationDetail({
       }
       header={
         <ConversationDetailHeader
+          density="page"
           conversationId={conversationId}
           sideOpen={sideOpen}
           onToggleSide={toggleSide}
@@ -115,17 +111,26 @@ export const ConversationDetail = observer(function ConversationDetail({
       }
     >
       {missing ? (
-        <EmptyState
+        <ConversationStreamState
+          state="missing"
           title={t('conversationNotFound')}
-          action={<Button onClick={onOpenList}>{t('backToConversationList')}</Button>}
+          description={t('conversationMayBeDeleted')}
+          actionLabel={t('backToConversationList')}
+          onAction={onOpenList}
         />
       ) : (
         <>
           {summary?.archived && (
-            <Banner variant="neutral" title={t('conversationArchivedBanner')} />
+            <Banner
+              appearance="conversation"
+              variant="neutral"
+              title={t('conversationArchivedBanner')}
+              meta={t('archivedComposerDisabled')}
+            />
           )}
           {sync?.status === 'error' && (
             <Banner
+              appearance="conversation"
               variant="destructive"
               title={t('syncFailedTitle')}
               description={sync.error.message}
@@ -137,16 +142,17 @@ export const ConversationDetail = observer(function ConversationDetail({
             />
           )}
           {sync?.status === 'catching_up' && (
-            <Banner variant="info" title={t('syncingConversation')} loading />
+            <Banner
+              appearance="conversation"
+              variant="info"
+              title={t('syncingConversation')}
+              meta={t('replayingMissedSequence')}
+              loading
+            />
           )}
           {(!sync || sync.status === 'loading') && (
-            <div
-              role="status"
-              aria-label={t('loadingConversation')}
-              className="mx-auto w-full max-w-(--baton-reading-width) space-y-3 px-4 py-6"
-            >
-              <Skeleton shape="row" />
-              <Skeleton shape="block" />
+            <div className="mx-auto w-full max-w-(--baton-reading-width) px-5 py-6">
+              <ConversationStreamState state="loading" title={t('loadingConversation')} />
             </div>
           )}
           {conversation && sync?.status !== 'loading' && (

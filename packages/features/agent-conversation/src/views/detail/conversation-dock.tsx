@@ -31,14 +31,15 @@ export const ConversationDock = observer(function ConversationDock({
   );
   return (
     <div className="grid min-w-0 gap-2">
-      <div className="grid min-w-0 divide-y divide-divider empty:hidden">
+      <div className="grid min-w-0 gap-2 empty:hidden">
         {approvals && approvals.length > 0 && (
           <section
-            className="baton-scrollbar grid max-h-48 min-w-0 gap-2.5 overflow-auto"
+            className="baton-scrollbar grid max-h-48 min-w-0 overflow-auto rounded-lg"
             aria-label={t('pendingApprovalsRegion')}
           >
             {approvals.map((interactionId) => (
               <ConversationInteraction
+                compact={approvals.length > 1}
                 key={interactionId}
                 interactionId={interactionId}
                 conversationId={conversationId}

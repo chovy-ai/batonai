@@ -1,0 +1,110 @@
+{
+  "report_version": 1,
+  "inputs": {
+    "reference": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/reference/light-file-incomplete.png",
+    "candidate": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/actual.png"
+  },
+  "image": {
+    "width": 574,
+    "height": 62,
+    "valid_pixels": 35588
+  },
+  "ignored_rectangles": [],
+  "metrics": {
+    "pixel_similarity": 0.75295,
+    "changed_pixel_ratio": 0.24705,
+    "ssim": 0.6722,
+    "edge_difference_ratio": 0.098488,
+    "mean_absolute_channel_difference": 12.728719,
+    "p95_absolute_channel_difference": 101.0
+  },
+  "exact_changed_pixels": 8792,
+  "changed_pixels": 8792,
+  "suggested_verdict": "different",
+  "thresholds": {
+    "pixel_threshold": 0,
+    "similar_pixel_min": 0.995,
+    "similar_ssim_min": 0.99,
+    "similar_edge_max": 0.015,
+    "different_pixel_max": 0.97,
+    "different_ssim_max": 0.95,
+    "different_edge_min": 0.06
+  },
+  "regions": [
+    {
+      "x": 175,
+      "y": 30,
+      "width": 126,
+      "height": 27,
+      "bbox_area": 3402,
+      "changed_pixels": 2778,
+      "changed_density": 0.8165784832451499,
+      "impact_ratio": 0.07806002023153873,
+      "mean_channel_difference": 25.39164866810655,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-01-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-01-candidate.png"
+    },
+    {
+      "x": 26,
+      "y": 6,
+      "width": 347,
+      "height": 17,
+      "bbox_area": 5899,
+      "changed_pixels": 2436,
+      "changed_density": 0.41295134768604846,
+      "impact_ratio": 0.06845003933910307,
+      "mean_channel_difference": 80.62712096332785,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-02-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-02-candidate.png"
+    },
+    {
+      "x": 434,
+      "y": 20,
+      "width": 140,
+      "height": 37,
+      "bbox_area": 5180,
+      "changed_pixels": 2160,
+      "changed_density": 0.416988416988417,
+      "impact_ratio": 0.06069461616275149,
+      "mean_channel_difference": 31.715432098765433,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-03-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-03-candidate.png"
+    },
+    {
+      "x": 36,
+      "y": 35,
+      "width": 135,
+      "height": 20,
+      "bbox_area": 2700,
+      "changed_pixels": 1020,
+      "changed_density": 0.37777777777777777,
+      "impact_ratio": 0.028661346521299313,
+      "mean_channel_difference": 107.88169934640523,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-04-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-04-candidate.png"
+    },
+    {
+      "x": 15,
+      "y": 34,
+      "width": 19,
+      "height": 22,
+      "bbox_area": 418,
+      "changed_pixels": 254,
+      "changed_density": 0.6076555023923444,
+      "impact_ratio": 0.007137237270990222,
+      "mean_channel_difference": 24.42257217847769,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-05-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions/region-05-candidate.png"
+    }
+  ],
+  "artifacts": {
+    "comparison": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/comparison.png",
+    "overlay": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/overlay.png",
+    "diff_mask": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/diff-mask.png",
+    "diff_heatmap": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/diff-heatmap.png",
+    "diff_boxes": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/diff-boxes.png",
+    "edge_diff": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/edge-diff.png",
+    "regions_directory": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/regions",
+    "report": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/light/file-incomplete/strict/report.json"
+  }
+}

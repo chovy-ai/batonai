@@ -3,18 +3,21 @@ import { cn } from '../../lib/cn';
 
 export interface ConversationWorkTimelineProps {
   readonly children: ReactNode;
+  readonly density?: 'default' | 'compact';
   readonly className?: string;
 }
 
 export const ConversationWorkTimeline = memo(function ConversationWorkTimeline({
   children,
+  density = 'default',
   className,
 }: ConversationWorkTimelineProps) {
   return (
     <div
       data-slot="conversation-work-timeline"
       className={cn(
-        'relative ms-2 grid min-w-0 before:absolute before:inset-y-0 before:start-0 before:w-px before:ring-shadow-divider',
+        'baton-conversation relative ms-1.75 grid min-w-0 before:absolute before:inset-y-1 before:start-0 before:w-px before:bg-rail',
+        density === 'compact' ? 'gap-px' : 'gap-1',
         className,
       )}
     >

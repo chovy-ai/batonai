@@ -1,0 +1,116 @@
+[
+  {
+    "case": "light-web",
+    "kind": "web",
+    "area": {
+      "x": 1084,
+      "y": 72,
+      "width": 356,
+      "height": 576
+    },
+    "bounds": {
+      "x": 1084,
+      "y": 72,
+      "width": 356,
+      "height": 576
+    },
+    "url": "http://127.0.0.1:8765/docs/ui-acceptance/conversation-stream-v5/native-fixture.html",
+    "title": "Conversation layout",
+    "loading": false
+  },
+  {
+    "case": "light-html",
+    "kind": "html",
+    "area": {
+      "x": 1096,
+      "y": 116,
+      "width": 332,
+      "height": 576
+    },
+    "bounds": {
+      "x": 1096,
+      "y": 116,
+      "width": 332,
+      "height": 576
+    },
+    "url": "data:text/html (isolated)",
+    "title": "Conversation layout",
+    "loading": false
+  },
+  {
+    "case": "light-pdf",
+    "kind": "pdf",
+    "area": {
+      "x": 1096,
+      "y": 84,
+      "width": 332,
+      "height": 576
+    },
+    "bounds": {
+      "x": 1096,
+      "y": 84,
+      "width": 332,
+      "height": 576
+    },
+    "url": "https://baton-preview.invalid/e32c3e84-a581-4398-b467-d7f829bb3d37/conversation.pdf",
+    "title": "baton-preview.invalid/e32c3e84-a581-4398-b467-d7f829bb3d37/conversation.pdf",
+    "loading": false
+  },
+  {
+    "case": "dark-web",
+    "kind": "web",
+    "area": {
+      "x": 1084,
+      "y": 72,
+      "width": 356,
+      "height": 576
+    },
+    "bounds": {
+      "x": 1084,
+      "y": 72,
+      "width": 356,
+      "height": 576
+    },
+    "url": "http://127.0.0.1:8765/docs/ui-acceptance/conversation-stream-v5/native-fixture.html",
+    "title": "Conversation layout",
+    "loading": false
+  },
+  {
+    "case": "dark-html",
+    "kind": "html",
+    "area": {
+      "x": 1096,
+      "y": 116,
+      "width": 332,
+      "height": 576
+    },
+    "bounds": {
+      "x": 1096,
+      "y": 116,
+      "width": 332,
+      "height": 576
+    },
+    "url": "data:text/html (isolated)",
+    "title": "Conversation layout",
+    "loading": false
+  },
+  {
+    "case": "dark-pdf",
+    "kind": "pdf",
+    "area": {
+      "x": 1096,
+      "y": 84,
+      "width": 332,
+      "height": 576
+    },
+    "bounds": {
+      "x": 1096,
+      "y": 84,
+      "width": 332,
+      "height": 576
+    },
+    "url": "https://baton-preview.invalid/fbaec655-9bd6-4969-87d1-54a74b9ad58f/conversation.pdf",
+    "title": "baton-preview.invalid/fbaec655-9bd6-4969-87d1-54a74b9ad58f/conversation.pdf",
+    "loading": false
+  }
+]

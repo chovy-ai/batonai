@@ -1,0 +1,458 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "ThoughtTrace how ConversationToolEntry maps Item.input to subtitle1.9sInspecting raw Item.input across Claude Code and Codex adapters:\n\nKeep reasoning in 13px prose (never inside a",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 574,
+      "height": 137.1875
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgb(21, 24, 33)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "conversation-work-timeline",
+    "text": "ThoughtTrace how ConversationToolEntry maps Item.input to subtitle1.9sInspecting raw Item.input across Claude Code and Codex adapters:\n\nKeep reasoning in 13px prose (never inside a",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation relative ms-1.75 grid min-w-0 before:absolute before:inset-y-1 before:start-0 before:w-px before:bg-rail gap-1",
+    "rect": {
+      "x": 7,
+      "y": 0,
+      "width": 567,
+      "height": 137.1875
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "conversation-tool-details",
+    "text": "ThoughtTrace how ConversationToolEntry maps Item.input to subtitle1.9sInspecting raw Item.input across Claude Code and Codex adapters:\n\nKeep reasoning in 13px prose (never inside a",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation min-w-0 [&_[data-slot=collapsible-title]]:text-muted-foreground",
+    "rect": {
+      "x": 7,
+      "y": 0,
+      "width": 567,
+      "height": 137.1875
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "collapsible",
+    "text": "ThoughtTrace how ConversationToolEntry maps Item.input to subtitle1.9sInspecting raw Item.input across Claude Code and Codex adapters:\n\nKeep reasoning in 13px prose (never inside a",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation min-w-0",
+    "rect": {
+      "x": 7,
+      "y": 0,
+      "width": 567,
+      "height": 137.1875
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": null,
+    "text": "ThoughtTrace how ConversationToolEntry maps Item.input to subtitle1.9s",
+    "checked": null,
+    "active": null,
+    "class": "group relative flex min-w-0 items-center gap-1.75 text-start focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 min-h-6 w-full rounded-md ps-2.75 pe-0 py-0 text-caption leading-4 text-muted-foreground hover:bg-hover",
+    "rect": {
+      "x": 7,
+      "y": 0,
+      "width": 567,
+      "height": 24
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": "collapsible-chevron",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 562.5,
+      "y": 6.25,
+      "width": 11.5,
+      "height": 11.5
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 565.375,
+      "y": 10.5625,
+      "width": 5.75,
+      "height": 2.875
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": "collapsible-icon",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "flex shrink-0 text-muted-foreground [&_svg]:size-3.25",
+    "rect": {
+      "x": 18,
+      "y": 5.5,
+      "width": 13,
+      "height": 13
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 18,
+      "y": 5.5,
+      "width": 13,
+      "height": 13
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 19.082035064697266,
+      "y": 6.582036972045898,
+      "width": 10.835929870605469,
+      "height": 10.835927963256836
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": "collapsible-title",
+    "text": "Thought",
+    "checked": null,
+    "active": null,
+    "class": "min-w-0 shrink-0 truncate font-medium text-foreground",
+    "rect": {
+      "x": 38,
+      "y": 4,
+      "width": 46.015625,
+      "height": 16
+    },
+    "font": "500 12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "SPAN",
+    "slot": "collapsible-subtitle",
+    "text": "Trace how ConversationToolEntry maps Item.input to subtitle",
+    "checked": null,
+    "active": null,
+    "class": "min-w-0 flex-1 truncate text-muted-foreground",
+    "rect": {
+      "x": 91.015625,
+      "y": 4,
+      "width": 430.984375,
+      "height": 16
+    },
+    "font": "12px / 16px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "SPAN",
+    "slot": "collapsible-summary",
+    "text": "1.9s",
+    "checked": null,
+    "active": null,
+    "class": "ms-auto max-w-1/3 shrink-0 truncate font-mono text-micro",
+    "rect": {
+      "x": 529,
+      "y": 5,
+      "width": 26.5,
+      "height": 14
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "1.9s",
+    "checked": null,
+    "active": null,
+    "class": "text-muted-foreground",
+    "rect": {
+      "x": 529,
+      "y": 5,
+      "width": 26.5,
+      "height": 13
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "collapsible-content",
+    "text": "Inspecting raw Item.input across Claude Code and Codex adapters:\n\nKeep reasoning in 13px prose (never inside a CodeBlock header);\nStrip leading **bold** headings to populate the co",
+    "checked": null,
+    "active": null,
+    "class": "min-w-0 motion-safe:animate-[baton-panel-in_var(--baton-duration-panel)_var(--baton-ease-panel)] ps-7.75 pb-1 text-label leading-relaxed",
+    "rect": {
+      "x": 7,
+      "y": 24,
+      "width": 567,
+      "height": 113.1875
+    },
+    "font": "13px / 21.125px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Inspecting raw Item.input across Claude Code and Codex adapters:\n\nKeep reasoning in 13px prose (never inside a CodeBlock header);\nStrip leading **bold** headings to populate the co",
+    "checked": null,
+    "active": null,
+    "class": "py-2 text-muted-foreground",
+    "rect": {
+      "x": 38,
+      "y": 24,
+      "width": 536,
+      "height": 109.1875
+    },
+    "font": "13px / 21.125px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "conversation-markdown",
+    "text": "Inspecting raw Item.input across Claude Code and Codex adapters:\n\nKeep reasoning in 13px prose (never inside a CodeBlock header);\nStrip leading **bold** headings to populate the co",
+    "checked": null,
+    "active": null,
+    "class": "min-w-0 wrap-anywhere selection:bg-link/16 [&_blockquote]:shadow-quote [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_hr]:border-border baton-conversation baton-markdown-document space-y-1.5 text-label leading-[20.8px] [&_[data-slot=conversation-list]]:ps-4 [&>ul]:space-y-0.5 text-inherit",
+    "rect": {
+      "x": 38,
+      "y": 32,
+      "width": 536,
+      "height": 93.1875
+    },
+    "font": "13px / 20.8px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "P",
+    "slot": null,
+    "text": "Inspecting raw Item.input across Claude Code and Codex adapters:",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 38,
+      "y": 32,
+      "width": 536,
+      "height": 20.796875
+    },
+    "font": "13px / 20.8px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "CODE",
+    "slot": null,
+    "text": "Item.input",
+    "checked": null,
+    "active": null,
+    "class": "rounded-sm bg-muted px-1 font-mono text-micro",
+    "rect": {
+      "x": 126.84375,
+      "y": 36,
+      "width": 74.234375,
+      "height": 13
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgb(23, 27, 36)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "UL",
+    "slot": "conversation-list",
+    "text": "\nKeep reasoning in 13px prose (never inside a CodeBlock header);\nStrip leading **bold** headings to populate the collapsed 1-line preview;\nUse muted foreground so Bash & FileEdit r",
+    "checked": null,
+    "active": null,
+    "class": "list-disc space-y-1 ps-5 marker:text-muted-foreground [&_:is(ul,ol)]:mt-1 [&_:is(ul,ol)]:ps-5 [&_li>p+p]:mt-2",
+    "rect": {
+      "x": 38,
+      "y": 58.796875,
+      "width": 536,
+      "height": 66.390625
+    },
+    "font": "13px / 20.8px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "LI",
+    "slot": null,
+    "text": "Keep reasoning in 13px prose (never inside a CodeBlock header);",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 54,
+      "y": 58.796875,
+      "width": 520,
+      "height": 20.796875
+    },
+    "font": "13px / 20.8px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "CODE",
+    "slot": null,
+    "text": "CodeBlock",
+    "checked": null,
+    "active": null,
+    "class": "rounded-sm bg-muted px-1 font-mono text-micro",
+    "rect": {
+      "x": 318.40625,
+      "y": 62.796875,
+      "width": 67.609375,
+      "height": 13
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgb(23, 27, 36)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "LI",
+    "slot": null,
+    "text": "Strip leading **bold** headings to populate the collapsed 1-line preview;",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 54,
+      "y": 81.59375,
+      "width": 520,
+      "height": 20.796875
+    },
+    "font": "13px / 20.8px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "LI",
+    "slot": null,
+    "text": "Use muted foreground so Bash & FileEdit rows anchor visual scanning.",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 54,
+      "y": 104.390625,
+      "width": 520,
+      "height": 20.796875
+    },
+    "font": "13px / 20.8px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

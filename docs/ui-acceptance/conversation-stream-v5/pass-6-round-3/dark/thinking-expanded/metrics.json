@@ -1,0 +1,18 @@
+{
+  "module": "01",
+  "frame": "thinking-expanded",
+  "theme": "dark",
+  "strict": {
+    "pixel_similarity": 0.838837,
+    "changed_pixel_ratio": 0.161163,
+    "ssim": 0.795732,
+    "edge_difference_ratio": 0.084713,
+    "mean_absolute_channel_difference": 8.564264,
+    "p95_absolute_channel_difference": 67.0
+  },
+  "aa_changed_pixels": 4366,
+  "aa_changed_ratio": 0.055928468948555035,
+  "aa_threshold": 0.1,
+  "includeAA": false,
+  "suggested_verdict": "different"
+}

@@ -16,6 +16,7 @@ const twMerge = extendTailwindMerge<'ring-shadow'>({
         'ring-shadow-composer-active',
         'ring-shadow-accent',
         'ring-shadow-danger',
+        'ring-shadow-warning',
       ],
     },
     conflictingClassGroups: {
@@ -30,6 +31,9 @@ const twMerge = extendTailwindMerge<'ring-shadow'>({
         'task-meta',
         'task-body',
         'micro',
+        'stream-detail',
+        'stream-chip',
+        'stream-badge',
         'interaction',
         'compact-label',
         'meta',

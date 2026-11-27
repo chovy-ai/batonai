@@ -1,0 +1,18 @@
+{
+  "module": "02",
+  "frame": "command-live",
+  "theme": "dark",
+  "strict": {
+    "pixel_similarity": 0.778882,
+    "changed_pixel_ratio": 0.221118,
+    "ssim": 0.756409,
+    "edge_difference_ratio": 0.070394,
+    "mean_absolute_channel_difference": 6.895153,
+    "p95_absolute_channel_difference": 47.0
+  },
+  "aa_changed_pixels": 1361,
+  "aa_changed_ratio": 0.03704812717770035,
+  "aa_threshold": 0.1,
+  "includeAA": false,
+  "suggested_verdict": "different"
+}

@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { CommandDialog, type CommandOption } from '@batonai/ui/components';
+import { RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -99,7 +100,7 @@ export const ConversationTurnDirectory = observer(function ConversationTurnDirec
         options.push({
           value: String(entry.index),
           label: entry.preview || t('turnNumber', { index: entry.index }),
-          description: t('turnOrdinal', { index: entry.index }),
+          shortcut: t('turnOrdinal', { index: entry.index }),
         });
       }
     }
@@ -107,10 +108,17 @@ export const ConversationTurnDirectory = observer(function ConversationTurnDirec
   if (error) {
     options.unshift({ value: retry, label: t('retryLoadDirectory'), description: error });
   } else if (bounds?.hasEarlier) {
-    options.unshift({ value: earlier, label: t('viewEarlierTurns') });
+    options.unshift({
+      value: earlier,
+      label: t('viewEarlierTurnRange', { last: bounds.start - 1 }),
+      icon: <RotateCcw size={12} />,
+    });
   }
   return (
     <CommandDialog
+      appearance="conversation"
+      density="compact"
+      shortcutVariant="plain"
       open={open}
       onOpenChange={onOpenChange}
       onCloseAutoFocus={closeFocus}

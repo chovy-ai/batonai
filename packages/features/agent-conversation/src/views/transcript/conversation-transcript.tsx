@@ -1,15 +1,15 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
+  ConversationStreamState,
   ConversationTurnNavigator,
   ConversationViewport,
   type ConversationViewportHandle,
-  Empty,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type UIEvent, useMemo, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-import { formatMessageTimestamp } from '../conversation-presentation';
+import { formatMessageTimestamp, formatTurnDuration } from '../conversation-presentation';
 import { conversationDetailState } from '../conversation-view-state';
 import { conversationMessages } from '../i18n';
 import { ConversationHistoryToolbar } from './conversation-history-toolbar';
@@ -21,6 +21,7 @@ import { useConversationHistory } from './use-conversation-history';
 interface ConversationTranscriptProps {
   readonly conversationId: string;
   readonly tabScope: object;
+  readonly showOrigin?: boolean;
   readonly onOpenConversation?: (id: string) => void;
   readonly turnDirectoryOpen?: boolean;
   readonly onTurnDirectoryOpenChange?: (open: boolean) => void;
@@ -31,6 +32,7 @@ const pendingRow = 'pending-messages';
 export const ConversationTranscript = observer(function ConversationTranscript({
   conversationId,
   tabScope,
+  showOrigin = true,
   onOpenConversation,
   turnDirectoryOpen = false,
   onTurnDirectoryOpenChange,
@@ -93,16 +95,40 @@ export const ConversationTranscript = observer(function ConversationTranscript({
     const turn = conversation?.turns.get(id);
     const messageId = turn?.messageIds[0];
     const messageText = messageId
-      ? conversation?.messages.get(messageId)?.message.text.replace(/\s+/g, ' ').trim()
+      ? conversation?.messages
+          .get(messageId)
+          ?.message.text.replace(/^(?:>[^\n]*\n|\n)+/, '')
+          .replace(/\s+/g, ' ')
+          .trim()
       : undefined;
     const finalText = turn?.finalItemId
       ? conversation?.items.get(turn.finalItemId)?.text.replace(/\s+/g, ' ').trim()
       : undefined;
     const timestamp = formatMessageTimestamp(turn?.turn.completedAt ?? turn?.turn.startedAt);
+    const duration = formatTurnDuration(turn?.turn.startedAt, turn?.turn.completedAt);
+    const paths = new Set(
+      turn?.rows.flatMap((row) =>
+        row.type === 'tool_group'
+          ? row.ids.flatMap(
+              (itemId) =>
+                conversation?.items.get(itemId)?.data.changes?.map((change) => change.path) ?? [],
+            )
+          : [],
+      ),
+    );
+    const work = [
+      duration && t('workedFor', { duration }),
+      paths.size > 0 && t('workFiles', { count: paths.size }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const title = t('turnNumber', { index: turn?.turn.index ?? index + 1 });
     return {
       id,
-      summary: messageText?.slice(0, 120) || t('turnNumber', { index: index + 1 }),
-      detail: finalText ? finalText.slice(0, 96) : timestamp,
+      summary: messageText ? `${title} · ${messageText.slice(0, 120)}` : title,
+      detail: work || finalText?.slice(0, 96),
+      timestamp,
+      running: turn?.turn.status === 'running',
     };
   });
   const navigation = useMemo(
@@ -126,23 +152,27 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           onLocate={history.locate}
         />
       )}
-      <ConversationHistoryToolbar
-        conversationId={conversationId}
-        loading={loadingOlder || history.loading}
-        error={error}
-        onOpenConversation={onOpenConversation}
-        onEarlier={
-          showingHistory
-            ? range?.hasEarlier
-              ? history.earlier
-              : undefined
-            : conversation.hasOlderTurns
-              ? loadOlder
-              : undefined
-        }
-        onLater={showingHistory && range?.hasLater ? history.later : undefined}
-        onLatest={showingHistory ? history.latest : undefined}
-      />
+      <div className="baton-conversation-column w-full max-w-(--baton-conversation-width) px-5 empty:hidden has-[>[data-slot]]:pt-2.5">
+        <ConversationHistoryToolbar
+          showOrigin={showOrigin}
+          conversationId={conversationId}
+          loading={loadingOlder || history.loading}
+          range={range}
+          error={error}
+          onOpenConversation={onOpenConversation}
+          onEarlier={
+            showingHistory
+              ? range?.hasEarlier
+                ? history.earlier
+                : undefined
+              : conversation.hasOlderTurns
+                ? loadOlder
+                : undefined
+          }
+          onLater={showingHistory && range?.hasLater ? history.later : undefined}
+          onLatest={showingHistory ? history.latest : undefined}
+        />
+      </div>
       <div className="min-h-0 flex-1">
         <ConversationViewport
           ref={viewport}
@@ -153,7 +183,15 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           initialScrollTop={initialScroll.current}
           onScroll={saveScroll}
           renderNavigation={items.length > 1 ? navigation : undefined}
-          empty={conversation.sync.status !== 'error' && <Empty title={t('noMessagesYet')} />}
+          empty={
+            conversation.sync.status !== 'error' && (
+              <ConversationStreamState
+                state="empty"
+                title={t('noMessagesYet')}
+                description={t('sendPromptToStart')}
+              />
+            )
+          }
         />
       </div>
     </div>

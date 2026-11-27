@@ -1,0 +1,71 @@
+{
+  "report_version": 1,
+  "inputs": {
+    "reference": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/reference/dark-delivery-failed.png",
+    "candidate": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/actual.png"
+  },
+  "image": {
+    "width": 574,
+    "height": 48,
+    "valid_pixels": 27552
+  },
+  "ignored_rectangles": [],
+  "metrics": {
+    "pixel_similarity": 0.95151,
+    "changed_pixel_ratio": 0.04849,
+    "ssim": 0.917172,
+    "edge_difference_ratio": 0.031032,
+    "mean_absolute_channel_difference": 3.870391,
+    "p95_absolute_channel_difference": 0.0
+  },
+  "exact_changed_pixels": 1336,
+  "changed_pixels": 1336,
+  "suggested_verdict": "different",
+  "thresholds": {
+    "pixel_threshold": 0,
+    "similar_pixel_min": 0.995,
+    "similar_ssim_min": 0.99,
+    "similar_edge_max": 0.015,
+    "different_pixel_max": 0.97,
+    "different_ssim_max": 0.95,
+    "different_edge_min": 0.06
+  },
+  "regions": [
+    {
+      "x": 370,
+      "y": 30,
+      "width": 152,
+      "height": 18,
+      "bbox_area": 2736,
+      "changed_pixels": 1088,
+      "changed_density": 0.39766081871345027,
+      "impact_ratio": 0.03948896631823461,
+      "mean_channel_difference": 82.86060049019608,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/regions/region-01-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/regions/region-01-candidate.png"
+    },
+    {
+      "x": 528,
+      "y": 32,
+      "width": 46,
+      "height": 16,
+      "bbox_area": 736,
+      "changed_pixels": 248,
+      "changed_density": 0.33695652173913043,
+      "impact_ratio": 0.009001161440185831,
+      "mean_channel_difference": 66.47043010752688,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/regions/region-02-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/regions/region-02-candidate.png"
+    }
+  ],
+  "artifacts": {
+    "comparison": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/comparison.png",
+    "overlay": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/overlay.png",
+    "diff_mask": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/diff-mask.png",
+    "diff_heatmap": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/diff-heatmap.png",
+    "diff_boxes": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/diff-boxes.png",
+    "edge_diff": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/edge-diff.png",
+    "regions_directory": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/regions",
+    "report": "/Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/docs/ui-acceptance/conversation-stream-v5/pass-6-round-3/dark/delivery-failed/strict/report.json"
+  }
+}

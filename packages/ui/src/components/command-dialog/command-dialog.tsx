@@ -34,6 +34,7 @@ type ForwardedCommandProps = Pick<
 >;
 
 export interface CommandDialogProps extends ForwardedCommandProps {
+  appearance?: 'default' | 'conversation';
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -55,6 +56,7 @@ export interface CommandDialogProps extends ForwardedCommandProps {
 }
 
 export const CommandDialog = memo(function CommandDialog({
+  appearance = 'default',
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
@@ -139,6 +141,8 @@ export const CommandDialog = memo(function CommandDialog({
               : 'max-w-(--baton-width-command-dialog) [&_[data-slot=command-search]]:h-12 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:border-b [&_[data-slot=command-search]]:border-divider [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:pr-4 [&_[data-slot=command-search]]:pl-4.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-body max-sm:[&_[cmdk-input]]:text-section [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-2 [&_[cmdk-list][data-empty=true]]:p-0',
             '[&_[data-slot=command-list-viewport][data-scrollable=true]]:min-h-0 [&_[data-slot=command-list-viewport][data-scrollable=true]]:max-h-96',
             '[&_[cmdk-list]:not([data-viewport-scroll=true])]:max-h-96',
+            appearance === 'conversation' &&
+              'baton-conversation max-w-[348px] rounded-(--baton-radius-sheet) bg-popover [&_[cmdk-list]]:min-h-43.5 [&_[cmdk-item][data-selected=true]]:font-semibold [&_[cmdk-item][data-value=load-earlier]]:font-medium [&_[cmdk-item][data-value=load-earlier]]:text-link [&_[cmdk-item][data-value=load-earlier]]:ring-shadow-divider [&_[data-slot=command-search]]:h-9 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-item][data-value=load-earlier]_svg]:text-link [&_[data-slot=command-search]]:border-0 [&_[data-slot=command-search]]:ring-shadow-divider [&_[cmdk-input]]:text-[12px] [&_[cmdk-item]]:h-8 [&_[cmdk-item]]:min-h-8 [&_[cmdk-item]]:text-[11.5px] [&_[data-slot=command-shortcut]]:font-mono [&_[data-slot=command-shortcut]]:text-[10px]',
           )}
         >
           <Primitive.Title className="sr-only">{resolvedTitle}</Primitive.Title>
@@ -152,11 +156,12 @@ export const CommandDialog = memo(function CommandDialog({
             placeholder={resolvedPlaceholder}
             onBack={onBack}
             backLabel={backLabel}
-            searchHint={compact ? 'ESC' : undefined}
+            searchHint={compact && appearance !== 'conversation' ? 'ESC' : undefined}
             autoFocus
           />
           <CommandDialogFooter
             compact={compact}
+            conversation={appearance === 'conversation'}
             subtle={footerSurface === 'subtle'}
             onBack={onBack}
             backLabel={backLabel}

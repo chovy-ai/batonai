@@ -9,6 +9,7 @@ import {
 
 export interface MessageComposerToolbarProps {
   readonly dock: boolean;
+  readonly compact?: boolean;
   readonly inTray?: boolean;
   readonly tools?: ReactNode;
   readonly endTools?: ReactNode;
@@ -21,6 +22,7 @@ export interface MessageComposerToolbarProps {
 
 export const MessageComposerToolbar = memo(function MessageComposerToolbar({
   dock,
+  compact,
   inTray = false,
   tools,
   endTools,
@@ -35,7 +37,11 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
       data-slot="message-composer-toolbar"
       className={cn(
         'flex min-w-0 justify-end',
-        dock ? 'items-center gap-1 pt-1.5' : 'flex-wrap items-center gap-2',
+        dock
+          ? compact
+            ? 'items-center gap-1'
+            : 'items-center gap-1 pt-1.5'
+          : 'flex-wrap items-center gap-2',
         inTray && 'pl-1.25 pr-1 pt-0',
       )}
     >

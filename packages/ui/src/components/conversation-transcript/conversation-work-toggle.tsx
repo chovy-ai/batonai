@@ -1,7 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { ChevronRight } from '../../icons';
-import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 
 export interface ConversationWorkToggleProps {
@@ -9,7 +8,7 @@ export interface ConversationWorkToggleProps {
   open: boolean;
   controls?: string;
   /** Optional concise summary line shown underneath when collapsed. */
-  summary?: string;
+  summary?: ReactNode;
   /** Optional formatted timestamp shown at the trailing edge of the summary row. */
   timestamp?: string;
   /** Optional leading icon for the collapsed summary row. */
@@ -22,52 +21,28 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
   open,
   controls,
   summary,
-  timestamp,
-  icon,
   onOpenChange,
 }: ConversationWorkToggleProps) {
   const toggle = usePersistCallback(() => onOpenChange(!open));
-  const showSummary = !open && (summary !== undefined || timestamp !== undefined);
   return (
-    <div data-slot="conversation-work-toggle" className="grid min-w-0">
-      <div
-        className={cn(
-          '-ms-2 flex [&>button]:h-4.5 [&>button]:items-start [&>button]:gap-1.5 [&>button]:leading-3 [&>button]:px-2 [&>button]:text-[10px] [&>button]:font-normal [&>button]:text-muted-foreground',
-          showSummary && '[&>button]:translate-y-0.5',
-        )}
+    <div
+      data-slot="conversation-work-toggle"
+      className="baton-conversation min-w-0 [&>button]:-ms-2 [&>button]:h-6 [&>button]:max-w-full [&>button]:justify-start [&>button]:gap-1.5 [&>button]:px-2 [&>button]:text-caption/4 [&>button]:font-medium [&>button]:text-muted-foreground"
+    >
+      <Button
+        size="xs"
+        variant="ghost"
+        aria-expanded={open}
+        aria-controls={controls}
+        onClick={toggle}
       >
-        <Button
-          size="xs"
-          variant="ghost"
-          aria-expanded={open}
-          aria-controls={controls}
-          onClick={toggle}
-        >
-          {label}
-          <ChevronRight
-            aria-hidden="true"
-            className={open ? 'mt-0.5 size-2.5 rotate-90' : 'mt-0.5 size-2.5'}
-          />
-        </Button>
-      </div>
-      {showSummary && (
-        <div className="relative flex min-w-0 items-center gap-1 pt-0.5 [&>span]:translate-y-px text-[10px]/4 text-muted-foreground before:ring-shadow-divider before:absolute before:inset-x-0 before:top-0 before:h-px before:content-['']">
-          {icon && (
-            <span
-              aria-hidden="true"
-              className="flex shrink-0 text-muted-foreground [&>svg]:size-2.5"
-            >
-              {icon}
-            </span>
-          )}
-          {summary && <span className="min-w-0 flex-1 truncate">{summary}</span>}
-          {timestamp && (
-            <span className="ms-auto shrink-0 font-mono text-[9px] text-muted-foreground tabular-nums">
-              {timestamp}
-            </span>
-          )}
-        </div>
-      )}
+        <span className="shrink-0 text-subtle-foreground">{label}</span>
+        {!open && summary && <span className="truncate">· {summary}</span>}
+        <ChevronRight
+          aria-hidden="true"
+          className={open ? 'size-3 shrink-0 rotate-90' : 'size-3 shrink-0'}
+        />
+      </Button>
     </div>
   );
 });

@@ -1,0 +1,211 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "Execution error · Tool runner crashed unexpectedlyProvider process exited with signal SIGKILL while reading workspace index.",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 574,
+      "height": 54
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgb(21, 24, 33)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "banner",
+    "text": "Execution error · Tool runner crashed unexpectedlyProvider process exited with signal SIGKILL while reading workspace index.",
+    "checked": null,
+    "active": null,
+    "class": "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 baton-conversation rounded-(--baton-radius-stream-control) px-3 py-1.75 [&_[data-slot=button]]:h-6 [&_[data-slot=button]]:px-3 [&_[data-slot=button]]:text-stream-detail [&_[data-slot=button]]:font-semibold [&_[data-slot=button]]:pb-0.75 border-destructive/20 bg-destructive-muted text-destructive ring-shadow-danger [&_p]:font-semibold min-h-13.5 [&_p]:-translate-y-0.75 [&_[data-slot=banner-description]]:text-stream-detail",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 574,
+      "height": 54
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgb(39, 21, 25)",
+    "shadow": "rgba(248, 113, 113, 0.48) 0px 0px 0px 0.425px inset, rgba(248, 113, 113, 0.48) 0px 0px 0px 0.425px",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Execution error · Tool runner crashed unexpectedlyProvider process exited with signal SIGKILL while reading workspace index.",
+    "checked": null,
+    "active": null,
+    "class": "flex min-w-0 flex-1 items-start gap-1.75",
+    "rect": {
+      "x": 12,
+      "y": 11,
+      "width": 550,
+      "height": 32
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "mt-0.5 shrink-0",
+    "rect": {
+      "x": 12,
+      "y": 13,
+      "width": 13,
+      "height": 13
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 12,
+      "y": 13,
+      "width": 13,
+      "height": 13
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "circle",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 13.083333015441895,
+      "y": 14.083333015441895,
+      "width": 10.833334922790527,
+      "height": 10.833334922790527
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "line",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 18.5,
+      "y": 17.33333396911621,
+      "width": 0,
+      "height": 2.166666030883789
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "line",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 18.5,
+      "y": 21.666667938232422,
+      "width": 0.0054168701171875,
+      "height": 0
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Execution error · Tool runner crashed unexpectedlyProvider process exited with signal SIGKILL while reading workspace index.",
+    "checked": null,
+    "active": null,
+    "class": "grid min-w-0 flex-1 gap-px wrap-anywhere",
+    "rect": {
+      "x": 32,
+      "y": 11,
+      "width": 530,
+      "height": 32
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "P",
+    "slot": null,
+    "text": "Execution error · Tool runner crashed unexpectedly",
+    "checked": null,
+    "active": null,
+    "class": "-translate-y-(--baton-stream-text-offset) text-caption font-medium",
+    "rect": {
+      "x": 32,
+      "y": 8,
+      "width": 530,
+      "height": 17
+    },
+    "font": "600 12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(253, 164, 175)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "banner-description",
+    "text": "Provider process exited with signal SIGKILL while reading workspace index.",
+    "checked": null,
+    "active": null,
+    "class": "-translate-y-(--baton-stream-text-offset) text-micro text-subtle-foreground",
+    "rect": {
+      "x": 32,
+      "y": 27.600000381469727,
+      "width": 530,
+      "height": 13.999998092651367
+    },
+    "font": "11.5px / 14px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(197, 205, 216)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

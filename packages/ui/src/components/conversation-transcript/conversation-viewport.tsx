@@ -120,10 +120,8 @@ export const ConversationViewport = memo(function ConversationViewport({
                         aria-setsize={virtualized ? itemIds.length : undefined}
                         tabIndex={-1}
                         className={cn(
-                          'min-w-0 pb-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                          index === 0 ? 'pt-6' : 'pt-4.5',
-                          index < itemIds.length - 1 &&
-                            'after:ring-shadow-divider after:absolute after:inset-x-0 after:bottom-0 after:h-px after:content-[""]',
+                          'min-w-0 pb-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                          index === 0 ? 'pt-2.5' : 'pt-1.5',
                           !virtualized && 'relative',
                           virtualized && 'absolute inset-x-0 top-0',
                         )}
@@ -147,7 +145,12 @@ export const ConversationViewport = memo(function ConversationViewport({
         )}
         {renderNavigation?.(locatedId, scrollToItem)}
         {canJump && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
+          <div
+            className={cn(
+              'pointer-events-none absolute inset-x-0 bottom-2 flex justify-center',
+              conversationColumnInset,
+            )}
+          >
             <div className="pointer-events-auto rounded-full shadow-menu [&>button]:rounded-full">
               <Button
                 size="icon-sm"

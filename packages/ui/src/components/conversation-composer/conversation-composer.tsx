@@ -5,6 +5,7 @@ import {
   memo,
   type SyntheticEvent,
   useRef,
+  useState,
 } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
@@ -38,6 +39,8 @@ export const ConversationComposer = memo(function ConversationComposer(
     commands,
     onCommandSelect,
   } = props;
+  const [expanded, setExpanded] = useState(false);
+  const expand = usePersistCallback(() => setExpanded(true));
   const localEditorRef = useRef<HTMLTextAreaElement>(null);
   const editorRef = externalEditorRef ?? localEditorRef;
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -63,6 +66,7 @@ export const ConversationComposer = memo(function ConversationComposer(
   const hasCommands = Boolean(commands?.length);
   const hasDraft =
     value.trim().length > 0 || resolvedQuotes.length > 0 || Boolean(attachments?.length);
+  const compact = Boolean(props.compact && !expanded && !hasDraft);
   const {
     pickerRef,
     canAddFiles,
@@ -72,7 +76,6 @@ export const ConversationComposer = memo(function ConversationComposer(
     allowFileDrop,
     handlePaste,
   } = useComposerFileInput({ readOnly, onFilesAdded, onFoldPaste });
-
   const handleChange = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) => {
     referencePicker.onChange(event);
     commandPicker.onChange(event);
@@ -99,7 +102,6 @@ export const ConversationComposer = memo(function ConversationComposer(
       commandPicker.onCompositionEnd(event);
     },
   );
-
   const activeControls = commandPicker.open
     ? commandPicker.listId
     : referencePicker.open && referencePicker.groups.length > 0
@@ -110,11 +112,11 @@ export const ConversationComposer = memo(function ConversationComposer(
     : referencePicker.open
       ? referencePicker.activeOptionId
       : undefined;
-
   return (
     <MessageComposer
       label={props.label}
       appearance="dock"
+      compact={compact}
       active={hasDraft}
       surfaceRef={surfaceRef}
       header={props.header}
@@ -123,7 +125,8 @@ export const ConversationComposer = memo(function ConversationComposer(
         <ComposerEditor
           running={props.submitAction.intent === 'stop'}
           ref={editorRef}
-          variant={props.header ? 'dock' : 'dock-compact'}
+          variant={compact || !props.header ? 'dock-compact' : 'dock'}
+          onFocus={expand}
           aria-label={t('composerMessageLabel')}
           placeholder={props.placeholder}
           value={value}

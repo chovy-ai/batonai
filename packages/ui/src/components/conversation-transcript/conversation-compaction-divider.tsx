@@ -3,6 +3,8 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { Layers } from '../../icons';
 import { cn } from '../../lib/cn';
+import { Spinner } from '../spinner/spinner';
+import { ConversationNotice } from './conversation-notice';
 
 export interface ConversationCompactionDividerProps {
   /** Whether context compaction is currently in progress. */
@@ -25,13 +27,12 @@ export const ConversationCompactionDivider = memo(function ConversationCompactio
     <div
       role="status"
       data-slot="conversation-compaction-divider"
-      className={cn(
-        'flex h-3.5 translate-y-[1.5px] items-center gap-1 ps-2 pe-0 py-0 text-[8px] leading-tight text-muted-foreground',
-        className,
-      )}
+      className={cn('min-w-0', className)}
     >
-      <Layers size={9} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-      <span className="dark:opacity-85">{text}</span>
+      <ConversationNotice
+        text={text}
+        icon={inProgress ? <Spinner size="sm" /> : <Layers size={12} aria-hidden="true" />}
+      />
     </div>
   );
 });
