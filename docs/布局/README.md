@@ -4,32 +4,62 @@
 
 ## 文件说明
 
-- `batonai-desktop-all-in-one-v25-2624x8450.svg`：最新全景 1:1 纯矢量稿（左右并排 Light / Dark；全稿图标已从废弃的 Phosphor 运行时切换为仓库自研 `@batonai/ui/icons` 体系——Lucide 2.0 描边 + 8 枚精选 Phosphor Bold 几何 + `OpenAIBlossom` 358² 紧裁 + `AntigravityLogo` + `3407f94` 图标尺寸与暗色层次微调，并在底部增量追加 **v25 自研图标体系规范板** 与 **v25 Fork 场景 / 会话内修改模型 / 多 Provider 切换与降级场景板**；完整保留整页欢迎态、输入框 8 态、对话流元素、三栏工作台、侧栏/对话菜单、`⌘ K` 命令面板、应用图标与 v24 活跃对话工作台及「已归档」紧凑单行列表规范）。
-- `batonai-composer-spec-v5-2624x1776.svg`：**输入框专项 1:1 纯矢量稿（v5 · 全英文文案）**（左右并排 Light / Dark，同步切换为自研 `@batonai/ui/icons`、修复描边/关闭按钮尺寸与暗色表面 Token；涵盖 4 档字符长度阶梯向上拉高、触达最大高度 `192px` 锁高内部滚动、ChatGPT 风格粘贴文本预览卡片、图片 / 视频真实缩略图渲染、对话流引用胶囊收起态 + Hover 浮层面板、运行中追问排队与工程尺寸规格表）。
-- `batonai-conversation-stream-spec-v5-2624x4604.svg`：**对话流与 Assistant 渲染全场景 1:1 纯矢量稿（v5 · 增量新增，最新）**（左右并排 Light / Dark，由 `generate-conversation-stream-spec-v5-svg.mjs` 生成，使用本机 `Helvetica Neue` + `Menlo` 确保 Affinity 与浏览器渲染 1:1 一致；覆盖整窗对话流实景、Thinking 三态、Bash 五态、语义化工具/MCP/探索批处理/后台任务、内联 Diff 与边缘态、Markdown 表格/引用/三操作划词浮条、智能体生成图片/执行错误/回合底栏四态、静息无底无框子智能体五态与系统分隔、单行/多行/堆叠/离线审批、单选/多选/私密追问、用户富媒体/`@path`/`@session`/Steered/乐观发送三态、排队托盘与后台子任务停靠、页顶横幅/骨架屏/空态、T3 面包屑/溢出菜单/回合目录与流内来源分隔/历史分页窗口/只读子智能体底栏/旁支对话；`v1`–`v4` 历史稿完整保留归档）。
-- `batonai-desktop-all-in-one-v24-2624x6514.svg` / `batonai-desktop-all-in-one-v23-2624x5298.svg` / `batonai-composer-spec-v4-2624x1776.svg`：历史迭代归档稿（保留不覆盖）。
-- `batonai-task-board-v2-2624x3920.svg`：**任务看板统一侧栏与 Peek/全页交互 1:1 纯矢量稿（v2 · 增量新增，最新）**（左右并排 Light / Dark，由 `generate-task-board-v2-svg.mjs` 生成；移除左侧图标栏独立 Projects 入口，在 Tasks 内 1:1 复刻 `chovy-multica` 最新单侧栏 `WorkPanel`（`Views / Pinned / Projects` 树状折叠、Hover 无位移切换 `▸` 与 `+`、子节点 1px 连接线与活跃 Issue 保留高亮）；涵盖 01 全局看板+单侧栏、02 右侧 480px 浮层 Peek 预览与键鼠触发规范、03 `/tasks/:id` 全页详情双栏布局、04 从 WorkPanel 项目树进入的项目级看板与可折叠本地目录/Worktree 抽屉、以及 05 交互触发矩阵对照表）。
+### Mac 14" 标尺收口版（最新 · `1440×900` 主窗口 · `14 / 13 / 12 / 11px` 字阶 · `16 / 14px` 图标）
+
+> 历史 `1280×820` 全景版（`v25` / `v2` / `v5` / `v5` / `v1`）全部完整留档不覆盖。新版本统一以 MacBook Pro 14" 真实工作窗口（`1440×900`，兼顾 27" `2560×1440` 下恒定字号 + 阅读列限宽 + 右栏并排展开）为基准，彻底消除 `<11px` 界面文字与 `<12px` 图标：
+> - 主导航 / 正文 / 输入框：`14px`（对话回复正文 `14.5px / 23.5px`）
+> - 卡片标题 / 对话列表标题 / 嵌套树 / 代码与思考正文 / 标签页：`13–13.5px`
+> - 分组标题 / 辅助元信息 / 时间戳 / 计数：`12px`
+> - 编号 / 徽章 / 角标下限：`11–11.5px`（仅 `18–20px` 项目双字母缩写徽标允许 `10px` 粗体）
+> - 图标：左侧 IconRail 统一收口为 **6 项主入口**（`Chat / Search / Inbox / Tasks(SquareKanban) / Agents(Bot) / Skills(BookOpen)`，`20px`）+ 底部 `18px Settings`（移除独立 `Folder` Projects 入口）；左右侧栏折叠统一为无箭头 `PanelLeft` / `PanelRight`；主导航与按钮 `16px`，行内状态与元数据 `14px`，小箭头与关闭 `×` 下限 `12px`。
+> - 壳层与侧栏统一规则：顶栏激活标签统一为合并反圆角（`topRadius: 8, flareRadius: 9`）；对话列表侧栏统一 `canvas` 底色、无横向 `44px` 分隔线贯通，底栏默认停靠收起 `Archived · 136 ^`（`40px` + 顶部细线）并在展开时向上动画推开。
+> - 对话流与输入框统一规则：任务看板（Peek 与详情页）以 `@智能体` 评论驱动协作，**智能体回复内容** 100% 复用主对话的无框 Agent Conversation 流渲染（不在任务内平铺独立聊天对话页）；**新建对话欢迎页**将品牌标、欢迎语与双层输入框组成一个整体在主画布内垂直居中展示（`max-w-[760px]`，短视口可滚动不裁顶）；发送首条消息后的活跃对话与任务评论区统一收敛为**底部停靠的单层卡片输入框**（仅新建草稿发送前保留双层顶部工作目录/分支条）；**排队消息对齐 T3 Code 交互**，不再以灰托盘附着在输入框上方，而是以右对齐虚线用户气泡直接落在**对话流最底部**，气泡下方保持最简 `↑ Send now`、`✎`（编辑）、`×`（移除）与 `⋯`（更多菜单收纳「上移」「下移」与「直接发送到 Side」，同时支持拖拽气泡左侧把手调整顺序），点击重新编辑时**保留原有节点并施加微高亮强调色虚线边框**（底部显示 `Editing in the composer · Cancel`），再次发送时**原地更新该节点**而非移到队尾；全稿所有聚焦态零 `outline`、零蓝色外框。
+> - 动效与质量验收：全站 6 份稿已完成 `M01–M28` 28 模块 Chromium 2× 亮/暗双色终审（P0 / P1 全清零）；`Overlay` 动效定稿为 `120ms / cubic-bezier(0.16, 1, 0.3, 1)`（代码落地时同步更新 `packages/ui/src/tokens.css`）。
+
+- `batonai-desktop-all-in-one-v26-2944x9704.svg`：**桌面端全景 1:1 纯矢量稿（v26 · 最新）**（左右并排 Light / Dark，单窗 `1440×900`；由 `generate-affinity-v26-svg.mjs` 及 `*-v26*.mjs` 生成；覆盖欢迎态对话页、Composer 8 态、对话流元素、三栏工作台对齐（`48 + 276 + 730 + 380 + 6 = 1440`）与共享浮层、应用图标、活跃对话工作台（`740px` 阅读列 + `280px` 右侧资源栏）与归档紧凑单行列表（`32px` 行高）、`12 / 14 / 16 / 20px` 自研图标阶梯规范、Fork / 会话内改模型 / 多 Provider 切换全场景）。
+- `batonai-task-board-v3-2944x5320.svg`：**任务看板统一侧栏、Multica 单行顶栏、Peek / 全页详情与双模新建弹窗 1:1 纯矢量稿（v3 · 最新）**（左右并排 Light / Dark，单窗 `1440×900`；由 `generate-task-board-v3-svg.mjs` 及 `task-board-v3-{shared,board,detail}.mjs` 生成；1:1 对齐 Multica `origin/main` 单行 `44px IssueViewHeader`（左 `View ⌄` + `ListFilter`，右紧凑运行中智能体胶囊 + `Columns3` Display + `SquarePen` 新建 + 项目页 `|` `PanelRight`，彻底移除双行筛选/常驻搜索栏），列头仅留 `…` + `+`；右侧 `520px` 浮层 Peek 悬于顶栏下方并带源卡片 `ring-2` 高亮、`24px` 属性胶囊与 `CommentTriggerChips`；全页 `/tasks/:id` 详情保持**纯粹左右结构**（`headerPlacement="content"`：左 `810px` 含自有 `44px` 页头与 `IssueAgentHeaderChip`、正文反应条、子任务 `16×16` 优先级⇄复选框零抖动悬停切换、自动折叠 `› 4 activities`、`@智能体` 评论悬停条 + 复用无框 Agent 对话流回复 + 带 `CommentTriggerChips` 的单层评论框 + 右沿 `ThreadMinimap` 刻度轨 | 右 `320px` 无横线分节的满高属性 / `+ Add property` / Git Worktree / PR 检查状态 / Execution log 柱状图侧栏）；Row 05 对齐 Multica 双模新建任务弹窗（`672px` 手动 ↔ `576px` 智能体原地 `220ms` 变形、`CreateRunHint`、`DraftDot`、`Create another`，无内联新建），并补齐 27" 宽屏停靠规范）。
+- `batonai-conversation-stream-spec-v6-2944x5256.svg`：**对话流与 Assistant 渲染全场景 1:1 纯矢量稿（v6 · 最新）**（左右并排 Light / Dark，单侧 `1440px`，双列 `690px` 卡片；由 `generate-conversation-stream-spec-v6-svg.mjs` 及 `conversation-stream-v6-*.mjs` 生成；回复正文 `14.5px / 23.5px`、用户消息 `14px`、思考与代码块/工具行 `13px`、元信息与 Diff 统计 `12px`、微标下限 `11px`，完整覆盖整窗实景与 14 张全场景卡片）。
+- `batonai-composer-spec-v6-2944x2040.svg`：**输入框专项 1:1 纯矢量稿（v6 · 最新）**（左右并排 Light / Dark，单侧 `1440px`，`podW = 648px`；由 `generate-composer-spec-v6-svg.mjs` 生成；`14px / 22.5px` 编辑器，底边锚定向上拉高阶梯 `52 → 98 → 176 → MAX 204px`（整框 `156 / 202 / 280 / 308px`），`38px` 上下文栏、`46px` 工具栏（`16px` `+`/`@` 图标）、`74px` 粘贴/图片/视频/文件卡片、`32px` 引用胶囊 + `464px` 悬停浮层与工程规格表）。
+- `batonai-project-picker-v2-2992x1956.svg`：**新建对话项目选择器 1:1 纯矢量稿（v2 · 最新）**（左右并排 Light / Dark，单窗 `1440×900`；由 `generate-project-picker-v2-svg.mjs` 生成并切换至自研 `baton-icons-svg.mjs`；`600px` CommandDialog、`52px` 搜索栏（`15px` 文字 + `18px` 图标）、`46px` 项目行（`22×22` 图标 + `14px` 标题 + `12px` 路径 + `16px` 置顶/勾选图标）、钻入态与搜索过滤/空态回退及规格卡）。
+- `batonai-interaction-motion-v1-2944x2590.svg`：**全页面交互与过渡动效专项 1:1 纯矢量稿（v1 · 新增）**（左右并排 Light / Dark，单侧 `1440px`；由 `generate-interaction-motion-v1-svg.mjs` 及 `interaction-motion-v1-sections.mjs` 生成；定义 4 档克制动效 Token 阶梯（`micro 100ms` / `overlay 120ms` / `panel 220ms cubic-bezier(0.22,1,0.36,1)` / `ambient 1.4s`）与 `prefers-reduced-motion` 降级矩阵，覆盖左右栏 `PanelLeft`/`PanelRight` 满高收起、底部 `Archived` 抽屉向上动画展开、对话发送前后输入框双层→单层变形与向上增高、流底排队气泡原地编辑/排序与工具折叠、任务浮层 Peek 滑入/步进/看板拖拽与批量操作、`⌘K` 钻入推入动画及全站 6 大页面动效清单）。
+
+### 历史版本归档（`1280×820` 基线，保留不覆盖）
+
+- `batonai-desktop-all-in-one-v25-2624x8450.svg`：v25 全景 1:1 纯矢量稿（左右并排 Light / Dark；全稿图标已从废弃的 Phosphor 运行时切换为仓库自研 `@batonai/ui/icons` 体系——Lucide 2.0 描边 + 8 枚精选 Phosphor Bold 几何 + `OpenAIBlossom` 358² 紧裁 + `AntigravityLogo` + `3407f94` 图标尺寸与暗色层次微调，并在底部增量追加 **v25 自研图标体系规范板** 与 **v25 Fork 场景 / 会话内修改模型 / 多 Provider 切换与降级场景板**；完整保留整页欢迎态、输入框 8 态、对话流元素、三栏工作台、侧栏/对话菜单、`⌘ K` 命令面板、应用图标与 v24 活跃对话工作台及「已归档」紧凑单行列表规范）。
+- `batonai-composer-spec-v5-2624x1776.svg`：**输入框专项 1:1 纯矢量稿（v5 · 历史留档）**（左右并排 Light / Dark，同步切换为自研 `@batonai/ui/icons`、修复描边/关闭按钮尺寸与暗色表面 Token；涵盖 4 档字符长度阶梯向上拉高、触达最大高度 `192px` 锁高内部滚动、ChatGPT 风格粘贴文本预览卡片、图片 / 视频真实缩略图渲染、对话流引用胶囊收起态 + Hover 浮层面板、运行中追问排队与工程尺寸规格表）。
+- `batonai-conversation-stream-spec-v5-2624x4604.svg`：**对话流与 Assistant 渲染全场景 1:1 纯矢量稿（v5 · 历史留档）**（左右并排 Light / Dark，由 `generate-conversation-stream-spec-v5-svg.mjs` 生成，使用本机 `Helvetica Neue` + `Menlo` 确保 Affinity 与浏览器渲染 1:1 一致；覆盖整窗对话流实景、Thinking 三态、Bash 五态、语义化工具/MCP/探索批处理/后台任务、内联 Diff 与边缘态、Markdown 表格/引用/三操作划词浮条、智能体生成图片/执行错误/回合底栏四态、静息无底无框子智能体五态与系统分隔、单行/多行/堆叠/离线审批、单选/多选/私密追问、用户富媒体/`@path`/`@session`/Steered/乐观发送三态、排队托盘与后台子任务停靠、页顶横幅/骨架屏/空态、T3 面包屑/溢出菜单/回合目录与流内来源分隔/历史分页窗口/只读子智能体底栏/旁支对话；`v1`–`v4` 历史稿完整保留归档）。
+- `batonai-desktop-all-in-one-v24-2624x6514.svg` / `batonai-desktop-all-in-one-v23-2624x5298.svg` / `batonai-composer-spec-v4-2624x1776.svg` / `batonai-project-picker-v1-2672x1760.svg`：历史迭代归档稿（保留不覆盖）。
+- `batonai-task-board-v2-2624x3920.svg`：**任务看板统一侧栏与 Peek/全页交互 1:1 纯矢量稿（v2 · 历史留档）**（左右并排 Light / Dark，由 `generate-task-board-v2-svg.mjs` 生成；移除左侧图标栏独立 Projects 入口，在 Tasks 内 1:1 复刻 `chovy-multica` 最新单侧栏 `WorkPanel`（`Views / Pinned / Projects` 树状折叠、Hover 无位移切换 `▸` 与 `+`、子节点 1px 连接线与活跃 Issue 保留高亮）；涵盖 01 全局看板+单侧栏、02 右侧 480px 浮层 Peek 预览与键鼠触发规范、03 `/tasks/:id` 全页详情双栏布局、04 从 WorkPanel 项目树进入的项目级看板与可折叠本地目录/Worktree 抽屉、以及 05 交互触发矩阵对照表）。
 - `batonai-task-board-v1-2624x4460.svg`：**任务看板与项目分类 1:1 纯矢量稿（v1 · 历史留档）**（左右并排 Light / Dark，由 `generate-task-board-svg.mjs` 生成；早期双入口版，含独立 `/projects` 列表页）。
 - `batonai-desktop-light-dark-1280x820.svg`：早期基础窗口稿（单窗口 `1280×820`）。
-- `generate-affinity-svg.mjs`、`baton-icons-svg.mjs`（以及 `composer-state-panels.mjs`、`conversation-stream-board.mjs`、`page-alignment-board.mjs`、`conversation-workspace-v24-board.mjs`、`icon-system-v25-board.mjs`、`fork-model-provider-v25-board.mjs`、`generate-composer-spec-svg.mjs`）：与仓库 `design.md`、`packages/ui/src/icons/` 及代码 Token 保持 1:1 同步的矢量生成脚本，直接读取 `packages/ui/src/icons/sets/*.ts` 及官方 `claude.svg`、`openai-blossom-black.svg`。
+- `generate-affinity-v26-svg.mjs`、`generate-task-board-v3-svg.mjs`、`generate-composer-spec-v6-svg.mjs`、`generate-conversation-stream-spec-v6-svg.mjs`、`generate-project-picker-v2-svg.mjs` 与 `baton-icons-svg.mjs`：与仓库 `design.md`、`packages/ui/src/icons/` 及 Mac 14" 标尺同步的 1:1 矢量生成脚本。
 
-重新生成并打开：
+重新生成并打开（最新 Mac 14" 标尺版）：
 
 ```bash
-node docs/布局/generate-affinity-svg.mjs
-open -a Affinity docs/布局/batonai-desktop-all-in-one-v25-2624x8450.svg
+# 桌面端全景 v26
+node docs/布局/generate-affinity-v26-svg.mjs
+open -a Affinity docs/布局/batonai-desktop-all-in-one-v26-2944x9704.svg
 
-# 输入框专项稿
-node docs/布局/generate-composer-spec-svg.mjs
-open -a Affinity docs/布局/batonai-composer-spec-v5-2624x1776.svg
+# 任务看板交互稿 v3
+node docs/布局/generate-task-board-v3-svg.mjs
+open -a Affinity docs/布局/batonai-task-board-v3-2944x5320.svg
 
-# 任务看板交互稿 v2（统一 Tasks 单侧栏 + Peek/全页规范）
-node docs/布局/generate-task-board-v2-svg.mjs
-open -a Affinity docs/布局/batonai-task-board-v2-2624x3920.svg
+# 对话流与 Assistant 渲染全场景稿 v6
+node docs/布局/generate-conversation-stream-spec-v6-svg.mjs
+open -a Affinity docs/布局/batonai-conversation-stream-spec-v6-2944x5256.svg
 
-# 对话流与 Assistant 渲染全场景稿 v5
-node docs/布局/generate-conversation-stream-spec-v5-svg.mjs
-open -a Affinity docs/布局/batonai-conversation-stream-spec-v5-2624x4604.svg
+# 输入框专项稿 v6
+node docs/布局/generate-composer-spec-v6-svg.mjs
+open -a Affinity docs/布局/batonai-composer-spec-v6-2944x2040.svg
+
+# 新建对话项目选择器稿 v2
+node docs/布局/generate-project-picker-v2-svg.mjs
+open -a Affinity docs/布局/batonai-project-picker-v2-2992x1956.svg
+
+# 全页面交互与过渡动效专项稿 v1
+node docs/布局/generate-interaction-motion-v1-svg.mjs
+open -a Affinity docs/布局/batonai-interaction-motion-v1-2944x2590.svg
 ```
 
 ### 0. 浮层立体阴影与输入框阴影边框规范（v21 起，同步写入 `design.md`）

@@ -126,7 +126,7 @@ export const ConversationSelection = memo(function ConversationSelection({
             <>
               <span aria-hidden="true" className="h-4 w-px bg-divider" />
               <Button size="xs" variant="selected" onClick={confirm}>
-                <Quote aria-hidden="true" className="size-2.75" />
+                <Quote size={12} aria-hidden="true" className="size-3" />
                 {t('conversationQuoteSelection')}
               </Button>
             </>

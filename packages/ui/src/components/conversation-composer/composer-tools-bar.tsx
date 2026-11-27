@@ -77,7 +77,7 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
       {hasLeadingTools && (
         <div className="flex min-h-7 min-w-0 flex-1 items-center gap-1">
           {(hasFilesAction || hasReferences) && (
-            <div className="flex shrink-0 items-center [&>button]:size-5">
+            <div className="flex shrink-0 items-center [&>button]:size-7">
               {hasFilesAction && (
                 <>
                   <input
@@ -89,13 +89,13 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
                     onChange={handleFileSelection}
                   />
                   <Button
-                    size="icon-xs"
+                    size="icon-sm"
                     variant="subtle"
                     aria-label={t('composerAddAttachment')}
                     onClick={openPicker}
                     disabled={!canAddFiles}
                   >
-                    <Plus aria-hidden="true" className="size-2.5" />
+                    <Plus size={16} aria-hidden="true" className="size-4" />
                   </Button>
                 </>
               )}

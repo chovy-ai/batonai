@@ -2,13 +2,7 @@ import { memo, type ReactNode, useMemo } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import {
-  ArrowLeft,
-  FileQuestion,
-  PanelRightClose,
-  PanelRightOpen,
-  TriangleAlert,
-} from '../../icons';
+import { ArrowLeft, FileQuestion, PanelRight, TriangleAlert } from '../../icons';
 import { Button } from '../button/button';
 import { type DetailHeaderControls, DetailLayout } from '../detail-layout/detail-layout';
 import { Empty } from '../empty/empty';
@@ -146,11 +140,7 @@ const TaskDetailHeader = memo(function TaskDetailHeader({
               aria-expanded={controls.inspectorOpen}
               onClick={toggle}
             >
-              {controls.inspectorOpen ? (
-                <PanelRightClose aria-hidden="true" />
-              ) : (
-                <PanelRightOpen aria-hidden="true" />
-              )}
+              <PanelRight aria-hidden="true" />
             </Button>
           </>
         )

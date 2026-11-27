@@ -175,8 +175,8 @@ test('renders the local conversation layout and locates a turn by keyboard', asy
   const reply = current.getByRole('article', { name: '智能体回复' });
   const prose = reply.locator('[data-slot="conversation-markdown"]');
   const composer = page.getByRole('group', { name: '撰写消息' });
-  await expect(prose).toHaveCSS('font-size', '13.5px');
-  await expect(prose).toHaveCSS('line-height', '22px');
+  await expect(prose).toHaveCSS('font-size', '14.5px');
+  await expect(prose).toHaveCSS('line-height', '23.5px');
   const column = await prose.boundingBox();
   const input = await composer.boundingBox();
   expect(column?.x).toBe(input?.x);

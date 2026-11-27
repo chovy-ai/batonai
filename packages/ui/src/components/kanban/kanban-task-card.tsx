@@ -84,7 +84,7 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
   const hasHeader = Boolean(identifier || priority || activity || actions || onSelectedChange);
   const titleStyle = cn(
     'line-clamp-2 text-left font-medium',
-    isCompact ? 'text-[11.5px] leading-4' : 'text-body leading-normal',
+    isCompact ? 'text-[13.5px] leading-[19px]' : 'text-body leading-normal',
     hasHeader && (isCompact ? 'mt-1.5' : 'mt-1'),
   );
   const canClickTitle = Boolean(onOpen || onPreview);
@@ -148,7 +148,7 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
         <div
           className={cn(
             'flex min-w-0 items-center justify-between gap-2 text-kanban-muted',
-            isCompact ? 'mt-2.5 min-h-4 text-[10px] leading-4' : 'mt-2 text-caption',
+            isCompact ? 'mt-2.5 min-h-4 text-caption leading-4' : 'mt-2 text-caption',
           )}
         >
           {assignee && <div className="flex min-w-0 items-center">{assignee}</div>}

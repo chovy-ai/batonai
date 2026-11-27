@@ -1,5 +1,5 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Select, Separator } from '@batonai/ui/components';
+import { Badge, Select } from '@batonai/ui/components';
 import { memo, useMemo } from 'react';
 import type {
   IssueAssigneeKind,
@@ -134,10 +134,9 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
 
   const branchName = worktree?.branchName || issue.branchName;
   const worktreePath = worktree?.worktreePath || issue.worktreePath;
-  const hasWorktree = Boolean(worktree?.exists || worktreePath || branchName);
 
   return (
-    <div className="flex flex-col px-3.5 py-4">
+    <div className="flex flex-col gap-5 px-4 py-4">
       <IssuePropertyFields
         issue={issue}
         statuses={statuses}
@@ -150,11 +149,6 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
         onAssigneeChange={handleAssigneeChange}
         onSetLabels={onSetLabels}
       />
-      {hasWorktree && (
-        <div className="pt-4 pb-2.5">
-          <Separator tone="subtle" />
-        </div>
-      )}
       <IssueWorktreeSection
         branchName={branchName}
         worktreePath={worktreePath}
@@ -166,11 +160,6 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
         variant="card"
         onRemove={onRemoveWorktree}
       />
-      {tasks.length > 0 && (
-        <div className="pt-5 pb-2.5">
-          <Separator tone="subtle" />
-        </div>
-      )}
       <IssueExecutionRunsList
         tasks={tasks}
         agents={agents}

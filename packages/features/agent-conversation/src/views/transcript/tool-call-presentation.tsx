@@ -125,7 +125,7 @@ export function toolDetail(item: IItemModel) {
           {path && ` in ${path}`}
         </>
       ) : /fetch/i.test(item.data.tool ?? '') ? (
-        <span className="text-link">{target.replace(/^https?:\/\//, '')}</span>
+        target.replace(/^https?:\/\//, '')
       ) : (
         target
       )}

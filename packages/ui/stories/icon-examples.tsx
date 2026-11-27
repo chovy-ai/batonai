@@ -142,8 +142,8 @@ export function IconTaskExample() {
 }
 
 const sizes = [
-  { size: 'icon-xs', height: 24, icon: 12 },
-  { size: 'icon-sm', height: 28, icon: 14 },
+  { size: 'icon-xs', height: 24, icon: 14 },
+  { size: 'icon-sm', height: 28, icon: 16 },
   { size: 'icon', height: 32, icon: 16 },
   { size: 'icon-lg', height: 36, icon: 16 },
 ] as const;

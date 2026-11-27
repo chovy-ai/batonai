@@ -109,7 +109,11 @@ export const SettingsPage = observer(function SettingsPage({ title, icon: Icon }
                         className={`flex size-3.5 items-center justify-center rounded-full ${accentSwatchClass[item]}`}
                       >
                         {selected && (
-                          <Check className="size-2.5 text-accent-foreground" aria-hidden="true" />
+                          <Check
+                            size={12}
+                            className="size-3 text-accent-foreground"
+                            aria-hidden="true"
+                          />
                         )}
                       </span>
                       <span>{label}</span>

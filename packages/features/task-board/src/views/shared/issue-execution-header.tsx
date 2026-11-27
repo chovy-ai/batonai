@@ -141,7 +141,7 @@ export const IssueExecutionHeader = observer(function IssueExecutionHeader({
       : agentName;
 
   return (
-    <header className="flex min-h-8.75 flex-wrap items-center justify-between gap-2 ring-shadow-divider bg-sidebar px-3 py-1">
+    <header className="flex min-h-8 flex-wrap items-center justify-between gap-2 py-0.5">
       <div className={`flex min-w-0 items-center ${variant === 'peek' ? 'gap-1.25' : 'gap-1.5'}`}>
         {targetTask ? (
           <>

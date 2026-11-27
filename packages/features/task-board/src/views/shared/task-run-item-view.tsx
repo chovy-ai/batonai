@@ -95,13 +95,7 @@ export const TaskRunItemView = observer(function TaskRunItemView({ item }: TaskR
   );
 
   const summaryNode = (
-    <span
-      className={
-        isRunning
-          ? 'truncate font-mono text-micro font-normal text-foreground'
-          : 'truncate font-mono text-micro font-normal text-subtle-foreground'
-      }
-    >
+    <span className="truncate font-mono text-micro font-normal text-muted-foreground">
       {summary}
     </span>
   );

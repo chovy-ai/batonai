@@ -172,7 +172,7 @@ export const ConversationFloatingResources = observer(function ConversationFloat
             />
           ),
           title: projectLabel,
-          trailing: <FolderOpen size={13} aria-hidden="true" />,
+          trailing: <FolderOpen size={14} className="size-3.5" aria-hidden="true" />,
           onSelect: openFiles,
         }
       : undefined;

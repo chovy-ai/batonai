@@ -48,7 +48,7 @@ export const ConversationPendingMessages = observer(function ConversationPending
                 {pending.status === 'failed' ? (
                   <>
                     <span role="alert" className="flex items-center gap-1.25 text-destructive">
-                      <CircleAlert size={12} aria-hidden="true" className="shrink-0" />
+                      <CircleAlert size={14} aria-hidden="true" className="size-3.5 shrink-0" />
                       <span>{pending.error?.message || t('sendFailed')}</span>
                     </span>
                     <Button
@@ -57,7 +57,7 @@ export const ConversationPendingMessages = observer(function ConversationPending
                       data-message-key={pending.key}
                       onClick={retry}
                     >
-                      <RotateCcw size={11} aria-hidden="true" />
+                      <RotateCcw size={14} className="size-3.5" aria-hidden="true" />
                       {t('retry')}
                     </Button>
                   </>

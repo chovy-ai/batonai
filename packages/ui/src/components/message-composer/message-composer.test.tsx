@@ -197,7 +197,7 @@ describe('MessageComposer', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it('keeps the outer tray in dock mode and hides the header slot when omitted', () => {
+  it('renders a single-layer card in dock mode without header and a 2-layer tray when header is provided', () => {
     const submit = vi.fn();
     act(() =>
       root.render(
@@ -210,7 +210,7 @@ describe('MessageComposer', () => {
       ),
     );
 
-    expect(container.querySelector('[data-slot="message-composer-tray"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="message-composer-tray"]')).toBeNull();
     expect(container.querySelector('[data-slot="message-composer-header"]')).toBeNull();
 
     act(() =>
@@ -230,7 +230,7 @@ describe('MessageComposer', () => {
       '工作目录',
     );
   });
-  it('keeps the comment toolbar in its tray while preserving editor submit intent', () => {
+  it('renders a unified single-layer comment card while preserving editor submit intent', () => {
     const submit = vi.fn();
     act(() =>
       root.render(
@@ -245,10 +245,8 @@ describe('MessageComposer', () => {
     );
     const surface = container.querySelector('[data-slot="message-composer-surface"]');
     const toolbar = container.querySelector('[data-slot="message-composer-toolbar"]');
-    expect(surface?.contains(toolbar)).toBe(false);
-    expect(container.querySelector('[data-slot="message-composer-tray"]')?.contains(toolbar)).toBe(
-      true,
-    );
+    expect(surface?.contains(toolbar)).toBe(true);
+    expect(container.querySelector('[data-slot="message-composer-tray"]')).toBeNull();
     pressEnter(getEditor(), { metaKey: true });
     expect(submit).toHaveBeenCalledOnce();
     pressEnter(getButton('Add attachment'), { metaKey: true });

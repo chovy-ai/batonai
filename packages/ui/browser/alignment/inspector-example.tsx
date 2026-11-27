@@ -26,7 +26,7 @@ const patch = [
   '+ <ChangesToggle hasUnread={hasDiff} />',
   '+ <ConversationHeaderMenu onFork={...} />',
   ' <Button aria-label="Close session resources">',
-  ' <PanelRightClose aria-hidden="true" />',
+  ' <PanelRight aria-hidden="true" />',
   ' </Button>',
 ].join('\n');
 

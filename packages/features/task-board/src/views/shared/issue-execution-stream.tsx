@@ -117,7 +117,7 @@ export const IssueExecutionStream = observer(function IssueExecutionStream({
   };
 
   return (
-    <section className="flex flex-col overflow-hidden rounded-lg ring-shadow-control bg-card">
+    <section className="flex flex-col gap-2.5">
       <IssueExecutionHeader
         turnIndex={run?.latestTurn?.turn.index}
         targetTask={targetTask}
@@ -131,13 +131,7 @@ export const IssueExecutionStream = observer(function IssueExecutionStream({
         onRerun={onRerun}
         onStop={handleStop}
       />
-      <div
-        className={
-          variant === 'peek'
-            ? 'flex flex-col gap-2.5 px-3 pt-3 pb-4.25'
-            : 'flex flex-col gap-2.5 px-3.5 pt-3 pb-3.25'
-        }
-      >
+      <div className="flex flex-col gap-2.5">
         {streamError && (
           <div role="alert">
             <ConversationNotice

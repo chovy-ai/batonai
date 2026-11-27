@@ -67,8 +67,8 @@ function titleLayout(tray: boolean, log: boolean, hasSubtitle: boolean) {
     return 'flex-1 [overflow-wrap:anywhere]';
   }
   return hasSubtitle
-    ? 'shrink-0 truncate font-medium text-foreground'
-    : 'flex-1 truncate font-medium text-foreground';
+    ? 'shrink-0 truncate font-normal text-muted-foreground'
+    : 'flex-1 truncate font-normal text-muted-foreground';
 }
 
 export const Collapsible = memo(function Collapsible({

@@ -24,12 +24,12 @@ function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean,
   if (stopping) {
     return (
       <span className="inline-flex">
-        <Square aria-hidden="true" fill="currentColor" className="size-2.5" />
+        <Square size={12} aria-hidden="true" fill="currentColor" className="size-3" />
       </span>
     );
   }
   return primary ? (
-    <ArrowUp aria-hidden="true" className={comment ? 'size-3.25' : undefined} />
+    <ArrowUp size={16} aria-hidden="true" className={comment ? 'size-3.5' : 'size-4'} />
   ) : null;
 }
 
@@ -99,7 +99,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
           className={cn(
             'inline-flex',
             comment &&
-              'inline-flex [&>button]:size-6.5 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-3.25',
+              'inline-flex [&>button]:size-7 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-3.5',
           )}
         >
           {button}

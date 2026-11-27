@@ -1,7 +1,13 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, Separator, SidebarTree, SidebarTreeSection } from '@batonai/ui/components';
-import { Plus, TaskPin } from '@batonai/ui/icons';
+import {
+  Button,
+  Separator,
+  SidebarTree,
+  SidebarTreeSection,
+  Tooltip,
+} from '@batonai/ui/components';
+import { Plus, SquarePen, TaskPin } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import {
   type BoardViewPreset,
@@ -71,24 +77,21 @@ export const WorkPanel = observer(function WorkPanel({
   return (
     <SidebarTree
       label={t('workPanelLabel')}
-      className="w-60 shrink-0"
+      className="w-64 shrink-0"
       header={
-        <div className="relative flex h-10 items-center justify-between pr-2.5 pl-4">
+        <div className="relative flex h-11 items-center justify-between pr-2.5 pl-4">
           <span className="text-body font-semibold text-foreground">{t('tasksTitle')}</span>
           {onCreateIssue && (
-            <Button
-              size="icon-xs"
-              variant="secondary"
-              aria-label={t('newIssue')}
-              onClick={onCreateIssue}
-            >
-              <Plus
-                size={13}
-                strokeWidth={1.85}
-                aria-hidden="true"
-                className="size-3.25 text-muted-foreground"
-              />
-            </Button>
+            <Tooltip content={t('newIssue')}>
+              <Button
+                size="icon-sm"
+                variant="subtle"
+                aria-label={t('newIssue')}
+                onClick={onCreateIssue}
+              >
+                <SquarePen size={16} aria-hidden="true" />
+              </Button>
+            </Tooltip>
           )}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0">
             <Separator tone="subtle" />
@@ -110,7 +113,7 @@ export const WorkPanel = observer(function WorkPanel({
         title={t('sectionPinned')}
         titleIcon={
           <TaskPin
-            size={11}
+            size={12}
             strokeWidth={1.75}
             aria-hidden="true"
             className="text-faint-foreground"
@@ -141,14 +144,16 @@ export const WorkPanel = observer(function WorkPanel({
         title={t('sectionProjects')}
         collapsible={false}
         action={
-          <Button
-            size="icon-xs"
-            variant="subtle"
-            aria-label={t('newProject')}
-            onClick={onCreateProject}
-          >
-            <Plus size={12} strokeWidth={1.85} aria-hidden="true" className="size-3" />
-          </Button>
+          <Tooltip content={t('newProject')}>
+            <Button
+              size="icon-xs"
+              variant="subtle"
+              aria-label={t('newProject')}
+              onClick={onCreateProject}
+            >
+              <Plus size={14} aria-hidden="true" className="size-3.5" />
+            </Button>
+          </Tooltip>
         }
         empty={<p className="px-2 py-1 text-micro text-muted-foreground">{t('noProjects')}</p>}
       >

@@ -40,38 +40,34 @@ export const ConversationWelcome = memo(function ConversationWelcome({
       )}
       <div
         data-slot="conversation-welcome-content"
-        className="flex min-h-0 w-full flex-1 flex-col gap-6 pt-6 pb-6"
+        className="my-auto flex w-full shrink-0 flex-col items-center gap-7 px-3 pt-6 pb-10 @xl:px-5"
       >
-        <div className="my-auto flex shrink-0 flex-col items-center pb-32">
-          <div className="flex shrink-0 flex-col items-center justify-center gap-2 px-4 @lg:px-6">
-            <BatonMark size={36} className="text-foreground opacity-85" aria-hidden="true" />
-            {title && (
-              <h2
-                data-slot="conversation-welcome-title"
-                className="text-center text-welcome font-semibold tracking-tight text-foreground"
-              >
-                {title}
-              </h2>
-            )}
-            {showProviderSelect && (
-              <div className="max-w-full rounded-lg border border-divider bg-background">
-                <Select
-                  aria-label={t('conversationSelectAgent')}
-                  appearance="directory"
-                  placeholder={t('conversationSelectAgent')}
-                  size="default"
-                  value={provider}
-                  options={providers}
-                  onValueChange={onProviderChange}
-                  disabled={providerDisabled}
-                />
-              </div>
-            )}
-          </div>
+        <div className="flex shrink-0 flex-col items-center justify-center gap-2 px-1 @lg:px-3">
+          <BatonMark size={36} className="text-foreground opacity-85" aria-hidden="true" />
+          {title && (
+            <h2
+              data-slot="conversation-welcome-title"
+              className="text-center text-welcome font-semibold tracking-tight text-foreground"
+            >
+              {title}
+            </h2>
+          )}
+          {showProviderSelect && (
+            <div className="max-w-full rounded-lg bg-background ring-shadow-divider forced-colors:border forced-colors:border-divider">
+              <Select
+                aria-label={t('conversationSelectAgent')}
+                appearance="directory"
+                placeholder={t('conversationSelectAgent')}
+                size="default"
+                value={provider}
+                options={providers}
+                onValueChange={onProviderChange}
+                disabled={providerDisabled}
+              />
+            </div>
+          )}
         </div>
-        <div className="mx-auto w-full min-w-0 max-w-[780px] shrink-0 px-3 @xl:px-5">
-          {composer}
-        </div>
+        <div className="w-full min-w-0 max-w-[760px] shrink-0">{composer}</div>
       </div>
     </div>
   );

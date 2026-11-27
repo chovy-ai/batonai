@@ -9,7 +9,7 @@ import {
   Tooltip,
   useConversationSplitContext,
 } from '@batonai/ui/components';
-import { ArrowLeft, PanelRightClose, PanelRightOpen } from '@batonai/ui/icons';
+import { ArrowLeft, PanelRight } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -84,16 +84,12 @@ export const NewConversationPanel = observer(function NewConversationPanel({
                 <Tooltip content={sideOpen ? t('collapseSidePanel') : t('expandSidePanel')}>
                   <Button
                     variant="subtle"
-                    size="icon-xs"
+                    size="icon-sm"
                     aria-label={sideOpen ? t('closeSidePanel') : t('openSidePanel')}
                     aria-expanded={sideOpen}
                     onClick={toggleSide}
                   >
-                    {sideOpen ? (
-                      <PanelRightClose aria-hidden="true" />
-                    ) : (
-                      <PanelRightOpen aria-hidden="true" />
-                    )}
+                    <PanelRight size={16} aria-hidden="true" />
                   </Button>
                 </Tooltip>
               </div>

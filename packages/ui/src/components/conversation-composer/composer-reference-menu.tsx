@@ -82,7 +82,7 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
                   className="min-w-0 space-y-0.5 [&+fieldset]:mt-2.5 [&+fieldset>p]:h-3 [&+fieldset>p]:translate-y-[0.5px] [&+fieldset>button>span:not([aria-hidden])]:-translate-y-px [&>button]:h-6 [&>button]:w-full [&>button]:justify-start [&>button]:gap-[5.5px] [&>button]:px-1.75"
                 >
                   {group && (
-                    <p className="flex h-3.5 -translate-y-[1.75px] items-center px-2 text-[10.5px] leading-none font-medium text-muted-foreground">
+                    <p className="flex h-4 items-center px-2 text-micro leading-none font-medium text-muted-foreground">
                       {group}
                     </p>
                   )}

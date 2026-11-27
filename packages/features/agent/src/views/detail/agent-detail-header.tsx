@@ -8,14 +8,7 @@ import {
   PageHeader,
   Tooltip,
 } from '@batonai/ui/components';
-import {
-  Copy,
-  Folder,
-  PanelRightClose,
-  PanelRightOpen,
-  RotateCcw,
-  Settings,
-} from '@batonai/ui/icons';
+import { Copy, Folder, PanelRight, RotateCcw, Settings } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -122,7 +115,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
                 aria-expanded={inspectorOpen}
                 onClick={toggle}
               >
-                {inspectorOpen ? <PanelRightClose /> : <PanelRightOpen />}
+                <PanelRight />
               </Button>
             </Tooltip>
           </>

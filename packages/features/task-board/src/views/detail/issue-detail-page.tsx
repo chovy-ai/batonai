@@ -49,6 +49,7 @@ export const IssueDetailPage = observer(function IssueDetailPage({
   const issue = detail?.issue ?? board.issues.get(issueId);
   const project = issue?.projectId ? projects.projects.get(issue.projectId) : undefined;
   const activeTask = detail?.activeTask;
+  const activeTaskAgent = activeTask ? board.agents.get(activeTask.agentId) : undefined;
   const runningAction = detail?.runningAction ?? false;
 
   const handleSaveTitle = usePersistCallback((title: string) =>
@@ -125,11 +126,11 @@ export const IssueDetailPage = observer(function IssueDetailPage({
       )}
 
       <DetailLayout
-        headerPlacement="above"
+        headerPlacement="content"
         bodyLayout="fill"
         inspectorOpen={inspectorOpen}
         onInspectorOpenChange={setInspectorOpen}
-        defaultInspectorWidth={276}
+        defaultInspectorWidth={320}
         inspectorPadding="none"
         inspectorTitle={t('toggleInspector')}
         header={
@@ -137,6 +138,7 @@ export const IssueDetailPage = observer(function IssueDetailPage({
             issue={issue}
             project={project}
             activeTask={activeTask}
+            activeTaskAgent={activeTaskAgent}
             runningAction={runningAction}
             inspectorOpen={inspectorOpen}
             onToggleInspector={handleToggleInspector}

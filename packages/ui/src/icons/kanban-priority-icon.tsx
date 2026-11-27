@@ -10,7 +10,7 @@ interface KanbanPriorityIconProps extends ComponentProps<'svg'> {
 
 const color = {
   none: 'text-muted-foreground',
-  urgent: 'text-destructive',
+  urgent: 'text-kanban-priority-urgent',
   high: 'text-kanban-priority-high',
   medium: 'text-subtle-foreground',
   normal: 'text-subtle-foreground',

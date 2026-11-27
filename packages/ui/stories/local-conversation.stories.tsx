@@ -36,14 +36,13 @@ import {
   ListFilter,
   MessageSquare,
   OpenAIBlossom,
-  PanelLeftClose,
-  PanelLeftOpen,
-  PanelRightOpen,
+  PanelLeft,
+  PanelRight,
   Pencil,
   Pin,
   Search,
   Settings,
-  SquareCheck,
+  SquareKanban,
 } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useRef, useState } from 'react';
@@ -188,7 +187,7 @@ function LocalConversationExample({ workspace = false }: { workspace?: boolean }
                   }
                   actions={
                     <Button variant="ghost" size="icon-sm" aria-label="切换资源" onClick={open}>
-                      <PanelRightOpen aria-hidden="true" />
+                      <PanelRight aria-hidden="true" />
                     </Button>
                   }
                 />
@@ -368,10 +367,9 @@ function WorkspaceExample() {
           <IconRailItem label="对话" icon={<MessageSquare />} active onClick={openNew} />
           <IconRailItem label="搜索" icon={<Search />} shortcut={searchShortcut} onClick={noop} />
           <IconRailItem label="收件箱" icon={<Inbox />} unreadCount={2} onClick={noop} />
-          <IconRailItem label="任务" icon={<SquareCheck />} onClick={noop} />
+          <IconRailItem label="任务" icon={<SquareKanban />} onClick={noop} />
           <IconRailItem label="智能体" icon={<Bot />} onClick={noop} />
           <IconRailItem label="技能" icon={<BookOpen />} onClick={noop} />
-          <IconRailItem label="项目" icon={<Folder />} onClick={noop} />
         </IconRail>
       }
       topBar={
@@ -391,11 +389,7 @@ function WorkspaceExample() {
                 aria-pressed={sidebarOpen}
                 onClick={toggleSidebar}
               >
-                {sidebarOpen ? (
-                  <PanelLeftClose aria-hidden="true" />
-                ) : (
-                  <PanelLeftOpen aria-hidden="true" />
-                )}
+                <PanelLeft aria-hidden="true" />
               </Button>
             </Tooltip>
           }

@@ -38,8 +38,8 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
         data-slot="composer-attachment-pasted"
         className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-pasted-card) flex-col justify-between overflow-hidden rounded-(--baton-radius-sheet) bg-attachment px-2.5 pt-1.5 pb-1.5 ring-shadow forced-colors:border forced-colors:border-border"
       >
-        <div className="relative h-9.5 overflow-hidden pr-4">
-          <p className="line-clamp-3 break-words whitespace-pre-wrap font-mono text-[9.5px] leading-[1.24] text-foreground/75">
+        <div className="relative h-10 overflow-hidden pr-4">
+          <p className="line-clamp-3 break-words whitespace-pre-wrap font-mono text-micro leading-[1.28] text-foreground/75">
             {snippet}
           </p>
           <div
@@ -49,10 +49,10 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
         </div>
         <div className="flex min-w-0 items-center justify-between gap-1.5">
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 rounded-xs bg-selection px-1 py-0.5 font-mono text-[8.5px] leading-none font-semibold text-muted-foreground">
+            <span className="shrink-0 rounded-xs bg-selection px-1 py-0.5 font-mono text-micro leading-none font-semibold text-muted-foreground">
               PASTED
             </span>
-            <span className="truncate text-[9.5px] leading-none text-muted-foreground tabular-nums">
+            <span className="truncate text-micro leading-none text-muted-foreground tabular-nums">
               {meta}
             </span>
           </div>
@@ -62,9 +62,9 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
               value={item.id}
               aria-label={t('composerExpandToInput')}
               onClick={onRestore}
-              className="inline-flex size-4 shrink-0 items-center justify-center rounded-xs text-muted-foreground motion-safe:transition-colors hover:bg-selection hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+              className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-xs text-muted-foreground motion-safe:transition-colors hover:bg-selection hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
             >
-              <Maximize2 size={11} aria-hidden="true" />
+              <Maximize2 size={12} aria-hidden="true" className="size-3" />
             </button>
           )}
         </div>
@@ -96,11 +96,11 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
         {isCode ? <FileCode size={18} /> : <FileText size={18} />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate pr-4 font-mono text-[11.5px] leading-tight font-medium text-foreground">
+        <p className="truncate pr-4 font-mono text-caption leading-tight font-medium text-foreground">
           {item.name}
         </p>
         {meta && (
-          <p className="mt-0.5 truncate text-[10px] leading-tight text-muted-foreground tabular-nums">
+          <p className="mt-0.5 truncate text-micro leading-tight text-muted-foreground tabular-nums">
             {meta}
           </p>
         )}

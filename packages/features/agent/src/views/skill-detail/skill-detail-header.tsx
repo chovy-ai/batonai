@@ -1,14 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, PageHeader, Tooltip } from '@batonai/ui/components';
-import {
-  BookOpen,
-  Ellipsis,
-  PanelRightClose,
-  PanelRightOpen,
-  Plus,
-  Trash,
-} from '@batonai/ui/icons';
+import { BookOpen, Ellipsis, PanelRight, Plus, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -107,7 +100,7 @@ export const SkillDetailHeader = observer(function SkillDetailHeader({
                   aria-expanded={inspectorOpen}
                   onClick={toggle}
                 >
-                  {inspectorOpen ? <PanelRightClose /> : <PanelRightOpen />}
+                  <PanelRight />
                 </Button>
               </Tooltip>
             )}

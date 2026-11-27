@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry } from '@batonai/ui/components';
-import { CaretDown } from '@batonai/ui/icons';
+import { ChevronDown } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { ITaskBoardService } from '../../task-board/task-board.interface';
@@ -105,7 +105,7 @@ export const BoardBatchActions = observer(function BoardBatchActions() {
         trigger={
           <Button size="toolbar" variant="outline">
             <span className="text-task-body">{t('batchMoveStatus')}</span>
-            <CaretDown size={8} aria-hidden="true" className="size-2" />
+            <ChevronDown size={12} aria-hidden="true" className="size-3" />
           </Button>
         }
       />
@@ -115,7 +115,7 @@ export const BoardBatchActions = observer(function BoardBatchActions() {
         trigger={
           <Button size="toolbar" variant="outline">
             <span className="text-task-body">{t('batchPriority')}</span>
-            <CaretDown size={8} aria-hidden="true" className="size-2" />
+            <ChevronDown size={12} aria-hidden="true" className="size-3" />
           </Button>
         }
       />
@@ -125,7 +125,7 @@ export const BoardBatchActions = observer(function BoardBatchActions() {
         trigger={
           <Button size="toolbar" variant="outline">
             <span className="text-task-body">{t('batchAssign')}</span>
-            <CaretDown size={8} aria-hidden="true" className="size-2" />
+            <ChevronDown size={12} aria-hidden="true" className="size-3" />
           </Button>
         }
       />

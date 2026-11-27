@@ -9,7 +9,7 @@ import {
   Tooltip,
   TooltipProvider,
 } from '@batonai/ui/components';
-import { Ellipsis, ListChecks, PanelRightOpen, RotateCcw, Search } from '@batonai/ui/icons';
+import { Ellipsis, ListChecks, PanelRight, RotateCcw, Search } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 import { CatalogPage, CatalogPanel } from './catalog-layout';
@@ -162,7 +162,7 @@ function ListsAndSearchWorkbench() {
                             aria-label="切换属性面板"
                             onClick={() => setAction('切换属性面板')}
                           >
-                            <PanelRightOpen aria-hidden="true" />
+                            <PanelRight aria-hidden="true" />
                           </Button>
                         </Tooltip>
                       </>

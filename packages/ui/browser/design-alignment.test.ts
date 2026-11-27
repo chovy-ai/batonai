@@ -24,13 +24,13 @@ test('returns focus without reopening a tooltip over adjacent actions', async ({
 });
 
 for (const [variant, height] of [
-  ['short', 140],
-  ['medium', 184],
-  ['long', 260],
-  ['max', 284],
-  ['running', 166],
+  ['short', 146],
+  ['medium', 190],
+  ['long', 266],
+  ['max', 302],
+  ['running', 172],
 ] as const) {
-  test(`keeps the v5 ${variant} draft height with native editing`, async ({ page }) => {
+  test(`keeps the v6 ${variant} draft height with native editing`, async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 700 });
     await page.goto(story(`composer-${variant}`));
     const editor = page.locator('textarea');
@@ -146,11 +146,11 @@ test('restores short-draft line metrics after leaving the height cap', async ({ 
   const editor = page.locator('textarea');
   const owner = page.locator('[data-slot="composer-editor"]');
   await expect(owner).toHaveAttribute('data-capped', 'true');
-  await expect(editor).toHaveCSS('line-height', '20.5px');
+  await expect(editor).toHaveCSS('line-height', '21px');
   await editor.fill('A short draft');
   await expect(owner).not.toHaveAttribute('data-capped');
-  await expect(editor).toHaveCSS('line-height', '21.5px');
-  await expect(page.locator('[data-slot="message-composer-tray"]')).toHaveCSS('height', '140px');
+  await expect(editor).toHaveCSS('line-height', '22.5px');
+  await expect(page.locator('[data-slot="message-composer-tray"]')).toHaveCSS('height', '146px');
 });
 
 test('keeps the model selection marker beside its label while reasoning changes', async ({

@@ -39,13 +39,13 @@ export const WorkPanelPinnedItem = memo(function WorkPanelPinnedItem({
       label={issue.title}
       size="default"
       className="mt-px"
-      icon={<IssueStatusIcon statusKey={issue.status} category={category} size={12} />}
+      icon={<IssueStatusIcon statusKey={issue.status} category={category} size={14} />}
       indicator={isUnread ? <AttentionDot tone="accent" /> : undefined}
       active={active}
       onClick={handleOpen}
       actions={
         <Button size="icon-xs" variant="ghost" aria-label={t('unpinIssue')} onClick={handleUnpin}>
-          <X size={12} aria-hidden="true" />
+          <X size={14} aria-hidden="true" />
         </Button>
       }
     />

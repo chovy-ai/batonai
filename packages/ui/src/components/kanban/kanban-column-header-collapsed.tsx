@@ -1,5 +1,5 @@
 import { type MouseEvent, memo, type ReactNode } from 'react';
-import { PanelLeftOpen } from '../../icons';
+import { PanelLeft } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Tooltip } from '../tooltip/tooltip';
 
@@ -59,7 +59,7 @@ export const KanbanCollapsedColumnHeader = memo(function KanbanCollapsedColumnHe
             )}
           </>
         )}
-        <PanelLeftOpen aria-hidden="true" className="size-3.5 shrink-0 text-kanban-muted" />
+        <PanelLeft aria-hidden="true" className="size-3.5 shrink-0 text-kanban-muted" />
       </button>
     </Tooltip>
   );

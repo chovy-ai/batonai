@@ -44,19 +44,19 @@ export const IssueSubIssueRow = memo(function IssueSubIssueRow({
   });
 
   return (
-    <li className="relative flex h-6.5 items-center gap-1.25 px-3 transition-colors hover:bg-muted/50">
+    <li className="relative flex h-8 items-center gap-1.5 px-2.5 transition-colors hover:bg-muted/50">
       {index > 0 && (
         <div className="absolute inset-x-2.5 top-0">
           <Separator tone="subtle" />
         </div>
       )}
       <Button
-        size="inline-compact"
+        size="icon-xs"
         variant="ghost"
         aria-label={status?.name ?? subIssue.status}
         onClick={handleToggle}
       >
-        <IssueStatusIcon statusKey={subIssue.status} category={status?.category} size={12} />
+        <IssueStatusIcon statusKey={subIssue.status} category={status?.category} size={14} />
       </Button>
       <span className="w-15 shrink-0 task-code-baseline font-mono text-task-code tabular-nums text-muted-foreground">
         {identifier}
@@ -76,7 +76,7 @@ export const IssueSubIssueRow = memo(function IssueSubIssueRow({
       </div>
       {(subIssue.activeTaskId || (isInProgress && agent)) && (
         <span className="shrink-0">
-          <AgentProviderIcon provider={agent?.provider} size={13} />
+          <AgentProviderIcon provider={agent?.provider} size={14} />
         </span>
       )}
     </li>

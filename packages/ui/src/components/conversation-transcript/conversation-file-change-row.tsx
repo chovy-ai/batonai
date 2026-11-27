@@ -59,7 +59,7 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
           </span>
           <span
             className={cn(
-              'min-w-0 truncate font-mono text-[11.5px]/4 font-medium',
+              'min-w-0 truncate font-mono text-[11.5px]/4 font-normal text-muted-foreground',
               (diff || stats) && 'flex-1',
             )}
           >

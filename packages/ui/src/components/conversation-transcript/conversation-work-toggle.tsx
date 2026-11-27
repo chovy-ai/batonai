@@ -27,7 +27,7 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
   return (
     <div
       data-slot="conversation-work-toggle"
-      className="baton-conversation min-w-0 [&>button]:-ms-2 [&>button]:h-6 [&>button]:max-w-full [&>button]:justify-start [&>button]:gap-1.5 [&>button]:px-2 [&>button]:text-caption/4 [&>button]:font-medium [&>button]:text-muted-foreground"
+      className="baton-conversation min-w-0 [&>button]:-ms-2 [&>button]:h-6 [&>button]:max-w-full [&>button]:justify-start [&>button]:gap-1.5 [&>button]:px-2 [&>button]:text-caption/4 [&>button]:font-normal [&>button]:text-muted-foreground"
     >
       <Button
         size="xs"
@@ -36,7 +36,7 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
         aria-controls={controls}
         onClick={toggle}
       >
-        <span className="shrink-0 text-subtle-foreground">{label}</span>
+        <span className="shrink-0 text-muted-foreground">{label}</span>
         {!open && summary && <span className="truncate">· {summary}</span>}
         <ChevronRight
           aria-hidden="true"

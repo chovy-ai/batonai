@@ -35,7 +35,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       <SidebarTreeItem
         label={t('presetAll')}
         size="comfortable"
-        icon={<ListTodo size={14} aria-hidden="true" />}
+        icon={<ListTodo size={16} aria-hidden="true" />}
         count={allIssuesCount}
         active={activePreset === 'all'}
         onClick={handleSelectAll}
@@ -43,7 +43,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       <SidebarTreeItem
         label={t('presetMyIssues')}
         size="comfortable"
-        icon={<CircleUser size={14} aria-hidden="true" />}
+        icon={<CircleUser size={16} aria-hidden="true" />}
         count={myIssuesCount}
         active={activePreset === 'my_issues'}
         onClick={handleSelectMyIssues}
@@ -51,7 +51,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       <SidebarTreeItem
         label={t('presetMyAgents')}
         size="comfortable"
-        icon={<Bot size={14} aria-hidden="true" />}
+        icon={<Bot size={16} aria-hidden="true" />}
         indicator={activeAgentCount > 0 ? <AttentionDot tone="accent" /> : undefined}
         count={myAgentsCount}
         active={activePreset === 'my_agents'}
@@ -60,7 +60,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       <SidebarTreeItem
         label={t('presetUnread')}
         size="comfortable"
-        icon={<BellDot size={14} aria-hidden="true" />}
+        icon={<BellDot size={16} aria-hidden="true" />}
         count={unreadCount}
         countTone="accent"
         active={activePreset === 'unread'}

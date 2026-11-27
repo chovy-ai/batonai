@@ -132,6 +132,7 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
   const position = `${questions.findIndex((item) => item.id === questionId) + 1} / ${questions.length}`;
   const label = question.text || question.header || t('answerFallback');
   const showCustomInput = question.allowOther || choiceOptions.length === 0;
+  const PromptIcon = question.secret ? Lock : question.multiSelect ? ListChecks : Question;
   return (
     <div
       data-multi={question.multiSelect}
@@ -143,15 +144,11 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
         className="flex min-h-5 min-w-0 items-center justify-between gap-2 px-0.5 data-[secret=true]:px-0"
       >
         <p className="flex min-w-0 items-center gap-1.75 text-caption font-semibold text-foreground">
-          <span className="shrink-0 text-muted-foreground">
-            {question.secret ? (
-              <Lock size={13.5} />
-            ) : question.multiSelect ? (
-              <ListChecks size={13.5} />
-            ) : (
-              <Question size={13.5} />
-            )}
-          </span>
+          <PromptIcon
+            size={14}
+            aria-hidden="true"
+            className="size-3.5 shrink-0 text-muted-foreground"
+          />
           <span className="min-w-0 -translate-y-(--baton-stream-text-offset) wrap-anywhere">
             {label}
           </span>

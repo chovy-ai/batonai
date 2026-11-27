@@ -95,8 +95,8 @@ export function buildProjectPickerOptions({
             }
           >
             <Pin
-              size={13}
-              className="size-3.25"
+              size={14}
+              className="size-3.5"
               weight={item.pinned ? 'fill' : undefined}
               aria-hidden="true"
             />
@@ -126,7 +126,7 @@ export function renderProjectPickerListFooter({
       <Button variant="subtle" size="lg" disabled={disabled} onClick={onClick}>
         <span className="flex min-w-0 items-center gap-2">
           <span className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-            <FolderPlus size={15} className="size-3.75" aria-hidden="true" />
+            <FolderPlus size={16} className="size-4" aria-hidden="true" />
           </span>
           <span className="truncate">{label}</span>
         </span>

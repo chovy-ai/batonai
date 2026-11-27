@@ -3,7 +3,7 @@ import { memo, type ReactNode } from 'react';
 import { EMPTY_VALUE, formatCompactNumber, formatNumber } from '../../format';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useLocale, useTranslator } from '../../i18n/use-i18n';
-import { RefreshCw } from '../../icons';
+import { Layers, RefreshCw } from '../../icons';
 import { Button } from '../button/button';
 import { Progress } from '../progress/progress';
 import { Spinner } from '../spinner/spinner';
@@ -25,16 +25,45 @@ interface ComposerUsagePanelProps {
   hasAccountSection: boolean;
 }
 
-function renderContextDetail(context: ContextSummary): ReactNode {
-  if (context.usedTokens !== undefined && context.limitTokens !== undefined) {
-    const remaining = formatCompactNumber(context.remainingTokens).replace(/k$/, 'K');
-    return (
-      <div className="flex items-center justify-between gap-x-2 -translate-y-px font-mono text-interaction/3.25 text-muted-foreground tabular-nums">
-        <span className="truncate">{`${formatCompactNumber(context.usedTokens).replace(/k$/, 'K')} / ${formatCompactNumber(context.limitTokens).replace(/k$/, 'K')} tokens`}</span>
-        <span className="shrink-0">
-          {uiMessages.t('composerUsageRemainingTokens', { count: remaining })}
+const formatK = (value: number | undefined) => formatCompactNumber(value).replace(/k$/, 'K');
+
+function renderMeter(
+  key: string,
+  title: string,
+  pct: number | null,
+  bar: string,
+  detail: ReactNode,
+) {
+  return (
+    <div key={key} className="grid gap-1.25">
+      <div className="flex h-4 items-center justify-between gap-x-2 leading-tight">
+        <span className="truncate text-caption leading-tight font-medium text-foreground">
+          {title}
+        </span>
+        <span className="shrink-0 font-mono text-compact-label leading-3.5 font-medium text-foreground tabular-nums">
+          {formatUsed(pct)}
         </span>
       </div>
+      {pct !== null && (
+        <Progress label={bar} value={pct} variant="bar-only" tone={barToneForPercent(pct)} />
+      )}
+      {detail}
+    </div>
+  );
+}
+
+const renderMetaRow = (left: ReactNode, right: ReactNode) => (
+  <div className="flex items-center justify-between gap-x-2 font-mono text-micro leading-3.5 text-muted-foreground tabular-nums">
+    <span className="truncate">{left}</span>
+    <span className="shrink-0">{right}</span>
+  </div>
+);
+
+function renderContextDetail(context: ContextSummary): ReactNode {
+  if (context.usedTokens !== undefined && context.limitTokens !== undefined) {
+    return renderMetaRow(
+      `${formatK(context.usedTokens)} / ${formatK(context.limitTokens)} tokens`,
+      uiMessages.t('composerUsageRemainingTokens', { count: formatK(context.remainingTokens) }),
     );
   }
   if (context.usedTokens !== undefined) {
@@ -55,45 +84,20 @@ function renderQuotaWindow(window: QuotaWindowItem, locale: Locale): ReactNode {
   const resetNode = window.resetAt && (
     <time dateTime={window.resetAt.toISOString()}>{formatResetTime(window.resetAt, locale)}</time>
   );
-  const resetWord = uiMessages.t('composerUsageResetWord');
-  const resetLabel = resetNode ? (
-    locale.startsWith('en') ? (
-      <>
-        {resetWord} {resetNode}
-      </>
-    ) : (
-      <>
-        {resetNode} {resetWord}
-      </>
-    )
-  ) : window.showMissingReset ? (
-    uiMessages.t('composerUsageResetMissing', { value: EMPTY_VALUE })
-  ) : (
-    ''
-  );
-  return (
-    <div className="grid gap-1" key={window.id}>
-      <div className="flex h-4 flex-wrap items-center justify-between gap-x-2 leading-tight">
-        <span className="-translate-y-[0.5px] text-caption leading-tight text-foreground">
-          {window.label}
-        </span>
-        <span className="translate-y-px font-mono text-micro leading-3 font-medium text-foreground tabular-nums">
-          {formatUsed(window.usedPercent)}
-        </span>
-      </div>
-      {window.usedPercent !== null && (
-        <Progress
-          label={uiMessages.t('composerUsageWindowUsed', { label: window.label })}
-          value={window.usedPercent}
-          variant="bar-only"
-          tone={barToneForPercent(window.usedPercent)}
-        />
-      )}
-      <div className="flex items-center justify-between gap-x-2 -translate-y-px font-mono text-[10px]/3 text-muted-foreground tabular-nums">
-        <span className="truncate">{resetLabel}</span>
-        <span className="shrink-0">{formatRemaining(window.remainingPercent)}</span>
-      </div>
-    </div>
+  const word = uiMessages.t('composerUsageResetWord');
+  const resetLabel = resetNode
+    ? locale.startsWith('en')
+      ? [word, ' ', resetNode]
+      : [resetNode, ' ', word]
+    : window.showMissingReset
+      ? uiMessages.t('composerUsageResetMissing', { value: EMPTY_VALUE })
+      : '';
+  return renderMeter(
+    window.id,
+    window.label,
+    window.usedPercent,
+    uiMessages.t('composerUsageWindowUsed', { label: window.label }),
+    renderMetaRow(resetLabel, formatRemaining(window.remainingPercent)),
   );
 }
 
@@ -117,29 +121,45 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
       data-slot="composer-usage-panel"
       className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width) [&_[role=progressbar]]:bg-quota-bar-track"
     >
-      <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
-        <span className="translate-y-[0.5px] text-compact-label font-medium text-muted-foreground">
+      <header className="flex h-9 items-center justify-between gap-2 border-b border-divider px-3">
+        <span className="truncate text-compact-label font-medium text-muted-foreground">
           {label}
         </span>
-        {details?.onRefresh && (
-          <Button
-            size="icon-xs"
-            variant="subtle"
-            aria-label={t('composerUsageRefresh')}
-            onClick={details.onRefresh}
-            disabled={details.loading}
-          >
-            {details.loading ? (
-              <Spinner size="sm" aria-label={t('composerUsageLoading')} />
-            ) : (
-              <RefreshCw aria-hidden="true" />
+        {(details?.compact || details?.onRefresh) && (
+          <div className="-mr-1 flex shrink-0 items-center gap-1">
+            {details.compact && (
+              <Button
+                size="compact"
+                variant="secondary"
+                aria-label={t('composerUsageCompactContext')}
+                disabled={details.compact.disabled}
+                onClick={details.compact.onActivate}
+              >
+                <Layers aria-hidden="true" />
+                {t('composerUsageCompactShort')}
+              </Button>
             )}
-          </Button>
+            {details.onRefresh && (
+              <Button
+                size="icon-xs"
+                variant="subtle"
+                aria-label={t('composerUsageRefresh')}
+                onClick={details.onRefresh}
+                disabled={details.loading}
+              >
+                {details.loading ? (
+                  <Spinner size="sm" aria-label={t('composerUsageLoading')} />
+                ) : (
+                  <RefreshCw aria-hidden="true" />
+                )}
+              </Button>
+            )}
+          </div>
         )}
       </header>
 
       {(details?.error || details?.stale) && (
-        <div className="grid gap-1 px-3 pt-2">
+        <div className="grid gap-1 px-3 pt-2.5">
           {details.error && (
             <p role="alert" className="text-caption text-destructive">
               {details.error}
@@ -151,50 +171,23 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
         </div>
       )}
 
-      <section className="grid gap-1.25 px-3 pt-2 pb-3">
-        <div className="flex h-4 items-center justify-between gap-x-2 leading-tight">
-          <span className="-translate-y-[0.5px] text-caption leading-tight font-medium text-foreground">
-            {t('composerUsageCurrentContext')}
-          </span>
-          <span className="font-mono text-compact-label leading-3.5 font-medium text-foreground tabular-nums">
-            {formatUsed(context.usedPercent)}
-          </span>
-        </div>
-        {context.usedPercent !== null && (
-          <Progress
-            label={t('composerUsageCurrentContextUsed')}
-            value={context.usedPercent}
-            variant="bar-only"
-            tone={barToneForPercent(context.usedPercent)}
-          />
+      <section className="grid gap-3.5 px-3 py-3">
+        {renderMeter(
+          'context',
+          t('composerUsageCurrentContext'),
+          context.usedPercent,
+          t('composerUsageCurrentContextUsed'),
+          renderContextDetail(context),
         )}
-        {renderContextDetail(context)}
-        {details?.compact && (
-          <div className="grid pt-0.75 [&>button]:h-6.5 [&>button]:text-compact-label [&>button]:leading-3 [&>button]:ring-shadow-divider [&>button]:forced-colors:border [&>button]:forced-colors:border-border">
-            <Button
-              size="xs"
-              variant="secondary"
-              disabled={details.compact.disabled}
-              onClick={details.compact.onActivate}
-            >
-              {t('composerUsageCompactContext')}
-            </Button>
-          </div>
-        )}
-      </section>
-
-      {hasAccountSection && (
-        <section className="grid gap-2 border-t border-divider px-3 pt-1.75 pb-4.25">
-          <p className="-mb-1.25 -translate-y-px text-interaction/3.5 font-medium text-muted-foreground">
-            {t('composerUsageAccountQuota')}
-          </p>
-          {quotaWindows.length > 0 ? (
+        {hasAccountSection &&
+          (quotaWindows.length > 0 ? (
             quotaWindows.map((window) => renderQuotaWindow(window, locale))
           ) : (
-            <p className="text-caption text-muted-foreground">{emptyAccountCopy}</p>
-          )}
-        </section>
-      )}
+            <p className="border-t border-divider pt-2.5 text-caption text-muted-foreground">
+              {emptyAccountCopy}
+            </p>
+          ))}
+      </section>
     </div>
   );
 });

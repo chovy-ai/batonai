@@ -9,12 +9,14 @@ export interface BoardKanbanViewProps {
   readonly compactColumns?: boolean;
   readonly onOpenIssue: (issueId: string) => void;
   readonly onPeekIssue: (issueId: string) => void;
+  readonly onCreateIssueInStatus: (statusKey: string) => void;
 }
 
 export const BoardKanbanView = observer(function BoardKanbanView({
   compactColumns = false,
   onOpenIssue,
   onPeekIssue,
+  onCreateIssueInStatus,
 }: BoardKanbanViewProps) {
   const service = useService(ITaskBoardService);
   const { board, projects } = service;
@@ -44,21 +46,15 @@ export const BoardKanbanView = observer(function BoardKanbanView({
     service.toggleIssueSelection(issueId);
   });
 
-  const handleQuickAdd = usePersistCallback(async (statusKey: string, title: string) => {
-    const trimmed = title.trim();
-    if (!trimmed) {
-      return;
+  const visibleColumns = board.columns.filter((col) => {
+    if (col.collapsed) {
+      return false;
     }
-    await service.createIssue({
-      title: trimmed,
-      status: statusKey,
-      projectId: board.projectId === 'all' ? undefined : board.projectId,
-    });
+    if (isProjectView && col.issues.length === 0 && col.status.key === 'backlog') {
+      return false;
+    }
+    return true;
   });
-
-  const visibleColumns = isProjectView
-    ? board.columns.filter((col) => col.issues.length > 0 || col.status.key !== 'backlog')
-    : board.columns;
 
   return (
     <KanbanBoard
@@ -77,7 +73,7 @@ export const BoardKanbanView = observer(function BoardKanbanView({
           showProjectPill={!isProjectView}
           onToggleCollapsed={handleToggleCollapsed}
           onToggleSelection={handleToggleSelection}
-          onQuickAdd={handleQuickAdd}
+          onCreateIssueInStatus={onCreateIssueInStatus}
           onOpenIssue={onOpenIssue}
           onPeekIssue={onPeekIssue}
         />

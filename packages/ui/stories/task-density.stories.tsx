@@ -9,7 +9,7 @@ import {
   Textarea,
 } from '@batonai/ui/components';
 import {
-  CaretDown,
+  ChevronDown,
   ChevronRight,
   Paperclip,
   Plus,
@@ -45,13 +45,13 @@ export const Panels: StoryObj<typeof meta> = {
         </Button>
       </div>
       <div className="flex items-center gap-2">
-        <TaskCircle size={12} />
-        <TaskCircleCheck size={12} strokeWidth={1.9} />
-        <TaskEye size={13} />
-        <TaskPin size={11} strokeWidth={1.75} />
+        <TaskCircle size={14} />
+        <TaskCircleCheck size={14} strokeWidth={1.9} />
+        <TaskEye size={14} />
+        <TaskPin size={12} strokeWidth={1.75} />
         <Button size="toolbar" variant="outline">
           状态
-          <CaretDown size={8} className="size-2" />
+          <ChevronDown size={12} className="size-3" />
         </Button>
         <Select
           appearance="toolbar"
