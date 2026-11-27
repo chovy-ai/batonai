@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Alert, Button, Collapsible } from '@batonai/ui/components';
+import { Alert, Badge, Button, Collapsible } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type DragEvent, type RefObject, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -72,6 +72,15 @@ export const ConversationQueue = observer(function ConversationQueue({
       <Collapsible
         title={titleBase}
         appearance="tray"
+        summary={
+          <Badge
+            size="xs"
+            variant="secondary"
+            className="h-4 min-w-5 justify-center rounded-full px-1 py-0 text-queue-count"
+          >
+            {submissionIds.length}
+          </Badge>
+        }
         tone={paused ? 'warning' : 'default'}
         defaultOpen
         actions={

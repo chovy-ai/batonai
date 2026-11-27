@@ -5,9 +5,8 @@ import {
   ComposerDirectoryMenu,
   type ComposerDirectoryOption,
   Popover,
-  ProjectIcon,
 } from '@batonai/ui/components';
-import { ChevronDown, Folder } from '@batonai/ui/icons';
+import { Folder } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -132,17 +131,8 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
       padding="none"
       trigger={
         <Button size="xs" variant="tray" disabled={pickerDisabled} aria-label={t('selectWorkdir')}>
-          {cwd ? (
-            <ProjectIcon
-              monogram={projectMonogram(currentProject?.title || pathBasename(cwd))}
-              iconDataUrl={currentProject?.iconDataUrl}
-              colorKey={cwd}
-            />
-          ) : (
-            <Folder aria-hidden="true" />
-          )}
+          <Folder aria-hidden="true" className="size-3.25" />
           <span className="max-w-52 truncate">{triggerLabel}</span>
-          <ChevronDown aria-hidden="true" className="opacity-60" />
         </Button>
       }
     >

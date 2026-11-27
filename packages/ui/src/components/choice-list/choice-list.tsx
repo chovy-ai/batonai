@@ -55,16 +55,22 @@ export const ChoiceList = memo(function ChoiceList({
         <span
           id={labelId}
           className={cn(
-            'truncate font-medium',
-            compact ? 'text-micro text-muted-foreground' : 'text-label',
+            'truncate',
+            compact
+              ? 'translate-y-[0.5px] text-compact-label font-normal text-muted-foreground'
+              : 'text-label font-medium',
           )}
         >
           {label}
         </span>
-        {meta && <span className="truncate text-micro text-muted-foreground/80">{meta}</span>}
+        {meta && (
+          <span className="translate-y-[0.5px] truncate text-micro text-muted-foreground/80">
+            {meta}
+          </span>
+        )}
       </div>
       <div
-        className={cn('grid', headerDivider ? 'gap-0.5 p-1' : compact ? 'gap-0.5 px-1 pb-1' : '')}
+        className={cn('grid', headerDivider ? 'gap-px p-1' : compact ? 'gap-0.5 px-1 pb-1' : '')}
       >
         <TooltipProvider>
           {options.map(({ value, label, disabled }) => (

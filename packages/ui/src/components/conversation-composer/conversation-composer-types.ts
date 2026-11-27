@@ -89,6 +89,9 @@ export interface ComposerReferenceCategory {
   value: string;
   label: string;
   options: readonly CommandOption[];
+  /** Related suggestions shown below this category, for example recent threads below files. */
+  relatedOptions?: readonly CommandOption[];
+  monospace?: boolean;
 }
 
 export interface ComposerUsageDetails {

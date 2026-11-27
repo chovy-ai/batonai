@@ -156,9 +156,9 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
           onMouseEnter={handleOpenHover}
           onMouseLeave={handleScheduleClose}
         >
-          <div className="w-(--baton-width-quote-panel) max-w-full overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border">
+          <div className="w-(--baton-width-quote-panel) max-w-full overflow-hidden rounded-xl bg-popover font-composer text-popover-foreground shadow-menu forced-colors:border forced-colors:border-border">
             <div className="flex h-8 items-center justify-between gap-2 border-b border-divider px-3">
-              <span className="inline-flex items-center gap-1.5 text-micro font-medium text-muted-foreground tabular-nums">
+              <span className="inline-flex items-center gap-1 text-compact-label/3.5 font-medium text-muted-foreground tabular-nums">
                 <ChatCenteredText size={13} aria-hidden="true" className="shrink-0" />
                 <span>{snippetLabel}</span>
               </span>

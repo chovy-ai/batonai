@@ -110,7 +110,7 @@ export const MessageComposer = memo(function MessageComposer({
           className={cn(
             'min-w-0',
             dock &&
-              'grid gap-1 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
+              'grid gap-1 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 font-composer shadow-composer-tray forced-colors:border forced-colors:border-border',
           )}
         >
           {hasHeader && (
@@ -127,11 +127,11 @@ export const MessageComposer = memo(function MessageComposer({
             data-active={active ? 'true' : undefined}
             className={composerSurfaceClassName(dock, active)}
           >
-            {attachments && <div className={cn('min-w-0', dock && 'px-1.5')}>{attachments}</div>}
+            {attachments && <div className={cn('min-w-0', dock && 'px-1')}>{attachments}</div>}
             <div
               ref={editorRef}
               data-slot="message-composer-editor"
-              className={cn('relative min-w-0', dock && 'px-1.5')}
+              className={cn('relative min-w-0', dock && 'px-1')}
               onScrollCapture={dock ? handleEditorScroll : undefined}
             >
               {dock && editorScrolled && (

@@ -20,10 +20,14 @@ export const ConversationMessage = memo(function ConversationMessage({
       data-slot="conversation-message"
       data-variant={variant}
       aria-label={label}
-      className={cn('group/message grid min-w-0 gap-1', bubble && 'justify-items-end')}
+      className={cn(
+        'group/message relative grid min-w-0 gap-1',
+        bubble &&
+          'justify-items-end [&>[data-slot=conversation-message-footer]]:absolute [&>[data-slot=conversation-message-footer]]:end-0 [&>[data-slot=conversation-message-footer]]:top-full',
+      )}
     >
       {bubble ? (
-        <div className="grid max-w-[85%] min-w-0 gap-1.5 rounded-xl bg-message px-3 py-2 text-conversation text-foreground">
+        <div className="grid max-w-[85%] min-w-0 gap-1.5 rounded-(--baton-radius-conversation) bg-message ps-3.5 pe-7.5 py-2 text-label/6 text-foreground">
           {children}
         </div>
       ) : (

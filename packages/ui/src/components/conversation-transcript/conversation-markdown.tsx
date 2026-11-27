@@ -128,7 +128,7 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
           ? 'baton-markdown-document space-y-1.5 text-caption leading-relaxed text-inherit'
           : appearance === 'document'
             ? 'baton-markdown-document space-y-2 text-body text-foreground'
-            : 'baton-markdown-message text-conversation text-foreground',
+            : 'baton-markdown-message pt-0.5 text-conversation text-foreground',
       )}
     >
       <ReactMarkdown

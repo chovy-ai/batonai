@@ -1,6 +1,7 @@
 import { useTranslator } from '@batonai/ui';
 import type { CommandOption, ComposerReferenceCategory } from '@batonai/ui/components';
-import { useMemo } from 'react';
+import { FileCode, MessageSquare } from '@batonai/ui/icons';
+import { createElement, useMemo } from 'react';
 import type {
   IConversationListModel,
   IConversationWorkspaceModel,
@@ -36,6 +37,7 @@ export function useConversationReferenceOptions(
           items.push({
             value: `file:${entry.path}`,
             label: entry.name,
+            icon: createElement(FileCode),
             description: compactWorkdir(entry.path) || undefined,
           });
         }
@@ -48,6 +50,7 @@ export function useConversationReferenceOptions(
     const categories: ComposerReferenceCategory[] = [
       {
         value: 'files',
+        monospace: true,
         label: t('refCategoryFiles'),
         options: fileOptions,
       },
@@ -58,6 +61,7 @@ export function useConversationReferenceOptions(
           .filter(({ conversationId }) => conversationId !== currentId)
           .map(({ conversationId, title, cwd }) => ({
             value: conversationId,
+            icon: createElement(MessageSquare),
             label: conversationTitle(title).replace(/\s+/g, ' '),
             description: compactWorkdir(cwd) || undefined,
             group: compactWorkdir(cwd) || undefined,
@@ -73,6 +77,13 @@ export function useConversationReferenceOptions(
         })),
       },
     ];
+    const files = categories[0];
+    const recent = categories[1];
+    if (files && recent) {
+      files.relatedOptions = recent.options
+        .slice(0, 1)
+        .map((option) => ({ ...option, group: t('refCategoryConversations') }));
+    }
     return { categories };
   }, [currentId, fileOptions, groups, skills, t]);
 }

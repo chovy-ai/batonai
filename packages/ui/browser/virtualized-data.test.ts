@@ -62,7 +62,9 @@ test('windows large logs, source with a deep highlight and diffs', async ({ page
   await expect(log.getByText('output 1', { exact: true })).toBeVisible();
   expect(await log.locator('code > span').count()).toBeLessThan(60);
   await log.press('End');
-  await expect(log.getByText('output 1000', { exact: true })).toBeInViewport();
+  await expect(
+    log.getByText('output 1000', { exact: true }).filter({ visible: true }),
+  ).toBeInViewport();
   const highlighted = page
     .getByRole('region', { name: '源代码内容' })
     .locator('[aria-current=location]');

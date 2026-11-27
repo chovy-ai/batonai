@@ -1,0 +1,64 @@
+{
+  "report_version": 1,
+  "inputs": {
+    "reference": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark-reference.png",
+    "candidate": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark-actual.png"
+  },
+  "image": {
+    "width": 264,
+    "height": 224,
+    "valid_pixels": 59136
+  },
+  "ignored_rectangles": [],
+  "metrics": {
+    "pixel_similarity": 0.677692,
+    "changed_pixel_ratio": 0.322308,
+    "ssim": 0.901565,
+    "edge_difference_ratio": 0.027006,
+    "mean_absolute_channel_difference": 3.581321,
+    "p95_absolute_channel_difference": 8.0
+  },
+  "exact_changed_pixels": 19060,
+  "changed_pixels": 19060,
+  "suggested_verdict": "different",
+  "thresholds": {
+    "pixel_threshold": 0,
+    "similar_pixel_min": 0.995,
+    "similar_ssim_min": 0.99,
+    "similar_edge_max": 0.015,
+    "different_pixel_max": 0.97,
+    "different_ssim_max": 0.95,
+    "different_edge_min": 0.06
+  },
+  "regions": [
+    {
+      "x": 3,
+      "y": 8,
+      "width": 258,
+      "height": 216,
+      "bbox_area": 55728,
+      "changed_pixels": 19060,
+      "changed_density": 0.3420183749641114,
+      "impact_ratio": 0.3223079004329004,
+      "mean_channel_difference": 11.111490031479539,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/regions/region-01-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/regions/region-01-candidate.png"
+    }
+  ],
+  "artifacts": {
+    "comparison": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/comparison.png",
+    "overlay": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/overlay.png",
+    "diff_mask": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/diff-mask.png",
+    "diff_heatmap": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/diff-heatmap.png",
+    "diff_boxes": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/diff-boxes.png",
+    "edge_diff": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/edge-diff.png",
+    "regions_directory": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/regions",
+    "report": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/resource-dark/report.json"
+  },
+  "antialias": {
+    "changed_pixels": 939,
+    "changed_ratio": 0.015878652597402596,
+    "threshold": 0.1,
+    "includeAA": false
+  }
+}

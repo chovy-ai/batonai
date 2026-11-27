@@ -84,6 +84,15 @@ describe('Kbd and shortcut formatting', () => {
     expect(container.querySelectorAll('kbd')).toHaveLength(0);
   });
 
+  it('keeps compact hint shortcuts readable across platform names and arrow tokens', () => {
+    act(() => root.render(<Kbd size="hint" keys={['Mod', 'ArrowUp']} platform="windows" />));
+    const keys = [...container.querySelectorAll('[data-slot="kbd-key"]')];
+    expect(keys.map((key) => key.textContent)).toEqual(['Ctrl', '↑']);
+    expect(keys.every((key) => key.querySelector('svg') === null)).toBe(true);
+    act(() => root.render(<Kbd size="hint">Tab</Kbd>));
+    expect(container.querySelector('kbd')?.textContent).toBe('Tab');
+  });
+
   it('formats modifiers, Enter, arrow tokens, and filters blank tokens consistently', () => {
     expect(formatShortcut(['Mod', 'Enter'], 'mac')).toBe('⌘ Enter');
     expect(formatShortcut(['Mod', 'Enter'], 'windows')).toBe('Ctrl Enter');

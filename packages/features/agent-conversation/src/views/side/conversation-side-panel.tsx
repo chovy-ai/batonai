@@ -129,7 +129,9 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
         />
       ),
     },
-  ];
+  ].filter(
+    (item) => item.value !== PULL_REQUESTS_PLACEHOLDER_KEY || placeholderTab === 'pull_requests',
+  );
   const secondaryItems = layout.tabs
     .filter((tab) =>
       isSecondarySideTab(

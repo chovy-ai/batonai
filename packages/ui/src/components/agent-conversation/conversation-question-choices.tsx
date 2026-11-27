@@ -23,7 +23,7 @@ export interface ConversationQuestionChoicesProps {
 }
 
 const choiceRowClass =
-  'flex min-h-8 min-w-0 items-center gap-2 rounded-md px-2 py-1 text-start text-caption text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-selection data-[state=checked]:bg-selection disabled:opacity-50';
+  'flex min-h-7 min-w-0 items-center gap-2 rounded-md px-2 py-1 text-start text-micro text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-active:bg-hover data-[state=checked]:bg-hover disabled:opacity-50';
 
 function renderChoiceContent(
   option: ConversationQuestionChoice,
@@ -36,20 +36,20 @@ function renderChoiceContent(
       <span
         aria-hidden="true"
         className={cn(
-          'flex size-4 shrink-0 items-center justify-center rounded-sm font-mono text-micro leading-none tabular-nums',
+          'flex size-4 shrink-0 items-center justify-center rounded-sm font-mono text-[9.5px] leading-none tabular-nums',
           active
             ? 'bg-primary font-semibold text-primary-foreground'
             : 'text-muted-foreground ring-shadow-control forced-colors:border forced-colors:border-control',
         )}
       >
-        {index + 1}
+        <span className="translate-y-[0.25px]">{index + 1}</span>
       </span>
-      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span className={cn('wrap-anywhere', active ? 'font-semibold' : 'font-medium')}>
+      <span className="flex min-w-0 flex-1 -translate-y-[0.5px] flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span className={cn('min-w-31.5 wrap-anywhere', active ? 'font-semibold' : 'font-normal')}>
           {option.label}
         </span>
         {option.description && (
-          <span className="wrap-anywhere text-micro text-muted-foreground">
+          <span className="wrap-anywhere text-[10px] text-muted-foreground">
             {option.description}
           </span>
         )}
@@ -57,7 +57,9 @@ function renderChoiceContent(
       {(option.recommended || active) && (
         <span className="ms-auto flex shrink-0 items-center gap-1.5">
           {option.recommended && (
-            <span className="text-micro text-muted-foreground">{recommendedLabel}</span>
+            <span className="translate-y-[0.5px] text-[9.5px] text-muted-foreground">
+              {recommendedLabel}
+            </span>
           )}
           {active && <Check size={12} aria-hidden="true" className="shrink-0 text-foreground" />}
         </span>

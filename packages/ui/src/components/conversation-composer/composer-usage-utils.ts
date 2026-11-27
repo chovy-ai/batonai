@@ -1,5 +1,5 @@
 import { i18n } from '@batonai/bedrock/i18n';
-import { EMPTY_VALUE, formatPercent, toValidDate } from '../../format';
+import { EMPTY_VALUE, formatDuration, formatPercent, toValidDate } from '../../format';
 import { uiMessages } from '../../i18n/ui-messages';
 import type { ConversationComposerProps } from './conversation-composer-types';
 
@@ -24,19 +24,28 @@ export interface QuotaWindowItem {
 
 const resetTimeFormatters = new Map<string, Intl.DateTimeFormat>();
 
-export function formatResetTime(date: Date, locale = i18n.getLocale()): string {
-  let formatter = resetTimeFormatters.get(locale);
+export function formatResetTime(date: Date, locale = i18n.getLocale(), now = Date.now()): string {
+  const remaining = date.getTime() - now;
+  if (remaining > 0 && remaining < 86_400_000) {
+    return uiMessages.t('composerUsageResetIn', {
+      duration: formatDuration(Math.ceil(remaining / 60_000) * 60_000),
+    });
+  }
+  const withinWeek = remaining > 0 && remaining < 7 * 86_400_000;
+  const key = `${locale}:${withinWeek}`;
+  let formatter = resetTimeFormatters.get(key);
   if (!formatter) {
     formatter = new Intl.DateTimeFormat(locale, {
-      month: 'short',
-      day: 'numeric',
+      ...(withinWeek
+        ? { weekday: 'short' as const }
+        : { month: 'short' as const, day: 'numeric' as const }),
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
     });
-    resetTimeFormatters.set(locale, formatter);
+    resetTimeFormatters.set(key, formatter);
   }
-  return formatter.format(date);
+  return formatter.format(date).replace(', ', ' ');
 }
 
 export function normalizePercent(value: number | undefined): number | null {

@@ -31,7 +31,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
   return (
     <footer
       data-slot="composer-model-footer"
-      className="flex h-9.5 flex-wrap items-center justify-between gap-2 border-t border-divider px-2 py-1"
+      className="flex h-9.5 flex-wrap items-center justify-between gap-2 border-t border-divider px-2 py-1 [&_[data-slot=composer-permission-trigger]]:-translate-y-px"
     >
       {serviceTier ? (
         <Primitive.Root
@@ -54,14 +54,14 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
                 value={tier.value}
                 disabled={serviceTier.disabled || tier.disabled}
                 className={cn(
-                  'inline-flex h-5.5 items-center gap-1 rounded-sm px-2 text-micro font-medium motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                  'inline-flex h-5.5 min-w-14 items-center gap-1 rounded-sm px-1.5 text-compact-label first:min-w-15.5 first:justify-center first:px-1 font-normal motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
                   selected
-                    ? 'bg-tray-pill-active text-foreground shadow-control'
+                    ? 'bg-tray-pill-active font-medium text-foreground shadow-control'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {icon}
-                <span>{tier.selectedLabel ?? tier.label}</span>
+                <span className="-translate-y-[0.5px]">{tier.selectedLabel ?? tier.label}</span>
               </Primitive.Item>
             );
           })}

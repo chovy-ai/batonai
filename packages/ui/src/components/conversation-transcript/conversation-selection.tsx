@@ -2,7 +2,7 @@ import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { GitFork, Quote } from '../../icons';
+import { Quote } from '../../icons';
 import { Button } from '../button/button';
 import { CopyButton } from '../copy-button/copy-button';
 import { Popover } from '../popover/popover';
@@ -24,7 +24,6 @@ function selectedMessage(root: HTMLElement, selection: Selection | null) {
 export const ConversationSelection = memo(function ConversationSelection({
   children,
   onQuote,
-  onSide,
 }: {
   children: ReactNode;
   onQuote?: (text: string) => void;
@@ -64,14 +63,6 @@ export const ConversationSelection = memo(function ConversationSelection({
     transcript.current?.ownerDocument.getSelection()?.removeAllRanges();
     close();
     onQuote?.(text);
-  });
-  const openSide = usePersistCallback(() => {
-    const element = anchor.current?.contextElement;
-    transcript.current?.ownerDocument.getSelection()?.removeAllRanges();
-    close();
-    if (element) {
-      onSide?.(text, element);
-    }
   });
   const keepFocus = usePersistCallback((event: Event) => event.preventDefault());
   const preserveSelection = usePersistCallback((event: { preventDefault(): void }) => {
@@ -113,7 +104,7 @@ export const ConversationSelection = memo(function ConversationSelection({
           ref={toolbar}
           role="toolbar"
           aria-label={t('conversationSelectionActions')}
-          className="flex h-7 items-center gap-0.5 px-0.5 [&_[data-slot=button]]:h-6 [&_[data-slot=button]]:gap-1 [&_[data-slot=button]]:px-1.5 [&_[data-slot=button]]:text-micro"
+          className="grid h-7 w-31.5 grid-cols-[54px_4px_60px] items-center px-1 [&_[data-slot=button]]:h-5.5 [&_[data-slot=button]]:gap-1 [&_[data-slot=button]]:px-1.25 [&_[data-slot=button]_svg:not([class*=size-])]:size-2.75 [&_[data-slot=button]]:text-micro [&_[data-slot=copy-button]_button]:w-12.5 [&_[data-slot=copy-button]_button]:font-normal [&_[data-slot=copy-button]_svg]:text-muted-foreground [&>button]:w-15"
           onPointerDown={preserveSelection}
         >
           <CopyButton
@@ -124,18 +115,12 @@ export const ConversationSelection = memo(function ConversationSelection({
           />
           {onQuote && (
             <>
-              <span aria-hidden="true" className="mx-0.5 h-3.5 w-px bg-divider" />
-              <Button size="xs" variant="ghost" onClick={confirm}>
-                <Quote aria-hidden="true" />
-                {t('conversationAddToComposer')}
+              <span aria-hidden="true" className="h-4 w-px bg-divider" />
+              <Button size="xs" variant="selected" onClick={confirm}>
+                <Quote aria-hidden="true" className="size-2.75" />
+                {t('conversationQuoteSelection')}
               </Button>
             </>
-          )}
-          {onSide && (
-            <Button size="xs" variant="ghost" onClick={openSide}>
-              <GitFork aria-hidden="true" />
-              {t('conversationDiscussInSide')}
-            </Button>
           )}
         </div>
       </Popover>

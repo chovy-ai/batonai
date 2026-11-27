@@ -166,20 +166,20 @@ export const ConversationList = observer(function ConversationList({
             }
           />
         )}
+        {!showLoading && (
+          <ConversationListBuckets
+            workingItems={workingItems}
+            archivedItems={archivedItems}
+            workingOpen={workingOpen}
+            archivedOpen={archivedOpen}
+            selectedId={selectedId}
+            onWorkingOpenChange={setWorkingOpen}
+            onArchivedOpenChange={setArchivedOpen}
+            onOpen={onOpen}
+            onOpenInTab={onOpenInTab}
+          />
+        )}
       </div>
-      {!showLoading && (
-        <ConversationListBuckets
-          workingItems={workingItems}
-          archivedItems={archivedItems}
-          workingOpen={workingOpen}
-          archivedOpen={archivedOpen}
-          selectedId={selectedId}
-          onWorkingOpenChange={setWorkingOpen}
-          onArchivedOpenChange={setArchivedOpen}
-          onOpen={onOpen}
-          onOpenInTab={onOpenInTab}
-        />
-      )}
     </aside>
   );
 });

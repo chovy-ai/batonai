@@ -1,0 +1,64 @@
+{
+  "report_version": 1,
+  "inputs": {
+    "reference": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light-reference.png",
+    "candidate": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light-actual.png"
+  },
+  "image": {
+    "width": 608,
+    "height": 206,
+    "valid_pixels": 125248
+  },
+  "ignored_rectangles": [],
+  "metrics": {
+    "pixel_similarity": 0.832133,
+    "changed_pixel_ratio": 0.167867,
+    "ssim": 0.907397,
+    "edge_difference_ratio": 0.028256,
+    "mean_absolute_channel_difference": 3.658406,
+    "p95_absolute_channel_difference": 10.0
+  },
+  "exact_changed_pixels": 21025,
+  "changed_pixels": 21025,
+  "suggested_verdict": "different",
+  "thresholds": {
+    "pixel_threshold": 0,
+    "similar_pixel_min": 0.995,
+    "similar_ssim_min": 0.99,
+    "similar_edge_max": 0.015,
+    "different_pixel_max": 0.97,
+    "different_ssim_max": 0.95,
+    "different_edge_min": 0.06
+  },
+  "regions": [
+    {
+      "x": 4,
+      "y": 7,
+      "width": 600,
+      "height": 199,
+      "bbox_area": 119400,
+      "changed_pixels": 21025,
+      "changed_density": 0.17608877721943048,
+      "impact_ratio": 0.1678669519672969,
+      "mean_channel_difference": 21.79348394768133,
+      "reference_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/regions/region-01-reference.png",
+      "candidate_crop": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/regions/region-01-candidate.png"
+    }
+  ],
+  "artifacts": {
+    "comparison": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/comparison.png",
+    "overlay": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/overlay.png",
+    "diff_mask": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/diff-mask.png",
+    "diff_heatmap": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/diff-heatmap.png",
+    "diff_boxes": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/diff-boxes.png",
+    "edge_diff": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/edge-diff.png",
+    "regions_directory": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/regions",
+    "report": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai/packages/ui/out/design-alignment/pass-7/round-3/running-composer-light/report.json"
+  },
+  "antialias": {
+    "changed_pixels": 2131,
+    "changed_ratio": 0.01701424374041901,
+    "threshold": 0.1,
+    "includeAA": false
+  }
+}

@@ -20,12 +20,14 @@ export interface CommandProps {
   onSelect: (value: string) => void;
   label: string;
   placeholder?: string;
+  /** Optional plain trailing keyboard hint in the search field. */
+  searchHint?: string;
   emptyText?: string;
   /** Optional rich empty state rendered inside the list when no options match. */
   emptyContent?: ReactNode;
   selectedValue?: string;
   selectedValues?: readonly string[];
-  selectionIndicatorPosition?: 'start' | 'end';
+  selectionIndicatorPosition?: 'start' | 'end' | 'inline';
   autoFocus?: boolean;
   /** Controlled search query for async or external filtering. */
   searchValue?: string;

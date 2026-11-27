@@ -161,7 +161,7 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
             emptyText={t('composerNoMatchingModels')}
             options={options}
             selectedValue={activeKey}
-            selectionIndicatorPosition="end"
+            selectionIndicatorPosition="inline"
             shortcutVariant="plain"
             density="compact"
             onSelect={selectModel}
@@ -171,7 +171,7 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
             autoFocus
           />
           {showMore && !searching && (
-            <div className="px-2 pb-1.5 [&>button]:px-1.5 [&>button]:text-micro [&>button]:font-normal [&>button]:text-muted-foreground">
+            <div className="px-2 pb-1.5 [&>button]:-translate-y-[1.5px] [&>button]:px-1.25 [&>button]:text-compact-label [&>button]:font-normal [&>button]:text-muted-foreground">
               <Button variant="ghost" size="xs" aria-expanded={expanded} onClick={toggleExpanded}>
                 {expanded ? t('composerCollapseModels') : t('composerShowMoreModels')}
               </Button>
