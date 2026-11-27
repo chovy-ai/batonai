@@ -12,6 +12,8 @@ export interface DesktopBridgeApi {
   chooseDirectory(): Promise<string | undefined>;
   chooseWorkspaceResource(kind: 'file' | 'directory'): Promise<string | undefined>;
   updateWebPreview(command: WebPreviewCommand): Promise<void>;
+  /** Opens an existing local directory in Cursor. Invalid paths and launch failures reject. */
+  openDirectoryInEditor(path: string): Promise<void>;
   getPathForFile(file: File): string | undefined;
   getDaemonEndpoint(): Promise<DaemonEndpoint>;
   /** Receives a destination from a clicked native notification. Returns an unsubscribe function. */

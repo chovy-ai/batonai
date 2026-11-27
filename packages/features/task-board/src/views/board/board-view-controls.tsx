@@ -47,7 +47,11 @@ export const BoardViewControls = observer(function BoardViewControls() {
         size="sm"
         appearance="toolbar"
         showChevron
-        selectedLabel={t('sortByPrefix', { value: t(getSortLabelKey(board.sortBy)) })}
+        selectedLabel={
+          <span className="text-task-body text-subtle-foreground">
+            {t('sortByPrefix', { value: t(getSortLabelKey(board.sortBy)) })}
+          </span>
+        }
         aria-label={t('sortByLabel')}
       />
     </div>

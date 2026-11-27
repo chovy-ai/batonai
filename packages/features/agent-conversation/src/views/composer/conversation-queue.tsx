@@ -71,6 +71,7 @@ export const ConversationQueue = observer(function ConversationQueue({
       {queueErrorMessage && <Alert variant="destructive" title={queueErrorMessage} announce />}
       <Collapsible
         title={titleBase}
+        summary={<span className="text-micro text-muted-foreground">{submissionIds.length}</span>}
         appearance="tray"
         tone={paused ? 'warning' : 'default'}
         defaultOpen

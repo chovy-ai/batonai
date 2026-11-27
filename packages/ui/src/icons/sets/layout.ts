@@ -1,5 +1,9 @@
 import { createFillIcon, createStrokeIcon } from '../baton-icon';
 
+export const PanelLeft = createStrokeIcon('panel-left', [
+  ['rect', { x: '3', y: '4', width: '18', height: '16', rx: '2' }],
+  ['path', { d: 'M9 4v16' }],
+]);
 export const PanelLeftClose = createStrokeIcon('panel-left-close', [
   ['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],
   ['path', { d: 'M9 3v18' }],

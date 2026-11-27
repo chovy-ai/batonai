@@ -49,16 +49,16 @@ export const ProjectDirectoriesSection = observer(function ProjectDirectoriesSec
 
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-caption font-semibold text-foreground">
+      <div className="flex items-center justify-between gap-2 px-0.5">
+        <h3 className="text-task-body leading-4 font-semibold text-foreground">
           {t('localDirectoriesHeading')}
         </h3>
-        <span className="font-mono text-micro tabular-nums text-muted-foreground">
+        <span className="translate-y-0.25 font-mono text-task-code leading-4 tabular-nums text-muted-foreground">
           {t('boundCount', { count: project.resources.length })}
         </span>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2.5">
         {project.resources.map((resource) => (
           <ProjectDirectoryCard
             key={resource.resourceId}
@@ -69,10 +69,10 @@ export const ProjectDirectoriesSection = observer(function ProjectDirectoriesSec
         ))}
       </div>
 
-      <div className="grid">
+      <div className="grid pt-1">
         <Button variant="outline" size="sm" onClick={handleBindDirectory}>
-          <Plus size={13} aria-hidden="true" />
-          <span className="text-caption">{t('bindLocalDirectory')}</span>
+          <Plus size={13} aria-hidden="true" className="size-3.25" />
+          <span className="text-task-body">{t('bindLocalDirectory')}</span>
         </Button>
       </div>
     </section>

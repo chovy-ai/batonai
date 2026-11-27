@@ -10,6 +10,7 @@ export interface IssueDescriptionSectionProps {
   readonly paths?: readonly PathRef[];
   readonly rows?: number;
   readonly hideHeader?: boolean;
+  readonly compact?: boolean;
   readonly onSave: (description: string) => Promise<void> | void;
 }
 
@@ -18,6 +19,7 @@ export const IssueDescriptionSection = memo(function IssueDescriptionSection({
   paths,
   rows = 5,
   hideHeader = false,
+  compact = false,
   onSave,
 }: IssueDescriptionSectionProps) {
   const t = useTranslator(taskBoardMessages);
@@ -81,10 +83,14 @@ export const IssueDescriptionSection = memo(function IssueDescriptionSection({
           </div>
         </div>
       ) : (
-        <div className="relative flex flex-col gap-2">
+        <div className={`relative flex flex-col ${compact ? 'gap-1.5' : 'gap-2'}`}>
           {description.trim() ? (
-            <div className="text-caption leading-4.5 text-foreground/85">
-              <ConversationMarkdown text={description} appearance="compact" />
+            <div className="text-caption leading-4.5 text-subtle-foreground">
+              <ConversationMarkdown
+                text={description}
+                appearance="compact"
+                className={compact ? 'leading-4.5 -translate-y-px' : 'max-w-140 leading-4.25'}
+              />
             </div>
           ) : (
             <p className="text-caption text-muted-foreground">{t('noDescription')}</p>
@@ -108,7 +114,7 @@ export const IssueDescriptionSection = memo(function IssueDescriptionSection({
               {paths.map((ref) => (
                 <span
                   key={ref.path}
-                  className="inline-flex max-w-full items-center truncate rounded-sm border border-border bg-muted px-2 py-0.5 font-mono text-micro font-medium text-foreground/80"
+                  className="inline-flex max-w-full items-center truncate rounded-sm ring-shadow bg-muted h-5.25 px-2 font-mono text-task-code leading-3.5 font-medium text-subtle-foreground"
                 >
                   {ref.path}
                 </span>

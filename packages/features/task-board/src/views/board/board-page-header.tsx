@@ -13,7 +13,7 @@ import {
 import {
   LayoutGrid,
   List,
-  ListChecks,
+  ListTodo,
   Maximize2,
   PanelRight,
   PanelRightOpen,
@@ -121,10 +121,10 @@ export const BoardPageHeader = observer(function BoardPageHeader({
     <ProjectIcon
       monogram={project.icon || projectMonogram(project.title)}
       colorKey={projectColorKey(project)}
-      size="sm"
+      size="compact"
     />
   ) : (
-    <ListChecks size={15} aria-hidden="true" />
+    <ListTodo size={15} aria-hidden="true" />
   );
 
   const titleSuffix = project ? (
@@ -152,7 +152,7 @@ export const BoardPageHeader = observer(function BoardPageHeader({
                 aria-pressed={inspectorOpen}
                 onClick={onToggleInspector}
               >
-                <PanelRight size={14} aria-hidden="true" />
+                <PanelRight size={14} aria-hidden="true" className="size-3.5" />
               </Button>
             </Tooltip>
           )}
@@ -162,7 +162,7 @@ export const BoardPageHeader = observer(function BoardPageHeader({
             items={displayMenuItems}
             trigger={
               <Button size="icon-sm" variant="subtle" aria-label={t('displayOptions')}>
-                <SlidersHorizontal size={14} aria-hidden="true" />
+                <SlidersHorizontal size={14} aria-hidden="true" className="size-3.5" />
               </Button>
             }
           />
@@ -173,7 +173,7 @@ export const BoardPageHeader = observer(function BoardPageHeader({
               aria-label={t('newIssue')}
               onClick={onCreateIssue}
             >
-              <Plus size={14} aria-hidden="true" />
+              <Plus size={14} aria-hidden="true" className="size-3.5" />
             </Button>
           </Tooltip>
         </>

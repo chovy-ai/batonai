@@ -16,7 +16,7 @@ export interface SidebarTreeItemProps {
 }
 
 const ITEM_SIZES = {
-  sm: 'h-6.5 text-[11.5px]',
+  sm: 'h-6.25 px-1.5 text-[11.5px]',
   default: 'h-7 text-caption',
   comfortable: 'h-7.5 text-[12.5px]',
 } as const;
@@ -43,7 +43,7 @@ export const SidebarTreeItem = memo(function SidebarTreeItem({
         ITEM_SIZES[size],
         active
           ? 'bg-selection font-medium text-foreground'
-          : 'text-foreground/80 hover:bg-muted hover:text-foreground',
+          : 'text-subtle-foreground hover:bg-muted hover:text-foreground',
         className,
       )}
     >
@@ -51,13 +51,17 @@ export const SidebarTreeItem = memo(function SidebarTreeItem({
         type="button"
         onClick={onClick}
         aria-current={active ? 'page' : undefined}
-        className="flex min-w-0 flex-1 items-center gap-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-ring"
+        className={cn(
+          'flex min-w-0 flex-1 items-center text-left outline-none focus-visible:outline-2 focus-visible:outline-ring',
+          size === 'sm' ? 'gap-1' : size === 'default' ? 'gap-1.25' : 'gap-2',
+        )}
       >
         {icon && (
           <span
             aria-hidden="true"
             className={cn(
-              'flex size-4 shrink-0 items-center justify-center [&>svg]:size-3.5',
+              'flex shrink-0 items-center justify-center',
+              size === 'sm' ? 'size-3.5' : 'size-4',
               active ? 'text-foreground' : 'text-muted-foreground',
             )}
           >
@@ -66,22 +70,35 @@ export const SidebarTreeItem = memo(function SidebarTreeItem({
         )}
         <span className="min-w-0 flex-1 truncate">{label}</span>
       </button>
-      {indicator && <span className="flex shrink-0 items-center">{indicator}</span>}
+      {indicator && !actions && <span className="flex shrink-0 items-center">{indicator}</span>}
       {trailing && <span className="flex shrink-0 items-center">{trailing}</span>}
-      {count !== undefined && count > 0 && (
+      {(count !== undefined || actions) && (
         <span
-          className={cn(
-            'shrink-0 font-mono text-micro tabular-nums',
-            countTone === 'accent' ? 'font-semibold text-accent-subtle' : 'text-muted-foreground',
-            actions && 'group-hover/tree-item:hidden',
-          )}
+          className={cn('relative flex h-5 shrink-0 items-center justify-end', actions && 'w-5')}
         >
-          {count}
-        </span>
-      )}
-      {actions && (
-        <span className="hidden shrink-0 items-center gap-0.5 group-hover/tree-item:flex group-focus-within/tree-item:flex">
-          {actions}
+          {actions && indicator && (
+            <span className="group-hover/tree-item:invisible group-focus-within/tree-item:invisible">
+              {indicator}
+            </span>
+          )}
+          {count !== undefined && count > 0 && (
+            <span
+              className={cn(
+                'font-mono text-micro tabular-nums',
+                countTone === 'accent'
+                  ? 'font-semibold text-accent-subtle'
+                  : 'text-muted-foreground',
+                actions && 'group-hover/tree-item:invisible group-focus-within/tree-item:invisible',
+              )}
+            >
+              {count}
+            </span>
+          )}
+          {actions && (
+            <span className="absolute inset-0 hidden items-center justify-center group-hover/tree-item:flex group-focus-within/tree-item:flex">
+              {actions}
+            </span>
+          )}
         </span>
       )}
     </div>

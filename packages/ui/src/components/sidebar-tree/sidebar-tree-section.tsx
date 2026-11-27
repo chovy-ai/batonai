@@ -45,7 +45,7 @@ export const SidebarTreeSection = memo(function SidebarTreeSection({
   const hasChildren = children !== null && children !== undefined && children !== false;
 
   return (
-    <section data-slot="sidebar-tree-section" className={cn('flex flex-col gap-0.5', className)}>
+    <section data-slot="sidebar-tree-section" className={cn('flex flex-col', className)}>
       <div className="flex h-6 items-center justify-between gap-1 px-2">
         {collapsible ? (
           <button

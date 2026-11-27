@@ -21,6 +21,21 @@ export interface KanbanColumnHeaderProps {
   className?: string;
 }
 
+const DENSITY_STYLES = {
+  compact: {
+    size: 'icon-2xs',
+    stroke: 1.75,
+    icon: 'size-3.25 text-muted-foreground/70',
+    title: '-translate-y-[0.5px] text-caption font-semibold',
+  },
+  default: {
+    size: 'icon-xs',
+    stroke: undefined,
+    icon: 'size-3.5 text-muted-foreground',
+    title: 'text-label font-medium',
+  },
+} as const;
+
 export const KanbanColumnHeader = memo(function KanbanColumnHeader({
   title,
   count,
@@ -41,6 +56,7 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
   const collapsed = column?.collapsed ?? false;
   const isSwimlaneHeader = board?.layout === 'swimlanes';
   const isCompact = board?.density === 'compact';
+  const densityStyle = DENSITY_STYLES[board?.density ?? 'default'];
   const resolvedCount = count ?? column?.count;
   const isWipExceeded =
     wipLimit !== undefined && resolvedCount !== undefined && resolvedCount > wipLimit;
@@ -79,12 +95,16 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
         type="button"
         ref={focusReplacement}
         variant="ghost"
-        size="icon-xs"
+        size={densityStyle.size}
         aria-label={t('actionColonTarget', { action: resolvedCollapseLabel, target: title })}
         aria-expanded={true}
         onClick={handleToggleCollapse}
       >
-        <PanelLeftClose aria-hidden="true" className="size-3.5 text-muted-foreground" />
+        <PanelLeftClose
+          aria-hidden="true"
+          strokeWidth={densityStyle.stroke}
+          className={densityStyle.icon}
+        />
       </Button>
     </Tooltip>
   );
@@ -97,7 +117,7 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
       data-slot="kanban-column-header"
       className={cn(
         'sticky top-0 z-10 flex shrink-0 items-center gap-1.5 px-0.5',
-        isCompact ? 'min-h-6' : 'min-h-7',
+        isCompact ? '-translate-y-[1.5px] min-h-6 px-px' : 'min-h-7',
         !isSwimlaneHeader && (isCompact ? 'mb-1' : 'mb-2'),
         column?.draggable && 'cursor-grab active:cursor-grabbing',
         className,
@@ -106,24 +126,20 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
       {icon && (
         <span
           aria-hidden="true"
-          className="flex size-3.5 shrink-0 items-center justify-center text-kanban-muted"
+          className={cn(
+            'flex size-3.5 shrink-0 items-center justify-center text-kanban-muted',
+            isCompact && 'translate-x-[2.5px]',
+          )}
         >
           {icon}
         </span>
       )}
-      <h2
-        className={cn(
-          'min-w-0 truncate text-kanban-foreground',
-          isCompact ? 'text-caption font-semibold' : 'text-label font-medium',
-        )}
-      >
-        {title}
-      </h2>
+      <h2 className={cn('min-w-0 truncate text-kanban-foreground', densityStyle.title)}>{title}</h2>
       {resolvedCount !== undefined && (
         <span
           className={cn(
             'shrink-0 text-micro tabular-nums',
-            isCompact ? 'font-mono font-normal' : 'font-medium',
+            isCompact ? 'ml-0.75 -translate-y-px font-mono font-normal' : 'font-medium',
             isWipExceeded
               ? 'rounded-sm bg-warning px-1.5 py-0.5 text-warning-foreground'
               : 'text-kanban-muted',
@@ -135,7 +151,7 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
       <div
         className={cn(
           'ml-auto flex shrink-0 items-center text-kanban-muted',
-          isCompact ? 'gap-0.5' : 'gap-1',
+          isCompact ? 'translate-x-[1.5px] gap-0' : 'gap-1',
         )}
       >
         {isCompact ? (

@@ -37,8 +37,9 @@ export const WorkPanelPinnedItem = memo(function WorkPanelPinnedItem({
   return (
     <SidebarTreeItem
       label={issue.title}
-      size="sm"
-      icon={<IssueStatusIcon statusKey={issue.status} category={category} size={13} />}
+      size="default"
+      className="mt-px"
+      icon={<IssueStatusIcon statusKey={issue.status} category={category} size={12} />}
       indicator={isUnread ? <AttentionDot tone="accent" /> : undefined}
       active={active}
       onClick={handleOpen}

@@ -207,6 +207,7 @@ export function createHarness(
   const host = {
     _serviceBrand: undefined,
     chooseWorkspaceResource: vi.fn<IHostFileService['chooseWorkspaceResource']>(),
+    openDirectoryInEditor: async () => undefined,
     chooseDirectory: vi.fn<IHostFileService['chooseDirectory']>().mockResolvedValue('/chosen'),
     getPathForFile: vi.fn<IHostFileService['getPathForFile']>(),
   };

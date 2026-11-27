@@ -24,7 +24,7 @@ export const ConversationLayout = memo(function ConversationLayout({
         className={cn(
           '@container grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto]',
           floating != null &&
-            '[--baton-floating-rail-width:0px] @4xl:[--baton-floating-rail-width:15.5rem]',
+            '[--baton-floating-rail-width:0px] @4xl:[--baton-floating-rail-width:15.5rem] @4xl:[--baton-conversation-width:var(--baton-conversation-workspace-width)]',
         )}
       >
         {transcript}

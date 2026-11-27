@@ -170,6 +170,7 @@ describe('applyTaskEvent & applyTaskTurnContent', () => {
   it('orders turns by turn.index when older TurnContent pages are applied later', () => {
     const model = new IssueTaskRunModel('task-1');
 
+    expect(model.latestTurn).toBeUndefined();
     const turn2: TurnContent = {
       turn: makeTurn({ turnId: 'turn-2', index: 2, status: 'completed' }),
       messages: [makeMessage({ messageId: 'msg-2', turnId: 'turn-2' })],
@@ -191,6 +192,16 @@ describe('applyTaskEvent & applyTaskTurnContent', () => {
     });
 
     expect(model.turnIds).toEqual(['turn-1', 'turn-2']);
+    expect(model.latestTurn?.turn.index).toBe(2);
+    runInAction(() => {
+      applyTaskTurnContent(model, {
+        turn: makeTurn({ turnId: 'turn-3', index: 3, status: 'running' }),
+        messages: [],
+        events: [],
+        interactions: [],
+      });
+    });
+    expect(model.latestTurn?.turn.index).toBe(3);
     expect(model.turns.get('turn-1')?.entries.some((e) => e.id === 'int-detached')).toBe(true);
   });
 });

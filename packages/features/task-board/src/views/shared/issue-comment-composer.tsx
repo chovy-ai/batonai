@@ -56,12 +56,12 @@ export const IssueCommentComposer = memo(function IssueCommentComposer({
 
   return (
     <MessageComposer
-      appearance="dock"
+      appearance="comment"
       label={t('commentLabel')}
       active={Boolean(trimmed)}
       editor={
         <Textarea
-          variant="dock-compact"
+          variant="comment"
           value={draft}
           onChange={handleDraftChange}
           placeholder={placeholder ?? t('commentPlaceholder')}
@@ -72,7 +72,7 @@ export const IssueCommentComposer = memo(function IssueCommentComposer({
       }
       tools={
         <Button size="icon-xs" variant="ghost" aria-label={t('attachFile')} disabled={disabled}>
-          <Paperclip size={14} aria-hidden="true" />
+          <Paperclip size={14} aria-hidden="true" className="text-muted-foreground" />
         </Button>
       }
       submitAction={submitAction}

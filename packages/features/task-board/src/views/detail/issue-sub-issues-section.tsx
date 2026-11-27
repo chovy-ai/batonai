@@ -92,17 +92,19 @@ export const IssueSubIssuesSection = observer(function IssueSubIssuesSection({
   });
 
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-1.5">
       <header className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h3 className="text-caption font-semibold text-foreground">{t('subIssuesSection')}</h3>
+        <div className="flex items-center gap-2.5">
+          <h3 className="task-heading-baseline text-caption font-semibold text-foreground">
+            {t('subIssuesSection')}
+          </h3>
           {subIssues.length > 0 && (
-            <span className="font-mono text-micro tabular-nums text-muted-foreground">
+            <span className="font-mono text-task-meta tabular-nums text-muted-foreground">
               {t('subIssuesCompleted', { completed: completedCount, total: subIssues.length })}
             </span>
           )}
         </div>
-        <Button size="xs" variant="outline" onClick={handleToggleAdding}>
+        <Button size="compact" variant="outline" onClick={handleToggleAdding}>
           <Plus size={12} aria-hidden="true" />
           {t('addSubIssue')}
         </Button>
@@ -134,7 +136,7 @@ export const IssueSubIssuesSection = observer(function IssueSubIssuesSection({
           <p className="text-caption text-muted-foreground">{t('noSubIssues')}</p>
         ) : null
       ) : (
-        <ul className="divide-y divide-divider overflow-hidden rounded-lg border border-border bg-sidebar">
+        <ul className="overflow-hidden rounded-lg ring-shadow bg-sidebar py-px">
           {subIssues.map((sub, index) => (
             <IssueSubIssueRow
               key={sub.issueId}

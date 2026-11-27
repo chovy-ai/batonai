@@ -3,6 +3,7 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { Plus } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
 import { Tooltip } from '../tooltip/tooltip';
@@ -16,6 +17,7 @@ export type { TabBarHistoryValue as TabBarHistory, TabBarTab };
 export interface TabBarProps {
   /** Open tabs in display order. */
   tabs: readonly TabBarTab[];
+  density?: 'default' | 'compact';
   activeId: string;
   /** ID of the panel showing the current tab's content. */
   panelId?: string;
@@ -44,6 +46,7 @@ const focusKeys = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
  */
 export const TabBar = memo(function TabBar({
   tabs,
+  density = 'default',
   activeId,
   panelId,
   onSelect,
@@ -97,9 +100,15 @@ export const TabBar = memo(function TabBar({
   });
 
   return (
-    <div data-slot="tab-bar" className="flex h-full min-w-0 flex-1 items-center gap-1.5">
+    <div
+      data-slot="tab-bar"
+      className={cn(
+        'flex h-full min-w-0 flex-1 items-center gap-1.5',
+        density === 'compact' && 'gap-1',
+      )}
+    >
       {leading && <div className="flex shrink-0 items-center gap-1">{leading}</div>}
-      {history && <TabBarHistory history={history} />}
+      {history && <TabBarHistory history={history} compact={density === 'compact'} />}
       <div
         ref={scrollerRef}
         role="tablist"
@@ -107,12 +116,16 @@ export const TabBar = memo(function TabBar({
         aria-orientation="horizontal"
         onKeyDown={handleKeyDown}
         style={fadeStyle}
-        className="-ms-1.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          '-ms-1.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          density === 'compact' && '-translate-x-px',
+        )}
       >
         {tabs.map((tab, index) => (
           <TabBarItem
             key={tab.id}
             tab={tab}
+            compact={density === 'compact'}
             active={index === activeIndex}
             panelId={index === activeIndex ? panelId : undefined}
             closable={closable && tab.closable !== false}
@@ -139,7 +152,11 @@ export const TabBar = memo(function TabBar({
               aria-label={t('tabBarNewConversation')}
               onClick={onNewTab}
             >
-              <Plus aria-hidden="true" />
+              <Plus
+                aria-hidden="true"
+                className={density === 'compact' ? 'size-3.25' : undefined}
+                strokeWidth={density === 'compact' ? 1.85 : undefined}
+              />
             </Button>
           </Tooltip>
         </div>

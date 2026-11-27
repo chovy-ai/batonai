@@ -9,6 +9,7 @@ import {
 
 export interface MessageComposerToolbarProps {
   readonly dock: boolean;
+  readonly inTray?: boolean;
   readonly tools?: ReactNode;
   readonly endTools?: ReactNode;
   readonly submitAction: ComposerAction;
@@ -20,6 +21,7 @@ export interface MessageComposerToolbarProps {
 
 export const MessageComposerToolbar = memo(function MessageComposerToolbar({
   dock,
+  inTray = false,
   tools,
   endTools,
   submitAction,
@@ -34,6 +36,7 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
       className={cn(
         'flex min-w-0 justify-end',
         dock ? 'items-center gap-1 pt-1.5' : 'flex-wrap items-center gap-2',
+        inTray && 'pl-1.25 pr-1 pt-0',
       )}
     >
       {tools && (
@@ -67,6 +70,7 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
           action={submitAction}
           descriptionId={submitDescriptionId}
           primary
+          comment={inTray}
           iconOnly={dock}
           shortcut={submitAction === shortcutAction}
         />

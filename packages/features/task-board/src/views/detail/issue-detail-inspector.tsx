@@ -33,6 +33,7 @@ export const IssueDetailInspector = observer(function IssueDetailInspector({
   const handleSetLabels = usePersistCallback((labelIds: readonly string[]) => {
     void service.setIssueLabels(issueId, labelIds);
   });
+  const handleOpenWorktree = usePersistCallback(() => service.openIssueWorktree(issueId));
   const handleRemoveWorktree = usePersistCallback(() => {
     void service.removeIssueWorktree(issueId);
   });
@@ -48,6 +49,9 @@ export const IssueDetailInspector = observer(function IssueDetailInspector({
       selectedTaskId={selectedTaskId}
       worktree={detail?.worktree}
       worktreeRemoving={detail?.worktreeRemoving}
+      worktreeOpening={detail?.worktreeOpening}
+      worktreeOpenError={detail?.worktreeOpenError}
+      onOpenWorktree={handleOpenWorktree}
       saving={detail?.saving}
       layout="inspector"
       onUpdate={handleUpdate}

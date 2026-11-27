@@ -338,6 +338,20 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 - 卡片只用一层，内部用分隔线区分行，不在卡片里嵌套卡片。只是为了分组时，用带边框的普通容器或标题加间距即可。空区域和拖放区使用虚线边框。
 - 组件变体负责成对的前景、背景及交互色。新增颜色角色时，在共享主题里为同一语义补齐亮暗取值并检查实际配对。[主题变量](packages/ui/src/tokens.css)
 
+### 任务 v2 的局部表面
+
+任务页面以 `docs/布局/batonai-task-board-v2-2624x3920.svg` 为视觉基准。页面根使用共享 `task-board-surface`，将卡片、属性和撰写区的 ring shadow 映射到 `tokens.css` 的任务表面 token（0.8px，Peek 当前卡片为 1.6px；由内外各半的 shadow 复现 SVG 跨轮廓描边）；选中卡片在不透明画布底色上叠加选中色，避免泳道底色透过。应用其他页面继续使用默认极细描边。描边仍用 inset box-shadow，不增加布局尺寸，不使用硬 border。
+
+任务工具栏搜索使用 `SearchInput size="compact"`（28px 高、11.5px 文字、8px 水平内边距）；聚焦时只改变 ring shadow。子任务编号和正文使用 `task-code-baseline` / `task-text-baseline` 语义工具类（偏移集中在 tokens.css），避免未生成的八分之一 spacing 类。
+
+任务紧凑页头与工具栏的分隔线使用绝对定位，不占 40px 控件行的盒模型高度；避免底边框将内部控件推高 0.5px。
+
+任务紧凑页头使用 13.5px 标题、15px 图标，列表页右边距 12px、详情页右边距 6px；紧凑标签页使用 11.5px 标题和 13px 图标。项目侧栏缩写使用 `ProjectIcon size="compact"`（18px 方块、8.2px 无衬线粗体）；普通项目图标尺寸不变。看板紧凑列头的操作区使用 20px 按钮，保留 sticky 行为。执行流输出上方分隔线仅调整视觉位置，不挤动工具行和正文；运行历史的标题与时间基线分别按选中状态对齐。
+
+任务内部的分隔线使用 `Separator tone="subtle"`，以 divider token 绘制居中细线；进行中状态使用独立橙色标记，不继承徽章的深色文字。执行流标题的 Turn 编号读取已加载对话轮次的实际 index，与执行记录总数无关。
+
+任务评论使用 `MessageComposer appearance="comment"`：编辑面与底部工具栏分处两层，工具栏留在外托盘内；空文本保持禁用发送，键盘提交规则不变。紧凑预览导航使用 `Button size="icon-2xs"`，20px 占位。任务工作树的“Open in Editor”打开 Cursor；路径或启动失败时在该区域显示错误。执行记录加载失败时保留已加载内容，并提供重试；历史页失败在加载历史入口旁反馈。详情描述以 560px 阅读宽度、17px 行高排版，紧凑预览保持原有宽度。验收覆盖任务看板、Peek、详情、项目目录的明暗主题，悬停树节点时计数和操作共享固定占位，不挤动标题。
+
 ## 滚动条
 
 - 页面滚动条沿用平台尺寸，内部滚动容器使用共享 `baton-scrollbar` 细滚动条。默认静止时隐藏，用户滚动时显示半透明的中性灰滑块，停止后短暂延时收起。高对比模式使用系统颜色。
@@ -381,7 +395,7 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 - **所有描边统一使用 Ring Shadow（`box-shadow`）通用 class 与仓库 token**：凡需要描边（面板外轮廓、卡片、输入框内外层、按钮/控件描边、标签/快捷键框、缩略图内描边、浮层外轮廓等）的场景，一律通过 `box-shadow` 的 **ring shadow** 写法 `inset 0 0 0 var(--baton-ring-shadow-width) <color>`（宽度 token `--baton-ring-shadow-width: calc(1px * 0.125)`，颜色 token `--baton-ring-shadow-color-*` 与组合 token `--baton-shadow-ring*` 全部集中定义在 `packages/ui/src/tokens.css`）实现，统一调用 `packages/ui/src/styles.css` 暴露的通用 class（`ring-shadow`、`ring-shadow-shell`、`ring-shadow-divider`、`ring-shadow-control`、`ring-shadow-kbd`、`ring-shadow-composer`、`ring-shadow-composer-active`、`ring-shadow-accent`、`ring-shadow-danger`，以及内嵌 ring shadow 的 `shadow-panel-sm` / `shadow-menu` / `shadow-floating` / `shadow-command` / `shadow-composer-tray`），不再手写硬 `border` 或临时阴影（仅保留 `forced-colors:border` 作为高对比模式兜底）：既避免不同 DPI 下 `border` 舍入为 `1px` 粗硬边框或溢出 `overflow: hidden` 容器，又不占盒模型尺寸、不会引发交互抖动，且可与多层立体投影无缝叠加贴合大圆角。
 - **浮层立体感规范**：所有浮层 Panel 必须自带多层立体投影（远景漫射影 + 近景接触影）叠加 `inset` 极细 ring shadow，让面板相对底层画布有清晰抬升感；暗色主题同步保留高透明暗影与细轮廓保证层次清晰。设计稿（Affinity SVG）与代码实现共用同一套层级语义。
 - **输入框阴影边框与表面层级规范**：对话撰写区不使用硬 `1px` `border`，且聚焦输入框时永远不出现 `outline`。**外层上下文托盘**使用 `shadow-composer-tray`（极细 `inset` ring shadow 叠加克制的轻浮柔影，整体弱于浮层 Panel），让整组输入区自然浮离消息流；**内层输入卡片**使用通用类 `ring-shadow-composer`（聚焦或有内容激活时切换为 `ring-shadow-composer-active`），无硬 `border`、无投影、聚焦永无 `outline`。表面色阶：亮色采用「浅 `#ffffff` 画布 → 柔灰 `#f5f7fa` 外托盘 → 纯白 `#ffffff` 内卡」，暗色采用自然抬升阶梯「深 `#151821` 画布 → 中浅 `#1b202b` 外托盘 → 亮卡 `#232937` 内卡」，避免外层与对话流背景融为一体。
-- **输入框字符长度自适应拉高与最大高度约束**：对话撰写区底边锚定画布底部、向上平滑生长；编辑区默认最小高度 `60px`（空态与 1–2 行不跳动），随字符数与换行增多由 `field-sizing: content` 自动拉高，触达最大上限 `208px`（`max-h-52`，约 9 行，整框总高约 `304px`）后立即锁定外框总高并在编辑区内部纵向滚动（`overscroll-contain`，配合上沿轻柔渐隐与细滚动条，底部工具栏与顶部上下文栏始终固定不随内容滚走）；引用胶囊与附件预览条独立占位不压缩文本区上限。
+- **输入框字符长度自适应拉高与最大高度约束**：对话撰写区底边锚定画布底部、向上平滑生长；带上下文栏的编辑区默认最小高度 `48px`（空态与 1–2 行不跳动）；会话内无上下文栏时最小高度 `30px`，整框 `92px`，随字符数与换行增多由 `field-sizing: content` 自动拉高，触达最大上限 `192px`（`max-h-48`，约 8.5 行，含上下文条的整框总高约 `284px`）后立即锁定外框总高并在编辑区内部纵向滚动（`overscroll-contain`，配合上沿轻柔渐隐与细滚动条，底部工具栏与顶部上下文栏始终固定不随内容滚走）；引用胶囊与附件预览条独立占位不压缩文本区上限。
 - **对话流引用规范（胶囊收起态 + Hover 浮层面板）**：在输入框内引用对话流内容时，**不在输入卡片内直接展开引用正文**，而是统一收敛为一个轻量胶囊按钮（高度 `28px`、全圆角 `rounded-full`、极细描边、左侧对话气泡图标 + `N 条引用` 文案，不占多行高度）；当鼠标 hover（或键盘聚焦）到该胶囊上时，在胶囊上方弹出带多层立体投影的浮层面板（`shadow-menu`、`max-h-60` 可滚动），展示「已引用 N 条对话内容」与「清空全部」，逐条列出引用来源与 2 行预览，并支持单条定位原消息（`↗`）或单独移除（`×`）。
 - **输入框附件渲染规范（告别纯文件名芯片）**：附件预览条内所有卡片统一 `68px` 高度（`rx: 10px`）横向排布，右上角内置圆形关闭按钮：
   - **粘贴文本（ChatGPT 风格预览卡）**：单次粘贴 ≥ `5,000` 字符或 `> 1,000` 行时，自动折叠为 `178×68` 文本预览卡片，直接展示真实文本前 3 行 + 底部柔淡渐隐、左下角 `PASTED` 标签 + 字符数、右下角展开按钮（点击可弹窗查看全文或回填到输入框），不再退化为丑陋的 `pasted-text.txt` 文件芯片。
@@ -415,12 +429,16 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 - 间距以 4px 为基准，常用 8、12、16、24、32px。页面左右边距 16px。
 - 图标尺寸按「图标」执行。
 
+任务 V2 的密集面板使用 `Button` 的 `compact`（24px / 10.5px）、`compact-wide`（相同密度，至少 96px，用于编辑器入口）、`inline-compact`（14px / 11px）、`segment`（22px / 10.5px）、`toolbar`（28px / 11.5px）和 `list`（内容自适应，至少 46px）档位；评论头像用 `Avatar micro`（18px），评论编辑器用 `Textarea comment`（11.5px / 16px）。这些档位在 [任务密度工作台](packages/ui/stories/task-density.stories.tsx) 验收；不改变常规按钮、正文输入框与独立智能体对话的密度。
+
 ## 图标
 
 - 图标只从 `@batonai/ui/icons` 引入。缺少通用图标时先在 `packages/ui/src/icons.ts` 中从同一图标库补充导出，不在页面中写内联 SVG，也不使用 emoji 代替图标。
 - 会话和服务的品牌标识使用官方素材，从同一入口导出。保留官方图形和配色，有官方亮暗版本时随主题切换。
 - 通用图标由 `@batonai/ui/icons` 自有 SVG 组件统一导出（不依赖第三方运行时图标包）：以 Lucide 2.0 描边风格为主，精选 8 枚图标采用 Phosphor Bold 几何（`Folder`、`FolderOpen`、`FolderPlus`、`GitPullRequest`、`Link`、`ListChecks`、`SlidersHorizontal`、`Lightning`），默认使用 `regular` 字重；左侧图标栏与顶栏标签的当前激活项切换为 `duotone` 字重。菜单项图标 16px，按钮图标随尺寸为 12–16px，行内和元数据图标 12–14px。
-- 固定入口与品牌语义图标保持一致：任务用 `SquareCheck`，技能用 `BookOpen`，新对话欢迎区主标使用单色 `BatonMark`。
+- 任务 V2 的 12–14px 状态符号使用 `TaskCircle`、`TaskCircleCheck`、`TaskEye` 的紧凑几何（24 单位画布中圆半径 9），工具成功标记描边 1.9；置顶使用 `TaskPin`，密集筛选与批量操作使用实心 `CaretDown`。装饰性置顶图标用 `text-faint-foreground`；计数和“查看更多”保持 `text-muted-foreground`，避免 SVG 浅灰文字的低对比度。Peek 执行标题与运行信息分别在自身文本 owner 内校正基线。
+- 工具栏 `Select` 显示下拉箭头时使用 12px 图标、6px 文图间距，箭头贴齐控件右边界；不显示箭头的工具栏选择器保持原有内边距。
+- 固定入口与品牌语义图标保持一致：任务 v2 用 `SquareKanban`（与任务 SVG 的三列图形一致），技能用 `BookOpen`，新对话欢迎区主标使用单色 `BatonMark`。
 - 图标颜色默认跟随文字颜色。状态图标使用对应的状态色，装饰图标使用次要文字色。
 - 和文字一起出现的图标是装饰，设置 `aria-hidden`。纯图标按钮提供可访问名称和 Tooltip。
 - 同一个含义在全站使用同一个图标，例如创建统一用 `+`，更多操作统一用 `⋯`。不让同一个图标表示不同含义。

@@ -11,4 +11,13 @@ describe('cn', () => {
     expect(cn('text-caption', 'text-label')).toBe('text-label');
     expect(cn('text-foreground', 'text-muted-foreground')).toBe('text-muted-foreground');
   });
+
+  it('preserves badge colors when a task badge overrides the default type size', () => {
+    expect(cn('text-caption text-success-foreground', 'text-task-badge')).toBe(
+      'text-success-foreground text-task-badge',
+    );
+    expect(cn('text-caption text-muted-foreground', 'text-task-badge')).toBe(
+      'text-muted-foreground text-task-badge',
+    );
+  });
 });

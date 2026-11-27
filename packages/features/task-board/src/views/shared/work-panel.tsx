@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, SidebarTree, SidebarTreeSection } from '@batonai/ui/components';
-import { Pin, Plus } from '@batonai/ui/icons';
+import { Button, Separator, SidebarTree, SidebarTreeSection } from '@batonai/ui/components';
+import { Plus, TaskPin } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import {
   type BoardViewPreset,
@@ -73,7 +73,7 @@ export const WorkPanel = observer(function WorkPanel({
       label={t('workPanelLabel')}
       className="w-60 shrink-0"
       header={
-        <div className="flex h-10 items-center justify-between border-b border-divider pr-2.5 pl-4">
+        <div className="relative flex h-10 items-center justify-between pr-2.5 pl-4">
           <span className="text-body font-semibold text-foreground">{t('tasksTitle')}</span>
           {onCreateIssue && (
             <Button
@@ -82,9 +82,17 @@ export const WorkPanel = observer(function WorkPanel({
               aria-label={t('newIssue')}
               onClick={onCreateIssue}
             >
-              <Plus size={14} aria-hidden="true" className="text-muted-foreground" />
+              <Plus
+                size={13}
+                strokeWidth={1.85}
+                aria-hidden="true"
+                className="size-3.25 text-muted-foreground"
+              />
             </Button>
           )}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0">
+            <Separator tone="subtle" />
+          </div>
         </div>
       }
     >
@@ -100,7 +108,14 @@ export const WorkPanel = observer(function WorkPanel({
 
       <SidebarTreeSection
         title={t('sectionPinned')}
-        titleIcon={<Pin size={11} aria-hidden="true" />}
+        titleIcon={
+          <TaskPin
+            size={11}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="text-faint-foreground"
+          />
+        }
         collapsible={false}
         empty={
           <p className="flex items-center gap-1.5 px-2 py-1 text-micro text-muted-foreground">
@@ -132,7 +147,7 @@ export const WorkPanel = observer(function WorkPanel({
             aria-label={t('newProject')}
             onClick={onCreateProject}
           >
-            <Plus size={13} aria-hidden="true" />
+            <Plus size={12} strokeWidth={1.85} aria-hidden="true" className="size-3" />
           </Button>
         }
         empty={<p className="px-2 py-1 text-micro text-muted-foreground">{t('noProjects')}</p>}

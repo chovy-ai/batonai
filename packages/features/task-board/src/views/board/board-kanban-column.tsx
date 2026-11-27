@@ -75,12 +75,12 @@ export const BoardKanbanColumn = observer(function BoardKanbanColumn({
         }
         actions={
           <Button
-            size="icon-xs"
+            size="icon-2xs"
             variant="subtle"
             aria-label={t('newIssue')}
             onClick={handleToggleQuickAdd}
           >
-            <Plus size={13} aria-hidden="true" />
+            <Plus size={13} strokeWidth={1.85} aria-hidden="true" className="size-3.25" />
           </Button>
         }
         collapsible

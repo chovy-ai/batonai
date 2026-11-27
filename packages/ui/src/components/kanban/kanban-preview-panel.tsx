@@ -52,20 +52,20 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
       className={cn(
         'absolute z-30 flex flex-col overflow-hidden bg-popover text-popover-foreground shadow-floating',
         isCompact
-          ? 'inset-y-2 right-2 w-[min(480px,calc(100%_-_1rem))] rounded-xl border border-control'
-          : 'inset-y-2 right-2 w-[min(520px,calc(100%_-_1rem))] rounded-xl border border-border',
+          ? 'inset-y-2 right-2 w-[min(480px,calc(100%_-_1rem))] rounded-xl'
+          : 'inset-y-2 right-2 w-[min(520px,calc(100%_-_1rem))] rounded-xl',
       )}
     >
       <header
         className={cn(
-          'flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border',
-          isCompact ? 'px-3.5' : 'px-3',
+          'flex h-10 shrink-0 items-center justify-between gap-2 ring-shadow-divider',
+          isCompact ? 'pl-2.5 pr-3.25' : 'px-3',
         )}
       >
         <div className="flex min-w-0 items-center gap-2 text-caption text-muted-foreground">
           <div className="flex shrink-0 items-center">
             <Button
-              size="icon-xs"
+              size="icon-2xs"
               variant="ghost"
               aria-label={t('kanbanPreviousCard')}
               disabled={position <= 1}
@@ -74,7 +74,7 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
               <ChevronUp aria-hidden="true" className="text-muted-foreground" />
             </Button>
             <Button
-              size="icon-xs"
+              size="icon-2xs"
               variant="ghost"
               aria-label={t('kanbanNextCard')}
               disabled={position >= total}
@@ -83,27 +83,36 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
               <ChevronDown aria-hidden="true" className="text-muted-foreground" />
             </Button>
           </div>
-          <span className="shrink-0 font-mono text-micro tabular-nums">
-            {position} / {total}
-          </span>
-          {isCompact && <span aria-hidden="true" className="h-3.5 w-px shrink-0 bg-border" />}
           <span
             className={cn(
-              'truncate font-mono text-caption text-popover-foreground',
-              isCompact ? 'font-semibold' : 'font-medium',
+              'shrink-0 whitespace-nowrap font-mono text-micro tabular-nums',
+              isCompact && '-ml-1 w-8 translate-y-0.25',
+            )}
+          >
+            {position} / {total}
+          </span>
+          {isCompact && <span aria-hidden="true" className="h-4.5 w-px shrink-0 bg-border" />}
+          <span
+            className={cn(
+              'truncate font-mono',
+              isCompact
+                ? 'ml-0.75 text-task-body leading-4 font-semibold text-subtle-foreground'
+                : 'text-caption font-medium text-popover-foreground',
             )}
           >
             {identifier}
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className={cn('flex shrink-0 items-center', isCompact ? 'gap-1.75' : 'gap-1')}>
           {actions}
           {onOpen &&
             (openLabel ? (
-              <Button size="xs" variant="outline" onClick={onOpen}>
-                <Maximize2 aria-hidden="true" />
-                {openLabel}
-              </Button>
+              <span className={cn('grid', isCompact && 'min-w-20.75')}>
+                <Button size={isCompact ? 'compact' : 'xs'} variant="outline" onClick={onOpen}>
+                  <Maximize2 aria-hidden="true" />
+                  {openLabel}
+                </Button>
+              </span>
             ) : (
               <Button
                 size="icon-xs"
@@ -120,7 +129,7 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
             aria-label={t('kanbanClosePreview')}
             onClick={onClose}
           >
-            <X aria-hidden="true" className="text-muted-foreground" />
+            <X aria-hidden="true" className="size-3.5 text-muted-foreground" />
           </Button>
         </div>
       </header>
@@ -135,7 +144,7 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
           id={titleId}
           className={cn(
             'font-semibold break-words',
-            isCompact ? 'text-[15.5px] leading-snug' : 'text-heading',
+            isCompact ? 'text-[15.5px] leading-5.5' : 'text-heading',
           )}
         >
           {title}
@@ -149,10 +158,7 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
       </section>
       {footer && (
         <footer
-          className={cn(
-            'shrink-0',
-            isCompact ? 'px-5 pt-1.5 pb-3.5' : 'border-t border-border p-3',
-          )}
+          className={cn('shrink-0', isCompact ? 'px-5 pt-1.5 pb-4' : 'border-t border-border p-3')}
         >
           {footer}
         </footer>

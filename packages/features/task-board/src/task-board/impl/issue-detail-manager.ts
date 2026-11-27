@@ -19,12 +19,13 @@ import {
   ITaskBoardDataService,
   type UpdateCommentPatch,
 } from '@batonai/data-service';
+import { IHostFileService } from '@batonai/infra';
 import { runInAction } from 'mobx';
 import { describeTaskBoardError } from '../../common/task-board-error';
 import { IssueDetailModel } from './issue-detail-model';
 
 export class IssueDetailManager extends Disposable {
-  static readonly deps = [ITaskBoardDataService, IFileDataService] as const;
+  static readonly deps = [ITaskBoardDataService, IFileDataService, IHostFileService] as const;
   readonly model: IssueDetailModel;
   private readonly connection = this._register(new MutableDisposable<IDisposable>());
   private signal?: AbortSignal;
@@ -39,6 +40,7 @@ export class IssueDetailManager extends Disposable {
     private readonly onTaskUpdated: (task: IssueTask) => void,
     private readonly data: ITaskBoardDataService,
     private readonly files: IFileDataService,
+    private readonly hostFiles: IHostFileService,
   ) {
     super();
     this.model = new IssueDetailModel(issueId);
@@ -247,6 +249,32 @@ export class IssueDetailManager extends Disposable {
     } finally {
       runInAction(() => {
         this.model.worktreeLoading = false;
+      });
+    }
+  }
+
+  async openWorktree(): Promise<void> {
+    if (this.model.worktreeOpening) {
+      return;
+    }
+    runInAction(() => {
+      this.model.worktreeOpening = true;
+      this.model.worktreeOpenError = undefined;
+    });
+    try {
+      const path = this.model.worktree?.worktreePath || this.model.issue?.worktreePath;
+      if (!path) {
+        throw new Error('No worktree directory is available');
+      }
+      await this.hostFiles.openDirectoryInEditor(path);
+    } catch (error) {
+      // This command reports its failure beside the worktree action, including on retry.
+      runInAction(() => {
+        this.model.worktreeOpenError = describeTaskBoardError(error);
+      });
+    } finally {
+      runInAction(() => {
+        this.model.worktreeOpening = false;
       });
     }
   }

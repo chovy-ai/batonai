@@ -104,16 +104,21 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
   return (
     <>
       {activeTask && (
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 font-mono text-micro tabular-nums text-foreground/85">
-            <LoaderCircle size={13} aria-hidden="true" className="animate-spin" />
+        <div className="flex items-center gap-5.25">
+          <span className="inline-flex items-center gap-1.25 task-text-baseline font-mono text-micro font-medium tabular-nums text-subtle-foreground">
+            <LoaderCircle size={12} aria-hidden="true" className="size-3 animate-spin" />
             <span>
               {activeElapsed
                 ? `${t('executionRunning')} · ${activeElapsed}`
                 : t('executionRunning')}
             </span>
           </span>
-          <Button size="xs" variant="destructive" disabled={runningAction} onClick={handleStop}>
+          <Button
+            size="compact"
+            variant="destructive"
+            disabled={runningAction}
+            onClick={handleStop}
+          >
             {t('stopAgent')}
           </Button>
         </div>
@@ -145,7 +150,7 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
           aria-label={t('toggleInspector')}
           onClick={onToggleInspector}
         >
-          <PanelRight size={14} aria-hidden="true" />
+          <PanelRight size={14} aria-hidden="true" className="size-3.5" />
         </Button>
       </Tooltip>
     </>

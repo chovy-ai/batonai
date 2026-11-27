@@ -122,7 +122,7 @@ export const ConversationComposer = memo(function ConversationComposer(
       editor={
         <Textarea
           ref={editorRef}
-          variant="dock"
+          variant={props.header ? 'dock' : 'dock-compact'}
           aria-label={t('composerMessageLabel')}
           placeholder={props.placeholder}
           value={value}

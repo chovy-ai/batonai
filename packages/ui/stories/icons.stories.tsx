@@ -22,6 +22,15 @@ const iconUsages: Partial<Record<keyof typeof icons, string>> = {
   Search: '搜索',
   ShieldCheck: '访问权限 · 请求批准',
   Square: '停止运行',
+  SquareKanban: '任务 · 看板',
+  ListTodo: '全部任务',
+  CircleUser: '我的任务',
+  BellDot: '未读任务',
+  TaskCircle: '任务 · 待办与待规划',
+  TaskCircleCheck: '任务 · 已完成',
+  TaskEye: '任务 · 待审阅',
+  TaskPin: '任务 · 置顶',
+  CaretDown: '紧凑筛选与批量操作',
 };
 const iconEntries = Object.entries(icons).map(([name, Icon]) => ({
   name,

@@ -90,8 +90,8 @@ export const ProjectSettingsInspector = observer(function ProjectSettingsInspect
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar">
-      <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-divider px-4">
-        <h2 className="truncate text-caption font-semibold text-foreground/85">
+      <header className="flex h-10 shrink-0 items-center justify-between gap-2 ring-shadow-divider pl-4 pr-2.25">
+        <h2 className="truncate text-caption font-semibold text-foreground">
           {t('projectSettingsTitle')}
         </h2>
         <Button size="icon-xs" variant="ghost" aria-label={t('closePanel')} onClick={onClose}>
@@ -99,8 +99,8 @@ export const ProjectSettingsInspector = observer(function ProjectSettingsInspect
         </Button>
       </header>
 
-      <div className="baton-scrollbar flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 pt-2.5 pb-4">
-        <div className="flex flex-col gap-2">
+      <div className="baton-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-3.5 pt-3 pb-4">
+        <div className="flex flex-col gap-2 px-0.5">
           <div className="flex items-center gap-2.5">
             <ProjectIcon
               monogram={project.icon || projectMonogram(project.title)}
@@ -111,7 +111,7 @@ export const ProjectSettingsInspector = observer(function ProjectSettingsInspect
               <div className="truncate text-body font-semibold text-foreground">
                 {project.title}
               </div>
-              <div className="truncate font-mono text-micro tabular-nums text-muted-foreground">
+              <div className="truncate font-mono text-task-code leading-3.5 tabular-nums text-muted-foreground">
                 {activeCount > 0
                   ? t('projectDoneRunning', {
                       done: doneCount,
@@ -131,9 +131,9 @@ export const ProjectSettingsInspector = observer(function ProjectSettingsInspect
           />
         </div>
 
-        <dl className="flex flex-col gap-1.5 text-caption">
+        <dl className="mt-2.25 flex flex-col gap-1.5 px-0.5 text-task-body [&>div]:min-h-5">
           <div className="flex items-center gap-2.5">
-            <dt className="w-15 shrink-0 text-muted-foreground">{t('statusLabel')}</dt>
+            <dt className="w-15 shrink-0 text-micro text-muted-foreground">{t('statusLabel')}</dt>
             <dd className="min-w-0 flex-1">
               <Select
                 value={project.status}
@@ -146,7 +146,7 @@ export const ProjectSettingsInspector = observer(function ProjectSettingsInspect
                   <Badge
                     variant={projectStatusBadgeVariant(project.status)}
                     size="xs"
-                    className="gap-1.5"
+                    className="h-4.75 gap-1.25 px-2 py-0 leading-3"
                   >
                     <span
                       aria-hidden="true"
@@ -159,7 +159,7 @@ export const ProjectSettingsInspector = observer(function ProjectSettingsInspect
             </dd>
           </div>
           <div className="flex items-center gap-2.5">
-            <dt className="w-15 shrink-0 text-muted-foreground">{t('priorityLabel')}</dt>
+            <dt className="w-15 shrink-0 text-micro text-muted-foreground">{t('priorityLabel')}</dt>
             <dd className="min-w-0 flex-1">
               <IssuePrioritySelect
                 value={project.priority}
@@ -170,22 +170,26 @@ export const ProjectSettingsInspector = observer(function ProjectSettingsInspect
             </dd>
           </div>
           <div className="flex items-center gap-2.5">
-            <dt className="w-15 shrink-0 text-muted-foreground">{t('leadLabel')}</dt>
+            <dt className="w-15 shrink-0 text-micro text-muted-foreground">{t('leadLabel')}</dt>
             <dd className="min-w-0 flex-1 truncate font-medium text-foreground">{leadName}</dd>
           </div>
           <div className="flex items-center gap-2.5">
-            <dt className="w-15 shrink-0 text-muted-foreground">{t('targetLabel')}</dt>
-            <dd className="min-w-0 flex-1 truncate font-mono text-caption tabular-nums text-foreground/80">
+            <dt className="w-15 shrink-0 text-micro text-muted-foreground">{t('targetLabel')}</dt>
+            <dd className="min-w-0 flex-1 truncate font-mono text-task-meta tabular-nums text-foreground/80">
               {targetRange || '—'}
             </dd>
           </div>
         </dl>
 
         {project.description.trim() && (
-          <p className="text-caption leading-snug text-foreground/80">{project.description}</p>
+          <p className="mt-2.25 px-0.5 text-micro leading-3.75 text-subtle-foreground">
+            {project.description}
+          </p>
         )}
 
-        <Separator />
+        <div className="mt-2.75 mb-1.75">
+          <Separator tone="subtle" />
+        </div>
 
         <ProjectDirectoriesSection project={project} />
       </div>

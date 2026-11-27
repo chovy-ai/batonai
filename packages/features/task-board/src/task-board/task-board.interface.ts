@@ -184,6 +184,8 @@ export interface IBoardModel {
   readonly activeAgentCount: number;
   readonly filteredIssues: readonly Issue[];
   readonly filteredOrderedIssues: readonly Issue[];
+  /** Visible, sorted issues in the previewed issue's status column. */
+  readonly peekIssues: readonly Issue[];
   readonly columns: readonly BoardColumn[];
   readonly totalFilteredCount: number;
   readonly activeFilterCount: number;
@@ -199,6 +201,8 @@ export interface IIssueDetailModel {
   readonly worktree?: IssueWorktreeStatus;
   readonly worktreeLoading: boolean;
   readonly worktreeRemoving: boolean;
+  readonly worktreeOpening: boolean;
+  readonly worktreeOpenError?: TaskBoardError;
   readonly status: LoadStatus;
   readonly sync: TaskBoardSyncState;
   readonly error?: TaskBoardError;
@@ -218,6 +222,8 @@ export interface IIssueTaskRunModel {
   readonly task?: IssueTask;
   readonly seq: number;
   readonly turnIds: readonly string[];
+  /** Latest loaded conversation turn; independent of the number of execution runs. */
+  readonly latestTurn?: ITurnModel;
   readonly turns: ReadonlyMap<string, ITurnModel>;
   readonly items: ReadonlyMap<string, IItemModel>;
   readonly messages: ReadonlyMap<string, IMessageModel>;
@@ -325,11 +331,14 @@ export interface ITaskBoardService extends BrandedService {
   answerIssueInteraction(issueId: string, interactionId: string, answer: Answer): Promise<void>;
   inspectIssueWorktree(issueId: string): Promise<IssueWorktreeStatus>;
   removeIssueWorktree(issueId: string): Promise<void>;
+  /** Opens the retained issue worktree; progress and failures are reported on its detail model. */
+  openIssueWorktree(issueId: string): void;
 
   // --- Live Task Run Transcripts (ref-counted, reusing agent-conversation projection) ---
   openTaskRun(taskId: string, task?: IssueTask): IDisposable;
   taskRun(taskId: string): IIssueTaskRunModel | undefined;
   loadOlderTaskTurns(taskId: string): Promise<void>;
+  retryTaskRun(taskId: string): void;
   readTaskChange(taskId: string, seq: number, index: number): Promise<FileEdit>;
 }
 

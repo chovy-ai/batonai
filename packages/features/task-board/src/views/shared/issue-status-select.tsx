@@ -13,7 +13,7 @@ export interface IssueStatusSelectProps {
   readonly onChange: (statusKey: string) => void;
   readonly size?: 'sm' | 'default';
   readonly appearance?: 'field' | 'toolbar' | 'tray' | 'pill' | 'inline';
-  readonly pillBadge?: boolean;
+  readonly pillBadge?: boolean | 'comfortable';
   readonly disabled?: boolean;
 }
 
@@ -47,9 +47,16 @@ export const IssueStatusSelect = memo(function IssueStatusSelect({
       <Badge
         variant={statusBadgeVariant(current.key, current.category)}
         size="xs"
-        className="gap-1.5"
+        className={
+          pillBadge === 'comfortable'
+            ? 'h-5.25 gap-1.25 border-0 pl-2 pr-2.5 py-0 text-task-meta leading-3.5'
+            : 'h-5 gap-1.25 border-0 pl-2 pr-2.5 py-0 leading-3.5'
+        }
       >
-        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />
+        <span
+          aria-hidden="true"
+          className={`size-1.5 shrink-0 rounded-full ${statusBadgeVariant(current.key, current.category) === 'warning' ? 'bg-task-status-active' : 'bg-current'}`}
+        />
         <span className="truncate">{current.name}</span>
       </Badge>
     ) : (

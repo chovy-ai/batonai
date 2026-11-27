@@ -480,7 +480,7 @@ export const conversationMessages = defineMessages('agentConversation', {
     // Composer
     composerReadOnlyPlaceholder: 'Messages cannot be sent in this conversation',
     composerDraftPlaceholder: 'Describe what you want to do, type / for skills, @ for context',
-    composerContinuePlaceholder: 'Continue the conversation, type / for skills, @ for context',
+    composerContinuePlaceholder: 'Continue conversation, @ to mention, / for commands',
     retrySync: 'Retry sync',
     verifyAndContinueSend: 'Verify and continue sending',
     send: 'Send',
@@ -521,7 +521,7 @@ export const conversationMessages = defineMessages('agentConversation', {
     queueDragReorder: 'Drag to reorder',
     queueItemFallback: 'Queued message',
     queueSwitchingToItem: 'Switching to this message',
-    queueSendNow: 'Send now',
+    queueSendNow: 'Run next',
     queueCancel: 'Remove from queue',
     queueMoreActions: 'More queue actions',
 

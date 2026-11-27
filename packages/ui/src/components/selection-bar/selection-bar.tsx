@@ -92,7 +92,7 @@ export const SelectionBar = memo(function SelectionBar({
         className={cn(
           'pointer-events-auto mx-auto flex flex-wrap items-center rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]',
           compact
-            ? 'w-fit gap-5 border border-control px-4 py-2'
+            ? 'w-fit max-w-full gap-3.5 px-3.5 py-2'
             : 'max-w-xl justify-between gap-2 px-3 py-2',
         )}
       >
@@ -101,13 +101,13 @@ export const SelectionBar = memo(function SelectionBar({
           aria-live="polite"
           className={cn(
             'font-medium text-muted-foreground tabular-nums',
-            compact ? 'text-[11.5px]' : 'text-caption',
+            compact ? 'min-w-19 text-task-body' : 'text-caption',
           )}
         >
           {summary ?? t('multiSelectCount', { count })}
         </p>
         <div className={cn('flex flex-wrap items-center', compact ? 'gap-1.5' : 'gap-2')}>
-          <Button size="sm" variant="outline" onClick={clear}>
+          <Button size={compact ? 'toolbar' : 'sm'} variant="outline" onClick={clear}>
             <span className={compact ? 'text-[11.5px]' : undefined}>
               {clearLabel ?? t('selectionBarClear')}
             </span>

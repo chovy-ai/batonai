@@ -43,6 +43,11 @@ export class IssueTaskRunModel implements IIssueTaskRunModel {
     });
   }
 
+  get latestTurn(): TaskTurnModel | undefined {
+    const turnId = this.turnIds.at(-1);
+    return turnId ? this.turns.get(turnId) : undefined;
+  }
+
   get pendingInteractionIds(): readonly string[] {
     const pending: string[] = [];
     for (const [id, model] of this.interactions) {

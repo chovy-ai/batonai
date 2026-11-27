@@ -4,6 +4,8 @@ import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 export interface IHostFileService extends BrandedService {
   chooseDirectory(): Promise<string | undefined>;
   chooseWorkspaceResource(kind: 'file' | 'directory'): Promise<string | undefined>;
+  /** Opens an existing local directory in Cursor. Invalid paths and launch failures reject. */
+  openDirectoryInEditor(path: string): Promise<void>;
   getPathForFile(file: File): string | undefined;
 }
 export const IHostFileService = createServiceId<IHostFileService>()('hostFileService');

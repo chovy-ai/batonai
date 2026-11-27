@@ -10,6 +10,7 @@ type TextareaProps = WithoutStyleOverrides<ComponentProps<'textarea'>> & {
     | 'embedded'
     | 'dock'
     | 'dock-compact'
+    | 'comment'
     | 'plain'
     | 'code'
     | 'markdown'
@@ -39,13 +40,18 @@ const variantStyle = {
     fieldStyle,
     'py-2',
     embeddedStyle,
-    'baton-scrollbar-slim min-h-9.5 max-h-48 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
+    'baton-scrollbar-slim min-h-12 max-h-48 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
   ),
   'dock-compact': cn(
     fieldStyle,
     'py-2',
     embeddedStyle,
-    'baton-scrollbar-slim min-h-7 max-h-40 px-0 py-0 text-caption leading-relaxed focus-visible:outline-none',
+    'baton-scrollbar-slim min-h-7.5 max-h-48 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
+  ),
+  comment: cn(
+    fieldStyle,
+    embeddedStyle,
+    'min-h-7.5 max-h-48 px-0 py-0 text-task-body leading-4 placeholder:text-muted-foreground max-sm:text-task-body',
   ),
   plain: cn(plainFieldStyle, 'py-2'),
 };
