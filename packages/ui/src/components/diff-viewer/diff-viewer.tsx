@@ -10,16 +10,20 @@ import { pairChanges, parseDiff } from './parse-diff';
 
 export interface DiffViewerProps {
   readonly patch: string;
-  readonly density?: 'default' | 'compact';
+  readonly density?: 'default' | 'compact' | 'inline';
   readonly footer?: ReactNode;
+  /** Summary of the full patch when an inline preview is truncated. */
+  readonly headerMeta?: ReactNode;
 }
 
 export const DiffViewer = memo(function DiffViewer({
   patch,
   density = 'default',
   footer,
+  headerMeta,
 }: DiffViewerProps) {
-  const compact = density === 'compact';
+  const compact = density !== 'default';
+  const inline = density === 'inline';
   const t = useTranslator(uiMessages);
   const lines = useMemo(() => parseDiff(patch), [patch]);
   const [mode, setMode] = useState<'unified' | 'split'>('unified');
@@ -120,9 +124,11 @@ export const DiffViewer = memo(function DiffViewer({
           aria-label={t('diffViewerContent')}
           tabIndex={overflows ? 0 : undefined}
           className={
-            compact
-              ? 'baton-scrollbar min-h-50 max-h-144 overflow-auto overscroll-contain py-2 font-mono text-[10.5px] leading-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
-              : 'baton-scrollbar max-h-144 overflow-auto overscroll-contain py-1.5 font-mono text-code leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+            inline
+              ? 'baton-scrollbar max-h-56 overflow-auto overscroll-contain font-mono text-micro leading-4.75'
+              : compact
+                ? 'baton-scrollbar min-h-50 max-h-144 overflow-auto overscroll-contain py-2 font-mono text-[10.5px] leading-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+                : 'baton-scrollbar max-h-144 overflow-auto overscroll-contain py-1.5 font-mono text-code leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
           }
         >
           <div
@@ -131,7 +137,7 @@ export const DiffViewer = memo(function DiffViewer({
           >
             {widest && (
               <div aria-hidden="true" className="invisible h-0 overflow-hidden">
-                {renderDiffRow(widest.left, widest.right, split, compact)}
+                {renderDiffRow(widest.left, widest.right, split, compact, inline, headerMeta)}
               </div>
             )}
             {visible.map(({ index, start }) => {
@@ -143,7 +149,7 @@ export const DiffViewer = memo(function DiffViewer({
                     className={enabled ? 'absolute inset-x-0 top-0' : undefined}
                     style={enabled ? { transform: `translateY(${start}px)` } : undefined}
                   >
-                    {renderDiffRow(row.left, row.right, split, compact)}
+                    {renderDiffRow(row.left, row.right, split, compact, inline, headerMeta)}
                   </div>
                 )
               );
@@ -153,9 +159,11 @@ export const DiffViewer = memo(function DiffViewer({
         {footer && (
           <div
             className={
-              compact
-                ? 'relative flex h-9 items-center px-2.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider [&>div]:w-full'
-                : 'border-t border-divider px-2.5 py-1.5'
+              inline
+                ? 'mt-2 flex h-6.5 items-center px-2.5 ring-shadow-divider text-[10.5px]'
+                : compact
+                  ? 'relative flex h-9 items-center px-2.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider [&>div]:w-full'
+                  : 'border-t border-divider px-2.5 py-1.5'
             }
           >
             {footer}

@@ -8,12 +8,14 @@ const navigationKeys = ['ArrowUp', 'ArrowDown'] as const;
 
 export const CommandDialogFooter = memo(function CommandDialogFooter({
   compact,
+  conversation,
   subtle,
   onBack,
   backLabel,
   children,
 }: {
   compact: boolean;
+  conversation?: boolean;
   subtle: boolean;
   onBack?: () => void;
   backLabel?: string;
@@ -30,7 +32,15 @@ export const CommandDialogFooter = memo(function CommandDialogFooter({
         subtle && 'bg-command-footer',
       )}
     >
-      {compact ? (
+      {conversation ? (
+        <div className="flex items-center gap-1.5 font-mono text-stream-badge">
+          <span>↑↓ {t('commandDialogNavigate')}</span>
+          <span>·</span>
+          <span>↵ {t('commandDialogJumpWindow')}</span>
+          <span>·</span>
+          <span>Esc {t('close')}</span>
+        </div>
+      ) : compact ? (
         <div className="flex items-center gap-2 font-mono text-[10px]">
           <span>↑ ↓ {t('commandDialogNavigate')}</span>
           <span>↵ {t('commandDialogOpen')}</span>

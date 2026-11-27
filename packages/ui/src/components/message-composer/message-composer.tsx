@@ -31,6 +31,7 @@ export interface MessageComposerProps {
   tools?: ReactNode;
   endTools?: ReactNode;
   appearance?: 'default' | 'dock';
+  compact?: boolean;
   /** Emphasizes the dock inner hairline ring when the draft has content. */
   active?: boolean;
   surfaceRef?: Ref<HTMLDivElement>;
@@ -50,6 +51,7 @@ export const MessageComposer = memo(function MessageComposer({
   tools,
   endTools,
   appearance = 'default',
+  compact = false,
   active = false,
   surfaceRef,
   accessory,
@@ -93,7 +95,7 @@ export const MessageComposer = memo(function MessageComposer({
     }
   }
 
-  const hasHeader = dock && Boolean(header);
+  const hasHeader = dock && !compact && Boolean(header);
 
   return (
     <fieldset
@@ -110,6 +112,7 @@ export const MessageComposer = memo(function MessageComposer({
           className={cn(
             'min-w-0',
             dock &&
+              !compact &&
               'grid gap-1 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 font-composer shadow-composer-tray forced-colors:border forced-colors:border-border',
           )}
         >
@@ -125,7 +128,11 @@ export const MessageComposer = memo(function MessageComposer({
             ref={surfaceRef}
             data-slot="message-composer-surface"
             data-active={active ? 'true' : undefined}
-            className={composerSurfaceClassName(dock, active)}
+            className={
+              compact
+                ? 'baton-conversation grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-(--baton-radius-2xl) bg-composer px-3 py-2 shadow-composer-tray'
+                : composerSurfaceClassName(dock, active)
+            }
           >
             {attachments && <div className={cn('min-w-0', dock && 'px-1')}>{attachments}</div>}
             <div
@@ -145,7 +152,8 @@ export const MessageComposer = memo(function MessageComposer({
             </div>
             <MessageComposerToolbar
               dock={dock}
-              tools={tools}
+              compact={compact}
+              tools={compact ? undefined : tools}
               endTools={endTools}
               submitAction={submitAction}
               secondaryAction={secondaryAction}

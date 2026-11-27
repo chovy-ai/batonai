@@ -1,0 +1,5 @@
+
+> batonai@0.1.0 format /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai
+> biome check --write . --max-diagnostics=none --error-on-warnings
+
+Checked 6789 files in 3s. Fixed 2 files.

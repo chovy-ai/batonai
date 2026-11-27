@@ -1,0 +1,116 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "No messages yetSend a prompt below to start.",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 280,
+      "height": 102
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(255, 255, 255)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "conversation-stream-state",
+    "text": "No messages yetSend a prompt below to start.",
+    "checked": null,
+    "active": null,
+    "class": "flex min-h-25.5 min-w-0 flex-col items-center rounded-(--baton-radius-delegation) bg-sidebar px-3.5 text-center ring-shadow-divider pt-5.75 pb-3.5",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 280,
+      "height": 102
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(17, 20, 24)",
+    "background": "rgb(248, 249, 251)",
+    "shadow": "rgba(15, 23, 32, 0.06) 0px 0px 0px 0.125px inset",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 131,
+      "y": 23,
+      "width": 18,
+      "height": 18
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(104, 114, 128)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 132.5,
+      "y": 25.25,
+      "width": 15,
+      "height": 14.246932983398438
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(104, 114, 128)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "P",
+    "slot": null,
+    "text": "No messages yet",
+    "checked": null,
+    "active": null,
+    "class": "text-[12.5px]/4.5 font-medium text-subtle-foreground",
+    "rect": {
+      "x": 88.75,
+      "y": 47,
+      "width": 102.484375,
+      "height": 18
+    },
+    "font": "500 12.5px / 18px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(59, 67, 81)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "P",
+    "slot": null,
+    "text": "Send a prompt below to start.",
+    "checked": null,
+    "active": null,
+    "class": "text-caption/4 text-muted-foreground",
+    "rect": {
+      "x": 56.046875,
+      "y": 65,
+      "width": 167.890625,
+      "height": 16
+    },
+    "font": "12px / 16px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(98, 108, 122)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

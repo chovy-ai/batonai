@@ -1,0 +1,65 @@
+
+> batonai@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai
+> turbo run typecheck
+
+
+   • turbo 2.11.11
+   • Packages in scope: @batonai/bedrock, @batonai/data-service, @batonai/desktop, @batonai/feature-agent, @batonai/feature-agent-conversation, @batonai/feature-daemon-status, @batonai/feature-task-board, @batonai/infra, @batonai/proto, @batonai/tsconfig, @batonai/ui
+   • Running typecheck in 11 packages
+   • Remote caching disabled, using shared worktree cache
+
+@batonai/infra:typecheck: cache miss, executing 6ba5ba7ffa16d2bd
+@batonai/proto:typecheck: cache miss, executing e91b8af102459747
+@batonai/feature-daemon-status:typecheck: cache miss, executing d1bf196ee5c4433e
+@batonai/feature-agent:typecheck: cache miss, executing ba81229f7e292025
+@batonai/ui:typecheck: cache miss, executing 290e912de7cd5073
+@batonai/data-service:typecheck: cache miss, executing 546508fec9b7003b
+@batonai/bedrock:typecheck: cache miss, executing 8d2ef63818dabbf8
+@batonai/feature-task-board:typecheck: cache miss, executing 90b21bbc082669af
+@batonai/desktop:typecheck: cache miss, executing c75cf92e9fdf1122
+@batonai/feature-agent-conversation:typecheck: cache miss, executing 27f19427dc49055a
+@batonai/proto:typecheck: 
+@batonai/proto:typecheck: > @batonai/proto@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/proto
+@batonai/proto:typecheck: > tsc --noEmit
+@batonai/proto:typecheck: 
+@batonai/bedrock:typecheck: 
+@batonai/bedrock:typecheck: > @batonai/bedrock@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/bedrock
+@batonai/bedrock:typecheck: > tsc --noEmit
+@batonai/bedrock:typecheck: 
+@batonai/feature-agent:typecheck: 
+@batonai/feature-agent:typecheck: > @batonai/feature-agent@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/features/agent
+@batonai/feature-agent:typecheck: > tsc --noEmit
+@batonai/feature-agent:typecheck: 
+@batonai/data-service:typecheck: 
+@batonai/data-service:typecheck: > @batonai/data-service@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/data-service
+@batonai/data-service:typecheck: > tsc --noEmit
+@batonai/data-service:typecheck: 
+@batonai/feature-agent-conversation:typecheck: 
+@batonai/feature-agent-conversation:typecheck: > @batonai/feature-agent-conversation@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/features/agent-conversation
+@batonai/feature-agent-conversation:typecheck: > tsc --noEmit
+@batonai/feature-agent-conversation:typecheck: 
+@batonai/feature-daemon-status:typecheck: 
+@batonai/feature-daemon-status:typecheck: > @batonai/feature-daemon-status@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/features/daemon-status
+@batonai/feature-daemon-status:typecheck: > tsc --noEmit
+@batonai/feature-daemon-status:typecheck: 
+@batonai/infra:typecheck: 
+@batonai/infra:typecheck: > @batonai/infra@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/infra
+@batonai/infra:typecheck: > tsc --noEmit
+@batonai/infra:typecheck: 
+@batonai/desktop:typecheck: 
+@batonai/desktop:typecheck: > @batonai/desktop@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/apps/desktop
+@batonai/desktop:typecheck: > tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.preload.json && tsc --noEmit -p tsconfig.web.json
+@batonai/desktop:typecheck: 
+@batonai/ui:typecheck: 
+@batonai/ui:typecheck: > @batonai/ui@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/ui
+@batonai/ui:typecheck: > tsc --noEmit
+@batonai/ui:typecheck: 
+@batonai/feature-task-board:typecheck: 
+@batonai/feature-task-board:typecheck: > @batonai/feature-task-board@0.1.0 typecheck /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/features/task-board
+@batonai/feature-task-board:typecheck: > tsc --noEmit
+@batonai/feature-task-board:typecheck: 
+
+ Tasks:    10 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    7.21s 
+

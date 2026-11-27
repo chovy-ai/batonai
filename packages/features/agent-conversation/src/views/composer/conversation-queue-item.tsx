@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, Spinner, Tooltip } from '@batonai/ui/components';
-import { ArrowUp, Ellipsis, GripVertical, X } from '@batonai/ui/icons';
+import { ArrowUp, Bot, Ellipsis, GripVertical, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type DragEventHandler, useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -87,7 +87,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
     <li
       data-submission-id={id}
       data-drop-target={dropTarget || undefined}
-      className="group flex min-h-7 min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-meta motion-safe:transition-colors hover:bg-hover focus-within:bg-hover data-drop-target:bg-selection"
+      className="group [&_button]:h-5.5 [&_button]:text-interaction flex min-h-8 min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-caption motion-safe:transition-colors hover:bg-hover focus-within:bg-hover data-drop-target:bg-selection"
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
@@ -103,7 +103,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
           onDragEnd={onDragEnd}
           tabIndex={-1}
         >
-          <GripVertical />
+          {editable ? <GripVertical size={13} /> : <Bot size={13} />}
         </Button>
       </span>
       <span className="min-w-0 flex-1 truncate text-muted-foreground motion-safe:transition-colors group-hover:text-foreground group-focus-within:text-foreground">
@@ -111,17 +111,21 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
       </span>
       <div
         data-visible={switching || undefined}
-        className="pointer-events-none flex shrink-0 items-center gap-0.5 opacity-0 motion-safe:transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 data-visible:pointer-events-auto data-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
+        data-switching={switching || undefined}
+        className="data-switching:[&>button:first-child]:bg-info data-switching:[&>button:first-child]:ring-shadow-accent data-switching:[&>button:first-child]:opacity-100 data-switching:[&>button:not(:first-child)]:hidden data-switching:[&>button:first-child_span]:text-info-foreground pointer-events-none flex shrink-0 items-center gap-0.5 opacity-0 motion-safe:transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 data-visible:pointer-events-auto data-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
       >
         <Button
           size="xs"
-          variant="pill"
+          variant="outline"
+          shape="pill"
           disabled={blocked}
-          aria-label={switching ? t('queueSwitchingToItem') : t('queueSendNow')}
+          aria-label={switching ? t('queueSwitching') : t('queueSendNow')}
           onClick={sendNow}
         >
           {switching ? <Spinner size="sm" /> : <ArrowUp aria-hidden="true" />}
-          <span className="font-medium text-foreground">{t('queueSendNow')}</span>
+          <span className="font-medium text-foreground">
+            {switching ? t('queueSwitching') : t('queueSendNow')}
+          </span>
         </Button>
         {editable && (
           <Button size="xs" variant="ghost" disabled={blocked} onClick={edit}>

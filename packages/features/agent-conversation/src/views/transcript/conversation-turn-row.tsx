@@ -11,6 +11,7 @@ import {
   IAgentConversationService,
   type TurnRow,
 } from '../../agent-conversation/agent-conversation.interface';
+import { formatMessageTimestamp } from '../conversation-presentation';
 import { conversationMessages } from '../i18n';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationDelegationEntry } from './conversation-delegation-entry';
@@ -53,6 +54,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   if (row.type === 'delegation') {
     return (
       <ConversationDelegationEntry
+        compact={!workOpen}
         conversationId={conversationId}
         itemId={row.id}
         onOpenConversation={onOpenConversation}
@@ -67,7 +69,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   }
   if (row.type === 'tool_group') {
     return (
-      <ConversationWorkTimeline>
+      <ConversationWorkTimeline density="compact">
         {row.ids.map((id) => (
           <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
         ))}
@@ -87,6 +89,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
             copyText={item?.text}
             copyLabel={t('copyReply')}
             timestamp={completedAt}
+            timestampLabel={formatMessageTimestamp(completedAt)}
           >
             {forkAction}
           </ConversationMessageActions>

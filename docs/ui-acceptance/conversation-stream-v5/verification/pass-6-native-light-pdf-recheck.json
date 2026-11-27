@@ -1,0 +1,21 @@
+[
+  {
+    "case": "light-pdf",
+    "kind": "pdf",
+    "area": {
+      "x": 1096,
+      "y": 84,
+      "width": 332,
+      "height": 576
+    },
+    "bounds": {
+      "x": 1096,
+      "y": 84,
+      "width": 332,
+      "height": 576
+    },
+    "url": "https://baton-preview.invalid/0cec6769-7992-4e69-aa3d-600586d6b793/conversation.pdf",
+    "title": "conversation.pdf",
+    "loading": false
+  }
+]

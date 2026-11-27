@@ -20,3 +20,10 @@ describe('cn', () => {
     expect(cn('text-foreground', 'text-muted-foreground')).toBe('text-muted-foreground');
   });
 });
+
+it('retains conversation type sizes alongside semantic colors in either order', () => {
+  for (const size of ['stream-detail', 'stream-chip', 'stream-badge']) {
+    expect(cn(`text-${size}`, 'text-muted-foreground')).toBe(`text-${size} text-muted-foreground`);
+    expect(cn('text-link', `text-${size}`)).toBe(`text-link text-${size}`);
+  }
+});

@@ -100,6 +100,12 @@
   --shadow-composer-tray: var(--baton-shadow-composer-tray);
   --shadow-composer: var(--baton-shadow-composer);
   --shadow-composer-active: var(--baton-shadow-composer-active);
+  --text-stream-detail: var(--baton-type-stream-detail);
+  --text-stream-label: var(--baton-type-stream-label);
+  --text-stream-chip: var(--baton-type-stream-chip);
+  --text-stream-badge: var(--baton-type-stream-badge);
+  --text-stream-tag: var(--baton-type-stream-tag);
+  --color-faint-foreground: var(--baton-stream-text-faint);
   --text-interaction: var(--baton-type-interaction);
   --text-compact-label: var(--baton-type-compact-label);
   --text-micro: var(--baton-type-micro);
@@ -147,6 +153,8 @@
   --color-kbd: var(--baton-surface-kbd);
   --color-input: var(--baton-surface-input);
   --background-color-code: var(--baton-surface-code);
+  --background-color-mcp: var(--baton-mcp-fill);
+  --color-mcp-foreground: var(--baton-mcp-text);
   --color-chip: var(--baton-surface-chip);
   --color-attachment: var(--baton-surface-attachment);
   --color-media-badge: var(--baton-surface-media-badge);
@@ -174,6 +182,7 @@
   --color-secondary: var(--baton-secondary-fill);
   --color-secondary-foreground: var(--baton-secondary-text);
   --color-secondary-hover: var(--baton-secondary-hover-fill);
+  --color-skeleton: var(--baton-surface-skeleton);
   --color-muted: var(--baton-surface-muted);
   --color-subtle-foreground: var(--baton-text-secondary);
   --color-muted-foreground: var(--baton-text-muted);
@@ -431,6 +440,14 @@
 }
 
 @utility baton-markdown-message {
+  & > p:has(> strong:only-child) {
+    font-size: 14.5px;
+    line-height: 18px;
+  }
+  & > blockquote {
+    font-size: 12px;
+    line-height: 20px;
+  }
   & > * + * {
     margin-block-start: var(--baton-message-paragraph-gap);
   }
@@ -461,6 +478,37 @@
   }
 }
 
+/* Conversation v5 uses the same native font metrics as the vector specification.
+   Scope these roles to transcript surfaces so other app typography is unchanged. */
+@utility baton-conversation {
+  --baton-font-sans: var(--baton-font-stream);
+  --baton-font-mono: var(--baton-font-stream-mono);
+  --baton-text-muted: var(--baton-stream-text-muted);
+  --baton-hover-fill: var(--baton-stream-hover-fill);
+  --baton-selection-fill: var(--baton-stream-selection-fill);
+  --baton-shadow-ring-divider: var(--baton-stream-ring-divider);
+  --baton-shadow-ring-control: var(--baton-stream-ring-control);
+  --baton-shadow-ring-warning: var(--baton-stream-ring-warning);
+  --baton-shadow-ring-danger: var(--baton-stream-ring-danger);
+  --baton-shadow-ring-accent: var(--baton-stream-ring-accent);
+  --baton-type-message: 13.5px;
+  --baton-leading-message: 22px;
+  --baton-message-paragraph-gap: 0px;
+  font-family: var(--baton-font-stream);
+}
+
+@utility bg-code-header {
+  background-color: var(--baton-surface-code-header);
+}
+
+@utility shadow-code-highlight {
+  box-shadow: var(--baton-shadow-code-highlight);
+}
+
+@utility shadow-quote {
+  box-shadow: var(--baton-shadow-quote);
+}
+
 @utility baton-markdown-document {
   & :is(h1, h2, h3) {
     font-weight: 600;
@@ -483,4 +531,8 @@
     padding-block: 0;
     padding-inline-start: calc(var(--baton-space-unit) * 5);
   }
+}
+
+@utility ring-shadow-warning {
+  box-shadow: var(--baton-shadow-ring-warning);
 }

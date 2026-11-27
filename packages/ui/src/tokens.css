@@ -3,7 +3,43 @@
   --baton-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --baton-font-composer: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
   --baton-font-mono: "SF Mono", Menlo, Monaco, monospace;
+  --baton-font-stream: "Helvetica Neue", -apple-system, Arial, sans-serif;
+  --baton-font-stream-mono: Menlo, "SF Mono", Monaco, monospace;
+  --baton-shadow-quote: inset 2px 0 0 var(--baton-border-divider);
+  --baton-stream-text-muted: #5d6775;
+  --baton-stream-text-faint: #687280;
+  --baton-stream-hover-fill: rgb(15 23 32 / 3.5%);
+  --baton-stream-selection-fill: rgb(15 23 32 / 4.8%);
+  /* Conversation v5 vector strokes straddle the box edge; use two half-width rings. */
+  --baton-stream-ring-divider-color: rgb(15 23 32 / 6.5%);
+  --baton-stream-ring-divider:
+    inset 0 0 0 0.35px var(--baton-stream-ring-divider-color),
+    0 0 0 0.35px var(--baton-stream-ring-divider-color);
+  --baton-stream-ring-control-color: rgb(15 23 32 / 12%);
+  --baton-stream-ring-control:
+    inset 0 0 0 0.375px var(--baton-stream-ring-control-color),
+    0 0 0 0.375px var(--baton-stream-ring-control-color);
+  --baton-stream-ring-warning-color: rgb(217 119 6 / 45%);
+  --baton-stream-ring-warning:
+    inset 0 0 0 0.425px var(--baton-stream-ring-warning-color),
+    0 0 0 0.425px var(--baton-stream-ring-warning-color);
+  --baton-stream-ring-danger-color: rgb(200 30 30 / 48%);
+  --baton-stream-ring-danger:
+    inset 0 0 0 0.425px var(--baton-stream-ring-danger-color),
+    0 0 0 0.425px var(--baton-stream-ring-danger-color);
+  --baton-stream-ring-accent-color: rgb(3 105 161 / 78%);
+  --baton-stream-ring-accent:
+    inset 0 0 0 0.5px var(--baton-stream-ring-accent-color),
+    0 0 0 0.5px var(--baton-stream-ring-accent-color);
+  --baton-mcp-fill: #eef2ff;
+  --baton-mcp-text: #4338ca;
+  --baton-surface-code-header: #f2f5f9;
   --baton-type-interaction: 10.5px;
+  --baton-type-stream-detail: 11.5px;
+  --baton-type-stream-label: 12.5px;
+  --baton-shadow-code-highlight: inset 2.5px 0 var(--baton-accent-fill);
+  --baton-type-stream-chip: 9.5px;
+  --baton-type-stream-badge: 10px;
   --baton-type-compact-label: 11.5px;
   --baton-type-micro: 11px;
   --baton-leading-micro: 14px;
@@ -48,6 +84,12 @@
   --baton-radius-command: 12px;
   --baton-radius-conversation: 12px;
   --baton-radius-delegation: 9px;
+  --baton-radius-media: 9px;
+  --baton-radius-thumbnail: 5px;
+  --baton-radius-stream-control: 7px;
+  --baton-type-stream-tag: 9px;
+  --baton-stream-text-offset: 1.4px;
+  --baton-radius-compact-message: 9px;
   --baton-type-queue-count: 10.5px;
   --baton-radius-composer-tray: 16px;
   --baton-radius-composer: 13px;
@@ -55,7 +97,7 @@
   --baton-page-header-height: 40px;
   --baton-page-padding-x: 16px;
   --baton-reading-width: 760px;
-  --baton-conversation-width: 724px;
+  --baton-conversation-width: 760px;
   --baton-row-height: 36px;
   --baton-settings-dialog-height: 85dvh;
   --baton-settings-dialog-max-height: 832px;
@@ -98,6 +140,7 @@
   --baton-surface-shell: #eef1f5;
   --baton-surface-canvas: #ffffff;
   --baton-surface-sidebar: #f8f9fb;
+  --baton-surface-skeleton: #e8edf3;
   --baton-text-default: #111418;
   --baton-surface-panel: #ffffff;
   --baton-surface-elevated: #ffffff;
@@ -172,6 +215,9 @@
     var(--baton-ring-shadow-color-kbd);
   --baton-shadow-ring-accent: inset 0 0 0 var(--baton-ring-shadow-width)
     var(--baton-ring-shadow-color-accent);
+  --baton-ring-shadow-color-warning: var(--baton-warning-border);
+  --baton-shadow-ring-warning: inset 0 0 0 var(--baton-ring-shadow-width)
+    var(--baton-ring-shadow-color-warning);
   --baton-shadow-ring-danger: inset 0 0 0 var(--baton-ring-shadow-width)
     var(--baton-ring-shadow-color-danger);
   --baton-scrollbar-thumb: color-mix(in srgb, var(--baton-text-muted) 15%, transparent);
@@ -324,9 +370,37 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --baton-stream-text-muted: #8b94a3;
+  --baton-stream-text-faint: #7c8696;
+  --baton-stream-hover-fill: rgb(255 255 255 / 4%);
+  --baton-stream-selection-fill: rgb(255 255 255 / 5.5%);
+  --baton-stream-ring-divider-color: rgb(255 255 255 / 7.5%);
+  --baton-stream-ring-divider:
+    inset 0 0 0 0.35px var(--baton-stream-ring-divider-color),
+    0 0 0 0.35px var(--baton-stream-ring-divider-color);
+  --baton-stream-ring-control-color: rgb(255 255 255 / 14%);
+  --baton-stream-ring-control:
+    inset 0 0 0 0.375px var(--baton-stream-ring-control-color),
+    0 0 0 0.375px var(--baton-stream-ring-control-color);
+  --baton-stream-ring-warning-color: rgb(245 158 11 / 45%);
+  --baton-stream-ring-warning:
+    inset 0 0 0 0.425px var(--baton-stream-ring-warning-color),
+    0 0 0 0.425px var(--baton-stream-ring-warning-color);
+  --baton-stream-ring-danger-color: rgb(248 113 113 / 48%);
+  --baton-stream-ring-danger:
+    inset 0 0 0 0.425px var(--baton-stream-ring-danger-color),
+    0 0 0 0.425px var(--baton-stream-ring-danger-color);
+  --baton-stream-ring-accent-color: rgb(56 189 248 / 78%);
+  --baton-stream-ring-accent:
+    inset 0 0 0 0.5px var(--baton-stream-ring-accent-color),
+    0 0 0 0.5px var(--baton-stream-ring-accent-color);
+  --baton-mcp-fill: #1a1c34;
+  --baton-mcp-text: #a5b4fc;
+  --baton-surface-code-header: #131720;
   --baton-surface-shell: #08090c;
   --baton-surface-canvas: #151821;
   --baton-surface-sidebar: #0f1117;
+  --baton-surface-skeleton: #1e2432;
   --baton-text-default: #eef1f6;
   --baton-surface-panel: #151821;
   --baton-surface-elevated: #1c212c;

@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Alert, Badge, Button, Collapsible } from '@batonai/ui/components';
+import { Badge, Banner, Button, Collapsible } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type DragEvent, type RefObject, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -61,17 +61,15 @@ export const ConversationQueue = observer(function ConversationQueue({
 
   const { paused, submissionIds, prioritySubmissionId } = conversation.queue;
   const { queueErrorMessage } = conversation;
-  const titleBase = prioritySubmissionId
-    ? t('queueSwitching')
-    : paused
-      ? t('queuePaused')
-      : t('queuePendingTitle');
+  const titleBase = paused ? t('queuePaused') : t('queuePendingTitle');
   return (
-    <section aria-label={t('queueRegion')} className="grid min-w-0 gap-1.5">
-      {queueErrorMessage && <Alert variant="destructive" title={queueErrorMessage} announce />}
+    <section aria-label={t('queueRegion')} className="baton-conversation grid min-w-0 gap-2">
+      {queueErrorMessage && (
+        <Banner appearance="conversation" variant="destructive" title={queueErrorMessage} />
+      )}
       <Collapsible
         title={titleBase}
-        appearance="tray"
+        appearance="conversation-tray"
         summary={
           <Badge
             size="xs"
@@ -97,7 +95,7 @@ export const ConversationQueue = observer(function ConversationQueue({
         }
       >
         {submissionIds.length > 0 ? (
-          <ul className="baton-scrollbar grid max-h-36 min-w-0 gap-0.5 overflow-auto">
+          <ul className="baton-scrollbar grid max-h-36 min-w-0 gap-1 overflow-auto">
             {submissionIds.map((id, index) => (
               <ConversationQueueItem
                 key={id}

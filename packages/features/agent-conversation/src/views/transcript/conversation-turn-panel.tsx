@@ -17,6 +17,7 @@ import {
 import { ConversationForkAction } from '../detail/conversation-fork-action';
 import { conversationMessages } from '../i18n';
 import { ConversationTurnRow } from './conversation-turn-row';
+import { ConversationWorkSummary } from './conversation-work-summary';
 import { useCompletionVisibility } from './use-completion-visibility';
 
 interface ConversationTurnPanelProps {
@@ -139,7 +140,13 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
             {index === firstWork && turn.workCollapsed && (
               <ConversationWorkToggle
                 label={workLabel}
-                summary={workSummary}
+                summary={
+                  <ConversationWorkSummary
+                    conversationId={conversationId}
+                    turnId={turnId}
+                    fallback={workSummary}
+                  />
+                }
                 timestamp={workTimestamp}
                 icon={<Wrench aria-hidden="true" />}
                 open={open}

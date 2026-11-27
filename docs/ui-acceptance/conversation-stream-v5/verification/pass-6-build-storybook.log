@@ -1,0 +1,926 @@
+
+> batonai@0.1.0 build:storybook /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai
+> pnpm --filter @batonai/ui build:storybook
+
+
+> @batonai/ui@0.1.0 build:storybook /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/ui
+> storybook build --output-dir out/storybook --disable-telemetry
+
+
+┌  Building storybook v10.6.7
+│
+◇  Cleaning outputDir: out/storybook
+│
+◇  Loading presets
+│
+◇  Building manager..
+│
+●  Building open services..
+│
+●  Building preview..
+│  Vite vite v8.3.8 building client environment for production...
+transforming...
+✓ 2796 modules transformed.
+rendering chunks...
+computing gzip size...
+│  Vite out/storybook/assets/image-DNVa3CKV.svg
+│  6.10 kB │ gzip:   1.05 kB
+│  out/storybook/assets/video-58F-KCvL.svg
+│  6.16 kB │ gzip:   1.06 kB
+│  out/storybook/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2
+│  10.25 kB
+│  out/storybook/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2
+│  11.23 kB
+│  out/storybook/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2
+│  18.74 kB
+│  out/storybook/assets/inter-greek-wght-normal-CkhJZR-_.woff2
+│  18.99 kB
+│  out/storybook/iframe.html
+│  19.03 kB │ gzip:   5.32 kB
+│  out/storybook/assets/list-light-960-o5r08PF8.png
+│  20.40 kB
+│  out/storybook/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2
+│  25.96 kB
+│  out/storybook/assets/inter-latin-wght-normal-Dx4kXJAl.woff2
+│  48.25 kB
+│  out/storybook/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2
+│  85.06 kB
+│  out/storybook/assets/codicon-ngg6Pgfi.ttf
+│  121.97 kB
+│  out/storybook/assets/editor-worker-C3R1XRkp.js
+│  280.41 kB
+│  out/storybook/assets/code-editor-runtime-CGi5ri4_.css
+│  145.98 kB │ gzip:  22.60 kB
+│  out/storybook/assets/iframe-BCShoY05.css
+│  220.90 kB │ gzip:  34.35 kB
+│  out/storybook/assets/iframe-1tF64EX4.js
+│  0.04 kB │ gzip:   0.06 kB
+│  out/storybook/assets/kanban.stories-By0TL1pv.js
+│  0.40 kB │ gzip:   0.28 kB
+│  out/storybook/assets/dates-and-details-legacy.stories-DSiSsBpB.js
+│  0.45 kB │ gzip:   0.31 kB
+│  out/storybook/assets/preview-tokens-KNebopQ0.js
+│  0.55 kB │ gzip:   0.37 kB
+│  out/storybook/assets/catalog-layout-CkR-X1ut.js
+│  1.18 kB │ gzip:   0.46 kB
+│  out/storybook/assets/rolldown-runtime-sJBDdmOt.js
+│  1.20 kB │ gzip:   0.67 kB
+│  out/storybook/assets/virtualized-data.stories-B88vgTRe.js
+│  1.21 kB │ gzip:   0.73 kB
+│  out/storybook/assets/kanban-detail-reference.stories-ChNm0ukP.js
+│  1.43 kB │ gzip:   0.83 kB
+│  out/storybook/assets/preload-helper-Dt5pTa-y.js
+│  1.74 kB │ gzip:   0.90 kB
+│  out/storybook/assets/sample-documents-BT9b-hXW.js
+│  1.74 kB │ gzip:   1.04 kB
+│  out/storybook/assets/component-workbench-bLGseg64.js
+│  1.88 kB │ gzip:   0.82 kB
+│  out/storybook/assets/kanban-reference.stories-C1jBCoyE.js
+│  2.18 kB │ gzip:   1.22 kB
+│  out/storybook/assets/create-task-demo-BbyF_74J.js
+│  2.42 kB │ gzip:   1.36 kB
+│  out/storybook/assets/conversation-work-timeline.stories-hm0g6Rq4.js
+│  2.61 kB │ gzip:   1.34 kB
+│  out/storybook/assets/documents.stories-DnaZfSj0.js
+│  2.73 kB │ gzip:   1.22 kB
+│  out/storybook/assets/virtual-list-demo-BMHTbnDw.js
+│  2.93 kB │ gzip:   1.41 kB
+│  out/storybook/assets/conversation-stream-v5.stories-63j1PylO.js
+│  3.20 kB │ gzip:   1.58 kB
+│  out/storybook/assets/memory-example-iq-KTGkd.js
+│  4.12 kB │ gzip:   1.84 kB
+│  out/storybook/assets/yaml-D1iFlXTi.js
+│  4.49 kB │ gzip:   1.80 kB
+│  out/storybook/assets/layout.stories-CCBHvRlT.js
+│  4.49 kB │ gzip:   2.03 kB
+│  out/storybook/assets/components.stories-CgXJe-Sx.js
+│  5.35 kB │ gzip:   1.82 kB
+│  out/storybook/assets/scrollbars.stories-DD8Odl-X.js
+│  6.38 kB │ gzip:   2.52 kB
+│  out/storybook/assets/button.stories-Cx5jgchA.js
+│  6.78 kB │ gzip:   2.54 kB
+│  out/storybook/assets/kanban.stories-Cu2zOim1.js
+│  7.68 kB │ gzip:   3.17 kB
+│  out/storybook/assets/date-and-time.stories-Bvo0lUPv.js
+│  7.73 kB │ gzip:   2.59 kB
+│  out/storybook/assets/project-picker-dialog.stories-BCTAhV7j.js
+│  7.85 kB │ gzip:   3.14 kB
+│  out/storybook/assets/icons.stories-fWc6OPC7.js
+│  8.12 kB │ gzip:   3.06 kB
+│  out/storybook/assets/overlays.stories-Du4YgLAq.js
+│  8.96 kB │ gzip:   3.79 kB
+│  out/storybook/assets/data-display.stories-WaTBOFKl.js
+│  9.51 kB │ gzip:   3.22 kB
+│  out/storybook/assets/local-conversation.stories-yDcRrEZe.js
+│  9.76 kB │ gzip:   4.03 kB
+│  out/storybook/assets/settings.stories-5BCWcgqi.js
+│  10.45 kB │ gzip:   3.47 kB
+│  out/storybook/assets/run-details.stories-PnnlPY5Z.js
+│  10.67 kB │ gzip:   3.88 kB
+│  out/storybook/assets/feedback.stories-BIZC2qe9.js
+│  11.15 kB │ gzip:   4.03 kB
+│  out/storybook/assets/react-dom-CwkDzVs4.js
+│  11.67 kB │ gzip:   4.08 kB
+│  out/storybook/assets/preview-transcript-DKOkCk8d.js
+│  11.75 kB │ gzip:   3.82 kB
+│  out/storybook/assets/page-compositions.stories-CkcrsSnK.js
+│  12.18 kB │ gzip:   4.64 kB
+│  out/storybook/assets/message-composer.stories-DoqS5lVP.js
+│  12.78 kB │ gzip:   4.69 kB
+│  out/storybook/assets/forms.stories-DZioDHh6.js
+│  12.89 kB │ gzip:   4.50 kB
+│  out/storybook/assets/layout.stories-DAynUkBo.js
+│  14.42 kB │ gzip:   4.90 kB
+│  out/storybook/assets/desktop-layout.stories-3MSzKj_J.js
+│  15.53 kB │ gzip:   5.47 kB
+│  out/storybook/assets/kanban-example-DoO80_dJ.js
+│  16.26 kB │ gzip:   5.22 kB
+│  out/storybook/assets/design-alignment.stories-K9MY711b.js
+│  19.24 kB │ gzip:   7.18 kB
+│  out/storybook/assets/kanban-example-create-Bi-sRsqg.js
+│  20.64 kB │ gzip:   6.27 kB
+│  out/storybook/assets/use-kanban-example-actions-CT0CORqg.js
+│  22.62 kB │ gzip:   6.44 kB
+│  out/storybook/assets/lists-and-search.stories-DccrQycw.js
+│  26.81 kB │ gzip:   7.79 kB
+│  out/storybook/vite-inject-mocker-entry.js
+│  27.75 kB │ gzip:   9.66 kB
+│  out/storybook/assets/ui-messages-xg8net1N.js
+│  28.70 kB │ gzip:   9.29 kB
+│  out/storybook/assets/matchers-JIUQ3HVY-DLBmcvP1.js
+│  28.75 kB │ gzip:   9.66 kB
+│  out/storybook/assets/kanban-example-board-DhwpnTQb.js
+│  29.25 kB │ gzip:   6.79 kB
+│  out/storybook/assets/theme.stories-D62vWMj8.js
+│  41.77 kB │ gzip:  10.58 kB
+│  out/storybook/assets/react-18-DF1oqrrC.js
+│  207.50 kB │ gzip:  65.12 kB
+│  out/storybook/assets/axe-DwQWa0aR.js
+│  660.96 kB │ gzip: 188.40 kB
+│  out/storybook/assets/iframe-BPq8tKDn.js
+│  2,408.16 kB │ gzip: 672.70 kB
+│  out/storybook/assets/code-editor-runtime-6BlaM-Ka.js
+│  3,814.54 kB │ gzip: 995.40 kB
+
+│
+▲  Vite [plugin builtin:vite-reporter]
+│  (!) Some chunks are larger than 500 kB after minification. Consider:
+│  - Using dynamic import() to code-split the application
+│  - Use build.rolldownOptions.output.codeSplitting to improve chunking:
+│  ]8;;https://rolldown.rs/reference/OutputOptions.codeSplittinghttps://rolldown.rs/reference/OutputOptions.codeSplitting]8;;
+│  - Adjust chunk size limit for this warning via
+│  build.chunkSizeWarningLimit.
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/sonner@2.0.8_@types+react@19.3.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/sonner/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/sonner@2.0.8_@types+react@19.3.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/sonner/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m 'use client';
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/cmdk@1.1.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19.3.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/cmdk/dist/index.mjs"
+│  may not be preserved when bundling.
+│  - module level directive may not be preserved in
+│  ../../node_modules/.pnpm/cmdk@1.1.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19.3.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/cmdk/dist/index.mjs
+│  at 0..13
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/di...]8;;
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/react-resizable-panels@4.24.1_@types+react@19.3.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/react-resizable-panels/dist/react-resizable-panels.js"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/react-resizable-panels@4.24.1_@types+react@19.3.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/react-resizable-panels/dist/react-resizable-panels.js:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_8110221bfe749bbb617b2ef4d8402995/node_modules/@radix-ui/react-primitive/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_8110221bfe749bbb617b2ef4d8402995/node_modules/@radix-ui/react-primitive/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-dialog@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_4dc34b117641e6b0d7103bbf4056ed99/node_modules/@radix-ui/react-dialog/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-dialog@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_4dc34b117641e6b0d7103bbf4056ed99/node_modules/@radix-ui/react-dialog/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-portal@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_058d94c3625e9af8e54f0154a66c0818/node_modules/@radix-ui/react-portal/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-portal@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_058d94c3625e9af8e54f0154a66c0818/node_modules/@radix-ui/react-portal/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-accessible-icon@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@typ_dc7a0839f3c2fdbe2deac99bd2915df2/node_modules/@radix-ui/react-accessible-icon/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-accessible-icon@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@typ_dc7a0839f3c2fdbe2deac99bd2915df2/node_modules/@radix-ui/react-accessible-icon/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-toast@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@1_72d2e12f1af98becc17c9660ff8081b2/node_modules/@radix-ui/react-toast/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-toast@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@1_72d2e12f1af98becc17c9660ff8081b2/node_modules/@radix-ui/react-toast/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-collapsible@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_f8634540a4e1e40b51592c3777d0d653/node_modules/@radix-ui/react-collapsible/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-collapsible@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_f8634540a4e1e40b51592c3777d0d653/node_modules/@radix-ui/react-collapsible/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-context-menu@2.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_34d40f89337a5b0bbe43d82ca1bbecda/node_modules/@radix-ui/react-context-menu/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-context-menu@2.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_34d40f89337a5b0bbe43d82ca1bbecda/node_modules/@radix-ui/react-context-menu/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-scroll-area@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_c71009d6a4948c5f397c5b9e212ddcbc/node_modules/@radix-ui/react-scroll-area/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-scroll-area@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_c71009d6a4948c5f397c5b9e212ddcbc/node_modules/@radix-ui/react-scroll-area/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-toggle-group@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_708bc0e1d21164fdee5bfe89ab2f4b8c/node_modules/@radix-ui/react-toggle-group/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-toggle-group@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_708bc0e1d21164fdee5bfe89ab2f4b8c/node_modules/@radix-ui/react-toggle-group/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-toolbar@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_892ae789c88181e900ddb1b6a2d47350/node_modules/@radix-ui/react-toolbar/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-toolbar@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_892ae789c88181e900ddb1b6a2d47350/node_modules/@radix-ui/react-toolbar/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-alert-dialog@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_9fb8ed36b898ecb69373e4d64f11612c/node_modules/@radix-ui/react-alert-dialog/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-alert-dialog@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_9fb8ed36b898ecb69373e4d64f11612c/node_modules/@radix-ui/react-alert-dialog/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-visually-hidden@1.2.13_@types+react-dom@19.3.0_@types+react@19.3.0__@ty_703f89cfbdd73455c4bf03a3c2fc4305/node_modules/@radix-ui/react-visually-hidden/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-visually-hidden@1.2.13_@types+react-dom@19.3.0_@types+react@19.3.0__@ty_703f89cfbdd73455c4bf03a3c2fc4305/node_modules/@radix-ui/react-visually-hidden/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-aspect-ratio@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_e8faf759474a0a2a3885d7a917b9e08f/node_modules/@radix-ui/react-aspect-ratio/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-aspect-ratio@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_e8faf759474a0a2a3885d7a917b9e08f/node_modules/@radix-ui/react-aspect-ratio/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-label@2.1.17_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_eb0a38c33d4564f6f3168e806730df70/node_modules/@radix-ui/react-label/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-label@2.1.17_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_eb0a38c33d4564f6f3168e806730df70/node_modules/@radix-ui/react-label/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-progress@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+reac_e21f183cff8b1b805545cd4d3b12cf67/node_modules/@radix-ui/react-progress/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-progress@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+reac_e21f183cff8b1b805545cd4d3b12cf67/node_modules/@radix-ui/react-progress/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-checkbox@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+reac_630633f10999d131c84963aa64950d79/node_modules/@radix-ui/react-checkbox/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-checkbox@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+reac_630633f10999d131c84963aa64950d79/node_modules/@radix-ui/react-checkbox/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-menubar@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_bb17147691f18517b65919da293854f4/node_modules/@radix-ui/react-menubar/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-menubar@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_bb17147691f18517b65919da293854f4/node_modules/@radix-ui/react-menubar/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-form@0.3.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19_7efb35b1723b153b8e41b42149f74c36/node_modules/@radix-ui/react-form/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-form@0.3.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19_7efb35b1723b153b8e41b42149f74c36/node_modules/@radix-ui/react-form/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-avatar@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_088d45f3964609d655869437dae40c68/node_modules/@radix-ui/react-avatar/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-avatar@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_088d45f3964609d655869437dae40c68/node_modules/@radix-ui/react-avatar/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-hover-card@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+re_4dbc1e1f1f37c940c548d03ddc796e85/node_modules/@radix-ui/react-hover-card/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-hover-card@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+re_4dbc1e1f1f37c940c548d03ddc796e85/node_modules/@radix-ui/react-hover-card/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-tooltip@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_29b7207499ca9b573eabeaa0eb3894bd/node_modules/@radix-ui/react-tooltip/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-tooltip@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_29b7207499ca9b573eabeaa0eb3894bd/node_modules/@radix-ui/react-tooltip/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-toggle@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_de7c9f81d6808adaa4fa45c6bd828d6f/node_modules/@radix-ui/react-toggle/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-toggle@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_de7c9f81d6808adaa4fa45c6bd828d6f/node_modules/@radix-ui/react-toggle/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-dropdown-menu@2.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types_59087697bb8d70fe27e0ede367aec154/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-dropdown-menu@2.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types_59087697bb8d70fe27e0ede367aec154/node_modules/@radix-ui/react-dropdown-menu/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-navigation-menu@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@typ_ce4347ee8429289de232431a34dc2248/node_modules/@radix-ui/react-navigation-menu/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-navigation-menu@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@typ_ce4347ee8429289de232431a34dc2248/node_modules/@radix-ui/react-navigation-menu/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-accordion@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_5c7d962b3fe73107d038e39b4f324168/node_modules/@radix-ui/react-accordion/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-accordion@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_5c7d962b3fe73107d038e39b4f324168/node_modules/@radix-ui/react-accordion/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-password-toggle-field@0.2.1_@types+react-dom@19.3.0_@types+react@19.3.0_98c77993c4b91e99b73227c32b8a84cf/node_modules/@radix-ui/react-password-toggle-field/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-password-toggle-field@0.2.1_@types+react-dom@19.3.0_@types+react@19.3.0_98c77993c4b91e99b73227c32b8a84cf/node_modules/@radix-ui/react-password-toggle-field/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-separator@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_6a3f0072f69e5ed10ca7be85e9ca6c3c/node_modules/@radix-ui/react-separator/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-separator@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_6a3f0072f69e5ed10ca7be85e9ca6c3c/node_modules/@radix-ui/react-separator/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-slider@1.6.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_765b153b67a05696a8c1e7a0683224be/node_modules/@radix-ui/react-slider/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-slider@1.6.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_765b153b67a05696a8c1e7a0683224be/node_modules/@radix-ui/react-slider/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-popover@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_a4e3e92f6d86b7f7d356e52440504610/node_modules/@radix-ui/react-popover/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-popover@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react_a4e3e92f6d86b7f7d356e52440504610/node_modules/@radix-ui/react-popover/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-one-time-password-field@0.2.1_@types+react-dom@19.3.0_@types+react@19.3_2f643981ef58efe4491c6c144f9ece02/node_modules/@radix-ui/react-one-time-password-field/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-one-time-password-field@0.2.1_@types+react-dom@19.3.0_@types+react@19.3_2f643981ef58efe4491c6c144f9ece02/node_modules/@radix-ui/react-one-time-password-field/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19_519fe3e24f3d946c91e5ee8267015a1e/node_modules/@radix-ui/react-tabs/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19_519fe3e24f3d946c91e5ee8267015a1e/node_modules/@radix-ui/react-tabs/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-switch@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_dbc6bc0388ff9f62e93d3b1b7c97be50/node_modules/@radix-ui/react-switch/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-switch@1.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_dbc6bc0388ff9f62e93d3b1b7c97be50/node_modules/@radix-ui/react-switch/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-radio-group@1.5.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_ae0ff636ebae498d6158983d1b2a7fd8/node_modules/@radix-ui/react-radio-group/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-radio-group@1.5.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_ae0ff636ebae498d6158983d1b2a7fd8/node_modules/@radix-ui/react-radio-group/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-select@2.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_e8fd14f43f640bf7754c8314026f8b0b/node_modules/@radix-ui/react-select/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-select@2.4.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_e8fd14f43f640bf7754c8314026f8b0b/node_modules/@radix-ui/react-select/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-focus-guards@1.2.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-focus-guards/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-focus-guards@1.2.0_@types+react@19.3.0_react@19.3.1/node_modules/@radix-ui/react-focus-guards/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-focus-scope@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_6d7db95e6b4b16578fd42789685673fa/node_modules/@radix-ui/react-focus-scope/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-focus-scope@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+r_6d7db95e6b4b16578fd42789685673fa/node_modules/@radix-ui/react-focus-scope/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_f62c16392ef5c0f7dddc17b4112d7eab/node_modules/@radix-ui/react-presence/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@19.3.0_@types+react@19.3.0__@types+rea_f62c16392ef5c0f7dddc17b4112d7eab/node_modules/@radix-ui/react-presence/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-dismissable-layer@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@t_aa9a2defeade16af3bdfd2945af978c3/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-dismissable-layer@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@t_aa9a2defeade16af3bdfd2945af978c3/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+re_6acb2d8ed0d1a5e2d86fa68fa86b38fc/node_modules/@radix-ui/react-collection/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+re_6acb2d8ed0d1a5e2d86fa68fa86b38fc/node_modules/@radix-ui/react-collection/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_bed290ae4c554285fceef8952991064b/node_modules/@radix-ui/react-roving-focus/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+_bed290ae4c554285fceef8952991064b/node_modules/@radix-ui/react-roving-focus/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-popper@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_8afc6f49a39cf3de4250aed01ab9dae8/node_modules/@radix-ui/react-popper/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-popper@1.4.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_8afc6f49a39cf3de4250aed01ab9dae8/node_modules/@radix-ui/react-popper/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-menu@2.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19_5b19b71a44c52a23e68bd8126ace118c/node_modules/@radix-ui/react-menu/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-menu@2.2.1_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19_5b19b71a44c52a23e68bd8126ace118c/node_modules/@radix-ui/react-menu/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│
+▲  Vite [33m[MODULE_LEVEL_DIRECTIVE] [0mThe semantics of the module level
+│  directive "use client" in
+│  "../../node_modules/.pnpm/@radix-ui+react-arrow@1.1.17_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_42c166494782f9339172e39dfcc4494e/node_modules/@radix-ui/react-arrow/dist/index.mjs"
+│  may not be preserved when bundling.
+│  [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m
+│  ../../node_modules/.pnpm/@radix-ui+react-arrow@1.1.17_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@_42c166494782f9339172e39dfcc4494e/node_modules/@radix-ui/react-arrow/dist/index.mjs:1:1
+│  [38;5;246m][0m
+│  [38;5;246m│[0m
+│  [38;5;246m1 │[0m "use client";
+│  [38;5;240m│[0m ──────┬──────
+│  [38;5;240m│[0m       ╰──────── module level directive may not be preserved
+│  [38;5;240m│[0m
+│  [38;5;240m│[0m [38;5;115mHelp[0m: For more information, see ]8;;https://rolldown.rs/in-depth/directives#other-directiveshttps://rolldown.rs/in-depth/d...]8;;
+│  [38;5;246m───╯[0m
+
+│  Vite ✓ built in 19.99s
+│
+◇  Output directory:
+│  /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai/packages/ui/out/storybook
+│
+└  Storybook build completed successfully
+

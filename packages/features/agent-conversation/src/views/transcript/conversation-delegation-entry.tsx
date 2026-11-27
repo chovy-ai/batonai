@@ -6,17 +6,20 @@ import {
   delegationStatus,
   IAgentConversationService,
 } from '../../agent-conversation/agent-conversation.interface';
-import { formatMessageTimestamp, providerName } from '../conversation-presentation';
+import { providerName } from '../conversation-presentation';
+import { toolDuration } from './tool-presentation';
 
 interface ConversationDelegationEntryProps {
   readonly conversationId: string;
   readonly itemId: string;
+  readonly compact?: boolean;
   readonly onOpenConversation?: (id: string) => void;
 }
 
 export const ConversationDelegationEntry = observer(function ConversationDelegationEntry({
   conversationId,
   itemId,
+  compact,
   onOpenConversation,
 }: ConversationDelegationEntryProps) {
   const service = useService(IAgentConversationService);
@@ -38,11 +41,12 @@ export const ConversationDelegationEntry = observer(function ConversationDelegat
       : undefined;
   return (
     <ConversationDelegationCard
+      compact={compact}
       title={item.text}
       provider={providerName(rawProvider)}
       icon={icon}
       summary={childSummary?.lastMessagePreview}
-      timestamp={formatMessageTimestamp(childSummary?.updatedAt)}
+      timestamp={toolDuration(item)}
       status={delegationStatus(item.status, childSummary)}
       onOpen={child && onOpenConversation ? open : undefined}
     />

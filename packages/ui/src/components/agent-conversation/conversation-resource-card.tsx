@@ -1,7 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { ChevronRight } from '../../icons';
 
 export interface ConversationResourceCardHeader {
   readonly icon?: ReactNode;
@@ -26,10 +25,10 @@ export interface ConversationResourceCardProps {
 }
 
 const headerRowClassName =
-  'group flex h-7.5 w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-start text-[12.5px] leading-tight text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45';
+  'group flex h-9.5 w-full min-w-0 items-center gap-1.5 rounded-none px-0 text-start text-[12px] leading-tight text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45';
 
 const rowClassName =
-  'group flex h-7.5 w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-start text-[12.5px] leading-tight text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45';
+  'group flex h-8.75 w-full min-w-0 items-center gap-1.5 rounded-none px-0 text-start text-[12px] leading-tight text-foreground motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45';
 
 /** Compact overview card for conversation resources (changes, pull requests, files, previews). */
 export const ConversationResourceCard = memo(function ConversationResourceCard({
@@ -43,14 +42,14 @@ export const ConversationResourceCard = memo(function ConversationResourceCard({
     <aside
       aria-label={resolvedLabel}
       data-slot="conversation-resource-card"
-      className="w-full rounded-(--baton-radius-conversation) bg-popover p-1.5 pb-2.5 text-popover-foreground shadow-panel-sm forced-colors:border forced-colors:border-border"
+      className="w-full baton-conversation rounded-(--baton-radius-sheet) bg-sidebar px-3 pb-0 text-foreground ring-shadow-divider forced-colors:border forced-colors:border-border"
     >
       {header && (
         <>
           {header.onSelect ? (
             <button type="button" className={headerRowClassName} onClick={header.onSelect}>
               {header.icon && <span className="flex shrink-0 items-center">{header.icon}</span>}
-              <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+              <span className="min-w-0 flex-1 truncate font-semibold text-foreground">
                 {header.title}
               </span>
               {header.trailing && (
@@ -60,9 +59,9 @@ export const ConversationResourceCard = memo(function ConversationResourceCard({
               )}
             </button>
           ) : (
-            <div className="flex h-7.5 min-w-0 items-center gap-1.5 px-1.5 text-[12.5px] leading-tight">
+            <div className="flex h-8.75 min-w-0 items-center gap-1.5 px-0 text-[12px] leading-tight">
               {header.icon && <span className="flex shrink-0 items-center">{header.icon}</span>}
-              <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+              <span className="min-w-0 flex-1 truncate font-semibold text-foreground">
                 {header.title}
               </span>
               {header.trailing && (
@@ -72,10 +71,10 @@ export const ConversationResourceCard = memo(function ConversationResourceCard({
               )}
             </div>
           )}
-          <hr className="mx-1 mt-1.25 mb-1.5 h-px border-0 bg-divider" />
+          <hr className="mx-0 my-0 h-0 border-0 ring-shadow-divider" />
         </>
       )}
-      <div className="grid min-w-0 gap-0.5">
+      <div className="grid min-w-0 divide-y-0 [&>button+button]:ring-shadow-divider">
         {items.map((item) => (
           <button
             key={item.id}
@@ -92,19 +91,10 @@ export const ConversationResourceCard = memo(function ConversationResourceCard({
             </span>
             <span className="shrink-0 font-medium text-foreground">{item.label}</span>
             {item.meta != null && (
-              <span className="ms-auto min-w-0 truncate text-micro text-muted-foreground tabular-nums">
+              <span className="ms-auto min-w-0 truncate font-mono text-micro text-muted-foreground tabular-nums">
                 {item.meta}
               </span>
             )}
-            <ChevronRight
-              size={13}
-              aria-hidden="true"
-              className={
-                item.meta != null
-                  ? 'shrink-0 text-muted-foreground/70 group-hover:text-foreground'
-                  : 'ms-auto shrink-0 text-muted-foreground/70 group-hover:text-foreground'
-              }
-            />
           </button>
         ))}
       </div>

@@ -1,0 +1,18 @@
+{
+  "module": "12",
+  "frame": "missing-stream",
+  "theme": "dark",
+  "strict": {
+    "pixel_similarity": 0.847024,
+    "changed_pixel_ratio": 0.152976,
+    "ssim": 0.808944,
+    "edge_difference_ratio": 0.067017,
+    "mean_absolute_channel_difference": 13.033392,
+    "p95_absolute_channel_difference": 112.0
+  },
+  "aa_changed_pixels": 1766,
+  "aa_changed_ratio": 0.061834733893557425,
+  "aa_threshold": 0.1,
+  "includeAA": false,
+  "suggested_verdict": "different"
+}

@@ -1,0 +1,287 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "SteeredSkip Storybook for now and run unit tests first.7h ago",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 574,
+      "height": 37
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgb(21, 24, 33)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "ARTICLE",
+    "slot": "conversation-message",
+    "text": "SteeredSkip Storybook for now and run unit tests first.7h ago",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation group/message relative grid min-w-0 justify-items-end [&>[data-slot=conversation-message-footer]]:absolute [&>[data-slot=conversation-message-footer]]:end-0 [&>[data-slot=conversation-message-footer]]:top-full",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 574,
+      "height": 37
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "SteeredSkip Storybook for now and run unit tests first.",
+    "checked": null,
+    "active": null,
+    "class": "grid max-w-[85%] min-w-0 gap-1.5 rounded-(--baton-radius-conversation) bg-message has-[blockquote]:pe-12 ps-3 pe-4.75 py-2 @xl:py-1.5 text-stream-label leading-5",
+    "rect": {
+      "x": 222.71875,
+      "y": 0,
+      "width": 351.28125,
+      "height": 37
+    },
+    "font": "12.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgb(26, 31, 42)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "P",
+    "slot": null,
+    "text": "SteeredSkip Storybook for now and run unit tests first.",
+    "checked": null,
+    "active": null,
+    "class": "whitespace-pre-wrap wrap-anywhere",
+    "rect": {
+      "x": 234.71875,
+      "y": 8,
+      "width": 320.28125,
+      "height": 21
+    },
+    "font": "12.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Steered",
+    "checked": null,
+    "active": null,
+    "class": "me-2 rounded-sm bg-info px-1.5 py-0.5 font-mono text-stream-chip font-semibold text-info-foreground",
+    "rect": {
+      "x": 234.71875,
+      "y": 11,
+      "width": 52.046875,
+      "height": 15
+    },
+    "font": "600 9.5px / 20px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(56, 189, 248)",
+    "background": "rgb(19, 29, 45)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Skip Storybook for now and run unit tests first.",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 294.765625,
+      "y": 10,
+      "width": 260.234375,
+      "height": 15
+    },
+    "font": "12.5px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": "conversation-message-footer",
+    "text": "7h ago",
+    "checked": null,
+    "active": null,
+    "class": "flex min-h-5 items-center gap-1.5 font-mono text-micro text-muted-foreground group-focus-within/message:opacity-100 group-hover/message:opacity-100 motion-safe:transition-opacity justify-end [@media(hover:hover)]:opacity-0",
+    "rect": {
+      "x": 508.25,
+      "y": 37,
+      "width": 65.75,
+      "height": 20
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "flex items-center [&_button]:size-5 [&_svg]:size-3",
+    "rect": {
+      "x": 554,
+      "y": 37,
+      "width": 20,
+      "height": 20
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": "copy-button",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "inline-flex shrink-0",
+    "rect": {
+      "x": 554,
+      "y": 37,
+      "width": 20,
+      "height": 20
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "BUTTON",
+    "slot": "button",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "inline-flex shrink-0 items-center justify-center gap-(--baton-control-icon-gap) rounded-md text-body font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 max-sm:text-section [&_svg]:pointer-events-none [&_svg]:shrink-0 text-foreground hover:bg-selection active:bg-selection-hover size-[var(--baton-control-height-xs)] [&_svg:not([class*='size-'])]:size-3.5",
+    "rect": {
+      "x": 554,
+      "y": 37,
+      "width": 20,
+      "height": 20
+    },
+    "font": "500 14px / 20px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 557,
+      "y": 40,
+      "width": 14,
+      "height": 14
+    },
+    "font": "500 14px / 20px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "rect",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 561.6666870117188,
+      "y": 44.66666793823242,
+      "width": 8.1666259765625,
+      "height": 8.166664123535156
+    },
+    "font": "500 14px / 20px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 558.1666870117188,
+      "y": 41.16666793823242,
+      "width": 8.1666259765625,
+      "height": 8.166664123535156
+    },
+    "font": "500 14px / 20px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": "sr-only",
+    "rect": {
+      "x": 553,
+      "y": 36,
+      "width": 1,
+      "height": 1
+    },
+    "font": "11px / 14px Menlo, \"SF Mono\", Monaco, monospace",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "TIME",
+    "slot": null,
+    "text": "7h ago",
+    "checked": null,
+    "active": null,
+    "class": "-order-1 tabular-nums whitespace-nowrap",
+    "rect": {
+      "x": 508.25,
+      "y": 40,
+      "width": 39.75,
+      "height": 14
+    },
+    "font": "",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

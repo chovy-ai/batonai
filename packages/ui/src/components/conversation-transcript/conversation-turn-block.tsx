@@ -4,6 +4,7 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { CircleAlert, Layers, RotateCcw } from '../../icons';
 import { cn } from '../../lib/cn';
+import { Banner } from '../banner/banner';
 import { Button } from '../button/button';
 import { RunStatus } from '../run-status/run-status';
 import {
@@ -71,7 +72,10 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
     <section
       data-slot="conversation-turn-block"
       aria-label={label ?? t('conversationTurnRegion')}
-      className={cn('grid min-w-0 gap-4', className)}
+      className={cn(
+        'baton-conversation grid min-w-0 gap-2 [&_[data-slot=banner]_p]:font-medium',
+        className,
+      )}
     >
       {header}
       {(workToggle || work) && (
@@ -95,24 +99,28 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
       )}
       {footer}
       {failure && (
-        <div className="flex flex-wrap items-center gap-2 text-caption text-destructive">
-          <CircleAlert size={13} aria-hidden="true" className="shrink-0" />
-          <span className="min-w-0 wrap-anywhere">
-            {failure.status === 'interrupted' ? t('runStatusInterrupted') : t('runStatusFailed')}
-            {failure.errorMessage ? ` · ${failure.errorMessage}` : ''}
-          </span>
-          {failure.onRetry && (
-            <span className="ms-auto inline-flex [&>button]:px-1.5">
-              <Button size="xs" variant="ghost" onClick={failure.onRetry}>
-                <RotateCcw size={12} aria-hidden="true" />
+        <Banner
+          appearance="conversation"
+          icon={
+            failure.status === 'interrupted' ? (
+              <CircleAlert size={13.5} className="text-warning-foreground" />
+            ) : undefined
+          }
+          description={failure.status === 'failed' ? t('conversationRetryFreshRun') : undefined}
+          variant={failure.status === 'failed' ? 'destructive' : 'neutral'}
+          title={`${failure.status === 'interrupted' ? t('runStatusInterrupted') : t('runStatusFailed')}${failure.errorMessage ? ` · ${failure.errorMessage}` : ''}`}
+          action={
+            failure.onRetry && (
+              <Button size="xs" variant="outline" onClick={failure.onRetry}>
+                <RotateCcw className="size-3" />
                 {failure.retryLabel ??
                   (failure.status === 'interrupted'
                     ? t('conversationContinueGenerating')
                     : t('retry'))}
               </Button>
-            </span>
-          )}
-        </div>
+            )
+          }
+        />
       )}
     </section>
   );

@@ -9,6 +9,7 @@ export interface ConversationMessageActionsProps {
   copyText?: string;
   copyLabel?: string;
   timestamp?: DateInput;
+  timestampLabel?: string;
   align?: 'start' | 'end';
   children?: ReactNode;
 }
@@ -17,6 +18,7 @@ export const ConversationMessageActions = memo(function ConversationMessageActio
   copyText,
   copyLabel,
   timestamp,
+  timestampLabel,
   align = 'start',
   children,
 }: ConversationMessageActionsProps) {
@@ -31,15 +33,15 @@ export const ConversationMessageActions = memo(function ConversationMessageActio
       )}
     >
       {(copyText || children) && (
-        <div className="flex items-center">
+        <div className="flex items-center [&_button]:size-5 [&_svg]:size-3">
           {copyText && <CopyButton value={copyText} label={copyLabel} />}
           {children}
         </div>
       )}
       {date && (
         <Tooltip content={formatFullDateTime(date)}>
-          <time dateTime={date.toISOString()} className="tabular-nums whitespace-nowrap">
-            {formatRelativeTime(date)}
+          <time dateTime={date.toISOString()} className="-order-1 tabular-nums whitespace-nowrap">
+            {timestampLabel ?? formatRelativeTime(date)}
           </time>
         </Tooltip>
       )}

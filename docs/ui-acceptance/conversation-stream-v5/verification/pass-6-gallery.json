@@ -1,0 +1,28 @@
+{
+  "frames": 102,
+  "visible": 1,
+  "images": [
+    {
+      "src": "reference/light-assembled.png",
+      "w": 1240,
+      "h": 612
+    },
+    {
+      "src": "pass-6-round-3/light/assembled/actual.png",
+      "w": 1240,
+      "h": 612
+    },
+    {
+      "src": "pass-6-round-3/light/assembled/strict/diff-heatmap.png",
+      "w": 1240,
+      "h": 612
+    },
+    {
+      "src": "pass-6-round-3/light/assembled/anti-alias-diff.png",
+      "w": 1240,
+      "h": 612
+    }
+  ],
+  "scrollWidth": 1893,
+  "viewport": 1908
+}

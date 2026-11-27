@@ -23,7 +23,7 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   const thinking = current.getByRole('button', { name: '思考', exact: true });
   const tool = current.getByRole('button', { name: /^pnpm test search-results/ });
   await expect(work).toHaveAttribute('aria-expanded', 'false');
-  await expect(work).toHaveCSS('font-size', '10px');
+  await expect(work).toHaveCSS('font-size', '12px');
   await expect(tool).toBeHidden();
   await work.click();
   await expect(thinking).toHaveCSS('font-size', '12px');
@@ -39,24 +39,23 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   await expect(log.getByRole('listitem')).toHaveCount(2);
   const read = log.getByRole('button', { name: '读取搜索结果组件' });
   await read.press('Enter');
-  await expect(log.getByRole('region', { name: '输出' })).toContainText(
+  await expect(log.getByRole('region', { name: '结果' })).toContainText(
     'src/search/search-results.tsx',
   );
   await read.press('Enter');
   await expect(tool).toHaveAttribute('aria-expanded', 'false');
-  await expect(tool).toHaveCSS('font-size', '10px');
+  await expect(tool).toHaveCSS('font-size', '12px');
   await expect(tool).toHaveAccessibleDescription('运行搜索结果测试');
   const commandPreview = tool.getByText(/^pnpm test search-results/);
   const text = await commandPreview.textContent();
   await expect(commandPreview).toHaveCSS('text-overflow', 'ellipsis');
   expect(await commandPreview.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
   await tool.press('Enter');
-  const command = log.getByRole('region', { name: '命令' });
-  await expect(command.locator('code')).toHaveText(text ?? '');
-  await expect(command.getByRole('button', { name: '复制代码' })).toBeVisible();
-  const output = log.getByRole('region', { name: '输出' });
-  await expect(output).toContainText('4 tests passed');
-  await expect(output.locator('code')).toHaveCSS('font-size', '13px');
+  const output = log.getByRole('figure', { name: '输出' });
+  await expect(output.locator('header')).toContainText(text ?? '');
+  await expect(output.getByRole('button', { name: '复制代码' })).toBeVisible();
+  await expect(output.locator('pre')).toContainText('4 tests passed');
+  await expect(output.locator('pre')).toHaveCSS('font-size', '11px');
 
   await expect(current.getByRole('region', { name: /已改动.*个文件/ })).toHaveCount(0);
 });
@@ -88,7 +87,11 @@ test('windows long transcripts, rail and previews and preserves expanded details
 
   const middleSummary = preview.getByRole('button', { name: '第 111 个历史回合', exact: true });
   await rail.evaluate((element) => {
-    element.scrollTop = 1700;
+    const marker = element.querySelector('li');
+    if (!marker) {
+      throw new Error('Turn rail did not render a marker');
+    }
+    element.scrollTop = 110 * marker.getBoundingClientRect().height;
   });
   const middleMarker = rail.getByRole('button', { name: '第 111 个历史回合', exact: true });
   await middleMarker.hover();
@@ -103,14 +106,18 @@ test('windows long transcripts, rail and previews and preserves expanded details
   await middle.getByRole('button', { name: '总用时 42 秒' }).click();
   await middle.getByRole('button', { name: '1 次工具调用' }).click();
   await middle.getByRole('button', { name: '检查历史输出' }).click();
-  const output = middle.getByRole('region', { name: '输出' });
+  const output = middle.getByRole('region', { name: '结果' });
   await expect(output).toContainText('第 111 轮检查通过。');
 
   await page.getByRole('button', { name: '回到最新' }).click();
   await expect(latestTurn).toBeInViewport();
   await expect(middle).toHaveCount(0);
   await rail.evaluate((element) => {
-    element.scrollTop = 1700;
+    const marker = element.querySelector('li');
+    if (!marker) {
+      throw new Error('Turn rail did not render a marker');
+    }
+    element.scrollTop = 110 * marker.getBoundingClientRect().height;
   });
   await middleMarker.hover();
   await middleSummary.click();
@@ -176,14 +183,15 @@ test('renders the local conversation layout and locates a turn by keyboard', asy
   expect(column?.width).toBe(input?.width);
   await expect(reply.locator('[data-slot="conversation-list"]')).toContainText('清除筛选');
   await expect(reply.locator('code')).toHaveText('search-results.tsx');
-  await expect(reply.locator('code')).toHaveCSS('font-size', '11.475px');
+  await expect(reply.locator('code')).toHaveCSS('font-size', '11px');
   await expect(reply.getByRole('link', { name: 'Storybook' })).toBeVisible();
   await expect(reply.locator('time')).toHaveText('2 分钟前');
   await expect(reply.locator('time')).toHaveCSS('font-size', '11px');
+  // Conversation v5 separates turns with whitespace, without a decorative rule.
   await expect(previous).toHaveCSS('border-block-end-width', '0px');
-  expect(
-    await previous.evaluate((element) => getComputedStyle(element, '::after').boxShadow),
-  ).toContain('0.125px');
+  expect(await previous.evaluate((element) => getComputedStyle(element, '::after').boxShadow)).toBe(
+    'none',
+  );
 
   const rail = page.getByRole('list', { name: '回合标记' });
   const first = rail.getByRole('button', { name: '搜索功能的验证情况怎么样？' });
@@ -306,5 +314,16 @@ test('keeps streamed output on stop and follows new output only at the bottom', 
   await expect(calls).toHaveAttribute('aria-expanded', 'false');
   await calls.click();
   await completedTurn.getByRole('button', { name: 'pnpm test search-results' }).click();
-  await expect(completedTurn.getByRole('region', { name: '输出' })).toContainText('4 tests passed');
+  await expect(completedTurn.getByRole('figure', { name: '输出' })).toContainText('4 tests passed');
+});
+
+test('keeps initial loading and conversation panels inside a narrow catalog', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/iframe.html?id=components-conversationstreamv5--panels&viewMode=story');
+  await expect(
+    page.locator('[data-slot="conversation-stream-state"][data-state="loading"]'),
+  ).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(390);
 });

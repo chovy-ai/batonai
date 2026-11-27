@@ -1,0 +1,5 @@
+
+> batonai@0.1.0 test:boundaries /Users/chovy/.codex/worktrees/batonai-main-20261127-fresh/batonai
+> node scripts/arch-check-test.mjs
+
+Boundary rules accept good fixtures and report the expected rule on bad fixtures.

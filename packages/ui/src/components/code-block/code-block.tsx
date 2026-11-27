@@ -2,14 +2,18 @@ import { memo, useLayoutEffect, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
+import { FileCode } from '../../icons';
 import { CopyButton } from '../copy-button/copy-button';
 import { useTextRowWindow, widestRow } from '../virtual-list/use-text-row-window';
+import { CodeBlockRow } from './code-block-row';
+import { codeViewportStyle } from './code-block-styles';
 
 interface CodeBlockProps {
   code: string;
   language?: string;
   title?: string;
   highlightLine?: number;
+  startLine?: number;
   appearance?: 'card' | 'log' | 'frameless';
 }
 
@@ -18,6 +22,7 @@ export const CodeBlock = memo(function CodeBlock({
   language,
   title,
   highlightLine,
+  startLine,
   appearance = 'card',
 }: CodeBlockProps) {
   const t = useTranslator(uiMessages);
@@ -29,7 +34,9 @@ export const CodeBlock = memo(function CodeBlock({
     lines.length,
     appearance,
   );
-  const showNumbers = highlightLine !== undefined;
+  const firstLine = startLine ?? 1;
+  const highlightedIndex = highlightLine === undefined ? undefined : highlightLine - firstLine;
+  const showNumbers = highlightLine !== undefined || startLine !== undefined;
   const widest = useMemo(
     () => (enabled ? widestRow(lines, (line) => line) : undefined),
     [lines, enabled],
@@ -41,13 +48,13 @@ export const CodeBlock = memo(function CodeBlock({
     if (
       enabled &&
       rowHeight > 0 &&
-      highlightLine !== undefined &&
-      highlightLine >= 1 &&
-      highlightLine <= lines.length
+      highlightedIndex !== undefined &&
+      highlightedIndex >= 0 &&
+      highlightedIndex < lines.length
     ) {
-      virtualizer.scrollToIndex(highlightLine - 1, { align: 'center' });
+      virtualizer.scrollToIndex(highlightedIndex, { align: 'center' });
     }
-  }, [enabled, highlightLine, lines, rowHeight, virtualizer]);
+  }, [enabled, highlightedIndex, lines, rowHeight, virtualizer]);
   const [overflows, setOverflows] = useState(false);
   const mount = usePersistCallback((viewport: HTMLPreElement | null) => {
     const content = viewport?.firstElementChild;
@@ -82,14 +89,13 @@ export const CodeBlock = memo(function CodeBlock({
     : undefined;
   const log = appearance === 'log';
   const frameless = appearance === 'frameless';
-  const rowLayout = showNumbers ? 'flex min-w-max gap-3' : 'block';
 
   return (
     <section
       data-slot="code-block"
       aria-label={label}
       className={
-        log || frameless
+        log
           ? 'min-w-0'
           : 'min-w-0 overflow-hidden rounded-lg bg-code ring-shadow-divider forced-colors:border forced-colors:border-divider'
       }
@@ -99,28 +105,29 @@ export const CodeBlock = memo(function CodeBlock({
           log
             ? 'flex items-center justify-between gap-3 px-2'
             : frameless
-              ? 'flex items-center justify-between gap-3 border-b border-divider py-0.5'
+              ? 'flex min-h-7 items-center justify-between gap-3 bg-code-header px-3 py-0.5 ring-shadow-divider [&_button]:size-3 [&_button_svg]:size-3'
               : 'flex items-center justify-between gap-3 border-b border-divider px-3 py-0.5'
         }
       >
         <span
           className={
             frameless
-              ? 'truncate font-mono text-micro text-muted-foreground'
+              ? 'flex min-w-0 items-center gap-1.5 truncate font-mono text-micro text-muted-foreground'
               : 'truncate font-mono text-meta text-muted-foreground'
           }
         >
-          {label}
+          {frameless && title && <FileCode size={12} className="shrink-0" aria-hidden="true" />}
+          <span className="truncate">{title && language ? `${language} · ${title}` : label}</span>
         </span>
         <CopyButton value={code} label={t('copyCode')} size="icon-xs" />
       </header>
       <pre
         ref={bindViewport}
         {...scrollRegion}
-        className={`baton-scrollbar font-mono text-code focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring ${log ? 'rounded-md bg-code px-2 py-1.5 leading-relaxed' : frameless ? 'bg-transparent py-1.5 leading-snug' : 'bg-code px-3 py-2'} ${showNumbers || enabled ? 'max-h-144 overflow-auto overscroll-contain' : 'overflow-x-auto overscroll-x-contain'}`}
+        className={codeViewportStyle(appearance, showNumbers, enabled)}
       >
         <code
-          className="relative block min-w-max"
+          className="relative block min-w-max font-mono"
           style={enabled ? { height: virtualizer.getTotalSize() } : undefined}
         >
           {enabled && (
@@ -133,23 +140,16 @@ export const CodeBlock = memo(function CodeBlock({
           )}
           {showNumbers || enabled
             ? visible.map(({ index, start }) => (
-                <span
+                <CodeBlockRow
                   key={index}
-                  ref={!enabled && index + 1 === highlightLine ? highlighted : undefined}
-                  aria-current={index + 1 === highlightLine ? 'location' : undefined}
-                  className={`${rowLayout} ${index + 1 === highlightLine ? 'bg-selection' : ''} ${enabled ? 'absolute inset-x-0 top-0' : ''}`}
-                  style={enabled ? { transform: `translateY(${start}px)` } : undefined}
-                >
-                  {showNumbers && (
-                    <span
-                      aria-hidden="true"
-                      className="w-11 shrink-0 select-none text-right text-muted-foreground"
-                    >
-                      {index + 1}
-                    </span>
-                  )}
-                  <span>{lines[index] || ' '}</span>
-                </span>
+                  line={lines[index] ?? ''}
+                  number={index + firstLine}
+                  active={index === highlightedIndex}
+                  numbered={showNumbers}
+                  frameless={frameless}
+                  offset={enabled ? start : undefined}
+                  highlightRef={!enabled && index === highlightedIndex ? highlighted : undefined}
+                />
               ))
             : code}
         </code>

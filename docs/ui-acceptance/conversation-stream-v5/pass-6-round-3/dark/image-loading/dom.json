@@ -1,0 +1,97 @@
+[
+  {
+    "tag": "MAIN",
+    "slot": null,
+    "text": "Loading image…",
+    "checked": null,
+    "active": null,
+    "class": "",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 312,
+      "height": 50
+    },
+    "font": "14px / 20px Inter, -apple-system, \"system-ui\", \"Helvetica Neue\", Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgb(21, 24, 33)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "DIV",
+    "slot": null,
+    "text": "Loading image…",
+    "checked": null,
+    "active": null,
+    "class": "baton-conversation min-w-0 max-w-full",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 312,
+      "height": 50
+    },
+    "font": "14px / 20px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(238, 241, 246)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  },
+  {
+    "tag": "SPAN",
+    "slot": null,
+    "text": "Loading image…",
+    "checked": null,
+    "active": null,
+    "class": "inline-flex min-h-12.5 w-full items-center gap-2 rounded-lg bg-sidebar px-3.5 text-caption text-muted-foreground ring-shadow-divider",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 312,
+      "height": 50
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgb(15, 17, 23)",
+    "shadow": "rgba(255, 255, 255, 0.075) 0px 0px 0px 0.35px inset, rgba(255, 255, 255, 0.075) 0px 0px 0px 0.35px",
+    "overflow": "visible"
+  },
+  {
+    "tag": "svg",
+    "slot": "spinner",
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 14,
+      "y": 19,
+      "width": 12,
+      "height": 12
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "hidden"
+  },
+  {
+    "tag": "path",
+    "slot": null,
+    "text": "",
+    "checked": null,
+    "active": null,
+    "class": {},
+    "rect": {
+      "x": 15.5,
+      "y": 20.499778747558594,
+      "width": 9,
+      "height": 9
+    },
+    "font": "12px / 17px \"Helvetica Neue\", -apple-system, Arial, sans-serif",
+    "color": "rgb(139, 148, 163)",
+    "background": "rgba(0, 0, 0, 0)",
+    "shadow": "none",
+    "overflow": "visible"
+  }
+]

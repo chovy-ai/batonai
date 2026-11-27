@@ -19,6 +19,7 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const entry = service.conversation(conversationId)?.interactions.get(interactionId);
+  const [page, setPage] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const change = usePersistCallback((id: string, value: readonly string[]) => {
     setAnswers((previous) => ({ ...previous, [id]: [...value] }));
@@ -26,6 +27,8 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   const submit = usePersistCallback(() =>
     service.answer(conversationId, interactionId, { status: 'answered', answers }),
   );
+  const previous = usePersistCallback(() => setPage((index) => Math.max(0, index - 1)));
+  const next = usePersistCallback(() => setPage((index) => index + 1));
   const cancel = usePersistCallback(() =>
     service.answer(conversationId, interactionId, { status: 'cancelled' }),
   );
@@ -34,19 +37,35 @@ export const ConversationQuestions = observer(function ConversationQuestions({
     return null;
   }
   const complete = request.questions.every(({ id }) => Boolean(answers[id]?.length));
-  const singleQuestion = request.questions.length === 1;
-  const firstQuestion = singleQuestion ? request.questions[0] : undefined;
+  const current = request.questions[Math.min(page, request.questions.length - 1)];
+  if (!current) {
+    return null;
+  }
+  const last = page >= request.questions.length - 1;
+  const ready = Boolean(answers[current.id]?.length) && !entry.answering;
   const inlineWithSingleInput = Boolean(
-    firstQuestion && (firstQuestion.allowOther || firstQuestion.options.length === 0),
+    current.multiSelect || current.allowOther || current.options.length === 0,
   );
   const actionButtons = (
-    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+    <div
+      className={`flex shrink-0 flex-wrap items-center justify-end gap-3 [&>button]:text-stream-detail [&>button:last-child]:gap-0.25 [&>button:not(:last-child)]:px-0 ${current.secret ? '[&>button]:h-7 [&>button:last-child]:min-w-20 [&>button:last-child]:px-3' : 'pe-0.5 [&>button]:h-6 [&>button:last-child]:px-2.75 [&>button:last-child]:text-micro'}`}
+    >
+      {page > 0 && (
+        <Button size="xs" variant="ghost" onClick={previous} disabled={entry.answering}>
+          {t('previousQuestion')}
+        </Button>
+      )}
       <Button size="xs" variant="ghost" onClick={cancel} disabled={entry.answering}>
         <span className="text-muted-foreground">{t('skip')}</span>
       </Button>
-      <Button size="xs" variant="ghost" onClick={submit} disabled={!complete || entry.answering}>
-        <span className="font-semibold text-foreground">{t('confirm')}</span>
-        <span aria-hidden="true" className="font-mono text-foreground opacity-75">
+      <Button
+        size="xs"
+        variant="default"
+        onClick={last ? submit : next}
+        disabled={!ready || (last && !complete)}
+      >
+        <span className="font-semibold">{t(last ? 'confirm' : 'nextQuestion')}</span>
+        <span aria-hidden="true" className="font-sans">
           ↵
         </span>
       </Button>
@@ -55,22 +74,23 @@ export const ConversationQuestions = observer(function ConversationQuestions({
   return (
     <section
       data-slot="conversation-questions"
+      data-secret={current.secret}
+      data-multi={current.multiSelect}
       aria-label={t('questionsRegion')}
-      className="grid min-w-0 gap-2.5 border-t border-divider py-2.5"
+      className="baton-conversation grid min-w-0 gap-2 rounded-(--baton-radius-sheet) bg-sidebar px-2.5 py-2 data-[secret=true]:px-3 data-[multi=true]:pb-1.5 ring-shadow-control"
     >
       <div className="grid min-w-0 gap-3.5">
-        {request.questions.map(({ id }) => (
-          <ConversationQuestionField
-            key={id}
-            conversationId={conversationId}
-            interactionId={interactionId}
-            questionId={id}
-            enableDigitShortcuts={singleQuestion}
-            inlineActions={inlineWithSingleInput ? actionButtons : undefined}
-            onChange={change}
-            onConfirm={complete && !entry.answering ? submit : undefined}
-          />
-        ))}
+        <ConversationQuestionField
+          key={current.id}
+          conversationId={conversationId}
+          interactionId={interactionId}
+          questionId={current.id}
+          answer={answers[current.id]}
+          enableDigitShortcuts
+          inlineActions={inlineWithSingleInput ? actionButtons : undefined}
+          onChange={change}
+          onConfirm={ready ? (last ? (complete ? submit : undefined) : next) : undefined}
+        />
       </div>
       {entry.error && (
         <p role="alert" className="text-caption text-destructive">

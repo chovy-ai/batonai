@@ -34,7 +34,7 @@ export function formatTurnDuration(
   }
   const totalSec = (end - start) / 1000;
   if (totalSec < 60) {
-    return `${totalSec.toFixed(1)}s`;
+    return `${Number(totalSec.toFixed(1))}s`;
   }
   const minutes = Math.floor(totalSec / 60);
   const seconds = Math.round(totalSec % 60);

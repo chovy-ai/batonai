@@ -1,0 +1,18 @@
+{
+  "module": "09",
+  "frame": "question",
+  "theme": "dark",
+  "strict": {
+    "pixel_similarity": 0.888105,
+    "changed_pixel_ratio": 0.111895,
+    "ssim": 0.881722,
+    "edge_difference_ratio": 0.057504,
+    "mean_absolute_channel_difference": 5.769429,
+    "p95_absolute_channel_difference": 31.0
+  },
+  "aa_changed_pixels": 2253,
+  "aa_changed_ratio": 0.02886093461774954,
+  "aa_threshold": 0.1,
+  "includeAA": false,
+  "suggested_verdict": "different"
+}
