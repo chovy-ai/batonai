@@ -1,0 +1,396 @@
+[
+  {
+    "name": "batch-status-light",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "menu",
+        "text": "BacklogTodoIn ProgressIn ReviewBlockedDoneCancelled"
+      }
+    ],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "batch-priority-light",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "menu",
+        "text": "UrgentHighMediumLowNo priority"
+      }
+    ],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "batch-assignee-light",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "menu",
+        "text": "UnassignedMe (User)Claude CodeCodex"
+      }
+    ],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-status-light",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "listbox",
+        "text": "[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}ActivePlannedPausedCompletedBacklogCancelled"
+      }
+    ],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-priority-light",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "listbox",
+        "text": "[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}UrgentHighMediumLowNo priority"
+      }
+    ],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-in-place-light",
+    "overflow": false,
+    "popups": [],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "false"
+      },
+      {
+        "text": "In-place",
+        "pressed": "true"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-worktree-light",
+    "overflow": false,
+    "popups": [],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-tree-menu-light",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "menu",
+        "text": "Edit projectArchive projectDelete project"
+      }
+    ],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-edit-dialog-light",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "dialog",
+        "text": "Edit projectProject nameDescription(Optional)Daemon backend, SQLite store & isolated Git Worktree execution.Local repository folder(Optional)Choose folderExecution isolationGit Worktree isolation (Recommended)StatusActiveCancelSave"
+      }
+    ],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "detail-title-edit-light",
+    "overflow": false,
+    "popups": [],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "detail-description-edit-light",
+    "overflow": false,
+    "popups": [],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "peek-expanded-light",
+    "overflow": false,
+    "popups": [],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "batch-status-dark",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "menu",
+        "text": "BacklogTodoIn ProgressIn ReviewBlockedDoneCancelled"
+      }
+    ],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "batch-priority-dark",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "menu",
+        "text": "UrgentHighMediumLowNo priority"
+      }
+    ],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "batch-assignee-dark",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "menu",
+        "text": "UnassignedMe (User)Claude CodeCodex"
+      }
+    ],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-status-dark",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "listbox",
+        "text": "[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}ActivePlannedPausedCompletedBacklogCancelled"
+      }
+    ],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-priority-dark",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "listbox",
+        "text": "[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}UrgentHighMediumLowNo priority"
+      }
+    ],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-in-place-dark",
+    "overflow": false,
+    "popups": [],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "false"
+      },
+      {
+        "text": "In-place",
+        "pressed": "true"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-worktree-dark",
+    "overflow": false,
+    "popups": [],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-tree-menu-dark",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "menu",
+        "text": "Edit projectArchive projectDelete project"
+      }
+    ],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "project-edit-dialog-dark",
+    "overflow": false,
+    "popups": [
+      {
+        "role": "dialog",
+        "text": "Edit projectProject nameDescription(Optional)Daemon backend, SQLite store & isolated Git Worktree execution.Local repository folder(Optional)Choose folderExecution isolationGit Worktree isolation (Recommended)StatusActiveCancelSave"
+      }
+    ],
+    "pressed": [
+      {
+        "text": "",
+        "pressed": "true"
+      },
+      {
+        "text": "Git Worktree",
+        "pressed": "true"
+      },
+      {
+        "text": "In-place",
+        "pressed": "false"
+      }
+    ],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "detail-title-edit-dark",
+    "overflow": false,
+    "popups": [],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "detail-description-edit-dark",
+    "overflow": false,
+    "popups": [],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  },
+  {
+    "name": "peek-expanded-dark",
+    "overflow": false,
+    "popups": [],
+    "pressed": [],
+    "reference": "No independent expanded-state design in Task V2 SVG"
+  }
+]
