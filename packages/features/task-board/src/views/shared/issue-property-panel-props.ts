@@ -3,7 +3,6 @@ import type {
   Issue,
   IssueLabel,
   IssueStatus,
-  IssueTask,
   IssueWorktreeStatus,
   Project,
   TaskBoardError,
@@ -15,7 +14,6 @@ export interface IssuePropertyPanelProps {
   readonly agents: readonly Agent[];
   readonly projects: readonly Project[];
   readonly availableLabels: readonly IssueLabel[];
-  readonly tasks?: readonly IssueTask[];
   readonly selectedTaskId?: string;
   readonly worktree?: IssueWorktreeStatus;
   readonly worktreeRemoving?: boolean;

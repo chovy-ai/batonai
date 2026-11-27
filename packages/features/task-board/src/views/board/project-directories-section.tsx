@@ -1,8 +1,9 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button } from '@batonai/ui/components';
-import { Plus } from '@batonai/ui/icons';
+import { ChevronDown, ChevronRight, FolderPlus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
+import { useState } from 'react';
 import {
   ITaskBoardService,
   type Project,
@@ -20,6 +21,8 @@ export const ProjectDirectoriesSection = observer(function ProjectDirectoriesSec
 }: ProjectDirectoriesSectionProps) {
   const service = useService(ITaskBoardService);
   const t = useTranslator(taskBoardMessages);
+  const [expanded, setExpanded] = useState(true);
+  const toggle = usePersistCallback(() => setExpanded((value) => !value));
 
   const handleChangeMode = usePersistCallback(
     (resourceId: string, executionMode: ProjectExecutionMode) => {
@@ -49,32 +52,43 @@ export const ProjectDirectoriesSection = observer(function ProjectDirectoriesSec
 
   return (
     <section className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 px-0.5">
-        <h3 className="text-task-body leading-4 font-semibold text-foreground">
-          {t('localDirectoriesHeading')}
-        </h3>
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="subtle" size="task-row" aria-expanded={expanded} onClick={toggle}>
+          <span className="-translate-y-(--baton-task-text-baseline-offset) text-task-property font-semibold">
+            {t('localDirectoriesHeading')}
+          </span>
+          {expanded ? (
+            <ChevronDown size={12} aria-hidden="true" />
+          ) : (
+            <ChevronRight size={12} aria-hidden="true" />
+          )}
+        </Button>
         <span className="translate-y-0.25 font-mono text-task-code leading-4 tabular-nums text-muted-foreground">
           {t('boundCount', { count: project.resources.length })}
         </span>
       </div>
 
-      <div className="flex flex-col gap-2.5">
-        {project.resources.map((resource) => (
-          <ProjectDirectoryCard
-            key={resource.resourceId}
-            resource={resource}
-            onChangeMode={handleChangeMode}
-            onRemove={handleRemoveDirectory}
-          />
-        ))}
-      </div>
+      {expanded && (
+        <div className="flex flex-col gap-3">
+          {project.resources.map((resource) => (
+            <ProjectDirectoryCard
+              key={resource.resourceId}
+              resource={resource}
+              onChangeMode={handleChangeMode}
+              onRemove={handleRemoveDirectory}
+            />
+          ))}
+        </div>
+      )}
 
-      <div className="grid pt-1">
-        <Button variant="outline" size="sm" onClick={handleBindDirectory}>
-          <Plus size={13} aria-hidden="true" className="size-3.25" />
-          <span className="text-task-body">{t('bindLocalDirectory')}</span>
-        </Button>
-      </div>
+      {expanded && (
+        <div className="grid pt-1">
+          <Button variant="outline" size="directory-action" onClick={handleBindDirectory}>
+            <FolderPlus size={15} aria-hidden="true" className="size-3.75" />
+            <span className="translate-y-px text-label">{t('bindLocalDirectory')}</span>
+          </Button>
+        </div>
+      )}
     </section>
   );
 });

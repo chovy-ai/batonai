@@ -44,21 +44,25 @@ export const Breadcrumb = memo(function Breadcrumb({
         <ol
           className={cn(
             'flex min-w-0 items-center gap-1.5 font-medium text-muted-foreground',
-            size === 'compact' ? 'text-[12.5px] font-normal' : 'text-body',
+            size === 'compact' ? 'gap-1 text-[13px] font-normal' : 'text-body',
             singleLine ? '-m-1 flex-nowrap overflow-hidden p-1' : 'flex-wrap',
           )}
         >
           {items.map((item, index) => (
             <li
               key={`${item.href}-${index}`}
-              className={cn('flex min-w-0 items-center gap-1.5', singleLine && 'max-w-40 shrink')}
+              className={cn(
+                'flex min-w-0 items-center gap-1.5',
+                size === 'compact' && 'gap-[2.5px]',
+                singleLine && 'max-w-40 shrink',
+              )}
             >
               <Tooltip content={item.label}>
                 <Link
                   variant="unstyled"
                   href={item.href}
                   onClick={item.onClick}
-                  className="min-w-0 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                  className="min-w-0 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-shadow-task-selection"
                 >
                   {item.label}
                 </Link>
@@ -68,7 +72,11 @@ export const Breadcrumb = memo(function Breadcrumb({
                   /
                 </span>
               ) : (
-                <ChevronRight size={13} aria-hidden="true" className="shrink-0" />
+                <ChevronRight
+                  size={size === 'compact' ? 12 : 13}
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
               )}
             </li>
           ))}
@@ -76,7 +84,8 @@ export const Breadcrumb = memo(function Breadcrumb({
             aria-current="page"
             className={cn(
               'min-w-0 truncate text-foreground',
-              currentMono && 'font-mono font-semibold',
+              currentMono && 'font-mono font-medium',
+              currentMono && size === 'compact' && 'translate-y-px',
               singleLine && 'flex-1',
               currentIcon && 'flex items-center gap-1.5',
             )}

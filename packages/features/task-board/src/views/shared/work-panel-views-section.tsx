@@ -34,7 +34,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
     <SidebarTreeSection title={t('sectionViews')} collapsible={false}>
       <SidebarTreeItem
         label={t('presetAll')}
-        size="comfortable"
+        size="task"
         icon={<ListTodo size={16} aria-hidden="true" />}
         count={allIssuesCount}
         active={activePreset === 'all'}
@@ -42,7 +42,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       />
       <SidebarTreeItem
         label={t('presetMyIssues')}
-        size="comfortable"
+        size="task"
         icon={<CircleUser size={16} aria-hidden="true" />}
         count={myIssuesCount}
         active={activePreset === 'my_issues'}
@@ -50,7 +50,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       />
       <SidebarTreeItem
         label={t('presetMyAgents')}
-        size="comfortable"
+        size="task"
         icon={<Bot size={16} aria-hidden="true" />}
         indicator={activeAgentCount > 0 ? <AttentionDot tone="accent" /> : undefined}
         count={myAgentsCount}
@@ -59,7 +59,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       />
       <SidebarTreeItem
         label={t('presetUnread')}
-        size="comfortable"
+        size="task"
         icon={<BellDot size={16} aria-hidden="true" />}
         count={unreadCount}
         countTone="accent"

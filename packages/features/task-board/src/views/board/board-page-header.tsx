@@ -1,9 +1,8 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
-  AttentionDot,
-  Badge,
   Button,
+  DraftDot,
   Kbd,
   PageHeader,
   type PageHeaderScope,
@@ -12,19 +11,15 @@ import {
 } from '@batonai/ui/components';
 import { BellDot, Bot, CircleUser, ListTodo, PanelRight, SquarePen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useMemo } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import {
   type BoardViewPreset,
   ITaskBoardService,
   type Project,
-  type ProjectStatus,
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
-import {
-  projectColorKey,
-  projectMonogram,
-  projectStatusBadgeVariant,
-} from '../shared/issue-format';
+import { hasCreateIssueDraft, subscribeCreateIssueDraft } from '../shared/create-issue-draft';
+import { projectColorKey, projectMonogram } from '../shared/issue-format';
 import { BoardToolbar } from './board-toolbar';
 import { BoardViewControls } from './board-view-controls';
 import { WorkspaceAgentChip } from './workspace-agent-chip';
@@ -36,16 +31,8 @@ export interface BoardPageHeaderProps {
   readonly onToggleInspector?: () => void;
   readonly onRefresh: () => void;
   readonly onCreateIssue: () => void;
+  readonly onSelectProject: (id: string) => void;
 }
-
-const PROJECT_STATUS_KEY = {
-  active: 'projectStatusActive',
-  planned: 'projectStatusPlanned',
-  paused: 'projectStatusPaused',
-  completed: 'projectStatusCompleted',
-  backlog: 'projectStatusBacklog',
-  cancelled: 'projectStatusCancelled',
-} as const satisfies Record<ProjectStatus, string>;
 
 function renderPresetIcon(preset: BoardViewPreset) {
   switch (preset) {
@@ -56,7 +43,7 @@ function renderPresetIcon(preset: BoardViewPreset) {
     case 'unread':
       return <BellDot size={16} aria-hidden="true" />;
     case 'all':
-      return <ListTodo size={16} aria-hidden="true" />;
+      return <ListTodo size={16} strokeWidth={1.85} aria-hidden="true" />;
   }
 }
 
@@ -67,9 +54,15 @@ export const BoardPageHeader = observer(function BoardPageHeader({
   onToggleInspector,
   onRefresh,
   onCreateIssue,
+  onSelectProject,
 }: BoardPageHeaderProps) {
   const service = useService(ITaskBoardService);
   const t = useTranslator(taskBoardMessages);
+  const hasDraft = useSyncExternalStore(
+    subscribeCreateIssueDraft,
+    hasCreateIssueDraft,
+    hasCreateIssueDraft,
+  );
   const { board } = service;
 
   const handleSelectPreset = usePersistCallback((value: string) => {
@@ -78,7 +71,15 @@ export const BoardPageHeader = observer(function BoardPageHeader({
 
   const scope: PageHeaderScope | undefined = useMemo(() => {
     if (project) {
-      return undefined;
+      return {
+        value: project.projectId,
+        label: t('switchViewLabel'),
+        onValueChange: onSelectProject,
+        options: service.projects.activeProjects.map((item) => ({
+          value: item.projectId,
+          label: item.title,
+        })),
+      };
     }
     return {
       value: board.viewPreset,
@@ -103,28 +104,16 @@ export const BoardPageHeader = observer(function BoardPageHeader({
         },
       ],
     };
-  }, [board.viewPreset, project, t]);
+  }, [board.viewPreset, project, t, onSelectProject, service.projects.activeProjects]);
 
   const icon = project ? (
     <ProjectIcon
       monogram={project.icon || projectMonogram(project.title)}
       colorKey={projectColorKey(project)}
-      size="compact"
+      size="md"
     />
   ) : (
     renderPresetIcon(board.viewPreset)
-  );
-
-  const titleSuffix = (
-    <>
-      {project && (
-        <Badge variant={projectStatusBadgeVariant(project.status)} size="xs" className="gap-1.5">
-          <AttentionDot tone={project.status === 'active' ? 'success' : 'accent'} />
-          <span>{t(PROJECT_STATUS_KEY[project.status])}</span>
-        </Badge>
-      )}
-      <BoardToolbar />
-    </>
   );
 
   const newIssueTooltip = (
@@ -141,21 +130,31 @@ export const BoardPageHeader = observer(function BoardPageHeader({
       title={project ? project.title : title}
       icon={icon}
       scope={scope}
-      titleSuffix={titleSuffix}
+      titleSuffix={<BoardToolbar />}
       actions={
         <>
-          <WorkspaceAgentChip />
+          {!board.peekIssueId && <WorkspaceAgentChip />}
           <BoardViewControls onRefresh={onRefresh} />
-          <Tooltip content={newIssueTooltip}>
-            <Button
-              size="icon-sm"
-              variant="subtle"
-              aria-label={t('newIssue')}
-              onClick={onCreateIssue}
-            >
-              <SquarePen size={16} aria-hidden="true" />
-            </Button>
-          </Tooltip>
+          <span className="relative">
+            <Tooltip content={newIssueTooltip}>
+              <Button
+                size="icon-sm"
+                variant="subtle"
+                aria-label={t('newIssue')}
+                onClick={onCreateIssue}
+              >
+                <SquarePen size={16} aria-hidden="true" />
+              </Button>
+            </Tooltip>
+            <DraftDot
+              visible={
+                hasDraft ||
+                service.createFiles.files.length > 0 ||
+                service.createFiles.pendingCount > 0
+              }
+              label={t('draftRestored')}
+            />
+          </span>
           {onToggleInspector && (
             <>
               <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-divider" />

@@ -26,13 +26,13 @@ const appearanceStyles = {
   card: {
     root: 'rounded-lg bg-card ring-shadow-control forced-colors:border forced-colors:border-border',
     trigger: 'min-h-9 w-full rounded-lg px-3 py-2 text-body font-medium hover:bg-hover',
-    content: 'border-t border-divider p-3',
+    content: 'ring-shadow-divider p-3',
   },
   inline: {
     root: 'min-w-0',
     trigger:
       'min-h-6 max-w-full rounded-md px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover',
-    content: 'mt-1 border-s border-rail ps-3 text-label leading-relaxed',
+    content: 'mt-1 ps-3 text-label leading-relaxed',
   },
   'log-entry': {
     root: 'baton-conversation min-w-0',
@@ -95,7 +95,7 @@ export const Collapsible = memo(function Collapsible({
       data-appearance={appearance}
       aria-description={triggerDescription}
       className={cn(
-        'group relative flex min-w-0 items-center gap-1.75 text-start focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
+        'group relative flex min-w-0 items-center gap-1.75 text-start outline-none focus-visible:ring-shadow-task-selection disabled:opacity-50',
         !tray && !logEntry && 'gap-2',
         styles.trigger,
         tone === 'warning' && 'text-warning-foreground hover:text-warning-foreground',
@@ -109,7 +109,7 @@ export const Collapsible = memo(function Collapsible({
           className={cn(
             'shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel group-data-[state=open]:rotate-90',
             inline && 'order-last size-3',
-            logEntry && 'size-[11.5px]',
+            logEntry && 'size-3',
           )}
           data-slot="collapsible-chevron"
         />

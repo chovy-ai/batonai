@@ -26,7 +26,7 @@ export const TabBarHistory = memo(function TabBarHistory({
     <div
       data-slot="tab-bar-history"
       className={cn(
-        'flex shrink-0 items-center gap-1',
+        'flex shrink-0 items-center gap-1 [&>button:disabled]:opacity-40',
         compact &&
           'gap-0.5 pr-2.5 [&>button:first-child:disabled]:opacity-70 [&>button:last-child:disabled]:opacity-45',
       )}
@@ -46,7 +46,11 @@ export const TabBarHistory = memo(function TabBarHistory({
           disabled={!history.canGoBack}
           onClick={history.onBack}
         >
-          <ChevronLeft aria-hidden="true" strokeWidth={compact ? 1.75 : undefined} />
+          <ChevronLeft
+            aria-hidden="true"
+            className={compact ? undefined : 'size-4'}
+            strokeWidth={compact ? 1.75 : undefined}
+          />
         </Button>
       </Tooltip>
       <Tooltip
@@ -64,7 +68,11 @@ export const TabBarHistory = memo(function TabBarHistory({
           disabled={!history.canGoForward}
           onClick={history.onForward}
         >
-          <ChevronRight aria-hidden="true" strokeWidth={compact ? 1.75 : undefined} />
+          <ChevronRight
+            aria-hidden="true"
+            className={compact ? undefined : 'size-4'}
+            strokeWidth={compact ? 1.75 : undefined}
+          />
         </Button>
       </Tooltip>
     </div>

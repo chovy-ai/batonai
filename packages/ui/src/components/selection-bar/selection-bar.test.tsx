@@ -64,7 +64,7 @@ describe('SelectionBar', () => {
     expect(onClear).toHaveBeenCalledTimes(2);
   });
 
-  it('ignores Escape while focused inside an input or when a higher overlay is open', () => {
+  it.each(['dialog', 'kanban-preview-panel'])('ignores Escape inside input or below %s', (slot) => {
     const onClear = vi.fn();
 
     act(() =>
@@ -84,7 +84,7 @@ describe('SelectionBar', () => {
     expect(onClear).not.toHaveBeenCalled();
 
     const dialog = document.createElement('div');
-    dialog.setAttribute('data-slot', 'dialog');
+    dialog.setAttribute('data-slot', slot);
     document.body.append(dialog);
     try {
       act(() => {

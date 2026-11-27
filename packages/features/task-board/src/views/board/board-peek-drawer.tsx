@@ -1,26 +1,21 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { KanbanPreviewPanel, Separator, Spinner } from '@batonai/ui/components';
+import { KanbanPreviewPanel, Spinner } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
 import { ITaskBoardService, type UpdateIssuePatch } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { IssueCommentComposer } from '../shared/issue-comment-composer';
-import { IssueCommentsSection } from '../shared/issue-comments-section';
-import { IssueDescriptionSection } from '../shared/issue-description-section';
-import { IssueExecutionStream } from '../shared/issue-execution-stream';
 import { formatIssueIdentifier } from '../shared/issue-format';
 import { IssuePropertyPanel } from '../shared/issue-property-panel';
-import { IssueWorktreeSection } from '../shared/issue-worktree-section';
 import { BoardPeekActions } from './board-peek-actions';
+import { BoardPeekBody } from './board-peek-body';
 
 export interface BoardPeekDrawerProps {
   readonly issueId: string;
   readonly onOpenFullPage: (issueId: string) => void;
   readonly onClose: () => void;
 }
-
-const EMPTY_LIST: readonly never[] = [];
 
 export const BoardPeekDrawer = observer(function BoardPeekDrawer({
   issueId,
@@ -56,19 +51,6 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
   const handleSetLabels = usePersistCallback((labelIds: readonly string[]) => {
     void service.setIssueLabels(issueId, labelIds);
   });
-  const handleSaveDescription = usePersistCallback((description: string) =>
-    service.updateIssue(issueId, { description }).then(() => undefined),
-  );
-  const handleRun = usePersistCallback(() => {
-    void service.runIssue(issueId);
-  });
-  const handleRerun = usePersistCallback(() => {
-    void service.rerunIssue(issueId);
-  });
-  const handleStopTask = usePersistCallback((taskId: string) => {
-    void service.cancelIssueTask(issueId, taskId);
-  });
-  const handleOpenWorktree = usePersistCallback(() => service.openIssueWorktree(issueId));
   const handleAddComment = usePersistCallback((content: string) =>
     service.addComment({ issueId, content }).then(() => undefined),
   );
@@ -96,9 +78,7 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
     issue.assigneeKind === 'agent' && issue.assigneeId
       ? board.agents.get(issue.assigneeId)
       : undefined;
-  const composerPlaceholder = assignedAgent
-    ? t('commentPlaceholderPeek', { name: assignedAgent.name })
-    : t('commentPlaceholder');
+  const composerPlaceholder = t('peekCommentPlaceholder');
 
   return (
     <KanbanPreviewPanel
@@ -107,7 +87,7 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
       identifier={formatIssueIdentifier(issue)}
       position={position}
       total={total}
-      openLabel={t('openFullPage')}
+      projectLabel={issue.projectId ? projects.projects.get(issue.projectId)?.title : undefined}
       actions={<BoardPeekActions issue={issue} activeTask={detail?.activeTask} onClose={onClose} />}
       onNavigate={handleNavigate}
       onOpen={handleOpen}
@@ -127,65 +107,17 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
       }
       footer={
         <IssueCommentComposer
+          size="md"
           submitting={detail?.commentSubmitting}
           placeholder={composerPlaceholder}
           assignedAgentName={assignedAgent?.name}
+          assignedAgentProvider={assignedAgent?.provider}
+          running={Boolean(detail?.activeTask)}
           onSubmit={handleAddComment}
         />
       }
     >
-      <div className="mt-2.25 flex flex-col gap-3">
-        <IssueWorktreeSection
-          branchName={detail?.worktree?.branchName || issue.branchName}
-          worktreePath={detail?.worktree?.worktreePath || issue.worktreePath}
-          worktree={detail?.worktree}
-          removing={detail?.worktreeRemoving}
-          variant="compact"
-          opening={detail?.worktreeOpening}
-          openError={detail?.worktreeOpenError}
-          onOpen={handleOpenWorktree}
-        />
-
-        <IssueDescriptionSection
-          key={issue.issueId}
-          description={issue.description}
-          rows={4}
-          hideHeader
-          compact
-          onSave={handleSaveDescription}
-        />
-
-        <Separator tone="subtle" />
-
-        <div className="-mt-0.75 flex flex-col gap-2">
-          <h3 className="text-task-body leading-4 font-semibold text-foreground">
-            {t('liveExecutionAndComments')}
-          </h3>
-
-          <IssueExecutionStream
-            issueId={issue.issueId}
-            tasks={detail?.tasks ?? EMPTY_LIST}
-            activeTask={detail?.activeTask}
-            latestTask={detail?.latestTask}
-            agents={board.agents}
-            hasAgentAssignee={issue.assigneeKind === 'agent' && Boolean(issue.assigneeId)}
-            runningAction={detail?.runningAction ?? false}
-            variant="peek"
-            onRun={handleRun}
-            onRerun={handleRerun}
-            onStop={handleStopTask}
-          />
-
-          <div className="pt-1.5">
-            <IssueCommentsSection
-              comments={detail?.orderedComments ?? EMPTY_LIST}
-              agents={board.agents}
-              compact
-              hideHeading
-            />
-          </div>
-        </div>
-      </div>
+      <BoardPeekBody issue={issue} />
     </KanbanPreviewPanel>
   );
 });

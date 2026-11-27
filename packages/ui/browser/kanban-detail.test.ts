@@ -141,9 +141,7 @@ test('renders read-only values without editor triggers', async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test('clears an assignee and keeps attachment and reaction feedback local to the task', async ({
-  page,
-}) => {
+test('clears an assignee and keeps attachment feedback local to the task', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const detail = await showDetail(page);
   const panel = detail.getByRole('complementary', { name: '任务属性' });
@@ -159,11 +157,7 @@ test('clears an assignee and keeps attachment and reaction feedback local to the
   await expect(detail.getByText('回归记录.txt', { exact: true })).toBeVisible();
   await detail.getByRole('button', { name: '移除附件 回归记录.txt' }).click();
   await expect(detail.getByText('回归记录.txt', { exact: true })).toHaveCount(0);
-  await detail.getByRole('button', { name: '表态', exact: true }).click();
-  await expect(detail.getByRole('button', { name: '表态', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(detail.getByRole('button', { name: '表态', exact: true })).toHaveCount(0);
 });
 
 test('keeps the source-sized inspector within the BatonAI reading column', async ({ page }) => {
@@ -174,7 +168,7 @@ test('keeps the source-sized inspector within the BatonAI reading column', async
   const title = detail.getByRole('heading', { name: /整理本地服务重连方案/ });
   const panel = detail.getByRole('complementary', { name: '任务属性' });
 
-  await expect(body).toHaveCSS('width', '1055px');
+  await expect(body).toHaveCSS('width', '1056px');
   await expect(title).toHaveCSS('width', '760px');
   expect((await title.boundingBox())?.y).toBe(76);
   await expect(panel).toHaveCSS('width', '320px');

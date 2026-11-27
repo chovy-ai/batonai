@@ -5,19 +5,26 @@ import { cn } from '../../lib/cn';
 import type { WithoutStyleOverrides } from '../../lib/component-props';
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-(--baton-control-icon-gap) rounded-md text-body font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 max-sm:text-section [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-(--baton-control-icon-gap) rounded-md text-body font-medium whitespace-nowrap motion-safe:transition-[background-color,color,scale] motion-safe:duration-(--baton-duration-micro) motion-safe:ease-out motion-safe:active:not-disabled:not-aria-haspopup:scale-[0.97] outline-none focus-visible:ring-shadow-task-selection disabled:pointer-events-none disabled:opacity-60 disabled:aria-busy:opacity-100 max-sm:text-section [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground hover:bg-primary-hover focus-visible:outline-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:aria-busy:bg-primary disabled:aria-busy:text-primary-foreground',
+          'bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:aria-busy:bg-primary disabled:aria-busy:text-primary-foreground',
+        'working-plain': 'bg-accent-surface text-accent-subtle hover:bg-accent-surface/80',
+        working: 'bg-accent-surface text-link ring-shadow-working hover:bg-accent-surface/80',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-selection-pressed',
         destructive:
           'bg-destructive-muted text-destructive ring-shadow-danger hover:bg-destructive-hover active:bg-destructive-hover forced-colors:border forced-colors:border-destructive/20',
         outline:
           'bg-input text-foreground ring-shadow-control hover:bg-muted active:bg-secondary forced-colors:border forced-colors:border-control',
+        property:
+          'bg-(--baton-task-create-property-fill) text-foreground ring-shadow-control hover:bg-muted active:bg-secondary forced-colors:border forced-colors:border-control',
+        muted:
+          'bg-muted text-subtle-foreground ring-shadow-control hover:bg-secondary active:bg-selection',
         ghost: 'text-foreground hover:bg-selection active:bg-selection-hover',
+        plain: 'text-foreground',
         subtle:
           'text-muted-foreground hover:bg-selection hover:text-foreground active:bg-selection-hover [&[aria-haspopup][aria-expanded="true"]]:bg-selection [&[aria-haspopup][aria-expanded="true"]]:text-foreground',
         pill: 'bg-selection-soft text-foreground hover:bg-selection active:bg-selection-hover [&[aria-haspopup][aria-expanded="true"]]:bg-selection',
@@ -28,10 +35,37 @@ const buttonVariants = cva(
         link: 'text-link underline-offset-4 hover:underline',
       },
       size: {
+        'task-xs': 'h-7 gap-1.25 rounded-md px-2.5 text-caption',
+        'task-sm': 'h-7.5 gap-1.25 rounded-md px-2.75 text-task-property',
+        'task-batch':
+          'h-7.5 gap-1.25 rounded-md px-2.5 text-task-property [&:has(svg)]:justify-between [&>span]:translate-y-[0.25px] [&_svg]:text-muted-foreground',
+        'task-row': "h-4 gap-1 rounded-sm p-0 text-label [&_svg:not([class*='size-'])]:size-3",
+        'property-inline': 'h-6 gap-1.5 rounded-md px-0 text-caption',
+        'property-add':
+          "h-4.5 gap-1.25 rounded-md px-0 text-caption font-normal [&_svg:not([class*='size-'])]:size-3",
+        'property-icon':
+          "size-7 rounded-(--baton-radius-stream-control) [&_svg:not([class*='size-'])]:size-3.5",
+        filter: 'h-7 gap-1.5 rounded-md px-1.5 text-caption',
+        'execution-row':
+          "h-11 justify-start rounded-lg px-2.5 py-1.25 text-task-property [&_svg:not([class*='size-'])]:size-3.5",
+        'task-action':
+          'h-8 gap-1.25 rounded-(--baton-radius-stream-control) pl-3 pr-2.5 text-label',
+        'mode-switch':
+          'h-7 gap-1.5 rounded-(--baton-radius-stream-control) pl-2.5 pr-2 text-task-property',
+        'directory-action':
+          'h-8.5 gap-1.5 rounded-(--baton-radius-stream-control) px-3 text-task-body',
         inline:
           "h-4 gap-1 rounded-sm px-0.5 text-caption max-sm:text-caption [&_svg:not([class*='size-'])]:size-3",
+        'header-chip':
+          "h-6.5 gap-1.5 rounded-md pl-2.25 pr-2.5 text-caption [&_svg:not([class*='size-'])]:size-3.25",
+        'peek-chip':
+          "h-6 min-w-19.5 gap-1.25 rounded-md pl-2 pr-1.75 text-task-chip [&_svg:not([class*='size-'])]:size-3",
+        'workspace-chip':
+          "h-6.5 w-14 justify-between gap-0 rounded-md px-1.5 text-caption [&_svg:not([class*='size-'])]:size-3",
         compact:
           "h-6 gap-1 px-2.25 text-task-meta max-sm:text-task-meta [&_svg:not([class*='size-'])]:size-3",
+        'property-pill':
+          "h-7 gap-1.5 rounded-(--baton-radius-stream-control) px-2.25 text-task-property font-medium [&_svg:not([class*='size-'])]:size-3.5",
         'compact-wide':
           "h-6 min-w-24 gap-1 px-2.25 text-task-meta max-sm:text-task-meta [&_svg:not([class*='size-'])]:size-3",
         segment:

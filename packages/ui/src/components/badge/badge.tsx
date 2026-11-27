@@ -3,7 +3,7 @@ import { type ComponentProps, memo } from 'react';
 import { cn } from '../../lib/cn';
 
 const badgeVariants = cva(
-  'inline-flex w-fit items-center gap-1 rounded-sm border border-transparent font-medium whitespace-nowrap max-sm:text-body',
+  'inline-flex w-fit items-center gap-1 rounded-sm font-medium whitespace-nowrap max-sm:text-body',
   {
     variants: {
       variant: {
@@ -13,11 +13,11 @@ const badgeVariants = cva(
         success: 'bg-success text-success-foreground',
         warning: 'bg-warning text-warning-foreground',
         destructive: 'bg-destructive-muted text-destructive',
-        outline: 'border-border text-muted-foreground',
+        outline: 'ring-shadow-control text-muted-foreground',
       },
       size: {
         default: 'px-1.5 py-0.5 text-caption',
-        xs: 'px-1.5 py-0.5 text-[10px] leading-tight',
+        xs: 'px-1.5 py-0.5 text-micro leading-tight',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

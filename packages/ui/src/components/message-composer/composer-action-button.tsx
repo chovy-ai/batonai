@@ -17,7 +17,7 @@ export interface ComposerAction {
 
 export const composerSubmitKeys = ['Mod', 'Enter'] as const;
 
-function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean, comment: boolean) {
+function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean) {
   if (pending) {
     return <Spinner size="sm" />;
   }
@@ -28,9 +28,7 @@ function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean,
       </span>
     );
   }
-  return primary ? (
-    <ArrowUp size={16} aria-hidden="true" className={comment ? 'size-3.5' : 'size-4'} />
-  ) : null;
+  return primary ? <ArrowUp size={16} aria-hidden="true" className="size-4" /> : null;
 }
 
 function actionButtonSize(iconOnly: boolean, pill: boolean) {
@@ -71,7 +69,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
       aria-keyshortcuts={shortcut && ready ? 'Meta+Enter Control+Enter' : undefined}
       onClick={action.onActivate}
     >
-      {renderActionIcon(pending, action.intent === 'stop', primary, comment)}
+      {renderActionIcon(pending, action.intent === 'stop', primary)}
       {!iconOnly && action.label}
     </Button>
   );
@@ -99,7 +97,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
           className={cn(
             'inline-flex',
             comment &&
-              'inline-flex [&>button]:size-7 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-3.5',
+              'inline-flex [&>button]:size-7.5 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button:disabled]:opacity-40 [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-4',
           )}
         >
           {button}

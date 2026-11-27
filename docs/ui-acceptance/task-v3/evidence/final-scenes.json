@@ -1,0 +1,172 @@
+[
+  {
+    "scene": "board",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.938738,
+      "changed_pixel_ratio": 0.061262,
+      "ssim": 0.968628,
+      "edge_difference_ratio": 0.007505,
+      "mean_absolute_channel_difference": 0.957694,
+      "p95_absolute_channel_difference": 1.0
+    },
+    "aa_changed_pixels": 7122,
+    "aa_changed_ratio": 0.00549537037037037,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "board",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.935921,
+      "changed_pixel_ratio": 0.064079,
+      "ssim": 0.969149,
+      "edge_difference_ratio": 0.007449,
+      "mean_absolute_channel_difference": 1.016403,
+      "p95_absolute_channel_difference": 1.0
+    },
+    "aa_changed_pixels": 7393,
+    "aa_changed_ratio": 0.005704475308641975,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "peek",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.749917,
+      "changed_pixel_ratio": 0.250083,
+      "ssim": 0.856303,
+      "edge_difference_ratio": 0.038635,
+      "mean_absolute_channel_difference": 6.007311,
+      "p95_absolute_channel_difference": 16.0
+    },
+    "aa_changed_pixels": 32459,
+    "aa_changed_ratio": 0.025045524691358026,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "peek",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.752524,
+      "changed_pixel_ratio": 0.247476,
+      "ssim": 0.844466,
+      "edge_difference_ratio": 0.038198,
+      "mean_absolute_channel_difference": 6.570123,
+      "p95_absolute_channel_difference": 22.0
+    },
+    "aa_changed_pixels": 32096,
+    "aa_changed_ratio": 0.024765432098765434,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "detail",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.775207,
+      "changed_pixel_ratio": 0.224793,
+      "ssim": 0.838638,
+      "edge_difference_ratio": 0.039399,
+      "mean_absolute_channel_difference": 6.228242,
+      "p95_absolute_channel_difference": 18.0
+    },
+    "aa_changed_pixels": 31399,
+    "aa_changed_ratio": 0.024227623456790123,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "detail",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.777436,
+      "changed_pixel_ratio": 0.222564,
+      "ssim": 0.830004,
+      "edge_difference_ratio": 0.039159,
+      "mean_absolute_channel_difference": 6.745535,
+      "p95_absolute_channel_difference": 22.0
+    },
+    "aa_changed_pixels": 32181,
+    "aa_changed_ratio": 0.02483101851851852,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "project",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.962981,
+      "changed_pixel_ratio": 0.037019,
+      "ssim": 0.971833,
+      "edge_difference_ratio": 0.006074,
+      "mean_absolute_channel_difference": 0.816996,
+      "p95_absolute_channel_difference": 0.0
+    },
+    "aa_changed_pixels": 4986,
+    "aa_changed_ratio": 0.0038472222222222224,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "project",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.953382,
+      "changed_pixel_ratio": 0.046618,
+      "ssim": 0.96988,
+      "edge_difference_ratio": 0.006068,
+      "mean_absolute_channel_difference": 0.940309,
+      "p95_absolute_channel_difference": 0.0
+    },
+    "aa_changed_pixels": 5190,
+    "aa_changed_ratio": 0.00400462962962963,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "create",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.19752,
+      "changed_pixel_ratio": 0.80248,
+      "ssim": 0.824557,
+      "edge_difference_ratio": 0.040273,
+      "mean_absolute_channel_difference": 15.193108,
+      "p95_absolute_channel_difference": 59.0
+    },
+    "aa_changed_pixels": 257313,
+    "aa_changed_ratio": 0.19854398148148147,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  },
+  {
+    "scene": "create",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.633164,
+      "changed_pixel_ratio": 0.366836,
+      "ssim": 0.783638,
+      "edge_difference_ratio": 0.035673,
+      "mean_absolute_channel_difference": 11.267873,
+      "p95_absolute_channel_difference": 36.0
+    },
+    "aa_changed_pixels": 53524,
+    "aa_changed_ratio": 0.04129938271604938,
+    "verdict": "different",
+    "rect": null,
+    "no_resize_or_registration": true
+  }
+]

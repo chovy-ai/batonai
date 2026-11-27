@@ -39,7 +39,7 @@ export const OverflowingTabs: Story = {
 
     const tabStyle = getComputedStyle(lastTab);
     expect(tabStyle.fontSize).toBe(
-      getComputedStyle(document.documentElement).getPropertyValue('--baton-type-caption').trim(),
+      getComputedStyle(document.documentElement).getPropertyValue('--baton-type-label').trim(),
     );
     const tabBounds = lastTab.getBoundingClientRect();
     const panelBounds = panel.getBoundingClientRect();
@@ -57,10 +57,9 @@ export const OverflowingTabs: Story = {
     await waitFor(() => expect(strip.scrollLeft).toBe(0));
 
     const focusStyle = getComputedStyle(firstTab);
-    expect(focusStyle.outlineStyle).toBe('solid');
-    expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThan(0);
-    expect(Number.parseFloat(focusStyle.outlineOffset)).toBeLessThanOrEqual(
-      -Number.parseFloat(focusStyle.outlineWidth),
-    );
+    expect(focusStyle.outlineStyle).toBe('none');
+    expect(focusStyle.boxShadow).not.toBe('none');
+    expect(focusStyle.boxShadow).toContain('inset');
+    expect(focusStyle.boxShadow).toContain('2px');
   },
 };

@@ -1,5 +1,5 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Select } from '@batonai/ui/components';
+import { Select, TaskPill, TaskPropertyLabel } from '@batonai/ui/components';
 import { KanbanPriorityIcon } from '@batonai/ui/icons';
 import { memo, useMemo } from 'react';
 import type { TaskPriority } from '../../task-board/task-board.interface';
@@ -51,24 +51,23 @@ export const IssuePrioritySelect = memo(function IssuePrioritySelect({
 
   const labelText = t(PRIORITY_MESSAGE_KEY[value]);
   const selectedLabel = pillBadge ? (
-    <Badge
+    <TaskPill
       variant={priorityBadgeVariant(value)}
-      size="xs"
-      className="h-5.25 border-0 pl-2 pr-2.5 py-0 text-task-meta leading-3.5"
-    >
-      {labelText}
-    </Badge>
+      size="actor"
+      label={labelText}
+      icon={<KanbanPriorityIcon priority={toKanbanPriority(value)} size={14} />}
+    />
+  ) : appearance === 'pill' ? (
+    <TaskPropertyLabel
+      label={labelText}
+      icon={<KanbanPriorityIcon priority={toKanbanPriority(value)} size={14} />}
+    />
   ) : (
     <span className="inline-flex min-w-0 items-center gap-1.5">
-      <KanbanPriorityIcon
-        priority={toKanbanPriority(value)}
-        size={appearance === 'inline' ? 12 : 14}
-      />
+      <KanbanPriorityIcon priority={toKanbanPriority(value)} size={14} />
       <span
         className={
-          appearance === 'inline'
-            ? 'truncate text-task-body font-medium text-foreground'
-            : 'truncate'
+          appearance === 'inline' ? 'truncate text-label font-medium text-foreground' : 'truncate'
         }
       >
         {labelText}

@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { DetailLayout } from '@batonai/ui/components';
+import { DetailLayout, MotionPresence } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
 import { ITaskBoardService, type Project } from '../../task-board/task-board.interface';
@@ -55,8 +55,16 @@ export const TaskBoardPage = observer(function TaskBoardPage({
     setCreateIssueOpen(true);
   });
   const handleClosePeek = usePersistCallback(() => service.closePeek());
-  const handleNavigatePeek = usePersistCallback((dir: 'previous' | 'next') => {
+  const handleNavigatePeek = usePersistCallback((dir: 'previous' | 'next' | 'left' | 'right') => {
     service.navigatePeek(dir);
+  });
+
+  const handlePeekIssue = usePersistCallback((issueId: string) => {
+    if (board.peekIssueId === issueId) {
+      service.closePeek();
+    } else {
+      service.openPeek(issueId);
+    }
   });
 
   useBoardShortcuts({
@@ -65,6 +73,7 @@ export const TaskBoardPage = observer(function TaskBoardPage({
     onCreateIssue: handleOpenCreateIssue,
     onClosePeek: handleClosePeek,
     onNavigatePeek: handleNavigatePeek,
+    onTogglePeek: handlePeekIssue,
   });
 
   const activeProject =
@@ -79,7 +88,6 @@ export const TaskBoardPage = observer(function TaskBoardPage({
     setEditingProject(project);
     setProjectDialogOpen(true);
   });
-  const handlePeekIssue = usePersistCallback((issueId: string) => service.openPeek(issueId));
   const handleWorkPanelOpenIssue = usePersistCallback((issueId: string) => {
     if (board.openMode === 'peek') {
       service.openPeek(issueId);
@@ -108,6 +116,7 @@ export const TaskBoardPage = observer(function TaskBoardPage({
       onToggleInspector={activeProject ? handleToggleProjectInspector : undefined}
       onRefresh={handleRefresh}
       onCreateIssue={handleOpenCreateIssue}
+      onSelectProject={onSelectProject}
     />
   );
 
@@ -121,13 +130,15 @@ export const TaskBoardPage = observer(function TaskBoardPage({
         onRefresh={handleRefresh}
         onClearFilters={handleClearFilters}
       />
-      {board.peekIssueId && (
-        <BoardPeekDrawer
-          issueId={board.peekIssueId}
-          onOpenFullPage={handleOpenFullFromPeek}
-          onClose={handleClosePeek}
-        />
-      )}
+      <MotionPresence open={Boolean(board.peekIssueId)} kind="peek">
+        {board.peekIssueId && (
+          <BoardPeekDrawer
+            issueId={board.peekIssueId}
+            onOpenFullPage={handleOpenFullFromPeek}
+            onClose={handleClosePeek}
+          />
+        )}
+      </MotionPresence>
     </div>
   );
 
@@ -148,7 +159,7 @@ export const TaskBoardPage = observer(function TaskBoardPage({
           headerPlacement="content"
           bodyLayout="fill"
           inspectorPadding="none"
-          defaultInspectorWidth={320}
+          defaultInspectorWidth={300}
           inspectorOpen={projectInspectorOpen}
           onInspectorOpenChange={setProjectInspectorOpen}
           inspectorTitle={t('projectSettingsTitle')}

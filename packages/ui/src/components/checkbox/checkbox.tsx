@@ -9,14 +9,14 @@ type CheckboxProps = WithoutStyleOverrides<ComponentProps<typeof Primitive.Root>
 };
 
 export const Checkbox = memo(function Checkbox({ size = 'default', ...props }: CheckboxProps) {
-  const iconSize = size === 'xs' ? 9 : 12;
+  const iconSize = 12;
   return (
     <Primitive.Root
       {...props}
       data-slot="checkbox"
       data-size={size}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-sm border border-control bg-input text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50 enabled:data-[state=unchecked]:hover:bg-muted data-[state=checked]:not-aria-invalid:border-accent data-[state=checked]:bg-accent data-[state=indeterminate]:not-aria-invalid:border-accent data-[state=indeterminate]:bg-accent',
+        'inline-flex shrink-0 items-center justify-center rounded-sm ring-shadow-control bg-input text-accent-foreground outline-none focus-visible:ring-shadow-task-selection aria-invalid:ring-shadow-danger disabled:cursor-not-allowed disabled:opacity-50 enabled:data-[state=unchecked]:hover:bg-muted data-[state=checked]:not-aria-invalid:ring-shadow-accent data-[state=checked]:bg-accent data-[state=indeterminate]:not-aria-invalid:ring-shadow-accent data-[state=indeterminate]:bg-accent',
         size === 'xs' ? 'size-3.5' : 'size-4',
       )}
     >

@@ -119,7 +119,7 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
         {renderToolBody(reasoning, running, failed, command, output, input, exitCode, resultFooter)}
       </Collapsible>
       {!isOpen && running && command && output && (
-        <div className="-mt-px ps-7.75">
+        <div data-slot="conversation-command-preview" className="-mt-px ps-7.75">
           <ConversationCommandOutput command={command} output={output} preview />
         </div>
       )}

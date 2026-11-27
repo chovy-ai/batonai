@@ -1,7 +1,13 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Button, DropdownMenu, type MenuEntry, Tooltip } from '@batonai/ui/components';
-import { Archive, Copy, Ellipsis, LoaderCircle, Pin, RotateCcw, Trash } from '@batonai/ui/icons';
+import {
+  Button,
+  DropdownMenu,
+  IssueAgentHeaderChip,
+  type MenuEntry,
+  Tooltip,
+} from '@batonai/ui/components';
+import { Archive, Copy, Ellipsis, RotateCcw, TaskPin, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import {
@@ -10,7 +16,8 @@ import {
   ITaskBoardService,
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
-import { formatElapsedDuration, formatIssueIdentifier } from '../shared/issue-format';
+import { AgentProviderIcon } from '../shared/agent-provider-icon';
+import { formatIssueIdentifier } from '../shared/issue-format';
 
 export interface BoardPeekActionsProps {
   readonly issue: Issue;
@@ -73,22 +80,27 @@ export const BoardPeekActions = observer(function BoardPeekActions({
     [identifier, issue.archivedAt, issue.issueId, onClose, service, t],
   );
 
-  const runningElapsed = activeTask
-    ? formatElapsedDuration(activeTask.startedAt ?? activeTask.queuedAt)
-    : '';
+  const activeAgent = activeTask ? service.board.agents.get(activeTask.agentId) : undefined;
+  const stop = usePersistCallback(() => {
+    if (activeTask) {
+      void service.cancelIssueTask(issue.issueId, activeTask.taskId);
+    }
+  });
   const pinLabel = issue.pinnedAt ? t('unpinIssue') : t('pinIssue');
 
   return (
-    <div className="flex shrink-0 items-center gap-0.5">
+    <div className="flex shrink-0 items-center gap-0 [&>button]:size-6">
       {activeTask && (
-        <Badge
-          variant="info"
-          size="xs"
-          className="mr-1 gap-1 border-0 font-mono text-task-badge tabular-nums"
-        >
-          <LoaderCircle size={12} aria-hidden="true" className="size-3 animate-spin" />
-          <span>{runningElapsed || t('executionRunning')}</span>
-        </Badge>
+        <>
+          <IssueAgentHeaderChip
+            compact
+            icon={<AgentProviderIcon provider={activeAgent?.provider} size={12} />}
+            label={t('working')}
+            stopLabel={t('stopAgent')}
+            onStop={stop}
+          />
+          <span aria-hidden="true" className="ml-2.5 mr-2 h-3 w-px -translate-x-1/2 bg-control" />
+        </>
       )}
       <Tooltip content={pinLabel}>
         <Button
@@ -98,7 +110,7 @@ export const BoardPeekActions = observer(function BoardPeekActions({
           aria-pressed={Boolean(issue.pinnedAt)}
           onClick={handleTogglePin}
         >
-          <Pin size={14} aria-hidden="true" className="size-3.5" />
+          <TaskPin size={14} strokeWidth={1.85} aria-hidden="true" className="size-3.5" />
         </Button>
       </Tooltip>
       <DropdownMenu
@@ -107,7 +119,12 @@ export const BoardPeekActions = observer(function BoardPeekActions({
         items={moreMenuItems}
         trigger={
           <Button size="icon-xs" variant="ghost" aria-label={t('moreActions')}>
-            <Ellipsis size={14} aria-hidden="true" className="size-3.5" />
+            <Ellipsis
+              size={14}
+              strokeWidth={1.85}
+              aria-hidden="true"
+              className="size-3.5 text-muted-foreground"
+            />
           </Button>
         }
       />

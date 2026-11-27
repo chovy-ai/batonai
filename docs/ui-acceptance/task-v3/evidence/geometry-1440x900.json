@@ -1,0 +1,1062 @@
+[
+  {
+    "scene": "board",
+    "theme": "light",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 1130,
+          "height": 44,
+          "top": 40,
+          "right": 1434,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 320,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 585,
+          "bottom": 882,
+          "left": 320
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 597,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 862,
+          "bottom": 882,
+          "left": 597
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 874,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1139,
+          "bottom": 882,
+          "left": 874
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 1151,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1416,
+          "bottom": 882,
+          "left": 1151
+        },
+        "font": "14px"
+      },
+      {
+        "slot": null,
+        "rect": {
+          "x": 611,
+          "y": 830,
+          "width": 516,
+          "height": 48,
+          "top": 830,
+          "right": 1127,
+          "bottom": 878,
+          "left": 611
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "peek",
+    "theme": "light",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 1130,
+          "height": 44,
+          "top": 40,
+          "right": 1434,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 320,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 585,
+          "bottom": 882,
+          "left": 320
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 597,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 862,
+          "bottom": 882,
+          "left": 597
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 874,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1139,
+          "bottom": 882,
+          "left": 874
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 1151,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1416,
+          "bottom": 882,
+          "left": 1151
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-preview-panel",
+        "rect": {
+          "x": 904,
+          "y": 94,
+          "width": 520,
+          "height": 790,
+          "top": 94,
+          "right": 1424,
+          "bottom": 884,
+          "left": 904
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "task-comment-card",
+        "rect": {
+          "x": 926,
+          "y": 395,
+          "width": 476,
+          "height": 84,
+          "top": 395,
+          "right": 1402,
+          "bottom": 479,
+          "left": 926
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "message-composer",
+        "rect": {
+          "x": 926,
+          "y": 784,
+          "width": 476,
+          "height": 84,
+          "top": 784,
+          "right": 1402,
+          "bottom": 868,
+          "left": 926
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "detail",
+    "theme": "light",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 810,
+          "height": 44,
+          "top": 40,
+          "right": 1114,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "detail-body",
+        "rect": {
+          "x": 304,
+          "y": 84,
+          "width": 810,
+          "height": 810,
+          "top": 84,
+          "right": 1114,
+          "bottom": 894,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "thread-minimap",
+        "rect": {
+          "x": 1078,
+          "y": 140,
+          "width": 20,
+          "height": 252,
+          "top": 140,
+          "right": 1098,
+          "bottom": 392,
+          "left": 1078
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "task-comment-card",
+        "rect": {
+          "x": 340,
+          "y": 388,
+          "width": 720,
+          "height": 64,
+          "top": 388,
+          "right": 1060,
+          "bottom": 452,
+          "left": 340
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "message-composer",
+        "rect": {
+          "x": 340,
+          "y": 796,
+          "width": 720,
+          "height": 82,
+          "top": 796,
+          "right": 1060,
+          "bottom": 878,
+          "left": 340
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "detail-inspector",
+        "rect": {
+          "x": 1114,
+          "y": 40,
+          "width": 320,
+          "height": 854,
+          "top": 40,
+          "right": 1434,
+          "bottom": 894,
+          "left": 1114
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "pull-request-panel",
+        "rect": {
+          "x": 1132,
+          "y": 472,
+          "width": 284,
+          "height": 86,
+          "top": 472,
+          "right": 1416,
+          "bottom": 558,
+          "left": 1132
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "project",
+    "theme": "light",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 830,
+          "height": 44,
+          "top": 40,
+          "right": 1134,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "detail-body",
+        "rect": {
+          "x": 304,
+          "y": 84,
+          "width": 830,
+          "height": 810,
+          "top": 84,
+          "right": 1134,
+          "bottom": 894,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 320,
+          "y": 96,
+          "width": 258,
+          "height": 786,
+          "top": 96,
+          "right": 578,
+          "bottom": 882,
+          "left": 320
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 590,
+          "y": 96,
+          "width": 258,
+          "height": 786,
+          "top": 96,
+          "right": 848,
+          "bottom": 882,
+          "left": 590
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 860,
+          "y": 96,
+          "width": 258,
+          "height": 786,
+          "top": 96,
+          "right": 1118,
+          "bottom": 882,
+          "left": 860
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "detail-inspector",
+        "rect": {
+          "x": 1134,
+          "y": 40,
+          "width": 300,
+          "height": 854,
+          "top": 40,
+          "right": 1434,
+          "bottom": 894,
+          "left": 1134
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "create",
+    "theme": "light",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 1130,
+          "height": 44,
+          "top": 40,
+          "right": 1434,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 320,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 585,
+          "bottom": 882,
+          "left": 320
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 597,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 862,
+          "bottom": 882,
+          "left": 597
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 874,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1139,
+          "bottom": 882,
+          "left": 874
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 1151,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1416,
+          "bottom": 882,
+          "left": 1151
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "dialog",
+        "rect": {
+          "x": 405,
+          "y": 285,
+          "width": 672,
+          "height": 364,
+          "top": 285,
+          "right": 1077,
+          "bottom": 649,
+          "left": 405
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "component",
+    "theme": "light",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "pull-request-panel",
+        "rect": {
+          "x": 1132,
+          "y": 472,
+          "width": 284,
+          "height": 86,
+          "top": 472,
+          "right": 1416,
+          "bottom": 558,
+          "left": 1132
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "board",
+    "theme": "dark",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 1130,
+          "height": 44,
+          "top": 40,
+          "right": 1434,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 320,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 585,
+          "bottom": 882,
+          "left": 320
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 597,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 862,
+          "bottom": 882,
+          "left": 597
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 874,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1139,
+          "bottom": 882,
+          "left": 874
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 1151,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1416,
+          "bottom": 882,
+          "left": 1151
+        },
+        "font": "14px"
+      },
+      {
+        "slot": null,
+        "rect": {
+          "x": 611,
+          "y": 830,
+          "width": 516,
+          "height": 48,
+          "top": 830,
+          "right": 1127,
+          "bottom": 878,
+          "left": 611
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "peek",
+    "theme": "dark",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 1130,
+          "height": 44,
+          "top": 40,
+          "right": 1434,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 320,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 585,
+          "bottom": 882,
+          "left": 320
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 597,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 862,
+          "bottom": 882,
+          "left": 597
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 874,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1139,
+          "bottom": 882,
+          "left": 874
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 1151,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1416,
+          "bottom": 882,
+          "left": 1151
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-preview-panel",
+        "rect": {
+          "x": 904,
+          "y": 94,
+          "width": 520,
+          "height": 790,
+          "top": 94,
+          "right": 1424,
+          "bottom": 884,
+          "left": 904
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "task-comment-card",
+        "rect": {
+          "x": 926,
+          "y": 395,
+          "width": 476,
+          "height": 84,
+          "top": 395,
+          "right": 1402,
+          "bottom": 479,
+          "left": 926
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "message-composer",
+        "rect": {
+          "x": 926,
+          "y": 784,
+          "width": 476,
+          "height": 84,
+          "top": 784,
+          "right": 1402,
+          "bottom": 868,
+          "left": 926
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "detail",
+    "theme": "dark",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 810,
+          "height": 44,
+          "top": 40,
+          "right": 1114,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "detail-body",
+        "rect": {
+          "x": 304,
+          "y": 84,
+          "width": 810,
+          "height": 810,
+          "top": 84,
+          "right": 1114,
+          "bottom": 894,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "thread-minimap",
+        "rect": {
+          "x": 1078,
+          "y": 140,
+          "width": 20,
+          "height": 252,
+          "top": 140,
+          "right": 1098,
+          "bottom": 392,
+          "left": 1078
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "task-comment-card",
+        "rect": {
+          "x": 340,
+          "y": 388,
+          "width": 720,
+          "height": 64,
+          "top": 388,
+          "right": 1060,
+          "bottom": 452,
+          "left": 340
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "message-composer",
+        "rect": {
+          "x": 340,
+          "y": 796,
+          "width": 720,
+          "height": 82,
+          "top": 796,
+          "right": 1060,
+          "bottom": 878,
+          "left": 340
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "detail-inspector",
+        "rect": {
+          "x": 1114,
+          "y": 40,
+          "width": 320,
+          "height": 854,
+          "top": 40,
+          "right": 1434,
+          "bottom": 894,
+          "left": 1114
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "pull-request-panel",
+        "rect": {
+          "x": 1132,
+          "y": 472,
+          "width": 284,
+          "height": 86,
+          "top": 472,
+          "right": 1416,
+          "bottom": 558,
+          "left": 1132
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "project",
+    "theme": "dark",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 830,
+          "height": 44,
+          "top": 40,
+          "right": 1134,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "detail-body",
+        "rect": {
+          "x": 304,
+          "y": 84,
+          "width": 830,
+          "height": 810,
+          "top": 84,
+          "right": 1134,
+          "bottom": 894,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 320,
+          "y": 96,
+          "width": 258,
+          "height": 786,
+          "top": 96,
+          "right": 578,
+          "bottom": 882,
+          "left": 320
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 590,
+          "y": 96,
+          "width": 258,
+          "height": 786,
+          "top": 96,
+          "right": 848,
+          "bottom": 882,
+          "left": 590
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 860,
+          "y": 96,
+          "width": 258,
+          "height": 786,
+          "top": 96,
+          "right": 1118,
+          "bottom": 882,
+          "left": 860
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "detail-inspector",
+        "rect": {
+          "x": 1134,
+          "y": 40,
+          "width": 300,
+          "height": 854,
+          "top": 40,
+          "right": 1434,
+          "bottom": 894,
+          "left": 1134
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "create",
+    "theme": "dark",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "page-header",
+        "rect": {
+          "x": 304,
+          "y": 40,
+          "width": 1130,
+          "height": 44,
+          "top": 40,
+          "right": 1434,
+          "bottom": 84,
+          "left": 304
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 320,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 585,
+          "bottom": 882,
+          "left": 320
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 597,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 862,
+          "bottom": 882,
+          "left": 597
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 874,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1139,
+          "bottom": 882,
+          "left": 874
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "kanban-column",
+        "rect": {
+          "x": 1151,
+          "y": 96,
+          "width": 265,
+          "height": 786,
+          "top": 96,
+          "right": 1416,
+          "bottom": 882,
+          "left": 1151
+        },
+        "font": "14px"
+      },
+      {
+        "slot": "dialog",
+        "rect": {
+          "x": 405,
+          "y": 285,
+          "width": 672,
+          "height": 364,
+          "top": 285,
+          "right": 1077,
+          "bottom": 649,
+          "left": 405
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  },
+  {
+    "scene": "component",
+    "theme": "dark",
+    "viewport": [1440, 900],
+    "elements": [
+      {
+        "slot": "pull-request-panel",
+        "rect": {
+          "x": 1132,
+          "y": 472,
+          "width": 284,
+          "height": 86,
+          "top": 472,
+          "right": 1416,
+          "bottom": 558,
+          "left": 1132
+        },
+        "font": "14px"
+      }
+    ],
+    "typography": [],
+    "documentWidth": 1440
+  }
+]

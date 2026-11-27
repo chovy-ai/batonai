@@ -36,7 +36,7 @@ export const KanbanCollapsedColumnHeader = memo(function KanbanCollapsedColumnHe
         aria-expanded={false}
         onClick={onToggle}
         className={cn(
-          'relative flex h-full w-full items-center gap-2 rounded-lg px-1 py-2.5 text-kanban-foreground outline-none transition-colors hover:bg-selection focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+          'relative flex h-full w-full items-center gap-2 rounded-lg px-1 py-2.5 text-kanban-foreground outline-none transition-colors hover:bg-selection focus-visible:ring-shadow-task-selection',
           isSwimlaneHeader ? 'flex-row justify-center rounded-b-none py-2' : 'flex-col',
           className,
         )}

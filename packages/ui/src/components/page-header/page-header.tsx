@@ -61,9 +61,9 @@ const DENSITY_CLASSES = {
     actions: 'ml-auto flex shrink-0 items-center gap-1.5',
   },
   compact: {
-    titleRow: 'flex min-w-0 shrink-1 items-center gap-1.75',
-    icon: 'shrink-0 text-muted-foreground [&>svg]:size-[15px]',
-    title: 'truncate text-[13.5px] leading-5 font-medium',
+    titleRow: 'flex min-w-0 shrink-1 items-center gap-1.5',
+    icon: 'shrink-0 text-muted-foreground [&>svg]:size-4',
+    title: 'truncate text-task-section leading-5 font-medium',
     actions: 'ml-auto flex shrink-0 items-center gap-1',
   },
 } as const;
@@ -73,7 +73,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
   const isCompact = density === 'compact';
   const classes = DENSITY_CLASSES[density];
   const shell = useAppShellContext();
-  const compactPadding = props.variant === 'detail' ? 'pr-1.5' : 'pr-3';
+  const compactPadding = props.variant === 'detail' ? 'pr-3.5' : 'pr-4';
 
   return (
     <div
@@ -88,7 +88,13 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
             : 'flex h-(--baton-page-header-height) items-center gap-3 border-b border-divider bg-card px-(--baton-page-padding-x)'
         }
       >
-        {leading && <div className="flex shrink-0 items-center gap-1.5">{leading}</div>}
+        {leading && (
+          <div
+            className={`flex shrink-0 items-center gap-1.5 ${isCompact && props.variant === 'detail' ? '-mr-1' : ''}`}
+          >
+            {leading}
+          </div>
+        )}
         {props.variant === 'detail' ? (
           <div className="min-w-0 flex-1">
             <Breadcrumb
@@ -98,7 +104,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
               label={props.breadcrumbLabel}
               separator={props.breadcrumbSeparator}
               currentMono={props.currentMono}
-              size={props.breadcrumbSeparator === 'slash' ? 'compact' : 'default'}
+              size={isCompact ? 'compact' : 'default'}
               singleLine
             />
           </div>
@@ -110,6 +116,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
                   title={props.title}
                   icon={props.icon}
                   scope={props.scope}
+                  compact={isCompact}
                 />
               ) : (
                 <>

@@ -1,5 +1,6 @@
 import { usePersistCallback } from '@batonai/ui';
-import { Button, Separator } from '@batonai/ui/components';
+import { Button, PriorityCheckbox, Separator } from '@batonai/ui/components';
+import { KanbanPriorityIcon } from '@batonai/ui/icons';
 import { memo } from 'react';
 import type { Agent, Issue, IssueStatus } from '../../task-board/task-board.interface';
 import { AgentProviderIcon } from '../shared/agent-provider-icon';
@@ -44,30 +45,34 @@ export const IssueSubIssueRow = memo(function IssueSubIssueRow({
   });
 
   return (
-    <li className="relative flex h-8 items-center gap-1.5 px-2.5 transition-colors hover:bg-muted/50">
+    <li
+      id={`subissue-${subIssue.issueId}`}
+      className="group/subissue relative grid h-8.5 task-subissue-columns items-center gap-2 px-3 hover:bg-hover"
+    >
       {index > 0 && (
-        <div className="absolute inset-x-2.5 top-0">
+        <div className="absolute inset-x-3 top-0">
           <Separator tone="subtle" />
         </div>
       )}
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        aria-label={status?.name ?? subIssue.status}
-        onClick={handleToggle}
-      >
-        <IssueStatusIcon statusKey={subIssue.status} category={status?.category} size={14} />
-      </Button>
-      <span className="w-15 shrink-0 task-code-baseline font-mono text-task-code tabular-nums text-muted-foreground">
+      <span className="translate-x-px">
+        <PriorityCheckbox
+          priority={<KanbanPriorityIcon priority={subIssue.priority} size={14} />}
+          checked={isDone}
+          label={identifier}
+          onCheckedChange={onToggleStatus ? handleToggle : undefined}
+        />
+      </span>
+      <IssueStatusIcon statusKey={subIssue.status} category={status?.category} size={14} />
+      <span className="w-17 shrink-0 font-mono text-task-code tabular-nums text-muted-foreground">
         {identifier}
       </span>
       <div className="grid min-w-0 flex-1">
-        <Button size="inline-compact" variant="ghost" onClick={handleOpen}>
+        <Button size="task-row" variant="plain" onClick={handleOpen}>
           <span
             className={
               isInProgress
-                ? 'w-full min-w-0 task-text-baseline truncate text-left text-task-body font-medium text-foreground'
-                : `w-full min-w-0 task-text-baseline truncate text-left text-task-body font-normal ${isDone ? 'text-muted-foreground' : 'text-subtle-foreground'}`
+                ? 'w-full min-w-0 truncate text-left text-label font-medium text-foreground'
+                : `w-full min-w-0 truncate text-left text-label font-normal ${isDone ? 'text-muted-foreground' : 'text-subtle-foreground'}`
             }
           >
             {subIssue.title}

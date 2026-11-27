@@ -1,0 +1,18 @@
+{
+  "selected": {
+    "files": 1,
+    "inputReset": true,
+    "dialog": {
+      "x": 405,
+      "y": 285,
+      "width": 672,
+      "height": 364,
+      "top": 285,
+      "right": 1077,
+      "bottom": 649,
+      "left": 405
+    }
+  },
+  "remaining": ["Remove attachment dropped.md", "Remove attachment pasted.txt"],
+  "retained": ["Remove attachment dropped.md", "Remove attachment pasted.txt"]
+}

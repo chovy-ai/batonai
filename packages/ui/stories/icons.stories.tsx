@@ -38,6 +38,7 @@ const iconUsages: Partial<Record<keyof typeof icons, string>> = {
   TaskCircleCheck: '任务 · 已完成',
   TaskEye: '任务 · 待审阅',
   TaskPin: '任务 · 置顶',
+  TaskUnassigned: '任务 · 未分配头像',
 };
 const iconEntries = Object.entries(icons).map(([name, Icon]) => ({
   name,

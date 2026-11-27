@@ -1,15 +1,14 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Input, Textarea } from '@batonai/ui/components';
-import { Bot } from '@batonai/ui/icons';
+import { CreateRunHint, Input, Textarea } from '@batonai/ui/components';
 import { type ChangeEvent, type KeyboardEvent, memo, type RefObject } from 'react';
 import type {
   Agent,
-  IssueAssigneeKind,
+  IssueLabel,
   IssueStatus,
   Project,
-  TaskPriority,
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
+import { AgentProviderIcon } from './agent-provider-icon';
 import type { CreateIssueDraft } from './create-issue-draft';
 import { CreateIssueMetaFields } from './create-issue-meta-fields';
 
@@ -20,6 +19,7 @@ export interface CreateIssueBodyProps {
   readonly selectedAgent?: Agent;
   readonly agents: readonly Agent[];
   readonly projects: readonly Project[];
+  readonly labels: readonly IssueLabel[];
   readonly submitError?: string;
   readonly onPatchDraft: (patch: Partial<CreateIssueDraft>) => void;
   readonly onShortcutKeyDown: (
@@ -34,6 +34,7 @@ export const CreateIssueBody = memo(function CreateIssueBody({
   selectedAgent,
   agents,
   projects,
+  labels,
   submitError,
   onPatchDraft,
   onShortcutKeyDown,
@@ -46,28 +47,14 @@ export const CreateIssueBody = memo(function CreateIssueBody({
   const handleDescriptionChange = usePersistCallback((e: ChangeEvent<HTMLTextAreaElement>) => {
     onPatchDraft({ description: e.target.value });
   });
-  const handleStatusChange = usePersistCallback((status: string) => {
-    onPatchDraft({ status });
-  });
-  const handlePriorityChange = usePersistCallback((priority: TaskPriority) => {
-    onPatchDraft({ priority });
-  });
-  const handleAssigneeChange = usePersistCallback(
-    (assigneeKind?: IssueAssigneeKind, assigneeId?: string) => {
-      onPatchDraft({ assigneeKind, assigneeId });
-    },
-  );
-  const handleProjectChange = usePersistCallback((projectId: string) => {
-    onPatchDraft({ projectId });
-  });
 
   return (
-    <>
-      <div className="px-5 pt-1 text-title font-semibold">
+    <div className="flex h-66 shrink-0 flex-col motion-safe:animate-reply">
+      <div className="px-5 pt-2.5 text-title font-semibold">
         <Input
           ref={titleInputRef}
-          appearance="plain"
-          size="lg"
+          appearance="task-title"
+          size="default"
           value={draft.title}
           onChange={handleTitleChange}
           placeholder={t('issueTitlePlaceholder')}
@@ -76,45 +63,41 @@ export const CreateIssueBody = memo(function CreateIssueBody({
         />
       </div>
 
-      <div className="px-5 pb-2 text-body">
+      <div className="flex-1 px-5 pt-px text-body">
         <Textarea
-          variant="plain"
+          variant="task-description"
           value={draft.description}
           onChange={handleDescriptionChange}
           placeholder={t('descriptionPlaceholder')}
           aria-label={t('issueDescriptionLabel')}
-          rows={4}
+          rows={2}
           onKeyDown={onShortcutKeyDown}
         />
+        <p className="mt-2 text-caption text-muted-foreground">{t('createDescriptionHint')}</p>
       </div>
 
-      {draft.assigneeKind === 'agent' && draft.assigneeId && (
-        <div
-          aria-live="polite"
-          className="flex items-center gap-1.5 px-5 pb-1 text-task-meta text-muted-foreground"
+      <div className="px-5">
+        <CreateRunHint
+          visible={
+            draft.status !== 'backlog' &&
+            draft.assigneeKind === 'agent' &&
+            Boolean(draft.assigneeId)
+          }
+          icon={<AgentProviderIcon provider={selectedAgent?.provider} size={14} />}
         >
-          <Bot size={14} aria-hidden="true" className="shrink-0 text-accent-subtle" />
-          <span className="truncate">
-            {selectedAgent
-              ? t('createRunHint', { name: selectedAgent.name })
-              : t('createRunHintGeneric')}
-          </span>
-        </div>
-      )}
+          {selectedAgent
+            ? t('createRunHint', { name: selectedAgent.name })
+            : t('createRunHintGeneric')}
+        </CreateRunHint>
+      </div>
 
       <CreateIssueMetaFields
-        status={draft.status}
+        draft={draft}
         statuses={statuses}
-        onStatusChange={handleStatusChange}
-        priority={draft.priority}
-        onPriorityChange={handlePriorityChange}
-        assigneeKind={draft.assigneeKind}
-        assigneeId={draft.assigneeId}
         agents={agents}
-        onAssigneeChange={handleAssigneeChange}
-        projectId={draft.projectId}
         projects={projects}
-        onProjectChange={handleProjectChange}
+        labels={labels}
+        onPatchDraft={onPatchDraft}
       />
 
       {submitError && (
@@ -122,6 +105,6 @@ export const CreateIssueBody = memo(function CreateIssueBody({
           {submitError}
         </p>
       )}
-    </>
+    </div>
   );
 });

@@ -99,39 +99,47 @@ export const BoardBatchActions = observer(function BoardBatchActions() {
 
   return (
     <>
-      <DropdownMenu
-        width="compact"
-        items={batchStatusItems}
-        trigger={
-          <Button size="toolbar" variant="outline">
-            <span className="text-task-body">{t('batchMoveStatus')}</span>
-            <ChevronDown size={12} aria-hidden="true" className="size-3" />
-          </Button>
-        }
-      />
-      <DropdownMenu
-        width="compact"
-        items={batchPriorityItems}
-        trigger={
-          <Button size="toolbar" variant="outline">
-            <span className="text-task-body">{t('batchPriority')}</span>
-            <ChevronDown size={12} aria-hidden="true" className="size-3" />
-          </Button>
-        }
-      />
-      <DropdownMenu
-        width="compact"
-        items={batchAssigneeItems}
-        trigger={
-          <Button size="toolbar" variant="outline">
-            <span className="text-task-body">{t('batchAssign')}</span>
-            <ChevronDown size={12} aria-hidden="true" className="size-3" />
-          </Button>
-        }
-      />
-      <Button size="toolbar" variant="destructive" onClick={handleBatchDelete}>
-        <span className="text-task-body">{t('deleteIssue')}</span>
-      </Button>
+      <div className="grid min-w-19.75">
+        <DropdownMenu
+          width="compact"
+          items={batchStatusItems}
+          trigger={
+            <Button size="task-batch" variant="outline">
+              <span>{t('batchMoveStatus')}</span>
+              <ChevronDown size={12} aria-hidden="true" className="size-3" />
+            </Button>
+          }
+        />
+      </div>
+      <div className="grid min-w-21.5">
+        <DropdownMenu
+          width="compact"
+          items={batchPriorityItems}
+          trigger={
+            <Button size="task-batch" variant="outline">
+              <span>{t('batchPriority')}</span>
+              <ChevronDown size={12} aria-hidden="true" className="size-3" />
+            </Button>
+          }
+        />
+      </div>
+      <div className="grid min-w-23.5">
+        <DropdownMenu
+          width="compact"
+          items={batchAssigneeItems}
+          trigger={
+            <Button size="task-batch" variant="outline">
+              <span>{t('batchAssign')}</span>
+              <ChevronDown size={12} aria-hidden="true" className="size-3" />
+            </Button>
+          }
+        />
+      </div>
+      <div className="grid min-w-15.25">
+        <Button size="task-batch" variant="destructive" onClick={handleBatchDelete}>
+          <span>{t('deleteIssue')}</span>
+        </Button>
+      </div>
     </>
   );
 });

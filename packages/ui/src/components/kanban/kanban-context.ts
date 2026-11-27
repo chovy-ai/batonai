@@ -6,6 +6,7 @@ export interface KanbanBoardContextValue {
   layout: KanbanLayout;
   density: KanbanDensity;
   columnWidth: KanbanColumnWidth;
+  fitColumnCount?: number;
   dragDisabled: boolean;
   cardSortingDisabled: boolean;
   columnDragDisabled: boolean;

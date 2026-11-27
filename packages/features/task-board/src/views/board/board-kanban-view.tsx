@@ -59,6 +59,7 @@ export const BoardKanbanView = observer(function BoardKanbanView({
   return (
     <KanbanBoard
       density="compact"
+      fitColumnCount={visibleColumns.length}
       columnWidth={compactColumns ? 'narrow' : 'compact'}
       columnDragDisabled
       cardSortingDisabled={board.sortBy !== 'position'}

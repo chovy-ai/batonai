@@ -9,11 +9,11 @@ import type {
   IssueTask,
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
+import { IssueActivitySection } from '../shared/issue-activity-section';
 import { IssueCommentComposer } from '../shared/issue-comment-composer';
-import { IssueCommentsSection } from '../shared/issue-comments-section';
 import { IssueDescriptionSection } from '../shared/issue-description-section';
-import { IssueExecutionStream } from '../shared/issue-execution-stream';
 import { IssueSubIssuesSection } from './issue-sub-issues-section';
+import { IssueThreadMinimap } from './issue-thread-minimap';
 import { IssueTitleHeader } from './issue-title-header';
 
 export interface IssueDetailBodyProps {
@@ -46,55 +46,51 @@ export const IssueDetailBody = observer(function IssueDetailBody({
   statuses,
   agents,
   subIssues,
-  tasks,
   activeTask,
-  latestTask,
   selectedTaskId,
-  comments,
-  runningAction,
   commentSubmitting,
   onSaveTitle,
   onSaveDescription,
   onOpenIssue,
   onCreateSubIssue,
   onToggleSubStatus,
-  onRun,
-  onRerun,
-  onStopTask,
-  onResolveComment,
-  onDeleteComment,
   onAddComment,
 }: IssueDetailBodyProps) {
   const t = useTranslator(taskBoardMessages);
   const assignedAgent =
     issue.assigneeKind === 'agent' && issue.assigneeId ? agents.get(issue.assigneeId) : undefined;
-  const composerPlaceholder = assignedAgent
-    ? t('commentPlaceholderDetail', { name: assignedAgent.name })
-    : t('commentPlaceholder');
+  const composerPlaceholder = t('commentPlaceholder');
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="baton-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pl-9.25 pr-9 pt-3.5 pb-4">
-        <div className="mx-auto flex w-full max-w-159 flex-col">
-          <div className="flex flex-col gap-0.5">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      <IssueThreadMinimap issueId={issue.issueId} selectedTaskId={selectedTaskId} />
+      <div
+        data-slot="issue-thread-scroll"
+        className="baton-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pl-9 pr-13.5 pt-2 pb-4"
+      >
+        <div className="mx-auto flex w-full max-w-180 flex-col">
+          <div
+            id={`title-${issue.issueId}`}
+            className="flex flex-col gap-(--baton-task-title-description-gap)"
+          >
             <IssueTitleHeader
               key={`title-${issue.issueId}`}
               title={issue.title}
               onSave={onSaveTitle}
             />
-            <IssueDescriptionSection
-              key={`desc-${issue.issueId}`}
-              description={issue.description}
-              paths={issue.paths}
-              rows={5}
-              hideHeader
-              onSave={onSaveDescription}
-            />
+            <div id={`description-${issue.issueId}`}>
+              <IssueDescriptionSection
+                key={`desc-${issue.issueId}`}
+                description={issue.description}
+                paths={issue.paths}
+                rows={5}
+                hideHeader
+                onSave={onSaveDescription}
+              />
+            </div>
           </div>
 
-          <div className="pt-2.75 pb-1.25">
-            <Separator tone="subtle" />
-          </div>
+          <div className="h-5.25" />
 
           <IssueSubIssuesSection
             parentIssue={issue}
@@ -106,47 +102,22 @@ export const IssueDetailBody = observer(function IssueDetailBody({
             onToggleStatus={onToggleSubStatus}
           />
 
-          <div className="pt-4 pb-2">
+          <div className="pt-3.5 pb-1.5">
             <Separator tone="subtle" />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <h3 className="text-caption font-semibold text-foreground">
-              {t('activityAndLiveExecution')}
-            </h3>
-            <IssueExecutionStream
-              issueId={issue.issueId}
-              tasks={tasks}
-              activeTask={activeTask}
-              latestTask={latestTask}
-              selectedTaskId={selectedTaskId}
-              agents={agents}
-              hasAgentAssignee={issue.assigneeKind === 'agent' && Boolean(issue.assigneeId)}
-              runningAction={runningAction}
-              variant="detail"
-              onRun={onRun}
-              onRerun={onRerun}
-              onStop={onStopTask}
-            />
-            <div className="pt-1.5">
-              <IssueCommentsSection
-                comments={comments}
-                agents={agents}
-                hideHeading
-                onResolve={onResolveComment}
-                onDelete={onDeleteComment}
-              />
-            </div>
-          </div>
+          <IssueActivitySection issueId={issue.issueId} selectedTaskId={selectedTaskId} />
         </div>
       </div>
 
-      <div className="shrink-0 pl-9.25 pr-9 pt-1.5 pb-4">
-        <div className="mx-auto w-full max-w-159">
+      <div className="shrink-0 pl-9 pr-13.5 pt-1.5 pb-4">
+        <div className="mx-auto w-full max-w-180">
           <IssueCommentComposer
             submitting={commentSubmitting}
             placeholder={composerPlaceholder}
             assignedAgentName={assignedAgent?.name}
+            assignedAgentProvider={assignedAgent?.provider}
+            running={Boolean(activeTask)}
             onSubmit={onAddComment}
           />
         </div>

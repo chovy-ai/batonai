@@ -1,5 +1,5 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Select } from '@batonai/ui/components';
+import { Select, TaskPill, TaskPropertyLabel } from '@batonai/ui/components';
 import { memo, useMemo } from 'react';
 import type { IssueStatus } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
@@ -44,21 +44,21 @@ export const IssueStatusSelect = memo(function IssueStatusSelect({
 
   const selectedLabel = current ? (
     pillBadge ? (
-      <Badge
+      <TaskPill
         variant={statusBadgeVariant(current.key, current.category)}
-        size="xs"
-        className={
-          pillBadge === 'comfortable'
-            ? 'h-5.25 gap-1.25 border-0 pl-2 pr-2.5 py-0 text-task-meta leading-3.5'
-            : 'h-5 gap-1.25 border-0 pl-2 pr-2.5 py-0 leading-3.5'
+        size={pillBadge === 'comfortable' ? 'property' : 'status'}
+        label={current.name}
+        dotColor={
+          statusBadgeVariant(current.key, current.category) === 'warning'
+            ? 'var(--baton-task-status-active)'
+            : 'currentColor'
         }
-      >
-        <span
-          aria-hidden="true"
-          className={`size-1.5 shrink-0 rounded-full ${statusBadgeVariant(current.key, current.category) === 'warning' ? 'bg-task-status-active' : 'bg-current'}`}
-        />
-        <span className="truncate">{current.name}</span>
-      </Badge>
+      />
+    ) : appearance === 'pill' ? (
+      <TaskPropertyLabel
+        label={current.name}
+        icon={<IssueStatusIcon statusKey={current.key} category={current.category} />}
+      />
     ) : (
       <span className="inline-flex min-w-0 items-center gap-1.5">
         <IssueStatusIcon statusKey={current.key} category={current.category} />

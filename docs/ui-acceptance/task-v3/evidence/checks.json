@@ -1,0 +1,78 @@
+{
+  "lint": "passed",
+  "typecheck": {
+    "result": "passed",
+    "packages": 10
+  },
+  "test": {
+    "result": "passed",
+    "packages": 9,
+    "ui_files": 85,
+    "ui_tests": 251,
+    "task_files": 6,
+    "task_tests": 27
+  },
+  "boundaries": "passed",
+  "storybook_browser": {
+    "passed": 113,
+    "skipped_files": 1,
+    "round": 112
+  },
+  "task_browser": {
+    "passed": 38,
+    "failed": 0,
+    "files": [
+      "kanban.test.ts",
+      "kanban-detail.test.ts",
+      "desktop-layout.test.ts",
+      "message-composer.test.ts"
+    ],
+    "round": 112,
+    "command": "Covered by the complete Playwright invocation recorded in visual_all."
+  },
+  "visual_all": {
+    "passed": 96,
+    "failed": 65,
+    "snapshot_failures": 60,
+    "other_failure": "1 conversation typography failure (14.5px expected; 13.5px actual) and 4 startup/loading timeouts; the latter all passed on serial rerun.",
+    "round": 112,
+    "command": "pnpm --filter @batonai/ui exec playwright test --config playwright.acceptance.config.ts",
+    "server_note": "Temporary config inherits the repository configuration, uses task-owned Storybook 6338 and /tmp output. The tab focus story assertion now checks the required 2px inset ring instead of outline. Screenshot goldens and unrelated functional assertions are unchanged."
+  },
+  "main_visual_control": {
+    "commit": "074a553d46de4aa0c7016bf2af58ee06ecdbf115",
+    "passed": 101,
+    "failed": 60,
+    "scope": "Historical main control from the earlier acceptance round; no new main changes applied."
+  },
+  "baselines_updated": false,
+  "final_round": 112,
+  "format": "passed",
+  "strict_visual_acceptance": "not_passed",
+  "scene_round": 109,
+  "isolated_round": 109,
+  "repeat_rounds": [109, 112],
+  "latest_check_round": 112,
+  "main_font_control": {
+    "commit": "074a553d46de4aa0c7016bf2af58ee06ecdbf115",
+    "round": 93,
+    "result": "reproduced_on_unmodified_main",
+    "expected": "14.5px",
+    "actual": "13.5px",
+    "command": "pnpm --filter @batonai/ui exec playwright test --config .task-font-check.config.ts conversation-transcript.test.ts --grep 'renders the local conversation layout'",
+    "log": "/tmp/baton-task-v3/base-font-93.log"
+  },
+  "static_repeat": {
+    "scene_identical": 18,
+    "scene_total": 18,
+    "changed_pixels": 0
+  },
+  "functional_recheck": {
+    "round": 113,
+    "passed": 4,
+    "failed": 0,
+    "workers": 1,
+    "command": "pnpm --filter @batonai/ui exec playwright test --config playwright.acceptance.config.ts --workers 1 --grep 'loads Monaco|loads the editor when|keeps primary columns|keeps the v6 medium draft' --output /tmp/baton-task-v3/playwright-recheck-113",
+    "note": "These are rerun results, not a replacement for the raw full-run count."
+  }
+}

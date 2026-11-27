@@ -85,11 +85,15 @@ export const IssueDescriptionSection = memo(function IssueDescriptionSection({
       ) : (
         <div className={`relative flex flex-col ${compact ? 'gap-1.5' : 'gap-2'}`}>
           {description.trim() ? (
-            <div className="text-caption leading-4.5 text-subtle-foreground">
+            <div className="text-body leading-5 text-subtle-foreground">
               <ConversationMarkdown
                 text={description}
-                appearance="compact"
-                className={compact ? 'leading-4.5 -translate-y-px' : 'max-w-140 leading-4.25'}
+                appearance="document"
+                className={
+                  compact
+                    ? 'font-sans text-task-body leading-5 text-subtle-foreground'
+                    : 'font-sans text-body leading-5 text-subtle-foreground'
+                }
               />
             </div>
           ) : (

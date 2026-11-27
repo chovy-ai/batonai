@@ -23,7 +23,7 @@ export const KanbanColumnSkeleton = memo(function KanbanColumnSkeleton({
       aria-hidden="true"
       data-slot="kanban-column-skeleton"
       className={cn(
-        'flex w-70 shrink-0 flex-col gap-2 rounded-lg bg-kanban-column px-3 py-2 inset-ring inset-ring-border/75',
+        'flex w-70 shrink-0 flex-col gap-2 rounded-lg bg-kanban-column px-3 py-2 ring-shadow-control',
         className,
       )}
     >
@@ -40,7 +40,7 @@ export const KanbanColumnSkeleton = memo(function KanbanColumnSkeleton({
       {visibleSlots.map((slot) => (
         <div
           key={slot}
-          className="flex flex-col gap-2.5 rounded-lg border border-border bg-card px-2.5 py-3"
+          className="flex flex-col gap-2.5 rounded-lg ring-shadow bg-card px-2.5 py-3"
         >
           <div className="w-20">
             <Skeleton shape="line" />

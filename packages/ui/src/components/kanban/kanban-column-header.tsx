@@ -8,6 +8,7 @@ import { Button } from '../button/button';
 import { Tooltip } from '../tooltip/tooltip';
 import { KanbanCollapsedColumnHeader } from './kanban-column-header-collapsed';
 import { useKanbanBoardContext, useKanbanColumnContext } from './kanban-context';
+import { taskTextWidth } from './task-text-width';
 
 export interface KanbanColumnHeaderProps {
   title: string;
@@ -26,7 +27,7 @@ const DENSITY_STYLES = {
     size: 'icon-xs',
     stroke: 1.75,
     icon: 'size-3.5 text-muted-foreground/80',
-    title: 'text-label font-semibold',
+    title: 'text-task-body font-semibold',
   },
   default: {
     size: 'icon-xs',
@@ -117,8 +118,8 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
       data-slot="kanban-column-header"
       className={cn(
         'sticky top-0 z-10 flex shrink-0 items-center gap-1.5 px-0.5',
-        isCompact ? '-translate-y-[1.5px] min-h-6 px-px' : 'min-h-7',
-        !isSwimlaneHeader && (isCompact ? 'mb-1' : 'mb-2'),
+        isCompact ? 'h-10 gap-1.25 px-1' : 'min-h-7',
+        !isSwimlaneHeader && !isCompact && 'mb-2',
         column?.draggable && 'cursor-grab active:cursor-grabbing',
         className,
       )}
@@ -128,18 +129,23 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
           aria-hidden="true"
           className={cn(
             'flex size-3.5 shrink-0 items-center justify-center text-kanban-muted',
-            isCompact && 'translate-x-[2.5px]',
+            isCompact && 'text-muted-foreground',
           )}
         >
           {icon}
         </span>
       )}
-      <h2 className={cn('min-w-0 truncate text-kanban-foreground', densityStyle.title)}>{title}</h2>
+      <h2
+        className={cn('min-w-0 truncate text-kanban-foreground', densityStyle.title)}
+        style={isCompact ? { width: taskTextWidth(title, 13.5, 600) } : undefined}
+      >
+        {title}
+      </h2>
       {resolvedCount !== undefined && (
         <span
           className={cn(
             'shrink-0 text-micro tabular-nums',
-            isCompact ? 'ml-0.75 -translate-y-px font-mono font-normal' : 'font-medium',
+            isCompact ? 'ml-0.75 translate-y-px font-mono font-normal text-caption' : 'font-medium',
             isWipExceeded
               ? 'rounded-sm bg-warning px-1.5 py-0.5 text-warning-foreground'
               : 'text-kanban-muted',
@@ -151,7 +157,7 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
       <div
         className={cn(
           'ml-auto flex shrink-0 items-center text-kanban-muted',
-          isCompact ? 'translate-x-[1.5px] gap-0' : 'gap-1',
+          isCompact ? '-mr-1.25 gap-0 [&_button]:size-5' : 'gap-1',
         )}
       >
         {isCompact ? (

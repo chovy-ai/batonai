@@ -1,0 +1,92 @@
+[
+  {
+    "image": "board-round-92-dark.png",
+    "reference": "board-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "board-round-92-light.png",
+    "reference": "board-round-91-light.png",
+    "identical": true
+  },
+  {
+    "image": "comment-round-92-dark.png",
+    "reference": "comment-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "comment-round-92-light.png",
+    "reference": "comment-round-91-light.png",
+    "identical": true
+  },
+  {
+    "image": "component-round-92-dark.png",
+    "reference": "component-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "component-round-92-light.png",
+    "reference": "component-round-91-light.png",
+    "identical": true
+  },
+  {
+    "image": "create-agent-round-92-dark.png",
+    "reference": "create-agent-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "create-agent-round-92-light.png",
+    "reference": "create-agent-round-91-light.png",
+    "identical": true
+  },
+  {
+    "image": "create-round-92-dark.png",
+    "reference": "create-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "create-round-92-light.png",
+    "reference": "create-round-91-light.png",
+    "identical": true
+  },
+  {
+    "image": "detail-round-92-dark.png",
+    "reference": "detail-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "detail-round-92-light.png",
+    "reference": "detail-round-91-light.png",
+    "identical": true
+  },
+  {
+    "image": "peek-round-92-dark.png",
+    "reference": "peek-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "peek-round-92-light.png",
+    "reference": "peek-round-91-light.png",
+    "identical": true
+  },
+  {
+    "image": "project-round-92-dark.png",
+    "reference": "project-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "project-round-92-light.png",
+    "reference": "project-round-91-light.png",
+    "identical": true
+  },
+  {
+    "image": "subissue-round-92-dark.png",
+    "reference": "subissue-round-91-dark.png",
+    "identical": true
+  },
+  {
+    "image": "subissue-round-92-light.png",
+    "reference": "subissue-round-91-light.png",
+    "identical": true
+  }
+]

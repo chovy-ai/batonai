@@ -110,6 +110,11 @@
   --text-task-code: var(--baton-type-task-code);
   --text-task-meta: var(--baton-type-task-meta);
   --text-task-body: var(--baton-type-task-body);
+  --text-task-chip: var(--baton-type-task-chip);
+  --text-task-property: var(--baton-type-task-property);
+  --text-task-section: var(--baton-type-task-section);
+  --text-task-panel-title: var(--baton-type-task-panel-title);
+  --text-task-detail-title: var(--baton-type-task-detail-title);
   --text-interaction: var(--baton-type-interaction);
   --text-compact-label: var(--baton-type-compact-label);
   --text-micro: var(--baton-type-micro);
@@ -198,6 +203,7 @@
   --border-color-divider: var(--baton-border-divider);
   --background-color-divider: var(--baton-border-divider);
   --border-color-control: var(--baton-border-control);
+  --background-color-control: var(--baton-border-control);
   --border-color-kbd: var(--baton-border-kbd);
   --border-color-rail: var(--baton-rail-line);
   --background-color-rail: var(--baton-rail-line);
@@ -277,6 +283,78 @@
   to {
     opacity: 1;
     scale: 1;
+  }
+}
+
+@keyframes baton-overlay-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes baton-peek-out {
+  to {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+@keyframes baton-selection-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes baton-selection-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes baton-ambient {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes baton-card-settle {
+  from {
+    transform: translateY(-2px) scale(1.015) rotate(-1.2deg);
+  }
+}
+
+[data-drag-preview="true"] {
+  box-shadow: var(--baton-shadow-floating);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-drag-preview="true"] {
+    transform: scale(1.015) rotate(-1.2deg);
+  }
+  [data-slot="motion-presence"][data-state="closed"][data-motion="peek"]
+    [data-slot="kanban-preview-panel"] {
+    pointer-events: none;
+    animation: baton-peek-out var(--baton-duration-peek-exit) var(--baton-ease-panel) both;
+  }
+  [data-slot="motion-presence"][data-state="closed"][data-motion="selection"]
+    [data-slot="selection-bar"]
+    > section {
+    pointer-events: none;
+    animation: baton-selection-out var(--baton-duration-selection-exit) var(--baton-ease-panel) both;
+  }
+}
+
+/* Cancel transitions already in flight when the system preference changes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
   }
 }
 
@@ -446,6 +524,26 @@
   box-shadow: var(--baton-shadow-ring-accent);
 }
 
+@utility ring-shadow-task-selection {
+  box-shadow: var(--baton-shadow-task-selection);
+}
+
+@utility ring-shadow-task-checkbox {
+  box-shadow: var(--baton-shadow-task-checkbox);
+}
+
+@utility ring-shadow-task-pill {
+  box-shadow: var(--baton-shadow-task-pill);
+}
+
+@utility ring-shadow-draft {
+  box-shadow: var(--baton-shadow-draft-dot);
+}
+
+@utility ring-shadow-working {
+  box-shadow: var(--baton-shadow-working-chip);
+}
+
 @utility ring-shadow-danger {
   box-shadow: var(--baton-shadow-ring-danger);
 }
@@ -518,6 +616,77 @@
   font-family: var(--baton-font-stream);
 }
 
+/* Task v3 retains the shared transcript controls at its 13 / 12.5 / 12px density. */
+@utility baton-task-transcript {
+  & [data-appearance="log-entry"] {
+    padding-inline-start: 13px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  & [data-slot="collapsible-icon"] svg {
+    width: 14px;
+    height: 14px;
+  }
+  & [data-slot="collapsible-chevron"] {
+    width: 12px;
+    height: 12px;
+    stroke-width: 1.8px;
+  }
+  & [data-slot="collapsible-subtitle"],
+  & [data-slot="collapsible-title"].font-mono {
+    font-size: 12.5px;
+  }
+  & [data-slot="collapsible-title"]:not(.font-mono) {
+    transform: translateY(-1px);
+  }
+  & [data-slot="collapsible-subtitle"] {
+    margin-inline-start: 4px;
+  }
+  & [data-slot="collapsible-summary"] {
+    font-size: 12px;
+    font-weight: 400;
+    margin-inline-end: -2px;
+  }
+  & [data-slot="conversation-command-preview"] {
+    margin-top: 4px;
+  }
+  & [data-slot="conversation-command-output"] {
+    --baton-shadow-ring-divider: var(--baton-shadow-task-ring);
+  }
+  & [data-slot="conversation-command-output"] .text-success-foreground {
+    color: var(--baton-diff-add-text);
+  }
+  & [data-slot="conversation-command-output"] pre {
+    padding: 9px 12px 7px;
+    font-size: 12px;
+    line-height: 19px;
+  }
+  & [data-slot="file-change-row"] {
+    padding-inline-start: 12px;
+  }
+  & [data-slot="file-change-row"] > button {
+    gap: 5px;
+  }
+  & [data-slot="file-change-kind"] {
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+    padding-top: 2px;
+  }
+  & [data-slot="file-change-path"] {
+    font-size: 12.5px;
+  }
+  & [data-slot="file-change-stats"] {
+    font-size: 12px;
+    font-weight: 400;
+    gap: 8px;
+  }
+  & [data-slot="file-change-row"] > button > svg {
+    margin-inline-start: -1px;
+    stroke-width: 1.8px;
+  }
+}
+
 @utility bg-code-header {
   background-color: var(--baton-surface-code-header);
 }
@@ -558,6 +727,10 @@
   box-shadow: var(--baton-shadow-ring-warning);
 }
 
+@utility animate-reply {
+  animation: baton-fade-in var(--baton-duration-reply) var(--baton-ease-overlay);
+}
+
 @utility task-code-baseline {
   translate: 0 var(--baton-task-code-baseline-offset);
 }
@@ -570,16 +743,40 @@
   translate: 0 var(--baton-task-text-baseline-offset);
 }
 
-/* Task board v2 keeps its panel hierarchy without hard borders. */
+/* Task v3 uses the native app font roles, including the reused transcript. */
 @utility task-board-surface {
-  -webkit-font-smoothing: auto;
-  --baton-selection-fill: var(--baton-task-selection-fill);
-  --baton-text-secondary: var(--baton-task-text-secondary);
   --baton-shadow-ring: var(--baton-shadow-task-ring);
-  --baton-shadow-ring-control: var(--baton-shadow-task-ring-control);
-  --baton-shadow-ring-divider: var(--baton-shadow-task-ring-divider);
-  --baton-shadow-ring-danger: var(--baton-shadow-task-ring-danger);
-  --baton-shadow-ring-accent: var(--baton-shadow-task-ring-accent);
+  --baton-shadow-ring-control: var(--baton-shadow-task-control);
+  --baton-shadow-ring-divider: var(--baton-shadow-task-divider);
   --baton-shadow-composer: var(--baton-shadow-task-composer);
   --baton-shadow-composer-active: var(--baton-shadow-task-composer-active);
+  --baton-shadow-ring-danger: var(--baton-shadow-task-danger);
+  -webkit-font-smoothing: auto;
+  --baton-font-stream: var(--baton-task-font-sans);
+  --baton-font-stream-mono: var(--baton-task-font-mono);
+  --baton-selection-fill: var(--baton-task-selection-fill);
+  --baton-text-secondary: var(--baton-task-text-secondary);
+  --baton-text-muted: var(--baton-task-text-muted);
+  --baton-text-faint: var(--baton-task-text-faint);
+  --baton-text-kanban-muted: var(--baton-task-text-muted);
+}
+
+/* Task-board v3: priority, status, identifier, title and owner stay on fixed tracks. */
+@utility task-subissue-columns {
+  grid-template-columns: 16px 14px 68px minmax(0, 1fr) 14px;
+}
+
+@utility task-kanban-column-fit {
+  flex-grow: 0;
+  width: max(
+    var(--baton-kanban-min-column),
+    round(
+      down,
+      calc(
+        (100cqw - (var(--baton-kanban-column-count) - 1) * 12px) /
+        var(--baton-kanban-column-count)
+      ),
+      1px
+    )
+  );
 }

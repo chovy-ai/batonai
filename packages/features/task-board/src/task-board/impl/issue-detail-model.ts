@@ -90,6 +90,10 @@ export class IssueDetailModel implements IIssueDetailModel {
     return this.tasks[0];
   }
 
+  get taskRunNumbers(): ReadonlyMap<string, number> {
+    return new Map(this.tasks.map((task, index) => [task.taskId, this.tasks.length - index]));
+  }
+
   get hasWorktree(): boolean {
     return Boolean(this.worktree?.exists || this.issue?.worktreePath);
   }
