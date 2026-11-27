@@ -69,7 +69,7 @@ export const IssueDetailHeader = observer(function IssueDetailHeader({
       leading={
         <Tooltip content={t('backToBoard')}>
           <Button
-            size="icon-xs"
+            size="inline-compact"
             variant="subtle"
             aria-label={t('backToBoard')}
             onClick={handleBack}

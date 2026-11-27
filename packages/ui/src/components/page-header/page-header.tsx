@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { useAppShellContext } from '../app-shell/app-shell-context';
 import { Breadcrumb, type BreadcrumbItem } from '../breadcrumb/breadcrumb';
+import { Separator } from '../separator/separator';
 import {
   type PageHeaderScope,
   type PageHeaderScopeOption,
@@ -52,10 +53,27 @@ interface DetailPageHeaderProps extends PageHeaderBaseProps {
 
 export type PageHeaderProps = ListPageHeaderProps | DetailPageHeaderProps;
 
+const DENSITY_CLASSES = {
+  default: {
+    titleRow: 'flex min-w-0 shrink-1 items-center gap-2',
+    icon: 'shrink-0 [&>svg]:size-4',
+    title: 'truncate text-body font-medium',
+    actions: 'ml-auto flex shrink-0 items-center gap-1.5',
+  },
+  compact: {
+    titleRow: 'flex min-w-0 shrink-1 items-center gap-1.75',
+    icon: 'shrink-0 text-muted-foreground [&>svg]:size-[15px]',
+    title: 'truncate text-[13.5px] leading-5 font-medium',
+    actions: 'ml-auto flex shrink-0 items-center gap-1',
+  },
+} as const;
+
 export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
   const { actions, toolbar, leading, density = 'default' } = props;
   const isCompact = density === 'compact';
+  const classes = DENSITY_CLASSES[density];
   const shell = useAppShellContext();
+  const compactPadding = props.variant === 'detail' ? 'pr-1.5' : 'pr-3';
 
   return (
     <div
@@ -66,7 +84,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
       <header
         className={
           isCompact
-            ? 'flex h-(--baton-page-header-height) items-center gap-2 border-b border-divider bg-card px-(--baton-page-padding-x)'
+            ? `relative flex h-(--baton-page-header-height) items-center gap-2 bg-card pl-(--baton-page-padding-x) ${compactPadding}`
             : 'flex h-(--baton-page-header-height) items-center gap-3 border-b border-divider bg-card px-(--baton-page-padding-x)'
         }
       >
@@ -86,7 +104,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
           </div>
         ) : (
           <>
-            <div className="flex min-w-0 shrink-1 items-center gap-2">
+            <div className={classes.titleRow}>
               {props.scope ? (
                 <PageHeaderScopeSwitcher
                   title={props.title}
@@ -96,18 +114,11 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
               ) : (
                 <>
                   {props.icon && (
-                    <span
-                      aria-hidden="true"
-                      className={
-                        isCompact
-                          ? 'shrink-0 text-muted-foreground [&>svg]:size-4'
-                          : 'shrink-0 [&>svg]:size-4'
-                      }
-                    >
+                    <span aria-hidden="true" className={classes.icon}>
                       {props.icon}
                     </span>
                   )}
-                  <h1 className="truncate text-body font-medium">{props.title}</h1>
+                  <h1 className={classes.title}>{props.title}</h1>
                 </>
               )}
               {props.titleSuffix}
@@ -119,18 +130,28 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
             )}
           </>
         )}
-        {actions && <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div>}
+        {actions && <div className={classes.actions}>{actions}</div>}
+        {isCompact && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0">
+            <Separator tone="subtle" />
+          </div>
+        )}
       </header>
       {toolbar && (
         <div
           data-slot="page-header-toolbar"
           className={
             isCompact
-              ? 'flex h-10 flex-wrap items-center gap-2 border-b border-divider bg-sidebar px-(--baton-page-padding-x)'
+              ? 'relative flex h-10 flex-wrap items-center gap-2 bg-sidebar px-(--baton-page-padding-x)'
               : 'flex min-h-(--baton-page-header-height) flex-wrap items-center gap-2 border-b border-border bg-sidebar px-(--baton-page-padding-x) py-1.5'
           }
         >
           {toolbar}
+          {isCompact && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0">
+              <Separator tone="subtle" />
+            </div>
+          )}
         </div>
       )}
     </div>

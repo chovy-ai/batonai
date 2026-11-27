@@ -11,6 +11,7 @@ it('creates and disposes the host-web-preview service', () => {
         _serviceBrand: undefined,
         chooseDirectory: async () => undefined,
         chooseWorkspaceResource: async () => undefined,
+        openDirectoryInEditor: async () => undefined,
         getDaemonEndpoint: async () => ({ baseUrl: '', wsUrl: '', token: '' }),
         getPathForFile: () => undefined,
         onNativeNavigation: () => () => undefined,

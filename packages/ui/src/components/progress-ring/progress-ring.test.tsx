@@ -36,7 +36,7 @@ describe('ProgressRing', () => {
     expect(partialEl?.getAttribute('aria-label')).toContain('2');
     expect(partial.textContent).toContain('2/5');
 
-    const complete = render(<ProgressRing completed={4} total={4} showText />);
+    const complete = render(<ProgressRing completed={4} total={4} density="compact" showText />);
     const completeEl = complete.querySelector('[data-slot="progress-ring"]');
     expect(completeEl?.getAttribute('data-complete')).toBe('true');
     expect(complete.textContent).toContain('4/4');

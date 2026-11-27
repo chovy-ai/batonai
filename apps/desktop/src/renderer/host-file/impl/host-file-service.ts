@@ -18,6 +18,10 @@ export class HostFileService extends Disposable implements IHostFileService {
     return this.bridge.chooseWorkspaceResource(kind);
   }
 
+  openDirectoryInEditor(path: string): Promise<void> {
+    return this.bridge.openDirectoryInEditor(path);
+  }
+
   getPathForFile(file: File): string | undefined {
     return this.bridge.getPathForFile(file);
   }

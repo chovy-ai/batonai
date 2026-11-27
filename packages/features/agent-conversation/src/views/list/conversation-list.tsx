@@ -42,7 +42,7 @@ export const ConversationList = observer(function ConversationList({
   const service = useService(IAgentConversationService);
   const [sortMode, setSortMode] = useState<ConversationSortMode>('updated');
   const [filterMode, setFilterMode] = useState<ConversationFilterMode>('all');
-  const [groupMode, setGroupMode] = useState<ConversationGroupMode>('status');
+  const [groupMode, setGroupMode] = useState<ConversationGroupMode>('none');
   const [importOpen, setImportOpen] = useState(false);
 
   const openImport = usePersistCallback(() => {
@@ -125,47 +125,49 @@ export const ConversationList = observer(function ConversationList({
           }
         />
       )}
-      <div className="baton-scrollbar flex min-h-0 flex-1 flex-col overflow-auto px-1.5 pb-1.5">
-        {showLoading && (
-          <div role="status" aria-label={t('loadingConversations')} className="grid gap-2 p-2">
-            <Skeleton shape="row" />
-            <Skeleton shape="row" />
-            <Skeleton shape="row" />
-          </div>
-        )}
-        {!showLoading && completedItems.length > 0 && (
-          <div className="flex flex-col gap-1">
-            {completedItems.map((item) => (
-              <ConversationListRow
-                key={item.id}
-                conversationId={item.id}
-                projectTitle={item.projectTitle}
-                projectPath={item.projectPath}
-                projectIconDataUrl={item.projectIconDataUrl}
-                isDefaultProject={item.isDefaultProject}
-                selected={item.id === selectedId}
-                onOpen={onOpen}
-                onOpenInTab={onOpenInTab}
-              />
-            ))}
-          </div>
-        )}
-        {!showLoading && status === 'ready' && !hasAny && (
-          <EmptyState
-            title={filterMode !== 'all' ? t('noMatchingConversations') : t('noConversationsYet')}
-            action={
-              filterMode !== 'all' ? (
-                <Button size="sm" variant="outline" onClick={clearFilters}>
-                  {t('clearFilters')}
-                </Button>
-              ) : (
-                <Button size="sm" onClick={newConversation}>
-                  {t('newConversation')}
-                </Button>
-              )
-            }
-          />
-        )}
+      <div className="baton-scrollbar flex min-h-0 flex-1 flex-col overflow-auto">
+        <div className="px-2 pb-1.5">
+          {showLoading && (
+            <div role="status" aria-label={t('loadingConversations')} className="grid gap-2 p-2">
+              <Skeleton shape="row" />
+              <Skeleton shape="row" />
+              <Skeleton shape="row" />
+            </div>
+          )}
+          {!showLoading && completedItems.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              {completedItems.map((item) => (
+                <ConversationListRow
+                  key={item.id}
+                  conversationId={item.id}
+                  projectTitle={item.projectTitle}
+                  projectPath={item.projectPath}
+                  projectIconDataUrl={item.projectIconDataUrl}
+                  isDefaultProject={item.isDefaultProject}
+                  selected={item.id === selectedId}
+                  onOpen={onOpen}
+                  onOpenInTab={onOpenInTab}
+                />
+              ))}
+            </div>
+          )}
+          {!showLoading && status === 'ready' && !hasAny && (
+            <EmptyState
+              title={filterMode !== 'all' ? t('noMatchingConversations') : t('noConversationsYet')}
+              action={
+                filterMode !== 'all' ? (
+                  <Button size="sm" variant="outline" onClick={clearFilters}>
+                    {t('clearFilters')}
+                  </Button>
+                ) : (
+                  <Button size="sm" onClick={newConversation}>
+                    {t('newConversation')}
+                  </Button>
+                )
+              }
+            />
+          )}
+        </div>
         {!showLoading && (
           <ConversationListBuckets
             workingItems={workingItems}

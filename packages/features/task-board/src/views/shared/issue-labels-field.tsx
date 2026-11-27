@@ -44,7 +44,7 @@ export const IssueLabelsField = memo(function IssueLabelsField({
       key={label.labelId}
       variant="secondary"
       size="xs"
-      className="gap-1 border-border text-foreground/80"
+      className="h-4.75 gap-1.25 border-0 ring-shadow bg-card pl-1.75 pr-2.25 py-0 text-task-timer leading-3 text-subtle-foreground"
     >
       <span
         aria-hidden="true"
@@ -74,7 +74,7 @@ export const IssueLabelsField = memo(function IssueLabelsField({
       items={items}
       trigger={
         labels.length > 0 ? (
-          <Button size="inline" variant="ghost" aria-label={t('labelsLabel')}>
+          <Button size="inline-compact" variant="ghost" aria-label={t('labelsLabel')}>
             <span className="flex flex-wrap items-center gap-1.5">{labelBadges}</span>
           </Button>
         ) : (

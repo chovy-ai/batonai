@@ -17,6 +17,7 @@ const inactiveIconContext = { size: 24, weight: 'regular' } as const;
 interface TabBarItemProps {
   tab: TabBarTab;
   active: boolean;
+  compact?: boolean;
   panelId?: string;
   /** False for the last remaining tab, which cannot be closed. */
   closable: boolean;
@@ -30,6 +31,7 @@ interface TabBarItemProps {
 export const TabBarItem = memo(function TabBarItem({
   tab,
   active,
+  compact = false,
   panelId,
   closable,
   separator,
@@ -96,6 +98,8 @@ export const TabBarItem = memo(function TabBarItem({
         active
           ? 'z-10 h-[35px] w-[190px] max-w-[190px] min-w-32 pt-0'
           : 'h-full min-w-20 max-w-44 items-center px-0.5 py-1.5',
+        compact && 'w-42 min-w-32 max-w-42',
+        compact && 'h-8.5 items-end px-0 py-0',
       )}
     >
       {separator && (
@@ -105,7 +109,7 @@ export const TabBarItem = memo(function TabBarItem({
           className="pointer-events-none absolute top-1/2 left-0 z-10 h-3.5 w-px -translate-y-1/2 bg-divider motion-safe:transition-opacity group-hover/tab:opacity-0 [[data-slot=tab-bar-item]:hover+*>&]:opacity-0"
         />
       )}
-      {active && <TabBarActiveFlares />}
+      {active && !compact && <TabBarActiveFlares />}
       <ContextMenu items={menuItems}>
         <button
           type="button"
@@ -124,6 +128,7 @@ export const TabBarItem = memo(function TabBarItem({
             active
               ? 'h-full w-full rounded-t-lg bg-background pb-1.5 font-medium text-foreground shadow-[inset_0_var(--baton-ring-shadow-width)_0_0_var(--baton-ring-shadow-color-shell),inset_var(--baton-ring-shadow-width)_0_0_0_var(--baton-ring-shadow-color-shell),inset_calc(var(--baton-ring-shadow-width)*-1)_0_0_0_var(--baton-ring-shadow-color-shell)] forced-colors:border forced-colors:border-b-0 forced-colors:border-shell'
               : 'h-7 w-full rounded-md border border-transparent text-muted-foreground hover:bg-selection hover:text-foreground',
+            compact && 'h-full gap-1.25 border-0 pb-px text-[11.5px]',
           )}
         >
           {status ? (
@@ -131,7 +136,13 @@ export const TabBarItem = memo(function TabBarItem({
           ) : (
             icon && (
               <BatonIconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
-                <span aria-hidden="true" className="flex shrink-0 opacity-85 [&>svg]:size-3.5">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex shrink-0 opacity-85 [&>svg]:size-3.5',
+                    compact && 'opacity-100 [&>svg]:size-[13px]',
+                  )}
+                >
                   {icon}
                 </span>
               </BatonIconContext.Provider>
@@ -154,6 +165,7 @@ export const TabBarItem = memo(function TabBarItem({
             active
               ? 'top-1/2 -translate-y-[62%] opacity-80 hover:opacity-100'
               : 'top-1/2 -translate-y-1/2 opacity-0 group-hover/tab:opacity-100',
+            compact && 'right-[4.5px] top-[16.5px] -translate-y-1/2 [&_svg]:size-[11px]',
           )}
         >
           <X aria-hidden="true" />

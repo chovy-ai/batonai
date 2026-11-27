@@ -111,6 +111,13 @@ export class IssueTaskRunManager extends Disposable {
     return makeSafeDisposable(() => this.release(taskId, retained));
   }
 
+  retry(taskId: string): void {
+    const entry = this.entries.get(taskId);
+    if (entry && entry.holds > 0 && entry.model.sync.status === 'error') {
+      this.startRun(entry);
+    }
+  }
+
   async loadOlderTurns(taskId: string): Promise<void> {
     const entry = this.entries.get(taskId);
     if (!entry || entry.model.loadingOlder || !entry.model.hasOlderTurns) {
@@ -224,7 +231,9 @@ export class IssueTaskRunManager extends Disposable {
         entry.model.sync = { status: 'error', error: described };
       });
     } finally {
-      entry.reading = false;
+      if (entry.signal === signal) {
+        entry.reading = false;
+      }
     }
   }
 

@@ -10,11 +10,11 @@ import {
   type TabBarTab,
   Tooltip,
 } from '@batonai/ui/components';
-import { PanelLeftClose, PanelLeftOpen } from '@batonai/ui/icons';
+import { PanelLeft, PanelLeftClose, PanelLeftOpen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
-import { AppearanceQuickSwitcher } from './appearance-switcher';
 import { desktopMessages, resolveDesktopPageTitle } from './desktop-i18n';
+import { taskBoardRoutes } from './ui-configuration/registrations/task-board/task-board-routes';
 import { IUiConfigurationService } from './ui-configuration/ui-configuration.interface';
 
 const sidebarShortcut = ['Mod', 'B'] as const;
@@ -96,6 +96,7 @@ export const AppTopBar = observer(function AppTopBar({
     };
   });
 
+  const taskPage = Object.values(taskBoardRoutes).some((pageId) => pageId === active?.pageId);
   const sidebarToggleLabel = sidebarOpen ? t('collapseSidebar') : t('expandSidebar');
   const leading = showSidebarToggle ? (
     <Tooltip
@@ -113,7 +114,13 @@ export const AppTopBar = observer(function AppTopBar({
         aria-expanded={sidebarOpen}
         onClick={onToggleSidebar}
       >
-        {sidebarOpen ? <PanelLeftClose aria-hidden="true" /> : <PanelLeftOpen aria-hidden="true" />}
+        {taskPage ? (
+          <PanelLeft aria-hidden="true" strokeWidth={1.75} />
+        ) : sidebarOpen ? (
+          <PanelLeftClose aria-hidden="true" />
+        ) : (
+          <PanelLeftOpen aria-hidden="true" />
+        )}
       </Button>
     </Tooltip>
   ) : undefined;
@@ -121,6 +128,7 @@ export const AppTopBar = observer(function AppTopBar({
   return (
     <TabBar
       tabs={tabItems}
+      density={taskPage ? 'compact' : 'default'}
       activeId={activeTabId ?? ''}
       panelId={panelId}
       leading={leading}
@@ -132,7 +140,6 @@ export const AppTopBar = observer(function AppTopBar({
       trailing={
         <div className="flex items-center gap-1">
           <DaemonTopBarStatus onOpenSettings={onOpenSettings} />
-          <AppearanceQuickSwitcher />
         </div>
       }
     />

@@ -1,6 +1,6 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { AttentionDot, SidebarTreeItem, SidebarTreeSection } from '@batonai/ui/components';
-import { Bell, Bot, ListChecks, User } from '@batonai/ui/icons';
+import { BellDot, Bot, CircleUser, ListTodo } from '@batonai/ui/icons';
 import { memo } from 'react';
 import type { BoardViewPreset } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
@@ -35,7 +35,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       <SidebarTreeItem
         label={t('presetAll')}
         size="comfortable"
-        icon={<ListChecks size={14} aria-hidden="true" />}
+        icon={<ListTodo size={14} aria-hidden="true" />}
         count={allIssuesCount}
         active={activePreset === 'all'}
         onClick={handleSelectAll}
@@ -43,7 +43,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       <SidebarTreeItem
         label={t('presetMyIssues')}
         size="comfortable"
-        icon={<User size={14} aria-hidden="true" />}
+        icon={<CircleUser size={14} aria-hidden="true" />}
         count={myIssuesCount}
         active={activePreset === 'my_issues'}
         onClick={handleSelectMyIssues}
@@ -60,7 +60,7 @@ export const WorkPanelViewsSection = memo(function WorkPanelViewsSection({
       <SidebarTreeItem
         label={t('presetUnread')}
         size="comfortable"
-        icon={<Bell size={14} aria-hidden="true" />}
+        icon={<BellDot size={14} aria-hidden="true" />}
         count={unreadCount}
         countTone="accent"
         active={activePreset === 'unread'}

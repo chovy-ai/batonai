@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Button } from './button';
+
+let container: HTMLDivElement;
+let root: Root;
+beforeEach(() => {
+  container = document.createElement('div');
+  document.body.append(container);
+  root = createRoot(container);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+describe('dense action buttons', () => {
+  it.each(['compact', 'compact-wide', 'inline-compact', 'list', 'segment', 'toolbar'] as const)(
+    '%s preserves action and disabled semantics',
+    (size) => {
+      const activate = vi.fn();
+      act(() =>
+        root.render(
+          <Button size={size} onClick={activate}>
+            Open run
+          </Button>,
+        ),
+      );
+      const button = container.querySelector('button');
+      assert(button);
+      expect(button.type).toBe('button');
+      act(() => button.click());
+      expect(activate).toHaveBeenCalledTimes(1);
+      act(() =>
+        root.render(
+          <Button size={size} disabled onClick={activate}>
+            Open run
+          </Button>,
+        ),
+      );
+      act(() => button.click());
+      expect(activate).toHaveBeenCalledTimes(1);
+      expect(button.textContent).toBe('Open run');
+    },
+  );
+});

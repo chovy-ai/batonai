@@ -4,6 +4,7 @@ import { cn } from '../../lib/cn';
 
 const sizes = {
   '2xs': 'size-4 text-[9px] leading-none',
+  micro: 'size-4.5 text-task-timer leading-none font-semibold',
   xs: 'size-5 text-micro',
   sm: 'size-6 text-micro',
   default: 'size-8 text-caption',
@@ -15,6 +16,7 @@ const sizes = {
 
 const squareRadii = {
   '2xs': 'rounded-xs',
+  micro: 'rounded-xs',
   xs: 'rounded-sm',
   sm: 'rounded-md',
   default: 'rounded-lg',

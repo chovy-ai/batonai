@@ -18,6 +18,7 @@ import { taskBoardMessages } from '../i18n';
 import { TaskRunItemView } from './task-run-item-view';
 
 export interface TaskRunTurnViewProps {
+  readonly variant?: 'peek' | 'detail';
   readonly run: IIssueTaskRunModel;
   readonly turnModel: ITurnModel;
 }
@@ -94,6 +95,7 @@ function partitionTurn(run: IIssueTaskRunModel, rows: readonly TurnRow[]): Parti
 export const TaskRunTurnView = observer(function TaskRunTurnView({
   run,
   turnModel,
+  variant = 'detail',
 }: TaskRunTurnViewProps) {
   const t = useTranslator(taskBoardMessages);
   const [reasoningOpen, setReasoningOpen] = useState(false);
@@ -122,17 +124,17 @@ export const TaskRunTurnView = observer(function TaskRunTurnView({
   const hasOutput = textBlocks.length > 0;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.75">
       {reasoningSummary && (
         <div className="flex flex-col gap-1.5">
           <div className="grid min-w-0">
             <Button
-              size="inline"
+              size="inline-compact"
               variant="subtle"
               aria-expanded={reasoningOpen}
               onClick={handleToggleReasoning}
             >
-              <span className="flex w-full min-w-0 items-center gap-1.5 text-left font-normal">
+              <span className="flex w-full min-w-0 items-center gap-1 text-left font-normal">
                 {reasoningOpen ? (
                   <ChevronDown size={12} aria-hidden="true" className="shrink-0" />
                 ) : (
@@ -151,7 +153,7 @@ export const TaskRunTurnView = observer(function TaskRunTurnView({
       )}
 
       {toolItemIds.length > 0 && (
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2.5">
           {toolItemIds.map((id) => {
             const item = run.items.get(id);
             return item ? <TaskRunItemView key={id} item={item} /> : null;
@@ -159,11 +161,23 @@ export const TaskRunTurnView = observer(function TaskRunTurnView({
         </div>
       )}
 
-      {hasWork && hasOutput && <Separator />}
+      {hasWork && hasOutput && (
+        <div className={variant === 'peek' ? 'translate-y-0.75 pt-0.5' : 'translate-y-0.75'}>
+          <Separator tone="subtle" />
+        </div>
+      )}
 
       {textBlocks.map((block) => (
         <div key={block.key} className="text-caption leading-5 text-foreground">
-          <ConversationMarkdown text={block.text} appearance="compact" />
+          <ConversationMarkdown
+            text={block.text}
+            appearance="compact"
+            className={
+              variant === 'peek'
+                ? 'space-y-0 text-task-body leading-4.5'
+                : 'space-y-0.5 text-task-body leading-4.5'
+            }
+          />
         </div>
       ))}
 

@@ -1,0 +1,58 @@
+[
+  {
+    "scene": "board",
+    "theme": "light",
+    "svgFrame": [24, 154, 1280, 820],
+    "viewport": [1280, 820],
+    "deviceScaleFactor": 1
+  },
+  {
+    "scene": "board",
+    "theme": "dark",
+    "svgFrame": [1320, 154, 1280, 820],
+    "viewport": [1280, 820],
+    "deviceScaleFactor": 1
+  },
+  {
+    "scene": "peek",
+    "theme": "light",
+    "svgFrame": [24, 1034, 1280, 820],
+    "viewport": [1280, 820],
+    "deviceScaleFactor": 1
+  },
+  {
+    "scene": "peek",
+    "theme": "dark",
+    "svgFrame": [1320, 1034, 1280, 820],
+    "viewport": [1280, 820],
+    "deviceScaleFactor": 1
+  },
+  {
+    "scene": "detail",
+    "theme": "light",
+    "svgFrame": [24, 1914, 1280, 820],
+    "viewport": [1280, 820],
+    "deviceScaleFactor": 1
+  },
+  {
+    "scene": "detail",
+    "theme": "dark",
+    "svgFrame": [1320, 1914, 1280, 820],
+    "viewport": [1280, 820],
+    "deviceScaleFactor": 1
+  },
+  {
+    "scene": "project",
+    "theme": "light",
+    "svgFrame": [24, 2794, 1280, 820],
+    "viewport": [1280, 820],
+    "deviceScaleFactor": 1
+  },
+  {
+    "scene": "project",
+    "theme": "dark",
+    "svgFrame": [1320, 2794, 1280, 820],
+    "viewport": [1280, 820],
+    "deviceScaleFactor": 1
+  }
+]

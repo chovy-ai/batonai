@@ -117,16 +117,20 @@ export const IssueAssigneeSelect = memo(function IssueAssigneeSelect({
   });
 
   const selectedLabel = pillBadge ? (
-    <Badge variant="secondary" size="xs" className="border-border text-foreground">
+    <Badge
+      variant="secondary"
+      size="xs"
+      className="h-5.25 border-0 pl-2 pr-2.5 py-0 text-task-meta leading-3.5 ring-shadow-control text-foreground"
+    >
       {selectedText}
     </Badge>
   ) : (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
+    <span className="inline-flex min-w-0 items-center gap-1.25">
       {selectedIcon}
       <span
         className={
           appearance === 'inline' && assigneeKind
-            ? 'truncate font-medium text-foreground'
+            ? 'truncate text-task-body font-medium text-foreground'
             : 'truncate'
         }
       >

@@ -1,5 +1,5 @@
 import { usePersistCallback } from '@batonai/ui';
-import { Button } from '@batonai/ui/components';
+import { Button, Separator } from '@batonai/ui/components';
 import { memo } from 'react';
 import type { Agent, Issue, IssueStatus } from '../../task-board/task-board.interface';
 import { AgentProviderIcon } from '../shared/agent-provider-icon';
@@ -44,25 +44,30 @@ export const IssueSubIssueRow = memo(function IssueSubIssueRow({
   });
 
   return (
-    <li className="flex items-center gap-2.5 px-3 py-1 transition-colors hover:bg-muted/50">
+    <li className="relative flex h-6.5 items-center gap-1.25 px-3 transition-colors hover:bg-muted/50">
+      {index > 0 && (
+        <div className="absolute inset-x-2.5 top-0">
+          <Separator tone="subtle" />
+        </div>
+      )}
       <Button
-        size="inline"
+        size="inline-compact"
         variant="ghost"
         aria-label={status?.name ?? subIssue.status}
         onClick={handleToggle}
       >
-        <IssueStatusIcon statusKey={subIssue.status} category={status?.category} size={14} />
+        <IssueStatusIcon statusKey={subIssue.status} category={status?.category} size={12} />
       </Button>
-      <span className="shrink-0 font-mono text-micro tabular-nums text-muted-foreground">
+      <span className="w-15 shrink-0 task-code-baseline font-mono text-task-code tabular-nums text-muted-foreground">
         {identifier}
       </span>
       <div className="grid min-w-0 flex-1">
-        <Button size="inline" variant="ghost" onClick={handleOpen}>
+        <Button size="inline-compact" variant="ghost" onClick={handleOpen}>
           <span
             className={
               isInProgress
-                ? 'w-full min-w-0 truncate text-left text-caption font-medium text-foreground'
-                : 'w-full min-w-0 truncate text-left text-caption font-normal text-foreground/80'
+                ? 'w-full min-w-0 task-text-baseline truncate text-left text-task-body font-medium text-foreground'
+                : `w-full min-w-0 task-text-baseline truncate text-left text-task-body font-normal ${isDone ? 'text-muted-foreground' : 'text-subtle-foreground'}`
             }
           >
             {subIssue.title}

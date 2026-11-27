@@ -87,12 +87,14 @@ const markdownComponents: Components = {
 export interface ConversationMarkdownProps {
   text: string;
   appearance?: 'message' | 'document' | 'compact';
+  className?: string;
   onOpenResource?: (path: string) => void;
 }
 
 export const ConversationMarkdown = memo(function ConversationMarkdown({
   text,
   appearance = 'message',
+  className,
   onOpenResource,
 }: ConversationMarkdownProps) {
   const open = usePersistCallback((event: MouseEvent<HTMLAnchorElement>) => {
@@ -129,6 +131,7 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
           : appearance === 'document'
             ? 'baton-markdown-document space-y-2 text-body text-foreground'
             : 'baton-markdown-message pt-0.5 text-conversation text-foreground',
+        className,
       )}
     >
       <ReactMarkdown

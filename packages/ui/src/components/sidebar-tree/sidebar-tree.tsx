@@ -21,13 +21,13 @@ export const SidebarTree = memo(function SidebarTree({
       data-slot="sidebar-tree"
       aria-label={label}
       className={cn(
-        'flex h-full min-h-0 flex-col border-e border-border bg-sidebar text-foreground select-none',
+        'flex h-full min-h-0 flex-col ring-shadow bg-sidebar text-foreground select-none',
         className,
       )}
     >
       {header && <div className="shrink-0">{header}</div>}
       <nav aria-label={label} className="baton-scrollbar min-h-0 flex-1 overflow-y-auto px-2 py-2">
-        <div className="flex flex-col gap-3">{children}</div>
+        <div className="flex flex-col gap-3.5">{children}</div>
       </nav>
       {footer && <div className="shrink-0 border-t border-border p-2">{footer}</div>}
     </aside>

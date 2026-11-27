@@ -26,13 +26,13 @@ export const AttachmentDismissButton = memo(function AttachmentDismissButton({
       aria-label={t('composerRemoveAttachment', { name })}
       onClick={onRemove}
       className={cn(
-        'absolute top-1 right-1 z-10 inline-flex size-4.5 items-center justify-center rounded-full motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+        'absolute top-0.75 right-0.75 z-10 inline-flex size-4.5 items-center justify-center rounded-full motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
         variant === 'media'
           ? 'bg-media-badge text-media-badge-foreground ring-shadow-control hover:bg-media-scrim'
           : 'bg-selection-hover text-muted-foreground hover:bg-selection-pressed hover:text-foreground',
       )}
     >
-      <X size={12} weight="bold" aria-hidden="true" />
+      <X size={11} weight="bold" aria-hidden="true" />
     </button>
   );
 });

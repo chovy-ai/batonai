@@ -24,6 +24,11 @@ const twMerge = extendTailwindMerge<'ring-shadow'>({
     },
     theme: {
       text: [
+        'task-badge',
+        'task-timer',
+        'task-code',
+        'task-meta',
+        'task-body',
         'micro',
         'interaction',
         'compact-label',

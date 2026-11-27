@@ -70,6 +70,13 @@ export const IssueExecutionStream = observer(function IssueExecutionStream({
     }
   });
 
+  const handleRetry = usePersistCallback(() => {
+    if (targetTask) {
+      service.retryTaskRun(targetTask.taskId);
+    }
+  });
+  const streamError = run?.error ?? (run?.sync.status === 'error' ? run.sync.error : undefined);
+
   const handleStop = usePersistCallback(() => {
     if (activeTask) {
       onStop(activeTask.taskId);
@@ -86,7 +93,7 @@ export const IssueExecutionStream = observer(function IssueExecutionStream({
           {run.turnIds.map((turnId) => {
             const turnModel = run.turns.get(turnId);
             return turnModel ? (
-              <TaskRunTurnView key={turnId} run={run} turnModel={turnModel} />
+              <TaskRunTurnView variant={variant} key={turnId} run={run} turnModel={turnModel} />
             ) : null;
           })}
         </div>
@@ -110,9 +117,9 @@ export const IssueExecutionStream = observer(function IssueExecutionStream({
   };
 
   return (
-    <section className="flex flex-col overflow-hidden rounded-lg border border-control bg-card">
+    <section className="flex flex-col overflow-hidden rounded-lg ring-shadow-control bg-card">
       <IssueExecutionHeader
-        tasks={tasks}
+        turnIndex={run?.latestTurn?.turn.index}
         targetTask={targetTask}
         activeTask={activeTask}
         latestTask={latestTask}
@@ -124,7 +131,27 @@ export const IssueExecutionStream = observer(function IssueExecutionStream({
         onRerun={onRerun}
         onStop={handleStop}
       />
-      <div className="flex flex-col gap-2.5 px-3.5 py-2.5">
+      <div
+        className={
+          variant === 'peek'
+            ? 'flex flex-col gap-2.5 px-3 pt-3 pb-4.25'
+            : 'flex flex-col gap-2.5 px-3.5 pt-3 pb-3.25'
+        }
+      >
+        {streamError && (
+          <div role="alert">
+            <ConversationNotice
+              text={streamError.message}
+              actionLabel={t('retry')}
+              onAction={handleRetry}
+            />
+          </div>
+        )}
+        {run?.olderError && (
+          <div role="alert">
+            <ConversationNotice text={run.olderError.message} />
+          </div>
+        )}
         {run?.hasOlderTurns && (
           <div className="flex justify-center">
             <Button size="xs" variant="ghost" disabled={run.loadingOlder} onClick={handleLoadOlder}>

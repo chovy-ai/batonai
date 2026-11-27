@@ -112,7 +112,7 @@ export const IssueDetailPage = observer(function IssueDetailPage({
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full overflow-hidden bg-card">
+    <div className="task-board-surface flex h-full min-h-0 w-full overflow-hidden bg-card">
       {board.workPanelOpen && (
         <WorkPanel
           activeIssueId={issueId}
@@ -129,7 +129,7 @@ export const IssueDetailPage = observer(function IssueDetailPage({
         bodyLayout="fill"
         inspectorOpen={inspectorOpen}
         onInspectorOpenChange={setInspectorOpen}
-        defaultInspectorWidth={272}
+        defaultInspectorWidth={276}
         inspectorPadding="none"
         inspectorTitle={t('toggleInspector')}
         header={

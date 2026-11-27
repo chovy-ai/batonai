@@ -523,7 +523,7 @@ export const conversationMessages = defineMessages('agentConversation', {
     queueDragReorder: 'Drag to reorder',
     queueItemFallback: 'Queued message',
     queueSwitchingToItem: 'Switching to this message',
-    queueSendNow: 'Send now',
+    queueSendNow: 'Run next',
     queueCancel: 'Remove from queue',
     queueMoreActions: 'More queue actions',
 

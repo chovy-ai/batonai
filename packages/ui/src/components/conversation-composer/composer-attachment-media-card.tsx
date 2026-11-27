@@ -22,7 +22,7 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
     return (
       <div
         data-slot="composer-attachment-image"
-        className="relative size-(--baton-height-attachment-card) overflow-hidden rounded-xl bg-attachment forced-colors:border forced-colors:border-border"
+        className="relative size-(--baton-height-attachment-card) overflow-hidden rounded-(--baton-radius-sheet) bg-attachment forced-colors:border forced-colors:border-border"
       >
         {item.previewUrl ? (
           <Image src={item.previewUrl} alt={item.name} className="size-full object-cover" />
@@ -34,7 +34,7 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
         )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-xl ring-shadow-control"
+          className="pointer-events-none absolute inset-0 rounded-(--baton-radius-sheet) ring-shadow-control"
         />
         {onRemove && !readOnly && (
           <AttachmentDismissButton
@@ -54,7 +54,7 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
   return (
     <div
       data-slot="composer-attachment-video"
-      className="relative h-(--baton-height-attachment-card) w-(--baton-width-video-card) overflow-hidden rounded-xl bg-attachment forced-colors:border forced-colors:border-border"
+      className="relative h-(--baton-height-attachment-card) w-(--baton-width-video-card) overflow-hidden rounded-(--baton-radius-sheet) bg-attachment forced-colors:border forced-colors:border-border"
     >
       {item.previewUrl ? (
         streamVideo ? (
@@ -80,7 +80,7 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-xl ring-shadow-control"
+        className="pointer-events-none absolute inset-0 rounded-(--baton-radius-sheet) ring-shadow-control"
       />
       <span
         aria-hidden="true"

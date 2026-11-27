@@ -29,6 +29,7 @@ it('reports a named job failure and retries with a new container', async () => {
   const bridge: DesktopBridgeApi = {
     chooseDirectory: async () => undefined,
     chooseWorkspaceResource: async () => undefined,
+    openDirectoryInEditor: async () => undefined,
     updateWebPreview: async () => undefined,
     getPathForFile: () => undefined,
     getDaemonEndpoint: async () => {
@@ -102,6 +103,7 @@ it('runs the render job after Ready and reports render failure before Restored',
   const api = {
     chooseDirectory: async () => undefined,
     chooseWorkspaceResource: async () => undefined,
+    openDirectoryInEditor: async () => undefined,
     updateWebPreview: async () => undefined,
     getPathForFile: () => undefined,
     getDaemonEndpoint: async () => {

@@ -1,6 +1,6 @@
 import { DaemonRequestError, StatusCode } from '@batonai/infra';
 import { autorun } from 'mobx';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createTestTaskBoard,
   flushMicrotasks,
@@ -24,6 +24,57 @@ describe('TaskBoardService', () => {
     cleanups.push(ctx.dispose);
     return ctx;
   }
+
+  it('retries a failed transcript without replacing the retained run', async () => {
+    const { service, data } = setup();
+    const task = makeTask({ taskId: 'retry-task' });
+    const list = data.listTaskTurns.bind(data);
+    const fetch = vi
+      .spyOn(data, 'listTaskTurns')
+      .mockRejectedValueOnce(new Error('Transcript unavailable'))
+      .mockImplementation(list);
+    const hold = service.openTaskRun(task.taskId, task);
+    await flushMicrotasks();
+    const run = service.taskRun(task.taskId);
+    expect(run?.sync.status).toBe('error');
+    expect(run?.error?.message).toBe('Transcript unavailable');
+    service.retryTaskRun(task.taskId);
+    service.retryTaskRun(task.taskId);
+    await flushMicrotasks();
+    expect(service.taskRun(task.taskId)).toBe(run);
+    expect(run?.sync.status).toBe('live');
+    expect(run?.error).toBeUndefined();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    hold.dispose();
+    service.retryTaskRun(task.taskId);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens the inspected worktree and reports launch failure beside that action', async () => {
+    const { service, data, hostFiles } = setup();
+    const issue = makeIssue({ issueId: 'editor-issue', worktreePath: '/worktrees/issue' });
+    data.issues.set(issue.issueId, issue);
+    const open = vi
+      .spyOn(hostFiles, 'openDirectoryInEditor')
+      .mockRejectedValueOnce(new Error('Editor is unavailable'))
+      .mockResolvedValue(undefined);
+    const hold = service.openIssue(issue.issueId);
+    await flushMicrotasks();
+    const detail = service.issueDetail(issue.issueId);
+    service.openIssueWorktree(issue.issueId);
+    service.openIssueWorktree(issue.issueId);
+    expect(detail?.worktreeOpening).toBe(true);
+    await flushMicrotasks();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith(detail?.worktree?.worktreePath || issue.worktreePath);
+    expect(detail?.worktreeOpening).toBe(false);
+    expect(detail?.worktreeOpenError?.message).toBe('Editor is unavailable');
+    service.openIssueWorktree(issue.issueId);
+    await flushMicrotasks();
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(detail?.worktreeOpenError).toBeUndefined();
+    hold.dispose();
+  });
 
   describe('Project catalog & cascading deletes', () => {
     it('loads projects, filters by query/status, manages resources, and cascades project deletion to board', async () => {
@@ -623,7 +674,7 @@ describe('TaskBoardService', () => {
       await service.setIssuePinned('iss-2', false);
       expect(service.board.pinnedIssues).toHaveLength(0);
 
-      // Peek open marks issue read and navigates across filteredOrderedIssues
+      // Peek opens read state but never crosses into another status column.
       const [firstId, secondId] = service.board.filteredOrderedIssues.map((i) => i.issueId);
       expect(firstId).toBeDefined();
       expect(secondId).toBeDefined();
@@ -632,7 +683,9 @@ describe('TaskBoardService', () => {
       }
       expect(service.board.peekIssueId).toBe(firstId);
       service.navigatePeek('next');
-      expect(service.board.peekIssueId).toBe(secondId);
+      expect(service.board.peekIssueId).toBe(firstId);
+      expect(service.isIssueUnread('iss-1')).toBe(true);
+      service.openPeek('iss-1');
       expect(service.isIssueUnread('iss-1')).toBe(false);
       service.closePeek();
       expect(service.board.peekIssueId).toBeUndefined();
@@ -644,6 +697,36 @@ describe('TaskBoardService', () => {
       expect(presentation.prefs.openMode).toBe('full');
       expect(presentation.prefs.workPanelOpen).toBe(false);
       expect(presentation.prefs.collapsedStatuses).toEqual(['done']);
+    });
+
+    it('navigates only sorted, visible peers and stops at both column boundaries', async () => {
+      const { service, data } = setup();
+      for (const [issueId, status, position, title] of [
+        ['todo-first', 'todo', 1000, 'First visible'],
+        ['other-column', 'in_progress', 1500, 'Other visible'],
+        ['todo-hidden', 'todo', 2000, 'Hidden'],
+        ['todo-last', 'todo', 3000, 'Last visible'],
+      ] as const) {
+        data.issues.set(issueId, makeIssue({ issueId, status, position, title }));
+      }
+      service.start();
+      await flushMicrotasks();
+      service.setBoardQuery('visible');
+      service.openPeek('todo-first');
+      expect(service.board.peekIssues.map(({ issueId }) => issueId)).toEqual([
+        'todo-first',
+        'todo-last',
+      ]);
+      service.navigatePeek('previous');
+      expect(service.board.peekIssueId).toBe('todo-first');
+      service.navigatePeek('next');
+      expect(service.board.peekIssueId).toBe('todo-last');
+      service.navigatePeek('next');
+      expect(service.board.peekIssueId).toBe('todo-last');
+      service.navigatePeek('previous');
+      expect(service.board.peekIssueId).toBe('todo-first');
+      service.closePeek();
+      expect(service.board.peekIssues).toEqual([]);
     });
 
     it('keeps open issues read on live pushes and closes peek when archived or deleted', async () => {

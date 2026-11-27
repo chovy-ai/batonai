@@ -137,7 +137,7 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
         <div
           className={cn(
             'flex min-w-0 flex-wrap items-center',
-            isCompact ? 'mt-2 gap-1' : 'mt-1.5 gap-1.5',
+            isCompact ? 'mt-2.25 gap-1.25' : 'mt-1.5 gap-1.5',
           )}
         >
           {tags}
@@ -148,7 +148,7 @@ export const KanbanTaskCard = memo(function KanbanTaskCard({
         <div
           className={cn(
             'flex min-w-0 items-center justify-between gap-2 text-kanban-muted',
-            isCompact ? 'mt-2.5 text-micro' : 'mt-2 text-caption',
+            isCompact ? 'mt-2.5 min-h-4 text-[10px] leading-4' : 'mt-2 text-caption',
           )}
         >
           {assignee && <div className="flex min-w-0 items-center">{assignee}</div>}

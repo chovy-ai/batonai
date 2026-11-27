@@ -462,6 +462,13 @@ export class TaskBoardService extends Disposable implements ITaskBoardService {
     return this.data.removeIssueWorktree(issueId);
   }
 
+  openIssueWorktree(issueId: string): void {
+    const detail = this.detailRetention.get(issueId);
+    if (detail) {
+      void detail.openWorktree();
+    }
+  }
+
   // --- Task Runs ---
 
   openTaskRun(taskId: string, task?: IssueTask): IDisposable {
@@ -474,6 +481,10 @@ export class TaskBoardService extends Disposable implements ITaskBoardService {
 
   loadOlderTaskTurns(taskId: string): Promise<void> {
     return this.taskRuns.loadOlderTurns(taskId);
+  }
+
+  retryTaskRun(taskId: string): void {
+    this.taskRuns.retry(taskId);
   }
 
   readTaskChange(taskId: string, seq: number, index: number): Promise<FileEdit> {

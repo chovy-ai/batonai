@@ -161,7 +161,7 @@ export const KanbanBoard = memo(function KanbanBoard({
           layout === 'swimlanes'
             ? 'flex-col overflow-auto pt-4'
             : density === 'compact'
-              ? 'flex-row items-stretch gap-2.5 overflow-x-auto overflow-y-hidden px-4 py-3'
+              ? 'subpixel-antialiased flex-row items-stretch gap-2.5 overflow-x-auto overflow-y-hidden px-4 py-3'
               : 'flex-row items-stretch gap-4 overflow-x-auto overflow-y-hidden p-2',
           className,
         )}

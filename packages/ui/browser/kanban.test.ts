@@ -315,7 +315,8 @@ for (const [layout, x, y] of [
     const board = page.getByRole('region', { name: '任务看板对照' });
     const card = board.getByRole('article', { name: '整理本地服务重连方案' });
     await expect(card).toHaveCSS('border-radius', '8px');
-    await expect(card).toHaveCSS('padding', '12px 10px');
+    // Ring shadows do not consume layout space; padding preserves the former border box.
+    await expect(card).toHaveCSS('padding', '13px 11px');
     const boardBox = await board.boundingBox();
     const cardBox = await card.boundingBox();
     expect(boardBox).not.toBeNull();

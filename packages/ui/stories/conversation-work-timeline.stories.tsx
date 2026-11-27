@@ -63,7 +63,14 @@ function ExecutionStreamCatalog() {
         <div className="grid gap-4 md:grid-cols-2">
           <div className="flex items-center gap-6 rounded-lg border border-border bg-card p-4">
             <ProgressRing completed={0} total={4} showText />
-            <ProgressRing completed={2} total={5} showText />
+            <ProgressRing
+              completed={2}
+              total={5}
+              size={12}
+              strokeWidth={1.5}
+              density="compact"
+              showText
+            />
             <ProgressRing completed={4} total={4} showText />
           </div>
           <div className="h-64 overflow-hidden rounded-lg border border-border">

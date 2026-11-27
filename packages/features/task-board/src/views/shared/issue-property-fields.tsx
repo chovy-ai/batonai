@@ -44,12 +44,14 @@ export const IssuePropertyFields = memo(function IssuePropertyFields({
   const dueText = formatShortDate(issue.dueAt, true);
 
   return (
-    <section className="flex flex-col gap-2">
-      <h3 className="text-micro font-semibold text-muted-foreground">{t('propertiesHeading')}</h3>
-      <dl className="flex flex-col gap-2 text-caption">
+    <section className="flex flex-col gap-2.5 px-0.5">
+      <h3 className="text-micro leading-3 font-semibold text-muted-foreground">
+        {t('propertiesHeading')}
+      </h3>
+      <dl className="flex flex-col gap-2 text-micro [&>div]:min-h-5">
         <div className="flex items-center gap-2.5">
           <dt className="w-15 shrink-0 text-muted-foreground">{t('statusLabel')}</dt>
-          <dd className="min-w-0 flex-1">
+          <dd className="min-w-0 flex-1 translate-y-px">
             <IssueStatusSelect
               value={issue.status}
               statuses={statuses}
@@ -89,10 +91,10 @@ export const IssuePropertyFields = memo(function IssuePropertyFields({
         </div>
         <div className="flex items-center gap-2.5">
           <dt className="w-15 shrink-0 text-muted-foreground">{t('projectLabel')}</dt>
-          <dd className="min-w-0 flex-1">{projectControl}</dd>
+          <dd className="min-w-0 flex-1 translate-y-px">{projectControl}</dd>
         </div>
-        <div className="flex items-start gap-2.5">
-          <dt className="w-15 shrink-0 pt-0.5 text-muted-foreground">{t('labelsLabel')}</dt>
+        <div className="flex items-center gap-2.5">
+          <dt className="w-15 shrink-0 text-muted-foreground">{t('labelsLabel')}</dt>
           <dd className="min-w-0 flex-1">
             <IssueLabelsField
               labels={issue.labels}
@@ -103,7 +105,7 @@ export const IssuePropertyFields = memo(function IssuePropertyFields({
         </div>
         <div className="flex items-center gap-2.5">
           <dt className="w-15 shrink-0 text-muted-foreground">{t('dueLabel')}</dt>
-          <dd className="min-w-0 flex-1 font-mono text-caption tabular-nums text-foreground/80">
+          <dd className="min-w-0 flex-1 translate-y-px font-mono text-micro tabular-nums text-subtle-foreground">
             {dueText || '—'}
           </dd>
         </div>

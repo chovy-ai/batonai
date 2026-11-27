@@ -38,7 +38,7 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
 
   const detail = service.issueDetail(issueId);
   const issue = detail?.issue ?? board.issues.get(issueId);
-  const orderedIssues = board.filteredOrderedIssues;
+  const orderedIssues = board.peekIssues;
   const idx = orderedIssues.findIndex((item) => item.issueId === issueId);
   const position = idx >= 0 ? idx + 1 : 1;
   const total = Math.max(orderedIssues.length, 1);
@@ -67,9 +67,7 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
   const handleStopTask = usePersistCallback((taskId: string) => {
     void service.cancelIssueTask(issueId, taskId);
   });
-  const handleRemoveWorktree = usePersistCallback(() => {
-    void service.removeIssueWorktree(issueId);
-  });
+  const handleOpenWorktree = usePersistCallback(() => service.openIssueWorktree(issueId));
   const handleAddComment = usePersistCallback((content: string) =>
     service.addComment({ issueId, content }).then(() => undefined),
   );
@@ -133,14 +131,16 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
         />
       }
     >
-      <div className="mt-2.5 flex flex-col gap-3">
+      <div className="mt-2.25 flex flex-col gap-3">
         <IssueWorktreeSection
           branchName={detail?.worktree?.branchName || issue.branchName}
           worktreePath={detail?.worktree?.worktreePath || issue.worktreePath}
           worktree={detail?.worktree}
           removing={detail?.worktreeRemoving}
           variant="compact"
-          onRemove={handleRemoveWorktree}
+          opening={detail?.worktreeOpening}
+          openError={detail?.worktreeOpenError}
+          onOpen={handleOpenWorktree}
         />
 
         <IssueDescriptionSection
@@ -148,13 +148,14 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
           description={issue.description}
           rows={4}
           hideHeader
+          compact
           onSave={handleSaveDescription}
         />
 
-        <Separator />
+        <Separator tone="subtle" />
 
-        <div className="flex flex-col gap-2.5">
-          <h3 className="text-caption font-semibold text-foreground">
+        <div className="-mt-0.75 flex flex-col gap-2">
+          <h3 className="text-task-body leading-4 font-semibold text-foreground">
             {t('liveExecutionAndComments')}
           </h3>
 
@@ -172,12 +173,14 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
             onStop={handleStopTask}
           />
 
-          <IssueCommentsSection
-            comments={detail?.orderedComments ?? EMPTY_LIST}
-            agents={board.agents}
-            compact
-            hideHeading
-          />
+          <div className="pt-1.5">
+            <IssueCommentsSection
+              comments={detail?.orderedComments ?? EMPTY_LIST}
+              agents={board.agents}
+              compact
+              hideHeading
+            />
+          </div>
         </div>
       </div>
     </KanbanPreviewPanel>

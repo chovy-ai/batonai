@@ -230,4 +230,28 @@ describe('MessageComposer', () => {
       '工作目录',
     );
   });
+  it('keeps the comment toolbar in its tray while preserving editor submit intent', () => {
+    const submit = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="Comment"
+          appearance="comment"
+          editor={<Textarea variant="dock-compact" aria-label="Comment text" />}
+          tools={<Button>Add attachment</Button>}
+          submitAction={{ label: 'Send comment', status: 'ready', onActivate: submit }}
+        />,
+      ),
+    );
+    const surface = container.querySelector('[data-slot="message-composer-surface"]');
+    const toolbar = container.querySelector('[data-slot="message-composer-toolbar"]');
+    expect(surface?.contains(toolbar)).toBe(false);
+    expect(container.querySelector('[data-slot="message-composer-tray"]')?.contains(toolbar)).toBe(
+      true,
+    );
+    pressEnter(getEditor(), { metaKey: true });
+    expect(submit).toHaveBeenCalledOnce();
+    pressEnter(getButton('Add attachment'), { metaKey: true });
+    expect(submit).toHaveBeenCalledOnce();
+  });
 });

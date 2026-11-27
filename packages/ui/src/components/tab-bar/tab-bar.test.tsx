@@ -80,8 +80,8 @@ describe('TabBar', () => {
     expect(items[1]?.hasAttribute('data-active')).toBe(true);
   });
 
-  it('selects on click and closes on middle click, the close button and Delete', () => {
-    const { onSelect, onClose } = renderBar();
+  it.each(['default', 'compact'] as const)('selects and closes tabs at %s density', (density) => {
+    const { onSelect, onClose } = renderBar({ density });
 
     act(() => getTab('发布桌面应用').click());
     expect(onSelect).toHaveBeenCalledWith('deploy');

@@ -1,0 +1,278 @@
+[
+  {
+    "name": "owner-board-light",
+    "pass": true,
+    "sort": {
+      "x": 1160.765625,
+      "y": 86,
+      "width": 97.234375,
+      "height": 28,
+      "top": 86,
+      "right": 1258,
+      "bottom": 114,
+      "left": 1160.765625
+    },
+    "sortIcon": {
+      "x": 1246,
+      "y": 94,
+      "width": 12,
+      "height": 12,
+      "top": 94,
+      "right": 1258,
+      "bottom": 106,
+      "left": 1246
+    },
+    "sortFont": "11.5px",
+    "pin": true,
+    "radius": "9",
+    "dash": "3 3",
+    "carets": 3,
+    "focus": "Expand column: Backlog"
+  },
+  {
+    "name": "owner-detail-light",
+    "pass": true,
+    "editor": {
+      "x": 1022,
+      "y": 408,
+      "width": 96,
+      "height": 24,
+      "top": 408,
+      "right": 1118,
+      "bottom": 432,
+      "left": 1022
+    },
+    "status": {
+      "x": 1084,
+      "y": 119,
+      "width": 84.734375,
+      "height": 20,
+      "top": 119,
+      "right": 1168.734375,
+      "bottom": 139,
+      "left": 1084
+    },
+    "project": {
+      "x": 1084,
+      "y": 203,
+      "width": 77.578125,
+      "height": 20,
+      "top": 203,
+      "right": 1161.578125,
+      "bottom": 223,
+      "left": 1084
+    },
+    "toolGlyphs": [
+      {
+        "stroke": "2",
+        "radius": "9"
+      },
+      {
+        "stroke": "2",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      }
+    ]
+  },
+  {
+    "name": "owner-peek-light",
+    "pass": true,
+    "editor": {
+      "x": 1144,
+      "y": 166,
+      "width": 96,
+      "height": 24,
+      "top": 166,
+      "right": 1240,
+      "bottom": 190,
+      "left": 1144
+    },
+    "status": {
+      "x": 806,
+      "y": 130,
+      "width": 87.171875,
+      "height": 21,
+      "top": 130,
+      "right": 893.171875,
+      "bottom": 151,
+      "left": 806
+    },
+    "project": {
+      "x": 1048.28125,
+      "y": 130,
+      "width": 80.21875,
+      "height": 21,
+      "top": 130,
+      "right": 1128.5,
+      "bottom": 151,
+      "left": 1048.28125
+    },
+    "toolGlyphs": [
+      {
+        "stroke": "2",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      }
+    ]
+  },
+  {
+    "name": "owner-board-dark",
+    "pass": true,
+    "sort": {
+      "x": 1160.765625,
+      "y": 86,
+      "width": 97.234375,
+      "height": 28,
+      "top": 86,
+      "right": 1258,
+      "bottom": 114,
+      "left": 1160.765625
+    },
+    "sortIcon": {
+      "x": 1246,
+      "y": 94,
+      "width": 12,
+      "height": 12,
+      "top": 94,
+      "right": 1258,
+      "bottom": 106,
+      "left": 1246
+    },
+    "sortFont": "11.5px",
+    "pin": true,
+    "radius": "9",
+    "dash": "3 3",
+    "carets": 3,
+    "focus": "Expand column: Backlog"
+  },
+  {
+    "name": "owner-detail-dark",
+    "pass": true,
+    "editor": {
+      "x": 1022,
+      "y": 408,
+      "width": 96,
+      "height": 24,
+      "top": 408,
+      "right": 1118,
+      "bottom": 432,
+      "left": 1022
+    },
+    "status": {
+      "x": 1084,
+      "y": 119,
+      "width": 84.734375,
+      "height": 20,
+      "top": 119,
+      "right": 1168.734375,
+      "bottom": 139,
+      "left": 1084
+    },
+    "project": {
+      "x": 1084,
+      "y": 203,
+      "width": 77.578125,
+      "height": 20,
+      "top": 203,
+      "right": 1161.578125,
+      "bottom": 223,
+      "left": 1084
+    },
+    "toolGlyphs": [
+      {
+        "stroke": "2",
+        "radius": "9"
+      },
+      {
+        "stroke": "2",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      }
+    ]
+  },
+  {
+    "name": "owner-peek-dark",
+    "pass": true,
+    "editor": {
+      "x": 1144,
+      "y": 166,
+      "width": 96,
+      "height": 24,
+      "top": 166,
+      "right": 1240,
+      "bottom": 190,
+      "left": 1144
+    },
+    "status": {
+      "x": 806,
+      "y": 130,
+      "width": 87.171875,
+      "height": 21,
+      "top": 130,
+      "right": 893.171875,
+      "bottom": 151,
+      "left": 806
+    },
+    "project": {
+      "x": 1048.28125,
+      "y": 130,
+      "width": 80.21875,
+      "height": 21,
+      "top": 130,
+      "right": 1128.5,
+      "bottom": 151,
+      "left": 1048.28125
+    },
+    "toolGlyphs": [
+      {
+        "stroke": "2",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      },
+      {
+        "stroke": "1.9",
+        "radius": "9"
+      }
+    ]
+  }
+]
