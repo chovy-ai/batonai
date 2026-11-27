@@ -98,10 +98,11 @@ export const MessageComposer = memo(function MessageComposer({
   }
 
   const hasHeader = dock && Boolean(header);
+  const hasTray = insetEditor && hasHeader;
   const toolbar = (
     <MessageComposerToolbar
       dock={dock}
-      inTray={comment}
+      inTray={false}
       tools={tools}
       endTools={endTools}
       submitAction={submitAction}
@@ -111,8 +112,6 @@ export const MessageComposer = memo(function MessageComposer({
       secondaryDescriptionId={secondaryDescriptionId}
     />
   );
-
-  const toolbarSlots = comment ? { tray: toolbar } : { surface: toolbar };
 
   return (
     <fieldset
@@ -125,13 +124,13 @@ export const MessageComposer = memo(function MessageComposer({
       </legend>
       <div data-slot="message-composer-input-group" className="min-w-0">
         <div
-          data-slot={dock ? 'message-composer-tray' : undefined}
-          className={composerTrayClassName(appearance)}
+          data-slot={hasTray ? 'message-composer-tray' : undefined}
+          className={composerTrayClassName(appearance, hasHeader)}
         >
           {hasHeader && (
             <div
               data-slot="message-composer-header"
-              className="flex min-h-6.5 min-w-0 items-center gap-1 px-1.5"
+              className="flex min-h-8 min-w-0 items-center gap-1 px-1.5"
             >
               {header}
             </div>
@@ -143,7 +142,7 @@ export const MessageComposer = memo(function MessageComposer({
             className={cn(
               composerSurfaceClassName(dock, active),
               insetEditor && 'rounded-(--baton-radius-conversation-input)',
-              comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-2.75 pt-2.25 pb-1.75',
+              comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-3 pt-2.5 pb-2',
             )}
           >
             {attachments && (
@@ -164,9 +163,8 @@ export const MessageComposer = memo(function MessageComposer({
               )}
               {editor}
             </div>
-            {toolbarSlots.surface}
+            {toolbar}
           </div>
-          {toolbarSlots.tray}
         </div>
         {accessory}
       </div>

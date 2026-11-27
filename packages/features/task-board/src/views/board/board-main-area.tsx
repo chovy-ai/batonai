@@ -13,6 +13,7 @@ export interface BoardMainAreaProps {
   readonly compactColumns: boolean;
   readonly onOpenIssue: (issueId: string) => void;
   readonly onPeekIssue: (issueId: string) => void;
+  readonly onCreateIssueInStatus: (statusKey: string) => void;
   readonly onRefresh: () => void;
   readonly onClearFilters: () => void;
 }
@@ -21,6 +22,7 @@ export const BoardMainArea = observer(function BoardMainArea({
   compactColumns,
   onOpenIssue,
   onPeekIssue,
+  onCreateIssueInStatus,
   onRefresh,
   onClearFilters,
 }: BoardMainAreaProps) {
@@ -76,6 +78,7 @@ export const BoardMainArea = observer(function BoardMainArea({
         compactColumns={compactColumns}
         onOpenIssue={onOpenIssue}
         onPeekIssue={onPeekIssue}
+        onCreateIssueInStatus={onCreateIssueInStatus}
       />
     );
   }

@@ -30,28 +30,28 @@ const FileChangeRow = memo(function FileChangeRow({
 
   const content = (
     <>
-      <GitDiff size={9.5} aria-hidden="true" className="size-[9.5px] shrink-0 text-accent-subtle" />
-      <span className="min-w-0 flex-1 -translate-y-0.125 truncate font-mono text-[10px] leading-[13px] text-foreground">
+      <GitDiff size={12} aria-hidden="true" className="size-3 shrink-0 text-accent-subtle" />
+      <span className="min-w-0 flex-1 truncate font-mono text-caption leading-4 text-muted-foreground">
         {path.startsWith('/') || /^[A-Za-z]:[\\/]/.test(path) ? compactWorkdir(path) : path}
       </span>
       {stats && (
-        <span className="me-1.5 flex -translate-y-0.125 shrink-0 items-center gap-[11.5px] font-mono text-[9.5px]/[13px] font-semibold tabular-nums">
+        <span className="me-1.5 flex shrink-0 items-center gap-2 font-mono text-micro leading-4 font-semibold tabular-nums">
           <span className="text-diff-add-foreground">+{stats.additions}</span>
           <span className="text-diff-del-foreground">-{stats.deletions}</span>
         </span>
       )}
       {onOpenFile && (
         <ChevronRight
-          size={9.5}
+          size={12}
           aria-hidden="true"
-          className="size-[9.5px] shrink-0 text-muted-foreground"
+          className="size-3 shrink-0 text-muted-foreground"
         />
       )}
     </>
   );
 
   const rowClass =
-    'flex h-4.25 w-full min-w-0 items-center gap-[3.5px] rounded-md ps-2 pe-0 py-0 text-start';
+    'flex min-h-5.5 w-full min-w-0 items-center gap-1.5 rounded-md ps-2 pe-1 py-0.5 text-start';
 
   return onOpenFile ? (
     <button

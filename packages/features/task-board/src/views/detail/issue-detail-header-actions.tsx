@@ -14,17 +14,20 @@ import {
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import {
+  type Agent,
   type Issue,
   type IssueTask,
   ITaskBoardService,
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
+import { AgentProviderIcon } from '../shared/agent-provider-icon';
 import { formatElapsedDuration } from '../shared/issue-format';
 
 export interface IssueDetailHeaderActionsProps {
   readonly issue: Issue;
   readonly identifier: string;
   readonly activeTask?: IssueTask;
+  readonly activeTaskAgent?: Agent;
   readonly runningAction: boolean;
   readonly inspectorOpen: boolean;
   readonly onToggleInspector: () => void;
@@ -36,6 +39,7 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
   issue,
   identifier,
   activeTask,
+  activeTaskAgent,
   runningAction,
   inspectorOpen,
   onToggleInspector,
@@ -51,6 +55,10 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
     }
   });
 
+  const handleTogglePin = usePersistCallback(() => {
+    void service.setIssuePinned(issue.issueId, !issue.pinnedAt);
+  });
+
   const handleCopyLink = usePersistCallback(() => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(identifier);
@@ -62,7 +70,7 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
       {
         id: 'pin',
         label: issue.pinnedAt ? t('unpinIssue') : t('pinIssue'),
-        icon: <Pin size={13} aria-hidden="true" />,
+        icon: <Pin size={14} aria-hidden="true" />,
         onSelect: () => {
           void service.setIssuePinned(issue.issueId, !issue.pinnedAt);
         },
@@ -71,9 +79,9 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
         id: 'archive',
         label: issue.archivedAt ? t('restoreIssue') : t('archiveIssue'),
         icon: issue.archivedAt ? (
-          <RotateCcw size={13} aria-hidden="true" />
+          <RotateCcw size={14} aria-hidden="true" />
         ) : (
-          <Archive size={13} aria-hidden="true" />
+          <Archive size={14} aria-hidden="true" />
         ),
         onSelect: () => {
           if (issue.archivedAt) {
@@ -87,7 +95,7 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
       {
         id: 'delete',
         label: t('deleteIssue'),
-        icon: <Trash size={13} aria-hidden="true" />,
+        icon: <Trash size={14} aria-hidden="true" />,
         variant: 'destructive',
         onSelect: () => {
           void service.deleteIssue(issue.issueId).then(() => onBackToBoard(issue.projectId));
@@ -100,18 +108,21 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
   const activeElapsed = activeTask
     ? formatElapsedDuration(activeTask.startedAt ?? activeTask.queuedAt)
     : '';
+  const pinLabel = issue.pinnedAt ? t('unpinIssue') : t('pinIssue');
 
   return (
     <>
       {activeTask && (
-        <div className="flex items-center gap-5.25">
-          <span className="inline-flex items-center gap-1.25 task-text-baseline font-mono text-micro font-medium tabular-nums text-subtle-foreground">
+        <div className="flex items-center gap-1.5">
+          <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-accent-surface px-2 text-task-meta font-medium text-accent-subtle">
+            <AgentProviderIcon provider={activeTaskAgent?.provider} size={14} />
             <LoaderCircle size={12} aria-hidden="true" className="size-3 animate-spin" />
-            <span>
-              {activeElapsed
-                ? `${t('executionRunning')} · ${activeElapsed}`
-                : t('executionRunning')}
+            <span className="max-w-28 truncate">
+              {activeTaskAgent?.name ?? t('executionRunning')}
             </span>
+            {activeElapsed && (
+              <span className="font-mono text-task-badge tabular-nums">{activeElapsed}</span>
+            )}
           </span>
           <Button
             size="compact"
@@ -123,14 +134,26 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
           </Button>
         </div>
       )}
+      {activeTask && <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-divider" />}
+      <Tooltip content={pinLabel}>
+        <Button
+          size="icon-sm"
+          variant={issue.pinnedAt ? 'selected' : 'subtle'}
+          aria-label={pinLabel}
+          aria-pressed={Boolean(issue.pinnedAt)}
+          onClick={handleTogglePin}
+        >
+          <Pin size={16} aria-hidden="true" />
+        </Button>
+      </Tooltip>
       <Tooltip content={t('copyIssueLink')}>
         <Button
-          size="icon-xs"
+          size="icon-sm"
           variant="subtle"
           aria-label={t('copyIssueLink')}
           onClick={handleCopyLink}
         >
-          <Link size={14} aria-hidden="true" />
+          <Link size={16} aria-hidden="true" />
         </Button>
       </Tooltip>
       <DropdownMenu
@@ -138,8 +161,8 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
         width="compact"
         items={moreMenuItems}
         trigger={
-          <Button size="icon-xs" variant="subtle" aria-label={identifier}>
-            <Ellipsis size={14} aria-hidden="true" />
+          <Button size="icon-sm" variant="subtle" aria-label={t('moreActions')}>
+            <Ellipsis size={16} aria-hidden="true" />
           </Button>
         }
       />
@@ -148,9 +171,10 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
           size="icon-sm"
           variant={inspectorOpen ? 'selected' : 'subtle'}
           aria-label={t('toggleInspector')}
+          aria-pressed={inspectorOpen}
           onClick={onToggleInspector}
         >
-          <PanelRight size={14} aria-hidden="true" className="size-3.5" />
+          <PanelRight size={16} aria-hidden="true" />
         </Button>
       </Tooltip>
     </>

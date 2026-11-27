@@ -1,5 +1,6 @@
 import { useTranslator } from '@batonai/ui';
-import { Field, Select } from '@batonai/ui/components';
+import { ProjectIcon, Select } from '@batonai/ui/components';
+import { Folder } from '@batonai/ui/icons';
 import { memo, useMemo } from 'react';
 import type {
   Agent,
@@ -10,6 +11,7 @@ import type {
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { IssueAssigneeSelect } from './issue-assignee-select';
+import { projectColorKey, projectMonogram } from './issue-format';
 import { IssuePrioritySelect } from './issue-priority-select';
 import { IssueStatusSelect } from './issue-status-select';
 
@@ -45,6 +47,8 @@ export const CreateIssueMetaFields = memo(function CreateIssueMetaFields({
   onProjectChange,
 }: CreateIssueMetaFieldsProps) {
   const t = useTranslator(taskBoardMessages);
+  const currentProject = projects.find((project) => project.projectId === projectId);
+
   const projectOptions = useMemo(
     () => [
       { value: NO_PROJECT_VALUE, label: t('noProject') },
@@ -56,53 +60,54 @@ export const CreateIssueMetaFields = memo(function CreateIssueMetaFields({
     [projects, t],
   );
 
+  const selectedProjectLabel = currentProject ? (
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      <ProjectIcon
+        monogram={currentProject.icon || projectMonogram(currentProject.title)}
+        colorKey={projectColorKey(currentProject)}
+        size="compact"
+      />
+      <span className="max-w-36 truncate">{currentProject.title}</span>
+    </span>
+  ) : (
+    <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
+      <Folder size={14} aria-hidden="true" className="shrink-0" />
+      <span className="truncate">{t('noProject')}</span>
+    </span>
+  );
+
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <Field label={t('statusLabel')}>
-        {(control) => (
-          <IssueStatusSelect
-            id={control.id}
-            value={status}
-            statuses={statuses}
-            onChange={onStatusChange}
-            size="sm"
-          />
-        )}
-      </Field>
-      <Field label={t('priorityLabel')}>
-        {(control) => (
-          <IssuePrioritySelect
-            id={control.id}
-            value={priority}
-            onChange={onPriorityChange}
-            size="sm"
-          />
-        )}
-      </Field>
-      <Field label={t('assigneeLabel')}>
-        {(control) => (
-          <IssueAssigneeSelect
-            id={control.id}
-            assigneeKind={assigneeKind}
-            assigneeId={assigneeId}
-            agents={agents}
-            onChange={onAssigneeChange}
-            size="sm"
-          />
-        )}
-      </Field>
-      <Field label={t('projectLabel')}>
-        {(control) => (
-          <Select
-            id={control.id}
-            value={projectId}
-            onValueChange={onProjectChange}
-            options={projectOptions}
-            size="sm"
-            aria-label={t('projectLabel')}
-          />
-        )}
-      </Field>
+    <div className="flex flex-wrap items-center gap-1.5 px-5 py-2.5">
+      <IssueStatusSelect
+        value={status}
+        statuses={statuses}
+        onChange={onStatusChange}
+        size="sm"
+        appearance="pill"
+      />
+      <IssuePrioritySelect
+        value={priority}
+        onChange={onPriorityChange}
+        size="sm"
+        appearance="pill"
+      />
+      <IssueAssigneeSelect
+        assigneeKind={assigneeKind}
+        assigneeId={assigneeId}
+        agents={agents}
+        onChange={onAssigneeChange}
+        size="sm"
+        appearance="pill"
+      />
+      <Select
+        value={projectId}
+        onValueChange={onProjectChange}
+        options={projectOptions}
+        size="sm"
+        appearance="pill"
+        aria-label={t('projectLabel')}
+        selectedLabel={selectedProjectLabel}
+      />
     </div>
   );
 });

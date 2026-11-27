@@ -16,31 +16,35 @@ test('centers the new conversation welcome and keeps it reachable in a short pan
 
   const measure = () =>
     welcome.evaluate((pane) => {
+      const content = pane.querySelector('[data-slot="conversation-welcome-content"]');
       const header = pane.querySelector('[data-slot="conversation-welcome-title"]');
-      const hero = header?.parentElement;
-      const composerBox = pane.lastElementChild;
-      if (!header || !hero || !composerBox) {
+      const composerSurface = pane.querySelector('[data-slot="message-composer-surface"]');
+      if (!content || !header || !composerSurface) {
         throw new Error('Welcome content is missing');
       }
-      const heroBounds = hero.getBoundingClientRect();
-      const mark = hero.firstElementChild?.getBoundingClientRect();
+      const contentBounds = content.getBoundingClientRect();
       const titleBounds = header.getBoundingClientRect();
+      const composerBounds = composerSurface.getBoundingClientRect();
       const paneBounds = pane.getBoundingClientRect();
       return {
-        heroTop: (mark?.top ?? titleBounds.top) - heroBounds.top,
-        heroBottom: heroBounds.bottom - titleBounds.bottom,
-        top: (mark?.top ?? titleBounds.top) - paneBounds.top,
-        bottom: paneBounds.bottom - composerBox.getBoundingClientRect().bottom,
+        topSpace: contentBounds.top - paneBounds.top,
+        bottomSpace: paneBounds.bottom - contentBounds.bottom,
+        gapBetweenTitleAndComposer: composerBounds.top - titleBounds.bottom,
+        top: contentBounds.top - paneBounds.top,
+        bottom: paneBounds.bottom - contentBounds.bottom,
         overflow: pane.scrollHeight - pane.clientHeight,
       };
     });
 
   await expect
     .poll(async () => {
-      const { heroTop, heroBottom } = await measure();
-      return Math.abs(heroTop - heroBottom);
+      const { topSpace, bottomSpace } = await measure();
+      return Math.abs(topSpace - bottomSpace);
     })
     .toBeLessThan(2);
+  const centered = await measure();
+  expect(centered.gapBetweenTitleAndComposer).toBeGreaterThanOrEqual(20);
+  expect(centered.gapBetweenTitleAndComposer).toBeLessThanOrEqual(40);
   await page.setViewportSize({ width: 390, height: 220 });
   await expect.poll(async () => (await measure()).overflow).toBeGreaterThan(0);
   expect((await measure()).top).toBeGreaterThanOrEqual(0);
@@ -64,10 +68,15 @@ test('attaches the workspace tray and renders the clean welcome composer', async
   await page.getByRole('option', { name: 'project-two' }).click();
   await expect(directory).toHaveText('project-two');
 
-  const composerTray = await welcome.locator('[data-slot="message-composer-tray"]').boundingBox();
+  const composerSurface = await welcome
+    .locator('[data-slot="message-composer-surface"]')
+    .boundingBox();
   const trayBounds = await tray.boundingBox();
-  expect(trayBounds?.y).toBeCloseTo((composerTray?.y ?? 0) + (composerTray?.height ?? 0) + 4, 0);
-  expect(trayBounds?.width).toBeCloseTo(composerTray?.width ?? 0, 0);
+  expect(trayBounds?.y).toBeCloseTo(
+    (composerSurface?.y ?? 0) + (composerSurface?.height ?? 0) + 4,
+    0,
+  );
+  expect(trayBounds?.width).toBeCloseTo(composerSurface?.width ?? 0, 0);
   await expect(welcome.locator('[data-slot="conversation-welcome-suggestions"]')).toHaveCount(0);
   await expect(tips).toContainText('善用任务', { timeout: 8000 });
 });

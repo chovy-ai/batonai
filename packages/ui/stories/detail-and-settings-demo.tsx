@@ -14,7 +14,7 @@ import {
   Switch,
   Tooltip,
 } from '@batonai/ui/components';
-import { ListChecks, PanelRightClose, PanelRightOpen, User } from '@batonai/ui/icons';
+import { ListChecks, PanelRight, User } from '@batonai/ui/icons';
 import { useEffect, useRef, useState } from 'react';
 
 const assigneeOptions: readonly CommandOption[] = [
@@ -145,11 +145,7 @@ export function DetailAndSettingsDemo() {
                           aria-expanded={inspectorOpen}
                           onClick={() => setInspectorOpen(!inspectorOpen)}
                         >
-                          {inspectorOpen ? (
-                            <PanelRightClose aria-hidden="true" />
-                          ) : (
-                            <PanelRightOpen aria-hidden="true" />
-                          )}
+                          <PanelRight aria-hidden="true" />
                         </Button>
                       </Tooltip>
                     }

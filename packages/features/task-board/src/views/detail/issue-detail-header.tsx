@@ -3,7 +3,7 @@ import { type BreadcrumbItem, Button, PageHeader, Tooltip } from '@batonai/ui/co
 import { ArrowLeft } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
-import type { Issue, IssueTask, Project } from '../../task-board/task-board.interface';
+import type { Agent, Issue, IssueTask, Project } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { formatIssueIdentifier } from '../shared/issue-format';
 import { IssueDetailHeaderActions } from './issue-detail-header-actions';
@@ -12,6 +12,7 @@ export interface IssueDetailHeaderProps {
   readonly issue: Issue;
   readonly project?: Project;
   readonly activeTask?: IssueTask;
+  readonly activeTaskAgent?: Agent;
   readonly runningAction?: boolean;
   readonly inspectorOpen: boolean;
   readonly onToggleInspector: () => void;
@@ -23,6 +24,7 @@ export const IssueDetailHeader = observer(function IssueDetailHeader({
   issue,
   project,
   activeTask,
+  activeTaskAgent,
   runningAction = false,
   inspectorOpen,
   onToggleInspector,
@@ -69,12 +71,12 @@ export const IssueDetailHeader = observer(function IssueDetailHeader({
       leading={
         <Tooltip content={t('backToBoard')}>
           <Button
-            size="inline-compact"
+            size="icon-sm"
             variant="subtle"
             aria-label={t('backToBoard')}
             onClick={handleBack}
           >
-            <ArrowLeft size={14} aria-hidden="true" />
+            <ArrowLeft size={16} aria-hidden="true" />
           </Button>
         </Tooltip>
       }
@@ -83,6 +85,7 @@ export const IssueDetailHeader = observer(function IssueDetailHeader({
           issue={issue}
           identifier={identifier}
           activeTask={activeTask}
+          activeTaskAgent={activeTaskAgent}
           runningAction={runningAction}
           inspectorOpen={inspectorOpen}
           onToggleInspector={onToggleInspector}

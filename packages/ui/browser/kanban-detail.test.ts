@@ -176,7 +176,7 @@ test('keeps the source-sized inspector within the BatonAI reading column', async
 
   await expect(body).toHaveCSS('width', '1055px');
   await expect(title).toHaveCSS('width', '760px');
-  expect((await title.boundingBox())?.y).toBe(72);
+  expect((await title.boundingBox())?.y).toBe(76);
   await expect(panel).toHaveCSS('width', '320px');
   await expect(panel).toHaveCSS('height', '920px');
   await detail.getByRole('button', { name: '切换属性面板' }).click();

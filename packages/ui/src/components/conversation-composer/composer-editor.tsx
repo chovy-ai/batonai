@@ -44,8 +44,8 @@ export const ComposerEditor = memo(function ComposerEditor({
       // v5 reserves breathing room as a draft grows; wrapping uses the mirror's actual width.
       const height =
         lines <= 2 ? 48 : lines <= 4 ? 48 + (lines - 2) * 22 : 92 + ((lines - 4) * 76) / 3;
-      setCapped(variant === 'dock' && height >= 192);
-      field.style.height = `${variant === 'dock-compact' ? Math.min(192, Math.max(30, lines * lineHeight)) : Math.min(192, Math.max(running ? 74 : 48, height))}px`;
+      setCapped(variant === 'dock' && height >= 204);
+      field.style.height = `${variant === 'dock-compact' ? Math.min(204, Math.max(30, lines * lineHeight)) : Math.min(204, Math.max(running ? 74 : 48, height))}px`;
       if (layer.current) {
         layer.current.scrollTop = field.scrollTop;
       }

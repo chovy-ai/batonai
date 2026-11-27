@@ -1,5 +1,5 @@
 import { Button, Link, ScrollArea, Sheet, Spinner } from '@batonai/ui/components';
-import { PanelLeftOpen, PanelRightOpen } from '@batonai/ui/icons';
+import { PanelLeft, PanelRight } from '@batonai/ui/icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ComponentWorkbench } from './component-workbench';
@@ -46,7 +46,7 @@ function RunLogSheet() {
       padding="none"
       trigger={
         <Button variant="outline">
-          <PanelRightOpen aria-hidden="true" />
+          <PanelRight aria-hidden="true" />
           查看运行日志
         </Button>
       }
@@ -109,7 +109,7 @@ function DesktopLayoutWorkbench() {
             initialFocus="dialog"
             trigger={
               <Button variant="outline">
-                <PanelLeftOpen aria-hidden="true" />
+                <PanelLeft aria-hidden="true" />
                 查看构建产物
               </Button>
             }

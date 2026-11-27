@@ -11,7 +11,7 @@ import {
   useTranslator,
 } from '@batonai/ui';
 import { Button, CommandDialog, type CommandOption } from '@batonai/ui/components';
-import { BookOpen, MessageSquare, PanelLeftClose, PanelLeftOpen, Plus } from '@batonai/ui/icons';
+import { BookOpen, MessageSquare, PanelLeft, Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { buildAppearanceCommandOptions } from './appearance-command-options';
@@ -31,7 +31,6 @@ interface AppCommandPaletteProps {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly onCloseAutoFocus: (event: Event) => void;
-  readonly sidebarOpen: boolean;
   readonly onToggleSidebar: () => void;
   readonly onNewConversation: () => void;
 }
@@ -40,7 +39,6 @@ export const AppCommandPalette = observer(function AppCommandPalette({
   open,
   onOpenChange,
   onCloseAutoFocus,
-  sidebarOpen,
   onToggleSidebar,
   onNewConversation,
 }: AppCommandPaletteProps) {
@@ -142,7 +140,7 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       {
         value: 'action:toggle-sidebar',
         label: t('commandToggleSidebar'),
-        icon: sidebarOpen ? <PanelLeftClose /> : <PanelLeftOpen />,
+        icon: <PanelLeft />,
         shortcut: toggleSidebarShortcut,
         group: t('commandGroupActions'),
       },

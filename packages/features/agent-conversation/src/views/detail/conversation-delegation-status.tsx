@@ -43,7 +43,7 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
         aria-busy={stopping || undefined}
         onClick={stop}
       >
-        <Square size={11} aria-hidden="true" />
+        <Square size={12} className="size-3" aria-hidden="true" />
         <span className="text-muted-foreground">{t('stopDelegation')}</span>
       </Button>
     </div>

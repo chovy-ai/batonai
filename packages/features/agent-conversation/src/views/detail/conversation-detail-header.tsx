@@ -9,7 +9,7 @@ import {
   toast,
   useConversationSplitContext,
 } from '@batonai/ui/components';
-import { ArrowLeft, PanelRightClose, PanelRightOpen } from '@batonai/ui/icons';
+import { ArrowLeft, PanelRight } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -183,11 +183,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
               aria-expanded={sideOpen}
               onClick={onToggleSide}
             >
-              {sideOpen ? (
-                <PanelRightClose aria-hidden="true" />
-              ) : (
-                <PanelRightOpen aria-hidden="true" />
-              )}
+              <PanelRight size={16} aria-hidden="true" />
             </Button>
           </Tooltip>
         </div>

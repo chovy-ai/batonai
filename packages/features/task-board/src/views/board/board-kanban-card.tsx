@@ -120,7 +120,7 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
     issue.assigneeKind === 'agent' && issue.assigneeId ? (
       <span className="inline-flex min-w-0 items-center gap-1.5 text-subtle-foreground">
         <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-muted">
-          <AgentProviderIcon provider={agent?.provider} size={10} />
+          <AgentProviderIcon provider={agent?.provider} size={12} />
         </span>
         <span className="truncate">{agent?.name ?? issue.assigneeId}</span>
       </span>
@@ -139,7 +139,7 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
       <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
         <span
           aria-hidden="true"
-          className="size-4 shrink-0 rounded-full border border-dashed border-control"
+          className="size-4 shrink-0 rounded-full bg-muted/60 ring-shadow-control"
         />
         <span className="truncate">{t('unassigned')}</span>
       </span>
@@ -151,7 +151,7 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
       <ProgressRing
         completed={progress.completed}
         total={progress.total}
-        size={12}
+        size={14}
         strokeWidth={1.5}
         density="compact"
         showText
@@ -168,7 +168,7 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
       columnId={columnId}
       identifier={formatIssueIdentifier(issue)}
       title={issue.title}
-      priority={<KanbanPriorityIcon size={12} priority={toKanbanPriority(issue.priority)} />}
+      priority={<KanbanPriorityIcon size={14} priority={toKanbanPriority(issue.priority)} />}
       activity={activity}
       tags={tags}
       assignee={assignee}

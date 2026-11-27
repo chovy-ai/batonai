@@ -5,7 +5,7 @@ import {
   ConversationQuestionChoices,
   Input,
 } from '@batonai/ui/components';
-import { Question } from '@batonai/ui/icons';
+import { ListChecks, Lock, Question } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -135,11 +135,16 @@ export const ConversationQuestionField = observer(function ConversationQuestionF
 
   const label = question.text || question.header || t('answerFallback');
   const showCustomInput = question.allowOther || choiceOptions.length === 0;
+  const PromptIcon = question.secret ? Lock : question.multiSelect ? ListChecks : Question;
   return (
     <div className="grid min-w-0 gap-2">
       <div className="flex min-w-0 items-center justify-between gap-2">
         <p className="flex min-w-0 items-center gap-1.5 text-caption font-semibold text-foreground">
-          <Question size={13} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+          <PromptIcon
+            size={14}
+            aria-hidden="true"
+            className="size-3.5 shrink-0 text-muted-foreground"
+          />
           <span className="min-w-0 truncate">{label}</span>
         </p>
         {enableDigitShortcuts && choiceOptions.length > 0 && (

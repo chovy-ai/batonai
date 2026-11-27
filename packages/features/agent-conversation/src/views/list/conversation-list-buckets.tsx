@@ -8,25 +8,21 @@ import { ConversationListRow } from './conversation-list-row';
 const ARCHIVED_PAGE_SIZE = 25;
 
 interface ConversationListBucketsProps {
-  readonly workingItems: readonly FlatSessionEntry[];
-  readonly archivedItems: readonly FlatSessionEntry[];
-  readonly workingOpen: boolean;
-  readonly archivedOpen: boolean;
+  readonly kind: 'working' | 'archived';
+  readonly items: readonly FlatSessionEntry[];
+  readonly open: boolean;
   readonly selectedId?: string;
-  readonly onWorkingOpenChange: (open: boolean) => void;
-  readonly onArchivedOpenChange: (open: boolean) => void;
+  readonly onOpenChange: (open: boolean) => void;
   readonly onOpen: (id: string) => void;
   readonly onOpenInTab?: (id: string) => void;
 }
 
 export const ConversationListBuckets = memo(function ConversationListBuckets({
-  workingItems,
-  archivedItems,
-  workingOpen,
-  archivedOpen,
+  kind,
+  items,
+  open,
   selectedId,
-  onWorkingOpenChange,
-  onArchivedOpenChange,
+  onOpenChange,
   onOpen,
   onOpenInTab,
 }: ConversationListBucketsProps) {
@@ -35,62 +31,43 @@ export const ConversationListBuckets = memo(function ConversationListBuckets({
   const showMoreArchived = usePersistCallback(() => {
     setArchivedLimit((current) => current + ARCHIVED_PAGE_SIZE);
   });
-  const visibleArchivedItems = archivedItems.slice(0, archivedLimit);
-  const remainingArchived = archivedItems.length - visibleArchivedItems.length;
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  const isArchived = kind === 'archived';
+  const visibleItems = isArchived ? items.slice(0, archivedLimit) : items;
+  const remainingArchived = isArchived ? items.length - visibleItems.length : 0;
   const nextBatchCount = Math.min(ARCHIVED_PAGE_SIZE, remainingArchived);
 
   return (
-    <>
-      {workingItems.length > 0 && (
-        <ConversationArchivedSection
-          label={t('bucketWorking')}
-          count={workingItems.length}
-          open={workingOpen}
-          onOpenChange={onWorkingOpenChange}
-          emphasized
-        >
-          {workingItems.map((item) => (
-            <ConversationListRow
-              key={item.id}
-              conversationId={item.id}
-              projectTitle={item.projectTitle}
-              projectPath={item.projectPath}
-              projectIconDataUrl={item.projectIconDataUrl}
-              isDefaultProject={item.isDefaultProject}
-              selected={item.id === selectedId}
-              onOpen={onOpen}
-              onOpenInTab={onOpenInTab}
-            />
-          ))}
-        </ConversationArchivedSection>
-      )}
-      {archivedItems.length > 0 && (
-        <ConversationArchivedSection
-          label={t('bucketArchived')}
-          count={archivedItems.length}
-          open={archivedOpen}
-          onOpenChange={onArchivedOpenChange}
-          loadMoreLabel={
-            remainingArchived > 0 ? t('showMoreArchived', { count: nextBatchCount }) : undefined
-          }
-          onLoadMore={showMoreArchived}
-        >
-          {visibleArchivedItems.map((item) => (
-            <ConversationListRow
-              key={item.id}
-              conversationId={item.id}
-              projectTitle={item.projectTitle}
-              projectPath={item.projectPath}
-              projectIconDataUrl={item.projectIconDataUrl}
-              isDefaultProject={item.isDefaultProject}
-              selected={item.id === selectedId}
-              muted
-              onOpen={onOpen}
-              onOpenInTab={onOpenInTab}
-            />
-          ))}
-        </ConversationArchivedSection>
-      )}
-    </>
+    <ConversationArchivedSection
+      label={isArchived ? t('bucketArchived') : t('bucketWorking')}
+      count={items.length}
+      open={open}
+      onOpenChange={onOpenChange}
+      emphasized={!isArchived}
+      docked={isArchived}
+      loadMoreLabel={
+        remainingArchived > 0 ? t('showMoreArchived', { count: nextBatchCount }) : undefined
+      }
+      onLoadMore={isArchived ? showMoreArchived : undefined}
+    >
+      {visibleItems.map((item) => (
+        <ConversationListRow
+          key={item.id}
+          conversationId={item.id}
+          projectTitle={item.projectTitle}
+          projectPath={item.projectPath}
+          projectIconDataUrl={item.projectIconDataUrl}
+          isDefaultProject={item.isDefaultProject}
+          selected={item.id === selectedId}
+          muted={isArchived}
+          onOpen={onOpen}
+          onOpenInTab={onOpenInTab}
+        />
+      ))}
+    </ConversationArchivedSection>
   );
 });

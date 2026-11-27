@@ -54,10 +54,10 @@ const ProjectTreeIssueRow = memo(function ProjectTreeIssueRow({
       label={issue.title}
       size="sm"
       active={active}
-      icon={<IssueStatusIcon statusKey={issue.status} category={category} size={12} />}
+      icon={<IssueStatusIcon statusKey={issue.status} category={category} size={14} />}
       trailing={
         issue.activeTaskId && agent ? (
-          <AgentProviderIcon provider={agent.provider} size={12} />
+          <AgentProviderIcon provider={agent.provider} size={14} />
         ) : undefined
       }
       onClick={handleOpen}
@@ -105,20 +105,20 @@ export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
       {
         id: 'edit',
         label: t('editProject'),
-        icon: <Pencil size={13} aria-hidden="true" />,
+        icon: <Pencil size={14} aria-hidden="true" />,
         onSelect: () => onEditProject(project),
       },
       {
         id: 'archive',
         label: t('archiveProject'),
-        icon: <Archive size={13} aria-hidden="true" />,
+        icon: <Archive size={14} aria-hidden="true" />,
         onSelect: () => onArchiveProject(project.projectId),
       },
       { id: 'sep', type: 'separator' },
       {
         id: 'delete',
         label: t('deleteProject'),
-        icon: <Trash size={13} aria-hidden="true" />,
+        icon: <Trash size={14} aria-hidden="true" />,
         variant: 'destructive',
         onSelect: () => onDeleteProject(project.projectId),
       },
@@ -157,7 +157,7 @@ export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
                 aria-label={project.title}
                 onClick={handleStopPropagation}
               >
-                <Ellipsis size={13} aria-hidden="true" />
+                <Ellipsis size={14} aria-hidden="true" />
               </Button>
             }
           />
@@ -165,24 +165,25 @@ export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
       />
 
       {isExpanded && visibleIssues.length > 0 && (
-        <div className="ml-4 flex flex-col gap-0.5 border-l border-border pl-2">
-          {visibleIssues.map((issue) => {
-            const agent =
-              issue.assigneeKind === 'agent' && issue.assigneeId
-                ? agents.get(issue.assigneeId)
-                : undefined;
-            const isActiveIssue = activeIssueId === issue.issueId;
-            return (
-              <ProjectTreeIssueRow
-                key={issue.issueId}
-                issue={issue}
-                agent={agent}
-                category={statusByKey.get(issue.status)?.category}
-                active={isActiveIssue}
-                onOpenIssue={onOpenIssue}
-              />
-            );
-          })}
+        <div className="relative ml-4 flex flex-col gap-0.5 pl-2.5">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0.5 left-0 w-px bg-divider"
+          />
+          {visibleIssues.map((issue) => (
+            <ProjectTreeIssueRow
+              key={issue.issueId}
+              issue={issue}
+              agent={
+                issue.assigneeKind === 'agent' && issue.assigneeId
+                  ? agents.get(issue.assigneeId)
+                  : undefined
+              }
+              category={statusByKey.get(issue.status)?.category}
+              active={activeIssueId === issue.issueId}
+              onOpenIssue={onOpenIssue}
+            />
+          ))}
           {remainingCount > 0 && (
             <div className="grid px-1.5 pt-0.5 pb-1.5">
               <Button size="inline" variant="subtle" onClick={handleShowAll}>

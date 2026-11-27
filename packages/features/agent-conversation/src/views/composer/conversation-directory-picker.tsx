@@ -131,7 +131,7 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
       padding="none"
       trigger={
         <Button size="xs" variant="tray" disabled={pickerDisabled} aria-label={t('selectWorkdir')}>
-          <Folder aria-hidden="true" className="size-3.25" />
+          <Folder size={14} aria-hidden="true" className="size-3.5" />
           <span className="max-w-52 truncate">{triggerLabel}</span>
         </Button>
       }

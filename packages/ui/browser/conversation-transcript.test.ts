@@ -23,7 +23,7 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   const thinking = current.getByRole('button', { name: '思考', exact: true });
   const tool = current.getByRole('button', { name: /^pnpm test search-results/ });
   await expect(work).toHaveAttribute('aria-expanded', 'false');
-  await expect(work).toHaveCSS('font-size', '10px');
+  await expect(work).toHaveCSS('font-size', '12px');
   await expect(tool).toBeHidden();
   await work.click();
   await expect(thinking).toHaveCSS('font-size', '12px');
@@ -44,7 +44,7 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   );
   await read.press('Enter');
   await expect(tool).toHaveAttribute('aria-expanded', 'false');
-  await expect(tool).toHaveCSS('font-size', '10px');
+  await expect(tool).toHaveCSS('font-size', '12px');
   await expect(tool).toHaveAccessibleDescription('运行搜索结果测试');
   const commandPreview = tool.getByText(/^pnpm test search-results/);
   const text = await commandPreview.textContent();
@@ -168,15 +168,15 @@ test('renders the local conversation layout and locates a turn by keyboard', asy
   const reply = current.getByRole('article', { name: '智能体回复' });
   const prose = reply.locator('[data-slot="conversation-markdown"]');
   const composer = page.getByRole('group', { name: '撰写消息' });
-  await expect(prose).toHaveCSS('font-size', '13.5px');
-  await expect(prose).toHaveCSS('line-height', '22px');
+  await expect(prose).toHaveCSS('font-size', '14.5px');
+  await expect(prose).toHaveCSS('line-height', '23.5px');
   const column = await prose.boundingBox();
   const input = await composer.boundingBox();
   expect(column?.x).toBe(input?.x);
   expect(column?.width).toBe(input?.width);
   await expect(reply.locator('[data-slot="conversation-list"]')).toContainText('清除筛选');
   await expect(reply.locator('code')).toHaveText('search-results.tsx');
-  await expect(reply.locator('code')).toHaveCSS('font-size', '11.475px');
+  await expect(reply.locator('code')).toHaveCSS('font-size', '12.325px');
   await expect(reply.getByRole('link', { name: 'Storybook' })).toBeVisible();
   await expect(reply.locator('time')).toHaveText('2 分钟前');
   await expect(reply.locator('time')).toHaveCSS('font-size', '11px');

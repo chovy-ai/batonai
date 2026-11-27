@@ -12,6 +12,7 @@ import { IssueExecutionStream } from '../shared/issue-execution-stream';
 import { formatIssueIdentifier } from '../shared/issue-format';
 import { IssuePropertyPanel } from '../shared/issue-property-panel';
 import { IssueWorktreeSection } from '../shared/issue-worktree-section';
+import { BoardPeekActions } from './board-peek-actions';
 
 export interface BoardPeekDrawerProps {
   readonly issueId: string;
@@ -107,6 +108,7 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
       position={position}
       total={total}
       openLabel={t('openFullPage')}
+      actions={<BoardPeekActions issue={issue} activeTask={detail?.activeTask} onClose={onClose} />}
       onNavigate={handleNavigate}
       onOpen={handleOpen}
       onClose={onClose}
@@ -127,6 +129,7 @@ export const BoardPeekDrawer = observer(function BoardPeekDrawer({
         <IssueCommentComposer
           submitting={detail?.commentSubmitting}
           placeholder={composerPlaceholder}
+          assignedAgentName={assignedAgent?.name}
           onSubmit={handleAddComment}
         />
       }

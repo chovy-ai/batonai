@@ -52,13 +52,13 @@ export const IconRailItem = memo(function IconRailItem({
     <li
       data-slot="icon-rail-item"
       data-active={active || undefined}
-      className="relative flex w-full min-w-0 list-none justify-center [&_[data-slot=button]>span>svg]:size-4.5"
+      className="relative flex w-full min-w-0 list-none justify-center [&_[data-slot=button]>span>svg]:size-5"
     >
       {active && (
         <span
           aria-hidden="true"
           data-slot="icon-rail-indicator"
-          className="pointer-events-none absolute start-0.5 top-2 bottom-2 w-0.5 rounded-full bg-foreground"
+          className="pointer-events-none absolute start-0 top-1/2 h-5 w-[2.5px] -translate-y-1/2 rounded-r-full bg-foreground"
         />
       )}
       <Tooltip
@@ -83,8 +83,8 @@ export const IconRailItem = memo(function IconRailItem({
               aria-hidden="true"
               className={
                 active
-                  ? 'contents text-foreground [&>svg]:size-4.5'
-                  : 'contents text-muted-foreground [&>svg]:size-4.5'
+                  ? 'contents text-foreground [&>svg]:size-5'
+                  : 'contents text-muted-foreground [&>svg]:size-5'
               }
             >
               {icon}

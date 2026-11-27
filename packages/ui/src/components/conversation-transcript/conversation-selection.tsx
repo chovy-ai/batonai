@@ -104,7 +104,7 @@ export const ConversationSelection = memo(function ConversationSelection({
           ref={toolbar}
           role="toolbar"
           aria-label={t('conversationSelectionActions')}
-          className="grid h-7 w-31.5 grid-cols-[54px_4px_60px] items-center px-1 [&_[data-slot=button]]:h-5.5 [&_[data-slot=button]]:gap-1 [&_[data-slot=button]]:px-1.25 [&_[data-slot=button]_svg:not([class*=size-])]:size-2.75 [&_[data-slot=button]]:text-micro [&_[data-slot=copy-button]_button]:w-12.5 [&_[data-slot=copy-button]_button]:font-normal [&_[data-slot=copy-button]_svg]:text-muted-foreground [&>button]:w-15"
+          className="grid h-7.5 w-33 grid-cols-[56px_4px_62px] items-center px-1 [&_[data-slot=button]]:h-6 [&_[data-slot=button]]:gap-1 [&_[data-slot=button]]:px-1.5 [&_[data-slot=button]_svg:not([class*=size-])]:size-3 [&_[data-slot=button]]:text-caption [&_[data-slot=copy-button]_button]:w-13 [&_[data-slot=copy-button]_button]:font-normal [&_[data-slot=copy-button]_svg]:text-muted-foreground [&>button]:w-15.5"
           onPointerDown={preserveSelection}
         >
           <CopyButton
@@ -117,7 +117,7 @@ export const ConversationSelection = memo(function ConversationSelection({
             <>
               <span aria-hidden="true" className="h-4 w-px bg-divider" />
               <Button size="xs" variant="selected" onClick={confirm}>
-                <Quote aria-hidden="true" className="size-2.75" />
+                <Quote size={12} aria-hidden="true" className="size-3" />
                 {t('conversationQuoteSelection')}
               </Button>
             </>

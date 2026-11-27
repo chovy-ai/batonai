@@ -162,7 +162,7 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
       onRestorePaste={restorePaste}
       model={model}
       usage={usage}
-      header={<ConversationComposerTray id={id} disabled={readOnly} />}
+      header={draft ? <ConversationComposerTray id={id} disabled={readOnly} /> : undefined}
       accessory={accessory}
       feedback={
         hasFeedback ? (

@@ -28,7 +28,9 @@ export const IconRail = memo(function IconRail({ children, footer, label }: Icon
         {children}
       </ul>
       {footer && (
-        <ul className="mt-auto grid w-full shrink-0 justify-items-center gap-1 pt-2">{footer}</ul>
+        <ul className="mt-auto grid w-full shrink-0 justify-items-center gap-1 pt-2 [&_[data-slot=button]>span>svg]:size-4.5">
+          {footer}
+        </ul>
       )}
     </nav>
   );

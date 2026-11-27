@@ -4,26 +4,17 @@ import {
   AttentionDot,
   Badge,
   Button,
-  DropdownMenu,
-  type MenuEntry,
+  Kbd,
   PageHeader,
+  type PageHeaderScope,
   ProjectIcon,
   Tooltip,
 } from '@batonai/ui/components';
-import {
-  LayoutGrid,
-  List,
-  ListTodo,
-  Maximize2,
-  PanelRight,
-  PanelRightOpen,
-  Plus,
-  RefreshCw,
-  SlidersHorizontal,
-} from '@batonai/ui/icons';
+import { BellDot, Bot, CircleUser, ListTodo, PanelRight, SquarePen } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import {
+  type BoardViewPreset,
   ITaskBoardService,
   type Project,
   type ProjectStatus,
@@ -35,6 +26,8 @@ import {
   projectStatusBadgeVariant,
 } from '../shared/issue-format';
 import { BoardToolbar } from './board-toolbar';
+import { BoardViewControls } from './board-view-controls';
+import { WorkspaceAgentChip } from './workspace-agent-chip';
 
 export interface BoardPageHeaderProps {
   readonly title: string;
@@ -54,6 +47,19 @@ const PROJECT_STATUS_KEY = {
   cancelled: 'projectStatusCancelled',
 } as const satisfies Record<ProjectStatus, string>;
 
+function renderPresetIcon(preset: BoardViewPreset) {
+  switch (preset) {
+    case 'my_issues':
+      return <CircleUser size={16} aria-hidden="true" />;
+    case 'my_agents':
+      return <Bot size={16} aria-hidden="true" />;
+    case 'unread':
+      return <BellDot size={16} aria-hidden="true" />;
+    case 'all':
+      return <ListTodo size={16} aria-hidden="true" />;
+  }
+}
+
 export const BoardPageHeader = observer(function BoardPageHeader({
   title,
   project,
@@ -66,56 +72,38 @@ export const BoardPageHeader = observer(function BoardPageHeader({
   const t = useTranslator(taskBoardMessages);
   const { board } = service;
 
-  const handleBoardView = usePersistCallback(() => service.setBoardViewMode('board'));
-  const handleListView = usePersistCallback(() => service.setBoardViewMode('list'));
-  const handlePeekMode = usePersistCallback(() => service.setBoardOpenMode('peek'));
-  const handleFullMode = usePersistCallback(() => service.setBoardOpenMode('full'));
+  const handleSelectPreset = usePersistCallback((value: string) => {
+    service.setBoardViewPreset(value as BoardViewPreset);
+  });
 
-  const displayMenuItems: MenuEntry[] = useMemo(
-    () => [
-      {
-        id: 'view-board',
-        type: 'checkbox',
-        label: t('viewModeBoard'),
-        icon: <LayoutGrid size={13} aria-hidden="true" />,
-        checked: board.viewMode === 'board',
-        onCheckedChange: handleBoardView,
-      },
-      {
-        id: 'view-list',
-        type: 'checkbox',
-        label: t('viewModeList'),
-        icon: <List size={13} aria-hidden="true" />,
-        checked: board.viewMode === 'list',
-        onCheckedChange: handleListView,
-      },
-      { id: 'sep-1', type: 'separator' },
-      {
-        id: 'open-peek',
-        type: 'checkbox',
-        label: t('openModePeek'),
-        icon: <PanelRightOpen size={13} aria-hidden="true" />,
-        checked: board.openMode === 'peek',
-        onCheckedChange: handlePeekMode,
-      },
-      {
-        id: 'open-full',
-        type: 'checkbox',
-        label: t('openModeFull'),
-        icon: <Maximize2 size={13} aria-hidden="true" />,
-        checked: board.openMode === 'full',
-        onCheckedChange: handleFullMode,
-      },
-      { id: 'sep-2', type: 'separator' },
-      {
-        id: 'refresh',
-        label: t('refreshBoard'),
-        icon: <RefreshCw size={13} aria-hidden="true" />,
-        onSelect: onRefresh,
-      },
-    ],
-    [board.openMode, board.viewMode, onRefresh, t],
-  );
+  const scope: PageHeaderScope | undefined = useMemo(() => {
+    if (project) {
+      return undefined;
+    }
+    return {
+      value: board.viewPreset,
+      label: t('switchViewLabel'),
+      onValueChange: handleSelectPreset,
+      options: [
+        { value: 'all', label: t('presetAll'), icon: <ListTodo size={14} aria-hidden="true" /> },
+        {
+          value: 'my_issues',
+          label: t('presetMyIssues'),
+          icon: <CircleUser size={14} aria-hidden="true" />,
+        },
+        {
+          value: 'my_agents',
+          label: t('presetMyAgents'),
+          icon: <Bot size={14} aria-hidden="true" />,
+        },
+        {
+          value: 'unread',
+          label: t('presetUnread'),
+          icon: <BellDot size={14} aria-hidden="true" />,
+        },
+      ],
+    };
+  }, [board.viewPreset, project, t]);
 
   const icon = project ? (
     <ProjectIcon
@@ -124,15 +112,27 @@ export const BoardPageHeader = observer(function BoardPageHeader({
       size="compact"
     />
   ) : (
-    <ListTodo size={15} aria-hidden="true" />
+    renderPresetIcon(board.viewPreset)
   );
 
-  const titleSuffix = project ? (
-    <Badge variant={projectStatusBadgeVariant(project.status)} size="xs" className="gap-1.5">
-      <AttentionDot tone={project.status === 'active' ? 'success' : 'accent'} />
-      <span>{t(PROJECT_STATUS_KEY[project.status])}</span>
-    </Badge>
-  ) : undefined;
+  const titleSuffix = (
+    <>
+      {project && (
+        <Badge variant={projectStatusBadgeVariant(project.status)} size="xs" className="gap-1.5">
+          <AttentionDot tone={project.status === 'active' ? 'success' : 'accent'} />
+          <span>{t(PROJECT_STATUS_KEY[project.status])}</span>
+        </Badge>
+      )}
+      <BoardToolbar />
+    </>
+  );
+
+  const newIssueTooltip = (
+    <span className="inline-flex items-center gap-1.5">
+      <span>{t('newIssue')}</span>
+      <Kbd size="sm">C</Kbd>
+    </span>
+  );
 
   return (
     <PageHeader
@@ -140,45 +140,40 @@ export const BoardPageHeader = observer(function BoardPageHeader({
       density="compact"
       title={project ? project.title : title}
       icon={icon}
+      scope={scope}
       titleSuffix={titleSuffix}
       actions={
         <>
-          {onToggleInspector && (
-            <Tooltip content={t('projectSettingsTitle')}>
-              <Button
-                size="icon-sm"
-                variant={inspectorOpen ? 'selected' : 'subtle'}
-                aria-label={t('projectSettingsTitle')}
-                aria-pressed={inspectorOpen}
-                onClick={onToggleInspector}
-              >
-                <PanelRight size={14} aria-hidden="true" className="size-3.5" />
-              </Button>
-            </Tooltip>
-          )}
-          <DropdownMenu
-            align="end"
-            width="compact"
-            items={displayMenuItems}
-            trigger={
-              <Button size="icon-sm" variant="subtle" aria-label={t('displayOptions')}>
-                <SlidersHorizontal size={14} aria-hidden="true" className="size-3.5" />
-              </Button>
-            }
-          />
-          <Tooltip content={t('newIssue')}>
+          <WorkspaceAgentChip />
+          <BoardViewControls onRefresh={onRefresh} />
+          <Tooltip content={newIssueTooltip}>
             <Button
               size="icon-sm"
-              variant="secondary"
+              variant="subtle"
               aria-label={t('newIssue')}
               onClick={onCreateIssue}
             >
-              <Plus size={14} aria-hidden="true" className="size-3.5" />
+              <SquarePen size={16} aria-hidden="true" />
             </Button>
           </Tooltip>
+          {onToggleInspector && (
+            <>
+              <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-divider" />
+              <Tooltip content={t('projectSettingsTitle')}>
+                <Button
+                  size="icon-sm"
+                  variant={inspectorOpen ? 'selected' : 'subtle'}
+                  aria-label={t('projectSettingsTitle')}
+                  aria-pressed={inspectorOpen}
+                  onClick={onToggleInspector}
+                >
+                  <PanelRight size={16} aria-hidden="true" />
+                </Button>
+              </Tooltip>
+            </>
+          )}
         </>
       }
-      toolbar={<BoardToolbar />}
     />
   );
 });

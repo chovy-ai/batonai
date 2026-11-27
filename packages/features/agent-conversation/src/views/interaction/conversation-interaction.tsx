@@ -43,27 +43,27 @@ export const ConversationInteraction = observer(function ConversationInteraction
   return (
     <div data-slot="conversation-approval-bar" className="grid min-w-0 gap-1">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1.25">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <ShieldWarning
-            size={11}
+            size={14}
             aria-hidden="true"
-            className="shrink-0 text-warning-foreground"
+            className="size-3.5 shrink-0 text-warning-foreground"
           />
-          <span className="min-w-5.5 -translate-y-0.125 truncate text-interaction font-medium text-warning-foreground">
+          <span className="min-w-5.5 truncate text-interaction font-medium text-warning-foreground">
             {summaryText}
           </span>
           {inlineDetail && (
-            <code className="ml-px min-w-0 -translate-y-0.125 truncate font-mono text-interaction text-foreground">
+            <code className="ml-px min-w-0 truncate font-mono text-interaction text-foreground">
               {inlineDetail}
             </code>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-2 [&>button]:h-5 [&>button]:justify-end [&>button]:px-1.5 [&>button]:text-interaction [&>button:first-child]:min-w-17 [&>button:last-child]:min-w-6.5 [&>button:last-child]:px-0 [&>button>span]:-translate-y-0.125">
-          <Button size="xs" variant="ghost" onClick={approve} disabled={entry.answering}>
-            <span className="font-semibold text-foreground">{t('approveOnce')}</span>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button size="xs" variant="outline" onClick={decline} disabled={entry.answering}>
+            <span className="font-medium text-muted-foreground">{t('decline')}</span>
           </Button>
-          <Button size="xs" variant="ghost" onClick={decline} disabled={entry.answering}>
-            <span className="font-normal text-muted-foreground">{t('decline')}</span>
+          <Button size="xs" variant="default" onClick={approve} disabled={entry.answering}>
+            <span className="font-semibold">{t('approveOnce')}</span>
           </Button>
         </div>
       </div>

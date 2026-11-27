@@ -13,6 +13,7 @@ const SET_FILES = [
   { category: 'files-git', file: 'files-git.ts' },
   { category: 'layout', file: 'layout.ts' },
   { category: 'status', file: 'status.ts' },
+  { category: 'tasks', file: 'tasks.ts' },
 ];
 
 // Legacy Phosphor name → BatonAI self-owned icon mapping (for backwards compatibility)
@@ -245,6 +246,18 @@ function renderStrokePrimitive(primitive, weight, hasExplicitDuotoneFill, color)
   return '';
 }
 
+function renderFillBatonIcon(x, y, size, color, def, weight, mirrored, op) {
+  const base = def.options?.viewBox === '0 0 24 24' ? 24 : 256;
+  const scale = size / base;
+  const mirror = mirrored ? ` translate(${base} 0) scale(-1 1)` : '';
+  const mainPath = weight === 'fill' && def.paths.fill ? def.paths.fill : def.paths.regular;
+  const duotoneLayer =
+    weight === 'duotone' && def.paths.duotoneFill
+      ? `<path d="${def.paths.duotoneFill}" fill="${color}" fill-opacity="0.2" stroke="none"/>`
+      : '';
+  return `<g transform="translate(${x} ${y}) scale(${scale.toFixed(5)})${mirror}" fill="${color}" stroke="none"${op}>${duotoneLayer}<path d="${mainPath}"/></g>`;
+}
+
 export function renderBatonIcon(x, y, size, color, descriptor, opacity) {
   const registry = getBatonIconRegistry();
   const iconName = descriptor.baton ?? descriptor.phosphor;
@@ -258,14 +271,7 @@ export function renderBatonIcon(x, y, size, color, descriptor, opacity) {
   const op = opacity !== undefined && opacity < 1 ? ` opacity="${opacity}"` : '';
 
   if (def.kind === 'fill') {
-    const scale = size / 256;
-    const mirror = mirrored ? ' translate(256 0) scale(-1 1)' : '';
-    const mainPath = weight === 'fill' && def.paths.fill ? def.paths.fill : def.paths.regular;
-    const duotoneLayer =
-      weight === 'duotone' && def.paths.duotoneFill
-        ? `<path d="${def.paths.duotoneFill}" fill="${color}" fill-opacity="0.2" stroke="none"/>`
-        : '';
-    return `<g transform="translate(${x} ${y}) scale(${scale.toFixed(5)})${mirror}" fill="${color}" stroke="none"${op}>${duotoneLayer}<path d="${mainPath}"/></g>`;
+    return renderFillBatonIcon(x, y, size, color, def, weight, mirrored, op);
   }
 
   // Stroke icon (viewBox 0 0 24 24, Lucide 2.0 geometry)
@@ -293,10 +299,16 @@ export function renderBatonMark(x, y, size, color, opacity) {
   return `<g id="BatonMark_Icon" transform="translate(${x} ${y}) scale(${scale.toFixed(5)})"${op} fill="none"><path d="M5 19L17.4 6.6" stroke="${color}" stroke-width="2.1" stroke-linecap="round"/><path d="M4.2 13.4C7 8.2 11.6 6.2 17 6.5" stroke="${color}" stroke-width="1.5" stroke-linecap="round" opacity="0.58"/><path d="M17.5 3.6L18.2 5.9L20.5 6.6L18.2 7.3L17.5 9.6L16.8 7.3L14.5 6.6L16.8 5.9Z" fill="${color}"/></g>`;
 }
 
-export function renderAntigravityLogo(x, y, size, color, opacity = 1) {
-  const scale = size / 24;
+const ANTIGRAVITY_MARK_PATH =
+  'M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z';
+let antigravityGradientSeq = 0;
+
+export function renderAntigravityLogo(x, y, size, _color, opacity = 1) {
+  antigravityGradientSeq += 1;
+  const id = antigravityGradientSeq;
+  const scale = size / 25.6;
   const op = opacity < 1 ? ` opacity="${opacity}"` : '';
-  return `<g id="Antigravity_Icon" transform="translate(${x} ${y}) scale(${scale.toFixed(5)})"${op} fill="none"><path d="M5.2 19.2C7.4 12.6 9.5 6.4 12 4.6C14.5 6.4 16.6 12.6 18.8 19.2C17.2 18.2 15.6 16.2 14.3 14.3C13.5 13.1 12.8 12.2 12 12.2C11.2 12.2 10.5 13.1 9.7 14.3C8.4 16.2 6.8 18.2 5.2 19.2Z" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="9.2" r="1.25" fill="${color}" stroke="none"/></g>`;
+  return `<g id="Antigravity_Icon" transform="translate(${x} ${y}) scale(${scale.toFixed(5)}) translate(0.8 0.3)"${op}><defs><linearGradient id="agBase_${id}" x1="50%" y1="100%" x2="50%" y2="0%"><stop offset="0%" stop-color="#3186FF"/><stop offset="56%" stop-color="#4389F8"/><stop offset="100%" stop-color="#5E98F2"/></linearGradient><radialGradient id="agGreen_${id}" cx="18%" cy="34%" r="42%"><stop offset="0%" stop-color="#00B95C" stop-opacity="0.96"/><stop offset="50%" stop-color="#27B866" stop-opacity="0.62"/><stop offset="100%" stop-color="#3186FF" stop-opacity="0"/></radialGradient><radialGradient id="agYellow_${id}" cx="43%" cy="6%" r="32%"><stop offset="0%" stop-color="#F8BE14" stop-opacity="0.96"/><stop offset="52%" stop-color="#F3AD22" stop-opacity="0.58"/><stop offset="100%" stop-color="#F3AD22" stop-opacity="0"/></radialGradient><radialGradient id="agRed_${id}" cx="68%" cy="18%" r="36%"><stop offset="0%" stop-color="#FC413D" stop-opacity="0.96"/><stop offset="55%" stop-color="#F44E49" stop-opacity="0.54"/><stop offset="100%" stop-color="#F44E49" stop-opacity="0"/></radialGradient></defs><path d="${ANTIGRAVITY_MARK_PATH}" fill="url(#agBase_${id})"/><path d="${ANTIGRAVITY_MARK_PATH}" fill="url(#agGreen_${id})"/><path d="${ANTIGRAVITY_MARK_PATH}" fill="url(#agYellow_${id})"/><path d="${ANTIGRAVITY_MARK_PATH}" fill="url(#agRed_${id})"/></g>`;
 }
 
 export function renderStopRun(x, y, size, color, opacity = 1) {

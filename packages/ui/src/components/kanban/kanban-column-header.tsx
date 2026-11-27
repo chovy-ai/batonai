@@ -2,7 +2,7 @@ import { type MouseEvent, memo, type ReactNode, useRef } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { PanelLeftClose } from '../../icons';
+import { PanelLeft } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Tooltip } from '../tooltip/tooltip';
@@ -23,10 +23,10 @@ export interface KanbanColumnHeaderProps {
 
 const DENSITY_STYLES = {
   compact: {
-    size: 'icon-2xs',
+    size: 'icon-xs',
     stroke: 1.75,
-    icon: 'size-3.25 text-muted-foreground/70',
-    title: '-translate-y-[0.5px] text-caption font-semibold',
+    icon: 'size-3.5 text-muted-foreground/80',
+    title: 'text-label font-semibold',
   },
   default: {
     size: 'icon-xs',
@@ -100,7 +100,7 @@ export const KanbanColumnHeader = memo(function KanbanColumnHeader({
         aria-expanded={true}
         onClick={handleToggleCollapse}
       >
-        <PanelLeftClose
+        <PanelLeft
           aria-hidden="true"
           strokeWidth={densityStyle.stroke}
           className={densityStyle.icon}

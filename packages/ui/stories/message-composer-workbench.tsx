@@ -86,6 +86,8 @@ const usage = {
   context: { usedTokens: 200_134, limitTokens: 475_000 },
   windows: [{ id: 'five-hour', label: '5 小时窗口', usedPercent: 38 }],
   weeklyQuota: { remainingPercent: 83, resetAt: '2026-11-25T11:35:00+08:00' },
+  compact: { disabled: false, onActivate: () => {} },
+  onRefresh: () => {},
 } satisfies ComposerUsageDetails;
 
 export function MessageComposerWorkbench({

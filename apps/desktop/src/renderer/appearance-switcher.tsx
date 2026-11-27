@@ -108,7 +108,11 @@ export const AppearanceQuickSwitcher = memo(function AppearanceQuickSwitcher() {
                       className={`flex size-4 items-center justify-center rounded-full ${accentSwatchClass[item]}`}
                     >
                       {selected && (
-                        <Check className="size-2.5 text-accent-foreground" aria-hidden="true" />
+                        <Check
+                          size={12}
+                          className="size-3 text-accent-foreground"
+                          aria-hidden="true"
+                        />
                       )}
                     </span>
                   </Button>

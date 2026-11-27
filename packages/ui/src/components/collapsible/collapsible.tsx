@@ -35,7 +35,7 @@ const appearanceStyles = {
   'log-entry': {
     root: 'min-w-0',
     trigger:
-      'h-4.25 w-full rounded-md ps-2 pe-0 py-0 text-[10px] leading-[13px] text-muted-foreground hover:bg-hover',
+      'min-h-5 w-full rounded-md ps-2 pe-0 py-0.5 text-caption leading-4 text-muted-foreground hover:bg-hover',
     content: 'mt-0.5 ps-5.5 text-label leading-relaxed',
   },
   plain: {
@@ -96,7 +96,7 @@ export const Collapsible = memo(function Collapsible({
           aria-hidden="true"
           className={cn(
             'flex shrink-0 text-muted-foreground',
-            logEntry ? 'me-[-2.5px] [&_svg]:size-[9.5px]' : '[&_svg]:size-3.5',
+            logEntry ? '[&_svg]:size-3' : '[&_svg]:size-3.5',
           )}
         >
           {icon}
@@ -111,8 +111,8 @@ export const Collapsible = memo(function Collapsible({
             ? 'truncate'
             : logEntry
               ? subtitle
-                ? 'shrink-0 truncate font-medium text-foreground'
-                : 'flex-1 truncate font-medium text-foreground'
+                ? 'shrink-0 truncate font-normal text-muted-foreground'
+                : 'flex-1 truncate font-normal text-muted-foreground'
               : 'flex-1 [overflow-wrap:anywhere]',
         )}
       >
@@ -130,9 +130,7 @@ export const Collapsible = memo(function Collapsible({
         </span>
       )}
       {logEntry && summary ? (
-        <span className="max-w-1/2 -translate-y-[1.5px] shrink-0 truncate text-[9.5px]">
-          {summary}
-        </span>
+        <span className="max-w-1/2 shrink-0 truncate text-micro">{summary}</span>
       ) : (
         summary
       )}

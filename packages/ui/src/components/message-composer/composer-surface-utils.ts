@@ -44,13 +44,14 @@ export function getComposerShortcutAction(
   return action.intent === 'stop' ? (secondary?.intent === 'send' ? secondary : undefined) : action;
 }
 
-export function composerTrayClassName(appearance: 'default' | 'dock' | 'comment'): string {
+export function composerTrayClassName(
+  appearance: 'default' | 'dock' | 'comment',
+  hasHeader = false,
+): string {
   return cn(
     'min-w-0',
-    appearance !== 'default' &&
-      'grid gap-1 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
-    appearance === 'dock' && 'rounded-(--baton-radius-conversation-tray)',
-    appearance === 'comment' &&
-      'gap-0.5 rounded-(--baton-radius-task-composer-tray) pb-1.5 ring-shadow',
+    appearance === 'dock' &&
+      hasHeader &&
+      'grid gap-1 rounded-(--baton-radius-conversation-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
   );
 }

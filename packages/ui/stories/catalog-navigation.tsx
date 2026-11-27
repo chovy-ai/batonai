@@ -12,9 +12,8 @@ import {
   LoaderCircle,
   MessageSquare,
   Monitor,
-  PanelLeftClose,
-  PanelLeftOpen,
-  PanelRightOpen,
+  PanelLeft,
+  PanelRight,
   RectangleHorizontal,
   Shapes,
   SwatchBook,
@@ -60,7 +59,7 @@ const sections: readonly {
       { id: 'components-feedback--workbench', label: '状态与反馈', icon: TriangleAlert },
       { id: 'components-lists-and-search--workbench', label: '列表与搜索', icon: Table2 },
       { id: 'components-kanban--workbench', label: '任务看板', icon: LayoutGrid },
-      { id: 'components-desktop-layout--workbench', label: '桌面布局', icon: PanelRightOpen },
+      { id: 'components-desktop-layout--workbench', label: '桌面布局', icon: PanelRight },
       { id: 'components-page-compositions--workbench', label: '页面骨架', icon: Monitor },
       { id: 'components-scrollbars--workbench', label: '滚动条', icon: GripVertical },
       { id: 'components-date-and-time--workbench', label: '日期与时间', icon: CalendarDays },
@@ -223,11 +222,7 @@ export function CatalogNavigation({
             aria-controls={navId}
             onClick={toggleExpanded}
           >
-            {expanded ? (
-              <PanelLeftClose aria-hidden="true" />
-            ) : (
-              <PanelLeftOpen aria-hidden="true" />
-            )}
+            <PanelLeft aria-hidden="true" />
           </Button>
         </header>
         {!expanded && (

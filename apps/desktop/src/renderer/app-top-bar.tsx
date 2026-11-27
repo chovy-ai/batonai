@@ -10,7 +10,7 @@ import {
   type TabBarTab,
   Tooltip,
 } from '@batonai/ui/components';
-import { PanelLeft, PanelLeftClose, PanelLeftOpen } from '@batonai/ui/icons';
+import { PanelLeft } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { desktopMessages, resolveDesktopPageTitle } from './desktop-i18n';
@@ -109,18 +109,12 @@ export const AppTopBar = observer(function AppTopBar({
     >
       <Button
         variant="subtle"
-        size="icon-xs"
+        size="icon-sm"
         aria-label={sidebarToggleLabel}
         aria-expanded={sidebarOpen}
         onClick={onToggleSidebar}
       >
-        {taskPage ? (
-          <PanelLeft aria-hidden="true" strokeWidth={1.75} />
-        ) : sidebarOpen ? (
-          <PanelLeftClose aria-hidden="true" />
-        ) : (
-          <PanelLeftOpen aria-hidden="true" />
-        )}
+        <PanelLeft size={16} aria-hidden="true" />
       </Button>
     </Tooltip>
   ) : undefined;

@@ -3,11 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { DetailLayout } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
-import {
-  type BoardViewPreset,
-  ITaskBoardService,
-  type Project,
-} from '../../task-board/task-board.interface';
+import { ITaskBoardService, type Project } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { CreateIssueDialog } from '../shared/create-issue-dialog';
 import { ProjectDialog } from '../shared/project-dialog';
@@ -15,25 +11,13 @@ import { WorkPanel } from '../shared/work-panel';
 import { BoardMainArea } from './board-main-area';
 import { BoardPageHeader } from './board-page-header';
 import { BoardPeekDrawer } from './board-peek-drawer';
+import { getPresetTitleKey, useBoardShortcuts } from './board-shortcuts';
 import { ProjectSettingsInspector } from './project-settings-inspector';
 
 export interface TaskBoardPageProps {
   readonly projectId?: string;
   readonly onSelectProject: (projectId: string | 'all') => void;
   readonly onOpenIssue: (issueId: string) => void;
-}
-
-function getPresetTitleKey(preset: BoardViewPreset) {
-  switch (preset) {
-    case 'my_issues':
-      return 'presetMyIssues';
-    case 'my_agents':
-      return 'presetMyAgents';
-    case 'unread':
-      return 'presetUnread';
-    case 'all':
-      return 'presetAll';
-  }
 }
 
 export const TaskBoardPage = observer(function TaskBoardPage({
@@ -46,6 +30,7 @@ export const TaskBoardPage = observer(function TaskBoardPage({
   const { board, projects } = service;
 
   const [createIssueOpen, setCreateIssueOpen] = useState(false);
+  const [createIssueStatus, setCreateIssueStatus] = useState<string | undefined>();
   const [projectDialogOpen, setProjectDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | undefined>();
   const [projectInspectorOpen, setProjectInspectorOpen] = useState(true);
@@ -61,11 +46,31 @@ export const TaskBoardPage = observer(function TaskBoardPage({
     }
   }, [board.projectId, projectId, service]);
 
+  const handleOpenCreateIssue = usePersistCallback(() => {
+    setCreateIssueStatus(undefined);
+    setCreateIssueOpen(true);
+  });
+  const handleCreateIssueInStatus = usePersistCallback((statusKey: string) => {
+    setCreateIssueStatus(statusKey);
+    setCreateIssueOpen(true);
+  });
+  const handleClosePeek = usePersistCallback(() => service.closePeek());
+  const handleNavigatePeek = usePersistCallback((dir: 'previous' | 'next') => {
+    service.navigatePeek(dir);
+  });
+
+  useBoardShortcuts({
+    disabled: createIssueOpen || projectDialogOpen,
+    hasPeek: Boolean(board.peekIssueId),
+    onCreateIssue: handleOpenCreateIssue,
+    onClosePeek: handleClosePeek,
+    onNavigatePeek: handleNavigatePeek,
+  });
+
   const activeProject =
     board.projectId !== 'all' ? projects.projects.get(board.projectId) : undefined;
   const pageTitle = activeProject ? activeProject.title : t(getPresetTitleKey(board.viewPreset));
 
-  const handleOpenCreateIssue = usePersistCallback(() => setCreateIssueOpen(true));
   const handleOpenCreateProject = usePersistCallback(() => {
     setEditingProject(undefined);
     setProjectDialogOpen(true);
@@ -90,7 +95,6 @@ export const TaskBoardPage = observer(function TaskBoardPage({
     void service.refresh();
   });
   const handleClearFilters = usePersistCallback(() => service.clearBoardFilters());
-  const handleClosePeek = usePersistCallback(() => service.closePeek());
   const handleOpenFullFromPeek = usePersistCallback((id: string) => {
     service.closePeek();
     onOpenIssue(id);
@@ -107,23 +111,25 @@ export const TaskBoardPage = observer(function TaskBoardPage({
     />
   );
 
-  const mainContent = (
-    <BoardMainArea
-      compactColumns={Boolean(activeProject && projectInspectorOpen)}
-      onOpenIssue={onOpenIssue}
-      onPeekIssue={handlePeekIssue}
-      onRefresh={handleRefresh}
-      onClearFilters={handleClearFilters}
-    />
+  const bodyWithPeek = (
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      <BoardMainArea
+        compactColumns={Boolean(activeProject && projectInspectorOpen)}
+        onOpenIssue={onOpenIssue}
+        onPeekIssue={handlePeekIssue}
+        onCreateIssueInStatus={handleCreateIssueInStatus}
+        onRefresh={handleRefresh}
+        onClearFilters={handleClearFilters}
+      />
+      {board.peekIssueId && (
+        <BoardPeekDrawer
+          issueId={board.peekIssueId}
+          onOpenFullPage={handleOpenFullFromPeek}
+          onClose={handleClosePeek}
+        />
+      )}
+    </div>
   );
-
-  const peekDrawerNode = board.peekIssueId ? (
-    <BoardPeekDrawer
-      issueId={board.peekIssueId}
-      onOpenFullPage={handleOpenFullFromPeek}
-      onClose={handleClosePeek}
-    />
-  ) : null;
 
   return (
     <div className="task-board-surface flex h-full min-h-0 w-full overflow-hidden bg-card">
@@ -138,32 +144,28 @@ export const TaskBoardPage = observer(function TaskBoardPage({
       )}
 
       {activeProject ? (
-        <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <DetailLayout
-            headerPlacement="content"
-            bodyLayout="fill"
-            inspectorPadding="none"
-            defaultInspectorWidth={292}
-            inspectorOpen={projectInspectorOpen}
-            onInspectorOpenChange={setProjectInspectorOpen}
-            inspectorTitle={t('projectSettingsTitle')}
-            header={headerNode}
-            inspector={
-              <ProjectSettingsInspector
-                project={activeProject}
-                onClose={handleCloseProjectInspector}
-              />
-            }
-          >
-            {mainContent}
-          </DetailLayout>
-          {peekDrawerNode}
-        </div>
+        <DetailLayout
+          headerPlacement="content"
+          bodyLayout="fill"
+          inspectorPadding="none"
+          defaultInspectorWidth={320}
+          inspectorOpen={projectInspectorOpen}
+          onInspectorOpenChange={setProjectInspectorOpen}
+          inspectorTitle={t('projectSettingsTitle')}
+          header={headerNode}
+          inspector={
+            <ProjectSettingsInspector
+              project={activeProject}
+              onClose={handleCloseProjectInspector}
+            />
+          }
+        >
+          {bodyWithPeek}
+        </DetailLayout>
       ) : (
-        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {headerNode}
-          {mainContent}
-          {peekDrawerNode}
+          {bodyWithPeek}
         </div>
       )}
 
@@ -171,6 +173,7 @@ export const TaskBoardPage = observer(function TaskBoardPage({
         open={createIssueOpen}
         onOpenChange={setCreateIssueOpen}
         defaultProjectId={board.projectId === 'all' ? undefined : board.projectId}
+        defaultStatus={createIssueStatus}
       />
 
       <ProjectDialog

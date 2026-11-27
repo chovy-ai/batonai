@@ -1,15 +1,16 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
+  DropdownMenu,
   KanbanColumn,
   KanbanColumnContent,
-  KanbanColumnFooter,
   KanbanColumnHeader,
-  KanbanQuickAdd,
+  type MenuEntry,
+  Tooltip,
 } from '@batonai/ui/components';
-import { Plus } from '@batonai/ui/icons';
+import { Ellipsis, EyeOff, Plus } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { useMemo } from 'react';
 import type { BoardColumn, IBoardModel, Project } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { IssueStatusIcon } from '../shared/issue-status-icon';
@@ -22,7 +23,7 @@ export interface BoardKanbanColumnProps {
   readonly showProjectPill: boolean;
   readonly onToggleCollapsed: (statusKey: string) => void;
   readonly onToggleSelection: (issueId: string) => void;
-  readonly onQuickAdd: (statusKey: string, title: string) => Promise<void>;
+  readonly onCreateIssueInStatus: (statusKey: string) => void;
   readonly onOpenIssue: (issueId: string) => void;
   readonly onPeekIssue: (issueId: string) => void;
 }
@@ -34,56 +35,71 @@ export const BoardKanbanColumn = observer(function BoardKanbanColumn({
   showProjectPill,
   onToggleCollapsed,
   onToggleSelection,
-  onQuickAdd,
+  onCreateIssueInStatus,
   onOpenIssue,
   onPeekIssue,
 }: BoardKanbanColumnProps) {
   const t = useTranslator(taskBoardMessages);
-  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const statusKey = column.status.key;
 
-  const handleCollapsedChange = usePersistCallback(() => {
-    onToggleCollapsed(column.status.key);
+  const handleCreateInStatus = usePersistCallback(() => {
+    onCreateIssueInStatus(statusKey);
   });
 
-  const handleToggleQuickAdd = usePersistCallback(() => {
-    setQuickAddOpen((prev) => !prev);
-  });
-
-  const handleQuickAdd = usePersistCallback(async (title: string) => {
-    await onQuickAdd(column.status.key, title);
-    setQuickAddOpen(false);
-  });
+  const columnMenuItems: MenuEntry[] = useMemo(
+    () => [
+      {
+        id: 'hide-column',
+        label: t('hideColumn'),
+        icon: <EyeOff size={14} aria-hidden="true" />,
+        onSelect: () => onToggleCollapsed(statusKey),
+      },
+      {
+        id: 'new-issue',
+        label: t('newIssue'),
+        icon: <Plus size={14} aria-hidden="true" />,
+        onSelect: () => onCreateIssueInStatus(statusKey),
+      },
+    ],
+    [onCreateIssueInStatus, onToggleCollapsed, statusKey, t],
+  );
 
   return (
     <KanbanColumn
-      columnId={column.status.key}
+      columnId={statusKey}
       title={column.status.name}
       count={column.count}
-      collapsed={column.collapsed}
-      onCollapsedChange={handleCollapsedChange}
       draggable={false}
     >
       <KanbanColumnHeader
         title={column.status.name}
         count={column.count}
-        icon={
-          <IssueStatusIcon
-            statusKey={column.status.key}
-            category={column.status.category}
-            size={13}
-          />
-        }
+        icon={<IssueStatusIcon statusKey={statusKey} category={column.status.category} size={14} />}
         actions={
-          <Button
-            size="icon-2xs"
-            variant="subtle"
-            aria-label={t('newIssue')}
-            onClick={handleToggleQuickAdd}
-          >
-            <Plus size={13} strokeWidth={1.85} aria-hidden="true" className="size-3.25" />
-          </Button>
+          <div className="flex items-center gap-0.5">
+            <DropdownMenu
+              align="end"
+              width="compact"
+              items={columnMenuItems}
+              trigger={
+                <Button size="icon-xs" variant="subtle" aria-label={t('columnActions')}>
+                  <Ellipsis size={14} aria-hidden="true" className="size-3.5" />
+                </Button>
+              }
+            />
+            <Tooltip content={t('newIssue')}>
+              <Button
+                size="icon-xs"
+                variant="subtle"
+                aria-label={t('newIssue')}
+                onClick={handleCreateInStatus}
+              >
+                <Plus size={14} aria-hidden="true" className="size-3.5" />
+              </Button>
+            </Tooltip>
+          </div>
         }
-        collapsible
+        collapsible={false}
       />
 
       <KanbanColumnContent isEmpty={column.issues.length === 0}>
@@ -91,7 +107,7 @@ export const BoardKanbanColumn = observer(function BoardKanbanColumn({
           <BoardKanbanCard
             key={issue.issueId}
             issue={issue}
-            columnId={column.status.key}
+            columnId={statusKey}
             project={issue.projectId ? projects.get(issue.projectId) : undefined}
             showProjectPill={showProjectPill}
             agent={
@@ -111,12 +127,6 @@ export const BoardKanbanColumn = observer(function BoardKanbanColumn({
           />
         ))}
       </KanbanColumnContent>
-
-      {quickAddOpen && (
-        <KanbanColumnFooter>
-          <KanbanQuickAdd onSubmit={handleQuickAdd} />
-        </KanbanColumnFooter>
-      )}
     </KanbanColumn>
   );
 });

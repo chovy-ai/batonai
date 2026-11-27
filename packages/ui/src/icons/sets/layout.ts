@@ -28,6 +28,11 @@ export const PanelRightOpen = createStrokeIcon('panel-right-open', [
   ['path', { d: 'M15 3v18' }],
   ['path', { d: 'm10 15-3-3 3-3' }],
 ]);
+export const Columns3 = createStrokeIcon('columns-3', [
+  ['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],
+  ['path', { d: 'M9 3v18' }],
+  ['path', { d: 'M15 3v18' }],
+]);
 export const LayoutGrid = createStrokeIcon('layout-grid', [
   ['rect', { width: '7', height: '7', x: '3', y: '3', rx: '1' }],
   ['rect', { width: '7', height: '7', x: '14', y: '3', rx: '1' }],

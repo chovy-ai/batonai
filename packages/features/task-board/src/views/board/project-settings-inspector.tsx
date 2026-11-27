@@ -90,7 +90,7 @@ export const ProjectSettingsInspector = observer(function ProjectSettingsInspect
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-sidebar">
-      <header className="flex h-10 shrink-0 items-center justify-between gap-2 ring-shadow-divider pl-4 pr-2.25">
+      <header className="flex h-11 shrink-0 items-center justify-between gap-2 ring-shadow-divider pl-4 pr-2.25">
         <h2 className="truncate text-caption font-semibold text-foreground">
           {t('projectSettingsTitle')}
         </h2>

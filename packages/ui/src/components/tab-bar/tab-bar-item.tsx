@@ -128,7 +128,7 @@ export const TabBarItem = memo(function TabBarItem({
             active
               ? 'h-full w-full rounded-t-lg bg-background pb-1.5 font-medium text-foreground shadow-[inset_0_var(--baton-ring-shadow-width)_0_0_var(--baton-ring-shadow-color-shell),inset_var(--baton-ring-shadow-width)_0_0_0_var(--baton-ring-shadow-color-shell),inset_calc(var(--baton-ring-shadow-width)*-1)_0_0_0_var(--baton-ring-shadow-color-shell)] forced-colors:border forced-colors:border-b-0 forced-colors:border-shell'
               : 'h-7 w-full rounded-md border border-transparent text-muted-foreground hover:bg-selection hover:text-foreground',
-            compact && 'h-full gap-1.25 border-0 pb-px text-[11.5px]',
+            compact && 'h-full gap-1.5 border-0 pb-px text-label',
           )}
         >
           {status ? (
@@ -139,8 +139,8 @@ export const TabBarItem = memo(function TabBarItem({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'flex shrink-0 opacity-85 [&>svg]:size-3.5',
-                    compact && 'opacity-100 [&>svg]:size-[13px]',
+                    'flex shrink-0 opacity-85 [&>svg]:size-[15px]',
+                    compact && 'opacity-100 [&>svg]:size-[15px]',
                   )}
                 >
                   {icon}
@@ -165,7 +165,7 @@ export const TabBarItem = memo(function TabBarItem({
             active
               ? 'top-1/2 -translate-y-[62%] opacity-80 hover:opacity-100'
               : 'top-1/2 -translate-y-1/2 opacity-0 group-hover/tab:opacity-100',
-            compact && 'right-[4.5px] top-[16.5px] -translate-y-1/2 [&_svg]:size-[11px]',
+            compact && 'right-[4.5px] top-[16.5px] -translate-y-1/2 [&_svg]:size-3',
           )}
         >
           <X aria-hidden="true" />

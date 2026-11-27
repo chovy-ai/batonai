@@ -14,7 +14,7 @@ export const fieldSizeStyle: Record<FieldSize, string> = {
 
 /** Shared look of single-line and multi-line text fields. */
 export const fieldStyle =
-  'w-full min-w-0 rounded-md bg-input px-(--baton-control-padding-standard) text-body font-normal text-foreground ring-shadow-control motion-safe:transition-[background-color,box-shadow] placeholder:text-muted-foreground/80 focus:outline-none focus-visible:ring-shadow-accent focus-visible:outline-none aria-invalid:ring-shadow-danger disabled:bg-muted disabled:text-muted-foreground forced-colors:border forced-colors:border-border max-sm:text-section';
+  'w-full min-w-0 rounded-md bg-input px-(--baton-control-padding-standard) text-body font-normal text-foreground ring-shadow-control motion-safe:transition-[background-color,box-shadow] placeholder:text-muted-foreground/80 focus:outline-none focus-visible:ring-shadow-composer-active focus-visible:outline-none aria-invalid:ring-shadow-danger disabled:bg-muted disabled:text-muted-foreground forced-colors:border forced-colors:border-border max-sm:text-section';
 
 /** Shared look of button-backed picker triggers (Combobox, DatePicker, TimePicker). */
 export const pickerTriggerStyle = `${fieldStyle} inline-flex items-center justify-between gap-(--baton-control-icon-gap) text-left whitespace-nowrap motion-safe:transition-colors hover:bg-muted aria-expanded:bg-selection disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground`;

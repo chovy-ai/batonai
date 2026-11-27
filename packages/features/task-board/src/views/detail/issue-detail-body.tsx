@@ -146,6 +146,7 @@ export const IssueDetailBody = observer(function IssueDetailBody({
           <IssueCommentComposer
             submitting={commentSubmitting}
             placeholder={composerPlaceholder}
+            assignedAgentName={assignedAgent?.name}
             onSubmit={onAddComment}
           />
         </div>

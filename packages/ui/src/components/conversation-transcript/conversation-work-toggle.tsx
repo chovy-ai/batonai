@@ -32,8 +32,7 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
     <div data-slot="conversation-work-toggle" className="grid min-w-0">
       <div
         className={cn(
-          '-ms-2 flex [&>button]:h-4.5 [&>button]:items-start [&>button]:gap-1.5 [&>button]:leading-3 [&>button]:px-2 [&>button]:text-[10px] [&>button]:font-normal [&>button]:text-muted-foreground',
-          showSummary && '[&>button]:translate-y-0.5',
+          '-ms-2 flex [&>button]:h-6 [&>button]:items-center [&>button]:gap-1.5 [&>button]:leading-4 [&>button]:px-2 [&>button]:text-caption [&>button]:font-normal [&>button]:text-muted-foreground',
         )}
       >
         <Button
@@ -45,24 +44,26 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
         >
           {label}
           <ChevronRight
+            size={12}
             aria-hidden="true"
-            className={open ? 'mt-0.5 size-2.5 rotate-90' : 'mt-0.5 size-2.5'}
+            className={
+              open
+                ? 'size-3 rotate-90 motion-safe:transition-transform'
+                : 'size-3 motion-safe:transition-transform'
+            }
           />
         </Button>
       </div>
       {showSummary && (
-        <div className="relative flex min-w-0 items-center gap-1 pt-0.5 [&>span]:translate-y-px text-[10px]/4 text-muted-foreground before:ring-shadow-divider before:absolute before:inset-x-0 before:top-0 before:h-px before:content-['']">
+        <div className="relative flex min-w-0 items-center gap-1.5 pt-1 text-caption leading-4 text-muted-foreground before:ring-shadow-divider before:absolute before:inset-x-0 before:top-0 before:h-px before:content-['']">
           {icon && (
-            <span
-              aria-hidden="true"
-              className="flex shrink-0 text-muted-foreground [&>svg]:size-2.5"
-            >
+            <span aria-hidden="true" className="flex shrink-0 text-muted-foreground [&>svg]:size-3">
               {icon}
             </span>
           )}
           {summary && <span className="min-w-0 flex-1 truncate">{summary}</span>}
           {timestamp && (
-            <span className="ms-auto shrink-0 font-mono text-[9px] text-muted-foreground tabular-nums">
+            <span className="ms-auto shrink-0 font-mono text-micro text-muted-foreground tabular-nums">
               {timestamp}
             </span>
           )}

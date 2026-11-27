@@ -60,19 +60,19 @@ export const KanbanTaskCardHeader = memo(function KanbanTaskCardHeader({
 
   return (
     <div
-      className={cn('flex min-w-0 items-center justify-between gap-2', isCompact ? 'h-4' : 'h-5')}
+      className={cn('flex min-w-0 items-center justify-between gap-2', isCompact ? 'h-4.5' : 'h-5')}
     >
       <div
         className={cn(
           'flex min-w-0 items-center gap-1.5 text-kanban-muted',
-          isCompact ? 'text-[10px]' : 'text-caption',
+          isCompact ? 'text-task-code' : 'text-caption',
         )}
       >
         {hasSelection &&
           (isCompact ? (
             <span
               className={cn(
-                'flex shrink-0 items-center',
+                'flex size-4 shrink-0 items-center justify-center',
                 selected
                   ? 'flex'
                   : 'hidden group-hover/kanban-card:flex group-focus-within/kanban-card:flex',
@@ -105,7 +105,7 @@ export const KanbanTaskCardHeader = memo(function KanbanTaskCardHeader({
           (isCompact && hasSelection ? (
             <span
               className={cn(
-                'flex shrink-0 items-center',
+                'flex size-4 shrink-0 items-center justify-center',
                 selected
                   ? 'hidden'
                   : 'group-hover/kanban-card:hidden group-focus-within/kanban-card:hidden',
