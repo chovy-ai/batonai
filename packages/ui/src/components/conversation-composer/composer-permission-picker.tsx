@@ -62,7 +62,9 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
       <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
         {current?.icon ?? <ShieldCheck className="size-3.5" />}
       </span>
-      <span className="truncate font-normal text-muted-foreground">{currentLabel}</span>
+      <span className="truncate text-compact-label font-normal text-muted-foreground">
+        {currentLabel}
+      </span>
       {side === 'top' && (
         <ChevronUp size={11} aria-hidden="true" className="shrink-0 text-muted-foreground/70" />
       )}
@@ -89,10 +91,12 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
           className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
         >
           <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
-            <span className="text-caption font-normal text-muted-foreground">
+            <span className="translate-y-[0.5px] text-compact-label font-normal text-muted-foreground">
               {t('composerPermissionMode')}
             </span>
-            <span className="truncate text-micro text-muted-foreground/80">{currentLabel}</span>
+            <span className="translate-y-[0.5px] truncate text-micro text-muted-foreground/80">
+              {currentLabel}
+            </span>
           </header>
           <Primitive.Root
             aria-label={t('composerPermissionMode')}
@@ -108,7 +112,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'flex min-h-10.5 w-full items-center gap-2 rounded-md px-2 py-1 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                    'flex min-h-10.5 w-full items-center gap-1 rounded-md px-2 py-1 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
                     selected ? 'bg-selection' : 'hover:bg-hover',
                   )}
                 >
@@ -121,17 +125,17 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                   >
                     {option.icon ?? <ShieldCheck />}
                   </span>
-                  <span className="grid min-w-0 flex-1 gap-0.5">
+                  <span className="grid min-w-0 flex-1 -translate-y-px gap-0.5">
                     <span
                       className={cn(
-                        'truncate text-caption leading-[1.2] text-foreground',
+                        'truncate text-caption leading-3.5 text-foreground',
                         selected ? 'font-medium' : 'font-normal',
                       )}
                     >
                       {option.label}
                     </span>
                     {option.description && (
-                      <span className="text-[10.5px] leading-[1.2] text-muted-foreground">
+                      <span className="text-[10.5px] leading-3 text-muted-foreground">
                         {option.description}
                       </span>
                     )}

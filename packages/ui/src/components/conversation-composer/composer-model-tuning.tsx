@@ -55,7 +55,7 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
   return (
     <div
       ref={effortRef}
-      className="flex min-w-0 flex-col border-t border-divider @md:border-t-0 @md:border-l"
+      className="relative flex min-w-0 flex-col before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider @md:before:inset-y-0 @md:before:right-auto @md:before:h-auto @md:before:w-px"
     >
       {levels.length > 0 ? (
         <ChoiceList
@@ -73,7 +73,7 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
         </p>
       )}
       {contextWindows && contextWindowOptions.length > 0 && (
-        <div className="mt-auto border-t border-divider">
+        <div className="relative mt-auto before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider">
           <Popover
             label={t('composerContextWindow')}
             side="right"
@@ -86,10 +86,10 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
                 type="button"
                 data-slot="composer-context-window-trigger"
                 disabled={contextWindows.disabled}
-                className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-start motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+                className="flex h-12 w-full items-center justify-between gap-2 px-3 py-1.5 text-start motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
               >
-                <span className="grid min-w-0 gap-0.5">
-                  <span className="truncate text-micro text-muted-foreground">
+                <span className="grid min-w-0 gap-0.5 -translate-y-[0.5px]">
+                  <span className="truncate text-interaction leading-3 text-muted-foreground">
                     {t('composerContextWindow')}
                   </span>
                   <span className="truncate text-caption font-medium text-foreground">

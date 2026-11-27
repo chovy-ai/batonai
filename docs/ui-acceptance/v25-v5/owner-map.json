@@ -1,0 +1,392 @@
+[
+  {
+    "id": "01",
+    "module": "字体、色阶、图标",
+    "design": "v25 图标板 / v5 字体",
+    "selector": "html / [data-slot]",
+    "owners": [
+      "packages/ui/src/tokens.css",
+      "packages/ui/src/styles.css",
+      "packages/ui/src/lib/cn.ts"
+    ],
+    "status": "沿用共享字号与字体体系；前次增加额度条专用轨道 token，亮8% / 暗10% 对照原稿。没有更改全局字号、描边宽度或规则阈值。",
+    "evidence": "round-3/composer-short-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "02",
+    "module": "顶栏与导航栏",
+    "design": "v25 活跃工作台",
+    "selector": "[data-slot=app-shell]",
+    "owners": [
+      "packages/ui/src/components/app-shell/app-shell.tsx",
+      "packages/ui/src/components/tab-bar/tab-bar.tsx",
+      "packages/ui/src/components/icon-rail/icon-rail.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；顶栏 40、导航栏 48；真实窗口控件不进入 CDP 截图。",
+    "evidence": "desktop/active-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "03",
+    "module": "对话侧栏",
+    "design": "v25 活跃工作台",
+    "selector": "[data-slot=conversation-split-list]",
+    "owners": [
+      "apps/desktop/src/renderer/app.tsx",
+      "packages/ui/src/components/conversation-split-layout/conversation-split-layout.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；对话侧栏默认 248，通用侧栏保留 240，防止任务详情断点回归。",
+    "evidence": "desktop/active-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "04",
+    "module": "活跃会话卡片",
+    "design": "v25 工程卡片",
+    "selector": "[data-slot=conversation-split-list] button",
+    "owners": ["packages/ui/src/components/conversation-list-item/conversation-card-item.tsx"],
+    "status": "沿用前次修复，本轮组件复拍；68px 卡片；实际项目名称、图标、时间与设计数据不同。",
+    "evidence": "desktop/active-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "05",
+    "module": "列表分组与归档",
+    "design": "v25 欢迎 / 活跃工作台",
+    "selector": "[data-slot=conversation-split-list]",
+    "owners": [
+      "packages/features/agent-conversation/src/views/list/conversation-list-buckets.tsx",
+      "packages/features/agent-conversation/src/views/list/conversation-list.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；分组随列表滚动；未用设计中的完整归档数据签收。",
+    "evidence": "desktop/welcome-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "06",
+    "module": "输入框五档",
+    "design": "v5 状态 01–04、07",
+    "selector": "[data-slot=message-composer-tray]",
+    "owners": [
+      "packages/ui/src/components/conversation-composer/composer-editor.tsx",
+      "packages/ui/src/components/conversation-composer/conversation-composer.tsx",
+      "packages/ui/src/components/textarea/textarea.tsx",
+      "packages/features/agent-conversation/src/views/composer/agent-message-composer.tsx"
+    ],
+    "status": "五档及触屏/IME/滚动回归通过；补齐 max-h-48、overscroll-contain、PASTED 的代码底色。保留 textarea 原生度量，因此混合字体、代码胶囊内边距及隐藏反引号仍未一致。",
+    "evidence": "round-3/composer-long-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "07",
+    "module": "附件与粘贴卡片",
+    "design": "v5 状态 05",
+    "selector": "[data-slot=message-composer-tray]",
+    "owners": [
+      "packages/ui/src/components/conversation-composer/composer-attachments.tsx",
+      "packages/ui/src/components/conversation-composer/composer-attachment-media-card.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；附件卡布局已覆盖，媒体缩略图、文件图标及正文装饰仍有可见差异。",
+    "evidence": "round-3/attachments-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "08",
+    "module": "引用胶囊与预览",
+    "design": "v5 状态 06",
+    "selector": "[data-slot=composer-quote-panel]",
+    "owners": [
+      "packages/ui/src/components/conversation-composer/composer-quote-preview.tsx",
+      "packages/ui/src/components/conversation-composer/composer-quote-list.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；预览 432×156，54px 引用行，逐行悬停、双层文字及淡色操作图标；剩余背景上下文、字形与描边差异未签收。",
+    "evidence": "round-3/quote-panel-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "09",
+    "module": "目录选择",
+    "design": "v25 状态 01",
+    "selector": "[data-slot=popover]",
+    "owners": ["packages/ui/src/components/conversation-composer/composer-directory-menu.tsx"],
+    "status": "沿用前次修复，本轮组件复拍；296×232；项目名称、路径、Load more、Choose another folder 的文字坐标与源稿重合。项目颜色按真实路径哈希，未按样例强制改色；目录图标、快捷键和背后上下文仍不同。",
+    "evidence": "round-3/directory-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "10",
+    "module": "Git / Worktree",
+    "design": "v25 状态 02",
+    "selector": "[data-slot=composer-branch-menu]",
+    "owners": ["packages/ui/src/components/conversation-composer/composer-branch-menu.tsx"],
+    "status": "沿用前次修复，本轮组件复拍；修正选中行28px及其后2px间距、列表留白、11.5px主文字及10.5px时间。314×210不变，所有分支文字x=31与原稿相同。仅为受控UI；真实前端分支列表/切换/创建Worktree仍未接入。",
+    "evidence": "round-3/branch-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "11",
+    "module": "模型与 Provider",
+    "design": "v25 状态 03",
+    "selector": "[data-slot=popover]",
+    "owners": [
+      "packages/ui/src/components/conversation-composer/composer-model-picker.tsx",
+      "packages/ui/src/components/conversation-composer/composer-model-panel.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；修复零面积伪元素导致的分隔线消失，保留不占布局的ring shadow；增加浏览器回归断言。修正compact命令行双选中底色、底部Standard/Fast文字位置、Context window双行间距和字号；488×254。剩余图标、滚动条、颜色和描边仍不同。",
+    "evidence": "round-3/model-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "12",
+    "module": "权限选择",
+    "design": "v25 状态 04",
+    "selector": "[data-slot=composer-permission-panel]",
+    "owners": ["packages/ui/src/components/conversation-composer/composer-permission-picker.tsx"],
+    "status": "沿用前次修复，本轮组件复拍；276×178；标题、主副文字与图标间距已归因修正。最终 AA 亮0.962% / 暗0.958%，仍有勾选图标和上下文差异。",
+    "evidence": "round-3/permission-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "13",
+    "module": "Slash 菜单",
+    "design": "v25 状态 05",
+    "selector": "[role=listbox] / [role=option]",
+    "owners": [
+      "packages/ui/src/components/conversation-composer/composer-slash-menu.tsx",
+      "packages/ui/src/components/conversation-composer/use-composer-commands.ts"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；432×232；12.5px 图标、5.5px图文间距、25px行高、提示键帽、标签及基线已修正。AA亮2.179% / 暗1.973%，部分色阶/描边/图标和页签间距未逐像素一致。",
+    "evidence": "round-3/slash-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "14",
+    "module": "引用菜单",
+    "design": "v25 状态 06",
+    "selector": "[role=listbox] / [role=option]",
+    "owners": [
+      "packages/ui/src/components/conversation-composer/composer-reference-menu.tsx",
+      "packages/ui/src/components/conversation-composer/composer-reference-option.tsx",
+      "packages/ui/src/components/conversation-composer/use-composer-references.ts"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；432×238；修复分组累计偏移，文件名与路径基线对齐、Recent threads与键帽归位。AA亮0.600% / 暗0.556%；背景上下文、keycap描边和个别页签字距仍不同。",
+    "evidence": "round-3/mentions-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "15",
+    "module": "额度环与面板",
+    "design": "v25 状态 07–08",
+    "selector": "[data-slot=composer-usage-panel]",
+    "owners": ["packages/ui/src/components/conversation-composer/composer-usage-panel.tsx"],
+    "status": "沿用前次修复，本轮组件复拍；276×264；修正11.5px标题/按钮/上下文比例字号、文字基线、K单位和专用额度轨道色。最终AA亮1.039% / 暗1.144%，仍有描边、刷新图标与背景上下文残差。",
+    "evidence": "round-3/usage-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "16",
+    "module": "用户消息气泡",
+    "design": "v25 对话流 01",
+    "selector": "[data-slot=conversation-message] > div",
+    "owners": ["packages/ui/src/components/conversation-transcript/conversation-message.tsx"],
+    "status": "沿用前次修复，本轮组件复拍；356×40；亮暗 SSIM 超过 0.996，AA 0.583% / 0.365%；仍未达 strict 0。",
+    "evidence": "round-3/user-message-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "17",
+    "module": "回复与 Markdown",
+    "design": "v25 对话流 03",
+    "selector": "[data-slot=conversation-markdown]",
+    "owners": ["packages/ui/src/components/conversation-transcript/conversation-markdown.tsx"],
+    "status": "沿用前次修复，本轮组件复拍；同数据回复正文亮暗均为 strict 0、AA 0、SSIM 1。该结论只覆盖此正文样例，不推广为全部 Markdown 元素通过。",
+    "evidence": "round-3/reply-light",
+    "verdict": "identical",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "18",
+    "module": "思考、工具、命令与文件",
+    "design": "v25 对话流 02",
+    "selector": "[data-alignment=work-details]",
+    "owners": [
+      "packages/ui/src/components/conversation-transcript/conversation-work-toggle.tsx",
+      "packages/ui/src/components/conversation-transcript/conversation-work-timeline.tsx",
+      "packages/ui/src/components/conversation-transcript/conversation-tool-details.tsx",
+      "packages/ui/src/components/conversation-transcript/conversation-file-change-entry.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；最小 owner 修正工具图标尺寸、首行 baseline、输出缩进、文件增减统计、工作过程箭头。AA 从前次约 7.8% 降为亮 2.436% / 暗 2.337%；真实 reasoning/read/shell 展开有证据。",
+    "evidence": "round-3/work-details-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "19",
+    "module": "子智能体委派",
+    "design": "v25 对话流 02",
+    "selector": "[data-slot=conversation-delegation-card]",
+    "owners": [
+      "packages/ui/src/components/conversation-transcript/conversation-delegation-card.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；592×96；首行标题/摘要、状态标签、时间戳位置修正。第二行源稿基线有1px不一致，图标/状态色还有残差。时间戳透明度调整触发AXE 3.53:1，已回退到原有合格muted颜色；不降低测试阈值。",
+    "evidence": "round-3/delegations-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "20",
+    "module": "授权、追问、通知与压缩",
+    "design": "v25 人机协同 / 通知",
+    "selector": "[data-slot=conversation-approval-bar] / [role=radio]",
+    "owners": [
+      "packages/features/agent-conversation/src/views/interaction/conversation-interaction.tsx",
+      "packages/ui/src/components/agent-conversation/conversation-question-choices.tsx",
+      "packages/ui/src/components/conversation-transcript/conversation-notice.tsx",
+      "packages/ui/src/components/conversation-transcript/conversation-compaction-divider.tsx"
+    ],
+    "status": "补齐同数据审批与系统通知亮暗独立对照。审批操作右端/基线、通知8px字号/18px行高/间距在最小owner修复。审批第二行路径仍有0.61px横向差异，颜色、图标、分隔线仍有残差。",
+    "evidence": "interaction-3/approval-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below",
+    "additional_evidence": [
+      "interaction-3/approval-dark",
+      "interaction-3/notices-light",
+      "interaction-3/notices-dark",
+      "round-3/questions-light"
+    ]
+  },
+  {
+    "id": "21",
+    "module": "消息操作与划词",
+    "design": "v25 划词悬浮工具条",
+    "selector": "[role=toolbar]",
+    "owners": [
+      "packages/ui/src/components/conversation-transcript/conversation-selection.tsx",
+      "packages/ui/src/components/conversation-transcript/conversation-message-actions.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；工具条 126×28；Copy 轻量、Quote 22px 强调态与分隔线已归因修正。截图下方包含原生选中文字，未掩盖上下文，因此全帧 AA 残差偏高。",
+    "evidence": "round-3/selection-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "22",
+    "module": "回合导航",
+    "design": "v25 右侧刻度轨",
+    "selector": "[data-slot=conversation-turn-preview]",
+    "owners": [
+      "packages/ui/src/components/conversation-transcript/conversation-turn-navigator.tsx",
+      "packages/ui/src/components/conversation-transcript/conversation-navigator-list.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；192×40 双行预览文字上移 2px；定位、虚拟滚动与焦点恢复回归通过。AA 亮 3.063% / 暗 2.315%；裁切和文本仍有残差。",
+    "evidence": "round-3/navigator-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "23",
+    "module": "排队托盘",
+    "design": "v25 活跃工作台",
+    "selector": "conversation dock",
+    "owners": [
+      "packages/features/agent-conversation/src/views/composer/conversation-queue.tsx",
+      "packages/features/agent-conversation/src/views/composer/conversation-queue-item.tsx"
+    ],
+    "status": "沿用前次修复，本轮组件复拍；与正文及输入框同宽，计数胶囊与层级已修复；真实夹具为暂停态，不能签收运行态整页数据。",
+    "evidence": "desktop/active-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "24",
+    "module": "资源概览卡",
+    "design": "v25 活跃工作台",
+    "selector": "[data-slot=conversation-resource-card]",
+    "owners": ["packages/ui/src/components/agent-conversation/conversation-resource-card.tsx"],
+    "status": "沿用前次修复，本轮组件复拍；224×184；头部、分隔线、条目间距对齐，真实 Changes / PR 数字不同。 原稿为悬停态，本轮独立组件为非悬停态；此差异不能归因为布局。",
+    "evidence": "round-3/resource-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "25",
+    "module": "右侧全部资源面板",
+    "design": "v25 三栏工作台",
+    "selector": "[role=tab][id$=-trigger-changes] 等",
+    "owners": [
+      "packages/features/agent-conversation/src/views/side/conversation-side-panel.tsx",
+      "packages/features/agent-conversation/src/views/side/workspace-file-preview.tsx",
+      "packages/features/agent-conversation/src/views/side/conversation-side-preview.tsx",
+      "packages/ui/src/components/agent-conversation/conversation-change-list.tsx",
+      "packages/ui/src/components/diff-viewer/diff-viewer.tsx",
+      "packages/ui/src/components/diff-viewer/diff-viewer-row.tsx",
+      "packages/features/agent-conversation/src/views/detail/conversation-detail-header.tsx"
+    ],
+    "status": "本轮复核真实Changes、Files、Markdown和工具展开；同数据Changes组合亮暗复拍。源码、Web、PR空态与Side空态沿用第5/6次原生证据。PR实现只有空态；PR/Side有内容状态未签收。",
+    "evidence": "round-3/inspector-panel-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "26",
+    "module": "侧栏与会话菜单",
+    "design": "v25 通用浮层 05",
+    "selector": "[data-slot=dropdown-menu]",
+    "owners": [
+      "packages/features/agent-conversation/src/views/list/conversation-list-toolbar.tsx",
+      "packages/features/agent-conversation/src/views/detail/conversation-header-menu.tsx",
+      "packages/ui/src/components/dropdown-menu/dropdown-menu.tsx",
+      "packages/ui/src/components/popover/popover.tsx"
+    ],
+    "status": "修复Popover关闭返回焦点时Tooltip重新打开的问题，浏览器先失败后通过，原生窗口复核。菜单重新在同窗口渲染源稿与实际；侧栏菜单仍存在键盘focus-visible与原稿hover状态不同及文字/行距差异。",
+    "evidence": "overlays/header-menu-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "27",
+    "module": "命令面板",
+    "design": "v25 通用浮层 06",
+    "selector": "[data-slot=command-dialog]",
+    "owners": [
+      "apps/desktop/src/renderer/app-command-palette.tsx",
+      "packages/ui/src/components/command-dialog/command-dialog.tsx",
+      "packages/ui/src/components/command-dialog/command-dialog-footer.tsx"
+    ],
+    "status": "命令面板重新取证；真实最近会话名称/路径与源稿不同，不能将差异占比当成还原率。",
+    "evidence": "overlays/command-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  },
+  {
+    "id": "28",
+    "module": "欢迎、活跃整页与窄屏",
+    "design": "v25 welcome / active / inspector",
+    "selector": "app / conversation column",
+    "owners": [
+      "apps/desktop/src/renderer/app.tsx",
+      "packages/ui/src/components/conversation-split-layout/conversation-split-layout.tsx"
+    ],
+    "status": "active亮暗1280×748与welcome亮暗1280×820重新同窗口对照；真实业务数据、暂停队列、欢迎页248px侧栏与原稿288px不同。整页different。",
+    "evidence": "desktop/welcome-light",
+    "verdict": "different",
+    "evidence_scope": "current component capture; native panel evidence is explicitly dated below"
+  }
+]

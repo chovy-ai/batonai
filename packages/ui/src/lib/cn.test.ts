@@ -5,10 +5,18 @@ describe('cn', () => {
   it('keeps type-scale sizes next to text colors', () => {
     expect(cn('text-caption text-muted-foreground')).toBe('text-caption text-muted-foreground');
     expect(cn('text-label', 'text-destructive')).toBe('text-label text-destructive');
+    expect(cn('text-compact-label text-muted-foreground')).toBe(
+      'text-compact-label text-muted-foreground',
+    );
+    expect(cn('text-interaction font-normal text-muted-foreground/75')).toBe(
+      'text-interaction font-normal text-muted-foreground/75',
+    );
   });
 
   it('still resolves conflicts within the type scale and within colors', () => {
     expect(cn('text-caption', 'text-label')).toBe('text-label');
+    expect(cn('text-caption', 'text-compact-label')).toBe('text-compact-label');
+    expect(cn('text-interaction', 'text-caption')).toBe('text-caption');
     expect(cn('text-foreground', 'text-muted-foreground')).toBe('text-muted-foreground');
   });
 

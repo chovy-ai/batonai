@@ -15,6 +15,7 @@ import { BookOpen, MessageSquare, PanelLeftClose, PanelLeftOpen, Plus } from '@b
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { buildAppearanceCommandOptions } from './appearance-command-options';
+import { compactFolder } from './command-location';
 import { desktopMessages, resolveDesktopPageTitle } from './desktop-i18n';
 import { skillRoutes } from './ui-configuration/registrations/agent/agent-routes';
 import { conversationRoutes } from './ui-configuration/registrations/agent-conversation/conversation-routes';
@@ -23,7 +24,7 @@ import { IUiConfigurationService } from './ui-configuration/ui-configuration.int
 const newConversationShortcut = ['Mod', 'N'] as const;
 const toggleSidebarShortcut = ['Mod', 'B'] as const;
 const emptyOptions: readonly CommandOption[] = [];
-const initialConversationLimit = 6;
+const initialConversationLimit = 2;
 const conversationLimitStep = 10;
 
 interface AppCommandPaletteProps {
@@ -33,11 +34,6 @@ interface AppCommandPaletteProps {
   readonly sidebarOpen: boolean;
   readonly onToggleSidebar: () => void;
   readonly onNewConversation: () => void;
-}
-
-function compactFolder(path: string): string {
-  const parts = path.replace(/\/+$/, '').split('/').filter(Boolean);
-  return parts.length >= 2 ? `${parts.at(-2)}/${parts.at(-1)}` : (parts.at(-1) ?? path);
 }
 
 export const AppCommandPalette = observer(function AppCommandPalette({
@@ -55,15 +51,20 @@ export const AppCommandPalette = observer(function AppCommandPalette({
   const conversations = useService(IAgentConversationService);
   const agents = useService(IAgentService);
   const [limit, setLimit] = useState(initialConversationLimit);
-
+  const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState(false);
   const handleOpenChange = usePersistCallback((next: boolean) => {
     if (!next) {
       setLimit(initialConversationLimit);
+      setQuery('');
+      setExpanded(false);
     }
     onOpenChange(next);
   });
-  const handleLoadMore = usePersistCallback(() => setLimit((n) => n + conversationLimitStep));
-
+  const handleLoadMore = usePersistCallback(() => {
+    setExpanded(true);
+    setLimit((n) => n + conversationLimitStep);
+  });
   const handleSelect = usePersistCallback((value: string) => {
     if (value === 'action:new-conversation') {
       onNewConversation();
@@ -107,10 +108,8 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       configuration.navigatePage(pageId);
     }
   });
-
   let options: readonly CommandOption[] = emptyOptions;
   let hasMoreResults = false;
-
   if (open) {
     const projectMap = new Map(
       conversations.list.projects.map((project) => [project.id, project.title]),
@@ -118,9 +117,8 @@ export const AppCommandPalette = observer(function AppCommandPalette({
     const activeSummaries = [...conversations.list.summaries.values()]
       .filter((summary) => !summary.archived)
       .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-    const visibleSummaries = activeSummaries.slice(0, limit);
+    const visibleSummaries = query.trim() ? activeSummaries : activeSummaries.slice(0, limit);
     hasMoreResults = activeSummaries.length > limit;
-
     const recentConversationOptions: CommandOption[] = visibleSummaries.map((summary) => {
       const projectTitle = summary.projectId ? projectMap.get(summary.projectId) : undefined;
       const location = projectTitle ?? (summary.cwd ? compactFolder(summary.cwd) : undefined);
@@ -133,7 +131,6 @@ export const AppCommandPalette = observer(function AppCommandPalette({
         keywords: [summary.cwd, projectTitle].filter((item): item is string => Boolean(item)),
       };
     });
-
     const quickActionOptions: CommandOption[] = [
       {
         value: 'action:new-conversation',
@@ -150,7 +147,6 @@ export const AppCommandPalette = observer(function AppCommandPalette({
         group: t('commandGroupActions'),
       },
     ];
-
     const navigationOptions: CommandOption[] = configuration.model.navigation.map(
       ({ id, title, icon: Icon }) => ({
         value: `page:${id}`,
@@ -166,15 +162,18 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       icon: <BookOpen />,
       group: t('commandGroupSkills'),
     }));
-    options = [
-      ...recentConversationOptions,
-      ...quickActionOptions,
+    const additionalOptions = [
       ...navigationOptions,
       ...skillOptions,
       ...buildAppearanceCommandOptions({ locale, locales, mode, modes, accent, accents }),
     ];
+    hasMoreResults ||= !expanded && additionalOptions.length > 0;
+    options = [
+      ...recentConversationOptions,
+      ...quickActionOptions,
+      ...(query.trim() || expanded ? additionalOptions : []),
+    ];
   }
-
   return (
     <CommandDialog
       open={open}
@@ -184,6 +183,9 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       onSelect={handleSelect}
       placeholder={t('commandPlaceholder')}
       density="compact"
+      searchValue={query}
+      onSearchChange={setQuery}
+      shouldFilter
       shortcutVariant="plain"
       footer={
         hasMoreResults ? (

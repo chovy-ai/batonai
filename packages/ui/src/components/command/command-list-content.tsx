@@ -20,7 +20,7 @@ export interface CommandListContentProps {
   readonly selectedValue?: string;
   readonly selectedSet?: ReadonlySet<string>;
   readonly showSelectionIndicator: boolean;
-  readonly selectionIndicatorPosition: 'start' | 'end';
+  readonly selectionIndicatorPosition: 'start' | 'end' | 'inline';
   readonly shortcutVariant: 'kbd' | 'plain';
   readonly iconAlign: 'center' | 'start';
   readonly density: 'default' | 'compact';
@@ -61,7 +61,7 @@ export const CommandListContent = memo(function CommandListContent({
       data-viewport-scroll={hasTrailing || undefined}
       className={cn(
         !hasTrailing && 'baton-scrollbar max-h-60 overflow-y-auto overscroll-contain',
-        showEmpty ? 'p-0' : 'p-1',
+        showEmpty ? 'p-0' : density === 'compact' ? 'pt-1.25 pr-2.25 pb-1 pl-1.25' : 'p-1',
       )}
     >
       {loading && options.length === 0 && (

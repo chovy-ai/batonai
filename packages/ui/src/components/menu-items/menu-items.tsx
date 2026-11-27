@@ -15,6 +15,7 @@ export type MenuEntry =
       label: string;
       icon?: ReactNode;
       value?: string;
+      indicator?: ReactNode;
       items: readonly MenuEntry[];
       disabled?: boolean;
     }
@@ -79,7 +80,7 @@ const MenuSubmenu = memo(function MenuSubmenu({
         {item.icon}
         <span className="flex-1">{item.label}</span>
         {item.value && <span className="text-caption text-muted-foreground">{item.value}</span>}
-        <ChevronRight size={14} aria-hidden="true" />
+        {item.indicator ?? <ChevronRight size={14} aria-hidden="true" />}
       </Menu.SubTrigger>
       <Menu.Portal>
         <Menu.SubContent
@@ -106,6 +107,7 @@ export const MenuItems = memo(function MenuItems({ primitive: Menu, items }: Men
       case 'label':
         return (
           <Menu.Label
+            data-slot="menu-label"
             key={item.id}
             className="px-2 pt-1 pb-0.5 text-[10.5px] leading-tight font-medium text-muted-foreground"
           >

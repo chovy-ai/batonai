@@ -121,7 +121,7 @@ export const DiffViewer = memo(function DiffViewer({
           tabIndex={overflows ? 0 : undefined}
           className={
             compact
-              ? 'baton-scrollbar max-h-144 overflow-auto overscroll-contain py-1.5 font-mono text-[10.5px] leading-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+              ? 'baton-scrollbar min-h-50 max-h-144 overflow-auto overscroll-contain py-2 font-mono text-[10.5px] leading-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
               : 'baton-scrollbar max-h-144 overflow-auto overscroll-contain py-1.5 font-mono text-code leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
           }
         >
@@ -154,7 +154,7 @@ export const DiffViewer = memo(function DiffViewer({
           <div
             className={
               compact
-                ? 'border-t border-divider px-2.5 py-2'
+                ? 'relative flex h-9 items-center px-2.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider [&>div]:w-full'
                 : 'border-t border-divider px-2.5 py-1.5'
             }
           >

@@ -71,18 +71,22 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
     <section
       data-slot="conversation-turn-block"
       aria-label={label ?? t('conversationTurnRegion')}
-      className={cn('grid min-w-0 gap-3', className)}
+      className={cn('grid min-w-0 gap-4', className)}
     >
       {header}
-      {workToggle && (
-        <ConversationWorkToggle
-          icon={<Layers aria-hidden="true" />}
-          {...workToggle}
-          open={isOpen}
-          onOpenChange={handleWorkOpenChange}
-        />
+      {(workToggle || work) && (
+        <div className="grid min-w-0" data-slot="conversation-work">
+          {workToggle && (
+            <ConversationWorkToggle
+              icon={<Layers aria-hidden="true" />}
+              {...workToggle}
+              open={isOpen}
+              onOpenChange={handleWorkOpenChange}
+            />
+          )}
+          {(!workToggle || isOpen) && work}
+        </div>
       )}
-      {(!workToggle || isOpen) && work}
       {children}
       {running && (
         <div role="status">

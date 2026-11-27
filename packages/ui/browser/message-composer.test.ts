@@ -60,13 +60,13 @@ test('keeps a static outer tray and shows subtle hairline focus plus keyboard fo
   const editor = composer.getByRole('textbox', { name: '消息' });
   const send = composer.getByRole('button', { name: '发送', exact: true });
 
-  await expect(editor).toHaveCSS('min-height', '38px');
-  await expect(editor).toHaveCSS('line-height', '22.75px');
+  await expect(editor).toHaveCSS('min-height', '30px');
+  await expect(editor).toHaveCSS('line-height', '21.5px');
   const placeholder = await editor.evaluate((element) => {
     const { fontSize, lineHeight } = getComputedStyle(element, '::placeholder');
     return { fontSize, lineHeight };
   });
-  expect(placeholder).toEqual({ fontSize: '14px', lineHeight: '22.75px' });
+  expect(placeholder).toEqual({ fontSize: '13px', lineHeight: '21.5px' });
   await expect(send).toHaveCSS('width', '28px');
   await expect(send).toHaveCSS('height', '28px');
   await expect(send.locator('svg[data-icon="arrow-up"]')).toHaveCSS('width', '16px');
@@ -81,7 +81,7 @@ test('keeps a static outer tray and shows subtle hairline focus plus keyboard fo
     await quota.evaluate((element) => getComputedStyle(element).backgroundColor.endsWith(', 0)')),
   ).toBe(true);
 
-  await expect(surface).toHaveCSS('border-radius', '14px');
+  await expect(surface).toHaveCSS('border-radius', '13px');
   const restingTrayShadow = await tray.evaluate((element) => getComputedStyle(element).boxShadow);
   const restingSurfaceShadow = await surface.evaluate(
     (element) => getComputedStyle(element).boxShadow,
@@ -124,25 +124,18 @@ test('keeps both toolbar groups compact and anchors them to opposite sides', asy
       preview.style.width = `${width}px`;
     }, width);
     const addButton = composer.getByRole('button', { name: '添加附件' });
-    const referenceButton = composer.getByRole('button', { name: '插入引用' });
-    const [add, reference, addIcon, referenceIcon, model, quota, send, bar] = await Promise.all([
+    const [add, model, quota, send, bar] = await Promise.all([
       bounds(addButton),
-      bounds(referenceButton),
-      bounds(addButton.locator('svg')),
-      bounds(referenceButton.locator('svg')),
       bounds(composer.getByRole('button', { name: /^模型与推理强度/ })),
       bounds(composer.getByRole('button', { name: '用量与额度', exact: true })),
       bounds(composer.getByRole('button', { name: '发送', exact: true })),
       bounds(toolbar),
     ]);
     expect(add.left).toBeCloseTo(bar.left, 0);
-    expect(reference.center).toBeCloseTo(add.center, 0);
-    expect(add.right - add.left).toBeCloseTo(24, 0);
-    expect(reference.right - reference.left).toBeCloseTo(24, 0);
-    expect(reference.left).toBeCloseTo(add.right, 0);
-    expect(referenceIcon.left - addIcon.right).toBeCloseTo(10, 0);
+    expect(add.right - add.left).toBeCloseTo(20, 0);
     expect(model.center).toBeCloseTo(add.center, 0);
-    expect(model.left).toBeCloseTo(reference.right + 4, 0);
+    expect(model.left).toBeCloseTo(add.right + 4, 0);
+    await expect(composer.getByRole('button', { name: '插入引用' })).toHaveCount(0);
     expect(quota.center).toBeCloseTo(add.center, 0);
     expect(quota.left - model.right).toBeGreaterThanOrEqual(4);
     expect(send.center).toBeCloseTo(quota.center, 0);
@@ -185,8 +178,8 @@ test('filters models and updates their supported reasoning levels in the compose
   const picker = page.getByRole('dialog', { name: '模型与推理强度' });
   await expect(trigger).toHaveText('Fable 5.2 High');
   await expect(trigger.locator('img[alt="Claude"]')).toBeVisible();
-  await expect(trigger).toHaveCSS('padding-left', '8px');
-  await expect(trigger).toHaveCSS('padding-right', '8px');
+  await expect(trigger).toHaveCSS('padding-left', '10px');
+  await expect(trigger).toHaveCSS('padding-right', '10px');
   await trigger.press('Enter');
   const sources = picker.getByRole('group', { name: '模型来源' });
   const sourceButtons = sources.getByRole('button');
@@ -257,7 +250,7 @@ test('uses files, references, settings and usage in a single composer', async ({
 
   await editor.fill('查看 之后的步骤');
   await editor.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(3, 3));
-  await composer.getByRole('button', { name: '插入引用' }).click();
+  await editor.press('@');
   const references = page.getByRole('dialog', { name: '插入引用' });
   await references.getByRole('option', { name: /构建日志/ }).click();
   await expect(editor).toHaveValue('查看 @构建日志 之后的步骤');
@@ -315,8 +308,8 @@ test('uses files, references, settings and usage in a single composer', async ({
     '42.1',
   );
   await expect(details.getByText('已用 42.1%')).toBeVisible();
-  await expect(details.getByText('200,134 / 475,000 tokens')).toBeVisible();
-  await expect(details.getByText('剩余 274,866')).toBeVisible();
+  await expect(details.getByText('200.1k / 475k tokens')).toBeVisible();
+  await expect(details.getByText('剩余 274.9k')).toBeVisible();
   await expect(details.getByRole('progressbar', { name: '5 小时窗口 已用' })).toHaveAttribute(
     'aria-valuenow',
     '38',
@@ -354,6 +347,11 @@ test('opens one reference panel and navigates its four categories', async ({ pag
   expect(bounds?.width).toBeCloseTo(anchor?.width ?? 0, 0);
   expect(bounds?.x).toBeCloseTo(anchor?.x ?? 0, 0);
 
+  const more = panel.getByRole('button', { name: '加载更多引用' });
+  while (await more.isVisible()) {
+    await more.click();
+  }
+  await editor.focus();
   await page.keyboard.press('ArrowUp');
   const lastConversation = panel.getByRole('option', { name: '主题样式检查', selected: true });
   await expect(lastConversation).toBeInViewport();

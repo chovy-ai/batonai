@@ -36,11 +36,13 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
           {provider.icon}
         </span>
       )}
-      <span className="truncate text-caption font-medium text-foreground">{modelLabel}</span>
+      <span className="-translate-y-px truncate text-[12.5px] font-medium text-foreground">
+        {modelLabel}
+      </span>
       {effort && (
         <>
           {' '}
-          <span className="shrink-0 text-caption font-normal text-muted-foreground">
+          <span className="-ms-0.5 -translate-y-px shrink-0 text-caption font-normal text-muted-foreground">
             {effort.label}
           </span>
         </>
@@ -49,7 +51,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   );
 
   return (
-    <div className="min-w-0 max-w-full [&>button]:max-w-full [&>button]:gap-1.5">
+    <div className="min-w-0 max-w-full [&>button]:h-6.5 [&>button]:max-w-full [&>button]:gap-0.75 [&>button]:px-2.5 [&_svg]:size-3.5">
       {disabled ? (
         trigger
       ) : (

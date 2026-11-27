@@ -122,6 +122,9 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
       icon={resolveToolIcon(kind)}
       command={data.command}
       output={result}
+      outputPreview={
+        kind === 'command' && item.status === 'completed' ? result?.split('\n')[0] : undefined
+      }
       summary={resolveStatusSummary(item.status, t('statusFailed'), t('statusRunning'))}
     />
   );

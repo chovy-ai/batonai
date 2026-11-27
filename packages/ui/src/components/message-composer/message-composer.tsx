@@ -143,11 +143,11 @@ export const MessageComposer = memo(function MessageComposer({
             className={cn(
               composerSurfaceClassName(dock, active),
               insetEditor && 'rounded-(--baton-radius-conversation-input)',
-              comment && 'min-h-12 px-2.75 pt-2.25 pb-1.75',
+              comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-2.75 pt-2.25 pb-1.75',
             )}
           >
             {attachments && (
-              <div className={cn('min-w-0', insetEditor && 'px-0.5')}>{attachments}</div>
+              <div className={cn('min-w-0', insetEditor && 'px-1')}>{attachments}</div>
             )}
             <div
               ref={editorRef}

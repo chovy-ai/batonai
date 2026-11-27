@@ -58,6 +58,12 @@ export const Popover = memo(function Popover({
   const isOpen = open ?? uncontrolledOpen;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const detached = useRef(false);
+  const restoringFocus = useRef(false);
+  const changeTooltipOpen = usePersistCallback((nextOpen: boolean) => {
+    if (!nextOpen || !restoringFocus.current) {
+      setTooltipOpen(nextOpen);
+    }
+  });
 
   const changeOpen = usePersistCallback((nextOpen: boolean) => {
     if (nextOpen) {
@@ -88,6 +94,13 @@ export const Popover = memo(function Popover({
   }, [isOpen, anchorRef]);
 
   const restoreFocus = usePersistCallback((event: Event) => {
+    // Radix focuses the trigger synchronously after this callback. That return
+    // must not reopen a tooltip over the next action; later hover/Tab still can.
+    restoringFocus.current = true;
+    setTooltipOpen(false);
+    queueMicrotask(() => {
+      restoringFocus.current = false;
+    });
     onCloseAutoFocus?.(event);
     if (detached.current) {
       event.preventDefault();
@@ -109,7 +122,7 @@ export const Popover = memo(function Popover({
             content={triggerTooltip ?? label}
             align={align}
             open={!isOpen && tooltipOpen}
-            onOpenChange={setTooltipOpen}
+            onOpenChange={changeTooltipOpen}
           >
             {popoverTrigger}
           </Tooltip>

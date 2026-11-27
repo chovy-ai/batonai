@@ -135,7 +135,7 @@ test('quotes selected transcript text without replacing the current prompt', asy
   const toolbar = page.getByRole('toolbar', { name: '选中文字操作' });
   await expect(toolbar).toBeVisible();
   await expect(toolbar.getByRole('button', { name: '复制选中文字' })).toBeVisible();
-  await toolbar.getByRole('button', { name: '添加到输入框' }).click();
+  await toolbar.getByRole('button', { name: '引用' }).click();
   await expect(toolbar).toBeHidden();
   await expect(editor).toBeFocused();
   await expect(editor).toHaveValue('解释这次修改');

@@ -63,6 +63,8 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
           open={commandPicker.open}
           category={commandPicker.category}
           items={commandPicker.items}
+          hasMore={commandPicker.hasMore}
+          showMore={commandPicker.showMore}
           listId={commandPicker.listId}
           activeOptionId={commandPicker.activeOptionId}
           onOpenChange={commandPicker.onOpenChange}
@@ -75,7 +77,7 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
       {hasLeadingTools && (
         <div className="flex min-h-7 min-w-0 flex-1 items-center gap-1">
           {(hasFilesAction || hasReferences) && (
-            <div className="flex shrink-0 items-center">
+            <div className="flex shrink-0 items-center [&>button]:size-5">
               {hasFilesAction && (
                 <>
                   <input
@@ -93,14 +95,13 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
                     onClick={openPicker}
                     disabled={!canAddFiles}
                   >
-                    <Plus aria-hidden="true" />
+                    <Plus aria-hidden="true" className="size-2.5" />
                   </Button>
                 </>
               )}
               {hasReferences && (
                 <ComposerReferenceMenu
                   {...referencePicker}
-                  disabled={readOnly}
                   editorRef={editorRef}
                   anchorRef={surfaceRef}
                 />

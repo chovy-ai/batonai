@@ -20,6 +20,7 @@ export const Command = memo(function Command({
   onSelect,
   label,
   placeholder,
+  searchHint,
   emptyText,
   emptyContent,
   selectedValue,
@@ -141,6 +142,11 @@ export const Command = memo(function Command({
                 : 'h-(--baton-control-height-lg) text-body placeholder:text-dim-foreground',
             )}
           />
+          {searchHint && (
+            <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+              {searchHint}
+            </span>
+          )}
         </div>
         <CommandListContent
           listRef={listRef}

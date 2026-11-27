@@ -19,7 +19,7 @@ export interface ConversationLocatorItem {
   detail?: string;
 }
 
-const markerHeight = () => 16;
+const markerHeight = () => 15;
 const previewHeight = () => 28;
 const detailedPreviewHeight = () => 40;
 
@@ -85,10 +85,10 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
   const rowClass = cn(
     'grid min-w-0',
     rail
-      ? 'group/marker relative h-4 justify-items-end [&>button]:h-4 [&>button]:w-7 [&>button]:justify-end [&>button]:px-1.5 [&>button]:hover:bg-transparent'
+      ? 'group/marker relative h-3.75 justify-items-end [&>button]:h-3.75 [&>button]:w-7 [&>button]:justify-end [&>button]:px-1.5 [&>button]:hover:bg-transparent'
       : hasDetail
-        ? '[&>button]:h-auto [&>button]:justify-start [&>button]:px-2 [&>button]:py-1 [&>button]:text-muted-foreground [&>button[data-previewed]]:bg-selection [&>button[data-previewed]]:text-foreground'
-        : '[&>button]:h-7 [&>button]:justify-start [&>button]:px-2 [&>button]:text-caption [&>button]:text-muted-foreground [&>button[data-previewed]]:bg-selection [&>button[data-previewed]]:text-foreground',
+        ? '[&>button]:h-7 [&>button]:justify-start [&>button]:px-1 [&>button]:py-0 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground'
+        : '[&>button]:h-7 [&>button]:justify-start [&>button]:px-2 [&>button]:text-caption [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground',
     virtualized && 'absolute inset-x-0 top-0',
   );
   const size = rail ? 'icon' : 'sm';
@@ -100,7 +100,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
       className={
         rail
           ? 'pointer-events-auto max-h-full w-9 overflow-y-auto overscroll-contain [scrollbar-width:none]'
-          : 'baton-scrollbar pointer-events-auto absolute end-8 top-1/2 max-h-[calc(100%-2rem)] w-60 max-w-[calc(100%-2.5rem)] -translate-y-1/2 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1.5 text-popover-foreground shadow-panel-sm forced-colors:border forced-colors:border-border'
+          : 'baton-scrollbar pointer-events-auto absolute end-8 top-1/2 max-h-[calc(100%-2rem)] w-48 max-w-[calc(100%-2.5rem)] -translate-y-1/2 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1.5 text-popover-foreground shadow-panel-sm forced-colors:border forced-colors:border-border'
       }
     >
       <ol
@@ -150,9 +150,9 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
                     )}
                   />
                 ) : detail ? (
-                  <span className="grid min-w-0 flex-1 text-start">
-                    <span className="truncate text-caption font-semibold">{summary}</span>
-                    <span className="truncate text-micro font-normal text-muted-foreground">
+                  <span className="grid min-w-0 -translate-y-0.5 flex-1 text-start">
+                    <span className="truncate text-[11px]/3.5 font-semibold">{summary}</span>
+                    <span className="truncate text-[10px]/3 font-normal text-muted-foreground">
                       {detail}
                     </span>
                   </span>

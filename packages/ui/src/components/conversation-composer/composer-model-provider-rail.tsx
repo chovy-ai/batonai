@@ -21,9 +21,9 @@ export const ComposerModelProviderRail = memo(function ComposerModelProviderRail
   const t = useTranslator(uiMessages);
 
   return (
-    <fieldset className="baton-scrollbar max-h-72 min-w-0 overflow-auto border-b border-divider p-1 @md:border-r @md:border-b-0">
+    <fieldset className="baton-scrollbar relative max-h-72 min-w-0 overflow-auto p-1.25 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:ring-shadow-divider @md:after:inset-y-0 @md:after:left-auto @md:after:h-auto @md:after:w-px">
       <legend className="sr-only">{t('composerModelProvider')}</legend>
-      <div className="flex items-center gap-1 @md:flex-col">
+      <div className="flex items-center gap-0.5 @md:flex-col [&_button]:size-7.5">
         <TooltipProvider>
           {providers.map(({ id, label, icon }) => (
             <Tooltip key={id} content={label} side="right">

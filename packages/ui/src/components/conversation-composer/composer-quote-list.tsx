@@ -55,33 +55,44 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
           if (!item) {
             return null;
           }
+          const firstBreak = item.text.indexOf('\n');
           return (
             <li
               key={row.key}
               data-index={row.index}
               ref={virtualizer.measureElement}
               style={{ transform: `translateY(${row.start}px)` }}
-              className="group absolute top-0 left-0 flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-1.25 motion-safe:transition-colors hover:bg-hover"
+              className="group absolute top-0 left-0 flex h-13.5 w-full min-w-0 items-start gap-2 rounded-md px-2 pt-2 pb-1 motion-safe:transition-colors hover:bg-hover"
             >
               <span
                 aria-hidden="true"
-                className="mt-0.5 w-0.5 shrink-0 self-stretch rounded-full bg-muted-foreground/30 motion-safe:transition-colors group-hover:bg-foreground/45"
+                className="mt-px h-9 w-0.5 shrink-0 rounded-full bg-muted-foreground/18 motion-safe:transition-colors group-hover:bg-foreground/32"
               />
               <div className="min-w-0 flex-1">
                 {item.source && (
-                  <p className="truncate text-[10.5px] leading-tight font-medium text-muted-foreground">
+                  <p className="truncate text-interaction/3 font-medium text-muted-foreground">
                     {item.source}
                   </p>
                 )}
-                <blockquote className="mt-0.5 line-clamp-2 break-words whitespace-pre-wrap text-[11.5px] leading-[1.24] text-foreground">
-                  {item.text}
+                <blockquote className="mt-0.5 line-clamp-2 break-words whitespace-pre-wrap text-[11.5px]/3.5 text-foreground">
+                  {firstBreak < 0 ? (
+                    item.text
+                  ) : (
+                    <>
+                      {item.text.slice(0, firstBreak)}
+                      {'\n'}
+                      <span className="text-micro/3.5 text-muted-foreground">
+                        {item.text.slice(firstBreak + 1)}
+                      </span>
+                    </>
+                  )}
                 </blockquote>
               </div>
-              <div className="-mt-0.5 flex shrink-0 items-center gap-0.5 [&_button]:size-5 [&_svg]:size-3">
+              <div className="-mt-0.5 flex shrink-0 items-center gap-0.5 text-muted-foreground [&_button]:size-4 [&_button_svg]:size-3">
                 {onJumpItem && (
                   <span className="inline-flex opacity-0 motion-safe:transition-opacity group-focus-within:opacity-80 group-hover:opacity-80">
                     <Button
-                      variant="ghost"
+                      variant="subtle"
                       size="icon-xs"
                       aria-label={t('composerJumpToQuote')}
                       value={item.id}
@@ -94,7 +105,7 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
                 {onRemoveItem && (
                   <span className="inline-flex opacity-45 motion-safe:transition-opacity group-focus-within:opacity-85 group-hover:opacity-85">
                     <Button
-                      variant="ghost"
+                      variant="subtle"
                       size="icon-xs"
                       aria-label={t('composerRemoveQuoteItem')}
                       value={item.id}

@@ -134,12 +134,6 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
 
   const editorReadOnly =
     readOnly || creating || draft?.uncertain === true || Boolean(draft?.conversationId);
-  const hasConversationContent = Boolean(
-    conversation &&
-      (conversation.orderedTurnIds.length > 0 ||
-        conversation.turnIds.length > 0 ||
-        conversation.pending.size > 0),
-  );
   const showSteer = running && canSend;
   const hasFeedback = Boolean(error || modelError || showSteer);
   const placeholder = resolveComposerPlaceholder(readOnly, Boolean(draft), t);
@@ -168,11 +162,7 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
       onRestorePaste={restorePaste}
       model={model}
       usage={usage}
-      header={
-        hasConversationContent ? undefined : (
-          <ConversationComposerTray id={id} disabled={readOnly} />
-        )
-      }
+      header={<ConversationComposerTray id={id} disabled={readOnly} />}
       accessory={accessory}
       feedback={
         hasFeedback ? (

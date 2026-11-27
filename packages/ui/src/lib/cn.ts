@@ -30,6 +30,8 @@ const twMerge = extendTailwindMerge<'ring-shadow'>({
         'task-meta',
         'task-body',
         'micro',
+        'interaction',
+        'compact-label',
         'meta',
         'caption',
         'label',

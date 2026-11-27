@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 
 export interface ConversationNoticeProps {
@@ -19,10 +20,18 @@ export const ConversationNotice = memo(function ConversationNotice({
     <div
       data-slot="conversation-notice"
       role="note"
-      className="flex min-h-5 min-w-0 items-center gap-3 text-micro text-muted-foreground"
+      className={cn(
+        'flex min-h-4.5 min-w-0 items-center text-[8px]/3 text-muted-foreground',
+        actionLabel && onAction ? 'gap-4.75' : 'gap-5.875',
+      )}
     >
       <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-divider" />
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span
+        className={cn(
+          'flex min-w-0 -translate-y-0.125 items-center gap-2 [&_button]:h-3 [&_button]:px-0 [&_button]:text-[8px]/3',
+          actionLabel && onAction && '-translate-x-0.75',
+        )}
+      >
         <span className="min-w-0 wrap-anywhere">{text}</span>
         {actionLabel && onAction && (
           <Button size="inline" variant="link" onClick={onAction}>

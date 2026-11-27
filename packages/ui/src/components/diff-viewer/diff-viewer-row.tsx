@@ -42,8 +42,12 @@ function lineContent(
   const palette = compact ? compactLineColor : lineColor;
   if (compact) {
     return (
-      <div className={`flex min-h-5 items-center px-2 ${palette[line?.kind ?? 'header']}`}>
-        <code className="whitespace-pre">{line?.text || ' '}</code>
+      <div
+        className={`flex min-h-5 items-center ${line?.kind === 'header' ? '-translate-y-0.5 px-2.5 text-[10px]' : 'px-2'} ${palette[line?.kind ?? 'header']}`}
+      >
+        <code className={`whitespace-pre ${line?.kind === 'context' ? 'translate-y-0.5' : ''}`}>
+          {line?.kind === 'context' ? line.text.slice(1) || ' ' : line?.text || ' '}
+        </code>
       </div>
     );
   }

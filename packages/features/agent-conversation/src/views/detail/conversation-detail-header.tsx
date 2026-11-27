@@ -26,6 +26,7 @@ interface ConversationDetailHeaderProps {
   readonly conversationId: string;
   readonly sideOpen: boolean;
   readonly onToggleSide: () => void;
+  readonly onOpenChanges: () => void;
   readonly onOpenList: () => void;
   readonly onOpenConversation: (id: string) => void;
   readonly onOpenTurnDirectory?: () => void;
@@ -35,6 +36,7 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
   conversationId,
   sideOpen,
   onToggleSide,
+  onOpenChanges,
   onOpenList,
   onOpenConversation,
   onOpenTurnDirectory,
@@ -45,6 +47,9 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
   const conversation = service.conversation(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
   const missing = service.isMissing(conversationId);
+  const hasChanges = service
+    .resources(conversationId)
+    ?.entries.some((entry) => entry.kind === 'change');
 
   const [renaming, setRenaming] = useState(false);
   const [draftTitle, setDraftTitle] = useState('');
@@ -120,25 +125,17 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
           <ArrowLeft aria-hidden="true" />
         </Button>
       )}
-      <ProjectIcon
-        monogram={monogram}
-        isDefault={!summary?.cwd}
-        iconDataUrl={matchedProject?.iconDataUrl}
-        colorKey={matchedProject?.path ?? summary?.cwd}
-      />
+      <Tooltip content={compactWorkdir(summary?.cwd ?? '') || projectLabel || title}>
+        <span className="flex shrink-0">
+          <ProjectIcon
+            monogram={monogram}
+            isDefault={!summary?.cwd}
+            iconDataUrl={matchedProject?.iconDataUrl}
+            colorKey={matchedProject?.path ?? summary?.cwd}
+          />
+        </span>
+      </Tooltip>
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        {projectLabel && (
-          <>
-            <Tooltip content={compactWorkdir(summary?.cwd ?? '')}>
-              <span className="max-w-44 shrink-0 truncate text-label text-muted-foreground">
-                {projectLabel}
-              </span>
-            </Tooltip>
-            <span aria-hidden="true" className="shrink-0 text-label text-muted-foreground/50">
-              /
-            </span>
-          </>
-        )}
         {renaming ? (
           <form onSubmit={handleRenameSubmit} className="min-w-0 max-w-sm flex-1">
             <Input
@@ -162,6 +159,14 @@ export const ConversationDetailHeader = observer(function ConversationDetailHead
       </div>
       {conversation && !missing && (
         <div className="flex shrink-0 items-center gap-1">
+          {hasChanges && (
+            <span className="inline-flex [&>button]:text-compact-label">
+              <Button variant="pill" size="xs" onClick={onOpenChanges}>
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-info-foreground" />
+                {t('sideTabChanges')}
+              </Button>
+            </span>
+          )}
           <ConversationHeaderMenu
             conversationId={conversationId}
             onOpenConversation={onOpenConversation}

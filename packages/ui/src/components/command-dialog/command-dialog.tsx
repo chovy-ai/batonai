@@ -5,14 +5,12 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Command, type CommandProps } from '../command/command';
-import { Kbd } from '../kbd/kbd';
 import {
   centeredModalStyle,
   modalBackdropStyle,
   modalSurfaceStyle,
 } from '../shared/overlay-styles';
-
-const navigationKeys = ['ArrowUp', 'ArrowDown'] as const;
+import { CommandDialogFooter } from './command-dialog-footer';
 
 type ForwardedCommandProps = Pick<
   CommandProps,
@@ -118,7 +116,6 @@ export const CommandDialog = memo(function CommandDialog({
   }, [shortcut, open]);
 
   const compact = commandProps.density === 'compact';
-  const kbdSize = compact ? 'sm' : 'md';
   const descriptionProps = description ? {} : { 'aria-describedby': undefined };
 
   return (
@@ -138,7 +135,7 @@ export const CommandDialog = memo(function CommandDialog({
             centeredModalStyle,
             'top-[12dvh] max-h-[calc(88dvh-1rem)] translate-y-0 rounded-(--baton-radius-command) bg-command-surface shadow-command after:pointer-events-none after:absolute after:inset-0 after:rounded-(--baton-radius-command) after:shadow-command-inset',
             compact
-              ? 'max-w-[580px] [&_[data-slot=command-search]]:h-8.5 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:border-b [&_[data-slot=command-search]]:border-divider [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:px-3.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-caption [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-1.5 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-1 [&_[cmdk-list][data-empty=true]]:p-0'
+              ? '[&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:h-6 [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:py-0 [&_[cmdk-group-items]]:gap-0! [&_[cmdk-item]]:h-7 [&_[cmdk-item]]:min-h-7 [&_[cmdk-item]]:py-0 max-w-[580px] [&_[data-slot=command-search]]:h-8.5 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:border-b [&_[data-slot=command-search]]:border-divider [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:px-3.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-caption [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-1.5 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-1 [&_[cmdk-list][data-empty=true]]:p-0'
               : 'max-w-(--baton-width-command-dialog) [&_[data-slot=command-search]]:h-12 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:border-b [&_[data-slot=command-search]]:border-divider [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:pr-4 [&_[data-slot=command-search]]:pl-4.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-body max-sm:[&_[cmdk-input]]:text-section [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-2 [&_[cmdk-list][data-empty=true]]:p-0',
             '[&_[data-slot=command-list-viewport][data-scrollable=true]]:min-h-0 [&_[data-slot=command-list-viewport][data-scrollable=true]]:max-h-96',
             '[&_[cmdk-list]:not([data-viewport-scroll=true])]:max-h-96',
@@ -155,35 +152,17 @@ export const CommandDialog = memo(function CommandDialog({
             placeholder={resolvedPlaceholder}
             onBack={onBack}
             backLabel={backLabel}
+            searchHint={compact ? 'ESC' : undefined}
             autoFocus
           />
-          <footer
-            className={cn(
-              'flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-divider text-muted-foreground',
-              compact
-                ? 'min-h-8 px-3.5 py-0.5 text-[10.5px] [&_button]:text-[10.5px]'
-                : 'min-h-10 py-2 pr-4.5 pl-4 text-meta',
-              footerSurface === 'subtle' && 'bg-command-footer',
-            )}
+          <CommandDialogFooter
+            compact={compact}
+            subtle={footerSurface === 'subtle'}
+            onBack={onBack}
+            backLabel={backLabel}
           >
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <span className="flex items-center gap-1.75">
-                <Kbd size={kbdSize} keys={navigationKeys} /> {t('commandDialogNavigate')}
-              </span>
-              <span className="flex items-center gap-1.75">
-                <Kbd size={kbdSize}>Enter</Kbd> {t('commandDialogSelect')}
-              </span>
-              {onBack && (
-                <span className="flex items-center gap-1.75">
-                  <Kbd size={kbdSize}>Backspace</Kbd> {backLabel ?? t('commandDialogBack')}
-                </span>
-              )}
-              <span className="flex items-center gap-1.75">
-                <Kbd size={kbdSize}>Esc</Kbd> {t('close')}
-              </span>
-            </div>
-            {footer && <div className="flex shrink-0 items-center gap-2">{footer}</div>}
-          </footer>
+            {footer}
+          </CommandDialogFooter>
         </Primitive.Content>
       </Primitive.Portal>
     </Primitive.Root>

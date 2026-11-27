@@ -34,7 +34,7 @@ export const ConversationDock = observer(function ConversationDock({
       <div className="grid min-w-0 divide-y divide-divider empty:hidden">
         {approvals && approvals.length > 0 && (
           <section
-            className="baton-scrollbar grid max-h-48 min-w-0 divide-y divide-divider overflow-auto"
+            className="baton-scrollbar grid max-h-48 min-w-0 gap-2.5 overflow-auto"
             aria-label={t('pendingApprovalsRegion')}
           >
             {approvals.map((interactionId) => (

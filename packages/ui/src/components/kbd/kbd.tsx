@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp } from '../../icons';
 import { cn } from '../../lib/cn';
 import { formatShortcutKey, type ShortcutKey, type ShortcutPlatform } from '../../lib/shortcut';
 
-type KbdSize = 'sm' | 'md';
+type KbdSize = 'sm' | 'md' | 'hint';
 
 type KbdProps =
   | {
@@ -27,16 +27,21 @@ const keycapBaseStyle =
   'inline-flex items-center justify-center text-micro leading-none font-medium whitespace-nowrap tabular-nums forced-colors:border';
 
 const keycapSizeStyle: Record<KbdSize, string> = {
+  hint: 'h-4.25 min-w-4.5 rounded-sm bg-muted px-1.5 font-mono text-[10px] font-normal text-muted-foreground ring-shadow-divider',
   sm: 'h-4 min-w-4 rounded-xs bg-muted px-1 font-mono text-muted-foreground ring-shadow-control forced-colors:border-border',
   md: 'h-5 min-w-5 rounded-sm bg-kbd font-sans text-subtle-foreground ring-shadow-kbd forced-colors:border-kbd',
 };
 
 const keycapGroupGapStyle: Record<KbdSize, string> = {
   sm: 'gap-0.5',
+  hint: 'gap-1.25',
   md: 'gap-1',
 };
 
 function keycapPadding(size: KbdSize, content: ReactNode): string {
+  if (size === 'hint') {
+    return typeof content === 'string' && content.length > 1 ? 'min-w-7.75' : '';
+  }
   if (size !== 'md') {
     return '';
   }

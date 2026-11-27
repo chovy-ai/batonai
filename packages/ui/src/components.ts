@@ -75,6 +75,11 @@ export { Command, type CommandOption } from './components/command/command';
 export { CommandDialog } from './components/command-dialog/command-dialog';
 export { ContextMenu } from './components/context-menu/context-menu';
 export {
+  ComposerBranchMenu,
+  type ComposerBranchMenuProps,
+  type ComposerBranchOption,
+} from './components/conversation-composer/composer-branch-menu';
+export {
   ComposerDirectoryMenu,
   type ComposerDirectoryMenuProps,
   type ComposerDirectoryOption,
