@@ -58,30 +58,32 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
           />
         </span>
       )}
-      <span className="grid min-w-0 flex-1">
-        <span className="min-w-0 truncate text-caption font-medium text-foreground">
+      <span className="grid min-w-0 flex-1 -translate-y-px gap-px">
+        <span className="min-w-0 truncate text-[11.5px]/3.5 font-medium text-foreground">
           <TruncatedText
             text={title}
             fallback={t('conversationUntitledSubtask')}
             focusable={false}
           />
         </span>
-        {summary && <span className="truncate text-micro text-muted-foreground">{summary}</span>}
+        {summary && (
+          <span className="truncate text-[10px]/3.75 text-muted-foreground">{summary}</span>
+        )}
       </span>
-      <span className="flex shrink-0 items-center gap-1.5">
+      <span className="flex shrink-0 -translate-y-px items-center gap-1 [&_[data-slot=run-status]]:text-[9.5px]">
         <RunStatus
           status={status}
           hideIcon={Boolean(icon)}
           label={status === 'pending' ? t('conversationAwaitingConfirm') : undefined}
         />
         {timestamp && (
-          <span className="font-mono text-micro text-muted-foreground tabular-nums">
+          <span className="ms-2.25 translate-y-[0.5px] font-mono text-[9px] text-muted-foreground tabular-nums">
             {timestamp}
           </span>
         )}
         {onOpen && (
           <ChevronRight
-            size={12}
+            size={10}
             aria-hidden="true"
             className="shrink-0 text-muted-foreground motion-safe:transition-colors group-hover/delegation:text-foreground"
           />
@@ -90,13 +92,12 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
     </span>
   );
   const className =
-    'group/delegation block w-full min-w-0 rounded-lg border border-transparent px-2 py-1.5 text-start motion-safe:transition-colors';
+    'group/delegation block min-h-11.5 w-full min-w-0 rounded-(--baton-radius-delegation) px-2 py-2 text-start motion-safe:transition-colors';
   return onOpen ? (
     <button
       type="button"
       data-slot="conversation-delegation-card"
       data-provider={provider}
-      aria-label={t('conversationOpenSubtask', { title })}
       className={cn(className, 'hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring')}
       onClick={onOpen}
     >

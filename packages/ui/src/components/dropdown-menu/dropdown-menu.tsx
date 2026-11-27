@@ -7,7 +7,7 @@ import { floatingMenuStyle } from '../shared/overlay-styles';
 interface DropdownMenuProps extends Omit<ComponentProps<typeof Primitive.Root>, 'children'> {
   trigger: ReactElement;
   items: readonly MenuEntry[];
-  width?: 'default' | 'compact' | 'wide';
+  width?: 'default' | 'compact' | 'wide' | 'conversation' | 'conversation-list';
   align?: ComponentProps<typeof Primitive.Content>['align'];
 }
 
@@ -33,6 +33,11 @@ export const DropdownMenu = memo(function DropdownMenu({
             width === 'compact' &&
               'min-w-44 py-1 [&_[role=menuitem]]:min-h-6 [&_[role=menuitem]]:py-0.5',
             width === 'wide' && 'min-w-72',
+            (width === 'conversation' || width === 'conversation-list') &&
+              'w-[286px] p-1.5 [&_[role=menuitem]]:h-7 [&_[role=menuitem]]:min-h-7 [&_[role=menuitem]]:py-0 [&_[role=separator]]:my-1.5',
+            width === 'conversation' && '[&_[data-slot=menu-label]]:h-6',
+            width === 'conversation-list' &&
+              '[&_[data-slot=menu-label]]:h-4 [&_[data-slot=menu-label]]:py-0 [&_[role=menuitem][aria-haspopup=menu]]:h-6.5 [&_[role=menuitem][aria-haspopup=menu]]:min-h-6.5 [&_[role=separator]]:my-1.25',
           )}
         >
           <MenuItems primitive={Primitive} items={items} />

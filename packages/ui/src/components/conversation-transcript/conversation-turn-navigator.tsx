@@ -4,6 +4,7 @@ import {
   memo,
   type SyntheticEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -32,7 +33,11 @@ export const ConversationTurnNavigator = memo(function ConversationTurnNavigator
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const railRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const open = items.some(({ id }) => id === previewId);
+  const previewItems = useMemo(
+    () => items.filter(({ id }) => id === previewId),
+    [items, previewId],
+  );
+  const open = previewItems.length > 0;
 
   const cancelClose = usePersistCallback(() => clearTimeout(closeTimer.current));
   const close = usePersistCallback(() => {
@@ -111,7 +116,7 @@ export const ConversationTurnNavigator = memo(function ConversationTurnNavigator
       {open && (
         <ConversationNavigatorList
           kind="preview"
-          items={items}
+          items={previewItems}
           activeId={activeId}
           anchorId={railPreviewId}
           previewId={previewId}

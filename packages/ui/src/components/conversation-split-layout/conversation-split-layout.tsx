@@ -70,7 +70,7 @@ export const ConversationSplitLayout = memo(function ConversationSplitLayout({
   detail,
   showDetail,
   listOpen = true,
-  defaultListWidth = 288,
+  defaultListWidth = 248,
   onListWidthChange,
 }: ConversationSplitLayoutProps) {
   const ref = useRef<HTMLDivElement>(null);

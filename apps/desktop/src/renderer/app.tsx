@@ -24,7 +24,7 @@ import { useAppDialogs } from './use-app-dialogs';
 const searchShortcut = ['Mod', 'K'] as const;
 const sidebarStorageKey = 'batonai.ui.conversationSidebarOpen.v1';
 const sidebarWidthStorageKey = 'batonai.ui.conversationSidebarWidth.v1';
-const defaultSidebarWidth = 288;
+const defaultSidebarWidth = 248;
 const minSidebarWidth = 240;
 const maxSidebarWidth = 420;
 

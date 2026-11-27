@@ -143,7 +143,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
       )}
     >
       {renaming ? (
-        <div className="flex w-full min-w-0 flex-col gap-0.5 px-3 pt-[7px] pb-[6px] text-start">
+        <div className="flex w-full min-w-0 flex-col gap-0.5 px-3 pt-[7px] pb-[7px] text-start">
           {body}
         </div>
       ) : (
@@ -154,7 +154,7 @@ export const ConversationCardItem = memo(function ConversationCardItem({
           onMouseDown={handleMouseDown}
           onAuxClick={handleAuxClick}
           onDoubleClick={handleDoubleClick}
-          className="flex w-full min-w-0 flex-col gap-0.5 rounded-lg px-3 pt-[7px] pb-[6px] text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className="flex w-full min-w-0 flex-col gap-0.5 rounded-lg px-3 pt-[7px] pb-[7px] text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           {body}
         </button>

@@ -1,0 +1,89 @@
+{
+  "sources": [
+    {
+      "path": "docs/布局/batonai-desktop-all-in-one-v25-2624x8450.svg",
+      "sha256": "4cbabee57a9112c82f5d33d321415034d81e44c5b5143dfd21cb28745981b1e8"
+    },
+    {
+      "path": "docs/布局/batonai-composer-spec-v5-2624x1776.svg",
+      "sha256": "76898355a03d3a53eec16954cd9e70cd66ca97f08826e3f032392ad5bf8204c3"
+    }
+  ],
+  "figma": {
+    "url": null,
+    "node_id": null,
+    "status": "No Figma connector, URL or node ID found; original repository SVG exports used"
+  },
+  "worktree": "/Users/chovy/.codex/worktrees/batonai-main-20261127/batonai",
+  "branch": "codex/worktree-20261127",
+  "base": "fda24689d59dab36cf2778fba0f849cee9e6a205",
+  "round_limit": 3,
+  "repair_rounds_completed": 3,
+  "groups": 28,
+  "final_pairs": 62,
+  "all_pairs": 214,
+  "strict": {
+    "pixel_threshold": 0,
+    "masks": [],
+    "resize": false,
+    "registration": false
+  },
+  "antialias": {
+    "library": "pixelmatch",
+    "threshold": 0.1,
+    "includeAA": false
+  },
+  "component_environment": {
+    "browser": "Chromium 159.0.8154.6",
+    "dpr": 1,
+    "clock": "2026-11-27T16:00:00+08:00",
+    "fonts": "document.fonts.ready",
+    "animations": "finite animations settled, two requestAnimationFrame callbacks"
+  },
+  "native_environment": {
+    "browser": "Electron 45.3.3 / Chromium 156",
+    "dpr": 1,
+    "clock": "live isolated fixture clock; whole-page data differs from design",
+    "source": "unchanged SVG rendered in same Electron page/compositor at the same crop origin, then removed",
+    "viewport": "approval 1292×820; active 1280×748; welcome and menus 1280×820"
+  },
+  "raster_contract": {
+    "issues": [],
+    "registration": false,
+    "resize": false,
+    "masks": false
+  },
+  "verification": {
+    "unit_tests": 675,
+    "playwright_tests": 160,
+    "storybook_browser_tests": 92,
+    "storybook_skipped_files": 1,
+    "typecheck_tasks": 10,
+    "lint": "passed",
+    "boundaries": "passed",
+    "storybook_build": "passed",
+    "desktop_build": "passed",
+    "baseline_updates": 0
+  },
+  "rounds": {
+    "R1": "Popover focus return tooltip suppression; max-height editor code decoration coverage; regression test reproduced failure then passed",
+    "R2": "Approval action alignment and 10.5px text baseline; notices 8px typography, 18px row, divider and action spacing",
+    "R3": "Approval uses named Tailwind offset and existing radius tier after boundary rejection; notice action/divider spacing refined; no further production changes"
+  },
+  "capture_notes": [
+    "R1 summary initially covered 27 of 48 captured pairs; finalization recomputed all 48 from their stored captures without recapture or production edits.",
+    "R2 native offscreen reference had a different ICC profile; diagnostic preserved in review/icc-mismatch and excluded from final evidence. Final 62 pairs have identical per-pair dimensions and ICC metadata.",
+    "The first final native run stopped while dismissing the sidebar menu. It was rerun successfully; final records are from the completed run.",
+    "Selection toolbar images retain the selected text below the toolbar; other popovers retain underlying app context. These are counted, not masked.",
+    "Resource card source is hovered, baseline story is not; do not attribute this state difference to layout.",
+    "Original SVGs are unchanged; cropped source viewBoxes do not resize or register the images."
+  ],
+  "production_owners": [
+    "packages/ui/src/components/popover/popover.tsx",
+    "packages/ui/src/components/conversation-composer/composer-editor.tsx",
+    "packages/ui/src/components/conversation-transcript/conversation-notice.tsx",
+    "packages/features/agent-conversation/src/views/interaction/conversation-interaction.tsx"
+  ],
+  "archive_scope": "62 final comparisons plus explicitly labeled prior panel captures; all 214 iteration comparisons and command logs remain in the original local output directory.",
+  "archived_pairs": 62
+}

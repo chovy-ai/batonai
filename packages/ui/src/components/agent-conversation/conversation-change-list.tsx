@@ -41,7 +41,7 @@ export const ConversationChangeList = memo(function ConversationChangeList({
     <ul
       data-slot="conversation-change-list"
       aria-label={t('conversationChangedFiles')}
-      className="grid min-w-0 gap-0.5 border-b border-divider pb-2"
+      className="grid min-w-0 border-b border-divider pb-1.25"
     >
       {files.map((file) => {
         const selected = file.path === selectedPath;
@@ -80,7 +80,7 @@ export const ConversationChangeList = memo(function ConversationChangeList({
               </span>
               {(additions > 0 || deletions > 0) && (
                 <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] tabular-nums">
-                  {additions > 0 && <span className="text-diff-add-foreground">+{additions}</span>}
+                  {additions > 0 && <span className="text-success-foreground">+{additions}</span>}
                   {deletions > 0 && <span className="text-diff-del-foreground">-{deletions}</span>}
                 </span>
               )}

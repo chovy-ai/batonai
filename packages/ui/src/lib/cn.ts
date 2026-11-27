@@ -25,6 +25,8 @@ const twMerge = extendTailwindMerge<'ring-shadow'>({
     theme: {
       text: [
         'micro',
+        'interaction',
+        'compact-label',
         'meta',
         'caption',
         'label',

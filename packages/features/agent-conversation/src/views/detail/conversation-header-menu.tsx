@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, Spinner, toast } from '@batonai/ui/components';
-import { Ellipsis, GitFork, Inbox, Layers, List, Pencil, RotateCcw } from '@batonai/ui/icons';
+import { Ellipsis, GitFork, Inbox, Layers, Pencil, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -19,7 +19,6 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
   conversationId,
   onOpenConversation,
   onStartRename,
-  onOpenTurnDirectory,
 }: ConversationHeaderMenuProps) {
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
@@ -67,14 +66,6 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
     const entries: MenuEntry[] = [
       { id: 'label-current', type: 'label', label: t('currentThreadLabel') },
     ];
-    if (hasTurns && onOpenTurnDirectory) {
-      entries.push({
-        id: 'turn-directory',
-        label: t('turnDirectory'),
-        icon: <List className="size-3.5 text-muted-foreground" aria-hidden="true" />,
-        onSelect: onOpenTurnDirectory,
-      });
-    }
     if (canFork) {
       entries.push({
         id: 'fork',
@@ -114,7 +105,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
       onSelect: toggleArchive,
     });
     return entries;
-  }, [archived, canFork, hasTurns, onOpenTurnDirectory, onStartRename, t]);
+  }, [archived, canFork, onStartRename, t]);
 
   if (!summary) {
     return null;
@@ -123,7 +114,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
   return (
     <DropdownMenu
       align="end"
-      width="wide"
+      width="conversation"
       items={items}
       trigger={
         <Button

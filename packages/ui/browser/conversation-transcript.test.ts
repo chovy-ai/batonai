@@ -23,7 +23,7 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   const thinking = current.getByRole('button', { name: '思考', exact: true });
   const tool = current.getByRole('button', { name: /^pnpm test search-results/ });
   await expect(work).toHaveAttribute('aria-expanded', 'false');
-  await expect(work).toHaveCSS('font-size', '12px');
+  await expect(work).toHaveCSS('font-size', '10px');
   await expect(tool).toBeHidden();
   await work.click();
   await expect(thinking).toHaveCSS('font-size', '12px');
@@ -44,7 +44,7 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   );
   await read.press('Enter');
   await expect(tool).toHaveAttribute('aria-expanded', 'false');
-  await expect(tool).toHaveCSS('font-size', '12px');
+  await expect(tool).toHaveCSS('font-size', '10px');
   await expect(tool).toHaveAccessibleDescription('运行搜索结果测试');
   const commandPreview = tool.getByText(/^pnpm test search-results/);
   const text = await commandPreview.textContent();
@@ -72,9 +72,6 @@ test('windows long transcripts, rail and previews and preserves expanded details
   const preview = page.locator('[data-slot="conversation-turn-preview"]');
   const middle = turns.locator('[data-item-id="history-111"]');
   const latestTurn = turns.locator('[data-item-id="example-1"]');
-  const last = rail.getByRole('button', {
-    name: '帮我检查搜索结果为空时的提示，并补一条回归测试。',
-  });
   await expect(turns).toHaveAttribute('data-virtualized', 'true');
   await expect(rail).toHaveAttribute('data-virtualized', 'true');
   await expect(latestTurn).toBeInViewport();
@@ -90,13 +87,13 @@ test('windows long transcripts, rail and previews and preserves expanded details
     .toBeLessThanOrEqual(1);
 
   const middleSummary = preview.getByRole('button', { name: '第 111 个历史回合', exact: true });
-  await last.hover();
-  await expect(preview).toHaveAttribute('data-virtualized', 'true');
-  expect(await preview.getByRole('button').count()).toBeLessThan(45);
-  const before = await timeline.evaluate((element) => element.scrollTop);
-  await preview.evaluate((element) => {
-    element.scrollTop = 3_200;
+  await rail.evaluate((element) => {
+    element.scrollTop = 1700;
   });
+  const middleMarker = rail.getByRole('button', { name: '第 111 个历史回合', exact: true });
+  await middleMarker.hover();
+  await expect(preview.getByRole('button')).toHaveCount(1);
+  const before = await timeline.evaluate((element) => element.scrollTop);
   await expect(middleSummary).toBeInViewport();
   expect(await timeline.evaluate((element) => element.scrollTop)).toBe(before);
   await middleSummary.press('Enter');
@@ -112,10 +109,10 @@ test('windows long transcripts, rail and previews and preserves expanded details
   await page.getByRole('button', { name: '回到最新' }).click();
   await expect(latestTurn).toBeInViewport();
   await expect(middle).toHaveCount(0);
-  await last.hover();
-  await preview.evaluate((element) => {
-    element.scrollTop = 3_200;
+  await rail.evaluate((element) => {
+    element.scrollTop = 1700;
   });
+  await middleMarker.hover();
   await middleSummary.click();
   await expect(output).toBeVisible();
 
@@ -162,6 +159,7 @@ test('does not move the current turn when measuring expanded work at the bottom'
 });
 
 test('renders the local conversation layout and locates a turn by keyboard', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-21T06:22:13+08:00'));
   await page.setViewportSize({ width: 960, height: 700 });
   await page.goto(workbench);
   const timeline = page.getByRole('region', { name: 'Agent 对话流' });
@@ -170,19 +168,22 @@ test('renders the local conversation layout and locates a turn by keyboard', asy
   const reply = current.getByRole('article', { name: '智能体回复' });
   const prose = reply.locator('[data-slot="conversation-markdown"]');
   const composer = page.getByRole('group', { name: '撰写消息' });
-  await expect(prose).toHaveCSS('font-size', '14px');
-  await expect(prose).toHaveCSS('line-height', '22.75px');
+  await expect(prose).toHaveCSS('font-size', '13.5px');
+  await expect(prose).toHaveCSS('line-height', '22px');
   const column = await prose.boundingBox();
   const input = await composer.boundingBox();
   expect(column?.x).toBe(input?.x);
   expect(column?.width).toBe(input?.width);
   await expect(reply.locator('[data-slot="conversation-list"]')).toContainText('清除筛选');
   await expect(reply.locator('code')).toHaveText('search-results.tsx');
-  await expect(reply.locator('code')).toHaveCSS('font-size', '11.9px');
+  await expect(reply.locator('code')).toHaveCSS('font-size', '11.475px');
   await expect(reply.getByRole('link', { name: 'Storybook' })).toBeVisible();
-  await expect(reply.locator('time')).toHaveText(/\d{2}:\d{2}$/);
+  await expect(reply.locator('time')).toHaveText('2 分钟前');
   await expect(reply.locator('time')).toHaveCSS('font-size', '11px');
-  await expect(previous).toHaveCSS('border-block-end-width', '1px');
+  await expect(previous).toHaveCSS('border-block-end-width', '0px');
+  expect(
+    await previous.evaluate((element) => getComputedStyle(element, '::after').boxShadow),
+  ).toContain('0.125px');
 
   const rail = page.getByRole('list', { name: '回合标记' });
   const first = rail.getByRole('button', { name: '搜索功能的验证情况怎么样？' });

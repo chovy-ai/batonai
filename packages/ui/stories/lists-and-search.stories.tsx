@@ -195,6 +195,14 @@ function ListsAndSearchWorkbench() {
                     </dd>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <dt className="text-muted-foreground">输入菜单提示</dt>
+                    <dd className="flex flex-wrap items-center gap-2">
+                      <Kbd size="hint">Tab</Kbd>
+                      <Kbd size="hint">↑ ↓</Kbd>
+                      <Kbd size="hint">↵</Kbd>
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <dt className="text-muted-foreground">Windows</dt>
                     <dd className="flex flex-wrap items-center gap-2">
                       <Kbd keys={['Mod', 'K']} platform="windows" />

@@ -72,6 +72,7 @@ export function useComposerReferences({
   const [query, setQuery] = useState<ReferenceQuery | null>(null);
   const [category, setCategory] = useState('');
   const [highlight, setHighlight] = useState<string>();
+  const [limit, setLimit] = useState(3);
   const composing = useRef(false);
   const nextCaret = useRef<{ value: string; offset: number } | null>(null);
   const listId = useId();
@@ -92,10 +93,19 @@ export function useComposerReferences({
   const activeCategory = categories.find((item) => item.value === category) ?? categories[0];
   const activeQuery = !readOnly && activeCategory && query?.draft === value ? query : null;
   const search = activeQuery?.search.toLowerCase() ?? '';
-  const groups = useMemo(
+  const matches = useMemo(
     () => groupMatches(activeCategory?.options ?? [], search),
     [activeCategory, search],
   );
+  const groups = useMemo(() => {
+    const primary = matches.flatMap(({ entries }) => entries.map(({ item }) => item));
+    return groupMatches(
+      [...primary.slice(0, limit), ...(activeCategory?.relatedOptions ?? [])],
+      search,
+    );
+  }, [matches, activeCategory, search, limit]);
+  const hasMore = matches.reduce((total, group) => total + group.entries.length, 0) > limit;
+  const showMore = usePersistCallback(() => setLimit((count) => count + 3));
   const enabled = useMemo(
     () => groups.flatMap(({ entries }) => entries.filter(({ item }) => !item.disabled)),
     [groups],
@@ -114,6 +124,7 @@ export function useComposerReferences({
   const focusEditor = usePersistCallback(() => editorRef.current?.focus({ preventScroll: true }));
   const close = usePersistCallback(() => {
     setQuery(null);
+    setLimit(3);
     setHighlight(undefined);
   });
   const applyEdit = usePersistCallback((draft: string, offset: number) => {
@@ -148,6 +159,7 @@ export function useComposerReferences({
       }
       if (next?.search !== activeQuery?.search || next?.start !== activeQuery?.start) {
         setHighlight(undefined);
+        setLimit(3);
       }
       setQuery(next);
     }
@@ -171,6 +183,7 @@ export function useComposerReferences({
   });
   const selectCategory = usePersistCallback((next: string) => {
     setCategory(next);
+    setLimit(3);
     setHighlight(undefined);
   });
   const selectOption = usePersistCallback((id: string) => {
@@ -254,6 +267,8 @@ export function useComposerReferences({
     categories,
     category: activeCategory?.value ?? '',
     groups,
+    hasMore,
+    showMore,
     onOpenChange,
     selectCategory,
     selectOption,

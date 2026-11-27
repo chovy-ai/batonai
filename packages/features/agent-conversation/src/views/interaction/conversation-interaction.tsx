@@ -33,31 +33,37 @@ export const ConversationInteraction = observer(function ConversationInteraction
     return <ConversationQuestions conversationId={conversationId} interactionId={interactionId} />;
   }
   const hasMultilineCommand = Boolean(request.command?.includes('\n'));
+  const inlineDetail =
+    !hasMultilineCommand && request.command
+      ? request.command
+      : !request.command && request.paths.length === 1
+        ? request.paths[0]
+        : undefined;
   const summaryText = request.reason || request.tool || t('agentRequestsApproval');
   return (
-    <div data-slot="conversation-approval-bar" className="grid min-w-0 gap-1 px-1 py-0.5">
+    <div data-slot="conversation-approval-bar" className="grid min-w-0 gap-1">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+        <div className="flex min-w-0 flex-1 items-center gap-1.25">
           <ShieldWarning
-            size={12}
+            size={11}
             aria-hidden="true"
             className="shrink-0 text-warning-foreground"
           />
-          <span className="min-w-0 truncate text-meta font-medium text-warning-foreground">
+          <span className="min-w-5.5 -translate-y-0.125 truncate text-interaction font-medium text-warning-foreground">
             {summaryText}
           </span>
-          {request.command && !hasMultilineCommand && (
-            <code className="min-w-0 truncate font-mono text-meta text-foreground">
-              {request.command}
+          {inlineDetail && (
+            <code className="ml-px min-w-0 -translate-y-0.125 truncate font-mono text-interaction text-foreground">
+              {inlineDetail}
             </code>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-2 [&>button]:h-5 [&>button]:justify-end [&>button]:px-1.5 [&>button]:text-interaction [&>button:first-child]:min-w-17 [&>button:last-child]:min-w-6.5 [&>button:last-child]:px-0 [&>button>span]:-translate-y-0.125">
           <Button size="xs" variant="ghost" onClick={approve} disabled={entry.answering}>
             <span className="font-semibold text-foreground">{t('approveOnce')}</span>
           </Button>
           <Button size="xs" variant="ghost" onClick={decline} disabled={entry.answering}>
-            <span className="text-muted-foreground">{t('decline')}</span>
+            <span className="font-normal text-muted-foreground">{t('decline')}</span>
           </Button>
         </div>
       </div>
@@ -66,7 +72,7 @@ export const ConversationInteraction = observer(function ConversationInteraction
           <CodeBlock code={request.command} title={t('requestedCommand')} />
         </div>
       )}
-      {request.paths.length > 0 && (
+      {(request.paths.length > 1 || (request.command && request.paths.length > 0)) && (
         <ul className="flex flex-wrap gap-x-3 gap-y-0.5 ps-6 font-mono text-caption text-muted-foreground">
           {request.paths.map((path) => (
             <li key={path} className="wrap-anywhere">

@@ -83,7 +83,7 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
                   data-path={project.path}
                   data-selected={selected || undefined}
                   onClick={handleProjectClick}
-                  className="flex h-7.5 min-w-0 items-center gap-2 rounded-md px-2 text-start motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-selected:bg-selection"
+                  className="flex h-7.5 min-w-0 items-center gap-1.75 rounded-md pr-2 pl-1.75 text-start [&_[data-slot=project-icon]]:-translate-y-[0.5px] [&_[data-slot=project-icon]]:tracking-normal motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-selected:bg-selection"
                 >
                   <ProjectIcon
                     monogram={project.monogram}
@@ -91,17 +91,17 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
                     iconDataUrl={project.iconDataUrl}
                     colorKey={project.path}
                   />
-                  <span className="grid min-w-0 flex-1 gap-0.5">
+                  <span className="grid min-w-0 flex-1">
                     <span
                       className={
                         selected
-                          ? 'truncate text-caption leading-[1.1] font-medium text-foreground'
-                          : 'truncate text-caption leading-[1.1] font-normal text-foreground'
+                          ? 'truncate text-caption leading-[14px] font-medium text-foreground'
+                          : 'truncate text-caption leading-[14px] font-normal text-foreground'
                       }
                     >
                       {project.title}
                     </span>
-                    <span className="truncate font-mono text-[10px] leading-[1.1] text-muted-foreground">
+                    <span className="truncate font-mono text-[10px] leading-[11px] text-muted-foreground">
                       {project.displayPath}
                     </span>
                   </span>
@@ -115,21 +115,21 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
               <button
                 type="button"
                 onClick={onShowMore}
-                className="flex h-6 items-center rounded-md px-2 text-start text-caption text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex h-6 items-center rounded-md px-2 text-start text-compact-label text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
-                {t('composerShowMoreProjects')}
+                <span className="translate-y-px">{t('composerShowMoreProjects')}</span>
               </button>
             )}
           </div>
         )}
       </div>
-      <div className="p-1">
+      <div className="px-1 pt-1 pb-0.75">
         <button
           type="button"
           onClick={onBrowse}
-          className="flex h-7 w-full items-center justify-between gap-2 rounded-md px-2 text-caption text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex h-7 w-full items-center justify-between gap-2 rounded-md px-2 text-compact-label text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
-          <span className="flex items-center gap-2">
+          <span className="flex -translate-y-px items-center gap-1.5">
             <FolderOpen size={13} aria-hidden="true" className="text-muted-foreground" />
             <span>{t('composerChooseOtherFolder')}</span>
           </span>

@@ -1,14 +1,6 @@
 import { useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry } from '@batonai/ui/components';
-import {
-  ArrowDownWideNarrow,
-  Download,
-  Ellipsis,
-  FolderOpen,
-  LayoutGrid,
-  ListFilter,
-  RotateCcw,
-} from '@batonai/ui/icons';
+import { Check, Download, Ellipsis, FolderOpen, RotateCcw } from '@batonai/ui/icons';
 import { memo, useMemo } from 'react';
 import { conversationMessages } from '../i18n';
 import type {
@@ -86,9 +78,8 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
       {
         id: 'sort',
         type: 'submenu',
-        label: t('toolbarSort'),
-        icon: <ArrowDownWideNarrow className="size-3.5 text-muted-foreground" aria-hidden="true" />,
-        value: sortLabel,
+        label: `${t('toolbarSort')}: ${sortLabel}`,
+        indicator: <Check size={12} aria-hidden="true" />,
         items: SORT_OPTION_KEYS.map((opt) => ({
           id: `sort-${opt.value}`,
           type: 'checkbox',
@@ -100,9 +91,9 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
       {
         id: 'filter',
         type: 'submenu',
-        label: t('toolbarFilter'),
-        icon: <ListFilter className="size-3.5 text-muted-foreground" aria-hidden="true" />,
-        value: filterLabel,
+        label: `${t('toolbarFilter')}: ${filterLabel ?? t('filterAll')}`,
+        value: t('toolbarFilterHint'),
+        indicator: <span />,
         items: FILTER_OPTION_KEYS.map((opt) => ({
           id: `filter-${opt.value}`,
           type: 'checkbox',
@@ -114,9 +105,8 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
       {
         id: 'group',
         type: 'submenu',
-        label: t('toolbarGroup'),
-        icon: <LayoutGrid className="size-3.5 text-muted-foreground" aria-hidden="true" />,
-        value: groupLabel,
+        label: `${t('toolbarGroup')}: ${groupLabel}`,
+        indicator: <Check size={12} aria-hidden="true" />,
         items: GROUP_OPTION_KEYS.map((opt) => ({
           id: `group-${opt.value}`,
           type: 'checkbox',
@@ -162,7 +152,7 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
 
   return (
     <DropdownMenu
-      width="wide"
+      width="conversation-list"
       align="end"
       items={menuItems}
       trigger={

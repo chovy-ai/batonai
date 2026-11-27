@@ -52,18 +52,7 @@
 
 @layer utilities {
   .baton-conversation-column {
-    margin-inline-start: auto;
-    margin-inline-end: max(
-      0px,
-      calc(
-        (
-          100cqw -
-          min(100cqw, var(--baton-conversation-width)) -
-          var(--baton-floating-rail-width, 0px)
-        ) /
-        2
-      )
-    );
+    margin-inline: auto;
   }
 }
 
@@ -86,6 +75,7 @@
   --color-*: initial;
   --spacing: var(--baton-space-unit);
   --font-sans: var(--baton-font-sans);
+  --font-composer: var(--baton-font-composer);
   --font-mono: var(--baton-font-mono);
   --radius-*: initial;
   --radius-xs: var(--baton-radius-xs);
@@ -110,7 +100,10 @@
   --shadow-composer-tray: var(--baton-shadow-composer-tray);
   --shadow-composer: var(--baton-shadow-composer);
   --shadow-composer-active: var(--baton-shadow-composer-active);
+  --text-interaction: var(--baton-type-interaction);
+  --text-compact-label: var(--baton-type-compact-label);
   --text-micro: var(--baton-type-micro);
+  --text-queue-count: var(--baton-type-queue-count);
   --text-micro--line-height: var(--baton-leading-micro);
   --text-meta: var(--baton-type-meta);
   --text-meta--line-height: var(--baton-leading-meta);
@@ -231,6 +224,7 @@
   --color-warning-foreground: var(--baton-warning-text);
   --border-color-warning-accent: var(--baton-warning-border);
   --color-quota-track: var(--baton-quota-ring-track);
+  --color-quota-bar-track: var(--baton-quota-bar-track);
   --color-quota-normal: var(--baton-quota-ring-normal);
   --color-quota-warn: var(--baton-quota-ring-warn);
   --color-quota-critical: var(--baton-quota-ring-critical);
@@ -356,8 +350,7 @@
 
 @layer base {
   body {
-    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply min-h-dvh bg-background font-sans text-foreground;
     font-size: var(--baton-type-body);
     line-height: var(--baton-leading-body);
   }

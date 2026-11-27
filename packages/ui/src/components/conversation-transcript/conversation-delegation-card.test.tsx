@@ -37,7 +37,8 @@ describe('ConversationDelegationCard', () => {
 
     const card = container.querySelector('button[data-slot="conversation-delegation-card"]');
     assert(card instanceof HTMLButtonElement, 'Expected an interactive card');
-    expect(card.getAttribute('aria-label')).toBe('打开子任务「补齐搜索的单测」');
+    // The native name includes the visible title and status instead of masking them.
+    expect(card.getAttribute('aria-label')).toBeNull();
     expect(card.getAttribute('data-provider')).toBe('Codex');
     expect(card.textContent).toContain('补齐搜索的单测');
     expect(card.querySelector('[data-slot="run-status"]')?.textContent).toBe('等你确认');

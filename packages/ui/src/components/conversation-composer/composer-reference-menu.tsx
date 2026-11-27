@@ -10,34 +10,30 @@ import {
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { AtSign } from '../../icons';
-import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
 import { Tabs } from '../tabs/tabs';
 import { ComposerMenuHintBar } from './composer-menu-hint-bar';
+import { ComposerReferenceOption } from './composer-reference-option';
 import type { useComposerReferences } from './use-composer-references';
 
 type ReferenceMenuProps = ReturnType<typeof useComposerReferences> & {
-  disabled: boolean;
   editorRef: RefObject<HTMLTextAreaElement | null>;
   anchorRef: RefObject<HTMLDivElement | null>;
 };
-
 type InteractOutsideEvent = Parameters<
   NonNullable<ComponentProps<typeof Popover>['onInteractOutside']>
 >[0];
-
 const keepFocus = (event: Event) => event.preventDefault();
-
 export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
-  disabled,
   editorRef,
   anchorRef,
   open,
   category,
   categories,
   groups,
+  hasMore,
+  showMore,
   listId,
   activeOptionId,
   onOpenChange,
@@ -60,10 +56,9 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
       selectOption(id);
     }
   });
-
   const tabs = useMemo(
     () =>
-      categories.map(({ value, label }) => ({
+      categories.map(({ value, label, monospace, options }) => ({
         value,
         label,
         content:
@@ -78,16 +73,16 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
               ref={listRef}
               role="listbox"
               aria-label={label}
-              className="baton-scrollbar max-h-44 overflow-y-auto overscroll-contain px-1.25 py-0.5"
+              className="baton-scrollbar max-h-44 overflow-y-auto overscroll-contain pt-0.5 pr-2.25 pb-0.5 pl-1.25"
             >
               {groups.map(({ label: group, entries }) => (
                 <fieldset
                   key={group ?? ''}
                   aria-label={group}
-                  className="min-w-0 space-y-0.5 [&>button]:h-6 [&>button]:w-full [&>button]:justify-start [&>button]:gap-1.5 [&>button]:px-2"
+                  className="min-w-0 space-y-0.5 [&+fieldset]:mt-2.5 [&+fieldset>p]:h-3 [&+fieldset>p]:translate-y-[0.5px] [&+fieldset>button>span:not([aria-hidden])]:-translate-y-px [&>button]:h-6 [&>button]:w-full [&>button]:justify-start [&>button]:gap-[5.5px] [&>button]:px-1.75"
                 >
                   {group && (
-                    <p className="px-2 pt-1 pb-0.5 text-[10.5px] leading-tight font-medium text-muted-foreground">
+                    <p className="flex h-3.5 -translate-y-[1.75px] items-center px-2 text-[10.5px] leading-none font-medium text-muted-foreground">
                       {group}
                     </p>
                   )}
@@ -95,39 +90,16 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
                     const optionId = `${listId}-${index}`;
                     const selected = optionId === activeOptionId;
                     return (
-                      <Button
-                        id={optionId}
+                      <ComposerReferenceOption
                         key={item.value}
-                        role="option"
-                        aria-selected={selected}
-                        aria-description={item.description}
-                        variant={selected ? 'selected' : 'ghost'}
-                        size="sm"
-                        tabIndex={-1}
-                        disabled={item.disabled}
-                        data-reference-id={item.value}
-                        onClick={pickOption}
-                      >
-                        {item.icon && (
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              'flex shrink-0 [&>svg]:size-3.5',
-                              selected ? 'text-foreground' : 'text-muted-foreground',
-                            )}
-                          >
-                            {item.icon}
-                          </span>
-                        )}
-                        <span className="min-w-0 flex-1 truncate text-start text-caption">
-                          {item.label}
-                        </span>
-                        {item.description && (
-                          <span className="max-w-44 shrink-0 truncate font-mono text-[10.5px] text-muted-foreground/75">
-                            {item.description}
-                          </span>
-                        )}
-                      </Button>
+                        item={item}
+                        selected={selected}
+                        optionId={optionId}
+                        monospace={
+                          monospace && options.some((option) => option.value === item.value)
+                        }
+                        onSelect={pickOption}
+                      />
                     );
                   })}
                 </fieldset>
@@ -146,7 +118,6 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
       list.scrollTop += Math.min(0, ib.top - lb.top) + Math.max(0, ib.bottom - lb.bottom);
     }
   }, [activeOptionId, open]);
-
   return (
     <Popover
       label={t('composerInsertReference')}
@@ -159,23 +130,14 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
       onOpenAutoFocus={keepFocus}
       onCloseAutoFocus={keepFocus}
       onInteractOutside={keepOpenWhileEditing}
-      trigger={
-        <Button
-          size="icon-xs"
-          variant="subtle"
-          aria-label={t('composerInsertReference')}
-          disabled={disabled}
-        >
-          <AtSign aria-hidden="true" />
-        </Button>
-      }
+      trigger={<span aria-hidden="true" className="hidden" />}
     >
-      <div className="w-(--baton-width-composer-menu) max-w-(--radix-popover-trigger-width)">
+      <div className="w-(--baton-width-composer-menu) max-w-(--radix-popover-trigger-width) [&_[role=tablist]]:gap-2.75">
         <Tabs
           label={t('composerReferenceCategories')}
           appearance="underline"
           toolbarEnd={
-            <span className="font-mono text-micro text-muted-foreground">
+            <span className="translate-y-[0.5px] font-mono text-interaction text-muted-foreground/75">
               {t('composerReferenceTag')}
             </span>
           }
@@ -184,6 +146,13 @@ export const ComposerReferenceMenu = memo(function ComposerReferenceMenu({
           onValueChange={selectCategory}
           onTabClick={restoreEditorFocus}
         />
+        {hasMore && (
+          <Button size="inline" variant="ghost" onClick={showMore}>
+            <span className="flex h-5 w-full -translate-y-1.75 items-center px-2.75 text-[11.5px] font-normal text-muted-foreground">
+              {t('composerLoadMoreMentions')}
+            </span>
+          </Button>
+        )}
         <ComposerMenuHintBar confirmLabel={t('composerHintInsert')} />
       </div>
     </Popover>

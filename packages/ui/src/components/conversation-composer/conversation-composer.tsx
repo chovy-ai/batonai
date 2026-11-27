@@ -10,8 +10,8 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { MessageComposer } from '../message-composer/message-composer';
-import { Textarea } from '../textarea/textarea';
 import { ComposerAttachments } from './composer-attachments';
+import { ComposerEditor } from './composer-editor';
 import { ComposerQuotePreview } from './composer-quote-preview';
 import { ComposerToolsBar } from './composer-tools-bar';
 import type { ConversationComposerProps } from './conversation-composer-types';
@@ -120,9 +120,10 @@ export const ConversationComposer = memo(function ConversationComposer(
       header={props.header}
       accessory={props.accessory}
       editor={
-        <Textarea
+        <ComposerEditor
+          running={props.submitAction.intent === 'stop'}
           ref={editorRef}
-          variant="dock"
+          variant={props.header ? 'dock' : 'dock-compact'}
           aria-label={t('composerMessageLabel')}
           placeholder={props.placeholder}
           value={value}

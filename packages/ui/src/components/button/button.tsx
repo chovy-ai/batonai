@@ -21,7 +21,7 @@ const buttonVariants = cva(
         subtle:
           'text-muted-foreground hover:bg-selection hover:text-foreground active:bg-selection-hover [&[aria-haspopup][aria-expanded="true"]]:bg-selection [&[aria-haspopup][aria-expanded="true"]]:text-foreground',
         pill: 'bg-selection-soft text-foreground hover:bg-selection active:bg-selection-hover [&[aria-haspopup][aria-expanded="true"]]:bg-selection',
-        tray: 'bg-transparent text-muted-foreground hover:bg-tray-pill-active hover:text-foreground hover:ring-shadow-divider [&[aria-haspopup][aria-expanded="true"]]:bg-tray-pill-active [&[aria-haspopup][aria-expanded="true"]]:text-foreground [&[aria-haspopup][aria-expanded="true"]]:ring-shadow-divider forced-colors:border forced-colors:border-transparent forced-colors:hover:border-divider',
+        tray: 'font-normal bg-transparent text-muted-foreground hover:bg-tray-pill-active hover:text-foreground hover:ring-shadow-divider [&[aria-haspopup][aria-expanded="true"]]:bg-tray-pill-active [&[aria-haspopup][aria-expanded="true"]]:text-foreground [&[aria-haspopup][aria-expanded="true"]]:ring-shadow-divider forced-colors:border forced-colors:border-transparent forced-colors:hover:border-divider',
         selected:
           'bg-selection font-semibold text-foreground hover:bg-selection-hover active:bg-selection-pressed',
         accent: 'bg-muted text-foreground hover:bg-secondary-hover active:bg-selection',

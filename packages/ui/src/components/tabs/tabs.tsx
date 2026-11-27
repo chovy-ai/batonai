@@ -88,7 +88,7 @@ export const Tabs = memo(function Tabs({
         !segmented && !underlineToolbar && 'border-b border-divider',
         underlineToolbar &&
           (layout === 'fill'
-            ? 'min-w-0 flex-1 items-stretch gap-3'
+            ? 'min-w-0 flex-1 items-stretch gap-2'
             : 'min-w-0 flex-1 items-stretch gap-3.5'),
       )}
     >
@@ -105,13 +105,22 @@ export const Tabs = memo(function Tabs({
                 ? 'h-7 rounded-md px-2.5 text-caption font-medium data-[state=active]:bg-popover data-[state=active]:text-foreground data-[state=active]:shadow-control'
                 : underline
                   ? cn(
-                      'border-b-2 border-transparent text-caption font-normal data-[state=active]:border-foreground data-[state=active]:font-semibold data-[state=active]:text-foreground',
-                      layout === 'fill' ? 'h-(--baton-page-header-height) px-1' : 'h-8.5 px-0.5',
+                      'border-b-2 border-transparent text-caption font-normal data-[state=active]:border-foreground data-[state=active]:text-foreground',
+                      layout === 'fill'
+                        ? 'h-(--baton-page-header-height) px-1 data-[state=active]:font-semibold'
+                        : 'h-8.5 px-0.5 text-compact-label data-[state=active]:font-medium',
                     )
                   : 'h-9 border-b-2 border-transparent px-3 text-label font-medium hover:bg-muted data-[state=active]:border-primary data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
             )}
           >
-            <span className="max-w-44 truncate">{label}</span>
+            <span
+              className={cn(
+                'max-w-44 truncate',
+                underline && (layout === 'fill' ? 'translate-y-0.5' : 'translate-y-px'),
+              )}
+            >
+              {label}
+            </span>
             {needsAttention && <AttentionDot />}
           </Primitive.Trigger>
           {closable && onClose && (

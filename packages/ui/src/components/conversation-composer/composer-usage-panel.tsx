@@ -1,6 +1,6 @@
 import type { Locale } from '@batonai/bedrock/i18n';
 import { memo, type ReactNode } from 'react';
-import { EMPTY_VALUE, formatNumber } from '../../format';
+import { EMPTY_VALUE, formatCompactNumber, formatNumber } from '../../format';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useLocale, useTranslator } from '../../i18n/use-i18n';
 import { RefreshCw } from '../../icons';
@@ -27,10 +27,10 @@ interface ComposerUsagePanelProps {
 
 function renderContextDetail(context: ContextSummary): ReactNode {
   if (context.usedTokens !== undefined && context.limitTokens !== undefined) {
-    const remaining = formatNumber(context.remainingTokens);
+    const remaining = formatCompactNumber(context.remainingTokens).replace(/k$/, 'K');
     return (
-      <div className="flex items-baseline justify-between gap-x-2 font-mono text-[10.5px] leading-tight text-muted-foreground tabular-nums">
-        <span className="truncate">{`${formatNumber(context.usedTokens)} / ${formatNumber(context.limitTokens)} tokens`}</span>
+      <div className="flex items-center justify-between gap-x-2 -translate-y-px font-mono text-interaction/3.25 text-muted-foreground tabular-nums">
+        <span className="truncate">{`${formatCompactNumber(context.usedTokens).replace(/k$/, 'K')} / ${formatCompactNumber(context.limitTokens).replace(/k$/, 'K')} tokens`}</span>
         <span className="shrink-0">
           {uiMessages.t('composerUsageRemainingTokens', { count: remaining })}
         </span>
@@ -73,9 +73,11 @@ function renderQuotaWindow(window: QuotaWindowItem, locale: Locale): ReactNode {
   );
   return (
     <div className="grid gap-1" key={window.id}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2 leading-tight">
-        <span className="text-caption leading-tight text-foreground">{window.label}</span>
-        <span className="font-mono text-micro leading-tight font-medium text-foreground tabular-nums">
+      <div className="flex h-4 flex-wrap items-center justify-between gap-x-2 leading-tight">
+        <span className="-translate-y-[0.5px] text-caption leading-tight text-foreground">
+          {window.label}
+        </span>
+        <span className="translate-y-px font-mono text-micro leading-3 font-medium text-foreground tabular-nums">
           {formatUsed(window.usedPercent)}
         </span>
       </div>
@@ -87,7 +89,7 @@ function renderQuotaWindow(window: QuotaWindowItem, locale: Locale): ReactNode {
           tone={barToneForPercent(window.usedPercent)}
         />
       )}
-      <div className="flex items-baseline justify-between gap-x-2 font-mono text-[10px] leading-tight text-muted-foreground tabular-nums">
+      <div className="flex items-center justify-between gap-x-2 -translate-y-px font-mono text-[10px]/3 text-muted-foreground tabular-nums">
         <span className="truncate">{resetLabel}</span>
         <span className="shrink-0">{formatRemaining(window.remainingPercent)}</span>
       </div>
@@ -113,10 +115,12 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
   return (
     <div
       data-slot="composer-usage-panel"
-      className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
+      className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width) [&_[role=progressbar]]:bg-quota-bar-track"
     >
       <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
-        <span className="text-caption font-medium text-muted-foreground">{label}</span>
+        <span className="translate-y-[0.5px] text-compact-label font-medium text-muted-foreground">
+          {label}
+        </span>
         {details?.onRefresh && (
           <Button
             size="icon-xs"
@@ -147,12 +151,12 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
         </div>
       )}
 
-      <section className="grid gap-1.5 px-3 py-2">
-        <div className="flex items-baseline justify-between gap-x-2 leading-tight">
-          <span className="text-caption leading-tight font-medium text-foreground">
+      <section className="grid gap-1.25 px-3 pt-2 pb-3">
+        <div className="flex h-4 items-center justify-between gap-x-2 leading-tight">
+          <span className="-translate-y-[0.5px] text-caption leading-tight font-medium text-foreground">
             {t('composerUsageCurrentContext')}
           </span>
-          <span className="font-mono text-micro leading-tight font-medium text-foreground tabular-nums">
+          <span className="font-mono text-compact-label leading-3.5 font-medium text-foreground tabular-nums">
             {formatUsed(context.usedPercent)}
           </span>
         </div>
@@ -166,7 +170,7 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
         )}
         {renderContextDetail(context)}
         {details?.compact && (
-          <div className="grid pt-0.5 [&>button]:h-6.5 [&>button]:text-micro [&>button]:ring-shadow-divider [&>button]:forced-colors:border [&>button]:forced-colors:border-border">
+          <div className="grid pt-0.75 [&>button]:h-6.5 [&>button]:text-compact-label [&>button]:leading-3 [&>button]:ring-shadow-divider [&>button]:forced-colors:border [&>button]:forced-colors:border-border">
             <Button
               size="xs"
               variant="secondary"
@@ -180,8 +184,8 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
       </section>
 
       {hasAccountSection && (
-        <section className="grid gap-1.5 border-t border-divider px-3 pt-2 pb-2.5">
-          <p className="text-[10.5px] leading-tight font-medium text-muted-foreground">
+        <section className="grid gap-2 border-t border-divider px-3 pt-1.75 pb-4.25">
+          <p className="-mb-1.25 -translate-y-px text-interaction/3.5 font-medium text-muted-foreground">
             {t('composerUsageAccountQuota')}
           </p>
           {quotaWindows.length > 0 ? (

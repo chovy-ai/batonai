@@ -1,9 +1,10 @@
 :root {
   color-scheme: light;
-  --baton-font-sans:
-    "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --baton-font-mono:
-    ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --baton-font-sans: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --baton-font-composer: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  --baton-font-mono: "SF Mono", Menlo, Monaco, monospace;
+  --baton-type-interaction: 10.5px;
+  --baton-type-compact-label: 11.5px;
   --baton-type-micro: 11px;
   --baton-leading-micro: 14px;
   --baton-type-meta: 12px;
@@ -14,12 +15,13 @@
   --baton-leading-label: 18px;
   --baton-type-body: 14px;
   --baton-leading-body: 20px;
-  --baton-type-message: var(--baton-type-body);
-  --baton-leading-message: 1.625;
+  --baton-type-message: 13.5px;
+  --baton-leading-message: 22px;
   --baton-message-paragraph-gap: 0.65rem;
-  --baton-type-prompt: 14px;
+  --baton-type-prompt: 13px;
   --baton-type-prompt-touch: 16px;
-  --baton-leading-prompt: var(--baton-leading-message);
+  --baton-leading-prompt: 21.5px;
+  --baton-leading-prompt-max: 20.5px;
   --baton-type-code: 13px;
   --baton-leading-code: 1.375;
   --baton-type-inline-code: 0.85em;
@@ -44,13 +46,16 @@
   --baton-radius-2xl: calc(var(--baton-radius-base) * 1.75);
   --baton-radius-sheet: 10px;
   --baton-radius-command: 12px;
-  --baton-radius-composer-tray: 18px;
-  --baton-radius-composer: 14px;
+  --baton-radius-conversation: 12px;
+  --baton-radius-delegation: 9px;
+  --baton-type-queue-count: 10.5px;
+  --baton-radius-composer-tray: 16px;
+  --baton-radius-composer: 13px;
   --baton-radius-full: 9999px;
   --baton-page-header-height: 40px;
   --baton-page-padding-x: 16px;
   --baton-reading-width: 760px;
-  --baton-conversation-width: 740px;
+  --baton-conversation-width: 724px;
   --baton-row-height: 36px;
   --baton-settings-dialog-height: 85dvh;
   --baton-settings-dialog-max-height: 832px;
@@ -68,6 +73,7 @@
   --baton-width-composer-menu: 432px;
   --baton-width-command-dialog: 556px;
   --baton-width-model-panel: 488px;
+  --baton-width-branch-menu: 314px;
   --baton-width-directory-menu: 296px;
   --baton-width-permission-menu: 276px;
   --baton-width-quote-panel: 432px;
@@ -134,7 +140,7 @@
   --baton-surface-composer-tray: #f5f7fa;
   --baton-surface-composer: #ffffff;
   --baton-text-secondary: #3b4351;
-  --baton-text-muted: #5d6775;
+  --baton-text-muted: #626c7a;
   --baton-text-dim: #687280;
   --baton-border-shell: rgb(15 23 32 / 8.5%);
   --baton-border-subtle: rgb(15 23 32 / 8.5%);
@@ -209,6 +215,7 @@
   --baton-warning-text: #b45309;
   --baton-warning-border: #d97706;
   --baton-quota-ring-track: rgb(15 23 32 / 14%);
+  --baton-quota-bar-track: rgb(15 23 32 / 8%);
   --baton-quota-ring-normal: #4b5563;
   --baton-quota-ring-warn: var(--baton-warning-border);
   --baton-quota-ring-critical: var(--baton-danger);
@@ -237,7 +244,7 @@
     var(--baton-ring-shadow-color-command);
   --baton-shadow-composer-tray:
     inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-composer-tray),
-    0 1px 2px rgb(15 23 32 / 4%), 0 4px 12px -2px rgb(15 23 32 / 6.5%);
+    0 1px 4px rgb(15 23 32 / 5%), 0 3.5px 15px rgb(15 23 32 / 9.5%);
   --baton-shadow-composer: inset 0 0 0 var(--baton-ring-shadow-width)
     var(--baton-ring-shadow-color-composer);
   --baton-shadow-composer-active: inset 0 0 0 var(--baton-ring-shadow-width)
@@ -400,6 +407,7 @@
   --baton-warning-text: #fbbf24;
   --baton-warning-border: #f59e0b;
   --baton-quota-ring-track: rgb(255 255 255 / 16%);
+  --baton-quota-bar-track: rgb(255 255 255 / 10%);
   --baton-quota-ring-normal: #c5cdd8;
   --baton-quota-ring-warn: var(--baton-warning-text);
   --baton-quota-ring-critical: var(--baton-danger);
@@ -427,7 +435,7 @@
     var(--baton-ring-shadow-color-command);
   --baton-shadow-composer-tray:
     inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color-composer-tray),
-    0 1px 3px rgb(0 0 0 / 28%), 0 6px 18px -2px rgb(0 0 0 / 44%);
+    0 1.5px 4.4px rgb(0 0 0 / 24%), 0 4px 16px rgb(0 0 0 / 42%);
   --baton-shadow-composer: inset 0 0 0 var(--baton-ring-shadow-width)
     var(--baton-ring-shadow-color-composer);
   --baton-shadow-composer-active: inset 0 0 0 var(--baton-ring-shadow-width)

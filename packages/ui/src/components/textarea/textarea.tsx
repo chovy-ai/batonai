@@ -4,6 +4,8 @@ import type { WithoutStyleOverrides } from '../../lib/component-props';
 import { fieldStyle, plainFieldStyle } from '../shared/field-style';
 
 type TextareaProps = WithoutStyleOverrides<ComponentProps<'textarea'>> & {
+  /** A composite editor may paint text in a synchronized, aria-hidden decoration layer. */
+  highlighted?: boolean;
   /** Embedded fields grow within their composite control and scroll at their height limit. */
   variant?:
     | 'default'
@@ -39,17 +41,31 @@ const variantStyle = {
     fieldStyle,
     'py-2',
     embeddedStyle,
-    'baton-scrollbar-slim min-h-9.5 max-h-48 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
+    'baton-scrollbar-slim min-h-12 max-h-48 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
   ),
   'dock-compact': cn(
     fieldStyle,
     'py-2',
     embeddedStyle,
-    'baton-scrollbar-slim min-h-7 max-h-40 px-0 py-0 text-caption leading-relaxed focus-visible:outline-none',
+    'baton-scrollbar-slim min-h-7.5 max-h-48 px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
   ),
   plain: cn(plainFieldStyle, 'py-2'),
 };
 
-export const Textarea = memo(function Textarea({ variant = 'default', ...props }: TextareaProps) {
-  return <textarea {...props} data-slot="textarea" className={variantStyle[variant]} />;
+export const Textarea = memo(function Textarea({
+  variant = 'default',
+  highlighted = false,
+  ...props
+}: TextareaProps) {
+  return (
+    <textarea
+      {...props}
+      data-slot="textarea"
+      className={cn(
+        variantStyle[variant],
+        highlighted &&
+          'relative text-transparent caret-link placeholder:text-muted-foreground selection:text-foreground forced-colors:text-foreground',
+      )}
+    />
+  );
 });

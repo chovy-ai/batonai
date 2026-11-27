@@ -50,6 +50,11 @@ export const ConversationDetail = observer(function ConversationDetail({
   const [turnDirectoryOpen, setTurnDirectoryOpen] = useState(false);
   const openTurnDirectory = usePersistCallback(() => setTurnDirectoryOpen(true));
   const [placeholderTab, setPlaceholderTab] = useState<SidePlaceholderTab>(null);
+  const openChanges = usePersistCallback(() => {
+    setPlaceholderTab(null);
+    service.activateSideTab(conversationId, { key: 'changes', kind: 'changes' });
+    changeSide(true);
+  });
   const sync = conversation?.sync;
   const retry = usePersistCallback(() => service.retry(conversationId));
   const editorRef = useRef<HTMLTextAreaElement>(null);
@@ -102,6 +107,7 @@ export const ConversationDetail = observer(function ConversationDetail({
           conversationId={conversationId}
           sideOpen={sideOpen}
           onToggleSide={toggleSide}
+          onOpenChanges={openChanges}
           onOpenList={onOpenList}
           onOpenConversation={onOpenConversation}
           onOpenTurnDirectory={openTurnDirectory}

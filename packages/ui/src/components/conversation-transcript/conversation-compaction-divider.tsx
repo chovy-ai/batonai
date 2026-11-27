@@ -26,12 +26,12 @@ export const ConversationCompactionDivider = memo(function ConversationCompactio
       role="status"
       data-slot="conversation-compaction-divider"
       className={cn(
-        'flex min-h-5 items-center gap-1.5 px-1.5 py-0.5 text-[10px] leading-tight text-muted-foreground',
+        'flex h-3.5 translate-y-[1.5px] items-center gap-1 ps-2 pe-0 py-0 text-[8px] leading-tight text-muted-foreground',
         className,
       )}
     >
-      <Layers size={10} aria-hidden="true" className="shrink-0 text-muted-foreground" />
-      <span>{text}</span>
+      <Layers size={9} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+      <span className="dark:opacity-85">{text}</span>
     </div>
   );
 });

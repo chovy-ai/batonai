@@ -72,6 +72,7 @@ export function useComposerCommands({
   const [query, setQuery] = useState<CommandQuery | null>(null);
   const [category, setCategory] = useState<SlashCommandCategory>('all');
   const [highlight, setHighlight] = useState<string>();
+  const [limit, setLimit] = useState(5);
   const composing = useRef(false);
   const nextCaret = useRef<{ value: string; offset: number } | null>(null);
   const listId = useId();
@@ -94,7 +95,8 @@ export function useComposerCommands({
     );
   }, [available, category, search]);
 
-  const enabled = useMemo(() => filtered.filter((item) => !item.disabled), [filtered]);
+  const visible = useMemo(() => filtered.slice(0, limit), [filtered, limit]);
+  const enabled = useMemo(() => visible.filter((item) => !item.disabled), [visible]);
   const selected = enabled.find((item) => item.id === highlight) ?? enabled[0];
   const selectedIndex = selected ? filtered.indexOf(selected) : -1;
   const activeOptionId = selectedIndex >= 0 ? `${listId}-${selectedIndex}` : undefined;
@@ -110,6 +112,7 @@ export function useComposerCommands({
   const focusEditor = usePersistCallback(() => editorRef.current?.focus({ preventScroll: true }));
   const close = usePersistCallback(() => {
     setQuery(null);
+    setLimit(5);
     setHighlight(undefined);
   });
 
@@ -130,6 +133,7 @@ export function useComposerCommands({
       }
       if (next?.search !== activeQuery?.search || next?.start !== activeQuery?.start) {
         setHighlight(undefined);
+        setLimit(5);
       }
       setQuery(next);
     }
@@ -164,6 +168,7 @@ export function useComposerCommands({
   const selectCategory = usePersistCallback((next: string) => {
     if (next === 'all' || next === 'skill' || next === 'builtin') {
       setCategory(next);
+      setLimit(5);
       setHighlight(undefined);
     }
   });
@@ -254,7 +259,9 @@ export function useComposerCommands({
     listId,
     activeOptionId,
     category,
-    items: filtered as readonly ComposerSlashCommand[],
+    items: visible as readonly ComposerSlashCommand[],
+    hasMore: filtered.length > limit,
+    showMore: usePersistCallback(() => setLimit((count) => count + 5)),
     onOpenChange,
     selectCategory,
     selectCommand,
