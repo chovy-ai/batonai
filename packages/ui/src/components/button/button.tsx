@@ -30,10 +30,22 @@ const buttonVariants = cva(
       size: {
         inline:
           "h-4 gap-1 rounded-sm px-0.5 text-caption max-sm:text-caption [&_svg:not([class*='size-'])]:size-3",
+        compact:
+          "h-6 gap-1 px-2.25 text-task-meta max-sm:text-task-meta [&_svg:not([class*='size-'])]:size-3",
+        'compact-wide':
+          "h-6 min-w-24 gap-1 px-2.25 text-task-meta max-sm:text-task-meta [&_svg:not([class*='size-'])]:size-3",
+        segment:
+          "h-5.5 gap-1 px-2 text-task-meta max-sm:text-task-meta [&_svg:not([class*='size-'])]:size-3",
+        toolbar:
+          "h-7 gap-1 px-3 text-task-body max-sm:text-task-body [&_svg:not([class*='size-'])]:size-3",
+        'inline-compact':
+          "h-3.5 gap-1 rounded-sm p-0 text-micro max-sm:text-micro [&_svg:not([class*='size-'])]:size-3",
+        list: 'h-auto min-h-11.5 rounded-lg px-2.5 py-2 text-micro max-sm:text-micro',
         xs: "h-[var(--baton-control-height-xs)] gap-(--baton-control-icon-gap-compact) px-[var(--baton-control-padding-compact)] text-caption max-sm:text-body [&_svg:not([class*='size-'])]:size-3.5",
         default: 'h-[var(--baton-control-height-md)] px-[var(--baton-control-padding-standard)]',
         sm: 'h-[var(--baton-control-height-sm)] gap-1.5 px-(--baton-control-padding-compact)',
         lg: 'h-[var(--baton-control-height-lg)] rounded-lg px-[var(--baton-control-padding-wide)]',
+        'icon-2xs': 'size-5 [&_svg:not([class*="size-"])]:size-3.5',
         'icon-xs': "size-[var(--baton-control-height-xs)] [&_svg:not([class*='size-'])]:size-3.5",
         'icon-sm': 'size-[var(--baton-control-height-sm)]',
         icon: 'size-[var(--baton-control-height-md)]',

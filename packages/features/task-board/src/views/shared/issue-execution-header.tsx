@@ -33,7 +33,7 @@ function toRunStatusValue(status: IssueTaskStatus): RunStatusValue {
 }
 
 export interface IssueExecutionHeaderProps {
-  readonly tasks: readonly IssueTask[];
+  readonly turnIndex?: number;
   readonly targetTask?: IssueTask;
   readonly activeTask?: IssueTask;
   readonly latestTask?: IssueTask;
@@ -85,7 +85,7 @@ const ExecutionHeaderAction = observer(function ExecutionHeaderAction({
       return null;
     }
     return (
-      <Button size="xs" variant="destructive" disabled={runningAction} onClick={onStop}>
+      <Button size="compact" variant="destructive" disabled={runningAction} onClick={onStop}>
         {t('stopAgent')}
       </Button>
     );
@@ -93,7 +93,7 @@ const ExecutionHeaderAction = observer(function ExecutionHeaderAction({
   if (latestTask) {
     return (
       <Button
-        size="xs"
+        size="compact"
         variant="outline"
         disabled={runningAction || !hasAgentAssignee}
         onClick={onRerun}
@@ -105,7 +105,7 @@ const ExecutionHeaderAction = observer(function ExecutionHeaderAction({
   }
   return (
     <Button
-      size="xs"
+      size="compact"
       variant="default"
       disabled={runningAction || !hasAgentAssignee}
       onClick={onRun}
@@ -117,7 +117,7 @@ const ExecutionHeaderAction = observer(function ExecutionHeaderAction({
 });
 
 export const IssueExecutionHeader = observer(function IssueExecutionHeader({
-  tasks,
+  turnIndex,
   targetTask,
   activeTask,
   latestTask,
@@ -131,28 +131,30 @@ export const IssueExecutionHeader = observer(function IssueExecutionHeader({
 }: IssueExecutionHeaderProps) {
   const t = useTranslator(taskBoardMessages);
   const agentName = agent?.name ?? targetTask?.agentId ?? 'Agent';
-  const taskIdx = targetTask ? tasks.findIndex((item) => item.taskId === targetTask.taskId) : -1;
-  const runNumber = taskIdx >= 0 ? tasks.length - taskIdx : tasks.length;
   const isRunning = targetTask?.status === 'running' || targetTask?.status === 'preparing';
   const elapsed = targetTask
     ? formatElapsedDuration(targetTask.startedAt ?? targetTask.queuedAt, targetTask.endedAt)
     : '';
   const headingText =
-    variant === 'detail' && runNumber > 0
-      ? `${agentName} · ${t('turnLabel', { num: runNumber })}`
+    variant === 'detail' && turnIndex !== undefined && turnIndex > 0
+      ? `${agentName} · ${t('turnLabel', { num: turnIndex })}`
       : agentName;
 
   return (
-    <header className="flex min-h-8.5 flex-wrap items-center justify-between gap-2 border-b border-divider bg-sidebar px-3 py-1">
-      <div className="flex min-w-0 items-center gap-2">
+    <header className="flex min-h-8.75 flex-wrap items-center justify-between gap-2 ring-shadow-divider bg-sidebar px-3 py-1">
+      <div className={`flex min-w-0 items-center ${variant === 'peek' ? 'gap-1.25' : 'gap-1.5'}`}>
         {targetTask ? (
           <>
             <AgentProviderIcon provider={agent?.provider} size={14} />
-            <span className="truncate text-caption font-semibold text-foreground">
+            <span
+              className={`truncate text-task-body font-semibold text-foreground ${variant === 'peek' ? 'task-text-baseline' : ''}`}
+            >
               {headingText}
             </span>
             {isRunning ? (
-              <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-micro tabular-nums text-muted-foreground">
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 font-mono text-task-meta leading-3.5 font-medium tabular-nums text-subtle-foreground ${variant === 'peek' ? 'ml-2 translate-y-px' : 'ml-2.5'}`}
+              >
                 <LoaderCircle size={12} aria-hidden="true" className="animate-spin" />
                 <span>
                   {formatRunningStatusLabel(
@@ -171,7 +173,7 @@ export const IssueExecutionHeader = observer(function IssueExecutionHeader({
             )}
           </>
         ) : (
-          <span className="text-caption font-semibold text-foreground">
+          <span className="text-task-body font-semibold text-foreground">
             {t('executionSection')}
           </span>
         )}

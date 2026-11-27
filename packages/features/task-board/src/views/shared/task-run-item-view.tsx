@@ -5,7 +5,7 @@ import {
   ConversationNotice,
   countDiffLines,
 } from '@batonai/ui/components';
-import { CircleCheck, CircleX, LoaderCircle } from '@batonai/ui/icons';
+import { CircleX, LoaderCircle, TaskCircleCheck } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import type { IItemModel } from '../../task-board/task-board.interface';
@@ -79,22 +79,27 @@ export const TaskRunItemView = observer(function TaskRunItemView({ item }: TaskR
 
   const statusIcon = isRunning ? (
     <LoaderCircle
-      size={13}
+      size={12}
       aria-hidden="true"
-      className="shrink-0 animate-spin text-muted-foreground"
+      className="shrink-0 animate-spin text-subtle-foreground"
     />
   ) : isFailed ? (
-    <CircleX size={13} aria-hidden="true" className="shrink-0 text-destructive" />
+    <CircleX size={12} aria-hidden="true" className="shrink-0 text-destructive" />
   ) : (
-    <CircleCheck size={13} aria-hidden="true" className="shrink-0 text-success-foreground" />
+    <TaskCircleCheck
+      strokeWidth={1.9}
+      size={12}
+      aria-hidden="true"
+      className="shrink-0 text-success-foreground"
+    />
   );
 
   const summaryNode = (
     <span
       className={
         isRunning
-          ? 'truncate font-mono text-micro font-medium text-foreground'
-          : 'truncate font-mono text-micro font-normal text-foreground/80'
+          ? 'truncate font-mono text-micro font-normal text-foreground'
+          : 'truncate font-mono text-micro font-normal text-subtle-foreground'
       }
     >
       {summary}
@@ -105,21 +110,26 @@ export const TaskRunItemView = observer(function TaskRunItemView({ item }: TaskR
     <div className="flex min-w-0 flex-col gap-1">
       {output ? (
         <div className="grid min-w-0">
-          <Button size="inline" variant="ghost" aria-expanded={expanded} onClick={handleToggle}>
-            <span className="flex w-full min-w-0 items-center gap-2 text-left">
+          <Button
+            size="inline-compact"
+            variant="ghost"
+            aria-expanded={expanded}
+            onClick={handleToggle}
+          >
+            <span className="flex w-full min-w-0 items-center gap-1 text-left">
               {statusIcon}
               {summaryNode}
             </span>
           </Button>
         </div>
       ) : (
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1">
           {statusIcon}
           {summaryNode}
         </div>
       )}
       {expanded && output && (
-        <pre className="ml-5 overflow-x-auto rounded-md border border-border bg-sidebar p-2 font-mono text-micro text-muted-foreground">
+        <pre className="ml-5 overflow-x-auto rounded-md ring-shadow bg-sidebar p-2 font-mono text-micro text-muted-foreground">
           {output}
         </pre>
       )}

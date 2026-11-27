@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button, MessageComposer, Textarea } from '../src/components';
+import { Paperclip } from '../src/icons';
 import { longConversationHistory } from './conversation-preview-turns';
 import { MessageComposerWorkbench } from './message-composer-workbench';
 
@@ -23,5 +25,29 @@ export const Workbench: StoryObj<WorkbenchArgs> = {
       key={fixture}
       initialTurns={fixture === 'long-history' ? longConversationHistory : undefined}
     />
+  ),
+};
+
+export const TaskComment: StoryObj = {
+  render: () => (
+    <div className="task-board-surface mx-auto w-full max-w-xl p-4">
+      <MessageComposer
+        label="Comment"
+        appearance="comment"
+        editor={
+          <Textarea
+            variant="dock-compact"
+            aria-label="Comment"
+            placeholder="Reply or @mention Claude Code to steer next turn…"
+          />
+        }
+        tools={
+          <Button size="icon-2xs" variant="ghost" aria-label="Add attachment">
+            <Paperclip />
+          </Button>
+        }
+        submitAction={{ label: 'Send comment', status: 'disabled', onActivate: () => undefined }}
+      />
+    </div>
   ),
 };

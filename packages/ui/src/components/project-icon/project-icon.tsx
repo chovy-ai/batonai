@@ -41,11 +41,15 @@ export interface ProjectIconProps {
   readonly iconDataUrl?: string;
   /** Directory or canonical project path used to deterministically assign a Tier 3 hue. */
   readonly colorKey?: string;
-  /** Visual size preset: 'sm' (18px, sidebar), 'md' (20px, picker dialogs), or 'lg' (30px, inspector header). Default 'sm'. */
-  readonly size?: 'sm' | 'md' | 'lg';
+  /** Visual size preset: 'compact' (18px, task sidebar), 'sm' (18px, sidebar), 'md' (20px, picker dialogs), or 'lg' (30px, inspector header). Default 'sm'. */
+  readonly size?: 'compact' | 'sm' | 'md' | 'lg';
 }
 
 const SIZE_CLASSES = {
+  compact: {
+    box: 'size-4.5 rounded-(--baton-radius-project-compact)',
+    text: 'font-sans text-[8.2px] font-bold',
+  },
   sm: {
     box: 'size-4.5 rounded-sm',
     text: 'text-[9.5px] tracking-tight',
@@ -56,7 +60,7 @@ const SIZE_CLASSES = {
   },
   lg: {
     box: 'size-7.5 rounded-md',
-    text: 'text-caption',
+    text: 'font-sans text-micro font-bold',
   },
 } as const;
 

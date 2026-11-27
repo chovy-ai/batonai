@@ -36,7 +36,7 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
     return (
       <div
         data-slot="composer-attachment-pasted"
-        className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-pasted-card) flex-col justify-between overflow-hidden rounded-xl bg-attachment px-2.5 pt-1.5 pb-1.5 ring-shadow forced-colors:border forced-colors:border-border"
+        className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-pasted-card) flex-col justify-between overflow-hidden rounded-(--baton-radius-sheet) bg-attachment px-2.5 pt-1.5 pb-1.5 ring-shadow forced-colors:border forced-colors:border-border"
       >
         <div className="relative h-9.5 overflow-hidden pr-4">
           <p className="line-clamp-3 break-words whitespace-pre-wrap font-mono text-[9.5px] leading-[1.24] text-foreground/75">
@@ -87,7 +87,7 @@ export const ComposerAttachmentCard = memo(function ComposerAttachmentCard({
   return (
     <div
       data-slot="composer-attachment-file"
-      className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-file-card) items-center gap-2 overflow-hidden rounded-xl bg-attachment px-2.5 ring-shadow forced-colors:border forced-colors:border-border"
+      className="relative flex h-(--baton-height-attachment-card) w-(--baton-width-file-card) items-center gap-2 overflow-hidden rounded-(--baton-radius-sheet) bg-attachment px-2.5 ring-shadow forced-colors:border forced-colors:border-border"
     >
       <div
         aria-hidden="true"

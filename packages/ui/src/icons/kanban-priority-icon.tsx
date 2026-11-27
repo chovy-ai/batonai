@@ -12,9 +12,9 @@ const color = {
   none: 'text-muted-foreground',
   urgent: 'text-destructive',
   high: 'text-kanban-priority-high',
-  medium: 'text-kanban-priority-normal',
-  normal: 'text-kanban-priority-normal',
-  low: 'text-muted-foreground',
+  medium: 'text-subtle-foreground',
+  normal: 'text-subtle-foreground',
+  low: 'text-subtle-foreground',
 };
 
 export const KanbanPriorityIcon = memo(function KanbanPriorityIcon({
@@ -29,41 +29,39 @@ export const KanbanPriorityIcon = memo(function KanbanPriorityIcon({
       width={size}
       height={size}
       aria-hidden="true"
-      viewBox="0 0 16 16"
+      viewBox="0 0 12 12"
       fill="currentColor"
       className={cn('shrink-0', color[priority], className)}
     >
       {priority === 'urgent' ? (
         <>
-          <rect x="1" y="1" width="14" height="14" rx="3" />
-          <path d="M8 4.5v4" stroke="var(--color-card)" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="8" cy="11.5" r=".75" fill="var(--color-card)" />
+          <rect width="12" height="12" rx="3" />
+          <path
+            d="M6 3v3.5"
+            stroke="var(--baton-kanban-priority-urgent-mark)"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+          <circle cx="6" cy="9" r=".65" fill="var(--baton-kanban-priority-urgent-mark)" />
         </>
-      ) : priority === 'none' ? (
-        <path
-          d="M2.5 8h2m2.5 0h2m2.5 0h2"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
       ) : (
         <>
-          <rect x="2" y="8" width="3.5" height="6" rx="1" />
+          <rect x="0" y="8" width="2.4" height="4" rx="1" opacity={priority === 'none' ? 0.3 : 1} />
           <rect
-            x="6.25"
+            x="4"
             y="5"
-            width="3.5"
-            height="9"
+            width="2.4"
+            height="7"
             rx="1"
-            opacity={priority === 'low' ? 0.35 : 1}
+            opacity={priority === 'low' || priority === 'none' ? 0.3 : 1}
           />
           <rect
-            x="10.5"
+            x="8"
             y="2"
-            width="3.5"
-            height="12"
+            width="2.4"
+            height="10"
             rx="1"
-            opacity={priority === 'high' ? 1 : 0.35}
+            opacity={priority === 'high' ? 1 : 0.3}
           />
         </>
       )}

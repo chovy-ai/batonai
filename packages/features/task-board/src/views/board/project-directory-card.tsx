@@ -73,16 +73,24 @@ export const ProjectDirectoryCard = observer(function ProjectDirectoryCard({
   });
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-card p-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5">
+    <div
+      className={`flex flex-col gap-2 rounded-lg ring-shadow bg-card px-2.5 pt-2 ${supportsWorktree ? 'pb-3.5' : 'pb-3'}`}
+    >
+      <div className="flex h-4 items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.25">
           {isGitRepo ? (
             <GitBranch size={13} aria-hidden="true" className="shrink-0 text-muted-foreground" />
           ) : (
             <Folder size={13} aria-hidden="true" className="shrink-0 text-muted-foreground" />
           )}
-          <span className="truncate text-caption font-semibold text-foreground">{label}</span>
-          <Badge variant={isGitRepo ? 'success' : 'secondary'} size="xs" className="shrink-0">
+          <span className="truncate text-task-body leading-3.5 font-semibold text-foreground">
+            {label}
+          </span>
+          <Badge
+            variant={isGitRepo ? 'success' : 'secondary'}
+            size="xs"
+            className="h-4.25 shrink-0 px-2 py-0 text-task-badge leading-3"
+          >
             {isGitRepo ? t('gitHeadBadge') : t('nonGitBadge')}
           </Badge>
         </div>
@@ -98,29 +106,39 @@ export const ProjectDirectoryCard = observer(function ProjectDirectoryCard({
         )}
       </div>
 
-      <span className="truncate font-mono text-micro text-muted-foreground">{resource.path}</span>
+      <span className="-translate-y-0.5 truncate font-mono text-task-code leading-3.5 text-muted-foreground">
+        {resource.path}
+      </span>
 
       {supportsWorktree ? (
-        <div className="grid grid-cols-2 gap-0.5 rounded-md bg-sidebar p-0.5">
+        <div className="grid grid-cols-2 gap-0.5 rounded-md bg-muted p-0.5">
           <Button
-            size="xs"
+            size="segment"
             variant={resource.executionMode === 'worktree' ? 'outline' : 'subtle'}
             aria-pressed={resource.executionMode === 'worktree'}
             onClick={handleSelectWorktree}
           >
-            <span className="text-micro">{t('executionModeWorktreeShort')}</span>
+            <span
+              className={resource.executionMode === 'worktree' ? 'font-semibold' : 'font-normal'}
+            >
+              {t('executionModeWorktreeShort')}
+            </span>
           </Button>
           <Button
-            size="xs"
+            size="segment"
             variant={resource.executionMode === 'in_place' ? 'outline' : 'subtle'}
             aria-pressed={resource.executionMode === 'in_place'}
             onClick={handleSelectInPlace}
           >
-            <span className="text-micro">{t('executionModeInPlaceShort')}</span>
+            <span
+              className={resource.executionMode === 'in_place' ? 'font-semibold' : 'font-normal'}
+            >
+              {t('executionModeInPlaceShort')}
+            </span>
           </Button>
         </div>
       ) : (
-        <span className="w-fit rounded-md bg-sidebar px-2.5 py-1 text-micro text-muted-foreground">
+        <span className="-mt-0.5 inline-flex h-4.5 w-fit items-center rounded-sm bg-muted px-2 text-task-timer leading-3 font-medium text-subtle-foreground">
           {t('inPlaceOnlyNotice')}
         </span>
       )}

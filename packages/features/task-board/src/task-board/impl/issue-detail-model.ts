@@ -23,6 +23,8 @@ export class IssueDetailModel implements IIssueDetailModel {
   worktree: IssueWorktreeStatus | undefined = undefined;
   worktreeLoading = false;
   worktreeRemoving = false;
+  worktreeOpening = false;
+  worktreeOpenError: TaskBoardError | undefined = undefined;
   status: LoadStatus = 'idle';
   sync: TaskBoardSyncState = { status: 'loading' };
   error: TaskBoardError | undefined = undefined;
@@ -40,6 +42,7 @@ export class IssueDetailModel implements IIssueDetailModel {
       activities: observable.shallow,
       tasks: observable.shallow,
       worktree: observable.ref,
+      worktreeOpenError: observable.ref,
       sync: observable.ref,
       error: observable.ref,
     });

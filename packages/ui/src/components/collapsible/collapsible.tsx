@@ -51,7 +51,7 @@ const appearanceStyles = {
     content: 'px-1.5 py-1.5 ring-shadow-divider',
   },
   tray: {
-    root: 'grid min-w-0 rounded-(--baton-radius-composer) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
+    root: 'grid min-w-0 rounded-(--baton-radius-conversation-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
     trigger:
       'min-h-6.5 w-full rounded-md px-2 py-0.5 text-caption font-medium text-muted-foreground hover:text-foreground',
     content:

@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry, SearchInput } from '@batonai/ui/components';
-import { ChevronDown, X } from '@batonai/ui/icons';
+import { CaretDown, X } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { ITaskBoardService, type TaskPriority } from '../../task-board/task-board.interface';
@@ -105,13 +105,13 @@ export const BoardToolbar = observer(function BoardToolbar() {
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-2">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-        <div className="w-43 max-w-full">
+        <div className="mr-0.5 w-43 max-w-full">
           <SearchInput
             value={board.query}
             onValueChange={handleQueryChange}
             placeholder={t('searchIssuesPlaceholder')}
             aria-label={t('searchIssuesLabel')}
-            size="sm"
+            size="compact"
           />
         </div>
 
@@ -119,12 +119,12 @@ export const BoardToolbar = observer(function BoardToolbar() {
           width="compact"
           items={priorityItems}
           trigger={
-            <Button size="sm" variant={board.priorities.size > 0 ? 'selected' : 'outline'}>
+            <Button size="toolbar" variant={board.priorities.size > 0 ? 'selected' : 'outline'}>
               <span className="text-micro">
                 {t('filterPriority')}
                 {board.priorities.size > 0 ? ` (${board.priorities.size})` : ''}
               </span>
-              <ChevronDown size={11} aria-hidden="true" className="text-muted-foreground" />
+              <CaretDown size={8} aria-hidden="true" className="size-2" />
             </Button>
           }
         />
@@ -133,9 +133,12 @@ export const BoardToolbar = observer(function BoardToolbar() {
           width="compact"
           items={assigneeItems}
           trigger={
-            <Button size="sm" variant={board.assigneeFilter !== 'all' ? 'selected' : 'outline'}>
+            <Button
+              size="toolbar"
+              variant={board.assigneeFilter !== 'all' ? 'selected' : 'outline'}
+            >
               <span className="text-micro">{t('filterAssignee')}</span>
-              <ChevronDown size={11} aria-hidden="true" className="text-muted-foreground" />
+              <CaretDown size={8} aria-hidden="true" className="size-2" />
             </Button>
           }
         />
@@ -144,18 +147,18 @@ export const BoardToolbar = observer(function BoardToolbar() {
           width="compact"
           items={labelItems}
           trigger={
-            <Button size="sm" variant={board.labelIds.size > 0 ? 'selected' : 'outline'}>
+            <Button size="toolbar" variant={board.labelIds.size > 0 ? 'selected' : 'outline'}>
               <span className="text-micro">
                 {t('filterLabel')}
                 {board.labelIds.size > 0 ? ` (${board.labelIds.size})` : ''}
               </span>
-              <ChevronDown size={11} aria-hidden="true" className="text-muted-foreground" />
+              <CaretDown size={8} aria-hidden="true" className="size-2" />
             </Button>
           }
         />
 
         {board.onlyActiveAgents && (
-          <Button size="sm" variant="selected" onClick={handleDisableActiveAgents}>
+          <Button size="toolbar" variant="selected" onClick={handleDisableActiveAgents}>
             <span className="text-micro">{t('agentActivePill')}</span>
             <X size={11} aria-hidden="true" />
           </Button>

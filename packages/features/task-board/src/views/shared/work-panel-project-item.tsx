@@ -57,7 +57,7 @@ const ProjectTreeIssueRow = memo(function ProjectTreeIssueRow({
       icon={<IssueStatusIcon statusKey={issue.status} category={category} size={12} />}
       trailing={
         issue.activeTaskId && agent ? (
-          <AgentProviderIcon provider={agent.provider} size={13} />
+          <AgentProviderIcon provider={agent.provider} size={12} />
         ) : undefined
       }
       onClick={handleOpen}
@@ -134,8 +134,10 @@ export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
       <SidebarTreeItem
         label={project.title}
         size="comfortable"
+        className={active ? 'font-semibold' : isExpanded ? 'font-medium' : undefined}
         icon={
           <ProjectIcon
+            size="compact"
             monogram={project.icon || projectMonogram(project.title)}
             colorKey={projectColorKey(project)}
           />
@@ -182,9 +184,9 @@ export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
             );
           })}
           {remainingCount > 0 && (
-            <div className="grid px-1.5 py-0.5">
+            <div className="grid px-1.5 pt-0.5 pb-1.5">
               <Button size="inline" variant="subtle" onClick={handleShowAll}>
-                <span className="w-full text-left text-micro font-normal">
+                <span className="w-full text-left text-micro font-normal text-muted-foreground">
                   {t('showMoreIssues', { count: remainingCount })}
                 </span>
               </Button>

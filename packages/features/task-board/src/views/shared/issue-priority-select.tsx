@@ -51,14 +51,25 @@ export const IssuePrioritySelect = memo(function IssuePrioritySelect({
 
   const labelText = t(PRIORITY_MESSAGE_KEY[value]);
   const selectedLabel = pillBadge ? (
-    <Badge variant={priorityBadgeVariant(value)} size="xs">
+    <Badge
+      variant={priorityBadgeVariant(value)}
+      size="xs"
+      className="h-5.25 border-0 pl-2 pr-2.5 py-0 text-task-meta leading-3.5"
+    >
       {labelText}
     </Badge>
   ) : (
     <span className="inline-flex min-w-0 items-center gap-1.5">
-      <KanbanPriorityIcon priority={toKanbanPriority(value)} />
+      <KanbanPriorityIcon
+        priority={toKanbanPriority(value)}
+        size={appearance === 'inline' ? 12 : 14}
+      />
       <span
-        className={appearance === 'inline' ? 'truncate font-medium text-foreground' : 'truncate'}
+        className={
+          appearance === 'inline'
+            ? 'truncate text-task-body font-medium text-foreground'
+            : 'truncate'
+        }
       >
         {labelText}
       </span>

@@ -897,6 +897,7 @@ export function createTestTaskBoard() {
     _serviceBrand: undefined,
     chooseDirectory: async () => undefined,
     chooseWorkspaceResource: async () => undefined,
+    openDirectoryInEditor: async () => undefined,
     getPathForFile: () => undefined,
   };
   const registry = configureTaskBoardFeature(
@@ -914,6 +915,7 @@ export function createTestTaskBoard() {
     service,
     data,
     presentation,
+    hostFiles,
     files,
     stream,
     dispose() {

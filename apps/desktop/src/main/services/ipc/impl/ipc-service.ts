@@ -1,9 +1,10 @@
 import { Disposable } from '@batonai/bedrock/dispose';
-import { BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain } from 'electron';
+import { BrowserWindow, dialog, type IpcMainInvokeEvent, ipcMain, shell } from 'electron';
 import {
   chooseDirectoryChannel,
   chooseWorkspaceResourceChannel,
   daemonEndpointChannel,
+  openDirectoryInEditorChannel,
   webPreviewChannel,
 } from '../../../../ipc-channels';
 import { IDaemonProcessService } from '../../daemon-process/daemon-process.interface';
@@ -11,6 +12,7 @@ import { IDesktopEnvironmentService } from '../../desktop-environment/desktop-en
 import { IWebPreviewService } from '../../web-preview/web-preview.interface';
 import type { IIpcService } from '../ipc.interface';
 
+import { directoryEditorUrl } from './directory-editor-url';
 import { isTrustedFrame } from './trusted-frame';
 
 export class IpcService extends Disposable implements IIpcService {
@@ -35,6 +37,10 @@ export class IpcService extends Disposable implements IIpcService {
     ipcMain.handle(webPreviewChannel, (event, command: unknown) => {
       this.assertTrusted(event);
       return this.preview.update(event.sender, command);
+    });
+    ipcMain.handle(openDirectoryInEditorChannel, async (event, path: unknown) => {
+      this.assertTrusted(event);
+      await shell.openExternal(await directoryEditorUrl(path));
     });
     ipcMain.handle(chooseDirectoryChannel, async (event) => {
       this.assertTrusted(event);
@@ -72,6 +78,7 @@ export class IpcService extends Disposable implements IIpcService {
   override dispose(): void {
     ipcMain.removeHandler(daemonEndpointChannel);
     ipcMain.removeHandler(chooseDirectoryChannel);
+    ipcMain.removeHandler(openDirectoryInEditorChannel);
     ipcMain.removeHandler(chooseWorkspaceResourceChannel);
     ipcMain.removeHandler(webPreviewChannel);
     super.dispose();

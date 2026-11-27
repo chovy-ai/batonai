@@ -204,7 +204,7 @@ test('filters models and updates their supported reasoning levels in the compose
   await search.fill('Mini');
   await expect(picker.getByRole('option')).toHaveCount(1);
   await search.press('Enter');
-  const low = efforts.getByRole('radio', { name: 'Low（默认）' });
+  const low = efforts.getByRole('radio', { name: 'Low', exact: true });
   const medium = efforts.getByRole('radio', { name: 'Medium', exact: true });
   await expect(low).toBeChecked();
   await expect(low).toBeFocused();

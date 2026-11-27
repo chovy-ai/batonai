@@ -233,6 +233,13 @@ export class BoardModel implements IBoardModel {
     return ordered;
   }
 
+  get peekIssues(): readonly Issue[] {
+    const issue = this.peekIssueId ? this.issues.get(this.peekIssueId) : undefined;
+    return issue
+      ? (this.columns.find((column) => column.status.key === issue.status)?.issues ?? [])
+      : [];
+  }
+
   get totalFilteredCount(): number {
     return this.filteredIssues.length;
   }

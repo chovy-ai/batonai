@@ -2,16 +2,9 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Badge, Select, Separator } from '@batonai/ui/components';
 import { memo, useMemo } from 'react';
 import type {
-  Agent,
-  Issue,
   IssueAssigneeKind,
-  IssueLabel,
-  IssueStatus,
   IssueTask,
-  IssueWorktreeStatus,
-  Project,
   TaskPriority,
-  UpdateIssuePatch,
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { IssueAssigneeSelect } from './issue-assignee-select';
@@ -19,26 +12,9 @@ import { IssueExecutionRunsList } from './issue-execution-runs-list';
 import { projectBadgeToneClass, projectColorKey } from './issue-format';
 import { IssuePrioritySelect } from './issue-priority-select';
 import { IssuePropertyFields } from './issue-property-fields';
+import type { IssuePropertyPanelProps } from './issue-property-panel-props';
 import { IssueStatusSelect } from './issue-status-select';
 import { IssueWorktreeSection } from './issue-worktree-section';
-
-export interface IssuePropertyPanelProps {
-  readonly issue: Issue;
-  readonly statuses: readonly IssueStatus[];
-  readonly agents: readonly Agent[];
-  readonly projects: readonly Project[];
-  readonly availableLabels: readonly IssueLabel[];
-  readonly tasks?: readonly IssueTask[];
-  readonly selectedTaskId?: string;
-  readonly worktree?: IssueWorktreeStatus;
-  readonly worktreeRemoving?: boolean;
-  readonly saving?: boolean;
-  readonly layout?: 'inspector' | 'inline';
-  readonly onUpdate: (patch: UpdateIssuePatch) => void;
-  readonly onSetLabels: (labelIds: readonly string[]) => void;
-  readonly onSelectTask?: (taskId: string) => void;
-  readonly onRemoveWorktree?: () => void;
-}
 
 const NO_PROJECT = '__no_project__';
 const EMPTY_TASKS: readonly IssueTask[] = [];
@@ -53,6 +29,9 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
   selectedTaskId,
   worktree,
   worktreeRemoving = false,
+  worktreeOpening = false,
+  worktreeOpenError,
+  onOpenWorktree,
   saving = false,
   layout = 'inspector',
   onUpdate,
@@ -83,7 +62,6 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
       onUpdate({ projectId: next });
     }
   });
-
   const currentProject = projects.find((project) => project.projectId === issue.projectId);
   const projectOptions = useMemo(
     () => [
@@ -94,7 +72,10 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
   );
 
   const projectSelectedLabel = currentProject ? (
-    <Badge size="xs" className={projectBadgeToneClass(projectColorKey(currentProject))}>
+    <Badge
+      size="xs"
+      className={`${projectBadgeToneClass(projectColorKey(currentProject))} border-0 pl-2 pr-2.5 py-0 leading-3.5 ${layout === 'inline' ? 'h-5.25 text-task-meta' : 'h-5'}`}
+    >
       {currentProject.title}
     </Badge>
   ) : (
@@ -125,7 +106,7 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
           onChange={handleStatusChange}
           size="sm"
           appearance="inline"
-          pillBadge
+          pillBadge="comfortable"
           disabled={saving}
         />
         <IssuePrioritySelect
@@ -156,7 +137,7 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
   const hasWorktree = Boolean(worktree?.exists || worktreePath || branchName);
 
   return (
-    <div className="flex flex-col gap-3.5 p-4">
+    <div className="flex flex-col px-3.5 py-4">
       <IssuePropertyFields
         issue={issue}
         statuses={statuses}
@@ -169,16 +150,27 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
         onAssigneeChange={handleAssigneeChange}
         onSetLabels={onSetLabels}
       />
-      {hasWorktree && <Separator />}
+      {hasWorktree && (
+        <div className="pt-4 pb-2.5">
+          <Separator tone="subtle" />
+        </div>
+      )}
       <IssueWorktreeSection
         branchName={branchName}
         worktreePath={worktreePath}
         worktree={worktree}
         removing={worktreeRemoving}
+        opening={worktreeOpening}
+        openError={worktreeOpenError}
+        onOpen={onOpenWorktree}
         variant="card"
         onRemove={onRemoveWorktree}
       />
-      {tasks.length > 0 && <Separator />}
+      {tasks.length > 0 && (
+        <div className="pt-5 pb-2.5">
+          <Separator tone="subtle" />
+        </div>
+      )}
       <IssueExecutionRunsList
         tasks={tasks}
         agents={agents}

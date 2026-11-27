@@ -14,6 +14,8 @@ export interface ProgressRingProps {
   readonly strokeWidth?: number;
   /** Whether to render a compact "completed/total" tabular label beside the ring. */
   readonly showText?: boolean;
+  /** Compact task metadata uses the smaller count type scale. */
+  readonly density?: 'default' | 'compact';
   /** Optional custom accessible label. */
   readonly label?: string;
   readonly className?: string;
@@ -25,6 +27,7 @@ export const ProgressRing = memo(function ProgressRing({
   size = 14,
   strokeWidth = 1.75,
   showText = false,
+  density = 'default',
   label,
   className,
 }: ProgressRingProps) {
@@ -32,7 +35,7 @@ export const ProgressRing = memo(function ProgressRing({
   const safeTotal = Math.max(0, total);
   const safeCompleted = Math.min(Math.max(0, completed), safeTotal);
   const ratio = safeTotal > 0 ? safeCompleted / safeTotal : 0;
-  const radius = (size - strokeWidth) / 2;
+  const radius = (size - strokeWidth) / 2 - (density === 'compact' ? 0.65 : 0);
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - ratio);
   const isComplete = safeTotal > 0 && safeCompleted === safeTotal;
@@ -63,7 +66,7 @@ export const ProgressRing = memo(function ProgressRing({
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          className="stroke-border"
+          className={density === 'compact' ? 'stroke-muted-foreground/28' : 'stroke-border'}
         />
         {ratio > 0 && (
           <circle
@@ -75,12 +78,24 @@ export const ProgressRing = memo(function ProgressRing({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
-            className={isComplete ? 'stroke-success-foreground' : 'stroke-foreground'}
+            className={
+              isComplete
+                ? 'stroke-success-foreground'
+                : density === 'compact'
+                  ? 'stroke-subtle-foreground'
+                  : 'stroke-foreground'
+            }
           />
         )}
       </svg>
       {showText && (
-        <span className="font-mono text-micro leading-none">
+        <span
+          className={cn(
+            'font-mono',
+            density === 'compact' ? 'text-task-timer font-medium' : 'text-micro',
+            'leading-none',
+          )}
+        >
           {safeCompleted}/{safeTotal}
         </span>
       )}

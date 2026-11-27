@@ -296,7 +296,7 @@ export class BoardManager extends Disposable {
     if (!currentId) {
       return;
     }
-    const list = this.model.filteredOrderedIssues;
+    const list = this.model.peekIssues;
     const index = list.findIndex((item) => item.issueId === currentId);
     if (index < 0) {
       return;

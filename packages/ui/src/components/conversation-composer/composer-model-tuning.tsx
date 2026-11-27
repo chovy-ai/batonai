@@ -7,6 +7,8 @@ import { ChoiceList } from '../choice-list/choice-list';
 import { Popover } from '../popover/popover';
 import type { ComposerModelOption, ComposerSelection } from './conversation-composer-types';
 
+const EMPTY_EFFORT_LEVELS: NonNullable<ComposerModelOption['efforts']> = [];
+
 export const ComposerModelTuning = memo(function ComposerModelTuning({
   effortRef,
   model,
@@ -24,17 +26,7 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
 }) {
   const t = useTranslator(uiMessages);
   const [contextOpen, setContextOpen] = useState(false);
-  const levels = useMemo(
-    () =>
-      model?.efforts?.map((level) => ({
-        ...level,
-        label:
-          level.value === model.defaultEffort
-            ? t('defaultSuffix', { label: level.label })
-            : level.label,
-      })) ?? [],
-    [model, t],
-  );
+  const levels = model?.efforts ?? EMPTY_EFFORT_LEVELS;
   const contextWindowOptions = useMemo(
     () =>
       contextWindows?.options.map((item) => ({

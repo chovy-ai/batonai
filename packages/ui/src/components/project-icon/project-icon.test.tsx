@@ -36,26 +36,30 @@ describe('ProjectIcon', () => {
     expect(icon?.getAttribute('data-tier')).toBe('empty');
   });
 
-  it('renders Tier 2 repo icon and degrades to Tier 3 on image error', () => {
-    const container = render(
-      <ProjectIcon
-        monogram="BA"
-        colorKey="/Users/demo/batonai"
-        iconDataUrl="data:image/png;base64,iVBORw0KGgo="
-      />,
-    );
-    const img = container.querySelector('img');
-    expect(img).not.toBeNull();
-    expect(container.querySelector('[data-slot="project-icon"]')?.getAttribute('data-tier')).toBe(
-      'repo',
-    );
-    act(() => {
-      img?.dispatchEvent(new Event('error'));
-    });
-    const fallback = container.querySelector('[data-slot="project-icon"]');
-    expect(fallback?.getAttribute('data-tier')).toBe('monogram');
-    expect(fallback?.textContent).toBe('BA');
-  });
+  it.each(['sm', 'compact'] as const)(
+    'renders and recovers a failed repository image at %s density',
+    (size) => {
+      const container = render(
+        <ProjectIcon
+          monogram="BA"
+          size={size}
+          colorKey="/Users/demo/batonai"
+          iconDataUrl="data:image/png;base64,iVBORw0KGgo="
+        />,
+      );
+      const img = container.querySelector('img');
+      expect(img).not.toBeNull();
+      expect(container.querySelector('[data-slot="project-icon"]')?.getAttribute('data-tier')).toBe(
+        'repo',
+      );
+      act(() => {
+        img?.dispatchEvent(new Event('error'));
+      });
+      const fallback = container.querySelector('[data-slot="project-icon"]');
+      expect(fallback?.getAttribute('data-tier')).toBe('monogram');
+      expect(fallback?.textContent).toBe('BA');
+    },
+  );
 
   it('assigns identical deterministic tone across worktrees of the same repo', () => {
     const mainTone = projectToneIndex('/Users/demo/new-multica');

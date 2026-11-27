@@ -14,6 +14,9 @@ import { cn } from '../../lib/cn';
 import type { ComposerAction } from './composer-action-button';
 import {
   composerSurfaceClassName,
+  composerTrayClassName,
+  getComposerShortcutAction,
+  getDisabledReason,
   isComposerSubmitEvent,
   isEditableField,
 } from './composer-surface-utils';
@@ -30,7 +33,7 @@ export interface MessageComposerProps {
   attachments?: ReactNode;
   tools?: ReactNode;
   endTools?: ReactNode;
-  appearance?: 'default' | 'dock';
+  appearance?: 'default' | 'dock' | 'comment';
   compact?: boolean;
   /** Emphasizes the dock inner hairline ring when the draft has content. */
   active?: boolean;
@@ -63,11 +66,12 @@ export const MessageComposer = memo(function MessageComposer({
   const [editorScrolled, setEditorScrolled] = useState(false);
   const submitDescriptionId = useId();
   const secondaryDescriptionId = useId();
-  const submitReason = submitAction.status !== 'ready' && submitAction.disabledReason;
-  const secondaryReason = secondaryAction?.status !== 'ready' && secondaryAction?.disabledReason;
-  const dock = appearance === 'dock';
-  const queueAction = secondaryAction?.intent === 'send' ? secondaryAction : undefined;
-  const shortcutAction = submitAction.intent === 'stop' ? queueAction : submitAction;
+  const submitReason = getDisabledReason(submitAction);
+  const secondaryReason = getDisabledReason(secondaryAction);
+  const comment = appearance === 'comment';
+  const dock = appearance !== 'default';
+  const insetEditor = appearance === 'dock';
+  const shortcutAction = getComposerShortcutAction(submitAction, secondaryAction);
 
   const handleEditorScroll = usePersistCallback((event: UIEvent<HTMLDivElement>) => {
     const target = event.target;
@@ -96,11 +100,27 @@ export const MessageComposer = memo(function MessageComposer({
   }
 
   const hasHeader = dock && !compact && Boolean(header);
+  const toolbar = (
+    <MessageComposerToolbar
+      dock={dock}
+      inTray={comment}
+      compact={compact}
+      tools={compact ? undefined : tools}
+      endTools={endTools}
+      submitAction={submitAction}
+      secondaryAction={secondaryAction}
+      shortcutAction={shortcutAction}
+      submitDescriptionId={submitDescriptionId}
+      secondaryDescriptionId={secondaryDescriptionId}
+    />
+  );
+
+  const toolbarSlots = comment ? { tray: toolbar } : { surface: toolbar };
 
   return (
     <fieldset
       data-slot="message-composer"
-      className="grid min-w-0 gap-1.5"
+      className={cn('grid min-w-0 gap-1.5', insetEditor && 'font-composer')}
       onKeyDown={handleEditorKeyDown}
     >
       <legend className={dock ? 'sr-only' : 'mb-1.5 text-label font-medium text-foreground'}>
@@ -109,12 +129,7 @@ export const MessageComposer = memo(function MessageComposer({
       <div data-slot="message-composer-input-group" className="min-w-0">
         <div
           data-slot={dock ? 'message-composer-tray' : undefined}
-          className={cn(
-            'min-w-0',
-            dock &&
-              !compact &&
-              'grid gap-1 rounded-(--baton-radius-composer-tray) bg-composer-tray p-1 font-composer shadow-composer-tray forced-colors:border forced-colors:border-border',
-          )}
+          className={composerTrayClassName(compact ? 'default' : appearance)}
         >
           {hasHeader && (
             <div
@@ -131,14 +146,21 @@ export const MessageComposer = memo(function MessageComposer({
             className={
               compact
                 ? 'baton-conversation grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-(--baton-radius-2xl) bg-composer px-3 py-2 shadow-composer-tray'
-                : composerSurfaceClassName(dock, active)
+                : cn(
+                    composerSurfaceClassName(dock, active),
+                    insetEditor && 'rounded-(--baton-radius-conversation-input)',
+                    comment &&
+                      'min-h-12 rounded-(--baton-radius-task-composer) px-2.75 pt-2.25 pb-1.75',
+                  )
             }
           >
-            {attachments && <div className={cn('min-w-0', dock && 'px-1')}>{attachments}</div>}
+            {attachments && (
+              <div className={cn('min-w-0', insetEditor && 'px-1')}>{attachments}</div>
+            )}
             <div
               ref={editorRef}
               data-slot="message-composer-editor"
-              className={cn('relative min-w-0', dock && 'px-1')}
+              className={cn('relative min-w-0', insetEditor && 'px-1')}
               onScrollCapture={dock ? handleEditorScroll : undefined}
             >
               {dock && editorScrolled && (
@@ -150,18 +172,9 @@ export const MessageComposer = memo(function MessageComposer({
               )}
               {editor}
             </div>
-            <MessageComposerToolbar
-              dock={dock}
-              compact={compact}
-              tools={compact ? undefined : tools}
-              endTools={endTools}
-              submitAction={submitAction}
-              secondaryAction={secondaryAction}
-              shortcutAction={shortcutAction}
-              submitDescriptionId={submitDescriptionId}
-              secondaryDescriptionId={secondaryDescriptionId}
-            />
+            {toolbarSlots.surface}
           </div>
+          {toolbarSlots.tray}
         </div>
         {accessory}
       </div>

@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { ArrowUp, Square } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
 import { Spinner } from '../spinner/spinner';
@@ -16,7 +17,7 @@ export interface ComposerAction {
 
 export const composerSubmitKeys = ['Mod', 'Enter'] as const;
 
-function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean) {
+function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean, comment: boolean) {
   if (pending) {
     return <Spinner size="sm" />;
   }
@@ -27,13 +28,20 @@ function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean)
       </span>
     );
   }
-  return primary ? <ArrowUp aria-hidden="true" /> : null;
+  return primary ? (
+    <ArrowUp aria-hidden="true" className={comment ? 'size-3.25' : undefined} />
+  ) : null;
+}
+
+function actionButtonSize(iconOnly: boolean, pill: boolean) {
+  return iconOnly ? 'icon-sm' : pill ? 'xs' : 'sm';
 }
 
 export const ComposerActionButton = memo(function ComposerActionButton({
   action,
   descriptionId,
   primary = false,
+  comment = false,
   iconOnly = false,
   pill = false,
   shortcut = false,
@@ -41,13 +49,14 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   action: ComposerAction;
   descriptionId: string;
   primary?: boolean;
+  comment?: boolean;
   iconOnly?: boolean;
   pill?: boolean;
   shortcut?: boolean;
 }) {
   const ready = action.status === 'ready';
   const pending = action.status === 'pending';
-  const size = iconOnly ? 'icon-sm' : pill ? 'xs' : 'sm';
+  const size = actionButtonSize(iconOnly, pill);
   const variant = primary ? 'default' : pill ? 'pill' : 'outline';
 
   const button = (
@@ -62,7 +71,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
       aria-keyshortcuts={shortcut && ready ? 'Meta+Enter Control+Enter' : undefined}
       onClick={action.onActivate}
     >
-      {renderActionIcon(pending, action.intent === 'stop', primary)}
+      {renderActionIcon(pending, action.intent === 'stop', primary, comment)}
       {!iconOnly && action.label}
     </Button>
   );
@@ -86,7 +95,15 @@ export const ComposerActionButton = memo(function ComposerActionButton({
           </span>
         }
       >
-        <span className="inline-flex">{button}</span>
+        <span
+          className={cn(
+            'inline-flex',
+            comment &&
+              'inline-flex [&>button]:size-6.5 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-3.25',
+          )}
+        >
+          {button}
+        </span>
       </Tooltip>
     </TooltipProvider>
   );

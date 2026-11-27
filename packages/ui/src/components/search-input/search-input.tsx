@@ -29,7 +29,7 @@ export interface SearchInputProps
   onSubmit?: (value: string) => void;
   placeholder?: string;
   clearLabel?: string;
-  size?: FieldSize;
+  size?: FieldSize | 'compact';
   shortcut?: boolean;
   surface?: 'card' | 'transparent';
   disabled?: boolean;
@@ -136,13 +136,16 @@ export const SearchInput = memo(function SearchInput({
       data-slot="search-input"
       data-disabled={disabled ? '' : undefined}
       className={cn(
-        'flex w-full min-w-0 items-center gap-(--baton-control-icon-gap) rounded-md border border-control px-(--baton-control-padding-standard) text-foreground has-[>input:focus-visible]:outline-2 has-[>input:focus-visible]:-outline-offset-2 has-[>input:focus-visible]:outline-ring has-[input[aria-invalid=true]]:border-danger data-disabled:bg-muted data-disabled:text-muted-foreground',
-        fieldSizeStyle[size],
+        'flex w-full min-w-0 items-center rounded-md text-foreground ring-shadow-control has-[>input:focus-visible]:ring-shadow-composer-active has-[input[aria-invalid=true]]:ring-shadow-danger data-disabled:bg-muted data-disabled:text-muted-foreground forced-colors:border forced-colors:border-control',
+        size === 'compact'
+          ? 'gap-1.25 px-2'
+          : 'gap-(--baton-control-icon-gap) px-(--baton-control-padding-standard)',
+        fieldSizeStyle[size === 'compact' ? 'sm' : size],
         surface === 'card' && 'bg-input',
       )}
     >
       <Search
-        size={size === 'sm' ? 13 : 14}
+        size={size === 'sm' || size === 'compact' ? 13 : 14}
         aria-hidden="true"
         className="shrink-0 text-muted-foreground"
       />
@@ -161,7 +164,11 @@ export const SearchInput = memo(function SearchInput({
         {...aria}
         className={cn(
           'h-full w-full min-w-0 bg-transparent font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:text-muted-foreground max-sm:text-section [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden',
-          size === 'sm' ? 'text-caption' : 'text-body',
+          size === 'compact'
+            ? 'text-task-body max-sm:text-task-body'
+            : size === 'sm'
+              ? 'text-caption'
+              : 'text-body',
         )}
       />
       {showClear && (

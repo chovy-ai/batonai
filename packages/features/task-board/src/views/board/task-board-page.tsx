@@ -126,7 +126,7 @@ export const TaskBoardPage = observer(function TaskBoardPage({
   ) : null;
 
   return (
-    <div className="flex h-full min-h-0 w-full overflow-hidden bg-card">
+    <div className="task-board-surface flex h-full min-h-0 w-full overflow-hidden bg-card">
       {board.workPanelOpen && (
         <WorkPanel
           onSelectProject={onSelectProject}

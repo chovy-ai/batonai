@@ -51,20 +51,20 @@ export const IssueCommentItem = memo(function IssueCommentItem({
     <article
       className={
         compact
-          ? 'group flex flex-col gap-1 rounded-lg border border-border bg-card px-3 py-2.5'
-          : 'group flex flex-col gap-1.5 rounded-lg border border-border bg-sidebar px-3.5 py-2.5'
+          ? 'group flex flex-col gap-1.25 rounded-lg ring-shadow bg-sidebar pb-2'
+          : 'group flex flex-col gap-2.25 rounded-lg ring-shadow bg-sidebar pb-4.5'
       }
     >
-      <header className="flex items-center justify-between gap-2 text-micro text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-caption font-semibold text-foreground">
+      <header className="relative flex items-center justify-between gap-2 px-2.25 pt-2.75 text-task-meta leading-4.5 text-muted-foreground">
+        <div className="flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.75 text-task-body leading-4.5 font-semibold text-foreground">
             {comment.authorKind === 'agent' ? (
               <AgentProviderIcon provider={agent?.provider} size={compact ? 12 : 13} />
             ) : comment.authorKind === 'user' ? (
               <Avatar
                 name={authorName}
                 fallback={authorName.slice(0, 1)}
-                size="2xs"
+                size="micro"
                 tone="accent"
                 decorative
               />
@@ -79,7 +79,7 @@ export const IssueCommentItem = memo(function IssueCommentItem({
           )}
         </div>
         {(onResolve || onDelete) && (
-          <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+          <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
             {onResolve && (
               <Tooltip content={resolved ? t('reopenComment') : t('resolveComment')}>
                 <Button
@@ -107,8 +107,18 @@ export const IssueCommentItem = memo(function IssueCommentItem({
           </div>
         )}
       </header>
-      <div className="text-caption leading-snug text-foreground/85">
-        <ConversationMarkdown text={comment.content} appearance="compact" />
+      <div
+        className={
+          compact
+            ? 'max-w-96 px-3 text-task-body text-subtle-foreground'
+            : 'px-3.5 text-task-body text-subtle-foreground'
+        }
+      >
+        <ConversationMarkdown
+          text={comment.content}
+          appearance="compact"
+          className="text-task-body leading-4"
+        />
       </div>
     </article>
   );

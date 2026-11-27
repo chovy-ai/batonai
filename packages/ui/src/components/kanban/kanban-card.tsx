@@ -44,15 +44,15 @@ const arrowDirectionMap: Partial<Record<string, KanbanMoveDirection>> = {
 function getCardToneClass(isCompact: boolean, active: boolean, selected: boolean): string {
   if (isCompact) {
     if (active) {
-      return 'border-accent bg-accent-surface/40 ring-1 ring-accent';
+      return 'ring-shadow-accent bg-task-card-selected';
     }
     if (selected) {
-      return 'border-control bg-selection hover:bg-selection-hover';
+      return 'ring-shadow-control bg-task-card-selected hover:bg-task-card-selected';
     }
     return 'hover:border-control hover:bg-muted/50';
   }
   return selected || active
-    ? 'border-control bg-selection hover:bg-selection-hover'
+    ? 'ring-shadow-control bg-selection hover:bg-selection-hover'
     : 'hover:border-control hover:bg-muted';
 }
 
@@ -87,7 +87,6 @@ export const KanbanCard = memo(function KanbanCard({
   const columnId = columnIdProp ?? column?.columnId;
   const swimlaneId = swimlaneIdProp ?? column?.swimlaneId ?? swimlane?.swimlaneId;
   const isCompact = board?.density === 'compact';
-  const isNarrow = board?.columnWidth === 'narrow';
   const canDrag = isDraggableProp && !board?.dragDisabled;
   const sortingDisabled = board?.cardSortingDisabled ?? false;
   const dropDisabled = column?.dropDisabled ?? false;
@@ -168,12 +167,8 @@ export const KanbanCard = memo(function KanbanCard({
       data-just-dropped={isJustDropped ? 'true' : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        'group/kanban-card relative flex flex-col rounded-lg border border-border bg-card text-card-foreground antialiased outline-none motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-        isCompact
-          ? isNarrow
-            ? 'px-2.5 py-2.5 text-caption'
-            : 'px-3 py-2.5 text-caption'
-          : 'px-2.5 py-3 text-body',
+        'group/kanban-card relative flex flex-col rounded-lg ring-shadow bg-card text-card-foreground antialiased outline-none motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+        isCompact ? 'p-3 text-caption subpixel-antialiased' : 'px-2.75 py-3.25 text-body',
         canDrag && 'cursor-grab active:cursor-grabbing',
         getCardToneClass(isCompact, active, selected),
         isJustDropped && 'ring-2 ring-ring',

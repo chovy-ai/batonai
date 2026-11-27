@@ -75,8 +75,8 @@
   --color-*: initial;
   --spacing: var(--baton-space-unit);
   --font-sans: var(--baton-font-sans);
-  --font-composer: var(--baton-font-composer);
   --font-mono: var(--baton-font-mono);
+  --font-composer: var(--baton-font-composer);
   --radius-*: initial;
   --radius-xs: var(--baton-radius-xs);
   --radius-sm: var(--baton-radius-sm);
@@ -105,7 +105,11 @@
   --text-stream-chip: var(--baton-type-stream-chip);
   --text-stream-badge: var(--baton-type-stream-badge);
   --text-stream-tag: var(--baton-type-stream-tag);
-  --color-faint-foreground: var(--baton-stream-text-faint);
+  --text-task-badge: var(--baton-type-task-badge);
+  --text-task-timer: var(--baton-type-task-timer);
+  --text-task-code: var(--baton-type-task-code);
+  --text-task-meta: var(--baton-type-task-meta);
+  --text-task-body: var(--baton-type-task-body);
   --text-interaction: var(--baton-type-interaction);
   --text-compact-label: var(--baton-type-compact-label);
   --text-micro: var(--baton-type-micro);
@@ -144,6 +148,7 @@
   --color-background: var(--baton-surface-canvas);
   --color-sidebar: var(--baton-surface-sidebar);
   --color-foreground: var(--baton-text-default);
+  --color-faint-foreground: var(--baton-text-faint);
   --color-card: var(--baton-surface-panel);
   --color-card-foreground: var(--baton-text-panel);
   --color-popover: var(--baton-surface-elevated);
@@ -226,9 +231,11 @@
   --color-kanban-column: var(--baton-surface-kanban-column);
   --color-kanban-status: var(--baton-surface-kanban-status);
   --color-kanban-card: var(--baton-surface-kanban-card);
+  --color-task-card-selected: var(--baton-surface-task-card-selected);
   --border-color-kanban-card: var(--baton-border-kanban-card);
   --color-kanban-priority-high: var(--baton-kanban-priority-high);
   --color-kanban-priority-normal: var(--baton-kanban-priority-normal);
+  --color-task-status-active: var(--baton-task-status-active);
   --color-warning: var(--baton-warning-fill);
   --color-warning-foreground: var(--baton-warning-text);
   --border-color-warning-accent: var(--baton-warning-border);
@@ -484,6 +491,7 @@
   --baton-font-sans: var(--baton-font-stream);
   --baton-font-mono: var(--baton-font-stream-mono);
   --baton-text-muted: var(--baton-stream-text-muted);
+  --baton-text-faint: var(--baton-stream-text-faint);
   --baton-hover-fill: var(--baton-stream-hover-fill);
   --baton-selection-fill: var(--baton-stream-selection-fill);
   --baton-shadow-ring-divider: var(--baton-stream-ring-divider);
@@ -535,4 +543,30 @@
 
 @utility ring-shadow-warning {
   box-shadow: var(--baton-shadow-ring-warning);
+}
+
+@utility task-code-baseline {
+  translate: 0 var(--baton-task-code-baseline-offset);
+}
+
+@utility task-heading-baseline {
+  translate: 0 var(--baton-task-heading-baseline-offset);
+}
+
+@utility task-text-baseline {
+  translate: 0 var(--baton-task-text-baseline-offset);
+}
+
+/* Task board v2 keeps its panel hierarchy without hard borders. */
+@utility task-board-surface {
+  -webkit-font-smoothing: auto;
+  --baton-selection-fill: var(--baton-task-selection-fill);
+  --baton-text-secondary: var(--baton-task-text-secondary);
+  --baton-shadow-ring: var(--baton-shadow-task-ring);
+  --baton-shadow-ring-control: var(--baton-shadow-task-ring-control);
+  --baton-shadow-ring-divider: var(--baton-shadow-task-ring-divider);
+  --baton-shadow-ring-danger: var(--baton-shadow-task-ring-danger);
+  --baton-shadow-ring-accent: var(--baton-shadow-task-ring-accent);
+  --baton-shadow-composer: var(--baton-shadow-task-composer);
+  --baton-shadow-composer-active: var(--baton-shadow-task-composer-active);
 }

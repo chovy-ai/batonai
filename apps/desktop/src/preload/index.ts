@@ -3,6 +3,7 @@ import {
   chooseDirectoryChannel,
   chooseWorkspaceResourceChannel,
   daemonEndpointChannel,
+  openDirectoryInEditorChannel,
   webPreviewChannel,
 } from '../ipc-channels';
 import type { DesktopBridgeApi } from '../renderer/desktop-bridge/desktop-bridge.interface';
@@ -24,6 +25,7 @@ const bridge: DesktopBridgeApi = {
   chooseDirectory: () => ipcRenderer.invoke(chooseDirectoryChannel),
   chooseWorkspaceResource: (kind) => ipcRenderer.invoke(chooseWorkspaceResourceChannel, kind),
   updateWebPreview: (command) => ipcRenderer.invoke(webPreviewChannel, command),
+  openDirectoryInEditor: (path) => ipcRenderer.invoke(openDirectoryInEditorChannel, path),
   getPathForFile: (file) => webUtils.getPathForFile(file) || undefined,
   getDaemonEndpoint: () => ipcRenderer.invoke(daemonEndpointChannel),
   onNativeNavigation: (listener) => {

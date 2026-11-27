@@ -338,6 +338,20 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 - 卡片只用一层，内部用分隔线区分行，不在卡片里嵌套卡片。只是为了分组时，用带边框的普通容器或标题加间距即可。空区域和拖放区使用虚线边框。
 - 组件变体负责成对的前景、背景及交互色。新增颜色角色时，在共享主题里为同一语义补齐亮暗取值并检查实际配对。[主题变量](packages/ui/src/tokens.css)
 
+### 任务 v2 的局部表面
+
+任务页面以 `docs/布局/batonai-task-board-v2-2624x3920.svg` 为视觉基准。页面根使用共享 `task-board-surface`，将卡片、属性和撰写区的 ring shadow 映射到 `tokens.css` 的任务表面 token（0.8px，Peek 当前卡片为 1.6px；由内外各半的 shadow 复现 SVG 跨轮廓描边）；选中卡片在不透明画布底色上叠加选中色，避免泳道底色透过。应用其他页面继续使用默认极细描边。描边仍用 inset box-shadow，不增加布局尺寸，不使用硬 border。
+
+任务工具栏搜索使用 `SearchInput size="compact"`（28px 高、11.5px 文字、8px 水平内边距）；聚焦时只改变 ring shadow。子任务编号和正文使用 `task-code-baseline` / `task-text-baseline` 语义工具类（偏移集中在 tokens.css），避免未生成的八分之一 spacing 类。
+
+任务紧凑页头与工具栏的分隔线使用绝对定位，不占 40px 控件行的盒模型高度；避免底边框将内部控件推高 0.5px。
+
+任务紧凑页头使用 13.5px 标题、15px 图标，列表页右边距 12px、详情页右边距 6px；紧凑标签页使用 11.5px 标题和 13px 图标。项目侧栏缩写使用 `ProjectIcon size="compact"`（18px 方块、8.2px 无衬线粗体）；普通项目图标尺寸不变。看板紧凑列头的操作区使用 20px 按钮，保留 sticky 行为。执行流输出上方分隔线仅调整视觉位置，不挤动工具行和正文；运行历史的标题与时间基线分别按选中状态对齐。
+
+任务内部的分隔线使用 `Separator tone="subtle"`，以 divider token 绘制居中细线；进行中状态使用独立橙色标记，不继承徽章的深色文字。执行流标题的 Turn 编号读取已加载对话轮次的实际 index，与执行记录总数无关。
+
+任务评论使用 `MessageComposer appearance="comment"`：编辑面与底部工具栏分处两层，工具栏留在外托盘内；空文本保持禁用发送，键盘提交规则不变。紧凑预览导航使用 `Button size="icon-2xs"`，20px 占位。任务工作树的“Open in Editor”打开 Cursor；路径或启动失败时在该区域显示错误。执行记录加载失败时保留已加载内容，并提供重试；历史页失败在加载历史入口旁反馈。详情描述以 560px 阅读宽度、17px 行高排版，紧凑预览保持原有宽度。验收覆盖任务看板、Peek、详情、项目目录的明暗主题，悬停树节点时计数和操作共享固定占位，不挤动标题。
+
 ## 滚动条
 
 - 页面滚动条沿用平台尺寸，内部滚动容器使用共享 `baton-scrollbar` 细滚动条。默认静止时隐藏，用户滚动时显示半透明的中性灰滑块，停止后短暂延时收起。高对比模式使用系统颜色。
@@ -416,12 +430,16 @@ Popover 围绕一个可见的触发器呈现轻量设置、筛选或页内跳转
 - 间距以 4px 为基准，常用 8、12、16、24、32px。页面左右边距 16px。
 - 图标尺寸按「图标」执行。
 
+任务 V2 的密集面板使用 `Button` 的 `compact`（24px / 10.5px）、`compact-wide`（相同密度，至少 96px，用于编辑器入口）、`inline-compact`（14px / 11px）、`segment`（22px / 10.5px）、`toolbar`（28px / 11.5px）和 `list`（内容自适应，至少 46px）档位；评论头像用 `Avatar micro`（18px），评论编辑器用 `Textarea comment`（11.5px / 16px）。这些档位在 [任务密度工作台](packages/ui/stories/task-density.stories.tsx) 验收；不改变常规按钮、正文输入框与独立智能体对话的密度。
+
 ## 图标
 
 - 图标只从 `@batonai/ui/icons` 引入。缺少通用图标时先在 `packages/ui/src/icons.ts` 中从同一图标库补充导出，不在页面中写内联 SVG，也不使用 emoji 代替图标。
 - 会话和服务的品牌标识使用官方素材，从同一入口导出。保留官方图形和配色，有官方亮暗版本时随主题切换。
 - 通用图标由 `@batonai/ui/icons` 自有 SVG 组件统一导出（不依赖第三方运行时图标包）：以 Lucide 2.0 描边风格为主，精选 8 枚图标采用 Phosphor Bold 几何（`Folder`、`FolderOpen`、`FolderPlus`、`GitPullRequest`、`Link`、`ListChecks`、`SlidersHorizontal`、`Lightning`），默认使用 `regular` 字重；左侧图标栏与顶栏标签的当前激活项切换为 `duotone` 字重。菜单项图标 16px，按钮图标随尺寸为 12–16px，行内和元数据图标 12–14px。
-- 固定入口与品牌语义图标保持一致：任务用 `SquareCheck`，技能用 `BookOpen`，新对话欢迎区主标使用单色 `BatonMark`。
+- 任务 V2 的 12–14px 状态符号使用 `TaskCircle`、`TaskCircleCheck`、`TaskEye` 的紧凑几何（24 单位画布中圆半径 9），工具成功标记描边 1.9；置顶使用 `TaskPin`，密集筛选与批量操作使用实心 `CaretDown`。装饰性置顶图标用 `text-faint-foreground`；计数和“查看更多”保持 `text-muted-foreground`，避免 SVG 浅灰文字的低对比度。Peek 执行标题与运行信息分别在自身文本 owner 内校正基线。
+- 工具栏 `Select` 显示下拉箭头时使用 12px 图标、6px 文图间距，箭头贴齐控件右边界；不显示箭头的工具栏选择器保持原有内边距。
+- 固定入口与品牌语义图标保持一致：任务 v2 用 `SquareKanban`（与任务 SVG 的三列图形一致），技能用 `BookOpen`，新对话欢迎区主标使用单色 `BatonMark`。
 - 图标颜色默认跟随文字颜色。状态图标使用对应的状态色，装饰图标使用次要文字色。
 - 和文字一起出现的图标是装饰，设置 `aria-hidden`。纯图标按钮提供可访问名称和 Tooltip。
 - 同一个含义在全站使用同一个图标，例如创建统一用 `+`，更多操作统一用 `⋯`。不让同一个图标表示不同含义。

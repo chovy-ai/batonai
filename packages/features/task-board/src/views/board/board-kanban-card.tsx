@@ -69,7 +69,11 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
   });
 
   const activity = isRunning ? (
-    <Badge variant="info" size="xs" className="gap-1 font-mono tabular-nums">
+    <Badge
+      variant="info"
+      size="xs"
+      className="h-4.5 border-0 gap-1 font-mono text-task-badge tabular-nums"
+    >
       <AttentionDot tone="accent" />
       <span>{runningElapsed || t('executionRunning')}</span>
     </Badge>
@@ -79,7 +83,10 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
 
   const projectBadge =
     showProjectPill && project ? (
-      <Badge size="xs" className={projectBadgeToneClass(projectColorKey(project))}>
+      <Badge
+        size="xs"
+        className={`h-4.5 border-0 text-task-timer ${projectBadgeToneClass(projectColorKey(project))}`}
+      >
         {projectShortName(project.title)}
       </Badge>
     ) : null;
@@ -89,7 +96,7 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
       key={label.labelId}
       variant="secondary"
       size="xs"
-      className="gap-1 border-border text-foreground/80"
+      className="h-4.5 gap-1.25 border-0 ring-shadow text-task-timer text-subtle-foreground"
     >
       <span
         aria-hidden="true"
@@ -111,12 +118,14 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
   const userName = formatUserDisplayName(issue.assigneeId, t('userAuthor'));
   const assignee =
     issue.assigneeKind === 'agent' && issue.assigneeId ? (
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-foreground/80">
-        <AgentProviderIcon provider={agent?.provider} size={13} />
+      <span className="inline-flex min-w-0 items-center gap-1.5 text-subtle-foreground">
+        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-muted">
+          <AgentProviderIcon provider={agent?.provider} size={10} />
+        </span>
         <span className="truncate">{agent?.name ?? issue.assigneeId}</span>
       </span>
     ) : issue.assigneeKind === 'user' ? (
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-foreground/80">
+      <span className="inline-flex min-w-0 items-center gap-1.5 text-subtle-foreground">
         <Avatar
           name={userName}
           fallback={userName.slice(0, 1)}
@@ -139,9 +148,18 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
   const dueText = formatShortDate(issue.dueAt);
   const metadata =
     progress && progress.total > 0 ? (
-      <ProgressRing completed={progress.completed} total={progress.total} size={12} showText />
+      <ProgressRing
+        completed={progress.completed}
+        total={progress.total}
+        size={12}
+        strokeWidth={1.5}
+        density="compact"
+        showText
+      />
     ) : dueText ? (
-      <span className="tabular-nums text-muted-foreground">{dueText}</span>
+      <span className="text-task-timer leading-4 tabular-nums text-muted-foreground">
+        {dueText}
+      </span>
     ) : undefined;
 
   return (
@@ -150,7 +168,7 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
       columnId={columnId}
       identifier={formatIssueIdentifier(issue)}
       title={issue.title}
-      priority={<KanbanPriorityIcon priority={toKanbanPriority(issue.priority)} />}
+      priority={<KanbanPriorityIcon size={12} priority={toKanbanPriority(issue.priority)} />}
       activity={activity}
       tags={tags}
       assignee={assignee}

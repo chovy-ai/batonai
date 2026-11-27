@@ -22,6 +22,10 @@ export class DesktopBridgeService extends Disposable implements IDesktopBridgeSe
     return this.api.updateWebPreview(command);
   }
 
+  openDirectoryInEditor(path: string): Promise<void> {
+    return this.api.openDirectoryInEditor(path);
+  }
+
   getPathForFile(file: File) {
     return this.api.getPathForFile(file);
   }

@@ -13,6 +13,7 @@ describe('Avatar', () => {
   });
 
   it.each([
+    ['micro', 'rounded-xs'],
     ['sm', 'rounded-md'],
     ['default', 'rounded-lg'],
     ['lg', 'rounded-lg'],

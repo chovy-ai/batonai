@@ -74,9 +74,9 @@ export const IssueDetailBody = observer(function IssueDetailBody({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="baton-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-9 pt-3.5 pb-4">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
+      <div className="baton-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pl-9.25 pr-9 pt-3.5 pb-4">
+        <div className="mx-auto flex w-full max-w-159 flex-col">
+          <div className="flex flex-col gap-0.5">
             <IssueTitleHeader
               key={`title-${issue.issueId}`}
               title={issue.title}
@@ -92,7 +92,9 @@ export const IssueDetailBody = observer(function IssueDetailBody({
             />
           </div>
 
-          <Separator />
+          <div className="pt-2.75 pb-1.25">
+            <Separator tone="subtle" />
+          </div>
 
           <IssueSubIssuesSection
             parentIssue={issue}
@@ -104,9 +106,11 @@ export const IssueDetailBody = observer(function IssueDetailBody({
             onToggleStatus={onToggleSubStatus}
           />
 
-          <Separator />
+          <div className="pt-4 pb-2">
+            <Separator tone="subtle" />
+          </div>
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2">
             <h3 className="text-caption font-semibold text-foreground">
               {t('activityAndLiveExecution')}
             </h3>
@@ -124,19 +128,21 @@ export const IssueDetailBody = observer(function IssueDetailBody({
               onRerun={onRerun}
               onStop={onStopTask}
             />
-            <IssueCommentsSection
-              comments={comments}
-              agents={agents}
-              hideHeading
-              onResolve={onResolveComment}
-              onDelete={onDeleteComment}
-            />
+            <div className="pt-1.5">
+              <IssueCommentsSection
+                comments={comments}
+                agents={agents}
+                hideHeading
+                onResolve={onResolveComment}
+                onDelete={onDeleteComment}
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="shrink-0 px-9 pt-1.5 pb-3.5">
-        <div className="mx-auto w-full max-w-3xl">
+      <div className="shrink-0 pl-9.25 pr-9 pt-1.5 pb-4">
+        <div className="mx-auto w-full max-w-159">
           <IssueCommentComposer
             submitting={commentSubmitting}
             placeholder={composerPlaceholder}

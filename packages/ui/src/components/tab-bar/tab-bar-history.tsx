@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronLeft, ChevronRight } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
 import { Tooltip } from '../tooltip/tooltip';
@@ -12,13 +13,24 @@ const forwardShortcut = ['Mod', ']'] as const;
 
 interface TabBarHistoryProps {
   history: TabBarHistoryValue;
+  compact?: boolean;
 }
 
 /** Back and forward for the current tab's own history. */
-export const TabBarHistory = memo(function TabBarHistory({ history }: TabBarHistoryProps) {
+export const TabBarHistory = memo(function TabBarHistory({
+  history,
+  compact = false,
+}: TabBarHistoryProps) {
   const t = useTranslator(uiMessages);
   return (
-    <div data-slot="tab-bar-history" className="flex shrink-0 items-center gap-1">
+    <div
+      data-slot="tab-bar-history"
+      className={cn(
+        'flex shrink-0 items-center gap-1',
+        compact &&
+          'gap-0.5 pr-2.5 [&>button:first-child:disabled]:opacity-70 [&>button:last-child:disabled]:opacity-45',
+      )}
+    >
       <Tooltip
         side="bottom"
         content={
@@ -29,12 +41,12 @@ export const TabBarHistory = memo(function TabBarHistory({ history }: TabBarHist
       >
         <Button
           variant="subtle"
-          size="icon-xs"
+          size={compact ? 'icon-2xs' : 'icon-xs'}
           aria-label={t('back')}
           disabled={!history.canGoBack}
           onClick={history.onBack}
         >
-          <ChevronLeft aria-hidden="true" />
+          <ChevronLeft aria-hidden="true" strokeWidth={compact ? 1.75 : undefined} />
         </Button>
       </Tooltip>
       <Tooltip
@@ -47,12 +59,12 @@ export const TabBarHistory = memo(function TabBarHistory({ history }: TabBarHist
       >
         <Button
           variant="subtle"
-          size="icon-xs"
+          size={compact ? 'icon-2xs' : 'icon-xs'}
           aria-label={t('forward')}
           disabled={!history.canGoForward}
           onClick={history.onForward}
         >
-          <ChevronRight aria-hidden="true" />
+          <ChevronRight aria-hidden="true" strokeWidth={compact ? 1.75 : undefined} />
         </Button>
       </Tooltip>
     </div>

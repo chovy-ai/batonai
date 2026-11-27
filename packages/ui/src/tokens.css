@@ -34,6 +34,11 @@
   --baton-mcp-fill: #eef2ff;
   --baton-mcp-text: #4338ca;
   --baton-surface-code-header: #f2f5f9;
+  --baton-type-task-badge: 9px;
+  --baton-type-task-timer: 9.5px;
+  --baton-type-task-code: 10px;
+  --baton-type-task-meta: 10.5px;
+  --baton-type-task-body: 11.5px;
   --baton-type-interaction: 10.5px;
   --baton-type-stream-detail: 11.5px;
   --baton-type-stream-label: 12.5px;
@@ -81,6 +86,7 @@
   --baton-radius-xl: calc(var(--baton-radius-base) * 1.25);
   --baton-radius-2xl: calc(var(--baton-radius-base) * 1.75);
   --baton-radius-sheet: 10px;
+  --baton-radius-project-compact: 4.5px;
   --baton-radius-command: 12px;
   --baton-radius-conversation: 12px;
   --baton-radius-delegation: 9px;
@@ -93,11 +99,16 @@
   --baton-type-queue-count: 10.5px;
   --baton-radius-composer-tray: 16px;
   --baton-radius-composer: 13px;
+  --baton-radius-conversation-tray: 16px;
+  --baton-radius-conversation-input: 13px;
+  --baton-radius-task-composer-tray: 18px;
+  --baton-radius-task-composer: 14px;
   --baton-radius-full: 9999px;
   --baton-page-header-height: 40px;
   --baton-page-padding-x: 16px;
   --baton-reading-width: 760px;
   --baton-conversation-width: 760px;
+  --baton-conversation-workspace-width: 724px;
   --baton-row-height: 36px;
   --baton-settings-dialog-height: 85dvh;
   --baton-settings-dialog-max-height: 832px;
@@ -166,6 +177,9 @@
   --baton-accent-text-subtle: #0369a1;
   --baton-link: #0369a1;
   --baton-selection-fill: rgb(15 23 32 / 4.8%);
+  --baton-task-selection-fill: rgb(15 23 32 / 5.5%);
+  --baton-task-text-secondary: #3b4452;
+  --baton-surface-task-card-selected: color-mix(in srgb, var(--baton-surface-canvas), #0f1720 5.5%);
   --baton-selection-soft-fill: rgb(15 23 32 / 3.4%);
   --baton-selection-hover-fill: rgb(15 23 32 / 7.2%);
   --baton-selection-pressed-fill: rgb(15 23 32 / 9.5%);
@@ -184,6 +198,7 @@
   --baton-surface-composer: #ffffff;
   --baton-text-secondary: #3b4351;
   --baton-text-muted: #626c7a;
+  --baton-text-faint: #8c95a3;
   --baton-text-dim: #687280;
   --baton-border-shell: rgb(15 23 32 / 8.5%);
   --baton-border-subtle: rgb(15 23 32 / 8.5%);
@@ -204,6 +219,39 @@
   --baton-ring-shadow-color-composer-active: rgb(15 23 32 / 18%);
   --baton-ring-shadow-color-accent: var(--baton-accent-fill);
   --baton-ring-shadow-color-danger: var(--baton-danger);
+  /* Task v2 panel outlines, scoped by task-board-surface. */
+  --baton-task-code-baseline-offset: 1.5px;
+  --baton-task-text-baseline-offset: 0.5px;
+  --baton-task-heading-baseline-offset: -0.5px;
+  --baton-task-status-active: #f59e0b;
+  --baton-task-ring-shadow-width: calc(1px * 0.8);
+  /* SVG strokes straddle the contour; split the ring without changing layout. */
+  --baton-shadow-task-ring:
+    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color),
+    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color);
+  --baton-shadow-task-ring-control:
+    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-control),
+    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-control);
+  --baton-shadow-task-ring-divider:
+    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-divider),
+    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-divider);
+  --baton-shadow-task-ring-danger:
+    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
+    color-mix(in srgb, var(--baton-ring-shadow-color-danger) 22%, transparent),
+    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
+    color-mix(in srgb, var(--baton-ring-shadow-color-danger) 22%, transparent);
+  --baton-shadow-task-composer:
+    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
+    var(--baton-ring-shadow-color-composer),
+    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-composer);
+  --baton-shadow-task-composer-active:
+    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
+    var(--baton-ring-shadow-color-composer-active),
+    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
+    var(--baton-ring-shadow-color-composer-active);
+  --baton-shadow-task-ring-accent:
+    inset 0 0 0 var(--baton-task-ring-shadow-width) var(--baton-ring-shadow-color-accent),
+    0 0 0 var(--baton-task-ring-shadow-width) var(--baton-ring-shadow-color-accent);
   --baton-shadow-ring: inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color);
   --baton-shadow-ring-shell: inset 0 0 0 var(--baton-ring-shadow-width)
     var(--baton-ring-shadow-color-shell);
@@ -255,7 +303,8 @@
   --baton-surface-kanban-status: var(--baton-secondary-fill);
   --baton-surface-kanban-card: var(--baton-surface-elevated);
   --baton-border-kanban-card: var(--baton-border-subtle);
-  --baton-kanban-priority-high: oklch(0.6 0.16 50);
+  --baton-kanban-priority-urgent-mark: #fff;
+  --baton-kanban-priority-high: #f59e0b;
   --baton-kanban-priority-normal: oklch(0.61 0.14 85);
   --baton-warning-fill: #fefbf2;
   --baton-warning-text: #b45309;
@@ -427,6 +476,9 @@
   --baton-accent-text-subtle: #7dd3fc;
   --baton-link: #38bdf8;
   --baton-selection-fill: rgb(255 255 255 / 5.2%);
+  --baton-task-selection-fill: rgb(255 255 255 / 6%);
+  --baton-task-text-secondary: #c2cad6;
+  --baton-surface-task-card-selected: color-mix(in srgb, var(--baton-surface-canvas), #fff 6%);
   --baton-selection-soft-fill: rgb(255 255 255 / 3.6%);
   --baton-selection-hover-fill: rgb(255 255 255 / 7.8%);
   --baton-selection-pressed-fill: rgb(255 255 255 / 10.5%);
@@ -436,6 +488,7 @@
   --baton-surface-message: #1a1f2a;
   --baton-text-secondary: #c5cdd8;
   --baton-text-muted: #8b94a3;
+  --baton-text-faint: #646d7d;
   --baton-text-dim: #7c8696;
   --baton-border-shell: rgb(255 255 255 / 10%);
   --baton-border-subtle: rgb(255 255 255 / 9%);
@@ -475,7 +528,7 @@
   --baton-project-badge-7-text: #cbd5e1;
   --baton-surface-kanban-status: var(--baton-surface-kanban-column);
   --baton-surface-kanban-card: var(--baton-surface-panel);
-  --baton-kanban-priority-high: oklch(0.72 0.17 50);
+  --baton-kanban-priority-high: #f59e0b;
   --baton-kanban-priority-normal: oklch(0.7 0.16 85);
   --baton-warning-fill: #261e12;
   --baton-warning-text: #fbbf24;

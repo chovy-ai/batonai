@@ -1,0 +1,890 @@
+[
+  {
+    "name": "board-priority-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "UrgentHighMediumLowNo priority",
+        "rect": {
+          "x": 484.02874755859375,
+          "y": 118.02417755126953,
+          "width": 175.9425048828125,
+          "height": 147.95166015625,
+          "top": 118.02417755126953,
+          "right": 659.9712524414062,
+          "bottom": 265.97583770751953,
+          "left": 484.02874755859375
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-assignee-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "All assigneesUnassignedAgents onlyMe (User)Claude CodeCodexRunning only",
+        "rect": {
+          "x": 565.76904296875,
+          "y": 118.93072509765625,
+          "width": 174.4619140625,
+          "height": 211.1385498046875,
+          "top": 118.93072509765625,
+          "right": 740.23095703125,
+          "bottom": 330.06927490234375,
+          "left": 565.76904296875
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-label-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "BackendDaemonGitGoSpecUIWeb",
+        "rect": {
+          "x": 656.7153930664062,
+          "y": 118.82917785644531,
+          "width": 174.56927490234375,
+          "height": 202.34165954589844,
+          "top": 118.82917785644531,
+          "right": 831.28466796875,
+          "bottom": 321.17083740234375,
+          "left": 656.7153930664062
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-sort-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "listbox",
+        "tag": "DIV",
+        "name": null,
+        "text": "[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}PositionPriorityUpdatedCreated",
+        "rect": {
+          "x": 1161.411865234375,
+          "y": 120.50824737548828,
+          "width": 96.41064453125,
+          "height": 118.98351287841797,
+          "top": 120.50824737548828,
+          "right": 1257.822509765625,
+          "bottom": 239.49176025390625,
+          "left": 1161.411865234375
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-display-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "Board viewList viewOpen in peekOpen full pageRefresh board",
+        "rect": {
+          "x": 1054,
+          "y": 78.0000228881836,
+          "width": 176,
+          "height": 161.99993896484375,
+          "top": 78.0000228881836,
+          "right": 1230,
+          "bottom": 239.99996185302734,
+          "left": 1054
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-create-issue-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "dialog",
+        "tag": "DIV",
+        "name": null,
+        "text": "New issueTitleDescription(Optional)StatusTodoPriorityMediumAssigneeUnassignedProjectNo projectCancelCreate",
+        "rect": {
+          "x": 386.17437744140625,
+          "y": 180.71414184570312,
+          "width": 507.65130615234375,
+          "height": 458.5717468261719,
+          "top": 180.71414184570312,
+          "right": 893.82568359375,
+          "bottom": 639.285888671875,
+          "left": 386.17437744140625
+        }
+      },
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 406.0045166015625,
+          "y": 271.4369812011719,
+          "width": 467.990966796875,
+          "height": 31.72821044921875,
+          "top": 271.4369812011719,
+          "right": 873.9954833984375,
+          "bottom": 303.1651916503906,
+          "left": 406.0045166015625
+        }
+      },
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 406.0045166015625,
+          "y": 343.81695556640625,
+          "width": 467.990966796875,
+          "height": 95.18460083007812,
+          "top": 343.81695556640625,
+          "right": 873.9954833984375,
+          "bottom": 439.0015563964844,
+          "left": 406.0045166015625
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-create-project-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "dialog",
+        "tag": "DIV",
+        "name": null,
+        "text": "New projectProject nameDescription(Optional)Local repository folder(Optional)Choose folderExecution isolationGit Worktree isolation (Recommended)CancelCreate",
+        "rect": {
+          "x": 388.0936584472656,
+          "y": 187.8599395751953,
+          "width": 503.8127136230469,
+          "height": 444.2801513671875,
+          "top": 187.8599395751953,
+          "right": 891.9063720703125,
+          "bottom": 632.1400909423828,
+          "left": 388.0936584472656
+        }
+      },
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 407.7738342285156,
+          "y": 277.89678955078125,
+          "width": 464.4523620605469,
+          "height": 31.48828125,
+          "top": 277.89678955078125,
+          "right": 872.2261962890625,
+          "bottom": 309.38507080078125,
+          "left": 407.7738342285156
+        }
+      },
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 407.7738342285156,
+          "y": 349.72943115234375,
+          "width": 464.4523620605469,
+          "height": 74.78472900390625,
+          "top": 349.72943115234375,
+          "right": 872.2261962890625,
+          "bottom": 424.51416015625,
+          "left": 407.7738342285156
+        }
+      },
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 407.7738342285156,
+          "y": 469.778564453125,
+          "width": 328.1055603027344,
+          "height": 31.48828125,
+          "top": 469.778564453125,
+          "right": 735.87939453125,
+          "bottom": 501.266845703125,
+          "left": 407.7738342285156
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "detail-add-subissue-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Add sub-issue",
+        "text": "",
+        "rect": {
+          "x": 325,
+          "y": 234,
+          "width": 487.59375,
+          "height": 32,
+          "top": 234,
+          "right": 812.59375,
+          "bottom": 266,
+          "left": 325
+        }
+      },
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": "Comment",
+        "text": "",
+        "rect": {
+          "x": 340,
+          "y": 725,
+          "width": 606,
+          "height": 30,
+          "top": 725,
+          "right": 946,
+          "bottom": 755,
+          "left": 340
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "detail-more-menu-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": "Comment",
+        "text": "",
+        "rect": {
+          "x": 340,
+          "y": 725,
+          "width": 606,
+          "height": 30,
+          "top": 725,
+          "right": 946,
+          "bottom": 755,
+          "left": 340
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "UnpinArchiveDelete",
+        "rect": {
+          "x": 1060,
+          "y": 76,
+          "width": 176,
+          "height": 89,
+          "top": 76,
+          "right": 1236,
+          "bottom": 165,
+          "left": 1060
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "detail-completed-run-light",
+    "visible": [
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": "Comment",
+        "text": "",
+        "rect": {
+          "x": 340,
+          "y": 725,
+          "width": 606,
+          "height": 30,
+          "top": 725,
+          "right": 946,
+          "bottom": 755,
+          "left": 340
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-priority-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "UrgentHighMediumLowNo priority",
+        "rect": {
+          "x": 484.7518310546875,
+          "y": 118.63223266601562,
+          "width": 174.496337890625,
+          "height": 146.73553466796875,
+          "top": 118.63223266601562,
+          "right": 659.2481689453125,
+          "bottom": 265.3677673339844,
+          "left": 484.7518310546875
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-assignee-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "All assigneesUnassignedAgents onlyMe (User)Claude CodeCodexRunning only",
+        "rect": {
+          "x": 565.7371826171875,
+          "y": 118.89212799072266,
+          "width": 174.525634765625,
+          "height": 211.21575927734375,
+          "top": 118.89212799072266,
+          "right": 740.2628173828125,
+          "bottom": 330.1078872680664,
+          "left": 565.7371826171875
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-label-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "BackendDaemonGitGoSpecUIWeb",
+        "rect": {
+          "x": 656.760986328125,
+          "y": 118.88207244873047,
+          "width": 174.47802734375,
+          "height": 202.23583984375,
+          "top": 118.88207244873047,
+          "right": 831.239013671875,
+          "bottom": 321.11791229248047,
+          "left": 656.760986328125
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-sort-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "listbox",
+        "tag": "DIV",
+        "name": null,
+        "text": "[data-radix-select-viewport]{scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;}[data-radix-select-viewport]::-webkit-scrollbar{display:none}PositionPriorityUpdatedCreated",
+        "rect": {
+          "x": 1161.4091796875,
+          "y": 120.50495910644531,
+          "width": 96.416015625,
+          "height": 118.99008178710938,
+          "top": 120.50495910644531,
+          "right": 1257.8251953125,
+          "bottom": 239.4950408935547,
+          "left": 1161.4091796875
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-display-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "Board viewList viewOpen in peekOpen full pageRefresh board",
+        "rect": {
+          "x": 1054.778076171875,
+          "y": 78.71623992919922,
+          "width": 174.44384765625,
+          "height": 160.5675048828125,
+          "top": 78.71623992919922,
+          "right": 1229.221923828125,
+          "bottom": 239.28374481201172,
+          "left": 1054.778076171875
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-create-issue-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "dialog",
+        "tag": "DIV",
+        "name": null,
+        "text": "New issueTitleDescription(Optional)StatusTodoPriorityMediumAssigneeUnassignedProjectNo projectCancelCreate",
+        "rect": {
+          "x": 387.90826416015625,
+          "y": 182.28041076660156,
+          "width": 504.1834716796875,
+          "height": 455.439208984375,
+          "top": 182.28041076660156,
+          "right": 892.0917358398438,
+          "bottom": 637.7196197509766,
+          "left": 387.90826416015625
+        }
+      },
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 407.6029357910156,
+          "y": 272.3835144042969,
+          "width": 464.7941589355469,
+          "height": 31.511474609375,
+          "top": 272.3835144042969,
+          "right": 872.3970947265625,
+          "bottom": 303.8949890136719,
+          "left": 407.6029357910156
+        }
+      },
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 407.6029357910156,
+          "y": 344.26904296875,
+          "width": 464.7941589355469,
+          "height": 94.534423828125,
+          "top": 344.26904296875,
+          "right": 872.3970947265625,
+          "bottom": 438.803466796875,
+          "left": 407.6029357910156
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "board-create-project-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Search issues",
+        "text": "",
+        "rect": {
+          "x": 330,
+          "y": 86,
+          "width": 138,
+          "height": 28,
+          "top": 86,
+          "right": 468,
+          "bottom": 114,
+          "left": 330
+        }
+      },
+      {
+        "role": "dialog",
+        "tag": "DIV",
+        "name": null,
+        "text": "New projectProject nameDescription(Optional)Local repository folder(Optional)Choose folderExecution isolationGit Worktree isolation (Recommended)CancelCreate",
+        "rect": {
+          "x": 386.1996765136719,
+          "y": 186.18975830078125,
+          "width": 507.6006164550781,
+          "height": 447.6204833984375,
+          "top": 186.18975830078125,
+          "right": 893.80029296875,
+          "bottom": 633.8102416992188,
+          "left": 386.1996765136719
+        }
+      },
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 406.02783203125,
+          "y": 276.903564453125,
+          "width": 467.9443359375,
+          "height": 31.72503662109375,
+          "top": 276.903564453125,
+          "right": 873.97216796875,
+          "bottom": 308.62860107421875,
+          "left": 406.02783203125
+        }
+      },
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 406.02783203125,
+          "y": 349.27630615234375,
+          "width": 467.9443359375,
+          "height": 75.34695434570312,
+          "top": 349.27630615234375,
+          "right": 873.97216796875,
+          "bottom": 424.6232604980469,
+          "left": 406.02783203125
+        }
+      },
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": null,
+        "text": "",
+        "rect": {
+          "x": 406.02783203125,
+          "y": 470.2279968261719,
+          "width": 330.57244873046875,
+          "height": 31.725067138671875,
+          "top": 470.2279968261719,
+          "right": 736.6002807617188,
+          "bottom": 501.95306396484375,
+          "left": 406.02783203125
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "detail-add-subissue-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "INPUT",
+        "name": "Add sub-issue",
+        "text": "",
+        "rect": {
+          "x": 325,
+          "y": 234,
+          "width": 487.59375,
+          "height": 32,
+          "top": 234,
+          "right": 812.59375,
+          "bottom": 266,
+          "left": 325
+        }
+      },
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": "Comment",
+        "text": "",
+        "rect": {
+          "x": 340,
+          "y": 725,
+          "width": 606,
+          "height": 30,
+          "top": 725,
+          "right": 946,
+          "bottom": 755,
+          "left": 340
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "detail-more-menu-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": "Comment",
+        "text": "",
+        "rect": {
+          "x": 340,
+          "y": 725,
+          "width": 606,
+          "height": 30,
+          "top": 725,
+          "right": 946,
+          "bottom": 755,
+          "left": 340
+        }
+      },
+      {
+        "role": "menu",
+        "tag": "DIV",
+        "name": null,
+        "text": "UnpinArchiveDelete",
+        "rect": {
+          "x": 1060,
+          "y": 76,
+          "width": 176,
+          "height": 89,
+          "top": 76,
+          "right": 1236,
+          "bottom": 165,
+          "left": 1060
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  },
+  {
+    "name": "detail-completed-run-dark",
+    "visible": [
+      {
+        "role": null,
+        "tag": "TEXTAREA",
+        "name": "Comment",
+        "text": "",
+        "rect": {
+          "x": 340,
+          "y": 725,
+          "width": 606,
+          "height": 30,
+          "top": 725,
+          "right": 946,
+          "bottom": 755,
+          "left": 340
+        }
+      }
+    ],
+    "reference": "Not depicted as an expanded state in Task V2 SVG"
+  }
+]

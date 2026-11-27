@@ -35,6 +35,16 @@ interface SelectProps
   showChevron?: boolean;
 }
 
+const chevronSize = {
+  field: 13,
+  toolbar: 12,
+  heading: 20,
+  directory: 13,
+  tray: 13,
+  pill: 11,
+  inline: 13,
+} satisfies Record<NonNullable<SelectProps['appearance']>, number>;
+
 export const Select = memo(function Select({
   id,
   options,
@@ -67,13 +77,14 @@ export const Select = memo(function Select({
         'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
         appearance === 'field' && 'aria-expanded:bg-selection',
         appearance === 'toolbar' &&
-          'w-auto max-w-full gap-1 rounded-md border-transparent bg-transparent px-1.5 text-caption text-muted-foreground hover:bg-selection hover:text-foreground aria-expanded:bg-selection',
+          'w-auto max-w-full gap-1 rounded-md border-transparent bg-transparent shadow-none px-1.5 text-caption text-muted-foreground hover:bg-selection hover:text-foreground aria-expanded:bg-selection',
+        appearance === 'toolbar' && displayChevron && 'gap-1.5 pr-0',
         appearance === 'tray' &&
           'w-auto max-w-full gap-1.5 rounded-md border border-transparent bg-transparent px-2 text-caption text-muted-foreground hover:border-divider hover:bg-tray-pill-active hover:text-foreground aria-expanded:border-divider aria-expanded:bg-tray-pill-active aria-expanded:text-foreground max-sm:text-caption',
         appearance === 'pill' &&
           'w-auto max-w-full gap-1 rounded-md border border-control bg-input px-2.5 text-micro font-medium text-foreground hover:bg-muted aria-expanded:bg-selection',
         appearance === 'inline' &&
-          'h-auto w-auto max-w-full gap-1 rounded-sm border-0 bg-transparent p-0 text-caption hover:opacity-85 aria-expanded:opacity-85',
+          'h-auto w-auto max-w-full gap-1 rounded-sm border-0 bg-transparent p-0 text-caption shadow-none [&>span]:inline-flex hover:opacity-85 aria-expanded:opacity-85',
         appearance === 'heading' &&
           'inline-flex h-auto w-auto max-w-full justify-center gap-0.5 rounded-none border-0 bg-transparent p-0 align-baseline text-heading font-medium disabled:bg-transparent',
         appearance === 'directory' &&
@@ -93,7 +104,7 @@ export const Select = memo(function Select({
       {displayChevron && (
         <Primitive.Icon asChild>
           <ChevronDown
-            size={appearance === 'heading' ? 20 : appearance === 'pill' ? 11 : 13}
+            size={chevronSize[appearance]}
             className={cn(
               'shrink-0',
               appearance === 'heading' ? 'mt-px ml-0.5 opacity-75' : 'text-muted-foreground',

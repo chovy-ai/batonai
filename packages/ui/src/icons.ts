@@ -96,6 +96,7 @@ export {
   List,
   ListChecks,
   ListFilter,
+  PanelLeft,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRight,
@@ -125,4 +126,15 @@ export {
   ShieldWarning,
   TriangleAlert,
 } from './icons/sets/status';
+export {
+  BellDot,
+  CaretDown,
+  CircleUser,
+  ListTodo,
+  SquareKanban,
+  TaskCircle,
+  TaskCircleCheck,
+  TaskEye,
+  TaskPin,
+} from './icons/sets/tasks';
 export { StopRun } from './icons/stop-run';

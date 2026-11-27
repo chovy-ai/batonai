@@ -1,0 +1,598 @@
+[
+  {
+    "scene": "board",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.869574,
+      "changed_pixel_ratio": 0.130426,
+      "ssim": 0.918994,
+      "edge_difference_ratio": 0.021998,
+      "mean_absolute_channel_difference": 3.368553,
+      "p95_absolute_channel_difference": 9
+    },
+    "aa": {
+      "changed": 17459,
+      "pixels": 1049600,
+      "ratio": 0.016633955792682925,
+      "threshold": 0.1,
+      "includeAA": false,
+      "library": "pixelmatch@8.0.0"
+    },
+    "modules": [
+      {
+        "id": "shell",
+        "rect": [0, 0, 1280, 40],
+        "strictChanged": 4531,
+        "aaChanged": 509,
+        "pixels": 51200
+      },
+      {
+        "id": "rail",
+        "rect": [0, 40, 48, 780],
+        "strictChanged": 3672,
+        "aaChanged": 308,
+        "pixels": 37440
+      },
+      {
+        "id": "sidebar-navigation",
+        "rect": [48, 40, 240, 202],
+        "strictChanged": 3759,
+        "aaChanged": 905,
+        "pixels": 48480
+      },
+      {
+        "id": "sidebar-tree",
+        "rect": [48, 254, 240, 290],
+        "strictChanged": 14344,
+        "aaChanged": 2797,
+        "pixels": 69600
+      },
+      {
+        "id": "board-header",
+        "rect": [288, 40, 986, 40],
+        "strictChanged": 2427,
+        "aaChanged": 221,
+        "pixels": 39440
+      },
+      {
+        "id": "toolbar",
+        "rect": [288, 80, 986, 40],
+        "strictChanged": 7750,
+        "aaChanged": 1200,
+        "pixels": 39440
+      },
+      {
+        "id": "column",
+        "rect": [545, 132, 231, 670],
+        "strictChanged": 18037,
+        "aaChanged": 2779,
+        "pixels": 154770
+      },
+      {
+        "id": "card",
+        "rect": [553, 168, 215, 131],
+        "strictChanged": 3454,
+        "aaChanged": 807,
+        "pixels": 28165
+      },
+      {
+        "id": "selection",
+        "rect": [538, 755, 488, 46],
+        "strictChanged": 6324,
+        "aaChanged": 1105,
+        "pixels": 22448
+      }
+    ]
+  },
+  {
+    "scene": "board",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.874334,
+      "changed_pixel_ratio": 0.125666,
+      "ssim": 0.914402,
+      "edge_difference_ratio": 0.021761,
+      "mean_absolute_channel_difference": 3.574668,
+      "p95_absolute_channel_difference": 11
+    },
+    "aa": {
+      "changed": 16777,
+      "pixels": 1049600,
+      "ratio": 0.01598418445121951,
+      "threshold": 0.1,
+      "includeAA": false,
+      "library": "pixelmatch@8.0.0"
+    },
+    "modules": [
+      {
+        "id": "shell",
+        "rect": [0, 0, 1280, 40],
+        "strictChanged": 4385,
+        "aaChanged": 559,
+        "pixels": 51200
+      },
+      {
+        "id": "rail",
+        "rect": [0, 40, 48, 780],
+        "strictChanged": 3476,
+        "aaChanged": 333,
+        "pixels": 37440
+      },
+      {
+        "id": "sidebar-navigation",
+        "rect": [48, 40, 240, 202],
+        "strictChanged": 3734,
+        "aaChanged": 865,
+        "pixels": 48480
+      },
+      {
+        "id": "sidebar-tree",
+        "rect": [48, 254, 240, 290],
+        "strictChanged": 14294,
+        "aaChanged": 2663,
+        "pixels": 69600
+      },
+      {
+        "id": "board-header",
+        "rect": [288, 40, 986, 40],
+        "strictChanged": 2429,
+        "aaChanged": 204,
+        "pixels": 39440
+      },
+      {
+        "id": "toolbar",
+        "rect": [288, 80, 986, 40],
+        "strictChanged": 7723,
+        "aaChanged": 1214,
+        "pixels": 39440
+      },
+      {
+        "id": "column",
+        "rect": [545, 132, 231, 670],
+        "strictChanged": 16108,
+        "aaChanged": 2556,
+        "pixels": 154770
+      },
+      {
+        "id": "card",
+        "rect": [553, 168, 215, 131],
+        "strictChanged": 3249,
+        "aaChanged": 683,
+        "pixels": 28165
+      },
+      {
+        "id": "selection",
+        "rect": [538, 755, 488, 46],
+        "strictChanged": 6426,
+        "aaChanged": 1079,
+        "pixels": 22448
+      }
+    ]
+  },
+  {
+    "scene": "peek",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.855614,
+      "changed_pixel_ratio": 0.144386,
+      "ssim": 0.924628,
+      "edge_difference_ratio": 0.025709,
+      "mean_absolute_channel_difference": 3.718492,
+      "p95_absolute_channel_difference": 10
+    },
+    "aa": {
+      "changed": 20398,
+      "pixels": 1049600,
+      "ratio": 0.01943407012195122,
+      "threshold": 0.1,
+      "includeAA": false,
+      "library": "pixelmatch@8.0.0"
+    },
+    "modules": [
+      {
+        "id": "peek-navigation",
+        "rect": [786, 48, 480, 40],
+        "strictChanged": 2118,
+        "aaChanged": 235,
+        "pixels": 19200
+      },
+      {
+        "id": "peek-properties",
+        "rect": [806, 100, 440, 52],
+        "strictChanged": 7528,
+        "aaChanged": 2689,
+        "pixels": 22880
+      },
+      {
+        "id": "peek-worktree",
+        "rect": [806, 160, 440, 36],
+        "strictChanged": 2391,
+        "aaChanged": 278,
+        "pixels": 15840
+      },
+      {
+        "id": "description",
+        "rect": [806, 208, 440, 48],
+        "strictChanged": 5713,
+        "aaChanged": 2045,
+        "pixels": 21120
+      },
+      {
+        "id": "execution-header",
+        "rect": [806, 290, 440, 35],
+        "strictChanged": 2528,
+        "aaChanged": 621,
+        "pixels": 15400
+      },
+      {
+        "id": "execution-tools",
+        "rect": [818, 336, 416, 90],
+        "strictChanged": 633,
+        "aaChanged": 165,
+        "pixels": 37440
+      },
+      {
+        "id": "assistant-output",
+        "rect": [818, 440, 416, 50],
+        "strictChanged": 3795,
+        "aaChanged": 1474,
+        "pixels": 20800
+      },
+      {
+        "id": "comment",
+        "rect": [806, 516, 440, 74],
+        "strictChanged": 5059,
+        "aaChanged": 1222,
+        "pixels": 32560
+      },
+      {
+        "id": "composer",
+        "rect": [806, 704, 440, 86],
+        "strictChanged": 3836,
+        "aaChanged": 349,
+        "pixels": 37840
+      }
+    ]
+  },
+  {
+    "scene": "peek",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.860285,
+      "changed_pixel_ratio": 0.139715,
+      "ssim": 0.920439,
+      "edge_difference_ratio": 0.025379,
+      "mean_absolute_channel_difference": 3.803108,
+      "p95_absolute_channel_difference": 11
+    },
+    "aa": {
+      "changed": 18986,
+      "pixels": 1049600,
+      "ratio": 0.018088795731707318,
+      "threshold": 0.1,
+      "includeAA": false,
+      "library": "pixelmatch@8.0.0"
+    },
+    "modules": [
+      {
+        "id": "peek-navigation",
+        "rect": [786, 48, 480, 40],
+        "strictChanged": 2013,
+        "aaChanged": 226,
+        "pixels": 19200
+      },
+      {
+        "id": "peek-properties",
+        "rect": [806, 100, 440, 52],
+        "strictChanged": 7537,
+        "aaChanged": 2572,
+        "pixels": 22880
+      },
+      {
+        "id": "peek-worktree",
+        "rect": [806, 160, 440, 36],
+        "strictChanged": 2392,
+        "aaChanged": 268,
+        "pixels": 15840
+      },
+      {
+        "id": "description",
+        "rect": [806, 208, 440, 48],
+        "strictChanged": 5297,
+        "aaChanged": 1951,
+        "pixels": 21120
+      },
+      {
+        "id": "execution-header",
+        "rect": [806, 290, 440, 35],
+        "strictChanged": 2526,
+        "aaChanged": 588,
+        "pixels": 15400
+      },
+      {
+        "id": "execution-tools",
+        "rect": [818, 336, 416, 90],
+        "strictChanged": 574,
+        "aaChanged": 158,
+        "pixels": 37440
+      },
+      {
+        "id": "assistant-output",
+        "rect": [818, 440, 416, 50],
+        "strictChanged": 3800,
+        "aaChanged": 1251,
+        "pixels": 20800
+      },
+      {
+        "id": "comment",
+        "rect": [806, 516, 440, 74],
+        "strictChanged": 5027,
+        "aaChanged": 1031,
+        "pixels": 32560
+      },
+      {
+        "id": "composer",
+        "rect": [806, 704, 440, 86],
+        "strictChanged": 3687,
+        "aaChanged": 265,
+        "pixels": 37840
+      }
+    ]
+  },
+  {
+    "scene": "detail",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.901919,
+      "changed_pixel_ratio": 0.098081,
+      "ssim": 0.933483,
+      "edge_difference_ratio": 0.027602,
+      "mean_absolute_channel_difference": 3.70756,
+      "p95_absolute_channel_difference": 9
+    },
+    "aa": {
+      "changed": 22419,
+      "pixels": 1049600,
+      "ratio": 0.021359565548780487,
+      "threshold": 0.1,
+      "includeAA": false,
+      "library": "pixelmatch@8.0.0"
+    },
+    "modules": [
+      {
+        "id": "detail-title",
+        "rect": [325, 96, 636, 92],
+        "strictChanged": 15214,
+        "aaChanged": 5096,
+        "pixels": 58512
+      },
+      {
+        "id": "subissues",
+        "rect": [325, 198, 636, 117],
+        "strictChanged": 12768,
+        "aaChanged": 3682,
+        "pixels": 74412
+      },
+      {
+        "id": "inspector-properties",
+        "rect": [998, 80, 276, 214],
+        "strictChanged": 6388,
+        "aaChanged": 1351,
+        "pixels": 59064
+      },
+      {
+        "id": "inspector-worktree",
+        "rect": [1012, 304, 248, 144],
+        "strictChanged": 3432,
+        "aaChanged": 486,
+        "pixels": 35712
+      },
+      {
+        "id": "execution-history",
+        "rect": [1012, 480, 248, 126],
+        "strictChanged": 4527,
+        "aaChanged": 751,
+        "pixels": 31248
+      },
+      {
+        "id": "detail-execution",
+        "rect": [325, 364, 636, 172],
+        "strictChanged": 5577,
+        "aaChanged": 1297,
+        "pixels": 109392
+      },
+      {
+        "id": "detail-output",
+        "rect": [339, 536, 608, 60],
+        "strictChanged": 5992,
+        "aaChanged": 1990,
+        "pixels": 36480
+      },
+      {
+        "id": "detail-comment",
+        "rect": [325, 610, 636, 72],
+        "strictChanged": 4803,
+        "aaChanged": 1151,
+        "pixels": 45792
+      },
+      {
+        "id": "detail-composer",
+        "rect": [325, 712, 636, 86],
+        "strictChanged": 5041,
+        "aaChanged": 490,
+        "pixels": 54696
+      }
+    ]
+  },
+  {
+    "scene": "detail",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.90837,
+      "changed_pixel_ratio": 0.09163,
+      "ssim": 0.93031,
+      "edge_difference_ratio": 0.027458,
+      "mean_absolute_channel_difference": 3.875754,
+      "p95_absolute_channel_difference": 11
+    },
+    "aa": {
+      "changed": 21137,
+      "pixels": 1049600,
+      "ratio": 0.020138147865853658,
+      "threshold": 0.1,
+      "includeAA": false,
+      "library": "pixelmatch@8.0.0"
+    },
+    "modules": [
+      {
+        "id": "detail-title",
+        "rect": [325, 96, 636, 92],
+        "strictChanged": 15243,
+        "aaChanged": 4925,
+        "pixels": 58512
+      },
+      {
+        "id": "subissues",
+        "rect": [325, 198, 636, 117],
+        "strictChanged": 11413,
+        "aaChanged": 3676,
+        "pixels": 74412
+      },
+      {
+        "id": "inspector-properties",
+        "rect": [998, 80, 276, 214],
+        "strictChanged": 5968,
+        "aaChanged": 1303,
+        "pixels": 59064
+      },
+      {
+        "id": "inspector-worktree",
+        "rect": [1012, 304, 248, 144],
+        "strictChanged": 2788,
+        "aaChanged": 444,
+        "pixels": 35712
+      },
+      {
+        "id": "execution-history",
+        "rect": [1012, 480, 248, 126],
+        "strictChanged": 3483,
+        "aaChanged": 697,
+        "pixels": 31248
+      },
+      {
+        "id": "detail-execution",
+        "rect": [325, 364, 636, 172],
+        "strictChanged": 5486,
+        "aaChanged": 1214,
+        "pixels": 109392
+      },
+      {
+        "id": "detail-output",
+        "rect": [339, 536, 608, 60],
+        "strictChanged": 5998,
+        "aaChanged": 1617,
+        "pixels": 36480
+      },
+      {
+        "id": "detail-comment",
+        "rect": [325, 610, 636, 72],
+        "strictChanged": 4787,
+        "aaChanged": 994,
+        "pixels": 45792
+      },
+      {
+        "id": "detail-composer",
+        "rect": [325, 712, 636, 86],
+        "strictChanged": 4901,
+        "aaChanged": 380,
+        "pixels": 54696
+      }
+    ]
+  },
+  {
+    "scene": "project",
+    "theme": "light",
+    "strict": {
+      "pixel_similarity": 0.898332,
+      "changed_pixel_ratio": 0.101668,
+      "ssim": 0.924631,
+      "edge_difference_ratio": 0.023154,
+      "mean_absolute_channel_difference": 3.281836,
+      "p95_absolute_channel_difference": 8
+    },
+    "aa": {
+      "changed": 18353,
+      "pixels": 1049600,
+      "ratio": 0.017485708841463415,
+      "threshold": 0.1,
+      "includeAA": false,
+      "library": "pixelmatch@8.0.0"
+    },
+    "modules": [
+      {
+        "id": "project-summary",
+        "rect": [982, 40, 292, 288],
+        "strictChanged": 9277,
+        "aaChanged": 2660,
+        "pixels": 84096
+      },
+      {
+        "id": "git-directory",
+        "rect": [996, 328, 264, 94],
+        "strictChanged": 2897,
+        "aaChanged": 656,
+        "pixels": 24816
+      },
+      {
+        "id": "local-directory",
+        "rect": [996, 432, 264, 122],
+        "strictChanged": 4263,
+        "aaChanged": 1147,
+        "pixels": 32208
+      }
+    ]
+  },
+  {
+    "scene": "project",
+    "theme": "dark",
+    "strict": {
+      "pixel_similarity": 0.90013,
+      "changed_pixel_ratio": 0.09987,
+      "ssim": 0.921062,
+      "edge_difference_ratio": 0.02285,
+      "mean_absolute_channel_difference": 3.463513,
+      "p95_absolute_channel_difference": 10
+    },
+    "aa": {
+      "changed": 17426,
+      "pixels": 1049600,
+      "ratio": 0.016602515243902438,
+      "threshold": 0.1,
+      "includeAA": false,
+      "library": "pixelmatch@8.0.0"
+    },
+    "modules": [
+      {
+        "id": "project-summary",
+        "rect": [982, 40, 292, 288],
+        "strictChanged": 8596,
+        "aaChanged": 2595,
+        "pixels": 84096
+      },
+      {
+        "id": "git-directory",
+        "rect": [996, 328, 264, 94],
+        "strictChanged": 4216,
+        "aaChanged": 606,
+        "pixels": 24816
+      },
+      {
+        "id": "local-directory",
+        "rect": [996, 432, 264, 122],
+        "strictChanged": 3648,
+        "aaChanged": 1081,
+        "pixels": 32208
+      }
+    ]
+  }
+]

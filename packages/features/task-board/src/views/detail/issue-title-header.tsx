@@ -76,7 +76,9 @@ export const IssueTitleHeader = memo(function IssueTitleHeader({
         </div>
       ) : (
         <div className="group flex items-start justify-between gap-2">
-          <h1 className="text-title font-semibold break-words text-foreground">{title}</h1>
+          <h1 className="text-title leading-7 font-semibold break-words text-foreground">
+            {title}
+          </h1>
           <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
             <Button size="icon-xs" variant="ghost" aria-label={t('edit')} onClick={handleStartEdit}>
               <Pencil size={13} aria-hidden="true" />

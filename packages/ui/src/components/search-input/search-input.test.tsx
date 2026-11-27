@@ -26,34 +26,38 @@ function inputElement(): HTMLInputElement {
 }
 
 describe('SearchInput', () => {
-  it('clears the query via clear button and keeps focus on the input', () => {
-    const onClear = vi.fn();
+  it.each(['default', 'compact'] as const)(
+    'clears the query and retains focus at %s density',
+    (size) => {
+      const onClear = vi.fn();
 
-    function Example() {
-      const [value, setValue] = useState('构建任务');
-      return (
-        <TooltipProvider>
-          <SearchInput
-            aria-label="搜索任务"
-            value={value}
-            onValueChange={setValue}
-            onClear={onClear}
-          />
-        </TooltipProvider>
-      );
-    }
+      function Example() {
+        const [value, setValue] = useState('构建任务');
+        return (
+          <TooltipProvider>
+            <SearchInput
+              size={size}
+              aria-label="搜索任务"
+              value={value}
+              onValueChange={setValue}
+              onClear={onClear}
+            />
+          </TooltipProvider>
+        );
+      }
 
-    act(() => root.render(<Example />));
-    const clearButton = container.querySelector('button[aria-label="清除搜索"]');
-    assert(clearButton instanceof HTMLButtonElement, 'Expected clear button');
+      act(() => root.render(<Example />));
+      const clearButton = container.querySelector('button[aria-label="清除搜索"]');
+      assert(clearButton instanceof HTMLButtonElement, 'Expected clear button');
 
-    act(() => clearButton.click());
+      act(() => clearButton.click());
 
-    expect(inputElement().value).toBe('');
-    expect(document.activeElement).toBe(inputElement());
-    expect(onClear).toHaveBeenCalledTimes(1);
-    expect(container.querySelector('button[aria-label="清除搜索"]')).toBeNull();
-  });
+      expect(inputElement().value).toBe('');
+      expect(document.activeElement).toBe(inputElement());
+      expect(onClear).toHaveBeenCalledTimes(1);
+      expect(container.querySelector('button[aria-label="清除搜索"]')).toBeNull();
+    },
+  );
 
   it('focuses on "/" when shortcut is enabled and ignores other inputs, CSS-hidden, or aria-hidden ancestors', () => {
     function Example() {
