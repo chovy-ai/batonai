@@ -46,6 +46,7 @@ describe('ConversationArchivedSection', () => {
 
     const trigger = container.querySelector<HTMLButtonElement>('button[aria-expanded="false"]');
     expect(trigger).not.toBeNull();
+    expect(trigger?.querySelector('svg[data-icon="chevron-right"]')).not.toBeNull();
     act(() => trigger?.click());
     expect(onOpenChange).toHaveBeenCalledWith(true);
 
@@ -66,6 +67,11 @@ describe('ConversationArchivedSection', () => {
     );
 
     expect(section?.textContent).toContain('Archived item 1');
+    expect(
+      container
+        .querySelector('button[aria-expanded="true"] svg[data-icon="chevron-right"]')
+        ?.getAttribute('class'),
+    ).toContain('rotate-90');
     const loadMoreButton = [...container.querySelectorAll('button')].find((button) =>
       button.textContent?.includes('Show 25 more'),
     );
