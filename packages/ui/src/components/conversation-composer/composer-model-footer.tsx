@@ -31,7 +31,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
   return (
     <footer
       data-slot="composer-model-footer"
-      className="flex h-10.5 flex-wrap items-center justify-between gap-2 ring-shadow-divider px-2.5 py-1 [&_[data-slot=composer-permission-trigger]]:w-27.5 [&_[data-slot=composer-permission-trigger]]:justify-start [&_[data-slot=composer-permission-trigger]]:gap-1.5 [&_[data-slot=composer-permission-trigger]]:ps-2.5 [&_[data-slot=composer-permission-trigger]]:pe-1.25 [&_[data-slot=composer-permission-trigger]>svg:last-child]:size-3.25 [&_[data-slot=composer-permission-trigger]>svg:last-child]:text-muted-foreground [&_[data-slot=composer-permission-trigger]>svg:last-child]:ml-auto"
+      className="flex min-h-10.5 flex-wrap items-center justify-between gap-2 ring-shadow-divider px-2.5 py-1 [&_[data-slot=composer-permission-trigger]]:w-27.5 [&_[data-slot=composer-permission-trigger]]:justify-start [&_[data-slot=composer-permission-trigger]]:gap-1.5 [&_[data-slot=composer-permission-trigger]]:ps-2.5 [&_[data-slot=composer-permission-trigger]]:pe-1.25 [&_[data-slot=composer-permission-trigger]>svg:last-child]:size-3.25 [&_[data-slot=composer-permission-trigger]>svg:last-child]:text-muted-foreground [&_[data-slot=composer-permission-trigger]>svg:last-child]:ml-auto"
     >
       {serviceTier ? (
         <Primitive.Root
