@@ -30,7 +30,7 @@ export const IssueSubIssuesHeader = memo(function IssueSubIssuesHeader({
     <header
       className={
         compact
-          ? 'flex h-7.5 items-center justify-between gap-2 rounded-(--baton-radius-stream-control) bg-sidebar px-2.5 ring-shadow'
+          ? 'flex h-7.5 items-center justify-between gap-2 rounded-(--baton-radius-stream-control) bg-attachment px-2.5 ring-shadow'
           : 'flex h-6.5 items-center justify-between gap-2'
       }
     >

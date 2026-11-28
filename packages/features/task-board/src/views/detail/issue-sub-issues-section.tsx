@@ -137,7 +137,7 @@ export const IssueSubIssuesSection = observer(function IssueSubIssuesSection({
             <p className="text-caption text-muted-foreground">{t('noSubIssues')}</p>
           ) : null
         ) : (
-          <ul className="overflow-hidden rounded-lg ring-shadow bg-sidebar">
+          <ul className="overflow-hidden rounded-lg ring-shadow bg-attachment">
             {subIssues.map(
               (sub, index) =>
                 (showCompleted || statusByKey.get(sub.status)?.category !== 'done') && (
