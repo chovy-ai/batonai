@@ -51,7 +51,7 @@ export const ConversationSideTabContent = memo(function ConversationSideTabConte
   }
   if (tab.kind === 'side') {
     return (
-      <div className="baton-scrollbar min-h-0 flex-1 overflow-auto p-3">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <SideConversation
           conversationId={tab.conversationId}
           tabScope={tabScope}

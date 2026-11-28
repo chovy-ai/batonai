@@ -44,28 +44,34 @@ export const SideConversation = observer(function SideConversation({
       onBack={onBack}
     >
       {service.isMissing(conversationId) && (
-        <Empty title={t('sideConversationNotFound')} density="compact" />
+        <div className="p-3">
+          <Empty title={t('sideConversationNotFound')} density="compact" />
+        </div>
       )}
       {conversation?.sync.status === 'loading' && (
-        <Spinner aria-label={t('loadingSideConversation')} />
+        <div className="p-3">
+          <Spinner aria-label={t('loadingSideConversation')} />
+        </div>
       )}
       {conversation?.sync.status === 'error' && (
-        <Alert
-          variant="destructive"
-          title={t('loadSideFailed')}
-          action={
-            <Button size="xs" variant="outline" onClick={retry}>
-              {t('retry')}
-            </Button>
-          }
-          announce
-        >
-          {conversation.sync.error.message}
-        </Alert>
+        <div className="p-3">
+          <Alert
+            variant="destructive"
+            title={t('loadSideFailed')}
+            action={
+              <Button size="xs" variant="outline" onClick={retry}>
+                {t('retry')}
+              </Button>
+            }
+            announce
+          >
+            {conversation.sync.error.message}
+          </Alert>
+        </div>
       )}
       {conversation &&
         (conversation.sync.status === 'live' || conversation.sync.status === 'catching_up') && (
-          <div className="h-144 max-h-dvh min-h-64 min-w-0 [&_[data-slot=conversation-turn-block]]:gap-1 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:px-3.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:py-1.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:leading-5 [&_[data-slot=conversation-message]_p]:leading-5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:text-stream-title [&_[data-slot=conversation-markdown]]:text-body [&_[data-slot=conversation-markdown]]:leading-5 [&_[data-slot=conversation-viewport-list]>li:first-child]:pt-0">
+          <div className="min-h-0 min-w-0 flex-1 [&_[data-slot=conversation-turn-block]]:gap-1 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:px-3.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:py-1.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:leading-5 [&_[data-slot=conversation-message]_p]:leading-5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:text-stream-title [&_[data-slot=conversation-markdown]]:text-body [&_[data-slot=conversation-markdown]]:leading-5 [&_[data-slot=conversation-viewport-list]>li:first-child]:pt-0">
             <ConversationLayout
               transcript={
                 <ConversationTranscript
