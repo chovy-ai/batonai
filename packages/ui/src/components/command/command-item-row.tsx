@@ -126,9 +126,10 @@ export const CommandItemRow = memo(function CommandItemRow({
       disabled={item.disabled}
       data-current={isSelected || undefined}
       className={cn(
-        'group/command-item flex cursor-default data-[disabled=true]:opacity-50 data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2',
+        'group/command-item flex cursor-default data-[disabled=true]:opacity-50 group-not-data-[pointer-left=true]/command-list:data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium group-not-data-[pointer-left=true]/command-list:data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2',
         compact ? 'text-caption' : 'text-body',
-        compact && 'data-[current=true]:data-[selected=true]:bg-selection',
+        compact &&
+          'group-not-data-[pointer-left=true]/command-list:data-[current=true]:data-[selected=true]:bg-selection',
         commandItemSpacingClass(richRow, hasDescription, compact),
       )}
     >
