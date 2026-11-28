@@ -35,6 +35,7 @@ export interface MessageComposerProps {
   endTools?: ReactNode;
   appearance?: 'default' | 'dock' | 'comment';
   compact?: boolean;
+  commentSize?: 'sm' | 'md';
   /** Emphasizes the dock inner hairline ring when the draft has content. */
   active?: boolean;
   surfaceRef?: Ref<HTMLDivElement>;
@@ -55,6 +56,7 @@ export const MessageComposer = memo(function MessageComposer({
   endTools,
   appearance = 'default',
   compact = false,
+  commentSize = 'sm',
   active = false,
   surfaceRef,
   accessory,
@@ -104,6 +106,7 @@ export const MessageComposer = memo(function MessageComposer({
   const toolbar = (
     <MessageComposerToolbar
       dock={dock}
+      comment={comment}
       inTray={false}
       compact={compact}
       tools={compact ? undefined : tools}
@@ -148,7 +151,8 @@ export const MessageComposer = memo(function MessageComposer({
                 : cn(
                     composerSurfaceClassName(dock, active),
                     insetEditor && 'rounded-(--baton-radius-conversation-input)',
-                    comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-3 pt-2.5 pb-2',
+                    comment && 'min-h-20.5 rounded-(--baton-radius-task-composer) px-3 pt-3 pb-2',
+                    comment && commentSize === 'md' && 'min-h-21',
                   )
             }
           >

@@ -1,12 +1,14 @@
-import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { useTranslator } from '@batonai/ui';
 import {
-  Button,
   ConversationCompactionDivider,
   ConversationMarkdown,
   ConversationNotice,
-  Separator,
+  ConversationToolDetails,
+  ConversationWorkTimeline,
+  DurationText,
+  Spinner,
 } from '@batonai/ui/components';
-import { ChevronDown, ChevronRight } from '@batonai/ui/icons';
+import { Sparkle } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import type {
@@ -91,7 +93,6 @@ function partitionTurn(run: IIssueTaskRunModel, rows: readonly TurnRow[]): Parti
 
   return { reasoningIds, toolItemIds, mainRows };
 }
-
 export const TaskRunTurnView = observer(function TaskRunTurnView({
   run,
   turnModel,
@@ -100,75 +101,67 @@ export const TaskRunTurnView = observer(function TaskRunTurnView({
   const t = useTranslator(taskBoardMessages);
   const [reasoningOpen, setReasoningOpen] = useState(false);
 
-  const handleToggleReasoning = usePersistCallback(() => {
-    setReasoningOpen((prev) => !prev);
-  });
-
   const { reasoningIds, toolItemIds, mainRows } = partitionTurn(run, turnModel.rows);
   const reasoningTexts = reasoningIds
     .map((id) => run.items.get(id)?.text.trim())
     .filter((text): text is string => Boolean(text));
   const reasoningSummary = reasoningTexts[0];
+  const reasoningItem = reasoningIds[0] ? run.items.get(reasoningIds[0]) : undefined;
+  const reasoningDuration = reasoningItem?.data.durationMs ?? reasoningItem?.data.elapsedMs;
 
-  const textBlocks: { key: string; text: string }[] = [];
+  const textBlocks: { key: string; text: string; running: boolean }[] = [];
   for (const row of mainRows) {
     if (row.type === 'assistant_text') {
       const item = run.items.get(row.id);
       if (item?.text.trim()) {
-        textBlocks.push({ key: `item:${row.id}`, text: item.text });
+        textBlocks.push({
+          key: row.id,
+          text: item.text,
+          running: item.status === 'in_progress',
+        });
       }
     }
   }
 
-  const hasWork = reasoningTexts.length > 0 || toolItemIds.length > 0;
-  const hasOutput = textBlocks.length > 0;
-
   return (
-    <div className="flex flex-col gap-2.75">
-      {reasoningSummary && (
-        <div className="flex flex-col gap-1.5">
-          <div className="grid min-w-0">
-            <Button
-              size="inline-compact"
-              variant="subtle"
-              aria-expanded={reasoningOpen}
-              onClick={handleToggleReasoning}
-            >
-              <span className="flex w-full min-w-0 items-center gap-1 text-left font-normal">
-                {reasoningOpen ? (
-                  <ChevronDown size={12} aria-hidden="true" className="shrink-0" />
-                ) : (
-                  <ChevronRight size={12} aria-hidden="true" className="shrink-0" />
-                )}
-                <span className="truncate text-micro">{reasoningSummary}</span>
-              </span>
-            </Button>
-          </div>
-          {reasoningOpen && reasoningTexts.length > 1 && (
-            <div className="pl-5 text-caption whitespace-pre-wrap text-muted-foreground">
-              {reasoningTexts.slice(1).join('\n\n')}
+    <div
+      id={`task-turn-${turnModel.turn.turnId}`}
+      className="motion-safe:animate-reply flex flex-col gap-2.5"
+    >
+      <ConversationWorkTimeline density="task" className="ms-px">
+        {reasoningSummary && (
+          <ConversationToolDetails
+            title={t(
+              reasoningItem?.status === 'in_progress' ? 'executionThinking' : 'executionThought',
+            )}
+            detail={reasoningSummary}
+            summary={
+              reasoningDuration === undefined ? undefined : <DurationText ms={reasoningDuration} />
+            }
+            status={reasoningItem?.status}
+            icon={<Sparkle size={14} strokeWidth={1.8} aria-hidden="true" />}
+            appearance="reasoning"
+            output={reasoningTexts.join('\n\n')}
+            open={reasoningOpen}
+            onOpenChange={setReasoningOpen}
+          />
+        )}
+        {toolItemIds.map((id) => {
+          const item = run.items.get(id);
+          return item ? (
+            <div key={id} id={`task-item-${id}`}>
+              <TaskRunItemView item={item} />
             </div>
-          )}
-        </div>
-      )}
-
-      {toolItemIds.length > 0 && (
-        <div className="flex flex-col gap-2.5">
-          {toolItemIds.map((id) => {
-            const item = run.items.get(id);
-            return item ? <TaskRunItemView key={id} item={item} /> : null;
-          })}
-        </div>
-      )}
-
-      {hasWork && hasOutput && (
-        <div className={variant === 'peek' ? 'translate-y-0.75 pt-0.5' : 'translate-y-0.75'}>
-          <Separator tone="subtle" />
-        </div>
-      )}
+          ) : null;
+        })}
+      </ConversationWorkTimeline>
 
       {textBlocks.map((block) => (
-        <div key={block.key} className="text-caption leading-5 text-foreground">
+        <div
+          key={block.key}
+          id={`task-item-${block.key}`}
+          className="text-caption leading-5 text-foreground"
+        >
           <ConversationMarkdown
             text={block.text}
             appearance="compact"
@@ -180,6 +173,20 @@ export const TaskRunTurnView = observer(function TaskRunTurnView({
           />
         </div>
       ))}
+
+      {variant === 'peek' &&
+        turnModel.turn.status === 'running' &&
+        (turnModel.showProcessing || textBlocks.some((block) => block.running)) && (
+          <div
+            role="status"
+            className="flex items-center gap-1.5 text-task-property text-muted-foreground"
+          >
+            <span className="flex text-info-foreground">
+              <Spinner size="inline" />
+            </span>
+            {t('executionGenerating')}
+          </div>
+        )}
 
       {mainRows.map((row) =>
         row.type === 'compaction' ? <ConversationCompactionDivider key={`comp:${row.id}`} /> : null,

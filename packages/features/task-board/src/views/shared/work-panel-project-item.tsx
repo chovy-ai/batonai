@@ -1,18 +1,18 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
-  DropdownMenu,
+  CollapsibleRegion,
+  ContextMenu,
   type MenuEntry,
   ProjectIcon,
   SidebarTreeItem,
 } from '@batonai/ui/components';
-import { Archive, Ellipsis, Pencil, Trash } from '@batonai/ui/icons';
-import { type MouseEvent, memo, useMemo, useState } from 'react';
+import { Archive, Pencil, Plus, Trash } from '@batonai/ui/icons';
+import { memo, useMemo, useState } from 'react';
 import type { Agent, Issue, IssueStatus, Project } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
-import { AgentProviderIcon } from './agent-provider-icon';
 import { projectColorKey, projectMonogram } from './issue-format';
-import { IssueStatusIcon } from './issue-status-icon';
+import { ProjectTreeIssueRow } from './project-tree-issue-row';
 
 export interface WorkPanelProjectItemProps {
   readonly project: Project;
@@ -24,6 +24,7 @@ export interface WorkPanelProjectItemProps {
   readonly activeIssueId?: string;
   readonly defaultExpanded?: boolean;
   readonly onSelectProject: (projectId: string) => void;
+  readonly onCreateIssue: (projectId: string) => void;
   readonly onOpenIssue: (issueId: string) => void;
   readonly onEditProject: (project: Project) => void;
   readonly onArchiveProject: (projectId: string) => void;
@@ -31,39 +32,6 @@ export interface WorkPanelProjectItemProps {
 }
 
 const PREVIEW_LIMIT = 3;
-
-const ProjectTreeIssueRow = memo(function ProjectTreeIssueRow({
-  issue,
-  agent,
-  category,
-  active,
-  onOpenIssue,
-}: {
-  readonly issue: Issue;
-  readonly agent?: Agent;
-  readonly category?: IssueStatus['category'];
-  readonly active: boolean;
-  readonly onOpenIssue: (issueId: string) => void;
-}) {
-  const handleOpen = usePersistCallback(() => {
-    onOpenIssue(issue.issueId);
-  });
-
-  return (
-    <SidebarTreeItem
-      label={issue.title}
-      size="sm"
-      active={active}
-      icon={<IssueStatusIcon statusKey={issue.status} category={category} size={14} />}
-      trailing={
-        issue.activeTaskId && agent ? (
-          <AgentProviderIcon provider={agent.provider} size={14} />
-        ) : undefined
-      }
-      onClick={handleOpen}
-    />
-  );
-});
 
 export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
   project,
@@ -75,6 +43,7 @@ export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
   activeIssueId,
   defaultExpanded = false,
   onSelectProject,
+  onCreateIssue,
   onOpenIssue,
   onEditProject,
   onArchiveProject,
@@ -84,24 +53,31 @@ export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [showAll, setShowAll] = useState(false);
 
-  const isExpanded =
-    expanded || active || Boolean(activeIssueId && issues.some((i) => i.issueId === activeIssueId));
+  const isExpanded = expanded;
 
   const handleSelect = usePersistCallback(() => {
     setExpanded(true);
     onSelectProject(project.projectId);
   });
 
-  const handleStopPropagation = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-  });
-
+  const toggleExpanded = usePersistCallback(() => setExpanded((value) => !value));
+  const createIssue = usePersistCallback(() => onCreateIssue(project.projectId));
+  const iconAction = useMemo(
+    () => ({ label: project.title, expanded: isExpanded, onClick: toggleExpanded }),
+    [project.title, isExpanded],
+  );
   const handleShowAll = usePersistCallback(() => {
     setShowAll(true);
   });
 
   const menuItems: MenuEntry[] = useMemo(
     () => [
+      {
+        id: 'create',
+        label: t('newIssue'),
+        icon: <Plus size={14} aria-hidden="true" />,
+        onSelect: createIssue,
+      },
       {
         id: 'edit',
         label: t('editProject'),
@@ -130,70 +106,70 @@ export const WorkPanelProjectItem = memo(function WorkPanelProjectItem({
   const remainingCount = Math.max(0, issues.length - visibleIssues.length);
 
   return (
-    <div className="flex flex-col gap-0.5">
-      <SidebarTreeItem
-        label={project.title}
-        size="comfortable"
-        className={active ? 'font-semibold' : isExpanded ? 'font-medium' : undefined}
-        icon={
-          <ProjectIcon
-            size="compact"
-            monogram={project.icon || projectMonogram(project.title)}
-            colorKey={projectColorKey(project)}
-          />
-        }
-        count={count}
-        active={active}
-        onClick={handleSelect}
-        actions={
-          <DropdownMenu
-            align="end"
-            width="compact"
-            items={menuItems}
-            trigger={
+    <div className="flex flex-col">
+      <ContextMenu items={menuItems}>
+        <div>
+          <SidebarTreeItem
+            label={project.title}
+            size="task"
+            className={`pl-2 pr-2.5 ${active ? 'font-semibold' : isExpanded ? 'font-medium' : ''}`}
+            icon={
+              <ProjectIcon
+                size="md"
+                monogram={project.icon || projectMonogram(project.title)}
+                colorKey={projectColorKey(project)}
+              />
+            }
+            iconAction={iconAction}
+            count={count}
+            active={active}
+            onClick={handleSelect}
+            actions={
               <Button
                 size="icon-xs"
                 variant="ghost"
-                aria-label={project.title}
-                onClick={handleStopPropagation}
+                aria-label={t('newIssue')}
+                onClick={createIssue}
               >
-                <Ellipsis size={14} aria-hidden="true" />
+                <Plus size={14} aria-hidden="true" />
               </Button>
             }
           />
-        }
-      />
-
-      {isExpanded && visibleIssues.length > 0 && (
-        <div className="relative ml-4 flex flex-col gap-0.5 pl-2.5">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0.5 left-0 w-px bg-divider"
-          />
-          {visibleIssues.map((issue) => (
-            <ProjectTreeIssueRow
-              key={issue.issueId}
-              issue={issue}
-              agent={
-                issue.assigneeKind === 'agent' && issue.assigneeId
-                  ? agents.get(issue.assigneeId)
-                  : undefined
-              }
-              category={statusByKey.get(issue.status)?.category}
-              active={activeIssueId === issue.issueId}
-              onOpenIssue={onOpenIssue}
-            />
-          ))}
-          {remainingCount > 0 && (
-            <div className="grid px-1.5 pt-0.5 pb-1.5">
-              <Button size="inline" variant="subtle" onClick={handleShowAll}>
-                <span className="w-full text-left text-micro font-normal text-muted-foreground">
-                  {t('showMoreIssues', { count: remainingCount })}
-                </span>
-              </Button>
-            </div>
-          )}
         </div>
+      </ContextMenu>
+
+      {visibleIssues.length > 0 && (
+        <CollapsibleRegion open={isExpanded}>
+          <div className="relative mt-0.5 ml-4.5 flex flex-col gap-0.5 pl-2">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 bottom-1 left-0 w-px -translate-x-1/2 bg-control"
+            />
+            {visibleIssues.map((issue) => (
+              <ProjectTreeIssueRow
+                key={issue.issueId}
+                issue={issue}
+                agent={
+                  issue.assigneeKind === 'agent' && issue.assigneeId
+                    ? agents.get(issue.assigneeId)
+                    : undefined
+                }
+                category={statusByKey.get(issue.status)?.category}
+                active={activeIssueId === issue.issueId}
+                onOpenIssue={onOpenIssue}
+              />
+            ))}
+            {remainingCount > 0 && (
+              <div className="grid px-2 pt-1 pb-2">
+                <Button size="task-row" variant="subtle" onClick={handleShowAll}>
+                  <span className="w-full text-left text-caption font-normal text-muted-foreground">
+                    {t('showMoreIssues', { count: remainingCount })}
+                  </span>
+                </Button>
+              </div>
+            )}
+          </div>
+        </CollapsibleRegion>
       )}
     </div>
   );

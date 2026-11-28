@@ -4,9 +4,10 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
+import { MotionPresence } from '../motion-presence/motion-presence';
 
 const higherOverlaySelector =
-  '[data-slot="dialog"], [data-slot="sheet"], [data-slot="popover"], [data-slot="command-dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
+  '[data-slot="dialog"], [data-slot="sheet"], [data-slot="popover"], [data-slot="command-dialog"], [data-slot="kanban-preview-panel"], [role="alertdialog"], [role="menu"], [role="listbox"]';
 
 function isEditableElement(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) {
@@ -70,51 +71,51 @@ export const SelectionBar = memo(function SelectionBar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [count]);
 
-  if (count <= 0) {
-    return null;
-  }
-
   return (
-    <div
-      data-slot="selection-bar"
-      data-position={position}
-      className={cn(
-        'pointer-events-none z-20 px-3',
-        position === 'overlay'
-          ? compact
-            ? 'absolute inset-x-0 bottom-3.5'
-            : 'absolute inset-x-0 bottom-3'
-          : 'sticky bottom-3 pb-3',
-      )}
-    >
-      <section
-        aria-label={label ?? t('selectionBarLabel')}
+    <MotionPresence open={count > 0} kind="selection">
+      <div
+        data-slot="selection-bar"
+        data-position={position}
         className={cn(
-          'pointer-events-auto mx-auto flex flex-wrap items-center rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border motion-safe:animate-[baton-overlay-in_var(--baton-duration-overlay)_var(--baton-ease-overlay)]',
-          compact
-            ? 'w-fit max-w-full gap-3.5 px-3.5 py-2'
-            : 'max-w-xl justify-between gap-2 px-3 py-2',
+          'pointer-events-none z-20 px-3',
+          position === 'overlay'
+            ? compact
+              ? 'absolute inset-x-0 bottom-4'
+              : 'absolute inset-x-0 bottom-3'
+            : 'sticky bottom-3 pb-3',
         )}
       >
-        <p
-          role="status"
-          aria-live="polite"
+        <section
+          aria-label={label ?? t('selectionBarLabel')}
           className={cn(
-            'font-medium text-muted-foreground tabular-nums',
-            compact ? 'min-w-19 text-task-body' : 'text-caption',
+            'pointer-events-auto mx-auto flex flex-wrap items-center rounded-xl bg-popover text-popover-foreground shadow-floating forced-colors:border forced-colors:border-border motion-safe:animate-[baton-selection-in_var(--baton-duration-selection)_var(--baton-ease-panel)]',
+            compact
+              ? 'h-12 w-fit max-w-full gap-4 rounded-xl px-4 py-2'
+              : 'max-w-xl justify-between gap-2 px-3 py-2',
           )}
         >
-          {summary ?? t('multiSelectCount', { count })}
-        </p>
-        <div className={cn('flex flex-wrap items-center', compact ? 'gap-1.5' : 'gap-2')}>
-          <Button size={compact ? 'toolbar' : 'sm'} variant="outline" onClick={clear}>
-            <span className={compact ? 'text-[11.5px]' : undefined}>
-              {clearLabel ?? t('selectionBarClear')}
-            </span>
-          </Button>
-          {actions}
-        </div>
-      </section>
-    </div>
+          <p
+            role="status"
+            aria-live="polite"
+            className={cn(
+              'font-medium text-muted-foreground',
+              compact ? 'min-w-16.5 text-label task-heading-baseline' : 'text-caption tabular-nums',
+            )}
+          >
+            {summary ?? t('multiSelectCount', { count })}
+          </p>
+          <div className={cn('flex flex-wrap items-center', compact ? 'gap-1.75' : 'gap-2')}>
+            <div className={compact ? 'grid min-w-13.5' : 'contents'}>
+              <Button size={compact ? 'task-batch' : 'sm'} variant="outline" onClick={clear}>
+                <span className={compact ? 'text-task-property' : undefined}>
+                  {clearLabel ?? t('selectionBarClear')}
+                </span>
+              </Button>
+            </div>
+            {actions}
+          </div>
+        </section>
+      </div>
+    </MotionPresence>
   );
 });

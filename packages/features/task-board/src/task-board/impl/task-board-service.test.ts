@@ -725,6 +725,15 @@ describe('TaskBoardService', () => {
       expect(service.board.peekIssueId).toBe('todo-last');
       service.navigatePeek('previous');
       expect(service.board.peekIssueId).toBe('todo-first');
+      service.navigatePeek('right');
+      expect(service.board.peekIssueId).toBe('other-column');
+      service.navigatePeek('right');
+      expect(service.board.peekIssueId).toBe('other-column');
+      service.navigatePeek('left');
+      expect(service.board.peekIssueId).toBe('todo-first');
+      service.toggleColumnCollapsed('in_progress');
+      service.navigatePeek('right');
+      expect(service.board.peekIssueId).toBe('todo-first');
       service.closePeek();
       expect(service.board.peekIssues).toEqual([]);
     });

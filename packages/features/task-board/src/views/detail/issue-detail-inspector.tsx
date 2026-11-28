@@ -15,8 +15,6 @@ export interface IssueDetailInspectorProps {
   readonly onSelectTask: (taskId: string) => void;
 }
 
-const EMPTY_LIST: readonly never[] = [];
-
 export const IssueDetailInspector = observer(function IssueDetailInspector({
   issueId,
   issue,
@@ -45,7 +43,6 @@ export const IssueDetailInspector = observer(function IssueDetailInspector({
       agents={board.orderedAgents}
       projects={projects.activeProjects}
       availableLabels={board.availableLabels}
-      tasks={detail?.tasks ?? EMPTY_LIST}
       selectedTaskId={selectedTaskId}
       worktree={detail?.worktree}
       worktreeRemoving={detail?.worktreeRemoving}

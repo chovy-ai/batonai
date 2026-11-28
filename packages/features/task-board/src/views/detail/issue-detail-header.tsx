@@ -1,11 +1,17 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { type BreadcrumbItem, Button, PageHeader, Tooltip } from '@batonai/ui/components';
+import {
+  type BreadcrumbItem,
+  Button,
+  PageHeader,
+  ProjectIcon,
+  Tooltip,
+} from '@batonai/ui/components';
 import { ArrowLeft } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import type { Agent, Issue, IssueTask, Project } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
-import { formatIssueIdentifier } from '../shared/issue-format';
+import { formatIssueIdentifier, projectColorKey, projectMonogram } from '../shared/issue-format';
 import { IssueDetailHeaderActions } from './issue-detail-header-actions';
 
 export interface IssueDetailHeaderProps {
@@ -65,18 +71,26 @@ export const IssueDetailHeader = observer(function IssueDetailHeader({
       variant="detail"
       density="compact"
       breadcrumbs={breadcrumbs}
-      breadcrumbSeparator="slash"
+      breadcrumbSeparator="chevron"
       currentMono
       title={identifier}
       leading={
         <Tooltip content={t('backToBoard')}>
           <Button
-            size="icon-sm"
+            size="icon-xs"
             variant="subtle"
             aria-label={t('backToBoard')}
             onClick={handleBack}
           >
-            <ArrowLeft size={16} aria-hidden="true" />
+            {project ? (
+              <ProjectIcon
+                size="sm"
+                colorKey={projectColorKey(project)}
+                monogram={project.icon || projectMonogram(project.title)}
+              />
+            ) : (
+              <ArrowLeft size={16} aria-hidden="true" />
+            )}
           </Button>
         </Tooltip>
       }

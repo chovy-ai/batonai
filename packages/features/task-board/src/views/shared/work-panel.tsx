@@ -1,20 +1,18 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  Button,
-  Separator,
-  SidebarTree,
-  SidebarTreeSection,
-  Tooltip,
-} from '@batonai/ui/components';
-import { Plus, SquarePen, TaskPin } from '@batonai/ui/icons';
+import { Button, SidebarTree, SidebarTreeSection, Tooltip } from '@batonai/ui/components';
+import { Plus, TaskPin } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
+import { useState, useSyncExternalStore } from 'react';
 import {
   type BoardViewPreset,
   ITaskBoardService,
   type Project,
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
+import { CreateIssueDialog } from './create-issue-dialog';
+import { hasCreateIssueDraft, subscribeCreateIssueDraft } from './create-issue-draft';
+import { WorkPanelHeader } from './work-panel-header';
 import { summarizeBoardIssues } from './work-panel-helpers';
 import { WorkPanelPinnedItem } from './work-panel-pinned-item';
 import { WorkPanelProjectItem } from './work-panel-project-item';
@@ -39,7 +37,18 @@ export const WorkPanel = observer(function WorkPanel({
 }: WorkPanelProps) {
   const service = useService(ITaskBoardService);
   const t = useTranslator(taskBoardMessages);
+  const hasDraft = useSyncExternalStore(
+    subscribeCreateIssueDraft,
+    hasCreateIssueDraft,
+    hasCreateIssueDraft,
+  );
   const { board, projects } = service;
+  const [createProjectId, setCreateProjectId] = useState<string>();
+  const closeProjectCreate = usePersistCallback((open: boolean) => {
+    if (!open) {
+      setCreateProjectId(undefined);
+    }
+  });
 
   const statusByKey = new Map(board.statuses.map((item) => [item.key, item]));
   const { allIssuesCount, myIssuesCount, myAgentsCount, issuesByProject } = summarizeBoardIssues(
@@ -77,26 +86,18 @@ export const WorkPanel = observer(function WorkPanel({
   return (
     <SidebarTree
       label={t('workPanelLabel')}
-      className="w-64 shrink-0"
+      density="task"
+      className="task-board-surface w-64 shrink-0"
       header={
-        <div className="relative flex h-11 items-center justify-between pr-2.5 pl-4">
-          <span className="text-body font-semibold text-foreground">{t('tasksTitle')}</span>
-          {onCreateIssue && (
-            <Tooltip content={t('newIssue')}>
-              <Button
-                size="icon-sm"
-                variant="subtle"
-                aria-label={t('newIssue')}
-                onClick={onCreateIssue}
-              >
-                <SquarePen size={16} aria-hidden="true" />
-              </Button>
-            </Tooltip>
-          )}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0">
-            <Separator tone="subtle" />
-          </div>
-        </div>
+        <WorkPanelHeader
+          title={t('tasksTitle')}
+          createLabel={t('newIssue')}
+          draftLabel={t('draftRestored')}
+          hasDraft={
+            hasDraft || service.createFiles.files.length > 0 || service.createFiles.pendingCount > 0
+          }
+          onCreate={onCreateIssue}
+        />
       }
     >
       <WorkPanelViewsSection
@@ -113,7 +114,7 @@ export const WorkPanel = observer(function WorkPanel({
         title={t('sectionPinned')}
         titleIcon={
           <TaskPin
-            size={12}
+            size={14}
             strokeWidth={1.75}
             aria-hidden="true"
             className="text-faint-foreground"
@@ -142,6 +143,7 @@ export const WorkPanel = observer(function WorkPanel({
 
       <SidebarTreeSection
         title={t('sectionProjects')}
+        className="-mt-0.5"
         collapsible={false}
         action={
           <Tooltip content={t('newProject')}>
@@ -174,6 +176,7 @@ export const WorkPanel = observer(function WorkPanel({
                   activeIssueId={activeIssueId}
                   defaultExpanded={index === 0}
                   onSelectProject={onSelectProject}
+                  onCreateIssue={setCreateProjectId}
                   onOpenIssue={onOpenIssue}
                   onEditProject={onEditProject}
                   onArchiveProject={handleArchiveProject}
@@ -183,6 +186,11 @@ export const WorkPanel = observer(function WorkPanel({
             })
           : null}
       </SidebarTreeSection>
+      <CreateIssueDialog
+        open={Boolean(createProjectId)}
+        onOpenChange={closeProjectCreate}
+        defaultProjectId={createProjectId}
+      />
     </SidebarTree>
   );
 });

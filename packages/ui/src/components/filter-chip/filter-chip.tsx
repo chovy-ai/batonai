@@ -4,9 +4,21 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronDown, X } from '../../icons';
 import { cn } from '../../lib/cn';
+import { taskTextWidth } from '../kanban/task-text-width';
 import { Tooltip } from '../tooltip/tooltip';
 
 const chipSizes = {
+  'task-label': {
+    container:
+      'h-5.75 -translate-y-(--baton-task-text-baseline-offset) rounded-(--baton-radius-thumbnail) p-0 bg-card text-task-chip text-subtle-foreground ring-shadow-task-pill',
+    trigger: 'pl-1.75 pr-0 gap-[4.6px]',
+    clear: 'w-6.25 pl-1.5 pr-1.75 justify-start text-muted-foreground before:hidden',
+  },
+  compact: {
+    container: 'h-6 p-0 bg-card text-caption ring-shadow-control',
+    trigger: 'px-1.5',
+    clear: 'w-4.5 text-muted-foreground before:hidden',
+  },
   sm: {
     container: 'h-(--baton-control-height-sm)',
     trigger: 'px-[var(--baton-control-padding-compact)]',
@@ -54,6 +66,10 @@ function assignRef(ref: Ref<HTMLButtonElement> | undefined, node: HTMLButtonElem
   }
 }
 
+function taskLabelWidth(label: string, hasIcon: boolean, showClear: boolean): number {
+  return 7 + taskTextWidth(label, 11.5) + (hasIcon ? 11 : 0) + (showClear ? 25 : 7);
+}
+
 export const FilterChip = memo(function FilterChip({
   id,
   ref,
@@ -92,12 +108,15 @@ export const FilterChip = memo(function FilterChip({
       data-slot="filter-chip"
       data-active={isActive ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
+      style={
+        size === 'task-label'
+          ? { minWidth: taskLabelWidth(label, Boolean(icon), showClear) }
+          : undefined
+      }
       className={cn(
-        'inline-flex max-w-full min-w-0 shrink-0 items-stretch rounded-md border text-label whitespace-nowrap motion-safe:transition-colors has-[>button[aria-invalid=true]]:border-danger',
+        'inline-flex max-w-full min-w-0 shrink-0 items-stretch rounded-md p-px text-label whitespace-nowrap motion-safe:transition-colors has-[>button[aria-invalid=true]]:ring-shadow-danger forced-colors:border',
+        isActive ? 'bg-selection text-foreground' : 'ring-shadow-control bg-input text-foreground',
         styles.container,
-        isActive
-          ? 'border-transparent bg-selection text-foreground'
-          : 'border-control bg-input text-foreground',
         disabled && 'opacity-50',
       )}
     >
@@ -110,7 +129,7 @@ export const FilterChip = memo(function FilterChip({
         data-state={dataState}
         {...aria}
         className={cn(
-          'inline-flex min-w-0 items-center gap-[var(--baton-control-icon-gap-compact)] text-left focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0',
+          'inline-flex min-w-0 items-center gap-[var(--baton-control-icon-gap-compact)] text-left outline-none focus-visible:z-10 focus-visible:ring-shadow-task-selection disabled:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0',
           styles.trigger,
           showClear ? 'rounded-l-md' : 'rounded-md',
           isActive
@@ -126,7 +145,13 @@ export const FilterChip = memo(function FilterChip({
             {icon}
           </span>
         )}
-        <span className={cn('shrink-0 text-foreground', summary ? 'font-normal' : 'font-medium')}>
+        <span
+          className={cn(
+            'shrink-0',
+            size === 'task-label' ? '-translate-y-px text-subtle-foreground' : 'text-foreground',
+            summary ? 'font-normal' : 'font-medium',
+          )}
+        >
           {label}
         </span>
         {summary && (
@@ -146,7 +171,7 @@ export const FilterChip = memo(function FilterChip({
             onClick={handleClear}
             aria-label={resolvedClearLabel}
             className={cn(
-              'inline-flex shrink-0 items-center justify-center rounded-r-md border-l border-foreground/15 text-foreground hover:bg-selection-hover active:bg-selection-pressed focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+              'relative inline-flex shrink-0 items-center justify-center rounded-r-md text-foreground outline-none hover:bg-selection-hover active:bg-selection-pressed focus-visible:z-10 focus-visible:ring-shadow-task-selection before:absolute before:inset-y-0 before:left-0 before:w-px before:ring-shadow-divider',
               styles.clear,
             )}
           >

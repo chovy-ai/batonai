@@ -1,0 +1,82 @@
+{
+  "before": {
+    "rect": {
+      "x": 405.1195068359375,
+      "y": 285.06475830078125,
+      "width": 671.760986328125,
+      "height": 363.87054443359375,
+      "top": 285.06475830078125,
+      "right": 1076.8804931640625,
+      "bottom": 648.935302734375,
+      "left": 405.1195068359375
+    },
+    "focusedTitle": true,
+    "outline": "none",
+    "title": "Add isolated worktree cleanup on issue archive"
+  },
+  "during": {
+    "sameNode": true,
+    "transition": "0.22s",
+    "animations": [
+      {
+        "property": "height",
+        "duration": 220
+      },
+      {
+        "property": "width",
+        "duration": 220
+      }
+    ]
+  },
+  "agent": {
+    "x": 453,
+    "y": 309,
+    "width": 576,
+    "height": 316,
+    "top": 309,
+    "right": 1029,
+    "bottom": 625,
+    "left": 453
+  },
+  "manual": {
+    "rect": {
+      "x": 405,
+      "y": 285,
+      "width": 672,
+      "height": 364,
+      "top": 285,
+      "right": 1077,
+      "bottom": 649,
+      "left": 405
+    },
+    "title": "Add isolated worktree cleanup on issue archive"
+  },
+  "menu": {
+    "rect": {
+      "x": 425.0006103515625,
+      "y": 575.0007934570312,
+      "width": 111.701904296875,
+      "height": 147.99835205078125,
+      "top": 575.0007934570312,
+      "right": 536.7025146484375,
+      "bottom": 722.9991455078125,
+      "left": 425.0006103515625
+    },
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(15, 23, 32, 0.09) 0px 0px 0px 0.125px inset, rgba(15, 23, 32, 0.067) 0px 2.5px 6px 0px, rgba(15, 23, 32, 0.12) 0px 9px 22px -2px",
+    "outline": "none"
+  },
+  "focusRestored": true,
+  "reduced": {
+    "rect": {
+      "x": 453,
+      "y": 309,
+      "width": 576,
+      "height": 316,
+      "top": 309,
+      "right": 1029,
+      "bottom": 625,
+      "left": 453
+    },
+    "animations": 0
+  }
+}

@@ -1,5 +1,5 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Avatar, Badge, Select } from '@batonai/ui/components';
+import { Avatar, Select, TaskPill, TaskPropertyLabel } from '@batonai/ui/components';
 import { Bot, User } from '@batonai/ui/icons';
 import { memo, useMemo } from 'react';
 import type { Agent, IssueAssigneeKind } from '../../task-board/task-board.interface';
@@ -14,7 +14,7 @@ export interface IssueAssigneeSelectProps {
   readonly agents: readonly Agent[];
   readonly onChange: (kind?: IssueAssigneeKind, id?: string) => void;
   readonly size?: 'sm' | 'default';
-  readonly appearance?: 'field' | 'toolbar' | 'tray' | 'pill' | 'inline';
+  readonly appearance?: 'field' | 'toolbar' | 'tray' | 'pill' | 'inline' | 'actor';
   readonly pillBadge?: boolean;
   readonly disabled?: boolean;
 }
@@ -28,15 +28,16 @@ function resolveAssigneeDisplay(
   agents: readonly Agent[],
   userAuthorLabel: string,
   unassignedLabel: string,
+  iconSize: number,
 ) {
   if (assigneeKind === 'agent' && assigneeId) {
     const selectedAgent = agents.find((agent) => agent.agentId === assigneeId);
     return {
       value: `agent:${assigneeId}`,
       icon: selectedAgent ? (
-        <AgentProviderIcon provider={selectedAgent.provider} size={13} />
+        <AgentProviderIcon provider={selectedAgent.provider} size={iconSize} />
       ) : (
-        <Bot size={13} aria-hidden="true" className="shrink-0" />
+        <Bot size={iconSize} aria-hidden="true" className="shrink-0" />
       ),
       text: selectedAgent?.name ?? assigneeId,
     };
@@ -83,7 +84,14 @@ export const IssueAssigneeSelect = memo(function IssueAssigneeSelect({
     value,
     icon: selectedIcon,
     text: selectedText,
-  } = resolveAssigneeDisplay(assigneeKind, assigneeId, agents, t('userAuthor'), t('unassigned'));
+  } = resolveAssigneeDisplay(
+    assigneeKind,
+    assigneeId,
+    agents,
+    t('userAuthor'),
+    t('unassigned'),
+    ['inline', 'pill', 'actor'].includes(appearance) ? 14 : 13,
+  );
 
   const options = useMemo(
     () => [
@@ -117,20 +125,16 @@ export const IssueAssigneeSelect = memo(function IssueAssigneeSelect({
   });
 
   const selectedLabel = pillBadge ? (
-    <Badge
-      variant="secondary"
-      size="xs"
-      className="h-5.25 border-0 pl-2 pr-2.5 py-0 text-task-meta leading-3.5 ring-shadow-control text-foreground"
-    >
-      {selectedText}
-    </Badge>
+    <TaskPill size="actor" label={selectedText} icon={selectedIcon} outlined />
+  ) : appearance === 'pill' ? (
+    <TaskPropertyLabel label={selectedText} icon={selectedIcon} />
   ) : (
-    <span className="inline-flex min-w-0 items-center gap-1.25">
+    <span className="inline-flex min-w-0 items-center gap-1.5 [&_svg]:size-3.5">
       {selectedIcon}
       <span
         className={
           appearance === 'inline' && assigneeKind
-            ? 'truncate text-task-body font-medium text-foreground'
+            ? 'truncate text-label font-medium text-foreground'
             : 'truncate'
         }
       >

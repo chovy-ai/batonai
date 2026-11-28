@@ -144,3 +144,4 @@ export {
   TaskPin,
 } from './icons/sets/tasks';
 export { StopRun } from './icons/stop-run';
+export { TaskUnassigned } from './icons/task-unassigned';

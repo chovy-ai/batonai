@@ -42,17 +42,22 @@ export interface ProjectIconProps {
   /** Directory or canonical project path used to deterministically assign a Tier 3 hue. */
   readonly colorKey?: string;
   /** Visual size preset: 'compact' (18px, task sidebar), 'sm' (18px, sidebar), 'md' (20px, picker dialogs), or 'lg' (30px, inspector header). Default 'sm'. */
-  readonly size?: 'compact' | 'sm' | 'md' | 'lg';
+  readonly size?: 'xs' | 'compact' | 'sm' | 'md' | 'lg' | 'inspector';
 }
 
 const SIZE_CLASSES = {
+  inspector: {
+    box: 'size-8 rounded-(--baton-radius-stream-control)',
+    text: 'font-sans text-caption font-bold',
+  },
+  xs: { box: 'size-4 rounded-sm', text: 'font-sans text-micro font-bold' },
   compact: {
     box: 'size-4.5 rounded-(--baton-radius-project-compact)',
-    text: 'font-sans text-[8.2px] font-bold',
+    text: 'font-sans text-micro font-bold',
   },
   sm: {
     box: 'size-4.5 rounded-sm',
-    text: 'text-[9.5px] tracking-tight',
+    text: 'text-micro tracking-tight',
   },
   md: {
     box: 'size-5 rounded-sm',
@@ -89,7 +94,7 @@ export const ProjectIcon = memo(function ProjectIcon({
         aria-hidden="true"
         data-slot="project-icon"
         data-tier="empty"
-        className={cn('inline-block shrink-0 border border-dashed border-control', sizing.box)}
+        className={cn('inline-block shrink-0 ring-shadow-control', sizing.box)}
       />
     );
   }

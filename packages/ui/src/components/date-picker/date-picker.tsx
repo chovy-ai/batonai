@@ -21,6 +21,7 @@ interface DatePickerProps
   value?: Date;
   onValueChange: (date: Date | undefined) => void;
   size?: FieldSize;
+  appearance?: 'field' | 'inline';
   placeholder?: string;
   disabled?: boolean;
   disabledDates?: Matcher | Matcher[];
@@ -33,6 +34,7 @@ export const DatePicker = memo(function DatePicker({
   value,
   onValueChange,
   size = 'default',
+  appearance = 'field',
   placeholder,
   disabled,
   disabledDates,
@@ -60,10 +62,15 @@ export const DatePicker = memo(function DatePicker({
           {...aria}
           disabled={disabled}
           data-slot="date-picker"
-          className={cn(pickerTriggerStyle, fieldSizeStyle[size])}
+          className={cn(
+            pickerTriggerStyle,
+            fieldSizeStyle[size],
+            appearance === 'inline' &&
+              'h-6 w-auto gap-1.5 rounded-md bg-transparent px-0 font-mono text-task-property text-subtle-foreground shadow-none hover:bg-hover',
+          )}
         >
           <span className="inline-flex min-w-0 items-center gap-1.5">
-            <CalendarDays aria-hidden="true" />
+            {appearance !== 'inline' && <CalendarDays aria-hidden="true" />}
             <span className={value ? 'truncate' : 'truncate text-muted-foreground'}>
               {value ? formatCalendarDate(value) : (placeholder ?? t('datePickerPlaceholder'))}
             </span>
@@ -84,7 +91,7 @@ export const DatePicker = memo(function DatePicker({
           />
         </div>
         {clearable && value && (
-          <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
+          <div className="flex shrink-0 justify-end ring-shadow-divider px-2 py-1.5">
             <Button size="sm" variant="ghost" onClick={clear}>
               {t('clearDate')}
             </Button>

@@ -55,6 +55,8 @@ describe('SidebarTree', () => {
       sectionToggle?.click();
     });
     expect(sectionToggle?.getAttribute('aria-expanded')).toBe('false');
-    expect(container.querySelectorAll('[data-slot="sidebar-tree-item"]')).toHaveLength(0);
+    expect(container.querySelector('[data-slot="collapsible-region"]')?.hasAttribute('inert')).toBe(
+      true,
+    );
   });
 });

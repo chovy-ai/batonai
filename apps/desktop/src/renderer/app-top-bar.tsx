@@ -1,5 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { IDaemonStatusService } from '@batonai/feature-daemon-status';
+import { ITaskBoardService } from '@batonai/feature-task-board';
 import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
@@ -18,6 +19,15 @@ import { taskBoardRoutes } from './ui-configuration/registrations/task-board/tas
 import { IUiConfigurationService } from './ui-configuration/ui-configuration.interface';
 
 const sidebarShortcut = ['Mod', 'B'] as const;
+const taskViewTitleKeys = new Map<
+  ITaskBoardService['board']['viewPreset'],
+  'taskViewAll' | 'taskViewMine' | 'taskViewAgents' | 'taskViewUnread'
+>([
+  ['all', 'taskViewAll'],
+  ['my_issues', 'taskViewMine'],
+  ['my_agents', 'taskViewAgents'],
+  ['unread', 'taskViewUnread'],
+]);
 
 interface AppTopBarProps {
   readonly panelId: string;
@@ -62,6 +72,7 @@ export const AppTopBar = observer(function AppTopBar({
   const locale = useLocale();
   const t = useTranslator(desktopMessages);
   const configuration = useService(IUiConfigurationService);
+  const taskBoard = useService(ITaskBoardService);
   const { tabs, activeTabId } = configuration.model;
   const active = tabs.find(({ id }) => id === activeTabId);
 
@@ -88,7 +99,11 @@ export const AppTopBar = observer(function AppTopBar({
   const tabItems: TabBarTab[] = tabs.map(({ id, pageId, title, icon: Icon }) => {
     const page = configuration.getPage(pageId);
     const displayTitle =
-      page && title === page.title ? resolveDesktopPageTitle(pageId, title) : title;
+      pageId === taskBoardRoutes.board
+        ? t(taskViewTitleKeys.get(taskBoard.board.viewPreset) ?? 'taskViewAll')
+        : page && title === page.title
+          ? resolveDesktopPageTitle(pageId, title)
+          : title;
     return {
       id,
       title: displayTitle,
@@ -97,7 +112,9 @@ export const AppTopBar = observer(function AppTopBar({
   });
 
   const taskPage = Object.values(taskBoardRoutes).some((pageId) => pageId === active?.pageId);
-  const sidebarToggleLabel = sidebarOpen ? t('collapseSidebar') : t('expandSidebar');
+  const sidebarToggleLabel = taskPage
+    ? t(sidebarOpen ? 'collapseWorkPanel' : 'expandWorkPanel')
+    : t(sidebarOpen ? 'collapseSidebar' : 'expandSidebar');
   const leading = showSidebarToggle ? (
     <Tooltip
       side="bottom"
@@ -122,7 +139,6 @@ export const AppTopBar = observer(function AppTopBar({
   return (
     <TabBar
       tabs={tabItems}
-      density={taskPage ? 'compact' : 'default'}
       activeId={activeTabId ?? ''}
       panelId={panelId}
       leading={leading}

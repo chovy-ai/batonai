@@ -1,0 +1,128 @@
+[
+  {
+    "image": "board-round-112-dark.png",
+    "reference": "board-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "board-round-112-light.png",
+    "reference": "board-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "comment-round-112-dark.png",
+    "reference": "comment-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "comment-round-112-light.png",
+    "reference": "comment-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "component-round-112-dark.png",
+    "reference": "component-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "component-round-112-light.png",
+    "reference": "component-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "create-agent-round-112-dark.png",
+    "reference": "create-agent-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "create-agent-round-112-light.png",
+    "reference": "create-agent-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "create-round-112-dark.png",
+    "reference": "create-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "create-round-112-light.png",
+    "reference": "create-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "detail-round-112-dark.png",
+    "reference": "detail-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "detail-round-112-light.png",
+    "reference": "detail-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "peek-round-112-dark.png",
+    "reference": "peek-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "peek-round-112-light.png",
+    "reference": "peek-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "project-round-112-dark.png",
+    "reference": "project-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "project-round-112-light.png",
+    "reference": "project-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "subissue-round-112-dark.png",
+    "reference": "subissue-round-109-dark.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  },
+  {
+    "image": "subissue-round-112-light.png",
+    "reference": "subissue-round-109-light.png",
+    "identical": true,
+    "changed_pixels": 0,
+    "maximum_channel_difference": 0
+  }
+]

@@ -1,11 +1,13 @@
 import {
   Avatar,
   Button,
+  FilePickerButton,
   MessageComposer,
   ProjectIcon,
   SearchInput,
   Select,
   Separator,
+  TaskPropertyLabel,
   Textarea,
 } from '@batonai/ui/components';
 import {
@@ -99,6 +101,28 @@ export const Panels: StoryObj<typeof meta> = {
         placeholder="Search issues…"
       />
       <Separator tone="subtle" />
+      <div className="flex gap-1.75">
+        <FilePickerButton
+          label="添加附件"
+          icon={<Paperclip size={15} className="size-3.75" />}
+          onFilesAdded={noop}
+          size="property-icon"
+          variant="pill"
+        />
+        <Select
+          appearance="pill"
+          aria-label="Status"
+          value="todo"
+          options={[{ value: 'todo', label: 'Todo' }]}
+          selectedLabel={<TaskPropertyLabel label="Todo" icon={<TaskCircle />} />}
+        />
+        <Button size="property-pill" variant="property">
+          <TaskPropertyLabel
+            label="一个较长的项目名称"
+            icon={<ProjectIcon size="xs" monogram="BA" />}
+          />
+        </Button>
+      </div>
       <MessageComposer
         appearance="comment"
         label="评论"

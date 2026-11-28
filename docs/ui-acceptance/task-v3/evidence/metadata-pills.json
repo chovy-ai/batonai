@@ -1,0 +1,166 @@
+[
+  {
+    "theme": "light",
+    "pills": [
+      {
+        "text": "Desktop",
+        "width": 60.34375,
+        "height": 21,
+        "font": "11.5px",
+        "overflow": false
+      },
+      {
+        "text": "UI",
+        "width": 37,
+        "height": 21,
+        "font": "11.5px",
+        "overflow": false
+      },
+      {
+        "text": "In Progress",
+        "width": 94,
+        "height": 24,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "Claude Code",
+        "width": 106,
+        "height": 24,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "包含较长名称的本地项目",
+        "width": 144.78125,
+        "height": 24,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "@Claude Code",
+        "width": 99,
+        "height": 21,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "@负责处理很长项目名称的智能体",
+        "width": 194.625,
+        "height": 21,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "Checks passed",
+        "width": 93,
+        "height": 19,
+        "font": "11px",
+        "overflow": false
+      },
+      {
+        "text": "Git · HEAD",
+        "width": 72,
+        "height": 21,
+        "font": "11px",
+        "overflow": false
+      },
+      {
+        "text": "Non-Git",
+        "width": 55,
+        "height": 21,
+        "font": "11px",
+        "overflow": false
+      },
+      {
+        "text": "In-place only (auto-detected)",
+        "width": 177.03125,
+        "height": 23,
+        "font": "11.5px",
+        "overflow": false
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "pills": [
+      {
+        "text": "Desktop",
+        "width": 60.34375,
+        "height": 21,
+        "font": "11.5px",
+        "overflow": false
+      },
+      {
+        "text": "UI",
+        "width": 37,
+        "height": 21,
+        "font": "11.5px",
+        "overflow": false
+      },
+      {
+        "text": "In Progress",
+        "width": 94,
+        "height": 24,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "Claude Code",
+        "width": 106,
+        "height": 24,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "包含较长名称的本地项目",
+        "width": 144.78125,
+        "height": 24,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "@Claude Code",
+        "width": 99,
+        "height": 21,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "@负责处理很长项目名称的智能体",
+        "width": 194.625,
+        "height": 21,
+        "font": "12px",
+        "overflow": false
+      },
+      {
+        "text": "Checks passed",
+        "width": 93,
+        "height": 19,
+        "font": "11px",
+        "overflow": false
+      },
+      {
+        "text": "Git · HEAD",
+        "width": 72,
+        "height": 21,
+        "font": "11px",
+        "overflow": false
+      },
+      {
+        "text": "Non-Git",
+        "width": 55,
+        "height": 21,
+        "font": "11px",
+        "overflow": false
+      },
+      {
+        "text": "In-place only (auto-detected)",
+        "width": 177.03125,
+        "height": 23,
+        "font": "11.5px",
+        "overflow": false
+      }
+    ]
+  }
+]

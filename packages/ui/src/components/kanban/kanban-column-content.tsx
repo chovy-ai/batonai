@@ -59,7 +59,7 @@ export const KanbanColumnContent = memo(function KanbanColumnContent({
       data-drop-disabled={dropDisabled ? 'true' : undefined}
       className={cn(
         'baton-scrollbar relative flex min-h-20 flex-1 flex-col gap-2 overflow-y-auto -mx-0.5 px-0.5 pb-0.5 transition-colors',
-        board?.density === 'compact' ? 'pt-0' : 'pt-1',
+        board?.density === 'compact' ? 'pt-0 gap-2.5' : 'pt-1',
         isDraggingOver && !dropDisabled && 'rounded-lg bg-selection/50',
         className,
       )}
@@ -72,7 +72,7 @@ export const KanbanColumnContent = memo(function KanbanColumnContent({
             'flex items-center justify-center rounded-lg px-3 py-8 text-center text-caption text-muted-foreground transition-colors',
             isDraggingOver &&
               !dropDisabled &&
-              'border border-dashed border-ring bg-selection/60 text-foreground',
+              'ring-shadow-control bg-selection/60 text-foreground',
           )}
         >
           {emptyMessage ?? t('kanbanDropToColumn')}
@@ -82,7 +82,7 @@ export const KanbanColumnContent = memo(function KanbanColumnContent({
         <div
           role="status"
           data-slot="kanban-drop-disabled-overlay"
-          className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 rounded-lg border border-danger bg-destructive-muted/90 px-3 py-4 text-center text-caption font-medium text-destructive"
+          className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 rounded-lg ring-shadow-danger bg-destructive-muted/90 px-3 py-4 text-center text-caption font-medium text-destructive"
         >
           <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
           <span>{dropDisabledMessage}</span>

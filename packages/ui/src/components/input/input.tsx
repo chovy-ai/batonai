@@ -11,7 +11,7 @@ import {
 
 type InputProps = Omit<WithoutStyleOverrides<ComponentProps<'input'>>, 'size'> & {
   size?: FieldSize;
-  appearance?: FieldAppearance | 'inline' | 'code' | 'code-with-action';
+  appearance?: FieldAppearance | 'inline' | 'code' | 'code-with-action' | 'task-title';
 };
 
 export const Input = memo(function Input({
@@ -24,11 +24,13 @@ export const Input = memo(function Input({
       {...props}
       data-slot="input"
       className={cn(
-        appearance === 'plain'
-          ? `${plainFieldStyle} text-section font-medium`
-          : appearance === 'inline'
-            ? `${plainFieldStyle} px-2 text-caption placeholder:text-muted-foreground/70`
-            : fieldStyle,
+        appearance === 'task-title'
+          ? `${plainFieldStyle} relative -top-px h-8 px-0 text-title font-semibold`
+          : appearance === 'plain'
+            ? `${plainFieldStyle} text-section font-medium`
+            : appearance === 'inline'
+              ? `${plainFieldStyle} px-2 text-caption placeholder:text-muted-foreground/70`
+              : fieldStyle,
         fieldSizeStyle[size],
         appearance === 'code' || appearance === 'code-with-action'
           ? 'font-mono text-caption'

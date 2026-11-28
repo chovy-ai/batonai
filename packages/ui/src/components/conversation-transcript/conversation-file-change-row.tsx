@@ -33,6 +33,7 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
   return (
     <div className="min-w-0">
       <div
+        data-slot="file-change-row"
         className={cn(
           'flex min-h-6 items-center rounded-md ps-2.75 hover:bg-hover',
           open && 'bg-selection [&_svg]:text-info-foreground',
@@ -42,9 +43,10 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
           type="button"
           onClick={toggle}
           aria-expanded={diff ? open : undefined}
-          className="flex min-h-6 min-w-0 flex-1 items-center gap-1.75 text-start focus-visible:outline-2 focus-visible:outline-ring"
+          className="flex min-h-6 min-w-0 flex-1 items-center gap-1.75 text-start outline-none focus-visible:ring-shadow-task-selection"
         >
           <span
+            data-slot="file-change-kind"
             aria-hidden="true"
             className={cn(
               'flex size-3.25 shrink-0 items-center justify-center rounded-sm font-mono text-[9px] font-semibold',
@@ -58,6 +60,7 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
             {kinds[kind]}
           </span>
           <span
+            data-slot="file-change-path"
             className={cn(
               'min-w-0 truncate font-mono text-[11.5px]/4 font-normal text-muted-foreground',
               (diff || stats) && 'flex-1',
@@ -72,7 +75,10 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
             </span>
           )}
           {stats && (
-            <span className="flex shrink-0 gap-1.5 font-mono text-micro font-semibold tabular-nums">
+            <span
+              data-slot="file-change-stats"
+              className="flex shrink-0 gap-1.5 font-mono text-micro font-semibold tabular-nums"
+            >
               <span className="text-diff-add-foreground">+{stats.additions}</span>
               <span className="text-diff-del-foreground">-{stats.deletions}</span>
             </span>
@@ -85,7 +91,7 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
           {(diff || stats) && (
             <ChevronRight
               aria-hidden="true"
-              size={11.5}
+              size={12}
               className={cn('shrink-0 text-muted-foreground', open && 'rotate-90')}
             />
           )}
@@ -97,7 +103,7 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
             onClick={openFile}
             aria-label={t('conversationOpenChange', { path })}
           >
-            <ArrowUpRight size={11.5} />
+            <ArrowUpRight size={12} />
           </Button>
         )}
       </div>

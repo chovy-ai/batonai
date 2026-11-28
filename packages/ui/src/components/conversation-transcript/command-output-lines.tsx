@@ -4,7 +4,7 @@ export function commandOutputLines(output: string, failed = false) {
     .filter(([line]) => line.length > 0)
     .map((match) => {
       const line = match[0];
-      const tone = /^\s*[✓✔]/.test(line)
+      const tone = /^(?:\s*[✓✔]|ok\s+\S+\s+\d+(?:\.\d+)?s(?:\s|$))/.test(line)
         ? 'text-success-foreground'
         : /^\s*(?:--- FAIL:|error:|Error:)/.test(line)
           ? 'text-destructive'

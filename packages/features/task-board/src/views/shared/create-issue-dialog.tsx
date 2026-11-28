@@ -5,6 +5,8 @@ import { observer } from 'mobx-react-lite';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { type Issue, ITaskBoardService } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
+import { CreateIssueAgentBody } from './create-issue-agent-body';
+import { CreateIssueAttachments } from './create-issue-attachments';
 import { CreateIssueBody } from './create-issue-body';
 import {
   type CreateIssueDraft,
@@ -12,6 +14,7 @@ import {
   resolveCreateIssueInitialState,
   writeCreateIssueDraft,
 } from './create-issue-draft';
+import { CreateIssueFileDropZone } from './create-issue-file-drop-zone';
 import { CreateIssueFooter } from './create-issue-footer';
 import { CreateIssueHeader } from './create-issue-header';
 import { NO_PROJECT_VALUE } from './create-issue-meta-fields';
@@ -34,7 +37,6 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
   const service = useService(ITaskBoardService);
   const t = useTranslator(taskBoardMessages);
   const { board, projects } = service;
-
   const [draft, setDraft] = useState<CreateIssueDraft>(() =>
     resolveCreateIssueInitialState(
       board.visibleStatuses,
@@ -44,13 +46,22 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
       defaultStatus,
     ),
   );
+  const [expanded, setExpanded] = useState(false);
+  const toggleExpanded = usePersistCallback(() => setExpanded((value) => !value));
+  const [mode, setMode] = useState<'manual' | 'agent'>('manual');
+  const switchMode = usePersistCallback(() =>
+    setMode((value) => (value === 'manual' ? 'agent' : 'manual')),
+  );
   const [createAnother, setCreateAnother] = useState(false);
   const [restoredDraft, setRestoredDraft] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
   const initializedRef = useRef(false);
   const titleInputRef = useRef<HTMLInputElement>(null);
-
+  const focusTitle = usePersistCallback((event: Event) => {
+    event.preventDefault();
+    titleInputRef.current?.focus({ preventScroll: true });
+  });
   useEffect(() => {
     if (!open || initializedRef.current) {
       if (!open) {
@@ -70,7 +81,6 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
     setRestoredDraft(restored);
     setSubmitError(undefined);
   }, [board.projectId, board.visibleStatuses, defaultProjectId, defaultStatus, open]);
-
   useEffect(() => {
     if (open && initializedRef.current) {
       writeCreateIssueDraft(draft);
@@ -81,10 +91,9 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
   const handlePatchDraft = usePersistCallback((patch: Partial<CreateIssueDraft>) => {
     setDraft((prev) => ({ ...prev, ...patch }));
   });
-
   const handleSubmit = usePersistCallback(async () => {
     const trimmed = draft.title.trim();
-    if (!trimmed || submitting) {
+    if (!trimmed || submitting || service.createFiles.pendingCount > 0 || mode === 'agent') {
       return;
     }
     setSubmitting(true);
@@ -98,8 +107,13 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
         projectId: draft.projectId === NO_PROJECT_VALUE ? undefined : draft.projectId,
         assigneeKind: draft.assigneeKind,
         assigneeId: draft.assigneeId,
+        labelIds: draft.labelIds,
+        startAt: draft.startAt,
+        dueAt: draft.dueAt,
+        fileIds: service.createFiles.files.map((file) => file.fileId),
       });
       clearCreateIssueDraft();
+      service.clearCreateFiles();
       setRestoredDraft(false);
       if (createAnother) {
         setDraft((prev) => ({ ...prev, title: '', description: '' }));
@@ -114,7 +128,6 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
       setSubmitting(false);
     }
   });
-
   const handleSubmitClick = usePersistCallback(() => void handleSubmit());
   const handleShortcutKeyDown = usePersistCallback(
     (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -125,52 +138,62 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
     },
   );
 
-  const selectedProject =
-    draft.projectId && draft.projectId !== NO_PROJECT_VALUE
-      ? projects.projects.get(draft.projectId)
-      : undefined;
+  const selectedProject = projects.projects.get(draft.projectId);
   const selectedAgent =
     draft.assigneeKind === 'agent' && draft.assigneeId
       ? board.agents.get(draft.assigneeId)
       : undefined;
 
+  const Body = mode === 'manual' ? CreateIssueBody : CreateIssueAgentBody;
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('createIssueTitle')}
-      width="wide"
+      width={expanded ? 'viewport' : mode === 'manual' ? 'create-manual' : 'create-agent'}
+      backdrop="task"
       hideHeader
       padding="none"
       busy={submitting}
+      onOpenAutoFocus={focusTitle}
     >
-      <div className="flex flex-col">
+      <CreateIssueFileDropZone disabled={submitting}>
         <CreateIssueHeader
           project={selectedProject}
+          mode={mode}
           restoredDraft={restoredDraft}
           submitting={submitting}
           onClose={handleCancel}
+          onToggleExpanded={toggleExpanded}
         />
-        <CreateIssueBody
-          titleInputRef={titleInputRef}
-          draft={draft}
-          statuses={board.visibleStatuses}
-          selectedAgent={selectedAgent}
-          agents={board.orderedAgents}
-          projects={projects.activeProjects}
-          submitError={submitError}
-          onPatchDraft={handlePatchDraft}
-          onShortcutKeyDown={handleShortcutKeyDown}
-        />
+        <div
+          data-slot="create-issue-body"
+          className="baton-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
+          <Body
+            titleInputRef={titleInputRef}
+            draft={draft}
+            statuses={board.visibleStatuses}
+            selectedAgent={selectedAgent}
+            agents={board.orderedAgents}
+            labels={board.availableLabels}
+            projects={projects.activeProjects}
+            submitError={submitError}
+            onPatchDraft={handlePatchDraft}
+            onShortcutKeyDown={handleShortcutKeyDown}
+          />
+          <CreateIssueAttachments disabled={submitting} />
+        </div>
         <CreateIssueFooter
           createAnother={createAnother}
           onCreateAnotherChange={setCreateAnother}
-          canSubmit={Boolean(draft.title.trim())}
+          canSubmit={Boolean(draft.title.trim()) && service.createFiles.pendingCount === 0}
           submitting={submitting}
-          onCancel={handleCancel}
+          mode={mode}
+          onSwitchMode={switchMode}
           onSubmit={handleSubmitClick}
         />
-      </div>
+      </CreateIssueFileDropZone>
     </Dialog>
   );
 });

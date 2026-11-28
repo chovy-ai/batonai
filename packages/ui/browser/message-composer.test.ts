@@ -94,7 +94,8 @@ test('renders a unified 1-layer card and shows subtle hairline focus plus keyboa
   await page.keyboard.press('Tab');
   const add = composer.getByRole('button', { name: '添加附件' });
   await expect(add).toBeFocused();
-  await expect(add).toHaveCSS('outline-style', 'solid');
+  await expect(add).toHaveCSS('outline-style', 'none');
+  await expect(add).not.toHaveCSS('box-shadow', 'none');
 
   await page.keyboard.press('Shift+Tab');
   await expect(editor).toBeFocused();

@@ -1,0 +1,113 @@
+{
+  "ambient": {
+    "duration": 1400,
+    "iterations": "Infinity",
+    "reducedAnimations": 0
+  },
+  "morph": {
+    "sameNode": true,
+    "before": {
+      "x": 405,
+      "y": 285,
+      "width": 672,
+      "height": 364,
+      "top": 285,
+      "right": 1077,
+      "bottom": 649,
+      "left": 405
+    },
+    "after": {
+      "x": 453,
+      "y": 309,
+      "width": 576,
+      "height": 316,
+      "top": 309,
+      "right": 1029,
+      "bottom": 625,
+      "left": 453
+    },
+    "transitions": [
+      {
+        "property": "background-color",
+        "duration": "0.1s"
+      },
+      {
+        "property": "scale",
+        "duration": "0.1s"
+      },
+      {
+        "property": "background-color",
+        "duration": "0.1s"
+      },
+      {
+        "property": "color",
+        "duration": "0.1s"
+      },
+      {
+        "property": "scale",
+        "duration": "0.1s"
+      },
+      {
+        "property": "width",
+        "duration": "0.22s"
+      },
+      {
+        "property": "height",
+        "duration": "0.22s"
+      },
+      {
+        "property": "background-color",
+        "duration": "0.1s"
+      },
+      {
+        "property": "color",
+        "duration": "0.1s"
+      },
+      {
+        "property": "background-color",
+        "duration": "0.1s"
+      }
+    ]
+  },
+  "reduced": {
+    "width": 672,
+    "animations": [],
+    "outline": "none"
+  },
+  "peek": {
+    "entered": {
+      "duration": "0.2s",
+      "name": "baton-peek-in",
+      "rect": {
+        "x": 905.1912231445312,
+        "y": 94,
+        "width": 519.9999389648438,
+        "height": 790,
+        "top": 94,
+        "right": 1425.191162109375,
+        "bottom": 884,
+        "left": 905.1912231445312
+      }
+    },
+    "step": {
+      "sameNode": true,
+      "label": "Preview BAT-143",
+      "rect": {
+        "x": 904,
+        "y": 94,
+        "width": 520,
+        "height": 790,
+        "top": 94,
+        "right": 1424,
+        "bottom": 884,
+        "left": 904
+      },
+      "peekAnimations": []
+    },
+    "exit": {
+      "duration": "0.15s",
+      "pointerEvents": "none",
+      "state": "closed"
+    }
+  }
+}

@@ -1,0 +1,199 @@
+[
+  {
+    "module": 1,
+    "scene": "board",
+    "name": "titlebar",
+    "rect": [0, 0, 1440, 40]
+  },
+  {
+    "module": 1,
+    "scene": "board",
+    "name": "rail",
+    "rect": [0, 40, 48, 860]
+  },
+  {
+    "module": 2,
+    "scene": "board",
+    "name": "workpanel-header",
+    "rect": [48, 40, 256, 44]
+  },
+  {
+    "module": 3,
+    "scene": "board",
+    "name": "views",
+    "rect": [56, 94, 240, 170]
+  },
+  {
+    "module": 4,
+    "scene": "board",
+    "name": "pinned",
+    "rect": [56, 280, 240, 56]
+  },
+  {
+    "module": 5,
+    "scene": "board",
+    "name": "project-node",
+    "rect": [56, 352, 240, 60]
+  },
+  {
+    "module": 6,
+    "scene": "board",
+    "name": "project-tree",
+    "rect": [64, 414, 232, 126]
+  },
+  {
+    "module": 7,
+    "scene": "project",
+    "name": "directories",
+    "rect": [1150, 380, 268, 294]
+  },
+  {
+    "module": 8,
+    "scene": "project",
+    "name": "directory-cards",
+    "rect": [1150, 404, 268, 222]
+  },
+  {
+    "module": 9,
+    "scene": "project",
+    "name": "configuration",
+    "rect": [1150, 102, 268, 256]
+  },
+  {
+    "module": 10,
+    "scene": "board",
+    "name": "board-header",
+    "rect": [304, 40, 1130, 44]
+  },
+  {
+    "module": 13,
+    "scene": "board",
+    "name": "working-chip",
+    "rect": [1300, 49, 66, 26]
+  },
+  {
+    "module": 15,
+    "scene": "board",
+    "name": "column-header",
+    "rect": [320, 96, 265, 40]
+  },
+  {
+    "module": 16,
+    "scene": "board",
+    "name": "task-card",
+    "rect": [328, 136, 249, 146]
+  },
+  {
+    "module": 17,
+    "scene": "board",
+    "name": "selection-bar",
+    "rect": [611, 830, 516, 48]
+  },
+  {
+    "module": 18,
+    "scene": "peek",
+    "name": "peek-header",
+    "rect": [904, 94, 520, 44]
+  },
+  {
+    "module": 19,
+    "scene": "peek",
+    "name": "peek-properties",
+    "rect": [926, 203, 476, 54]
+  },
+  {
+    "module": 22,
+    "scene": "detail",
+    "name": "detail-header",
+    "rect": [304, 40, 810, 44]
+  },
+  {
+    "module": 23,
+    "scene": "detail",
+    "name": "description",
+    "rect": [340, 92, 720, 72]
+  },
+  {
+    "module": 28,
+    "scene": "detail",
+    "name": "composer",
+    "rect": [340, 796, 720, 82]
+  },
+  {
+    "module": 30,
+    "scene": "detail",
+    "name": "properties",
+    "rect": [1132, 54, 284, 236]
+  },
+  {
+    "module": 31,
+    "scene": "detail",
+    "name": "worktree",
+    "rect": [1132, 297, 284, 155]
+  },
+  {
+    "module": 20,
+    "scene": "peek",
+    "name": "peek-body",
+    "rect": [926, 274, 476, 100]
+  },
+  {
+    "module": 21,
+    "scene": "peek",
+    "name": "peek-activity",
+    "rect": [926, 374, 476, 147]
+  },
+  {
+    "module": 24,
+    "scene": "detail",
+    "actual": "subissue",
+    "name": "subissues",
+    "rect": [340, 208, 720, 132]
+  },
+  {
+    "module": 25,
+    "scene": "detail",
+    "name": "activity-toggle",
+    "rect": [340, 354, 720, 58]
+  },
+  {
+    "module": 26,
+    "scene": "detail",
+    "actual": "comment",
+    "name": "comment",
+    "rect": [340, 412, 720, 87]
+  },
+  {
+    "module": 27,
+    "scene": "detail",
+    "name": "reply-stream",
+    "rect": [340, 506, 720, 224]
+  },
+  {
+    "module": 29,
+    "scene": "detail",
+    "name": "minimap",
+    "rect": [1080, 154, 24, 410]
+  },
+  {
+    "module": 32,
+    "scene": "detail",
+    "actual": "component",
+    "name": "pull-requests",
+    "rect": [1132, 472, 284, 86]
+  },
+  {
+    "module": 33,
+    "scene": "detail",
+    "actual": "component",
+    "name": "execution-log",
+    "rect": [1132, 578, 284, 208]
+  },
+  {
+    "module": 33,
+    "scene": "detail",
+    "actual": "component",
+    "name": "histogram",
+    "rect": [1134, 696, 280, 34]
+  }
+]

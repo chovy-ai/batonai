@@ -38,6 +38,7 @@ import type {
   BoardViewMode,
   BoardViewPreset,
   IBoardModel,
+  IIssueCreateFilesModel,
   IIssueDetailModel,
   IIssueTaskRunModel,
   IProjectCatalogModel,
@@ -45,6 +46,7 @@ import type {
   TaskBoardError,
 } from '../task-board.interface';
 import { BoardManager } from './board-manager';
+import { IssueCreateFilesManager } from './issue-create-files-manager';
 import { IssueDetailRetentionManager } from './issue-detail-retention-manager';
 import { IssueTaskRunManager } from './issue-task-run-manager';
 import { ProjectCatalogManager } from './project-catalog-manager';
@@ -62,6 +64,7 @@ export class TaskBoardService extends Disposable implements ITaskBoardService {
   private readonly boardManager: BoardManager;
   private readonly detailRetention: IssueDetailRetentionManager;
   private readonly taskRuns: IssueTaskRunManager;
+  private readonly createFilesManager: IssueCreateFilesManager;
 
   constructor(
     instantiation: IInstantiationService,
@@ -70,6 +73,7 @@ export class TaskBoardService extends Disposable implements ITaskBoardService {
     private readonly hostFiles: IHostFileService,
   ) {
     super();
+    this.createFilesManager = this._register(instantiation.createInstance(IssueCreateFilesManager));
     this.taskRuns = this._register(instantiation.createInstance(IssueTaskRunManager));
     this.projectCatalog = this._register(
       instantiation.createInstance(ProjectCatalogManager, (projectId: string) => {
@@ -108,6 +112,19 @@ export class TaskBoardService extends Disposable implements ITaskBoardService {
 
   get projects(): IProjectCatalogModel {
     return this.projectCatalog.model;
+  }
+
+  get createFiles(): IIssueCreateFilesModel {
+    return this.createFilesManager.model;
+  }
+  addCreateFiles(files: readonly File[]): void {
+    this.createFilesManager.add(files);
+  }
+  removeCreateFile(fileId: string): void {
+    this.createFilesManager.remove(fileId);
+  }
+  clearCreateFiles(): void {
+    this.createFilesManager.clear();
   }
 
   get board(): IBoardModel {
@@ -271,7 +288,7 @@ export class TaskBoardService extends Disposable implements ITaskBoardService {
     this.boardManager.closePeek();
   }
 
-  navigatePeek(direction: 'previous' | 'next'): void {
+  navigatePeek(direction: 'previous' | 'next' | 'left' | 'right'): void {
     this.boardManager.navigatePeek(direction);
   }
 

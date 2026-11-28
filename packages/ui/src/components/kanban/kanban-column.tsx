@@ -38,13 +38,24 @@ function getColumnSizeClass(
   isSwimlaneHeader: boolean,
   columnWidth: 'default' | 'compact' | 'narrow',
   isCompact: boolean,
+  fitColumns: boolean,
 ): string {
   if (collapsed) {
     return isSwimlaneHeader ? 'w-12 self-stretch items-center justify-center' : 'w-11 items-center';
   }
   const widthClass =
-    columnWidth === 'narrow' ? 'w-[214px]' : columnWidth === 'compact' ? 'w-[231px]' : 'w-70';
-  return cn(widthClass, isCompact ? 'px-2 py-2' : 'px-3 py-2');
+    columnWidth === 'narrow'
+      ? 'w-[253px] grow [--baton-kanban-min-column:253px]'
+      : columnWidth === 'compact'
+        ? 'w-[265px] grow [--baton-kanban-min-column:265px]'
+        : 'w-70';
+  return cn(
+    fitColumns ? 'task-kanban-column-fit' : widthClass,
+    columnWidth === 'narrow'
+      ? '[--baton-kanban-min-column:253px]'
+      : '[--baton-kanban-min-column:265px]',
+    isCompact ? 'px-2 pb-2' : 'px-3 py-2',
+  );
 }
 
 export const KanbanColumn = memo(function KanbanColumn({
@@ -157,8 +168,14 @@ export const KanbanColumn = memo(function KanbanColumn({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          'group/kanban-column relative flex shrink-0 flex-col rounded-lg bg-kanban-column inset-ring inset-ring-border/75 motion-safe:transition-colors',
-          getColumnSizeClass(collapsed, isSwimlaneHeader, columnWidth, isCompact),
+          'group/kanban-column relative flex shrink-0 flex-col rounded-lg bg-kanban-column ring-shadow motion-safe:transition-colors',
+          getColumnSizeClass(
+            collapsed,
+            isSwimlaneHeader,
+            columnWidth,
+            isCompact,
+            board?.fitColumnCount !== undefined,
+          ),
           isCollapsedSyncedHover && 'bg-selection',
           isDragging && 'opacity-50 shadow-floating',
           className,

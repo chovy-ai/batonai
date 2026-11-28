@@ -1,9 +1,10 @@
 import { DropdownMenu as Primitive } from 'radix-ui';
-import { memo, type ReactNode } from 'react';
+import { memo, type ReactNode, useMemo } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { Check, ChevronDown } from '../../icons';
 import { cn } from '../../lib/cn';
+import { taskTextWidth } from '../kanban/task-text-width';
 import { floatingMenuStyle, menuItemStyle } from '../shared/overlay-styles';
 
 export interface PageHeaderScopeOption {
@@ -25,12 +26,18 @@ export const PageHeaderScopeSwitcher = memo(function PageHeaderScopeSwitcher({
   title,
   icon,
   scope,
+  compact = false,
 }: {
   title: string;
   icon?: ReactNode;
   scope: PageHeaderScope;
+  compact?: boolean;
 }) {
   const t = useTranslator(uiMessages);
+  const titleDimensions = useMemo(
+    () => (compact ? { minWidth: taskTextWidth(title, 14.5) } : undefined),
+    [compact, title],
+  );
   const triggerLabel = scope.label
     ? t('actionColonTarget', { action: scope.label, target: title })
     : t('pageHeaderSwitchScope', { title });
@@ -43,15 +50,22 @@ export const PageHeaderScopeSwitcher = memo(function PageHeaderScopeSwitcher({
             type="button"
             aria-label={triggerLabel}
             data-slot="page-header-scope"
-            className="-ml-1.5 inline-flex h-(--baton-control-height-sm) min-w-0 items-center gap-1.5 rounded-md px-1.5 text-body font-medium text-foreground motion-safe:transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-muted"
+            className="-ml-1.5 inline-flex h-(--baton-control-height-sm) min-w-0 items-center gap-2 rounded-md px-1.5 text-task-section font-medium text-foreground motion-safe:transition-colors hover:bg-muted outline-none focus-visible:ring-shadow-task-selection data-[state=open]:bg-muted"
           >
             {icon && (
-              <span aria-hidden="true" className="shrink-0 [&>svg]:size-4">
+              <span aria-hidden="true" className="shrink-0 text-muted-foreground [&>svg]:size-4">
                 {icon}
               </span>
             )}
-            <span className="truncate">{title}</span>
-            <ChevronDown size={14} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+            <span className="truncate text-left" style={titleDimensions}>
+              {title}
+            </span>
+            <ChevronDown
+              size={12}
+              strokeWidth={compact ? 1.85 : undefined}
+              aria-hidden="true"
+              className="-ml-0.75 shrink-0 text-muted-foreground"
+            />
           </button>
         </Primitive.Trigger>
         <Primitive.Portal>

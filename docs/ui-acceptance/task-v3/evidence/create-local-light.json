@@ -1,0 +1,20 @@
+{
+  "scene": "create",
+  "theme": "light",
+  "reference_bounds": [405, 102, 672, 364],
+  "actual_bounds": [405, 285, 672, 364],
+  "supplementary_component_comparison": true,
+  "strict": {
+    "pixel_similarity": 0.95447,
+    "changed_pixel_ratio": 0.04553,
+    "ssim": 0.965143,
+    "edge_difference_ratio": 0.012673,
+    "mean_absolute_channel_difference": 1.70959,
+    "p95_absolute_channel_difference": 0.0
+  },
+  "aa_changed_pixels": 2146,
+  "aa_changed_ratio": 0.008773220826792256,
+  "verdict": "different",
+  "rect": null,
+  "no_resize_or_registration": true
+}

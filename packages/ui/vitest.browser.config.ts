@@ -4,7 +4,12 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [storybookTest({ configDir: './.storybook' })],
-  optimizeDeps: { include: ['storybook/internal/core-events'] },
+  optimizeDeps: {
+    include: [
+      'storybook/internal/core-events',
+      '@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview',
+    ],
+  },
   test: {
     browser: {
       enabled: true,

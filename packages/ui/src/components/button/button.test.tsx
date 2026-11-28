@@ -17,32 +17,40 @@ afterEach(() => {
 });
 
 describe('dense action buttons', () => {
-  it.each(['compact', 'compact-wide', 'inline-compact', 'list', 'segment', 'toolbar'] as const)(
-    '%s preserves action and disabled semantics',
-    (size) => {
-      const activate = vi.fn();
-      act(() =>
-        root.render(
-          <Button size={size} onClick={activate}>
-            Open run
-          </Button>,
-        ),
-      );
-      const button = container.querySelector('button');
-      assert(button);
-      expect(button.type).toBe('button');
-      act(() => button.click());
-      expect(activate).toHaveBeenCalledTimes(1);
-      act(() =>
-        root.render(
-          <Button size={size} disabled onClick={activate}>
-            Open run
-          </Button>,
-        ),
-      );
-      act(() => button.click());
-      expect(activate).toHaveBeenCalledTimes(1);
-      expect(button.textContent).toBe('Open run');
-    },
-  );
+  it.each([
+    'compact',
+    'compact-wide',
+    'inline-compact',
+    'list',
+    'segment',
+    'toolbar',
+    'property-icon',
+    'property-pill',
+    'task-action',
+    'mode-switch',
+  ] as const)('%s preserves action and disabled semantics', (size) => {
+    const activate = vi.fn();
+    act(() =>
+      root.render(
+        <Button size={size} onClick={activate}>
+          Open run
+        </Button>,
+      ),
+    );
+    const button = container.querySelector('button');
+    assert(button);
+    expect(button.type).toBe('button');
+    act(() => button.click());
+    expect(activate).toHaveBeenCalledTimes(1);
+    act(() =>
+      root.render(
+        <Button size={size} disabled onClick={activate}>
+          Open run
+        </Button>,
+      ),
+    );
+    act(() => button.click());
+    expect(activate).toHaveBeenCalledTimes(1);
+    expect(button.textContent).toBe('Open run');
+  });
 });

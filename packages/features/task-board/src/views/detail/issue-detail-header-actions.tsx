@@ -1,16 +1,13 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, DropdownMenu, type MenuEntry, Tooltip } from '@batonai/ui/components';
 import {
-  Archive,
-  Ellipsis,
-  Link,
-  LoaderCircle,
-  PanelRight,
-  Pin,
-  RotateCcw,
-  Trash,
-} from '@batonai/ui/icons';
+  Button,
+  DropdownMenu,
+  IssueAgentHeaderChip,
+  type MenuEntry,
+  Tooltip,
+} from '@batonai/ui/components';
+import { Archive, Ellipsis, Link, PanelRight, RotateCcw, TaskPin, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import {
@@ -21,7 +18,6 @@ import {
 } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { AgentProviderIcon } from '../shared/agent-provider-icon';
-import { formatElapsedDuration } from '../shared/issue-format';
 
 export interface IssueDetailHeaderActionsProps {
   readonly issue: Issue;
@@ -68,9 +64,15 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
   const moreMenuItems: MenuEntry[] = useMemo(
     () => [
       {
+        id: 'copy-link',
+        label: t('copyIssueLink'),
+        icon: <Link size={14} />,
+        onSelect: handleCopyLink,
+      },
+      {
         id: 'pin',
         label: issue.pinnedAt ? t('unpinIssue') : t('pinIssue'),
-        icon: <Pin size={14} aria-hidden="true" />,
+        icon: <TaskPin size={14} aria-hidden="true" />,
         onSelect: () => {
           void service.setIssuePinned(issue.issueId, !issue.pinnedAt);
         },
@@ -105,55 +107,31 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
     [issue, onBackToBoard, service, t],
   );
 
-  const activeElapsed = activeTask
-    ? formatElapsedDuration(activeTask.startedAt ?? activeTask.queuedAt)
-    : '';
   const pinLabel = issue.pinnedAt ? t('unpinIssue') : t('pinIssue');
 
   return (
     <>
       {activeTask && (
-        <div className="flex items-center gap-1.5">
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-accent-surface px-2 text-task-meta font-medium text-accent-subtle">
-            <AgentProviderIcon provider={activeTaskAgent?.provider} size={14} />
-            <LoaderCircle size={12} aria-hidden="true" className="size-3 animate-spin" />
-            <span className="max-w-28 truncate">
-              {activeTaskAgent?.name ?? t('executionRunning')}
-            </span>
-            {activeElapsed && (
-              <span className="font-mono text-task-badge tabular-nums">{activeElapsed}</span>
-            )}
-          </span>
-          <Button
-            size="compact"
-            variant="destructive"
-            disabled={runningAction}
-            onClick={handleStop}
-          >
-            {t('stopAgent')}
-          </Button>
-        </div>
+        <IssueAgentHeaderChip
+          icon={<AgentProviderIcon provider={activeTaskAgent?.provider} size={13} />}
+          label={t('issueAgentWorking', { name: activeTaskAgent?.name ?? 'Agent' })}
+          stopLabel={t('stopAgent')}
+          busy={runningAction}
+          onStop={handleStop}
+        />
       )}
-      {activeTask && <span aria-hidden="true" className="mx-0.5 h-4 w-px shrink-0 bg-divider" />}
+      {activeTask && (
+        <span aria-hidden="true" className="ml-1 mr-0.25 h-4 w-px shrink-0 bg-divider" />
+      )}
       <Tooltip content={pinLabel}>
         <Button
           size="icon-sm"
-          variant={issue.pinnedAt ? 'selected' : 'subtle'}
+          variant={issue.pinnedAt ? 'plain' : 'subtle'}
           aria-label={pinLabel}
           aria-pressed={Boolean(issue.pinnedAt)}
           onClick={handleTogglePin}
         >
-          <Pin size={16} aria-hidden="true" />
-        </Button>
-      </Tooltip>
-      <Tooltip content={t('copyIssueLink')}>
-        <Button
-          size="icon-sm"
-          variant="subtle"
-          aria-label={t('copyIssueLink')}
-          onClick={handleCopyLink}
-        >
-          <Link size={16} aria-hidden="true" />
+          <TaskPin size={15} strokeWidth={1.9} className="size-3.75" aria-hidden="true" />
         </Button>
       </Tooltip>
       <DropdownMenu
@@ -162,7 +140,7 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
         items={moreMenuItems}
         trigger={
           <Button size="icon-sm" variant="subtle" aria-label={t('moreActions')}>
-            <Ellipsis size={16} aria-hidden="true" />
+            <Ellipsis size={15} strokeWidth={1.8} className="size-3.75" aria-hidden="true" />
           </Button>
         }
       />
@@ -174,7 +152,7 @@ export const IssueDetailHeaderActions = observer(function IssueDetailHeaderActio
           aria-pressed={inspectorOpen}
           onClick={onToggleInspector}
         >
-          <PanelRight size={16} aria-hidden="true" />
+          <PanelRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </Button>
       </Tooltip>
     </>

@@ -78,7 +78,7 @@ export const InspectorResizeHandle = memo(function InspectorResizeHandle({
       data-dragging={dragging || undefined}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
-      className="group relative m-0 flex h-auto w-px shrink-0 cursor-col-resize items-center justify-center border-0 bg-divider outline-none after:absolute after:inset-y-0 after:-left-1.5 after:w-3 after:content-[''] hover:bg-muted-foreground focus-visible:bg-ring focus-visible:ring-2 focus-visible:ring-ring data-[dragging=true]:bg-foreground"
+      className="group relative m-0 flex h-auto w-0 shrink-0 cursor-col-resize items-center justify-center border-0 before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-divider outline-none after:absolute after:inset-y-0 after:-left-1.5 after:w-3 after:content-[''] hover:before:bg-muted-foreground focus-visible:before:bg-ring focus-visible:ring-2 focus-visible:ring-ring data-[dragging=true]:before:bg-foreground"
     />
   );
 });

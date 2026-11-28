@@ -6,6 +6,10 @@ import type {
 
 export interface CreateIssueDraft {
   readonly title: string;
+  readonly labelIds?: readonly string[];
+  readonly startAt?: string;
+  readonly dueAt?: string;
+  readonly agentPrompt?: string;
   readonly description: string;
   readonly status: string;
   readonly priority: TaskPriority;
@@ -15,21 +19,37 @@ export interface CreateIssueDraft {
 }
 
 let savedCreateIssueDraft: CreateIssueDraft | undefined;
+const draftListeners = new Set<() => void>();
+export function subscribeCreateIssueDraft(listener: () => void): () => void {
+  draftListeners.add(listener);
+  return () => {
+    draftListeners.delete(listener);
+  };
+}
+export function hasCreateIssueDraft(): boolean {
+  return Boolean(savedCreateIssueDraft);
+}
 
 export function readCreateIssueDraft(): CreateIssueDraft | undefined {
   return savedCreateIssueDraft;
 }
 
 export function writeCreateIssueDraft(draft: CreateIssueDraft): void {
-  if (draft.title.trim() || draft.description.trim()) {
+  if (draft.title.trim() || draft.description.trim() || draft.agentPrompt?.trim()) {
     savedCreateIssueDraft = draft;
   } else {
     savedCreateIssueDraft = undefined;
+  }
+  for (const listener of draftListeners) {
+    listener();
   }
 }
 
 export function clearCreateIssueDraft(): void {
   savedCreateIssueDraft = undefined;
+  for (const listener of draftListeners) {
+    listener();
+  }
 }
 
 export function resolveFallbackStatus(
@@ -58,6 +78,10 @@ export function resolveCreateIssueInitialState(
     defaultProjectId ?? (boardProjectId === 'all' ? noProjectValue : boardProjectId);
   return {
     title: saved?.title ?? '',
+    labelIds: saved?.labelIds ?? [],
+    startAt: saved?.startAt,
+    dueAt: saved?.dueAt,
+    agentPrompt: saved?.agentPrompt ?? '',
     description: saved?.description ?? '',
     status: defaultStatus ?? saved?.status ?? fallbackStatus,
     priority: saved?.priority ?? 'medium',

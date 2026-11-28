@@ -37,14 +37,14 @@ export const KanbanDropIndicator = memo(function KanbanDropIndicator({
       data-slot="kanban-drop-indicator"
       data-edge={edge}
       className={cn(
-        'pointer-events-none absolute z-20 rounded-full bg-ring',
+        'pointer-events-none absolute z-20 rounded-full bg-ring motion-safe:animate-[baton-fade-in_var(--baton-duration-tree)_var(--baton-ease-panel)]',
         edgePositionClasses[edge],
         className,
       )}
     >
       <span
         className={cn(
-          'absolute size-2 rounded-full border-2 border-ring bg-card',
+          'absolute size-2 rounded-full ring-shadow-accent bg-card',
           terminalPositionClasses[edge],
         )}
       />

@@ -100,13 +100,7 @@ export const TabBar = memo(function TabBar({
   });
 
   return (
-    <div
-      data-slot="tab-bar"
-      className={cn(
-        'flex h-full min-w-0 flex-1 items-center gap-1.5',
-        density === 'compact' && 'gap-1',
-      )}
-    >
+    <div data-slot="tab-bar" className="flex h-full min-w-0 flex-1 items-center gap-1">
       {leading && <div className="flex shrink-0 items-center gap-1">{leading}</div>}
       {history && <TabBarHistory history={history} compact={density === 'compact'} />}
       <div
@@ -117,8 +111,8 @@ export const TabBar = memo(function TabBar({
         onKeyDown={handleKeyDown}
         style={fadeStyle}
         className={cn(
-          '-ms-1.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          density === 'compact' && '-translate-x-px',
+          '-ms-0.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          density === 'compact' && '-ms-1.5 -translate-x-px gap-2',
         )}
       >
         {tabs.map((tab, index) => (
@@ -154,7 +148,7 @@ export const TabBar = memo(function TabBar({
             >
               <Plus
                 aria-hidden="true"
-                className={density === 'compact' ? 'size-3.25' : undefined}
+                className={density === 'compact' ? 'size-3.25' : 'size-4'}
                 strokeWidth={density === 'compact' ? 1.85 : undefined}
               />
             </Button>
