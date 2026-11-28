@@ -150,7 +150,7 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
       data-slot="composer-model-panel"
       className="baton-conversation-chrome w-fit max-w-full overflow-hidden"
     >
-      <div className="grid min-w-0 sm:grid-cols-[46px_minmax(0,1fr)_168px]">
+      <div className="grid min-w-0 sm:grid-cols-[46px_minmax(280px,1fr)_168px]">
         <ComposerModelProviderRail
           providers={providers}
           activeProviderId={provider?.id}
