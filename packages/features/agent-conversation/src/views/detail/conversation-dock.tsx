@@ -8,6 +8,7 @@ import { AgentMessageComposer } from '../composer/agent-message-composer';
 import { conversationMessages } from '../i18n';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationDelegationStatus } from './conversation-delegation-status';
+import { ConversationRunningTasks } from './conversation-running-tasks';
 
 interface ConversationDockProps {
   readonly conversationId: string;
@@ -45,6 +46,7 @@ export const ConversationDock = observer(function ConversationDock({
             ))}
           </section>
         )}
+        <ConversationRunningTasks conversationId={conversationId} />
         <ConversationDelegationStatus conversationId={conversationId} />
       </div>
       <AgentMessageComposer

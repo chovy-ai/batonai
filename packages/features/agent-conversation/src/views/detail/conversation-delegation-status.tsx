@@ -31,7 +31,7 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
     return null;
   }
   return (
-    <div className="baton-conversation flex min-h-12 min-w-0 items-center gap-2 rounded-(--baton-radius-panel-compact) bg-sidebar px-3.5 py-2 text-stream-label font-medium text-foreground ring-shadow-divider [&>button]:h-7 [&>button]:text-stream-action [&>button]:px-2.75">
+    <div className="baton-conversation flex min-h-12 min-w-0 items-center gap-2 rounded-(--baton-radius-panel-compact) bg-attachment px-3.5 py-2 text-stream-label font-medium text-foreground ring-shadow-divider [&>button]:h-7 [&>button]:text-stream-action [&>button]:px-2.75">
       <span role="status" className="flex min-w-0 flex-1 items-center gap-2 [&_svg]:size-4">
         <RunStatusIcon status="running" decorative />
         <span className="-translate-y-px">
