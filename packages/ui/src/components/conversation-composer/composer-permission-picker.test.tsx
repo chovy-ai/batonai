@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ComposerPermissionPicker } from './composer-permission-picker';
+import { conversationPermissionOptions } from './conversation-composer-presets';
 
 let container: HTMLDivElement;
 let root: Root;
@@ -66,4 +67,32 @@ it('sizes the panel to its content and omits the selected label from the header'
     radios[1]?.click();
   });
   expect(onValueChange).toHaveBeenCalledExactlyOnceWith('auto-edit');
+});
+
+it('renders Codex-aligned preset icons for all three permission modes', () => {
+  act(() =>
+    root.render(
+      <ComposerPermissionPicker
+        readOnly={false}
+        selection={{
+          value: 'default',
+          onValueChange: vi.fn(),
+          options: conversationPermissionOptions,
+        }}
+      />,
+    ),
+  );
+
+  const trigger = container.querySelector<HTMLButtonElement>(
+    '[data-slot="composer-permission-trigger"]',
+  );
+  expect(trigger?.querySelector('svg[data-icon="hand"]')).not.toBeNull();
+  act(() => {
+    trigger?.click();
+  });
+
+  const icons = Array.from(
+    document.querySelectorAll<SVGElement>('[role="radio"] [aria-hidden="true"] > svg[data-icon]'),
+  ).map((svg) => svg.getAttribute('data-icon'));
+  expect(icons).toEqual(['hand', 'shield-terminal', 'shield-warning']);
 });

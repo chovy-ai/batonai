@@ -3,7 +3,7 @@ import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Check, ChevronUp, ShieldCheck } from '../../icons';
+import { Check, ChevronUp, Hand } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
@@ -63,7 +63,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
         aria-hidden="true"
         className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground"
       >
-        {current?.icon ?? <ShieldCheck className="size-3.5" />}
+        {current?.icon ?? <Hand className="size-3.5" />}
       </span>
       <span className="truncate text-stream-action font-normal text-muted-foreground">
         {currentLabel}
@@ -123,7 +123,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                       selected ? 'text-foreground' : 'text-muted-foreground',
                     )}
                   >
-                    {option.icon ?? <ShieldCheck />}
+                    {option.icon ?? <Hand />}
                   </span>
                   <span className="grid min-w-0 flex-1 -translate-y-px gap-0.5">
                     <span

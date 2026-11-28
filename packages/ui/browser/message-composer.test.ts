@@ -293,14 +293,14 @@ test('uses files, references, settings and usage in a single composer', async ({
   const permissionDialog = page.getByRole('dialog', { name: '权限模式' });
   await permissionDialog.getByRole('radio', { name: /自动编辑/ }).click();
   await expect(permission).toHaveText('自动编辑');
-  await expect(permission.locator('svg[data-icon="bot"]')).toBeVisible();
+  await expect(permission.locator('svg[data-icon="shield-terminal"]')).toBeVisible();
   await permission.click();
   const permissionOptions = permissionDialog.getByRole('radio');
   await expect(permissionOptions).toHaveCount(3);
   await expect(permissionOptions.nth(0)).toContainText('默认权限');
   await expect(permissionOptions.nth(1)).toContainText('自动编辑');
   await expect(permissionOptions.nth(2)).toContainText('完全自动');
-  const permissionIcons = ['shield-check', 'bot', 'lock-open'] as const;
+  const permissionIcons = ['hand', 'shield-terminal', 'shield-warning'] as const;
   for (const [index, icon] of permissionIcons.entries()) {
     await expect(
       permissionOptions.nth(index).locator(`[aria-hidden="true"] > svg[data-icon="${icon}"]`),
@@ -311,7 +311,7 @@ test('uses files, references, settings and usage in a single composer', async ({
   ).toBeVisible();
   await permissionDialog.getByRole('radio', { name: /完全自动/ }).click();
   await expect(permission).toHaveText('完全自动');
-  await expect(permission.locator('svg[data-icon="lock-open"]')).toBeVisible();
+  await expect(permission.locator('svg[data-icon="shield-warning"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(modelDialog).toBeHidden();
 
