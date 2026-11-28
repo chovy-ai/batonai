@@ -50,7 +50,7 @@ export const ConversationToolResult = memo(function ConversationToolResult({
       className="overflow-hidden rounded-lg bg-code ring-shadow-divider"
     >
       {input && (
-        <header className="flex h-7 min-w-0 items-center gap-2.5 bg-code-header px-3 ring-shadow-divider [&_button]:size-3.5 [&_button]:text-muted-foreground [&_button_svg]:size-3.5">
+        <header className="flex h-7 min-w-0 items-center gap-2.5 bg-code-header px-3 ring-shadow-divider-bottom [&_button]:size-3.5 [&_button]:text-muted-foreground [&_button_svg]:size-3.5">
           <span className="translate-y-[0.6px] font-mono text-stream-chip font-normal uppercase text-faint-foreground">
             {t('conversationToolInput')}
           </span>
@@ -69,7 +69,7 @@ export const ConversationToolResult = memo(function ConversationToolResult({
         </pre>
       </div>
       {footer && (
-        <footer className="flex h-7 items-center px-3 font-mono text-stream-timestamp leading-4 text-faint-foreground ring-shadow-divider">
+        <footer className="flex h-7 items-center px-3 font-mono text-stream-timestamp leading-4 text-faint-foreground ring-shadow-divider-top">
           <span className="-translate-y-[0.1px]">{footer}</span>
         </footer>
       )}

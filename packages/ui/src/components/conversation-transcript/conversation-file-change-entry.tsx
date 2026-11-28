@@ -38,7 +38,7 @@ export const ConversationFileChangeEntry = memo(function ConversationFileChangeE
       className={cn('baton-conversation grid min-w-0 gap-0.5', className)}
     >
       {incomplete && (
-        <div className="ps-2.75 [&_[data-slot=banner]]:min-h-7 [&_[data-slot=banner]]:py-1 [&_p]:text-micro [&_p]:font-normal">
+        <div className="[&_[data-slot=banner]]:min-h-7 [&_[data-slot=banner]]:py-1 [&_p]:text-micro [&_p]:font-normal">
           <Banner
             appearance="conversation"
             variant="warning"

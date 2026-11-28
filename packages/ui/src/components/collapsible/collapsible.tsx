@@ -37,10 +37,10 @@ const appearanceStyles = {
     content: 'mt-1 ring-shadow-divider-start ps-3 text-label leading-relaxed',
   },
   'log-entry': {
-    root: 'baton-conversation min-w-0',
+    root: 'baton-conversation flex min-w-0 flex-col',
     trigger:
-      'min-h-6 w-full rounded-md ps-3 pe-0 py-0 text-label leading-4 text-muted-foreground hover:bg-hover',
-    content: 'ps-9.25 pb-1 text-label leading-relaxed',
+      '-mx-1.5 min-h-6 rounded-md px-1.5 py-0 text-label leading-4 text-muted-foreground hover:bg-hover',
+    content: 'ps-5.5 pb-1 text-label leading-relaxed',
   },
   plain: {
     root: 'min-w-0',
@@ -102,7 +102,7 @@ export const Collapsible = memo(function Collapsible({
       aria-description={triggerDescription}
       className={cn(
         'group relative flex min-w-0 items-center gap-1.75 text-start outline-none focus-visible:ring-shadow-task-selection disabled:opacity-50',
-        !tray && !logEntry && 'gap-2',
+        !tray && 'gap-2',
         styles.trigger,
         tone === 'warning' && 'text-warning-foreground hover:text-warning-foreground',
         actions && 'flex-1',
@@ -124,10 +124,7 @@ export const Collapsible = memo(function Collapsible({
         <span
           aria-hidden="true"
           data-slot="collapsible-icon"
-          className={cn(
-            'flex shrink-0 text-muted-foreground',
-            logEntry ? 'mr-1 [&_svg]:size-3.5' : '[&_svg]:size-3.5',
-          )}
+          className="flex shrink-0 text-muted-foreground [&_svg]:size-3.5"
         >
           {icon}
         </span>
