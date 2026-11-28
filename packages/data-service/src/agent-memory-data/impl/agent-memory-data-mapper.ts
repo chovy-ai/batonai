@@ -13,6 +13,7 @@ const entry = z.object({
   createdAt: timestamp,
   updatedAt: timestamp,
   document: string,
+  size: z.bigint().nonnegative().max(BigInt(Number.MAX_SAFE_INTEGER)).transform(Number),
 });
 
 const documentEntry = entry.extend({ document: string.min(1) });

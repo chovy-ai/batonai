@@ -37,7 +37,7 @@ export const SidebarTree = memo(function SidebarTree({
           {children}
         </div>
       </nav>
-      {footer && <div className="shrink-0 border-t border-border p-2">{footer}</div>}
+      {footer && <div className="shrink-0 ring-shadow-divider-top p-2">{footer}</div>}
     </aside>
   );
 });

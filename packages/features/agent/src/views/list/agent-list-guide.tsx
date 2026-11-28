@@ -36,12 +36,12 @@ export const AgentListGuide = observer(function AgentListGuide({ onCreate }: Age
           title,
           description: detail,
           content: (
-            <div className="w-full rounded-lg border border-border bg-card p-4">
+            <div className="w-full rounded-lg ring-shadow bg-card p-4">
               <p className="flex items-center gap-2 text-body font-medium">
                 <Icon />
                 {title}
               </p>
-              <p className="mt-3 rounded-md border border-border p-3 text-caption">{detail}</p>
+              <p className="mt-3 rounded-md ring-shadow p-3 text-caption">{detail}</p>
             </div>
           ),
         };

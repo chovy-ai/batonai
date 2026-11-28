@@ -48,7 +48,7 @@ export const SkillOverview = observer(function SkillOverview({
   return (
     <div className="grid gap-9 pb-12">
       <header className="flex min-w-0 items-start gap-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-border bg-muted">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl ring-shadow bg-muted">
           <BookOpen size={20} className="text-muted-foreground" />
         </span>
         <div className="min-w-0">
@@ -92,7 +92,7 @@ export const SkillOverview = observer(function SkillOverview({
             {t('add')}
           </Button>
         </header>
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul className="[&>*+*]:ring-shadow-divider-top rounded-lg ring-shadow">
           {skill.files.length ? (
             skill.files.map(({ path }) => (
               <li key={path} className="grid">
@@ -125,7 +125,7 @@ export const SkillOverview = observer(function SkillOverview({
             {t('addToAgents')}
           </Button>
         </header>
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul className="[&>*+*]:ring-shadow-divider-top rounded-lg ring-shadow">
           {agents.length ? (
             agents.map(({ agentId, name }) => {
               const description = service.agent(agentId)?.description;

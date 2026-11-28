@@ -45,7 +45,7 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
         data-slot="conversation-archived-section"
         data-docked="true"
         data-open={open || undefined}
-        className="flex shrink-0 flex-col border-t border-divider bg-background"
+        className="flex shrink-0 flex-col ring-shadow-divider-top bg-background"
       >
         <div
           className={cn(

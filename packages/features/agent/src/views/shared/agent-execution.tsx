@@ -11,7 +11,11 @@ interface AgentExecutionProps {
 export const AgentExecution = observer(function AgentExecution({ agentId }: AgentExecutionProps) {
   const t = useTranslator(agentMessages);
   return (
-    <SettingsSection title={t('executionConfig')} headingSize="compact">
+    <SettingsSection
+      title={t('executionConfig')}
+      headingSize="compact"
+      hint={t('executionDefaultsHint')}
+    >
       <AgentExecutionField agentId={agentId} appearance="settings" field="provider" />
       <AgentExecutionField agentId={agentId} appearance="settings" field="model" />
       <AgentExecutionField agentId={agentId} appearance="settings" field="reasoningEffort" />

@@ -54,7 +54,7 @@ export const ComposerDirectoryMenu = memo(function ComposerDirectoryMenu({
   return (
     <div
       data-slot="composer-directory-menu"
-      className="grid w-(--baton-width-directory-menu) max-w-(--radix-popover-content-available-width) min-w-0 divide-y divide-divider"
+      className="grid w-(--baton-width-directory-menu) max-w-(--radix-popover-content-available-width) min-w-0 [&>*+*]:ring-shadow-divider-top"
     >
       <div className="flex h-8.5 items-center gap-2 px-3">
         <Search size={13} aria-hidden="true" className="shrink-0 text-muted-foreground" />

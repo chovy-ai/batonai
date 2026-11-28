@@ -72,7 +72,7 @@ export const AgentAddSkillsDialog = observer(function AgentAddSkillsDialog({
         </>
       }
     >
-      <div className="min-h-26 overflow-hidden rounded-md border border-border">
+      <div className="min-h-26 overflow-hidden rounded-md ring-shadow">
         <Command
           label={t('addFromSkillLibrary')}
           options={options}

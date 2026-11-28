@@ -106,7 +106,7 @@ export const CodeBlock = memo(function CodeBlock({
             ? 'flex items-center justify-between gap-3 px-2'
             : frameless
               ? 'flex min-h-7 items-center justify-between gap-3 bg-code-header px-3 py-0.5 ring-shadow-divider [&_button]:size-3 [&_button_svg]:size-3'
-              : 'flex items-center justify-between gap-3 border-b border-divider px-3 py-0.5'
+              : 'flex items-center justify-between gap-3 ring-shadow-divider-bottom px-3 py-0.5'
         }
       >
         <span

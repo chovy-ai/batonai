@@ -11,6 +11,7 @@ import (
 // Runtime drives provider processes for the durable session service.
 type Runtime interface {
 	RuntimeSkills(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeSkill, error)
+	RuntimeMCPServers(ctx context.Context, provider agentrun.Provider) ([]agentrun.RuntimeMCPServer, error)
 	Models(ctx context.Context, provider agentrun.Provider) ([]agentrun.Model, error)
 	Probe(ctx context.Context, provider agentrun.Provider) (agentrun.Runtime, error)
 	ListHistory(ctx context.Context, provider agentrun.Provider, cursor string) (agentrun.NativeHistoryPage, error)

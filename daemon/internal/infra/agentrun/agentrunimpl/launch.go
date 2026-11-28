@@ -61,6 +61,10 @@ func launchFingerprint(launch *agentrun.Launch) ([32]byte, error) {
 // updateLaunch retires the connection before opening it with the new configuration.
 // The caller owns the session operation lock and has reserved the next turn.
 func (m *Manager) updateLaunch(ctx context.Context, s *session, launch *agentrun.Launch) error {
+	launch, err := m.inheritMCPServers(ctx, &s.spec, launch)
+	if err != nil {
+		return err
+	}
 	next, err := launchFingerprint(launch)
 	if err != nil {
 		return err

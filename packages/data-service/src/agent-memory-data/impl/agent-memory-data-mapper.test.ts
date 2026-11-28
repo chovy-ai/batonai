@@ -25,7 +25,11 @@ it('preserves document text and the exact timestamp used as its version', () => 
     document: '---\ntitle: 评审\ndescription: 评审变更的偏好\n---\n检查行为变更。\n',
   });
   expect(encodeTimestamp(entry.updatedAt)).toEqual(data?.entry?.updatedAt);
-  const summary = { ...data?.entry, document: '' };
+  const summary = { ...data?.entry, document: '', size: 256n };
+  expect(mapMemoryData(memoryListSchema, { entries: [summary] }).entries[0]?.size).toBe(256);
+  expect(() => mapMemoryData(memoryListSchema, { entries: [{ ...summary, size: -1n }] })).toThrow(
+    AgentMemoryDataError,
+  );
   expect(mapMemoryData(memoryListSchema, { entries: [summary] }).entries[0]?.document).toBe('');
   expect(() => mapMemoryData(memoryDocumentSchema, { entry: summary })).toThrow(
     AgentMemoryDataError,

@@ -43,3 +43,17 @@ func (a *CatalogAdapter) Models(ctx context.Context, provider contract.Provider)
 	}
 	return models, nil
 }
+
+// MCPServers exposes connection summaries without forwarding native configuration or secrets.
+func (a *CatalogAdapter) MCPServers(ctx context.Context, provider contract.Provider) ([]contract.RuntimeMCPServer, error) {
+	values, err := a.runtime.RuntimeMCPServers(ctx, provider)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", agentrun.FailureCode(err), err)
+	}
+	out := make([]contract.RuntimeMCPServer, 0, len(values))
+	for _, value := range values {
+		server := value.Server
+		out = append(out, contract.RuntimeMCPServer{Name: server.Name, Command: server.Command, Args: server.Args, URL: server.URL, Path: value.Path})
+	}
+	return out, nil
+}

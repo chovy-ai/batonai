@@ -2,7 +2,6 @@ import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   AlertDialog,
-  Badge,
   Banner,
   Button,
   type DetailHeaderControls,
@@ -16,33 +15,37 @@ import { IAgentService } from '../../agent/agent.interface';
 import { agentMessages } from '../i18n';
 import { AgentSettingsDialog } from '../settings/agent-settings-dialog';
 import { type AgentSettingsSection, useAgentSettings } from '../settings/use-agent-settings';
-import { AgentAvatar } from '../shared/agent-avatar';
-import { AgentAvatarDialog } from '../shared/agent-avatar-dialog';
 import { reportedFailure } from '../shared/agent-presentation';
 import { AgentAddSkillsDialog } from './agent-add-skills-dialog';
+import { AgentCapabilityPreview } from './agent-capability-preview';
 import { AgentDetailHeader } from './agent-detail-header';
+import { AgentIdentity } from './agent-identity';
 import { AgentInstructions } from './agent-instructions';
 import { AgentPropertyPanel } from './agent-property-panel';
 import { AgentSkillsSection } from './agent-skills-section';
 
 interface AgentDetailPageProps {
   agentId: string;
+  initialSettingsSection?: AgentSettingsSection;
   onOpenList: () => void;
   onDuplicate: (agentId: string) => void;
   onOpenSkill: (skillId: string) => void;
+  onStartConversation?: () => void;
 }
 
 export const AgentDetailPage = observer(function AgentDetailPage({
   agentId,
+  initialSettingsSection,
   onOpenList,
   onDuplicate,
   onOpenSkill,
+  onStartConversation,
 }: AgentDetailPageProps) {
   const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const load = service.edit(agentId);
-  const { section, changeSection } = useAgentSettings(agentId);
+  const { section, changeSection } = useAgentSettings(agentId, initialSettingsSection);
   const [skillsOpen, setSkillsOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -84,10 +87,11 @@ export const AgentDetailPage = observer(function AgentDetailPage({
           onOpenList={onOpenList}
           onSettings={openSettings}
           onDuplicate={duplicate}
+          onStartConversation={onStartConversation}
           onArchive={askArchive}
         />
       ),
-    [agentId, onOpenList],
+    [agentId, onOpenList, onStartConversation],
   );
 
   if (!agent) {
@@ -100,6 +104,7 @@ export const AgentDetailPage = observer(function AgentDetailPage({
           onOpenList={onOpenList}
           onSettings={openSettings}
           onDuplicate={duplicate}
+          onStartConversation={onStartConversation}
           onArchive={askArchive}
         />
         {load?.status === 'error' ? (
@@ -118,43 +123,21 @@ export const AgentDetailPage = observer(function AgentDetailPage({
     );
   }
 
-  const avatar = <AgentAvatar agentId={agentId} size="detail" showStatus />;
   return (
     <DetailLayout
       header={header}
+      headerPlacement="content"
+      inspectorPadding="none"
       readingSpacing="roomy"
       defaultInspectorOpen={inspector.open}
       onInspectorOpenChange={changeInspectorOpen}
       inspectorWidth={inspector.width}
       onInspectorWidthChange={changeInspectorWidth}
-      inspector={<AgentPropertyPanel agentId={agentId} onSettings={openSettings} />}
+      inspector={<AgentPropertyPanel agentId={agentId} onSettings={changeSection} />}
     >
-      <div className="grid gap-7">
-        <header className="flex min-w-0 items-start gap-3">
-          {agent.archivedAt ? (
-            avatar
-          ) : (
-            <AgentAvatarDialog
-              agentId={agentId}
-              trigger={
-                <Button variant="ghost" size="icon-lg" aria-label={t('changeAvatar')}>
-                  {avatar}
-                </Button>
-              }
-            />
-          )}
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="break-all text-title font-semibold">{agent.name}</h1>
-              {agent.archivedAt && <Badge variant="secondary">{t('statusArchived')}</Badge>}
-            </div>
-            {agent.description && (
-              <p className="mt-1 whitespace-pre-wrap text-label text-muted-foreground">
-                {agent.description}
-              </p>
-            )}
-          </div>
-        </header>
+      <div className="agent-config-surface grid gap-7.5 pt-0.5">
+        <AgentIdentity agentId={agentId} />
+
         {agent.archivedAt && (
           <Banner
             title={t('archivedBanner')}
@@ -172,6 +155,7 @@ export const AgentDetailPage = observer(function AgentDetailPage({
           onAdd={add}
           onOpenSkill={onOpenSkill}
         />
+        <AgentCapabilityPreview agentId={agentId} onSettings={changeSection} />
       </div>
       {section && (
         <AgentSettingsDialog

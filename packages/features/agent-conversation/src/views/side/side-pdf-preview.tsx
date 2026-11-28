@@ -60,7 +60,7 @@ export const SidePdfPreview = memo(function SidePdfPreview({ blob, name, active 
       <div
         ref={container}
         aria-hidden="true"
-        className="h-144 min-w-0 rounded-md border border-border bg-background"
+        className="h-144 min-w-0 rounded-md ring-shadow bg-background"
       />
     </section>
   );

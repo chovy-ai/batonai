@@ -1,12 +1,13 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Button, SettingsRow, SettingsSection, Spinner } from '@batonai/ui/components';
+import { Button, SettingsSection, Spinner } from '@batonai/ui/components';
 import { Plus, RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentService } from '../../agent/agent.interface';
 import { agentMessages } from '../i18n';
-import { providers, reportedFailure } from '../shared/agent-presentation';
-import { AgentSkillSwitch } from './agent-skill-switch';
+import { providers } from '../shared/agent-presentation';
+import { AgentAssignedSkill } from './agent-assigned-skill';
+import { AgentInheritedSkill } from './agent-inherited-skill';
 
 interface AgentSettingsSkillsProps {
   agentId: string;
@@ -28,23 +29,16 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
       void service.refreshRuntimeSkills(provider);
     }
   });
-  const setRuntime = usePersistCallback((name: string, active: boolean) =>
-    service.setRuntimeSkillEnabled(agentId, name, active).catch(reportedFailure),
-  );
-  const setAssigned = usePersistCallback((id: string, active: boolean) =>
-    service.setSkillEnabled(agentId, id, active).catch(reportedFailure),
-  );
   const retry = usePersistCallback(() => void service.refreshList('skills'));
 
   return (
     <div className="grid gap-7">
       <SettingsSection
         title={t('assignedSkillsTitle')}
-        headingSize="compact"
         description={t('assignedSkillsDescription')}
         action={
           !archived && (
-            <Button variant="outline" size="sm" onClick={onAddSkills}>
+            <Button variant="raised" size="settings-action" onClick={onAddSkills}>
               <Plus />
               {t('addSkills')}
             </Button>
@@ -52,26 +46,9 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
         }
       >
         {agent?.skills.length ? (
-          agent.skills.map(({ skillId, enabled }) => {
-            const skill = service.skills.skills.get(skillId)?.skill;
-            const name = skill?.name ?? skillId;
-            return (
-              <SettingsRow key={skillId} label={name} description={skill?.description}>
-                {archived ? (
-                  <Badge variant="secondary">
-                    {enabled ? t('skillEnabled') : t('skillPaused')}
-                  </Badge>
-                ) : (
-                  <AgentSkillSwitch
-                    id={skillId}
-                    label={name}
-                    enabled={enabled}
-                    onToggle={setAssigned}
-                  />
-                )}
-              </SettingsRow>
-            );
-          })
+          agent.skills.map(({ skillId }) => (
+            <AgentAssignedSkill key={skillId} agentId={agentId} skillId={skillId} />
+          ))
         ) : (
           <p className="p-4 text-caption text-muted-foreground">{t('noSkillsAssignedYet')}</p>
         )}
@@ -86,7 +63,6 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
       </SettingsSection>
       <SettingsSection
         title={t('inheritedSkillsTitle')}
-        headingSize="compact"
         description={
           provider
             ? t('inheritedSkillsDescription', { provider: providers[provider].label })
@@ -94,8 +70,8 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
         }
         action={
           <Button
-            variant="outline"
-            size="sm"
+            variant="raised"
+            size="settings-action-compact"
             onClick={refresh}
             disabled={runtime?.status === 'loading'}
           >
@@ -118,20 +94,9 @@ export const AgentSettingsSkills = observer(function AgentSettingsSkills({
         {runtime?.status === 'ready' && !runtime.skills.length && (
           <p className="p-4 text-caption text-muted-foreground">{t('noInheritedSkills')}</p>
         )}
-        {runtime?.skills.map(({ name, description, path }) => {
-          const enabled = !agent?.disabledRuntimeSkills.includes(name);
-          return (
-            <SettingsRow key={path} label={name} description={description}>
-              {archived ? (
-                <Badge variant="secondary">
-                  {enabled ? t('skillEnabled') : t('skillDisabled')}
-                </Badge>
-              ) : (
-                <AgentSkillSwitch id={name} label={name} enabled={enabled} onToggle={setRuntime} />
-              )}
-            </SettingsRow>
-          );
-        })}
+        {runtime?.skills.map(({ path }) => (
+          <AgentInheritedSkill key={path} agentId={agentId} path={path} />
+        ))}
       </SettingsSection>
     </div>
   );

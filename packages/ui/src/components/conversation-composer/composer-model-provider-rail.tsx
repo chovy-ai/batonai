@@ -58,7 +58,7 @@ export const ComposerModelProviderRail = memo(function ComposerModelProviderRail
                 role="img"
                 aria-label={t('composerProviderLockedHint')}
                 data-slot="composer-provider-locked"
-                className="inline-flex size-5.5 shrink-0 items-center justify-center rounded-md border border-dashed border-divider text-muted-foreground"
+                className="inline-flex size-5.5 shrink-0 items-center justify-center rounded-md ring-shadow-divider text-muted-foreground"
               >
                 <Lock size={12} aria-hidden="true" />
               </span>

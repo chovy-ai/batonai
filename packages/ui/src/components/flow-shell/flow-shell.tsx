@@ -26,7 +26,7 @@ export const FlowShell = memo(function FlowShell({
 
   return (
     <div data-slot="flow-shell" className="flex h-full min-h-0 flex-col bg-card">
-      <header className="flex min-h-(--baton-page-header-height) shrink-0 flex-wrap items-center gap-3 border-b border-border px-(--baton-page-padding-x) py-1">
+      <header className="flex min-h-(--baton-page-header-height) shrink-0 flex-wrap items-center gap-3 ring-shadow-divider-bottom px-(--baton-page-padding-x) py-1">
         {onClose && (
           <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t('close')}>
             <X aria-hidden="true" />
@@ -39,7 +39,7 @@ export const FlowShell = memo(function FlowShell({
       <div className="baton-scrollbar min-h-0 flex-1 overflow-auto overscroll-contain">
         <div className="mx-auto w-full max-w-3xl px-(--baton-page-padding-x) py-8">{children}</div>
       </div>
-      <footer className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border bg-sidebar px-(--baton-page-padding-x) py-2">
+      <footer className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 ring-shadow-divider-top bg-sidebar px-(--baton-page-padding-x) py-2">
         <span className="text-caption text-muted-foreground">
           {t('flowStepProgress', { current: current + 1, total: steps.length })}
         </span>

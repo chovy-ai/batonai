@@ -1,20 +1,14 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
-import {
-  Button,
-  CopyButton,
-  DropdownMenu,
-  FileTree,
-  type MenuEntry,
-  SearchInput,
-  TruncatedText,
-  VirtualList,
-} from '@batonai/ui/components';
-import { Ellipsis, FolderOpen, Lock, Trash } from '@batonai/ui/icons';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import { Badge, Button, FileTree, SearchInput } from '@batonai/ui/components';
+import { BookOpen, ChevronRight, Lock, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import { type MouseEvent, useMemo } from 'react';
+import { type MouseEvent, useMemo, useState } from 'react';
 import { IAgentService, type MemorySelection } from '../../agent/agent.interface';
 import { agentMessages } from '../i18n';
+import { memoryBytesLabel, memoryCategoryKeys } from '../shared/memory-presentation';
+import { AgentMemoryList } from './agent-memory-list';
+import { AgentMemoryNavigatorHeader } from './agent-memory-navigator-header';
 import {
   defaultExpandedFolders,
   memorySelection,
@@ -28,142 +22,131 @@ interface AgentMemoryTreeProps {
   onClear: () => void;
 }
 const noCategories = new Map();
-const noTrash = [] as const;
-const noHits = [] as const;
-const estimateHitHeight = () => 62;
-
 export const AgentMemoryTree = observer(function AgentMemoryTree({
   agentId,
   onSelect,
   onClear,
 }: AgentMemoryTreeProps) {
   const t = useTranslator(agentMessages);
-  const locale = useLocale();
   const service = useService(IAgentService);
   const model = service.memory(agentId);
   const categories = model?.categories ?? noCategories;
-  const trash = model?.trash ?? noTrash;
-  const hits = model?.hits ?? noHits;
+  const [view, setView] = useState('list');
+  const [category, setCategory] = useState('');
+  const [trash, setTrash] = useState(false);
+  const names = useMemo(
+    () => ['', ...new Set(['feedback', 'project', 'reference', ...categories.keys()])],
+    [categories],
+  );
   const nodes = useMemo(
-    () => memoryTreeNodes(categories, trash, locale),
-    [categories, trash, locale],
+    () =>
+      memoryTreeNodes(
+        category ? new Map([[category, categories.get(category) ?? []]]) : categories,
+      ).filter((node) => !category || node.id === category),
+    [categories, category],
   );
-  const archived = Boolean(service.agent(agentId)?.archivedAt);
   const select = usePersistCallback((id: string) => onSelect(memorySelection(id)));
-  const search = usePersistCallback((query: string) => void service.searchMemory(agentId, query));
-  const openResult = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const path = event.currentTarget.dataset.path;
-    if (path) {
-      onSelect({ kind: 'entry', path });
-    }
+  const search = usePersistCallback((query: string) => {
+    setTrash(false);
+    void service.searchMemory(agentId, query);
   });
-  const hitKey = useMemo(() => (index: number) => hits[index]?.path ?? index, [hits]);
-  const renderHit = useMemo(
-    () => (index: number) => {
-      const hit = hits[index];
-      return hit ? (
-        <div className="grid min-w-0 border-b border-divider pb-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            data-path={hit.path}
-            onClick={openResult}
-            aria-label={hit.title}
-          >
-            <span className="min-w-0 flex-1 text-left">
-              <TruncatedText text={hit.title} focusable={false} />
-            </span>
-          </Button>
-          <p className="line-clamp-2 px-2">{hit.snippet}</p>
-        </div>
-      ) : null;
-    },
-    [hits],
-  );
-  const menu = useMemo<readonly MenuEntry[]>(
-    () => [
-      {
-        id: 'clear',
-        label: t('memoryClearAction'),
-        icon: <Trash />,
-        variant: 'destructive',
-        onSelect: onClear,
-      },
-    ],
-    [t, onClear],
-  );
-  const count = model?.entries.length ?? 0;
+  const index = usePersistCallback(() => {
+    setTrash(false);
+    onSelect({ kind: 'index' });
+  });
+  const openTrash = usePersistCallback(() => setTrash((value) => !value));
+  const filter = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
+    setCategory(event.currentTarget.dataset.category ?? '');
+    setTrash(false);
+  });
   return (
-    <FileTree
-      label={t('memoryTitle')}
-      nodes={nodes}
-      defaultExpanded={defaultExpandedFolders}
-      selectedId={model && memorySelectionId(model.selected)}
-      onSelect={select}
-      header={
-        <header className="flex h-9 items-center gap-2 pl-1">
-          <FolderOpen size={16} className="shrink-0 text-muted-foreground" />
-          <code className="flex-1 text-label font-medium">memory</code>
-          <span className="text-caption text-muted-foreground">
-            {t(count === 1 ? 'memoryCountSingular' : 'memoryCount', { count })}
-          </span>
-          <CopyButton
-            size="icon-xs"
-            value={model?.index?.root ?? ''}
-            label={t('copyMemoryRootLabel')}
-            copiedLabel={t('copiedMemoryRootLabel')}
-            disabled={!model?.index?.root}
-          />
-          {!archived && count > 0 && (
-            <DropdownMenu
-              items={menu}
-              trigger={
-                <Button variant="ghost" size="icon-xs" aria-label={t('moreMemoryActions')}>
-                  <Ellipsis />
-                </Button>
-              }
-            />
-          )}
-        </header>
-      }
-      search={
+    <aside
+      className="flex min-h-0 w-full shrink-0 flex-col bg-group md:w-67"
+      aria-label={t('memoryTitle')}
+    >
+      <AgentMemoryNavigatorHeader
+        agentId={agentId}
+        view={view}
+        onViewChange={setView}
+        onClear={onClear}
+      />
+      <div className="px-3.5">
         <SearchInput
           aria-label={t('searchMemory')}
           placeholder={t('searchMemoryEllipsis')}
-          size="sm"
-          surface="transparent"
           value={model?.query ?? ''}
           onValueChange={search}
+          size="document"
         />
-      }
-      searchResults={
-        model?.query.trim() ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-1 text-caption text-muted-foreground">
-            {model.searchLoad.status === 'loading' && <p role="status">{t('searching')}</p>}
-            {model.searchLoad.error && <p role="alert">{model.searchLoad.error.message}</p>}
-            {model.searchLoad.status === 'ready' && !model.hits.length && (
-              <p>{t('noMatchingMemory')}</p>
-            )}
-            {hits.length > 0 && (
-              <VirtualList
-                key={model.query}
-                label={t('memorySearchResultsAria')}
-                count={hits.length}
-                getItemKey={hitKey}
-                renderItem={renderHit}
-                estimateSize={estimateHitHeight}
-                dynamicHeight
-              />
-            )}
-          </div>
-        ) : undefined
-      }
-      footer={
-        <p className="flex items-center gap-2 text-micro text-muted-foreground">
-          <Lock size={14} />
-          {t('memoryStoredLocally')}
-        </p>
-      }
-    />
+      </div>
+      <div className="mx-3.5 mt-2.5 flex shrink-0 flex-wrap gap-1 pb-2 ring-shadow-bottom">
+        {names.map((name) => (
+          <Button
+            key={name}
+            size="memory-filter"
+            variant={name === category ? 'filter-selected' : 'subtle'}
+            aria-pressed={name === category}
+            onClick={filter}
+            data-category={name}
+          >
+            {name
+              ? memoryCategoryKeys[name]
+                ? t(memoryCategoryKeys[name])
+                : name
+              : t('memoryAllCategories')}
+          </Button>
+        ))}
+      </div>
+      <div className="px-3 pt-2">
+        <Button size="memory-index" variant="memory-index" onClick={index}>
+          <BookOpen className="size-3.5 text-accent" />
+          <span className="min-w-0 flex-1 text-left">MEMORY.md</span>
+          <Badge size="index" variant="raised" className="min-w-15 font-medium shadow-none">
+            {t('memoryAutoIndex')}
+          </Badge>
+        </Button>
+      </div>
+      <div className="relative -top-px flex shrink-0 items-center justify-between px-4 pb-1.5 pt-2.25 text-micro text-faint-foreground">
+        <span className="font-semibold">{trash ? t('memoryTrashBadge') : t('memoryRecent')}</span>
+        <span>{t('memoryUpdatedOrder')}</span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col">
+        {view === 'tree' && model?.status === 'ready' && !trash && !model?.query.trim() ? (
+          <FileTree
+            label={t('memoryTreeView')}
+            nodes={nodes}
+            defaultExpanded={defaultExpandedFolders}
+            selectedId={model && memorySelectionId(model.selected)}
+            onSelect={select}
+          />
+        ) : (
+          <AgentMemoryList
+            agentId={agentId}
+            category={category}
+            trash={trash}
+            onSelect={onSelect}
+          />
+        )}
+      </div>
+      <div className="shrink-0 ring-shadow-top">
+        <Button
+          size="memory-trash"
+          variant={trash ? 'selected' : 'subtle'}
+          onClick={openTrash}
+          aria-expanded={trash}
+        >
+          <Trash className="relative -top-px size-3.5 text-muted-foreground" />
+          <span className="relative -top-0.5 ml-0.5 flex-1 text-left">{t('memoryTrashBadge')}</span>
+          <Badge size="counter" variant="soft" className="h-4.75 min-w-5 justify-center px-1.5">
+            {model?.trash.length ?? 0}
+          </Badge>
+          <ChevronRight className="size-3 text-faint-foreground" />
+        </Button>
+      </div>
+      <footer className="flex h-9 shrink-0 items-center gap-1.5 px-4 text-task-chip text-faint-foreground ring-shadow-top">
+        <Lock size={12} />
+        <span>{t('memoryLocalCapacity', { size: memoryBytesLabel(model?.totalBytes ?? 0) })}</span>
+      </footer>
+    </aside>
   );
 });

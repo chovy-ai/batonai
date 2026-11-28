@@ -34,7 +34,9 @@ type MemoryEntry struct {
 	UpdatedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// Full Markdown file including the YAML header, returned by ReadMemory,
 	// ReadTrash and WriteMemoryDocument.
-	Document      string `protobuf:"bytes,8,opt,name=document,proto3" json:"document,omitempty"`
+	Document string `protobuf:"bytes,8,opt,name=document,proto3" json:"document,omitempty"`
+	// UTF-8 bytes in the complete stored file, including frontmatter. Available on list entries.
+	Size          int64 `protobuf:"varint,9,opt,name=size,proto3" json:"size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -123,6 +125,13 @@ func (x *MemoryEntry) GetDocument() string {
 		return x.Document
 	}
 	return ""
+}
+
+func (x *MemoryEntry) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
 }
 
 type MemoryHit struct {
@@ -2938,7 +2947,7 @@ var File_batonai_daemon_v1_agent_memory_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_agent_memory_proto_rawDesc = "" +
 	"\n" +
-	"$batonai/daemon/v1/agent_memory.proto\x12\x11batonai.daemon.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x97\x02\n" +
+	"$batonai/daemon/v1/agent_memory.proto\x12\x11batonai.daemon.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xab\x02\n" +
 	"\vMemoryEntry\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -2949,7 +2958,8 @@ const file_batonai_daemon_v1_agent_memory_proto_rawDesc = "" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1a\n" +
-	"\bdocument\x18\b \x01(\tR\bdocument\"O\n" +
+	"\bdocument\x18\b \x01(\tR\bdocument\x12\x12\n" +
+	"\x04size\x18\t \x01(\x03R\x04size\"O\n" +
 	"\tMemoryHit\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n" +

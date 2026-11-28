@@ -52,13 +52,13 @@ export const AgentProviderStep = observer(function AgentProviderStep({
           />
         </div>
       </div>
-      <section className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+      <section className="[&>*+*]:ring-shadow-divider-top overflow-hidden rounded-lg ring-shadow">
         <h3 className="flex h-9 items-center gap-2 px-4 text-caption font-medium">
           <Monitor size={14} />
           {t('machines')} <span className="font-normal text-muted-foreground">1</span>
         </h3>
         <div className="flex min-h-11 flex-wrap items-center gap-3 px-4 text-label">
-          <span className="grid size-7 place-items-center rounded-lg border border-border text-muted-foreground">
+          <span className="grid size-7 place-items-center rounded-lg ring-shadow text-muted-foreground">
             <Monitor size={14} />
           </span>
           <span className="font-medium">{catalog.hostname || '—'}</span>

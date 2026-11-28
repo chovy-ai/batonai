@@ -11,14 +11,17 @@ export type AgentSettingsSection =
   | 'skills'
   | 'mcp';
 
-export function useAgentSettings(agentId: string) {
+export function useAgentSettings(agentId: string, initialSection?: AgentSettingsSection) {
   const service = useService(IAgentService);
-  const [section, setSection] = useState<AgentSettingsSection>();
+  const [section, setSection] = useState<AgentSettingsSection | undefined>(initialSection);
   const changeSection = usePersistCallback((next: AgentSettingsSection | undefined) => {
     setSection(next);
     const agent = service.agent(agentId);
     if (next === 'general' && agent && agent.provider !== 'scripted') {
       void service.loadProviderModels(agent.provider);
+    }
+    if (next === 'mcp' && agent) {
+      void service.refreshRuntimeMcp(agent.provider);
     }
     if (next === 'memory') {
       void service.refreshMemory(agentId);

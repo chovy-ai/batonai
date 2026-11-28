@@ -76,6 +76,10 @@ func (m *Manager) open(ctx context.Context, in *agentrun.Spec, fork *adapter.For
 	if err := m.cache.validate(&spec); err != nil {
 		return "", fmt.Errorf("open %s session: %w", spec.Provider, err)
 	}
+	spec.Launch, err = m.inheritMCPServers(ctx, &spec, spec.Launch)
+	if err != nil {
+		return "", err
+	}
 	launch, err := launchFingerprint(spec.Launch)
 	if err != nil {
 		return "", err

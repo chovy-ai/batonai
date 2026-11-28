@@ -5,6 +5,7 @@ import type { Provider } from '../../agent-conversation-data/agent-conversation-
 import { parse, providerSchema, required } from '../../common/daemon-response';
 import type {
   IProviderDataService,
+  ProviderMcpServer,
   ProviderModel,
   ProviderRuntime,
 } from '../provider-data.interface';
@@ -29,6 +30,18 @@ export class ProviderDataService extends Disposable implements IProviderDataServ
         command,
         reason,
       }));
+  }
+
+  async listMcpServers(provider: Provider): Promise<ProviderMcpServer[]> {
+    const client = await this.transport.createClient(ProviderService);
+    const { servers } = required(await client.listMcpServers({ provider }));
+    return servers.map(({ name, command, args, url, path }) => ({
+      name,
+      command,
+      args,
+      url,
+      path,
+    }));
   }
 
   async listModels(provider: Provider): Promise<ProviderModel[]> {

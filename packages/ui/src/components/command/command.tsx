@@ -104,7 +104,7 @@ export const Command = memo(function Command({
         <div
           data-slot="command-search"
           className={cn(
-            'flex shrink-0 items-center border-b border-divider px-3 text-muted-foreground',
+            'flex shrink-0 items-center ring-shadow-divider-bottom px-3 text-muted-foreground',
             compact ? 'h-8.5 gap-2 bg-transparent' : 'gap-2.5 bg-input',
           )}
         >
@@ -172,7 +172,7 @@ export const Command = memo(function Command({
           <div
             ref={listFooterRef}
             data-slot="command-list-footer"
-            className="flex h-11 shrink-0 items-center border-t border-divider px-2"
+            className="flex h-11 shrink-0 items-center ring-shadow-divider-top px-2"
           >
             {listFooter}
           </div>

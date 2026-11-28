@@ -23,7 +23,7 @@ interface BreadcrumbProps {
   singleLine?: boolean;
   separator?: 'chevron' | 'slash';
   currentMono?: boolean;
-  size?: 'default' | 'compact';
+  size?: 'default' | 'compact' | 'identity';
 }
 
 export const Breadcrumb = memo(function Breadcrumb({
@@ -44,7 +44,11 @@ export const Breadcrumb = memo(function Breadcrumb({
         <ol
           className={cn(
             'flex min-w-0 items-center gap-1.5 font-medium text-muted-foreground',
-            size === 'compact' ? 'gap-1 text-[13px] font-normal' : 'text-body',
+            size === 'compact'
+              ? 'gap-1 text-[13px] font-normal'
+              : size === 'identity'
+                ? 'gap-[7px] text-label font-normal'
+                : 'text-body',
             singleLine ? '-m-1 flex-nowrap overflow-hidden p-1' : 'flex-wrap',
           )}
         >
@@ -73,7 +77,7 @@ export const Breadcrumb = memo(function Breadcrumb({
                 </span>
               ) : (
                 <ChevronRight
-                  size={size === 'compact' ? 12 : 13}
+                  size={size === 'default' ? 13 : 12}
                   aria-hidden="true"
                   className="shrink-0"
                 />
@@ -88,6 +92,7 @@ export const Breadcrumb = memo(function Breadcrumb({
               currentMono && size === 'compact' && 'translate-y-px',
               singleLine && 'flex-1',
               currentIcon && 'flex items-center gap-1.5',
+              size === 'identity' && 'gap-2 text-task-body font-medium',
             )}
           >
             {currentIcon && (

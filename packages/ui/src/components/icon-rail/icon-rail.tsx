@@ -22,13 +22,13 @@ export const IconRail = memo(function IconRail({ children, footer, label }: Icon
     <nav
       aria-label={label ?? t('iconRailLabel')}
       data-slot="icon-rail"
-      className="flex h-full min-h-0 w-full min-w-0 flex-col items-center pt-2.5 pb-1.5"
+      className="flex h-full min-h-0 w-full min-w-0 flex-col items-center pt-2.5 pb-1.75"
     >
       <ul className="baton-scrollbar grid w-full min-h-0 content-start justify-items-center gap-2 overflow-auto">
         {children}
       </ul>
       {footer && (
-        <ul className="mt-auto grid w-full shrink-0 justify-items-center gap-1 pt-2 [&_[data-slot=button]>span>svg]:size-4.5">
+        <ul className="mt-auto grid w-full shrink-0 justify-items-center gap-1 pt-2 [--baton-rail-item-icon-size:var(--baton-rail-footer-icon-size)]">
           {footer}
         </ul>
       )}

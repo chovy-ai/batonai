@@ -42,6 +42,8 @@ message MemoryEntry {
   // Full Markdown file including the YAML header, returned by ReadMemory,
   // ReadTrash and WriteMemoryDocument.
   string document = 8;
+  // UTF-8 bytes in the complete stored file, including frontmatter. Available on list entries.
+  int64 size = 9;
 }
 
 message MemoryHit {

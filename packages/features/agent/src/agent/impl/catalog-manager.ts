@@ -11,11 +11,13 @@ import type { AgentError, LoadStatus } from '../agent.interface';
 import { agentError, type ReportError } from './agent-error';
 import { LoadModel } from './load-model';
 import { ProviderCatalogModel } from './provider-catalog-model';
+import { RuntimeMcpModel } from './runtime-mcp-model';
 import { RuntimeSkillsModel } from './runtime-skills-model';
 
 export class CatalogManager extends Disposable {
   static readonly deps = [IProviderDataService, IDaemonInfoDataService, ISkillDataService] as const;
   readonly model = new ProviderCatalogModel();
+  private readonly mcp = new Map<AgentProvider, RuntimeMcpModel>();
   private readonly runtime = new Map<AgentProvider, RuntimeSkillsModel>();
 
   constructor(
@@ -57,6 +59,28 @@ export class CatalogManager extends Disposable {
       load,
       () => this.providerData.listModels(provider),
       (models) => this.model.models.set(provider, models),
+    );
+  }
+
+  runtimeMcp(provider: AgentProvider): RuntimeMcpModel {
+    const existing = this.mcp.get(provider);
+    if (existing) {
+      return existing;
+    }
+    const model = new RuntimeMcpModel();
+    this.mcp.set(provider, model);
+    return model;
+  }
+
+  refreshRuntimeMcp(provider: AgentProvider): Promise<void> {
+    const model = this.runtimeMcp(provider);
+    return this.read(
+      model,
+      () =>
+        provider === 'scripted' ? Promise.resolve([]) : this.providerData.listMcpServers(provider),
+      (servers) => {
+        model.servers = servers;
+      },
     );
   }
 

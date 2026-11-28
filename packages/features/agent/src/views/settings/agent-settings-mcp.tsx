@@ -1,12 +1,20 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { AlertDialog, Badge, Button, SettingsSection } from '@batonai/ui/components';
-import { Pencil, Plus, Terminal, Trash } from '@batonai/ui/icons';
+import {
+  AlertDialog,
+  Badge,
+  Button,
+  LabelBadge,
+  SemanticIcon,
+  SettingsSection,
+} from '@batonai/ui/components';
+import { Link, Pencil, Plus, Terminal, Trash } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
 import { agentMessages } from '../i18n';
 import { reportedFailure } from '../shared/agent-presentation';
+import { AgentInheritedMcp } from './agent-inherited-mcp';
 import { AgentMcpDialog } from './agent-mcp-dialog';
 
 interface AgentSettingsMcpProps {
@@ -48,58 +56,72 @@ export const AgentSettingsMcp = observer(function AgentSettingsMcp({
   const servers = Object.entries(agent?.mcpConfig?.mcpServers ?? {});
   return (
     <>
-      <SettingsSection
-        title={t('mcpManagedByBaton')}
-        headingSize="compact"
-        action={
-          !agent?.archivedAt && (
-            <Button size="sm" variant="outline" onClick={add}>
-              <Plus />
-              {t('addMcpServer')}
-            </Button>
-          )
-        }
-      >
-        {!servers.length && (
-          <p className="p-4 text-caption text-muted-foreground">{t('noMcpServersYet')}</p>
-        )}
-        {servers.map(([name, { url, command }]) => (
-          <div key={name} className="flex flex-wrap items-center gap-3 p-3">
-            <Terminal size={16} className="text-muted-foreground" />
-            <div className="grid min-w-0 flex-1">
-              <span className="truncate text-label font-medium">{name}</span>
-              {agent?.archivedAt && (
-                <code className="truncate text-caption text-muted-foreground">
-                  {url || command}
-                </code>
+      <div className="grid gap-7">
+        <SettingsSection
+          title={t('mcpManagedByBaton')}
+          headingSpacing="action"
+          action={
+            !agent?.archivedAt && (
+              <Button size="settings-action-wide" variant="raised" onClick={add}>
+                <Plus />
+                {t('addMcpServer')}
+              </Button>
+            )
+          }
+        >
+          {!servers.length && (
+            <p className="p-4 text-caption text-muted-foreground">{t('noMcpServersYet')}</p>
+          )}
+          {servers.map(([name, { url, command, args }]) => (
+            <div key={name} className="flex min-h-17 items-center gap-4 px-4 py-3">
+              <SemanticIcon tone={url ? 'neutral' : 'mcp'}>
+                {url ? <Link /> : <Terminal />}
+              </SemanticIcon>
+              <div className="grid min-w-0 flex-1 gap-0.5">
+                <span className="relative -top-px min-w-0">
+                  <LabelBadge label={name}>
+                    <Badge
+                      size="tag"
+                      variant={url ? 'soft' : 'mcp'}
+                      className={url ? 'min-w-10.5 font-mono' : 'min-w-12.25 font-mono'}
+                    >
+                      {url ? 'HTTP' : 'STDIO'}
+                    </Badge>
+                  </LabelBadge>
+                </span>
+                {(url || command) && (
+                  <code className="truncate text-caption text-muted-foreground">
+                    {url || [command, ...args].join(' ')}
+                  </code>
+                )}
+              </div>
+              {!agent?.archivedAt && (
+                <div className="flex items-center gap-2.5">
+                  <Button
+                    variant="subtle"
+                    size="icon-2xs"
+                    aria-label={t('editItemAria', { name })}
+                    data-server={name}
+                    onClick={edit}
+                  >
+                    <Pencil className="size-3.75" />
+                  </Button>
+                  <Button
+                    variant="subtle"
+                    size="icon-2xs"
+                    aria-label={t('deleteItemAria', { name })}
+                    data-server={name}
+                    onClick={askRemove}
+                  >
+                    <Trash className="size-3.75" />
+                  </Button>
+                </div>
               )}
             </div>
-            <Badge variant="secondary">{url ? 'HTTP' : 'STDIO'}</Badge>
-            {!agent?.archivedAt && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('editItemAria', { name })}
-                  data-server={name}
-                  onClick={edit}
-                >
-                  <Pencil />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('deleteItemAria', { name })}
-                  data-server={name}
-                  onClick={askRemove}
-                >
-                  <Trash />
-                </Button>
-              </>
-            )}
-          </div>
-        ))}
-      </SettingsSection>
+          ))}
+        </SettingsSection>
+        <AgentInheritedMcp agentId={agentId} />
+      </div>
       {editor && <AgentMcpDialog agentId={agentId} originalName={editor.name} onClose={close} />}
       <AlertDialog
         open={remove !== undefined}

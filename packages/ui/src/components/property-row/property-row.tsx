@@ -12,7 +12,7 @@ export interface PropertyEditorControls {
 
 export interface PropertyRowProps {
   label: string;
-  density?: 'default' | 'compact';
+  density?: 'default' | 'compact' | 'inspector';
   /** Display value. Empty (`null`, `undefined`, `''`, or whitespace) renders `—`. */
   value?: ReactNode;
   icon?: ReactNode;
@@ -37,6 +37,12 @@ function isEmptyValue(value: ReactNode): boolean {
 }
 
 const rowAppearance = {
+  inspector: {
+    columns: 'grid-cols-[82px_minmax(0,1fr)] gap-0',
+    trigger: 'max-w-full',
+    align: 'start',
+    sideOffset: 2,
+  },
   default: {
     columns: 'grid-cols-[minmax(5.5rem,7rem)_minmax(0,1fr)] gap-2',
     trigger: 'w-full',
@@ -124,7 +130,11 @@ export const PropertyRow = memo(function PropertyRow({
   return (
     <div
       data-slot="property-row"
-      className={cn('grid items-start px-2 py-0.5', appearance.columns)}
+      className={cn(
+        'grid items-start py-0.5',
+        density === 'inspector' ? 'px-5' : 'px-2',
+        appearance.columns,
+      )}
     >
       <dt id={labelId} className="truncate text-label leading-8 text-muted-foreground">
         {label}

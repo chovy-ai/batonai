@@ -13,6 +13,7 @@ func memoryEntry(value *contract.MemoryEntry) *v1.MemoryEntry {
 	return &v1.MemoryEntry{
 		Path: value.Path, Title: value.Title, Description: value.Description, Body: value.Body, Source: value.Source,
 		CreatedAt: timestamppb.New(value.CreatedAt), UpdatedAt: timestamppb.New(value.UpdatedAt),
+		Size: value.Size,
 	}
 }
 

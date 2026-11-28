@@ -16,7 +16,7 @@ import {
   type ListDisplay,
   type Provider,
 } from '@batonai/data-service';
-import { observable, runInAction } from 'mobx';
+import { observable, reaction, runInAction } from 'mobx';
 import type {
   AddSkillResult,
   AgentAutosaveInput,
@@ -65,7 +65,7 @@ export class AgentService extends Disposable implements IAgentService {
   private readonly listModels: { [K in List]: { display: ListDisplay[K]; query: string } };
   private readonly holds = { agents: 0, skills: 0 };
   private readonly inspector = observable.box<AgentInspectorLayout>(
-    { open: true, width: 300 },
+    { open: true, width: 320 },
     { deep: false },
   );
   private restoredInspector = false;
@@ -115,6 +115,12 @@ export class AgentService extends Disposable implements IAgentService {
   }
   loadProviderModels(provider: Provider) {
     return this.catalog.loadModels(provider);
+  }
+  runtimeMcp(provider: AgentProvider) {
+    return this.catalog.runtimeMcp(provider);
+  }
+  refreshRuntimeMcp(provider: AgentProvider) {
+    return this.catalog.refreshRuntimeMcp(provider);
   }
   runtimeSkills(provider: AgentProvider) {
     return this.catalog.runtimeSkills(provider);
@@ -197,7 +203,19 @@ export class AgentService extends Disposable implements IAgentService {
     }
     const holds = new DisposableStore();
     holds.add(this.editors.open(agentId));
-    holds.add(this.memories.open(agentId, false));
+    holds.add(this.memories.open(agentId));
+    holds.add({
+      dispose: reaction(
+        () => this.agent(agentId)?.provider,
+        (provider) => {
+          if (provider && provider !== 'scripted') {
+            void this.loadProviderModels(provider);
+            void this.refreshRuntimeMcp(provider);
+          }
+        },
+        { fireImmediately: true },
+      ),
+    });
     return holds;
   }
   edit(agentId: string) {

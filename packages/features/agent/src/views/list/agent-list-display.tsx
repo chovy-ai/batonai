@@ -62,7 +62,7 @@ export const AgentListDisplay = observer(function AgentListDisplay() {
             </Tooltip>
           </div>
         </div>
-        <div className="grid gap-2 border-t border-border pt-3">
+        <div className="grid gap-2 ring-shadow-divider-top pt-3">
           <p className="text-caption font-medium text-muted-foreground">{t('visibleColumns')}</p>
           <div className="flex min-h-7 items-center justify-between gap-2 text-label">
             <span>{t('agent')}</span>

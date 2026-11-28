@@ -2,7 +2,7 @@ import { type AriaAttributes, memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { ChevronsUpDown } from '../../icons';
+import { ChevronDown, ChevronsUpDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Command, type CommandOption } from '../command/command';
 import { Popover } from '../popover/popover';
@@ -38,6 +38,9 @@ interface ComboboxProps
   loadingText?: string;
   /** Fallback label for the trigger when the selected value is not in the current options list. */
   selectedLabel?: string;
+  /** Monospaced identifiers, such as model names, retain their source spelling. */
+  valueAppearance?: 'default' | 'mono';
+  indicator?: 'chevrons' | 'chevron';
 }
 
 export const Combobox = memo(function Combobox({
@@ -58,9 +61,12 @@ export const Combobox = memo(function Combobox({
   loading,
   loadingText,
   selectedLabel,
+  valueAppearance = 'default',
+  indicator = 'chevrons',
   ...aria
 }: ComboboxProps) {
   const t = useTranslator(uiMessages);
+  const Indicator = indicator === 'chevron' ? ChevronDown : ChevronsUpDown;
   const resolvedPlaceholder = placeholder ?? t('selectPlaceholder');
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [cachedSelection, setCachedSelection] = useState<{
@@ -107,10 +113,16 @@ export const Combobox = memo(function Combobox({
           data-slot="combobox"
           className={cn(pickerTriggerStyle, fieldSizeStyle[size])}
         >
-          <span className={displayLabel ? 'truncate' : 'truncate text-muted-foreground'}>
+          <span
+            className={cn(
+              'truncate',
+              !displayLabel && 'text-muted-foreground',
+              valueAppearance === 'mono' && 'font-mono text-label',
+            )}
+          >
             {displayLabel ?? resolvedPlaceholder}
           </span>
-          <ChevronsUpDown aria-hidden="true" />
+          <Indicator aria-hidden="true" />
         </button>
       }
     >

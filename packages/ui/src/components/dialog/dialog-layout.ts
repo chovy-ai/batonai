@@ -35,7 +35,7 @@ export const layouts: Record<NonNullable<DialogProps['width']>, typeof defaultLa
   settings: {
     ...defaultLayout,
     surface:
-      'h-(--baton-settings-dialog-height) max-h-(--baton-settings-dialog-max-height) max-w-5xl',
+      'top-(--baton-settings-dialog-top) translate-y-0 h-(--baton-settings-dialog-height) max-h-(--baton-settings-dialog-max-height) max-w-5xl',
     header: 'px-5 py-4',
     title: 'text-section/5',
     description: 'truncate text-body/4',

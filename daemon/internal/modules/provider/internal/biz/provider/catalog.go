@@ -19,6 +19,7 @@ type ProbeResult struct {
 type RuntimeProbe interface {
 	Probe(ctx context.Context, provider contract.Provider) (result ProbeResult, registered bool, err error)
 	Models(ctx context.Context, provider contract.Provider) ([]contract.Model, error)
+	MCPServers(ctx context.Context, provider contract.Provider) ([]contract.RuntimeMCPServer, error)
 }
 
 // Catalog validates provider kinds and reads provider capabilities.
@@ -63,6 +64,20 @@ func (c *Catalog) ListModels(ctx context.Context, provider contract.Provider) ([
 			return nil, fmt.Errorf("list %s models: %w", provider, err)
 		}
 		return models, nil
+	default:
+		return nil, contract.ErrUnsupportedProvider
+	}
+}
+
+// ListMCPServers reads enabled user-scope definitions without launching a provider or MCP process.
+func (c *Catalog) ListMCPServers(ctx context.Context, provider contract.Provider) ([]contract.RuntimeMCPServer, error) {
+	switch provider {
+	case contract.ProviderClaude, contract.ProviderCodex, contract.ProviderAntigravity, contract.ProviderScripted:
+		servers, err := c.probe.MCPServers(ctx, provider)
+		if err != nil {
+			return nil, fmt.Errorf("list %s MCP servers: %w", provider, err)
+		}
+		return servers, nil
 	default:
 		return nil, contract.ErrUnsupportedProvider
 	}

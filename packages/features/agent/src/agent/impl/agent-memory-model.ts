@@ -1,4 +1,5 @@
 import type { MemoryEntry, MemoryHit, MemoryIndex, MemoryTrashEntry } from '@batonai/data-service';
+import { StatusCode } from '@batonai/infra';
 import { makeAutoObservable, observable } from 'mobx';
 import type {
   AgentError,
@@ -36,6 +37,18 @@ export class AgentMemoryModel implements IAgentMemoryModel {
       searchLoad: false,
       error: observable.ref,
     });
+  }
+
+  get recentEntries(): readonly MemoryEntry[] {
+    return [...this.entries].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  get totalBytes(): number {
+    return this.entries.reduce((sum, entry) => sum + entry.size, 0);
+  }
+
+  get invalidDocument(): boolean {
+    return this.selectionLoad.error?.code === StatusCode.invalidMemory;
   }
 
   get categories(): ReadonlyMap<string, readonly MemoryEntry[]> {

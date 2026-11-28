@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { type CommandOption, conversationPermissionOptions } from '@batonai/ui/components';
+import { ShieldCheck } from '@batonai/ui/icons';
 import { useMemo, useState } from 'react';
 import {
   type AgentExecutionChange,
@@ -26,6 +27,18 @@ const permissionKeys = new Map<string, { label: AgentMessageKey; description: Ag
   ],
 ]);
 const defaultValue = '$default';
+
+function displayLabel(
+  label: string,
+  field: Field,
+  appearance: string,
+  selected: string,
+  t: typeof agentMessages.t,
+) {
+  return field === 'permissionMode' && selected === 'auto' && appearance === 'settings'
+    ? t('permissionAutoSettingsLabel')
+    : label;
+}
 
 export function useAgentExecutionField(
   field: Field,
@@ -78,7 +91,14 @@ export function useAgentExecutionField(
               { value: defaultValue, label: t('defaultOption') },
               ...(model?.reasoningEfforts ?? []).map(({ id, description }) => ({
                 value: id,
-                label: id,
+                label:
+                  id === 'low'
+                    ? t('reasoningLow')
+                    : id === 'medium'
+                      ? t('reasoningMedium')
+                      : id === 'high'
+                        ? t('reasoningHigh')
+                        : id,
                 description,
               })),
             ];
@@ -128,13 +148,18 @@ export function useAgentExecutionField(
     options.find((option) => option.value === selected)?.label ||
     (field === 'provider' ? currentProvider.label : value) ||
     '—';
-  const Icon = field === 'provider' ? currentProvider.icon : undefined;
+  const Icon =
+    field === 'provider'
+      ? currentProvider.icon
+      : field === 'permissionMode'
+        ? ShieldCheck
+        : undefined;
   if (!options.length) {
     return undefined;
   }
   return {
     label,
-    current,
+    current: displayLabel(current, field, appearance, selected, t),
     Icon,
     selected,
     open,

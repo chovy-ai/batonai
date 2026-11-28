@@ -31,7 +31,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
   return (
     <footer
       data-slot="composer-model-footer"
-      className="flex h-9.5 flex-wrap items-center justify-between gap-2 border-t border-divider px-2 py-1 [&_[data-slot=composer-permission-trigger]]:-translate-y-px"
+      className="flex h-9.5 flex-wrap items-center justify-between gap-2 ring-shadow-divider-top px-2 py-1 [&_[data-slot=composer-permission-trigger]]:-translate-y-px"
     >
       {serviceTier ? (
         <Primitive.Root

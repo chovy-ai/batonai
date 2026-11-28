@@ -84,3 +84,7 @@ session 的 `kind` 由 `SessionKind` 定义：`main` 是普通 session，`delega
 `Interrupt(stopChildren = true)`、`StopBackgroundTasks` 和 `CancelChild` 停下第一轮仍在运行的委派子 session，并在那一轮记下 `interrupt_code`。轮次收尾时用它代替通常的原因，入口条目的 `error` 是 `ErrCancelledByParent`（`202016`）。使用方据此区分“父 session 一方停的”和其他结束。
 
 `SessionInput.Kind` 原样存进 `message.kind`，写进 `message.created`。取值由使用方定义，agentrun 不解释。
+
+## Managed MCP inheritance
+
+Managed homes read the Provider's global MCP catalog before each launch fingerprint is computed. Managed definitions override inherited names without field merging; `batonai_memory`, `batonai_issue` and `batonai_delegation` remain daemon-owned. Ordinary conversations keep native discovery. Native options stay in `MCPServer.NativeConfig`; public catalog responses only contain connection summaries. Claude passes native entries in its explicit MCP configuration, Codex writes them to the managed TOML, and Antigravity writes native entries to `config/mcp_config.json` while sending managed entries over ACP. Reads happen outside write transactions. A configuration read failure fails launch rather than silently dropping inherited tools.

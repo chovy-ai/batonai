@@ -34,7 +34,7 @@ export const GuideEmptyState = memo(function GuideEmptyState({
       {columns && columns.length > 0 && (
         <div
           aria-hidden="true"
-          className="hidden h-9 shrink-0 items-center gap-4 border-b border-border px-4 text-caption text-muted-foreground @2xl:grid"
+          className="hidden h-9 shrink-0 items-center gap-4 ring-shadow-divider-bottom px-4 text-caption text-muted-foreground @2xl:grid"
           style={{
             gridTemplateColumns: `minmax(0, 2fr) ${columns
               .slice(1)

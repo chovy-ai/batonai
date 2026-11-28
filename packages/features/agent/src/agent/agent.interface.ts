@@ -16,6 +16,7 @@ import type {
   MemoryIndex,
   MemoryTrashEntry,
   Provider,
+  ProviderMcpServer,
   ProviderModel,
   ProviderRuntime,
   RuntimeSkill,
@@ -61,6 +62,10 @@ export interface IProviderCatalogModel {
   readonly hostnameLoad: ILoadModel;
   readonly models: ReadonlyMap<Provider, readonly ProviderModel[]>;
   readonly modelLoads: ReadonlyMap<Provider, ILoadModel>;
+}
+
+export interface IRuntimeMcpModel extends ILoadModel {
+  readonly servers: readonly ProviderMcpServer[];
 }
 
 export interface IRuntimeSkillsModel extends ILoadModel {
@@ -149,6 +154,9 @@ export type MemorySelection =
 export interface IAgentMemoryModel extends ILoadModel {
   readonly index?: MemoryIndex;
   readonly entries: readonly MemoryEntry[];
+  readonly recentEntries: readonly MemoryEntry[];
+  readonly totalBytes: number;
+  readonly invalidDocument: boolean;
   readonly trash: readonly MemoryTrashEntry[];
   readonly categories: ReadonlyMap<string, readonly MemoryEntry[]>;
   readonly selected: MemorySelection;
@@ -206,6 +214,8 @@ export interface IAgentService extends BrandedService {
   loadProviderCatalog(): Promise<void>;
   loadProviderModels(provider: Provider): Promise<void>;
   runtimeSkills(provider: AgentProvider): IRuntimeSkillsModel;
+  runtimeMcp(provider: AgentProvider): IRuntimeMcpModel;
+  refreshRuntimeMcp(provider: AgentProvider): Promise<void>;
   refreshRuntimeSkills(provider: AgentProvider): Promise<void>;
 
   openList(list: keyof ListDisplay): IDisposable;
@@ -299,5 +309,6 @@ export type {
   MemoryEntry,
   MemoryTrashEntry,
   Provider,
+  ProviderMcpServer,
   ProviderModel,
 } from '@batonai/data-service';

@@ -7,7 +7,7 @@ export const Card = memo(function Card({ className, ...props }: ComponentProps<'
       {...props}
       data-slot="card"
       className={cn(
-        'flex flex-col gap-3 rounded-lg border border-border bg-card py-4 text-card-foreground',
+        'flex flex-col gap-3 rounded-lg ring-shadow bg-card py-4 text-card-foreground',
         className,
       )}
     />

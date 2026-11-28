@@ -1,11 +1,11 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button } from '@batonai/ui/components';
-import { BookOpen, Plus, Settings } from '@batonai/ui/icons';
+import { useTranslator } from '@batonai/ui';
+import { Badge, Button } from '@batonai/ui/components';
+import { Plus, SlidersHorizontal } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
-import type { MouseEvent } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
 import { agentMessages } from '../i18n';
+import { AgentSkillChip } from './agent-skill-chip';
 
 interface AgentSkillsSectionProps {
   agentId: string;
@@ -24,26 +24,22 @@ export const AgentSkillsSection = observer(function AgentSkillsSection({
   const service = useService(IAgentService);
   const agent = service.agent(agentId);
   const assigned = agent?.skills;
-  const open = usePersistCallback((event: MouseEvent<HTMLButtonElement>) => {
-    const skillId = event.currentTarget.dataset.skillId;
-    if (skillId) {
-      onOpenSkill(skillId);
-    }
-  });
   return (
-    <section className="grid gap-2">
-      <header className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-body font-medium">
+    <section className="grid gap-1.5">
+      <header className="relative -top-px flex items-center justify-between gap-2">
+        <h2 className="relative -top-px flex items-center gap-2.5 text-task-body font-semibold">
           {t('skill')}
-          <span className="text-caption text-muted-foreground">{assigned?.length ?? 0}</span>
+          <Badge variant="soft" size="count">
+            {assigned?.length ?? 0}
+          </Badge>
         </h2>
         {!agent?.archivedAt && (
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="xs" onClick={onManage}>
-              <Settings />
+          <div className="relative -top-px flex items-center gap-1">
+            <Button variant="subtle" size="section-action" onClick={onManage}>
+              <SlidersHorizontal />
               {t('manage')}
             </Button>
-            <Button variant="ghost" size="xs" onClick={onAdd}>
+            <Button variant="subtle" size="section-action" onClick={onAdd}>
               <Plus />
               {t('add')}
             </Button>
@@ -52,20 +48,11 @@ export const AgentSkillsSection = observer(function AgentSkillsSection({
       </header>
       {assigned?.length ? (
         <ul className="flex flex-wrap gap-2">
-          {assigned.map(({ skillId, enabled }) => {
-            const skill = service.skills.skills.get(skillId)?.skill;
-            return (
-              <li key={skillId}>
-                <Button size="sm" variant="outline" data-skill-id={skillId} onClick={open}>
-                  <BookOpen className="text-muted-foreground" />
-                  {skill?.name ?? skillId}
-                  {!enabled && (
-                    <span className="text-caption text-muted-foreground">{t('skillPaused')}</span>
-                  )}
-                </Button>
-              </li>
-            );
-          })}
+          {assigned.map(({ skillId }) => (
+            <li key={skillId}>
+              <AgentSkillChip agentId={agentId} skillId={skillId} onOpenSkill={onOpenSkill} />
+            </li>
+          ))}
         </ul>
       ) : (
         <p className="text-caption text-muted-foreground">{t('noSkillsAssignedYet')}</p>

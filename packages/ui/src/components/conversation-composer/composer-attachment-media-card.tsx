@@ -84,7 +84,7 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-media-frosted bg-media-badge text-media-badge-foreground backdrop-blur-xs"
+        className="pointer-events-none absolute top-1/2 left-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full ring-shadow-media bg-media-badge text-media-badge-foreground backdrop-blur-xs"
       >
         <Play size={11} weight="fill" className="ml-0.5" />
       </span>

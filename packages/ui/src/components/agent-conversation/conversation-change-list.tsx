@@ -41,7 +41,7 @@ export const ConversationChangeList = memo(function ConversationChangeList({
     <ul
       data-slot="conversation-change-list"
       aria-label={t('conversationChangedFiles')}
-      className="grid min-w-0 border-b border-divider pb-1.25"
+      className="grid min-w-0 ring-shadow-divider-bottom pb-1.25"
     >
       {files.map((file) => {
         const selected = file.path === selectedPath;

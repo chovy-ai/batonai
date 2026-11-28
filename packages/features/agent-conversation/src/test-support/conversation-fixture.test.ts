@@ -281,6 +281,7 @@ export function createHarness(
       _serviceBrand: undefined,
       listProviders: async () => providers,
       listModels: async () => [],
+      listMcpServers: async () => [],
     })
     .registerInstance(IDaemonStreamService, stream)
     .registerInstance(IFileDataService, files)

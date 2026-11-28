@@ -53,7 +53,7 @@ export function renderDiffRow(
     return lineContent(left, 'before', compact);
   }
   return (
-    <div className="grid grid-cols-2 divide-x divide-border">
+    <div className="grid grid-cols-2 [&>*+*]:ring-shadow-divider-start">
       {lineContent(left, 'before', compact)}
       {lineContent(right, 'after', compact)}
     </div>

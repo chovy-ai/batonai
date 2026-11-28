@@ -1,10 +1,7 @@
-import type { Locale } from '@batonai/ui';
 import type { FileTreeNode } from '@batonai/ui/components';
-import type { MemoryEntry, MemorySelection, MemoryTrashEntry } from '../../agent/agent.interface';
-import { formatAgentDate } from '../shared/agent-presentation';
+import type { MemoryEntry, MemorySelection } from '../../agent/agent.interface';
 
 export const rootSelection: MemorySelection = { kind: 'index' };
-const indexFile: FileTreeNode = { id: 'index', label: 'MEMORY.md', kind: 'file', icon: 'lock' };
 export const defaultExpandedFolders = ['feedback', 'project', 'project/general', 'reference'];
 
 export function memorySelectionId(selection: MemorySelection): string {
@@ -53,8 +50,6 @@ function folder(id: string, label: string, files: readonly MemoryTreeFile[]): Fi
 
 export function memoryTreeNodes(
   categories: ReadonlyMap<string, readonly MemoryEntry[]>,
-  trash: readonly MemoryTrashEntry[],
-  locale?: Locale,
 ): readonly FileTreeNode[] {
   const names = new Set(['feedback', 'project', 'reference', ...categories.keys()]);
   const nodes = [...names].map((category) => {
@@ -72,13 +67,5 @@ export function memoryTreeNodes(
     }
     return node;
   });
-  const trashNodes = folder(
-    '.trash',
-    '.trash',
-    trash.map(({ trashPath, originalPath, deletedAt }) => ({
-      id: memorySelectionId({ kind: 'trash', trashPath }),
-      segments: [formatAgentDate(deletedAt, locale), ...originalPath.split('/')],
-    })),
-  );
-  return [indexFile, ...nodes, { ...trashNodes, icon: 'trash' }];
+  return nodes;
 }

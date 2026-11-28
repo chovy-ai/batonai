@@ -19,6 +19,28 @@ afterEach(() => {
 });
 
 describe('DetailLayout', () => {
+  it('keeps the content header beside the full-height inspector', () => {
+    act(() =>
+      root.render(
+        <DetailLayout
+          initialWidth={1440}
+          headerPlacement="content"
+          header={<header data-testid="content-header">智能体</header>}
+          defaultInspectorWidth={320}
+          inspector={<div>属性内容</div>}
+        >
+          <p>智能体正文</p>
+        </DetailLayout>,
+      ),
+    );
+    const header = container.querySelector('[data-testid=content-header]');
+    const body = container.querySelector('[data-slot=detail-body]');
+    expect(header?.parentElement).toBe(body?.parentElement);
+    expect(header?.parentElement?.querySelector('[data-slot=detail-inspector]')).toBeNull();
+    expect(container.querySelector<HTMLElement>('[data-slot=detail-inspector]')?.style.width).toBe(
+      '320px',
+    );
+  });
   it('supports keyboard and pointer resizing within 260-420px on wide layouts', () => {
     const onWidthChange = vi.fn();
 

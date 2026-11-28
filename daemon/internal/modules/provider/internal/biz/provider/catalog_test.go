@@ -85,3 +85,28 @@ func TestCatalogListModelsRejectsUnknownProvider(t *testing.T) {
 		t.Fatalf("ListModels claude = %+v, %v", models, err)
 	}
 }
+
+func (s *stubProbe) MCPServers(context.Context, contract.Provider) ([]contract.RuntimeMCPServer, error) {
+	if s.modelsErr != nil {
+		return nil, s.modelsErr
+	}
+	return []contract.RuntimeMCPServer{{Name: "local", Command: "node", Path: "/fixture/config"}}, nil
+}
+
+func TestCatalogMCPServers(t *testing.T) {
+	t.Parallel()
+	cause := errors.New("unreadable config")
+	probe := &stubProbe{}
+	catalog := bizprovider.NewCatalog(probe)
+	if _, err := catalog.ListMCPServers(t.Context(), "unknown"); !errors.Is(err, contract.ErrUnsupportedProvider) {
+		t.Fatalf("unknown provider: %v", err)
+	}
+	servers, err := catalog.ListMCPServers(t.Context(), contract.ProviderClaude)
+	if err != nil || len(servers) != 1 || servers[0].Name != "local" {
+		t.Fatalf("catalog: %+v, %v", servers, err)
+	}
+	probe.modelsErr = cause
+	if _, err := catalog.ListMCPServers(t.Context(), contract.ProviderCodex); !errors.Is(err, cause) {
+		t.Fatalf("lost read failure: %v", err)
+	}
+}

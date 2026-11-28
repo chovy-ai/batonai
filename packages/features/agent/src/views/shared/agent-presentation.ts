@@ -28,5 +28,19 @@ export function formatAgentDate(value: string, locale: Locale = agentMessages.ge
   return Number.isNaN(date.valueOf()) ? '—' : dateFormats[locale].format(date);
 }
 
+export function formatAgentShortDate(value: string, locale: Locale): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) {
+    return '—';
+  }
+  const formatter = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
+  return locale === 'zh-CN'
+    ? formatter
+        .formatToParts(date)
+        .map(({ value: part }) => part)
+        .join(' ')
+    : formatter.format(date);
+}
+
 /** Agent commands expose errors through the feature's onError event and editor models. */
 export function reportedFailure(): void {}

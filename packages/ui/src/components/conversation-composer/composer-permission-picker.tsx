@@ -90,7 +90,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
           data-slot="composer-permission-panel"
           className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
         >
-          <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
+          <header className="flex h-8.5 items-center justify-between gap-2 ring-shadow-divider-bottom px-3">
             <span className="translate-y-[0.5px] text-compact-label font-normal text-muted-foreground">
               {t('composerPermissionMode')}
             </span>

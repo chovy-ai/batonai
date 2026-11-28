@@ -126,7 +126,7 @@ export const TabBarItem = memo(function TabBarItem({
             closable && active && 'pr-7',
             closable && !active && 'group-hover/tab:pr-6',
             active
-              ? 'h-full w-full rounded-t-lg bg-background pb-0.5 font-medium text-foreground shadow-[inset_0_var(--baton-ring-shadow-width)_0_0_var(--baton-ring-shadow-color-shell),inset_var(--baton-ring-shadow-width)_0_0_0_var(--baton-ring-shadow-color-shell),inset_calc(var(--baton-ring-shadow-width)*-1)_0_0_0_var(--baton-ring-shadow-color-shell)] forced-colors:border forced-colors:border-b-0 forced-colors:border-shell'
+              ? 'h-full w-full rounded-t-lg bg-background pb-0.5 font-medium text-foreground ring-shadow-workspace-tab forced-colors:border forced-colors:border-b-0 forced-colors:border-shell'
               : 'h-7 w-full rounded-md text-muted-foreground hover:bg-selection hover:text-foreground',
             compact && 'h-full gap-1.5 border-0 pb-px text-label',
           )}

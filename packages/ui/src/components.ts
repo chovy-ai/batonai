@@ -33,6 +33,10 @@ export {
 } from './components/agent-conversation/conversation-sidebar-search';
 export { ConversationWelcome } from './components/agent-conversation/conversation-welcome';
 export { ConversationWelcomeTray } from './components/agent-conversation/conversation-welcome-tray';
+export {
+  AgentMedallion,
+  type AgentMedallionProps,
+} from './components/agent-medallion/agent-medallion';
 export { Alert } from './components/alert/alert';
 export { AlertDialog } from './components/alert-dialog/alert-dialog';
 export { AppShell } from './components/app-shell/app-shell';
@@ -198,6 +202,10 @@ export {
 export { type DetailHeaderControls, DetailLayout } from './components/detail-layout/detail-layout';
 export { Dialog } from './components/dialog/dialog';
 export { DiffViewer } from './components/diff-viewer/diff-viewer';
+export {
+  DocumentStatus,
+  type DocumentStatusProps,
+} from './components/document-status/document-status';
 export { DropdownMenu } from './components/dropdown-menu/dropdown-menu';
 export {
   Dropzone,
@@ -330,6 +338,7 @@ export {
   type KeyValueEditorProps,
 } from './components/key-value-editor/key-value-editor';
 export { Label } from './components/label/label';
+export { LabelBadge, type LabelBadgeProps } from './components/label-badge/label-badge';
 export { Link } from './components/link/link';
 export { ListEditor, type ListEditorProps } from './components/list-editor/list-editor';
 export {
@@ -358,6 +367,7 @@ export { ProjectIcon, type ProjectIconProps } from './components/project-icon/pr
 export { PropertyList } from './components/property-list/property-list';
 export { type PropertyEditorControls, PropertyRow } from './components/property-row/property-row';
 export { RelativeTime, type RelativeTimeProps } from './components/relative-time/relative-time';
+export { RemovableChip, type RemovableChipProps } from './components/removable-chip/removable-chip';
 export { Resizable } from './components/resizable/resizable';
 export { ResizableHandle } from './components/resizable/resizable-handle';
 export { ResizablePanel } from './components/resizable/resizable-panel';
@@ -365,8 +375,14 @@ export { RunStatus, type RunStatusValue } from './components/run-status/run-stat
 export { RunStatusIcon } from './components/run-status/run-status-icon';
 export { ScrollArea } from './components/scroll-area/scroll-area';
 export { SearchInput, type SearchInputProps } from './components/search-input/search-input';
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentOption,
+} from './components/segmented-control/segmented-control';
 export { Select } from './components/select/select';
 export { SelectionBar } from './components/selection-bar/selection-bar';
+export { SemanticIcon, type SemanticIconProps } from './components/semantic-icon/semantic-icon';
 export { Separator } from './components/separator/separator';
 export {
   SettingsDialog,

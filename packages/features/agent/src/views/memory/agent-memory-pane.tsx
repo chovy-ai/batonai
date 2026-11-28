@@ -100,9 +100,8 @@ export const AgentMemoryPane = observer(function AgentMemoryPane({
   const prompt = action ? confirmationKeys[action] : undefined;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 p-5 sm:p-6">
-      <h3 className="text-section font-medium">{t('memoryTitle')}</h3>
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border md:flex-row">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
         <AgentMemoryTree agentId={agentId} onSelect={select} onClear={clear} />
         <AgentMemoryDocument
           key={selected ? memorySelectionId(selected) : 'index'}

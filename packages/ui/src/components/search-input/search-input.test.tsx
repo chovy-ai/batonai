@@ -26,7 +26,7 @@ function inputElement(): HTMLInputElement {
 }
 
 describe('SearchInput', () => {
-  it.each(['default', 'compact'] as const)(
+  it.each(['default', 'compact', 'document'] as const)(
     'clears the query and retains focus at %s density',
     (size) => {
       const onClear = vi.fn();

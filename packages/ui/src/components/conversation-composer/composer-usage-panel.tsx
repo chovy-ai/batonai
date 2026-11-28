@@ -121,7 +121,7 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
       data-slot="composer-usage-panel"
       className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width) [&_[role=progressbar]]:bg-quota-bar-track"
     >
-      <header className="flex h-9 items-center justify-between gap-2 border-b border-divider px-3">
+      <header className="flex h-9 items-center justify-between gap-2 ring-shadow-divider-bottom px-3">
         <span className="truncate text-compact-label font-medium text-muted-foreground">
           {label}
         </span>
@@ -183,7 +183,7 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
           (quotaWindows.length > 0 ? (
             quotaWindows.map((window) => renderQuotaWindow(window, locale))
           ) : (
-            <p className="border-t border-divider pt-2.5 text-caption text-muted-foreground">
+            <p className="ring-shadow-divider-top pt-2.5 text-caption text-muted-foreground">
               {emptyAccountCopy}
             </p>
           ))}

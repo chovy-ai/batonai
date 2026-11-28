@@ -19,10 +19,19 @@ export interface ProviderModel {
   serviceTiers: { id: string; name: string; description: string }[];
 }
 
+export interface ProviderMcpServer {
+  name: string;
+  command: string;
+  args: string[];
+  url: string;
+  path: string;
+}
+
 /** Queries installed providers and model capabilities. Request failures propagate to the caller. */
 export interface IProviderDataService extends BrandedService {
   listProviders(): Promise<ProviderRuntime[]>;
   listModels(provider: Provider): Promise<ProviderModel[]>;
+  listMcpServers(provider: Provider): Promise<ProviderMcpServer[]>;
 }
 
 export const IProviderDataService = createServiceId<IProviderDataService>()('providerDataService');

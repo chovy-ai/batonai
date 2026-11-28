@@ -20,7 +20,7 @@ export const TableRow = memo(function TableRow({
       className={cn(
         'h-(--baton-row-height) hover:bg-muted data-selected:bg-selection data-selected:hover:bg-selection-hover',
         separator &&
-          'border-b border-border group-data-sticky-table:border-b-0 group-data-sticky-table:[&>td]:border-b group-data-sticky-table:[&>td]:border-border',
+          'ring-shadow-divider-bottom group-data-sticky-table:shadow-none group-data-sticky-table:[&>td]:ring-shadow-divider-bottom',
       )}
     />
   );

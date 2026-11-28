@@ -11,19 +11,19 @@ import { TooltipProvider } from '../tooltip/tooltip-provider';
 const bannerVariants = {
   neutral: {
     icon: Info,
-    style: 'border-border bg-muted text-foreground',
+    style: 'bg-muted text-foreground',
   },
   info: {
     icon: Info,
-    style: 'border-info-foreground/20 bg-info text-info-foreground',
+    style: 'bg-info text-info-foreground',
   },
   warning: {
     icon: TriangleAlert,
-    style: 'border-warning-foreground/20 bg-warning text-warning-foreground',
+    style: 'bg-warning text-warning-foreground',
   },
   destructive: {
     icon: CircleAlert,
-    style: 'border-destructive/20 bg-destructive-muted text-destructive',
+    style: 'bg-destructive-muted text-destructive',
   },
 } as const;
 
@@ -55,7 +55,7 @@ const appearanceStyles = {
     iconSize: 13,
   },
   page: {
-    root: 'rounded-none border-b px-(--baton-page-padding-x) py-2',
+    root: 'rounded-none ring-shadow-divider-bottom px-(--baton-page-padding-x) py-2 forced-colors:border-b',
     body: 'flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere',
     title: 'text-label font-medium',
     description: 'text-caption',

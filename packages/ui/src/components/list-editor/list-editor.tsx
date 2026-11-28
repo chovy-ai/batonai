@@ -98,7 +98,7 @@ export const ListEditor = memo(function ListEditor({
     }
   }, [editIndex]);
   const editor = editing && (
-    <div className="grid min-w-0 flex-1 gap-2 rounded-lg border border-border bg-card p-2.5">
+    <div className="grid min-w-0 flex-1 gap-2 py-1">
       <div className="min-w-28 flex-1">
         <Input
           appearance="code"
@@ -149,16 +149,16 @@ export const ListEditor = memo(function ListEditor({
           )}
         </div>
       )}
-      <div className="grid gap-2 rounded-xl border border-border bg-card p-3">
+      <div className="grid overflow-hidden rounded-xl bg-group ring-shadow">
         {items.length > 0 ? (
-          <ol className="grid gap-2">
+          <ol className="inset-dividers grid">
             {items.map((item, index) => {
               const occurrence = (occurrences.get(item) ?? 0) + 1;
               occurrences.set(item, occurrence);
               return (
                 <li
                   key={JSON.stringify([item, occurrence])}
-                  className="flex min-w-0 items-center gap-3 rounded-lg bg-muted/50 px-3 py-2.5 hover:bg-muted/70"
+                  className="flex min-w-0 items-center gap-3 px-4 py-3"
                 >
                   <span className="w-5 text-center text-micro font-medium text-muted-foreground tabular-nums">
                     {index + 1}

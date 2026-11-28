@@ -37,8 +37,15 @@ type Runtime struct {
 	Reason    RuntimeReason
 }
 
+// RuntimeMCPServer is a read-only connection summary; credentials and native options stay in infra.
+type RuntimeMCPServer struct {
+	Name, Command, URL, Path string
+	Args                     []string
+}
+
 // Service queries provider runtimes and models. Calls may perform bounded provider I/O.
 type Service interface {
 	ListProviders(context.Context) ([]Runtime, error)
 	ListModels(context.Context, Provider) ([]Model, error)
+	ListMCPServers(context.Context, Provider) ([]RuntimeMCPServer, error)
 }

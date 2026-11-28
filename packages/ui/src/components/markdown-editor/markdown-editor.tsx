@@ -82,7 +82,7 @@ export const MarkdownEditor = memo(function MarkdownEditor({
       className={
         file
           ? 'flex min-h-0 flex-1 flex-col'
-          : 'rounded-xl border border-border bg-card has-focus-visible:border-ring'
+          : 'rounded-xl ring-shadow bg-card has-focus-visible:ring-shadow-composer-active'
       }
     >
       <Tabs
@@ -110,7 +110,7 @@ export const MarkdownEditor = memo(function MarkdownEditor({
         }
       />
       {actions && (
-        <div className="sticky bottom-0 flex min-h-12 flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-border bg-card px-2 py-2">
+        <div className="sticky bottom-0 flex min-h-12 flex-wrap items-center justify-end gap-2 rounded-b-xl ring-shadow-divider-top bg-card px-2 py-2">
           {actions}
         </div>
       )}

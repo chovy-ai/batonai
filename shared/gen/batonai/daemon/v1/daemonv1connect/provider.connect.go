@@ -39,12 +39,16 @@ const (
 	// ProviderServiceListModelsProcedure is the fully-qualified name of the ProviderService's
 	// ListModels RPC.
 	ProviderServiceListModelsProcedure = "/batonai.daemon.v1.ProviderService/ListModels"
+	// ProviderServiceListMcpServersProcedure is the fully-qualified name of the ProviderService's
+	// ListMcpServers RPC.
+	ProviderServiceListMcpServersProcedure = "/batonai.daemon.v1.ProviderService/ListMcpServers"
 )
 
 // ProviderServiceClient is a client for the batonai.daemon.v1.ProviderService service.
 type ProviderServiceClient interface {
 	ListProviders(context.Context, *connect.Request[v1.ListProvidersRequest]) (*connect.Response[v1.ListProvidersResponse], error)
 	ListModels(context.Context, *connect.Request[v1.ListModelsRequest]) (*connect.Response[v1.ListModelsResponse], error)
+	ListMcpServers(context.Context, *connect.Request[v1.ListMcpServersRequest]) (*connect.Response[v1.ListMcpServersResponse], error)
 }
 
 // NewProviderServiceClient constructs a client for the batonai.daemon.v1.ProviderService service.
@@ -70,13 +74,20 @@ func NewProviderServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(providerServiceMethods.ByName("ListModels")),
 			connect.WithClientOptions(opts...),
 		),
+		listMcpServers: connect.NewClient[v1.ListMcpServersRequest, v1.ListMcpServersResponse](
+			httpClient,
+			baseURL+ProviderServiceListMcpServersProcedure,
+			connect.WithSchema(providerServiceMethods.ByName("ListMcpServers")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // providerServiceClient implements ProviderServiceClient.
 type providerServiceClient struct {
-	listProviders *connect.Client[v1.ListProvidersRequest, v1.ListProvidersResponse]
-	listModels    *connect.Client[v1.ListModelsRequest, v1.ListModelsResponse]
+	listProviders  *connect.Client[v1.ListProvidersRequest, v1.ListProvidersResponse]
+	listModels     *connect.Client[v1.ListModelsRequest, v1.ListModelsResponse]
+	listMcpServers *connect.Client[v1.ListMcpServersRequest, v1.ListMcpServersResponse]
 }
 
 // ListProviders calls batonai.daemon.v1.ProviderService.ListProviders.
@@ -89,10 +100,16 @@ func (c *providerServiceClient) ListModels(ctx context.Context, req *connect.Req
 	return c.listModels.CallUnary(ctx, req)
 }
 
+// ListMcpServers calls batonai.daemon.v1.ProviderService.ListMcpServers.
+func (c *providerServiceClient) ListMcpServers(ctx context.Context, req *connect.Request[v1.ListMcpServersRequest]) (*connect.Response[v1.ListMcpServersResponse], error) {
+	return c.listMcpServers.CallUnary(ctx, req)
+}
+
 // ProviderServiceHandler is an implementation of the batonai.daemon.v1.ProviderService service.
 type ProviderServiceHandler interface {
 	ListProviders(context.Context, *connect.Request[v1.ListProvidersRequest]) (*connect.Response[v1.ListProvidersResponse], error)
 	ListModels(context.Context, *connect.Request[v1.ListModelsRequest]) (*connect.Response[v1.ListModelsResponse], error)
+	ListMcpServers(context.Context, *connect.Request[v1.ListMcpServersRequest]) (*connect.Response[v1.ListMcpServersResponse], error)
 }
 
 // NewProviderServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -114,12 +131,20 @@ func NewProviderServiceHandler(svc ProviderServiceHandler, opts ...connect.Handl
 		connect.WithSchema(providerServiceMethods.ByName("ListModels")),
 		connect.WithHandlerOptions(opts...),
 	)
+	providerServiceListMcpServersHandler := connect.NewUnaryHandler(
+		ProviderServiceListMcpServersProcedure,
+		svc.ListMcpServers,
+		connect.WithSchema(providerServiceMethods.ByName("ListMcpServers")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/batonai.daemon.v1.ProviderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ProviderServiceListProvidersProcedure:
 			providerServiceListProvidersHandler.ServeHTTP(w, r)
 		case ProviderServiceListModelsProcedure:
 			providerServiceListModelsHandler.ServeHTTP(w, r)
+		case ProviderServiceListMcpServersProcedure:
+			providerServiceListMcpServersHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -135,4 +160,8 @@ func (UnimplementedProviderServiceHandler) ListProviders(context.Context, *conne
 
 func (UnimplementedProviderServiceHandler) ListModels(context.Context, *connect.Request[v1.ListModelsRequest]) (*connect.Response[v1.ListModelsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.ProviderService.ListModels is not implemented"))
+}
+
+func (UnimplementedProviderServiceHandler) ListMcpServers(context.Context, *connect.Request[v1.ListMcpServersRequest]) (*connect.Response[v1.ListMcpServersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.ProviderService.ListMcpServers is not implemented"))
 }

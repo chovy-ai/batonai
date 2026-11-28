@@ -17,6 +17,13 @@ import { type FieldSize, fieldSizeStyle } from '../shared/field-style';
 import { Tooltip } from '../tooltip/tooltip';
 import { isEditableElement, isInteractiveVisible } from './search-shortcut';
 
+const textSizes = {
+  document: 'text-task-property placeholder:text-faint-foreground',
+  compact: 'text-task-body max-sm:text-task-body',
+  sm: 'text-caption',
+  default: 'text-body',
+  lg: 'text-body',
+};
 export interface SearchInputProps
   extends Pick<
     AriaAttributes,
@@ -29,7 +36,7 @@ export interface SearchInputProps
   onSubmit?: (value: string) => void;
   placeholder?: string;
   clearLabel?: string;
-  size?: FieldSize | 'compact';
+  size?: FieldSize | 'compact' | 'document';
   shortcut?: boolean;
   surface?: 'card' | 'transparent';
   disabled?: boolean;
@@ -137,10 +144,12 @@ export const SearchInput = memo(function SearchInput({
       data-disabled={disabled ? '' : undefined}
       className={cn(
         'flex w-full min-w-0 items-center rounded-md text-foreground ring-shadow-control has-[>input:focus-visible]:ring-shadow-composer-active has-[input[aria-invalid=true]]:ring-shadow-danger data-disabled:bg-muted data-disabled:text-muted-foreground forced-colors:border forced-colors:border-control',
-        size === 'compact'
-          ? 'gap-1.25 px-2'
-          : 'gap-(--baton-control-icon-gap) px-(--baton-control-padding-standard)',
-        fieldSizeStyle[size === 'compact' ? 'sm' : size],
+        size === 'document'
+          ? 'h-7.5 gap-1.5 px-2.5'
+          : size === 'compact'
+            ? 'gap-1.25 px-2'
+            : 'gap-(--baton-control-icon-gap) px-(--baton-control-padding-standard)',
+        size !== 'document' && fieldSizeStyle[size === 'compact' ? 'sm' : size],
         surface === 'card' && 'bg-input',
       )}
     >
@@ -164,11 +173,7 @@ export const SearchInput = memo(function SearchInput({
         {...aria}
         className={cn(
           'h-full w-full min-w-0 bg-transparent font-normal text-foreground outline-none placeholder:text-muted-foreground disabled:text-muted-foreground max-sm:text-section [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden',
-          size === 'compact'
-            ? 'text-task-body max-sm:text-task-body'
-            : size === 'sm'
-              ? 'text-caption'
-              : 'text-body',
+          textSizes[size],
         )}
       />
       {showClear && (

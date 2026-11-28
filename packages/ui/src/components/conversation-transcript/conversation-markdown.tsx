@@ -132,7 +132,7 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
     <div
       data-slot="conversation-markdown"
       className={cn(
-        'min-w-0 wrap-anywhere selection:bg-link/16 [&_blockquote]:shadow-quote [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_hr]:border-border',
+        'min-w-0 wrap-anywhere selection:bg-link/16 [&_blockquote]:shadow-quote [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_hr]:h-px [&_hr]:border-0 [&_hr]:ring-shadow-divider-top',
         appearance !== 'document' && 'baton-conversation',
         appearance === 'compact'
           ? 'baton-markdown-document space-y-1.5 text-label leading-[20.8px] [&_[data-slot=conversation-list]]:ps-4 [&>ul]:space-y-0.5 text-inherit'

@@ -32,10 +32,9 @@ export const Stepper = memo(function Stepper({ steps, current, label }: StepperP
             <span
               aria-hidden="true"
               className={cn(
-                'flex size-4.5 shrink-0 items-center justify-center rounded-full border border-border text-micro tabular-nums',
-                index < current &&
-                  'border-success-foreground/30 bg-success text-success-foreground',
-                index === current && 'border-transparent bg-accent text-accent-foreground',
+                'flex size-4.5 shrink-0 items-center justify-center rounded-full ring-shadow text-micro tabular-nums',
+                index < current && 'ring-shadow-success bg-success text-success-foreground',
+                index === current && 'shadow-none bg-accent text-accent-foreground',
               )}
             >
               {index < current ? <Check size={12} /> : index + 1}

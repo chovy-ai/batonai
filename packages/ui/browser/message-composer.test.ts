@@ -39,6 +39,10 @@ test('grows the editor and then scrolls it without hiding the send action', asyn
 
   const lines = Array.from({ length: 30 }, () => '检查桌面端构建。');
   await editor.fill(lines.join('\n'));
+  // ComposerEditor sizes the textarea from its mirror in a ResizeObserver callback.
+  await expect
+    .poll(() => editor.evaluate((element) => element.clientHeight))
+    .toBeGreaterThan(initialHeight);
   const { height, contentHeight, overflow } = await editor.evaluate((element) => ({
     height: element.clientHeight,
     contentHeight: element.scrollHeight,

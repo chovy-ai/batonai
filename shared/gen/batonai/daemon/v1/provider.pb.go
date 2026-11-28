@@ -606,6 +606,239 @@ func (x *ServiceTier) GetDescription() string {
 	return ""
 }
 
+// Returns enabled user-scope MCP definitions; no environment values or HTTP headers.
+type ListMcpServersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Provider      string                 `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMcpServersRequest) Reset() {
+	*x = ListMcpServersRequest{}
+	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMcpServersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMcpServersRequest) ProtoMessage() {}
+
+func (x *ListMcpServersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMcpServersRequest.ProtoReflect.Descriptor instead.
+func (*ListMcpServersRequest) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_provider_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ListMcpServersRequest) GetProvider() string {
+	if x != nil {
+		return x.Provider
+	}
+	return ""
+}
+
+type ListMcpServersResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          int32                  `protobuf:"varint,1,opt,name=code,proto3" json:"code,omitempty"`
+	Msg           string                 `protobuf:"bytes,2,opt,name=msg,proto3" json:"msg,omitempty"`
+	TraceId       string                 `protobuf:"bytes,3,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	Data          *ListMcpServersData    `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMcpServersResponse) Reset() {
+	*x = ListMcpServersResponse{}
+	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMcpServersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMcpServersResponse) ProtoMessage() {}
+
+func (x *ListMcpServersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMcpServersResponse.ProtoReflect.Descriptor instead.
+func (*ListMcpServersResponse) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_provider_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *ListMcpServersResponse) GetCode() int32 {
+	if x != nil {
+		return x.Code
+	}
+	return 0
+}
+
+func (x *ListMcpServersResponse) GetMsg() string {
+	if x != nil {
+		return x.Msg
+	}
+	return ""
+}
+
+func (x *ListMcpServersResponse) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *ListMcpServersResponse) GetData() *ListMcpServersData {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ListMcpServersData struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Servers       []*ProviderMcpServer   `protobuf:"bytes,1,rep,name=servers,proto3" json:"servers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMcpServersData) Reset() {
+	*x = ListMcpServersData{}
+	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMcpServersData) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMcpServersData) ProtoMessage() {}
+
+func (x *ListMcpServersData) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMcpServersData.ProtoReflect.Descriptor instead.
+func (*ListMcpServersData) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_provider_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListMcpServersData) GetServers() []*ProviderMcpServer {
+	if x != nil {
+		return x.Servers
+	}
+	return nil
+}
+
+type ProviderMcpServer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Command       string                 `protobuf:"bytes,2,opt,name=command,proto3" json:"command,omitempty"`
+	Args          []string               `protobuf:"bytes,3,rep,name=args,proto3" json:"args,omitempty"`
+	Url           string                 `protobuf:"bytes,4,opt,name=url,proto3" json:"url,omitempty"`
+	Path          string                 `protobuf:"bytes,5,opt,name=path,proto3" json:"path,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProviderMcpServer) Reset() {
+	*x = ProviderMcpServer{}
+	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProviderMcpServer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProviderMcpServer) ProtoMessage() {}
+
+func (x *ProviderMcpServer) ProtoReflect() protoreflect.Message {
+	mi := &file_batonai_daemon_v1_provider_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProviderMcpServer.ProtoReflect.Descriptor instead.
+func (*ProviderMcpServer) Descriptor() ([]byte, []int) {
+	return file_batonai_daemon_v1_provider_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ProviderMcpServer) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ProviderMcpServer) GetCommand() string {
+	if x != nil {
+		return x.Command
+	}
+	return ""
+}
+
+func (x *ProviderMcpServer) GetArgs() []string {
+	if x != nil {
+		return x.Args
+	}
+	return nil
+}
+
+func (x *ProviderMcpServer) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *ProviderMcpServer) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
 var File_batonai_daemon_v1_provider_proto protoreflect.FileDescriptor
 
 const file_batonai_daemon_v1_provider_proto_rawDesc = "" +
@@ -650,11 +883,27 @@ const file_batonai_daemon_v1_provider_proto_rawDesc = "" +
 	"\vServiceTier\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription2\xd0\x01\n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\"3\n" +
+	"\x15ListMcpServersRequest\x12\x1a\n" +
+	"\bprovider\x18\x01 \x01(\tR\bprovider\"\x94\x01\n" +
+	"\x16ListMcpServersResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
+	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
+	"\btrace_id\x18\x03 \x01(\tR\atraceId\x129\n" +
+	"\x04data\x18\x04 \x01(\v2%.batonai.daemon.v1.ListMcpServersDataR\x04data\"T\n" +
+	"\x12ListMcpServersData\x12>\n" +
+	"\aservers\x18\x01 \x03(\v2$.batonai.daemon.v1.ProviderMcpServerR\aservers\"{\n" +
+	"\x11ProviderMcpServer\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
+	"\acommand\x18\x02 \x01(\tR\acommand\x12\x12\n" +
+	"\x04args\x18\x03 \x03(\tR\x04args\x12\x10\n" +
+	"\x03url\x18\x04 \x01(\tR\x03url\x12\x12\n" +
+	"\x04path\x18\x05 \x01(\tR\x04path2\xb7\x02\n" +
 	"\x0fProviderService\x12b\n" +
 	"\rListProviders\x12'.batonai.daemon.v1.ListProvidersRequest\x1a(.batonai.daemon.v1.ListProvidersResponse\x12Y\n" +
 	"\n" +
-	"ListModels\x12$.batonai.daemon.v1.ListModelsRequest\x1a%.batonai.daemon.v1.ListModelsResponseBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
+	"ListModels\x12$.batonai.daemon.v1.ListModelsRequest\x1a%.batonai.daemon.v1.ListModelsResponse\x12e\n" +
+	"\x0eListMcpServers\x12(.batonai.daemon.v1.ListMcpServersRequest\x1a).batonai.daemon.v1.ListMcpServersResponseBCZAgithub.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;daemonv1b\x06proto3"
 
 var (
 	file_batonai_daemon_v1_provider_proto_rawDescOnce sync.Once
@@ -668,35 +917,43 @@ func file_batonai_daemon_v1_provider_proto_rawDescGZIP() []byte {
 	return file_batonai_daemon_v1_provider_proto_rawDescData
 }
 
-var file_batonai_daemon_v1_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_batonai_daemon_v1_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_batonai_daemon_v1_provider_proto_goTypes = []any{
-	(*ListProvidersRequest)(nil),  // 0: batonai.daemon.v1.ListProvidersRequest
-	(*ListProvidersResponse)(nil), // 1: batonai.daemon.v1.ListProvidersResponse
-	(*ListProvidersData)(nil),     // 2: batonai.daemon.v1.ListProvidersData
-	(*ListModelsRequest)(nil),     // 3: batonai.daemon.v1.ListModelsRequest
-	(*ListModelsResponse)(nil),    // 4: batonai.daemon.v1.ListModelsResponse
-	(*ListModelsData)(nil),        // 5: batonai.daemon.v1.ListModelsData
-	(*ProviderRuntime)(nil),       // 6: batonai.daemon.v1.ProviderRuntime
-	(*ProviderModel)(nil),         // 7: batonai.daemon.v1.ProviderModel
-	(*ReasoningEffort)(nil),       // 8: batonai.daemon.v1.ReasoningEffort
-	(*ServiceTier)(nil),           // 9: batonai.daemon.v1.ServiceTier
+	(*ListProvidersRequest)(nil),   // 0: batonai.daemon.v1.ListProvidersRequest
+	(*ListProvidersResponse)(nil),  // 1: batonai.daemon.v1.ListProvidersResponse
+	(*ListProvidersData)(nil),      // 2: batonai.daemon.v1.ListProvidersData
+	(*ListModelsRequest)(nil),      // 3: batonai.daemon.v1.ListModelsRequest
+	(*ListModelsResponse)(nil),     // 4: batonai.daemon.v1.ListModelsResponse
+	(*ListModelsData)(nil),         // 5: batonai.daemon.v1.ListModelsData
+	(*ProviderRuntime)(nil),        // 6: batonai.daemon.v1.ProviderRuntime
+	(*ProviderModel)(nil),          // 7: batonai.daemon.v1.ProviderModel
+	(*ReasoningEffort)(nil),        // 8: batonai.daemon.v1.ReasoningEffort
+	(*ServiceTier)(nil),            // 9: batonai.daemon.v1.ServiceTier
+	(*ListMcpServersRequest)(nil),  // 10: batonai.daemon.v1.ListMcpServersRequest
+	(*ListMcpServersResponse)(nil), // 11: batonai.daemon.v1.ListMcpServersResponse
+	(*ListMcpServersData)(nil),     // 12: batonai.daemon.v1.ListMcpServersData
+	(*ProviderMcpServer)(nil),      // 13: batonai.daemon.v1.ProviderMcpServer
 }
 var file_batonai_daemon_v1_provider_proto_depIdxs = []int32{
-	2, // 0: batonai.daemon.v1.ListProvidersResponse.data:type_name -> batonai.daemon.v1.ListProvidersData
-	6, // 1: batonai.daemon.v1.ListProvidersData.providers:type_name -> batonai.daemon.v1.ProviderRuntime
-	5, // 2: batonai.daemon.v1.ListModelsResponse.data:type_name -> batonai.daemon.v1.ListModelsData
-	7, // 3: batonai.daemon.v1.ListModelsData.models:type_name -> batonai.daemon.v1.ProviderModel
-	8, // 4: batonai.daemon.v1.ProviderModel.reasoning_efforts:type_name -> batonai.daemon.v1.ReasoningEffort
-	9, // 5: batonai.daemon.v1.ProviderModel.service_tiers:type_name -> batonai.daemon.v1.ServiceTier
-	0, // 6: batonai.daemon.v1.ProviderService.ListProviders:input_type -> batonai.daemon.v1.ListProvidersRequest
-	3, // 7: batonai.daemon.v1.ProviderService.ListModels:input_type -> batonai.daemon.v1.ListModelsRequest
-	1, // 8: batonai.daemon.v1.ProviderService.ListProviders:output_type -> batonai.daemon.v1.ListProvidersResponse
-	4, // 9: batonai.daemon.v1.ProviderService.ListModels:output_type -> batonai.daemon.v1.ListModelsResponse
-	8, // [8:10] is the sub-list for method output_type
-	6, // [6:8] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	2,  // 0: batonai.daemon.v1.ListProvidersResponse.data:type_name -> batonai.daemon.v1.ListProvidersData
+	6,  // 1: batonai.daemon.v1.ListProvidersData.providers:type_name -> batonai.daemon.v1.ProviderRuntime
+	5,  // 2: batonai.daemon.v1.ListModelsResponse.data:type_name -> batonai.daemon.v1.ListModelsData
+	7,  // 3: batonai.daemon.v1.ListModelsData.models:type_name -> batonai.daemon.v1.ProviderModel
+	8,  // 4: batonai.daemon.v1.ProviderModel.reasoning_efforts:type_name -> batonai.daemon.v1.ReasoningEffort
+	9,  // 5: batonai.daemon.v1.ProviderModel.service_tiers:type_name -> batonai.daemon.v1.ServiceTier
+	12, // 6: batonai.daemon.v1.ListMcpServersResponse.data:type_name -> batonai.daemon.v1.ListMcpServersData
+	13, // 7: batonai.daemon.v1.ListMcpServersData.servers:type_name -> batonai.daemon.v1.ProviderMcpServer
+	0,  // 8: batonai.daemon.v1.ProviderService.ListProviders:input_type -> batonai.daemon.v1.ListProvidersRequest
+	3,  // 9: batonai.daemon.v1.ProviderService.ListModels:input_type -> batonai.daemon.v1.ListModelsRequest
+	10, // 10: batonai.daemon.v1.ProviderService.ListMcpServers:input_type -> batonai.daemon.v1.ListMcpServersRequest
+	1,  // 11: batonai.daemon.v1.ProviderService.ListProviders:output_type -> batonai.daemon.v1.ListProvidersResponse
+	4,  // 12: batonai.daemon.v1.ProviderService.ListModels:output_type -> batonai.daemon.v1.ListModelsResponse
+	11, // 13: batonai.daemon.v1.ProviderService.ListMcpServers:output_type -> batonai.daemon.v1.ListMcpServersResponse
+	11, // [11:14] is the sub-list for method output_type
+	8,  // [8:11] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_batonai_daemon_v1_provider_proto_init() }
@@ -711,7 +968,7 @@ func file_batonai_daemon_v1_provider_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_batonai_daemon_v1_provider_proto_rawDesc), len(file_batonai_daemon_v1_provider_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

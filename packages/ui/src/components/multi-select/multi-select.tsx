@@ -142,7 +142,7 @@ export const MultiSelect = memo(function MultiSelect({
           autoFocus
         />
         {clearable && value.length > 0 && (
-          <div className="flex items-center justify-between border-t border-border px-2 py-1.5">
+          <div className="flex items-center justify-between ring-shadow-divider-top px-2 py-1.5">
             <span className="text-caption text-muted-foreground">
               {t('multiSelectCount', { count: value.length })}
             </span>

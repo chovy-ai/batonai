@@ -85,7 +85,7 @@ export const Tabs = memo(function Tabs({
         segmented
           ? 'inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-muted p-0.5'
           : 'baton-scrollbar flex overflow-x-auto overscroll-x-contain',
-        !segmented && !underlineToolbar && 'border-b border-divider',
+        !segmented && !underlineToolbar && 'ring-shadow-divider-bottom',
         underlineToolbar &&
           (layout === 'fill'
             ? 'min-w-0 flex-1 items-stretch gap-2'
@@ -105,12 +105,12 @@ export const Tabs = memo(function Tabs({
                 ? 'h-7 rounded-md px-2.5 text-caption font-medium data-[state=active]:bg-popover data-[state=active]:text-foreground data-[state=active]:shadow-control'
                 : underline
                   ? cn(
-                      'border-b-2 border-transparent text-caption font-normal data-[state=active]:border-foreground data-[state=active]:text-foreground',
+                      'pb-0.5 text-caption font-normal data-[state=active]:shadow-tab-underline data-[state=active]:text-foreground',
                       layout === 'fill'
                         ? 'h-(--baton-page-header-height) px-1 data-[state=active]:font-semibold'
                         : 'h-8.5 px-0.5 text-compact-label data-[state=active]:font-medium',
                     )
-                  : 'h-9 border-b-2 border-transparent px-3 text-label font-medium hover:bg-muted data-[state=active]:border-primary data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
+                  : 'h-9 px-3 pb-0.5 text-label font-medium hover:bg-muted data-[state=active]:shadow-tab-active data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
             )}
           >
             <span
@@ -147,7 +147,7 @@ export const Tabs = memo(function Tabs({
       {segmented ? (
         <div
           className={cn(
-            'flex shrink-0 items-center gap-3 border-b border-border',
+            'flex shrink-0 items-center gap-3 ring-shadow-divider-bottom',
             layout === 'fill' ? 'h-(--baton-page-header-height) px-3 sm:px-4' : 'h-11 px-2',
             toolbarStart ? 'justify-end' : 'justify-between',
           )}
@@ -159,7 +159,7 @@ export const Tabs = memo(function Tabs({
       ) : underlineToolbar ? (
         <div
           className={cn(
-            'flex shrink-0 items-center gap-2 border-b border-divider',
+            'flex shrink-0 items-center gap-2 ring-shadow-divider-bottom',
             layout === 'fill' ? 'h-(--baton-page-header-height) px-3' : 'h-8.5 px-3',
           )}
         >

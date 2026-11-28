@@ -28,7 +28,7 @@ export function FileChangeFooter({
       className={
         embedded
           ? 'flex flex-wrap items-center justify-between gap-1.5'
-          : 'flex flex-wrap items-center justify-between gap-1.5 border-t border-divider pt-2'
+          : 'flex flex-wrap items-center justify-between gap-1.5 ring-shadow-divider-top pt-2'
       }
     >
       {hasEditorAction && (

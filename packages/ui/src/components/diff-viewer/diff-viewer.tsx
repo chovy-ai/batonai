@@ -163,7 +163,7 @@ export const DiffViewer = memo(function DiffViewer({
                 ? 'mt-2 flex h-6.5 items-center px-2.5 ring-shadow-divider text-[10.5px]'
                 : compact
                   ? 'relative flex h-9 items-center px-2.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider [&>div]:w-full'
-                  : 'border-t border-divider px-2.5 py-1.5'
+                  : 'ring-shadow-divider-top px-2.5 py-1.5'
             }
           >
             {footer}

@@ -194,6 +194,15 @@ type MCPServer struct {
 	Args    []string
 	Env     map[string]string
 	URL     string
+	// NativeConfig preserves provider-owned options for inherited servers. It stays
+	// inside the daemon; catalog RPCs expose only the non-secret connection summary.
+	NativeConfig map[string]any `json:",omitempty"`
+}
+
+// RuntimeMCPServer is a global provider MCP definition and its source file.
+type RuntimeMCPServer struct {
+	Server MCPServer
+	Path   string
 }
 
 // Launch configures a provider process. Callers supply the current configuration on each Send.
@@ -856,6 +865,7 @@ type Service interface {
 	Probe(ctx context.Context, provider Provider) (Runtime, error)
 
 	RuntimeSkills(ctx context.Context, provider Provider) ([]RuntimeSkill, error)
+	RuntimeMCPServers(ctx context.Context, provider Provider) ([]RuntimeMCPServer, error)
 	ValidateLaunch(provider Provider, launch *Launch) error
 
 	Observe(ownerKind string, observer Observer)

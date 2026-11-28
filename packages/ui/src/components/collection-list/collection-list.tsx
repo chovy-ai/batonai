@@ -100,7 +100,7 @@ const MemoizedCollectionList = memo(function CollectionList<Row>({
         scroll="contained"
         layout={fixedColumns ? 'fixed' : 'auto'}
       >
-        <thead className="group/header sticky top-0 z-10 h-(--baton-row-height) bg-card [&_th]:border-b [&_th]:border-border">
+        <thead className="group/header sticky top-0 z-10 h-(--baton-row-height) bg-card [&_th]:ring-shadow-divider-bottom">
           <tr>
             {onSelectionChange && (
               <TableHead width="compact">

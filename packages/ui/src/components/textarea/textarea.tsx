@@ -20,7 +20,8 @@ type TextareaProps = WithoutStyleOverrides<ComponentProps<'textarea'>> & {
     | 'markdown'
     | 'markdown-file'
     | 'env'
-    | 'description';
+    | 'description'
+    | 'profile-description';
 };
 
 const embeddedStyle =
@@ -28,6 +29,7 @@ const embeddedStyle =
 
 const variantStyle = {
   default: `${fieldStyle} py-2`,
+  'profile-description': `${fieldStyle} block h-9.5 min-h-9.5 resize-none pt-2.5 pb-1.5 text-label`,
   description: `${fieldStyle} block min-h-16 py-2`,
   env: cn(fieldStyle, 'baton-scrollbar block min-h-48 resize-y py-2 font-mono'),
   markdown: cn(
