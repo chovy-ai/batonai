@@ -21,10 +21,13 @@ export interface CommandListContentProps {
   readonly selectedSet?: ReadonlySet<string>;
   readonly showSelectionIndicator: boolean;
   readonly selectionIndicatorPosition: 'start' | 'end' | 'inline';
-  readonly shortcutVariant: 'kbd' | 'plain';
+  readonly shortcutVariant: 'kbd' | 'plain' | 'palette';
   readonly iconAlign: 'center' | 'start';
   readonly density: 'default' | 'compact';
   readonly selectedLabel: string;
+  readonly pointerLeft?: boolean;
+  readonly onPointerMove?: () => void;
+  readonly onPointerLeave?: () => void;
   readonly onSelect: (value: string) => void;
 }
 
@@ -46,6 +49,9 @@ export const CommandListContent = memo(function CommandListContent({
   iconAlign,
   density,
   selectedLabel,
+  pointerLeft = false,
+  onPointerMove,
+  onPointerLeave,
   onSelect,
 }: CommandListContentProps) {
   const filteredCount = useCommandState((state) => state.filtered.count);
@@ -114,11 +120,15 @@ export const CommandListContent = memo(function CommandListContent({
       <div
         data-slot="command-list-viewport"
         data-scrollable={hasTrailing || undefined}
-        className={
+        data-pointer-left={pointerLeft || undefined}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
+        className={cn(
+          'group/command-list',
           hasTrailing
             ? 'baton-scrollbar relative max-h-60 overflow-y-auto overscroll-contain'
-            : 'flex min-h-0 flex-col'
-        }
+            : 'flex min-h-0 flex-col',
+        )}
       >
         {listNode}
         {hasTrailing && <CommandTrailingLayer listRef={listRef} items={trailingItems} />}

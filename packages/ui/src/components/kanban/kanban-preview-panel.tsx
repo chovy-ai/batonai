@@ -52,7 +52,7 @@ export const KanbanPreviewPanel = memo(function KanbanPreviewPanel({
       aria-label={t('kanbanPreviewTask', { identifier })}
       data-slot="kanban-preview-panel"
       className={cn(
-        'absolute inset-y-2.5 right-2.5 z-30 flex w-[min(520px,calc(100%_-_1.25rem))] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-floating motion-safe:animate-[baton-peek-in_var(--baton-duration-peek)_var(--baton-ease-panel)]',
+        'absolute inset-y-2.5 right-2.5 z-30 flex w-[min(520px,calc(100%_-_1.25rem))] flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-floating motion-safe:animate-[baton-peek-in_var(--baton-duration-peek)_var(--baton-ease-panel)]',
       )}
     >
       <header

@@ -25,9 +25,9 @@ export const ComposerModelProviderRail = memo(function ComposerModelProviderRail
   const ringRef = useDashedRing<HTMLSpanElement>(showLocked ? 'badge' : undefined);
 
   return (
-    <fieldset className="baton-scrollbar relative max-h-72 min-w-0 overflow-auto p-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:ring-shadow-divider @md:after:inset-y-0 @md:after:left-auto @md:after:h-auto @md:after:w-px">
+    <fieldset className="relative min-w-0 p-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:ring-shadow-divider sm:after:inset-y-0 sm:after:left-auto sm:after:h-auto sm:after:w-px">
       <legend className="sr-only">{t('composerModelProvider')}</legend>
-      <div className="flex items-center gap-1.5 @md:flex-col [&_button]:size-8.5 [&_button_svg]:size-4.5 [&_button_img]:size-4.5">
+      <div className="flex items-center gap-1.5 sm:flex-col [&_button]:size-8.5 [&_button_svg]:size-4.5 [&_button_img]:size-4.5">
         <TooltipProvider>
           {providers.map(({ id, label, icon }) => (
             <Tooltip key={id} content={label} side="right">

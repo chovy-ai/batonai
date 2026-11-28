@@ -6,6 +6,7 @@ interface Props {
   readonly open: boolean;
   readonly width: number | '100%';
   readonly padding?: 'default' | 'none';
+  readonly surface?: 'sidebar' | 'canvas';
   readonly children: ReactNode;
 }
 
@@ -14,6 +15,7 @@ export const DetailInspectorPane = memo(function DetailInspectorPane({
   open,
   width,
   padding = 'default',
+  surface = 'sidebar',
   children,
 }: Props) {
   return (
@@ -25,7 +27,8 @@ export const DetailInspectorPane = memo(function DetailInspectorPane({
       inert={!open}
       style={{ width: open ? width : 0 }}
       className={cn(
-        'flex h-full shrink-0 flex-col overflow-hidden bg-sidebar motion-safe:transition-[width,opacity] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
+        'flex h-full shrink-0 flex-col overflow-hidden motion-safe:transition-[width,opacity] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
+        surface === 'canvas' ? 'bg-background' : 'bg-sidebar',
         open ? 'opacity-100' : 'opacity-0',
       )}
     >

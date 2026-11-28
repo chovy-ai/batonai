@@ -309,4 +309,49 @@ describe('CommandDialog', () => {
     await Promise.resolve();
     expect(input.getAttribute('aria-activedescendant')).toBeTruthy();
   });
+
+  it('renders v26 compact palette keycap chips and item metadata without conflating them', () => {
+    const paletteOptions: readonly CommandOption[] = [
+      {
+        value: 'conversation:1',
+        label: 'Align 3-pane header',
+        meta: 'chovy-ai/batonai',
+        group: '最近对话',
+      },
+      {
+        value: 'action:new',
+        label: '新建对话',
+        shortcut: ['Mod', 'N'],
+        group: '快捷动作',
+      },
+    ];
+
+    act(() =>
+      root.render(
+        <CommandDialog
+          open
+          shortcut={false}
+          density="compact"
+          shortcutVariant="palette"
+          options={paletteOptions}
+          onSelect={vi.fn()}
+          footer={<button type="button">加载更多结果</button>}
+        />,
+      ),
+    );
+
+    const dialog = document.querySelector('[data-slot="command-dialog"]');
+    assert(dialog, 'Expected open compact palette dialog');
+    expect(
+      dialog.querySelector('[data-slot="command-search"] [data-slot="kbd"]')?.textContent,
+    ).toBe('ESC');
+    expect(dialog.querySelector('[data-slot="command-item-meta"]')?.textContent).toBe(
+      'chovy-ai/batonai',
+    );
+    const footerKbds = [...dialog.querySelectorAll('footer [data-slot="kbd"]')].map(
+      (node) => node.textContent,
+    );
+    expect(footerKbds).toEqual(['↑ ↓', '↵']);
+    expect(dialog.querySelectorAll('[cmdk-item] [data-slot="kbd"]')).toHaveLength(1);
+  });
 });

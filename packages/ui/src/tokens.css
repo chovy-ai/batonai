@@ -266,6 +266,7 @@
   --baton-width-composer-menu: 532px;
   --baton-width-slash-menu: 524px;
   --baton-width-command-dialog: 600px;
+  --baton-width-command-palette: 660px;
   --baton-width-model-panel: 576px;
   --baton-width-branch-menu: 382px;
   --baton-width-directory-menu: 344px;
@@ -317,6 +318,7 @@
   --baton-surface-command: #ffffff;
   --baton-surface-command-footer: #f9fafb;
   --baton-surface-kbd: #f1f3f6;
+  --baton-surface-command-kbd: #f3f5f8;
   --baton-surface-input: #ffffff;
   --baton-surface-code: #f8fafc;
   --baton-surface-chip: #f2f5f8;
@@ -498,6 +500,10 @@
     var(--baton-ring-shadow-color-control);
   --baton-shadow-ring-kbd: inset 0 0 0 var(--baton-ring-shadow-width)
     var(--baton-ring-shadow-color-kbd);
+  --baton-shadow-ring-command-kbd:
+    inset 0 0 0 0.4px var(--baton-ring-shadow-color-control),
+    0 0 0 0.4px var(--baton-ring-shadow-color-control);
+  --baton-shadow-command-palette-inset: inset 0 0 0 0.3px var(--baton-ring-shadow-color-panel);
   --baton-shadow-ring-accent: inset 0 0 0 var(--baton-ring-shadow-width)
     var(--baton-ring-shadow-color-accent);
   --baton-ring-shadow-color-warning: var(--baton-warning-border);
@@ -766,6 +772,7 @@
   --baton-surface-command: #1a1e28;
   --baton-surface-command-footer: #161a23;
   --baton-surface-kbd: #232936;
+  --baton-surface-command-kbd: #252b39;
   --baton-surface-input: #171b24;
   --baton-surface-code: #0e1117;
   --baton-surface-chip: #2d3446;

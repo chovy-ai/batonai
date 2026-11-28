@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, ConversationOrigin, Spinner } from '@batonai/ui/components';
-import { Bot, GitFork, MessageSquare } from '@batonai/ui/icons';
+import { GitFork, MessageSquare } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationTitle } from '../conversation-presentation';
@@ -19,10 +19,7 @@ interface ConversationHistoryToolbarProps {
   readonly onOpenConversation?: (id: string) => void;
 }
 
-function originKind(parentId: string | undefined, side: unknown) {
-  if (parentId) {
-    return { icon: <Bot />, label: 'originSubagent' as const };
-  }
+function originKind(side: unknown) {
   if (side) {
     return { icon: <MessageSquare />, label: 'originSide' as const };
   }
@@ -44,34 +41,23 @@ export const ConversationHistoryToolbar = observer(function ConversationHistoryT
   const service = useService(IAgentConversationService);
   const summary =
     service.list.summaries.get(conversationId) ?? service.conversation(conversationId)?.summary;
-  const forkOrigin = summary?.fork;
-  const parentId = summary?.parentConversationId;
+  const sourceId = summary?.side?.sourceConversationId ?? summary?.fork?.sourceConversationId;
 
-  const openForkSource = usePersistCallback(() => {
-    const id = summary?.side?.sourceConversationId ?? forkOrigin?.sourceConversationId;
-    if (id) {
-      onOpenConversation?.(id);
-    }
-  });
-  const openParent = usePersistCallback(() => {
-    if (parentId) {
-      onOpenConversation?.(parentId);
+  const openSource = usePersistCallback(() => {
+    if (sourceId) {
+      onOpenConversation?.(sourceId);
     }
   });
 
-  const hasProvenance = Boolean(forkOrigin || parentId || summary?.side);
   const hasActions = Boolean(onEarlier || onLater || onLatest || error);
-  if (!(hasProvenance && showOrigin) && !hasActions) {
+  if (!(sourceId && showOrigin) && !hasActions) {
     return null;
   }
 
-  const sourceId =
-    parentId ?? summary?.side?.sourceConversationId ?? forkOrigin?.sourceConversationId;
   const sourceTitle = sourceId
     ? conversationTitle(service.list.summaries.get(sourceId)?.title)
     : '';
-  const origin = originKind(parentId, summary?.side);
-  const openSource = parentId ? openParent : openForkSource;
+  const origin = originKind(summary?.side);
   return (
     <div data-slot="conversation-context-bar" className="baton-conversation grid min-w-0 gap-2">
       {showOrigin && sourceId && (

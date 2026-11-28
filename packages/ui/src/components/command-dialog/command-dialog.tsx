@@ -5,12 +5,14 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { cn } from '../../lib/cn';
 import { Command, type CommandProps } from '../command/command';
+import { Kbd } from '../kbd/kbd';
 import {
   centeredModalStyle,
   modalBackdropStyle,
   modalSurfaceStyle,
 } from '../shared/overlay-styles';
 import { CommandDialogFooter } from './command-dialog-footer';
+import { commandPaletteDialogStyle } from './command-palette-dialog-style';
 import { projectPickerDialogStyle } from './project-picker-dialog-style';
 
 type ForwardedCommandProps = Pick<
@@ -119,6 +121,7 @@ export const CommandDialog = memo(function CommandDialog({
   }, [shortcut, open]);
 
   const compact = commandProps.density === 'compact';
+  const palette = compact && appearance === 'default';
   const descriptionProps = description ? {} : { 'aria-describedby': undefined };
 
   return (
@@ -137,9 +140,11 @@ export const CommandDialog = memo(function CommandDialog({
             modalSurfaceStyle,
             centeredModalStyle,
             'top-[12dvh] max-h-[calc(88dvh-1rem)] translate-y-0 rounded-(--baton-radius-command) bg-command-surface shadow-command after:pointer-events-none after:absolute after:inset-0 after:rounded-(--baton-radius-command) after:shadow-command-inset',
-            compact
-              ? '[&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:h-6 [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:py-0 [&_[cmdk-group-items]]:gap-0! [&_[cmdk-item]]:h-7 [&_[cmdk-item]]:min-h-7 [&_[cmdk-item]]:py-0 max-w-[580px] [&_[data-slot=command-search]]:h-8.5 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:ring-shadow-divider-bottom [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:px-3.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-caption [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-1.5 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-1 [&_[cmdk-list][data-empty=true]]:p-0'
-              : 'max-w-(--baton-width-command-dialog) [&_[data-slot=command-search]]:h-12 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:ring-shadow-divider-bottom [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:pr-4 [&_[data-slot=command-search]]:pl-4.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-body max-sm:[&_[cmdk-input]]:text-section [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-2 [&_[cmdk-list][data-empty=true]]:p-0',
+            palette
+              ? commandPaletteDialogStyle
+              : compact
+                ? '[&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:h-6 [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:py-0 [&_[cmdk-group-items]]:gap-0! [&_[cmdk-item]]:h-7 [&_[cmdk-item]]:min-h-7 [&_[cmdk-item]]:py-0 max-w-[580px] [&_[data-slot=command-search]]:h-8.5 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:ring-shadow-divider-bottom [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:px-3.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-caption [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-1.5 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-1 [&_[cmdk-list][data-empty=true]]:p-0'
+                : 'max-w-(--baton-width-command-dialog) [&_[data-slot=command-search]]:h-12 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:ring-shadow-divider-bottom [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:pr-4 [&_[data-slot=command-search]]:pl-4.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-body max-sm:[&_[cmdk-input]]:text-section [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-2 [&_[cmdk-list][data-empty=true]]:p-0',
             '[&_[data-slot=command-list-viewport][data-scrollable=true]]:min-h-0 [&_[data-slot=command-list-viewport][data-scrollable=true]]:max-h-96',
             '[&_[cmdk-list]:not([data-viewport-scroll=true])]:max-h-96',
             appearance === 'project' && projectPickerDialogStyle,
@@ -158,11 +163,12 @@ export const CommandDialog = memo(function CommandDialog({
             placeholder={resolvedPlaceholder}
             onBack={onBack}
             backLabel={backLabel}
-            searchHint={compact && appearance !== 'conversation' ? 'ESC' : undefined}
+            searchHint={palette ? <Kbd size="palette">ESC</Kbd> : undefined}
             autoFocus
           />
           <CommandDialogFooter
             compact={compact}
+            palette={palette}
             project={appearance === 'project'}
             conversation={appearance === 'conversation'}
             subtle={footerSurface === 'subtle'}

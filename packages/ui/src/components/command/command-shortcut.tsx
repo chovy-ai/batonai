@@ -6,7 +6,7 @@ import type { CommandOption } from './command-types';
 
 export function renderCommandShortcut(
   shortcut: CommandOption['shortcut'],
-  variant: 'kbd' | 'plain',
+  variant: 'kbd' | 'plain' | 'palette',
   compact: boolean,
 ): ReactNode {
   if (!shortcut) {
@@ -30,6 +30,13 @@ export function renderCommandShortcut(
       >
         {label}
       </span>
+    );
+  }
+  if (variant === 'palette') {
+    return typeof shortcut === 'string' ? (
+      <Kbd size="palette">{label}</Kbd>
+    ) : (
+      <Kbd keys={shortcut} size="palette" />
     );
   }
   return typeof shortcut === 'string' ? <Kbd>{label}</Kbd> : <Kbd keys={shortcut} />;

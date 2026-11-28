@@ -10,7 +10,6 @@ import { TruncatedText } from '../truncated-text/truncated-text';
 export interface ConversationDelegationCardProps {
   /** Task title shown on the card. */
   title: string;
-  compact?: boolean;
   /** Provider display name, for example "Codex". */
   provider: string;
   status: RunStatusValue;
@@ -36,7 +35,6 @@ const statusDotStyles: Record<RunStatusValue, string> = {
 /** A task the agent handed to another conversation, shown as its own row in the transcript. */
 export const ConversationDelegationCard = memo(function ConversationDelegationCard({
   title,
-  compact = false,
   provider,
   status,
   summary,
@@ -52,7 +50,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
         ? t('done')
         : t(runStatusConfig[status].labelKey);
   const body: ReactNode = (
-    <span className="flex min-w-0 items-center gap-3.5">
+    <span className="flex w-full min-w-0 items-center gap-3.5">
       {icon && (
         <span
           aria-hidden="true"
@@ -67,32 +65,16 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
           />
         </span>
       )}
-      <span className={cn('grid min-w-0 flex-1', compact && 'flex items-center gap-1.5')}>
-        <span
-          className={cn(
-            'min-w-0 truncate text-label/4.75 font-semibold text-foreground',
-            compact && 'font-medium',
-          )}
-        >
+      <span className="grid min-w-0 flex-1">
+        <span className="min-w-0 truncate text-label/4.75 font-semibold text-foreground">
           <TruncatedText
             text={title}
             fallback={t('conversationUntitledSubtask')}
             focusable={false}
           />
         </span>
-        {summary && compact && (
-          <span aria-hidden="true" className="text-stream-detail text-faint-foreground">
-            ·
-          </span>
-        )}
         {summary && (
-          <span
-            className={cn(
-              'truncate text-caption/4.75 text-muted-foreground',
-              !compact && 'translate-y-px',
-              compact && 'text-stream-detail',
-            )}
-          >
+          <span className="translate-y-px truncate text-caption/4.75 text-muted-foreground">
             {summary}
           </span>
         )}
@@ -118,10 +100,8 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
       </span>
     </span>
   );
-  const className = cn(
-    'baton-conversation group/delegation block min-h-13.5 w-full min-w-0 rounded-(--baton-radius-delegation) ps-3 pe-2.5 py-2 text-start motion-safe:transition-colors',
-    compact && 'min-h-6 px-0 py-0',
-  );
+  const className =
+    'baton-conversation group/delegation flex min-h-13.5 w-full min-w-0 items-center rounded-(--baton-radius-delegation) ps-3 pe-2.5 py-2 text-start motion-safe:transition-colors';
   return onOpen ? (
     <button
       type="button"

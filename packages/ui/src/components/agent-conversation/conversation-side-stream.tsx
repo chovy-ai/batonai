@@ -26,9 +26,9 @@ export const ConversationSideStream = memo(function ConversationSideStream({
     <section
       data-slot="conversation-side-stream"
       aria-label={label}
-      className="baton-conversation [&_[data-slot=conversation-markdown]]:translate-y-px flex min-w-0 flex-col gap-2 rounded-(--baton-radius-panel-compact) bg-sidebar ring-shadow-divider"
+      className="baton-conversation [&_[data-slot=conversation-markdown]]:translate-y-px flex min-h-0 min-w-0 flex-1 flex-col bg-background"
     >
-      <header className="flex h-9.5 min-w-0 shrink-0 items-center gap-2 px-3.5 ring-shadow-divider [&_button]:size-3.5 [&_button_svg]:size-3.5">
+      <header className="flex h-9.5 min-w-0 shrink-0 items-center gap-2 px-3.5 ring-shadow-divider-bottom [&_button]:size-3.5 [&_button_svg]:size-3.5">
         <Button aria-label={backLabel} size="icon-xs" variant="ghost" onClick={onBack}>
           <ArrowLeft aria-hidden="true" />
         </Button>
@@ -38,7 +38,7 @@ export const ConversationSideStream = memo(function ConversationSideStream({
         </span>
       </header>
       {quote && (
-        <blockquote className="baton-scrollbar mx-3.5 mt-0.5 max-h-36 translate-y-[0.3px] overflow-auto whitespace-pre-wrap break-words px-2.75 text-stream-action/5 text-muted-foreground shadow-quote">
+        <blockquote className="baton-scrollbar mx-3.5 mt-2 max-h-36 shrink-0 translate-y-[0.3px] overflow-auto whitespace-pre-wrap break-words px-2.75 text-stream-action/5 text-muted-foreground shadow-quote">
           {quote}
         </blockquote>
       )}

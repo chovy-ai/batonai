@@ -144,7 +144,7 @@ export const Popover = memo(function Popover({
           className={cn(
             floatingMenuStyle,
             elevation === 'sm' && 'shadow-panel-sm',
-            'baton-scrollbar max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-auto overscroll-contain',
+            'baton-scrollbar max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-x-hidden overflow-y-auto overscroll-contain',
             matchAnchorWidth && 'w-(--radix-popover-trigger-width)',
             padding === 'none' ? 'p-0' : 'p-3',
           )}

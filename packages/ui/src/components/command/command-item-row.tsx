@@ -15,7 +15,7 @@ export interface CommandItemRowProps {
   readonly isSelected: boolean;
   readonly showSelectionIndicator: boolean;
   readonly selectionIndicatorPosition: 'start' | 'end' | 'inline';
-  readonly shortcutVariant: 'kbd' | 'plain';
+  readonly shortcutVariant: 'kbd' | 'plain' | 'palette';
   readonly iconAlign: 'center' | 'start';
   readonly density?: 'default' | 'compact';
   readonly selectedLabel: string;
@@ -40,17 +40,19 @@ function commandItemSpacingClass(
 function renderEndSlot({
   trailing,
   value,
+  meta,
   endIndicator,
   shortcutNode,
   richRow,
 }: {
   trailing?: ReactNode;
   value: string;
+  meta?: string;
   endIndicator: ReactNode;
   shortcutNode: ReactNode;
   richRow: boolean;
 }): ReactNode {
-  if (!trailing && !shortcutNode && !endIndicator) {
+  if (!trailing && !meta && !shortcutNode && !endIndicator) {
     return null;
   }
   return (
@@ -67,6 +69,14 @@ function renderEndSlot({
         />
       )}
       {endIndicator}
+      {meta && (
+        <span
+          data-slot="command-item-meta"
+          className="shrink-0 text-right font-mono text-meta font-normal text-muted-foreground tabular-nums"
+        >
+          {meta}
+        </span>
+      )}
       {shortcutNode}
     </div>
   );
@@ -116,9 +126,10 @@ export const CommandItemRow = memo(function CommandItemRow({
       disabled={item.disabled}
       data-current={isSelected || undefined}
       className={cn(
-        'group/command-item flex cursor-default data-[disabled=true]:opacity-50 data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2',
+        'group/command-item flex cursor-default data-[disabled=true]:opacity-50 group-not-data-[pointer-left=true]/command-list:data-[selected=true]:bg-selection data-[current=true]:bg-selection data-[current=true]:font-medium group-not-data-[pointer-left=true]/command-list:data-[current=true]:data-[selected=true]:bg-selection-hover max-sm:text-section forced-colors:data-[selected=true]:-outline-offset-2 forced-colors:data-[selected=true]:outline-2',
         compact ? 'text-caption' : 'text-body',
-        compact && 'data-[current=true]:data-[selected=true]:bg-selection',
+        compact &&
+          'group-not-data-[pointer-left=true]/command-list:data-[current=true]:data-[selected=true]:bg-selection',
         commandItemSpacingClass(richRow, hasDescription, compact),
       )}
     >
@@ -162,6 +173,7 @@ export const CommandItemRow = memo(function CommandItemRow({
       {renderEndSlot({
         trailing: item.trailing,
         value: item.value,
+        meta: item.meta,
         endIndicator,
         shortcutNode,
         richRow,

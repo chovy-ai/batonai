@@ -3,7 +3,7 @@ import { useDisclosurePresence } from '../../hooks/use-disclosure-presence';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { ChevronDown, ChevronRight, ChevronUp } from '../../icons';
+import { ChevronDown, ChevronRight } from '../../icons';
 import { cn } from '../../lib/cn';
 
 export interface ConversationArchivedSectionProps {
@@ -93,12 +93,12 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
                 {count}
               </span>
             )}
-            <ChevronUp
+            <ChevronRight
               size={14}
               aria-hidden="true"
               className={cn(
                 'size-3.5 shrink-0 text-muted-foreground/72 motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
-                open && 'rotate-180',
+                open && 'rotate-90',
               )}
             />
           </span>

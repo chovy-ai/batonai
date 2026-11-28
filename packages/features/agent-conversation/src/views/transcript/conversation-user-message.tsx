@@ -4,7 +4,6 @@ import {
   ConversationMessage,
   ConversationMessageActions,
   ConversationMessageText,
-  ConversationNotice,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import {
@@ -55,26 +54,11 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const message = conversation?.messages.get(messageId)?.message;
-  const child = conversation?.delegationSources.get(messageId);
-  const openChild = usePersistCallback(() => {
-    if (child) {
-      onOpenConversation?.(child);
-    }
-  });
   const openPath = usePersistCallback((path: string) => {
     service.previewWorkspaceFile(conversationId, path);
   });
-  if (!message) {
+  if (!message || message.kind === 'delegation') {
     return null;
-  }
-  if (message.kind === 'delegation') {
-    return (
-      <ConversationNotice
-        text={message.text}
-        actionLabel={t('view')}
-        onAction={child && onOpenConversation ? openChild : undefined}
-      />
-    );
   }
   const { quote, body } = splitLeadingQuote(message.text);
   const media = message.files.filter((file) => sentAttachmentKind(file) !== 'file');

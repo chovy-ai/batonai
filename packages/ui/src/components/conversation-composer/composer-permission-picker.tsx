@@ -3,7 +3,7 @@ import { memo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Check, ChevronUp, ShieldCheck } from '../../icons';
+import { Check, ChevronUp, Hand } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
@@ -63,7 +63,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
         aria-hidden="true"
         className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground"
       >
-        {current?.icon ?? <ShieldCheck className="size-3.5" />}
+        {current?.icon ?? <Hand className="size-3.5" />}
       </span>
       <span className="truncate text-stream-action font-normal text-muted-foreground">
         {currentLabel}
@@ -91,14 +91,11 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
       >
         <div
           data-slot="composer-permission-panel"
-          className="baton-conversation-chrome w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
+          className="baton-conversation-chrome w-fit max-w-(--radix-popover-content-available-width)"
         >
-          <header className="flex h-9.5 items-center justify-between gap-2 ring-shadow-divider px-3.5">
+          <header className="flex h-9.5 items-center ring-shadow-divider px-3.5">
             <span className="translate-y-[0.5px] text-stream-action font-medium text-muted-foreground">
               {t('composerPermissionMode')}
-            </span>
-            <span className="translate-y-[0.5px] truncate text-caption text-muted-foreground/80">
-              {currentLabel}
             </span>
           </header>
           <Primitive.Root
@@ -115,7 +112,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'flex h-12 w-full items-center gap-2 rounded-(--baton-radius-stream-control) px-2 py-1 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                    'flex min-h-11 w-full items-center gap-2 rounded-(--baton-radius-stream-control) px-2 py-1.5 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
                     selected ? 'bg-selection' : 'hover:bg-hover',
                   )}
                 >
@@ -126,7 +123,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                       selected ? 'text-foreground' : 'text-muted-foreground',
                     )}
                   >
-                    {option.icon ?? <ShieldCheck />}
+                    {option.icon ?? <Hand />}
                   </span>
                   <span className="grid min-w-0 flex-1 -translate-y-px gap-0.5">
                     <span
@@ -143,7 +140,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                       </span>
                     )}
                   </span>
-                  <span className="flex size-4 shrink-0 items-center justify-center text-foreground">
+                  <span className="ms-2 flex size-4 shrink-0 items-center justify-center text-foreground">
                     {selected && <Check size={15} aria-hidden="true" />}
                   </span>
                 </Primitive.Item>

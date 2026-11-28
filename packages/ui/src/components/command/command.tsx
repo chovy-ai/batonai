@@ -1,5 +1,5 @@
 import { Command as Primitive } from 'cmdk';
-import { type KeyboardEvent, memo, useMemo } from 'react';
+import { type FocusEvent, type KeyboardEvent, memo, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
@@ -46,6 +46,14 @@ export const Command = memo(function Command({
   const resolvedEmptyText = emptyText ?? t('noMatchingResults');
   const { inputRef, listRef, setListRef } = useCommandActiveOption();
   const listFooterRef = useIsolateCmdkActionKeys(Boolean(listFooter));
+  const [pointerLeft, setPointerLeft] = useState(false);
+  const showActiveHighlight = usePersistCallback(() => setPointerLeft(false));
+  const hideActiveHighlight = usePersistCallback(() => setPointerLeft(true));
+  const handleRootBlur = usePersistCallback((event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setPointerLeft(true);
+    }
+  });
   const showSelectionIndicator = selectedValue !== undefined || selectedValues !== undefined;
   const selectedSet = useMemo(
     () => (selectedValues ? new Set(selectedValues) : undefined),
@@ -75,6 +83,7 @@ export const Command = memo(function Command({
   });
 
   const handleInputKeyDown = usePersistCallback((event: KeyboardEvent<HTMLInputElement>) => {
+    setPointerLeft(false);
     if (
       onBack &&
       event.key === 'Backspace' &&
@@ -98,6 +107,7 @@ export const Command = memo(function Command({
         loop
         defaultValue={selectedValue}
         shouldFilter={filterLocally}
+        onBlur={handleRootBlur}
         data-slot="command"
         className="flex min-h-0 min-w-0 flex-col text-card-foreground"
       >
@@ -142,11 +152,14 @@ export const Command = memo(function Command({
                 : 'h-(--baton-control-height-lg) text-body placeholder:text-dim-foreground',
             )}
           />
-          {searchHint && (
-            <span className="shrink-0 font-mono text-micro text-muted-foreground">
-              {searchHint}
-            </span>
-          )}
+          {searchHint &&
+            (typeof searchHint === 'string' ? (
+              <span className="shrink-0 font-mono text-micro text-muted-foreground">
+                {searchHint}
+              </span>
+            ) : (
+              <span className="inline-flex shrink-0 items-center">{searchHint}</span>
+            ))}
         </div>
         <CommandListContent
           listRef={listRef}
@@ -166,6 +179,9 @@ export const Command = memo(function Command({
           iconAlign={iconAlign}
           density={density}
           selectedLabel={t('selected')}
+          pointerLeft={pointerLeft}
+          onPointerMove={showActiveHighlight}
+          onPointerLeave={hideActiveHighlight}
           onSelect={onSelect}
         />
         {listFooter && (

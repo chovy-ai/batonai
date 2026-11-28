@@ -130,7 +130,7 @@ export const ComposerUsagePanel = memo(function ComposerUsagePanel({
         {(details?.compact || details?.onRefresh) && (
           <div className="-mr-1 flex shrink-0 items-center gap-1.5">
             {details.compact && (
-              <span className="inline-flex [&>button]:w-21 [&>button]:text-caption [&>button]:justify-start [&>button]:gap-1.25 [&>button]:px-2 [&>button]:ring-shadow-control [&>button]:bg-(--baton-surface-usage-compact) [&>button]:[--baton-shadow-ring-control:var(--baton-usage-compact-ring)]">
+              <span className="inline-flex [&>button]:w-fit [&>button]:text-caption [&>button]:gap-1.25 [&>button]:px-2 [&>button]:ring-shadow-control [&>button]:bg-(--baton-surface-usage-compact) [&>button]:[--baton-shadow-ring-control:var(--baton-usage-compact-ring)]">
                 <Button
                   size="compact"
                   variant="secondary"

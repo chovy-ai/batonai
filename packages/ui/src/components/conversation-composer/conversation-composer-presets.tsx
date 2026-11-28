@@ -1,11 +1,11 @@
 import { uiMessages } from '../../i18n/ui-messages';
 import {
   AntigravityLogo,
-  Bot,
   ClaudeLogo,
-  LockOpen,
+  Hand,
   OpenAIBlossom,
-  ShieldCheck,
+  ShieldTerminal,
+  ShieldWarning,
 } from '../../icons';
 
 export const conversationPermissionOptions = [
@@ -17,7 +17,7 @@ export const conversationPermissionOptions = [
     get description() {
       return uiMessages.t('composerPermissionDefaultDesc');
     },
-    icon: <ShieldCheck />,
+    icon: <Hand />,
   },
   {
     value: 'auto',
@@ -27,7 +27,7 @@ export const conversationPermissionOptions = [
     get description() {
       return uiMessages.t('composerPermissionAutoDesc');
     },
-    icon: <Bot />,
+    icon: <ShieldTerminal />,
   },
   {
     value: 'full_access',
@@ -40,7 +40,7 @@ export const conversationPermissionOptions = [
     get description() {
       return uiMessages.t('composerPermissionFullDesc');
     },
-    icon: <LockOpen />,
+    icon: <ShieldWarning />,
   },
 ] as const;
 

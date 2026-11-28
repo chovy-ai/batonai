@@ -9,6 +9,8 @@ export interface CommandOption {
   description?: string;
   icon?: ReactNode;
   trailing?: ReactNode;
+  /** Optional muted trailing monospace metadata (e.g., repository or folder name). */
+  meta?: string;
   keywords?: string[];
   shortcut?: string | readonly ShortcutKey[];
   group?: string;
@@ -20,8 +22,8 @@ export interface CommandProps {
   onSelect: (value: string) => void;
   label: string;
   placeholder?: string;
-  /** Optional plain trailing keyboard hint in the search field. */
-  searchHint?: string;
+  /** Optional trailing keyboard hint in the search field. */
+  searchHint?: ReactNode;
   emptyText?: string;
   /** Optional rich empty state rendered inside the list when no options match. */
   emptyContent?: ReactNode;
@@ -46,7 +48,7 @@ export interface CommandProps {
   /** Optional sticky footer bar rendered below the scrollable list. */
   listFooter?: ReactNode;
   /** Visual style for per-row shortcut hints. Default 'kbd'. */
-  shortcutVariant?: 'kbd' | 'plain';
+  shortcutVariant?: 'kbd' | 'plain' | 'palette';
   /** Vertical alignment for row icons when rows include descriptions. Default 'center'. */
   iconAlign?: 'center' | 'start';
   /** Row and search bar density. Compact matches inline popover menus such as the model picker. */

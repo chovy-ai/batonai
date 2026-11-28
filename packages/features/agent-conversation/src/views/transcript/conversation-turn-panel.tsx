@@ -35,6 +35,22 @@ function isWork(row: TurnRow, finalItemId: string | undefined): boolean {
   return row.type === 'tool_group' || (row.type === 'assistant_text' && row.id !== finalItemId);
 }
 
+function visibleTurnRows(
+  rows: readonly TurnRow[],
+  messages: ReadonlyMap<string, { readonly message: { readonly kind?: string } }>,
+): readonly TurnRow[] {
+  return rows.filter(
+    (row) => row.type !== 'user_message' || messages.get(row.id)?.message.kind !== 'delegation',
+  );
+}
+
+function showTurnFallbackFork(rows: readonly TurnRow[], finalItemId: string | undefined): boolean {
+  if (finalItemId) {
+    return false;
+  }
+  return !(rows.length > 0 && rows.every((row) => row.type === 'compaction'));
+}
+
 function collectWorkKinds(
   rows: readonly TurnRow[],
   items: ReadonlyMap<string, { readonly kind: string }>,
@@ -97,12 +113,13 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
         onOpen={onOpenConversation}
       />
     ) : null;
-  const firstWork = turn.rows.findIndex((row) => isWork(row, finalItemId));
+  const visibleRows = visibleTurnRows(turn.rows, conversation.messages);
+  const firstWork = visibleRows.findIndex((row) => isWork(row, finalItemId));
   const open = expanded ?? !turn.workCollapsed;
-  const lastVisibleRow = turn.rows.findLast((row) => open || !isWork(row, finalItemId));
+  const lastVisibleRow = visibleRows.findLast((row) => open || !isWork(row, finalItemId));
   const duration = formatTurnDuration(turn.turn.startedAt, turn.turn.completedAt);
   const workLabel = duration ? t('workedFor', { duration }) : t('workProcess');
-  const workSummary = summarizeTurnWork(collectWorkKinds(turn.rows, conversation.items));
+  const workSummary = summarizeTurnWork(collectWorkKinds(visibleRows, conversation.items));
   const workTimestamp = formatMessageTimestamp(turn.turn.completedAt ?? turn.turn.startedAt);
   const failureStatus =
     turn.turn.status === 'failed' || turn.turn.status === 'interrupted'
@@ -118,7 +135,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
         lastVisibleRow?.type === 'assistant_text' &&
         conversation.items.get(lastVisibleRow.id)?.status === 'in_progress'
       }
-      footer={!finalItemId ? forkAction : undefined}
+      footer={showTurnFallbackFork(visibleRows, finalItemId) ? forkAction : undefined}
       failure={
         failureStatus
           ? {
@@ -130,7 +147,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
           : undefined
       }
     >
-      {turn.rows.map((row, index) => {
+      {visibleRows.map((row, index) => {
         const key = row.type === 'tool_group' ? row.ids[0] : row.id;
         const rowNode = (
           <ConversationTurnRow

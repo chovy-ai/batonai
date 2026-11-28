@@ -34,14 +34,15 @@ export const ConversationCompactionDivider = memo(function ConversationCompactio
       )}
     >
       <ConversationNotice
+        size="compact"
         text={text}
         icon={
           inProgress ? (
-            <span className="flex text-info-foreground [&_svg]:size-3.5">
+            <span className="flex text-info-foreground [&_svg]:size-3">
               <Spinner size="sm" />
             </span>
           ) : (
-            <Layers size={14} aria-hidden="true" />
+            <Layers size={12} aria-hidden="true" />
           )
         }
       />

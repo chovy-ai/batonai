@@ -43,6 +43,11 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
           className={`size-3 shrink-0 motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel ${open ? 'rotate-90' : ''}`}
         />
       </Button>
+      <div
+        aria-hidden="true"
+        data-slot="conversation-work-divider"
+        className="mt-1.5 mb-0.5 h-0 w-full ring-shadow-stream-rule"
+      />
     </div>
   );
 });

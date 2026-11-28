@@ -57,6 +57,7 @@ export const NewConversationPanel = observer(function NewConversationPanel({
       bodyLayout="fill"
       headerPlacement="content"
       inspectorPadding="none"
+      inspectorSurface="canvas"
       inspectorTitle={t('sidePanelTitle')}
       inspectorOpen={sideOpen}
       onInspectorOpenChange={setSideOpen}

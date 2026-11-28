@@ -44,9 +44,9 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
       <div
         data-slot="file-change-row"
         className={cn(
-          'relative isolate flex min-h-6 items-center rounded-md ps-2.5',
+          'relative isolate -mx-1.5 flex min-h-6 items-center rounded-md px-1.5',
           open
-            ? 'min-h-7 before:pointer-events-none before:absolute before:inset-y-0 before:start-1.25 before:end-0 before:-z-10 before:rounded-md before:bg-selection'
+            ? 'min-h-7 before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-md before:bg-selection'
             : 'hover:bg-hover',
         )}
       >
@@ -132,7 +132,7 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
         >
           <div className="min-h-0 overflow-hidden">
             {present && (
-              <div className="ps-9.25 pt-1.5">
+              <div className="ps-6.75 pt-1.5">
                 <ConversationFileDiff patch={diff} onOpen={onOpenFile ? openFile : undefined} />
               </div>
             )}

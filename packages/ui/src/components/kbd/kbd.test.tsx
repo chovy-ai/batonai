@@ -184,4 +184,19 @@ describe('Kbd and shortcut formatting', () => {
     expect(smKeys.map((node) => node.textContent)).toEqual(['↑', '↓']);
     expect(smKeys.every((node) => node.querySelector('svg') === null)).toBe(true);
   });
+
+  it('joins palette keycaps into a single chip and maps Enter to ↵', () => {
+    act(() =>
+      root.render(
+        <div>
+          <Kbd size="palette" keys={['Mod', 'N']} platform="mac" />
+          <Kbd size="palette" keys={['ArrowUp', 'ArrowDown']} platform="mac" />
+          <Kbd size="palette" keys={['Enter']} platform="mac" />
+        </div>,
+      ),
+    );
+    const chips = [...container.querySelectorAll('[data-slot="kbd"]')];
+    expect(chips.map((node) => node.textContent)).toEqual(['⌘ N', '↑ ↓', '↵']);
+    expect(container.querySelectorAll('[data-slot="kbd-key"]')).toHaveLength(0);
+  });
 });

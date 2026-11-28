@@ -148,16 +148,16 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
   return (
     <div
       data-slot="composer-model-panel"
-      className="baton-conversation-chrome @container w-(--baton-width-model-panel) max-w-(--radix-popover-content-available-width)"
+      className="baton-conversation-chrome w-fit max-w-full overflow-hidden"
     >
-      <div className="grid min-w-0 @md:h-62.5 @md:grid-cols-[46px_minmax(0,1fr)_196px]">
+      <div className="grid min-w-0 sm:grid-cols-[46px_minmax(280px,1fr)_168px]">
         <ComposerModelProviderRail
           providers={providers}
           activeProviderId={provider?.id}
           locked={selection.providerLocked}
           onSelectProvider={selectProvider}
         />
-        <div className="min-w-0 [&_[data-slot=command-search]]:px-3.25 [&_[data-slot=command-search]]:gap-1.75 [&_[data-slot=command-search]>span:first-child]:size-3.75 [&_[data-slot=command-search]_svg]:size-3.75 [&_[data-slot=command-search]]:h-9.5 [&_[data-slot=command-search]]:pb-0 [&_[cmdk-input]]:text-label [&_[cmdk-list]]:pt-1.5 [&_[cmdk-list]]:pl-1.5 [&_[cmdk-list]]:pr-2.5 [&_[cmdk-item]]:h-7.75 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:pr-1.5 [&_[data-slot=command-item-end]]:gap-1 [&_[cmdk-item]>span:first-child>svg]:size-3.75! [&_[cmdk-item]>span:first-child>img]:size-3.75! [&_[data-slot=command-shortcut]]:translate-y-px [&_[cmdk-item]]:text-label [&_[cmdk-group-items]]:gap-0.75 [&_[cmdk-item]_svg]:size-3.5 [&_[data-slot=command-shortcut]]:text-caption [&_[data-slot=command-item-label]]:-translate-y-[1.5px] ">
+        <div className="flex min-w-0 flex-col [&_[data-slot=command-search]]:px-3.25 [&_[data-slot=command-search]]:gap-1.75 [&_[data-slot=command-search]>span:first-child]:size-3.75 [&_[data-slot=command-search]_svg]:size-3.75 [&_[data-slot=command-search]]:h-9.5 [&_[data-slot=command-search]]:pb-0 [&_[cmdk-input]]:text-label [&_[cmdk-list]]:max-h-none [&_[cmdk-list]]:overflow-visible [&_[cmdk-list]]:py-1.5 [&_[cmdk-list]]:pl-1.5 [&_[cmdk-list]]:pr-2.5 [&_[cmdk-item]]:h-7.75 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:pr-1.5 [&_[data-slot=command-item-end]]:gap-1 [&_[data-slot=command-item-end]]:ps-3 [&_[cmdk-item]>span:first-child>svg]:size-3.75! [&_[cmdk-item]>span:first-child>img]:size-3.75! [&_[data-slot=command-shortcut]]:translate-y-px [&_[cmdk-item]]:text-label [&_[cmdk-group-items]]:gap-0.75 [&_[cmdk-item]_svg]:size-3.5 [&_[data-slot=command-shortcut]]:text-caption [&_[data-slot=command-item-label]]:-translate-y-[1.5px]">
           <Command
             label={t('composerAvailableModels')}
             placeholder={t('composerSearchModelsPlaceholder')}

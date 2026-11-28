@@ -179,7 +179,7 @@ export const Tabs = memo(function Tabs({
           className={cn(
             'text-body focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[state=inactive]:hidden',
             !segmented && !(underline && layout === 'fill') && (underline ? 'py-1' : 'py-3'),
-            layout === 'fill' && 'baton-scrollbar min-h-0 flex-1 overflow-auto',
+            layout === 'fill' && 'baton-scrollbar flex min-h-0 flex-1 flex-col overflow-auto',
           )}
         >
           {content}

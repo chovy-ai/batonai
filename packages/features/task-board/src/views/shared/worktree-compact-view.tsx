@@ -16,7 +16,7 @@ export const WorktreeCompactView = memo(function WorktreeCompactView({
   const t = useTranslator(taskBoardMessages);
   const dirtyCount = worktree?.dirtyFiles ?? 0;
   return (
-    <div className="flex min-h-9 min-w-0 items-center justify-between gap-2 rounded-lg ring-shadow bg-sidebar pl-2.5 pr-1.5 py-1">
+    <div className="flex min-h-9 min-w-0 items-center justify-between gap-2 rounded-lg ring-shadow bg-attachment pl-2.5 pr-1.5 py-1">
       <div className="flex min-w-0 items-center gap-1.25">
         <GitBranch size={13} aria-hidden="true" className="shrink-0 text-muted-foreground" />
         {branchName && (

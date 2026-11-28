@@ -97,8 +97,9 @@ describe('Conversation transcript shared primitives', () => {
       </ConversationTurnBlock>,
     );
 
-    // Work timeline starts collapsed
+    // Work timeline starts collapsed with a divider below the work duration toggle
     expect(container.querySelector('[data-slot="conversation-work-timeline"]')).toBeNull();
+    expect(container.querySelector('[data-slot="conversation-work-divider"]')).not.toBeNull();
     expect(container.textContent).toContain('最终结论');
     expect(container.textContent).toContain('Exit 1');
 

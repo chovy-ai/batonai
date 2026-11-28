@@ -46,6 +46,7 @@ export interface DetailLayoutProps {
   onInspectorWidthChange?: (width: number) => void;
   inspectorPadding?: 'default' | 'none';
   inspectorDivider?: 'overlay' | 'inline';
+  inspectorSurface?: 'sidebar' | 'canvas';
   header?: ReactNode | ((controls: DetailHeaderControls) => ReactNode);
   headerPlacement?: 'above' | 'content';
   readingSpacing?: 'default' | 'roomy';
@@ -67,6 +68,7 @@ export const DetailLayout = memo(function DetailLayout({
   onInspectorWidthChange,
   inspectorPadding = 'default',
   inspectorDivider = 'overlay',
+  inspectorSurface = 'sidebar',
   header,
   headerPlacement = 'above',
   readingSpacing = 'default',
@@ -87,7 +89,6 @@ export const DetailLayout = memo(function DetailLayout({
     clampInspectorWidth(defaultInspectorWidth),
   );
   const previousMode = useRef<DetailMode>(mode);
-
   const open = controlledOpen ?? (mode === 'wide' ? wideOpen : transientOpen);
   const panelWidth = clampInspectorWidth(controlledWidth ?? uncontrolledWidth);
   const setOpen = usePersistCallback((next: boolean) => {
@@ -100,7 +101,6 @@ export const DetailLayout = memo(function DetailLayout({
     }
     onInspectorOpenChange?.(next);
   });
-
   const setPanelWidth = usePersistCallback((next: number) => {
     const clamped = clampInspectorWidth(next);
     if (controlledWidth === undefined) {
@@ -109,9 +109,7 @@ export const DetailLayout = memo(function DetailLayout({
     onInspectorWidthChange?.(clamped);
   });
 
-  const closeInspector = usePersistCallback(() => {
-    setOpen(false);
-  });
+  const closeInspector = usePersistCallback(() => setOpen(false));
   useEffect(() => {
     const prev = previousMode.current;
     previousMode.current = mode;
@@ -170,6 +168,7 @@ export const DetailLayout = memo(function DetailLayout({
               width={width}
               open={open}
               padding={inspectorPadding}
+              surface={inspectorSurface}
             >
               {inspector}
             </DetailInspectorPane>

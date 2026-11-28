@@ -51,7 +51,7 @@ function renderToolBody(
         className={
           running
             ? 'line-clamp-2 pt-0.5 text-muted-foreground [&_p]:whitespace-pre-line [&_[data-slot=conversation-markdown]]:translate-y-[2.4px] [&_[data-slot=conversation-markdown]]:text-stream-label [&_[data-slot=conversation-markdown]]:leading-5.5'
-            : 'pt-[11.5px] pb-[1.5px] -translate-y-px text-muted-foreground'
+            : 'pt-1.5 pb-0.5 text-muted-foreground'
         }
       >
         <ConversationMarkdown text={output ?? ''} appearance="compact" />
@@ -150,12 +150,12 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
         {renderToolBody(reasoning, running, failed, command, output, input, exitCode, resultFooter)}
       </Collapsible>
       {!isOpen && running && command && output && (
-        <div data-slot="conversation-command-preview" className="mt-0.5 ps-9.25">
+        <div data-slot="conversation-command-preview" className="mt-0.5 ps-5.5">
           <ConversationCommandOutput command={command} output={output} preview />
         </div>
       )}
       {!isOpen && !status && outputPreview && (
-        <p className="truncate ps-9.25 font-mono text-micro leading-4 text-success-foreground">
+        <p className="truncate ps-5.5 font-mono text-micro leading-4 text-success-foreground">
           {outputPreview}
         </p>
       )}

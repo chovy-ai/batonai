@@ -172,6 +172,10 @@ export {
   type ConversationQueuedMessageActionsProps,
 } from './components/conversation-transcript/conversation-queued-message-actions';
 export { ConversationReferenceLink } from './components/conversation-transcript/conversation-reference-link';
+export {
+  ConversationRunningTaskBar,
+  type ConversationRunningTaskBarProps,
+} from './components/conversation-transcript/conversation-running-task-bar';
 export { ConversationSelection } from './components/conversation-transcript/conversation-selection';
 export {
   ConversationSentAttachment,

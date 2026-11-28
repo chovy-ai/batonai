@@ -50,17 +50,14 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
     currentContextWindow?.label ??
     '';
 
-  const shortModelLabel = model?.label.replace(/^Claude\s+/i, '');
-
   return (
     <div
       ref={effortRef}
-      className="relative flex min-w-0 flex-col [&_[data-slot=choice-list]>div:first-child]:h-9.5 [&_[data-slot=choice-list]>div:first-child]:px-3.5 [&_[data-slot=choice-list]>div:first-child>span:first-child]:text-stream-action [&_[data-slot=choice-list]>div:first-child>span:first-child]:font-medium [&_[data-slot=choice-list]>div:first-child>span:last-child]:text-stream-timestamp [&_[data-slot=choice-list]>div:last-child]:px-1.5 [&_[data-slot=choice-list]>div:last-child]:py-1.5 [&_[data-slot=choice-list]>div:last-child]:gap-0.75 [&_[role=radio]]:h-6.25 [&_[role=radio]>span]:-translate-y-[0.5px] [&_[role=radio]]:text-stream-action [&_[role=radio]_svg]:size-3.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider @md:before:inset-y-0 @md:before:right-auto @md:before:h-auto @md:before:w-px"
+      className="relative flex min-w-0 flex-col [&_[data-slot=choice-list]>div:first-child]:h-9.5 [&_[data-slot=choice-list]>div:first-child]:px-3.5 [&_[data-slot=choice-list]>div:first-child>span:first-child]:text-stream-action [&_[data-slot=choice-list]>div:first-child>span:first-child]:font-medium [&_[data-slot=choice-list]>div:last-child]:px-1.5 [&_[data-slot=choice-list]>div:last-child]:py-1.5 [&_[data-slot=choice-list]>div:last-child]:gap-0.75 [&_[role=radio]]:h-6.25 [&_[role=radio]>span]:-translate-y-[0.5px] [&_[role=radio]]:text-stream-action [&_[role=radio]_svg]:size-3.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider sm:before:inset-y-0 sm:before:right-auto sm:before:h-auto sm:before:w-px"
     >
       {levels.length > 0 ? (
         <ChoiceList
           label={t('composerReasoningEffort')}
-          meta={shortModelLabel}
           density="compact"
           headerDivider
           options={levels}

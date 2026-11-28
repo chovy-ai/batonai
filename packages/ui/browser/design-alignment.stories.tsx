@@ -2,6 +2,7 @@ import { i18n } from '@batonai/ui';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useLayoutEffect } from 'react';
 import { AlignmentActivity } from './alignment/activity-example';
+import { AlignmentCommandPalette } from './alignment/command-palette-example';
 import { AlignmentComposer } from './alignment/composer-example';
 import { AlignmentInspector } from './alignment/inspector-example';
 import { AlignmentOverlay } from './alignment/overlay-example';
@@ -72,3 +73,4 @@ export const ComposerAttachments: StoryObj = {
 export const Activity: StoryObj = { render: () => <AlignmentActivity /> };
 export const InspectorPanel: StoryObj = { render: () => <AlignmentInspector /> };
 export const OverlayFocus: StoryObj = { render: () => <AlignmentOverlay /> };
+export const CommandPalette: StoryObj = { render: () => <AlignmentCommandPalette /> };

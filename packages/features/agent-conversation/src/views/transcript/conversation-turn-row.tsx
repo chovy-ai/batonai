@@ -51,7 +51,6 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   if (row.type === 'delegation') {
     return (
       <ConversationDelegationEntry
-        compact={!workOpen}
         conversationId={conversationId}
         itemId={row.id}
         onOpenConversation={onOpenConversation}
