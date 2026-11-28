@@ -91,7 +91,6 @@ export interface ExampleTask {
   pullRequest?: string;
   comments?: readonly string[];
   attachmentNames?: readonly string[];
-  reacted?: boolean;
   updatedAt?: number;
   description?: string;
   assignee?: string;

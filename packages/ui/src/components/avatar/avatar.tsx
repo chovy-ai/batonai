@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { cn } from '../../lib/cn';
 
 const sizes = {
-  '2xs': 'size-4 text-[9px] leading-none',
+  '2xs': 'size-4 text-micro leading-none',
   micro: 'size-4.5 text-task-timer leading-none font-semibold',
   xs: 'size-5 text-micro',
   sm: 'size-6 text-micro',
@@ -67,8 +67,8 @@ export const Avatar = memo(function Avatar({
       className={cn(
         'inline-flex shrink-0 overflow-hidden font-medium',
         tone === 'accent'
-          ? 'border border-transparent bg-project-badge-1 text-project-badge-1-foreground'
-          : 'border border-border bg-secondary text-secondary-foreground',
+          ? 'bg-project-badge-1 text-project-badge-1-foreground'
+          : 'ring-shadow bg-secondary text-secondary-foreground',
         shape === 'square' ? squareRadii[size] : 'rounded-full',
         sizes[size],
       )}

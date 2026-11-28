@@ -1,5 +1,6 @@
 import {
   type ComponentProps,
+  type CSSProperties,
   memo,
   type ReactNode,
   useEffect,
@@ -28,6 +29,8 @@ export interface KanbanBoardProps extends Omit<ComponentProps<'div'>, 'children'
   layout?: KanbanLayout;
   density?: KanbanDensity;
   columnWidth?: KanbanColumnWidth;
+  /** Fill available desktop width using equal, whole-pixel columns. */
+  fitColumnCount?: number;
   dragDisabled?: boolean;
   columnDragDisabled?: boolean;
   cardSortingDisabled?: boolean;
@@ -41,6 +44,8 @@ export const KanbanBoard = memo(function KanbanBoard({
   layout = 'columns',
   density = 'default',
   columnWidth = 'default',
+  fitColumnCount,
+  style,
   dragDisabled = false,
   columnDragDisabled = false,
   cardSortingDisabled = false,
@@ -125,6 +130,7 @@ export const KanbanBoard = memo(function KanbanBoard({
       layout,
       density,
       columnWidth,
+      fitColumnCount,
       dragDisabled,
       cardSortingDisabled,
       columnDragDisabled: dragDisabled || columnDragDisabled || !onColumnMove,
@@ -138,6 +144,7 @@ export const KanbanBoard = memo(function KanbanBoard({
       cardSortingDisabled,
       columnDragDisabled,
       columnWidth,
+      fitColumnCount,
       density,
       dragDisabled,
       hoveredCollapsedColumnId,
@@ -148,20 +155,32 @@ export const KanbanBoard = memo(function KanbanBoard({
     ],
   );
 
+  const boardStyle = useMemo(
+    () =>
+      ({
+        ...style,
+        ...(fitColumnCount === undefined
+          ? {}
+          : { '--baton-kanban-column-count': Math.max(1, fitColumnCount) }),
+      }) as CSSProperties,
+    [style, fitColumnCount],
+  );
+
   return (
     <KanbanBoardProvider value={contextValue}>
       <div
         {...props}
         ref={scrollRef}
+        style={boardStyle}
         data-slot="kanban-board"
         data-layout={layout}
         data-density={density}
         className={cn(
-          'baton-scrollbar relative flex h-full w-full min-w-0 bg-kanban antialiased overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+          'baton-scrollbar relative flex h-full w-full min-w-0 bg-kanban antialiased overscroll-x-contain outline-none focus-visible:ring-shadow-task-selection',
           layout === 'swimlanes'
             ? 'flex-col overflow-auto pt-4'
             : density === 'compact'
-              ? 'subpixel-antialiased flex-row items-stretch gap-2.5 overflow-x-auto overflow-y-hidden px-4 py-3'
+              ? 'subpixel-antialiased @container/board flex-row items-stretch gap-3 overflow-x-auto overflow-y-hidden px-4 py-3'
               : 'flex-row items-stretch gap-4 overflow-x-auto overflow-y-hidden p-2',
           className,
         )}

@@ -20,6 +20,7 @@ import {
   useKanbanSwimlaneContext,
 } from './kanban-context';
 import { createCardDropData, extractVerticalEdge, isCardDragData } from './kanban-dnd';
+import { renderKanbanDragPreview } from './kanban-drag-preview';
 import { KanbanDropIndicator } from './kanban-drop-indicator';
 import type { KanbanMoveDirection, KanbanVerticalEdge } from './kanban-types';
 
@@ -44,16 +45,16 @@ const arrowDirectionMap: Partial<Record<string, KanbanMoveDirection>> = {
 function getCardToneClass(isCompact: boolean, active: boolean, selected: boolean): string {
   if (isCompact) {
     if (active) {
-      return 'ring-shadow-accent bg-task-card-selected';
+      return 'ring-shadow-task-selection bg-task-card-selected';
     }
     if (selected) {
-      return 'ring-shadow-control bg-task-card-selected hover:bg-task-card-selected';
+      return 'ring-shadow-task-selection bg-task-card-selected hover:bg-task-card-selected';
     }
-    return 'hover:border-control hover:bg-muted/50';
+    return 'hover:ring-shadow-control hover:bg-muted/50';
   }
   return selected || active
     ? 'ring-shadow-control bg-selection hover:bg-selection-hover'
-    : 'hover:border-control hover:bg-muted';
+    : 'hover:ring-shadow-control hover:bg-muted';
 }
 
 function getCardDropEdge(
@@ -112,6 +113,8 @@ export const KanbanCard = memo(function KanbanCard({
         ? draggable({
             element,
             getInitialData: () => baseData,
+            onGenerateDragPreview: ({ nativeSetDragImage, location }) =>
+              renderKanbanDragPreview(element, nativeSetDragImage, location.current.input),
             onDragStart: () => setIsDragging(true),
             onDrop: () => setIsDragging(false),
           })
@@ -167,13 +170,14 @@ export const KanbanCard = memo(function KanbanCard({
       data-just-dropped={isJustDropped ? 'true' : undefined}
       onKeyDown={handleKeyDown}
       className={cn(
-        'group/kanban-card relative flex flex-col rounded-lg ring-shadow bg-card text-card-foreground antialiased outline-none motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+        'group/kanban-card relative flex flex-col rounded-lg ring-shadow bg-card text-card-foreground antialiased outline-none motion-safe:transition-colors focus-visible:ring-shadow-task-selection',
         isCompact ? 'p-3 text-caption subpixel-antialiased' : 'px-2.75 py-3.25 text-body',
         canDrag && 'cursor-grab active:cursor-grabbing',
         getCardToneClass(isCompact, active, selected),
-        isJustDropped && 'ring-2 ring-ring',
-        isDragging && 'opacity-50 shadow-floating ring-1 ring-ring',
+        isJustDropped &&
+          'ring-shadow-task-selection motion-safe:animate-[baton-card-settle_var(--baton-duration-tree)_var(--baton-ease-panel)]',
         className,
+        isDragging && 'bg-selection/30 ring-shadow-control [&>*]:opacity-0',
       )}
     >
       <KanbanDropIndicator edge={closestEdge ?? 'top'} visible={closestEdge !== null} />

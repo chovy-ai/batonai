@@ -2,7 +2,7 @@
 
 按 38 个模块实施并完成“小模块 → 整页组合 → 视觉规范 → 交互动效”复核。**原始 SVG 对比仍有差异，尚未达到全部 1:1 像素验收。**
 
-- 分支 `codex/worktree-20261128`；基点 `074a553d46de4aa0c7016bf2af58ee06ecdbf115`，没有提交或推送。
+- 分支 `codex/worktree-20261128`；基点 `074a553d46de4aa0c7016bf2af58ee06ecdbf115`；本次同步 `origin/main` 的任务 v3 与设计稿更新，保留双方能力。
 - 用户确认：v6 负责组件，v26 负责整页布局；BatonAI 委派仍可编辑，只读 Provider 子会话仅交付共享底栏和验收场景。
 - 原始 SVG / mjs 未修改；来源哈希见 [validation.json](validation.json)。最终截图、pixelmatch、热力图、mask 和几何记录已归档，临时截图清理。
 
@@ -121,3 +121,15 @@
 复现脚本：`capture.mjs`、`compare.py`、`check-assembly.mjs`、`check-panels.mjs`；固定源裁剪坐标在 `frames.json` / `assembly-frames.json`。
 
 最终证据包：[PNG 对照、热力图、mask 与几何记录](/Users/chovy/.codex/visualizations/2026/11/27/01a21de5-c3ec-7283-8ba8-8470dbd59d43/batonai-conversation-v26-evidence.zip)。
+
+## 合入 main 前的同步验收
+
+同步 `ec1489c8`（任务 v3 与 agent config 设计稿）后，保留任务页新增控件、评论输入框、动效和键盘焦点样式。顶栏新增 `task` 尺寸档位，对话页继续使用 v26 间距；检视栏新增 inline / overlay 分隔方式，对话页保留 1px 布局占位，任务页沿用 main 的 overlay 方式。
+
+200 组小模块的 pixelmatch 指标全部保持不变；其中 191 组实际图逐像素完全相同，9 组存在焦点环、阴影或渲染细节差异（完整范围和通道差值见记录）。6 张整页实际截图与同步前逐像素完全相同。三种桌面尺寸共 30 张整页、84 张关键面板，均无横向溢出或栏间重叠。
+
+最终格式、lint、类型检查、单测（UI 97 文件 / 288 测试）、边界检查、Storybook 构建和 142 项 Chromium Storybook 测试通过；`make check` 使用隔离 Git 入口通过。本机 Git 的 SSH→HTTPS 改写会影响 worktree 测试，因此隔离配置，不更改业务代码和断言。
+
+完整 Playwright 首轮为 128 通过 / 51 失败：50 项视觉基线失败均存在于 main 的 task-v3 验收记录；另一次 220ms 动效观测时序失败，原测试不变复跑后通过。最后独立复跑的 113 项浏览器回归全部通过；没有更新视觉基线、放宽阈值或新增抑制。原始 SVG 仍有差异，本节不代表全部 1:1 验收通过。
+
+同步验收详情与补充证据归档校验值见 [merge-validation.json](merge-validation.json)。

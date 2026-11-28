@@ -1,6 +1,7 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import {
   Button,
+  CommentTriggerChips,
   type ComposerAction,
   MessageComposer,
   Textarea,
@@ -9,20 +10,27 @@ import {
 import { AtSign, Paperclip } from '@batonai/ui/icons';
 import { type ChangeEvent, memo, useMemo, useRef, useState } from 'react';
 import { taskBoardMessages } from '../i18n';
+import { AgentProviderIcon } from './agent-provider-icon';
 
 export interface IssueCommentComposerProps {
+  readonly size?: 'sm' | 'md';
   readonly submitting?: boolean;
   readonly disabled?: boolean;
   readonly placeholder?: string;
   readonly assignedAgentName?: string;
+  readonly assignedAgentProvider?: string;
+  readonly running?: boolean;
   readonly onSubmit: (content: string) => Promise<void> | void;
 }
 
 export const IssueCommentComposer = memo(function IssueCommentComposer({
+  size = 'sm',
   submitting = false,
   disabled = false,
   placeholder,
   assignedAgentName,
+  assignedAgentProvider,
+  running = false,
   onSubmit,
 }: IssueCommentComposerProps) {
   const t = useTranslator(taskBoardMessages);
@@ -81,6 +89,7 @@ export const IssueCommentComposer = memo(function IssueCommentComposer({
   return (
     <MessageComposer
       appearance="comment"
+      commentSize={size}
       label={t('commentLabel')}
       active={Boolean(trimmed)}
       editor={
@@ -96,25 +105,29 @@ export const IssueCommentComposer = memo(function IssueCommentComposer({
         />
       }
       tools={
-        <div className="flex items-center gap-1">
+        assignedAgentName && (
+          <CommentTriggerChips
+            label={running ? t('addToCurrentRun') : t('wakeAgent', { name: assignedAgentName })}
+            icon={<AgentProviderIcon provider={assignedAgentProvider} size={13} />}
+          />
+        )
+      }
+      endTools={
+        <div className="flex items-center gap-0.5">
           <Tooltip content={t('attachFile')}>
-            <Button size="icon-xs" variant="ghost" aria-label={t('attachFile')} disabled={disabled}>
-              <Paperclip size={14} aria-hidden="true" className="text-muted-foreground" />
+            <Button size="icon-xs" variant="subtle" aria-label={t('attachFile')} disabled>
+              <Paperclip size={16} aria-hidden="true" className="size-4" />
             </Button>
           </Tooltip>
-          {assignedAgentName && (
-            <Button
-              size="compact"
-              variant="subtle"
-              shape="pill"
-              disabled={disabled || submitting}
-              aria-label={t('mentionAgent', { name: assignedAgentName })}
-              onClick={handleMentionAgent}
-            >
-              <AtSign size={12} aria-hidden="true" className="size-3" />
-              <span className="max-w-36 truncate">{assignedAgentName}</span>
-            </Button>
-          )}
+          <Button
+            size="icon-xs"
+            variant="subtle"
+            disabled={disabled || submitting || !assignedAgentName}
+            aria-label={t('mentionAgent', { name: assignedAgentName ?? '' })}
+            onClick={handleMentionAgent}
+          >
+            <AtSign size={16} aria-hidden="true" className="size-4" />
+          </Button>
         </div>
       }
       submitAction={submitAction}

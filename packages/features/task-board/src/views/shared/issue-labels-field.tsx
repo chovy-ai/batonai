@@ -1,11 +1,20 @@
-import { useTranslator } from '@batonai/ui';
-import { Badge, Button, DropdownMenu, type MenuEntry } from '@batonai/ui/components';
-import { Plus } from '@batonai/ui/icons';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import {
+  Button,
+  DropdownMenu,
+  type MenuEntry,
+  TaskPill,
+  TaskPropertyLabel,
+} from '@batonai/ui/components';
+import { Plus, Tag } from '@batonai/ui/icons';
 import { memo, useMemo } from 'react';
 import type { IssueLabel } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
+import { IssueLabelChip } from './issue-label-chip';
 
 export interface IssueLabelsFieldProps {
+  readonly appearance?: 'inline' | 'pill';
+  readonly removable?: boolean;
   readonly labels: readonly IssueLabel[];
   readonly availableLabels: readonly IssueLabel[];
   readonly onSetLabels: (labelIds: readonly string[]) => void;
@@ -13,11 +22,16 @@ export interface IssueLabelsFieldProps {
 
 export const IssueLabelsField = memo(function IssueLabelsField({
   labels,
+  appearance = 'inline',
+  removable = true,
   availableLabels,
   onSetLabels,
 }: IssueLabelsFieldProps) {
   const t = useTranslator(taskBoardMessages);
   const selectedIds = useMemo(() => new Set(labels.map((label) => label.labelId)), [labels]);
+  const remove = usePersistCallback((id: string) =>
+    onSetLabels(labels.filter((label) => label.labelId !== id).map((label) => label.labelId)),
+  );
 
   const items: MenuEntry[] = useMemo(
     () =>
@@ -40,22 +54,10 @@ export const IssueLabelsField = memo(function IssueLabelsField({
   );
 
   const labelBadges = labels.map((label) => (
-    <Badge
-      key={label.labelId}
-      variant="secondary"
-      size="xs"
-      className="h-4.75 gap-1.25 border-0 ring-shadow bg-card pl-1.75 pr-2.25 py-0 text-task-timer leading-3 text-subtle-foreground"
-    >
-      <span
-        aria-hidden="true"
-        className="size-1.5 shrink-0 rounded-full"
-        style={label.color ? { backgroundColor: label.color } : undefined}
-      />
-      <span>{label.name}</span>
-    </Badge>
+    <TaskPill key={label.labelId} label={label.name} dotColor={label.color} outlined />
   ));
 
-  if (availableLabels.length === 0) {
+  if (availableLabels.length === 0 && appearance !== 'pill') {
     return (
       <div className="flex flex-wrap items-center gap-1.5">
         {labelBadges.length > 0 ? (
@@ -67,14 +69,38 @@ export const IssueLabelsField = memo(function IssueLabelsField({
     );
   }
 
+  if (appearance === 'inline' && removable && labels.length > 0) {
+    return (
+      <div className="flex flex-wrap items-center gap-1.5">
+        {labels.map((label) => (
+          <IssueLabelChip key={label.labelId} label={label} items={items} onRemove={remove} />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <DropdownMenu
       align="end"
       width="compact"
       items={items}
       trigger={
-        labels.length > 0 ? (
-          <Button size="inline-compact" variant="ghost" aria-label={t('labelsLabel')}>
+        appearance === 'pill' ? (
+          <Button
+            size="property-pill"
+            variant="property"
+            aria-label={t('labelsLabel')}
+            disabled={items.length === 0}
+          >
+            <TaskPropertyLabel
+              icon={<Tag size={14} strokeWidth={1.8} aria-hidden="true" />}
+              label={
+                labels.length ? labels.map((label) => label.name).join(', ') : t('labelsLabel')
+              }
+            />
+          </Button>
+        ) : labels.length > 0 ? (
+          <Button size="property-inline" variant="plain" aria-label={t('labelsLabel')}>
             <span className="flex flex-wrap items-center gap-1.5">{labelBadges}</span>
           </Button>
         ) : (

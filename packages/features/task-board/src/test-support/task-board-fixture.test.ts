@@ -913,6 +913,8 @@ export function createTestTaskBoard() {
   const service = getService(container, ITaskBoardService);
   return {
     service,
+    container,
+    agents,
     data,
     presentation,
     hostFiles,

@@ -1,0 +1,50 @@
+[
+  {
+    "theme": "light",
+    "viewport": [1440, 900],
+    "shell": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900,
+      "top": 0,
+      "right": 1440,
+      "bottom": 900,
+      "left": 0
+    },
+    "font": "14px"
+  },
+  {
+    "theme": "dark",
+    "viewport": [1440, 900],
+    "shell": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900,
+      "top": 0,
+      "right": 1440,
+      "bottom": 900,
+      "left": 0
+    },
+    "font": "14px"
+  },
+  {
+    "theme": "light",
+    "viewport": [390, 640],
+    "text": "全部任务",
+    "rect": {
+      "x": 86,
+      "y": 6,
+      "width": 196,
+      "height": 35,
+      "top": 6,
+      "right": 282,
+      "bottom": 41,
+      "left": 86
+    },
+    "focused": true,
+    "outline": "none",
+    "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(15, 23, 32, 0.086) 0px 0.125px 0px 0px inset, rgba(15, 23, 32, 0.086) 0.125px 0px 0px 0px inset, rgba(15, 23, 32, 0.086) -0.125px 0px 0px 0px inset"
+  }
+]

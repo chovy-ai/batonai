@@ -22,6 +22,7 @@
 - `batonai-composer-spec-v6-2944x2040.svg`：**输入框专项 1:1 纯矢量稿（v6 · 最新）**（左右并排 Light / Dark，单侧 `1440px`，`podW = 648px`；由 `generate-composer-spec-v6-svg.mjs` 生成；`14px / 22.5px` 编辑器，底边锚定向上拉高阶梯 `52 → 98 → 176 → MAX 204px`（整框 `156 / 202 / 280 / 308px`），`38px` 上下文栏、`46px` 工具栏（`16px` `+`/`@` 图标）、`74px` 粘贴/图片/视频/文件卡片、`32px` 引用胶囊 + `464px` 悬停浮层与工程规格表）。
 - `batonai-project-picker-v2-2992x1956.svg`：**新建对话项目选择器 1:1 纯矢量稿（v2 · 最新）**（左右并排 Light / Dark，单窗 `1440×900`；由 `generate-project-picker-v2-svg.mjs` 生成并切换至自研 `baton-icons-svg.mjs`；`600px` CommandDialog、`52px` 搜索栏（`15px` 文字 + `18px` 图标）、`46px` 项目行（`22×22` 图标 + `14px` 标题 + `12px` 路径 + `16px` 置顶/勾选图标）、钻入态与搜索过滤/空态回退及规格卡）。
 - `batonai-interaction-motion-v1-2944x2590.svg`：**全页面交互与过渡动效专项 1:1 纯矢量稿（v1 · 新增）**（左右并排 Light / Dark，单侧 `1440px`；由 `generate-interaction-motion-v1-svg.mjs` 及 `interaction-motion-v1-sections.mjs` 生成；定义 4 档克制动效 Token 阶梯（`micro 100ms` / `overlay 120ms` / `panel 220ms cubic-bezier(0.22,1,0.36,1)` / `ambient 1.4s`）与 `prefers-reduced-motion` 降级矩阵，覆盖左右栏 `PanelLeft`/`PanelRight` 满高收起、底部 `Archived` 抽屉向上动画展开、对话发送前后输入框双层→单层变形与向上增高、流底排队气泡原地编辑/排序与工具折叠、任务浮层 Peek 滑入/步进/看板拖拽与批量操作、`⌘K` 钻入推入动画及全站 6 大页面动效清单）。
+- `batonai-agent-config-v2-2944x5320.svg`：**智能体详情与设置弹窗 1:1 纯矢量稿（v2 · 视觉精修版）**（左右并排 Light / Dark，单窗 `1440×900`；由 `generate-agent-config-v2-svg.mjs` 生成；基于 `multica-ai/multica` 源仓库 `ObjectPage` + `320px` 属性检查器 + `1024×765` 设置弹窗架构与 BatonAI Mac 14" 标尺深度精修：建立「画布 → 柔底分组卡 → 清晰控件」三阶表面色深、详情页对齐 Task v3 纯左右满高检查器（三段分层消除底部空白死区）+ `58px` 渐变微光头像徽章与元信息胶囊 + 柔底编辑质感指令块 + 实景 MCP/记忆预览卡、设置弹窗采用 `208px` 满高图标侧栏与 `736px` 纯单列工作区（无右侧新对话预览栏）、非对称资料抬头卡、零嵌套发丝分隔卡片，以及「`268px` 语义记忆导航（默认分类筛选 + 双行标题卡并标注子目录，顶栏支持一键切换目录树视图 + 置顶 `MEMORY.md` 索引 + 底栏回收站）+ `548px` 纯净 Markdown 文档/源码双模阅读编辑区」）。
 
 ### 历史版本归档（`1280×820` 基线，保留不覆盖）
 
@@ -60,6 +61,10 @@ open -a Affinity docs/布局/batonai-project-picker-v2-2992x1956.svg
 # 全页面交互与过渡动效专项稿 v1
 node docs/布局/generate-interaction-motion-v1-svg.mjs
 open -a Affinity docs/布局/batonai-interaction-motion-v1-2944x2590.svg
+
+# 智能体详情与设置弹窗稿 v2（视觉精修版）
+node docs/布局/generate-agent-config-v2-svg.mjs
+open -a Affinity docs/布局/batonai-agent-config-v2-2944x5320.svg
 ```
 
 ### 0. 浮层立体阴影与输入框阴影边框规范（v21 起，同步写入 `design.md`）

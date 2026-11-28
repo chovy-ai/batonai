@@ -102,7 +102,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
           className={cn(
             'inline-flex [&>button]:size-7.5 [&>button:disabled]:bg-primary [&>button:disabled]:text-primary-foreground [&>button:disabled]:opacity-40',
             comment &&
-              'inline-flex [&>button]:size-7 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-3.5',
+              'inline-flex [&>button]:size-7.5 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button:disabled]:opacity-40 [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-4',
           )}
         >
           {button}

@@ -1,11 +1,11 @@
 import { useTranslator } from '@batonai/ui';
 import { Button, RunStatus, type RunStatusValue } from '@batonai/ui/components';
-import { LoaderCircle, Play, RotateCcw } from '@batonai/ui/icons';
+import { Play, RotateCcw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type { Agent, IssueTask, IssueTaskStatus } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { AgentProviderIcon } from './agent-provider-icon';
-import { formatElapsedDuration } from './issue-format';
+import { IssueExecutionChanges } from './issue-execution-changes';
 
 export const TASK_STATUS_MESSAGE_KEY = {
   queued: 'executionQueued',
@@ -33,7 +33,7 @@ function toRunStatusValue(status: IssueTaskStatus): RunStatusValue {
 }
 
 export interface IssueExecutionHeaderProps {
-  readonly turnIndex?: number;
+  readonly runNumber?: number;
   readonly targetTask?: IssueTask;
   readonly activeTask?: IssueTask;
   readonly latestTask?: IssueTask;
@@ -44,18 +44,6 @@ export interface IssueExecutionHeaderProps {
   readonly onRun: () => void;
   readonly onRerun: () => void;
   readonly onStop: () => void;
-}
-
-function formatRunningStatusLabel(
-  variant: 'peek' | 'detail',
-  elapsed: string,
-  streamingLabel: string,
-  runningLabel: string,
-): string {
-  if (variant === 'detail') {
-    return streamingLabel;
-  }
-  return elapsed ? `${runningLabel} · ${elapsed}` : runningLabel;
 }
 
 interface ExecutionHeaderActionProps {
@@ -72,23 +60,14 @@ interface ExecutionHeaderActionProps {
 const ExecutionHeaderAction = observer(function ExecutionHeaderAction({
   activeTask,
   latestTask,
-  variant,
   runningAction,
   hasAgentAssignee,
   onRun,
   onRerun,
-  onStop,
 }: ExecutionHeaderActionProps) {
   const t = useTranslator(taskBoardMessages);
   if (activeTask) {
-    if (variant !== 'peek') {
-      return null;
-    }
-    return (
-      <Button size="compact" variant="destructive" disabled={runningAction} onClick={onStop}>
-        {t('stopAgent')}
-      </Button>
-    );
+    return null;
   }
   if (latestTask) {
     return (
@@ -117,7 +96,7 @@ const ExecutionHeaderAction = observer(function ExecutionHeaderAction({
 });
 
 export const IssueExecutionHeader = observer(function IssueExecutionHeader({
-  turnIndex,
+  runNumber,
   targetTask,
   activeTask,
   latestTask,
@@ -132,40 +111,19 @@ export const IssueExecutionHeader = observer(function IssueExecutionHeader({
   const t = useTranslator(taskBoardMessages);
   const agentName = agent?.name ?? targetTask?.agentId ?? 'Agent';
   const isRunning = targetTask?.status === 'running' || targetTask?.status === 'preparing';
-  const elapsed = targetTask
-    ? formatElapsedDuration(targetTask.startedAt ?? targetTask.queuedAt, targetTask.endedAt)
-    : '';
-  const headingText =
-    variant === 'detail' && turnIndex !== undefined && turnIndex > 0
-      ? `${agentName} · ${t('turnLabel', { num: turnIndex })}`
-      : agentName;
+  const runLabel = runNumber !== undefined ? `· ${t('runNumber', { num: runNumber })}` : '';
 
   return (
-    <header className="flex min-h-8 flex-wrap items-center justify-between gap-2 py-0.5">
-      <div className={`flex min-w-0 items-center ${variant === 'peek' ? 'gap-1.25' : 'gap-1.5'}`}>
+    <header className="flex h-5 flex-wrap items-center justify-between gap-2">
+      <div
+        className={`flex min-w-0 translate-y-px items-center ${variant === 'peek' ? 'gap-1.25' : 'gap-1.5'}`}
+      >
         {targetTask ? (
           <>
-            <AgentProviderIcon provider={agent?.provider} size={14} />
-            <span
-              className={`truncate text-task-body font-semibold text-foreground ${variant === 'peek' ? 'task-text-baseline' : ''}`}
-            >
-              {headingText}
-            </span>
-            {isRunning ? (
-              <span
-                className={`inline-flex shrink-0 items-center gap-1 font-mono text-task-meta leading-3.5 font-medium tabular-nums text-subtle-foreground ${variant === 'peek' ? 'ml-2 translate-y-px' : 'ml-2.5'}`}
-              >
-                <LoaderCircle size={12} aria-hidden="true" className="animate-spin" />
-                <span>
-                  {formatRunningStatusLabel(
-                    variant,
-                    elapsed,
-                    t('streamingStatus'),
-                    t('executionRunning'),
-                  )}
-                </span>
-              </span>
-            ) : (
+            <AgentProviderIcon provider={agent?.provider} size={variant === 'peek' ? 14 : 15} />
+            <span className="truncate text-label font-semibold text-foreground">{agentName}</span>
+            <span className="ml-px text-caption text-muted-foreground">{runLabel}</span>
+            {!isRunning && (
               <RunStatus
                 status={toRunStatusValue(targetTask.status)}
                 label={t(TASK_STATUS_MESSAGE_KEY[targetTask.status])}
@@ -180,6 +138,7 @@ export const IssueExecutionHeader = observer(function IssueExecutionHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        {targetTask && <IssueExecutionChanges taskId={targetTask.taskId} />}
         <ExecutionHeaderAction
           activeTask={activeTask}
           latestTask={latestTask}

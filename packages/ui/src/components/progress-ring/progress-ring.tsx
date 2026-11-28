@@ -92,7 +92,7 @@ export const ProgressRing = memo(function ProgressRing({
         <span
           className={cn(
             'font-mono',
-            density === 'compact' ? 'text-task-timer font-medium' : 'text-micro',
+            density === 'compact' ? 'text-task-chip font-medium' : 'text-micro',
             'leading-none',
           )}
         >

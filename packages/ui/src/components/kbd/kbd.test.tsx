@@ -54,6 +54,12 @@ function withNavigatorPlatform(
 }
 
 describe('Kbd and shortcut formatting', () => {
+  it('uses compact return keycaps in a create action while retaining platform modifiers', () => {
+    act(() => root.render(<Kbd keys={['Mod', 'Enter']} size="action" platform="mac" />));
+    expect(container.textContent).toBe('⌘↵');
+    act(() => root.render(<Kbd keys={['Mod', 'Enter']} size="action" platform="windows" />));
+    expect(container.textContent).toBe('Ctrl↵');
+  });
   it('renders platform-specific split keycaps for multi-key shortcuts', () => {
     act(() => root.render(<Kbd keys={['Mod', 'Shift', 'p']} platform="mac" />));
     const macKeys = [...container.querySelectorAll('[data-slot="kbd-key"]')].map(

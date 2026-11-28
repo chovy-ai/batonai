@@ -9,6 +9,7 @@ import {
 
 export interface MessageComposerToolbarProps {
   readonly dock: boolean;
+  readonly comment?: boolean;
   readonly compact?: boolean;
   readonly inTray?: boolean;
   readonly emptyTray?: boolean;
@@ -23,6 +24,7 @@ export interface MessageComposerToolbarProps {
 
 export const MessageComposerToolbar = memo(function MessageComposerToolbar({
   dock,
+  comment = false,
   compact,
   inTray = false,
   emptyTray = false,
@@ -81,7 +83,7 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
           action={submitAction}
           descriptionId={submitDescriptionId}
           primary
-          comment={inTray}
+          comment={comment || inTray}
           iconOnly={dock}
           shortcut={submitAction === shortcutAction}
         />

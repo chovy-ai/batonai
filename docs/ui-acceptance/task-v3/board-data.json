@@ -1,0 +1,209 @@
+[
+  {
+    "key": "backlog",
+    "title": "Backlog",
+    "count": 2,
+    "cards": [
+      {
+        "key": "BAT-148",
+        "projectKey": "desktop",
+        "priority": "low",
+        "title": "Add keyboard shortcut",
+        "title2": "cheatsheet modal",
+        "project": "Desktop",
+        "projectTone": 2,
+        "labels": [
+          {
+            "name": "UI",
+            "color": "#8b5cf6"
+          }
+        ],
+        "assigneeKind": "none",
+        "due": "Dec 4"
+      },
+      {
+        "key": "BAT-149",
+        "projectKey": "docs",
+        "priority": "none",
+        "title": "Export weekly task",
+        "title2": "digest metrics",
+        "project": "Docs",
+        "projectTone": 4,
+        "labels": [
+          {
+            "name": "Spec",
+            "color": "#0ea5e9"
+          }
+        ],
+        "assigneeKind": "user"
+      }
+    ]
+  },
+  {
+    "key": "todo",
+    "title": "Todo",
+    "count": 3,
+    "cards": [
+      {
+        "key": "BAT-145",
+        "projectKey": "core",
+        "priority": "high",
+        "title": "Sync Kanban primitives",
+        "title2": "into @batonai/ui",
+        "project": "Core",
+        "projectTone": 0,
+        "labels": [
+          {
+            "name": "UI",
+            "color": "#8b5cf6"
+          }
+        ],
+        "assigneeKind": "codex",
+        "due": "Nov 29"
+      },
+      {
+        "key": "BAT-146",
+        "projectKey": "core",
+        "priority": "medium",
+        "title": "Expose reusable turn",
+        "title2": "transcript component",
+        "project": "Core",
+        "projectTone": 0,
+        "labels": [
+          {
+            "name": "Web",
+            "color": "#3b82f6"
+          }
+        ],
+        "assigneeKind": "none",
+        "subProgress": "1/3"
+      },
+      {
+        "key": "BAT-147",
+        "projectKey": "desktop",
+        "priority": "low",
+        "title": "Persist board filter presets",
+        "project": "Desktop",
+        "projectTone": 2,
+        "labels": [],
+        "assigneeKind": "user"
+      }
+    ]
+  },
+  {
+    "key": "in_progress",
+    "title": "In Progress",
+    "count": 2,
+    "cards": [
+      {
+        "key": "BAT-142",
+        "projectKey": "core",
+        "priority": "urgent",
+        "selected": true,
+        "peeked": false,
+        "agentState": "running",
+        "agentTimer": "1m 24s",
+        "title": "Consolidate project module",
+        "title2": "into issue daemon service",
+        "project": "Core",
+        "projectTone": 0,
+        "labels": [
+          {
+            "name": "Go",
+            "color": "#10b981"
+          },
+          {
+            "name": "Daemon",
+            "color": "#f59e0b"
+          }
+        ],
+        "assigneeKind": "claude",
+        "due": "Nov 28",
+        "subProgress": "2/3"
+      },
+      {
+        "key": "BAT-143",
+        "projectKey": "core",
+        "priority": "high",
+        "agentState": "running",
+        "agentTimer": "42s",
+        "title": "Wire comment rerun",
+        "title2": "with live event catch-up",
+        "project": "Core",
+        "projectTone": 0,
+        "labels": [
+          {
+            "name": "Daemon",
+            "color": "#f59e0b"
+          }
+        ],
+        "assigneeKind": "codex",
+        "due": "Nov 28"
+      }
+    ]
+  },
+  {
+    "key": "in_review",
+    "title": "In Review",
+    "count": 2,
+    "cards": [
+      {
+        "key": "BAT-140",
+        "projectKey": "core",
+        "priority": "medium",
+        "selected": true,
+        "title": "Auto git worktree isolation",
+        "project": "Core",
+        "projectTone": 0,
+        "labels": [
+          {
+            "name": "Git",
+            "color": "#ec4899"
+          }
+        ],
+        "assigneeKind": "claude",
+        "subProgress": "3/3"
+      },
+      {
+        "key": "BAT-141",
+        "projectKey": "core",
+        "priority": "low",
+        "title": "Fallback to in-place on",
+        "title2": "non-Git local folders",
+        "project": "Core",
+        "projectTone": 0,
+        "labels": [
+          {
+            "name": "Daemon",
+            "color": "#f59e0b"
+          }
+        ],
+        "assigneeKind": "user"
+      }
+    ]
+  },
+  {
+    "key": "done",
+    "title": "Done",
+    "count": 5,
+    "cards": [
+      {
+        "key": "BAT-138",
+        "projectKey": "desktop",
+        "priority": "medium",
+        "title": "Unified WorkPanel tree",
+        "title2": "keyboard navigation",
+        "project": "Desktop",
+        "projectTone": 2,
+        "labels": [
+          {
+            "name": "UI",
+            "color": "#8b5cf6"
+          }
+        ],
+        "assigneeKind": "claude",
+        "subProgress": "4/4"
+      }
+    ]
+  }
+]

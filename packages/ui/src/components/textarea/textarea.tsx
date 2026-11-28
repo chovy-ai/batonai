@@ -13,6 +13,8 @@ type TextareaProps = WithoutStyleOverrides<ComponentProps<'textarea'>> & {
     | 'dock'
     | 'dock-compact'
     | 'comment'
+    | 'task-description'
+    | 'task-prompt'
     | 'plain'
     | 'code'
     | 'markdown'
@@ -53,8 +55,13 @@ const variantStyle = {
   comment: cn(
     fieldStyle,
     embeddedStyle,
-    'min-h-8 max-h-[204px] px-0 py-0 text-task-body leading-5 placeholder:text-muted-foreground max-sm:text-task-body',
+    'min-h-6.5 max-h-[204px] px-1 pt-px pb-0 text-body leading-5 placeholder:text-muted-foreground/78 max-sm:text-body',
   ),
+  'task-description': cn(
+    plainFieldStyle,
+    'block resize-none py-2 leading-5.75 text-subtle-foreground',
+  ),
+  'task-prompt': cn(plainFieldStyle, 'block resize-none py-2 leading-5.75'),
   plain: cn(plainFieldStyle, 'py-2'),
 };
 

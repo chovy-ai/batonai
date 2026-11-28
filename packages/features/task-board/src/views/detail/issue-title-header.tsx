@@ -61,6 +61,7 @@ export const IssueTitleHeader = memo(function IssueTitleHeader({
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <Input
+              appearance="plain"
               value={draft}
               onChange={handleDraftChange}
               aria-label={t('issueTitleLabel')}
@@ -75,11 +76,11 @@ export const IssueTitleHeader = memo(function IssueTitleHeader({
           </Button>
         </div>
       ) : (
-        <div className="group flex items-start justify-between gap-2">
-          <h1 className="text-title leading-7 font-semibold break-words text-foreground">
+        <div className="group relative flex items-start justify-between gap-2">
+          <h1 className="text-task-detail-title leading-7 font-bold break-words text-foreground">
             {title}
           </h1>
-          <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+          <div className="absolute right-0 top-0 bg-card opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
             <Button size="icon-xs" variant="ghost" aria-label={t('edit')} onClick={handleStartEdit}>
               <Pencil size={13} aria-hidden="true" />
             </Button>

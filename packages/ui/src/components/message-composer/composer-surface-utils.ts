@@ -67,6 +67,7 @@ export function composerCardClassName({
   insetEditor,
   hasTray,
   comment,
+  commentSize,
 }: {
   compact: boolean;
   dock: boolean;
@@ -74,6 +75,7 @@ export function composerCardClassName({
   insetEditor: boolean;
   hasTray: boolean;
   comment: boolean;
+  commentSize: 'sm' | 'md';
 }): string {
   if (compact) {
     return 'baton-conversation grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-(--baton-radius-2xl) bg-composer px-3 py-2 shadow-composer-tray';
@@ -82,6 +84,7 @@ export function composerCardClassName({
     composerSurfaceClassName(dock, active),
     insetEditor && 'rounded-(--baton-radius-conversation-input)',
     insetEditor && !hasTray && 'composer-elevated',
-    comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-3 pt-2.5 pb-2',
+    comment && 'min-h-20.5 rounded-(--baton-radius-task-composer) px-3 pt-3 pb-2',
+    comment && commentSize === 'md' && 'min-h-21',
   );
 }

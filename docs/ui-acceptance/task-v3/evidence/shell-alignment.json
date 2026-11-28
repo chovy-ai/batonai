@@ -1,0 +1,87 @@
+{
+  "before_round": 104,
+  "after_round": 109,
+  "before": [
+    {
+      "module": 1,
+      "scene": "board",
+      "name": "titlebar",
+      "rect": [0, 0, 1440, 40],
+      "theme": "light",
+      "strict": {
+        "pixel_similarity": 0.936111,
+        "changed_pixel_ratio": 0.063889,
+        "ssim": 0.937896,
+        "edge_difference_ratio": 0.019601,
+        "mean_absolute_channel_difference": 2.109925,
+        "p95_absolute_channel_difference": 9.0
+      },
+      "aa_changed_pixels": 645,
+      "aa_changed_ratio": 0.011197916666666667,
+      "verdict": "different",
+      "no_resize_or_registration": true
+    },
+    {
+      "module": 1,
+      "scene": "board",
+      "name": "titlebar",
+      "rect": [0, 0, 1440, 40],
+      "theme": "dark",
+      "strict": {
+        "pixel_similarity": 0.936736,
+        "changed_pixel_ratio": 0.063264,
+        "ssim": 0.923692,
+        "edge_difference_ratio": 0.020347,
+        "mean_absolute_channel_difference": 2.53092,
+        "p95_absolute_channel_difference": 12.0
+      },
+      "aa_changed_pixels": 860,
+      "aa_changed_ratio": 0.014930555555555556,
+      "verdict": "different",
+      "no_resize_or_registration": true
+    }
+  ],
+  "after": [
+    {
+      "module": 1,
+      "scene": "board",
+      "name": "titlebar",
+      "rect": [0, 0, 1440, 40],
+      "theme": "light",
+      "strict": {
+        "pixel_similarity": 0.949722,
+        "changed_pixel_ratio": 0.050278,
+        "ssim": 0.988745,
+        "edge_difference_ratio": 0.000503,
+        "mean_absolute_channel_difference": 0.389641,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "aa_changed_pixels": 32,
+      "aa_changed_ratio": 0.0005555555555555556,
+      "verdict": "different",
+      "no_resize_or_registration": true
+    },
+    {
+      "module": 1,
+      "scene": "board",
+      "name": "titlebar",
+      "rect": [0, 0, 1440, 40],
+      "theme": "dark",
+      "strict": {
+        "pixel_similarity": 0.9575,
+        "changed_pixel_ratio": 0.0425,
+        "ssim": 0.974847,
+        "edge_difference_ratio": 0.001094,
+        "mean_absolute_channel_difference": 0.714155,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "aa_changed_pixels": 262,
+      "aa_changed_ratio": 0.004548611111111111,
+      "verdict": "different",
+      "no_resize_or_registration": true
+    }
+  ],
+  "production_tab_width_before": 168,
+  "production_tab_width_after": 196,
+  "preview_note": "Earlier preview configured TabBar directly. The current preview uses production AppTopBar, PageContainer, TaskBoardRoute and UiConfigurationService; it no longer hides production chrome configuration differences."
+}

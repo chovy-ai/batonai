@@ -28,6 +28,21 @@ describe('cn', () => {
       'text-muted-foreground text-task-badge',
     );
   });
+
+  it('replaces default badge sizes without discarding task v3 semantic colors', () => {
+    for (const size of [
+      'task-chip',
+      'task-property',
+      'task-section',
+      'task-panel-title',
+      'task-detail-title',
+    ]) {
+      expect(cn('text-[10px] text-muted-foreground', `text-${size}`)).toBe(
+        `text-muted-foreground text-${size}`,
+      );
+      expect(cn(`text-${size}`, 'text-accent-subtle')).toBe(`text-${size} text-accent-subtle`);
+    }
+  });
 });
 
 it('retains conversation type sizes alongside semantic colors in either order', () => {

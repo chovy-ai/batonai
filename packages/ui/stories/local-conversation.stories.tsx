@@ -175,6 +175,7 @@ function LocalConversationExample({ workspace = false }: { workspace?: boolean }
             <DetailLayout
               bodyLayout="fill"
               inspectorTitle="资源"
+              inspectorDivider="inline"
               inspector={<p className="text-label">layout.tsx</p>}
               inspectorOpen={inspector}
               onInspectorOpenChange={setInspector}

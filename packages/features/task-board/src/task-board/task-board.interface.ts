@@ -198,6 +198,8 @@ export interface IIssueDetailModel {
   readonly comments: ReadonlyMap<string, IssueComment>;
   readonly activities: readonly IssueActivity[];
   readonly tasks: readonly IssueTask[];
+  /** Chronological execution numbers from the complete newest-first task list, not turn indices. */
+  readonly taskRunNumbers: ReadonlyMap<string, number>;
   readonly worktree?: IssueWorktreeStatus;
   readonly worktreeLoading: boolean;
   readonly worktreeRemoving: boolean;
@@ -236,10 +238,22 @@ export interface IIssueTaskRunModel {
   readonly pendingInteractionIds: readonly string[];
 }
 
+/** Uploads may overlap; completed files remain available after closing the create
+ * dialog. Failures are exposed here, and clearing aborts pending work. */
+export interface IIssueCreateFilesModel {
+  readonly files: readonly FileRef[];
+  readonly pendingCount: number;
+  readonly error?: TaskBoardError;
+}
+
 /** Public logic-layer contract for BatonAI's task board, projects, issue detail, and live task runs. */
 export interface ITaskBoardService extends BrandedService {
   readonly projects: IProjectCatalogModel;
   readonly board: IBoardModel;
+  readonly createFiles: IIssueCreateFilesModel;
+  addCreateFiles(files: readonly File[]): void;
+  removeCreateFile(fileId: string): void;
+  clearCreateFiles(): void;
 
   start(): void;
   refresh(): Promise<void>;
@@ -286,7 +300,7 @@ export interface ITaskBoardService extends BrandedService {
   selectIssue(issueId?: string): void;
   openPeek(issueId: string): void;
   closePeek(): void;
-  navigatePeek(direction: 'previous' | 'next'): void;
+  navigatePeek(direction: 'previous' | 'next' | 'left' | 'right'): void;
   markIssueRead(issueId: string): void;
   isIssueUnread(issueId: string): boolean;
   setIssuePinned(issueId: string, pinned: boolean): Promise<Issue>;

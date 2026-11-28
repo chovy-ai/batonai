@@ -4,6 +4,7 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { ChevronDown, ChevronRight } from '../../icons';
 import { cn } from '../../lib/cn';
+import { CollapsibleRegion } from '../collapsible-region/collapsible-region';
 
 export interface SidebarTreeSectionProps {
   readonly title: string;
@@ -46,7 +47,7 @@ export const SidebarTreeSection = memo(function SidebarTreeSection({
 
   return (
     <section data-slot="sidebar-tree-section" className={cn('flex flex-col', className)}>
-      <div className="flex h-6 items-center justify-between gap-1 px-2">
+      <div className="flex h-6 group-data-[density=task]/tree:h-6.5 items-center justify-between gap-1 px-2 group-data-[density=task]/tree:[&>*]:-translate-y-[2.5px]">
         {collapsible ? (
           <button
             type="button"
@@ -58,7 +59,7 @@ export const SidebarTreeSection = memo(function SidebarTreeSection({
                 : t('sidebarTreeExpandSection', { title })
             }
             onClick={toggle}
-            className="flex min-w-0 items-center gap-1 rounded-sm py-0.5 text-micro font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex min-w-0 items-center gap-1 rounded-sm py-0.5 text-micro font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-shadow-task-selection"
           >
             {isOpen ? (
               <ChevronDown size={12} aria-hidden="true" className="shrink-0" />
@@ -73,7 +74,7 @@ export const SidebarTreeSection = memo(function SidebarTreeSection({
             )}
           </button>
         ) : (
-          <span className="flex min-w-0 items-center gap-1 text-micro font-medium text-muted-foreground">
+          <span className="flex min-w-0 items-center gap-1 text-micro group-data-[density=task]/tree:text-caption font-medium text-muted-foreground">
             <span className="truncate">{title}</span>
             {titleIcon && (
               <span aria-hidden="true" className="flex shrink-0 items-center">
@@ -84,11 +85,9 @@ export const SidebarTreeSection = memo(function SidebarTreeSection({
         )}
         {action && <div className="flex shrink-0 items-center">{action}</div>}
       </div>
-      {isOpen && (
-        <div id={contentId} className="flex flex-col gap-0.5">
-          {hasChildren ? children : empty}
-        </div>
-      )}
+      <CollapsibleRegion open={isOpen} id={contentId}>
+        <div className="flex flex-col gap-0.5">{hasChildren ? children : empty}</div>
+      </CollapsibleRegion>
     </section>
   );
 });

@@ -2,12 +2,13 @@ import { Select as Primitive } from 'radix-ui';
 import { type AriaAttributes, type ComponentProps, memo, type ReactNode } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { Check, ChevronDown } from '../../icons';
+import { Check, ChevronDown, X } from '../../icons';
 import { cn } from '../../lib/cn';
-import { type FieldSize, fieldSizeStyle, fieldStyle } from '../shared/field-style';
+import type { FieldSize } from '../shared/field-style';
 import { floatingMenuStyle, menuItemStyle } from '../shared/overlay-styles';
 import { Tooltip } from '../tooltip/tooltip';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
+import { type SelectAppearance, selectTriggerClass } from './select-style';
 
 export interface SelectOption {
   value: string;
@@ -30,9 +31,11 @@ interface SelectProps
   /** Displays a decorative icon for the current value. Include the value in the accessible label. */
   selectedIcon?: ReactNode;
   size?: FieldSize;
-  appearance?: 'field' | 'toolbar' | 'heading' | 'directory' | 'tray' | 'pill' | 'inline';
+  appearance?: SelectAppearance;
   leadingIcon?: ReactNode;
   showChevron?: boolean;
+  clearLabel?: string;
+  onClear?: () => void;
 }
 
 const chevronSize = {
@@ -41,8 +44,9 @@ const chevronSize = {
   heading: 20,
   directory: 13,
   tray: 13,
-  pill: 11,
+  pill: 12,
   inline: 13,
+  actor: 12,
 } satisfies Record<NonNullable<SelectProps['appearance']>, number>;
 
 export const Select = memo(function Select({
@@ -55,6 +59,8 @@ export const Select = memo(function Select({
   appearance = 'field',
   leadingIcon,
   showChevron,
+  clearLabel,
+  onClear,
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
@@ -62,7 +68,8 @@ export const Select = memo(function Select({
   ...props
 }: SelectProps) {
   const t = useTranslator(uiMessages);
-  const displayChevron = showChevron ?? (appearance !== 'toolbar' && appearance !== 'inline');
+  const displayChevron =
+    showChevron ?? (appearance !== 'toolbar' && appearance !== 'inline' && appearance !== 'pill');
   const trigger = (
     <Primitive.Trigger
       id={id}
@@ -71,25 +78,7 @@ export const Select = memo(function Select({
       aria-describedby={describedBy}
       aria-invalid={invalid}
       data-slot="select"
-      className={cn(
-        fieldStyle,
-        appearance !== 'inline' && fieldSizeStyle[size],
-        'flex items-center justify-between gap-2 text-left data-placeholder:text-muted-foreground [&>span]:truncate',
-        appearance === 'field' && 'aria-expanded:bg-selection',
-        appearance === 'toolbar' &&
-          'w-auto max-w-full gap-1 rounded-md border-transparent bg-transparent shadow-none px-1.5 text-caption text-muted-foreground hover:bg-selection hover:text-foreground aria-expanded:bg-selection',
-        appearance === 'toolbar' && displayChevron && 'gap-1.5 pr-0',
-        appearance === 'tray' &&
-          'w-auto max-w-full gap-1.5 rounded-md border border-transparent bg-transparent px-2 text-caption text-muted-foreground hover:border-divider hover:bg-tray-pill-active hover:text-foreground aria-expanded:border-divider aria-expanded:bg-tray-pill-active aria-expanded:text-foreground max-sm:text-caption',
-        appearance === 'pill' &&
-          'w-auto max-w-full gap-1 rounded-md border border-control bg-input px-2.5 text-micro font-medium text-foreground hover:bg-muted aria-expanded:bg-selection',
-        appearance === 'inline' &&
-          'h-auto w-auto max-w-full gap-1 rounded-sm border-0 bg-transparent p-0 text-caption shadow-none [&>span]:inline-flex hover:opacity-85 aria-expanded:opacity-85',
-        appearance === 'heading' &&
-          'inline-flex h-auto w-auto max-w-full justify-center gap-0.5 rounded-none border-0 bg-transparent p-0 align-baseline text-heading font-medium disabled:bg-transparent',
-        appearance === 'directory' &&
-          'w-auto max-w-full gap-2 rounded-md border-0 bg-transparent px-2 text-caption text-muted-foreground hover:bg-selection aria-expanded:bg-selection max-sm:text-caption',
-      )}
+      className={selectTriggerClass(appearance, size, displayChevron, Boolean(onClear))}
     >
       {leadingIcon}
       <Primitive.Value placeholder={placeholder ?? t('selectPlaceholder')}>
@@ -119,7 +108,20 @@ export const Select = memo(function Select({
 
   return (
     <Primitive.Root {...props}>
-      {selectedIcon && ariaLabel ? (
+      {onClear && appearance === 'pill' ? (
+        <span className="inline-flex max-w-full rounded-(--baton-radius-stream-control) bg-(--baton-task-create-property-fill) ring-shadow-control">
+          {trigger}
+          <button
+            type="button"
+            aria-label={clearLabel}
+            disabled={props.disabled}
+            onClick={onClear}
+            className="inline-flex h-7 w-6.75 shrink-0 items-center justify-center rounded-r-(--baton-radius-stream-control) text-muted-foreground hover:bg-selection focus-visible:ring-shadow-task-selection focus-visible:outline-none"
+          >
+            <X size={12} strokeWidth={1.85} aria-hidden="true" className="-translate-x-[1.5px]" />
+          </button>
+        </span>
+      ) : selectedIcon && ariaLabel ? (
         <TooltipProvider>
           <Tooltip content={ariaLabel}>{trigger}</Tooltip>
         </TooltipProvider>

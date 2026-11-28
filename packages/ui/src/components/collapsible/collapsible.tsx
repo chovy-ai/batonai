@@ -101,7 +101,7 @@ export const Collapsible = memo(function Collapsible({
       data-appearance={appearance}
       aria-description={triggerDescription}
       className={cn(
-        'group relative flex min-w-0 items-center gap-1.75 text-start focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50',
+        'group relative flex min-w-0 items-center gap-1.75 text-start outline-none focus-visible:ring-shadow-task-selection disabled:opacity-50',
         !tray && !logEntry && 'gap-2',
         styles.trigger,
         tone === 'warning' && 'text-warning-foreground hover:text-warning-foreground',

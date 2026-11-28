@@ -160,6 +160,15 @@ it('preserves all terminal text while styling explicit success and error prefixe
     '--- FAIL: expected result\n',
   );
 });
+it('recognizes Go test results without coloring ordinary ok prose', () => {
+  const output = 'ok\tbatonai/issue\t0.42s\nok to continue\n';
+  render(<pre>{commandOutputLines(output)}</pre>);
+  expect(container.textContent).toBe(output);
+  expect(container.querySelector('.text-success-foreground')?.textContent).toBe(
+    'ok\tbatonai/issue\t0.42s\n',
+  );
+  expect(container.querySelectorAll('.text-success-foreground')).toHaveLength(1);
+});
 it('keeps full hunk count and reveals hidden diff lines on demand', () => {
   const patch =
     '@@ -1,8 +1,8 @@\n' +

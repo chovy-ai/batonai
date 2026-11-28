@@ -43,34 +43,43 @@ describe('FilterChip', () => {
     expect(onClear).not.toHaveBeenCalled();
   });
 
-  it('clears independently and returns focus to the main trigger button', () => {
-    const onClick = vi.fn();
-    const onClear = vi.fn();
+  it.each(['sm', 'task-label'] as const)(
+    'clears independently and returns focus at %s density',
+    (size) => {
+      const onClick = vi.fn();
+      const onClear = vi.fn();
 
-    act(() =>
-      root.render(
-        <TooltipProvider>
-          <FilterChip label="状态" summary="运行中、失败" onClick={onClick} onClear={onClear} />
-        </TooltipProvider>,
-      ),
-    );
+      act(() =>
+        root.render(
+          <TooltipProvider>
+            <FilterChip
+              size={size}
+              label="状态"
+              summary="运行中、失败"
+              onClick={onClick}
+              onClear={onClear}
+            />
+          </TooltipProvider>,
+        ),
+      );
 
-    const chip = container.querySelector('[data-slot="filter-chip"]');
-    expect(chip?.hasAttribute('data-active')).toBe(true);
-    expect(chip?.textContent).toContain('状态');
-    expect(chip?.textContent).toContain('运行中、失败');
+      const chip = container.querySelector('[data-slot="filter-chip"]');
+      expect(chip?.hasAttribute('data-active')).toBe(true);
+      expect(chip?.textContent).toContain('状态');
+      expect(chip?.textContent).toContain('运行中、失败');
 
-    const trigger = container.querySelector('[data-slot="filter-chip"] > button');
-    const clearButton = container.querySelector('button[aria-label="清除状态筛选"]');
-    assert(trigger instanceof HTMLButtonElement);
-    assert(clearButton instanceof HTMLButtonElement);
+      const trigger = container.querySelector('[data-slot="filter-chip"] > button');
+      const clearButton = container.querySelector('button[aria-label="清除状态筛选"]');
+      assert(trigger instanceof HTMLButtonElement);
+      assert(clearButton instanceof HTMLButtonElement);
 
-    act(() => clearButton.focus());
-    act(() => clearButton.click());
-    expect(onClear).toHaveBeenCalledTimes(1);
-    expect(onClick).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(trigger);
-  });
+      act(() => clearButton.focus());
+      act(() => clearButton.click());
+      expect(onClear).toHaveBeenCalledTimes(1);
+      expect(onClick).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(trigger);
+    },
+  );
 
   it('hides clear button and disables trigger when disabled', () => {
     act(() =>

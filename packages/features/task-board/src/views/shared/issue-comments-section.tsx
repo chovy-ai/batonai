@@ -46,6 +46,7 @@ export const IssueCommentsSection = observer(function IssueCommentsSection({
                 key={comment.commentId}
                 comment={comment}
                 agent={agent}
+                agents={agents}
                 compact={compact}
                 onResolve={onResolve}
                 onDelete={onDelete}

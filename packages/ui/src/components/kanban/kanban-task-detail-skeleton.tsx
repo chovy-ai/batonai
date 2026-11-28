@@ -25,7 +25,7 @@ export const KanbanTaskDetailSkeleton = memo(function KanbanTaskDetailSkeleton({
             </div>
           </div>
         ))}
-        <div className="border-t border-border pt-5">
+        <div className="pt-5">
           <div className="space-y-5">
             {secondaryRows.map((row) => (
               <div key={row} className="flex items-center gap-2">
@@ -56,7 +56,7 @@ export const KanbanTaskDetailSkeleton = memo(function KanbanTaskDetailSkeleton({
           <Skeleton />
         </div>
       </div>
-      <div className="space-y-3 border-t border-border pt-6">
+      <div className="space-y-3 pt-6">
         <div className="w-20">
           <Skeleton />
         </div>

@@ -1,113 +1,102 @@
-import { useTranslator } from '@batonai/ui';
-import { ProjectIcon, Select } from '@batonai/ui/components';
-import { Folder } from '@batonai/ui/icons';
+import { usePersistCallback } from '@batonai/ui';
 import { memo, useMemo } from 'react';
 import type {
   Agent,
   IssueAssigneeKind,
+  IssueLabel,
   IssueStatus,
   Project,
   TaskPriority,
+  UpdateIssuePatch,
 } from '../../task-board/task-board.interface';
-import { taskBoardMessages } from '../i18n';
+import type { CreateIssueDraft } from './create-issue-draft';
+import { CreateIssueProjectSelect } from './create-issue-project-select';
 import { IssueAssigneeSelect } from './issue-assignee-select';
-import { projectColorKey, projectMonogram } from './issue-format';
+import { IssueDateProperties } from './issue-date-properties';
+import { IssueLabelsField } from './issue-labels-field';
 import { IssuePrioritySelect } from './issue-priority-select';
 import { IssueStatusSelect } from './issue-status-select';
 
-export const NO_PROJECT_VALUE = '__no_project__';
-
-export interface CreateIssueMetaFieldsProps {
-  readonly status: string;
-  readonly statuses: readonly IssueStatus[];
-  readonly onStatusChange: (status: string) => void;
-  readonly priority: TaskPriority;
-  readonly onPriorityChange: (priority: TaskPriority) => void;
-  readonly assigneeKind?: IssueAssigneeKind;
-  readonly assigneeId?: string;
-  readonly agents: readonly Agent[];
-  readonly onAssigneeChange: (kind?: IssueAssigneeKind, id?: string) => void;
-  readonly projectId: string;
-  readonly projects: readonly Project[];
-  readonly onProjectChange: (projectId: string) => void;
-}
+export { NO_PROJECT_VALUE } from './create-issue-project-select';
 
 export const CreateIssueMetaFields = memo(function CreateIssueMetaFields({
-  status,
+  draft,
   statuses,
-  onStatusChange,
-  priority,
-  onPriorityChange,
-  assigneeKind,
-  assigneeId,
   agents,
-  onAssigneeChange,
-  projectId,
   projects,
-  onProjectChange,
-}: CreateIssueMetaFieldsProps) {
-  const t = useTranslator(taskBoardMessages);
-  const currentProject = projects.find((project) => project.projectId === projectId);
-
-  const projectOptions = useMemo(
-    () => [
-      { value: NO_PROJECT_VALUE, label: t('noProject') },
-      ...projects.map((project) => ({
-        value: project.projectId,
-        label: project.title,
-      })),
-    ],
-    [projects, t],
+  labels,
+  agentMode = false,
+  onPatchDraft,
+}: {
+  readonly draft: CreateIssueDraft;
+  readonly statuses: readonly IssueStatus[];
+  readonly agents: readonly Agent[];
+  readonly projects: readonly Project[];
+  readonly labels: readonly IssueLabel[];
+  readonly agentMode?: boolean;
+  readonly onPatchDraft: (patch: Partial<CreateIssueDraft>) => void;
+}) {
+  const status = usePersistCallback((status: string) => onPatchDraft({ status }));
+  const priority = usePersistCallback((priority: TaskPriority) => onPatchDraft({ priority }));
+  const project = usePersistCallback((projectId: string) => onPatchDraft({ projectId }));
+  const assignee = usePersistCallback((assigneeKind?: IssueAssigneeKind, assigneeId?: string) =>
+    onPatchDraft({ assigneeKind, assigneeId }),
   );
-
-  const selectedProjectLabel = currentProject ? (
-    <span className="inline-flex min-w-0 items-center gap-1.5">
-      <ProjectIcon
-        monogram={currentProject.icon || projectMonogram(currentProject.title)}
-        colorKey={projectColorKey(currentProject)}
-        size="compact"
-      />
-      <span className="max-w-36 truncate">{currentProject.title}</span>
-    </span>
-  ) : (
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
-      <Folder size={14} aria-hidden="true" className="shrink-0" />
-      <span className="truncate">{t('noProject')}</span>
-    </span>
+  const setLabels = usePersistCallback((labelIds: readonly string[]) => onPatchDraft({ labelIds }));
+  const dates = usePersistCallback((patch: UpdateIssuePatch) => {
+    onPatchDraft({
+      startAt: patch.clearStartAt ? undefined : (patch.startAt ?? draft.startAt),
+      dueAt: patch.clearDueAt ? undefined : (patch.dueAt ?? draft.dueAt),
+    });
+  });
+  const selectedLabels = useMemo(
+    () =>
+      (draft.labelIds ?? []).flatMap((id) => {
+        const label = labels.find((item) => item.labelId === id);
+        return label ? [label] : [];
+      }),
+    [labels, draft.labelIds],
   );
-
+  const projectControl = (
+    <CreateIssueProjectSelect
+      projectId={draft.projectId}
+      projects={projects}
+      onProjectChange={project}
+    />
+  );
   return (
-    <div className="flex flex-wrap items-center gap-1.5 px-5 py-2.5">
-      <IssueStatusSelect
-        value={status}
-        statuses={statuses}
-        onChange={onStatusChange}
-        size="sm"
-        appearance="pill"
-      />
-      <IssuePrioritySelect
-        value={priority}
-        onChange={onPriorityChange}
-        size="sm"
-        appearance="pill"
-      />
-      <IssueAssigneeSelect
-        assigneeKind={assigneeKind}
-        assigneeId={assigneeId}
-        agents={agents}
-        onChange={onAssigneeChange}
-        size="sm"
-        appearance="pill"
-      />
-      <Select
-        value={projectId}
-        onValueChange={onProjectChange}
-        options={projectOptions}
-        size="sm"
-        appearance="pill"
-        aria-label={t('projectLabel')}
-        selectedLabel={selectedProjectLabel}
-      />
+    <div className="flex flex-wrap items-center gap-1.75 px-5 pt-2 pb-6">
+      {!agentMode && (
+        <IssueStatusSelect
+          value={draft.status}
+          statuses={statuses}
+          onChange={status}
+          size="sm"
+          appearance="pill"
+        />
+      )}
+      {agentMode && projectControl}
+      <IssuePrioritySelect value={draft.priority} onChange={priority} size="sm" appearance="pill" />
+      {!agentMode && (
+        <>
+          <IssueAssigneeSelect
+            assigneeKind={draft.assigneeKind}
+            assigneeId={draft.assigneeId}
+            agents={agents}
+            onChange={assignee}
+            size="sm"
+            appearance="pill"
+          />
+          <IssueLabelsField
+            labels={selectedLabels}
+            availableLabels={labels}
+            onSetLabels={setLabels}
+            appearance="pill"
+          />
+          {projectControl}
+        </>
+      )}
+      <IssueDateProperties compact startAt={draft.startAt} dueAt={draft.dueAt} onUpdate={dates} />
     </div>
   );
 });

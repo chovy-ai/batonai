@@ -1,0 +1,16 @@
+{
+  "text": "发布讨论",
+  "focusVisible": true,
+  "outline": "none",
+  "shadow": "color(srgb 0.0666667 0.0784314 0.0941176 / 0.34) 0px 0px 0px 2px inset",
+  "rect": {
+    "x": 164,
+    "y": 6,
+    "width": 196,
+    "height": 35,
+    "top": 6,
+    "right": 360,
+    "bottom": 41,
+    "left": 164
+  }
+}

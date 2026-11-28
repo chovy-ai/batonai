@@ -2,7 +2,7 @@ import { type ComponentProps, memo } from 'react';
 import { LoaderCircle } from '../../icons';
 import type { WithoutStyleOverrides } from '../../lib/component-props';
 
-const sizes = { sm: 12, default: 16, lg: 20 } as const;
+const sizes = { sm: 12, inline: 14, default: 16, lg: 20 } as const;
 
 type SpinnerProps = Omit<
   WithoutStyleOverrides<ComponentProps<typeof LoaderCircle>>,

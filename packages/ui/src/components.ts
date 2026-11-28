@@ -54,6 +54,7 @@ export { Badge } from './components/badge/badge';
 export { Banner, type BannerVariant } from './components/banner/banner';
 export { Breadcrumb, type BreadcrumbItem } from './components/breadcrumb/breadcrumb';
 export { Button } from './components/button/button';
+export { FilePickerButton } from './components/button/file-picker-button';
 export { Calendar } from './components/calendar/calendar';
 export { Card } from './components/card/card';
 export { CardAction } from './components/card/card-action';
@@ -70,6 +71,7 @@ export {
 export { CodeBlock } from './components/code-block/code-block';
 export { CodeEditor, type CodeEditorProps } from './components/code-editor/code-editor';
 export { Collapsible } from './components/collapsible/collapsible';
+export { CollapsibleRegion } from './components/collapsible-region/collapsible-region';
 export { CollectionList } from './components/collection-list/collection-list';
 export type {
   CollectionColumn,
@@ -80,6 +82,7 @@ export { Combobox } from './components/combobox/combobox';
 export { Command, type CommandOption } from './components/command/command';
 export { CommandDialog } from './components/command-dialog/command-dialog';
 export { ContextMenu } from './components/context-menu/context-menu';
+export { ComposerAttachments } from './components/conversation-composer/composer-attachments';
 export {
   ComposerBranchMenu,
   type ComposerBranchMenuProps,
@@ -256,6 +259,28 @@ export { IconRailItem, type IconRailItemProps } from './components/icon-rail/ico
 export { Image } from './components/image/image';
 export { ImagePreview } from './components/image/image-preview';
 export { Input } from './components/input/input';
+export {
+  CommentTriggerChips,
+  type CommentTriggerChipsProps,
+} from './components/kanban/comment-trigger-chips';
+export { CreateRunHint, type CreateRunHintProps } from './components/kanban/create-run-hint';
+export { DraftDot, type DraftDotProps } from './components/kanban/draft-dot';
+export {
+  ExecutionHistogram,
+  type ExecutionHistogramProps,
+} from './components/kanban/execution-histogram';
+export {
+  ExecutionLogEntry,
+  type ExecutionLogEntryProps,
+} from './components/kanban/execution-log-entry';
+export {
+  ExecutionLogPanel,
+  type ExecutionLogPanelProps,
+} from './components/kanban/execution-log-panel';
+export {
+  IssueAgentHeaderChip,
+  type IssueAgentHeaderChipProps,
+} from './components/kanban/issue-agent-header-chip';
 export { KanbanBoard, type KanbanBoardProps } from './components/kanban/kanban-board';
 export { KanbanCard, type KanbanCardProps } from './components/kanban/kanban-card';
 export {
@@ -318,6 +343,18 @@ export type {
   KanbanSwimlaneMoveEvent,
   KanbanVerticalEdge,
 } from './components/kanban/kanban-types';
+export {
+  PriorityCheckbox,
+  type PriorityCheckboxProps,
+} from './components/kanban/priority-checkbox';
+export {
+  PullRequestPanel,
+  type PullRequestPanelProps,
+} from './components/kanban/pull-request-panel';
+export { TaskCommentCard, type TaskCommentCardProps } from './components/kanban/task-comment-card';
+export { TaskPill, type TaskPillProps } from './components/kanban/task-pill';
+export { TaskPropertyLabel } from './components/kanban/task-property-label';
+export { ThreadMinimap, type ThreadMinimapProps } from './components/kanban/thread-minimap';
 export { Kbd } from './components/kbd/kbd';
 export type { KeyValueRow } from './components/key-value-editor/env-text';
 export {
@@ -337,6 +374,7 @@ export {
   MessageComposer,
   type MessageComposerProps,
 } from './components/message-composer/message-composer';
+export { MotionPresence } from './components/motion-presence/motion-presence';
 export { MultiSelect, type MultiSelectProps } from './components/multi-select/multi-select';
 export {
   PageHeader,

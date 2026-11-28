@@ -1,6 +1,13 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { AttentionDot, Avatar, Badge, KanbanTaskCard, ProgressRing } from '@batonai/ui/components';
-import { KanbanPriorityIcon } from '@batonai/ui/icons';
+import {
+  AttentionDot,
+  Avatar,
+  Badge,
+  KanbanTaskCard,
+  ProgressRing,
+  TaskPill,
+} from '@batonai/ui/components';
+import { KanbanPriorityIcon, TaskUnassigned } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import type {
   Agent,
@@ -15,7 +22,6 @@ import {
   formatIssueIdentifier,
   formatShortDate,
   formatUserDisplayName,
-  projectBadgeToneClass,
   projectColorKey,
   projectShortName,
   toKanbanPriority,
@@ -72,7 +78,7 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
     <Badge
       variant="info"
       size="xs"
-      className="h-4.5 border-0 gap-1 font-mono text-task-badge tabular-nums"
+      className="h-5 border-0 gap-1 font-mono text-task-badge tabular-nums"
     >
       <AttentionDot tone="accent" />
       <span>{runningElapsed || t('executionRunning')}</span>
@@ -83,29 +89,24 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
 
   const projectBadge =
     showProjectPill && project ? (
-      <Badge
-        size="xs"
-        className={`h-4.5 border-0 text-task-timer ${projectBadgeToneClass(projectColorKey(project))}`}
-      >
-        {projectShortName(project.title)}
-      </Badge>
+      <TaskPill
+        size="card"
+        projectColorKey={projectColorKey(project)}
+        label={projectShortName(project.title)}
+      />
     ) : null;
 
-  const labelBadges = issue.labels.slice(0, 3).map((label) => (
-    <Badge
-      key={label.labelId}
-      variant="secondary"
-      size="xs"
-      className="h-4.5 gap-1.25 border-0 ring-shadow text-task-timer text-subtle-foreground"
-    >
-      <span
-        aria-hidden="true"
-        className="rounded-full size-1.5 shrink-0"
-        style={label.color ? { backgroundColor: label.color } : undefined}
+  const labelBadges = issue.labels
+    .slice(0, 3)
+    .map((label) => (
+      <TaskPill
+        key={label.labelId}
+        size="card"
+        label={label.name}
+        dotColor={label.color}
+        outlined
       />
-      <span>{label.name}</span>
-    </Badge>
-  ));
+    ));
 
   const tags =
     projectBadge || labelBadges.length > 0 ? (
@@ -118,35 +119,32 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
   const userName = formatUserDisplayName(issue.assigneeId, t('userAuthor'));
   const assignee =
     issue.assigneeKind === 'agent' && issue.assigneeId ? (
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-subtle-foreground">
-        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-muted">
+      <span className="inline-flex min-w-0 items-center gap-1.75 text-subtle-foreground">
+        <span className="inline-flex size-4.5 shrink-0 items-center justify-center rounded-full bg-muted">
           <AgentProviderIcon provider={agent?.provider} size={12} />
         </span>
         <span className="truncate">{agent?.name ?? issue.assigneeId}</span>
       </span>
     ) : issue.assigneeKind === 'user' ? (
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-subtle-foreground">
+      <span className="inline-flex min-w-0 items-center gap-1.75 text-subtle-foreground">
         <Avatar
           name={userName}
           fallback={userName.slice(0, 1)}
-          size="2xs"
+          size="micro"
           tone="accent"
           decorative
         />
         <span className="truncate">{userName}</span>
       </span>
     ) : (
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
-        <span
-          aria-hidden="true"
-          className="size-4 shrink-0 rounded-full bg-muted/60 ring-shadow-control"
-        />
+      <span className="inline-flex min-w-0 items-center gap-1.75 text-muted-foreground">
+        <TaskUnassigned aria-hidden="true" strokeOpacity={0.4} className="text-muted-foreground" />
         <span className="truncate">{t('unassigned')}</span>
       </span>
     );
 
   const dueText = formatShortDate(issue.dueAt);
-  const metadata =
+  const progressNode =
     progress && progress.total > 0 ? (
       <ProgressRing
         completed={progress.completed}
@@ -156,10 +154,15 @@ export const BoardKanbanCard = observer(function BoardKanbanCard({
         density="compact"
         showText
       />
-    ) : dueText ? (
-      <span className="text-task-timer leading-4 tabular-nums text-muted-foreground">
-        {dueText}
-      </span>
+    ) : undefined;
+  const metadata =
+    dueText || progressNode ? (
+      <>
+        {dueText && (
+          <span className="text-task-chip leading-4 text-muted-foreground">{dueText}</span>
+        )}
+        {progressNode}
+      </>
     ) : undefined;
 
   return (

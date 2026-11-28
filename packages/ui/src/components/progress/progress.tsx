@@ -12,7 +12,8 @@ interface ProgressProps {
   max?: number;
   variant?: 'bar' | 'bar-only' | 'ring' | 'inline-ring' | 'icon-ring';
   tone?: ProgressTone;
-  track?: 'muted' | 'card';
+  track?: 'muted' | 'card' | 'meter';
+  barSize?: 'thin' | 'compact' | 'default';
 }
 
 const ringStrokeByTone: Record<ProgressTone, string> = {
@@ -31,6 +32,12 @@ const barFillByTone: Record<ProgressTone, string> = {
   warning: 'bg-quota-warn',
   danger: 'bg-quota-critical',
 };
+
+const trackFill = {
+  card: 'bg-card',
+  meter: 'bg-(--baton-progress-track)',
+  muted: 'bg-muted',
+} as const;
 
 const ProgressRing = memo(function ProgressRing({
   percent,
@@ -90,6 +97,7 @@ export const Progress = memo(function Progress({
   variant = 'bar',
   tone = 'accent',
   track = 'muted',
+  barSize = variant === 'bar-only' ? 'thin' : 'default',
 }: ProgressProps) {
   const t = useTranslator(uiMessages);
   const maximum = Number.isFinite(max) && max > 0 ? max : 100;
@@ -165,8 +173,8 @@ export const Progress = memo(function Progress({
         value={current}
         className={cn(
           'rounded-full overflow-hidden',
-          track === 'card' ? 'bg-card' : 'bg-muted',
-          variant === 'bar-only' ? 'h-[5px]' : 'h-2',
+          trackFill[track],
+          barSize === 'thin' ? 'h-1.25' : barSize === 'compact' ? 'h-1.5' : 'h-2',
         )}
       >
         <Primitive.Indicator

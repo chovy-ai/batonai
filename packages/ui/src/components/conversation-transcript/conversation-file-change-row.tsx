@@ -42,6 +42,7 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
   return (
     <div className="min-w-0">
       <div
+        data-slot="file-change-row"
         className={cn(
           'relative isolate flex min-h-6 items-center rounded-md ps-2.5',
           open
@@ -54,11 +55,12 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
           onClick={toggle}
           aria-expanded={diff ? open : undefined}
           className={cn(
-            'flex min-h-6 min-w-0 flex-1 items-center gap-2.25 text-start focus-visible:outline-2 focus-visible:outline-ring',
+            'flex min-h-6 min-w-0 flex-1 items-center gap-2.25 text-start outline-none focus-visible:ring-shadow-task-selection',
             hasChangeDetails && 'pe-0.5',
           )}
         >
           <span
+            data-slot="file-change-kind"
             aria-hidden="true"
             className={cn(
               'flex size-4.5 shrink-0 items-center justify-center rounded-sm font-mono text-stream-chip font-normal',
@@ -68,6 +70,7 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
             <span className="question-key-baseline">{kinds[kind]}</span>
           </span>
           <span
+            data-slot="file-change-path"
             className={cn(
               'min-w-0 truncate translate-y-[0.3px] font-mono text-stream-action/4 font-normal text-muted-foreground',
               hasChangeDetails && 'flex-1',
@@ -82,7 +85,10 @@ export const ConversationFileChangeRow = memo(function ConversationFileChangeRow
             </span>
           )}
           {stats && (
-            <span className="me-0.75 flex shrink-0 gap-1.5 font-mono text-caption font-normal tabular-nums">
+            <span
+              data-slot="file-change-stats"
+              className="me-0.75 flex shrink-0 gap-1.5 font-mono text-caption font-normal tabular-nums"
+            >
               <span className="text-diff-add-foreground">+{stats.additions}</span>
               <span className="text-diff-del-foreground">-{stats.deletions}</span>
             </span>

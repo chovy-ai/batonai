@@ -10,6 +10,8 @@
   --baton-font-composer-mono: "SF Mono", Menlo, Monaco, monospace;
   --baton-font-composer: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
   --baton-font-mono: "SF Mono", Menlo, Monaco, monospace;
+  --baton-task-font-sans: var(--baton-font-sans);
+  --baton-task-font-mono: var(--baton-font-mono);
   --baton-font-stream: "Helvetica Neue", -apple-system, Arial, sans-serif;
   --baton-font-stream-mono: Menlo, "SF Mono", Monaco, monospace;
   --baton-stream-rule-width: 0.5px;
@@ -75,7 +77,13 @@
   --baton-type-task-timer: 11px;
   --baton-type-task-code: 12px;
   --baton-type-task-meta: 12px;
-  --baton-type-task-body: 13px;
+  --baton-type-task-body: 13.5px;
+  --baton-type-task-chip: 11.5px;
+  --baton-type-task-property: 12.5px;
+  --baton-type-task-section: 14.5px;
+  --baton-type-task-panel-title: 15px;
+  --baton-type-task-detail-title: 21px;
+  --baton-radius-chart-bar: 2px;
   --baton-type-interaction: 12px;
   --baton-type-stream-detail: 12px;
   --baton-type-stream-label: 13px;
@@ -163,7 +171,9 @@
   --baton-radius-conversation-tray: 18px;
   --baton-radius-conversation-input: 14px;
   --baton-radius-task-composer-tray: 18px;
-  --baton-radius-task-composer: 14px;
+  --baton-radius-task-composer: 15px;
+  --baton-radius-task-comment: 10px;
+  --baton-task-label-dot-size: 6.4px;
   --baton-radius-full: 9999px;
   --baton-page-header-height: 44px;
   --baton-page-padding-x: 16px;
@@ -181,6 +191,14 @@
   --baton-titlebar-height: 40px;
   --baton-rail-width: 48px;
   --baton-shell-gutter: 6px;
+  --baton-task-modal-center-x: calc(
+    (100vw + var(--baton-rail-width) - var(--baton-shell-gutter)) /
+    2
+  );
+  --baton-task-modal-center-y: calc(
+    (100dvh + var(--baton-titlebar-height) - var(--baton-shell-gutter)) /
+    2
+  );
   --baton-sidebar-width: 240px;
   --baton-inspector-width: 320px;
   --baton-inspector-min-width: 260px;
@@ -204,7 +222,14 @@
   --baton-duration-overlay: 120ms;
   --baton-duration-peek: 200ms;
   --baton-duration-panel: 220ms;
-  --baton-duration-ambient: 1.4s;
+  --baton-duration-overlay-exit: 90ms;
+  --baton-duration-peek-exit: 150ms;
+  --baton-duration-selection: 160ms;
+  --baton-duration-selection-exit: 180ms;
+  --baton-duration-tree: 180ms;
+  --baton-duration-hover: 90ms;
+  --baton-duration-reply: 140ms;
+  --baton-duration-ambient: 1400ms;
   --baton-ease-micro: ease-out;
   --baton-ease-overlay: cubic-bezier(0.16, 1, 0.3, 1);
   --baton-ease-panel: cubic-bezier(0.22, 1, 0.36, 1);
@@ -253,7 +278,11 @@
   --baton-link: #0369a1;
   --baton-selection-fill: rgb(15 23 32 / 4.8%);
   --baton-task-selection-fill: rgb(15 23 32 / 5.5%);
+  --baton-task-modal-scrim: rgb(15 23 32 / 16%);
   --baton-task-text-secondary: #3b4452;
+  --baton-task-text-muted: #5d6775;
+  --baton-task-text-faint: #8c95a3;
+  --baton-progress-track: #e5e9f0;
   --baton-surface-task-card-selected: color-mix(in srgb, var(--baton-surface-canvas), #0f1720 5.5%);
   --baton-selection-soft-fill: rgb(15 23 32 / 3.4%);
   --baton-selection-hover-fill: rgb(15 23 32 / 7.2%);
@@ -328,39 +357,53 @@
   --baton-ring-shadow-color-composer-active: rgb(15 23 32 / 18%);
   --baton-ring-shadow-color-accent: var(--baton-accent-fill);
   --baton-ring-shadow-color-danger: var(--baton-danger);
-  /* Task v2 panel outlines, scoped by task-board-surface. */
+  /* Task v3 geometry and interaction roles; base outlines use the shared ring tokens. */
   --baton-task-code-baseline-offset: 1.5px;
   --baton-task-text-baseline-offset: 0.5px;
+  --baton-task-title-description-gap: 3px;
+  --baton-switch-compact-track: #dce1e8;
+  --baton-switch-compact-thumb: #ffffff;
+  --baton-task-create-property-fill: #ffffff;
   --baton-task-heading-baseline-offset: -0.5px;
   --baton-task-status-active: #f59e0b;
+  --baton-task-run-dot-size: 6.8px;
   --baton-task-ring-shadow-width: calc(1px * 0.8);
-  /* SVG strokes straddle the contour; split the ring without changing layout. */
+  /* v3 SVG contours straddle the box; paired shadows preserve its layout size. */
   --baton-shadow-task-ring:
-    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color),
-    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color);
-  --baton-shadow-task-ring-control:
-    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-control),
-    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-control);
-  --baton-shadow-task-ring-divider:
-    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-divider),
-    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-divider);
-  --baton-shadow-task-ring-danger:
-    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
-    color-mix(in srgb, var(--baton-ring-shadow-color-danger) 22%, transparent),
-    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
-    color-mix(in srgb, var(--baton-ring-shadow-color-danger) 22%, transparent);
+    inset 0 0 0 0.375px var(--baton-ring-shadow-color), 0 0 0 0.375px var(--baton-ring-shadow-color);
+  --baton-shadow-task-control:
+    inset 0 0 0 0.425px var(--baton-ring-shadow-color-control),
+    0 0 0 0.425px var(--baton-ring-shadow-color-control);
+  --baton-shadow-task-divider:
+    inset 0 0 0 0.375px var(--baton-ring-shadow-color-divider),
+    0 0 0 0.375px var(--baton-ring-shadow-color-divider);
+  --baton-task-pill-ring-color: rgb(15 23 32 / 10%);
+  --baton-task-checkbox-ring-color: rgb(15 23 32 / 22%);
+  --baton-shadow-task-checkbox:
+    inset 0 0 0 0.575px var(--baton-task-checkbox-ring-color),
+    0 0 0 0.575px var(--baton-task-checkbox-ring-color);
+  --baton-shadow-task-pill:
+    inset 0 0 0 0.4px var(--baton-task-pill-ring-color),
+    0 0 0 0.4px var(--baton-task-pill-ring-color);
+  --baton-shadow-task-composer-elevation: 0 4px 20px rgb(15 23 32 / 7.5%);
   --baton-shadow-task-composer:
-    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
-    var(--baton-ring-shadow-color-composer),
-    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2) var(--baton-ring-shadow-color-composer);
+    inset 0 0 0 0.375px var(--baton-ring-shadow-color-composer),
+    0 0 0 0.375px var(--baton-ring-shadow-color-composer),
+    var(--baton-shadow-task-composer-elevation);
   --baton-shadow-task-composer-active:
-    inset 0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
-    var(--baton-ring-shadow-color-composer-active),
-    0 0 0 calc(var(--baton-task-ring-shadow-width) / 2)
-    var(--baton-ring-shadow-color-composer-active);
-  --baton-shadow-task-ring-accent:
-    inset 0 0 0 var(--baton-task-ring-shadow-width) var(--baton-ring-shadow-color-accent),
-    0 0 0 var(--baton-task-ring-shadow-width) var(--baton-ring-shadow-color-accent);
+    inset 0 0 0 0.375px var(--baton-ring-shadow-color-composer-active),
+    0 0 0 0.375px var(--baton-ring-shadow-color-composer-active),
+    var(--baton-shadow-task-composer-elevation);
+  --baton-shadow-task-danger:
+    inset 0 0 0 0.425px color-mix(in srgb, var(--baton-danger-text) 26%, transparent),
+    0 0 0 0.425px color-mix(in srgb, var(--baton-danger-text) 26%, transparent);
+  --baton-task-selection-ring-width: 2px;
+  --baton-shadow-task-selection: inset 0 0 0 var(--baton-task-selection-ring-width)
+    color-mix(in srgb, var(--baton-text-default) 34%, transparent);
+  --baton-shadow-draft-dot: 0 0 0 1.2px var(--baton-surface-panel);
+  --baton-shadow-working-chip:
+    inset 0 0 0 0.4px color-mix(in srgb, var(--baton-ring-shadow-color-accent) 30%, transparent),
+    0 0 0 0.4px color-mix(in srgb, var(--baton-ring-shadow-color-accent) 30%, transparent);
   --baton-shadow-ring: inset 0 0 0 var(--baton-ring-shadow-width) var(--baton-ring-shadow-color);
   --baton-shadow-tab-indicator: inset 0 -2px 0 0 var(--baton-text-default);
   --baton-composer-video-play-ring-color: rgb(255 255 255 / 50%);
@@ -564,6 +607,8 @@
   --baton-surface-usage-compact: #232937;
   --baton-usage-compact-ring:
     inset 0 0 0 0.375px rgb(255 255 255 / 16%), 0 0 0 0.375px rgb(255 255 255 / 16%);
+  --baton-switch-compact-track: #2c3444;
+  --baton-task-create-property-fill: #232937;
   --baton-stream-text-muted: #8b94a3;
   --baton-stream-text-faint: #7c8696;
   --baton-stream-hover-fill: rgb(255 255 255 / 4%);
@@ -639,7 +684,11 @@
   --baton-link: #38bdf8;
   --baton-selection-fill: rgb(255 255 255 / 5.2%);
   --baton-task-selection-fill: rgb(255 255 255 / 6%);
+  --baton-task-modal-scrim: rgb(5 7 10 / 52%);
   --baton-task-text-secondary: #c2cad6;
+  --baton-task-text-muted: #8b94a3;
+  --baton-task-text-faint: #646d7d;
+  --baton-progress-track: #232937;
   --baton-surface-task-card-selected: color-mix(in srgb, var(--baton-surface-canvas), #fff 6%);
   --baton-selection-soft-fill: rgb(255 255 255 / 3.6%);
   --baton-selection-hover-fill: rgb(255 255 255 / 7.8%);
@@ -666,6 +715,9 @@
   --baton-border-control: rgb(255 255 255 / 14%);
   --baton-border-kbd: rgb(255 255 255 / 11%);
   --baton-rail-line: rgb(255 255 255 / 10%);
+  --baton-task-pill-ring-color: rgb(255 255 255 / 10%);
+  --baton-task-checkbox-ring-color: rgb(255 255 255 / 28%);
+  --baton-shadow-task-composer-elevation: 0 4px 24px rgb(0 0 0 / 32%);
   --baton-ring-shadow-color-panel: rgb(255 255 255 / 11%);
   --baton-ring-shadow-color-command: rgb(255 255 255 / 13%);
   --baton-ring-shadow-color-composer-tray: rgb(255 255 255 / 9%);

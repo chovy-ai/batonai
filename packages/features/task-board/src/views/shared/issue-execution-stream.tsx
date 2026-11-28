@@ -28,6 +28,7 @@ export interface IssueExecutionStreamProps {
 }
 
 export const IssueExecutionStream = observer(function IssueExecutionStream({
+  issueId,
   tasks,
   activeTask,
   latestTask,
@@ -119,7 +120,9 @@ export const IssueExecutionStream = observer(function IssueExecutionStream({
   return (
     <section className="flex flex-col gap-2.5">
       <IssueExecutionHeader
-        turnIndex={run?.latestTurn?.turn.index}
+        runNumber={
+          targetTaskId ? service.issueDetail(issueId)?.taskRunNumbers.get(targetTaskId) : undefined
+        }
         targetTask={targetTask}
         activeTask={activeTask}
         latestTask={latestTask}

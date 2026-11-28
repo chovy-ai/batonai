@@ -1,0 +1,26 @@
+{
+  "scene_round": 109,
+  "isolated_round": 109,
+  "create_round": 109,
+  "motion_round": 112,
+  "static_repeat_rounds": [109, 112],
+  "archive": "/tmp/baton-task-v3/task-board-v3-round-112.zip",
+  "sha256": "52d0f306b4a0b070947a8ee8b26562fe60f587e47770f66e90dcebba9d2f5ac6",
+  "bytes": 63212314,
+  "entries": 2588,
+  "pixel_registration": false,
+  "strict_acceptance": "not_passed",
+  "temporary_pngs_removed": 2218,
+  "previous_archive": {
+    "archive": "/tmp/baton-task-v3/task-board-v3-round-104.zip",
+    "sha256": "a3afcb742bfbd5b4e1fb93ed7929600838dfec822c2be1d4e47c87e1cd84fcfd",
+    "bytes": 111290181,
+    "entries": 8546
+  },
+  "historical_archive": {
+    "archive": "/tmp/baton-task-v3/final-diff-artifacts.zip",
+    "sha256": "bd55c1803162e035cd2393f55b8a0cfb028b0a1d3f5996ef2de63231ea1a439e",
+    "bytes": 295123375,
+    "entries": 12044
+  }
+}

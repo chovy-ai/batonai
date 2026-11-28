@@ -1,15 +1,12 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Select } from '@batonai/ui/components';
+import { Badge, ProjectIcon, PullRequestPanel, Select, TaskPill } from '@batonai/ui/components';
 import { memo, useMemo } from 'react';
-import type {
-  IssueAssigneeKind,
-  IssueTask,
-  TaskPriority,
-} from '../../task-board/task-board.interface';
+import type { IssueAssigneeKind, TaskPriority } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { IssueAssigneeSelect } from './issue-assignee-select';
 import { IssueExecutionRunsList } from './issue-execution-runs-list';
-import { projectBadgeToneClass, projectColorKey } from './issue-format';
+import { projectColorKey, projectMonogram } from './issue-format';
+import { IssueLabelsField } from './issue-labels-field';
 import { IssuePrioritySelect } from './issue-priority-select';
 import { IssuePropertyFields } from './issue-property-fields';
 import type { IssuePropertyPanelProps } from './issue-property-panel-props';
@@ -17,7 +14,7 @@ import { IssueStatusSelect } from './issue-status-select';
 import { IssueWorktreeSection } from './issue-worktree-section';
 
 const NO_PROJECT = '__no_project__';
-const EMPTY_TASKS: readonly IssueTask[] = [];
+const EMPTY_REQUESTS: readonly never[] = [];
 
 export const IssuePropertyPanel = memo(function IssuePropertyPanel({
   issue,
@@ -25,7 +22,6 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
   agents,
   projects,
   availableLabels,
-  tasks = EMPTY_TASKS,
   selectedTaskId,
   worktree,
   worktreeRemoving = false,
@@ -72,12 +68,19 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
   );
 
   const projectSelectedLabel = currentProject ? (
-    <Badge
-      size="xs"
-      className={`${projectBadgeToneClass(projectColorKey(currentProject))} border-0 pl-2 pr-2.5 py-0 leading-3.5 ${layout === 'inline' ? 'h-5.25 text-task-meta' : 'h-5'}`}
-    >
-      {currentProject.title}
-    </Badge>
+    <TaskPill
+      size={layout === 'inline' ? 'project' : 'project-inspector'}
+      label={currentProject.title}
+      outlined={layout === 'inline'}
+      projectColorKey={layout === 'inline' ? undefined : projectColorKey(currentProject)}
+      icon={
+        <ProjectIcon
+          size="xs"
+          monogram={currentProject.icon || projectMonogram(currentProject.title)}
+          colorKey={projectColorKey(currentProject)}
+        />
+      }
+    />
   ) : (
     <Badge variant="secondary" size="xs">
       {t('noProject')}
@@ -128,6 +131,14 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
           disabled={saving}
         />
         {projectControl}
+        <div className="basis-full">
+          <IssueLabelsField
+            removable={false}
+            labels={issue.labels}
+            availableLabels={availableLabels}
+            onSetLabels={onSetLabels}
+          />
+        </div>
       </div>
     );
   }
@@ -136,7 +147,7 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
   const worktreePath = worktree?.worktreePath || issue.worktreePath;
 
   return (
-    <div className="flex flex-col gap-5 px-4 py-4">
+    <div className="flex flex-col px-4.5 pt-4.5 pb-4">
       <IssuePropertyFields
         issue={issue}
         statuses={statuses}
@@ -148,24 +159,31 @@ export const IssuePropertyPanel = memo(function IssuePropertyPanel({
         onPriorityChange={handlePriorityChange}
         onAssigneeChange={handleAssigneeChange}
         onSetLabels={onSetLabels}
+        onUpdate={onUpdate}
       />
-      <IssueWorktreeSection
-        branchName={branchName}
-        worktreePath={worktreePath}
-        worktree={worktree}
-        removing={worktreeRemoving}
-        opening={worktreeOpening}
-        openError={worktreeOpenError}
-        onOpen={onOpenWorktree}
-        variant="card"
-        onRemove={onRemoveWorktree}
-      />
-      <IssueExecutionRunsList
-        tasks={tasks}
-        agents={agents}
-        selectedTaskId={selectedTaskId}
-        onSelectTask={onSelectTask}
-      />
+      <div className="mt-1.75 flex flex-col gap-5">
+        <IssueWorktreeSection
+          branchName={branchName}
+          worktreePath={worktreePath}
+          worktree={worktree}
+          removing={worktreeRemoving}
+          opening={worktreeOpening}
+          openError={worktreeOpenError}
+          onOpen={onOpenWorktree}
+          variant="card"
+          onRemove={onRemoveWorktree}
+        />
+        <PullRequestPanel
+          title={t('pullRequests')}
+          emptyLabel={t('pullRequestsUnavailable')}
+          items={EMPTY_REQUESTS}
+        />
+        <IssueExecutionRunsList
+          issueId={issue.issueId}
+          selectedTaskId={selectedTaskId}
+          onSelectTask={onSelectTask}
+        />
+      </div>
     </div>
   );
 });

@@ -291,7 +291,7 @@ export class BoardManager extends Disposable {
     });
   }
 
-  navigatePeek(direction: 'previous' | 'next'): void {
+  navigatePeek(direction: 'previous' | 'next' | 'left' | 'right'): void {
     const currentId = this.model.peekIssueId;
     if (!currentId) {
       return;
@@ -299,6 +299,20 @@ export class BoardManager extends Disposable {
     const list = this.model.peekIssues;
     const index = list.findIndex((item) => item.issueId === currentId);
     if (index < 0) {
+      return;
+    }
+    if (direction === 'left' || direction === 'right') {
+      const columns = this.model.columns.filter(
+        (column) => !column.collapsed && column.issues.length > 0,
+      );
+      const columnIndex = columns.findIndex((column) =>
+        column.issues.some((issue) => issue.issueId === currentId),
+      );
+      const adjacent = columns[columnIndex + (direction === 'left' ? -1 : 1)];
+      const target = adjacent?.issues[Math.min(index, adjacent.issues.length - 1)];
+      if (target) {
+        this.openPeek(target.issueId);
+      }
       return;
     }
     const nextIndex = direction === 'previous' ? index - 1 : index + 1;

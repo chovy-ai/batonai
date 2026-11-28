@@ -45,6 +45,7 @@ export interface DetailLayoutProps {
   defaultInspectorWidth?: number;
   onInspectorWidthChange?: (width: number) => void;
   inspectorPadding?: 'default' | 'none';
+  inspectorDivider?: 'overlay' | 'inline';
   header?: ReactNode | ((controls: DetailHeaderControls) => ReactNode);
   headerPlacement?: 'above' | 'content';
   readingSpacing?: 'default' | 'roomy';
@@ -65,6 +66,7 @@ export const DetailLayout = memo(function DetailLayout({
   defaultInspectorWidth = defaultInspectorPanelWidth,
   onInspectorWidthChange,
   inspectorPadding = 'default',
+  inspectorDivider = 'overlay',
   header,
   headerPlacement = 'above',
   readingSpacing = 'default',
@@ -110,7 +112,6 @@ export const DetailLayout = memo(function DetailLayout({
   const closeInspector = usePersistCallback(() => {
     setOpen(false);
   });
-
   useEffect(() => {
     const prev = previousMode.current;
     previousMode.current = mode;
@@ -118,7 +119,6 @@ export const DetailLayout = memo(function DetailLayout({
       setTransientOpen(false);
     }
   }, [mode]);
-
   const hasInspector = Boolean(inspector);
   const expanded = hasInspector && open && inspectorExpanded;
   const width = expanded ? '100%' : panelWidth;
@@ -159,6 +159,7 @@ export const DetailLayout = memo(function DetailLayout({
           <>
             {open && !expanded && (
               <InspectorResizeHandle
+                inline={inspectorDivider === 'inline'}
                 width={panelWidth}
                 label={t('detailInspectorResize', { title: resolvedInspectorTitle })}
                 onWidthChange={setPanelWidth}
