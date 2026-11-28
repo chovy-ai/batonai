@@ -73,6 +73,12 @@ export function formatFullDateTime(value: DateInput | null | undefined): string 
   return `${formatMonthDay(date, true)} ${time}`;
 }
 
+/** Stable local 24-hour time for message footers; full dates remain available in their tooltip. */
+export function formatClockTime(value: DateInput | null | undefined): string {
+  const date = toValidDate(value);
+  return date ? `${padTwo(date.getHours())}:${padTwo(date.getMinutes())}` : EMPTY_VALUE;
+}
+
 function formatPastRelativeTime(date: Date, now: Date, diffMs: number, en: boolean): string | null {
   if (diffMs < MINUTE_MS) {
     return en ? 'Just now' : '刚刚';
@@ -270,4 +276,10 @@ export function formatPercent(value: number | null | undefined): string {
     return EMPTY_VALUE;
   }
   return `${percentFormatter.format(value * 100)}%`;
+}
+
+/** Display metadata in provider option labels without changing the value sent back. */
+export function formatQuestionChoice(label: string): { label: string; recommended: boolean } {
+  const suffix = /\s*[（(](?:recommended|推荐)[)）]\s*$/i;
+  return { label: label.replace(suffix, ''), recommended: suffix.test(label) };
 }

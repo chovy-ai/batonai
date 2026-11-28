@@ -38,6 +38,7 @@ export const AgentConfigScene = memo(function AgentConfigScene({
         titleBarInset="mac"
         topBar={
           <TabBar
+            density="task"
             tabs={tabs}
             activeId="detail"
             onSelect={noop}

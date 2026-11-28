@@ -1,0 +1,85 @@
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { expect, it, vi } from 'vitest';
+import { ConversationQuestionChoices } from './conversation-question-choices';
+
+it('presents an explicit provider recommendation as a badge while preserving the answer value', () => {
+  const node = document.createElement('div');
+  const root = createRoot(node);
+  const answer = vi.fn();
+  const value = 'Compact rows (Recommended)';
+  try {
+    act(() =>
+      root.render(
+        <ConversationQuestionChoices
+          label="Display"
+          options={[{ value, label: value }]}
+          selected={[]}
+          onToggle={answer}
+        />,
+      ),
+    );
+    expect(node.textContent).toContain('Compact rows');
+    expect(node.textContent).not.toContain('(Recommended)');
+    expect(node.querySelector('.bg-accent-surface')).not.toBeNull();
+    act(() => (node.querySelector('[role=radio]') as HTMLButtonElement).click());
+    expect(answer).toHaveBeenCalledExactlyOnceWith(value);
+  } finally {
+    act(() => root.unmount());
+  }
+});
+
+it.each([false, true])(
+  'confirms a selected option with Enter without reselecting it (multi=%s)',
+  (multiSelect) => {
+    const node = document.createElement('div');
+    const root = createRoot(node);
+    const answer = vi.fn();
+    const confirm = vi.fn();
+    try {
+      act(() =>
+        root.render(
+          <ConversationQuestionChoices
+            label="Checks"
+            options={[{ value: 'lint', label: 'Lint' }]}
+            selected={['lint']}
+            multiSelect={multiSelect}
+            onToggle={answer}
+            onConfirm={confirm}
+          />,
+        ),
+      );
+      const option = node.querySelector('[role=radio],[role=checkbox]') as HTMLButtonElement;
+      act(() =>
+        option.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            cancelable: true,
+            isComposing: true,
+          }),
+        ),
+      );
+      act(() =>
+        option.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            cancelable: true,
+            metaKey: true,
+          }),
+        ),
+      );
+      expect(confirm).not.toHaveBeenCalled();
+      act(() =>
+        option.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+        ),
+      );
+      expect(confirm).toHaveBeenCalledOnce();
+      expect(answer).not.toHaveBeenCalled();
+    } finally {
+      act(() => root.unmount());
+    }
+  },
+);

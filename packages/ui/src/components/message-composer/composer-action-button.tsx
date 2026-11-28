@@ -1,38 +1,31 @@
 import { memo } from 'react';
-import { ArrowUp, Square } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Kbd } from '../kbd/kbd';
-import { Spinner } from '../spinner/spinner';
 import { Tooltip } from '../tooltip/tooltip';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
+import { ComposerActionIcon } from './composer-action-icon';
 
 export interface ComposerAction {
   label: string;
   onActivate: () => void;
   status: 'ready' | 'pending' | 'disabled';
   disabledReason?: string;
-  intent?: 'send' | 'stop';
+  intent?: 'send' | 'stop' | 'save';
 }
 
 export const composerSubmitKeys = ['Mod', 'Enter'] as const;
 
-function renderActionIcon(pending: boolean, stopping: boolean, primary: boolean) {
-  if (pending) {
-    return <Spinner size="sm" />;
-  }
-  if (stopping) {
-    return (
-      <span className="inline-flex">
-        <Square size={12} aria-hidden="true" fill="currentColor" className="size-3" />
-      </span>
-    );
-  }
-  return primary ? <ArrowUp size={16} aria-hidden="true" className="size-4" /> : null;
-}
-
-function actionButtonSize(iconOnly: boolean, pill: boolean) {
-  return iconOnly ? 'icon-sm' : pill ? 'xs' : 'sm';
+function actionButtonAppearance(
+  primary: boolean,
+  pill: boolean,
+  iconOnly: boolean,
+  saving: boolean,
+) {
+  const size = iconOnly ? 'icon-sm' : pill || saving ? 'xs' : 'sm';
+  const variant = primary || saving ? 'default' : pill ? 'pill' : 'outline';
+  const shape = iconOnly || pill || saving ? 'pill' : 'default';
+  return { size, variant, shape } as const;
 }
 
 export const ComposerActionButton = memo(function ComposerActionButton({
@@ -40,7 +33,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   descriptionId,
   primary = false,
   comment = false,
-  iconOnly = false,
+  iconOnly: requestedIconOnly = false,
   pill = false,
   shortcut = false,
 }: {
@@ -52,16 +45,15 @@ export const ComposerActionButton = memo(function ComposerActionButton({
   pill?: boolean;
   shortcut?: boolean;
 }) {
+  const saving = action.intent === 'save';
+  const iconOnly = requestedIconOnly && !saving;
   const ready = action.status === 'ready';
   const pending = action.status === 'pending';
-  const size = actionButtonSize(iconOnly, pill);
-  const variant = primary ? 'default' : pill ? 'pill' : 'outline';
+  const appearance = actionButtonAppearance(primary, pill, iconOnly, saving);
 
   const button = (
     <Button
-      size={size}
-      shape={iconOnly || pill ? 'pill' : 'default'}
-      variant={variant}
+      {...appearance}
       disabled={!ready}
       aria-label={iconOnly ? action.label : undefined}
       aria-busy={pending || undefined}
@@ -69,10 +61,23 @@ export const ComposerActionButton = memo(function ComposerActionButton({
       aria-keyshortcuts={shortcut && ready ? 'Meta+Enter Control+Enter' : undefined}
       onClick={action.onActivate}
     >
-      {renderActionIcon(pending, action.intent === 'stop', primary)}
+      <ComposerActionIcon
+        pending={pending}
+        stopping={action.intent === 'stop'}
+        primary={primary && !saving}
+        comment={comment}
+      />
       {!iconOnly && action.label}
+      {saving && <span aria-hidden="true">↵</span>}
     </Button>
   );
+  if (saving) {
+    return (
+      <span className="inline-flex [&>button]:h-7 [&>button]:min-w-16.5 [&>button]:gap-1 [&>button]:px-2.5 [&>button]:text-caption [&>button]:font-semibold">
+        {button}
+      </span>
+    );
+  }
   if (!iconOnly) {
     if (!primary && pill) {
       return (
@@ -95,7 +100,7 @@ export const ComposerActionButton = memo(function ComposerActionButton({
       >
         <span
           className={cn(
-            'inline-flex',
+            'inline-flex [&>button]:size-7.5 [&>button:disabled]:bg-primary [&>button:disabled]:text-primary-foreground [&>button:disabled]:opacity-40',
             comment &&
               'inline-flex [&>button]:size-7.5 [&>button]:bg-primary [&>button:disabled]:bg-primary [&>button:disabled]:opacity-40 [&>button]:text-primary-foreground [&>button:disabled]:text-primary-foreground [&_svg]:size-4',
           )}

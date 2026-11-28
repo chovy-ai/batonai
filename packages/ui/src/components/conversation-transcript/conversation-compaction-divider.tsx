@@ -27,11 +27,23 @@ export const ConversationCompactionDivider = memo(function ConversationCompactio
     <div
       role="status"
       data-slot="conversation-compaction-divider"
-      className={cn('min-w-0', className)}
+      className={cn(
+        'min-w-0',
+        inProgress && '[&_[data-slot=conversation-notice]]:text-subtle-foreground',
+        className,
+      )}
     >
       <ConversationNotice
         text={text}
-        icon={inProgress ? <Spinner size="sm" /> : <Layers size={12} aria-hidden="true" />}
+        icon={
+          inProgress ? (
+            <span className="flex text-info-foreground [&_svg]:size-3.5">
+              <Spinner size="sm" />
+            </span>
+          ) : (
+            <Layers size={14} aria-hidden="true" />
+          )
+        }
       />
     </div>
   );

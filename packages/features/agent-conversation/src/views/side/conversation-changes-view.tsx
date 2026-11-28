@@ -85,7 +85,7 @@ export const ConversationChangesView = observer(function ConversationChangesView
   });
 
   return (
-    <section className="grid min-w-0 gap-2.5" aria-label={t('sideChangesRegion')}>
+    <section className="grid min-w-0 gap-3" aria-label={t('sideChangesRegion')}>
       {resources?.error && (
         <Alert
           variant="destructive"
@@ -110,12 +110,14 @@ export const ConversationChangesView = observer(function ConversationChangesView
       )}
       <ConversationChangeList files={listItems} selectedPath={chosen} onSelectPath={selectFile} />
       {chosen && (
-        <ConversationFileChanges
-          key={chosen}
-          conversationId={conversationId}
-          path={chosen}
-          expanded
-        />
+        <div className="min-w-0 px-3">
+          <ConversationFileChanges
+            key={chosen}
+            conversationId={conversationId}
+            path={chosen}
+            expanded
+          />
+        </div>
       )}
     </section>
   );

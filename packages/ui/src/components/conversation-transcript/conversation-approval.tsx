@@ -1,7 +1,8 @@
-import { memo } from 'react';
+import { type CSSProperties, memo } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { CircleAlert, ShieldWarning } from '../../icons';
+import { streamTextAdvance } from '../../lib/stream-text-advance';
 import { Button } from '../button/button';
 
 export interface ConversationApprovalProps {
@@ -33,28 +34,43 @@ export const ConversationApproval = memo(function ConversationApproval({
 }: ConversationApprovalProps) {
   const t = useTranslator(uiMessages);
   const multiline = command?.includes('\n');
+  const actionWidths = {
+    '--approval-deny-width': `${Math.round(streamTextAdvance(t('conversationDeny'), 12, 500) + (compact ? 20 : 22))}px`,
+    '--approval-allow-width': `${Math.round(streamTextAdvance(t('conversationAllowOnce'), 12, 600) + (compact ? 22 : 24))}px`,
+  } as CSSProperties;
   if (compact) {
     return (
       <section
         data-slot="conversation-approval-bar"
         aria-label={title}
-        className="baton-conversation flex min-h-8.5 min-w-0 items-center gap-1.75 bg-background px-3 ring-shadow-divider first:rounded-t-lg last:rounded-b-lg"
+        style={actionWidths}
+        className="baton-conversation flex min-h-10 min-w-0 items-center gap-2 bg-background px-3.5 ring-shadow-divider first:rounded-t-lg last:rounded-b-lg [&_button[data-approval-action=deny]]:w-(--approval-deny-width) [&_button[data-approval-action=allow]]:w-(--approval-allow-width)"
       >
-        <ShieldWarning
-          size={12.5}
-          className="shrink-0 text-warning-foreground"
-          aria-hidden="true"
-        />
-        <span className="min-w-0 flex-1 truncate text-stream-detail font-medium">
+        <ShieldWarning size={14} className="shrink-0 text-warning-foreground" aria-hidden="true" />
+        <span className="min-w-0 flex-1 -translate-y-[0.6px] truncate text-stream-label font-medium">
           {position && `${position} · `}
           {title}
         </span>
-        <div className="flex shrink-0 items-center gap-3.5 [&>button]:h-6 [&>button]:px-0 [&>button]:text-micro">
-          <Button size="xs" variant="ghost" onClick={onApprove} disabled={answering}>
-            <span className="font-semibold">{t('conversationAllowOnce')}</span>
+        <div className="flex shrink-0 items-center gap-2 [&>button]:h-6 [&>button]:justify-start [&>button]:w-[calc-size(max-content,round(nearest,size,1px))] [&>button]:px-2.5 [&>button]:text-caption [&>button:last-child]:pl-2.75 [&>button:last-child]:pr-2.5">
+          <Button
+            data-approval-action="deny"
+            size="xs"
+            variant="outline"
+            onClick={onDecline}
+            disabled={answering}
+          >
+            <span className="-translate-y-[1.4px] text-subtle-foreground">
+              {t('conversationDeny')}
+            </span>
           </Button>
-          <Button size="xs" variant="ghost" onClick={onDecline} disabled={answering}>
-            <span className="text-muted-foreground">{t('conversationDeny')}</span>
+          <Button
+            data-approval-action="allow"
+            size="xs"
+            variant="default"
+            onClick={onApprove}
+            disabled={answering}
+          >
+            <span className="-translate-y-[1.4px] font-semibold">{t('conversationAllowOnce')}</span>
           </Button>
         </div>
       </section>
@@ -65,30 +81,46 @@ export const ConversationApproval = memo(function ConversationApproval({
       data-slot="conversation-approval-bar"
       aria-label={title}
       data-multiline={multiline || undefined}
-      className="baton-conversation grid min-w-0 gap-2 rounded-(--baton-radius-sheet) bg-sidebar px-3 pt-1.5 pb-2.75 data-multiline:gap-1.75 data-multiline:pt-2 data-multiline:pb-2.5 ring-shadow-warning"
+      style={actionWidths}
+      className="baton-conversation grid min-w-0 gap-2.25 rounded-(--baton-radius-sheet) bg-sidebar px-3.5 pt-2.25 pb-2.5 ring-shadow-warning [&_button[data-approval-action=deny]]:w-(--approval-deny-width) [&_button[data-approval-action=allow]]:w-(--approval-allow-width)"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-1.75">
-        <ShieldWarning size={14} aria-hidden="true" className="shrink-0 text-warning-foreground" />
+      <div className="flex min-h-6.5 min-w-0 flex-wrap items-center gap-2">
+        <ShieldWarning size={16} aria-hidden="true" className="shrink-0 text-warning-foreground" />
         <span
-          className={`min-w-0 truncate font-semibold ${multiline ? 'text-caption' : 'text-stream-label'}`}
+          className={`min-w-0 -translate-y-[0.4px] truncate font-semibold ${multiline ? '-translate-y-[1.4px] text-stream-label' : 'text-stream-title'}`}
         >
           {title}
         </span>
         {cwd && !compact && (
-          <code className="flex h-4.25 items-center rounded-sm bg-muted px-1.5 text-[9.5px] font-semibold text-muted-foreground">
+          <code className="flex h-5.25 items-center rounded-(--baton-radius-thumbnail) bg-muted px-1.25 font-mono text-stream-timestamp font-semibold text-muted-foreground">
             {cwd.split('/').filter(Boolean).at(-1)}
           </code>
         )}
-        <div className="ms-auto flex shrink-0 items-center gap-1.75 [&>button]:h-5.75 [&>button]:px-2.75 [&>button]:text-micro">
+        <div className="ms-auto flex shrink-0 items-center gap-2 [&>button]:h-6.5 [&>button]:w-[calc-size(max-content,round(nearest,size,1px))] [&>button]:justify-start [&>button]:px-2.75 [&>button]:text-caption [&>button:last-child]:px-3 [&>button>span]:-translate-y-[0.4px] [&>button:not(:last-child)>span]:-translate-y-[1.4px] [&>button[data-approval-action=session]]:mr-0.5 [&>button[data-approval-action=session]]:px-0">
           {onApproveSession && !compact && !multiline && (
-            <Button size="xs" variant="ghost" onClick={onApproveSession} disabled={answering}>
-              <span className="text-muted-foreground">{t('conversationAllowSession')}</span>
+            <Button
+              data-approval-action="session"
+              size="xs"
+              variant="ghost"
+              onClick={onApproveSession}
+              disabled={answering}
+            >
+              <span className="-translate-y-px text-muted-foreground">
+                {t('conversationAllowSession')}
+              </span>
             </Button>
           )}
-          <Button size="xs" variant="outline" onClick={onDecline} disabled={answering}>
-            <span className="text-subtle-foreground">{t('conversationDeny')}</span>
+          <Button
+            data-approval-action="deny"
+            size="xs"
+            variant="outline"
+            onClick={onDecline}
+            disabled={answering}
+          >
+            <span className="-translate-y-px text-subtle-foreground">{t('conversationDeny')}</span>
           </Button>
           <Button
+            data-approval-action="allow"
             size="xs"
             variant="default"
             onClick={onApprove}
@@ -102,20 +134,25 @@ export const ConversationApproval = memo(function ConversationApproval({
       {!compact && command && (
         <div className="relative min-w-0">
           <pre
-            className={`baton-scrollbar max-h-28 overflow-auto rounded-md bg-code px-2.5 font-mono whitespace-pre ring-shadow-divider ${multiline ? 'px-2 py-1.75 text-micro/4.25' : 'py-1.5 text-stream-detail/4.5'}`}
+            className={`baton-scrollbar max-h-28 overflow-auto rounded-md bg-code px-2.5 font-mono whitespace-pre ring-shadow-divider ${multiline ? 'py-1.5 text-stream-action/5.25' : 'py-1.75 text-stream-label/5'}`}
           >
-            {multiline ? command : `$ ${command}`}
+            <code className={multiline ? 'block -translate-y-px' : undefined}>
+              {multiline ? command : `$ ${command}`}
+            </code>
           </pre>
           {multiline && (
-            <span className="absolute end-2 top-1.75 font-mono text-stream-chip text-faint-foreground">
+            <span className="absolute end-2.5 top-1.5 font-mono text-stream-chip/5.25 text-faint-foreground">
               {t('conversationCommandLines', { count: command.split('\n').length })}
             </span>
           )}
         </div>
       )}
       {!compact && Boolean(paths?.length) && (
-        <p className="flex min-w-0 items-center gap-1.5 px-0.5 font-mono text-[10.5px]/4 text-muted-foreground">
-          <span className="font-sans font-semibold text-faint-foreground">
+        <p className="flex min-w-0 translate-y-px items-center gap-1.75 px-0.5 font-mono text-caption/4 text-muted-foreground">
+          <span
+            className="shrink-0 font-sans font-semibold text-faint-foreground"
+            style={{ width: streamTextAdvance(t('conversationApprovalPaths'), 12, 600) }}
+          >
             {t('conversationApprovalPaths')}
           </span>
           <span className="truncate">{paths?.join('  ·  ')}</span>
@@ -124,9 +161,9 @@ export const ConversationApproval = memo(function ConversationApproval({
       {error && (
         <p
           role="alert"
-          className="-mt-0.5 flex items-center gap-1.5 px-0.5 text-micro leading-3.5 text-destructive"
+          className="flex items-center gap-1.75 px-0.5 text-caption leading-3.5 text-destructive"
         >
-          <CircleAlert size={12} aria-hidden="true" />
+          <CircleAlert size={14} aria-hidden="true" />
           {error}
         </p>
       )}

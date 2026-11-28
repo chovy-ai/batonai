@@ -40,7 +40,7 @@ export const ConversationWorkToggle = memo(function ConversationWorkToggle({
         {!open && summary && <span className="truncate">· {summary}</span>}
         <ChevronRight
           aria-hidden="true"
-          className={open ? 'size-3 shrink-0 rotate-90' : 'size-3 shrink-0'}
+          className={`size-3 shrink-0 motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel ${open ? 'rotate-90' : ''}`}
         />
       </Button>
     </div>

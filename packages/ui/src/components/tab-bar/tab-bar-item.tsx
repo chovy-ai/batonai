@@ -9,6 +9,7 @@ import { ContextMenu } from '../context-menu/context-menu';
 import type { MenuEntry } from '../menu-items/menu-items';
 import { RunStatusIcon } from '../run-status/run-status-icon';
 import { TabBarActiveFlares } from './tab-bar-active-flares';
+import { tabIconClassName, tabItemClassName } from './tab-bar-item-style';
 import type { TabBarTab } from './tab-bar-types';
 
 const activeIconContext = { size: 24, weight: 'duotone' } as const;
@@ -18,6 +19,7 @@ interface TabBarItemProps {
   tab: TabBarTab;
   active: boolean;
   compact?: boolean;
+  task?: boolean;
   panelId?: string;
   /** False for the last remaining tab, which cannot be closed. */
   closable: boolean;
@@ -28,10 +30,18 @@ interface TabBarItemProps {
   onCloseOthers: (id: string) => void;
 }
 
+function tabLabelOffset(compact: boolean, active: boolean, task: boolean) {
+  if (compact) {
+    return undefined;
+  }
+  return active || task ? '-top-px' : '-top-[0.5px]';
+}
+
 export const TabBarItem = memo(function TabBarItem({
   tab,
   active,
   compact = false,
+  task = false,
   panelId,
   closable,
   separator,
@@ -93,14 +103,7 @@ export const TabBarItem = memo(function TabBarItem({
       data-slot="tab-bar-item"
       data-tab-id={id}
       data-active={active || undefined}
-      className={cn(
-        'group/tab relative flex shrink-0 items-end',
-        active
-          ? 'z-10 h-[35px] w-49 max-w-49 min-w-32 pt-0'
-          : 'h-full w-49 min-w-32 max-w-49 items-center pt-1',
-        compact && 'w-42 min-w-32 max-w-42',
-        compact && 'h-8.5 items-end px-0 py-0',
-      )}
+      className={tabItemClassName(active, compact, task)}
     >
       {separator && (
         <span
@@ -126,27 +129,29 @@ export const TabBarItem = memo(function TabBarItem({
             closable && active && 'pr-7',
             closable && !active && 'group-hover/tab:pr-6',
             active
-              ? 'h-full w-full rounded-t-lg bg-background pb-0.5 font-medium text-foreground ring-shadow-workspace-tab forced-colors:border forced-colors:border-b-0 forced-colors:border-shell'
-              : 'h-7 w-full rounded-md text-muted-foreground hover:bg-selection hover:text-foreground',
+              ? 'h-full w-full rounded-t-lg bg-background font-medium text-foreground ring-shadow-tab-active forced-colors:border forced-colors:border-b-0 forced-colors:border-shell'
+              : 'h-7 w-full translate-y-0.5 rounded-md text-muted-foreground hover:bg-selection hover:text-foreground',
+            task && (active ? 'pb-0.5 ring-shadow-workspace-tab' : 'translate-y-0'),
             compact && 'h-full gap-1.5 border-0 pb-px text-label',
           )}
         >
-          {status && <RunStatusIcon status={status} />}
-          {!status && icon && (
-            <BatonIconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'flex shrink-0 [&>svg]:size-[15px]',
-                  active ? 'opacity-94' : 'opacity-80',
-                  compact && 'opacity-100 [&>svg]:size-[15px]',
-                )}
-              >
-                {icon}
-              </span>
-            </BatonIconContext.Provider>
+          {status ? (
+            <RunStatusIcon status={status} />
+          ) : (
+            icon && (
+              <BatonIconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
+                <span aria-hidden="true" className={tabIconClassName(active, compact, task)}>
+                  {icon}
+                </span>
+              </BatonIconContext.Provider>
+            )
           )}
-          <span className={cn('min-w-0 flex-1 truncate text-left', !compact && '-translate-y-px')}>
+          <span
+            className={cn(
+              'relative min-w-0 flex-1 truncate text-left',
+              tabLabelOffset(compact, active, task),
+            )}
+          >
             {title}
           </span>
         </button>
@@ -163,8 +168,9 @@ export const TabBarItem = memo(function TabBarItem({
           className={cn(
             'absolute right-1.5 z-10 flex size-5 items-center justify-center rounded-xs text-muted-foreground hover:bg-secondary-hover hover:text-foreground focus-visible:opacity-100 [&_svg]:size-3',
             active
-              ? 'top-1/2 -translate-y-[55%] opacity-80 hover:opacity-100'
+              ? 'top-[calc(50%-0.5px)] -translate-y-1/2 opacity-80 hover:opacity-100'
               : 'top-1/2 -translate-y-1/2 opacity-0 group-hover/tab:opacity-100',
+            task && active && 'top-1/2 -translate-y-[55%]',
             compact && 'right-[4.5px] top-[16.5px] -translate-y-1/2 [&_svg]:size-3',
           )}
         >

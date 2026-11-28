@@ -41,7 +41,7 @@ export const SideHtmlPreview = memo(function SideHtmlPreview({ source, active, l
           <div
             ref={container}
             aria-hidden="true"
-            className="h-144 min-w-0 rounded-md ring-shadow bg-background"
+            className="h-144 min-w-0 rounded-md bg-background ring-shadow forced-colors:border forced-colors:border-border"
           />
         </>
       )}

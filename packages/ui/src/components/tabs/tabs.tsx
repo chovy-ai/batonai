@@ -14,6 +14,7 @@ import { X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { AttentionDot } from '../attention-dot/attention-dot';
 import { Button } from '../button/button';
+import { tabStripStyle } from './tabs-styles';
 
 interface TabItem {
   value: string;
@@ -31,7 +32,7 @@ interface TabsProps
   > {
   label: string;
   items: readonly TabItem[];
-  appearance?: 'default' | 'underline' | 'segmented';
+  appearance?: 'default' | 'underline' | 'segmented' | 'resource';
   layout?: 'default' | 'fill';
   toolbarStart?: ReactNode;
   toolbarEnd?: ReactNode;
@@ -75,22 +76,14 @@ export const Tabs = memo(function Tabs({
     }
   }, [selected]);
   const segmented = appearance === 'segmented';
-  const underline = appearance === 'underline';
+  const resource = appearance === 'resource';
+  const underline = appearance === 'underline' || resource;
   const underlineToolbar = underline && (toolbarStart || toolbarEnd || layout === 'fill');
   const tabList = (
     <Primitive.List
       ref={strip}
       aria-label={label}
-      className={cn(
-        segmented
-          ? 'inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-muted p-0.5'
-          : 'baton-scrollbar flex overflow-x-auto overscroll-x-contain',
-        !segmented && !underlineToolbar && 'ring-shadow-divider-bottom',
-        underlineToolbar &&
-          (layout === 'fill'
-            ? 'min-w-0 flex-1 items-stretch gap-2'
-            : 'min-w-0 flex-1 items-stretch gap-3.5'),
-      )}
+      className={tabStripStyle(segmented, Boolean(underlineToolbar), layout === 'fill', resource)}
     >
       {items.map(({ value, label, disabled, needsAttention, closable }) => (
         <div role="presentation" className="flex shrink-0 items-center" key={value}>
@@ -105,18 +98,20 @@ export const Tabs = memo(function Tabs({
                 ? 'h-7 rounded-md px-2.5 text-caption font-medium data-[state=active]:bg-popover data-[state=active]:text-foreground data-[state=active]:shadow-control'
                 : underline
                   ? cn(
-                      'pb-0.5 text-caption font-normal data-[state=active]:shadow-tab-underline data-[state=active]:text-foreground',
+                      'pb-0.5 text-caption font-normal data-[state=active]:ring-shadow-tab-indicator data-[state=active]:text-foreground',
                       layout === 'fill'
-                        ? 'h-(--baton-page-header-height) px-1 data-[state=active]:font-semibold'
+                        ? 'h-(--baton-page-header-height) px-0.5 text-stream-title data-[state=active]:font-semibold'
                         : 'h-8.5 px-0.5 text-compact-label data-[state=active]:font-medium',
                     )
                   : 'h-9 px-3 pb-0.5 text-label font-medium hover:bg-muted data-[state=active]:shadow-tab-active data-[state=active]:bg-selection data-[state=active]:text-foreground data-[state=active]:hover:bg-selection-hover',
+              resource && 'w-[calc-size(max-content,round(up,size,1px))]',
             )}
           >
             <span
               className={cn(
                 'max-w-44 truncate',
-                underline && (layout === 'fill' ? 'translate-y-0.5' : 'translate-y-px'),
+                underline && (layout === 'fill' ? 'translate-y-[1.5px]' : 'translate-y-px'),
+                resource && 'translate-y-[0.5px]',
               )}
             >
               {label}
@@ -142,7 +137,10 @@ export const Tabs = memo(function Tabs({
     <Primitive.Root
       {...props}
       data-slot="tabs"
-      className={layout === 'fill' ? 'flex min-h-0 flex-1 flex-col' : undefined}
+      className={cn(
+        layout === 'fill' && 'flex min-h-0 flex-1 flex-col',
+        resource && 'baton-conversation-chrome',
+      )}
     >
       {segmented ? (
         <div
@@ -158,9 +156,10 @@ export const Tabs = memo(function Tabs({
         </div>
       ) : underlineToolbar ? (
         <div
+          data-slot="tabs-header"
           className={cn(
-            'flex shrink-0 items-center gap-2 ring-shadow-divider-bottom',
-            layout === 'fill' ? 'h-(--baton-page-header-height) px-3' : 'h-8.5 px-3',
+            'flex shrink-0 items-center gap-2 pb-px ring-shadow-divider-bottom',
+            layout === 'fill' ? 'h-(--baton-page-header-height) px-4' : 'h-8.5 px-3',
           )}
         >
           {toolbarStart && <div className="flex shrink-0 items-center">{toolbarStart}</div>}

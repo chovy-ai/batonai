@@ -1,0 +1,4925 @@
+{
+  "assembly": [
+    {
+      "scene": "welcome",
+      "theme": "light",
+      "file": "1440x900-light-welcome.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "composer": {
+        "x": 499,
+        "y": 427,
+        "width": 760,
+        "height": 156,
+        "top": 427,
+        "right": 1259,
+        "bottom": 583,
+        "left": 499
+      },
+      "composerSurface": {
+        "x": 503,
+        "y": 465,
+        "width": 752,
+        "height": 112,
+        "top": 465,
+        "right": 1255,
+        "bottom": 577,
+        "left": 503
+      },
+      "composerToolbar": {
+        "x": 511,
+        "y": 522,
+        "width": 736,
+        "height": 46,
+        "top": 522,
+        "right": 1247,
+        "bottom": 568,
+        "left": 511
+      },
+      "modelControl": {
+        "x": 569,
+        "y": 530,
+        "width": 208,
+        "height": 30,
+        "top": 530,
+        "right": 777,
+        "bottom": 560,
+        "left": 569
+      },
+      "usageControl": {
+        "x": 1181,
+        "y": 531,
+        "width": 28,
+        "height": 28,
+        "top": 531,
+        "right": 1209,
+        "bottom": 559,
+        "left": 1181
+      },
+      "panels": [],
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-active",
+      "theme": "light",
+      "file": "1440x900-light-assembly-active.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 830,
+        "height": 810,
+        "top": 84,
+        "right": 1154,
+        "bottom": 894,
+        "left": 324
+      },
+      "composer": {
+        "x": 369,
+        "y": 764,
+        "width": 740,
+        "height": 112,
+        "top": 764,
+        "right": 1109,
+        "bottom": 876,
+        "left": 369
+      },
+      "composerSurface": {
+        "x": 369,
+        "y": 764,
+        "width": 740,
+        "height": 112,
+        "top": 764,
+        "right": 1109,
+        "bottom": 876,
+        "left": 369
+      },
+      "composerToolbar": {
+        "x": 377,
+        "y": 830,
+        "width": 724,
+        "height": 46,
+        "top": 830,
+        "right": 1101,
+        "bottom": 876,
+        "left": 377
+      },
+      "modelControl": {
+        "x": 435,
+        "y": 838,
+        "width": 208,
+        "height": 30,
+        "top": 838,
+        "right": 643,
+        "bottom": 868,
+        "left": 435
+      },
+      "usageControl": {
+        "x": 1035,
+        "y": 839,
+        "width": 28,
+        "height": 28,
+        "top": 839,
+        "right": 1063,
+        "bottom": 867,
+        "left": 1035
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1154,
+            "y": 84,
+            "width": 280,
+            "height": 810,
+            "top": 84,
+            "right": 1434,
+            "bottom": 894,
+            "left": 1154
+          }
+        }
+      ],
+      "queue": {
+        "x": 369,
+        "y": 590,
+        "width": 740,
+        "height": 154,
+        "top": 590,
+        "right": 1109,
+        "bottom": 744,
+        "left": 369
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-three-pane",
+      "theme": "light",
+      "file": "1440x900-light-assembly-three-pane.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 729,
+        "height": 810,
+        "top": 84,
+        "right": 1053,
+        "bottom": 894,
+        "left": 324
+      },
+      "composer": {
+        "x": 344,
+        "y": 764,
+        "width": 689,
+        "height": 112,
+        "top": 764,
+        "right": 1033,
+        "bottom": 876,
+        "left": 344
+      },
+      "composerSurface": {
+        "x": 344,
+        "y": 764,
+        "width": 689,
+        "height": 112,
+        "top": 764,
+        "right": 1033,
+        "bottom": 876,
+        "left": 344
+      },
+      "composerToolbar": {
+        "x": 352,
+        "y": 830,
+        "width": 673,
+        "height": 46,
+        "top": 830,
+        "right": 1025,
+        "bottom": 876,
+        "left": 352
+      },
+      "modelControl": {
+        "x": 410,
+        "y": 838,
+        "width": 208,
+        "height": 30,
+        "top": 838,
+        "right": 618,
+        "bottom": 868,
+        "left": 410
+      },
+      "usageControl": {
+        "x": 959,
+        "y": 839,
+        "width": 28,
+        "height": 28,
+        "top": 839,
+        "right": 987,
+        "bottom": 867,
+        "left": 959
+      },
+      "panels": [
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 1054,
+            "y": 40,
+            "width": 380,
+            "height": 854,
+            "top": 40,
+            "right": 1434,
+            "bottom": 894,
+            "left": 1054
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-queue-inspector",
+      "theme": "light",
+      "file": "1440x900-light-assembly-queue-inspector.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 729,
+        "height": 810,
+        "top": 84,
+        "right": 1053,
+        "bottom": 894,
+        "left": 324
+      },
+      "composer": {
+        "x": 344,
+        "y": 764,
+        "width": 689,
+        "height": 112,
+        "top": 764,
+        "right": 1033,
+        "bottom": 876,
+        "left": 344
+      },
+      "composerSurface": {
+        "x": 344,
+        "y": 764,
+        "width": 689,
+        "height": 112,
+        "top": 764,
+        "right": 1033,
+        "bottom": 876,
+        "left": 344
+      },
+      "composerToolbar": {
+        "x": 352,
+        "y": 830,
+        "width": 673,
+        "height": 46,
+        "top": 830,
+        "right": 1025,
+        "bottom": 876,
+        "left": 352
+      },
+      "modelControl": {
+        "x": 410,
+        "y": 838,
+        "width": 208,
+        "height": 30,
+        "top": 838,
+        "right": 618,
+        "bottom": 868,
+        "left": 410
+      },
+      "usageControl": {
+        "x": 959,
+        "y": 839,
+        "width": 28,
+        "height": 28,
+        "top": 839,
+        "right": 987,
+        "bottom": 867,
+        "left": 959
+      },
+      "panels": [
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 1054,
+            "y": 40,
+            "width": 380,
+            "height": 854,
+            "top": 40,
+            "right": 1434,
+            "bottom": 894,
+            "left": 1054
+          }
+        }
+      ],
+      "queue": {
+        "x": 344,
+        "y": 590,
+        "width": 689,
+        "height": 154,
+        "top": 590,
+        "right": 1033,
+        "bottom": 744,
+        "left": 344
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-delegated",
+      "theme": "light",
+      "file": "1440x900-light-assembly-delegated.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 830,
+        "height": 810,
+        "top": 84,
+        "right": 1154,
+        "bottom": 894,
+        "left": 324
+      },
+      "composer": {
+        "x": 369,
+        "y": 764,
+        "width": 740,
+        "height": 112,
+        "top": 764,
+        "right": 1109,
+        "bottom": 876,
+        "left": 369
+      },
+      "composerSurface": {
+        "x": 369,
+        "y": 764,
+        "width": 740,
+        "height": 112,
+        "top": 764,
+        "right": 1109,
+        "bottom": 876,
+        "left": 369
+      },
+      "composerToolbar": {
+        "x": 377,
+        "y": 830,
+        "width": 724,
+        "height": 46,
+        "top": 830,
+        "right": 1101,
+        "bottom": 876,
+        "left": 377
+      },
+      "modelControl": {
+        "x": 435,
+        "y": 838,
+        "width": 208,
+        "height": 30,
+        "top": 838,
+        "right": 643,
+        "bottom": 868,
+        "left": 435
+      },
+      "usageControl": {
+        "x": 1035,
+        "y": 839,
+        "width": 28,
+        "height": 28,
+        "top": 839,
+        "right": 1063,
+        "bottom": 867,
+        "left": 1035
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1154,
+            "y": 84,
+            "width": 280,
+            "height": 810,
+            "top": 84,
+            "right": 1434,
+            "bottom": 894,
+            "left": 1154
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "welcome",
+      "theme": "dark",
+      "file": "1440x900-dark-welcome.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "composer": {
+        "x": 499,
+        "y": 427,
+        "width": 760,
+        "height": 156,
+        "top": 427,
+        "right": 1259,
+        "bottom": 583,
+        "left": 499
+      },
+      "composerSurface": {
+        "x": 503,
+        "y": 465,
+        "width": 752,
+        "height": 112,
+        "top": 465,
+        "right": 1255,
+        "bottom": 577,
+        "left": 503
+      },
+      "composerToolbar": {
+        "x": 511,
+        "y": 522,
+        "width": 736,
+        "height": 46,
+        "top": 522,
+        "right": 1247,
+        "bottom": 568,
+        "left": 511
+      },
+      "modelControl": {
+        "x": 569,
+        "y": 530,
+        "width": 208,
+        "height": 30,
+        "top": 530,
+        "right": 777,
+        "bottom": 560,
+        "left": 569
+      },
+      "usageControl": {
+        "x": 1181,
+        "y": 531,
+        "width": 28,
+        "height": 28,
+        "top": 531,
+        "right": 1209,
+        "bottom": 559,
+        "left": 1181
+      },
+      "panels": [],
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-active",
+      "theme": "dark",
+      "file": "1440x900-dark-assembly-active.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 830,
+        "height": 810,
+        "top": 84,
+        "right": 1154,
+        "bottom": 894,
+        "left": 324
+      },
+      "composer": {
+        "x": 369,
+        "y": 764,
+        "width": 740,
+        "height": 112,
+        "top": 764,
+        "right": 1109,
+        "bottom": 876,
+        "left": 369
+      },
+      "composerSurface": {
+        "x": 369,
+        "y": 764,
+        "width": 740,
+        "height": 112,
+        "top": 764,
+        "right": 1109,
+        "bottom": 876,
+        "left": 369
+      },
+      "composerToolbar": {
+        "x": 377,
+        "y": 830,
+        "width": 724,
+        "height": 46,
+        "top": 830,
+        "right": 1101,
+        "bottom": 876,
+        "left": 377
+      },
+      "modelControl": {
+        "x": 435,
+        "y": 838,
+        "width": 208,
+        "height": 30,
+        "top": 838,
+        "right": 643,
+        "bottom": 868,
+        "left": 435
+      },
+      "usageControl": {
+        "x": 1035,
+        "y": 839,
+        "width": 28,
+        "height": 28,
+        "top": 839,
+        "right": 1063,
+        "bottom": 867,
+        "left": 1035
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1154,
+            "y": 84,
+            "width": 280,
+            "height": 810,
+            "top": 84,
+            "right": 1434,
+            "bottom": 894,
+            "left": 1154
+          }
+        }
+      ],
+      "queue": {
+        "x": 369,
+        "y": 590,
+        "width": 740,
+        "height": 154,
+        "top": 590,
+        "right": 1109,
+        "bottom": 744,
+        "left": 369
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-three-pane",
+      "theme": "dark",
+      "file": "1440x900-dark-assembly-three-pane.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 729,
+        "height": 810,
+        "top": 84,
+        "right": 1053,
+        "bottom": 894,
+        "left": 324
+      },
+      "composer": {
+        "x": 344,
+        "y": 764,
+        "width": 689,
+        "height": 112,
+        "top": 764,
+        "right": 1033,
+        "bottom": 876,
+        "left": 344
+      },
+      "composerSurface": {
+        "x": 344,
+        "y": 764,
+        "width": 689,
+        "height": 112,
+        "top": 764,
+        "right": 1033,
+        "bottom": 876,
+        "left": 344
+      },
+      "composerToolbar": {
+        "x": 352,
+        "y": 830,
+        "width": 673,
+        "height": 46,
+        "top": 830,
+        "right": 1025,
+        "bottom": 876,
+        "left": 352
+      },
+      "modelControl": {
+        "x": 410,
+        "y": 838,
+        "width": 208,
+        "height": 30,
+        "top": 838,
+        "right": 618,
+        "bottom": 868,
+        "left": 410
+      },
+      "usageControl": {
+        "x": 959,
+        "y": 839,
+        "width": 28,
+        "height": 28,
+        "top": 839,
+        "right": 987,
+        "bottom": 867,
+        "left": 959
+      },
+      "panels": [
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 1054,
+            "y": 40,
+            "width": 380,
+            "height": 854,
+            "top": 40,
+            "right": 1434,
+            "bottom": 894,
+            "left": 1054
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-queue-inspector",
+      "theme": "dark",
+      "file": "1440x900-dark-assembly-queue-inspector.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 729,
+        "height": 810,
+        "top": 84,
+        "right": 1053,
+        "bottom": 894,
+        "left": 324
+      },
+      "composer": {
+        "x": 344,
+        "y": 764,
+        "width": 689,
+        "height": 112,
+        "top": 764,
+        "right": 1033,
+        "bottom": 876,
+        "left": 344
+      },
+      "composerSurface": {
+        "x": 344,
+        "y": 764,
+        "width": 689,
+        "height": 112,
+        "top": 764,
+        "right": 1033,
+        "bottom": 876,
+        "left": 344
+      },
+      "composerToolbar": {
+        "x": 352,
+        "y": 830,
+        "width": 673,
+        "height": 46,
+        "top": 830,
+        "right": 1025,
+        "bottom": 876,
+        "left": 352
+      },
+      "modelControl": {
+        "x": 410,
+        "y": 838,
+        "width": 208,
+        "height": 30,
+        "top": 838,
+        "right": 618,
+        "bottom": 868,
+        "left": 410
+      },
+      "usageControl": {
+        "x": 959,
+        "y": 839,
+        "width": 28,
+        "height": 28,
+        "top": 839,
+        "right": 987,
+        "bottom": 867,
+        "left": 959
+      },
+      "panels": [
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 1054,
+            "y": 40,
+            "width": 380,
+            "height": 854,
+            "top": 40,
+            "right": 1434,
+            "bottom": 894,
+            "left": 1054
+          }
+        }
+      ],
+      "queue": {
+        "x": 344,
+        "y": 590,
+        "width": 689,
+        "height": 154,
+        "top": 590,
+        "right": 1033,
+        "bottom": 744,
+        "left": 344
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-delegated",
+      "theme": "dark",
+      "file": "1440x900-dark-assembly-delegated.png",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 830,
+        "height": 810,
+        "top": 84,
+        "right": 1154,
+        "bottom": 894,
+        "left": 324
+      },
+      "composer": {
+        "x": 369,
+        "y": 764,
+        "width": 740,
+        "height": 112,
+        "top": 764,
+        "right": 1109,
+        "bottom": 876,
+        "left": 369
+      },
+      "composerSurface": {
+        "x": 369,
+        "y": 764,
+        "width": 740,
+        "height": 112,
+        "top": 764,
+        "right": 1109,
+        "bottom": 876,
+        "left": 369
+      },
+      "composerToolbar": {
+        "x": 377,
+        "y": 830,
+        "width": 724,
+        "height": 46,
+        "top": 830,
+        "right": 1101,
+        "bottom": 876,
+        "left": 377
+      },
+      "modelControl": {
+        "x": 435,
+        "y": 838,
+        "width": 208,
+        "height": 30,
+        "top": 838,
+        "right": 643,
+        "bottom": 868,
+        "left": 435
+      },
+      "usageControl": {
+        "x": 1035,
+        "y": 839,
+        "width": 28,
+        "height": 28,
+        "top": 839,
+        "right": 1063,
+        "bottom": 867,
+        "left": 1035
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1154,
+            "y": 84,
+            "width": 280,
+            "height": 810,
+            "top": 84,
+            "right": 1434,
+            "bottom": 894,
+            "left": 1154
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "welcome",
+      "theme": "light",
+      "file": "1728x1117-light-welcome.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "composer": {
+        "x": 643,
+        "y": 535.5,
+        "width": 760,
+        "height": 156,
+        "top": 535.5,
+        "right": 1403,
+        "bottom": 691.5,
+        "left": 643
+      },
+      "composerSurface": {
+        "x": 647,
+        "y": 573.5,
+        "width": 752,
+        "height": 112,
+        "top": 573.5,
+        "right": 1399,
+        "bottom": 685.5,
+        "left": 647
+      },
+      "composerToolbar": {
+        "x": 655,
+        "y": 630.5,
+        "width": 736,
+        "height": 46,
+        "top": 630.5,
+        "right": 1391,
+        "bottom": 676.5,
+        "left": 655
+      },
+      "modelControl": {
+        "x": 713,
+        "y": 638.5,
+        "width": 208,
+        "height": 30,
+        "top": 638.5,
+        "right": 921,
+        "bottom": 668.5,
+        "left": 713
+      },
+      "usageControl": {
+        "x": 1325,
+        "y": 639.5,
+        "width": 28,
+        "height": 28,
+        "top": 639.5,
+        "right": 1353,
+        "bottom": 667.5,
+        "left": 1325
+      },
+      "panels": [],
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-active",
+      "theme": "light",
+      "file": "1728x1117-light-assembly-active.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1118,
+        "height": 1027,
+        "top": 84,
+        "right": 1442,
+        "bottom": 1111,
+        "left": 324
+      },
+      "composer": {
+        "x": 513,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1253,
+        "bottom": 1093,
+        "left": 513
+      },
+      "composerSurface": {
+        "x": 513,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1253,
+        "bottom": 1093,
+        "left": 513
+      },
+      "composerToolbar": {
+        "x": 521,
+        "y": 1047,
+        "width": 724,
+        "height": 46,
+        "top": 1047,
+        "right": 1245,
+        "bottom": 1093,
+        "left": 521
+      },
+      "modelControl": {
+        "x": 579,
+        "y": 1055,
+        "width": 208,
+        "height": 30,
+        "top": 1055,
+        "right": 787,
+        "bottom": 1085,
+        "left": 579
+      },
+      "usageControl": {
+        "x": 1179,
+        "y": 1056,
+        "width": 28,
+        "height": 28,
+        "top": 1056,
+        "right": 1207,
+        "bottom": 1084,
+        "left": 1179
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1442,
+            "y": 84,
+            "width": 280,
+            "height": 1027,
+            "top": 84,
+            "right": 1722,
+            "bottom": 1111,
+            "left": 1442
+          }
+        }
+      ],
+      "queue": {
+        "x": 513,
+        "y": 807,
+        "width": 740,
+        "height": 154,
+        "top": 807,
+        "right": 1253,
+        "bottom": 961,
+        "left": 513
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-three-pane",
+      "theme": "light",
+      "file": "1728x1117-light-assembly-three-pane.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1017,
+        "height": 1027,
+        "top": 84,
+        "right": 1341,
+        "bottom": 1111,
+        "left": 324
+      },
+      "composer": {
+        "x": 462.5,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1202.5,
+        "bottom": 1093,
+        "left": 462.5
+      },
+      "composerSurface": {
+        "x": 462.5,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1202.5,
+        "bottom": 1093,
+        "left": 462.5
+      },
+      "composerToolbar": {
+        "x": 470.5,
+        "y": 1047,
+        "width": 724,
+        "height": 46,
+        "top": 1047,
+        "right": 1194.5,
+        "bottom": 1093,
+        "left": 470.5
+      },
+      "modelControl": {
+        "x": 528.5,
+        "y": 1055,
+        "width": 208,
+        "height": 30,
+        "top": 1055,
+        "right": 736.5,
+        "bottom": 1085,
+        "left": 528.5
+      },
+      "usageControl": {
+        "x": 1128.5,
+        "y": 1056,
+        "width": 28,
+        "height": 28,
+        "top": 1056,
+        "right": 1156.5,
+        "bottom": 1084,
+        "left": 1128.5
+      },
+      "panels": [
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 1342,
+            "y": 40,
+            "width": 380,
+            "height": 1071,
+            "top": 40,
+            "right": 1722,
+            "bottom": 1111,
+            "left": 1342
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-queue-inspector",
+      "theme": "light",
+      "file": "1728x1117-light-assembly-queue-inspector.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1017,
+        "height": 1027,
+        "top": 84,
+        "right": 1341,
+        "bottom": 1111,
+        "left": 324
+      },
+      "composer": {
+        "x": 462.5,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1202.5,
+        "bottom": 1093,
+        "left": 462.5
+      },
+      "composerSurface": {
+        "x": 462.5,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1202.5,
+        "bottom": 1093,
+        "left": 462.5
+      },
+      "composerToolbar": {
+        "x": 470.5,
+        "y": 1047,
+        "width": 724,
+        "height": 46,
+        "top": 1047,
+        "right": 1194.5,
+        "bottom": 1093,
+        "left": 470.5
+      },
+      "modelControl": {
+        "x": 528.5,
+        "y": 1055,
+        "width": 208,
+        "height": 30,
+        "top": 1055,
+        "right": 736.5,
+        "bottom": 1085,
+        "left": 528.5
+      },
+      "usageControl": {
+        "x": 1128.5,
+        "y": 1056,
+        "width": 28,
+        "height": 28,
+        "top": 1056,
+        "right": 1156.5,
+        "bottom": 1084,
+        "left": 1128.5
+      },
+      "panels": [
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 1342,
+            "y": 40,
+            "width": 380,
+            "height": 1071,
+            "top": 40,
+            "right": 1722,
+            "bottom": 1111,
+            "left": 1342
+          }
+        }
+      ],
+      "queue": {
+        "x": 462.5,
+        "y": 807,
+        "width": 740,
+        "height": 154,
+        "top": 807,
+        "right": 1202.5,
+        "bottom": 961,
+        "left": 462.5
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-delegated",
+      "theme": "light",
+      "file": "1728x1117-light-assembly-delegated.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1118,
+        "height": 1027,
+        "top": 84,
+        "right": 1442,
+        "bottom": 1111,
+        "left": 324
+      },
+      "composer": {
+        "x": 513,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1253,
+        "bottom": 1093,
+        "left": 513
+      },
+      "composerSurface": {
+        "x": 513,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1253,
+        "bottom": 1093,
+        "left": 513
+      },
+      "composerToolbar": {
+        "x": 521,
+        "y": 1047,
+        "width": 724,
+        "height": 46,
+        "top": 1047,
+        "right": 1245,
+        "bottom": 1093,
+        "left": 521
+      },
+      "modelControl": {
+        "x": 579,
+        "y": 1055,
+        "width": 208,
+        "height": 30,
+        "top": 1055,
+        "right": 787,
+        "bottom": 1085,
+        "left": 579
+      },
+      "usageControl": {
+        "x": 1179,
+        "y": 1056,
+        "width": 28,
+        "height": 28,
+        "top": 1056,
+        "right": 1207,
+        "bottom": 1084,
+        "left": 1179
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1442,
+            "y": 84,
+            "width": 280,
+            "height": 1027,
+            "top": 84,
+            "right": 1722,
+            "bottom": 1111,
+            "left": 1442
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "welcome",
+      "theme": "dark",
+      "file": "1728x1117-dark-welcome.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "composer": {
+        "x": 643,
+        "y": 535.5,
+        "width": 760,
+        "height": 156,
+        "top": 535.5,
+        "right": 1403,
+        "bottom": 691.5,
+        "left": 643
+      },
+      "composerSurface": {
+        "x": 647,
+        "y": 573.5,
+        "width": 752,
+        "height": 112,
+        "top": 573.5,
+        "right": 1399,
+        "bottom": 685.5,
+        "left": 647
+      },
+      "composerToolbar": {
+        "x": 655,
+        "y": 630.5,
+        "width": 736,
+        "height": 46,
+        "top": 630.5,
+        "right": 1391,
+        "bottom": 676.5,
+        "left": 655
+      },
+      "modelControl": {
+        "x": 713,
+        "y": 638.5,
+        "width": 208,
+        "height": 30,
+        "top": 638.5,
+        "right": 921,
+        "bottom": 668.5,
+        "left": 713
+      },
+      "usageControl": {
+        "x": 1325,
+        "y": 639.5,
+        "width": 28,
+        "height": 28,
+        "top": 639.5,
+        "right": 1353,
+        "bottom": 667.5,
+        "left": 1325
+      },
+      "panels": [],
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-active",
+      "theme": "dark",
+      "file": "1728x1117-dark-assembly-active.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1118,
+        "height": 1027,
+        "top": 84,
+        "right": 1442,
+        "bottom": 1111,
+        "left": 324
+      },
+      "composer": {
+        "x": 513,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1253,
+        "bottom": 1093,
+        "left": 513
+      },
+      "composerSurface": {
+        "x": 513,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1253,
+        "bottom": 1093,
+        "left": 513
+      },
+      "composerToolbar": {
+        "x": 521,
+        "y": 1047,
+        "width": 724,
+        "height": 46,
+        "top": 1047,
+        "right": 1245,
+        "bottom": 1093,
+        "left": 521
+      },
+      "modelControl": {
+        "x": 579,
+        "y": 1055,
+        "width": 208,
+        "height": 30,
+        "top": 1055,
+        "right": 787,
+        "bottom": 1085,
+        "left": 579
+      },
+      "usageControl": {
+        "x": 1179,
+        "y": 1056,
+        "width": 28,
+        "height": 28,
+        "top": 1056,
+        "right": 1207,
+        "bottom": 1084,
+        "left": 1179
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1442,
+            "y": 84,
+            "width": 280,
+            "height": 1027,
+            "top": 84,
+            "right": 1722,
+            "bottom": 1111,
+            "left": 1442
+          }
+        }
+      ],
+      "queue": {
+        "x": 513,
+        "y": 807,
+        "width": 740,
+        "height": 154,
+        "top": 807,
+        "right": 1253,
+        "bottom": 961,
+        "left": 513
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-three-pane",
+      "theme": "dark",
+      "file": "1728x1117-dark-assembly-three-pane.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1017,
+        "height": 1027,
+        "top": 84,
+        "right": 1341,
+        "bottom": 1111,
+        "left": 324
+      },
+      "composer": {
+        "x": 462.5,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1202.5,
+        "bottom": 1093,
+        "left": 462.5
+      },
+      "composerSurface": {
+        "x": 462.5,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1202.5,
+        "bottom": 1093,
+        "left": 462.5
+      },
+      "composerToolbar": {
+        "x": 470.5,
+        "y": 1047,
+        "width": 724,
+        "height": 46,
+        "top": 1047,
+        "right": 1194.5,
+        "bottom": 1093,
+        "left": 470.5
+      },
+      "modelControl": {
+        "x": 528.5,
+        "y": 1055,
+        "width": 208,
+        "height": 30,
+        "top": 1055,
+        "right": 736.5,
+        "bottom": 1085,
+        "left": 528.5
+      },
+      "usageControl": {
+        "x": 1128.5,
+        "y": 1056,
+        "width": 28,
+        "height": 28,
+        "top": 1056,
+        "right": 1156.5,
+        "bottom": 1084,
+        "left": 1128.5
+      },
+      "panels": [
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 1342,
+            "y": 40,
+            "width": 380,
+            "height": 1071,
+            "top": 40,
+            "right": 1722,
+            "bottom": 1111,
+            "left": 1342
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-queue-inspector",
+      "theme": "dark",
+      "file": "1728x1117-dark-assembly-queue-inspector.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1017,
+        "height": 1027,
+        "top": 84,
+        "right": 1341,
+        "bottom": 1111,
+        "left": 324
+      },
+      "composer": {
+        "x": 462.5,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1202.5,
+        "bottom": 1093,
+        "left": 462.5
+      },
+      "composerSurface": {
+        "x": 462.5,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1202.5,
+        "bottom": 1093,
+        "left": 462.5
+      },
+      "composerToolbar": {
+        "x": 470.5,
+        "y": 1047,
+        "width": 724,
+        "height": 46,
+        "top": 1047,
+        "right": 1194.5,
+        "bottom": 1093,
+        "left": 470.5
+      },
+      "modelControl": {
+        "x": 528.5,
+        "y": 1055,
+        "width": 208,
+        "height": 30,
+        "top": 1055,
+        "right": 736.5,
+        "bottom": 1085,
+        "left": 528.5
+      },
+      "usageControl": {
+        "x": 1128.5,
+        "y": 1056,
+        "width": 28,
+        "height": 28,
+        "top": 1056,
+        "right": 1156.5,
+        "bottom": 1084,
+        "left": 1128.5
+      },
+      "panels": [
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 1342,
+            "y": 40,
+            "width": 380,
+            "height": 1071,
+            "top": 40,
+            "right": 1722,
+            "bottom": 1111,
+            "left": 1342
+          }
+        }
+      ],
+      "queue": {
+        "x": 462.5,
+        "y": 807,
+        "width": 740,
+        "height": 154,
+        "top": 807,
+        "right": 1202.5,
+        "bottom": 961,
+        "left": 462.5
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-delegated",
+      "theme": "dark",
+      "file": "1728x1117-dark-assembly-delegated.png",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1118,
+        "height": 1027,
+        "top": 84,
+        "right": 1442,
+        "bottom": 1111,
+        "left": 324
+      },
+      "composer": {
+        "x": 513,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1253,
+        "bottom": 1093,
+        "left": 513
+      },
+      "composerSurface": {
+        "x": 513,
+        "y": 981,
+        "width": 740,
+        "height": 112,
+        "top": 981,
+        "right": 1253,
+        "bottom": 1093,
+        "left": 513
+      },
+      "composerToolbar": {
+        "x": 521,
+        "y": 1047,
+        "width": 724,
+        "height": 46,
+        "top": 1047,
+        "right": 1245,
+        "bottom": 1093,
+        "left": 521
+      },
+      "modelControl": {
+        "x": 579,
+        "y": 1055,
+        "width": 208,
+        "height": 30,
+        "top": 1055,
+        "right": 787,
+        "bottom": 1085,
+        "left": 579
+      },
+      "usageControl": {
+        "x": 1179,
+        "y": 1056,
+        "width": 28,
+        "height": 28,
+        "top": 1056,
+        "right": 1207,
+        "bottom": 1084,
+        "left": 1179
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1442,
+            "y": 84,
+            "width": 280,
+            "height": 1027,
+            "top": 84,
+            "right": 1722,
+            "bottom": 1111,
+            "left": 1442
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "welcome",
+      "theme": "light",
+      "file": "2560x1440-light-welcome.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "composer": {
+        "x": 1059,
+        "y": 697,
+        "width": 760,
+        "height": 156,
+        "top": 697,
+        "right": 1819,
+        "bottom": 853,
+        "left": 1059
+      },
+      "composerSurface": {
+        "x": 1063,
+        "y": 735,
+        "width": 752,
+        "height": 112,
+        "top": 735,
+        "right": 1815,
+        "bottom": 847,
+        "left": 1063
+      },
+      "composerToolbar": {
+        "x": 1071,
+        "y": 792,
+        "width": 736,
+        "height": 46,
+        "top": 792,
+        "right": 1807,
+        "bottom": 838,
+        "left": 1071
+      },
+      "modelControl": {
+        "x": 1129,
+        "y": 800,
+        "width": 208,
+        "height": 30,
+        "top": 800,
+        "right": 1337,
+        "bottom": 830,
+        "left": 1129
+      },
+      "usageControl": {
+        "x": 1741,
+        "y": 801,
+        "width": 28,
+        "height": 28,
+        "top": 801,
+        "right": 1769,
+        "bottom": 829,
+        "left": 1741
+      },
+      "panels": [],
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-active",
+      "theme": "light",
+      "file": "2560x1440-light-assembly-active.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1950,
+        "height": 1350,
+        "top": 84,
+        "right": 2274,
+        "bottom": 1434,
+        "left": 324
+      },
+      "composer": {
+        "x": 899,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1699,
+        "bottom": 1416,
+        "left": 899
+      },
+      "composerSurface": {
+        "x": 899,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1699,
+        "bottom": 1416,
+        "left": 899
+      },
+      "composerToolbar": {
+        "x": 907,
+        "y": 1370,
+        "width": 784,
+        "height": 46,
+        "top": 1370,
+        "right": 1691,
+        "bottom": 1416,
+        "left": 907
+      },
+      "modelControl": {
+        "x": 965,
+        "y": 1378,
+        "width": 208,
+        "height": 30,
+        "top": 1378,
+        "right": 1173,
+        "bottom": 1408,
+        "left": 965
+      },
+      "usageControl": {
+        "x": 1625,
+        "y": 1379,
+        "width": 28,
+        "height": 28,
+        "top": 1379,
+        "right": 1653,
+        "bottom": 1407,
+        "left": 1625
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 2274,
+            "y": 84,
+            "width": 280,
+            "height": 1350,
+            "top": 84,
+            "right": 2554,
+            "bottom": 1434,
+            "left": 2274
+          }
+        }
+      ],
+      "queue": {
+        "x": 899,
+        "y": 1130,
+        "width": 800,
+        "height": 154,
+        "top": 1130,
+        "right": 1699,
+        "bottom": 1284,
+        "left": 899
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-three-pane",
+      "theme": "light",
+      "file": "2560x1440-light-assembly-three-pane.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1569,
+        "height": 1350,
+        "top": 84,
+        "right": 1893,
+        "bottom": 1434,
+        "left": 324
+      },
+      "composer": {
+        "x": 708.5,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1508.5,
+        "bottom": 1416,
+        "left": 708.5
+      },
+      "composerSurface": {
+        "x": 708.5,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1508.5,
+        "bottom": 1416,
+        "left": 708.5
+      },
+      "composerToolbar": {
+        "x": 716.5,
+        "y": 1370,
+        "width": 784,
+        "height": 46,
+        "top": 1370,
+        "right": 1500.5,
+        "bottom": 1416,
+        "left": 716.5
+      },
+      "modelControl": {
+        "x": 774.5,
+        "y": 1378,
+        "width": 208,
+        "height": 30,
+        "top": 1378,
+        "right": 982.5,
+        "bottom": 1408,
+        "left": 774.5
+      },
+      "usageControl": {
+        "x": 1434.5,
+        "y": 1379,
+        "width": 28,
+        "height": 28,
+        "top": 1379,
+        "right": 1462.5,
+        "bottom": 1407,
+        "left": 1434.5
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1893,
+            "y": 84,
+            "width": 280,
+            "height": 1350,
+            "top": 84,
+            "right": 2173,
+            "bottom": 1434,
+            "left": 1893
+          }
+        },
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 2174,
+            "y": 40,
+            "width": 380,
+            "height": 1394,
+            "top": 40,
+            "right": 2554,
+            "bottom": 1434,
+            "left": 2174
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-queue-inspector",
+      "theme": "light",
+      "file": "2560x1440-light-assembly-queue-inspector.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1569,
+        "height": 1350,
+        "top": 84,
+        "right": 1893,
+        "bottom": 1434,
+        "left": 324
+      },
+      "composer": {
+        "x": 708.5,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1508.5,
+        "bottom": 1416,
+        "left": 708.5
+      },
+      "composerSurface": {
+        "x": 708.5,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1508.5,
+        "bottom": 1416,
+        "left": 708.5
+      },
+      "composerToolbar": {
+        "x": 716.5,
+        "y": 1370,
+        "width": 784,
+        "height": 46,
+        "top": 1370,
+        "right": 1500.5,
+        "bottom": 1416,
+        "left": 716.5
+      },
+      "modelControl": {
+        "x": 774.5,
+        "y": 1378,
+        "width": 208,
+        "height": 30,
+        "top": 1378,
+        "right": 982.5,
+        "bottom": 1408,
+        "left": 774.5
+      },
+      "usageControl": {
+        "x": 1434.5,
+        "y": 1379,
+        "width": 28,
+        "height": 28,
+        "top": 1379,
+        "right": 1462.5,
+        "bottom": 1407,
+        "left": 1434.5
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1893,
+            "y": 84,
+            "width": 280,
+            "height": 1350,
+            "top": 84,
+            "right": 2173,
+            "bottom": 1434,
+            "left": 1893
+          }
+        },
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 2174,
+            "y": 40,
+            "width": 380,
+            "height": 1394,
+            "top": 40,
+            "right": 2554,
+            "bottom": 1434,
+            "left": 2174
+          }
+        }
+      ],
+      "queue": {
+        "x": 708.5,
+        "y": 1130,
+        "width": 800,
+        "height": 154,
+        "top": 1130,
+        "right": 1508.5,
+        "bottom": 1284,
+        "left": 708.5
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-delegated",
+      "theme": "light",
+      "file": "2560x1440-light-assembly-delegated.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1950,
+        "height": 1350,
+        "top": 84,
+        "right": 2274,
+        "bottom": 1434,
+        "left": 324
+      },
+      "composer": {
+        "x": 899,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1699,
+        "bottom": 1416,
+        "left": 899
+      },
+      "composerSurface": {
+        "x": 899,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1699,
+        "bottom": 1416,
+        "left": 899
+      },
+      "composerToolbar": {
+        "x": 907,
+        "y": 1370,
+        "width": 784,
+        "height": 46,
+        "top": 1370,
+        "right": 1691,
+        "bottom": 1416,
+        "left": 907
+      },
+      "modelControl": {
+        "x": 965,
+        "y": 1378,
+        "width": 208,
+        "height": 30,
+        "top": 1378,
+        "right": 1173,
+        "bottom": 1408,
+        "left": 965
+      },
+      "usageControl": {
+        "x": 1625,
+        "y": 1379,
+        "width": 28,
+        "height": 28,
+        "top": 1379,
+        "right": 1653,
+        "bottom": 1407,
+        "left": 1625
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 2274,
+            "y": 84,
+            "width": 280,
+            "height": 1350,
+            "top": 84,
+            "right": 2554,
+            "bottom": 1434,
+            "left": 2274
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "welcome",
+      "theme": "dark",
+      "file": "2560x1440-dark-welcome.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "composer": {
+        "x": 1059,
+        "y": 697,
+        "width": 760,
+        "height": 156,
+        "top": 697,
+        "right": 1819,
+        "bottom": 853,
+        "left": 1059
+      },
+      "composerSurface": {
+        "x": 1063,
+        "y": 735,
+        "width": 752,
+        "height": 112,
+        "top": 735,
+        "right": 1815,
+        "bottom": 847,
+        "left": 1063
+      },
+      "composerToolbar": {
+        "x": 1071,
+        "y": 792,
+        "width": 736,
+        "height": 46,
+        "top": 792,
+        "right": 1807,
+        "bottom": 838,
+        "left": 1071
+      },
+      "modelControl": {
+        "x": 1129,
+        "y": 800,
+        "width": 208,
+        "height": 30,
+        "top": 800,
+        "right": 1337,
+        "bottom": 830,
+        "left": 1129
+      },
+      "usageControl": {
+        "x": 1741,
+        "y": 801,
+        "width": 28,
+        "height": 28,
+        "top": 801,
+        "right": 1769,
+        "bottom": 829,
+        "left": 1741
+      },
+      "panels": [],
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-active",
+      "theme": "dark",
+      "file": "2560x1440-dark-assembly-active.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1950,
+        "height": 1350,
+        "top": 84,
+        "right": 2274,
+        "bottom": 1434,
+        "left": 324
+      },
+      "composer": {
+        "x": 899,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1699,
+        "bottom": 1416,
+        "left": 899
+      },
+      "composerSurface": {
+        "x": 899,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1699,
+        "bottom": 1416,
+        "left": 899
+      },
+      "composerToolbar": {
+        "x": 907,
+        "y": 1370,
+        "width": 784,
+        "height": 46,
+        "top": 1370,
+        "right": 1691,
+        "bottom": 1416,
+        "left": 907
+      },
+      "modelControl": {
+        "x": 965,
+        "y": 1378,
+        "width": 208,
+        "height": 30,
+        "top": 1378,
+        "right": 1173,
+        "bottom": 1408,
+        "left": 965
+      },
+      "usageControl": {
+        "x": 1625,
+        "y": 1379,
+        "width": 28,
+        "height": 28,
+        "top": 1379,
+        "right": 1653,
+        "bottom": 1407,
+        "left": 1625
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 2274,
+            "y": 84,
+            "width": 280,
+            "height": 1350,
+            "top": 84,
+            "right": 2554,
+            "bottom": 1434,
+            "left": 2274
+          }
+        }
+      ],
+      "queue": {
+        "x": 899,
+        "y": 1130,
+        "width": 800,
+        "height": 154,
+        "top": 1130,
+        "right": 1699,
+        "bottom": 1284,
+        "left": 899
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-three-pane",
+      "theme": "dark",
+      "file": "2560x1440-dark-assembly-three-pane.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1569,
+        "height": 1350,
+        "top": 84,
+        "right": 1893,
+        "bottom": 1434,
+        "left": 324
+      },
+      "composer": {
+        "x": 708.5,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1508.5,
+        "bottom": 1416,
+        "left": 708.5
+      },
+      "composerSurface": {
+        "x": 708.5,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1508.5,
+        "bottom": 1416,
+        "left": 708.5
+      },
+      "composerToolbar": {
+        "x": 716.5,
+        "y": 1370,
+        "width": 784,
+        "height": 46,
+        "top": 1370,
+        "right": 1500.5,
+        "bottom": 1416,
+        "left": 716.5
+      },
+      "modelControl": {
+        "x": 774.5,
+        "y": 1378,
+        "width": 208,
+        "height": 30,
+        "top": 1378,
+        "right": 982.5,
+        "bottom": 1408,
+        "left": 774.5
+      },
+      "usageControl": {
+        "x": 1434.5,
+        "y": 1379,
+        "width": 28,
+        "height": 28,
+        "top": 1379,
+        "right": 1462.5,
+        "bottom": 1407,
+        "left": 1434.5
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1893,
+            "y": 84,
+            "width": 280,
+            "height": 1350,
+            "top": 84,
+            "right": 2173,
+            "bottom": 1434,
+            "left": 1893
+          }
+        },
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 2174,
+            "y": 40,
+            "width": 380,
+            "height": 1394,
+            "top": 40,
+            "right": 2554,
+            "bottom": 1434,
+            "left": 2174
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-queue-inspector",
+      "theme": "dark",
+      "file": "2560x1440-dark-assembly-queue-inspector.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1569,
+        "height": 1350,
+        "top": 84,
+        "right": 1893,
+        "bottom": 1434,
+        "left": 324
+      },
+      "composer": {
+        "x": 708.5,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1508.5,
+        "bottom": 1416,
+        "left": 708.5
+      },
+      "composerSurface": {
+        "x": 708.5,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1508.5,
+        "bottom": 1416,
+        "left": 708.5
+      },
+      "composerToolbar": {
+        "x": 716.5,
+        "y": 1370,
+        "width": 784,
+        "height": 46,
+        "top": 1370,
+        "right": 1500.5,
+        "bottom": 1416,
+        "left": 716.5
+      },
+      "modelControl": {
+        "x": 774.5,
+        "y": 1378,
+        "width": 208,
+        "height": 30,
+        "top": 1378,
+        "right": 982.5,
+        "bottom": 1408,
+        "left": 774.5
+      },
+      "usageControl": {
+        "x": 1434.5,
+        "y": 1379,
+        "width": 28,
+        "height": 28,
+        "top": 1379,
+        "right": 1462.5,
+        "bottom": 1407,
+        "left": 1434.5
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 1893,
+            "y": 84,
+            "width": 280,
+            "height": 1350,
+            "top": 84,
+            "right": 2173,
+            "bottom": 1434,
+            "left": 1893
+          }
+        },
+        {
+          "slot": "detail-inspector",
+          "rect": {
+            "x": 2174,
+            "y": 40,
+            "width": 380,
+            "height": 1394,
+            "top": 40,
+            "right": 2554,
+            "bottom": 1434,
+            "left": 2174
+          }
+        }
+      ],
+      "queue": {
+        "x": 708.5,
+        "y": 1130,
+        "width": 800,
+        "height": 154,
+        "top": 1130,
+        "right": 1508.5,
+        "bottom": 1284,
+        "left": 708.5
+      },
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    },
+    {
+      "scene": "assembly-delegated",
+      "theme": "dark",
+      "file": "2560x1440-dark-assembly-delegated.png",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "main": {
+        "x": 324,
+        "y": 84,
+        "width": 1950,
+        "height": 1350,
+        "top": 84,
+        "right": 2274,
+        "bottom": 1434,
+        "left": 324
+      },
+      "composer": {
+        "x": 899,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1699,
+        "bottom": 1416,
+        "left": 899
+      },
+      "composerSurface": {
+        "x": 899,
+        "y": 1304,
+        "width": 800,
+        "height": 112,
+        "top": 1304,
+        "right": 1699,
+        "bottom": 1416,
+        "left": 899
+      },
+      "composerToolbar": {
+        "x": 907,
+        "y": 1370,
+        "width": 784,
+        "height": 46,
+        "top": 1370,
+        "right": 1691,
+        "bottom": 1416,
+        "left": 907
+      },
+      "modelControl": {
+        "x": 965,
+        "y": 1378,
+        "width": 208,
+        "height": 30,
+        "top": 1378,
+        "right": 1173,
+        "bottom": 1408,
+        "left": 965
+      },
+      "usageControl": {
+        "x": 1625,
+        "y": 1379,
+        "width": 28,
+        "height": 28,
+        "top": 1379,
+        "right": 1653,
+        "bottom": 1407,
+        "left": 1625
+      },
+      "panels": [
+        {
+          "slot": "conversation-floating-panel",
+          "rect": {
+            "x": 2274,
+            "y": 84,
+            "width": 280,
+            "height": 1350,
+            "top": 84,
+            "right": 2554,
+            "bottom": 1434,
+            "left": 2274
+          }
+        }
+      ],
+      "bodyFont": "14.5px",
+      "inputFont": "14px",
+      "inputOutline": "none",
+      "pageOverflow": false,
+      "centerError": 0,
+      "overlap": false
+    }
+  ],
+  "panels": [
+    {
+      "id": "picker-default",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 420,
+        "y": 147.984375,
+        "width": 600,
+        "height": 416,
+        "top": 147.984375,
+        "right": 1020,
+        "bottom": 563.984375,
+        "left": 420
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3BDbaton-docsLocal · /Users/zhengweibin/Desktop/baton-docs⌘ 4Add project folder…⌘ O↑↓NavigateEnterSelectEscClose4 bound projects",
+      "file": "picker-default-light-1440x900.png"
+    },
+    {
+      "id": "picker-drill",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 420,
+        "y": 147.984375,
+        "width": 600,
+        "height": 370,
+        "top": 147.984375,
+        "right": 1020,
+        "bottom": 517.984375,
+        "left": 420
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3Add project folder…⌘ O↑↓NavigateEnterSelectBackspaceBackEscClose",
+      "file": "picker-drill-light-1440x900.png"
+    },
+    {
+      "id": "picker-search",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 420,
+        "y": 147.984375,
+        "width": 600,
+        "height": 278,
+        "top": 147.984375,
+        "right": 1020,
+        "bottom": 425.984375,
+        "left": 420
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationMatching projects (2)CMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 1MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 2Add project folder…⌘ O↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-search-light-1440x900.png"
+    },
+    {
+      "id": "panel-directory",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 344,
+        "height": 278,
+        "top": 166,
+        "right": 424,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "NMnew-multica~/Desktop/new-multicaCMchovy-multica~/Desktop/chovy-multicaBDbatonai-docs~/workspace/batonai-docsUnassigned~/.baton/workspaceLoad more foldersChoose another folder…⌘O",
+      "file": "panel-directory-light-1440x900.png"
+    },
+    {
+      "id": "panel-branch",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 194,
+        "width": 382,
+        "height": 250,
+        "top": 194,
+        "right": 462,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "codex/devin-ui-architectureWorktreemain2mfeat/composer-dock1hfix/project-icon-probe1dLoad more branchesNew worktree branch from main",
+      "file": "panel-branch-light-1440x900.png"
+    },
+    {
+      "id": "panel-model",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 152,
+        "width": 576,
+        "height": 292,
+        "top": 152,
+        "right": 656,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Model providerAvailable modelsDefault model⌘1Claude Sonnet 4.6⌘2Claude Opus 4.6⌘3Claude Haiku 4.5⌘4Claude Sonnet 4.5⌘5Show more modelsReasoningSonnet 4.6LowMediumHighExtra HighMaxContext windowStandard · 200KStandardFastDefault",
+      "file": "panel-model-light-1440x900.png"
+    },
+    {
+      "id": "panel-permission",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 306,
+        "y": 201,
+        "width": 340,
+        "height": 204,
+        "top": 201,
+        "right": 646,
+        "bottom": 405,
+        "left": 306
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Permission modeDefaultDefaultAsk before file edits & commandsAuto-editAuto-approve edits, ask on commandsFull autoRun edits and commands automatically",
+      "file": "panel-permission-light-1440x900.png"
+    },
+    {
+      "id": "panel-usage",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 8,
+        "y": 212,
+        "width": 324,
+        "height": 232,
+        "top": 212,
+        "right": 332,
+        "bottom": 444,
+        "left": 8
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Usage & QuotaCompactContext window38% used76K / 200K tokens124K left5-hour window38% usedResets in 2h 14m62% leftWeekly limit16% usedResets Thu 18:0084% left",
+      "file": "panel-usage-light-1440x900.png"
+    },
+    {
+      "id": "suggestion-slash",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 172,
+        "width": 524,
+        "height": 272,
+        "top": 172,
+        "right": 604,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "AllSkillsBuilt-in/ Commands/reviewReview branch changes & list risksSkill/verify-uiCapture Storybook shots in ChromiumSkill/compactCompact context to free window space/clearClear draft and start a fresh context/prSummarize diff & open or update PRSkillLoad more commandsTab Switch tab↑ ↓ Navigate↵ Run",
+      "file": "suggestion-slash-light-1440x900.png"
+    },
+    {
+      "id": "suggestion-reference",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 532,
+        "height": 278,
+        "top": 166,
+        "right": 612,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "FilesThreadsSkills@ MentionWorkspace files · new-multicaapp-top-bar.tsxapps/desktop/src/rendererapp.tsxapps/desktop/src/renderercomposer-reference-menu.tsxpackages/ui/src/componentsRecent threadsAlign Devin layout & dual-layer composernew-multicaLoad more mentionsTab Switch tab↑ ↓ Navigate↵ Insert",
+      "file": "suggestion-reference-light-1440x900.png"
+    },
+    {
+      "id": "navigation-menu",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 870,
+        "y": 80,
+        "width": 240,
+        "height": 262,
+        "top": 80,
+        "right": 1110,
+        "bottom": 342,
+        "left": 870
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "CURRENT THREADTurn directoryFork conversationCompact context/compactRename conversationArchive conversationArchived threads show Restore",
+      "file": "navigation-menu-light-1440x900.png"
+    },
+    {
+      "id": "navigation-directory",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 523,
+        "y": 108,
+        "width": 394,
+        "height": 262,
+        "top": 108,
+        "right": 917,
+        "bottom": 370,
+        "left": 523
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Turn directoryTurn directoryView earlier turns (1–11)Audit scroll anchoring in turn panelTurn 12Wire tool input previews & unit testsTurn 13Verify light/dark diff contrast tokensTurn 14↑↓ Navigate  ·  ↵ Jump to window  ·  Esc Close",
+      "file": "navigation-directory-light-1440x900.png"
+    },
+    {
+      "id": "inspector-side",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 40,
+        "y": 40,
+        "width": 650,
+        "height": 150,
+        "top": 40,
+        "right": 690,
+        "bottom": 190,
+        "left": 40
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Side · Discuss ring-shadow fallbackSide tab\"Reply code blocks use subtle surface contrast so answers stay scannable\"Should dark mode match #0e1117?Yes — matches --baton-surface-code in tokens.css.",
+      "file": "inspector-side-light-1440x900.png"
+    },
+    {
+      "id": "picker-empty",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 420,
+        "y": 147.984375,
+        "width": 600,
+        "height": 224,
+        "top": 147.984375,
+        "right": 1020,
+        "bottom": 371.984375,
+        "left": 420
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationNo projects match “missing”Add a project folder or continue without a project.Add project folder…⌘ ONo project⌥ ⌘ N↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-empty-light-1440x900.png"
+    },
+    {
+      "id": "picker-default",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 420,
+        "y": 147.984375,
+        "width": 600,
+        "height": 416,
+        "top": 147.984375,
+        "right": 1020,
+        "bottom": 563.984375,
+        "left": 420
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3BDbaton-docsLocal · /Users/zhengweibin/Desktop/baton-docs⌘ 4Add project folder…⌘ O↑↓NavigateEnterSelectEscClose4 bound projects",
+      "file": "picker-default-dark-1440x900.png"
+    },
+    {
+      "id": "picker-drill",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 420,
+        "y": 147.984375,
+        "width": 600,
+        "height": 370,
+        "top": 147.984375,
+        "right": 1020,
+        "bottom": 517.984375,
+        "left": 420
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3Add project folder…⌘ O↑↓NavigateEnterSelectBackspaceBackEscClose",
+      "file": "picker-drill-dark-1440x900.png"
+    },
+    {
+      "id": "picker-search",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 420,
+        "y": 147.984375,
+        "width": 600,
+        "height": 278,
+        "top": 147.984375,
+        "right": 1020,
+        "bottom": 425.984375,
+        "left": 420
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationMatching projects (2)CMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 1MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 2Add project folder…⌘ O↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-search-dark-1440x900.png"
+    },
+    {
+      "id": "panel-directory",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 344,
+        "height": 278,
+        "top": 166,
+        "right": 424,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "NMnew-multica~/Desktop/new-multicaCMchovy-multica~/Desktop/chovy-multicaBDbatonai-docs~/workspace/batonai-docsUnassigned~/.baton/workspaceLoad more foldersChoose another folder…⌘O",
+      "file": "panel-directory-dark-1440x900.png"
+    },
+    {
+      "id": "panel-branch",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 194,
+        "width": 382,
+        "height": 250,
+        "top": 194,
+        "right": 462,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "codex/devin-ui-architectureWorktreemain2mfeat/composer-dock1hfix/project-icon-probe1dLoad more branchesNew worktree branch from main",
+      "file": "panel-branch-dark-1440x900.png"
+    },
+    {
+      "id": "panel-model",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 152,
+        "width": 576,
+        "height": 292,
+        "top": 152,
+        "right": 656,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Model providerAvailable modelsDefault model⌘1Claude Sonnet 4.6⌘2Claude Opus 4.6⌘3Claude Haiku 4.5⌘4Claude Sonnet 4.5⌘5Show more modelsReasoningSonnet 4.6LowMediumHighExtra HighMaxContext windowStandard · 200KStandardFastDefault",
+      "file": "panel-model-dark-1440x900.png"
+    },
+    {
+      "id": "panel-permission",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 306,
+        "y": 201,
+        "width": 340,
+        "height": 204,
+        "top": 201,
+        "right": 646,
+        "bottom": 405,
+        "left": 306
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Permission modeDefaultDefaultAsk before file edits & commandsAuto-editAuto-approve edits, ask on commandsFull autoRun edits and commands automatically",
+      "file": "panel-permission-dark-1440x900.png"
+    },
+    {
+      "id": "panel-usage",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 8,
+        "y": 212,
+        "width": 324,
+        "height": 232,
+        "top": 212,
+        "right": 332,
+        "bottom": 444,
+        "left": 8
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Usage & QuotaCompactContext window38% used76K / 200K tokens124K left5-hour window38% usedResets in 2h 14m62% leftWeekly limit16% usedResets Thu 18:0084% left",
+      "file": "panel-usage-dark-1440x900.png"
+    },
+    {
+      "id": "suggestion-slash",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 172,
+        "width": 524,
+        "height": 272,
+        "top": 172,
+        "right": 604,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "AllSkillsBuilt-in/ Commands/reviewReview branch changes & list risksSkill/verify-uiCapture Storybook shots in ChromiumSkill/compactCompact context to free window space/clearClear draft and start a fresh context/prSummarize diff & open or update PRSkillLoad more commandsTab Switch tab↑ ↓ Navigate↵ Run",
+      "file": "suggestion-slash-dark-1440x900.png"
+    },
+    {
+      "id": "suggestion-reference",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 532,
+        "height": 278,
+        "top": 166,
+        "right": 612,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "FilesThreadsSkills@ MentionWorkspace files · new-multicaapp-top-bar.tsxapps/desktop/src/rendererapp.tsxapps/desktop/src/renderercomposer-reference-menu.tsxpackages/ui/src/componentsRecent threadsAlign Devin layout & dual-layer composernew-multicaLoad more mentionsTab Switch tab↑ ↓ Navigate↵ Insert",
+      "file": "suggestion-reference-dark-1440x900.png"
+    },
+    {
+      "id": "navigation-menu",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 870,
+        "y": 80,
+        "width": 240,
+        "height": 262,
+        "top": 80,
+        "right": 1110,
+        "bottom": 342,
+        "left": 870
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "CURRENT THREADTurn directoryFork conversationCompact context/compactRename conversationArchive conversationArchived threads show Restore",
+      "file": "navigation-menu-dark-1440x900.png"
+    },
+    {
+      "id": "navigation-directory",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 523,
+        "y": 108,
+        "width": 394,
+        "height": 262,
+        "top": 108,
+        "right": 917,
+        "bottom": 370,
+        "left": 523
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Turn directoryTurn directoryView earlier turns (1–11)Audit scroll anchoring in turn panelTurn 12Wire tool input previews & unit testsTurn 13Verify light/dark diff contrast tokensTurn 14↑↓ Navigate  ·  ↵ Jump to window  ·  Esc Close",
+      "file": "navigation-directory-dark-1440x900.png"
+    },
+    {
+      "id": "inspector-side",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 40,
+        "y": 40,
+        "width": 650,
+        "height": 150,
+        "top": 40,
+        "right": 690,
+        "bottom": 190,
+        "left": 40
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Side · Discuss ring-shadow fallbackSide tab\"Reply code blocks use subtle surface contrast so answers stay scannable\"Should dark mode match #0e1117?Yes — matches --baton-surface-code in tokens.css.",
+      "file": "inspector-side-dark-1440x900.png"
+    },
+    {
+      "id": "picker-empty",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 420,
+        "y": 147.984375,
+        "width": 600,
+        "height": 224,
+        "top": 147.984375,
+        "right": 1020,
+        "bottom": 371.984375,
+        "left": 420
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationNo projects match “missing”Add a project folder or continue without a project.Add project folder…⌘ ONo project⌥ ⌘ N↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-empty-dark-1440x900.png"
+    },
+    {
+      "id": "picker-default",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 564,
+        "y": 183.671875,
+        "width": 600,
+        "height": 416,
+        "top": 183.671875,
+        "right": 1164,
+        "bottom": 599.671875,
+        "left": 564
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3BDbaton-docsLocal · /Users/zhengweibin/Desktop/baton-docs⌘ 4Add project folder…⌘ O↑↓NavigateEnterSelectEscClose4 bound projects",
+      "file": "picker-default-light-1728x1117.png"
+    },
+    {
+      "id": "picker-drill",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 564,
+        "y": 183.671875,
+        "width": 600,
+        "height": 370,
+        "top": 183.671875,
+        "right": 1164,
+        "bottom": 553.671875,
+        "left": 564
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3Add project folder…⌘ O↑↓NavigateEnterSelectBackspaceBackEscClose",
+      "file": "picker-drill-light-1728x1117.png"
+    },
+    {
+      "id": "picker-search",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 564,
+        "y": 183.671875,
+        "width": 600,
+        "height": 278,
+        "top": 183.671875,
+        "right": 1164,
+        "bottom": 461.671875,
+        "left": 564
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationMatching projects (2)CMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 1MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 2Add project folder…⌘ O↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-search-light-1728x1117.png"
+    },
+    {
+      "id": "panel-directory",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 344,
+        "height": 278,
+        "top": 166,
+        "right": 424,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "NMnew-multica~/Desktop/new-multicaCMchovy-multica~/Desktop/chovy-multicaBDbatonai-docs~/workspace/batonai-docsUnassigned~/.baton/workspaceLoad more foldersChoose another folder…⌘O",
+      "file": "panel-directory-light-1728x1117.png"
+    },
+    {
+      "id": "panel-branch",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 194,
+        "width": 382,
+        "height": 250,
+        "top": 194,
+        "right": 462,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "codex/devin-ui-architectureWorktreemain2mfeat/composer-dock1hfix/project-icon-probe1dLoad more branchesNew worktree branch from main",
+      "file": "panel-branch-light-1728x1117.png"
+    },
+    {
+      "id": "panel-model",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 152,
+        "width": 576,
+        "height": 292,
+        "top": 152,
+        "right": 656,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Model providerAvailable modelsDefault model⌘1Claude Sonnet 4.6⌘2Claude Opus 4.6⌘3Claude Haiku 4.5⌘4Claude Sonnet 4.5⌘5Show more modelsReasoningSonnet 4.6LowMediumHighExtra HighMaxContext windowStandard · 200KStandardFastDefault",
+      "file": "panel-model-light-1728x1117.png"
+    },
+    {
+      "id": "panel-permission",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 306,
+        "y": 201,
+        "width": 340,
+        "height": 204,
+        "top": 201,
+        "right": 646,
+        "bottom": 405,
+        "left": 306
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Permission modeDefaultDefaultAsk before file edits & commandsAuto-editAuto-approve edits, ask on commandsFull autoRun edits and commands automatically",
+      "file": "panel-permission-light-1728x1117.png"
+    },
+    {
+      "id": "panel-usage",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 8,
+        "y": 212,
+        "width": 324,
+        "height": 232,
+        "top": 212,
+        "right": 332,
+        "bottom": 444,
+        "left": 8
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Usage & QuotaCompactContext window38% used76K / 200K tokens124K left5-hour window38% usedResets in 2h 14m62% leftWeekly limit16% usedResets Thu 18:0084% left",
+      "file": "panel-usage-light-1728x1117.png"
+    },
+    {
+      "id": "suggestion-slash",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 172,
+        "width": 524,
+        "height": 272,
+        "top": 172,
+        "right": 604,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "AllSkillsBuilt-in/ Commands/reviewReview branch changes & list risksSkill/verify-uiCapture Storybook shots in ChromiumSkill/compactCompact context to free window space/clearClear draft and start a fresh context/prSummarize diff & open or update PRSkillLoad more commandsTab Switch tab↑ ↓ Navigate↵ Run",
+      "file": "suggestion-slash-light-1728x1117.png"
+    },
+    {
+      "id": "suggestion-reference",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 532,
+        "height": 278,
+        "top": 166,
+        "right": 612,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "FilesThreadsSkills@ MentionWorkspace files · new-multicaapp-top-bar.tsxapps/desktop/src/rendererapp.tsxapps/desktop/src/renderercomposer-reference-menu.tsxpackages/ui/src/componentsRecent threadsAlign Devin layout & dual-layer composernew-multicaLoad more mentionsTab Switch tab↑ ↓ Navigate↵ Insert",
+      "file": "suggestion-reference-light-1728x1117.png"
+    },
+    {
+      "id": "navigation-menu",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 870,
+        "y": 80,
+        "width": 240,
+        "height": 262,
+        "top": 80,
+        "right": 1110,
+        "bottom": 342,
+        "left": 870
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "CURRENT THREADTurn directoryFork conversationCompact context/compactRename conversationArchive conversationArchived threads show Restore",
+      "file": "navigation-menu-light-1728x1117.png"
+    },
+    {
+      "id": "navigation-directory",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 667,
+        "y": 134.03125,
+        "width": 394,
+        "height": 262,
+        "top": 134.03125,
+        "right": 1061,
+        "bottom": 396.03125,
+        "left": 667
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Turn directoryTurn directoryView earlier turns (1–11)Audit scroll anchoring in turn panelTurn 12Wire tool input previews & unit testsTurn 13Verify light/dark diff contrast tokensTurn 14↑↓ Navigate  ·  ↵ Jump to window  ·  Esc Close",
+      "file": "navigation-directory-light-1728x1117.png"
+    },
+    {
+      "id": "inspector-side",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 40,
+        "y": 40,
+        "width": 650,
+        "height": 150,
+        "top": 40,
+        "right": 690,
+        "bottom": 190,
+        "left": 40
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Side · Discuss ring-shadow fallbackSide tab\"Reply code blocks use subtle surface contrast so answers stay scannable\"Should dark mode match #0e1117?Yes — matches --baton-surface-code in tokens.css.",
+      "file": "inspector-side-light-1728x1117.png"
+    },
+    {
+      "id": "picker-empty",
+      "theme": "light",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 564,
+        "y": 183.671875,
+        "width": 600,
+        "height": 224,
+        "top": 183.671875,
+        "right": 1164,
+        "bottom": 407.671875,
+        "left": 564
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationNo projects match “missing”Add a project folder or continue without a project.Add project folder…⌘ ONo project⌥ ⌘ N↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-empty-light-1728x1117.png"
+    },
+    {
+      "id": "picker-default",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 564,
+        "y": 183.671875,
+        "width": 600,
+        "height": 416,
+        "top": 183.671875,
+        "right": 1164,
+        "bottom": 599.671875,
+        "left": 564
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3BDbaton-docsLocal · /Users/zhengweibin/Desktop/baton-docs⌘ 4Add project folder…⌘ O↑↓NavigateEnterSelectEscClose4 bound projects",
+      "file": "picker-default-dark-1728x1117.png"
+    },
+    {
+      "id": "picker-drill",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 564,
+        "y": 183.671875,
+        "width": 600,
+        "height": 370,
+        "top": 183.671875,
+        "right": 1164,
+        "bottom": 553.671875,
+        "left": 564
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3Add project folder…⌘ O↑↓NavigateEnterSelectBackspaceBackEscClose",
+      "file": "picker-drill-dark-1728x1117.png"
+    },
+    {
+      "id": "picker-search",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 564,
+        "y": 183.671875,
+        "width": 600,
+        "height": 278,
+        "top": 183.671875,
+        "right": 1164,
+        "bottom": 461.671875,
+        "left": 564
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationMatching projects (2)CMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 1MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 2Add project folder…⌘ O↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-search-dark-1728x1117.png"
+    },
+    {
+      "id": "panel-directory",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 344,
+        "height": 278,
+        "top": 166,
+        "right": 424,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "NMnew-multica~/Desktop/new-multicaCMchovy-multica~/Desktop/chovy-multicaBDbatonai-docs~/workspace/batonai-docsUnassigned~/.baton/workspaceLoad more foldersChoose another folder…⌘O",
+      "file": "panel-directory-dark-1728x1117.png"
+    },
+    {
+      "id": "panel-branch",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 194,
+        "width": 382,
+        "height": 250,
+        "top": 194,
+        "right": 462,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "codex/devin-ui-architectureWorktreemain2mfeat/composer-dock1hfix/project-icon-probe1dLoad more branchesNew worktree branch from main",
+      "file": "panel-branch-dark-1728x1117.png"
+    },
+    {
+      "id": "panel-model",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 152,
+        "width": 576,
+        "height": 292,
+        "top": 152,
+        "right": 656,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Model providerAvailable modelsDefault model⌘1Claude Sonnet 4.6⌘2Claude Opus 4.6⌘3Claude Haiku 4.5⌘4Claude Sonnet 4.5⌘5Show more modelsReasoningSonnet 4.6LowMediumHighExtra HighMaxContext windowStandard · 200KStandardFastDefault",
+      "file": "panel-model-dark-1728x1117.png"
+    },
+    {
+      "id": "panel-permission",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 306,
+        "y": 201,
+        "width": 340,
+        "height": 204,
+        "top": 201,
+        "right": 646,
+        "bottom": 405,
+        "left": 306
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Permission modeDefaultDefaultAsk before file edits & commandsAuto-editAuto-approve edits, ask on commandsFull autoRun edits and commands automatically",
+      "file": "panel-permission-dark-1728x1117.png"
+    },
+    {
+      "id": "panel-usage",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 8,
+        "y": 212,
+        "width": 324,
+        "height": 232,
+        "top": 212,
+        "right": 332,
+        "bottom": 444,
+        "left": 8
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Usage & QuotaCompactContext window38% used76K / 200K tokens124K left5-hour window38% usedResets in 2h 14m62% leftWeekly limit16% usedResets Thu 18:0084% left",
+      "file": "panel-usage-dark-1728x1117.png"
+    },
+    {
+      "id": "suggestion-slash",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 172,
+        "width": 524,
+        "height": 272,
+        "top": 172,
+        "right": 604,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "AllSkillsBuilt-in/ Commands/reviewReview branch changes & list risksSkill/verify-uiCapture Storybook shots in ChromiumSkill/compactCompact context to free window space/clearClear draft and start a fresh context/prSummarize diff & open or update PRSkillLoad more commandsTab Switch tab↑ ↓ Navigate↵ Run",
+      "file": "suggestion-slash-dark-1728x1117.png"
+    },
+    {
+      "id": "suggestion-reference",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 532,
+        "height": 278,
+        "top": 166,
+        "right": 612,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "FilesThreadsSkills@ MentionWorkspace files · new-multicaapp-top-bar.tsxapps/desktop/src/rendererapp.tsxapps/desktop/src/renderercomposer-reference-menu.tsxpackages/ui/src/componentsRecent threadsAlign Devin layout & dual-layer composernew-multicaLoad more mentionsTab Switch tab↑ ↓ Navigate↵ Insert",
+      "file": "suggestion-reference-dark-1728x1117.png"
+    },
+    {
+      "id": "navigation-menu",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 870,
+        "y": 80,
+        "width": 240,
+        "height": 262,
+        "top": 80,
+        "right": 1110,
+        "bottom": 342,
+        "left": 870
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "CURRENT THREADTurn directoryFork conversationCompact context/compactRename conversationArchive conversationArchived threads show Restore",
+      "file": "navigation-menu-dark-1728x1117.png"
+    },
+    {
+      "id": "navigation-directory",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 667,
+        "y": 134.03125,
+        "width": 394,
+        "height": 262,
+        "top": 134.03125,
+        "right": 1061,
+        "bottom": 396.03125,
+        "left": 667
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Turn directoryTurn directoryView earlier turns (1–11)Audit scroll anchoring in turn panelTurn 12Wire tool input previews & unit testsTurn 13Verify light/dark diff contrast tokensTurn 14↑↓ Navigate  ·  ↵ Jump to window  ·  Esc Close",
+      "file": "navigation-directory-dark-1728x1117.png"
+    },
+    {
+      "id": "inspector-side",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 40,
+        "y": 40,
+        "width": 650,
+        "height": 150,
+        "top": 40,
+        "right": 690,
+        "bottom": 190,
+        "left": 40
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Side · Discuss ring-shadow fallbackSide tab\"Reply code blocks use subtle surface contrast so answers stay scannable\"Should dark mode match #0e1117?Yes — matches --baton-surface-code in tokens.css.",
+      "file": "inspector-side-dark-1728x1117.png"
+    },
+    {
+      "id": "picker-empty",
+      "theme": "dark",
+      "viewport": {
+        "width": 1728,
+        "height": 1117,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 564,
+        "y": 183.671875,
+        "width": 600,
+        "height": 224,
+        "top": 183.671875,
+        "right": 1164,
+        "bottom": 407.671875,
+        "left": 564
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationNo projects match “missing”Add a project folder or continue without a project.Add project folder…⌘ ONo project⌥ ⌘ N↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-empty-dark-1728x1117.png"
+    },
+    {
+      "id": "picker-default",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 980,
+        "y": 236.78125,
+        "width": 600,
+        "height": 416,
+        "top": 236.78125,
+        "right": 1580,
+        "bottom": 652.78125,
+        "left": 980
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3BDbaton-docsLocal · /Users/zhengweibin/Desktop/baton-docs⌘ 4Add project folder…⌘ O↑↓NavigateEnterSelectEscClose4 bound projects",
+      "file": "picker-default-light-2560x1440.png"
+    },
+    {
+      "id": "picker-drill",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 980,
+        "y": 236.78125,
+        "width": 600,
+        "height": 370,
+        "top": 236.78125,
+        "right": 1580,
+        "bottom": 606.78125,
+        "left": 980
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3Add project folder…⌘ O↑↓NavigateEnterSelectBackspaceBackEscClose",
+      "file": "picker-drill-light-2560x1440.png"
+    },
+    {
+      "id": "picker-search",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 980,
+        "y": 236.78125,
+        "width": 600,
+        "height": 278,
+        "top": 236.78125,
+        "right": 1580,
+        "bottom": 514.78125,
+        "left": 980
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationMatching projects (2)CMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 1MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 2Add project folder…⌘ O↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-search-light-2560x1440.png"
+    },
+    {
+      "id": "panel-directory",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 344,
+        "height": 278,
+        "top": 166,
+        "right": 424,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "NMnew-multica~/Desktop/new-multicaCMchovy-multica~/Desktop/chovy-multicaBDbatonai-docs~/workspace/batonai-docsUnassigned~/.baton/workspaceLoad more foldersChoose another folder…⌘O",
+      "file": "panel-directory-light-2560x1440.png"
+    },
+    {
+      "id": "panel-branch",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 194,
+        "width": 382,
+        "height": 250,
+        "top": 194,
+        "right": 462,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "codex/devin-ui-architectureWorktreemain2mfeat/composer-dock1hfix/project-icon-probe1dLoad more branchesNew worktree branch from main",
+      "file": "panel-branch-light-2560x1440.png"
+    },
+    {
+      "id": "panel-model",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 152,
+        "width": 576,
+        "height": 292,
+        "top": 152,
+        "right": 656,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Model providerAvailable modelsDefault model⌘1Claude Sonnet 4.6⌘2Claude Opus 4.6⌘3Claude Haiku 4.5⌘4Claude Sonnet 4.5⌘5Show more modelsReasoningSonnet 4.6LowMediumHighExtra HighMaxContext windowStandard · 200KStandardFastDefault",
+      "file": "panel-model-light-2560x1440.png"
+    },
+    {
+      "id": "panel-permission",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 306,
+        "y": 201,
+        "width": 340,
+        "height": 204,
+        "top": 201,
+        "right": 646,
+        "bottom": 405,
+        "left": 306
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Permission modeDefaultDefaultAsk before file edits & commandsAuto-editAuto-approve edits, ask on commandsFull autoRun edits and commands automatically",
+      "file": "panel-permission-light-2560x1440.png"
+    },
+    {
+      "id": "panel-usage",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 8,
+        "y": 212,
+        "width": 324,
+        "height": 232,
+        "top": 212,
+        "right": 332,
+        "bottom": 444,
+        "left": 8
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Usage & QuotaCompactContext window38% used76K / 200K tokens124K left5-hour window38% usedResets in 2h 14m62% leftWeekly limit16% usedResets Thu 18:0084% left",
+      "file": "panel-usage-light-2560x1440.png"
+    },
+    {
+      "id": "suggestion-slash",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 172,
+        "width": 524,
+        "height": 272,
+        "top": 172,
+        "right": 604,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "AllSkillsBuilt-in/ Commands/reviewReview branch changes & list risksSkill/verify-uiCapture Storybook shots in ChromiumSkill/compactCompact context to free window space/clearClear draft and start a fresh context/prSummarize diff & open or update PRSkillLoad more commandsTab Switch tab↑ ↓ Navigate↵ Run",
+      "file": "suggestion-slash-light-2560x1440.png"
+    },
+    {
+      "id": "suggestion-reference",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 532,
+        "height": 278,
+        "top": 166,
+        "right": 612,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "FilesThreadsSkills@ MentionWorkspace files · new-multicaapp-top-bar.tsxapps/desktop/src/rendererapp.tsxapps/desktop/src/renderercomposer-reference-menu.tsxpackages/ui/src/componentsRecent threadsAlign Devin layout & dual-layer composernew-multicaLoad more mentionsTab Switch tab↑ ↓ Navigate↵ Insert",
+      "file": "suggestion-reference-light-2560x1440.png"
+    },
+    {
+      "id": "navigation-menu",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 870,
+        "y": 80,
+        "width": 240,
+        "height": 262,
+        "top": 80,
+        "right": 1110,
+        "bottom": 342,
+        "left": 870
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "CURRENT THREADTurn directoryFork conversationCompact context/compactRename conversationArchive conversationArchived threads show Restore",
+      "file": "navigation-menu-light-2560x1440.png"
+    },
+    {
+      "id": "navigation-directory",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 1083,
+        "y": 172.796875,
+        "width": 394,
+        "height": 262,
+        "top": 172.796875,
+        "right": 1477,
+        "bottom": 434.796875,
+        "left": 1083
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Turn directoryTurn directoryView earlier turns (1–11)Audit scroll anchoring in turn panelTurn 12Wire tool input previews & unit testsTurn 13Verify light/dark diff contrast tokensTurn 14↑↓ Navigate  ·  ↵ Jump to window  ·  Esc Close",
+      "file": "navigation-directory-light-2560x1440.png"
+    },
+    {
+      "id": "inspector-side",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 40,
+        "y": 40,
+        "width": 650,
+        "height": 150,
+        "top": 40,
+        "right": 690,
+        "bottom": 190,
+        "left": 40
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Side · Discuss ring-shadow fallbackSide tab\"Reply code blocks use subtle surface contrast so answers stay scannable\"Should dark mode match #0e1117?Yes — matches --baton-surface-code in tokens.css.",
+      "file": "inspector-side-light-2560x1440.png"
+    },
+    {
+      "id": "picker-empty",
+      "theme": "light",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 980,
+        "y": 236.78125,
+        "width": 600,
+        "height": 224,
+        "top": 236.78125,
+        "right": 1580,
+        "bottom": 460.78125,
+        "left": 980
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationNo projects match “missing”Add a project folder or continue without a project.Add project folder…⌘ ONo project⌥ ⌘ N↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-empty-light-2560x1440.png"
+    },
+    {
+      "id": "picker-default",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 980,
+        "y": 236.78125,
+        "width": 600,
+        "height": 416,
+        "top": 236.78125,
+        "right": 1580,
+        "bottom": 652.78125,
+        "left": 980
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3BDbaton-docsLocal · /Users/zhengweibin/Desktop/baton-docs⌘ 4Add project folder…⌘ O↑↓NavigateEnterSelectEscClose4 bound projects",
+      "file": "picker-default-dark-2560x1440.png"
+    },
+    {
+      "id": "picker-drill",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 980,
+        "y": 236.78125,
+        "width": 600,
+        "height": 370,
+        "top": 236.78125,
+        "right": 1580,
+        "bottom": 606.78125,
+        "left": 980
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationProjectsBAchovy-ai/batonaiCurrent · Local · /Users/zhengweibin/Desktop/new-multica⌘ 1No project⌥ ⌘ NCMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 2MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 3Add project folder…⌘ O↑↓NavigateEnterSelectBackspaceBackEscClose",
+      "file": "picker-drill-dark-2560x1440.png"
+    },
+    {
+      "id": "picker-search",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 980,
+        "y": 236.78125,
+        "width": 600,
+        "height": 278,
+        "top": 236.78125,
+        "right": 1580,
+        "bottom": 514.78125,
+        "left": 980
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationMatching projects (2)CMchovy-multicaLocal · /Users/zhengweibin/Desktop/chovy-multica⌘ 1MAmulticaLocal · /Users/zhengweibin/Desktop/share-workspace/multica⌘ 2Add project folder…⌘ O↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-search-dark-2560x1440.png"
+    },
+    {
+      "id": "panel-directory",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 344,
+        "height": 278,
+        "top": 166,
+        "right": 424,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "NMnew-multica~/Desktop/new-multicaCMchovy-multica~/Desktop/chovy-multicaBDbatonai-docs~/workspace/batonai-docsUnassigned~/.baton/workspaceLoad more foldersChoose another folder…⌘O",
+      "file": "panel-directory-dark-2560x1440.png"
+    },
+    {
+      "id": "panel-branch",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 194,
+        "width": 382,
+        "height": 250,
+        "top": 194,
+        "right": 462,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "codex/devin-ui-architectureWorktreemain2mfeat/composer-dock1hfix/project-icon-probe1dLoad more branchesNew worktree branch from main",
+      "file": "panel-branch-dark-2560x1440.png"
+    },
+    {
+      "id": "panel-model",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 152,
+        "width": 576,
+        "height": 292,
+        "top": 152,
+        "right": 656,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Model providerAvailable modelsDefault model⌘1Claude Sonnet 4.6⌘2Claude Opus 4.6⌘3Claude Haiku 4.5⌘4Claude Sonnet 4.5⌘5Show more modelsReasoningSonnet 4.6LowMediumHighExtra HighMaxContext windowStandard · 200KStandardFastDefault",
+      "file": "panel-model-dark-2560x1440.png"
+    },
+    {
+      "id": "panel-permission",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 306,
+        "y": 201,
+        "width": 340,
+        "height": 204,
+        "top": 201,
+        "right": 646,
+        "bottom": 405,
+        "left": 306
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Permission modeDefaultDefaultAsk before file edits & commandsAuto-editAuto-approve edits, ask on commandsFull autoRun edits and commands automatically",
+      "file": "panel-permission-dark-2560x1440.png"
+    },
+    {
+      "id": "panel-usage",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 8,
+        "y": 212,
+        "width": 324,
+        "height": 232,
+        "top": 212,
+        "right": 332,
+        "bottom": 444,
+        "left": 8
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Usage & QuotaCompactContext window38% used76K / 200K tokens124K left5-hour window38% usedResets in 2h 14m62% leftWeekly limit16% usedResets Thu 18:0084% left",
+      "file": "panel-usage-dark-2560x1440.png"
+    },
+    {
+      "id": "suggestion-slash",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 172,
+        "width": 524,
+        "height": 272,
+        "top": 172,
+        "right": 604,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "AllSkillsBuilt-in/ Commands/reviewReview branch changes & list risksSkill/verify-uiCapture Storybook shots in ChromiumSkill/compactCompact context to free window space/clearClear draft and start a fresh context/prSummarize diff & open or update PRSkillLoad more commandsTab Switch tab↑ ↓ Navigate↵ Run",
+      "file": "suggestion-slash-dark-2560x1440.png"
+    },
+    {
+      "id": "suggestion-reference",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 80,
+        "y": 166,
+        "width": 532,
+        "height": 278,
+        "top": 166,
+        "right": 612,
+        "bottom": 444,
+        "left": 80
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "FilesThreadsSkills@ MentionWorkspace files · new-multicaapp-top-bar.tsxapps/desktop/src/rendererapp.tsxapps/desktop/src/renderercomposer-reference-menu.tsxpackages/ui/src/componentsRecent threadsAlign Devin layout & dual-layer composernew-multicaLoad more mentionsTab Switch tab↑ ↓ Navigate↵ Insert",
+      "file": "suggestion-reference-dark-2560x1440.png"
+    },
+    {
+      "id": "navigation-menu",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 870,
+        "y": 80,
+        "width": 240,
+        "height": 262,
+        "top": 80,
+        "right": 1110,
+        "bottom": 342,
+        "left": 870
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "CURRENT THREADTurn directoryFork conversationCompact context/compactRename conversationArchive conversationArchived threads show Restore",
+      "file": "navigation-menu-dark-2560x1440.png"
+    },
+    {
+      "id": "navigation-directory",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 1083,
+        "y": 172.796875,
+        "width": 394,
+        "height": 262,
+        "top": 172.796875,
+        "right": 1477,
+        "bottom": 434.796875,
+        "left": 1083
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "13px"
+        }
+      ],
+      "text": "Turn directoryTurn directoryView earlier turns (1–11)Audit scroll anchoring in turn panelTurn 12Wire tool input previews & unit testsTurn 13Verify light/dark diff contrast tokensTurn 14↑↓ Navigate  ·  ↵ Jump to window  ·  Esc Close",
+      "file": "navigation-directory-dark-2560x1440.png"
+    },
+    {
+      "id": "inspector-side",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 40,
+        "y": 40,
+        "width": 650,
+        "height": 150,
+        "top": 40,
+        "right": 690,
+        "bottom": 190,
+        "left": 40
+      },
+      "overflow": false,
+      "inputs": [],
+      "text": "Side · Discuss ring-shadow fallbackSide tab\"Reply code blocks use subtle surface contrast so answers stay scannable\"Should dark mode match #0e1117?Yes — matches --baton-surface-code in tokens.css.",
+      "file": "inspector-side-dark-2560x1440.png"
+    },
+    {
+      "id": "picker-empty",
+      "theme": "dark",
+      "viewport": {
+        "width": 2560,
+        "height": 1440,
+        "dpr": 1
+      },
+      "rect": {
+        "x": 980,
+        "y": 236.78125,
+        "width": 600,
+        "height": 224,
+        "top": 236.78125,
+        "right": 1580,
+        "bottom": 460.78125,
+        "left": 980
+      },
+      "overflow": false,
+      "inputs": [
+        {
+          "outline": "none",
+          "fontSize": "15px"
+        }
+      ],
+      "text": "New conversationNew conversationNo projects match “missing”Add a project folder or continue without a project.Add project folder…⌘ ONo project⌥ ⌘ N↑↓NavigateEnterSelectEscCloseFiltered",
+      "file": "picker-empty-dark-2560x1440.png"
+    }
+  ],
+  "evidence_archive": "/Users/chovy/.codex/visualizations/2026/11/27/01a21de5-c3ec-7283-8ba8-8470dbd59d43/batonai-conversation-v26-evidence.zip"
+}

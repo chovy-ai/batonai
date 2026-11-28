@@ -286,7 +286,20 @@ export class ConversationCommandManager extends Disposable {
           action,
           revision ?? this.model.queue.revision,
         );
-        runInAction(() => writeQueue(this.model, queue));
+        runInAction(() => {
+          // A newer event may already have attached or edited the node. Never roll it back.
+          const submission =
+            'submissionId' in action && this.model.submissions.get(action.submissionId);
+          if (
+            action.type === 'replace' &&
+            submission &&
+            submission.status === 'queued' &&
+            this.model.queue.revision < queue.revision
+          ) {
+            writeSubmission(this.model, { ...submission, item: action.item });
+          }
+          writeQueue(this.model, queue);
+        });
       } catch (error) {
         if (
           !(error instanceof DaemonRequestError) ||

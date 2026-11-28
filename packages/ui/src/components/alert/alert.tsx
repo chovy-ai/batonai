@@ -3,7 +3,7 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert } from '../../icons';
 import { cn } from '../../lib/cn';
 
 const variants = {
-  info: { icon: Info, style: 'ring-shadow-accent bg-info text-info-foreground' },
+  info: { icon: Info, style: 'ring-shadow-info bg-info text-info-foreground' },
   success: {
     icon: CircleCheck,
     style: 'ring-shadow-success bg-success text-success-foreground',

@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button } from '@batonai/ui/components';
+import { ConversationQuestionActions } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -47,29 +47,17 @@ export const ConversationQuestions = observer(function ConversationQuestions({
     current.multiSelect || current.allowOther || current.options.length === 0,
   );
   const actionButtons = (
-    <div
-      className={`flex shrink-0 flex-wrap items-center justify-end gap-3 [&>button]:text-stream-detail [&>button:last-child]:gap-0.25 [&>button:not(:last-child)]:px-0 ${current.secret ? '[&>button]:h-7 [&>button:last-child]:min-w-20 [&>button:last-child]:px-3' : 'pe-0.5 [&>button]:h-6 [&>button:last-child]:px-2.75 [&>button:last-child]:text-micro'}`}
-    >
-      {page > 0 && (
-        <Button size="xs" variant="ghost" onClick={previous} disabled={entry.answering}>
-          {t('previousQuestion')}
-        </Button>
-      )}
-      <Button size="xs" variant="ghost" onClick={cancel} disabled={entry.answering}>
-        <span className="text-muted-foreground">{t('skip')}</span>
-      </Button>
-      <Button
-        size="xs"
-        variant="default"
-        onClick={last ? submit : next}
-        disabled={!ready || (last && !complete)}
-      >
-        <span className="font-semibold">{t(last ? 'confirm' : 'nextQuestion')}</span>
-        <span aria-hidden="true" className="font-sans">
-          ↵
-        </span>
-      </Button>
-    </div>
+    <ConversationQuestionActions
+      confirmLabel={t(last ? 'confirm' : 'nextQuestion')}
+      skipLabel={t('skip')}
+      previousLabel={t('previousQuestion')}
+      tall={current.secret}
+      busy={entry.answering}
+      confirmDisabled={!ready || (last && !complete)}
+      onConfirm={last ? submit : next}
+      onSkip={cancel}
+      onPrevious={page > 0 ? previous : undefined}
+    />
   );
   return (
     <section
@@ -77,7 +65,8 @@ export const ConversationQuestions = observer(function ConversationQuestions({
       data-secret={current.secret}
       data-multi={current.multiSelect}
       aria-label={t('questionsRegion')}
-      className="baton-conversation grid min-w-0 gap-2 rounded-(--baton-radius-sheet) bg-sidebar px-2.5 py-2 data-[secret=true]:px-3 data-[multi=true]:pb-1.5 ring-shadow-control"
+      aria-keyshortcuts={ready ? 'Enter' : undefined}
+      className="baton-conversation grid min-w-0 gap-0 rounded-(--baton-radius-sheet) bg-sidebar px-3 pt-2 pb-1 data-[secret=true]:px-3.5 data-[secret=true]:pt-2.5 data-[secret=true]:pb-2.75 data-[multi=true]:pt-2.25 data-[multi=true]:pb-0 ring-shadow-control"
     >
       <div className="grid min-w-0 gap-3.5">
         <ConversationQuestionField
@@ -97,7 +86,6 @@ export const ConversationQuestions = observer(function ConversationQuestions({
           {entry.error.message}
         </p>
       )}
-      {!inlineWithSingleInput && actionButtons}
     </section>
   );
 });

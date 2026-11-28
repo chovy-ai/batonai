@@ -84,12 +84,12 @@ export const ComposerAttachmentMediaCard = memo(function ComposerAttachmentMedia
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full ring-shadow-media bg-media-badge text-media-badge-foreground backdrop-blur-xs"
+        className="pointer-events-none absolute top-[calc(50%-2px)] left-1/2 flex size-6.5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full ring-shadow-composer-video-play forced-colors:border forced-colors:border-media-frosted bg-media-badge text-media-badge-foreground backdrop-blur-xs"
       >
-        <Play size={11} weight="fill" className="ml-0.5" />
+        <Play size={12} weight="fill" className="ml-0.5" />
       </span>
       {item.duration && (
-        <span className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-sm bg-media-badge px-1 py-0.5 font-mono text-[9px] leading-none font-semibold text-media-badge-foreground tabular-nums">
+        <span className="pointer-events-none absolute bottom-1.5 left-1.5 inline-flex h-4 w-9.5 items-center justify-center rounded-(--baton-radius-project-compact) bg-media-badge font-mono text-micro leading-none font-semibold text-media-badge-foreground tabular-nums">
           {item.duration}
         </span>
       )}

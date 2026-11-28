@@ -2,6 +2,7 @@ import { memo, type ReactNode } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { BatonIconContext } from '../../icons/baton-icon';
+import { cn } from '../../lib/cn';
 import type { ShortcutKey } from '../../lib/shortcut';
 import { AttentionDot } from '../attention-dot/attention-dot';
 import { Button } from '../button/button';
@@ -52,15 +53,8 @@ export const IconRailItem = memo(function IconRailItem({
     <li
       data-slot="icon-rail-item"
       data-active={active || undefined}
-      className="relative flex w-full min-w-0 list-none justify-center [&_[data-slot=button]>span>svg]:size-(--baton-rail-item-icon-size)"
+      className="relative flex w-full min-w-0 list-none justify-center [&_[data-slot=button]>span>span>svg]:size-(--baton-rail-item-icon-size)"
     >
-      {active && (
-        <span
-          aria-hidden="true"
-          data-slot="icon-rail-indicator"
-          className="pointer-events-none absolute start-0.5 top-1/2 h-5 w-selection-marker -translate-y-1/2 rounded-full bg-foreground"
-        />
-      )}
       <Tooltip
         side="right"
         content={
@@ -78,14 +72,31 @@ export const IconRailItem = memo(function IconRailItem({
           aria-description={describeEntry(unreadCount, attention)}
           onClick={onClick}
         >
-          <BatonIconContext.Provider value={active ? activeIconContext : inactiveIconContext}>
-            <span
-              aria-hidden="true"
-              className={active ? 'contents text-foreground' : 'contents text-muted-foreground'}
-            >
-              {icon}
-            </span>
-          </BatonIconContext.Provider>
+          <span
+            aria-hidden="true"
+            className="grid place-items-center [&>span>svg]:size-(--baton-rail-item-icon-size)"
+          >
+            <BatonIconContext.Provider value={inactiveIconContext}>
+              <span
+                className={cn(
+                  'col-start-1 row-start-1 text-muted-foreground motion-safe:transition-opacity',
+                  active && 'opacity-0',
+                )}
+              >
+                {icon}
+              </span>
+            </BatonIconContext.Provider>
+            <BatonIconContext.Provider value={activeIconContext}>
+              <span
+                className={cn(
+                  'col-start-1 row-start-1 text-foreground motion-safe:transition-opacity',
+                  !active && 'opacity-0',
+                )}
+              >
+                {icon}
+              </span>
+            </BatonIconContext.Provider>
+          </span>
         </Button>
       </Tooltip>
       {showCount && (

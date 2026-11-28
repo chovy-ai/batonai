@@ -33,7 +33,7 @@ export const RunStatus = memo(function RunStatus({
       )}
     >
       {!hideIcon && <RunStatusIcon status={status} decorative />}
-      {label ?? t(config.labelKey)}
+      <span data-slot="run-status-label">{label ?? t(config.labelKey)}</span>
     </span>
   );
 });

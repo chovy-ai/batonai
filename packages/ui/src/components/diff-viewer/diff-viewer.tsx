@@ -118,21 +118,25 @@ export const DiffViewer = memo(function DiffViewer({
           </div>
         </div>
       )}
-      <div className="overflow-hidden rounded-lg bg-code ring-shadow-control forced-colors:border forced-colors:border-border">
+      <div className="overflow-hidden rounded-(--baton-radius-compact-message) bg-code ring-shadow-control forced-colors:border forced-colors:border-border">
         <section
           ref={mount}
           aria-label={t('diffViewerContent')}
           tabIndex={overflows ? 0 : undefined}
           className={
             inline
-              ? 'baton-scrollbar max-h-56 overflow-auto overscroll-contain font-mono text-micro leading-4.75'
+              ? 'baton-scrollbar max-h-56 overflow-auto overscroll-contain font-mono text-label leading-5.5'
               : compact
-                ? 'baton-scrollbar min-h-50 max-h-144 overflow-auto overscroll-contain py-2 font-mono text-[10.5px] leading-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+                ? 'baton-scrollbar min-h-61.5 max-h-144 overflow-auto overscroll-contain pt-3 font-mono text-stream-timestamp leading-6 focus-visible:ring-shadow-accent'
                 : 'baton-scrollbar max-h-144 overflow-auto overscroll-contain py-1.5 font-mono text-code leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
           }
         >
           <div
-            className="relative min-w-max"
+            className={
+              inline
+                ? 'relative min-w-max [&>div:last-child>[data-kind=context]]:min-h-7.75 [&>div:last-child>[data-kind=context]>code]:-translate-y-0.5 [&>div:last-child>[data-kind=context]>span:first-child]:-translate-y-px'
+                : 'relative min-w-max'
+            }
             style={enabled ? { height: virtualizer.getTotalSize() } : undefined}
           >
             {widest && (
@@ -160,9 +164,9 @@ export const DiffViewer = memo(function DiffViewer({
           <div
             className={
               inline
-                ? 'mt-2 flex h-6.5 items-center px-2.5 ring-shadow-divider text-[10.5px]'
+                ? 'flex h-8.25 items-center px-3 ring-shadow-divider text-caption'
                 : compact
-                  ? 'relative flex h-9 items-center px-2.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider [&>div]:w-full'
+                  ? 'flex h-11.5 items-center px-3 ring-shadow-divider-top [&>div]:w-full'
                   : 'ring-shadow-divider-top px-2.5 py-1.5'
             }
           >

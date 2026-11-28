@@ -26,20 +26,20 @@ export const ConversationStreamState = memo(function ConversationStreamState({
         data-state={state}
         role="status"
         aria-label={title}
-        className="grid h-24 min-w-0 grid-cols-1 content-start gap-1.5 rounded-(--baton-radius-delegation) bg-background px-3.5 pt-3.25 ring-shadow-divider"
+        className="baton-conversation grid h-26 min-w-0 grid-cols-1 content-start gap-1.75 rounded-(--baton-radius-panel-compact) bg-background px-4 pt-3.5 ring-shadow-divider"
       >
         <span
           aria-hidden="true"
-          className="mb-1.5 ml-auto h-4.5 w-55.5 max-w-full rounded-md bg-skeleton"
+          className="mb-1.25 ml-auto h-5 w-61 max-w-full rounded-md bg-skeleton"
         />
-        <span aria-hidden="true" className="h-3 w-80 max-w-full rounded-sm bg-skeleton" />
+        <span aria-hidden="true" className="h-3.25 w-87.5 max-w-full rounded-sm bg-skeleton" />
         <span
           aria-hidden="true"
-          className="h-3 w-105 max-w-full rounded-sm bg-skeleton opacity-70"
+          className="h-3.25 w-115 max-w-full rounded-sm bg-skeleton opacity-86"
         />
         <span
           aria-hidden="true"
-          className="h-2 w-45 max-w-full rounded-sm bg-skeleton opacity-50"
+          className="h-2.25 w-50 max-w-full rounded-sm bg-skeleton opacity-70"
         />
       </div>
     );
@@ -49,28 +49,28 @@ export const ConversationStreamState = memo(function ConversationStreamState({
       data-slot="conversation-stream-state"
       data-state={state}
       className={cn(
-        'flex min-h-25.5 min-w-0 flex-col items-center rounded-(--baton-radius-delegation) bg-sidebar px-3.5 text-center ring-shadow-divider',
-        state === 'empty' ? 'pt-5.75 pb-3.5' : 'py-4.5',
+        'baton-conversation flex min-h-29 min-w-0 flex-col items-center rounded-(--baton-radius-panel-compact) bg-sidebar px-3.5 text-center ring-shadow-divider',
+        state === 'empty' ? 'pt-5.5 pb-4.25' : 'pt-4.5 pb-5.5',
       )}
     >
       {state === 'empty' && (
-        <MessageSquare size={18} aria-hidden="true" className="mb-1.5 text-dim-foreground" />
+        <MessageSquare size={20} aria-hidden="true" className="mb-2.5 text-dim-foreground" />
       )}
       <p
         className={cn(
-          'text-[12.5px]/4.5',
+          'text-stream-title/4.5',
           state === 'empty'
-            ? 'font-medium text-subtle-foreground'
-            : 'font-semibold text-foreground',
+            ? '-translate-y-[1.4px] font-medium text-subtle-foreground'
+            : 'translate-y-[0.6px] font-semibold text-foreground',
         )}
       >
         {title}
       </p>
-      {description && <p className="text-caption/4 text-muted-foreground">{description}</p>}
+      {description && <p className="mt-1 text-caption/4 text-muted-foreground">{description}</p>}
       {actionLabel && onAction && (
-        <div className="[&>button]:h-6.25 [&>button]:px-2.75 [&>button]:text-caption [&>button]:font-semibold">
+        <div className="mt-2.5 [&>button]:h-7 [&>button]:w-[calc-size(max-content,round(nearest,size,1px))] [&>button]:px-3 [&>button]:text-caption [&>button]:font-semibold">
           <Button size="xs" onClick={onAction}>
-            {actionLabel}
+            <span className="-translate-y-px">{actionLabel}</span>
           </Button>
         </div>
       )}

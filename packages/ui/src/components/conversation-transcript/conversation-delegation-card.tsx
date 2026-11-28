@@ -45,17 +45,23 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
   onOpen,
 }: ConversationDelegationCardProps) {
   const t = useTranslator(uiMessages);
+  const statusLabel =
+    status === 'pending'
+      ? t('conversationAwaitingConfirm')
+      : status === 'completed'
+        ? t('done')
+        : t(runStatusConfig[status].labelKey);
   const body: ReactNode = (
-    <span className="flex min-w-0 items-center gap-2.5">
+    <span className="flex min-w-0 items-center gap-3.5">
       {icon && (
         <span
           aria-hidden="true"
-          className="relative flex size-4 shrink-0 [&>svg]:size-4 items-center justify-center text-foreground [&_[data-icon=antigravity-logo]]:text-link"
+          className="relative flex size-4 shrink-0 [&>svg]:size-4 [&_img]:size-4 items-center justify-center text-foreground [&_[data-icon=antigravity-logo]]:text-link"
         >
           {icon}
           <span
             className={cn(
-              'absolute -end-0.5 -bottom-0.5 size-1.5 rounded-full ring-2 ring-background',
+              'absolute -end-[2.75px] -bottom-[1.75px] size-[5.5px] rounded-full ring-shadow-run-dot',
               statusDotStyles[status],
             )}
           />
@@ -64,7 +70,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
       <span className={cn('grid min-w-0 flex-1', compact && 'flex items-center gap-1.5')}>
         <span
           className={cn(
-            'min-w-0 truncate text-caption/4 font-semibold text-foreground',
+            'min-w-0 truncate text-label/4.75 font-semibold text-foreground',
             compact && 'font-medium',
           )}
         >
@@ -82,7 +88,8 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
         {summary && (
           <span
             className={cn(
-              'truncate text-micro/4 text-muted-foreground',
+              'truncate text-caption/4.75 text-muted-foreground',
+              !compact && 'translate-y-px',
               compact && 'text-stream-detail',
             )}
           >
@@ -92,25 +99,18 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
       </span>
       <span
         className={cn(
-          'flex shrink-0 items-center gap-1 font-mono [&_[data-slot=run-status]]:text-micro',
+          'flex shrink-0 items-center gap-1.5 font-mono [&_[data-slot=run-status]]:text-caption',
           runStatusConfig[status].color,
         )}
       >
         <RunStatus
           status={status}
           hideIcon={Boolean(icon)}
-          label={
-            status === 'pending'
-              ? t('conversationAwaitingConfirm')
-              : status === 'completed'
-                ? t('done')
-                : undefined
-          }
+          label={timestamp ? `${statusLabel} · ${timestamp}` : statusLabel}
         />
-        {timestamp && <span className="font-mono text-micro tabular-nums">· {timestamp}</span>}
         {onOpen && (
           <ChevronRight
-            size={11.5}
+            size={12}
             aria-hidden="true"
             className="shrink-0 text-muted-foreground motion-safe:transition-colors group-hover/delegation:text-foreground"
           />
@@ -119,7 +119,7 @@ export const ConversationDelegationCard = memo(function ConversationDelegationCa
     </span>
   );
   const className = cn(
-    'baton-conversation group/delegation block min-h-12 w-full min-w-0 rounded-(--baton-radius-delegation) ps-3 pe-2 py-2 text-start motion-safe:transition-colors',
+    'baton-conversation group/delegation block min-h-13.5 w-full min-w-0 rounded-(--baton-radius-delegation) ps-3 pe-2.5 py-2 text-start motion-safe:transition-colors',
     compact && 'min-h-6 px-0 py-0',
   );
   return onOpen ? (

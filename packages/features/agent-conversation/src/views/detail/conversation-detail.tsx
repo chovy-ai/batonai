@@ -1,8 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
+import type { ComposerEditorHandle } from '@batonai/ui/components';
 import {
-  Banner,
-  Button,
   ConversationLayout,
   ConversationSelection,
   ConversationStreamState,
@@ -19,6 +18,7 @@ import type { SidePlaceholderTab } from '../side/conversation-side-tab-utils';
 import { useConversationSide } from '../side/use-conversation-side';
 import { ConversationTranscript } from '../transcript/conversation-transcript';
 import { ConversationDetailHeader } from './conversation-detail-header';
+import { ConversationDetailStatus } from './conversation-detail-status';
 import { ConversationDock } from './conversation-dock';
 
 interface ConversationDetailProps {
@@ -54,12 +54,11 @@ export const ConversationDetail = observer(function ConversationDetail({
     changeSide(true);
   });
   const sync = conversation?.sync;
-  const retry = usePersistCallback(() => service.retry(conversationId));
-  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const editorRef = useRef<ComposerEditorHandle>(null);
   const quote = usePersistCallback((text: string) => {
     service.setQuote(conversationId, text);
     const editor = editorRef.current;
-    const end = editor?.textLength ?? 0;
+    const end = editor?.value.length ?? 0;
     editor?.focus();
     editor?.setSelectionRange(end, end);
   });
@@ -83,7 +82,8 @@ export const ConversationDetail = observer(function ConversationDetail({
       bodyLayout="fill"
       headerPlacement="content"
       inspectorPadding="none"
-      defaultInspectorWidth={356}
+      inspectorDivider="inline"
+      defaultInspectorWidth={380}
       inspectorTitle={t('conversationResources')}
       inspectorOpen={sideOpen}
       inspectorExpanded={sideLayout.expanded}
@@ -120,58 +120,24 @@ export const ConversationDetail = observer(function ConversationDetail({
         />
       ) : (
         <>
-          {summary?.archived && (
-            <Banner
-              appearance="conversation"
-              variant="neutral"
-              title={t('conversationArchivedBanner')}
-              meta={t('archivedComposerDisabled')}
-            />
-          )}
-          {sync?.status === 'error' && (
-            <Banner
-              appearance="conversation"
-              variant="destructive"
-              title={t('syncFailedTitle')}
-              description={sync.error.message}
-              action={
-                <Button variant="outline" size="xs" onClick={retry}>
-                  {t('retry')}
-                </Button>
-              }
-            />
-          )}
-          {sync?.status === 'catching_up' && (
-            <Banner
-              appearance="conversation"
-              variant="info"
-              title={t('syncingConversation')}
-              meta={t('replayingMissedSequence')}
-              loading
-            />
-          )}
-          {(!sync || sync.status === 'loading') && (
-            <div className="mx-auto w-full max-w-(--baton-reading-width) px-5 py-6">
-              <ConversationStreamState state="loading" title={t('loadingConversation')} />
-            </div>
-          )}
+          <ConversationDetailStatus conversationId={conversationId} />
           {conversation && sync?.status !== 'loading' && (
             <div className="flex min-h-0 flex-1 flex-col">
               <div className="min-h-0 flex-1">
                 <ConversationLayout
                   floating={
-                    !sideOpen ? (
-                      <ConversationFloatingResources
-                        conversationId={conversationId}
-                        onSelectPlaceholderTab={setPlaceholderTab}
-                      />
-                    ) : undefined
+                    <ConversationFloatingResources
+                      conversationId={conversationId}
+                      onSelectPlaceholderTab={setPlaceholderTab}
+                    />
                   }
                   transcript={
                     <ConversationSelection {...selection}>
                       <ConversationTranscript
                         conversationId={conversationId}
                         tabScope={tabScope}
+                        editorRef={editorRef}
+                        onTransferQueued={showSideEntries ? side.transfer : undefined}
                         onOpenConversation={onOpenConversation}
                         turnDirectoryOpen={turnDirectoryOpen}
                         onTurnDirectoryOpenChange={setTurnDirectoryOpen}
@@ -185,7 +151,6 @@ export const ConversationDetail = observer(function ConversationDetail({
                         editorRef={editorRef}
                         readOnly={summary?.archived}
                         blockedReason={blockedReason}
-                        onTransferQueued={showSideEntries ? side.transfer : undefined}
                       />
                     )
                   }

@@ -34,7 +34,7 @@ export const ComposerReferenceOption = memo(function ComposerReferenceOption({
         <span
           aria-hidden="true"
           className={cn(
-            'flex shrink-0 -translate-y-0.5 [&>svg]:!size-[12.5px]',
+            'flex shrink-0 [&>svg]:size-3.5!',
             selected ? 'text-foreground' : 'text-muted-foreground',
           )}
         >
@@ -43,7 +43,7 @@ export const ComposerReferenceOption = memo(function ComposerReferenceOption({
       )}
       <span
         className={cn(
-          'min-w-0 flex-1 -translate-y-[0.5px] truncate text-start text-[11.5px]',
+          'min-w-0 flex-1 translate-y-[0.5px] truncate text-start text-stream-action',
           monospace && 'font-mono',
           selected ? 'font-medium' : 'font-normal',
         )}
@@ -51,7 +51,7 @@ export const ComposerReferenceOption = memo(function ComposerReferenceOption({
         {item.label}
       </span>
       {item.description && (
-        <span className="max-w-44 shrink-0 -translate-y-[0.5px] truncate font-mono text-[10.5px] font-normal text-muted-foreground/72">
+        <span className="max-w-50 shrink-0 translate-x-0.5 translate-y-[0.5px] truncate font-mono text-stream-timestamp font-normal text-muted-foreground/75">
           {item.description}
         </span>
       )}

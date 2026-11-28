@@ -1,5 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
+import type { ComposerEditorHandle } from '@batonai/ui/components';
 import {
   ConversationStreamState,
   ConversationTurnNavigator,
@@ -7,20 +8,24 @@ import {
   type ConversationViewportHandle,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { type UIEvent, useMemo, useRef, useState } from 'react';
+import { type RefObject, type UIEvent, useMemo, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-import { formatMessageTimestamp, formatTurnDuration } from '../conversation-presentation';
+import { ConversationQueue } from '../composer/conversation-queue';
 import { conversationDetailState } from '../conversation-view-state';
 import { conversationMessages } from '../i18n';
 import { ConversationHistoryToolbar } from './conversation-history-toolbar';
 import { ConversationPendingMessages } from './conversation-pending-messages';
+import { conversationTranscriptWindow } from './conversation-transcript-window';
 import { ConversationTurnDirectory } from './conversation-turn-directory';
+import { conversationTurnNavigation } from './conversation-turn-navigation';
 import { ConversationTurnPanel } from './conversation-turn-panel';
 import { useConversationHistory } from './use-conversation-history';
 
 interface ConversationTranscriptProps {
   readonly conversationId: string;
   readonly tabScope: object;
+  readonly editorRef?: RefObject<ComposerEditorHandle | null>;
+  readonly onTransferQueued?: (submissionId: string, revision: number) => void;
   readonly showOrigin?: boolean;
   readonly onOpenConversation?: (id: string) => void;
   readonly turnDirectoryOpen?: boolean;
@@ -28,15 +33,20 @@ interface ConversationTranscriptProps {
 }
 
 const pendingRow = 'pending-messages';
+const queueRow = 'queued-messages';
 
 export const ConversationTranscript = observer(function ConversationTranscript({
   conversationId,
   tabScope,
+  editorRef,
+  onTransferQueued,
   showOrigin = true,
   onOpenConversation,
   turnDirectoryOpen = false,
   onTurnDirectoryOpenChange,
 }: ConversationTranscriptProps) {
+  const localEditorRef = useRef<ComposerEditorHandle>(null);
+  const queueEditorRef = editorRef ?? localEditorRef;
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
@@ -62,7 +72,13 @@ export const ConversationTranscript = observer(function ConversationTranscript({
   });
   const renderTurn = useMemo(
     () => (turnId: string, preservePosition: (detachFromEnd: boolean) => void) =>
-      turnId === pendingRow ? (
+      turnId === queueRow ? (
+        <ConversationQueue
+          conversationId={conversationId}
+          editorRef={queueEditorRef}
+          onTransfer={onTransferQueued}
+        />
+      ) : turnId === pendingRow ? (
         <ConversationPendingMessages conversationId={conversationId} />
       ) : (
         <ConversationTurnPanel
@@ -72,65 +88,22 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           onOpenConversation={onOpenConversation}
         />
       ),
-    [conversationId, onOpenConversation],
+    [conversationId, onOpenConversation, queueEditorRef, onTransferQueued],
   );
   const range = history.range;
-  const ordered = conversation?.orderedTurnIds;
-  const recent = conversation?.recentTurnIds;
-  const turns = conversation?.turns;
-  const windowIds =
-    range &&
-    ordered?.filter((id) => {
-      const index = turns?.get(id)?.turn.index ?? 0;
-      return index >= range.start && (!range.hasLater || index <= range.end);
-    });
-  const showingHistory = Boolean(windowIds?.length);
-  const turnIds = showingHistory && windowIds ? windowIds : recent;
-  const hasPending = Boolean(conversation?.pending.size) && (!showingHistory || !range?.hasLater);
-  const rows = useMemo(
-    () => [...(turnIds ?? []), ...(hasPending ? [pendingRow] : [])],
-    [turnIds, hasPending],
+  const { turnIds, showingHistory, hasPending, hasQueue } = conversationTranscriptWindow(
+    conversation,
+    range,
   );
-  const items = (turnIds ?? []).map((id, index) => {
-    const turn = conversation?.turns.get(id);
-    const messageId = turn?.messageIds[0];
-    const messageText = messageId
-      ? conversation?.messages
-          .get(messageId)
-          ?.message.text.replace(/^(?:>[^\n]*\n|\n)+/, '')
-          .replace(/\s+/g, ' ')
-          .trim()
-      : undefined;
-    const finalText = turn?.finalItemId
-      ? conversation?.items.get(turn.finalItemId)?.text.replace(/\s+/g, ' ').trim()
-      : undefined;
-    const timestamp = formatMessageTimestamp(turn?.turn.completedAt ?? turn?.turn.startedAt);
-    const duration = formatTurnDuration(turn?.turn.startedAt, turn?.turn.completedAt);
-    const paths = new Set(
-      turn?.rows.flatMap((row) =>
-        row.type === 'tool_group'
-          ? row.ids.flatMap(
-              (itemId) =>
-                conversation?.items.get(itemId)?.data.changes?.map((change) => change.path) ?? [],
-            )
-          : [],
-      ),
-    );
-    const work = [
-      duration && t('workedFor', { duration }),
-      paths.size > 0 && t('workFiles', { count: paths.size }),
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    const title = t('turnNumber', { index: turn?.turn.index ?? index + 1 });
-    return {
-      id,
-      summary: messageText ? `${title} · ${messageText.slice(0, 120)}` : title,
-      detail: work || finalText?.slice(0, 96),
-      timestamp,
-      running: turn?.turn.status === 'running',
-    };
-  });
+  const rows = useMemo(
+    () => [
+      ...(turnIds ?? []),
+      ...(hasPending ? [pendingRow] : []),
+      ...(hasQueue ? [queueRow] : []),
+    ],
+    [turnIds, hasPending, hasQueue],
+  );
+  const items = conversationTurnNavigation(conversation, turnIds ?? [], t);
   const navigation = useMemo(
     () => (activeId: string | undefined, locate: (id: string, focus: boolean) => void) => (
       <ConversationTurnNavigator items={items} activeId={activeId} onLocate={locate} />
@@ -178,6 +151,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           ref={viewport}
           label={t('conversationMessagesRegion')}
           itemIds={rows}
+          bottomItemId={hasQueue ? queueRow : undefined}
           virtualized={rows.length > 40}
           renderItem={renderTurn}
           initialScrollTop={initialScroll.current}

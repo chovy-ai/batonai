@@ -38,6 +38,26 @@ it('keeps the editor intact if staging fails and restores an admitted record ind
       editor: { ...editor, text: 'Next draft' },
       pending: [],
     });
+    const queueEditor = {
+      ...item,
+      text: '',
+      dirty: {},
+      queueEdit: {
+        submissionId: 'waiting',
+        revision: 7,
+        original: editor,
+        originalSettings: {
+          model: 'original',
+          reasoningEffort: '',
+          serviceTier: '',
+          permissionMode: 'default' as const,
+        },
+        permissionMode: null,
+        saved: true,
+      },
+    };
+    service.saveEditor('conversation', queueEditor);
+    expect(service.read('conversation').editor).toEqual(queueEditor);
   } finally {
     container.dispose();
   }

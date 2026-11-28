@@ -506,6 +506,7 @@ export class AgentConversationDataService
           submissionId: 'submissionId' in action ? action.submissionId : '',
           submissionIds: action.type === 'reorder' ? [...action.submissionIds] : [],
           expectedTurnId: action.type === 'send_now' ? action.expectedTurnId : undefined,
+          item: action.type === 'replace' ? encodeItem(action.item) : undefined,
         }),
       ).queue,
     );

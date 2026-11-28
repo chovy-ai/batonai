@@ -7,6 +7,7 @@ import { Button } from '../button/button';
 import { Spinner } from '../spinner/spinner';
 import { Tooltip } from '../tooltip/tooltip';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
+import { type BannerAppearance, bannerLayout } from './banner-styles';
 
 const bannerVariants = {
   neutral: {
@@ -43,31 +44,8 @@ export interface BannerProps {
   dismissLabel?: string;
   /** Live region urgency: defaults to 'assertive' for destructive, 'polite' otherwise. */
   announce?: 'polite' | 'assertive' | 'none';
-  appearance?: 'page' | 'conversation';
+  appearance?: BannerAppearance;
 }
-
-const appearanceStyles = {
-  conversation: {
-    root: 'baton-conversation min-h-8.5 rounded-(--baton-radius-stream-control) px-3 py-1.75 ring-shadow-divider [&_[data-slot=button]]:h-6 [&_[data-slot=button]]:px-3 [&_[data-slot=button]]:text-stream-detail [&_[data-slot=button]]:font-semibold [&_[data-slot=button]]:pb-0.75',
-    body: 'grid min-w-0 flex-1 gap-px wrap-anywhere',
-    title: '-translate-y-(--baton-stream-text-offset) text-caption font-medium',
-    description: '-translate-y-(--baton-stream-text-offset) text-micro text-subtle-foreground',
-    iconSize: 13,
-  },
-  page: {
-    root: 'rounded-none ring-shadow-divider-bottom px-(--baton-page-padding-x) py-2 forced-colors:border-b',
-    body: 'flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere',
-    title: 'text-label font-medium',
-    description: 'text-caption',
-    iconSize: 16,
-  },
-};
-const conversationVariants = {
-  neutral: 'bg-sidebar text-subtle-foreground',
-  info: 'ring-shadow-accent',
-  warning: 'ring-shadow-warning',
-  destructive: 'ring-shadow-danger [&_p]:font-semibold',
-};
 
 export const Banner = memo(function Banner({
   title,
@@ -83,10 +61,11 @@ export const Banner = memo(function Banner({
   appearance = 'page',
 }: BannerProps) {
   const t = useTranslator(uiMessages);
-  const layout = appearanceStyles[appearance];
+  const layout = bannerLayout(appearance, variant, Boolean(description), Boolean(action));
+  const conversation = appearance !== 'page';
   const resolvedDismissLabel = dismissLabel ?? t('dismissBanner');
   const { icon: DefaultIcon, style } = bannerVariants[variant];
-  const Icon = appearance === 'conversation' && variant === 'neutral' ? Inbox : DefaultIcon;
+  const Icon = conversation && variant === 'neutral' ? Inbox : DefaultIcon;
   const resolvedAnnounce = announce ?? (variant === 'destructive' ? 'assertive' : 'polite');
   const role =
     resolvedAnnounce === 'assertive'
@@ -99,22 +78,12 @@ export const Banner = memo(function Banner({
     <div
       data-slot="banner"
       data-variant={variant}
-      className={cn(
-        'flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5',
-        layout.root,
-        style,
-        appearance === 'conversation' && conversationVariants[variant],
-        appearance === 'conversation' &&
-          variant === 'destructive' &&
-          description &&
-          !action &&
-          'min-h-13.5 [&_p]:-translate-y-0.75 [&_[data-slot=banner-description]]:text-stream-detail',
-      )}
+      className={cn('flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5', style, layout.root)}
     >
-      <div className="flex min-w-0 flex-1 items-start gap-1.75" role={role}>
-        <span className="mt-0.5 shrink-0">
+      <div className={layout.inner} role={role}>
+        <span className={layout.iconMargin}>
           {loading ? (
-            <span className="flex w-3.25">
+            <span className={cn('flex w-3.25', conversation && 'w-4 [&_svg]:size-4')}>
               <Spinner size="sm" />
             </span>
           ) : (
@@ -130,17 +99,7 @@ export const Banner = memo(function Banner({
           )}
         </div>
       </div>
-      {meta && (
-        <span
-          className={cn(
-            'ml-auto font-mono text-interaction text-muted-foreground',
-            appearance === 'conversation' && '-translate-y-(--baton-stream-text-offset)',
-            appearance === 'conversation' && variant === 'neutral' && 'text-faint-foreground',
-          )}
-        >
-          {meta}
-        </span>
-      )}
+      {meta && <span className={layout.meta}>{meta}</span>}
       {(action || onDismiss) && (
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           {action}

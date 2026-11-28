@@ -7,7 +7,7 @@ import {
   configureAgentConversationFeature,
 } from '@batonai/feature-agent-conversation/register';
 import { type JobContribution, LifecyclePhase } from '@batonai/infra';
-import { MessageSquare } from '@batonai/ui/icons';
+import { MessageSquare, Pencil } from '@batonai/ui/icons';
 import { desktopMessages } from '../../../desktop-i18n';
 import { IUiConfigurationService, type UIPageRegistration } from '../../ui-configuration.interface';
 import { ConversationNavigationJob } from './conversation-navigation-job';
@@ -73,7 +73,7 @@ export const agentConversationModule = {
       id: conversationRoutes.draft,
       path: '/conversations/new/:draftKey',
       title: '新对话',
-      icon: MessageSquare,
+      icon: Pencil,
       transient: true,
       ownerPageId: conversationRoutes.list,
       component: ConversationRoute,

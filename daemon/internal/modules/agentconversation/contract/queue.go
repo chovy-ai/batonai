@@ -30,6 +30,7 @@ const (
 	SubmissionRemoved  = "removed"
 	QueueResume        = "resume"
 	QueueRemove        = "remove"
+	QueueReplace       = "replace"
 	QueuePause         = "pause"
 	QueueReorder       = "reorder"
 	QueueSendNow       = "send_now"
@@ -98,6 +99,8 @@ type QueueAction struct {
 	Revision       int64
 	SubmissionIDs  []string
 	ExpectedTurnID string
+	// Item is validated user input for replace; the submission identity and position are preserved.
+	Item string
 }
 
 // QueueService manages submissions, steering, turn interruption, interactions, and queue mutations.

@@ -1,7 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { CommandDialog, type CommandOption } from '@batonai/ui/components';
-import { RotateCcw } from '@batonai/ui/icons';
+import { RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -111,7 +111,7 @@ export const ConversationTurnDirectory = observer(function ConversationTurnDirec
     options.unshift({
       value: earlier,
       label: t('viewEarlierTurnRange', { last: bounds.start - 1 }),
-      icon: <RotateCcw size={12} />,
+      icon: <RefreshCw size={14} />,
     });
   }
   return (

@@ -323,7 +323,7 @@ func (s *ConversationService) UpdateQueue(ctx context.Context, req *connect.Requ
 	msg := req.Msg
 	result, err := s.queue.UpdateQueue(ctx, msg.GetConversationId(), &contract.QueueAction{
 		Type: msg.GetAction(), SubmissionID: msg.GetSubmissionId(), Revision: msg.GetRevision(), SubmissionIDs: msg.GetSubmissionIds(),
-		ExpectedTurnID: msg.GetExpectedTurnId(),
+		ExpectedTurnID: msg.GetExpectedTurnId(), Item: msg.GetItem(),
 	})
 	return reply.Of(ctx, &v1.UpdateQueueResponse{Data: &v1.UpdateQueueData{Queue: queueProto(result)}}, err), nil
 }

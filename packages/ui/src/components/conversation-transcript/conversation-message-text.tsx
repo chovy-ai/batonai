@@ -63,7 +63,13 @@ export const ConversationMessageText = memo(function ConversationMessageText({
   return (
     <>
       {text && (
-        <p className="whitespace-pre-wrap wrap-anywhere">
+        <p
+          className={
+            prefix
+              ? 'flex items-center gap-2.25 whitespace-pre-wrap wrap-anywhere'
+              : 'whitespace-pre-wrap wrap-anywhere'
+          }
+        >
           {prefix}
           {parts.map((part) =>
             part.path ? (

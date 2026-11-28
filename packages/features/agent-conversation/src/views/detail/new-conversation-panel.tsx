@@ -1,5 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
+import type { ComposerEditorHandle } from '@batonai/ui/components';
 import {
   Banner,
   Button,
@@ -30,7 +31,7 @@ export const NewConversationPanel = observer(function NewConversationPanel({
   const service = useService(IAgentConversationService);
   const split = useConversationSplitContext();
   const draft = service.draft(draftKey);
-  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const editorRef = useRef<ComposerEditorHandle>(null);
   const [sideOpen, setSideOpen] = useState(Boolean(draft?.sidePending));
   const toggleSide = usePersistCallback(() => setSideOpen(!sideOpen));
   const retryProviders = usePersistCallback(() => service.loadProviders());

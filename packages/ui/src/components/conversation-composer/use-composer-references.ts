@@ -1,19 +1,9 @@
-import {
-  type ChangeEvent,
-  type CompositionEvent,
-  type KeyboardEvent,
-  type RefObject,
-  type SyntheticEvent,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type RefObject, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import type { CommandOption } from '../command/command';
+import type { ComposerEditorHandle } from './composer-editor-types';
 import type { ConversationComposerProps } from './conversation-composer-types';
 
 interface ReferenceQuery {
@@ -66,7 +56,7 @@ export function useComposerReferences({
   ConversationComposerProps,
   'references' | 'value' | 'onValueChange' | 'onReferenceSelect' | 'readOnly'
 > & {
-  editorRef: RefObject<HTMLTextAreaElement | null>;
+  editorRef: RefObject<ComposerEditorHandle | null>;
 }) {
   const t = useTranslator(uiMessages);
   const [query, setQuery] = useState<ReferenceQuery | null>(null);
@@ -151,7 +141,7 @@ export function useComposerReferences({
     setQuery(findQuery(draft, offset, offset));
     applyEdit(draft, offset);
   });
-  const updateQuery = usePersistCallback((editor: HTMLTextAreaElement) => {
+  const updateQuery = usePersistCallback((editor: ComposerEditorHandle) => {
     if (!readOnly && activeCategory && !composing.current && !nextCaret.current) {
       const next = findQuery(editor.value, editor.selectionStart, editor.selectionEnd);
       if (next && !activeQuery) {
@@ -164,22 +154,22 @@ export function useComposerReferences({
       setQuery(next);
     }
   });
-  const onChange = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) => {
-    onValueChange(event.currentTarget.value);
-    updateQuery(event.currentTarget);
+  const onChange = usePersistCallback((editor: ComposerEditorHandle) => {
+    onValueChange(editor.value);
+    updateQuery(editor);
   });
-  const onSelect = usePersistCallback((event: SyntheticEvent<HTMLTextAreaElement>) => {
+  const onSelect = usePersistCallback((editor: ComposerEditorHandle) => {
     if (activeQuery) {
-      updateQuery(event.currentTarget);
+      updateQuery(editor);
     }
   });
   const onCompositionStart = usePersistCallback(() => {
     composing.current = true;
     close();
   });
-  const onCompositionEnd = usePersistCallback((event: CompositionEvent<HTMLTextAreaElement>) => {
+  const onCompositionEnd = usePersistCallback((editor: ComposerEditorHandle) => {
     composing.current = false;
-    updateQuery(event.currentTarget);
+    updateQuery(editor);
   });
   const selectCategory = usePersistCallback((next: string) => {
     setCategory(next);
@@ -223,7 +213,7 @@ export function useComposerReferences({
     }
   }
 
-  function handleNavigation(event: KeyboardEvent<HTMLTextAreaElement>) {
+  function handleNavigation(event: KeyboardEvent) {
     const { key } = event;
     switch (key) {
       case 'Escape':
@@ -244,8 +234,8 @@ export function useComposerReferences({
     }
   }
 
-  const onKeyDown = usePersistCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!activeQuery || composing.current || event.nativeEvent.isComposing || event.altKey) {
+  const onKeyDown = usePersistCallback((event: KeyboardEvent) => {
+    if (!activeQuery || composing.current || event.isComposing || event.altKey) {
       return;
     }
     const { key } = event;

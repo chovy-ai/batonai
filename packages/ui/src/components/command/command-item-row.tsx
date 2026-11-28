@@ -2,9 +2,8 @@ import { Command as Primitive } from 'cmdk';
 import { memo, type ReactNode } from 'react';
 import { Check } from '../../icons';
 import { cn } from '../../lib/cn';
-import { formatShortcut } from '../../lib/shortcut';
-import { Kbd } from '../kbd/kbd';
 import { TruncatedText } from '../truncated-text/truncated-text';
+import { renderCommandShortcut } from './command-shortcut';
 import type { CommandOption } from './command-types';
 
 export interface SearchableCommandOption extends CommandOption {
@@ -21,37 +20,6 @@ export interface CommandItemRowProps {
   readonly density?: 'default' | 'compact';
   readonly selectedLabel: string;
   readonly onSelect?: (value: string) => void;
-}
-
-function renderShortcut(
-  shortcut: CommandOption['shortcut'],
-  variant: 'kbd' | 'plain',
-  compact: boolean,
-): ReactNode {
-  if (!shortcut) {
-    return null;
-  }
-  const rawLabel = typeof shortcut === 'string' ? shortcut.trim() : formatShortcut(shortcut);
-  const label = variant === 'plain' && compact ? rawLabel.replace(/([⌘⌃⌥⇧])\s+/g, '$1') : rawLabel;
-  if (!label) {
-    return null;
-  }
-  if (variant === 'plain') {
-    return (
-      <span
-        data-slot="command-shortcut"
-        className={cn(
-          'min-w-6 text-right font-mono tabular-nums',
-          compact
-            ? 'text-interaction font-normal text-muted-foreground/75'
-            : 'text-meta text-muted-foreground',
-        )}
-      >
-        {label}
-      </span>
-    );
-  }
-  return typeof shortcut === 'string' ? <Kbd>{label}</Kbd> : <Kbd keys={shortcut} />;
 }
 
 function commandItemSpacingClass(
@@ -86,7 +54,10 @@ function renderEndSlot({
     return null;
   }
   return (
-    <div className={cn('flex shrink-0 items-center self-center', richRow ? 'gap-2.5' : 'gap-2')}>
+    <div
+      data-slot="command-item-end"
+      className={cn('flex shrink-0 items-center self-center', richRow ? 'gap-2.5' : 'gap-2')}
+    >
       {trailing && (
         <span
           data-slot="command-trailing-anchor"
@@ -132,7 +103,7 @@ export const CommandItemRow = memo(function CommandItemRow({
   );
   const richRow = iconAlign === 'start';
   const hasDescription = Boolean(item.description);
-  const shortcutNode = renderShortcut(item.shortcut, shortcutVariant, compact);
+  const shortcutNode = renderCommandShortcut(item.shortcut, shortcutVariant, compact);
   const endIndicator =
     selectionIndicatorPosition === 'end' && (isSelected || !shortcutNode)
       ? selectionIndicator

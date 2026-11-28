@@ -19,6 +19,8 @@ const buttonVariants = cva(
         raised: 'bg-raised text-foreground ring-shadow-control hover:bg-selection',
         soft: 'bg-soft-chip text-foreground hover:bg-selection',
         preview: 'bg-group text-foreground ring-shadow hover:bg-selection whitespace-normal',
+        'conversation-new':
+          'bg-(--baton-surface-conversation-new) text-foreground hover:bg-secondary-hover',
         default:
           'bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:aria-busy:bg-primary disabled:aria-busy:text-primary-foreground',
         'working-plain': 'bg-accent-surface text-accent-subtle hover:bg-accent-surface/80',
@@ -63,6 +65,8 @@ const buttonVariants = cva(
         'settings-all': 'h-9 w-full justify-start gap-2 rounded-lg px-3 text-task-body',
         'compact-copy':
           "h-6.5 min-w-14.5 gap-1.25 px-2.25 text-task-chip [&_svg:not([class*='size-'])]:size-3.25",
+        'conversation-new':
+          'h-8 w-full justify-between rounded-(--baton-radius-stream-control) pr-2 pl-2.25 text-body font-medium',
         'task-xs': 'h-7 gap-1.25 rounded-md px-2.5 text-caption',
         'settings-action':
           "h-7 min-w-23.75 justify-start gap-1.5 rounded-md px-2.75 text-task-property [&_svg:not([class*='size-'])]:size-3.5",
@@ -164,9 +168,9 @@ export const Button = memo(function Button({
   const Element = asChild ? Slot : 'button';
   return (
     <Element
-      {...props}
       type={asChild ? type : (type ?? 'button')}
       data-slot="button"
+      {...props}
       className={cn(buttonVariants({ variant, size, shape }))}
     />
   );

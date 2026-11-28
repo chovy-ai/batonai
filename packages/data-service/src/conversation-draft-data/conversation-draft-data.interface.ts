@@ -16,6 +16,15 @@ export interface ComposerDraft {
   readonly references?: readonly ConversationReference[];
   readonly pastedFileIds?: readonly string[];
   readonly dirty: Readonly<Pick<Partial<Settings>, 'model' | 'reasoningEffort' | 'serviceTier'>>;
+  /** A queue edit retains the prior draft so cancelling, saving and reopening never consume it. */
+  readonly queueEdit?: {
+    readonly submissionId: string;
+    readonly revision: number;
+    readonly original: Omit<ComposerDraft, 'queueEdit'>;
+    readonly originalSettings: Settings;
+    readonly saved?: boolean;
+    readonly permissionMode?: SubmitItem['permissionMode'];
+  };
 }
 
 export interface PendingSubmissionDraft {

@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { useTranslator } from '@batonai/ui';
-import { ConversationToolDetails, Spinner } from '@batonai/ui/components';
+import { ConversationToolDetails, ConversationToolProvider, Spinner } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationMessages } from '../i18n';
@@ -32,14 +32,10 @@ export const ConversationToolCall = observer(function ConversationToolCall({
       title={title}
       titlePrefix={
         kind === 'background_task' ? (
-          <span className="rounded-sm bg-info px-1.5 font-mono text-stream-tag font-semibold text-info-foreground [&+span]:font-normal">
-            BG TASK
-          </span>
+          <ConversationToolProvider name="BG TASK" kind="background" />
         ) : (
           data.server && (
-            <span className="rounded-sm bg-mcp px-1.5 font-mono text-stream-badge font-semibold text-mcp-foreground">
-              {data.server}
-            </span>
+            <ConversationToolProvider name={data.server} failed={item.status === 'failed'} />
           )
         )
       }
@@ -48,7 +44,8 @@ export const ConversationToolCall = observer(function ConversationToolCall({
           ? t('mcpResultFooter', { server: data.server, duration: duration ?? '' })
           : data.server
       }
-      detail={toolDetail(item)}
+      detail={kind === 'command' ? undefined : toolDetail(item)}
+      cwd={kind === 'command' ? data.cwd : undefined}
       appearance={reasoning ? 'reasoning' : 'tool'}
       status={item.status}
       exitCode={data.exitCode}
@@ -70,7 +67,7 @@ export const ConversationToolCall = observer(function ConversationToolCall({
               ? 'text-destructive'
               : item.status === 'in_progress'
                 ? 'text-info-foreground text-interaction'
-                : 'text-muted-foreground'
+                : 'text-inherit'
           }
         >
           {[statusText, duration].filter(Boolean).join(' · ')}

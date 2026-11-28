@@ -80,35 +80,38 @@ describe('TabBar', () => {
     expect(items[1]?.hasAttribute('data-active')).toBe(true);
   });
 
-  it.each(['default', 'compact'] as const)('selects and closes tabs at %s density', (density) => {
-    const { onSelect, onClose } = renderBar({ density });
+  it.each(['default', 'compact', 'task'] as const)(
+    'selects and closes tabs at %s density',
+    (density) => {
+      const { onSelect, onClose } = renderBar({ density });
 
-    act(() => getTab('发布桌面应用').click());
-    expect(onSelect).toHaveBeenCalledWith('deploy');
+      act(() => getTab('发布桌面应用').click());
+      expect(onSelect).toHaveBeenCalledWith('deploy');
 
-    act(() => {
-      getTab('审查接口改动').dispatchEvent(
-        new MouseEvent('auxclick', { bubbles: true, button: 1 }),
+      act(() => {
+        getTab('审查接口改动').dispatchEvent(
+          new MouseEvent('auxclick', { bubbles: true, button: 1 }),
+        );
+      });
+      expect(onClose).toHaveBeenLastCalledWith('review');
+
+      const closeButton = container.querySelector<HTMLButtonElement>(
+        'button[aria-label="关闭「对话」"]',
       );
-    });
-    expect(onClose).toHaveBeenLastCalledWith('review');
+      assert(closeButton, 'Expected a close button');
+      expect(closeButton.tabIndex).toBe(-1);
+      act(() => closeButton.click());
+      expect(onClose).toHaveBeenLastCalledWith('chats');
 
-    const closeButton = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="关闭「对话」"]',
-    );
-    assert(closeButton, 'Expected a close button');
-    expect(closeButton.tabIndex).toBe(-1);
-    act(() => closeButton.click());
-    expect(onClose).toHaveBeenLastCalledWith('chats');
-
-    act(() => {
-      getTab('检查构建结果').dispatchEvent(
-        new KeyboardEvent('keydown', { bubbles: true, key: 'Delete' }),
-      );
-    });
-    expect(onClose).toHaveBeenLastCalledWith('build');
-    expect(onClose).toHaveBeenCalledTimes(3);
-  });
+      act(() => {
+        getTab('检查构建结果').dispatchEvent(
+          new KeyboardEvent('keydown', { bubbles: true, key: 'Delete' }),
+        );
+      });
+      expect(onClose).toHaveBeenLastCalledWith('build');
+      expect(onClose).toHaveBeenCalledTimes(3);
+    },
+  );
 
   it('focuses an adjacent tab when closing the focused tab from the keyboard', () => {
     renderBar();

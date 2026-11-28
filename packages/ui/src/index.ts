@@ -9,6 +9,7 @@ export {
   type ScopedTranslator,
   SUPPORTED_LOCALES,
 } from '@batonai/bedrock/i18n';
+export { formatQuestionChoice } from './format';
 export { useCopyFeedback } from './hooks/use-copy-feedback';
 /** Stable callback for props passed to memo and observer children. */
 export { usePersistCallback } from './hooks/use-persist-callback';

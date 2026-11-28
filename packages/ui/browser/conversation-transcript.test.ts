@@ -33,7 +33,7 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   await expect(thought).toHaveCSS('line-height', '21.125px');
   const calls = timeline.getByRole('button', { name: '2 次工具调用' });
   await expect(calls).toHaveAttribute('aria-expanded', 'false');
-  await expect(calls).toHaveCSS('font-size', '12px');
+  await expect(calls).toHaveCSS('font-size', '13px');
   await calls.click();
   const log = current.getByRole('list', { name: '2 次工具调用' });
   await expect(log.getByRole('listitem')).toHaveCount(2);
@@ -44,7 +44,7 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   );
   await read.press('Enter');
   await expect(tool).toHaveAttribute('aria-expanded', 'false');
-  await expect(tool).toHaveCSS('font-size', '12px');
+  await expect(tool).toHaveCSS('font-size', '13px');
   await expect(tool).toHaveAccessibleDescription('运行搜索结果测试');
   const commandPreview = tool.getByText(/^pnpm test search-results/);
   const text = await commandPreview.textContent();
@@ -55,7 +55,7 @@ test('renders conversation history and expands tool output', async ({ page }) =>
   await expect(output.locator('header')).toContainText(text ?? '');
   await expect(output.getByRole('button', { name: '复制代码' })).toBeVisible();
   await expect(output.locator('pre')).toContainText('4 tests passed');
-  await expect(output.locator('pre')).toHaveCSS('font-size', '11px');
+  await expect(output.locator('pre')).toHaveCSS('font-size', '13px');
 
   await expect(current.getByRole('region', { name: /已改动.*个文件/ })).toHaveCount(0);
 });
@@ -183,10 +183,10 @@ test('renders the local conversation layout and locates a turn by keyboard', asy
   expect(column?.width).toBe(input?.width);
   await expect(reply.locator('[data-slot="conversation-list"]')).toContainText('清除筛选');
   await expect(reply.locator('code')).toHaveText('search-results.tsx');
-  await expect(reply.locator('code')).toHaveCSS('font-size', '11px');
+  await expect(reply.locator('code')).toHaveCSS('font-size', '12px');
   await expect(reply.getByRole('link', { name: 'Storybook' })).toBeVisible();
   await expect(reply.locator('time')).toHaveText('2 分钟前');
-  await expect(reply.locator('time')).toHaveCSS('font-size', '11px');
+  await expect(reply.locator('time')).toHaveCSS('font-size', '12px');
   // Conversation v5 separates turns with whitespace, without a decorative rule.
   await expect(previous).toHaveCSS('border-block-end-width', '0px');
   expect(await previous.evaluate((element) => getComputedStyle(element, '::after').boxShadow)).toBe(

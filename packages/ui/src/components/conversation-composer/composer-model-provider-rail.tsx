@@ -1,7 +1,9 @@
 import { type MouseEvent, memo } from 'react';
+import { useDashedRing } from '../../hooks/use-dashed-ring';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { Lock } from '../../icons';
+import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 import { Tooltip } from '../tooltip/tooltip';
 import { TooltipProvider } from '../tooltip/tooltip-provider';
@@ -19,11 +21,13 @@ export const ComposerModelProviderRail = memo(function ComposerModelProviderRail
   onSelectProvider: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   const t = useTranslator(uiMessages);
+  const showLocked = locked && providers.length === 1;
+  const ringRef = useDashedRing<HTMLSpanElement>(showLocked ? 'badge' : undefined);
 
   return (
-    <fieldset className="baton-scrollbar relative max-h-72 min-w-0 overflow-auto p-1.25 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:ring-shadow-divider @md:after:inset-y-0 @md:after:left-auto @md:after:h-auto @md:after:w-px">
+    <fieldset className="baton-scrollbar relative max-h-72 min-w-0 overflow-auto p-1.5 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:ring-shadow-divider @md:after:inset-y-0 @md:after:left-auto @md:after:h-auto @md:after:w-px">
       <legend className="sr-only">{t('composerModelProvider')}</legend>
-      <div className="flex items-center gap-0.5 @md:flex-col [&_button]:size-7.5">
+      <div className="flex items-center gap-1.5 @md:flex-col [&_button]:size-8.5 [&_button_svg]:size-4.5 [&_button_img]:size-4.5">
         <TooltipProvider>
           {providers.map(({ id, label, icon }) => (
             <Tooltip key={id} content={label} side="right">
@@ -38,11 +42,12 @@ export const ComposerModelProviderRail = memo(function ComposerModelProviderRail
                 {icon ? (
                   <span
                     aria-hidden="true"
-                    className={
+                    className={cn(
                       activeProviderId === id
                         ? 'flex opacity-100'
-                        : 'flex opacity-72 motion-safe:transition-opacity hover:opacity-100'
-                    }
+                        : 'flex opacity-72 motion-safe:transition-opacity hover:opacity-100',
+                      id === 'antigravity' && 'opacity-85 [&_svg]:size-5! [&_img]:size-5!',
+                    )}
                   >
                     {icon}
                   </span>
@@ -52,13 +57,14 @@ export const ComposerModelProviderRail = memo(function ComposerModelProviderRail
               </Button>
             </Tooltip>
           ))}
-          {locked && providers.length === 1 && (
+          {showLocked && (
             <Tooltip content={t('composerProviderLockedHint')} side="right">
               <span
+                ref={ringRef}
                 role="img"
                 aria-label={t('composerProviderLockedHint')}
                 data-slot="composer-provider-locked"
-                className="inline-flex size-5.5 shrink-0 items-center justify-center rounded-md ring-shadow-divider text-muted-foreground"
+                className="relative inline-flex size-5.5 shrink-0 items-center justify-center rounded-md ring-shadow-dashed-badge [--baton-radius-badge-ring:var(--baton-radius-md)] [--baton-shadow-ring-control:var(--baton-shadow-ring-divider)] text-muted-foreground forced-colors:border forced-colors:border-dashed forced-colors:border-divider"
               >
                 <Lock size={12} aria-hidden="true" />
               </span>

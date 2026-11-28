@@ -15,6 +15,7 @@ import { PanelLeft } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import { desktopMessages, resolveDesktopPageTitle } from './desktop-i18n';
+import { agentRoutes } from './ui-configuration/registrations/agent/agent-routes';
 import { taskBoardRoutes } from './ui-configuration/registrations/task-board/task-board-routes';
 import { IUiConfigurationService } from './ui-configuration/ui-configuration.interface';
 
@@ -112,6 +113,7 @@ export const AppTopBar = observer(function AppTopBar({
   });
 
   const taskPage = Object.values(taskBoardRoutes).some((pageId) => pageId === active?.pageId);
+  const agentPage = Object.values(agentRoutes).some((pageId) => pageId === active?.pageId);
   const sidebarToggleLabel = taskPage
     ? t(sidebarOpen ? 'collapseWorkPanel' : 'expandWorkPanel')
     : t(sidebarOpen ? 'collapseSidebar' : 'expandSidebar');
@@ -138,6 +140,7 @@ export const AppTopBar = observer(function AppTopBar({
 
   return (
     <TabBar
+      density={taskPage || agentPage ? 'task' : 'default'}
       tabs={tabItems}
       activeId={activeTabId ?? ''}
       panelId={panelId}

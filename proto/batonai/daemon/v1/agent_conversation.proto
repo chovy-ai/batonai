@@ -652,6 +652,8 @@ message UpdateQueueRequest {
   repeated string submission_ids = 5;
   // The running turn observed by the caller, or empty if the queue was idle.
   string expected_turn_id = 6;
+  // Validated SubmitItem JSON for replace; preserves the queued submission and its position.
+  string item = 7;
 }
 
 message UpdateQueueResponse {

@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
+	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
 )
 
@@ -90,6 +91,20 @@ func (r *SubmissionRepo) SetQueuedPosition(ctx context.Context, conversationID, 
 		Position: position, ConversationID: conversationID, ID: id,
 	}); err != nil {
 		return fmt.Errorf("set queued position: %w", err)
+	}
+	return nil
+}
+
+// SaveQueuedItem replaces only the content of a still-waiting submission in the caller's transaction.
+func (r *SubmissionRepo) SaveQueuedItem(ctx context.Context, conversationID, id, item string) error {
+	count, err := r.q(ctx).SaveQueuedItem(ctx, SaveQueuedItemParams{
+		Item: item, ConversationID: conversationID, ID: id,
+	})
+	if err != nil {
+		return fmt.Errorf("save queued content: %w", err)
+	}
+	if count != 1 {
+		return contract.ErrSubmissionNotQueued
 	}
 	return nil
 }

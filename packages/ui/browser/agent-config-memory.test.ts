@@ -12,6 +12,8 @@ for (const theme of ['light', 'dark']) {
       'PR 审查结论优先给出可执行修复方案',
     );
     await expect(preview.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(preview.locator('code').first()).toHaveCSS('display', 'inline');
+    await expect(preview.locator('code').first()).toHaveCSS('position', 'static');
     await expect(
       dialog.getByRole('button', { name: /PR 审查优先给出可执行修复方案/ }),
     ).toBeVisible();

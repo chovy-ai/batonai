@@ -28,7 +28,7 @@ export const AgentIdentity = observer(function AgentIdentity({ agentId }: { agen
         <AgentAvatar agentId={agentId} size="detail" showStatus />
       </div>
       <div className="min-w-0 flex-1">
-        <h1 className="text-welcome font-semibold">
+        <h1 className="text-agent-hero font-semibold">
           <TruncatedText text={agent.name} />
         </h1>
         {agent.description && (

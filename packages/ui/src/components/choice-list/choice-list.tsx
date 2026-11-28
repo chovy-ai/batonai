@@ -46,7 +46,7 @@ export const ChoiceList = memo(function ChoiceList({
         className={cn(
           'flex items-center justify-between gap-2',
           headerDivider
-            ? 'h-8.5 ring-shadow-divider-bottom px-3'
+            ? 'h-8.5 ring-shadow-divider-bottom px-3 pb-px'
             : compact
               ? 'px-2.5 pt-1.5 pb-0.5'
               : 'px-2',

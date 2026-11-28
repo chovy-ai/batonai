@@ -1,6 +1,6 @@
 import { useTranslator } from '@batonai/ui';
 import { Button, DropdownMenu, type MenuEntry } from '@batonai/ui/components';
-import { Check, Download, Ellipsis, FolderOpen, RotateCcw } from '@batonai/ui/icons';
+import { Check, Download, Ellipsis, FolderPlus, RotateCcw } from '@batonai/ui/icons';
 import { memo, useMemo } from 'react';
 import { conversationMessages } from '../i18n';
 import type {
@@ -79,7 +79,7 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
         id: 'sort',
         type: 'submenu',
         label: `${t('toolbarSort')}: ${sortLabel}`,
-        indicator: <Check size={12} aria-hidden="true" />,
+        indicator: <Check size={15} className="text-link" aria-hidden="true" />,
         items: SORT_OPTION_KEYS.map((opt) => ({
           id: `sort-${opt.value}`,
           type: 'checkbox',
@@ -93,7 +93,7 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
         type: 'submenu',
         label: `${t('toolbarFilter')}: ${filterLabel ?? t('filterAll')}`,
         value: t('toolbarFilterHint'),
-        indicator: <span />,
+
         items: FILTER_OPTION_KEYS.map((opt) => ({
           id: `filter-${opt.value}`,
           type: 'checkbox',
@@ -106,7 +106,7 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
         id: 'group',
         type: 'submenu',
         label: `${t('toolbarGroup')}: ${groupLabel}`,
-        indicator: <Check size={12} aria-hidden="true" />,
+        indicator: <Check size={15} className="text-link" aria-hidden="true" />,
         items: GROUP_OPTION_KEYS.map((opt) => ({
           id: `group-${opt.value}`,
           type: 'checkbox',
@@ -120,13 +120,25 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
       {
         id: 'add-project',
         label: t('toolbarAddProjectFolder'),
-        icon: <FolderOpen className="size-3.5 text-muted-foreground" aria-hidden="true" />,
+        icon: (
+          <FolderPlus
+            strokeWidth={1.75}
+            className="size-3.5 text-muted-foreground"
+            aria-hidden="true"
+          />
+        ),
         onSelect: onAddProject,
       },
       {
         id: 'import-history',
         label: t('toolbarImportLocalConversations'),
-        icon: <Download className="size-3.5 text-muted-foreground" aria-hidden="true" />,
+        icon: (
+          <Download
+            strokeWidth={1.75}
+            className="size-3.5 text-muted-foreground"
+            aria-hidden="true"
+          />
+        ),
         onSelect: onOpenImport,
       },
       ...hiddenProjects.map(({ id, title }) => ({
@@ -158,7 +170,7 @@ export const ConversationListToolbarActions = memo(function ConversationListTool
       trigger={
         <Button
           variant={filterMode !== 'all' ? 'selected' : 'subtle'}
-          size="icon-xs"
+          size="icon-sm"
           aria-label={t('toolbarListOptions')}
         >
           <Ellipsis aria-hidden="true" />

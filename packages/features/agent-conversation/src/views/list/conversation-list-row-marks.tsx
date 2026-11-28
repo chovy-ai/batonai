@@ -15,6 +15,7 @@ export function renderProjectBadge(params: {
       isDefault={params.isDefault}
       iconDataUrl={params.iconDataUrl}
       colorKey={params.colorKey}
+      size="md"
     />
   );
 }

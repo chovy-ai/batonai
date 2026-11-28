@@ -24,26 +24,29 @@ export const ConversationNotice = memo(function ConversationNotice({
       data-slot="conversation-notice"
       role="note"
       className={cn(
-        'baton-conversation flex min-h-6 min-w-0 items-center text-[11.5px]/4 text-muted-foreground',
+        'baton-conversation flex min-h-6 min-w-0 items-center text-stream-action/4 text-muted-foreground',
         'gap-2.5',
       )}
     >
-      <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-divider" />
+      <span aria-hidden="true" className="h-0 min-w-4 flex-1 ring-shadow-stream-rule" />
       <span
         className={cn(
-          'flex min-w-0 items-center gap-1.5 [&_button]:h-4 [&_button]:px-0 [&_button]:text-[11.5px]/4',
+          'flex min-w-0 w-[calc-size(max-content,round(nearest,size,2px))] items-center gap-1.75 [&_button]:h-4 [&_button]:px-0 [&_button]:text-stream-action/4',
+          actionLabel && onAction && 'gap-2.5',
         )}
       >
         {icon}
-        <span className="min-w-0 wrap-anywhere">{text}</span>
+        <span className="min-w-0 translate-y-[0.3px] overflow-hidden whitespace-nowrap">
+          {text}
+        </span>
         {actionLabel && onAction && (
           <Button size="inline" variant="link" onClick={onAction}>
             {actionLabel}
-            <ArrowUpRight size={11.5} aria-hidden="true" />
+            <ArrowUpRight size={14} className="size-3.5" aria-hidden="true" />
           </Button>
         )}
       </span>
-      <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-divider" />
+      <span aria-hidden="true" className="h-0 min-w-4 flex-1 ring-shadow-stream-rule" />
     </div>
   );
 });

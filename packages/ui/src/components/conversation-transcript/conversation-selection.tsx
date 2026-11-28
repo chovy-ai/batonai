@@ -41,7 +41,16 @@ export const ConversationSelection = memo(function ConversationSelection({
       return;
     }
     const root = transcript.current;
-    const selection = root?.ownerDocument.getSelection() ?? null;
+    // Buttons outside the transcript preserve the browser selection. Their
+    // pointerup must not reopen a toolbar already dismissed on pointerdown.
+    if (
+      !root ||
+      (event.type === 'pointerup' && event.target instanceof Node && !root.contains(event.target))
+    ) {
+      close();
+      return;
+    }
+    const selection = root.ownerDocument.getSelection();
     const match = root && selectedMessage(root, selection);
     if (!match) {
       close();
@@ -113,7 +122,7 @@ export const ConversationSelection = memo(function ConversationSelection({
           ref={toolbar}
           role="toolbar"
           aria-label={t('conversationSelectionActions')}
-          className="baton-conversation flex h-7 w-max items-center gap-1 px-1 [&_[data-slot=button]]:h-5.5 [&_[data-slot=button]]:gap-1.5 [&_[data-slot=button]]:px-1.5 [&_[data-slot=button]_svg:not([class*=size-])]:size-[11.5px] [&_[data-slot=button]]:text-[11.5px] [&_[data-slot=copy-button]_button]:font-medium [&_[data-slot=copy-button]_svg]:text-muted-foreground"
+          className="baton-conversation flex h-8 w-max min-w-71.5 items-center gap-1 px-1.25 [&_[data-slot=button]]:h-6.5 [&_[data-slot=button]]:w-[calc-size(max-content,round(nearest,size,1px))] [&_[data-slot=button]]:justify-start [&_[data-slot=button]]:gap-1.5 [&_[data-slot=button]]:px-2.25 [&_[data-slot=button]_svg:not([class*=size-])]:size-3.5 [&_[data-slot=button]]:text-stream-action [&_[data-slot=copy-button]_button]:font-medium [&_[data-slot=copy-button]_svg]:text-muted-foreground [&_[data-slot=copy-button]_button>span]:-translate-y-[1.2px]"
           onPointerDown={preserveSelection}
         >
           <CopyButton
@@ -123,22 +132,16 @@ export const ConversationSelection = memo(function ConversationSelection({
             onCopied={close}
           />
           {onQuote && (
-            <>
-              <span aria-hidden="true" className="h-4 w-px bg-divider" />
-              <Button size="xs" variant="selected" onClick={confirm}>
-                <Quote size={12} aria-hidden="true" className="size-3" />
-                {t('conversationQuoteSelection')}
-              </Button>
-            </>
+            <Button size="xs" variant="selected" onClick={confirm}>
+              <Quote size={14} aria-hidden="true" className="size-3.5" />
+              <span className="-translate-y-[1.2px]">{t('conversationQuoteSelection')}</span>
+            </Button>
           )}
           {onSide && (
-            <>
-              <span aria-hidden="true" className="h-4 w-px bg-divider" />
-              <Button size="xs" variant="ghost" onClick={discuss}>
-                <GitFork aria-hidden="true" />
-                {t('conversationDiscussInSide')}
-              </Button>
-            </>
+            <Button size="xs" variant="ghost" onClick={discuss}>
+              <GitFork aria-hidden="true" className="text-muted-foreground" />
+              <span className="-translate-y-[1.2px]">{t('conversationDiscussInSide')}</span>
+            </Button>
           )}
         </div>
       </Popover>

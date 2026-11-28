@@ -9,6 +9,7 @@ import {
   formatFullDateTime,
   formatNumber,
   formatPercent,
+  formatQuestionChoice,
   formatRelativeTime,
 } from './format';
 
@@ -119,5 +120,17 @@ describe('number formatters', () => {
     expect(formatPercent(0.1256)).toBe('12.6%');
     expect(formatPercent(1)).toBe('100%');
     expect(formatPercent(null)).toBe(EMPTY_VALUE);
+  });
+});
+
+it('separates option recommendation metadata from displayed labels', () => {
+  expect(formatQuestionChoice('Compact row (Recommended)')).toEqual({
+    label: 'Compact row',
+    recommended: true,
+  });
+  expect(formatQuestionChoice('紧凑行（推荐）')).toEqual({ label: '紧凑行', recommended: true });
+  expect(formatQuestionChoice('Keep (optional) detail')).toEqual({
+    label: 'Keep (optional) detail',
+    recommended: false,
   });
 });

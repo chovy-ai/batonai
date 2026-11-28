@@ -8,8 +8,14 @@ for (const theme of ['light', 'dark']) {
     );
     const conversation = page.getByRole('button', { name: '发起对话', exact: true });
     await expect(conversation).toBeVisible();
+    const title = page.getByRole('heading', { name: '代码审查员', exact: true });
+    await expect(title).toHaveCSS('font-size', '22px');
+    await expect(title).toHaveCSS('line-height', '28px');
     const rail = page.getByRole('navigation', { name: '功能入口' });
-    const settingsIcon = rail.getByRole('button', { name: '设置', exact: true }).locator('svg');
+    const settingsIcon = rail
+      .getByRole('button', { name: '设置', exact: true })
+      .locator('svg')
+      .first();
     await expect(settingsIcon).toHaveCSS('width', '18px');
     await expect(rail.locator('[data-slot=icon-rail-indicator]')).toHaveCSS('left', '2px');
     await expect(conversation.locator('svg')).toHaveCSS('width', '13.5px');

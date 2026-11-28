@@ -166,13 +166,14 @@ export const ConversationFloatingResources = observer(function ConversationFloat
       ? {
           icon: (
             <ProjectIcon
+              size="md"
               monogram={monogram}
               iconDataUrl={matchedProject?.iconDataUrl}
               colorKey={matchedProject?.path ?? cwd}
             />
           ),
           title: projectLabel,
-          trailing: <FolderOpen size={14} className="size-3.5" aria-hidden="true" />,
+          trailing: <FolderOpen size={16} className="size-4" aria-hidden="true" />,
           onSelect: openFiles,
         }
       : undefined;

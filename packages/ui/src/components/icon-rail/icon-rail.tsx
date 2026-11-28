@@ -1,6 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
+import { IconRailIndicator } from './icon-rail-indicator';
 
 export interface IconRailProps {
   /** `IconRailItem`s for the main entries, top to bottom. */
@@ -22,8 +23,9 @@ export const IconRail = memo(function IconRail({ children, footer, label }: Icon
     <nav
       aria-label={label ?? t('iconRailLabel')}
       data-slot="icon-rail"
-      className="flex h-full min-h-0 w-full min-w-0 flex-col items-center pt-2.5 pb-1.75"
+      className="relative flex h-full min-h-0 w-full min-w-0 flex-col items-center pt-2.5 pb-1.75"
     >
+      <IconRailIndicator />
       <ul className="baton-scrollbar grid w-full min-h-0 content-start justify-items-center gap-2 overflow-auto">
         {children}
       </ul>

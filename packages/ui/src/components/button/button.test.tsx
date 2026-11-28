@@ -17,6 +17,22 @@ afterEach(() => {
 });
 
 describe('dense action buttons', () => {
+  it('keeps composite trigger slots available for styling and automation', () => {
+    act(() =>
+      root.render(
+        <>
+          <Button>Default</Button>
+          <Button data-slot="composer-usage-trigger" aria-label="Usage & Quota">
+            Usage
+          </Button>
+        </>,
+      ),
+    );
+    expect(container.querySelector('[data-slot="button"]')?.textContent).toBe('Default');
+    expect(
+      container.querySelector('[data-slot="composer-usage-trigger"]')?.getAttribute('aria-label'),
+    ).toBe('Usage & Quota');
+  });
   it.each([
     'compact',
     'compact-wide',

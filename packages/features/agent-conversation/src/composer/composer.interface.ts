@@ -1,5 +1,6 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type {
+  ComposerDraft,
   ConversationReference,
   FileRef,
   FirstSubmissionDraft,
@@ -40,6 +41,8 @@ export interface IComposerModel {
   readonly settingsError?: ConversationError;
   readonly draftError?: ConversationError;
   readonly savingPermission: boolean;
+  readonly queueEdit?: ComposerDraft['queueEdit'];
+  readonly savingQueueEdit: boolean;
 }
 
 export type ComposerSubmission = FirstSubmissionDraft['submission'];
@@ -64,6 +67,12 @@ export interface IComposerService extends BrandedService {
     draft: boolean,
   ): Promise<boolean>;
   canSend(idOrKey: string): boolean;
+  beginQueueEdit(id: string, submissionId: string, revision: number, item: SubmitItem): boolean;
+  prepareQueueEdit(
+    id: string,
+  ): { submissionId: string; revision: number; item: SubmitItem } | undefined;
+  finishQueueEdit(id: string, saved: boolean): void;
+  cancelQueueEdit(id: string): boolean;
   take(idOrKey: string): ComposerSubmission;
   stage(id: string, requestId: string, submitOnly: boolean): SubmitItem | undefined;
   stageFirst(

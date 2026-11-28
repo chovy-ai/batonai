@@ -26,23 +26,24 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   const label = effort ? `${modelLabel} ${effort.label}` : modelLabel;
   const trigger = (
     <Button
+      data-slot="composer-model-trigger"
       aria-label={t('composerModelAndEffortValue', { label })}
       size="sm"
       variant="pill"
       disabled={disabled}
     >
       {provider?.icon && (
-        <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
+        <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
           {provider.icon}
         </span>
       )}
-      <span className="-translate-y-px truncate text-[12.5px] font-medium text-foreground">
+      <span className="translate-y-px truncate text-stream-title font-medium text-foreground">
         {modelLabel}
       </span>
       {effort && (
         <>
           {' '}
-          <span className="-ms-0.5 -translate-y-px shrink-0 text-caption font-normal text-muted-foreground">
+          <span className="ml-auto mr-[5.3px] shrink-0 text-label font-normal text-muted-foreground">
             {effort.label}
           </span>
         </>
@@ -51,7 +52,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   );
 
   return (
-    <div className="min-w-0 max-w-full [&>button]:h-6.5 [&>button]:max-w-full [&>button]:gap-0.75 [&>button]:px-2.5 [&_svg]:size-3.5">
+    <div className="min-w-0 max-w-full [&>button]:h-7.5 [&>button]:w-52 [&>button]:max-w-full [&>button]:gap-1.5 [&>button]:rounded-lg [&>button]:px-2.25 [&_svg]:size-4">
       {disabled ? (
         trigger
       ) : (

@@ -17,7 +17,7 @@ export type { TabBarHistoryValue as TabBarHistory, TabBarTab };
 export interface TabBarProps {
   /** Open tabs in display order. */
   tabs: readonly TabBarTab[];
-  density?: 'default' | 'compact';
+  density?: 'default' | 'compact' | 'task';
   activeId: string;
   /** ID of the panel showing the current tab's content. */
   panelId?: string;
@@ -100,9 +100,21 @@ export const TabBar = memo(function TabBar({
   });
 
   return (
-    <div data-slot="tab-bar" className="flex h-full min-w-0 flex-1 items-center gap-1">
+    <div
+      data-slot="tab-bar"
+      className={cn(
+        'flex h-full min-w-0 flex-1 items-center gap-1.5',
+        density !== 'default' && 'gap-1',
+      )}
+    >
       {leading && <div className="flex shrink-0 items-center gap-1">{leading}</div>}
-      {history && <TabBarHistory history={history} compact={density === 'compact'} />}
+      {history && (
+        <TabBarHistory
+          history={history}
+          compact={density === 'compact'}
+          task={density === 'task'}
+        />
+      )}
       <div
         ref={scrollerRef}
         role="tablist"
@@ -111,8 +123,9 @@ export const TabBar = memo(function TabBar({
         onKeyDown={handleKeyDown}
         style={fadeStyle}
         className={cn(
-          '-ms-0.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          density === 'compact' && '-ms-1.5 -translate-x-px gap-2',
+          '-ms-1.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          density === 'compact' && '-translate-x-px gap-2',
+          density === 'task' && '-ms-0.5',
         )}
       >
         {tabs.map((tab, index) => (
@@ -120,6 +133,7 @@ export const TabBar = memo(function TabBar({
             key={tab.id}
             tab={tab}
             compact={density === 'compact'}
+            task={density === 'task'}
             active={index === activeIndex}
             panelId={index === activeIndex ? panelId : undefined}
             closable={closable && tab.closable !== false}
@@ -131,7 +145,7 @@ export const TabBar = memo(function TabBar({
         ))}
       </div>
       {onNewTab && (
-        <div className="-ms-1 flex shrink-0 items-center">
+        <div className={cn('-ms-3.5 flex shrink-0 items-center', density !== 'default' && '-ms-1')}>
           <Tooltip
             side="bottom"
             content={

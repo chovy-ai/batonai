@@ -28,8 +28,8 @@
 }
 
 .baton-scrollbar-slim {
-  scrollbar-width: thin;
-  scrollbar-color: var(--baton-scrollbar-thumb) transparent;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
 }
 
 .baton-scrollbar-slim::-webkit-scrollbar {
@@ -38,21 +38,35 @@
 }
 
 .baton-scrollbar-slim::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--baton-scrollbar-slim-track);
+  border-radius: var(--baton-radius-full);
 }
 
 .baton-scrollbar-slim::-webkit-scrollbar-thumb {
   border-radius: var(--baton-radius-full);
-  background: var(--baton-scrollbar-thumb);
+  background: var(--baton-scrollbar-slim-thumb);
 }
 
 .baton-scrollbar-slim::-webkit-scrollbar-thumb:hover {
   background: var(--baton-scrollbar-thumb-hover);
 }
 
+.baton-composer-scroll-fade {
+  background: var(--baton-composer-scroll-fade);
+}
+
 @layer utilities {
+  .baton-conversation-workspace {
+    --baton-conversation-width: var(--baton-conversation-workspace-width);
+  }
   .baton-conversation-column {
     margin-inline: auto;
+  }
+}
+
+@media (min-width: 1920px) {
+  .baton-conversation-workspace {
+    --baton-conversation-width: var(--baton-conversation-workspace-wide-width);
   }
 }
 
@@ -73,8 +87,12 @@
 
 @theme inline {
   --text-agent-document-title: var(--baton-type-agent-document-title);
+  --text-agent-hero: var(--baton-type-agent-hero);
+  --text-agent-hero--line-height: var(--baton-leading-agent-hero);
   --text-agent-memory-heading: var(--baton-type-agent-memory-heading);
   --spacing-selection-marker: var(--baton-selection-marker-width);
+  --default-transition-duration: var(--baton-duration-micro);
+  --default-transition-timing-function: var(--baton-ease-micro);
   --color-*: initial;
   --color-group: var(--baton-surface-group);
   --color-recessed: var(--baton-surface-recessed);
@@ -111,6 +129,9 @@
   --shadow-composer-active: var(--baton-shadow-composer-active);
   --text-stream-detail: var(--baton-type-stream-detail);
   --text-stream-label: var(--baton-type-stream-label);
+  --text-stream-title: var(--baton-type-stream-title);
+  --text-stream-action: var(--baton-type-stream-action);
+  --text-stream-timestamp: var(--baton-type-stream-timestamp);
   --text-stream-chip: var(--baton-type-stream-chip);
   --text-stream-badge: var(--baton-type-stream-badge);
   --text-stream-tag: var(--baton-type-stream-tag);
@@ -376,6 +397,26 @@
   }
 }
 
+@keyframes baton-overlay-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes baton-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes baton-sheet-in-right {
   from {
     opacity: 0;
@@ -553,24 +594,98 @@
   }
 }
 
+@utility ring-shadow-run-dot {
+  box-shadow: var(--baton-shadow-run-dot);
+}
+
+@utility ring-shadow-tab-indicator {
+  box-shadow: var(--baton-shadow-tab-indicator);
+}
+
+@utility ring-shadow-composer-video-play {
+  box-shadow: var(--baton-shadow-composer-video-play);
+}
+
+@utility ring-shadow-tab-active {
+  box-shadow: var(--baton-shadow-tab-active);
+}
+
+@keyframes baton-stream-chunk {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @utility ring-shadow-divider {
   box-shadow: var(--baton-shadow-ring-divider);
+}
+
+@utility ring-shadow-info {
+  box-shadow: var(--baton-shadow-ring-info);
 }
 
 @utility ring-shadow-control {
   box-shadow: var(--baton-shadow-ring-control);
 }
 
+@utility ring-shadow-stream-code {
+  box-shadow: var(--baton-stream-ring-code);
+}
+
+@utility stream-inline-code {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  height: 18px;
+  min-width: 0;
+  width: calc-size(auto, round(nearest, size, 1px));
+  flex-shrink: 0;
+  padding-inline: 6px;
+  border-radius: var(--baton-radius-stream-chip);
+  background: var(--baton-stream-chip-fill);
+  font-family: var(--baton-font-stream-mono);
+  font-size: var(--baton-type-caption);
+  line-height: var(--baton-leading-caption);
+  white-space: pre;
+}
+
+@utility ring-shadow-input-neutral {
+  box-shadow: var(--baton-shadow-input-neutral);
+}
+
 @utility ring-shadow-kbd {
   box-shadow: var(--baton-shadow-ring-kbd);
 }
 
+@utility composer-elevated {
+  --baton-composer-elevation: var(--baton-shadow-composer-elevation);
+}
+
+/* Composer v6 uses 0.5px resting / 0.75px active vector strokes, centered on the edge. */
+@utility baton-composer-surface {
+  --baton-font-mono: var(--baton-font-composer-mono);
+  --baton-shadow-composer: var(--baton-composer-spec-ring);
+  --baton-shadow-composer-active: var(--baton-composer-spec-ring-active);
+  --baton-shadow-composer-tray: var(--baton-composer-spec-tray);
+}
+
+@utility ring-shadow-sent-video-play {
+  box-shadow: var(--baton-sent-video-play-ring);
+}
+
+@utility ring-shadow-sent-video-badge {
+  box-shadow: var(--baton-sent-video-badge-ring);
+}
+
 @utility ring-shadow-composer {
-  box-shadow: var(--baton-shadow-composer);
+  box-shadow: var(--baton-shadow-composer), var(--baton-composer-elevation);
 }
 
 @utility ring-shadow-composer-active {
-  box-shadow: var(--baton-shadow-composer-active);
+  box-shadow: var(--baton-shadow-composer-active), var(--baton-composer-elevation);
 }
 
 @utility ring-shadow-accent {
@@ -615,13 +730,18 @@
 }
 
 @utility baton-markdown-message {
-  & > p:has(> strong:only-child) {
-    font-size: 14.5px;
-    line-height: 18px;
+  & > :where(p:has(> strong:only-child)) {
+    font-size: 15.5px;
+    line-height: 20px;
+    & > strong {
+      font-weight: 600;
+      display: inline-block;
+      transform: translateY(-0.7px);
+    }
   }
   & > blockquote {
-    font-size: 12px;
-    line-height: 20px;
+    font-size: 13px;
+    line-height: 22px;
   }
   & > * + * {
     margin-block-start: var(--baton-message-paragraph-gap);
@@ -653,20 +773,30 @@
   }
 }
 
-/* Conversation v5 uses the same native font metrics as the vector specification.
+/* Desktop v26 chrome and composer palette, separate from stream-v6 text roles. */
+@utility baton-conversation-chrome {
+  --baton-text-muted: var(--baton-conversation-chrome-muted);
+}
+
+/* Conversation v6 uses the same native font metrics as the vector specification.
    Scope these roles to transcript surfaces so other app typography is unchanged. */
 @utility baton-conversation {
+  --baton-surface-input: var(--baton-surface-canvas);
   --baton-font-sans: var(--baton-font-stream);
   --baton-font-mono: var(--baton-font-stream-mono);
   --baton-text-muted: var(--baton-stream-text-muted);
+  --baton-surface-muted: var(--baton-stream-chip-fill);
   --baton-text-faint: var(--baton-stream-text-faint);
   --baton-hover-fill: var(--baton-stream-hover-fill);
   --baton-selection-fill: var(--baton-stream-selection-fill);
   --baton-shadow-ring-divider: var(--baton-stream-ring-divider);
   --baton-shadow-ring-control: var(--baton-stream-ring-control);
   --baton-shadow-ring-warning: var(--baton-stream-ring-warning);
+  --baton-shadow-ring-info: var(--baton-stream-ring-info);
   --baton-shadow-ring-danger: var(--baton-stream-ring-danger);
   --baton-shadow-ring-accent: var(--baton-stream-ring-accent);
+  --baton-type-message: 14.5px;
+  --baton-leading-message: 23.5px;
   --baton-message-paragraph-gap: 0px;
   font-family: var(--baton-font-stream);
 }
@@ -798,6 +928,30 @@
   translate: 0 var(--baton-task-text-baseline-offset);
 }
 
+@utility question-heading-baseline {
+  translate: 0 var(--baton-question-heading-offset);
+}
+
+@utility question-key-baseline {
+  translate: 0 var(--baton-question-key-offset);
+}
+
+@utility question-prompt-baseline {
+  translate: 0 var(--baton-question-prompt-offset);
+}
+
+@utility stream-status-baseline {
+  translate: 0 var(--baton-stream-status-offset);
+}
+
+@utility stream-result-baseline {
+  translate: 0 var(--baton-stream-result-offset);
+}
+
+@utility stream-action-baseline {
+  translate: 0 var(--baton-stream-action-offset);
+}
+
 /* Task v3 uses the native app font roles, including the reused transcript. */
 @utility task-board-surface {
   --baton-shadow-ring: var(--baton-shadow-task-ring);
@@ -842,6 +996,7 @@
   --baton-text-muted: var(--baton-task-text-muted);
   --baton-text-faint: var(--baton-task-text-faint);
   --baton-surface-input: var(--baton-surface-recessed);
+  --baton-mcp-fill: var(--baton-agent-mcp-fill);
   --baton-shadow-ring: var(--baton-shadow-agent-group);
   --baton-shadow-ring-control: var(--baton-shadow-agent-control);
   --baton-border-divider: var(--baton-agent-divider-line);
@@ -917,10 +1072,61 @@
   box-shadow: var(--baton-shadow-ring-media);
 }
 @utility shadow-tab-active {
-  box-shadow: var(--baton-shadow-tab-active);
+  box-shadow: var(--baton-shadow-tab-selection);
 }
 @utility shadow-tab-underline {
   box-shadow: var(--baton-shadow-tab-underline);
+}
+
+/* Native-size SVG mask follows one continuous rounded path; the shadow paints the stroke. */
+@utility ring-shadow-dashed-badge {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--baton-radius-badge-ring);
+    pointer-events: none;
+    box-shadow: var(--baton-shadow-ring-control);
+    mask-image: var(--baton-badge-ring-mask);
+    mask-size: calc(100% + var(--baton-badge-mask-outset) * 2)
+      calc(100% + var(--baton-badge-mask-outset) * 2);
+    mask-position: center;
+    mask-clip: no-clip;
+    mask-repeat: no-repeat;
+  }
+}
+
+@utility ring-shadow-dashed {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--baton-radius-queue);
+    pointer-events: none;
+    box-shadow: var(--baton-shadow-queue);
+    mask-image: var(--baton-queue-ring-mask);
+    mask-size: calc(100% + var(--baton-queue-ring-width) * 2)
+      calc(100% + var(--baton-queue-ring-width) * 2);
+    mask-position: center;
+    mask-clip: no-clip;
+    mask-repeat: no-repeat;
+  }
+}
+
+/* v26 turn separation belongs to the assembled stream, not individual v6 rows. */
+@utility conversation-turn-divider {
+  &:has(> [data-slot="conversation-turn-block"]) {
+    padding-top: 20px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: 0;
+      box-shadow: var(--baton-stream-shadow-rule);
+    }
+  }
 }
 
 @utility agent-memory-markdown {
@@ -1030,10 +1236,6 @@
   }
 }
 
-@utility mask-instructions {
-  mask-image: var(--baton-mask-instructions);
-}
-
 @utility agent-instructions-markdown {
   &.agent-instructions-markdown p:has(> strong:first-child) {
     padding-left: 60px;
@@ -1062,6 +1264,86 @@
   }
 }
 
+@utility mask-instructions {
+  mask-image: var(--baton-mask-instructions);
+}
+
 @utility opacity-overridden {
   opacity: var(--baton-opacity-overridden);
+}
+
+@utility ring-shadow-stream-rule {
+  box-shadow: var(--baton-stream-shadow-rule);
+}
+
+@utility stream-timestamp-baseline {
+  translate: 0 var(--baton-stream-timestamp-offset);
+}
+
+@utility stream-control-baseline {
+  translate: 0 var(--baton-stream-control-offset);
+}
+
+@utility stream-segment-width {
+  width: calc-size(max-content, round(nearest, size, 0.5px));
+}
+
+@utility stream-page-width {
+  width: calc-size(max-content, round(nearest, size, 1px));
+}
+
+@utility stream-answer-label {
+  margin-inline-end: var(--baton-stream-answer-label-gap);
+}
+
+@utility stream-pending-footer {
+  &[data-status="uncertain"] {
+    translate: var(--baton-stream-pending-uncertain-offset) 0;
+  }
+  &[data-status="failed"] {
+    translate: var(--baton-stream-pending-failed-offset) 0;
+  }
+}
+
+@utility stream-steered-label {
+  width: calc-size(max-content, round(up, size, 1px));
+}
+
+/* Composer v6 inline pills retain editor-owned glyph metrics and selection. */
+@utility composer-inline-code {
+  position: relative;
+  top: var(--baton-composer-chip-baseline-offset);
+  font-family: var(--baton-font-mono);
+  font-size: var(--baton-type-stream-action);
+  font-weight: 500;
+  line-height: 20px;
+  padding: 2px 6px 3px;
+  border-radius: var(--baton-radius-composer-chip);
+  background-color: var(--baton-composer-chip-fill);
+  color: var(--baton-text-default);
+}
+
+@utility composer-scroll-track {
+  &::-webkit-scrollbar-track {
+    margin-block: 4px;
+  }
+}
+
+@utility conversation-origin-layout {
+  display: grid;
+  --origin-gap: 6px;
+  --origin-requested-width: var(--origin-width);
+  --origin-active-width: min(
+    var(--origin-requested-width),
+    calc(100% - 32px - 2 * var(--origin-gap))
+  );
+  column-gap: var(--origin-gap);
+  grid-template-columns: max(
+      16px,
+      calc(round(nearest, (100% - var(--origin-active-width)) / 2, 1px) - var(--origin-gap))
+    ) minmax(0, var(--origin-active-width)) minmax(16px, 1fr);
+  &:has(button:hover) {
+    --origin-gap: 10px;
+    --origin-requested-width: var(--origin-hover-width);
+  }
 }
