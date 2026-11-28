@@ -232,7 +232,7 @@ export const uiMessages = defineMessages('ui', {
     conversationWorkJoinSep: '、',
     conversationWorkJoinLast: '并',
     conversationCompactingContext: '正在压缩上下文…',
-    conversationCompactedContext: '上下文已压缩',
+    conversationCompactedContext: '压缩上下文',
     conversationWorkedFor: '已处理 {duration}',
     conversationWorkProcess: '工作过程',
     conversationTurnRegion: '对话回合',

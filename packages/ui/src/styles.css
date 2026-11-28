@@ -1134,6 +1134,20 @@
       box-shadow: var(--baton-stream-shadow-rule);
     }
   }
+
+  &:has(
+      > [data-slot="conversation-turn-block"]
+        > [data-slot="conversation-compaction-divider"]:first-child,
+      > [data-slot="conversation-turn-block"]
+        > :first-child
+        > [data-slot="conversation-compaction-divider"]:only-child
+    ) {
+    padding-top: 0;
+
+    &::before {
+      content: none;
+    }
+  }
 }
 
 @utility agent-memory-markdown {

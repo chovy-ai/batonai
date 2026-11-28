@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConversationCompactionDivider } from './conversation-compaction-divider';
 import { ConversationNotice } from './conversation-notice';
 
 let container: HTMLDivElement;
@@ -45,5 +46,13 @@ describe('ConversationNotice', () => {
     );
 
     expect(container.querySelector('button')).toBeNull();
+  });
+
+  it('renders compaction divider with compact density and concise Chinese label', () => {
+    act(() => root.render(<ConversationCompactionDivider />));
+
+    const notice = container.querySelector('[data-slot="conversation-notice"]');
+    expect(notice?.getAttribute('data-size')).toBe('compact');
+    expect(notice?.textContent).toBe('压缩上下文');
   });
 });
