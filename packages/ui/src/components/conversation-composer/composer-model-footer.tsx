@@ -39,7 +39,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
           value={serviceTier.value}
           onValueChange={selectServiceTier}
           disabled={serviceTier.disabled}
-          className="inline-flex w-37.5 items-center rounded-(--baton-radius-stream-control) bg-secondary p-0.5 ring-shadow-divider forced-colors:border forced-colors:border-divider"
+          className="inline-flex w-fit max-w-full items-center rounded-(--baton-radius-stream-control) bg-secondary p-0.5 ring-shadow-divider forced-colors:border forced-colors:border-divider"
         >
           {serviceTier.options.map((tier) => {
             const selected = tier.value === serviceTier.value;
@@ -54,7 +54,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
                 value={tier.value}
                 disabled={serviceTier.disabled || tier.disabled}
                 className={cn(
-                  'inline-flex h-6 min-w-0 flex-1 items-center gap-1 rounded-sm px-1.75 text-stream-action first:w-19 first:flex-none first:justify-center first:px-1 font-normal motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                  'inline-flex h-6 shrink-0 items-center justify-center gap-1 rounded-sm px-2 text-stream-action whitespace-nowrap font-normal motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
                   selected
                     ? 'bg-tray-pill-active font-medium text-foreground shadow-control'
                     : 'text-muted-foreground hover:text-foreground',
