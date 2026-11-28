@@ -142,11 +142,14 @@ export const Command = memo(function Command({
                 : 'h-(--baton-control-height-lg) text-body placeholder:text-dim-foreground',
             )}
           />
-          {searchHint && (
-            <span className="shrink-0 font-mono text-micro text-muted-foreground">
-              {searchHint}
-            </span>
-          )}
+          {searchHint &&
+            (typeof searchHint === 'string' ? (
+              <span className="shrink-0 font-mono text-micro text-muted-foreground">
+                {searchHint}
+              </span>
+            ) : (
+              <span className="inline-flex shrink-0 items-center">{searchHint}</span>
+            ))}
         </div>
         <CommandListContent
           listRef={listRef}

@@ -116,6 +116,7 @@
   --shadow-ring-divider: var(--baton-shadow-ring-divider);
   --shadow-ring-control: var(--baton-shadow-ring-control);
   --shadow-ring-kbd: var(--baton-shadow-ring-kbd);
+  --shadow-ring-command-kbd: var(--baton-shadow-ring-command-kbd);
   --shadow-ring-accent: var(--baton-shadow-ring-accent);
   --shadow-ring-danger: var(--baton-shadow-ring-danger);
   --shadow-panel-sm: var(--baton-shadow-panel-sm);
@@ -123,6 +124,7 @@
   --shadow-floating: var(--baton-shadow-floating);
   --shadow-command: var(--baton-shadow-command);
   --shadow-command-inset: var(--baton-shadow-command-inset);
+  --shadow-command-palette-inset: var(--baton-shadow-command-palette-inset);
   --shadow-control: var(--baton-shadow-control);
   --shadow-composer-tray: var(--baton-shadow-composer-tray);
   --shadow-composer: var(--baton-shadow-composer);
@@ -192,6 +194,7 @@
   --color-command-surface: var(--baton-surface-command);
   --color-command-footer: var(--baton-surface-command-footer);
   --color-kbd: var(--baton-surface-kbd);
+  --color-command-kbd: var(--baton-surface-command-kbd);
   --color-input: var(--baton-surface-input);
   --background-color-code: var(--baton-surface-code);
   --background-color-mcp: var(--baton-mcp-fill);
@@ -658,6 +661,10 @@
 
 @utility ring-shadow-kbd {
   box-shadow: var(--baton-shadow-ring-kbd);
+}
+
+@utility ring-shadow-command-kbd {
+  box-shadow: var(--baton-shadow-ring-command-kbd);
 }
 
 @utility composer-elevated {

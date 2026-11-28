@@ -21,7 +21,7 @@ export interface CommandListContentProps {
   readonly selectedSet?: ReadonlySet<string>;
   readonly showSelectionIndicator: boolean;
   readonly selectionIndicatorPosition: 'start' | 'end' | 'inline';
-  readonly shortcutVariant: 'kbd' | 'plain';
+  readonly shortcutVariant: 'kbd' | 'plain' | 'palette';
   readonly iconAlign: 'center' | 'start';
   readonly density: 'default' | 'compact';
   readonly selectedLabel: string;

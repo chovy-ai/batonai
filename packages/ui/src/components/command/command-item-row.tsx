@@ -15,7 +15,7 @@ export interface CommandItemRowProps {
   readonly isSelected: boolean;
   readonly showSelectionIndicator: boolean;
   readonly selectionIndicatorPosition: 'start' | 'end' | 'inline';
-  readonly shortcutVariant: 'kbd' | 'plain';
+  readonly shortcutVariant: 'kbd' | 'plain' | 'palette';
   readonly iconAlign: 'center' | 'start';
   readonly density?: 'default' | 'compact';
   readonly selectedLabel: string;
@@ -40,17 +40,19 @@ function commandItemSpacingClass(
 function renderEndSlot({
   trailing,
   value,
+  meta,
   endIndicator,
   shortcutNode,
   richRow,
 }: {
   trailing?: ReactNode;
   value: string;
+  meta?: string;
   endIndicator: ReactNode;
   shortcutNode: ReactNode;
   richRow: boolean;
 }): ReactNode {
-  if (!trailing && !shortcutNode && !endIndicator) {
+  if (!trailing && !meta && !shortcutNode && !endIndicator) {
     return null;
   }
   return (
@@ -67,6 +69,14 @@ function renderEndSlot({
         />
       )}
       {endIndicator}
+      {meta && (
+        <span
+          data-slot="command-item-meta"
+          className="shrink-0 text-right font-mono text-meta font-normal text-muted-foreground tabular-nums"
+        >
+          {meta}
+        </span>
+      )}
       {shortcutNode}
     </div>
   );
@@ -162,6 +172,7 @@ export const CommandItemRow = memo(function CommandItemRow({
       {renderEndSlot({
         trailing: item.trailing,
         value: item.value,
+        meta: item.meta,
         endIndicator,
         shortcutNode,
         richRow,

@@ -124,9 +124,9 @@ export const desktopMessages = defineMessages('desktop', {
     retry: 'Retry',
 
     // Command palette
-    commandPlaceholder: 'Search threads, projects, skills, or commands…',
-    commandGroupRecent: 'Recent threads',
-    commandGroupActions: 'Quick Actions',
+    commandPlaceholder: 'Search conversations, projects, skills, or commands…',
+    commandGroupRecent: 'Recent conversations',
+    commandGroupActions: 'Quick actions',
     commandGroupNavigation: 'Navigation',
     commandGroupSkills: 'Skills',
     commandGroupAppearance: 'Appearance & Language',

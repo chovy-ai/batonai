@@ -55,14 +55,13 @@ export const ConversationForkAction = observer(function ConversationForkAction({
       <Tooltip content={label}>
         <Button
           variant="ghost"
-          size={turnId ? 'xs' : 'icon-xs'}
+          size="icon-xs"
           aria-label={label}
           aria-busy={busy}
           disabled={busy}
           onClick={fork}
         >
           {busy ? <Spinner size="sm" /> : <GitFork aria-hidden="true" />}
-          {turnId && label}
         </Button>
       </Tooltip>
       {error && (

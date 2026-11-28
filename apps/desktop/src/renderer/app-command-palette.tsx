@@ -123,7 +123,7 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       return {
         value: `conversation:${summary.conversationId}`,
         label: summary.title.trim() || t('untitledConversation'),
-        shortcut: location,
+        meta: location,
         icon: <MessageSquare />,
         group: t('commandGroupRecent'),
         keywords: [summary.cwd, projectTitle].filter((item): item is string => Boolean(item)),
@@ -184,7 +184,7 @@ export const AppCommandPalette = observer(function AppCommandPalette({
       searchValue={query}
       onSearchChange={setQuery}
       shouldFilter
-      shortcutVariant="plain"
+      shortcutVariant="palette"
       footer={
         hasMoreResults ? (
           <Button size="inline" variant="link" onClick={handleLoadMore}>
