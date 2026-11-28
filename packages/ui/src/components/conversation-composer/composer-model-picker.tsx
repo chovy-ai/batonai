@@ -43,7 +43,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
       {effort && (
         <>
           {' '}
-          <span className="ml-auto mr-[5.3px] shrink-0 text-label font-normal text-muted-foreground">
+          <span className="ms-1 shrink-0 text-label font-normal text-muted-foreground">
             {effort.label}
           </span>
         </>
@@ -52,7 +52,7 @@ export const ComposerModelPicker = memo(function ComposerModelPicker({
   );
 
   return (
-    <div className="min-w-0 max-w-full [&>button]:h-7.5 [&>button]:w-52 [&>button]:max-w-full [&>button]:gap-1.5 [&>button]:rounded-lg [&>button]:px-2.25 [&_svg]:size-4">
+    <div className="min-w-0 max-w-full [&>button]:h-7.5 [&>button]:max-w-full [&>button]:gap-1.5 [&>button]:rounded-lg [&>button]:px-2.5 [&_svg]:size-4">
       {disabled ? (
         trigger
       ) : (
