@@ -12,19 +12,19 @@ import { type BannerAppearance, bannerLayout } from './banner-styles';
 const bannerVariants = {
   neutral: {
     icon: Info,
-    style: 'border-border bg-muted text-foreground',
+    style: 'bg-muted text-foreground',
   },
   info: {
     icon: Info,
-    style: 'border-info-foreground/20 bg-info text-info-foreground',
+    style: 'bg-info text-info-foreground',
   },
   warning: {
     icon: TriangleAlert,
-    style: 'border-warning-foreground/20 bg-warning text-warning-foreground',
+    style: 'bg-warning text-warning-foreground',
   },
   destructive: {
     icon: CircleAlert,
-    style: 'border-destructive/20 bg-destructive-muted text-destructive',
+    style: 'bg-destructive-muted text-destructive',
   },
 } as const;
 

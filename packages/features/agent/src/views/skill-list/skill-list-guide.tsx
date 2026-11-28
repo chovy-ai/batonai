@@ -22,12 +22,12 @@ export const SkillListGuide = observer(function SkillListGuide({
         title: t('guideSkillSlideTitle'),
         description: t('guideSkillSlideDescription'),
         content: (
-          <div className="grid w-full gap-2 rounded-lg border border-border bg-card p-3">
+          <div className="grid w-full gap-2 rounded-lg ring-shadow bg-card p-3">
             <div className="flex items-center gap-2 font-mono text-label font-medium">
               <BookOpen size={14} /> a11y-review
             </div>
             <p className="text-caption text-muted-foreground">{t('guideSkillSampleDescription')}</p>
-            <ul className="grid gap-2 border-t border-border pt-2 text-caption">
+            <ul className="grid gap-2 ring-shadow-divider-top pt-2 text-caption">
               <li className="flex items-center gap-2">
                 <Bot size={14} /> {t('guideSkillSampleAgent1')}
                 <Check size={14} className="ml-auto text-success-foreground" />

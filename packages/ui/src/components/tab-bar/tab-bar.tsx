@@ -145,7 +145,7 @@ export const TabBar = memo(function TabBar({
         ))}
       </div>
       {onNewTab && (
-        <div className={cn('-ms-3.5 flex shrink-0 items-center', density === 'compact' && '-ms-1')}>
+        <div className={cn('-ms-3.5 flex shrink-0 items-center', density !== 'default' && '-ms-1')}>
           <Tooltip
             side="bottom"
             content={

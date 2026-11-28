@@ -87,6 +87,13 @@ const markdownComponents: Components = {
   ),
 };
 
+const documentComponents: Components = {
+  ...markdownComponents,
+  code: ({ children }) => (
+    <code className="rounded-sm bg-muted px-1 font-mono text-micro">{children}</code>
+  ),
+};
+
 export interface ConversationMarkdownProps {
   text: string;
   appearance?: 'message' | 'document' | 'compact';
@@ -112,12 +119,13 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
     }
   });
   const components = useMemo<Components>(() => {
+    const base = appearance === 'document' ? documentComponents : markdownComponents;
     if (!onOpenResource) {
-      return markdownComponents;
+      return base;
     }
-    const Default = markdownComponents.a as Exclude<Components['a'], string | undefined>;
+    const Default = base.a as Exclude<Components['a'], string | undefined>;
     return {
-      ...markdownComponents,
+      ...base,
       a: ({ href, children }) =>
         href && canOpenResource(href) ? (
           <Link
@@ -132,12 +140,12 @@ export const ConversationMarkdown = memo(function ConversationMarkdown({
           <Default href={href}>{children}</Default>
         ),
     };
-  }, [onOpenResource]);
+  }, [appearance, onOpenResource]);
   return (
     <div
       data-slot="conversation-markdown"
       className={cn(
-        'min-w-0 wrap-anywhere selection:bg-link/16 [&_blockquote]:shadow-quote [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_hr]:border-0 [&_hr]:ring-shadow-divider',
+        'min-w-0 wrap-anywhere selection:bg-link/16 [&_blockquote]:shadow-quote [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_hr]:h-px [&_hr]:border-0 [&_hr]:ring-shadow-divider-top',
         appearance !== 'document' && 'baton-conversation',
         appearance === 'compact'
           ? "baton-markdown-document space-y-1.75 text-label leading-5.25 [&_[data-slot=conversation-list]]:ps-2 [&>ul]:list-inside [&>ul]:space-y-0.75 [&>ul>li::marker]:content-['•_'] [&>ul>li:has(code)]:mb-1.25 [&_code]:px-1.5 [&_code]:mx-[2.375px] text-inherit"

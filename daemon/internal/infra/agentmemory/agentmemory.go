@@ -31,6 +31,8 @@ type Entry struct {
 	Source      string    `yaml:"source" json:"source"`
 	Body        string    `yaml:"-" json:"body,omitempty"`
 	Document    string    `yaml:"-" json:"-"`
+	// Size is the UTF-8 byte length of the stored document, including frontmatter.
+	Size int64 `yaml:"-" json:"size"`
 }
 
 // Write specifies the replacement entry and an optional optimistic version check.

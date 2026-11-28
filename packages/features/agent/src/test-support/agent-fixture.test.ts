@@ -57,6 +57,7 @@ export const memory: MemoryEntry = {
   description: 'Review changes',
   body: 'Body',
   document: '---\ntitle: Review\ndescription: Review changes\n---\nBody\n',
+  size: 53,
   source: 'user',
   createdAt: instant,
   updatedAt: version,
@@ -195,6 +196,7 @@ export function createHarness(
       { provider: 'claude', available: false, version: '', command: 'claude' },
     ]),
     listModels: vi.fn<IProviderDataService['listModels']>().mockResolvedValue([]),
+    listMcpServers: vi.fn<IProviderDataService['listMcpServers']>().mockResolvedValue([]),
   };
   const daemon = {
     _serviceBrand: undefined,

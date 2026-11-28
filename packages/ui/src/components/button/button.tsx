@@ -9,6 +9,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        'memory-index': 'bg-memory-index text-foreground hover:bg-selection',
+        'memory-row': 'relative text-subtle-foreground hover:bg-selection font-medium',
+        'memory-selected':
+          'relative bg-raised text-foreground ring-shadow-raised font-semibold before:absolute before:left-px before:top-3.25 before:h-7.5 before:w-selection-marker before:rounded-full before:bg-accent',
+        'filter-selected': 'bg-raised text-foreground ring-shadow-raised font-semibold',
+
+        inspector: 'bg-inspector-card text-foreground ring-shadow hover:bg-selection',
+        raised: 'bg-raised text-foreground ring-shadow-control hover:bg-selection',
+        soft: 'bg-soft-chip text-foreground hover:bg-selection',
+        preview: 'bg-group text-foreground ring-shadow hover:bg-selection whitespace-normal',
         'conversation-new':
           'bg-(--baton-surface-conversation-new) text-foreground hover:bg-secondary-hover',
         default:
@@ -37,9 +47,43 @@ const buttonVariants = cva(
         link: 'text-link underline-offset-4 hover:underline',
       },
       size: {
+        'memory-row':
+          'h-14 w-full min-w-0 flex-col items-stretch justify-center gap-1 rounded-lg pl-3 pr-2.5 pt-2.75 pb-2 text-left',
+        'memory-index':
+          'h-9 w-full min-w-0 gap-1.5 rounded-lg pl-2.5 pr-1 font-mono text-task-property',
+        'memory-trash':
+          'h-10.5 w-full justify-start gap-1 pl-4.5 pr-4 text-label font-normal text-subtle-foreground',
+        'memory-filter':
+          'h-6 min-w-10.75 px-2.25 text-task-meta font-normal aria-pressed:min-w-11 aria-pressed:font-semibold',
+
+        'profile-avatar': 'h-auto w-15 flex-col gap-2 overflow-visible p-0',
+
+        preview:
+          'block h-auto min-h-34.5 w-full min-w-0 rounded-xl px-3.5 pt-3.5 pb-2 text-left font-normal [&_svg]:inline',
+        'settings-link':
+          'h-8.5 w-full justify-start gap-2 rounded-md pl-2.5 pr-1 text-label font-medium',
+        'settings-all': 'h-9 w-full justify-start gap-2 rounded-lg px-3 text-task-body',
+        'compact-copy':
+          "h-6.5 min-w-14.5 gap-1.25 px-2.25 text-task-chip [&_svg:not([class*='size-'])]:size-3.25",
         'conversation-new':
           'h-8 w-full justify-between rounded-(--baton-radius-stream-control) pr-2 pl-2.25 text-body font-medium',
         'task-xs': 'h-7 gap-1.25 rounded-md px-2.5 text-caption',
+        'settings-action':
+          "h-7 min-w-23.75 justify-start gap-1.5 rounded-md px-2.75 text-task-property [&_svg:not([class*='size-'])]:size-3.5",
+        'section-action':
+          "h-6 min-w-15 justify-start gap-1.5 px-2 text-caption [&_svg:not([class*='size-'])]:size-3.25",
+        'section-action-wide':
+          "h-6 min-w-21.25 justify-start gap-1.5 px-2 text-caption [&_svg:not([class*='size-'])]:size-3.25",
+        'settings-action-compact':
+          "h-7 min-w-17.25 justify-start gap-1.5 px-2.75 text-task-property [&_svg:not([class*='size-'])]:size-3.5",
+        'settings-action-wide':
+          "h-7 min-w-32.75 justify-start gap-1.5 px-2.75 text-task-property [&_svg:not([class*='size-'])]:size-3.5",
+        'settings-archive':
+          "h-7.5 min-w-26.75 justify-start gap-1.5 px-2.75 text-task-property [&_svg:not([class*='size-'])]:size-3.5",
+        'instructions-toggle':
+          "h-4 gap-2 px-0 text-task-property [&_svg:not([class*='size-'])]:size-3",
+        'detail-action':
+          "h-7 min-w-23.75 justify-start gap-1.5 rounded-md px-3 text-task-property [&_svg:not([class*='size-'])]:size-[13.5px]",
         'task-sm': 'h-7.5 gap-1.25 rounded-md px-2.75 text-task-property',
         'task-batch':
           'h-7.5 gap-1.25 rounded-md px-2.5 text-task-property [&:has(svg)]:justify-between [&>span]:translate-y-[0.25px] [&_svg]:text-muted-foreground',
@@ -94,6 +138,13 @@ const buttonVariants = cva(
         pill: 'rounded-full',
       },
     },
+    compoundVariants: [
+      {
+        variant: 'destructive',
+        size: 'settings-archive',
+        className: 'ring-shadow-tonal-danger rounded-(--baton-radius-tonal-control)',
+      },
+    ],
     defaultVariants: { variant: 'default', size: 'default', shape: 'default' },
   },
 );

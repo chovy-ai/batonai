@@ -138,7 +138,7 @@ export const KeyValueEditor = memo(function KeyValueEditor({
           )}
         </div>
       ) : rows.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="inset-dividers rounded-xl bg-group ring-shadow">
           {rows.map((row, index) => (
             <KeyValueEditorRow
               key={row.id}

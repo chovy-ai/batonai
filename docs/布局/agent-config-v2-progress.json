@@ -1,0 +1,1015 @@
+{
+  "design": "docs/布局/batonai-agent-config-v2-2944x5320.svg",
+  "base_commit": "ec1489c8132ec88b28c61e5ad1191707aadc4aa0",
+  "module_count": 32,
+  "modules": [
+    {
+      "id": "M01",
+      "title": "三阶表面色深与描边 Token",
+      "status": "implemented",
+      "verification": [
+        "三阶表面、MCP 语义色及 ring shadow 已集中到 tokens.css；12 个亮暗配置/向导场景无硬边框，12 个输入控件聚焦 outline 为 none。",
+        "修复工作区轮廓被子表面遮挡：独立1px ring overlay；标签9px连接弧线、导航20/18px图标及2px激活条内缩已对齐。设置弹窗使用原稿单层阴影。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M02",
+      "title": "`DetailLayout` 纯左右满高检查器模式",
+      "status": "implemented",
+      "verification": [
+        "44px 内容页头、320px 满高属性栏及折叠/拖拽/窄屏叠层保留；共享布局单测与浏览器回归通过。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M03",
+      "title": "`SettingsDialog` 满高 `208px` 左侧导航壳层",
+      "status": "implemented",
+      "verification": [
+        "1024×765 壳层、208px 满高双组导航、头卡插槽及独立关闭按钮已实现；设置导航分隔线零高度问题已修复。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M04",
+      "title": "`SettingsSection` & `SettingsRow` 柔底单层分组卡",
+      "status": "implemented",
+      "verification": ["设置与向导复用单层柔底分组卡、10px 圆角及内缩分隔线；共享组件单测通过。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M05",
+      "title": "通用微控件补齐",
+      "status": "implemented",
+      "verification": [
+        "新增分段器、语义图标块、文档状态/容量条及复制尺寸档位。Tooltip 覆盖 data-state 导致选中背景消失，改用 aria-checked；亮暗浏览器回归通过。",
+        "新增公共LabelBadge，按原稿估算字宽对齐相邻协议徽标；长标签可省略并以键盘焦点显示tooltip，聚焦outline为none。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M06",
+      "title": "智能体渐变头像徽章",
+      "status": "implemented",
+      "verification": ["20/34/58/60px 渐变头像、状态点及编辑角标已接入公共组件和页面。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M07",
+      "title": "`packages/ui` 组件单测与 Storybook 故事",
+      "status": "implemented",
+      "verification": [
+        "新增公共 UI 单测及亮暗故事；功能与已复核快照回归通过；无障碍对比度检查仍失败。",
+        "新增LabelBadge单测和亮暗浏览器交互；本轮24张布局/设置及2张窄屏焦点基线均逐张复核后保留。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M08",
+      "title": "左侧 `44px` 详情页头",
+      "status": "implemented",
+      "verification": [
+        "44px 页头已实现；按用户确认，只提供发起对话入口及不可用提示，不接入专属会话路由。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M09",
+      "title": "Hero 身份锚点",
+      "status": "implemented",
+      "verification": ["760px 主流、58px 头像、身份及元信息行完成；长文本与窄屏检查无横向溢出。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M10",
+      "title": "编辑质感指令块",
+      "status": "implemented",
+      "verification": [
+        "Markdown 指令、渐隐展开、编辑及空态完成；字数基于真实 Markdown 计算。第41轮修复通用遮罩过早淡化第三行，改为指令专用 token；展开/收起、100px视口、inert恢复及遮罩移除由两主题Chromium断言覆盖。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M11",
+      "title": "技能区",
+      "status": "implemented",
+      "verification": ["技能胶囊、暂停态、添加/管理/移除及归档只读完成。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M12",
+      "title": "「扩展能力与记忆」双预览卡",
+      "status": "implemented",
+      "verification": ["MCP/记忆双预览显示真实数据并直达设置；MCP 计数为受管加未被覆盖的继承项。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M13",
+      "title": "右侧 `320px` 满高三段式属性检查器",
+      "status": "implemented",
+      "verification": ["六行属性、五项快跳、固定底部 ID 与复制完成；900px 高度未见裁切。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M14",
+      "title": "弹窗导航装配与深链跳转",
+      "status": "implemented",
+      "verification": [
+        "导航计数、分区深链、Esc 未保存拦截完成；亮暗交互与真实 Electron 联调通过。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M15",
+      "title": "通用页顶栏与 `736px` 纯单列骨架",
+      "status": "implemented",
+      "verification": ["通用页单列与自动保存状态完成；失败重试浏览器流程通过。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M16",
+      "title": "资料非对称抬头卡",
+      "status": "implemented",
+      "verification": ["头像更换、齐边名称/描述、真实字数完成；真实三步新建向导通过。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M17",
+      "title": "对话开场建议去嵌套重构",
+      "status": "implemented",
+      "verification": ["单层开场建议卡、序号、编辑/删除、数量限制及空态完成。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M18",
+      "title": "执行配置卡与生命周期归档行",
+      "status": "implemented",
+      "verification": [
+        "280px 执行控件、推理分段器、归档/恢复及二次确认完成；真实归档只读和恢复编辑已验证。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M19",
+      "title": "设置 → 技能",
+      "status": "implemented",
+      "verification": [
+        "受管/继承技能、暂停开关、刷新、加载/失败/空态完成；重试流程通过。第42轮暂停徽标修正为原稿49px最小宽度，暂停图标改用原稿浅辅助色；两主题Chromium断言通过。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M20",
+      "title": "设置 → MCP",
+      "status": "implemented",
+      "verification": [
+        "Provider 用户级全局 MCP 查询、三种原生配置传递、同名整项覆盖及每轮重读完成。隔离 daemon RPC 和真实 Electron 添加/移除覆盖通过；未发起真实 MCP 连接。",
+        "协议徽标坐标及42/49px宽度已校准；亮暗浏览器验证长名称不挤出徽标。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M21",
+      "title": "设置 → 环境变量",
+      "status": "implemented",
+      "verification": ["单列环境变量页面保留锁定/解锁/增删改；真实 daemon 持久化及重启回读通过。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M22",
+      "title": "设置 → 自定义参数",
+      "status": "implemented",
+      "verification": ["单列等宽自定义参数保留校验；真实保存及重启回读通过。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M23",
+      "title": "左栏 `268px` 导航壳层与双视图开关",
+      "status": "implemented",
+      "verification": ["268px 导航、默认平铺、列表/树切换、搜索/分类、索引和根目录复制完成。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M24",
+      "title": "平铺双行标题卡 & 目录树视图切换",
+      "status": "implemented",
+      "verification": ["标题/分类/slug/时间双行卡及真实多级树完成；双主题目录树与搜索场景验证。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M25",
+      "title": "底栏固定回收站与本地存储脚栏",
+      "status": "implemented",
+      "verification": ["固定回收站与本地容量脚栏完成；真实删除、只读预览及恢复通过。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M26",
+      "title": "右栏 `548px` 顶栏与双模控制",
+      "status": "implemented",
+      "verification": ["548px 文档区域、56px 操作栏、文档/源码分段器、保存状态和关闭分隔线完成。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M27",
+      "title": "纯净 Markdown 文档正文、源码编辑器与状态栏",
+      "status": "implemented",
+      "verification": [
+        "直接渲染纯净 Markdown 正文，导航 title 与正文标题独立，不合成 Frontmatter 装饰或额外标题。完整源码、⌘S、索引/回收站只读、冲突重载/覆盖及36px状态栏完成。新增亮暗浏览器回归覆盖独立标题及未保存源码预览；真实 daemon 校验、冲突和列表 size 字节数已有联调证据。",
+        "按实际文字坐标修正Markdown粗体后混排间距；最新目录树、源码、回收站6张截图复核通过。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M28",
+      "title": "中英文 i18n 与文案细节",
+      "status": "implemented",
+      "verification": ["新增中英文文案已归入 i18n；未将设计稿统计数值硬编码到产品。"],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M29",
+      "title": "全边缘态与无障碍回归检查",
+      "status": "implemented",
+      "verification": [
+        "空态、归档、长文本、390px、向导、失败重试和记忆快捷键/脏状态已验证；25 项色彩对比度失败按用户决定明确保留。",
+        "整套回归额外发现日历英文日期名称不匹配，已仅调整英文可访问名称为数字日；保留完整日期、今日/选中状态、中文和调用方自定义名称。修复前两个回归用例失败，修复后单元与强制英文Chromium用例通过；整套仅剩25项已确认的对比度失败。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M30",
+      "title": "构建 SVG ↔ 真实 Chromium 像素 Diff 对比基准与脚本",
+      "status": "implemented",
+      "verification": [
+        "固定1440×900、DPR1、同Chromium字体与时钟，精确裁切5页×亮暗基准；生成10组截图、对照、热图、区域框及分区域指标。"
+      ],
+      "visual_acceptance": "not_passed"
+    },
+    {
+      "id": "M31",
+      "title": "像素 Diff 逐页精修迭代（直至 1:1 还原）",
+      "status": "partial",
+      "verification": [
+        "迭代44轮；合并main后10组实际图与已复核第42轮逐像素完全一致，十组SVG原始差异率保持不变。此前逐张实际图/热图/对照图/区域框及记忆六张边缘态复核记录保留。严格1:1仍未通过。"
+      ],
+      "visual_acceptance": "not_passed",
+      "remaining": "原生窗口控件、部分字形/图标/描边栅格化及按用户决定保留的真实数据差异尚在；不能证明只剩不可避免的字体抗锯齿。"
+    },
+    {
+      "id": "M32",
+      "title": "全量自动化验证与交付",
+      "status": "partial",
+      "verification": [
+        "合并main后格式、lint、类型、821项单测、架构边界、桌面/Storybook构建和190项Chromium视觉/交互通过；134项Storybook测试通过，25项对比度失败按用户决定保留。Go make check与proto生成/兼容性检查通过；lefthook保留。临时脚本和截图在仓库外，所有本PR修改组件均≤200行。"
+      ],
+      "visual_acceptance": "not_passed",
+      "remaining": "pnpm test:browser仍有25项color-contrast失败（用户确认保留原稿色值）；严格SVG像素验收未通过。"
+    }
+  ],
+  "pixel_diffs": [
+    {
+      "scene": "01-light",
+      "whole_window_changed_percent": 0.8641975308641975,
+      "region_changed_percent": {
+        "main": 0.5502194726505002,
+        "inspector": 0.21296838407494142
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "needs_review",
+      "metrics": {
+        "pixel_similarity": 0.991358,
+        "changed_pixel_ratio": 0.008642,
+        "ssim": 0.991812,
+        "edge_difference_ratio": 0.002707,
+        "mean_absolute_channel_difference": 0.366467,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "review": "指令卡专用渐隐遮罩保留前三行完整文字，展开后移除遮罩；工作区轮廓、标签连接弧线、导航激活条及底部18px图标已校准。主流与320px检查器无重叠或裁切。仍有原生窗口控件、字形/图标/细线栅格化及真实记忆统计与指令字数差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/01-light",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/01-light.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/01-light.png"
+    },
+    {
+      "scene": "02-light",
+      "whole_window_changed_percent": 0.5027006172839507,
+      "region_changed_percent": {
+        "dialog": 0.5191738153594772,
+        "navigation": 0.6064605329311212,
+        "content": 0.49692425990003847
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "needs_review",
+      "metrics": {
+        "pixel_similarity": 0.994973,
+        "changed_pixel_ratio": 0.005027,
+        "ssim": 0.991885,
+        "edge_difference_ratio": 0.003006,
+        "mean_absolute_channel_difference": 0.481657,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "review": "资料输入齐边、单列分组与280px执行控件对齐；弹窗改为原稿单层阴影后，外缘连续差异消除。剩余图标/字形/圆角栅格化、原生窗口控件与32/33字数差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/02-light",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/02-light.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/02-light.png"
+    },
+    {
+      "scene": "03-light",
+      "whole_window_changed_percent": 0.3311728395061728,
+      "region_changed_percent": {
+        "dialog": 0.23539624183006536,
+        "navigation": 0.6070889894419307,
+        "content": 0.14065103165449186
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "similar",
+      "metrics": {
+        "pixel_similarity": 0.996688,
+        "changed_pixel_ratio": 0.003312,
+        "ssim": 0.994737,
+        "edge_difference_ratio": 0.002092,
+        "mean_absolute_channel_difference": 0.347995,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "review": "暂停技能徽标最小宽度修正为原稿49px，暂停图标采用原稿浅辅助色；两组技能卡、行高、开关和删除操作保持对齐。仍有原生窗口控件、字形/图标/细线栅格化与背景真实统计差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/03-light",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/03-light.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/03-light.png"
+    },
+    {
+      "scene": "04-light",
+      "whole_window_changed_percent": 0.30146604938271604,
+      "region_changed_percent": {
+        "dialog": 0.18624897875816995,
+        "navigation": 0.6083459024635496,
+        "content": 0.0786556452646418
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "similar",
+      "metrics": {
+        "pixel_similarity": 0.996985,
+        "changed_pixel_ratio": 0.003015,
+        "ssim": 0.994733,
+        "edge_difference_ratio": 0.001861,
+        "mean_absolute_channel_difference": 0.338336,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "review": "协议徽标采用原稿字宽估算和规格，已修复此前STDIO约3.38px、HTTP约1.58px偏移及宽度误差；继承和同名覆盖状态正确，长名称省略与键盘tooltip通过。内容区差异约0.08%，仍有图标栅格化、原生窗口控件和背景真实统计差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/04-light",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/04-light.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/04-light.png"
+    },
+    {
+      "scene": "05-light",
+      "whole_window_changed_percent": 0.7771604938271605,
+      "region_changed_percent": {
+        "dialog": 0.9732434640522876,
+        "navigation": 0.6064605329311212,
+        "content": 1.0667371523772906
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "needs_review",
+      "metrics": {
+        "pixel_similarity": 0.992228,
+        "changed_pixel_ratio": 0.007772,
+        "ssim": 0.98993,
+        "edge_difference_ratio": 0.004346,
+        "mean_absolute_channel_difference": 0.577729,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "review": "列表与正文标题独立，纯Markdown的H1、副标题、分隔线和列表位置已校准；正文粗体后的混排间距进一步修正。双栏、工具栏和固定脚栏无重叠或裁切。仍有行内代码/字形与细线栅格化、窗口原生控件和真实6条/983B/1.7KB差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/05-light",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/05-light.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/05-light.png"
+    },
+    {
+      "scene": "01-dark",
+      "whole_window_changed_percent": 0.892824074074074,
+      "region_changed_percent": {
+        "main": 0.5675751677351037,
+        "inspector": 0.24077868852459017
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "needs_review",
+      "metrics": {
+        "pixel_similarity": 0.991072,
+        "changed_pixel_ratio": 0.008928,
+        "ssim": 0.991474,
+        "edge_difference_ratio": 0.002817,
+        "mean_absolute_channel_difference": 0.375658,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "review": "指令卡专用渐隐遮罩保留前三行完整文字，展开后移除遮罩；工作区轮廓、标签连接弧线、导航激活条及底部18px图标已校准。主流与320px检查器无重叠或裁切。仍有原生窗口控件、字形/图标/细线栅格化及真实记忆统计与指令字数差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/01-dark",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/01-dark.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/01-dark.png"
+    },
+    {
+      "scene": "02-dark",
+      "whole_window_changed_percent": 0.47854938271604935,
+      "region_changed_percent": {
+        "dialog": 0.5107485702614379,
+        "navigation": 0.6001759678230267,
+        "content": 0.48795335127515055
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "similar",
+      "metrics": {
+        "pixel_similarity": 0.995215,
+        "changed_pixel_ratio": 0.004785,
+        "ssim": 0.991942,
+        "edge_difference_ratio": 0.002734,
+        "mean_absolute_channel_difference": 0.503778,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "review": "资料输入齐边、单列分组与280px执行控件对齐；弹窗改为原稿单层阴影后，外缘连续差异消除。剩余图标/字形/圆角栅格化、原生窗口控件与32/33字数差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/02-dark",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/02-dark.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/02-dark.png"
+    },
+    {
+      "scene": "03-dark",
+      "whole_window_changed_percent": 0.31234567901234567,
+      "region_changed_percent": {
+        "dialog": 0.23577920751633985,
+        "navigation": 0.5995475113122173,
+        "content": 0.14305395360758683
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "similar",
+      "metrics": {
+        "pixel_similarity": 0.996877,
+        "changed_pixel_ratio": 0.003123,
+        "ssim": 0.994706,
+        "edge_difference_ratio": 0.001809,
+        "mean_absolute_channel_difference": 0.369425,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "review": "暂停技能徽标最小宽度修正为原稿49px，暂停图标采用原稿浅辅助色；两组技能卡、行高、开关和删除操作保持对齐。仍有原生窗口控件、字形/图标/细线栅格化与背景真实统计差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/03-dark",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/03-dark.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/03-dark.png"
+    },
+    {
+      "scene": "04-dark",
+      "whole_window_changed_percent": 0.2804783950617284,
+      "region_changed_percent": {
+        "dialog": 0.18305759803921567,
+        "navigation": 0.6001759678230267,
+        "content": 0.07673330770216583
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "similar",
+      "metrics": {
+        "pixel_similarity": 0.997195,
+        "changed_pixel_ratio": 0.002805,
+        "ssim": 0.994667,
+        "edge_difference_ratio": 0.00159,
+        "mean_absolute_channel_difference": 0.361536,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "review": "协议徽标采用原稿字宽估算和规格，已修复此前STDIO约3.38px、HTTP约1.58px偏移及宽度误差；继承和同名覆盖状态正确，长名称省略与键盘tooltip通过。内容区差异约0.08%，仍有图标栅格化、原生窗口控件和背景真实统计差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/04-dark",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/04-dark.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/04-dark.png"
+    },
+    {
+      "scene": "05-dark",
+      "whole_window_changed_percent": 0.7384259259259259,
+      "region_changed_percent": {
+        "dialog": 0.9406913807189542,
+        "navigation": 0.6026897938662645,
+        "content": 1.0268486479559145
+      },
+      "verdict": "different",
+      "confidence": "high",
+      "reviewed": true,
+      "automated_suggestion": "needs_review",
+      "metrics": {
+        "pixel_similarity": 0.992616,
+        "changed_pixel_ratio": 0.007384,
+        "ssim": 0.99008,
+        "edge_difference_ratio": 0.004192,
+        "mean_absolute_channel_difference": 0.585067,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "review": "列表与正文标题独立，纯Markdown的H1、副标题、分隔线和列表位置已校准；正文粗体后的混排间距进一步修正。双栏、工具栏和固定脚栏无重叠或裁切。仍有行内代码/字形与细线栅格化、窗口原生控件和真实6条/983B/1.7KB差异。",
+      "evidence": "/tmp/batonai-agent-config-v2/round44/05-dark",
+      "actual": "/tmp/batonai-agent-config-v2/round44/actual/05-dark.png",
+      "reference": "/tmp/batonai-agent-config-v2/round44/reference/05-dark.png"
+    }
+  ],
+  "checks": [
+    {
+      "command": "pnpm format",
+      "status": "passed",
+      "result": "2259 files checked/formatted",
+      "log": "/tmp/batonai-agent-config-v2/pr-format.log"
+    },
+    {
+      "command": "pnpm lint",
+      "status": "passed",
+      "result": "Biome、架构边界、模块索引、状态码和fatal-reason检查通过",
+      "log": "/tmp/batonai-agent-config-v2/pr-lint.log"
+    },
+    {
+      "command": "pnpm typecheck",
+      "status": "passed",
+      "result": "10 packages passed",
+      "log": "/tmp/batonai-agent-config-v2/pr-typecheck.log"
+    },
+    {
+      "command": "pnpm test",
+      "status": "passed",
+      "result": "821 tests in 221 files; 9 packages passed",
+      "log": "/tmp/batonai-agent-config-v2/pr-test.log"
+    },
+    {
+      "command": "pnpm test:boundaries",
+      "status": "passed",
+      "result": "正反向边界规则fixture通过",
+      "log": "/tmp/batonai-agent-config-v2/pr-boundaries.log"
+    },
+    {
+      "command": "pnpm test:browser",
+      "status": "failed",
+      "result": "25 failed /134 passed；3 files failed /42 passed /1 skipped。失败仍全部为用户确认保留的color-contrast；未修改axe规则/阈值，独立视觉套件另行运行通过。",
+      "log": "/tmp/batonai-agent-config-v2/pr-browser.log"
+    },
+    {
+      "command": "pnpm --filter @batonai/ui test:visual",
+      "status": "passed",
+      "result": "190/190 passed；合并时两张头像图经复核采用与实际图完全相同的main基线，其余已审核配置基线保留。相对最新main为60张已有基线变化。",
+      "log": "/tmp/batonai-agent-config-v2/pr-visual-final.log"
+    },
+    {
+      "command": "pnpm --filter @batonai/desktop build",
+      "status": "passed",
+      "result": "Electron production build passed",
+      "log": "/tmp/batonai-agent-config-v2/pr-desktop-build.log"
+    },
+    {
+      "command": "pnpm --filter @batonai/ui build:storybook",
+      "status": "passed",
+      "result": "Production Storybook build passed",
+      "log": "/tmp/batonai-agent-config-v2/pr-storybook-build.log"
+    },
+    {
+      "command": "make fmt",
+      "status": "passed",
+      "result": "Go格式化通过",
+      "log": "/tmp/batonai-agent-config-v2/go-fmt-mcp.log",
+      "scope_note": "此前后端/MCP阶段的验证记录；第41–42轮未修改Go或proto，未重复执行。"
+    },
+    {
+      "command": "make check (temporary Git wrapper sets GIT_CONFIG_GLOBAL=/dev/null)",
+      "status": "passed",
+      "result": "同步最新main后Go lint、架构、生成代码、race tests及deadcode报告检查通过；仅测试进程隔离Git全局URL改写，GOFLAGS=-p=1 -parallel=2，用户配置不变。",
+      "log": "/tmp/batonai-agent-config-v2/pr-go-check.log"
+    },
+    {
+      "command": "pnpm gen:proto",
+      "status": "passed",
+      "result": "生成MemoryEntry.size及ProviderService/ListMcpServers协议代码",
+      "log": "/tmp/batonai-agent-config-v2/pr-gen-proto.log"
+    },
+    {
+      "command": "pnpm breaking:proto",
+      "status": "passed",
+      "result": "PROTO_BASE=origin/main，无破坏性protobuf变更",
+      "log": "/tmp/batonai-agent-config-v2/pr-breaking-proto.log"
+    },
+    {
+      "command": "make gen-index",
+      "status": "passed",
+      "result": "模块索引检查通过",
+      "log": "/tmp/batonai-agent-config-v2/gen-index-mcp.log",
+      "scope_note": "此前后端/MCP阶段的验证记录；第41–42轮未修改Go或proto，未重复执行。"
+    },
+    {
+      "command": "node /tmp/batonai-agent-config-v2/capture-dev.mjs",
+      "status": "passed",
+      "result": "10张生产视图截图；page errors = 0",
+      "log": "/tmp/batonai-agent-config-v2/pr-capture-final.log"
+    },
+    {
+      "command": "node /tmp/batonai-agent-config-v2/memory-edges.mjs",
+      "status": "passed",
+      "result": "双主题目录树/源码/回收站、⌘S、Esc与分区切换脏状态拦截、恢复通过；6张最终截图已逐张复核",
+      "log": "/tmp/batonai-agent-config-v2/memory-edges41.log"
+    },
+    {
+      "command": "node /tmp/batonai-agent-config-v2/config-edges.mjs",
+      "status": "passed",
+      "result": "空态、归档、长文本、390px及向导，无横向溢出",
+      "log": "/tmp/batonai-agent-config-v2/config-edges33-final.log"
+    },
+    {
+      "command": "node /tmp/batonai-agent-config-v2/audit-surfaces.mjs",
+      "status": "passed",
+      "result": "12个亮暗配置/向导场景硬边框0；12个聚焦输入outline none",
+      "log": "/tmp/batonai-agent-config-v2/surface-audit33.log"
+    },
+    {
+      "command": "Real Electron + isolated daemon smoke",
+      "status": "passed",
+      "result": "14项创建/编辑/持久化/冲突/回收站/归档流程及API回读通过；page errors=0；隔离实例已停止",
+      "log": "/tmp/batonai-agent-config-v2/desktop-smoke-results.json"
+    },
+    {
+      "command": "Real Electron MCP inheritance smoke",
+      "status": "passed",
+      "result": "读取全局继承项、添加同名覆盖、移除后恢复继承；page errors=0；隔离实例已停止",
+      "log": "/tmp/batonai-agent-config-v2/desktop-mcp-smoke.json"
+    },
+    {
+      "command": "Isolated daemon ProviderService/ListMcpServers RPC",
+      "status": "passed",
+      "result": "全局启用列表、排除项目/保留系统名、隐藏env/header配置、损坏配置业务错误和重试通过；未连接真实MCP端点",
+      "log": "/tmp/batonai-agent-config-v2/mcp-evidence.json"
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed",
+      "result": "无空白错误；原SVG及生成器未修改"
+    },
+    {
+      "command": "Modified/new component line-count audit",
+      "status": "passed",
+      "result": "111个相对main改动的组件文件均≤200行；模块仍为32，原SVG及生成器未修改。",
+      "log": "/tmp/batonai-agent-config-v2/pr-code-audit.json"
+    },
+    {
+      "command": "pnpm --filter @batonai/ui exec playwright test browser/calendar-labels.test.ts",
+      "status": "passed",
+      "result": "强制en-US环境下，非交互日历的1、2、3均与完整日期可访问名称匹配。新增4项共享单测覆盖浏览/选择模式、中文、自定义名称和今日/选中状态。",
+      "log": "/tmp/batonai-agent-config-v2/calendar40-browser.log"
+    }
+  ],
+  "overall_status": "incomplete",
+  "status_meanings": {
+    "implemented": "代码已实现并通过基础检查，尚不代表严格像素验收通过。",
+    "partial": "该模块尚有未实现能力或失败的验收项。"
+  },
+  "branch": "codex/main-20261128-fresh",
+  "worktree": "/Users/chovy/.codex/worktrees/batonai-main-20261128-fresh/batonai",
+  "evidence_root": "/tmp/batonai-agent-config-v2",
+  "pending_decisions": [],
+  "uncovered_risks": [
+    "严格1:1仍未通过：未掩盖或排除原生窗口控件、字形/图标/细线栅格化及真实数据差异；10组仍按严格容差判为different。此前MCP协议徽标位置偏差已修复。",
+    "25项color-contrast失败按用户决定保留原稿色值；未更改axe规则、测试阈值或增加忽略区域。",
+    "原稿计数/容量/字数内部不一致；当前显示真实计算值，未伪造统计或修改 SVG。列表元数据标题与正文标题已独立渲染，先前将其当作原稿矛盾的判断已纠正。",
+    "没有发起真实Provider模型请求或连接真实MCP端点；原生配置传递、合并、删除继承、重启指纹由适配器/管理器测试覆盖。",
+    "Provider全局MCP的环境变量和认证header不进入目录查询；命令参数和URL按连接摘要原样返回，不宣称其中任意内嵌凭据均被过滤。OAuth凭据存储不共享，受管home可能需要重新认证。",
+    "全站ring-shadow与辅助色变化已完成静态检查、组件单测和旧视觉基线逐张复核，但未穷尽所有页面的业务组合及所有操作系统字体。",
+    "默认make check受本机全局Git URL重写干扰；临时测试wrapper隔离后通过，用户全局配置未更改。",
+    "浏览器测试曾在ResizeObserver回调前读取编辑器旧高度；已将该尺寸断言改为等待真实增长，滚动与发送按钮断言保留。命令选项查找曾偶发失败，独立3次通过；原日志保留。",
+    "第33轮并发负载下两项配置场景加载超过原有5秒期限；未放宽超时，该轮完整重跑167项通过。当前完整视觉套件172项通过；历史失败日志保留。"
+  ],
+  "comparison_round": 44,
+  "pixel_diff_method": {
+    "viewport": [1440, 900],
+    "device_scale_factor": 1,
+    "chromium": "Playwright 1.65.1 bundled Chromium",
+    "locale": "zh-CN",
+    "time_zone": "Asia/Singapore",
+    "clock": "2026-11-28T10:00:00+08:00",
+    "changed_pixel": "maximum absolute RGB channel delta > 8",
+    "ignored_regions": [],
+    "reference_crops": {
+      "light_x": 24,
+      "dark_x": 1480,
+      "row_y": [164, 1128, 2092, 3056, 4020]
+    }
+  },
+  "baseline_comparison": {
+    "commit": "ec1489c8132ec88b28c61e5ad1191707aadc4aa0",
+    "full_visual_result": "Clean main: 63 failed, 98 passed",
+    "log": "/tmp/batonai-agent-config-v2/base-visual-tests.log",
+    "verified_example": "Before the global ring-shadow cleanup, clean main and the then-current collection-list screenshots were identical and both differed from the committed baseline by 232 pixels. This is not a final-version equivalence claim and does not establish that every failure is pre-existing.",
+    "unchanged_baselines": false,
+    "reviewed_updates": "相对最新main为60张已复核的旧基线变化。原有批次与第40轮复核记录保留；同步main时头像选择器两张实际图与main基线逐像素相同，复核后采用main版本。未为消除失败放宽阈值或加入忽略区域。最终190/190通过。",
+    "review_archive": "/tmp/batonai-agent-config-v2/baseline-review-round18",
+    "review_archives": [
+      "/tmp/batonai-agent-config-v2/baseline-review-round18",
+      "/tmp/batonai-agent-config-v2/baseline-review-final",
+      "/tmp/batonai-agent-config-v2/baseline-review-round32",
+      "/tmp/batonai-agent-config-v2/baseline-review-focused33",
+      "/tmp/batonai-agent-config-v2/baseline-review-round40",
+      "/tmp/batonai-agent-config-v2/baseline-review-focused40"
+    ],
+    "final_visual_result": "190 passed"
+  },
+  "reviewed_edge_screenshots": [
+    "/tmp/batonai-agent-config-v2/edges/tree-light.png",
+    "/tmp/batonai-agent-config-v2/edges/source-light.png",
+    "/tmp/batonai-agent-config-v2/edges/trash-light.png",
+    "/tmp/batonai-agent-config-v2/edges/tree-dark.png",
+    "/tmp/batonai-agent-config-v2/edges/source-dark.png",
+    "/tmp/batonai-agent-config-v2/edges/trash-dark.png"
+  ],
+  "review_summary": "M01–M30已实现；同步main后10张配置实际图与第42轮完全一致，821项单测、190项视觉交互通过。M31严格1:1未通过，M32仍保留25项按用户决定不修改的对比度失败。",
+  "design_data_discrepancies": [
+    "SVG 展示 6 条记忆，但导航/摘要写 12；当前基于 6 条真实 fixture 记录计算。",
+    "SVG 总容量 3.4 KB；fixture 完整文件总计约 1.7 KB。SVG 选中文档 318 B；补齐正文标题、副标题和分隔线后，完整 YAML + Markdown 实际为 983 B。",
+    "SVG 描述字数 33，原稿文字实际 32；指令标注 186，当前完整 Markdown 为 210。"
+  ],
+  "review_round_equivalence": {
+    "from": 32,
+    "to": 33,
+    "same_pixels": {
+      "02-light": false,
+      "04-light": true,
+      "03-light": true,
+      "05-light": true,
+      "01-dark": true,
+      "04-dark": true,
+      "05-dark": true,
+      "01-light": true,
+      "03-dark": true,
+      "02-dark": false
+    },
+    "note": "历史32→33轮像素等价记录保留；第40轮全部10组实际图、热图、对照图与区域框均逐张复核。最新42轮复核范围与等价证据见latest_round_equivalence。"
+  },
+  "additional_changes": [
+    "修复共享对话排版中遗留 v5 的 13.5/22 覆盖值，按 design.md 与 v6 token 恢复 14.5/23.5；7 项对应交互检查通过。",
+    "M01 全站描边清理：生产视图与公共组件使用集中 token 的 ring shadow，未修改业务协议。",
+    "真实联调定位容量为 0：业务 ListMemory 按约定不返回正文，而前端原先累加 document。新增向后兼容 size=9，由存储读取文件字节数，经契约传递并直接汇总；fixture 同步模拟无正文列表。",
+    "修复服务端以 invalidMemory 拒绝完整文档后状态栏仍标正常；错误语义在 model 中派生，UI 只接收布尔状态。",
+    "修复设置导航头卡分隔线零高度导致内阴影不绘制；赋予 1px 高度并按 SVG 中心线定位，导航坐标不变。",
+    "ProviderService/ListMcpServers 返回连接摘要（省略env/header/native配置），读取启用的用户全局 MCP；受管会话每回合重读，BatonAI 同名定义完全覆盖，原生配置参与重启指纹。",
+    "配置页辅助色改为已存在的 Task v3 原稿 token；通过局部像素平移比对修正文字基线。",
+    "分段器选中态改用aria-checked，避免Tooltip覆盖data-state破坏选中背景；增加亮暗悬停和切换浏览器回归。",
+    "修复按钮图标尺寸选择器优先级，增加亮暗尺寸回归；配置按钮补齐语义尺寸，危险按钮专用档位对齐0.8px居中描边。",
+    "分隔线统一居中，修正技能胶囊连续偏移、记忆slug与Markdown间距。",
+    "编辑器高度浏览器断言等待ResizeObserver布局，避免抢读旧尺寸。",
+    "此前纠正记忆正文错误注入元数据标题：契约本身支持列表元数据与 Markdown 正文独立；只渲染当前正文，源码未保存修改立即进入预览且不泄漏 Frontmatter。",
+    "示例文档补齐原稿的 Markdown H1、副标题、分隔线；正文与列表标题分别匹配原稿。实际选中文件983 B，总容量约1.7 KB，保持真实计算。",
+    "同步 design.md 的满高检查器、设置壳层、单列资料、MCP继承、记忆列表/正文等验收约定；未改原 SVG 或生成器。",
+    "公共LabelBadge按SVG的estW字宽计算分配标签空间，修复MCP协议徽标大于1px的偏移；42/49px徽标宽度与长名称省略、键盘tooltip同时验证。",
+    "工作区通用0.125px轮廓会被子表面覆盖；新增独立1px workspace ring overlay和标签凹弧，保持共享token集中定义。导航栏底部图标修正为18px，激活条内缩2px。",
+    "原通用浮层双阴影与SVG不一致；设置弹窗改用单层阴影与0.425px外描边token，亮暗整页变化率分别降至0.5027%和0.4785%。",
+    "记忆正文粗体后的混排字距从-1px校准到-0.4px，避免连续正文出现亚像素累积偏差。",
+    "全量回归发现未修改日历的英文日期默认名称使用序数1st，而界面显示数字1，触发label-content-name-mismatch；共享Calendar仅对en-US默认名称去除序数后缀，保留状态信息和调用方覆盖，不改变视觉。新增回归验证修复前失败、修复后通过；整套剩余失败均为已确认的对比度问题。",
+    "第41轮指令卡通用65%渐隐起点过早，导致第三行变淡；专用mask token保留前三行，后续按原稿衰减。指令卡区域Light变化率1.1454%→0.2159%，Dark 1.7240%→0.1307%，展开/收起行为通过浏览器验证。",
+    "第42轮暂停技能徽标自然宽度45.703px小于原稿49px，暂停图标继承了较深辅助色；补齐最小宽度和浅辅助色，亮暗技能页整页变化率分别从0.3410%/0.3223%降为0.3312%/0.3123%。",
+    "同步main验证：十张配置页面与第42轮逐像素相同；Hero字阶、document行内代码与工作区标签密度按场景隔离，保留对话v26/v6行为。"
+  ],
+  "desktop_smoke": {
+    "runtime": "Playwright real Electron + isolated daemon (no provider execution)",
+    "agent_id": "01a22012-6a8d-721b-9bfa-12baaaf6e0d2",
+    "status": "passed",
+    "checks": [
+      "three-step create-agent wizard",
+      "description autosave and restart persistence",
+      "locked environment unlock/add/save and restart persistence",
+      "custom argument validation, save and restart persistence",
+      "metadata-only memory list size equals disk file size",
+      "full YAML document save",
+      "invalid document server rejection and error status",
+      "concurrent edit conflict: reload server version",
+      "concurrent edit conflict: overwrite local version",
+      "delete to trash, read-only preview, restore original path",
+      "archive agent, read-only fields and hidden edit controls",
+      "restore agent and editable fields",
+      "Escape dirty guard and discard",
+      "API readback confirms saved values and restored state"
+    ],
+    "page_errors": [],
+    "stored_memory_bytes": 231,
+    "scope_limits": [
+      "未发起真实 Provider 模型请求；运行时原生 MCP 配置由适配器测试覆盖，未连接真实 MCP 端点。",
+      "Provider OAuth 会话可能仍需在受管 home 中重新认证。"
+    ],
+    "instance_stopped": true,
+    "scope_note": "真实Electron联调发生于此前配置/后端阶段；第41–42轮的指令渐隐和暂停技能改动由真实Chromium回归及最新桌面构建验证，未重复声称有新的Electron运行证据。"
+  },
+  "user_decisions": [
+    {
+      "topic": "contrast",
+      "decision": "保留原稿色值，明确记录对比度门禁未通过。"
+    },
+    {
+      "topic": "mcp_inheritance",
+      "decision": "连同后端补齐 Provider 全局 MCP 查询、同名覆盖和运行时继承。"
+    },
+    {
+      "topic": "agent_conversation",
+      "decision": "仅实现配置页入口，保持不可用提示；本次不接入专属会话服务与路由。"
+    },
+    {
+      "topic": "design_data",
+      "decision": "保留真实计算值，记录差异。"
+    }
+  ],
+  "data_discrepancy_decision": "用户确认保留真实计算值，并记录为原稿差异；未更改设计稿或伪造统计。",
+  "mcp_smoke": {
+    "globalCatalog": true,
+    "sameNameOverride": true,
+    "overrideRemovalRestoresInheritance": true,
+    "pageErrors": []
+  },
+  "source_unchanged": [
+    "docs/布局/batonai-agent-config-v2-2944x5320.svg",
+    "docs/布局/generate-agent-config-v2-svg.mjs"
+  ],
+  "commit_status": "Validation snapshot before PR delivery; final commit and merge status are recorded in Git/GitHub.",
+  "verification_artifacts": {
+    "html": "/tmp/batonai-agent-config-v2/review.html",
+    "validation": "/tmp/batonai-agent-config-v2/report-validation.json",
+    "manual_review": "/tmp/batonai-agent-config-v2/final-review-decisions.json"
+  },
+  "resolved_findings": [
+    {
+      "topic": "memory_body_and_metadata",
+      "root_cause": "先前页面在 Markdown 正文前合成元数据 title、description 和分隔线，造成重复标题并错误限制列表标题与正文标题必须相同。契约实际独立提供 title、description、body。",
+      "change": "删除元数据合成头部，只渲染移除 Frontmatter 后的当前 Markdown 正文；示例文档补入原稿正文 H1、副标题和分隔线。列表仍使用元数据 title。",
+      "verification": "亮暗两项浏览器测试覆盖独立标题、源码未保存预览、不泄漏 Frontmatter、无 H1 时不合成标题；完整视觉套件 169 项通过。",
+      "correction": "撤销此前关于协议仅有单一标题、需要用户决定列表/正文标题的判断。此处属于实现问题，已修复。"
+    },
+    {
+      "topic": "mcp_protocol_badge",
+      "root_cause": "浏览器自然字宽与SVG estW估算不同，同时徽标自然宽度小于原稿。",
+      "change": "公共LabelBadge保留原稿标签宽度估算，协议微标显式采用原稿最小宽度。",
+      "verification": "两主题坐标、长名称省略、tooltip和outline检查通过；MCP内容区域差异约0.08%。"
+    },
+    {
+      "topic": "workspace_outline",
+      "root_cause": "面板使用0.125px内阴影且由子内容覆盖，原稿为可见1px连续轮廓；导航底部图标样式优先级导致18px被20px覆盖。",
+      "change": "独立非交互1px轮廓层、9px标签连接弧线与集中图标尺寸token。",
+      "verification": "12个响应式布局与2个焦点基线复核后通过；双主题footer宽度18px和激活条left=2px断言通过。"
+    },
+    {
+      "topic": "settings_shadow",
+      "root_cause": "设置弹窗复用通用双层浮层阴影，与SVG单层模糊及外描边不同。",
+      "change": "专用settings shadow token保留原稿亮暗阴影半径、偏移和透明度。",
+      "verification": "局部注入实验确认差异下降后写入代码；10组最终截图和12张共享设置旧基线复核通过。"
+    },
+    {
+      "topic": "calendar_english_accessible_name",
+      "root_cause": "react-day-picker默认英文labelGridcell/labelDayButton使用PPPP生成1st/2nd/3rd，无法以完整词匹配界面显示的数字日。",
+      "change": "共享Calendar仅规范化en-US默认名称的序数后缀，保留完整日期、今日/选中状态及调用方labels覆盖；其他语言不变。",
+      "verification": "新增共享回归先得到2项失败；修复后770项单测通过，强制英文Chromium回归通过，整套无障碍检查不再出现label-content-name-mismatch。",
+      "before_log": "/tmp/batonai-agent-config-v2/calendar40-before.log"
+    },
+    {
+      "topic": "instructions_fade",
+      "root_cause": "100px折叠视口复用65%起始遮罩，淡化了原稿要求完整显示的第三行。",
+      "change": "专用mask token在72%前保持不透明，77%降至40%，109%透明；只作用于收起且溢出的instructions档位。",
+      "verification": "亮暗局部注入实验确认差异下降，修复后完整视觉172项通过；测试覆盖展开后无遮罩/无inert及收起后恢复。",
+      "evidence": "/tmp/batonai-agent-config-v2/experiment41"
+    },
+    {
+      "topic": "paused_skill_appearance",
+      "root_cause": "浏览器自然字宽令暂停徽标缩至45.703px，且暂停BookOpen继承了较深的默认中性色。",
+      "change": "徽标采用49px最小宽度，暂停图标使用text-faint-foreground；业务状态与交互不变。",
+      "verification": "两主题浏览器断言和完整172项视觉交互通过；第42轮变化的技能亮暗实际图、热图、对照图与区域框均重新打开。"
+    }
+  ],
+  "manual_review_round": 42,
+  "latest_round_equivalence": {
+    "evidence": "/tmp/batonai-agent-config-v2/round42/equivalence.json",
+    "comparisons": [
+      {
+        "from": 40,
+        "to": 42,
+        "scenes": {
+          "01-dark": {
+            "same_pixels": false,
+            "exact_changed_pixels": 4751
+          },
+          "01-light": {
+            "same_pixels": false,
+            "exact_changed_pixels": 4596
+          },
+          "02-dark": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "02-light": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "03-dark": {
+            "same_pixels": false,
+            "exact_changed_pixels": 190
+          },
+          "03-light": {
+            "same_pixels": false,
+            "exact_changed_pixels": 186
+          },
+          "04-dark": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "04-light": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "05-dark": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "05-light": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          }
+        }
+      },
+      {
+        "from": 41,
+        "to": 42,
+        "scenes": {
+          "01-dark": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "01-light": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "02-dark": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "02-light": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "03-dark": {
+            "same_pixels": false,
+            "exact_changed_pixels": 190
+          },
+          "03-light": {
+            "same_pixels": false,
+            "exact_changed_pixels": 186
+          },
+          "04-dark": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "04-light": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "05-dark": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          },
+          "05-light": {
+            "same_pixels": true,
+            "exact_changed_pixels": 0
+          }
+        }
+      }
+    ],
+    "review_coverage": "第41轮全部10组实际图/热图已打开；第42轮仅技能亮暗图变化，已重新打开。最终详情/技能对照图与区域框已打开；其余6组与已复核第40轮逐像素相同。记忆亮色对照图在第42轮另复核一次。"
+  },
+  "measurement_evidence": {
+    "memory_inline_text": "/tmp/batonai-agent-config-v2/glyphs41.json",
+    "finding": "抽查ring-shadow*、outline、runInAction及相邻混排正文，文字边界相对SVG坐标均小于1px；试验半像素移动未改善，未写入代码。不据此宣称所有剩余差异均不可避免。"
+  },
+  "integration": {
+    "synced_main": "0b8b4d077a29eb35997a495795a183d24185f92b",
+    "implementation_commit": "0753aaf37e0e18ef9438a03f1eb815e1641cd74b",
+    "resolutions": [
+      "合并origin/main的对话v26/v6更新；保留队列、输入、资源面板、流式Markdown及导航动效。",
+      "共享按钮尺寸与变体合并；避免页签下划线与工作区标签描边的同名token冲突；相同方向描边utility去重。",
+      "Agent使用task标签密度与22px/28px专用Hero字阶；对话欢迎页保留24px/32px字阶。",
+      "document Markdown沿用标准行内code样式；message/compact保留v6代码胶囊和流式增量渲染。",
+      "Agent暗色MCP底色限定于agent-config-surface，对话MCP底色不变。",
+      "头像选择器两张实际图与main基线逐像素相同，复核后选择main版本；其余已有审查记录的配置基线保留，未新增基线或放宽阈值。"
+    ],
+    "exactly_identical_configuration_screenshots": 10,
+    "compared_to_round": 42,
+    "equivalence_evidence": "/tmp/batonai-agent-config-v2/pr-final-equivalence.json",
+    "merge_resolution_evidence": "/tmp/batonai-agent-config-v2/pr-merge-resolutions.json",
+    "reviewed_avatar_baselines": "/tmp/batonai-agent-config-v2/pr-avatar-baseline",
+    "checks": {
+      "unit_tests": 821,
+      "unit_files": 221,
+      "visual_tests": 190,
+      "browser_passed": 134,
+      "browser_contrast_failures": 25
+    }
+  }
+}

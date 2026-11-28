@@ -95,6 +95,9 @@ func applyLaunch(cfg map[string]any, launch *agentrun.Launch, userSkills []agent
 }
 
 func mcpConfig(env map[string]string, server *agentrun.MCPServer, allowed []string) (map[string]any, error) {
+	if server.NativeConfig != nil {
+		return maps.Clone(server.NativeConfig), nil
+	}
 	cfg := make(map[string]any)
 	if server.URL != "" {
 		cfg["url"] = server.URL

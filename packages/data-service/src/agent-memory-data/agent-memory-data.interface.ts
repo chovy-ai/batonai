@@ -9,6 +9,8 @@ export interface MemoryEntry {
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly document: string;
+  /** UTF-8 bytes of the stored file, also supplied when list entries omit document text. */
+  readonly size: number;
 }
 
 export interface MemoryTrashEntry {

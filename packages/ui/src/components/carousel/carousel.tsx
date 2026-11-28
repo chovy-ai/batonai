@@ -46,8 +46,8 @@ export const Carousel = memo(function Carousel({ label, slides }: CarouselProps)
       className="relative w-full max-w-90 rounded-xl focus-visible:outline-2 focus-visible:outline-ring"
     >
       <div id={panelId} aria-live="polite">
-        <div key={slide.id} className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="baton-carousel-art flex h-64 items-center justify-center overflow-hidden border-b border-border px-5 py-4">
+        <div key={slide.id} className="overflow-hidden rounded-xl ring-shadow bg-card">
+          <div className="baton-carousel-art flex h-64 items-center justify-center overflow-hidden ring-shadow-divider-bottom px-5 py-4">
             {slide.content}
           </div>
           {(slide.title || slide.description) && (

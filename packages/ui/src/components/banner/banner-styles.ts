@@ -23,7 +23,7 @@ const appearanceStyles = {
     iconSize: 16,
   },
   page: {
-    root: 'rounded-none border-b px-(--baton-page-padding-x) py-2',
+    root: 'rounded-none ring-shadow-divider-bottom px-(--baton-page-padding-x) py-2',
     body: 'flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 wrap-anywhere',
     title: 'text-label font-medium',
     description: 'text-caption',

@@ -121,7 +121,7 @@ test('preserves dirty settings on cancellation and locates the confirmed section
   expect((await outer.boundingBox())?.width).toBe(1024);
   expect((await outer.boundingBox())?.height).toBe(612);
   const nav = outer.getByRole('navigation', { name: '设置' });
-  expect((await nav.boundingBox())?.width).toBe(192);
+  expect((await nav.boundingBox())?.width).toBe(208);
   const general = nav.getByRole('button', { name: '通用' });
   await expect(general).toHaveAttribute('aria-current', 'true');
   await expect(general).toHaveCSS('outline-style', 'none');

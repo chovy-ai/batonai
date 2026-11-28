@@ -168,13 +168,13 @@ export const FileTree = memo(function FileTree({
   );
   return header || search || footer ? (
     <aside
-      className="flex h-full min-h-0 w-full max-w-64 flex-col gap-3 border-r border-border bg-muted p-3"
+      className="flex h-full min-h-0 w-full max-w-64 flex-col gap-3 ring-shadow-divider-right bg-muted p-3"
       data-slot="file-tree-panel"
     >
       {header}
       {search}
       {searchResults ?? treeContent}
-      {footer && <div className="mt-auto shrink-0 border-t border-border pt-3">{footer}</div>}
+      {footer && <div className="mt-auto shrink-0 ring-shadow-divider-top pt-3">{footer}</div>}
     </aside>
   ) : (
     treeContent

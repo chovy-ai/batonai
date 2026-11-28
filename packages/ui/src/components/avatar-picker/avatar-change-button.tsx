@@ -59,7 +59,7 @@ export const AvatarChangeButton = memo(function AvatarChangeButton({
           <ImagePlus aria-hidden="true" />
           {t('avatarUploadImage')}
         </Button>
-        <div className="mt-1 border-t border-border p-1">
+        <div className="mt-1 ring-shadow-divider-top p-1">
           <p className="px-1 py-1 text-caption font-medium text-muted-foreground">Emoji</p>
           <div className="grid grid-cols-8 gap-0.5">
             {emojis.map((option) => (

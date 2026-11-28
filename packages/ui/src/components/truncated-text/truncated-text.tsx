@@ -82,7 +82,7 @@ export const TruncatedText = memo(function TruncatedText({
         ref={attachElement}
         type="button"
         data-slot="truncated-text"
-        className="block max-w-full min-w-0 cursor-default truncate rounded-xs text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+        className="block max-w-full min-w-0 cursor-default truncate rounded-xs text-left outline-none focus-visible:ring-shadow-control"
       >
         {text}
       </button>

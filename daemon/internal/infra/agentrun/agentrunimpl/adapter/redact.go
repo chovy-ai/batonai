@@ -20,6 +20,7 @@ func ProviderRedactor(env []string, servers []agentrun.MCPServer) Redactor {
 		}
 	}
 	for _, server := range servers {
+		collectMCPCredentials(values, server.NativeConfig, false)
 		for _, value := range server.Env {
 			if value != "" {
 				values[value] = struct{}{}
@@ -50,4 +51,22 @@ func sensitiveEnv(key string) bool {
 	key = strings.ToUpper(key)
 	return strings.Contains(key, "TOKEN") || strings.Contains(key, "SECRET") ||
 		strings.Contains(key, "PASSWORD") || strings.HasSuffix(key, "_KEY")
+}
+
+// collectMCPCredentials covers native env/auth fields retained during inheritance.
+func collectMCPCredentials(values map[string]struct{}, value any, sensitive bool) {
+	switch value := value.(type) {
+	case map[string]any:
+		for key, child := range value {
+			collectMCPCredentials(values, child, sensitive || sensitiveEnv(key) || key == "env" || key == "headers" || key == "http_headers" || key == "oauth" || key == "url" || key == "serverUrl")
+		}
+	case []any:
+		for _, child := range value {
+			collectMCPCredentials(values, child, sensitive)
+		}
+	case string:
+		if sensitive && value != "" {
+			values[value] = struct{}{}
+		}
+	}
 }

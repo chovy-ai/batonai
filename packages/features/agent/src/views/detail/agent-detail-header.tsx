@@ -8,7 +8,14 @@ import {
   PageHeader,
   Tooltip,
 } from '@batonai/ui/components';
-import { Copy, Folder, PanelRight, RotateCcw, Settings } from '@batonai/ui/icons';
+import {
+  Archive,
+  Copy,
+  MessageSquare,
+  PanelRight,
+  RotateCcw,
+  SlidersHorizontal,
+} from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type MouseEvent, useMemo } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -24,6 +31,7 @@ interface AgentDetailHeaderProps {
   onSettings: () => void;
   onDuplicate: () => void;
   onArchive: () => void;
+  onStartConversation?: () => void;
 }
 
 export const AgentDetailHeader = observer(function AgentDetailHeader({
@@ -34,6 +42,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
   onSettings,
   onDuplicate,
   onArchive,
+  onStartConversation,
 }: AgentDetailHeaderProps) {
   const t = useTranslator(agentMessages);
   const service = useService(IAgentService);
@@ -56,7 +65,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
   const crumbs = useMemo(() => [{ label: t('agent'), href: '/agents', onClick: openCrumb }], [t]);
   const menu = useMemo<readonly MenuEntry[]>(
     () => [
-      { id: 'settings', label: t('settings'), icon: <Settings />, onSelect: onSettings },
+      { id: 'settings', label: t('settings'), icon: <SlidersHorizontal />, onSelect: onSettings },
       { id: 'copy', label: t('copyAgentId'), icon: <Copy />, onSelect: copy },
       { id: 'duplicate', label: t('duplicate'), onSelect: onDuplicate },
       { id: 'separator', type: 'separator' },
@@ -65,7 +74,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
         : {
             id: 'archive',
             label: t('archiveAgent'),
-            icon: <Folder />,
+            icon: <Archive />,
             variant: 'destructive',
             onSelect: onArchive,
           },
@@ -77,6 +86,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
   return (
     <PageHeader
       variant="detail"
+      density="identity"
       breadcrumbs={crumbs}
       currentIcon={agent && <AgentAvatar agentId={agentId} size="xs" />}
       title={agent?.name ?? t('agentDetailFallback')}
@@ -84,14 +94,35 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
         agent && (
           <>
             {!archived && (
+              <>
+                <Tooltip
+                  content={
+                    onStartConversation ? t('startConversation') : t('agentConversationUnavailable')
+                  }
+                >
+                  <span>
+                    <Button
+                      size="detail-action"
+                      onClick={onStartConversation}
+                      disabled={!onStartConversation}
+                    >
+                      <MessageSquare />
+                      {t('startConversation')}
+                    </Button>
+                  </span>
+                </Tooltip>
+                <span aria-hidden="true" className="ml-1.75 mr-1.5 h-4 w-px ring-shadow-left" />
+              </>
+            )}
+            {!archived && (
               <Tooltip content={t('settings')}>
                 <Button
                   size="icon-sm"
-                  variant="ghost"
+                  variant="subtle"
                   aria-label={t('settings')}
                   onClick={onSettings}
                 >
-                  <Settings />
+                  <SlidersHorizontal />
                 </Button>
               </Tooltip>
             )}
@@ -99,7 +130,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
               items={menu}
               align="end"
               trigger={
-                <Button size="icon-sm" variant="ghost" aria-label={t('moreActions')}>
+                <Button size="icon-sm" variant="subtle" aria-label={t('moreActions')}>
                   <CopyFeedbackIcon status={copyStatus} idle="menu" />
                 </Button>
               }
@@ -110,7 +141,7 @@ export const AgentDetailHeader = observer(function AgentDetailHeader({
             <Tooltip content={inspectorLabel}>
               <Button
                 size="icon-sm"
-                variant="ghost"
+                variant={inspectorOpen ? 'selected' : 'ghost'}
                 aria-label={inspectorLabel}
                 aria-expanded={inspectorOpen}
                 onClick={toggle}

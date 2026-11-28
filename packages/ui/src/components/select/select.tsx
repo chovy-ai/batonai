@@ -30,6 +30,8 @@ interface SelectProps
   selectedLabel?: ReactNode;
   /** Displays a decorative icon for the current value. Include the value in the accessible label. */
   selectedIcon?: ReactNode;
+  /** Supplementary selected-value metadata, aligned before the disclosure indicator. */
+  selectedSuffix?: ReactNode;
   size?: FieldSize;
   appearance?: SelectAppearance;
   leadingIcon?: ReactNode;
@@ -55,6 +57,7 @@ export const Select = memo(function Select({
   placeholder,
   selectedLabel,
   selectedIcon,
+  selectedSuffix,
   size = 'default',
   appearance = 'field',
   leadingIcon,
@@ -90,6 +93,7 @@ export const Select = memo(function Select({
           selectedLabel
         )}
       </Primitive.Value>
+      {selectedSuffix && <span className="ml-auto shrink-0">{selectedSuffix}</span>}
       {displayChevron && (
         <Primitive.Icon asChild>
           <ChevronDown

@@ -8,6 +8,7 @@ option go_package = "github.com/chovy-ai/batonai/shared/gen/batonai/daemon/v1;da
 service ProviderService {
   rpc ListProviders(ListProvidersRequest) returns (ListProvidersResponse);
   rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+  rpc ListMcpServers(ListMcpServersRequest) returns (ListMcpServersResponse);
 }
 
 message ListProvidersRequest {}
@@ -66,4 +67,21 @@ message ServiceTier {
   string id = 1;
   string name = 2;
   string description = 3;
+}
+
+// Returns enabled user-scope MCP definitions; no environment values or HTTP headers.
+message ListMcpServersRequest { string provider = 1; }
+message ListMcpServersResponse {
+ int32 code = 1;
+ string msg = 2;
+ string trace_id = 3;
+ ListMcpServersData data = 4;
+}
+message ListMcpServersData { repeated ProviderMcpServer servers = 1; }
+message ProviderMcpServer {
+ string name = 1;
+ string command = 2;
+ repeated string args = 3;
+ string url = 4;
+ string path = 5;
 }

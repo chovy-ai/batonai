@@ -53,18 +53,23 @@ export const AgentInstructions = observer(function AgentInstructions({
   const active = editable && (editing || Boolean(model?.dirty));
 
   return (
-    <section className="grid gap-2">
-      <header className="flex items-center justify-between gap-2">
-        <h2 className="text-body font-medium">{t('instructions')}</h2>
+    <section className="grid gap-1">
+      <header className="relative -top-0.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-task-body font-semibold">{t('instructions')}</h2>
+          <span className="text-caption text-faint-foreground">
+            {t('instructionLength', { count: agent?.instructions.length ?? 0 })}
+          </span>
+        </div>
         {editable && (
           <Button
-            variant="ghost"
-            size="xs"
+            variant="subtle"
+            size="section-action-wide"
             onClick={active ? cancel : start}
             disabled={model?.saving}
           >
             {!active && <Pencil />}
-            {active ? t('cancel') : t('edit')}
+            {active ? t('cancel') : t('editInstructions')}
           </Button>
         )}
       </header>
@@ -90,8 +95,12 @@ export const AgentInstructions = observer(function AgentInstructions({
           )}
         </>
       ) : agent?.instructions ? (
-        <ClampedContent>
-          <ConversationMarkdown text={agent.instructions} appearance="document" />
+        <ClampedContent height="instructions" expandLabel={t('expandInstructions')}>
+          <ConversationMarkdown
+            text={agent.instructions}
+            appearance="document"
+            className="agent-instructions-markdown"
+          />
         </ClampedContent>
       ) : (
         <p className="text-caption text-muted-foreground">{t('noInstructionsYet')}</p>

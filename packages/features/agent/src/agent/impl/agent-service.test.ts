@@ -186,3 +186,35 @@ it('merges skill additions in order and validates environment and MCP editor inp
     h.dispose();
   }
 });
+
+it('refreshes inherited MCP by provider and preserves a retryable catalog error', async () => {
+  const h = createHarness();
+  try {
+    const server = {
+      name: 'github',
+      command: 'node',
+      args: ['github.js'],
+      url: '',
+      path: '/fixture/.claude.json',
+    };
+    h.providers.listMcpServers.mockResolvedValueOnce([server]);
+    const model = h.feature.runtimeMcp('claude');
+    expect(model.status).toBe('idle');
+    await h.feature.refreshRuntimeMcp('claude');
+    expect(model.servers).toEqual([server]);
+    h.providers.listMcpServers.mockRejectedValueOnce(
+      new DaemonRequestError(123, 'Cannot read provider config', 'mcp-config-trace'),
+    );
+    await h.feature.refreshRuntimeMcp('claude');
+    expect(model.status).toBe('error');
+    expect(model.error).toMatchObject({ code: 123, traceId: 'mcp-config-trace' });
+    expect(model.error?.message).toContain('mcp-config-trace');
+    h.providers.listMcpServers.mockResolvedValueOnce([]);
+    await h.feature.refreshRuntimeMcp('claude');
+    expect(model.status).toBe('ready');
+    expect(model.servers).toEqual([]);
+    expect(model.error).toBeUndefined();
+  } finally {
+    h.dispose();
+  }
+});

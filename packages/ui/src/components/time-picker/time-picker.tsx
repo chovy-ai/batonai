@@ -128,7 +128,7 @@ export const TimePicker = memo(function TimePicker({
       }
     >
       <div className="flex max-h-[calc(var(--radix-popover-content-available-height)-2px)] flex-col">
-        <div className="grid min-h-0 grid-cols-2 divide-x divide-border p-1">
+        <div className="grid min-h-0 grid-cols-2 [&>*+*]:ring-shadow-divider-start p-1">
           <TimeOptions
             label={t('timePickerHours')}
             options={hours}
@@ -143,7 +143,7 @@ export const TimePicker = memo(function TimePicker({
           />
         </div>
         {clearable && time && (
-          <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
+          <div className="flex shrink-0 justify-end ring-shadow-divider-top px-2 py-1.5">
             <Button size="sm" variant="ghost" onClick={clear}>
               {t('clearTime')}
             </Button>

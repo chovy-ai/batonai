@@ -49,6 +49,11 @@ type RuntimeSkillLister interface {
 	RuntimeSkills(ctx context.Context) ([]agentrun.RuntimeSkill, error)
 }
 
+// RuntimeMCPServerLister reads global provider configuration without connecting to servers.
+type RuntimeMCPServerLister interface {
+	RuntimeMCPServers(ctx context.Context) ([]agentrun.RuntimeMCPServer, error)
+}
+
 // History reads provider records and creates a separate native branch without sending any prompt.
 type History interface {
 	ListHistory(ctx context.Context, cursor string) (agentrun.NativeHistoryPage, error)

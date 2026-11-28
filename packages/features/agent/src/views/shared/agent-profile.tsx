@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, Input, SettingsRow, SettingsSection, Textarea } from '@batonai/ui/components';
+import { Button, Input, SettingsSection, Textarea } from '@batonai/ui/components';
+import { Pencil } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type ChangeEvent, useEffect, useId, useRef } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
@@ -60,90 +61,108 @@ export const AgentProfile = observer(function AgentProfile({
   const avatar = <AgentAvatar agentId={agentId} draftKey={draftKey} size="profile" />;
 
   return (
-    <SettingsSection
-      title={draft ? t('identitySection') : t('profileSection')}
-      headingSize="compact"
-    >
-      {edit?.error && (
-        <p className="flex items-center gap-2 p-3 text-caption text-destructive" role="alert">
-          {edit.error.message}
-          <Button variant="link" size="xs" onClick={retry}>
-            {t('retry')}
-          </Button>
-        </p>
-      )}
-      <SettingsRow label={t('avatar')}>
-        {readOnly ? (
-          avatar
-        ) : (
-          <AgentAvatarDialog
-            agentId={agentId}
-            draftKey={draftKey}
-            trigger={
-              <Button variant="ghost" size="icon-lg" aria-label={t('changeAvatar')}>
-                {avatar}
-              </Button>
-            }
-          />
-        )}
-      </SettingsRow>
-      <SettingsRow label={t('name')} htmlFor={readOnly ? undefined : nameId} error={nameError}>
-        <div className="w-full sm:w-104">
-          {readOnly ? (
-            <span className="text-label">{name}</span>
-          ) : (
-            <Input
-              id={nameId}
-              ref={nameRef}
-              name="name"
-              value={name}
-              onChange={change}
-              required
-              aria-invalid={Boolean(nameError)}
-              placeholder={t('agentNamePlaceholder')}
-            />
-          )}
-        </div>
-      </SettingsRow>
-      <SettingsRow
-        label={t('description')}
-        htmlFor={readOnly ? undefined : descriptionId}
-        align="start"
-        error={errors?.description}
+    <>
+      <SettingsSection
+        title={draft ? t('identitySection') : t('profileSection')}
+        headingSize="compact"
       >
-        <div className="w-full sm:w-104">
-          {readOnly ? (
-            <p className="whitespace-pre-wrap text-label">{description || '—'}</p>
-          ) : (
-            <>
+        <div className="flex items-start gap-5.5 pl-5.5 pr-5 pt-2.5 pb-4.25">
+          <div className="shrink-0 pt-3.5">
+            {readOnly ? (
+              avatar
+            ) : (
+              <AgentAvatarDialog
+                agentId={agentId}
+                draftKey={draftKey}
+                trigger={
+                  <Button variant="plain" size="profile-avatar" aria-label={t('clickToChange')}>
+                    <span className="relative inline-flex">
+                      {avatar}
+                      <span className="absolute -right-2.25 -bottom-2.25 flex size-5.5 items-center justify-center rounded-full bg-card ring-shadow-control">
+                        <Pencil className="size-3 text-muted-foreground" />
+                      </span>
+                    </span>
+                    <span className="text-micro font-normal text-faint-foreground">
+                      {t('clickToChange')}
+                    </span>
+                  </Button>
+                }
+              />
+            )}
+          </div>
+          <div className="grid min-w-0 flex-1 gap-2.25">
+            <div className="grid gap-0.75">
+              <label
+                className="relative -top-px text-caption leading-3.5 font-medium text-muted-foreground"
+                htmlFor={nameId}
+              >
+                {t('name')}
+              </label>
+              <Input
+                id={nameId}
+                appearance="profile-name"
+                ref={nameRef}
+                name="name"
+                value={name}
+                onChange={change}
+                required
+                readOnly={readOnly}
+                aria-invalid={Boolean(nameError)}
+                placeholder={t('agentNamePlaceholder')}
+              />
+              {nameError && (
+                <p role="alert" className="text-caption text-destructive">
+                  {nameError}
+                </p>
+              )}
+            </div>
+            <div className="grid gap-0.75">
+              <div className="flex items-center justify-between">
+                <label
+                  className="relative -top-px text-caption leading-3.5 font-medium text-muted-foreground"
+                  htmlFor={descriptionId}
+                >
+                  {t('description')}
+                </label>
+                <span className="font-mono text-task-chip leading-3.5 text-faint-foreground">
+                  {[...description].length} / 255
+                </span>
+              </div>
               <Textarea
                 id={descriptionId}
                 name="description"
-                variant="description"
+                variant="profile-description"
                 value={description}
                 onChange={change}
+                readOnly={readOnly}
                 aria-invalid={Boolean(errors?.description)}
-                rows={2}
+                rows={1}
                 placeholder={t('agentDescriptionPlaceholder')}
                 maxLength={255}
               />
-              <p className="text-right text-caption text-muted-foreground">{`${[...description].length} / 255`}</p>
-            </>
-          )}
+              {errors?.description && (
+                <p role="alert" className="text-caption text-destructive">
+                  {errors.description}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
-      </SettingsRow>
-      <SettingsRow
-        label={t('conversationStarters')}
-        description={t('conversationStartersDescription')}
-        align="start"
-      >
-        <AgentStartersEditor
-          agentId={agentId}
-          draftKey={draftKey}
-          readOnly={readOnly}
-          onDirtyChange={onStartersDirtyChange}
-        />
-      </SettingsRow>
-    </SettingsSection>
+        {edit?.error && (
+          <p className="flex items-center gap-2 p-3 text-caption text-destructive" role="alert">
+            {edit.error.message}
+            <Button variant="link" size="xs" onClick={retry}>
+              {t('retry')}
+            </Button>
+          </p>
+        )}
+      </SettingsSection>
+      <AgentStartersEditor
+        agentId={agentId}
+        draftKey={draftKey}
+        readOnly={readOnly}
+        onDirtyChange={onStartersDirtyChange}
+      />
+    </>
   );
 });

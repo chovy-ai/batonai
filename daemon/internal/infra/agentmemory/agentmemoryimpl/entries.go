@@ -39,7 +39,7 @@ func readEntry(target, path string) (agentmemory.Entry, error) {
 	if err != nil {
 		return agentmemory.Entry{}, err
 	}
-	entry := agentmemory.Entry{Path: path, Body: body, Document: document}
+	entry := agentmemory.Entry{Path: path, Body: body, Document: document, Size: int64(len(data))}
 	if err := yaml.Unmarshal([]byte(header), &entry); err != nil {
 		return agentmemory.Entry{}, fmt.Errorf("decode memory frontmatter: %w", err)
 	}
@@ -147,6 +147,7 @@ func (s *Service) Write(ctx context.Context, id string, request *agentmemory.Wri
 		return agentmemory.Entry{}, fmt.Errorf("encode memory frontmatter: %w", err)
 	}
 	entry.Document = "---\n" + string(header) + "---\n" + entry.Body
+	entry.Size = int64(len(entry.Document))
 	if err := atomicWrite(target, []byte(entry.Document)); err != nil {
 		return agentmemory.Entry{}, err
 	}

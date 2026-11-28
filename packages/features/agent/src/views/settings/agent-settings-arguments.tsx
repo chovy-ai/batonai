@@ -59,7 +59,7 @@ export const AgentSettingsArguments = observer(function AgentSettingsArguments({
         addLabel={t('addArgument')}
         description={t('argsItemDescription')}
         empty={
-          <div className="grid justify-items-center gap-2 rounded-lg border border-dashed border-border p-6 text-caption text-muted-foreground">
+          <div className="grid justify-items-center gap-2 rounded-xl bg-group ring-shadow p-6 text-caption text-muted-foreground">
             <Terminal size={16} />
             {t('noArgsYet')}
           </div>
@@ -67,7 +67,7 @@ export const AgentSettingsArguments = observer(function AgentSettingsArguments({
       />
       <div className="grid gap-2">
         <h3 className="text-label font-medium">{t('commandPreview')}</h3>
-        <p className="flex items-start gap-2 rounded-lg border border-border p-3">
+        <p className="flex items-start gap-2 rounded-xl bg-group ring-shadow p-3">
           <Terminal size={16} className="shrink-0 text-muted-foreground" />
           <code className="break-all text-caption">
             {[command, ...items.map((arg) => (/\s/u.test(arg) ? JSON.stringify(arg) : arg))]

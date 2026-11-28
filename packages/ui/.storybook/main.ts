@@ -7,7 +7,11 @@ const outputDirectory = normalizePath(fileURLToPath(new URL('../out', import.met
 
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
-  stories: ['../stories/**/*.stories.tsx', '../browser/**/*.stories.tsx'],
+  stories: [
+    '../stories/**/*.stories.tsx',
+    '../browser/**/*.stories.tsx',
+    '../../features/agent/stories/**/*.stories.tsx',
+  ],
   addons: ['@storybook/addon-a11y', '@storybook/addon-vitest'],
   core: { disableWhatsNewNotifications: true, disableTelemetry: true },
   features: {

@@ -14,6 +14,7 @@ export interface CodeEditorProps {
   onSave?: () => void;
   maxBytes?: number;
   readOnly?: boolean;
+  showStatus?: boolean;
 }
 
 function limitLabel(maxBytes: number): string {
@@ -29,6 +30,7 @@ export const CodeEditor = memo(function CodeEditor({
   onSave,
   maxBytes,
   readOnly = false,
+  showStatus = true,
 }: CodeEditorProps) {
   const t = useTranslator(uiMessages);
   const host = useRef<HTMLDivElement>(null);
@@ -103,26 +105,28 @@ export const CodeEditor = memo(function CodeEditor({
           </div>
         )}
       </div>
-      <footer className="flex min-h-8 flex-wrap items-center gap-x-2 border-t border-border px-3 py-1 font-mono text-micro text-muted-foreground tabular-nums">
-        <span>Markdown</span>
-        <span className="inline-flex items-center gap-1">
-          <CircleX size={12} aria-hidden="true" />{' '}
-          <span className="sr-only">{t('codeEditorYamlErrors')}</span> {status.errors}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <TriangleAlert size={12} aria-hidden="true" />{' '}
-          <span className="sr-only">{t('codeEditorYamlWarnings')}</span> {status.warnings}
-        </span>
-        <span className="ml-auto">
-          {t('codeEditorCursorPosition', { line: status.line, column: status.column })}
-        </span>
-        <span
-          data-over-limit={(maxBytes !== undefined && bytes > maxBytes) || undefined}
-          className="data-over-limit:text-destructive"
-        >
-          {`${bytes} B${maxBytes === undefined ? '' : ` / ${limitLabel(maxBytes)}`}`}
-        </span>
-      </footer>
+      {showStatus && (
+        <footer className="flex min-h-8 flex-wrap items-center gap-x-2 ring-shadow-top px-3 py-1 font-mono text-micro text-muted-foreground tabular-nums">
+          <span>Markdown</span>
+          <span className="inline-flex items-center gap-1">
+            <CircleX size={12} aria-hidden="true" />{' '}
+            <span className="sr-only">{t('codeEditorYamlErrors')}</span> {status.errors}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <TriangleAlert size={12} aria-hidden="true" />{' '}
+            <span className="sr-only">{t('codeEditorYamlWarnings')}</span> {status.warnings}
+          </span>
+          <span className="ml-auto">
+            {t('codeEditorCursorPosition', { line: status.line, column: status.column })}
+          </span>
+          <span
+            data-over-limit={(maxBytes !== undefined && bytes > maxBytes) || undefined}
+            className="data-over-limit:text-destructive"
+          >
+            {`${bytes} B${maxBytes === undefined ? '' : ` / ${limitLabel(maxBytes)}`}`}
+          </span>
+        </footer>
+      )}
     </div>
   );
 });

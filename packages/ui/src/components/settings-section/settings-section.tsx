@@ -11,7 +11,9 @@ export type SettingsSaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 export interface SettingsSectionProps {
   title: string;
   description?: string;
+  hint?: ReactNode;
   headingSize?: 'default' | 'compact';
+  headingSpacing?: 'default' | 'action';
   saveStatus?: SettingsSaveStatus;
   /** Optional custom status text override (defaults: '保存中…' / '已保存' / '保存失败'). */
   saveMessage?: string;
@@ -25,7 +27,9 @@ export interface SettingsSectionProps {
 export const SettingsSection = memo(function SettingsSection({
   title,
   description,
+  hint,
   headingSize = 'default',
+  headingSpacing = 'default',
   saveStatus = 'idle',
   saveMessage,
   onRetry,
@@ -39,20 +43,33 @@ export const SettingsSection = memo(function SettingsSection({
     <section
       data-slot="settings-section"
       aria-labelledby={headingId}
-      className="grid min-w-0 gap-3"
+      className={cn('grid min-w-0', headingSpacing === 'action' ? 'gap-2' : 'gap-1')}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-2',
+          hint && 'min-h-5',
+          headingSpacing === 'action' && 'min-h-7',
+        )}
+      >
         <div className="grid min-w-0 gap-0.5">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 pl-0.5">
             <h2
               id={headingId}
               className={cn(
                 'font-semibold text-foreground',
-                headingSize === 'compact' ? 'text-body' : 'text-section',
+                headingSize === 'compact'
+                  ? 'text-task-property leading-4.5 text-muted-foreground'
+                  : 'relative -top-px text-task-body',
               )}
             >
               {title}
             </h2>
+            {hint && (
+              <span className="relative -top-px ml-1 text-caption font-normal text-faint-foreground">
+                {hint}
+              </span>
+            )}
             <div
               role="status"
               aria-live="polite"
@@ -100,14 +117,22 @@ export const SettingsSection = memo(function SettingsSection({
               )}
             </div>
           </div>
-          {description && <p className="text-label text-muted-foreground">{description}</p>}
+          {description && (
+            <p className="relative -top-0.5 pl-0.5 text-caption leading-4 text-muted-foreground">
+              {description}
+            </p>
+          )}
         </div>
-        {action && <div className="shrink-0">{action}</div>}
+        {action && (
+          <div className={cn('flex h-5 shrink-0 items-center', description && 'relative top-px')}>
+            {action}
+          </div>
+        )}
       </div>
 
       <div
         data-slot="settings-section-card"
-        className="@container divide-y divide-border overflow-hidden rounded-lg border border-border bg-card text-card-foreground"
+        className="@container inset-dividers overflow-hidden rounded-xl bg-group text-card-foreground ring-shadow"
       >
         {children}
       </div>

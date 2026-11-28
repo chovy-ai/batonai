@@ -23,7 +23,7 @@ export const Empty = memo(function Empty({
       className={cn(
         'flex min-w-0 items-center gap-3',
         density === 'inline'
-          ? 'flex-wrap rounded-lg border border-dashed border-border px-3 py-2'
+          ? 'flex-wrap rounded-lg ring-shadow px-3 py-2'
           : 'flex-col text-center',
         density === 'default' && 'px-4 py-12',
         density === 'compact' && 'px-3 py-6',

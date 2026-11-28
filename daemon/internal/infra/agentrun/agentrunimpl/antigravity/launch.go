@@ -107,6 +107,9 @@ func (a *Adapter) openManagedSession(ctx context.Context, server *acpServer, spe
 }
 
 func (a *Adapter) prepareLaunch(ctx context.Context, root *os.Root, idle bool, proc *process.Spec, spec *adapter.OpenSpec) error {
+	if err := writeInheritedMCP(root, spec.Launch); err != nil {
+		return err
+	}
 	localSkills, _, err := a.localSkills(ctx)
 	if err != nil {
 		return err
@@ -164,6 +167,9 @@ func (a *Adapter) attachSession(ctx context.Context, s *acpServer, c *acpConn) e
 func acpMCPServers(servers []agentrun.MCPServer) []map[string]any {
 	out := make([]map[string]any, 0, len(servers))
 	for _, srv := range servers {
+		if srv.NativeConfig != nil {
+			continue
+		}
 		if srv.URL != "" {
 			out = append(out, map[string]any{
 				"type":    "http",

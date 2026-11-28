@@ -39,7 +39,7 @@ export const SkillPropertyPanel = observer(function SkillPropertyPanel({
           value={<RelativeTime value={skill.createdAt} />}
         />
       </PropertyList>
-      <p className="border-t border-border px-2 pt-3 text-caption text-muted-foreground">
+      <p className="ring-shadow-divider-top px-2 pt-3 text-caption text-muted-foreground">
         {t('skillChangesTakeEffectHint')}
       </p>
     </div>

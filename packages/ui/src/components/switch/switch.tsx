@@ -5,9 +5,14 @@ import type { WithoutStyleOverrides } from '../../lib/component-props';
 
 type SwitchProps = WithoutStyleOverrides<ComponentProps<typeof Primitive.Root>> & {
   size?: 'default' | 'compact';
+  appearance?: 'default' | 'tonal';
 };
 
-export const Switch = memo(function Switch({ size = 'default', ...props }: SwitchProps) {
+export const Switch = memo(function Switch({
+  size = 'default',
+  appearance = 'default',
+  ...props
+}: SwitchProps) {
   return (
     <Primitive.Root
       {...props}
@@ -17,6 +22,8 @@ export const Switch = memo(function Switch({ size = 'default', ...props }: Switc
         size === 'compact'
           ? 'h-4.25 w-7.5 border-0 p-0.5 bg-(--baton-switch-compact-track) shadow-none'
           : 'h-5 w-9',
+        appearance === 'tonal' &&
+          'bg-(--baton-switch-tonal-track) p-(--baton-switch-tonal-inset) shadow-none data-[state=checked]:not-aria-invalid:shadow-none',
       )}
     >
       <Primitive.Thumb
@@ -25,6 +32,8 @@ export const Switch = memo(function Switch({ size = 'default', ...props }: Switc
           size === 'compact'
             ? 'size-3.25 border-0 bg-(--baton-switch-compact-thumb) shadow-none data-[state=checked]:translate-x-3.25 rtl:data-[state=checked]:-translate-x-3.25'
             : 'size-4 data-[state=checked]:translate-x-4 rtl:data-[state=checked]:-translate-x-4',
+          appearance === 'tonal' &&
+            'size-3.75 bg-(--baton-switch-tonal-thumb) shadow-none data-[state=checked]:bg-(--baton-switch-tonal-thumb)',
         )}
       />
     </Primitive.Root>

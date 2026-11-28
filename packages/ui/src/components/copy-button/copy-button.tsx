@@ -13,8 +13,8 @@ export interface CopyButtonProps {
   text?: string;
   copiedLabel?: string;
   errorLabel?: string;
-  size?: 'icon-xs' | 'icon-sm' | 'icon' | 'xs';
-  variant?: 'ghost' | 'outline';
+  size?: 'icon-xs' | 'icon-sm' | 'icon' | 'xs' | 'compact-copy';
+  variant?: 'ghost' | 'outline' | 'secondary' | 'soft';
   resetDelayMs?: number;
   onCopied?: (value: string) => void;
   onCopyError?: (error: unknown) => void;
@@ -56,7 +56,7 @@ export const CopyButton = memo(function CopyButton({
       <Tooltip content={tooltipText}>
         <Button
           variant={variant}
-          size={text ? 'xs' : size}
+          size={text && size !== 'compact-copy' ? 'xs' : size}
           disabled={disabled}
           aria-label={accessibleLabel}
           onClick={copy}

@@ -57,6 +57,36 @@ func TestMemoryLifecycle(t *testing.T) {
 	}
 }
 
+func TestMemorySizeIncludesStoredFrontmatter(t *testing.T) {
+	t.Parallel()
+	ctx := t.Context()
+	s := New(home.Paths{Root: t.TempDir()}, clock.System{}, slog.New(slog.DiscardHandler))
+	const id, path = "agent", "feedback/size.md"
+	created, err := s.Write(ctx, id, &agentmemory.Write{
+		Path: path, Title: "容量", Description: "UTF-8 字节", Body: "你好", Source: "user",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(filepath.Join(s.Root(id), path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	read, err := s.Read(ctx, id, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed, err := s.List(ctx, id)
+	if err != nil || len(listed) != 1 {
+		t.Fatalf("list stored memory: %v, %v", listed, err)
+	}
+	for _, entry := range []agentmemory.Entry{created, read, listed[0]} {
+		if entry.Size != info.Size() || entry.Size <= int64(len(entry.Body)) {
+			t.Fatalf("stored size = %d, file size = %d", entry.Size, info.Size())
+		}
+	}
+}
+
 func TestMemoryRejectsLinksAndSerializesCreates(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()

@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file batonai/daemon/v1/provider.proto.
  */
 export const file_batonai_daemon_v1_provider: GenFile = /*@__PURE__*/
-  fileDesc("CiBiYXRvbmFpL2RhZW1vbi92MS9wcm92aWRlci5wcm90bxIRYmF0b25haS5kYWVtb24udjEiFgoUTGlzdFByb3ZpZGVyc1JlcXVlc3QieAoVTGlzdFByb3ZpZGVyc1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjIKBGRhdGEYBCABKAsyJC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0UHJvdmlkZXJzRGF0YSJKChFMaXN0UHJvdmlkZXJzRGF0YRI1Cglwcm92aWRlcnMYASADKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5Qcm92aWRlclJ1bnRpbWUiJQoRTGlzdE1vZGVsc1JlcXVlc3QSEAoIcHJvdmlkZXIYASABKAkicgoSTGlzdE1vZGVsc1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi8KBGRhdGEYBCABKAsyIS5iYXRvbmFpLmRhZW1vbi52MS5MaXN0TW9kZWxzRGF0YSJCCg5MaXN0TW9kZWxzRGF0YRIwCgZtb2RlbHMYASADKAsyIC5iYXRvbmFpLmRhZW1vbi52MS5Qcm92aWRlck1vZGVsIngKD1Byb3ZpZGVyUnVudGltZRIQCghwcm92aWRlchgBIAEoCRIRCglhdmFpbGFibGUYAiABKAgSDwoHdmVyc2lvbhgDIAEoCRITCgZyZWFzb24YBCABKAlIAIgBARIPCgdjb21tYW5kGAUgASgJQgkKB19yZWFzb24i6gEKDVByb3ZpZGVyTW9kZWwSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRISCgppc19kZWZhdWx0GAQgASgIEj0KEXJlYXNvbmluZ19lZmZvcnRzGAUgAygLMiIuYmF0b25haS5kYWVtb24udjEuUmVhc29uaW5nRWZmb3J0EiAKGGRlZmF1bHRfcmVhc29uaW5nX2VmZm9ydBgGIAEoCRI1Cg1zZXJ2aWNlX3RpZXJzGAcgAygLMh4uYmF0b25haS5kYWVtb24udjEuU2VydmljZVRpZXIiMgoPUmVhc29uaW5nRWZmb3J0EgoKAmlkGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJIjwKC1NlcnZpY2VUaWVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAky0AEKD1Byb3ZpZGVyU2VydmljZRJiCg1MaXN0UHJvdmlkZXJzEicuYmF0b25haS5kYWVtb24udjEuTGlzdFByb3ZpZGVyc1JlcXVlc3QaKC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0UHJvdmlkZXJzUmVzcG9uc2USWQoKTGlzdE1vZGVscxIkLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RNb2RlbHNSZXF1ZXN0GiUuYmF0b25haS5kYWVtb24udjEuTGlzdE1vZGVsc1Jlc3BvbnNlQkNaQWdpdGh1Yi5jb20vY2hvdnktYWkvYmF0b25haS9zaGFyZWQvZ2VuL2JhdG9uYWkvZGFlbW9uL3YxO2RhZW1vbnYxYgZwcm90bzM");
+  fileDesc("CiBiYXRvbmFpL2RhZW1vbi92MS9wcm92aWRlci5wcm90bxIRYmF0b25haS5kYWVtb24udjEiFgoUTGlzdFByb3ZpZGVyc1JlcXVlc3QieAoVTGlzdFByb3ZpZGVyc1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEjIKBGRhdGEYBCABKAsyJC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0UHJvdmlkZXJzRGF0YSJKChFMaXN0UHJvdmlkZXJzRGF0YRI1Cglwcm92aWRlcnMYASADKAsyIi5iYXRvbmFpLmRhZW1vbi52MS5Qcm92aWRlclJ1bnRpbWUiJQoRTGlzdE1vZGVsc1JlcXVlc3QSEAoIcHJvdmlkZXIYASABKAkicgoSTGlzdE1vZGVsc1Jlc3BvbnNlEgwKBGNvZGUYASABKAUSCwoDbXNnGAIgASgJEhAKCHRyYWNlX2lkGAMgASgJEi8KBGRhdGEYBCABKAsyIS5iYXRvbmFpLmRhZW1vbi52MS5MaXN0TW9kZWxzRGF0YSJCCg5MaXN0TW9kZWxzRGF0YRIwCgZtb2RlbHMYASADKAsyIC5iYXRvbmFpLmRhZW1vbi52MS5Qcm92aWRlck1vZGVsIngKD1Byb3ZpZGVyUnVudGltZRIQCghwcm92aWRlchgBIAEoCRIRCglhdmFpbGFibGUYAiABKAgSDwoHdmVyc2lvbhgDIAEoCRITCgZyZWFzb24YBCABKAlIAIgBARIPCgdjb21tYW5kGAUgASgJQgkKB19yZWFzb24i6gEKDVByb3ZpZGVyTW9kZWwSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRISCgppc19kZWZhdWx0GAQgASgIEj0KEXJlYXNvbmluZ19lZmZvcnRzGAUgAygLMiIuYmF0b25haS5kYWVtb24udjEuUmVhc29uaW5nRWZmb3J0EiAKGGRlZmF1bHRfcmVhc29uaW5nX2VmZm9ydBgGIAEoCRI1Cg1zZXJ2aWNlX3RpZXJzGAcgAygLMh4uYmF0b25haS5kYWVtb24udjEuU2VydmljZVRpZXIiMgoPUmVhc29uaW5nRWZmb3J0EgoKAmlkGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJIjwKC1NlcnZpY2VUaWVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkiKQoVTGlzdE1jcFNlcnZlcnNSZXF1ZXN0EhAKCHByb3ZpZGVyGAEgASgJInoKFkxpc3RNY3BTZXJ2ZXJzUmVzcG9uc2USDAoEY29kZRgBIAEoBRILCgNtc2cYAiABKAkSEAoIdHJhY2VfaWQYAyABKAkSMwoEZGF0YRgEIAEoCzIlLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RNY3BTZXJ2ZXJzRGF0YSJLChJMaXN0TWNwU2VydmVyc0RhdGESNQoHc2VydmVycxgBIAMoCzIkLmJhdG9uYWkuZGFlbW9uLnYxLlByb3ZpZGVyTWNwU2VydmVyIlsKEVByb3ZpZGVyTWNwU2VydmVyEgwKBG5hbWUYASABKAkSDwoHY29tbWFuZBgCIAEoCRIMCgRhcmdzGAMgAygJEgsKA3VybBgEIAEoCRIMCgRwYXRoGAUgASgJMrcCCg9Qcm92aWRlclNlcnZpY2USYgoNTGlzdFByb3ZpZGVycxInLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RQcm92aWRlcnNSZXF1ZXN0GiguYmF0b25haS5kYWVtb24udjEuTGlzdFByb3ZpZGVyc1Jlc3BvbnNlElkKCkxpc3RNb2RlbHMSJC5iYXRvbmFpLmRhZW1vbi52MS5MaXN0TW9kZWxzUmVxdWVzdBolLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RNb2RlbHNSZXNwb25zZRJlCg5MaXN0TWNwU2VydmVycxIoLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RNY3BTZXJ2ZXJzUmVxdWVzdBopLmJhdG9uYWkuZGFlbW9uLnYxLkxpc3RNY3BTZXJ2ZXJzUmVzcG9uc2VCQ1pBZ2l0aHViLmNvbS9jaG92eS1haS9iYXRvbmFpL3NoYXJlZC9nZW4vYmF0b25haS9kYWVtb24vdjE7ZGFlbW9udjFiBnByb3RvMw");
 
 /**
  * @generated from message batonai.daemon.v1.ListProvidersRequest
@@ -276,6 +276,111 @@ export const ServiceTierSchema: GenMessage<ServiceTier> = /*@__PURE__*/
   messageDesc(file_batonai_daemon_v1_provider, 9);
 
 /**
+ * Returns enabled user-scope MCP definitions; no environment values or HTTP headers.
+ *
+ * @generated from message batonai.daemon.v1.ListMcpServersRequest
+ */
+export type ListMcpServersRequest = Message<"batonai.daemon.v1.ListMcpServersRequest"> & {
+  /**
+   * @generated from field: string provider = 1;
+   */
+  provider: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListMcpServersRequest.
+ * Use `create(ListMcpServersRequestSchema)` to create a new message.
+ */
+export const ListMcpServersRequestSchema: GenMessage<ListMcpServersRequest> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_provider, 10);
+
+/**
+ * @generated from message batonai.daemon.v1.ListMcpServersResponse
+ */
+export type ListMcpServersResponse = Message<"batonai.daemon.v1.ListMcpServersResponse"> & {
+  /**
+   * @generated from field: int32 code = 1;
+   */
+  code: number;
+
+  /**
+   * @generated from field: string msg = 2;
+   */
+  msg: string;
+
+  /**
+   * @generated from field: string trace_id = 3;
+   */
+  traceId: string;
+
+  /**
+   * @generated from field: batonai.daemon.v1.ListMcpServersData data = 4;
+   */
+  data?: ListMcpServersData | undefined;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListMcpServersResponse.
+ * Use `create(ListMcpServersResponseSchema)` to create a new message.
+ */
+export const ListMcpServersResponseSchema: GenMessage<ListMcpServersResponse> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_provider, 11);
+
+/**
+ * @generated from message batonai.daemon.v1.ListMcpServersData
+ */
+export type ListMcpServersData = Message<"batonai.daemon.v1.ListMcpServersData"> & {
+  /**
+   * @generated from field: repeated batonai.daemon.v1.ProviderMcpServer servers = 1;
+   */
+  servers: ProviderMcpServer[];
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ListMcpServersData.
+ * Use `create(ListMcpServersDataSchema)` to create a new message.
+ */
+export const ListMcpServersDataSchema: GenMessage<ListMcpServersData> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_provider, 12);
+
+/**
+ * @generated from message batonai.daemon.v1.ProviderMcpServer
+ */
+export type ProviderMcpServer = Message<"batonai.daemon.v1.ProviderMcpServer"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string command = 2;
+   */
+  command: string;
+
+  /**
+   * @generated from field: repeated string args = 3;
+   */
+  args: string[];
+
+  /**
+   * @generated from field: string url = 4;
+   */
+  url: string;
+
+  /**
+   * @generated from field: string path = 5;
+   */
+  path: string;
+};
+
+/**
+ * Describes the message batonai.daemon.v1.ProviderMcpServer.
+ * Use `create(ProviderMcpServerSchema)` to create a new message.
+ */
+export const ProviderMcpServerSchema: GenMessage<ProviderMcpServer> = /*@__PURE__*/
+  messageDesc(file_batonai_daemon_v1_provider, 13);
+
+/**
  * @generated from service batonai.daemon.v1.ProviderService
  */
 export const ProviderService: GenService<{
@@ -294,6 +399,14 @@ export const ProviderService: GenService<{
     methodKind: "unary";
     input: typeof ListModelsRequestSchema;
     output: typeof ListModelsResponseSchema;
+  },
+  /**
+   * @generated from rpc batonai.daemon.v1.ProviderService.ListMcpServers
+   */
+  listMcpServers: {
+    methodKind: "unary";
+    input: typeof ListMcpServersRequestSchema;
+    output: typeof ListMcpServersResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_batonai_daemon_v1_provider, 0);

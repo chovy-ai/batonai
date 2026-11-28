@@ -1,20 +1,19 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { useLocale, usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Button } from '@batonai/ui/components';
-import { BookOpen, FileText, Lock, Trash } from '@batonai/ui/icons';
+import { Button, DocumentStatus } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import { IAgentService } from '../../agent/agent.interface';
 import { agentMessages } from '../i18n';
 import { formatAgentDate, reportedFailure } from '../shared/agent-presentation';
 import { AgentMemoryBody } from './agent-memory-body';
+import { AgentMemoryToolbar } from './agent-memory-toolbar';
 
 interface AgentMemoryDocumentProps {
   agentId: string;
   onDelete: () => void;
   onRestore: () => void;
 }
-
 export const AgentMemoryDocument = observer(function AgentMemoryDocument({
   agentId,
   onDelete,
@@ -25,7 +24,7 @@ export const AgentMemoryDocument = observer(function AgentMemoryDocument({
   const service = useService(IAgentService);
   const model = service.memory(agentId);
   const archived = Boolean(service.agent(agentId)?.archivedAt);
-  const [preview, setPreview] = useState(false);
+  const [mode, setMode] = useState('document');
   const selected = model?.selected;
   const index = selected?.kind === 'index';
   const trash =
@@ -34,91 +33,56 @@ export const AgentMemoryDocument = observer(function AgentMemoryDocument({
       : undefined;
   const editing = selected?.kind === 'entry' && !archived;
   const status = index ? model?.status : model?.selectionLoad.status;
-  const path = index
-    ? 'MEMORY.md'
-    : selected?.kind === 'entry'
-      ? selected.path
-      : trash?.originalPath;
   const save = usePersistCallback(() => void service.saveMemory(agentId).catch(reportedFailure));
-  const editMode = usePersistCallback(() => setPreview(false));
-  const previewMode = usePersistCallback(() => setPreview(true));
-
+  const shortcut = usePersistCallback((event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      !event.defaultPrevented &&
+      (event.metaKey || event.ctrlKey) &&
+      event.key.toLowerCase() === 's'
+    ) {
+      event.preventDefault();
+      if (editing && model?.dirty && !model.saving && !model.conflict) {
+        save();
+      }
+    }
+  });
   return (
-    <div className="flex min-h-72 min-w-0 flex-1 flex-col">
-      <header className="flex min-h-11 flex-wrap items-center gap-2 border-b border-border px-4 py-1 text-label">
-        {index ? (
-          <BookOpen size={14} className="text-link" />
-        ) : (
-          <FileText className="text-link" size={14} />
-        )}
-        <span className="min-w-0 flex-1 truncate">{path?.replaceAll('/', ' / ')}</span>
-        {index && (
-          <Badge variant="secondary">
-            <Lock size={12} />
-            {t('memoryAutoReadOnly')}
-          </Badge>
-        )}
-        {trash && (
-          <Badge variant="secondary">
-            <Trash size={12} />
-            {t('memoryTrashBadge')}
-          </Badge>
-        )}
-        {editing && status === 'ready' && (
-          <>
-            <fieldset
-              aria-label={t('memoryViewModeAria')}
-              className="flex gap-0.5 rounded-lg bg-muted p-0.5"
-            >
-              <Button
-                size="xs"
-                variant={preview ? 'ghost' : 'selected'}
-                aria-pressed={!preview}
-                onClick={editMode}
-              >
-                {t('edit')}
-              </Button>
-              <Button
-                size="xs"
-                variant={preview ? 'selected' : 'ghost'}
-                aria-pressed={preview}
-                onClick={previewMode}
-              >
-                {t('preview')}
-              </Button>
-            </fieldset>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label={t('deleteMemoryAria')}
-              onClick={onDelete}
-              disabled={model?.saving}
-            >
-              <Trash />
-            </Button>
-            <Button
-              size="sm"
-              disabled={!model?.dirty || model.saving || model.conflict}
-              onClick={save}
-            >
-              {model?.saving ? t('saving') : t('save')}
-            </Button>
-          </>
-        )}
-      </header>
+    <section
+      aria-label={t('memoryDocumentAria')}
+      tabIndex={-1}
+      className="flex min-h-72 min-w-0 flex-1 flex-col ring-shadow-left"
+      onKeyDown={shortcut}
+    >
+      <AgentMemoryToolbar
+        agentId={agentId}
+        mode={mode}
+        onModeChange={setMode}
+        onDelete={onDelete}
+      />
       {trash && (
-        <p className="border-b border-border px-4 py-2 text-caption text-muted-foreground">
+        <p className="px-4 py-2 text-caption text-muted-foreground ring-shadow-bottom">
           {t('memoryDeletedAt', { date: formatAgentDate(trash.deletedAt, locale) })}
         </p>
       )}
-      <AgentMemoryBody agentId={agentId} preview={preview} />
+      <AgentMemoryBody agentId={agentId} preview={mode === 'document'} />
+      {status === 'ready' && model?.selectionLoad.error && !model.conflict && (
+        <p className="px-4 py-2 text-caption text-destructive" role="alert">
+          {model.selectionLoad.error.message}
+        </p>
+      )}
       {trash && !archived && status === 'ready' && (
-        <footer className="flex justify-end border-t border-border p-2">
+        <div className="flex justify-end p-2 ring-shadow-top">
           <Button size="sm" onClick={onRestore}>
             {t('restore')}
           </Button>
-        </footer>
+        </div>
       )}
-    </div>
+      <DocumentStatus
+        value={index ? (model?.index?.index ?? '') : (model?.document ?? '')}
+        editable={editing}
+        invalidDocument={model?.invalidDocument}
+        maxBytes={index ? null : 8192}
+      />
+    </section>
   );
 });

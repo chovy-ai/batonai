@@ -37,7 +37,7 @@ export const KeyValueEditorRow = memo(function KeyValueEditorRow({
   const remove = usePersistCallback(() => onRemove(row.id));
 
   return (
-    <li className="flex min-w-0 flex-wrap items-center gap-2">
+    <li className="flex min-w-0 flex-wrap items-center gap-2 px-4 py-3">
       <div className="w-2/5 min-w-24">
         <Input
           appearance="code"

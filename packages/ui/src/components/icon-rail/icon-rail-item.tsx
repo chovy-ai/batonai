@@ -53,7 +53,7 @@ export const IconRailItem = memo(function IconRailItem({
     <li
       data-slot="icon-rail-item"
       data-active={active || undefined}
-      className="relative flex w-full min-w-0 list-none justify-center [&_[data-slot=button]>span>span>svg]:size-5"
+      className="relative flex w-full min-w-0 list-none justify-center [&_[data-slot=button]>span>span>svg]:size-(--baton-rail-item-icon-size)"
     >
       <Tooltip
         side="right"
@@ -72,7 +72,10 @@ export const IconRailItem = memo(function IconRailItem({
           aria-description={describeEntry(unreadCount, attention)}
           onClick={onClick}
         >
-          <span aria-hidden="true" className="grid place-items-center [&>span>svg]:size-5">
+          <span
+            aria-hidden="true"
+            className="grid place-items-center [&>span>svg]:size-(--baton-rail-item-icon-size)"
+          >
             <BatonIconContext.Provider value={inactiveIconContext}>
               <span
                 className={cn(

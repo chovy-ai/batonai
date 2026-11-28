@@ -39,7 +39,7 @@ export const UnsavedBar = memo(function UnsavedBar({
           className={
             confirmed
               ? 'sr-only'
-              : 'mr-1 border-r border-border pr-2 pl-1 text-caption whitespace-nowrap text-muted-foreground tabular-nums'
+              : 'mr-1 ring-shadow-divider-right pr-2 pl-1 text-caption whitespace-nowrap text-muted-foreground tabular-nums'
           }
         >
           {confirmed

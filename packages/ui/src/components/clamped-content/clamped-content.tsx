@@ -2,17 +2,20 @@ import { memo, type ReactNode, useId, useLayoutEffect, useRef, useState } from '
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
+import { ChevronDown } from '../../icons';
 import { cn } from '../../lib/cn';
 import { Button } from '../button/button';
 
 export interface ClampedContentProps {
   children: ReactNode;
-  height?: 'compact' | 'document';
+  height?: 'compact' | 'document' | 'instructions';
+  expandLabel?: string;
 }
 
 export const ClampedContent = memo(function ClampedContent({
   children,
   height = 'compact',
+  expandLabel,
 }: ClampedContentProps) {
   const t = useTranslator(uiMessages);
   const id = useId();
@@ -40,14 +43,32 @@ export const ClampedContent = memo(function ClampedContent({
   }, [expanded]);
 
   return (
-    <div data-slot="clamped-content" className="rounded-lg border border-border bg-card px-4 py-3">
+    <div
+      data-slot="clamped-content"
+      className={cn(
+        'relative rounded-xl ring-shadow',
+        height === 'instructions' ? 'bg-group px-5 py-2.25' : 'bg-card px-4 py-3',
+      )}
+    >
+      {height === 'instructions' && (
+        <span
+          aria-hidden="true"
+          className="absolute top-3 bottom-3 left-px w-selection-marker rounded-full bg-accent/45"
+        />
+      )}
       <div
         id={id}
         ref={viewport}
         className={cn(
           !expanded &&
-            (height === 'document' ? 'max-h-80 overflow-clip' : 'max-h-24 overflow-clip'),
-          overflow && !expanded && 'mask-b-from-65%',
+            (height === 'document'
+              ? 'max-h-80 overflow-clip'
+              : height === 'instructions'
+                ? 'max-h-25 overflow-clip'
+                : 'max-h-24 overflow-clip'),
+          overflow &&
+            !expanded &&
+            (height === 'instructions' ? 'mask-instructions' : 'mask-b-from-65%'),
         )}
       >
         <div ref={content} inert={overflow && !expanded ? true : undefined}>
@@ -55,15 +76,22 @@ export const ClampedContent = memo(function ClampedContent({
         </div>
       </div>
       {overflow && (
-        <div className="mt-1">
+        <div
+          className={
+            height === 'instructions' ? 'relative top-px mt-4.5 flex h-5 items-start' : 'mt-1'
+          }
+        >
           <Button
             variant="link"
-            size="inline"
+            size={height === 'instructions' ? 'instructions-toggle' : 'inline'}
             aria-expanded={expanded}
             aria-controls={id}
             onClick={toggle}
           >
-            {expanded ? t('collapse') : t('viewDetails')}
+            {expanded ? t('collapse') : (expandLabel ?? t('viewDetails'))}
+            {height === 'instructions' && (
+              <ChevronDown className={expanded ? 'rotate-180' : undefined} />
+            )}
           </Button>
         </div>
       )}

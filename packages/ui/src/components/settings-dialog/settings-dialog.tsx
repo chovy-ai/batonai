@@ -1,41 +1,16 @@
-import {
-  type MouseEvent,
-  memo,
-  type ReactElement,
-  type ReactNode,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type MouseEvent, memo, useId, useLayoutEffect, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
+import { X } from '../../icons';
 import { cn } from '../../lib/cn';
 import { AlertDialog } from '../alert-dialog/alert-dialog';
+import { Button } from '../button/button';
 import { Dialog } from '../dialog/dialog';
+import type { SettingsDialogProps } from './settings-dialog-types';
+import { SettingsNavigation } from './settings-navigation';
 
-export interface SettingsSectionLink {
-  id: string;
-  label: string;
-  icon?: ReactNode;
-}
-
-export interface SettingsDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  trigger?: ReactElement;
-  title?: string;
-  description?: string;
-  groups: readonly { id: string; label: string; sections: readonly SettingsSectionLink[] }[];
-  section: string;
-  onSectionChange: (section: string) => void;
-  dirty?: boolean;
-  onDiscard?: () => void;
-  contentWidth?: 'standard' | 'full' | 'split';
-  sectionStatus?: ReactNode;
-  children: ReactNode;
-}
+export type { SettingsDialogProps, SettingsSectionLink } from './settings-dialog-types';
 
 export const SettingsDialog = memo(function SettingsDialog({
   open,
@@ -50,6 +25,7 @@ export const SettingsDialog = memo(function SettingsDialog({
   onDiscard,
   contentWidth = 'standard',
   sectionStatus,
+  navigationHeader,
   children,
 }: SettingsDialogProps) {
   const t = useTranslator(uiMessages);
@@ -106,8 +82,7 @@ export const SettingsDialog = memo(function SettingsDialog({
       opener.current.focus({ preventScroll: true });
     }
   });
-  const widthClass = contentWidth === 'standard' ? 'max-w-3xl' : 'max-w-5xl';
-
+  const requestClose = usePersistCallback(() => requestOpen(false));
   return (
     <>
       <Dialog
@@ -121,45 +96,35 @@ export const SettingsDialog = memo(function SettingsDialog({
         width="settings"
         initialFocus="dialog"
         padding="none"
-        backdrop="blur"
+        backdrop="settings"
+        hideHeader
       >
         <div
           data-slot="settings-dialog"
-          className="flex min-h-0 flex-1 flex-col border-t border-border md:flex-row"
+          className="agent-config-surface flex min-h-0 flex-1 flex-col md:flex-row"
         >
-          <nav
-            aria-label={resolvedTitle}
-            className="baton-scrollbar flex max-h-32 shrink-0 gap-2 overflow-auto border-b border-border bg-sidebar px-3 py-2 md:block md:max-h-none md:w-48 md:border-r md:border-b-0 md:py-3"
-          >
-            {groups.map((group) => (
-              <div key={group.id} className="shrink-0 md:mb-4">
-                <p className="hidden px-2.5 pb-1 text-micro font-medium md:block text-muted-foreground">
-                  {group.label}
-                </p>
-                <ul className="flex gap-0.5 md:flex-col">
-                  {group.sections.map((item) => (
-                    <li key={item.id}>
-                      <button
-                        type="button"
-                        data-section={item.id}
-                        aria-current={section === item.id ? 'true' : undefined}
-                        onClick={select}
-                        className="flex h-8 w-full items-center gap-2 rounded-md px-2.5 text-left text-body whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:bg-selection aria-current:font-medium aria-current:text-foreground aria-current:hover:bg-selection-hover"
-                      >
-                        {item.icon}
-                        {item.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
+          <SettingsNavigation
+            label={resolvedTitle}
+            groups={groups}
+            section={section}
+            onSelect={select}
+            header={
+              navigationHeader ?? (
+                <div className="grid gap-1">
+                  <strong className="truncate text-task-body">
+                    {description ?? resolvedTitle}
+                  </strong>
+                  <span className="text-task-chip text-muted-foreground">{resolvedTitle}</span>
+                </div>
+              )
+            }
+            footer={t('settingsEscape')}
+          />
           <section
             key={section}
             aria-labelledby={headingId}
             className={cn(
-              'baton-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-card',
+              'baton-scrollbar min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain bg-card ring-shadow-left',
               contentWidth === 'split' && 'flex flex-col',
             )}
           >
@@ -171,8 +136,18 @@ export const SettingsDialog = memo(function SettingsDialog({
                 {children}
               </>
             ) : (
-              <div className={cn('mx-auto w-full p-5 sm:p-6', widthClass)}>
-                <div className="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-section font-medium">
+              <div
+                className={cn(
+                  'mx-auto w-full max-w-204 px-5 md:px-10',
+                  contentWidth === 'full' ? 'py-6' : 'py-6.5',
+                )}
+              >
+                <div
+                  className={cn(
+                    'flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 pr-8 text-title font-semibold',
+                    contentWidth === 'full' ? 'mb-4' : 'mb-5',
+                  )}
+                >
                   <h2 id={headingId}>{heading}</h2>
                   {sectionStatus}
                 </div>
@@ -180,6 +155,11 @@ export const SettingsDialog = memo(function SettingsDialog({
               </div>
             )}
           </section>
+        </div>
+        <div className="absolute top-4 right-4 rounded-md bg-hover">
+          <Button variant="subtle" size="icon-sm" aria-label={t('close')} onClick={requestClose}>
+            <X aria-hidden="true" />
+          </Button>
         </div>
       </Dialog>
       <AlertDialog

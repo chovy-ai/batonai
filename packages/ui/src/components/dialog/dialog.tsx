@@ -31,7 +31,7 @@ export interface DialogProps extends Omit<ComponentProps<typeof Primitive.Root>,
     | 'avatar'
     | 'create-manual'
     | 'create-agent';
-  backdrop?: 'default' | 'blur' | 'task';
+  backdrop?: 'default' | 'blur' | 'task' | 'settings';
   /** Body padding: 'none' removes modal body padding/scroll wrapper for custom layouts like drawers. */
   padding?: 'default' | 'none';
   /** Visually hide the default modal header (title remains accessible to screen readers). */
@@ -91,6 +91,7 @@ export const Dialog = memo(function Dialog({
         <Primitive.Overlay
           className={cn(
             modalBackdropStyle,
+            backdrop === 'settings' && 'bg-(--baton-agent-scrim) backdrop-blur-none',
             backdrop === 'task' &&
               'top-(--baton-titlebar-height) left-(--baton-rail-width) right-(--baton-shell-gutter) bottom-(--baton-shell-gutter) rounded-(--baton-radius-sheet) bg-(--baton-task-modal-scrim) backdrop-blur-none',
             placement !== 'center' && backdrop !== 'blur' && 'bg-scrim backdrop-blur-none',
@@ -101,6 +102,7 @@ export const Dialog = memo(function Dialog({
           data-slot={placement === 'center' ? 'dialog' : 'sheet'}
           className={cn(
             modalSurfaceStyle,
+            backdrop === 'settings' && 'agent-config-surface shadow-agent-settings',
             backdrop === 'task' && 'task-board-surface',
             placements[placement],
             placement === 'center' && layout.surface,

@@ -153,7 +153,7 @@ export const DateRangePicker = memo(function DateRangePicker({
         <div className="baton-scrollbar min-h-0 overflow-y-auto overscroll-contain">
           <div className="flex flex-col sm:flex-row">
             {presets && presets.length > 0 && (
-              <div className="flex flex-wrap gap-0.5 border-b border-border p-2 sm:w-32 sm:shrink-0 sm:flex-col sm:border-e sm:border-b-0">
+              <div className="flex flex-wrap gap-0.5 ring-shadow-divider-bottom p-2 sm:w-32 sm:shrink-0 sm:flex-col sm:ring-shadow-divider-end">
                 {presets.map((preset) => (
                   <button
                     key={preset.label}
@@ -185,7 +185,7 @@ export const DateRangePicker = memo(function DateRangePicker({
           </div>
         </div>
         {clearable && Boolean(value?.from || draft?.from) && (
-          <div className="flex shrink-0 justify-end border-t border-border px-2 py-1.5">
+          <div className="flex shrink-0 justify-end ring-shadow-divider-top px-2 py-1.5">
             <Button size="sm" variant="ghost" onClick={handleClear}>
               {t('clearDate')}
             </Button>

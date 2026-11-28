@@ -63,3 +63,13 @@ func (s *ProviderService) ListModels(ctx context.Context, req *connect.Request[v
 	}
 	return reply.Of(ctx, &v1.ListModelsResponse{Data: &v1.ListModelsData{Models: out}}, err), nil
 }
+
+// ListMcpServers returns the provider's enabled global MCP connection summaries.
+func (s *ProviderService) ListMcpServers(ctx context.Context, req *connect.Request[v1.ListMcpServersRequest]) (*connect.Response[v1.ListMcpServersResponse], error) {
+	values, err := s.catalog.ListMCPServers(ctx, contract.Provider(req.Msg.GetProvider()))
+	out := make([]*v1.ProviderMcpServer, 0, len(values))
+	for _, value := range values {
+		out = append(out, &v1.ProviderMcpServer{Name: value.Name, Command: value.Command, Args: value.Args, Url: value.URL, Path: value.Path})
+	}
+	return reply.Of(ctx, &v1.ListMcpServersResponse{Data: &v1.ListMcpServersData{Servers: out}}, err), nil
+}

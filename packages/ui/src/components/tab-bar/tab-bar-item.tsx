@@ -131,7 +131,7 @@ export const TabBarItem = memo(function TabBarItem({
             active
               ? 'h-full w-full rounded-t-lg bg-background font-medium text-foreground ring-shadow-tab-active forced-colors:border forced-colors:border-b-0 forced-colors:border-shell'
               : 'h-7 w-full translate-y-0.5 rounded-md text-muted-foreground hover:bg-selection hover:text-foreground',
-            task && (active ? 'pb-0.5' : 'translate-y-0'),
+            task && (active ? 'pb-0.5 ring-shadow-workspace-tab' : 'translate-y-0'),
             compact && 'h-full gap-1.5 border-0 pb-px text-label',
           )}
         >

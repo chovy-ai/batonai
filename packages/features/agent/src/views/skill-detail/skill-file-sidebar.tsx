@@ -60,7 +60,7 @@ export const SkillFileSidebar = observer(function SkillFileSidebar({
   return (
     <aside
       aria-label={t('skillFilesSidebarAria')}
-      className="baton-scrollbar max-h-52 shrink-0 overflow-auto border-b border-border bg-card py-3 @2xl:max-h-none @2xl:w-68 @2xl:border-r @2xl:border-b-0"
+      className="baton-scrollbar max-h-52 shrink-0 overflow-auto ring-shadow-divider-bottom bg-card py-3 @2xl:max-h-none @2xl:w-68 @2xl:ring-shadow-divider-right"
     >
       <h2 className="px-4 pb-1 text-caption font-medium text-muted-foreground">
         {t('mainFileHeading')}

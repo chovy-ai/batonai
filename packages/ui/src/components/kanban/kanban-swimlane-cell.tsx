@@ -32,7 +32,7 @@ function renderEmptyDropzone(active: boolean, message: string) {
       data-slot="kanban-empty-dropzone"
       className={cn(
         'flex items-center justify-center rounded-lg px-3 py-6 text-center text-caption text-muted-foreground transition-colors',
-        active && 'border border-dashed border-ring bg-selection/60 text-foreground',
+        active && 'ring-shadow-accent bg-selection/60 text-foreground',
       )}
     >
       {message}
@@ -45,7 +45,7 @@ function renderDropDisabledOverlay(message: string) {
     <div
       role="status"
       data-slot="kanban-drop-disabled-overlay"
-      className="pointer-events-none absolute inset-1 z-20 flex flex-col items-center justify-center gap-1.5 rounded-lg border border-danger bg-destructive-muted/90 px-3 py-3 text-center text-caption font-medium text-destructive"
+      className="pointer-events-none absolute inset-1 z-20 flex flex-col items-center justify-center gap-1.5 rounded-lg ring-shadow-danger bg-destructive-muted/90 px-3 py-3 text-center text-caption font-medium text-destructive"
     >
       <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
       <span>{message}</span>

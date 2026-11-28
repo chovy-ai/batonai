@@ -68,37 +68,28 @@ export const AgentMemoryBody = observer(function AgentMemoryBody({
     );
   }
   const document = index ? (model.index?.index ?? '') : model.document;
-  if (preview && editing) {
+  if (preview) {
     return (
-      <div className="baton-scrollbar min-h-0 flex-1 overflow-auto p-4">
-        <h3 className="mb-2 text-section font-medium">{model.selectedEntry?.title}</h3>
-        <p className="mb-4 text-caption text-muted-foreground">
-          {model.selectedEntry?.description}
-        </p>
+      <div className="baton-scrollbar min-h-0 flex-1 overflow-auto px-8.5 pt-6.5 pb-8">
         <ConversationMarkdown
           text={document.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/u, '').trimStart()}
           appearance="document"
+          className="agent-memory-markdown"
         />
       </div>
     );
   }
   return (
-    <>
-      <div className="min-h-48 flex-1">
-        <CodeEditor
-          label={index ? 'MEMORY.md' : t('memoryDocumentAria')}
-          value={document}
-          readOnly={!editing || model.saving}
-          onChange={editing ? change : undefined}
-          onSave={editing && !model.conflict ? save : undefined}
-          maxBytes={index ? undefined : maxBytes}
-        />
-      </div>
-      {error && !model.conflict && (
-        <p className="px-4 py-2 text-caption text-destructive" role="alert">
-          {error.message}
-        </p>
-      )}
-    </>
+    <div className="min-h-48 flex-1">
+      <CodeEditor
+        label={index ? 'MEMORY.md' : t('memoryDocumentAria')}
+        value={document}
+        readOnly={!editing || model.saving}
+        onChange={editing ? change : undefined}
+        onSave={editing && !model.conflict ? save : undefined}
+        maxBytes={index ? undefined : maxBytes}
+        showStatus={false}
+      />
+    </div>
   );
 });

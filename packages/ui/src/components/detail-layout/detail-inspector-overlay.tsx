@@ -61,7 +61,7 @@ export const DetailInspectorOverlay = memo(function DetailInspectorOverlay({
       style={{ width }}
       className="absolute inset-y-0 right-0 z-30 flex max-w-full flex-col bg-popover text-popover-foreground shadow-floating forced-colors:border-l forced-colors:border-border motion-safe:animate-[baton-sheet-in-right_var(--baton-duration-panel)_var(--baton-ease-panel)]"
     >
-      <header className="flex h-(--baton-page-header-height) shrink-0 items-center justify-between gap-2 border-b border-border px-4">
+      <header className="flex h-(--baton-page-header-height) shrink-0 items-center justify-between gap-2 ring-shadow-divider-bottom px-4">
         <h2
           ref={headingRef}
           tabIndex={-1}

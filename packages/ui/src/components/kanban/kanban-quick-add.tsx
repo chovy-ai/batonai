@@ -189,7 +189,7 @@ export const KanbanQuickAdd = memo(function KanbanQuickAdd({
           </p>
         )}
       </div>
-      <div className="border-t border-border bg-muted px-3 py-1.5 text-micro text-muted-foreground">
+      <div className="ring-shadow-divider-top bg-muted px-3 py-1.5 text-micro text-muted-foreground">
         {submitting ? t('kanbanQuickAddCreating') : (hint ?? t('kanbanQuickAddHint'))}
       </div>
     </form>

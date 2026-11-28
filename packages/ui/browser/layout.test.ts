@@ -27,7 +27,14 @@ for (const layout of layouts) {
         const panel = shell.locator('[data-slot="app-shell-panel"]');
         await expect(panel).toHaveCSS('border-radius', '10px');
         await expect(panel).toHaveCSS('border-top-width', '0px');
-        await expect(panel).toHaveCSS('box-shadow', /0px 0px 0px 0\.125px/);
+        await expect
+          .poll(() => panel.evaluate((element) => getComputedStyle(element, '::after').boxShadow))
+          .toMatch(/0px 0px 0px 1px/);
+        await expect
+          .poll(() =>
+            panel.evaluate((element) => getComputedStyle(element, '::after').pointerEvents),
+          )
+          .toBe('none');
         if (layout === 'detail') {
           const mode = width === 1440 ? 'wide' : width === 960 ? 'medium' : 'compact';
           await expect(page.locator('[data-slot="detail-layout"]')).toHaveAttribute(

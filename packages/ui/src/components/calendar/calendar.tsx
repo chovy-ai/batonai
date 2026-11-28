@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import {
   type ClassNames,
   DayPicker,
@@ -9,6 +9,7 @@ import {
 import { enUS, zhCN } from 'react-day-picker/locale';
 import { useLocale } from '../../i18n/use-i18n';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from '../../icons';
+import { englishCalendarLabels } from './calendar-labels';
 
 type CalendarProps = DayPickerProps & {
   density?: 'default' | 'compact';
@@ -81,16 +82,22 @@ const calendarComponents: DayPickerProps['components'] = {
 
 export const Calendar = memo(function Calendar({
   locale,
+  labels,
   density = 'default',
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
   const activeLocale = useLocale();
   const resolvedLocale = locale ?? (activeLocale === 'en-US' ? enUS : zhCN);
+  const resolvedLabels = useMemo(
+    () => (resolvedLocale.code === 'en-US' ? { ...englishCalendarLabels, ...labels } : labels),
+    [labels, resolvedLocale],
+  );
   return (
     <DayPicker
       {...props}
       locale={resolvedLocale}
+      labels={resolvedLabels}
       showOutsideDays={showOutsideDays}
       classNames={density === 'compact' ? compactCalendarStyles : calendarStyles}
       components={calendarComponents}

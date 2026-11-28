@@ -251,6 +251,10 @@ func claudeMode(p agentrun.PermissionMode) string {
 func claudeMCPConfig(servers []agentrun.MCPServer) (string, error) {
 	entries := make(map[string]any, len(servers))
 	for _, s := range servers {
+		if s.NativeConfig != nil {
+			entries[s.Name] = s.NativeConfig
+			continue
+		}
 		if s.URL != "" {
 			entries[s.Name] = map[string]any{"type": "http", "url": s.URL}
 			continue

@@ -152,15 +152,15 @@ export const Dropzone = memo(function Dropzone({
         onDrop={handleDrop}
         {...aria}
         className={cn(
-          'flex w-full min-w-0 rounded-lg border border-dashed text-foreground motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground disabled:opacity-50',
+          'flex w-full min-w-0 rounded-lg text-foreground motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground disabled:opacity-50 forced-colors:border forced-colors:border-dashed',
           size === 'compact'
             ? 'flex-row items-center gap-3 px-3 py-2.5 text-left'
             : 'flex-col items-center justify-center gap-2 px-4 py-6 text-center',
           dragging
-            ? 'border-muted-foreground bg-selection'
+            ? 'ring-shadow-accent bg-selection'
             : isInvalid
-              ? 'border-danger bg-card hover:bg-muted'
-              : 'border-border bg-card hover:bg-muted',
+              ? 'ring-shadow-danger bg-card hover:bg-muted'
+              : 'ring-shadow bg-card hover:bg-muted',
         )}
       >
         <Upload

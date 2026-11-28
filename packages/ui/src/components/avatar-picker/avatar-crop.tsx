@@ -83,7 +83,7 @@ export const AvatarCrop = memo(function AvatarCrop({ bitmap, onBack, onCrop }: A
         height={outputSize}
         role="img"
         aria-label={t('avatarCropPreview')}
-        className="mx-auto size-48 rounded-full border border-border bg-muted"
+        className="mx-auto size-48 rounded-full ring-shadow bg-muted"
       />
       <label className="flex items-center gap-3 text-label">
         <span className="w-18 shrink-0">{t('avatarZoom')}</span>

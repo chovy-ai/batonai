@@ -6,7 +6,7 @@ const variants = {
   info: { icon: Info, style: 'ring-shadow-info bg-info text-info-foreground' },
   success: {
     icon: CircleCheck,
-    style: 'ring-shadow-control bg-success text-success-foreground',
+    style: 'ring-shadow-success bg-success text-success-foreground',
   },
   warning: {
     icon: TriangleAlert,

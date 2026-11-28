@@ -16,7 +16,7 @@ interface PageHeaderBaseProps {
   /** Optional toolbar rendered below the main header row using matching padding and height tokens. */
   toolbar?: ReactNode;
   /** Compact density tightens toolbar height and uses the card surface for high-density views. */
-  density?: 'default' | 'compact';
+  density?: 'default' | 'compact' | 'identity';
 }
 
 interface ListPageHeaderProps extends PageHeaderBaseProps {
@@ -70,10 +70,13 @@ const DENSITY_CLASSES = {
 
 export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
   const { actions, toolbar, leading, density = 'default' } = props;
-  const isCompact = density === 'compact';
-  const classes = DENSITY_CLASSES[density];
+  const isCompact = density !== 'default';
+  const classes = DENSITY_CLASSES[isCompact ? 'compact' : 'default'];
   const shell = useAppShellContext();
-  const compactPadding = props.variant === 'detail' ? 'pr-3.5' : 'pr-4';
+  const compactPadding =
+    density === 'identity'
+      ? 'pl-5 pr-4 ring-shadow-bottom'
+      : `pl-(--baton-page-padding-x) ${props.variant === 'detail' ? 'pr-3.5' : 'pr-4'}`;
 
   return (
     <div
@@ -84,8 +87,8 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
       <header
         className={
           isCompact
-            ? `relative flex h-(--baton-page-header-height) items-center gap-2 bg-card pl-(--baton-page-padding-x) ${compactPadding}`
-            : 'flex h-(--baton-page-header-height) items-center gap-3 border-b border-divider bg-card px-(--baton-page-padding-x)'
+            ? `relative flex h-(--baton-page-header-height) items-center gap-2 bg-card ${compactPadding}`
+            : 'flex h-(--baton-page-header-height) items-center gap-3 ring-shadow-bottom bg-card px-(--baton-page-padding-x)'
         }
       >
         {leading && (
@@ -104,7 +107,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
               label={props.breadcrumbLabel}
               separator={props.breadcrumbSeparator}
               currentMono={props.currentMono}
-              size={isCompact ? 'compact' : 'default'}
+              size={density}
               singleLine
             />
           </div>
@@ -138,7 +141,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
           </>
         )}
         {actions && <div className={classes.actions}>{actions}</div>}
-        {isCompact && (
+        {isCompact && density !== 'identity' && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0">
             <Separator tone="subtle" />
           </div>
@@ -150,7 +153,7 @@ export const PageHeader = memo(function PageHeader(props: PageHeaderProps) {
           className={
             isCompact
               ? 'relative flex h-10 flex-wrap items-center gap-2 bg-sidebar px-(--baton-page-padding-x)'
-              : 'flex min-h-(--baton-page-header-height) flex-wrap items-center gap-2 border-b border-border bg-sidebar px-(--baton-page-padding-x) py-1.5'
+              : 'flex min-h-(--baton-page-header-height) flex-wrap items-center gap-2 ring-shadow-bottom bg-sidebar px-(--baton-page-padding-x) py-1.5'
           }
         >
           {toolbar}

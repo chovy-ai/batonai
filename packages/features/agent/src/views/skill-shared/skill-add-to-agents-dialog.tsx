@@ -104,7 +104,7 @@ export const SkillAddToAgentsDialog = observer(function SkillAddToAgentsDialog({
         </>
       }
     >
-      <div className="min-h-88 overflow-hidden rounded-md border border-border">
+      <div className="min-h-88 overflow-hidden rounded-md ring-shadow">
         <Command
           label={t('addToAgents')}
           placeholder={t('searchAgentsEllipsis')}

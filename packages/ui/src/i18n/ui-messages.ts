@@ -2,8 +2,14 @@ import { defineMessages } from '@batonai/bedrock/i18n';
 
 export const uiMessages = defineMessages('ui', {
   'zh-CN': {
+    documentInvalid: 'YAML 元数据或容量异常',
+    documentWarnings: 'YAML 元数据有警告',
+    documentValid: 'YAML 元数据正常',
+    documentSaveShortcut: '快捷键 ⌘S 保存',
+    documentCapacity: '文档容量',
     // Common
     close: '关闭',
+    settingsEscape: 'Esc 关闭设置',
     cancel: '取消',
     done: '完成',
     save: '保存',
@@ -363,8 +369,14 @@ export const uiMessages = defineMessages('ui', {
     kanbanToggleInspector: '切换属性面板',
   },
   'en-US': {
+    documentInvalid: 'Invalid YAML metadata or capacity exceeded',
+    documentWarnings: 'YAML metadata has warnings',
+    documentValid: 'YAML metadata valid',
+    documentSaveShortcut: 'Save with ⌘S',
+    documentCapacity: 'Document capacity',
     // Common
     close: 'Close',
+    settingsEscape: 'Esc to close settings',
     cancel: 'Cancel',
     done: 'Done',
     save: 'Save',

@@ -11,7 +11,13 @@ import {
 
 type InputProps = Omit<WithoutStyleOverrides<ComponentProps<'input'>>, 'size'> & {
   size?: FieldSize;
-  appearance?: FieldAppearance | 'inline' | 'code' | 'code-with-action' | 'task-title';
+  appearance?:
+    | FieldAppearance
+    | 'inline'
+    | 'code'
+    | 'code-with-action'
+    | 'task-title'
+    | 'profile-name';
 };
 
 export const Input = memo(function Input({
@@ -36,6 +42,7 @@ export const Input = memo(function Input({
           ? 'font-mono text-caption'
           : undefined,
         appearance === 'code-with-action' && 'pr-8',
+        appearance === 'profile-name' && 'pt-1.25 pb-1.75 font-medium',
       )}
     />
   );
