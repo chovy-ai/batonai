@@ -101,6 +101,7 @@ export const ConversationProjectPickerDialog = observer(function ConversationPro
 
   return (
     <CommandDialog
+      appearance="project"
       open={open}
       onOpenChange={handleOpenChange}
       onCloseAutoFocus={onCloseAutoFocus}

@@ -31,10 +31,12 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
     return null;
   }
   return (
-    <div className="baton-conversation flex min-h-10.5 min-w-0 items-center gap-2 rounded-lg bg-sidebar px-3 py-2 text-caption font-medium text-foreground ring-shadow-divider [&>button]:h-6 [&>button]:text-micro">
-      <span role="status" className="flex min-w-0 flex-1 items-center gap-1.5">
+    <div className="baton-conversation flex min-h-12 min-w-0 items-center gap-2 rounded-(--baton-radius-panel-compact) bg-sidebar px-3.5 py-2 text-stream-label font-medium text-foreground ring-shadow-divider [&>button]:h-7 [&>button]:text-stream-action [&>button]:px-2.75">
+      <span role="status" className="flex min-w-0 flex-1 items-center gap-2 [&_svg]:size-4">
         <RunStatusIcon status="running" decorative />
-        {t('backgroundDelegationCount', { count: running })}
+        <span className="-translate-y-px">
+          {t('backgroundDelegationCount', { count: running })}
+        </span>
       </span>
       <Button
         size="xs"
@@ -43,8 +45,8 @@ export const ConversationDelegationStatus = observer(function ConversationDelega
         aria-busy={stopping || undefined}
         onClick={stop}
       >
-        <Square size={12} className="size-3" aria-hidden="true" />
-        <span className="text-muted-foreground">{t('stopDelegation')}</span>
+        <Square size={12} className="size-3 text-muted-foreground" aria-hidden="true" />
+        <span className="stream-status-baseline text-subtle-foreground">{t('stopDelegation')}</span>
       </Button>
     </div>
   );

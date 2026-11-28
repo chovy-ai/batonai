@@ -4,6 +4,10 @@
 
 `Submit` 受理提交。队列可发送时，本模块调用 `agentrun.Send` 创建轮次和用户消息，再把提交关联到该消息。提交后先推送，再执行 `Followup`。本模块通过 `Observer.OnEvents` 在 session 写入的事务内更新摘要，成功结束轮次时尝试续发队列，失败或中断时暂停非空队列。
 
+`UpdateQueue` 的 `replace` 动作接收 `submission_id`、调用方观察到的 `revision` 和 `item`（与 `Submit` 相同的用户输入 JSON）。它在同一个对话写事务中校验版本、验证并保留附件、替换仍处于 `queued` 状态的内容，保留节点 ID、创建时间、原始提交回执和队列位置。成功时依次发出 `submission.updated`、`queue.updated`，队列版本加一，不启动回合。
+
+`replace` 拒绝过期版本、正在优先交接的队列、已归档对话、已经出队的节点及系统 `delegation` 唤醒节点；使用现有的队列版本、交接、归档、未排队和输入无效错误。存储失败回滚整次修改。编辑期间服务端仍可正常推进队列，因此调用方遇到冲突必须保留编辑内容，不能自动重新提交为新节点。
+
 启动时，每个对话用一个事务完成 session 恢复和队列暂停。结束运行中的轮次或暂停非空队列时推进一次列表游标并推送一条摘要。只清除空闲对话的运行句柄时保留列表游标。
 
 `GetConversation`、`ListTurns`、`ListEvents` 在读事务中使用 agentrun 提供的资源。`conversations` 主题推送 `conversation.summaries` 和 `conversation.deleted`，`conversation/<id>` 推送 `conversation.events`。批次过大时，客户端用最新游标补读事件。参见 [JSON 样例](../../../../../samples/agent-conversation)。

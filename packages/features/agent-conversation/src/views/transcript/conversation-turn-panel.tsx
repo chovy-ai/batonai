@@ -1,6 +1,10 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { ConversationTurnBlock, ConversationWorkToggle } from '@batonai/ui/components';
+import {
+  ConversationTurnBlock,
+  ConversationWorkDisclosure,
+  ConversationWorkToggle,
+} from '@batonai/ui/components';
 import { Wrench } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { Fragment, useState } from 'react';
@@ -107,8 +111,13 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
 
   return (
     <ConversationTurnBlock
+      className="[&>[data-slot=conversation-message][data-variant=bubble]+*]:mt-5"
       label={t('conversationTurnRegion')}
       running={turn.showProcessing}
+      streaming={
+        lastVisibleRow?.type === 'assistant_text' &&
+        conversation.items.get(lastVisibleRow.id)?.status === 'in_progress'
+      }
       footer={!finalItemId ? forkAction : undefined}
       failure={
         failureStatus
@@ -123,18 +132,23 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
     >
       {turn.rows.map((row, index) => {
         const key = row.type === 'tool_group' ? row.ids[0] : row.id;
-        const visible = open || !isWork(row, finalItemId);
-        const rowNode = visible ? (
+        const rowNode = (
           <ConversationTurnRow
             conversationId={conversationId}
             row={row}
             finalItemId={finalItemId}
-            completedAt={turn.turn.completedAt}
+            turnId={turnId}
             workOpen={open}
             forkAction={forkAction}
             onOpenConversation={onOpenConversation}
           />
-        ) : null;
+        );
+        const content =
+          row === lastVisibleRow ? (
+            <div ref={unread ? completionRef : undefined}>{rowNode}</div>
+          ) : (
+            rowNode
+          );
         return (
           <Fragment key={key}>
             {index === firstWork && turn.workCollapsed && (
@@ -153,12 +167,11 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
                 onOpenChange={changeExpanded}
               />
             )}
-            {rowNode &&
-              (row === lastVisibleRow ? (
-                <div ref={unread ? completionRef : undefined}>{rowNode}</div>
-              ) : (
-                rowNode
-              ))}
+            {isWork(row, finalItemId) ? (
+              <ConversationWorkDisclosure open={open}>{content}</ConversationWorkDisclosure>
+            ) : (
+              content
+            )}
           </Fragment>
         );
       })}

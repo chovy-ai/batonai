@@ -24,51 +24,45 @@ test('returns focus without reopening a tooltip over adjacent actions', async ({
 });
 
 for (const [variant, height] of [
-  ['short', 146],
-  ['medium', 190],
-  ['long', 266],
-  ['max', 302],
-  ['running', 172],
+  ['short', 156],
+  ['medium', 202],
+  ['long', 280],
+  ['max', 308],
+  ['running', 156],
 ] as const) {
   test(`keeps the v6 ${variant} draft height with native editing`, async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 700 });
     await page.goto(story(`composer-${variant}`));
-    const editor = page.locator('textarea');
+    const editor = page.locator('[data-slot=composer-input]');
     const tray = page.locator('[data-slot="message-composer-tray"]');
     await expect.poll(async () => (await tray.boundingBox())?.height).toBe(height);
-    const original = await editor.inputValue();
+    const draftValue = page.getByLabel('Draft value');
+    const original = await draftValue.textContent();
     await editor.focus();
-    await editor.evaluate((field: HTMLTextAreaElement) =>
-      field.setSelectionRange(field.value.length, field.value.length),
-    );
+    await editor.press('ControlOrMeta+A');
+    await editor.press('ArrowRight');
     await editor.press('Shift+Enter');
     await editor.pressSequentially('edited');
-    await expect(editor).toHaveValue(`${original}\nedited`);
-    await expect(page.locator('[data-slot="composer-editor"] [aria-hidden="true"]')).toContainText(
-      'edited',
-    );
+    await expect(draftValue).toHaveText(`${original}\nedited`);
+    await expect(editor).toContainText('edited');
     await expect(
       page.getByRole('button', { name: variant === 'running' ? 'Stop' : 'Send', exact: true }),
     ).toBeInViewport();
   });
 }
 
-test('keeps decoration, scrolling and IME on the native text value', async ({ page }) => {
+test('keeps mixed glyphs, scrolling and composition in the same editable surface', async ({
+  page,
+}) => {
   await page.goto(story('composer-max'));
-  const editor = page.locator('textarea');
+  const editor = page.locator('[data-slot=composer-input]');
   const draft = '请检查 @tokens.css 和 `min-h: 48px`\n'.repeat(30);
   await editor.fill(draft);
-  await editor.evaluate((field: HTMLTextAreaElement) => {
-    field.scrollTop = 100;
-    field.dispatchEvent(new Event('scroll', { bubbles: true }));
-  });
-  await expect
-    .poll(() =>
-      page
-        .locator('[data-slot="composer-editor"] [aria-hidden="true"]')
-        .evaluate((el) => el.scrollTop),
-    )
-    .toBe(100);
+  await editor.hover();
+  await page.mouse.wheel(0, -100);
+  expect(await editor.evaluate((field) => field.scrollHeight > field.clientHeight)).toBe(true);
+  const draftValue = page.getByLabel('Draft value');
+  const before = await draftValue.textContent();
   await editor.dispatchEvent('compositionstart', { data: '中' });
   await editor.dispatchEvent('keydown', {
     key: 'Enter',
@@ -77,21 +71,20 @@ test('keeps decoration, scrolling and IME on the native text value', async ({ pa
     bubbles: true,
     cancelable: true,
   });
-  await expect(editor).toHaveValue(draft);
+  await expect(draftValue).toHaveText(before ?? '');
   await editor.dispatchEvent('compositionend', { data: '中' });
-  await expect(editor).toHaveValue(draft);
-  const fonts = await editor.evaluate((field) => {
-    const mirror = field.parentElement?.querySelector('[aria-hidden="true"] > div');
-    return { field: getComputedStyle(field).font, mirror: mirror && getComputedStyle(mirror).font };
-  });
-  expect(fonts.mirror).toBe(fonts.field);
+  await expect(draftValue).toHaveText(before ?? '');
+  await expect(editor.locator('span[style*="--baton-accent-surface"]').first()).toHaveCSS(
+    'font-size',
+    '12.5px',
+  );
 });
 
 test('loads and filters additional slash commands without losing keyboard selection', async ({
   page,
 }) => {
   await page.goto(story('composer-slash'));
-  const editor = page.locator('textarea');
+  const editor = page.locator('[data-slot=composer-input]');
   await editor.fill('/');
   const panel = page.getByRole('dialog');
   await expect(panel.getByRole('option')).toHaveCount(5);
@@ -100,7 +93,7 @@ test('loads and filters additional slash commands without losing keyboard select
   await editor.fill('/help');
   await expect(panel.getByRole('option')).toHaveCount(1);
   await editor.press('Enter');
-  await expect(editor).toHaveValue('/help ');
+  await expect(editor).toHaveText('/help ');
   await editor.fill('/');
   await expect(panel.getByRole('option')).toHaveCount(5);
 });
@@ -124,18 +117,17 @@ test.describe('touch editing metrics', () => {
           ? '/iframe.html?id=components-message-composer--workbench&viewMode=story'
           : story(name),
       );
-      const editor = page.locator('textarea');
+      const editor = page.locator('[data-slot=composer-input]');
       await editor.fill('A wrapped draft with @tokens.css and inline `code` '.repeat(5));
       const metrics = await editor.evaluate((field) => {
-        const mirror = field.parentElement?.querySelector('[aria-hidden="true"] > div');
         return {
           field: getComputedStyle(field).font,
-          mirror: mirror && getComputedStyle(mirror).font,
+
           width: field.clientWidth,
           scrollWidth: field.scrollWidth,
         };
       });
-      expect(metrics.mirror).toBe(metrics.field);
+      expect(metrics.field).toContain('16px');
       expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width);
     });
   }
@@ -143,25 +135,23 @@ test.describe('touch editing metrics', () => {
 
 test('restores short-draft line metrics after leaving the height cap', async ({ page }) => {
   await page.goto(story('composer-max'));
-  const editor = page.locator('textarea');
+  const editor = page.locator('[data-slot=composer-input]');
   const owner = page.locator('[data-slot="composer-editor"]');
   await expect(owner).toHaveAttribute('data-capped', 'true');
-  await expect(editor).toHaveCSS('line-height', '21px');
+  await expect(editor).toHaveCSS('line-height', '22.5px');
   await editor.fill('A short draft');
   await expect(owner).not.toHaveAttribute('data-capped');
   await expect(editor).toHaveCSS('line-height', '22.5px');
-  await expect(page.locator('[data-slot="message-composer-tray"]')).toHaveCSS('height', '146px');
+  await expect(page.locator('[data-slot="message-composer-tray"]')).toHaveCSS('height', '156px');
 });
 
-test('keeps the model selection marker beside its label while reasoning changes', async ({
-  page,
-}) => {
+test('keeps the model selection marker visible while reasoning changes', async ({ page }) => {
   await page.goto(story('composer-short'));
   await page
     .getByRole('button', { name: 'Model & reasoning effort Claude Sonnet 4.6 High', exact: true })
     .click();
   const model = page.getByRole('option', { name: /Claude Sonnet 4.6/ });
-  await expect(model.locator('[data-slot="command-item-label"] svg')).toBeVisible();
+  await expect(model.locator('svg[data-icon="check"]')).toBeVisible();
   await page.getByRole('radio', { name: 'Low', exact: true }).click();
   await expect(model).toHaveAttribute('data-current', 'true');
   const divider = await page.getByRole('group', { name: 'Model provider' }).evaluate((rail) => {
@@ -175,5 +165,5 @@ test('keeps the model selection marker beside its label while reasoning changes'
   expect(divider.width).toBeGreaterThan(0);
   expect(divider.height).toBeGreaterThan(0);
   expect(divider.shadow).not.toBe('none');
-  await expect(model.locator('[data-slot="command-item-label"] svg')).toBeVisible();
+  await expect(model.locator('svg[data-icon="check"]')).toBeVisible();
 });

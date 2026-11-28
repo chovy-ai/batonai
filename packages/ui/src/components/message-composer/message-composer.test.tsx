@@ -174,6 +174,34 @@ describe('MessageComposer', () => {
     expect(stop).toHaveBeenCalledOnce();
   });
 
+  it('saves the queue edit with Mod+Enter while retaining a separate stop action', () => {
+    const save = vi.fn();
+    const stop = vi.fn();
+    act(() =>
+      root.render(
+        <MessageComposer
+          label="Edit queued message"
+          appearance="dock"
+          editor={<Textarea aria-label="Message" />}
+          submitAction={{ label: 'Stop', onActivate: stop, status: 'ready', intent: 'stop' }}
+          secondaryAction={{ label: 'Save', onActivate: save, status: 'ready', intent: 'save' }}
+        />,
+      ),
+    );
+    const saveButton = getButton('Save↵');
+    expect(saveButton.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter');
+    expect(saveButton.querySelector('[data-icon="arrow-up"]')).toBeNull();
+    pressEnter(getEditor(), { metaKey: true, isComposing: true });
+    expect(save).not.toHaveBeenCalled();
+    pressEnter(getEditor(), { metaKey: true });
+    expect(save).toHaveBeenCalledOnce();
+    expect(stop).not.toHaveBeenCalled();
+    const stopButton = container.querySelector<HTMLButtonElement>('button[aria-label="Stop"]');
+    assert(stopButton);
+    act(() => stopButton.click());
+    expect(stop).toHaveBeenCalledOnce();
+  });
+
   it.each(['pending', 'disabled'] as const)('blocks a %s submit action', (status) => {
     const submit = vi.fn();
     act(() =>

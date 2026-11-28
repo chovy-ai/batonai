@@ -1,3 +1,4 @@
+import { ConversationToolTarget } from '@batonai/ui/components';
 import {
   FileText,
   Folder,
@@ -96,17 +97,8 @@ export function toolTitle(item: IItemModel, t: typeof conversationMessages.t) {
 }
 
 export function toolDetail(item: IItemModel) {
-  if (item.kind === 'command' && item.data.cwd) {
-    return (
-      <code className="rounded-sm bg-code-header px-1.5 py-0.5 text-stream-badge font-semibold">
-        {item.data.cwd.startsWith('/')
-          ? item.data.cwd.split('/').filter(Boolean).at(-1)
-          : item.data.cwd}
-      </code>
-    );
-  }
   if (item.data.server && item.text) {
-    return <span className="font-sans text-stream-detail">{item.text}</span>;
+    return <span className="font-sans text-stream-action">{item.text}</span>;
   }
   if (item.kind === 'reasoning') {
     return reasoningPreview(item.text);
@@ -118,17 +110,10 @@ export function toolDetail(item: IItemModel) {
   const search = /grep|search/i.test(item.data.tool ?? '');
   const path = search ? toolInputText(item.data.input, 'path') : undefined;
   return (
-    <span className="font-mono text-stream-detail">
-      {search ? (
-        <>
-          <code className="rounded-sm bg-code-header px-1">{target}</code>
-          {path && ` in ${path}`}
-        </>
-      ) : /fetch/i.test(item.data.tool ?? '') ? (
-        target.replace(/^https?:\/\//, '')
-      ) : (
-        target
-      )}
-    </span>
+    <ConversationToolTarget
+      target={/fetch/i.test(item.data.tool ?? '') ? target.replace(/^https?:\/\//, '') : target}
+      query={search}
+      context={path ? `in ${path}` : undefined}
+    />
   );
 }

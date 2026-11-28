@@ -51,7 +51,7 @@ export class ConversationImageManager extends Disposable {
       const blob = await this.files.readImage(id, signal);
       if (!signal.aborted) {
         const url = URL.createObjectURL(blob);
-        runInAction(() => this.images.set(id, { status: 'ready', url }));
+        runInAction(() => this.images.set(id, { status: 'ready', url, mimeType: blob.type }));
       }
     } catch (error) {
       if (!signal.aborted) {

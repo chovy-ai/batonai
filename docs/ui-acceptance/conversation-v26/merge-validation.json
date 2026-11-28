@@ -1,0 +1,169 @@
+{
+  "synced_main": "ec1489c8132ec88b28c61e5ad1191707aadc4aa0",
+  "implementation_commit": "78c56d19",
+  "resolutions": [
+    "Shared button, project icon, comment composer and motion variants retain task v3 additions.",
+    "Tab density=task retains 196px/35px task tabs; default retains v26 tabs and 6px control spacing.",
+    "DetailLayout inspectorDivider=inline reserves the v26 conversation divider pixel; default overlay preserves main task layouts.",
+    "No new suppressions, threshold changes, or visual baseline updates."
+  ],
+  "checks": {
+    "format": "passed; 2212 files",
+    "lint": "passed",
+    "typecheck": "10 tasks passed",
+    "test": "9 tasks passed; UI 97 files / 288 tests",
+    "boundaries": "passed",
+    "storybook": "142 tests passed",
+    "build_storybook": "passed",
+    "go": "make check passed with isolated Git wrapper and GOFLAGS=-p=1 -parallel=2",
+    "playwright_full": {
+      "total": 179,
+      "passed": 128,
+      "failed": 51
+    },
+    "playwright_followup": "113 selected browser regressions passed; both normal/reduced motion tests passed unchanged. The remaining 50 visual failures all appear in main task-v3 current-visual-failures.json; four layout cases reflect main overlay divider and keyboard focus ring changes.",
+    "prototype": "pnpm gen:proto and PROTO_BASE=origin/main pnpm breaking:proto passed before integration; main introduced no proto changes."
+  },
+  "module_comparison": {
+    "cases": 200,
+    "unchanged_pixelmatch_metrics": 200,
+    "mean_pixelmatch": {
+      "light": 0.0022999631538178976,
+      "dark": 0.0021355317899772377
+    },
+    "strict_actual_identical": 191,
+    "strict_differences": [
+      {
+        "kind": "modules",
+        "id": "sidebar-header",
+        "theme": "light",
+        "identical": false,
+        "changed_bounds": [113, 0, 276, 1],
+        "changed_pixels": 9,
+        "max_channel_delta": 10
+      },
+      {
+        "kind": "modules",
+        "id": "sidebar-menu",
+        "theme": "light",
+        "identical": false,
+        "changed_bounds": [6, 32, 318, 64],
+        "changed_pixels": 676,
+        "max_channel_delta": 8
+      },
+      {
+        "kind": "modules",
+        "id": "composer-running",
+        "theme": "light",
+        "identical": false,
+        "changed_bounds": [0, 0, 648, 158],
+        "changed_pixels": 132,
+        "max_channel_delta": 18
+      },
+      {
+        "kind": "modules",
+        "id": "picker-default",
+        "theme": "light",
+        "identical": false,
+        "changed_bounds": [5, 1, 599, 412],
+        "changed_pixels": 26,
+        "max_channel_delta": 7
+      },
+      {
+        "kind": "modules",
+        "id": "navigation-menu",
+        "theme": "light",
+        "identical": false,
+        "changed_bounds": [5, 33, 235, 65],
+        "changed_pixels": 1004,
+        "max_channel_delta": 22
+      },
+      {
+        "kind": "modules",
+        "id": "sidebar-header",
+        "theme": "dark",
+        "identical": false,
+        "changed_bounds": [113, 0, 276, 1],
+        "changed_pixels": 9,
+        "max_channel_delta": 12
+      },
+      {
+        "kind": "modules",
+        "id": "sidebar-menu",
+        "theme": "dark",
+        "identical": false,
+        "changed_bounds": [6, 32, 318, 64],
+        "changed_pixels": 676,
+        "max_channel_delta": 8
+      },
+      {
+        "kind": "modules",
+        "id": "queue-wake",
+        "theme": "dark",
+        "identical": false,
+        "changed_bounds": [324, 1, 433, 33],
+        "changed_pixels": 20,
+        "max_channel_delta": 2
+      },
+      {
+        "kind": "modules",
+        "id": "navigation-menu",
+        "theme": "dark",
+        "identical": false,
+        "changed_bounds": [5, 33, 235, 65],
+        "changed_pixels": 1004,
+        "max_channel_delta": 25
+      }
+    ]
+  },
+  "assembly_comparison": {
+    "cases": 6,
+    "strict_actual_identical": 6,
+    "source_pixelmatch": [
+      {
+        "id": "assembly-welcome",
+        "theme": "light",
+        "ratio": 0.004233024691358025
+      },
+      {
+        "id": "assembly-active",
+        "theme": "light",
+        "ratio": 0.025157407407407406
+      },
+      {
+        "id": "assembly-three-pane-spec",
+        "theme": "light",
+        "ratio": 0.0308179012345679
+      },
+      {
+        "id": "assembly-welcome",
+        "theme": "dark",
+        "ratio": 0.003989969135802469
+      },
+      {
+        "id": "assembly-active",
+        "theme": "dark",
+        "ratio": 0.025161265432098765
+      },
+      {
+        "id": "assembly-three-pane-spec",
+        "theme": "dark",
+        "ratio": 0.03141010802469136
+      }
+    ]
+  },
+  "viewports": {
+    "windows": 30,
+    "window_overflow": 0,
+    "overlap": 0,
+    "panels": 84,
+    "panel_overflow": 0
+  },
+  "evidence": {
+    "archive": "/Users/chovy/.codex/visualizations/2026/11/27/01a21de5-c3ec-7283-8ba8-8470dbd59d43/batonai-conversation-v26-merge-evidence.zip",
+    "sha256": "a0701e43150910bea7ce0e074b82a83b8713995fbbd9c10970ef7fe43684822e",
+    "entries": 4395,
+    "bytes": 54004027
+  },
+  "limitation": "Raw SVG parity remains nonzero; see report.md. This records merge regression verification, not full 1:1 pixel acceptance."
+}

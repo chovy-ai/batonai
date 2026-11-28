@@ -45,6 +45,7 @@ export const uiMessages = defineMessages('ui', {
     copyDiff: '复制差异',
     copyImage: '复制图片',
     zoomImage: '放大图片 {name}',
+    videoPlaybackFailed: '无法播放此视频，可下载后在本地打开。',
 
     // Navigation, shell, overlays & feedback
     dismissBanner: '关闭提示',
@@ -230,6 +231,7 @@ export const uiMessages = defineMessages('ui', {
     conversationWorkProcess: '工作过程',
     conversationTurnRegion: '对话回合',
     conversationContinueGenerating: '继续生成',
+    conversationGeneratingReply: '正在生成回复…',
     progressRingCompleted: '已完成 {completed} / {total}',
     sidebarTreeExpandSection: '展开 {title}',
     sidebarTreeCollapseSection: '收起 {title}',
@@ -404,6 +406,7 @@ export const uiMessages = defineMessages('ui', {
     copyDiff: 'Copy diff',
     copyImage: 'Copy image',
     zoomImage: 'Zoom image {name}',
+    videoPlaybackFailed: 'Unable to play this video. Download it to open locally.',
 
     // Navigation, shell, overlays & feedback
     dismissBanner: 'Dismiss',
@@ -590,6 +593,7 @@ export const uiMessages = defineMessages('ui', {
     conversationWorkProcess: 'Work process',
     conversationTurnRegion: 'Conversation turn',
     conversationContinueGenerating: 'Continue generating',
+    conversationGeneratingReply: 'Generating reply…',
     progressRingCompleted: 'Completed {completed} of {total}',
     sidebarTreeExpandSection: 'Expand {title}',
     sidebarTreeCollapseSection: 'Collapse {title}',

@@ -7,9 +7,9 @@ export function commandOutputLines(output: string, failed = false) {
       const tone = /^(?:\s*[✓✔]|ok\s+\S+\s+\d+(?:\.\d+)?s(?:\s|$))/.test(line)
         ? 'text-success-foreground'
         : /^\s*(?:--- FAIL:|error:|Error:)/.test(line)
-          ? 'text-destructive'
+          ? 'font-medium text-destructive'
           : /^(?:FAIL\s|Test Files)/.test(line)
-            ? 'text-interaction text-muted-foreground'
+            ? 'text-muted-foreground'
             : failed
               ? 'text-foreground'
               : undefined;

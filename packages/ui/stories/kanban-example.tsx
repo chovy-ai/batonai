@@ -89,6 +89,7 @@ export const KanbanExample = memo(function KanbanExample({
       {tabs.tabs.length > 1 && (
         <div className="h-10 border-b border-border bg-background">
           <TabBar
+            density="task"
             tabs={tabs.tabs}
             activeId={tabs.activeId}
             onSelect={tabs.select}

@@ -44,7 +44,7 @@ export const ConversationToolEntry = observer(function ConversationToolEntry({
   if (kind === 'error') {
     return (
       <Banner
-        appearance="conversation"
+        appearance="conversation-error"
         variant="destructive"
         title={`${t('toolError')} · ${errorMessage ?? text}`}
         description={errorMessage ? text : undefined}

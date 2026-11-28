@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button, MessageComposer, Textarea } from '../src/components';
 import { Paperclip } from '../src/icons';
+import { ComposerQueueEditExample } from './composer-queue-edit-example';
 import { longConversationHistory } from './conversation-preview-turns';
 import { MessageComposerWorkbench } from './message-composer-workbench';
 
@@ -50,4 +51,8 @@ export const TaskComment: StoryObj = {
       />
     </div>
   ),
+};
+
+export const QueueEdit: StoryObj = {
+  render: () => <ComposerQueueEditExample />,
 };

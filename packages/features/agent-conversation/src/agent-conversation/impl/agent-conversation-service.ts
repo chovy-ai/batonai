@@ -330,6 +330,14 @@ export class AgentConversationService extends Disposable implements IAgentConver
     return this.attachments.get(fileId);
   }
 
+  holdAttachment(fileId: string): IDisposable {
+    return this.attachments.hold(fileId);
+  }
+
+  attachmentPreview(fileId: string) {
+    return this.attachments.preview(fileId);
+  }
+
   loadAttachment(fileId: string, reload = false): void {
     void this.attachments.load(fileId, reload);
   }
@@ -709,6 +717,20 @@ export class AgentConversationService extends Disposable implements IAgentConver
       return;
     }
     const composer = this.input.composer(id);
+    if (composer.queueEdit) {
+      const edit = this.input.prepareQueueEdit(id);
+      if (edit) {
+        const hold = this.retention.open(id);
+        void manager.commands
+          .updateQueue(
+            { type: 'replace', submissionId: edit.submissionId, item: edit.item },
+            edit.revision,
+          )
+          .then((saved) => this.input.finishQueueEdit(id, saved))
+          .finally(() => hold.dispose());
+      }
+      return;
+    }
     const command = composer.text;
     if (
       intent === 'send' &&
@@ -797,30 +819,20 @@ export class AgentConversationService extends Disposable implements IAgentConver
 
   async editQueued(id: string, submissionId: string, revision: number): Promise<boolean> {
     const manager = this.retention.get(id);
-    const item = manager?.model.submissions.get(submissionId)?.item;
-    if (!manager || !item) {
+    const submission = manager?.model.submissions.get(submissionId);
+    if (
+      !manager ||
+      !submission ||
+      submission.status !== 'queued' ||
+      manager.model.queue.revision !== revision
+    ) {
       return false;
     }
-    const hold = this.retention.open(id);
-    try {
-      const removed = await manager.commands.updateQueue(
-        { type: 'remove', submissionId },
-        revision,
-      );
-      if (removed) {
-        this.input.restore(id, item);
-        const patch: Partial<Settings> = {};
-        for (const field of ['model', 'reasoningEffort', 'serviceTier'] as const) {
-          if (item[field] !== undefined) {
-            patch[field] = item[field] ?? '';
-          }
-        }
-        this.input.setSettings(id, patch);
-      }
-      return removed;
-    } finally {
-      hold.dispose();
-    }
+    return this.input.beginQueueEdit(id, submissionId, revision, submission.item);
+  }
+
+  cancelQueuedEdit(id: string): void {
+    this.input.cancelQueueEdit(id);
   }
 
   moveQueued(id: string, submissionId: string, targetId: string, revision: number): void {

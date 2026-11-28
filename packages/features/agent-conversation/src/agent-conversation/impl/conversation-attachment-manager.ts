@@ -1,13 +1,21 @@
-import { Disposable } from '@batonai/bedrock/dispose';
+import { Disposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
 import { IFileDataService } from '@batonai/data-service';
 import { observable, runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
 import type { WorkspaceResource } from '../agent-conversation.interface';
 
+type Preview = WorkspaceResource<{ readonly url: string; readonly text?: string }>;
+interface Hold {
+  count: number;
+  generation: number;
+}
+
 export class ConversationAttachmentManager extends Disposable {
   static readonly deps = [IFileDataService] as const;
   private readonly files = observable.map<string, WorkspaceResource<Blob>>({}, { deep: false });
   private readonly pending = new Map<string, AbortController>();
+  private readonly holds = new Map<string, Hold>();
+  private readonly previews = observable.map<string, Preview>({}, { deep: false });
 
   constructor(private readonly data: IFileDataService) {
     super();
@@ -15,6 +23,30 @@ export class ConversationAttachmentManager extends Disposable {
 
   get(id: string) {
     return this.files.get(id);
+  }
+
+  preview(id: string) {
+    return this.previews.get(id);
+  }
+
+  hold(id: string) {
+    let hold = this.holds.get(id);
+    if (!hold) {
+      hold = { count: 0, generation: 0 };
+      this.holds.set(id, hold);
+      const cached = this.files.get(id);
+      if (cached) {
+        this.updatePreview(id, cached);
+      }
+      void this.load(id, false);
+    }
+    hold.count++;
+    return makeSafeDisposable(() => {
+      if (--hold.count === 0) {
+        this.holds.delete(id);
+        this.clearPreview(id);
+      }
+    });
   }
 
   async load(id: string, reload: boolean): Promise<void> {
@@ -52,6 +84,47 @@ export class ConversationAttachmentManager extends Disposable {
         }
       }
     });
+    this.updatePreview(id, resource);
+  }
+
+  private clearPreview(id: string): void {
+    const previous = this.previews.get(id);
+    if (previous?.status === 'ready') {
+      URL.revokeObjectURL(previous.value.url);
+    }
+    runInAction(() => this.previews.delete(id));
+  }
+
+  private updatePreview(id: string, resource: WorkspaceResource<Blob>): void {
+    const hold = this.holds.get(id);
+    if (!hold) {
+      return;
+    }
+    const generation = ++hold.generation;
+    this.clearPreview(id);
+    if (resource.status !== 'ready') {
+      runInAction(() => this.previews.set(id, resource));
+      return;
+    }
+    runInAction(() => this.previews.set(id, { status: 'loading' }));
+    void this.preparePreview(id, resource.value, hold, generation);
+  }
+
+  private async preparePreview(id: string, blob: Blob, hold: Hold, generation: number) {
+    try {
+      const text = blob.type.startsWith('text/')
+        ? await blob.slice(0, 1024 * 1024).text()
+        : undefined;
+      if (this.holds.get(id) !== hold || hold.generation !== generation) {
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      runInAction(() => this.previews.set(id, { status: 'ready', value: { url, text } }));
+    } catch (error) {
+      if (this.holds.get(id) === hold && hold.generation === generation) {
+        runInAction(() => this.previews.set(id, { status: 'error', error: describeError(error) }));
+      }
+    }
   }
 
   override dispose(): void {
@@ -59,6 +132,10 @@ export class ConversationAttachmentManager extends Disposable {
       controller.abort();
     }
     this.pending.clear();
+    this.holds.clear();
+    for (const id of this.previews.keys()) {
+      this.clearPreview(id);
+    }
     super.dispose();
   }
 }

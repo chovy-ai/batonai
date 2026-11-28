@@ -10,6 +10,7 @@ import {
   Spinner,
   TruncatedText,
   toast,
+  VideoPreview,
 } from '@batonai/ui/components';
 import { Download, RefreshCw } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
@@ -43,6 +44,7 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
   const file = display?.blob === blob ? display : undefined;
   const image = blob?.type.startsWith('image/') === true;
   const pdf = blob?.type === 'application/pdf';
+  const video = blob?.type.startsWith('video/') === true;
   useEffect(() => {
     if (!blob) {
       return;
@@ -146,7 +148,8 @@ export const ConversationAttachmentPreview = observer(function ConversationAttac
         <p className="text-caption text-muted-foreground">{t('attachmentPreviewTruncated')}</p>
       )}
       {file && pdf && <SidePdfPreview blob={file.blob} name={name} active />}
-      {file && !image && !pdf && !isTextFile(file.blob, name) && (
+      {file && video && <VideoPreview src={file.url} name={name} />}
+      {file && !image && !pdf && !video && !isTextFile(file.blob, name) && (
         <Empty title={t('attachmentDownloadable')} density="compact" />
       )}
     </section>

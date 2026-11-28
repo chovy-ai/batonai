@@ -24,7 +24,7 @@ export const ConversationListItem = memo(function ConversationListItem(
     <div
       data-slot="conversation-list-item"
       data-selected={selected || undefined}
-      className="group relative flex min-w-0 items-center gap-1 rounded-md border border-transparent pe-1 motion-safe:transition-colors hover:bg-secondary data-selected:bg-selection data-selected:hover:bg-selection-hover"
+      className="group relative flex min-w-0 items-center gap-1 rounded-md ring-shadow pe-1 motion-safe:transition-colors hover:bg-secondary data-selected:bg-selection data-selected:hover:bg-selection-hover"
     >
       <button
         type="button"

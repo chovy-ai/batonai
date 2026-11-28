@@ -34,12 +34,12 @@ export const ConversationHeaderBreadcrumb = observer(function ConversationHeader
     <>
       {projectLabel && (
         <>
-          <span className="max-w-28 shrink-0 truncate text-caption @[800px]:text-stream-label text-muted-foreground">
+          <span className="max-w-28 shrink-0 truncate text-label @[800px]:text-body text-muted-foreground">
             {projectLabel}
           </span>
           <span
             aria-hidden="true"
-            className="text-caption @[800px]:text-stream-label text-muted-foreground opacity-45"
+            className="text-label @[800px]:text-body @[800px]:me-0.5 text-muted-foreground opacity-45"
           >
             /
           </span>
@@ -48,7 +48,7 @@ export const ConversationHeaderBreadcrumb = observer(function ConversationHeader
       {sourceId && (
         <>
           <Tooltip content={sourceTitle}>
-            <span className="flex shrink-0 [&>button]:h-5.5 [&>button]:px-1.5 @[800px]:[&>button]:px-0 [&>button]:font-medium @[800px]:[&>button]:font-normal [&>button]:text-muted-foreground [&>button]:text-caption @[800px]:[&>button]:text-stream-label">
+            <span className="flex shrink-0 [&>button]:h-6.5 [&>button]:px-2 @[800px]:[&>button]:px-2 [&>button]:font-medium @[800px]:[&>button]:font-normal [&>button]:text-muted-foreground [&>button]:text-label @[800px]:[&>button]:text-body">
               <Button variant="ghost" size="xs" onClick={openSource} aria-label={sourceTitle}>
                 <span className="hidden max-w-42.5 @[800px]:max-w-64 truncate @[500px]:block">
                   {sourceTitle}
@@ -61,7 +61,7 @@ export const ConversationHeaderBreadcrumb = observer(function ConversationHeader
           </Tooltip>
           <span
             aria-hidden="true"
-            className="text-caption @[800px]:text-stream-label text-muted-foreground opacity-45"
+            className="text-label @[800px]:text-body text-muted-foreground opacity-45"
           >
             /
           </span>

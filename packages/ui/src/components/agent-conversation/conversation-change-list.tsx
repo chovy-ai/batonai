@@ -41,7 +41,7 @@ export const ConversationChangeList = memo(function ConversationChangeList({
     <ul
       data-slot="conversation-change-list"
       aria-label={t('conversationChangedFiles')}
-      className="grid min-w-0 border-b border-divider pb-1.25"
+      className="grid min-w-0 px-2.5 pt-3 pb-1.5 ring-shadow-divider"
     >
       {files.map((file) => {
         const selected = file.path === selectedPath;
@@ -54,32 +54,27 @@ export const ConversationChangeList = memo(function ConversationChangeList({
               data-path={file.path}
               data-selected={selected || undefined}
               onClick={handleSelect}
-              className="flex h-7 w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-start text-caption motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-ring data-selected:bg-selection"
+              className="flex h-8.5 w-full min-w-0 items-center gap-1.5 rounded-(--baton-radius-stream-control) px-2 text-start text-caption motion-safe:transition-colors hover:bg-hover focus-visible:ring-shadow-accent data-selected:bg-selection"
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  'flex size-3 shrink-0 items-center justify-center',
+                  'flex size-3.5 shrink-0 items-center justify-center',
                   selected ? 'text-accent-subtle' : 'text-muted-foreground',
                 )}
               >
-                <GitDiff size={12} />
+                <GitDiff size={14} />
               </span>
-              <span
-                className={cn(
-                  'min-w-0 flex-1 truncate font-mono text-[11px]',
-                  selected ? 'font-medium text-foreground' : 'font-normal text-muted-foreground',
-                )}
-              >
+              <span className="min-w-0 flex-1 -translate-y-[0.5px] truncate font-mono text-caption font-normal text-muted-foreground">
                 {file.name}
                 {file.directory && (
-                  <span className="ml-1.5 font-mono text-[10.5px] font-normal text-muted-foreground">
+                  <span className="ml-1.5 font-mono text-stream-timestamp font-normal text-muted-foreground">
                     {file.directory}
                   </span>
                 )}
               </span>
               {(additions > 0 || deletions > 0) && (
-                <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] tabular-nums">
+                <span className="flex shrink-0 -translate-y-[0.5px] items-center gap-2.25 font-mono text-stream-timestamp tabular-nums">
                   {additions > 0 && <span className="text-success-foreground">+{additions}</span>}
                   {deletions > 0 && <span className="text-diff-del-foreground">-{deletions}</span>}
                 </span>

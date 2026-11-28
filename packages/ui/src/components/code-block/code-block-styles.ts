@@ -8,7 +8,9 @@ export function codeViewportStyle(
   const numberedReply = appearance === 'frameless' && numbered;
   return cn(
     'baton-scrollbar font-mono focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-    numberedReply ? 'bg-code pt-1 pb-1.5 text-stream-detail leading-5.5' : 'text-code',
+    numberedReply
+      ? 'bg-code pt-1.5 pb-1.75 text-label leading-6.25 text-subtle-foreground'
+      : 'text-code',
     !numberedReply &&
       (appearance === 'log'
         ? 'rounded-md bg-code px-2 py-1.5 leading-relaxed'

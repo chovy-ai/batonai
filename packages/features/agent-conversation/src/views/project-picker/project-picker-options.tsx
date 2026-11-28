@@ -1,6 +1,6 @@
 import { formatShortcut, type ShortcutKey } from '@batonai/ui';
 import { Button, type CommandOption, ProjectIcon } from '@batonai/ui/components';
-import { FolderPlus, Pin } from '@batonai/ui/icons';
+import { Check, FolderPlus, Pin } from '@batonai/ui/icons';
 import type { MouseEvent, PointerEvent, ReactNode } from 'react';
 import type { ProjectPickerItem } from './project-picker-items';
 
@@ -60,7 +60,7 @@ export function buildProjectPickerOptions({
     group: groupHeading,
     icon: (
       <ProjectIcon
-        size="sm"
+        size="picker"
         isDefault={item.isDefault}
         monogram={item.monogram}
         iconDataUrl={item.iconDataUrl}
@@ -69,39 +69,42 @@ export function buildProjectPickerOptions({
     ),
     shortcut: buildShortcut(item, noProjectShortcut),
     trailing: item.isDefault ? undefined : (
-      <span
-        data-slot="project-picker-pin"
-        className={
-          item.pinned
-            ? 'group/pin inline-flex'
-            : 'group/pin inline-flex opacity-0 motion-safe:transition-opacity group-hover/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100'
-        }
-      >
-        <Button
-          variant="subtle"
-          size="icon-xs"
-          data-project-id={item.id}
-          data-pinned={item.pinned ? 'true' : 'false'}
-          aria-label={pinLabelFor(item)}
-          aria-pressed={item.pinned}
-          onPointerDown={onPinPointerDown}
-          onClick={onPinClick}
+      <span className="inline-flex items-center gap-2.25">
+        {item.isCurrent && <Check size={16} className="text-link" aria-hidden="true" />}
+        <span
+          data-slot="project-picker-pin"
+          className={
+            item.pinned
+              ? 'group/pin inline-flex [&>button]:size-6.5'
+              : 'group/pin inline-flex [&>button]:size-6.5 opacity-0 motion-safe:transition-opacity group-hover/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100'
+          }
         >
-          <span
-            className={
-              item.pinned
-                ? 'inline-flex text-subtle-foreground group-hover/pin:text-foreground'
-                : 'inline-flex text-dim-foreground group-hover/pin:text-foreground'
-            }
+          <Button
+            variant="subtle"
+            size="icon-xs"
+            data-project-id={item.id}
+            data-pinned={item.pinned ? 'true' : 'false'}
+            aria-label={pinLabelFor(item)}
+            aria-pressed={item.pinned}
+            onPointerDown={onPinPointerDown}
+            onClick={onPinClick}
           >
-            <Pin
-              size={14}
-              className="size-3.5"
-              weight={item.pinned ? 'fill' : undefined}
-              aria-hidden="true"
-            />
-          </span>
-        </Button>
+            <span
+              className={
+                item.pinned
+                  ? 'inline-flex text-subtle-foreground group-hover/pin:text-foreground'
+                  : 'inline-flex text-dim-foreground group-hover/pin:text-foreground'
+              }
+            >
+              <Pin
+                size={16}
+                className="size-4"
+                weight={item.pinned ? 'fill' : undefined}
+                aria-hidden="true"
+              />
+            </span>
+          </Button>
+        </span>
       </span>
     ),
   }));
@@ -121,16 +124,16 @@ export function renderProjectPickerListFooter({
   return (
     <div
       data-slot="project-picker-add-folder"
-      className="w-full [&>button]:w-full [&>button]:justify-between [&>button]:rounded-lg [&>button]:pr-3 [&>button]:pl-2.5 [&>button]:text-label [&>button]:font-normal [&>button]:text-subtle-foreground [&>button]:hover:text-foreground"
+      className="w-full [&>button]:w-full [&>button]:justify-between [&>button]:rounded-lg [&>button]:pr-3.5 [&>button]:pl-3.25 [&>button]:text-label [&>button]:font-normal [&>button]:text-subtle-foreground [&>button]:hover:text-foreground"
     >
       <Button variant="subtle" size="lg" disabled={disabled} onClick={onClick}>
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-3.25">
           <span className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground">
             <FolderPlus size={16} className="size-4" aria-hidden="true" />
           </span>
           <span className="truncate">{label}</span>
         </span>
-        <span className="min-w-6 shrink-0 text-right font-mono text-meta text-muted-foreground tabular-nums">
+        <span className="min-w-6 shrink-0 text-right font-sans text-meta text-muted-foreground tabular-nums">
           {formatShortcut(shortcut)}
         </span>
       </Button>

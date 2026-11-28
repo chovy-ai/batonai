@@ -28,20 +28,24 @@ export function FileChangeFooter({
       className={
         embedded
           ? 'flex flex-wrap items-center justify-between gap-1.5'
-          : 'flex flex-wrap items-center justify-between gap-1.5 border-t border-divider pt-2'
+          : 'flex flex-wrap items-center justify-between gap-1.5 ring-shadow-divider-top pt-2'
       }
     >
       {hasEditorAction && (
-        <span className="inline-flex [&>button]:px-0 [&>button]:text-micro [&>button]:font-medium [&>button]:text-accent-subtle">
+        <span className="inline-flex [&>button]:px-0 [&>button]:text-stream-action [&>button]:font-medium [&>button]:text-accent-subtle">
           <Button size="inline" variant="ghost" onClick={onOpenInEditor}>
-            <span>{t('openInEditor')}</span>
+            <span className={`stream-action-baseline ${embedded ? 'relative -top-px' : ''}`}>
+              {t('openInEditor')}
+            </span>
           </Button>
         </span>
       )}
       {hasPatch && (
-        <span className="ms-auto inline-flex [&>button]:px-0 [&>button]:text-micro [&>button]:font-normal [&>button]:text-muted-foreground">
+        <span className="ms-auto inline-flex [&>button]:px-0 [&>button]:text-stream-action [&>button]:font-normal [&>button]:text-muted-foreground">
           <Button size="inline" variant="ghost" onClick={onCopyPatch}>
-            <span>{copied ? t('copied') : t('copyPatch')}</span>
+            <span className={`stream-action-baseline ${embedded ? 'relative -top-px' : ''}`}>
+              {copied ? t('copied') : t('copyPatch')}
+            </span>
           </Button>
         </span>
       )}

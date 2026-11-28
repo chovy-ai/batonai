@@ -11,6 +11,7 @@ import {
   modalSurfaceStyle,
 } from '../shared/overlay-styles';
 import { CommandDialogFooter } from './command-dialog-footer';
+import { projectPickerDialogStyle } from './project-picker-dialog-style';
 
 type ForwardedCommandProps = Pick<
   CommandProps,
@@ -34,7 +35,7 @@ type ForwardedCommandProps = Pick<
 >;
 
 export interface CommandDialogProps extends ForwardedCommandProps {
-  appearance?: 'default' | 'conversation';
+  appearance?: 'default' | 'conversation' | 'project';
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -137,12 +138,13 @@ export const CommandDialog = memo(function CommandDialog({
             centeredModalStyle,
             'top-[12dvh] max-h-[calc(88dvh-1rem)] translate-y-0 rounded-(--baton-radius-command) bg-command-surface shadow-command after:pointer-events-none after:absolute after:inset-0 after:rounded-(--baton-radius-command) after:shadow-command-inset',
             compact
-              ? '[&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:h-6 [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:py-0 [&_[cmdk-group-items]]:gap-0! [&_[cmdk-item]]:h-7 [&_[cmdk-item]]:min-h-7 [&_[cmdk-item]]:py-0 max-w-[580px] [&_[data-slot=command-search]]:h-8.5 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:border-b [&_[data-slot=command-search]]:border-divider [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:px-3.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-caption [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-1.5 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-1 [&_[cmdk-list][data-empty=true]]:p-0'
-              : 'max-w-(--baton-width-command-dialog) [&_[data-slot=command-search]]:h-12 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:border-b [&_[data-slot=command-search]]:border-divider [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:pr-4 [&_[data-slot=command-search]]:pl-4.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-body max-sm:[&_[cmdk-input]]:text-section [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-2 [&_[cmdk-list][data-empty=true]]:p-0',
+              ? '[&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:h-6 [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:py-0 [&_[cmdk-group-items]]:gap-0! [&_[cmdk-item]]:h-7 [&_[cmdk-item]]:min-h-7 [&_[cmdk-item]]:py-0 max-w-[580px] [&_[data-slot=command-search]]:h-8.5 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:ring-shadow-divider-bottom [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:px-3.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-caption [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-1.5 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-1 [&_[cmdk-list][data-empty=true]]:p-0'
+              : 'max-w-(--baton-width-command-dialog) [&_[data-slot=command-search]]:h-12 [&_[data-slot=command-search]]:gap-2 [&_[data-slot=command-search]]:ring-shadow-divider-bottom [&_[data-slot=command-search]]:bg-transparent [&_[data-slot=command-search]]:pr-4 [&_[data-slot=command-search]]:pl-4.5 [&_[cmdk-input]]:h-full [&_[cmdk-input]]:text-body max-sm:[&_[cmdk-input]]:text-section [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-list]]:pb-2 [&_[cmdk-list][data-empty=true]]:p-0',
             '[&_[data-slot=command-list-viewport][data-scrollable=true]]:min-h-0 [&_[data-slot=command-list-viewport][data-scrollable=true]]:max-h-96',
             '[&_[cmdk-list]:not([data-viewport-scroll=true])]:max-h-96',
+            appearance === 'project' && projectPickerDialogStyle,
             appearance === 'conversation' &&
-              'baton-conversation max-w-[348px] rounded-(--baton-radius-sheet) bg-popover [&_[cmdk-list]]:min-h-43.5 [&_[cmdk-item][data-selected=true]]:font-semibold [&_[cmdk-item][data-value=load-earlier]]:font-medium [&_[cmdk-item][data-value=load-earlier]]:text-link [&_[cmdk-item][data-value=load-earlier]]:ring-shadow-divider [&_[data-slot=command-search]]:h-9 [&_[cmdk-list]]:pt-0.5 [&_[cmdk-item][data-value=load-earlier]_svg]:text-link [&_[data-slot=command-search]]:border-0 [&_[data-slot=command-search]]:ring-shadow-divider [&_[cmdk-input]]:text-[12px] [&_[cmdk-item]]:h-8 [&_[cmdk-item]]:min-h-8 [&_[cmdk-item]]:text-[11.5px] [&_[data-slot=command-shortcut]]:font-mono [&_[data-slot=command-shortcut]]:text-[10px]',
+              'baton-conversation max-w-[394px] rounded-(--baton-radius-sheet) bg-popover [&_[cmdk-list]]:min-h-0 [&_[cmdk-list]]:px-2 [&_[cmdk-list]]:pt-0 [&_[cmdk-list]]:pb-[13px] [&_[cmdk-item]]:h-8.5 [&_[cmdk-item]]:min-h-8.5 [&_[cmdk-item]]:mb-1 [&_[cmdk-item]]:text-stream-action [&_[cmdk-item]]:ps-2 [&_[cmdk-item]]:pe-1.5 [&_[cmdk-item]]:text-subtle-foreground [&_[cmdk-item]>span]:translate-y-[0.3px] [&_[cmdk-item][data-selected=true]]:font-semibold [&_[cmdk-item][data-selected=true]]:text-foreground [&_[cmdk-item][data-value=load-earlier]]:h-10 [&_[cmdk-item][data-value=load-earlier]]:mb-1.75 [&_[cmdk-item][data-value=load-earlier]]:ps-1.5 [&_[cmdk-item][data-value=load-earlier]>span]:translate-y-[1.3px] [&_[cmdk-item][data-value=load-earlier]_[data-slot=command-item-label]]:-translate-y-[0.5px] [&_[cmdk-item][data-value=load-earlier]]:gap-1.75 [&_[cmdk-item][data-value=load-earlier]]:font-medium [&_[cmdk-item][data-value=load-earlier]]:text-accent-subtle [&_[cmdk-item][data-value=load-earlier]]:rounded-none [&_[cmdk-item][data-value=load-earlier]]:ring-shadow-divider-bottom [&_[cmdk-item][data-value=load-earlier]_svg]:size-3.5 [&_[cmdk-item][data-value=load-earlier]_svg]:text-link [&_[data-slot=command-search]]:h-11 [&_[data-slot=command-search]>span:first-child]:size-3.5 [&_[data-slot=command-search]_svg]:size-3.5 [&_[data-slot=command-search]]:pb-0 [&_[data-slot=command-search]]:ring-shadow-divider [&_[cmdk-input]]:text-label [&_[cmdk-input]]:-translate-y-px [&_[cmdk-input]]:placeholder:text-faint-foreground [&_[data-slot=command-shortcut]]:font-mono [&_[data-slot=command-shortcut]]:text-stream-timestamp [&_[data-slot=command-shortcut]]:translate-y-0 [&_[data-slot=command-shortcut]]:text-faint-foreground [&_[cmdk-item][data-selected=true]_[data-slot=command-shortcut]]:text-muted-foreground [&_[data-slot=command-item-label]]:-translate-y-[1.5px]',
           )}
         >
           <Primitive.Title className="sr-only">{resolvedTitle}</Primitive.Title>
@@ -161,6 +163,7 @@ export const CommandDialog = memo(function CommandDialog({
           />
           <CommandDialogFooter
             compact={compact}
+            project={appearance === 'project'}
             conversation={appearance === 'conversation'}
             subtle={footerSurface === 'subtle'}
             onBack={onBack}

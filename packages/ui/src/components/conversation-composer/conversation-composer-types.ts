@@ -3,6 +3,7 @@ import type { DateInput } from '../../format';
 import type { CommandOption } from '../command/command';
 import type { ComposerAction } from '../message-composer/message-composer';
 import type { SelectOption } from '../select/select';
+import type { ComposerEditorHandle } from './composer-editor-types';
 
 export interface ComposerAttachment {
   foldedPaste?: boolean;
@@ -122,11 +123,12 @@ export interface ConversationComposerProps {
   /** Starts an empty running composer as one row; focusing restores all controls. */
   compact?: boolean;
   label: string;
-  editorRef?: RefObject<HTMLTextAreaElement | null>;
+  editorRef?: RefObject<ComposerEditorHandle | null>;
   value: string;
   onValueChange: (value: string) => void;
   placeholder?: string;
   readOnly?: boolean;
+  editing?: { label: string; cancelLabel: string; onCancel: () => void; disabled?: boolean };
   submitAction: ComposerAction;
   secondaryAction?: ComposerAction;
   attachments?: readonly ComposerAttachment[];

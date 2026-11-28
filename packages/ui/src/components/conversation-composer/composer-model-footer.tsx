@@ -31,7 +31,7 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
   return (
     <footer
       data-slot="composer-model-footer"
-      className="flex h-9.5 flex-wrap items-center justify-between gap-2 border-t border-divider px-2 py-1 [&_[data-slot=composer-permission-trigger]]:-translate-y-px"
+      className="flex h-10.5 flex-wrap items-center justify-between gap-2 ring-shadow-divider px-2.5 py-1 [&_[data-slot=composer-permission-trigger]]:w-27.5 [&_[data-slot=composer-permission-trigger]]:justify-start [&_[data-slot=composer-permission-trigger]]:gap-1.5 [&_[data-slot=composer-permission-trigger]]:ps-2.5 [&_[data-slot=composer-permission-trigger]]:pe-1.25 [&_[data-slot=composer-permission-trigger]>svg:last-child]:size-3.25 [&_[data-slot=composer-permission-trigger]>svg:last-child]:text-muted-foreground [&_[data-slot=composer-permission-trigger]>svg:last-child]:ml-auto"
     >
       {serviceTier ? (
         <Primitive.Root
@@ -39,14 +39,14 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
           value={serviceTier.value}
           onValueChange={selectServiceTier}
           disabled={serviceTier.disabled}
-          className="inline-flex items-center rounded-md bg-secondary p-0.5 ring-shadow-divider forced-colors:border forced-colors:border-divider"
+          className="inline-flex w-37.5 items-center rounded-(--baton-radius-stream-control) bg-secondary p-0.5 ring-shadow-divider forced-colors:border forced-colors:border-divider"
         >
           {serviceTier.options.map((tier) => {
             const selected = tier.value === serviceTier.value;
             const icon =
               tier.icon ??
               (tier.value === 'fast' ? (
-                <Lightning size={11} aria-hidden="true" className="shrink-0 opacity-80" />
+                <Lightning size={13} aria-hidden="true" className="shrink-0 opacity-80" />
               ) : null);
             return (
               <Primitive.Item
@@ -54,14 +54,14 @@ export const ComposerModelFooter = memo(function ComposerModelFooter({
                 value={tier.value}
                 disabled={serviceTier.disabled || tier.disabled}
                 className={cn(
-                  'inline-flex h-5.5 min-w-14 items-center gap-1 rounded-sm px-1.5 text-compact-label first:min-w-15.5 first:justify-center first:px-1 font-normal motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                  'inline-flex h-6 min-w-0 flex-1 items-center gap-1 rounded-sm px-1.75 text-stream-action first:w-19 first:flex-none first:justify-center first:px-1 font-normal motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
                   selected
                     ? 'bg-tray-pill-active font-medium text-foreground shadow-control'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {icon}
-                <span className="-translate-y-[0.5px]">{tier.selectedLabel ?? tier.label}</span>
+                <span className="translate-y-[0.5px]">{tier.selectedLabel ?? tier.label}</span>
               </Primitive.Item>
             );
           })}

@@ -5,7 +5,7 @@ import type { ConversationListItemProps } from './conversation-list-item-types';
 import { InlineTitleEditor } from './inline-title-editor';
 
 /**
- * Compact 28px single-line conversation row used for archived conversations:
+ * Compact 32px single-line conversation row used for archived conversations:
  * project badge + truncated title + relative timestamp, desaturated at rest
  * and restoring full project badge hue and primary title color on hover/selection.
  */
@@ -59,10 +59,10 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
       {projectBadge && (
         <span
           className={cn(
-            'flex size-4 shrink-0 items-center justify-center motion-safe:transition-[filter,opacity] [&>[data-slot=project-icon]]:size-4 [&>[data-slot=project-icon]]:rounded-sm [&>[data-slot=project-icon]]:text-[8px]',
+            'flex size-4.5 shrink-0 items-center justify-center motion-safe:transition-colors [&>[data-slot=project-icon]]:size-4.5 [&>[data-slot=project-icon]]:rounded-(--baton-radius-project-compact) [&>[data-slot=project-icon]]:text-stream-chip [&>[data-slot=project-icon]>span]:-translate-y-[1.1px]',
             selected
-              ? 'opacity-100 grayscale-0'
-              : 'opacity-55 grayscale group-hover/archived:opacity-100 group-hover/archived:grayscale-0 group-focus-within/archived:opacity-100 group-focus-within/archived:grayscale-0',
+              ? ''
+              : 'group-[:not(:hover)]/archived:[&>[data-tier=monogram]]:bg-(--baton-archived-badge-fill) group-[:not(:hover)]/archived:[&>[data-tier=monogram]]:text-(--baton-archived-badge-text)',
           )}
         >
           {projectBadge}
@@ -78,10 +78,10 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
       ) : (
         <span
           className={cn(
-            'min-w-0 flex-1 truncate text-caption motion-safe:transition-colors',
+            'min-w-0 flex-1 -translate-y-[0.5px] truncate text-label motion-safe:transition-colors',
             selected
               ? 'font-medium text-foreground'
-              : 'text-muted-foreground/85 group-hover/archived:font-medium group-hover/archived:text-foreground group-focus-within/archived:text-foreground',
+              : 'text-muted-foreground/84 group-hover/archived:font-medium group-hover/archived:text-foreground group-focus-within/archived:text-foreground',
           )}
         >
           {title}
@@ -90,7 +90,7 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
       {timestamp && (
         <span
           className={cn(
-            'shrink-0 font-mono text-micro text-muted-foreground/70 tabular-nums motion-safe:transition-opacity group-hover/archived:text-muted-foreground',
+            'shrink-0 translate-y-px font-mono text-caption text-muted-foreground/72 tabular-nums motion-safe:transition-opacity group-hover/archived:text-muted-foreground/92',
             Boolean(actions) &&
               'group-hover/archived:opacity-0 group-focus-within/archived:opacity-0 group-data-actions-visible/archived:opacity-0',
           )}
@@ -107,10 +107,10 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
       data-density="compact"
       data-selected={selected || undefined}
       data-actions-visible={actionsVisible || undefined}
-      className="group/archived relative min-w-0 rounded-md motion-safe:transition-colors hover:bg-selection data-selected:bg-selection data-selected:hover:bg-selection-hover"
+      className="baton-conversation-chrome group/archived relative min-w-0 rounded-(--baton-radius-stream-control) motion-safe:transition-colors hover:bg-(--baton-archived-hover) data-selected:bg-(--baton-archived-hover)"
     >
       {renaming ? (
-        <div className="flex h-7 w-full min-w-0 items-center gap-2 px-2 text-start">
+        <div className="flex h-8 w-full min-w-0 items-center gap-2 px-2 text-start">
           {rowContent}
         </div>
       ) : (
@@ -121,7 +121,7 @@ export const ConversationCompactItem = memo(function ConversationCompactItem({
           onMouseDown={handleMouseDown}
           onAuxClick={handleAuxClick}
           onDoubleClick={handleDoubleClick}
-          className="flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className="flex h-8 w-full min-w-0 items-center gap-2 rounded-(--baton-radius-stream-control) px-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           {rowContent}
         </button>

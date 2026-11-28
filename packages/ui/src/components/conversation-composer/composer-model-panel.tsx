@@ -146,22 +146,25 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
   }, [open, searching, visibleModels]);
 
   return (
-    <div className="@container w-(--baton-width-model-panel) max-w-(--radix-popover-content-available-width)">
-      <div className="grid min-w-0 @md:grid-cols-[2.5rem_minmax(0,1fr)_10rem]">
+    <div
+      data-slot="composer-model-panel"
+      className="baton-conversation-chrome @container w-(--baton-width-model-panel) max-w-(--radix-popover-content-available-width)"
+    >
+      <div className="grid min-w-0 @md:h-62.5 @md:grid-cols-[46px_minmax(0,1fr)_196px]">
         <ComposerModelProviderRail
           providers={providers}
           activeProviderId={provider?.id}
           locked={selection.providerLocked}
           onSelectProvider={selectProvider}
         />
-        <div className="min-w-0">
+        <div className="min-w-0 [&_[data-slot=command-search]]:px-3.25 [&_[data-slot=command-search]]:gap-1.75 [&_[data-slot=command-search]>span:first-child]:size-3.75 [&_[data-slot=command-search]_svg]:size-3.75 [&_[data-slot=command-search]]:h-9.5 [&_[data-slot=command-search]]:pb-0 [&_[cmdk-input]]:text-label [&_[cmdk-list]]:pt-1.5 [&_[cmdk-list]]:pl-1.5 [&_[cmdk-list]]:pr-2.5 [&_[cmdk-item]]:h-7.75 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:pr-1.5 [&_[data-slot=command-item-end]]:gap-1 [&_[cmdk-item]>span:first-child>svg]:size-3.75! [&_[cmdk-item]>span:first-child>img]:size-3.75! [&_[data-slot=command-shortcut]]:translate-y-px [&_[cmdk-item]]:text-label [&_[cmdk-group-items]]:gap-0.75 [&_[cmdk-item]_svg]:size-3.5 [&_[data-slot=command-shortcut]]:text-caption [&_[data-slot=command-item-label]]:-translate-y-[1.5px] ">
           <Command
             label={t('composerAvailableModels')}
             placeholder={t('composerSearchModelsPlaceholder')}
             emptyText={t('composerNoMatchingModels')}
             options={options}
             selectedValue={activeKey}
-            selectionIndicatorPosition="inline"
+            selectionIndicatorPosition="end"
             shortcutVariant="plain"
             density="compact"
             onSelect={selectModel}
@@ -171,7 +174,7 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
             autoFocus
           />
           {showMore && !searching && (
-            <div className="px-2 pb-1.5 [&>button]:-translate-y-[1.5px] [&>button]:px-1.25 [&>button]:text-compact-label [&>button]:font-normal [&>button]:text-muted-foreground">
+            <div className="px-2 pb-1.5 [&>button]:translate-y-[1.5px] [&>button]:px-1.5 [&>button]:text-stream-action [&>button]:font-normal [&>button]:text-muted-foreground">
               <Button variant="ghost" size="xs" aria-expanded={expanded} onClick={toggleExpanded}>
                 {expanded ? t('composerCollapseModels') : t('composerShowMoreModels')}
               </Button>

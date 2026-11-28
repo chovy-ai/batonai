@@ -67,7 +67,7 @@ it('uses the submission receipt to display a committed message once before the R
   }
 });
 
-it('refreshes a stale queue without replaying a reorder or restoring a queued draft', async () => {
+it('refreshes stale queue actions without replaying them and preserves both drafts during an in-place edit', async () => {
   const harness = createHarness();
   const { service, data, topics } = harness;
   const hold = service.open('c1');
@@ -106,24 +106,98 @@ it('refreshes a stale queue without replaying a reorder or restoring a queued dr
       queue: { ...queue, revision: 6 },
       submissions: [queued, next],
     });
-    await expect(service.editQueued('c1', queued.submissionId, 5)).resolves.toBe(false);
-    expect(service.composer('c1').text).toBe('draft');
+    await expect(service.editQueued('c1', queued.submissionId, 5)).resolves.toBe(true);
+    expect(data.updateQueue).toHaveBeenCalledTimes(1);
+    expect(service.conversation('c1')?.queue.submissionIds).toEqual(queue.submissionIds);
+    service.setText('c1', 'edited');
+    service.send('c1');
+    await settle();
+    expect(service.composer('c1').text).toBe('edited');
     expect(data.updateQueue).toHaveBeenCalledTimes(2);
+    expect(service.conversation('c1')?.submissions.get(queued.submissionId)?.item.text).toBe(
+      'first',
+    );
+    service.cancelQueuedEdit('c1');
+    expect(service.composer('c1').text).toBe('draft');
     data.updateQueue.mockResolvedValueOnce({
       ...queue,
       revision: 7,
-      submissionIds: [next.submissionId],
     });
     await expect(service.editQueued('c1', queued.submissionId, 6)).resolves.toBe(true);
     expect(service.composer('c1')).toMatchObject({
-      text: 'first\ndraft',
+      text: 'first',
       settings: { model: 'fixture' },
     });
+    service.setText('c1', 'saved edit');
+    service.send('c1', 'steer');
+    await settle();
+    expect(data.updateQueue).toHaveBeenLastCalledWith(
+      'c1',
+      {
+        type: 'replace',
+        submissionId: queued.submissionId,
+        item: { ...item, text: 'saved edit', model: 'fixture', permissionMode: undefined },
+      },
+      6,
+    );
+    expect(data.submit).not.toHaveBeenCalled();
+    expect(data.steer).not.toHaveBeenCalled();
+    expect(service.conversation('c1')?.queue.submissionIds).toEqual(queue.submissionIds);
+    expect(service.conversation('c1')?.submissions.get(queued.submissionId)?.item.text).toBe(
+      'saved edit',
+    );
+    expect(service.composer('c1').text).toBe('draft');
+    expect(service.composer('c1').queueEdit).toBeUndefined();
   } finally {
     hold.dispose();
     harness.dispose();
   }
 });
+
+it.each(['queued', 'attached'] as const)(
+  'does not overwrite a newer %s submission when an edit response arrives late',
+  async (status) => {
+    const harness = createHarness();
+    const { service, data, topics } = harness;
+    const hold = service.open('c1');
+    const queued = { ...submission, status: 'queued' as const };
+    const queue = { revision: 4, paused: true, submissionIds: [queued.submissionId] };
+    const request = deferred<typeof queue>();
+    try {
+      data.getConversation.mockResolvedValueOnce({ ...snapshot, queue, submissions: [queued] });
+      topics.get('c1')?.ready.resolve(true);
+      await settle();
+      service.setText('c1', 'original draft');
+      await service.editQueued('c1', queued.submissionId, 4);
+      service.setText('c1', 'first replacement');
+      data.updateQueue.mockReturnValueOnce(request.promise);
+      service.send('c1');
+      const newer = { ...queued, status, item: { ...item, text: 'newer authoritative content' } };
+      const nextQueue = {
+        ...queue,
+        revision: 6,
+        submissionIds: status === 'queued' ? queue.submissionIds : [],
+      };
+      topics
+        .get('c1')
+        ?.receive(
+          push(
+            { ...envelope(1), type: 'submission.updated', payload: newer },
+            { ...envelope(2), type: 'queue.updated', payload: nextQueue },
+          ),
+        );
+      request.resolve({ ...queue, revision: 5 });
+      await settle();
+      expect(service.conversation('c1')?.submissions.get(queued.submissionId)).toMatchObject(newer);
+      expect(service.conversation('c1')?.queue).toMatchObject(nextQueue);
+      expect(service.composer('c1').text).toBe('original draft');
+      expect(service.composer('c1').queueEdit).toBeUndefined();
+    } finally {
+      hold.dispose();
+      harness.dispose();
+    }
+  },
+);
 
 it('submits the selected quote with the message while keeping quote-only drafts unsendable', async () => {
   const harness = createHarness();

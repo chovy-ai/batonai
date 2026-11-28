@@ -105,18 +105,18 @@ export const CodeBlock = memo(function CodeBlock({
           log
             ? 'flex items-center justify-between gap-3 px-2'
             : frameless
-              ? 'flex min-h-7 items-center justify-between gap-3 bg-code-header px-3 py-0.5 ring-shadow-divider [&_button]:size-3 [&_button_svg]:size-3'
+              ? 'flex min-h-7.5 items-center justify-between gap-3 bg-code-header px-3 py-0.5 ring-shadow-divider [&_button]:size-3.5 [&_button_svg]:size-3.5 [&_button]:text-muted-foreground'
               : 'flex items-center justify-between gap-3 border-b border-divider px-3 py-0.5'
         }
       >
         <span
           className={
             frameless
-              ? 'flex min-w-0 items-center gap-1.5 truncate font-mono text-micro text-muted-foreground'
+              ? 'flex min-w-0 items-center gap-1.75 truncate font-mono text-caption text-muted-foreground'
               : 'truncate font-mono text-meta text-muted-foreground'
           }
         >
-          {frameless && title && <FileCode size={12} className="shrink-0" aria-hidden="true" />}
+          {frameless && title && <FileCode size={14} className="shrink-0" aria-hidden="true" />}
           <span className="truncate">{title && language ? `${language} · ${title}` : label}</span>
         </span>
         <CopyButton value={code} label={t('copyCode')} size="icon-xs" />

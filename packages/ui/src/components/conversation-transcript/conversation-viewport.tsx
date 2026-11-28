@@ -28,6 +28,8 @@ export interface ConversationViewportProps {
   getItemAnchor?: GetConversationItemAnchor;
   onScroll?: UIEventHandler<HTMLDivElement>;
   initialScrollTop?: number;
+  /** Keeps the final queue row at the flow's bottom when the transcript is shorter than its viewport. */
+  bottomItemId?: string;
   /** Call preservePosition before a disclosure changes the row height. */
   renderItem: (id: string, preservePosition: (detachFromEnd: boolean) => void) => ReactNode;
   renderNavigation?: (
@@ -46,6 +48,7 @@ export const ConversationViewport = memo(function ConversationViewport({
   getItemAnchor,
   onScroll,
   initialScrollTop,
+  bottomItemId,
   renderItem,
   renderNavigation,
 }: ConversationViewportProps) {
@@ -86,6 +89,9 @@ export const ConversationViewport = memo(function ConversationViewport({
       <div
         className={cn(
           '@container relative size-full min-h-0 min-w-0',
+          bottomItemId &&
+            !virtualized &&
+            '[&_[data-radix-scroll-area-viewport]>div]:flex! [&_[data-radix-scroll-area-viewport]>div]:min-h-full [&_[data-radix-scroll-area-viewport]>div]:flex-col',
           virtualized && '[&_[data-radix-scroll-area-viewport]]:[overflow-anchor:none]',
         )}
         data-slot="conversation-viewport"
@@ -94,9 +100,9 @@ export const ConversationViewport = memo(function ConversationViewport({
           <div
             ref={contentRef}
             className={cn(
-              'min-w-0 pb-4 @xl:group-data-[docked]/conversation:pb-16',
+              'min-w-0 pb-4',
+              bottomItemId && !virtualized && 'flex flex-1 flex-col',
               conversationColumnInset,
-              renderNavigation && 'pe-10',
             )}
           >
             {itemIds.length > 0 ? (
@@ -105,7 +111,10 @@ export const ConversationViewport = memo(function ConversationViewport({
                 ref={bindList}
                 data-slot="conversation-viewport-list"
                 data-virtualized={virtualized || undefined}
-                className="relative min-w-0 list-none"
+                className={cn(
+                  'relative min-w-0 list-none',
+                  bottomItemId && !virtualized && 'flex flex-1 flex-col',
+                )}
               >
                 {indices.map((index) => {
                   const id = itemIds[index];
@@ -121,8 +130,9 @@ export const ConversationViewport = memo(function ConversationViewport({
                         tabIndex={-1}
                         className={cn(
                           'min-w-0 pb-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                          index === 0 ? 'pt-2.5' : 'pt-1.5',
+                          index === 0 ? 'pt-7' : 'pt-1.5 conversation-turn-divider',
                           !virtualized && 'relative',
+                          !virtualized && id === bottomItemId && 'mt-auto',
                           virtualized && 'absolute inset-x-0 top-0',
                         )}
                       >

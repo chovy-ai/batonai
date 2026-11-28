@@ -14,19 +14,23 @@ const forwardShortcut = ['Mod', ']'] as const;
 interface TabBarHistoryProps {
   history: TabBarHistoryValue;
   compact?: boolean;
+  task?: boolean;
 }
 
 /** Back and forward for the current tab's own history. */
 export const TabBarHistory = memo(function TabBarHistory({
   history,
   compact = false,
+  task = false,
 }: TabBarHistoryProps) {
   const t = useTranslator(uiMessages);
   return (
     <div
       data-slot="tab-bar-history"
       className={cn(
-        'flex shrink-0 items-center gap-1 [&>button:disabled]:opacity-40',
+        'flex shrink-0 items-center gap-1',
+        !compact && !task && 'relative -left-0.5 [&>button:last-child:disabled]:opacity-40',
+        task && '[&>button:disabled]:opacity-40',
         compact &&
           'gap-0.5 pr-2.5 [&>button:first-child:disabled]:opacity-70 [&>button:last-child:disabled]:opacity-45',
       )}

@@ -42,6 +42,7 @@ export const conversationCoreMessages = defineMessages('agentConversationCore', 
     uncertainCreateOrSendOnClose: '应用关闭时尚未收到创建或发送确认',
     syncCreatedConversationFailed: '无法同步已创建的对话，请重试',
     pastedFilename: '粘贴文本.txt',
+    queueEditAttachmentsPending: '请先完成或移除当前草稿中未完成的附件，再编辑排队消息。',
   },
   'en-US': {
     errorUnavailable:
@@ -98,5 +99,7 @@ export const conversationCoreMessages = defineMessages('agentConversationCore', 
       'Creation or send confirmation was not received before the app closed',
     syncCreatedConversationFailed: 'Unable to sync the created conversation. Please try again.',
     pastedFilename: 'pasted-text.txt',
+    queueEditAttachmentsPending:
+      'Finish or remove pending attachments in the current draft before editing a queued message.',
   },
 });

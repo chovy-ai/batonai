@@ -42,6 +42,8 @@ import type {
 } from '@batonai/infra/host-web-preview';
 import type { IComposerModel } from '../composer/composer.interface';
 
+export { sentAttachmentKind } from '../common/pasted-attachment';
+
 export {
   type ProjectedItem,
   projectTurnRows,
@@ -263,7 +265,7 @@ export interface IProviderCatalogModel {
 
 export type ConversationImageState =
   | { readonly status: 'loading' }
-  | { readonly status: 'ready'; readonly url: string }
+  | { readonly status: 'ready'; readonly url: string; readonly mimeType?: string }
   | { readonly status: 'error'; readonly error: ConversationError };
 
 /** Provides observable conversations and commands. Callers release holds from open and holdImage. */
@@ -309,6 +311,11 @@ export interface IAgentConversationService extends BrandedService {
   closeSideTab(id: string, key: string): void;
   openAttachment(id: string, fileId: string, name: string): void;
   attachment(fileId: string): WorkspaceResource<Blob> | undefined;
+  /** A mounted sent-media preview owns a hold; the last release revokes its object URL. */
+  holdAttachment(fileId: string): IDisposable;
+  attachmentPreview(
+    fileId: string,
+  ): WorkspaceResource<{ readonly url: string; readonly text?: string }> | undefined;
   loadAttachment(fileId: string, reload?: boolean): void;
   createSideFromDraft(key: string): void;
   createSideConversation(
@@ -353,6 +360,7 @@ export interface IAgentConversationService extends BrandedService {
   sendQueuedNow(id: string, submissionId: string, revision: number): void;
   removeQueued(id: string, submissionId: string): void;
   editQueued(id: string, submissionId: string, revision: number): Promise<boolean>;
+  cancelQueuedEdit(id: string): void;
   moveQueued(id: string, submissionId: string, targetId: string, revision: number): void;
   setDirectory(id: string, cwd: string): void;
   rename(id: string, title: string): Promise<ConversationError | undefined>;

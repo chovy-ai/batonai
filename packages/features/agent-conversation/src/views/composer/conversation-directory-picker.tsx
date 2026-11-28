@@ -113,6 +113,7 @@ export const ConversationDirectoryPicker = observer(function ConversationDirecto
         displayPath: compactWorkdir(project.path),
         monogram: projectMonogram(project.title),
         iconDataUrl: project.iconDataUrl,
+        isDefault: project.isDefault,
       })),
     [filtered, visibleCount],
   );

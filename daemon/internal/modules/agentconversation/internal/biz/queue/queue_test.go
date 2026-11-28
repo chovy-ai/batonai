@@ -193,6 +193,16 @@ func (r *memSubRepo) SetQueuedPosition(_ context.Context, conversationID, id str
 	return nil
 }
 
+func (r *memSubRepo) SaveQueuedItem(_ context.Context, conversationID, id, item string) error {
+	row := r.rows[id]
+	if row.ConversationID != conversationID || row.Status != contract.SubmissionQueued {
+		return contract.ErrSubmissionNotQueued
+	}
+	row.Item = item
+	r.rows[id] = row
+	return nil
+}
+
 type memRuntime struct {
 	sessions        map[string]conversation.RuntimeSession
 	nextSeq         int64

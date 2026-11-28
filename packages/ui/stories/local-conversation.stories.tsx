@@ -47,6 +47,7 @@ import {
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useRef, useState } from 'react';
 import workspacePreview from '../browser/baselines/chromium/darwin/list-light-960.png';
+import type { ComposerEditorHandle } from '../src/components';
 import type { ConversationTurn } from './conversation/preview-conversation-types';
 import { PreviewTranscript } from './conversation/preview-transcript';
 
@@ -71,7 +72,7 @@ function LocalConversationExample({ workspace = false }: { workspace?: boolean }
   const [inspector, setInspector] = useState(false);
   const [text, setText] = useState('');
   const [quote, setQuote] = useState<string>();
-  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const editorRef = useRef<ComposerEditorHandle>(null);
   const [messages, setMessages] = useState<Record<string, string[]>>({});
   const open = usePersistCallback(() => setInspector((value) => !value));
   const back = usePersistCallback(() => select(undefined));
@@ -174,6 +175,7 @@ function LocalConversationExample({ workspace = false }: { workspace?: boolean }
             <DetailLayout
               bodyLayout="fill"
               inspectorTitle="资源"
+              inspectorDivider="inline"
               inspector={<p className="text-label">layout.tsx</p>}
               inspectorOpen={inspector}
               onInspectorOpenChange={setInspector}

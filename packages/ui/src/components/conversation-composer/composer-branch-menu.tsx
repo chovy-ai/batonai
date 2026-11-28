@@ -55,20 +55,20 @@ export const ComposerBranchMenu = memo(function ComposerBranchMenu({
   return (
     <div
       data-slot="composer-branch-menu"
-      className="w-(--baton-width-branch-menu) max-w-(--radix-popover-content-available-width)"
+      className="baton-conversation-chrome w-(--baton-width-branch-menu) max-w-(--radix-popover-content-available-width)"
     >
-      <div className="relative flex h-8.5 items-center gap-2 px-3 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:ring-shadow-divider">
-        <Search size={13} aria-hidden="true" className="text-muted-foreground" />
+      <div className="relative flex h-9.5 items-center gap-1.75 px-3.25 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:ring-shadow-divider">
+        <Search size={15} aria-hidden="true" className="text-muted-foreground" />
         <input
           aria-label={t('composerBranchSearch')}
           placeholder={t('composerBranchSearch')}
           value={query}
           onChange={changeQuery}
           disabled={disabled}
-          className="min-w-0 flex-1 bg-transparent text-caption outline-none focus:outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent text-label outline-none focus:outline-none placeholder:text-muted-foreground"
         />
       </div>
-      <div className="baton-scrollbar max-h-56 overflow-y-auto pt-1.25 pr-2.25 pb-px pl-1.25 [&>button]:h-6.5">
+      <div className="baton-scrollbar max-h-56 overflow-y-auto pt-1.5 pr-2.5 pb-0 pl-1.5 [&>button]:h-8">
         {error ? (
           <p role="alert" className="px-2 py-2 text-caption text-destructive">
             {error}
@@ -81,7 +81,7 @@ export const ComposerBranchMenu = memo(function ComposerBranchMenu({
           <div
             role="listbox"
             aria-label={t('composerBranches')}
-            className="grid [&>button]:h-6.5 [&>button]:justify-start [&>button]:gap-1.75 [&>button]:px-1.75 [&>button[aria-selected=true]]:mb-0.5 [&>button[aria-selected=true]]:h-7"
+            className="grid [&>button]:h-8 [&>button]:justify-start [&>button]:gap-1.75 [&>button]:px-1.75 [&>button[aria-selected=true]]:mb-1 [&>button[aria-selected=true]]:h-8.5 [&>button[aria-selected=true]]:pr-1"
           >
             {branches.map((branch) => (
               <Button
@@ -95,23 +95,25 @@ export const ComposerBranchMenu = memo(function ComposerBranchMenu({
                 onClick={selectBranch}
               >
                 <GitBranch
-                  size={12}
+                  size={14}
                   aria-hidden="true"
-                  className="size-3 shrink-0 text-muted-foreground"
+                  className="size-3.5 shrink-0 text-muted-foreground [[aria-selected=true]_&]:h-3.75 [[aria-selected=true]_&]:w-3.75 [[aria-selected=true]_&]:-mr-px [[aria-selected=true]_&]:text-foreground"
                 />
-                <span className="min-w-0 flex-1 -translate-y-[0.5px] truncate text-start font-mono text-[11.5px] font-normal [[aria-selected=true]_&]:font-medium">
+                <span className="min-w-0 flex-1 -translate-y-[0.5px] truncate text-start font-mono text-stream-action font-normal [[aria-selected=true]_&]:font-medium [[aria-selected=true]_&]:translate-y-[0.5px]">
                   {branch.name}
                 </span>
                 {branch.worktree ? (
-                  <span className="flex h-4 w-12 shrink-0 items-center justify-center rounded-sm bg-success/10 text-[9.5px] font-medium text-success-foreground">
+                  <span className="mr-px flex h-5 w-15.5 shrink-0 items-center justify-center -translate-y-px rounded-sm bg-project-badge-5 text-micro font-medium text-project-badge-5-foreground">
                     Worktree
                   </span>
                 ) : (
-                  <span className="-translate-y-[0.5px] font-mono text-interaction font-normal text-muted-foreground">
+                  <span className="-translate-y-[0.5px] font-mono text-stream-timestamp font-normal text-muted-foreground/78 translate-x-px">
                     {branch.updatedLabel}
                   </span>
                 )}
-                {branch.name === value && <Check size={12} aria-hidden="true" className="size-3" />}
+                {branch.name === value && (
+                  <Check size={14} aria-hidden="true" className="size-3.5" />
+                )}
               </Button>
             ))}
             {branches.length === 0 && (
@@ -123,19 +125,19 @@ export const ComposerBranchMenu = memo(function ComposerBranchMenu({
         )}
         {hasMore && (
           <Button variant="ghost" size="sm" disabled={disabled || loading} onClick={onLoadMore}>
-            <span className="flex h-6.5 items-center text-[11.5px] font-normal text-muted-foreground">
+            <span className="flex h-7 items-center text-stream-action font-normal text-muted-foreground">
               {t('composerLoadMoreBranches')}
             </span>
           </Button>
         )}
       </div>
-      <div className="relative p-1 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider [&>button]:h-7 [&>button]:w-full [&>button]:justify-start [&>button]:gap-1.5 [&>button]:px-2">
+      <div className="relative h-10 p-1 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider [&>button]:h-8 [&>button]:w-full [&>button]:justify-start [&>button]:gap-1.75 [&>button]:pl-2.25 [&>button]:pr-2">
         <Button variant="ghost" size="sm" disabled={disabled || loading} onClick={onCreateWorktree}>
-          <Plus size={13} aria-hidden="true" className="size-3.25 text-muted-foreground" />
-          <span className="flex-1 text-start text-[11.5px] font-medium">
+          <Plus size={15} aria-hidden="true" className="size-3.75 text-muted-foreground" />
+          <span className="-translate-y-[0.5px] flex-1 text-start text-label font-medium">
             {t('composerNewWorktree', { branch: baseBranch })}
           </span>
-          <ChevronRight size={12} aria-hidden="true" className="size-3 text-muted-foreground" />
+          <ChevronRight size={14} aria-hidden="true" className="size-3.5 text-muted-foreground" />
         </Button>
       </div>
     </div>

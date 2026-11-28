@@ -37,7 +37,7 @@ export const ComposerSlashMenuItem = memo(function ComposerSlashMenuItem({
       <span
         aria-hidden="true"
         className={cn(
-          'flex shrink-0 -translate-y-px [&>svg]:!size-[12.5px]',
+          'flex shrink-0 -translate-y-px [&>svg]:size-3.5!',
           selected ? 'text-foreground' : 'text-muted-foreground',
         )}
       >
@@ -45,20 +45,20 @@ export const ComposerSlashMenuItem = memo(function ComposerSlashMenuItem({
       </span>
       <span
         className={cn(
-          'min-w-[78.5px] shrink-0 -translate-y-[0.5px] text-start font-mono text-[11.5px] text-foreground',
+          'min-w-22.5 shrink-0 -translate-y-[0.5px] text-start font-mono text-stream-action text-foreground',
           selected ? 'font-semibold' : 'font-medium',
         )}
       >
         /{item.name}
       </span>
       {item.description && (
-        <span className="min-w-0 flex-1 -translate-y-[0.5px] truncate text-start text-micro font-normal text-muted-foreground">
+        <span className="min-w-0 flex-1 -translate-y-[0.5px] truncate text-start text-caption font-normal text-muted-foreground">
           {item.description}
         </span>
       )}
       {showSkillBadge && (
-        <span className="inline-flex h-3.75 shrink-0 -translate-y-[0.25px] items-center rounded-sm bg-project-badge-1 px-1.5 text-[9.5px] leading-none font-medium text-project-badge-1-foreground">
-          {skillBadgeLabel}
+        <span className="inline-flex h-4.5 min-w-10 justify-center shrink-0 -translate-y-[0.25px] items-center rounded-(--baton-radius-project-compact) bg-project-badge-1 px-1.5 text-micro leading-none font-medium text-project-badge-1-foreground">
+          <span className="-translate-y-px">{skillBadgeLabel}</span>
         </span>
       )}
     </Button>

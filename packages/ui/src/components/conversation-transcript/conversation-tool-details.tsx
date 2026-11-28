@@ -1,10 +1,17 @@
-import { memo, type ReactNode, useState } from 'react';
+import { type CSSProperties, memo, type ReactNode, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
+import { cn } from '../../lib/cn';
+import { streamTextAdvance } from '../../lib/stream-text-advance';
 import { Collapsible } from '../collapsible/collapsible';
 import { ConversationCommandOutput } from './conversation-command-output';
 import { ConversationMarkdown } from './conversation-markdown';
 import { ConversationToolResult } from './conversation-tool-result';
-import { thoughtPreview, toolStateClass, toolStateIcon } from './conversation-tool-state';
+import {
+  commandPreview,
+  thoughtPreview,
+  toolStateClass,
+  toolStateIcon,
+} from './conversation-tool-state';
 
 export interface ConversationToolDetailsProps {
   title: string;
@@ -14,6 +21,8 @@ export interface ConversationToolDetailsProps {
   icon?: ReactNode;
   summary?: ReactNode;
   command?: string;
+  /** Working directory label beside the command; absolute paths use their basename. */
+  cwd?: string;
   output?: string;
   /** Completed command output excerpt, visible while details are collapsed. */
   outputPreview?: string;
@@ -41,8 +50,8 @@ function renderToolBody(
       <div
         className={
           running
-            ? 'line-clamp-2 pt-0.5 text-muted-foreground [&_[data-slot=conversation-markdown]]:text-stream-label [&_[data-slot=conversation-markdown]]:leading-5'
-            : 'py-2 text-muted-foreground'
+            ? 'line-clamp-2 pt-0.5 text-muted-foreground [&_p]:whitespace-pre-line [&_[data-slot=conversation-markdown]]:translate-y-[2.4px] [&_[data-slot=conversation-markdown]]:text-stream-label [&_[data-slot=conversation-markdown]]:leading-5.5'
+            : 'pt-[11.5px] pb-[1.5px] -translate-y-px text-muted-foreground'
         }
       >
         <ConversationMarkdown text={output ?? ''} appearance="compact" />
@@ -59,7 +68,11 @@ function renderToolBody(
       />
     );
   }
-  return <ConversationToolResult input={input} output={output} footer={resultFooter} />;
+  return (
+    <div className="pt-1">
+      <ConversationToolResult input={input} output={output} footer={resultFooter} />
+    </div>
+  );
 }
 
 export const ConversationToolDetails = memo(function ConversationToolDetails({
@@ -70,6 +83,7 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
   icon,
   summary,
   command,
+  cwd,
   output,
   outputPreview,
   open,
@@ -92,22 +106,39 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
     setExpanded({ status, open: next });
     onOpenChange?.(next);
   });
-  const trimmedCommand = command?.trim() ?? '';
-  const firstBreak = trimmedCommand.indexOf('\n');
-  const preview =
-    firstBreak < 0 ? trimmedCommand : `${trimmedCommand.slice(0, firstBreak).trimEnd()}…`;
+  const preview = commandPreview(command);
 
   return (
     <div
       data-slot="conversation-tool-details"
       data-status={status}
-      className={toolStateClass(reasoning, running, failed, status)}
+      style={{ '--tool-title-width': `${streamTextAdvance(title)}px` } as CSSProperties}
+      className={cn(
+        toolStateClass(reasoning, running, failed, status, Boolean(command)),
+        command && '[&_[data-slot=collapsible-content]>div>div]:pt-0.5',
+        !command && monospaceTitle && '[&_[data-slot=collapsible-title]]:text-stream-action',
+        !command &&
+          !reasoning &&
+          !monospaceTitle &&
+          detail &&
+          '[&_[data-slot=collapsible-title]]:min-w-(--tool-title-width) [&_[data-slot=collapsible-subtitle]:has([data-slot=conversation-tool-query])]:ml-0',
+      )}
     >
       <Collapsible
-        showIndicator={!running && status !== 'declined' && status !== 'cancelled'}
+        showIndicator={
+          !running && !(failed && !command) && status !== 'declined' && status !== 'cancelled'
+        }
         title={preview || title}
         titlePrefix={titlePrefix}
-        subtitle={thoughtPreview(detail, reasoning && !isOpen && Boolean(output))}
+        subtitle={
+          cwd ? (
+            <code className="inline-flex h-5.25 -translate-y-[0.5px] items-center whitespace-nowrap rounded-sm bg-muted px-1.75 font-mono text-stream-timestamp font-normal">
+              {cwd.startsWith('/') ? cwd.split('/').filter(Boolean).at(-1) : cwd}
+            </code>
+          ) : (
+            thoughtPreview(detail, reasoning && !isOpen && Boolean(output))
+          )
+        }
         monospaceTitle={monospaceTitle ?? Boolean(preview)}
         triggerDescription={preview ? title : undefined}
         icon={toolStateIcon(status, icon, Boolean(preview))}
@@ -119,12 +150,12 @@ export const ConversationToolDetails = memo(function ConversationToolDetails({
         {renderToolBody(reasoning, running, failed, command, output, input, exitCode, resultFooter)}
       </Collapsible>
       {!isOpen && running && command && output && (
-        <div data-slot="conversation-command-preview" className="-mt-px ps-7.75">
+        <div data-slot="conversation-command-preview" className="mt-0.5 ps-9.25">
           <ConversationCommandOutput command={command} output={output} preview />
         </div>
       )}
       {!isOpen && !status && outputPreview && (
-        <p className="truncate ps-7.75 font-mono text-micro leading-4 text-success-foreground">
+        <p className="truncate ps-9.25 font-mono text-micro leading-4 text-success-foreground">
           {outputPreview}
         </p>
       )}

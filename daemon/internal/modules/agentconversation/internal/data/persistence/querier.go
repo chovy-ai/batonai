@@ -39,6 +39,7 @@ type Querier interface {
 	RecordImport(ctx context.Context, arg RecordImportParams) error
 	SaveConversation(ctx context.Context, arg SaveConversationParams) error
 	SaveProviderPermission(ctx context.Context, arg SaveProviderPermissionParams) error
+	SaveQueuedItem(ctx context.Context, arg SaveQueuedItemParams) (int64, error)
 	SaveSubmission(ctx context.Context, arg SaveSubmissionParams) error
 	SetQueuedPosition(ctx context.Context, arg SetQueuedPositionParams) error
 	SubmissionForRequest(ctx context.Context, arg SubmissionForRequestParams) (Submission, error)

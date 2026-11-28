@@ -1,20 +1,19 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { useTranslator } from '@batonai/ui';
+import type { ComposerEditorHandle } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { RefObject } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { AgentMessageComposer } from '../composer/agent-message-composer';
-import { ConversationQueue } from '../composer/conversation-queue';
 import { conversationMessages } from '../i18n';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationDelegationStatus } from './conversation-delegation-status';
 
 interface ConversationDockProps {
   readonly conversationId: string;
-  readonly editorRef: RefObject<HTMLTextAreaElement | null>;
+  readonly editorRef: RefObject<ComposerEditorHandle | null>;
   readonly readOnly?: boolean;
   readonly blockedReason?: string;
-  readonly onTransferQueued?: (submissionId: string, revision: number) => void;
 }
 
 export const ConversationDock = observer(function ConversationDock({
@@ -22,7 +21,6 @@ export const ConversationDock = observer(function ConversationDock({
   editorRef,
   readOnly,
   blockedReason,
-  onTransferQueued,
 }: ConversationDockProps) {
   const t = useTranslator(conversationMessages);
   const conversation = useService(IAgentConversationService).conversation(conversationId);
@@ -49,11 +47,6 @@ export const ConversationDock = observer(function ConversationDock({
         )}
         <ConversationDelegationStatus conversationId={conversationId} />
       </div>
-      <ConversationQueue
-        conversationId={conversationId}
-        editorRef={editorRef}
-        onTransfer={onTransferQueued}
-      />
       <AgentMessageComposer
         id={conversationId}
         readOnly={readOnly}

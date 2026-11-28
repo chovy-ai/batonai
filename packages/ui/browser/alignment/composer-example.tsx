@@ -113,76 +113,81 @@ export function AlignmentComposer({ variant = 'short' }: { variant?: string }) {
     [],
   );
   return (
-    <ConversationComposer
-      label="Compose"
-      value={value}
-      onValueChange={setValue}
-      placeholder="Describe what you want to build, @ to reference files or skills, / for commands"
-      attachments={variant === 'attachments' ? attachments : undefined}
-      onRemoveAttachment={noop}
-      onRestorePaste={noop}
-      commands={variant === 'slash' ? commands : undefined}
-      references={variant === 'mentions' ? references : undefined}
-      quotes={variant === 'quotes' ? quotes : undefined}
-      onRemoveQuoteItem={noop}
-      onClearQuotes={noop}
-      onJumpToQuote={noop}
-      model={modelSelection}
-      usage={usage}
-      onFilesAdded={noop}
-      submitAction={submit}
-      secondaryAction={queue}
-      header={
-        <>
-          <Popover
-            label="Working directory"
-            open={directoryOpen}
-            onOpenChange={setDirectoryOpen}
-            side="top"
-            padding="none"
-            trigger={
-              <Button variant="tray" size="xs">
-                <Folder size={13} className="size-3.25" />
-                new-multica
-              </Button>
-            }
-          >
-            <ComposerDirectoryMenu
-              cwd={cwd}
-              query={query}
-              projects={projects}
-              hasMore
-              onQueryChange={setQuery}
-              onSelectPath={selectPath}
-              onShowMore={noop}
-              onBrowse={noop}
-            />
-          </Popover>
-          <Popover
-            label="Git branch"
-            side="top"
-            padding="none"
-            trigger={
-              <Button variant="tray" size="xs">
-                <GitBranch size={13} className="size-3.25" />
-                <span className="font-mono">codex/devin-ui-architec…</span>
-              </Button>
-            }
-          >
-            <ComposerBranchMenu
-              value={branch}
-              query={branchQuery}
-              branches={branchOptions}
-              baseBranch="main"
-              hasMore={!moreBranches}
-              onQueryChange={setBranchQuery}
-              onSelect={setBranch}
-              onLoadMore={loadBranches}
-              onCreateWorktree={noop}
-            />
-          </Popover>
-        </>
-      }
-    />
+    <>
+      <output aria-label="Draft value" className="sr-only">
+        {value}
+      </output>
+      <ConversationComposer
+        label="Compose"
+        value={value}
+        onValueChange={setValue}
+        placeholder="Describe what you want to build, @ to reference files or skills, / for commands"
+        attachments={variant === 'attachments' ? attachments : undefined}
+        onRemoveAttachment={noop}
+        onRestorePaste={noop}
+        commands={variant === 'slash' ? commands : undefined}
+        references={variant === 'mentions' ? references : undefined}
+        quotes={variant === 'quotes' ? quotes : undefined}
+        onRemoveQuoteItem={noop}
+        onClearQuotes={noop}
+        onJumpToQuote={noop}
+        model={modelSelection}
+        usage={usage}
+        onFilesAdded={noop}
+        submitAction={submit}
+        secondaryAction={queue}
+        header={
+          <>
+            <Popover
+              label="Working directory"
+              open={directoryOpen}
+              onOpenChange={setDirectoryOpen}
+              side="top"
+              padding="none"
+              trigger={
+                <Button variant="tray" size="xs">
+                  <Folder size={13} className="size-3.25" />
+                  new-multica
+                </Button>
+              }
+            >
+              <ComposerDirectoryMenu
+                cwd={cwd}
+                query={query}
+                projects={projects}
+                hasMore
+                onQueryChange={setQuery}
+                onSelectPath={selectPath}
+                onShowMore={noop}
+                onBrowse={noop}
+              />
+            </Popover>
+            <Popover
+              label="Git branch"
+              side="top"
+              padding="none"
+              trigger={
+                <Button variant="tray" size="xs">
+                  <GitBranch size={13} className="size-3.25" />
+                  <span className="font-mono">codex/devin-ui-architec…</span>
+                </Button>
+              }
+            >
+              <ComposerBranchMenu
+                value={branch}
+                query={branchQuery}
+                branches={branchOptions}
+                baseBranch="main"
+                hasMore={!moreBranches}
+                onQueryChange={setBranchQuery}
+                onSelect={setBranch}
+                onLoadMore={loadBranches}
+                onCreateWorktree={noop}
+              />
+            </Popover>
+          </>
+        }
+      />
+    </>
   );
 }

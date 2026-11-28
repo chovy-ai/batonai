@@ -1,17 +1,7 @@
-import {
-  type ChangeEvent,
-  type CompositionEvent,
-  type KeyboardEvent,
-  type RefObject,
-  type SyntheticEvent,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type RefObject, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
+import type { ComposerEditorHandle } from './composer-editor-types';
 import type {
   ComposerSlashCommand,
   ConversationComposerProps,
@@ -67,7 +57,7 @@ export function useComposerCommands({
   ConversationComposerProps,
   'commands' | 'onCommandSelect' | 'value' | 'onValueChange' | 'readOnly'
 > & {
-  editorRef: RefObject<HTMLTextAreaElement | null>;
+  editorRef: RefObject<ComposerEditorHandle | null>;
 }) {
   const [query, setQuery] = useState<CommandQuery | null>(null);
   const [category, setCategory] = useState<SlashCommandCategory>('all');
@@ -125,7 +115,7 @@ export function useComposerCommands({
     }
   });
 
-  const updateQuery = usePersistCallback((editor: HTMLTextAreaElement) => {
+  const updateQuery = usePersistCallback((editor: ComposerEditorHandle) => {
     if (!readOnly && hasCommands && !composing.current && !nextCaret.current) {
       const next = findCommandQuery(editor.value, editor.selectionStart, editor.selectionEnd);
       if (next && !activeQuery) {
@@ -139,13 +129,13 @@ export function useComposerCommands({
     }
   });
 
-  const onChange = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) => {
-    updateQuery(event.currentTarget);
+  const onChange = usePersistCallback((editor: ComposerEditorHandle) => {
+    updateQuery(editor);
   });
 
-  const onSelect = usePersistCallback((event: SyntheticEvent<HTMLTextAreaElement>) => {
+  const onSelect = usePersistCallback((editor: ComposerEditorHandle) => {
     if (activeQuery) {
-      updateQuery(event.currentTarget);
+      updateQuery(editor);
     }
   });
 
@@ -154,9 +144,9 @@ export function useComposerCommands({
     close();
   });
 
-  const onCompositionEnd = usePersistCallback((event: CompositionEvent<HTMLTextAreaElement>) => {
+  const onCompositionEnd = usePersistCallback((editor: ComposerEditorHandle) => {
     composing.current = false;
-    updateQuery(event.currentTarget);
+    updateQuery(editor);
   });
 
   const onOpenChange = usePersistCallback((open: boolean) => {
@@ -230,8 +220,8 @@ export function useComposerCommands({
     }
   };
 
-  const onKeyDown = usePersistCallback((event: KeyboardEvent<HTMLTextAreaElement>): boolean => {
-    if (!activeQuery || composing.current || event.nativeEvent.isComposing || event.altKey) {
+  const onKeyDown = usePersistCallback((event: KeyboardEvent): boolean => {
+    if (!activeQuery || composing.current || event.isComposing || event.altKey) {
       return false;
     }
     const { key, shiftKey } = event;

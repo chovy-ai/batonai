@@ -1,29 +1,26 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { useTranslator } from '@batonai/ui';
-import {
-  ConversationMessage,
-  ConversationMessageActions,
-  ConversationWorkTimeline,
-} from '@batonai/ui/components';
+import { ConversationMessage } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 import {
   IAgentConversationService,
   type TurnRow,
 } from '../../agent-conversation/agent-conversation.interface';
-import { formatMessageTimestamp } from '../conversation-presentation';
 import { conversationMessages } from '../i18n';
 import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationDelegationEntry } from './conversation-delegation-entry';
 import { ConversationMessageMarkdown } from './conversation-message-markdown';
+import { ConversationReplyFooter } from './conversation-reply-footer';
 import { ConversationToolEntry } from './conversation-tool-entry';
+import { ConversationToolRows } from './conversation-tool-rows';
 import { ConversationUserMessage } from './conversation-user-message';
 
 interface ConversationTurnRowProps {
   readonly conversationId: string;
   readonly row: TurnRow;
   readonly finalItemId?: string;
-  readonly completedAt?: string;
+  readonly turnId: string;
   readonly workOpen: boolean;
   readonly forkAction: ReactNode;
   readonly onOpenConversation?: (id: string) => void;
@@ -33,7 +30,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   conversationId,
   row,
   finalItemId,
-  completedAt,
+  turnId,
   workOpen,
   forkAction,
   onOpenConversation,
@@ -68,13 +65,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
     return <ConversationToolEntry conversationId={conversationId} itemId={row.id} />;
   }
   if (row.type === 'tool_group') {
-    return (
-      <ConversationWorkTimeline density="compact">
-        {row.ids.map((id) => (
-          <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
-        ))}
-      </ConversationWorkTimeline>
-    );
+    return <ConversationToolRows conversationId={conversationId} ids={row.ids} />;
   }
   const item = conversation?.items.get(row.id);
   if (item?.kind === 'reasoning') {
@@ -85,14 +76,9 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
       label={t('agentReply')}
       footer={
         row.id === finalItemId && (
-          <ConversationMessageActions
-            copyText={item?.text}
-            copyLabel={t('copyReply')}
-            timestamp={completedAt}
-            timestampLabel={formatMessageTimestamp(completedAt)}
-          >
+          <ConversationReplyFooter conversationId={conversationId} turnId={turnId} itemId={row.id}>
             {forkAction}
-          </ConversationMessageActions>
+          </ConversationReplyFooter>
         )
       }
     >
@@ -101,7 +87,11 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
           <ConversationToolEntry key={id} conversationId={conversationId} itemId={id} />
         ))}
       {item?.text && (
-        <ConversationMessageMarkdown text={item.text} conversationId={conversationId} />
+        <ConversationMessageMarkdown
+          text={item.text}
+          conversationId={conversationId}
+          streaming={item.status === 'in_progress'}
+        />
       )}
     </ConversationMessage>
   );

@@ -106,7 +106,7 @@ export const SidebarTreeItem = memo(function SidebarTreeItem({
                 'font-mono text-caption tabular-nums',
                 countTone === 'accent'
                   ? 'font-semibold text-accent-subtle'
-                  : 'text-muted-foreground',
+                  : 'text-muted-foreground group-data-[active=true]/tree-item:text-subtle-foreground',
                 actions &&
                   'motion-safe:transition-opacity motion-safe:duration-(--baton-duration-hover) group-hover/tree-item:opacity-0 group-focus-within/tree-item:opacity-0',
               )}

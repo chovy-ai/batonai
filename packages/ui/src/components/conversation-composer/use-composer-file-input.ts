@@ -17,7 +17,7 @@ export function useComposerFileInput({
       onFilesAdded(files);
     }
   });
-  const addDroppedFiles = usePersistCallback((event: DragEvent<HTMLTextAreaElement>) => {
+  const addDroppedFiles = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
     if (event.dataTransfer.files.length > 0) {
       event.preventDefault();
       if (canAddFiles) {
@@ -25,12 +25,12 @@ export function useComposerFileInput({
       }
     }
   });
-  const allowFileDrop = usePersistCallback((event: DragEvent<HTMLTextAreaElement>) => {
+  const allowFileDrop = usePersistCallback((event: DragEvent<HTMLDivElement>) => {
     if (event.dataTransfer.types.includes('Files')) {
       event.preventDefault();
     }
   });
-  const handlePaste = usePersistCallback((event: ClipboardEvent<HTMLTextAreaElement>) => {
+  const handlePaste = usePersistCallback((event: ClipboardEvent<HTMLDivElement>) => {
     if (canAddFiles && event.clipboardData.files.length > 0) {
       event.preventDefault();
       onFilesAdded(Array.from(event.clipboardData.files));

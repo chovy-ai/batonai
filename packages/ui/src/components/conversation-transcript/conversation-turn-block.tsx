@@ -1,12 +1,14 @@
-import { memo, type ReactNode, useState } from 'react';
+import { type CSSProperties, memo, type ReactNode, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { CircleAlert, Layers, RotateCcw } from '../../icons';
 import { cn } from '../../lib/cn';
+import { streamTextAdvance } from '../../lib/stream-text-advance';
 import { Banner } from '../banner/banner';
 import { Button } from '../button/button';
 import { RunStatus } from '../run-status/run-status';
+import { ConversationWorkDisclosure } from './conversation-work-disclosure';
 import {
   ConversationWorkToggle,
   type ConversationWorkToggleProps,
@@ -37,6 +39,7 @@ export interface ConversationTurnBlockProps {
   readonly children?: ReactNode;
   /** Displays an active running indicator at the end of the turn. */
   readonly running?: boolean;
+  readonly streaming?: boolean;
   /** Optional failure or interruption footer with retry action. */
   readonly failure?: ConversationTurnFailure;
   /** Optional extra footer actions below the turn. */
@@ -54,6 +57,7 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
   work,
   children,
   running = false,
+  streaming = false,
   failure,
   footer,
   className,
@@ -61,6 +65,9 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
   const t = useTranslator(uiMessages);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultWorkOpen);
   const isOpen = workOpen ?? uncontrolledOpen;
+  const retryLabel =
+    failure?.retryLabel ??
+    (failure?.status === 'interrupted' ? t('conversationContinueGenerating') : t('retry'));
   const handleWorkOpenChange = usePersistCallback((next: boolean) => {
     if (workOpen === undefined) {
       setUncontrolledOpen(next);
@@ -72,8 +79,17 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
     <section
       data-slot="conversation-turn-block"
       aria-label={label ?? t('conversationTurnRegion')}
+      style={
+        {
+          '--baton-turn-retry-width': `${Math.round(
+            streamTextAdvance(retryLabel, 12.5, failure?.status === 'interrupted' ? 500 : 600) +
+              (failure?.status === 'interrupted' ? 42 : 44),
+          )}px`,
+        } as CSSProperties
+      }
       className={cn(
-        'baton-conversation grid min-w-0 gap-2 [&_[data-slot=banner]_p]:font-medium',
+        '[&_[data-slot=banner]_button]:w-(--baton-turn-retry-width) [&_[data-slot=banner]_button]:justify-start [&_[data-slot=banner]_button]:gap-1.5',
+        'baton-conversation grid min-w-0 gap-0 [&>*+*]:mt-2 [&>[data-slot=conversation-work-disclosure][aria-hidden=true]]:mt-0 [&_[data-slot=banner]_p]:font-medium [&_[data-slot=banner]]:min-h-11 [&_[data-slot=banner]]:pe-3 [&_[data-slot=banner]_button]:px-2.75 [&_[data-slot=banner]:not([data-variant=destructive])_button]:font-medium [&_[data-slot=banner][data-variant=destructive]]:py-2.5 [&_[data-slot=banner][data-variant=destructive]_button]:px-3 [&_[data-slot=banner][data-variant=destructive]_button]:gap-1.5 [&_[data-slot=banner-description]]:text-muted-foreground',
         className,
       )}
     >
@@ -88,13 +104,32 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
               onOpenChange={handleWorkOpenChange}
             />
           )}
-          {(!workToggle || isOpen) && work}
+          <ConversationWorkDisclosure open={!workToggle || isOpen}>
+            {work}
+          </ConversationWorkDisclosure>
         </div>
       )}
       {children}
       {running && (
-        <div role="status">
+        <div
+          role="status"
+          data-slot="conversation-processing"
+          className="flex h-5 items-center ps-0.5 [&_[data-slot=run-status]]:gap-1.75 [&_[data-slot=run-status]]:text-label [&_[data-slot=run-status]]:text-subtle-foreground [&_[data-slot=run-status-icon]]:text-muted-foreground [&_[data-slot=run-status-label]]:-translate-y-px [&_svg]:size-3.5"
+        >
           <RunStatus status="running" />
+        </div>
+      )}
+      {streaming && (
+        <div
+          role="status"
+          data-slot="conversation-streaming"
+          className="flex h-5 items-center gap-2.5 ps-1.25 text-label text-muted-foreground"
+        >
+          <span
+            className="size-2 shrink-0 rounded-full bg-info-foreground motion-safe:animate-[pulse_var(--baton-duration-ambient)_var(--baton-ease-ambient)_infinite]"
+            aria-hidden="true"
+          />
+          {t('conversationGeneratingReply')}
         </div>
       )}
       {footer}
@@ -103,7 +138,7 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
           appearance="conversation"
           icon={
             failure.status === 'interrupted' ? (
-              <CircleAlert size={13.5} className="text-warning-foreground" />
+              <CircleAlert size={16} className="text-warning-foreground" />
             ) : undefined
           }
           description={failure.status === 'failed' ? t('conversationRetryFreshRun') : undefined}
@@ -112,11 +147,8 @@ export const ConversationTurnBlock = memo(function ConversationTurnBlock({
           action={
             failure.onRetry && (
               <Button size="xs" variant="outline" onClick={failure.onRetry}>
-                <RotateCcw className="size-3" />
-                {failure.retryLabel ??
-                  (failure.status === 'interrupted'
-                    ? t('conversationContinueGenerating')
-                    : t('retry'))}
+                <RotateCcw className="size-3.5" />
+                <span className="-translate-y-[1.2px]">{retryLabel}</span>
               </Button>
             )
           }

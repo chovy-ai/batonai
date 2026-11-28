@@ -16,6 +16,7 @@ import { comparer, type IReactionDisposer, reaction, runInAction } from 'mobx';
 import { composeSubmission } from '../../common/compose-submission';
 import { describeError } from '../../common/conversation-error';
 import { conversationCoreMessages } from '../../common/i18n';
+import { isPastedAttachment } from '../../common/pasted-attachment';
 import { defaultSettings } from '../../common/settings';
 import type {
   ComposerAttachment,
@@ -32,7 +33,6 @@ interface ComposerEntry {
   stopSaving: IReactionDisposer;
 }
 
-const pastedFilenames = new Set(['粘贴文本.txt', 'pasted-text.txt']);
 const editableSettings = ['model', 'reasoningEffort', 'serviceTier'] as const;
 
 export class ComposerService extends Disposable implements IComposerService {
@@ -80,19 +80,7 @@ export class ComposerService extends Disposable implements IComposerService {
       if (!editor) {
         return;
       }
-      runInAction(() => {
-        model.text = editor.text;
-        model.references = editor.references ?? [];
-        model.quote = editor.quote;
-        model.dirty = editor.dirty;
-        model.settings = { ...model.settings, ...editor.dirty };
-        for (const file of editor.files) {
-          this.restoreFile(model, file, editor.pastedFileIds?.includes(file.fileId));
-        }
-        for (const path of editor.paths) {
-          model.paths.set(crypto.randomUUID(), path);
-        }
-      });
+      this.applyDraft(model, editor, model.settings);
     } catch (error) {
       runInAction(() => {
         model.draftError = describeError(error);
@@ -122,6 +110,7 @@ export class ComposerService extends Disposable implements IComposerService {
       paths: [...paths.values()],
       ...(references.length && { references }),
       ...(pastedFileIds.length && { pastedFileIds }),
+      ...(model.queueEdit && { queueEdit: model.queueEdit }),
     };
   }
 
@@ -140,6 +129,9 @@ export class ComposerService extends Disposable implements IComposerService {
 
   setText(id: string, text: string): void {
     const entry = this.entry(id);
+    if (editorLocked(entry.model)) {
+      return;
+    }
     runInAction(() => {
       entry.model.references = moveReferences(entry.model.references, entry.model.text, text);
       entry.model.text = text;
@@ -156,6 +148,9 @@ export class ComposerService extends Disposable implements IComposerService {
       return false;
     }
     const entry = this.entry(id);
+    if (editorLocked(entry.model)) {
+      return false;
+    }
     const file = new File([text], conversationCoreMessages.t('pastedFilename'), {
       type: 'text/plain',
     });
@@ -165,6 +160,9 @@ export class ComposerService extends Disposable implements IComposerService {
 
   async restorePastedText(id: string, key: string): Promise<boolean> {
     const entry = this.entry(id);
+    if (editorLocked(entry.model)) {
+      return false;
+    }
     const attachment = entry.model.attachments.get(key);
     if (!attachment?.foldedPaste) {
       return false;
@@ -206,6 +204,9 @@ export class ComposerService extends Disposable implements IComposerService {
 
   insertReference(id: string, text: string, reference: ConversationReference): void {
     const { model } = this.entry(id);
+    if (editorLocked(model)) {
+      return;
+    }
     runInAction(() => {
       const moved = moveReferences(model.references, model.text, text);
       model.references = [...moved.filter(({ offset }) => offset !== reference.offset), reference];
@@ -215,6 +216,9 @@ export class ComposerService extends Disposable implements IComposerService {
 
   setQuote(id: string, quote?: string): void {
     const { model } = this.entry(id);
+    if (editorLocked(model)) {
+      return;
+    }
     runInAction(() => {
       model.quote = quote?.trim() || undefined;
     });
@@ -222,6 +226,9 @@ export class ComposerService extends Disposable implements IComposerService {
 
   addFiles(id: string, files: readonly File[]): void {
     const entry = this.entry(id);
+    if (editorLocked(entry.model)) {
+      return;
+    }
     for (const file of files) {
       const path = this.host.getPathForFile(file);
       const key = crypto.randomUUID();
@@ -346,6 +353,9 @@ export class ComposerService extends Disposable implements IComposerService {
 
   removeAttachment(id: string, key: string): void {
     const entry = this.entry(id);
+    if (editorLocked(entry.model)) {
+      return;
+    }
     entry.uploads.get(key)?.abort();
     revokePreviewUrl(entry.model.attachments.get(key)?.previewUrl);
     runInAction(() => {
@@ -356,6 +366,9 @@ export class ComposerService extends Disposable implements IComposerService {
 
   setSettings(id: string, patch: Partial<Settings>): void {
     const entry = this.entry(id);
+    if (editorLocked(entry.model)) {
+      return;
+    }
     const prior = entry.model.settings;
     runInAction(() => {
       const dirty = { ...entry.model.dirty };
@@ -385,7 +398,11 @@ export class ComposerService extends Disposable implements IComposerService {
     draft: boolean,
   ): Promise<boolean> {
     const entry = this.entry(id);
-    if (entry.model.savingPermission || mode === entry.model.settings.permissionMode) {
+    if (
+      editorLocked(entry.model) ||
+      entry.model.savingPermission ||
+      mode === entry.model.settings.permissionMode
+    ) {
       return false;
     }
     runInAction(() => {
@@ -411,14 +428,132 @@ export class ComposerService extends Disposable implements IComposerService {
   }
 
   canSend(id: string): boolean {
-    const { text, attachments, paths, savingPermission, references } = this.entry(id).model;
+    const { text, attachments, paths, savingPermission, references, savingQueueEdit, queueEdit } =
+      this.entry(id).model;
     return (
       !savingPermission &&
+      !savingQueueEdit &&
+      !queueEdit?.saved &&
       Boolean(text.trim() || attachments.size > 0 || paths.size > 0) &&
       attachments.size <= 20 &&
       new Set(references.map(({ id }) => id)).size <= 5 &&
       [...attachments.values()].every(({ status }) => status === 'ready')
     );
+  }
+
+  beginQueueEdit(id: string, submissionId: string, revision: number, item: SubmitItem): boolean {
+    const { model } = this.entry(id);
+    if (model.queueEdit || model.savingPermission || item.kind === 'delegation') {
+      return false;
+    }
+    if (model.attachmentList.some(({ status }) => status !== 'ready')) {
+      runInAction(() => {
+        model.draftError = { message: conversationCoreMessages.t('queueEditAttachmentsPending') };
+      });
+      return false;
+    }
+    const dirty: ComposerDraft['dirty'] = Object.fromEntries(
+      editableSettings
+        .filter((field) => item[field] !== undefined)
+        .map((field) => [field, item[field] ?? '']),
+    );
+    const editor: ComposerDraft = {
+      text: item.text,
+      files: item.files,
+      paths: item.paths,
+      references: item.references,
+      dirty,
+      queueEdit: {
+        submissionId,
+        revision,
+        original: this.captureDraft(model),
+        originalSettings: model.settings,
+        permissionMode: item.permissionMode,
+      },
+    };
+    return this.replaceDraft(id, model, editor, model.settings);
+  }
+
+  prepareQueueEdit(
+    id: string,
+  ): { submissionId: string; revision: number; item: SubmitItem } | undefined {
+    const { model } = this.entry(id);
+    if (!model.queueEdit || !this.canSend(id)) {
+      return undefined;
+    }
+    const { submissionId, revision } = model.queueEdit;
+    const item = {
+      ...composeSubmission(this.captureSubmission(model)),
+      permissionMode: model.queueEdit.permissionMode,
+    };
+    runInAction(() => {
+      model.savingQueueEdit = true;
+    });
+    return { submissionId, revision, item };
+  }
+
+  finishQueueEdit(id: string, saved: boolean): void {
+    const { model } = this.entry(id);
+    runInAction(() => {
+      model.savingQueueEdit = false;
+      if (saved && model.queueEdit) {
+        model.queueEdit = { ...model.queueEdit, saved: true };
+      }
+    });
+    if (saved) {
+      this.cancelQueueEdit(id);
+    }
+  }
+
+  cancelQueueEdit(id: string): boolean {
+    const { model } = this.entry(id);
+    if (!model.queueEdit || model.savingQueueEdit) {
+      return false;
+    }
+    const { original, originalSettings } = model.queueEdit;
+    return this.replaceDraft(id, model, original, originalSettings);
+  }
+
+  private replaceDraft(
+    id: string,
+    model: ComposerModel,
+    editor: ComposerDraft,
+    settings: Settings,
+  ): boolean {
+    try {
+      // Persist both drafts before replacing the visible editor or releasing its attachment URLs.
+      this.drafts.saveEditor(id, editor);
+      for (const controller of this.entries.get(id)?.uploads.values() ?? []) {
+        controller.abort();
+      }
+      this.entries.get(id)?.uploads.clear();
+      this.applyDraft(model, editor, settings);
+      return true;
+    } catch (error) {
+      runInAction(() => {
+        model.draftError = describeError(error);
+      });
+      return false;
+    }
+  }
+
+  private applyDraft(model: ComposerModel, editor: ComposerDraft, settings: Settings): void {
+    runInAction(() => {
+      this.clearEditor(model);
+      model.text = editor.text;
+      model.references = editor.references ?? [];
+      model.quote = editor.quote;
+      model.dirty = editor.dirty;
+      model.settings = { ...settings, ...editor.dirty };
+      model.queueEdit = editor.queueEdit;
+      model.draftError = undefined;
+      for (const file of editor.files) {
+        this.restoreFile(model, file, editor.pastedFileIds?.includes(file.fileId));
+      }
+      for (const path of editor.paths) {
+        model.paths.set(crypto.randomUUID(), path);
+      }
+    });
   }
 
   take(id: string): ComposerSubmission {
@@ -522,7 +657,7 @@ export class ComposerService extends Disposable implements IComposerService {
   private restoreFile(
     model: ComposerModel,
     file: FileRef,
-    foldedPaste = pastedFilenames.has(file.name),
+    foldedPaste = isPastedAttachment(file.name),
   ): void {
     const key = crypto.randomUUID();
     model.attachments.set(key, { key, ...file, file, foldedPaste, status: 'ready', progress: 1 });
@@ -647,4 +782,8 @@ function probeVideoDuration(url: string, onDuration: (duration: string) => void)
   };
   video.onerror = cleanup;
   video.src = url;
+}
+
+function editorLocked(model: ComposerModel): boolean {
+  return model.savingQueueEdit || model.queueEdit?.saved === true;
 }

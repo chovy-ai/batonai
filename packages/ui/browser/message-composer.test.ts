@@ -39,6 +39,9 @@ test('grows the editor and then scrolls it without hiding the send action', asyn
 
   const lines = Array.from({ length: 30 }, () => '检查桌面端构建。');
   await editor.fill(lines.join('\n'));
+  await expect
+    .poll(() => editor.evaluate((element) => element.clientHeight))
+    .toBeGreaterThan(initialHeight);
   const { height, contentHeight, overflow } = await editor.evaluate((element) => ({
     height: element.clientHeight,
     contentHeight: element.scrollHeight,
@@ -60,35 +63,40 @@ test('renders a unified 1-layer card and shows subtle hairline focus plus keyboa
   const send = composer.getByRole('button', { name: '发送', exact: true });
 
   await expect(composer.locator('[data-slot="message-composer-tray"]')).toHaveCount(0);
-  await expect(editor).toHaveCSS('min-height', '30px');
+  await expect(editor).toHaveCSS('min-height', '52px');
   await expect(editor).toHaveCSS('line-height', '22.5px');
   const placeholder = await editor.evaluate((element) => {
     const { fontSize, lineHeight } = getComputedStyle(element, '::placeholder');
     return { fontSize, lineHeight };
   });
   expect(placeholder).toEqual({ fontSize: '14px', lineHeight: '22.5px' });
-  await expect(send).toHaveCSS('width', '28px');
-  await expect(send).toHaveCSS('height', '28px');
+  await expect(send).toHaveCSS('width', '30px');
+  await expect(send).toHaveCSS('height', '30px');
   await expect(send.locator('svg[data-icon="arrow-up"]')).toHaveCSS('width', '16px');
   await expect(send).toHaveClass(/rounded-full/);
   const quota = composer.getByRole('button', { name: '用量与额度', exact: true });
   await expect(quota).toHaveCSS('width', '28px');
   await expect(quota).toHaveCSS('height', '28px');
   await expect(quota).toHaveClass(/rounded-full/);
-  await expect(quota.locator('svg')).toHaveCSS('width', '16px');
-  await expect(quota.locator('svg')).toHaveCSS('height', '16px');
+  await expect(quota.locator('svg')).toHaveCSS('width', '18px');
+  await expect(quota.locator('svg')).toHaveCSS('height', '18px');
   expect(
     await quota.evaluate((element) => getComputedStyle(element).backgroundColor.endsWith(', 0)')),
   ).toBe(true);
 
-  await expect(surface).toHaveCSS('border-radius', '13px');
+  await expect(surface).toHaveCSS('border-radius', '14px');
   const restingSurfaceShadow = await surface.evaluate(
     (element) => getComputedStyle(element).boxShadow,
   );
+  expect(restingSurfaceShadow).toContain('0.25px inset');
   await editor.click();
   await expect(editor).toBeFocused();
   await expect(surface).not.toHaveCSS('box-shadow', restingSurfaceShadow);
-  await expect(surface).toHaveCSS('box-shadow', /0px 0px 0px 0\.125px/);
+  // Composer v6 uses a centered 0.75px active hairline: half inside, half outside.
+  await expect(surface).toHaveCSS(
+    'box-shadow',
+    /0px 0px 0px 0\.375px inset, .*0px 0px 0px 0\.375px/,
+  );
   await expect(editor).toHaveCSS('outline-style', 'none');
 
   await page.keyboard.press('Tab');
@@ -132,12 +140,13 @@ test('keeps both toolbar groups compact and anchors them to opposite sides', asy
     expect(add.left).toBeCloseTo(bar.left, 0);
     expect(add.right - add.left).toBeCloseTo(28, 0);
     expect(model.center).toBeCloseTo(add.center, 0);
-    expect(model.left).toBeCloseTo(add.right + 4, 0);
-    await expect(composer.getByRole('button', { name: '插入引用' })).toHaveCount(0);
+    const reference = await bounds(composer.getByRole('button', { name: '插入引用' }));
+    expect(reference.left).toBeCloseTo(add.right - 2, 0);
+    expect(model.left).toBeCloseTo(reference.right + 4, 0);
     expect(quota.center).toBeCloseTo(add.center, 0);
     expect(quota.left - model.right).toBeGreaterThanOrEqual(4);
     expect(send.center).toBeCloseTo(quota.center, 0);
-    expect(send.left).toBeCloseTo(quota.right + 4, 0);
+    expect(send.left).toBeCloseTo(quota.right + 8, 0);
     expect(send.right).toBeCloseTo(bar.right, 0);
   }
 });
@@ -152,15 +161,15 @@ test('submits by click or shortcut and keeps native editing behavior', async ({ 
 
   await editor.fill('第一行');
   await editor.press('Enter');
-  await expect(editor).toHaveValue('第一行\n');
+  await expect(editor).toHaveText('第一行\n');
   await editor.dispatchEvent('keydown', { key: 'Enter', metaKey: true, isComposing: true });
   await editor.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, repeat: true });
-  await expect(editor).toHaveValue('第一行\n');
+  await expect(editor).toHaveText('第一行\n');
   await expect(receipt).toBeEmpty();
 
   await editor.press('Control+Enter');
   await expect(receipt).toHaveText('已发送 1 条样例消息');
-  await expect(editor).toHaveValue('');
+  await expect(editor).toHaveText('');
   await expect(editor).toBeFocused();
   await editor.fill('第二条消息');
   await send.click();
@@ -176,18 +185,20 @@ test('filters models and updates their supported reasoning levels in the compose
   const picker = page.getByRole('dialog', { name: '模型与推理强度' });
   await expect(trigger).toHaveText('Fable 5.2 High');
   await expect(trigger.locator('img[alt="Claude"]')).toBeVisible();
-  await expect(trigger).toHaveCSS('padding-left', '10px');
-  await expect(trigger).toHaveCSS('padding-right', '10px');
+  await expect(trigger).toHaveCSS('padding-left', '9px');
+  await expect(trigger).toHaveCSS('padding-right', '9px');
   await trigger.press('Enter');
   const sources = picker.getByRole('group', { name: '模型来源' });
   const sourceButtons = sources.getByRole('button');
   await expect(sourceButtons).toHaveCount(2);
   await expect(sourceButtons.nth(0)).toHaveAccessibleName('Claude Code');
   await expect(sourceButtons.nth(1)).toHaveAccessibleName('Codex');
+  await expect(sourceButtons.nth(0).locator('img')).toHaveCSS('width', '18px');
   const search = picker.getByRole('combobox', { name: '可用模型' });
   await expect(search).toBeFocused();
   const selectedModel = picker.getByRole('option', { name: /Claude Fable 5\.2/ });
   await expect(selectedModel.locator('svg[data-icon="check"]')).toBeVisible();
+  await expect(selectedModel.locator('img')).toHaveCSS('width', '15px');
   await expect(picker.getByRole('option', { name: 'Claude Sonnet 5.5' })).toHaveCSS('opacity', '1');
   const efforts = picker.getByRole('radiogroup', { name: '推理强度' });
   const high = efforts.getByRole('radio', { name: 'High', exact: true });
@@ -247,21 +258,36 @@ test('uses files, references, settings and usage in a single composer', async ({
   await expect(send).toBeDisabled();
 
   await editor.fill('查看 之后的步骤');
-  await editor.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(3, 3));
+  await editor.press('ControlOrMeta+A');
+  await editor.press('ArrowLeft');
+  await editor.press('ArrowRight');
+  await editor.press('ArrowRight');
+  await editor.press('ArrowRight');
   await editor.press('@');
   const references = page.getByRole('dialog', { name: '插入引用' });
   await references.getByRole('option', { name: /构建日志/ }).click();
-  await expect(editor).toHaveValue('查看 @构建日志 之后的步骤');
+  await expect(editor).toHaveText('查看 @构建日志 之后的步骤');
   await expect(editor).toBeFocused();
-  expect(await editor.evaluate((element: HTMLTextAreaElement) => element.selectionStart)).toBe(9);
+  expect(
+    await editor.evaluate((field) => {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(field);
+      if (selection?.anchorNode) {
+        range.setEnd(selection.anchorNode, selection.anchorOffset);
+      }
+      return range.toString().length;
+    }),
+  ).toBe(9);
 
   const modelTrigger = composer.getByRole('button', { name: /^模型与推理强度/ });
   await modelTrigger.click();
   const modelDialog = page.getByRole('dialog', { name: '模型与推理强度' });
   const permission = modelDialog.getByRole('button', { name: /^访问权限/ });
   await expect(permission.locator('[data-icon="chevron-down"]')).toHaveCount(0);
-  await expect(permission).toHaveCSS('padding-right', '8px');
-  await expect(permission).toHaveCSS('padding-left', '8px');
+  // v26 footer: shield at x + 466 and 13px chevron at x + 548 in a 576px panel.
+  await expect(permission).toHaveCSS('padding-right', '5px');
+  await expect(permission).toHaveCSS('padding-left', '10px');
 
   await permission.click();
   const permissionDialog = page.getByRole('dialog', { name: '权限模式' });
@@ -345,8 +371,11 @@ test('opens one reference panel and navigates its four categories', async ({ pag
   await expect(panel.getByText('我的对话')).toBeVisible();
   const bounds = await panel.boundingBox();
   const anchor = await surface.boundingBox();
-  expect(bounds?.width).toBeCloseTo(anchor?.width ?? 0, 0);
-  expect(bounds?.x).toBeCloseTo(anchor?.x ?? 0, 0);
+  expect(bounds?.width).toBeCloseTo(374, 0);
+  expect(bounds?.x).toBeCloseTo(8, 0);
+  expect(
+    bounds && anchor && bounds.x <= anchor.x && bounds.x + bounds.width >= anchor.x + anchor.width,
+  ).toBe(true);
 
   const more = panel.getByRole('button', { name: '加载更多引用' });
   while (await more.isVisible()) {
@@ -373,7 +402,7 @@ test('opens one reference panel and navigates its four categories', async ({ pag
   await page.keyboard.press('ArrowDown');
   await expect(panel.getByRole('option', { name: '周宇', selected: true })).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(editor).toHaveValue('@周宇 ');
+  await expect(editor).toHaveText('@周宇 ');
   await expect(editor).toBeFocused();
   await expect(panel).toBeHidden();
   await expect(page.getByRole('group', { name: '撰写消息' }).getByRole('status')).toBeEmpty();
@@ -390,17 +419,31 @@ test('filters references from the draft and replaces only the active query', asy
   await expect(panel.getByText('没有匹配的引用')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
-  await expect(editor).toHaveValue('＠不存在');
+  await expect(editor).toHaveText('＠不存在');
   await expect(editor).toBeFocused();
 
   await editor.fill('先看 之后再发');
-  await editor.evaluate((field: HTMLTextAreaElement) => field.setSelectionRange(3, 3));
+  await editor.press('ControlOrMeta+A');
+  await editor.press('ArrowLeft');
+  await editor.press('ArrowRight');
+  await editor.press('ArrowRight');
+  await editor.press('ArrowRight');
   await page.keyboard.insertText('@构建');
   await expect(panel.getByRole('option')).toHaveText(['构建日志']);
   await page.keyboard.press('Control+Enter');
   await expect(panel).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(editor).toHaveValue('先看 @构建日志 之后再发');
-  expect(await editor.evaluate((field: HTMLTextAreaElement) => field.selectionStart)).toBe(9);
+  await expect(editor).toHaveText('先看 @构建日志 之后再发');
+  expect(
+    await editor.evaluate((field) => {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(field);
+      if (selection?.anchorNode) {
+        range.setEnd(selection.anchorNode, selection.anchorOffset);
+      }
+      return range.toString().length;
+    }),
+  ).toBe(9);
   await expect(panel).toBeHidden();
 });

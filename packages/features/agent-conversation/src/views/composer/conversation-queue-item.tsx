@@ -1,7 +1,12 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, DropdownMenu, type MenuEntry, Spinner, Tooltip } from '@batonai/ui/components';
-import { ArrowUp, Bot, Ellipsis, GripVertical, X } from '@batonai/ui/icons';
+import {
+  Button,
+  ConversationQueuedMessage,
+  ConversationQueuedMessageActions,
+  type MenuEntry,
+} from '@batonai/ui/components';
+import { Bot, GripVertical } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { type DragEventHandler, useMemo } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -44,9 +49,28 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const { sideConversationEntries } = useConversationCapabilities();
-  const item = service.conversation(conversationId)?.submissions.get(id)?.item;
+  const submission = service.conversation(conversationId)?.submissions.get(id);
+  const item = submission?.item;
+  const composer = service.composer(conversationId);
+  const editing = composer.queueEdit?.submissionId === id;
+  const locked = blocked || Boolean(composer.queueEdit);
+  const cancel = usePersistCallback(() => service.cancelQueuedEdit(conversationId));
+  const labels = useMemo(
+    () => ({
+      send: switching ? t('queueSwitching') : t('queueSendNow'),
+      edit: t('edit'),
+      remove: t('queueCancel'),
+      more: t('queueMoreActions'),
+      editing: t('queueEditing'),
+      cancel: t('queueEditCancel'),
+    }),
+    [switching, t],
+  );
   // A wake message from a finished task is the daemon's, not the user's input.
   const editable = Boolean(item) && item?.kind !== 'delegation';
+  const paused = service.conversation(conversationId)?.queue.paused;
+  const pause = usePersistCallback(() => service.pauseQueue(conversationId));
+  const resume = usePersistCallback(() => service.resumeQueue(conversationId));
   const sendNow = usePersistCallback(() => service.sendQueuedNow(conversationId, id, revision));
   const edit = usePersistCallback(async () => {
     if (await service.editQueued(conversationId, id, revision)) {
@@ -81,86 +105,69 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
         onSelect: transfer,
       });
     }
+    if (editable) {
+      entries.push({
+        id: 'pause',
+        label: paused ? t('queueResume') : t('queuePause'),
+        onSelect: paused ? resume : pause,
+      });
+    }
     return entries;
-  }, [nextId, previousId, showSideTransfer, t]);
+  }, [editable, paused, nextId, previousId, showSideTransfer, t]);
   return (
     <li
       data-submission-id={id}
       data-drop-target={dropTarget || undefined}
-      className="group [&_button]:h-5.5 [&_button]:text-interaction flex min-h-8 min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-caption motion-safe:transition-colors hover:bg-hover focus-within:bg-hover data-drop-target:bg-selection"
+      className="group min-w-0 [&_button]:h-5.5 [&_button]:text-caption motion-safe:transition-colors data-drop-target:bg-selection"
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      <span className="flex shrink-0 opacity-45 motion-safe:transition-opacity group-hover:opacity-90 group-focus-within:opacity-90">
-        <Button
-          size="icon-xs"
-          variant="subtle"
-          draggable={!blocked && Boolean(previousId || nextId)}
-          disabled={blocked || (!previousId && !nextId)}
-          aria-label={t('queueDragReorder')}
-          data-submission-id={id}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
-          tabIndex={-1}
-        >
-          {editable ? <GripVertical size={13} /> : <Bot size={13} />}
-        </Button>
-      </span>
-      <span className="min-w-0 flex-1 truncate text-muted-foreground motion-safe:transition-colors group-hover:text-foreground group-focus-within:text-foreground">
-        {item?.text || item?.files[0]?.name || item?.paths[0]?.path || t('queueItemFallback')}
-      </span>
-      <div
-        data-visible={switching || undefined}
-        data-switching={switching || undefined}
-        className="data-switching:[&>button:first-child]:bg-info data-switching:[&>button:first-child]:ring-shadow-accent data-switching:[&>button:first-child]:opacity-100 data-switching:[&>button:not(:first-child)]:hidden data-switching:[&>button:first-child_span]:text-info-foreground pointer-events-none flex shrink-0 items-center gap-0.5 opacity-0 motion-safe:transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 data-visible:pointer-events-auto data-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"
-      >
-        <Button
-          size="xs"
-          variant="outline"
-          shape="pill"
-          disabled={blocked}
-          aria-label={switching ? t('queueSwitching') : t('queueSendNow')}
-          onClick={sendNow}
-        >
-          {switching ? <Spinner size="sm" /> : <ArrowUp aria-hidden="true" />}
-          <span className="font-medium text-foreground">
-            {switching ? t('queueSwitching') : t('queueSendNow')}
+      <ConversationQueuedMessage
+        text={item?.text || item?.files[0]?.name || item?.paths[0]?.path || t('queueItemFallback')}
+        readOnly={!editable}
+        editing={editing}
+        prefix={!editable ? <Bot size={13} aria-hidden="true" /> : undefined}
+        badge={!editable ? t('queueDaemonLocked') : undefined}
+        dragHandle={
+          <span className="flex shrink-0 opacity-45 motion-safe:transition-opacity group-hover:opacity-90 group-focus-within:opacity-90">
+            <Button
+              size="icon-xs"
+              variant="subtle"
+              draggable={!locked && Boolean(previousId || nextId)}
+              disabled={locked || (!previousId && !nextId)}
+              aria-label={t('queueDragReorder')}
+              data-submission-id={id}
+              onDragStart={onDragStart}
+              onDragEnd={onDragEnd}
+              tabIndex={-1}
+            >
+              <GripVertical size={13} />
+            </Button>
           </span>
-        </Button>
-        {editable && (
-          <Button size="xs" variant="ghost" disabled={blocked} onClick={edit}>
-            <span className="text-muted-foreground">{t('edit')}</span>
-          </Button>
-        )}
-        <Tooltip content={t('queueCancel')}>
-          <Button
-            size="icon-xs"
-            variant="subtle"
-            disabled={blocked}
-            aria-label={t('queueCancel')}
-            onClick={remove}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        </Tooltip>
-        {secondaryActions.length > 0 && (
-          <DropdownMenu
-            align="end"
-            width="compact"
-            items={secondaryActions}
-            trigger={
-              <Button
-                size="icon-xs"
-                variant="subtle"
-                aria-label={t('queueMoreActions')}
-                disabled={blocked}
-              >
-                <Ellipsis />
-              </Button>
-            }
-          />
-        )}
-      </div>
+        }
+        footer={
+          editable && (
+            <ConversationQueuedMessageActions
+              blocked={editing ? composer.savingQueueEdit : locked}
+              switching={switching}
+              editing={editing}
+              timestamp={
+                submission
+                  ? new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(
+                      new Date(submission.createdAt),
+                    )
+                  : undefined
+              }
+              labels={labels}
+              menu={secondaryActions}
+              onSend={sendNow}
+              onEdit={edit}
+              onRemove={remove}
+              onCancel={cancel}
+            />
+          )
+        }
+      />
     </li>
   );
 });

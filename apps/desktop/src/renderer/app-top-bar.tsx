@@ -138,6 +138,7 @@ export const AppTopBar = observer(function AppTopBar({
 
   return (
     <TabBar
+      density={taskPage ? 'task' : 'default'}
       tabs={tabItems}
       activeId={activeTabId ?? ''}
       panelId={panelId}

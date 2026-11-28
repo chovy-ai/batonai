@@ -1,6 +1,7 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Badge, Banner, Button, Collapsible } from '@batonai/ui/components';
+import type { ComposerEditorHandle } from '@batonai/ui/components';
+import { Banner, ConversationQueueList, ConversationQueueStatus } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type DragEvent, type RefObject, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -9,7 +10,7 @@ import { ConversationQueueItem } from './conversation-queue-item';
 
 interface ConversationQueueProps {
   readonly conversationId: string;
-  readonly editorRef: RefObject<HTMLTextAreaElement | null>;
+  readonly editorRef: RefObject<ComposerEditorHandle | null>;
   readonly onTransfer?: (submissionId: string, revision: number) => void;
 }
 
@@ -22,7 +23,6 @@ export const ConversationQueue = observer(function ConversationQueue({
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
   const resume = usePersistCallback(() => service.resumeQueue(conversationId));
-  const pause = usePersistCallback(() => service.pauseQueue(conversationId));
   const drag = useRef<{ id: string; revision: number } | undefined>(undefined);
   const [dropTarget, setDropTarget] = useState<string>();
   const startDrag = usePersistCallback((event: DragEvent<HTMLButtonElement>) => {
@@ -61,65 +61,46 @@ export const ConversationQueue = observer(function ConversationQueue({
 
   const { paused, submissionIds, prioritySubmissionId } = conversation.queue;
   const { queueErrorMessage } = conversation;
-  const titleBase = paused ? t('queuePaused') : t('queuePendingTitle');
   return (
     <section aria-label={t('queueRegion')} className="baton-conversation grid min-w-0 gap-2">
       {queueErrorMessage && (
         <Banner appearance="conversation" variant="destructive" title={queueErrorMessage} />
       )}
-      <Collapsible
-        title={titleBase}
-        appearance="conversation-tray"
-        summary={
-          <Badge
-            size="xs"
-            variant="secondary"
-            className="h-4 min-w-5 justify-center rounded-full px-1 py-0 text-queue-count"
-          >
-            {submissionIds.length}
-          </Badge>
-        }
-        tone={paused ? 'warning' : 'default'}
-        defaultOpen
-        actions={
-          <Button
-            size="xs"
-            variant={paused ? 'link' : 'ghost'}
-            disabled={Boolean(prioritySubmissionId)}
-            onClick={paused ? resume : pause}
-          >
-            <span className={paused ? undefined : 'text-muted-foreground'}>
-              {paused ? t('queueResume') : t('queuePause')}
-            </span>
-          </Button>
-        }
-      >
-        {submissionIds.length > 0 ? (
-          <ul className="baton-scrollbar grid max-h-36 min-w-0 gap-1 overflow-auto">
-            {submissionIds.map((id, index) => (
-              <ConversationQueueItem
-                key={id}
-                id={id}
-                conversationId={conversationId}
-                revision={conversation.queue.revision}
-                previousId={submissionIds[index - 1]}
-                nextId={submissionIds[index + 1]}
-                blocked={Boolean(prioritySubmissionId)}
-                switching={prioritySubmissionId === id}
-                dropTarget={dropTarget === id}
-                onDragStart={startDrag}
-                onDragEnd={clearDrag}
-                onDragOver={dragOver}
-                onDrop={drop}
-                onEdit={focusEditor}
-                onTransfer={onTransfer}
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className="px-2 py-1.5 text-caption text-muted-foreground">{t('queuePausedEmpty')}</p>
-        )}
-      </Collapsible>
+      {paused && (
+        <ConversationQueueStatus
+          kind="paused"
+          title={t('queuePaused')}
+          description={conversation.queue.reason?.msg}
+          actionLabel={t('queueResume')}
+          disabled={Boolean(prioritySubmissionId)}
+          onAction={resume}
+        />
+      )}
+      {submissionIds.length > 0 ? (
+        <ConversationQueueList>
+          {submissionIds.map((id, index) => (
+            <ConversationQueueItem
+              key={id}
+              id={id}
+              conversationId={conversationId}
+              revision={conversation.queue.revision}
+              previousId={submissionIds[index - 1]}
+              nextId={submissionIds[index + 1]}
+              blocked={Boolean(prioritySubmissionId)}
+              switching={prioritySubmissionId === id}
+              dropTarget={dropTarget === id}
+              onDragStart={startDrag}
+              onDragEnd={clearDrag}
+              onDragOver={dragOver}
+              onDrop={drop}
+              onEdit={focusEditor}
+              onTransfer={onTransfer}
+            />
+          ))}
+        </ConversationQueueList>
+      ) : (
+        <p className="px-2 py-1.5 text-caption text-muted-foreground">{t('queuePausedEmpty')}</p>
+      )}
     </section>
   );
 });

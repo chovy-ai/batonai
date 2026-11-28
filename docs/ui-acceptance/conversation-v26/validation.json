@@ -1,0 +1,397 @@
+{
+  "source_sha256": {
+    "batonai-desktop-all-in-one-v26-2944x9704.svg": "110d623585f4a5021602e6f97925c3699edac2042f680b6ef749e17328ac47c7",
+    "batonai-conversation-stream-spec-v6-2944x5256.svg": "b5c738bb111a19ad4141e5e8ead4fe312f9e8fe86edcfd6a91d9097ea46585d1",
+    "batonai-composer-spec-v6-2944x2040.svg": "e2b7ad9d04738bf539ea37b1fa03d84c680db4000556ed77c0968d8f0fd3af62",
+    "batonai-project-picker-v2-2992x1956.svg": "de8be88fc94ee65265a64a1bbf8526549c4676adad6b8f454af48b49f30489cd",
+    "batonai-interaction-motion-v1-2944x2590.svg": "fb05eaf88751ed2ae997b150545330dbf307673cfc4bd33fbb72e6c9e54da3f6"
+  },
+  "source_files_modified": false,
+  "checks": {
+    "pnpm format": "passed; 2091 files",
+    "pnpm lint": "passed; formatting, module boundaries and generated indexes",
+    "pnpm typecheck": "10 tasks passed",
+    "pnpm test": "9 tasks passed; UI 81 files / 256 tests",
+    "pnpm test:boundaries": "passed",
+    "Storybook Chromium": "126 passed; only the approved placeholder exception",
+    "Playwright conversation regression": "Full serial 179-case isolated run: 134 passed; exactly 45 historical agent-ui visual baseline failures. All conversation and normal/reduced-motion tests pass; initial concurrent Monaco timeout passed unchanged.",
+    "make check": "passed with isolated Git configuration and GOFLAGS=-p=1 -parallel=2",
+    "queue runtime": "atomic replace preserves slot/id/receipt/created_at; revision 3→4; stale revision 201005; event order verified",
+    "legacy agent-ui visual suite": "45/48 fail as on original base; only 16 reviewed intentional shell/rail and modal-footer snapshots updated (14 test cases including compact focused variants). Unrelated 45 baselines unchanged.",
+    "pnpm build:storybook": "passed",
+    "runtime empty composer": "12 native Chromium assertions passed: Light/Dark × 1440/1728/2560 × queue-inspector/delegated; 112px surface, 46px toolbar, visible model and quota.",
+    "project ring motion regression": "4 passed; light/dark × normal/reduced motion, including fractional resizing under scale."
+  },
+  "approved_exceptions": {
+    "placeholder": "Only color-contrast excludes [data-slot=\"composer-placeholder\"] to preserve specified 76% opacity. User approved; all other checks remain.",
+    "provider_subagent": "Shared read-only bar and design scenes only; BatonAI delegation remains editable.",
+    "design_priority": "v6 component specification + v26 window layout."
+  },
+  "side_entry_evidence": {
+    "menu": "Move upMove downSend to sidePause",
+    "actions": [
+      {
+        "label": "Copy selected text",
+        "text": "Copy"
+      },
+      {
+        "label": null,
+        "text": "Quote"
+      },
+      {
+        "label": null,
+        "text": "Discuss in side"
+      }
+    ],
+    "panels": [
+      {
+        "text": "conversation-detail-header.tsx+2-2@@ -74,14 +74,8 @@ ConversationDetailHeader-{summary?.cwd && <PathText value={cwd} />}-<Button aria-label=\"Choose folder\" />+<ChangesToggle hasUnread={hasDiff} />+<ConversationHeaderMenu onFork={...} /> <Button aria-label=\"Close resources\">   <PanelRight aria-hidden /> </Button>Open in editorCopy patch",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "text": "Working directoryWorking directorypackagestokens.css",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "text": "No preview openOpen a file, webpage, or click a file path in the conversation to preview it here.Open file…Open webpage…",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "text": "New side conversationNo side conversations yet",
+        "rect": {
+          "x": 1054,
+          "y": 84,
+          "width": 380,
+          "height": 810,
+          "top": 84,
+          "right": 1434,
+          "bottom": 894,
+          "left": 1054
+        }
+      }
+    ],
+    "errors": []
+  },
+  "selection_dismissal": {
+    "before": {
+      "retained_selection": "resource overview card",
+      "toolbar_visible": true,
+      "header_menu_visible": true
+    },
+    "after": {
+      "retained_selection": "resource overview card",
+      "toolbar_visible": false,
+      "header_menu_visible": true
+    },
+    "regression": "packages/ui/browser/conversation-selection.test.ts; native pointer selection + outside button"
+  },
+  "pasted_badge_contrast": {
+    "source": "#646e7c",
+    "source_ratio": 4.21,
+    "implemented_token": "--baton-stream-text-muted",
+    "light_color": "#5d6775",
+    "ratio": 4.67,
+    "new_suppression": false
+  },
+  "final_evidence_archive": "/Users/chovy/.codex/visualizations/2026/11/27/01a21de5-c3ec-7283-8ba8-8470dbd59d43/batonai-conversation-v26-evidence.zip",
+  "reviewed_baseline_updates": {
+    "cases": [
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-list-at-1440px-in-dark-mode-chromium/list-dark-1440-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-detail-at-390px-in-dark-mode-chromium/detail-dark-390-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-detail-at-1440px-in-light-mode-chromium/detail-light-1440-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-list-at-390px-in-light-mode-chromium/list-light-390-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-list-at-960px-in-dark-mode-chromium/list-dark-960-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-list-at-960px-in-light-mode-chromium/list-light-960-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-detail-at-1440px-in-dark-mode-chromium/detail-dark-1440-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-detail-at-390px-in-light-mode-chromium/detail-light-390-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/agent-ui-visual-agent-cont-cb7b1-lines-avatar-picker-in-dark-chromium/agent-avatar-picker-dark-diff.png",
+        "finding": "modal footer border replaced by shared ring-shadow; content and footer bounds unchanged"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-detail-at-960px-in-light-mode-chromium/detail-light-960-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-list-at-390px-in-dark-mode-chromium/list-dark-390-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/agent-ui-visual-agent-cont-97648-ines-avatar-picker-in-light-chromium/agent-avatar-picker-light-diff.png",
+        "finding": "modal footer border replaced by shared ring-shadow; content and footer bounds unchanged"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-list-at-1440px-in-light-mode-chromium/list-light-1440-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      },
+      {
+        "file": "/tmp/batonai-v26-followup/browser-results/layout-detail-at-960px-in-dark-mode-chromium/detail-dark-960-diff.png",
+        "finding": "v26 icon-rail top padding, entry gap, bottom setting position and history glyphs"
+      }
+    ],
+    "scope": "14 reviewed test cases, 16 snapshots including focused compact detail; other 45 historical failing snapshots unchanged",
+    "pixel_threshold": 0,
+    "maxDiffPixels": 0
+  },
+  "browser_port_collision": {
+    "invalid_run": "browser-tests-final.log Playwright portion discarded",
+    "evidence": "6016 listener cwd was batonai-main-20261128-fresh; missing queue-edit and conversation-motion IDs",
+    "rerun": "same Playwright config and assertions, existing verified 6028 server, one worker, no snapshot/threshold changes"
+  },
+  "precision_refinement": {
+    "model_panel_pixelmatch": {
+      "light": 0.0018431316590563165,
+      "dark": 0.0017301655251141552
+    },
+    "ready_image_pixelmatch": {
+      "light": 0.0008329503676470588,
+      "dark": 0.0008903952205882353
+    },
+    "subagent_width_regression": "Four Playwright cases measure fractional text width, not integer scrollWidth; full model labels and narrow parent action pass.",
+    "running_empty_composer": "Removed the business-view compact prop; latest v6 toolbar stays visible before focus. Native captures and assertions cover all three requested desktop sizes.",
+    "baseline_updates": false,
+    "pixelmatch_parameters_unchanged": true,
+    "same_45_legacy_failure_names": true,
+    "captures": {
+      "modules": 200,
+      "assembly": 6,
+      "viewports": 30,
+      "panels": 78
+    }
+  },
+  "supersedes_evidence_sha256": "b49de34af09220b77ace3e705f7107e72ffe129f7406c7a77b337a9a4ca15d61",
+  "panel_refinement": {
+    "previous_mean_pixelmatch": {
+      "light": 0.002446540329742059,
+      "dark": 0.0022770602447449873
+    },
+    "new_mean_pixelmatch": {
+      "light": 0.002412309485654577,
+      "dark": 0.0022420058350382122
+    },
+    "changes": [
+      "Native layout dimensions prevent dashed masks from retaining overlay scale-in dimensions.",
+      "Directory picker forwards the existing default-project flag.",
+      "Directory row trailing inset corrected by 4px; picker trailing controls corrected by 3px.",
+      "Acceptance fixtures now match source badge hues, 1-based shortcuts and pin hover state; runtime project hashing unchanged.",
+      "Empty picker added to all six viewport/theme combinations."
+    ],
+    "regression_tests": 4,
+    "screenshots": {
+      "modules": 200,
+      "assembly": 6,
+      "viewports": 30,
+      "panels": 84
+    },
+    "threshold_changed": false,
+    "baseline_updated": false
+  },
+  "stream_detail_refinement": {
+    "previous_mean_pixelmatch": {
+      "light": 0.002412309485654577,
+      "dark": 0.0022420058350382122
+    },
+    "new_mean_pixelmatch": {
+      "light": 0.002299963153817898,
+      "dark": 0.002135531789977238
+    },
+    "improved": 10,
+    "unchanged": 190,
+    "pixelmatch_zero": 41,
+    "changes": [
+      "Sidebar filter value and chevron positions follow separate source coordinates.",
+      "Quote capsule uses source-specific light/dark resting and hover fills; 98px capsule displays the full label without fractional truncation.",
+      "Secret input uses shared 29.5px gap token; native width is exactly 466px in both themes.",
+      "Inline diff selection starts 5px inside its row; caret remains muted while external-open arrow is blue; code nodes use the inherited mono token; line-number opacity is 85%.",
+      "Observed/Unconfirmed badge is centered at the rounded source width without false ellipsis.",
+      "Capture and panel manifests checkpoint every completed case."
+    ],
+    "captures": {
+      "modules": 200,
+      "assembly": 6,
+      "viewports": 30,
+      "panels": 84,
+      "storybook": 6
+    },
+    "threshold_changed": false,
+    "baseline_updated": false
+  },
+  "native_detail_geometry": [
+    {
+      "theme": "light",
+      "input": {
+        "width": 466,
+        "gap": "29.5px",
+        "outline": "none"
+      }
+    },
+    {
+      "theme": "light",
+      "quote": {
+        "width": 56.03125,
+        "natural": 56.03125,
+        "button": 98,
+        "text": "2 quotes"
+      }
+    },
+    {
+      "theme": "light",
+      "badge": {
+        "width": 168,
+        "natural": 152.328125
+      }
+    },
+    {
+      "theme": "dark",
+      "input": {
+        "width": 466,
+        "gap": "29.5px",
+        "outline": "none"
+      }
+    },
+    {
+      "theme": "dark",
+      "quote": {
+        "width": 56.03125,
+        "natural": 56.03125,
+        "button": 98,
+        "text": "2 quotes"
+      }
+    },
+    {
+      "theme": "dark",
+      "badge": {
+        "width": 168,
+        "natural": 152.328125
+      }
+    }
+  ],
+  "token_equivalence": [
+    {
+      "theme": "light",
+      "actual_pixels_changed": 0,
+      "size": [650, 86]
+    },
+    {
+      "theme": "dark",
+      "actual_pixels_changed": 0,
+      "size": [650, 86]
+    }
+  ],
+  "typography_audit": {
+    "smallText": 0,
+    "smallIcons": 0,
+    "inputOutlines": 0,
+    "boldTools": 0
+  },
+  "current_browser_audit": {
+    "current": {
+      "passed": 134,
+      "failed": 45,
+      "total": 179
+    },
+    "unchanged_failures": [
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › agent-detail-header in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › arguments-empty in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › arguments-empty in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › carousel-story in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › carousel-story in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › clamped-content-story in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › clamped-content-story in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › code-editor in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › code-editor in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › collection-list in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › collection-list in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › environment-locked in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › environment-locked in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › file-tree in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › file-tree in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › flow-configuration in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › flow-configuration in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › flow-shell in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › flow-shell in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › guide-empty-state-story in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › guide-empty-state-story in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › key-value-bulk in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › key-value-bulk in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › key-value-editor in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › key-value-editor in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › list-editor in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › list-editor in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › markdown-editor in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › markdown-editor in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-dialog in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-dialog in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-mcp in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-mcp in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-memory in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-memory in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-skills in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-skills in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › skill-file-editor in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › skill-file-editor in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › skill-guide in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › skill-guide in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › stepper-story in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › stepper-story in light",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › unsaved-bar in dark",
+      "browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › unsaved-bar in light"
+    ],
+    "new_failures": [],
+    "resolved_parallel_transient": "Monaco loading exceeded 5s during concurrent run; passed unchanged in the full serial run.",
+    "unchanged_thresholds": true,
+    "baseline_updates": false
+  },
+  "final_evidence_sha256": "8ecde85cc59d733967fafe7ce344d91ec3e1a523d1367e65c5de6351520d1975"
+}

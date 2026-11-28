@@ -22,7 +22,7 @@ export const Spinner = memo(function Spinner({
     <LoaderCircle
       {...props}
       data-slot="spinner"
-      className="shrink-0 motion-safe:animate-spin"
+      className="shrink-0 motion-safe:animate-spin motion-safe:[animation-duration:var(--baton-duration-ambient)] motion-reduce:bg-current motion-reduce:[clip-path:circle(20%)] motion-reduce:[&>*]:opacity-0"
       size={sizes[size]}
       role={label ? 'img' : undefined}
       aria-label={label}

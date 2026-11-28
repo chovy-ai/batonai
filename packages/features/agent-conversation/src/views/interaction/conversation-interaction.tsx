@@ -43,15 +43,15 @@ export const ConversationInteraction = observer(function ConversationInteraction
   const { request, status, detached } = entry.interaction;
   if (detached) {
     return (
-      <div className="[&_p]:text-stream-detail [&_[data-slot=banner-description]]:text-interaction">
+      <div>
         <Banner
           appearance="conversation"
           variant="neutral"
-          icon={<ShieldWarning size={13.5} />}
+          icon={<ShieldWarning size={16} />}
           title={t('detachedApproval')}
           description={t('detachedApprovalDescription')}
           meta={
-            <span className="rounded-sm bg-muted px-2 py-0.5 text-stream-chip font-semibold">
+            <span className="flex h-5.5 items-center rounded-(--baton-radius-thumbnail) bg-muted px-2 text-stream-timestamp font-semibold">
               {t('detached')}
             </span>
           }

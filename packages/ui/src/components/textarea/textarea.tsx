@@ -44,7 +44,7 @@ const variantStyle = {
     fieldStyle,
     'py-2',
     embeddedStyle,
-    'baton-scrollbar-slim min-h-12 max-h-[204px] px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
+    'baton-scrollbar-slim min-h-13 max-h-[204px] px-0 py-0 text-prompt focus-visible:outline-none max-sm:text-prompt max-sm:pointer-coarse:text-prompt-touch',
   ),
   'dock-compact': cn(
     fieldStyle,
@@ -77,7 +77,7 @@ export const Textarea = memo(function Textarea({
       className={cn(
         variantStyle[variant],
         highlighted &&
-          'relative text-transparent caret-link placeholder:text-muted-foreground selection:text-foreground forced-colors:text-foreground',
+          'relative text-transparent caret-link placeholder:text-muted-foreground/76 selection:text-foreground forced-colors:text-foreground motion-safe:transition-[height] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
       )}
     />
   );

@@ -19,57 +19,61 @@ afterEach(() => {
 });
 
 describe('DetailLayout', () => {
-  it('supports keyboard and pointer resizing within 260-420px on wide layouts', () => {
-    const onWidthChange = vi.fn();
+  it.each(['overlay', 'inline'] as const)(
+    'supports keyboard and pointer resizing with %s dividers within 260-420px',
+    (inspectorDivider) => {
+      const onWidthChange = vi.fn();
 
-    act(() =>
-      root.render(
-        <DetailLayout
-          initialWidth={1280}
-          defaultInspectorWidth={300}
-          onInspectorWidthChange={onWidthChange}
-          inspector={<div>属性内容</div>}
-        >
-          <p>任务正文</p>
-        </DetailLayout>,
-      ),
-    );
+      act(() =>
+        root.render(
+          <DetailLayout
+            initialWidth={1280}
+            inspectorDivider={inspectorDivider}
+            defaultInspectorWidth={300}
+            onInspectorWidthChange={onWidthChange}
+            inspector={<div>属性内容</div>}
+          >
+            <p>任务正文</p>
+          </DetailLayout>,
+        ),
+      );
 
-    const handle = container.querySelector<HTMLElement>('[data-slot="inspector-resize-handle"]');
-    assert(handle, 'Expected resize handle');
-    expect(handle.getAttribute('aria-valuenow')).toBe('300');
+      const handle = container.querySelector<HTMLElement>('[data-slot="inspector-resize-handle"]');
+      assert(handle, 'Expected resize handle');
+      expect(handle.getAttribute('aria-valuenow')).toBe('300');
 
-    act(() => {
-      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-    });
-    expect(onWidthChange).toHaveBeenCalledWith(316);
+      act(() => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      });
+      expect(onWidthChange).toHaveBeenCalledWith(316);
 
-    act(() => {
-      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    });
-    expect(onWidthChange).toHaveBeenLastCalledWith(300);
+      act(() => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      });
+      expect(onWidthChange).toHaveBeenLastCalledWith(300);
 
-    act(() => {
-      handle.dispatchEvent(new PointerEvent('pointerdown', { clientX: 900, bubbles: true }));
-    });
-    act(() => {
-      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 850, bubbles: true }));
-    });
-    act(() => {
-      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
-    });
-    expect(onWidthChange).toHaveBeenLastCalledWith(350);
+      act(() => {
+        handle.dispatchEvent(new PointerEvent('pointerdown', { clientX: 900, bubbles: true }));
+      });
+      act(() => {
+        window.dispatchEvent(new PointerEvent('pointermove', { clientX: 850, bubbles: true }));
+      });
+      act(() => {
+        window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      });
+      expect(onWidthChange).toHaveBeenLastCalledWith(350);
 
-    act(() => {
-      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
-    });
-    expect(onWidthChange).toHaveBeenLastCalledWith(260);
+      act(() => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+      });
+      expect(onWidthChange).toHaveBeenLastCalledWith(260);
 
-    act(() => {
-      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
-    });
-    expect(onWidthChange).toHaveBeenLastCalledWith(420);
-  });
+      act(() => {
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      });
+      expect(onWidthChange).toHaveBeenLastCalledWith(420);
+    },
+  );
 
   it('defaults closed on 768-1199px, opens as an overlay, and closes via global Escape', () => {
     act(() =>

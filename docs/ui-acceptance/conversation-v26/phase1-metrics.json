@@ -1,0 +1,6212 @@
+{
+  "status": "compared; nonzero raw differences retained",
+  "capture": "real Chromium; latest SVG at native CSS pixels",
+  "viewport": [1440, 900],
+  "deviceScaleFactor": 1,
+  "registration": false,
+  "resize": false,
+  "ignored_regions": [],
+  "evidence_archive": "/Users/chovy/.codex/visualizations/2026/11/27/01a21de5-c3ec-7283-8ba8-8470dbd59d43/batonai-conversation-v26-evidence.zip",
+  "records": [
+    {
+      "id": "tabs",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.919186,
+        "changed_pixel_ratio": 0.080814,
+        "ssim": 0.950375,
+        "edge_difference_ratio": 0.002223,
+        "mean_absolute_channel_difference": 0.717793,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 32,
+      "pixelmatch_ratio": 0.0015807152736613318,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/tabs",
+      "module": "01",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 78,
+        "y": 0,
+        "width": 482,
+        "height": 42
+      }
+    },
+    {
+      "id": "rail",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.941263,
+        "changed_pixel_ratio": 0.058737,
+        "ssim": 0.998985,
+        "edge_difference_ratio": 0.001008,
+        "mean_absolute_channel_difference": 0.218168,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/rail",
+      "module": "02",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 0,
+        "y": 40,
+        "width": 48,
+        "height": 310
+      }
+    },
+    {
+      "id": "sidebar-header",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.985668,
+        "changed_pixel_ratio": 0.014332,
+        "ssim": 0.996073,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.174544,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/sidebar-header",
+      "module": "03",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 48,
+        "y": 40,
+        "width": 276,
+        "height": 90
+      }
+    },
+    {
+      "id": "project-card",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.993687,
+        "changed_pixel_ratio": 0.006313,
+        "ssim": 0.998618,
+        "edge_difference_ratio": 0.001457,
+        "mean_absolute_channel_difference": 0.10326,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 6,
+      "pixelmatch_ratio": 0.0002913752913752914,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/project-card",
+      "module": "04",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 54,
+        "y": 130,
+        "width": 264,
+        "height": 78
+      }
+    },
+    {
+      "id": "sidebar-menu",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.822714,
+        "changed_pixel_ratio": 0.177286,
+        "ssim": 0.990594,
+        "edge_difference_ratio": 0.002066,
+        "mean_absolute_channel_difference": 0.392812,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 76,
+      "pixelmatch_ratio": 0.000993931784892237,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/sidebar-menu",
+      "module": "03",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 20,
+        "y": 5002,
+        "width": 324,
+        "height": 236
+      }
+    },
+    {
+      "id": "welcome",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.926336,
+        "changed_pixel_ratio": 0.073664,
+        "ssim": 0.938265,
+        "edge_difference_ratio": 0.023951,
+        "mean_absolute_channel_difference": 2.35877,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 3232,
+      "pixelmatch_ratio": 0.016611842105263157,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/welcome",
+      "module": "05",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 499,
+        "y": 327,
+        "width": 760,
+        "height": 256
+      }
+    },
+    {
+      "id": "composer-short",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.989435,
+        "changed_pixel_ratio": 0.010565,
+        "ssim": 0.98955,
+        "edge_difference_ratio": 0.003522,
+        "mean_absolute_channel_difference": 0.435818,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 145,
+      "pixelmatch_ratio": 0.0014343937955049067,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/composer-short",
+      "module": "06",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 22,
+        "y": 360,
+        "width": 648,
+        "height": 156
+      }
+    },
+    {
+      "id": "composer-medium",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.99016,
+        "changed_pixel_ratio": 0.00984,
+        "ssim": 0.991976,
+        "edge_difference_ratio": 0.003102,
+        "mean_absolute_channel_difference": 0.370966,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 148,
+      "pixelmatch_ratio": 0.0011306686224177972,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/composer-medium",
+      "module": "09",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 754,
+        "y": 314,
+        "width": 648,
+        "height": 202
+      }
+    },
+    {
+      "id": "composer-long",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.988139,
+        "changed_pixel_ratio": 0.011861,
+        "ssim": 0.99316,
+        "edge_difference_ratio": 0.002646,
+        "mean_absolute_channel_difference": 0.316533,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 185,
+      "pixelmatch_ratio": 0.001019620811287478,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/composer-long",
+      "module": "09",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 22,
+        "y": 680,
+        "width": 648,
+        "height": 280
+      }
+    },
+    {
+      "id": "composer-overflow",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.974998,
+        "changed_pixel_ratio": 0.025002,
+        "ssim": 0.989123,
+        "edge_difference_ratio": 0.003152,
+        "mean_absolute_channel_difference": 0.372922,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 395,
+      "pixelmatch_ratio": 0.0019791165624498956,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/composer-overflow",
+      "module": "09",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 754,
+        "y": 652,
+        "width": 648,
+        "height": 308
+      }
+    },
+    {
+      "id": "composer-running",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.9761,
+        "changed_pixel_ratio": 0.0239,
+        "ssim": 0.975619,
+        "edge_difference_ratio": 0.005948,
+        "mean_absolute_channel_difference": 0.983464,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 374,
+      "pixelmatch_ratio": 0.003652914517893421,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/composer-running",
+      "module": "09",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 30,
+        "y": 1826,
+        "width": 648,
+        "height": 158
+      }
+    },
+    {
+      "id": "picker-default",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.853778,
+        "changed_pixel_ratio": 0.146222,
+        "ssim": 0.980124,
+        "edge_difference_ratio": 0.005044,
+        "mean_absolute_channel_difference": 0.809852,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 898,
+      "pixelmatch_ratio": 0.00359775641025641,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/picker-default",
+      "module": "07",
+      "reference": {
+        "source": "batonai-project-picker-v2-2992x1956.svg",
+        "x": 452,
+        "y": 308,
+        "width": 600,
+        "height": 416
+      }
+    },
+    {
+      "id": "picker-drill",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.832581,
+        "changed_pixel_ratio": 0.167419,
+        "ssim": 0.978545,
+        "edge_difference_ratio": 0.003883,
+        "mean_absolute_channel_difference": 0.839395,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 674,
+      "pixelmatch_ratio": 0.003036036036036036,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/picker-drill",
+      "module": "07",
+      "reference": {
+        "source": "batonai-project-picker-v2-2992x1956.svg",
+        "x": 86,
+        "y": 1209,
+        "width": 600,
+        "height": 370
+      }
+    },
+    {
+      "id": "picker-search",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.791385,
+        "changed_pixel_ratio": 0.208615,
+        "ssim": 0.979716,
+        "edge_difference_ratio": 0.003561,
+        "mean_absolute_channel_difference": 0.914524,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 386,
+      "pixelmatch_ratio": 0.0023141486810551557,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/picker-search",
+      "module": "08",
+      "reference": {
+        "source": "batonai-project-picker-v2-2992x1956.svg",
+        "x": 818,
+        "y": 1187,
+        "width": 600,
+        "height": 278
+      }
+    },
+    {
+      "id": "panel-directory",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.832567,
+        "changed_pixel_ratio": 0.167433,
+        "ssim": 0.980305,
+        "edge_difference_ratio": 0.002781,
+        "mean_absolute_channel_difference": 0.685224,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 507,
+      "pixelmatch_ratio": 0.005301572695332106,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/panel-directory",
+      "module": "15",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 29,
+        "y": 1052,
+        "width": 344,
+        "height": 278
+      }
+    },
+    {
+      "id": "panel-branch",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.840785,
+        "changed_pixel_ratio": 0.159215,
+        "ssim": 0.983291,
+        "edge_difference_ratio": 0.003037,
+        "mean_absolute_channel_difference": 0.668618,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 491,
+      "pixelmatch_ratio": 0.005141361256544502,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/panel-branch",
+      "module": "15",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 883,
+        "y": 1088,
+        "width": 382,
+        "height": 250
+      }
+    },
+    {
+      "id": "panel-model",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.86164,
+        "changed_pixel_ratio": 0.13836,
+        "ssim": 0.981268,
+        "edge_difference_ratio": 0.00151,
+        "mean_absolute_channel_difference": 0.440201,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 310,
+      "pixelmatch_ratio": 0.0018431316590563165,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/panel-model",
+      "module": "13",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 32,
+        "y": 1604,
+        "width": 576,
+        "height": 292
+      }
+    },
+    {
+      "id": "panel-permission",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.75075,
+        "changed_pixel_ratio": 0.24925,
+        "ssim": 0.986261,
+        "edge_difference_ratio": 0.003576,
+        "mean_absolute_channel_difference": 0.532141,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 110,
+      "pixelmatch_ratio": 0.0015859284890426758,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/panel-permission",
+      "module": "14",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 1000,
+        "y": 1642,
+        "width": 340,
+        "height": 204
+      }
+    },
+    {
+      "id": "panel-usage",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.909203,
+        "changed_pixel_ratio": 0.090797,
+        "ssim": 0.982666,
+        "edge_difference_ratio": 0.004723,
+        "mean_absolute_channel_difference": 0.97075,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 214,
+      "pixelmatch_ratio": 0.0028469561515538527,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/panel-usage",
+      "module": "12",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 364,
+        "y": 2578,
+        "width": 324,
+        "height": 232
+      }
+    },
+    {
+      "id": "composer-attachments",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.927141,
+        "changed_pixel_ratio": 0.072859,
+        "ssim": 0.982699,
+        "edge_difference_ratio": 0.007002,
+        "mean_absolute_channel_difference": 0.584587,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 221,
+      "pixelmatch_ratio": 0.0014210390946502057,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/composer-attachments",
+      "module": "10",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 30,
+        "y": 1248,
+        "width": 648,
+        "height": 240
+      }
+    },
+    {
+      "id": "composer-quotes",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.850158,
+        "changed_pixel_ratio": 0.149842,
+        "ssim": 0.981251,
+        "edge_difference_ratio": 0.003968,
+        "mean_absolute_channel_difference": 0.924396,
+        "p95_absolute_channel_difference": 3.0
+      },
+      "pixelmatch_changed": 221,
+      "pixelmatch_ratio": 0.002214606381273048,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/composer-quotes",
+      "module": "11",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 762,
+        "y": 1334,
+        "width": 648,
+        "height": 154
+      }
+    },
+    {
+      "id": "quote-hover",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.833849,
+        "changed_pixel_ratio": 0.166151,
+        "ssim": 0.98431,
+        "edge_difference_ratio": 0.003403,
+        "mean_absolute_channel_difference": 0.722185,
+        "p95_absolute_channel_difference": 3.0
+      },
+      "pixelmatch_changed": 201,
+      "pixelmatch_ratio": 0.0021445032434277912,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/quote-hover",
+      "module": "11",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 776,
+        "y": 1146,
+        "width": 464,
+        "height": 202
+      }
+    },
+    {
+      "id": "suggestion-slash",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.863837,
+        "changed_pixel_ratio": 0.136163,
+        "ssim": 0.975947,
+        "edge_difference_ratio": 0.00609,
+        "mean_absolute_channel_difference": 0.79369,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 646,
+      "pixelmatch_ratio": 0.004532442748091603,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/suggestion-slash",
+      "module": "16",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 32,
+        "y": 2062,
+        "width": 524,
+        "height": 272
+      }
+    },
+    {
+      "id": "suggestion-reference",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.863938,
+        "changed_pixel_ratio": 0.136062,
+        "ssim": 0.988938,
+        "edge_difference_ratio": 0.001488,
+        "mean_absolute_channel_difference": 0.354551,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 269,
+      "pixelmatch_ratio": 0.0018188456753394278,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/suggestion-reference",
+      "module": "16",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 764,
+        "y": 2056,
+        "width": 532,
+        "height": 278
+      }
+    },
+    {
+      "id": "stream-steered",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.994923,
+        "changed_pixel_ratio": 0.005077,
+        "ssim": 1.0,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.006474,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-steered",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3646,
+        "width": 650,
+        "height": 40
+      }
+    },
+    {
+      "id": "stream-delivery-sending",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.980179,
+        "changed_pixel_ratio": 0.019821,
+        "ssim": 0.993765,
+        "edge_difference_ratio": 0.002667,
+        "mean_absolute_channel_difference": 0.193179,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 40,
+      "pixelmatch_ratio": 0.0010256410256410256,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-delivery-sending",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3732,
+        "width": 650,
+        "height": 60
+      }
+    },
+    {
+      "id": "stream-delivery-uncertain",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.989872,
+        "changed_pixel_ratio": 0.010128,
+        "ssim": 0.997928,
+        "edge_difference_ratio": 0.003436,
+        "mean_absolute_channel_difference": 0.250556,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 69,
+      "pixelmatch_ratio": 0.0017692307692307693,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-delivery-uncertain",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3796,
+        "width": 650,
+        "height": 60
+      }
+    },
+    {
+      "id": "stream-delivery-failed",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.989744,
+        "changed_pixel_ratio": 0.010256,
+        "ssim": 0.997344,
+        "edge_difference_ratio": 0.00241,
+        "mean_absolute_channel_difference": 0.25506,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 53,
+      "pixelmatch_ratio": 0.001358974358974359,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-delivery-failed",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3860,
+        "width": 650,
+        "height": 60
+      }
+    },
+    {
+      "id": "stream-thinking-collapsed",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.987244,
+        "changed_pixel_ratio": 0.012756,
+        "ssim": 0.995681,
+        "edge_difference_ratio": 0.002756,
+        "mean_absolute_channel_difference": 0.223782,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 23,
+      "pixelmatch_ratio": 0.0014743589743589744,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-thinking-collapsed",
+      "module": "18",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1078,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "stream-thinking-running",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.937048,
+        "changed_pixel_ratio": 0.062952,
+        "ssim": 0.99537,
+        "edge_difference_ratio": 0.002661,
+        "mean_absolute_channel_difference": 0.556133,
+        "p95_absolute_channel_difference": 3.0
+      },
+      "pixelmatch_changed": 73,
+      "pixelmatch_ratio": 0.0015176715176715176,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-thinking-running",
+      "module": "18",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 950,
+        "width": 650,
+        "height": 74
+      }
+    },
+    {
+      "id": "stream-thinking-expanded",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.980011,
+        "changed_pixel_ratio": 0.019989,
+        "ssim": 0.99276,
+        "edge_difference_ratio": 0.005385,
+        "mean_absolute_channel_difference": 0.448674,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 272,
+      "pixelmatch_ratio": 0.002989010989010989,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-thinking-expanded",
+      "module": "18",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1152,
+        "width": 650,
+        "height": 140
+      }
+    },
+    {
+      "id": "stream-bash-completed",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996923,
+        "changed_pixel_ratio": 0.003077,
+        "ssim": 0.996966,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.035556,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-bash-completed",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1028,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "stream-bash-running",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.939145,
+        "changed_pixel_ratio": 0.060855,
+        "ssim": 0.993897,
+        "edge_difference_ratio": 0.00312,
+        "mean_absolute_channel_difference": 0.508647,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 121,
+      "pixelmatch_ratio": 0.0025854700854700853,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-bash-running",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 948,
+        "width": 650,
+        "height": 72
+      }
+    },
+    {
+      "id": "stream-bash-expanded",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.925533,
+        "changed_pixel_ratio": 0.074467,
+        "ssim": 0.981879,
+        "edge_difference_ratio": 0.002593,
+        "mean_absolute_channel_difference": 0.4828,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 164,
+      "pixelmatch_ratio": 0.002034739454094293,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-bash-expanded",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1057,
+        "width": 650,
+        "height": 124
+      }
+    },
+    {
+      "id": "stream-bash-failed",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.895688,
+        "changed_pixel_ratio": 0.104312,
+        "ssim": 0.941847,
+        "edge_difference_ratio": 0.022378,
+        "mean_absolute_channel_difference": 2.050264,
+        "p95_absolute_channel_difference": 7.0
+      },
+      "pixelmatch_changed": 908,
+      "pixelmatch_ratio": 0.010582750582750582,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-bash-failed",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1191,
+        "width": 650,
+        "height": 132
+      }
+    },
+    {
+      "id": "stream-bash-declined",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.965128,
+        "changed_pixel_ratio": 0.034872,
+        "ssim": 0.989137,
+        "edge_difference_ratio": 0.006282,
+        "mean_absolute_channel_difference": 0.728782,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 89,
+      "pixelmatch_ratio": 0.0057051282051282055,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-bash-declined",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1335,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "stream-bash-cancelled",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.876282,
+        "changed_pixel_ratio": 0.123718,
+        "ssim": 0.987243,
+        "edge_difference_ratio": 0.007885,
+        "mean_absolute_channel_difference": 0.798568,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 80,
+      "pixelmatch_ratio": 0.005128205128205128,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/stream-bash-cancelled",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1369,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-tools",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.977733,
+        "changed_pixel_ratio": 0.022267,
+        "ssim": 0.994106,
+        "edge_difference_ratio": 0.003333,
+        "mean_absolute_channel_difference": 0.296622,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 75,
+      "pixelmatch_ratio": 0.0010121457489878543,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-tools",
+      "module": "20",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1540,
+        "width": 650,
+        "height": 114
+      }
+    },
+    {
+      "id": "content-explore",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.992051,
+        "changed_pixel_ratio": 0.007949,
+        "ssim": 0.996631,
+        "edge_difference_ratio": 0.001026,
+        "mean_absolute_channel_difference": 0.120385,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 16,
+      "pixelmatch_ratio": 0.0010256410256410256,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-explore",
+      "module": "20",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1662,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-mcp",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.95859,
+        "changed_pixel_ratio": 0.04141,
+        "ssim": 0.990204,
+        "edge_difference_ratio": 0.003296,
+        "mean_absolute_channel_difference": 0.398044,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 292,
+      "pixelmatch_ratio": 0.0022021116138763197,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-mcp",
+      "module": "20",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1732,
+        "width": 650,
+        "height": 204
+      }
+    },
+    {
+      "id": "content-file",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.944263,
+        "changed_pixel_ratio": 0.055737,
+        "ssim": 0.976468,
+        "edge_difference_ratio": 0.008045,
+        "mean_absolute_channel_difference": 0.90028,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 824,
+      "pixelmatch_ratio": 0.004838520258367587,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-file",
+      "module": "21",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1630,
+        "width": 650,
+        "height": 262
+      }
+    },
+    {
+      "id": "content-file-empty",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.85141,
+        "changed_pixel_ratio": 0.14859,
+        "ssim": 0.971561,
+        "edge_difference_ratio": 0.015128,
+        "mean_absolute_channel_difference": 1.768248,
+        "p95_absolute_channel_difference": 6.0
+      },
+      "pixelmatch_changed": 165,
+      "pixelmatch_ratio": 0.010576923076923078,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-file-empty",
+      "module": "21",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2024,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-code",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.80283,
+        "changed_pixel_ratio": 0.19717,
+        "ssim": 0.987243,
+        "edge_difference_ratio": 0.001941,
+        "mean_absolute_channel_difference": 0.375165,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 62,
+      "pixelmatch_ratio": 0.0005677655677655678,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-code",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2444,
+        "width": 650,
+        "height": 168
+      }
+    },
+    {
+      "id": "content-delegation-0",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.990114,
+        "changed_pixel_ratio": 0.009886,
+        "ssim": 0.965642,
+        "edge_difference_ratio": 0.003818,
+        "mean_absolute_channel_difference": 0.472555,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 96,
+      "pixelmatch_ratio": 0.002735042735042735,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-delegation-0",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2812,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-delegation-1",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.992934,
+        "changed_pixel_ratio": 0.007066,
+        "ssim": 0.999393,
+        "edge_difference_ratio": 0.001168,
+        "mean_absolute_channel_difference": 0.136201,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 31,
+      "pixelmatch_ratio": 0.0008831908831908832,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-delegation-1",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2872,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-delegation-2",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996809,
+        "changed_pixel_ratio": 0.003191,
+        "ssim": 0.999738,
+        "edge_difference_ratio": 0.000171,
+        "mean_absolute_channel_difference": 0.061757,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 15,
+      "pixelmatch_ratio": 0.00042735042735042735,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-delegation-2",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2932,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-delegation-3",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.997379,
+        "changed_pixel_ratio": 0.002621,
+        "ssim": 0.999519,
+        "edge_difference_ratio": 0.000912,
+        "mean_absolute_channel_difference": 0.062612,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 9,
+      "pixelmatch_ratio": 0.0002564102564102564,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-delegation-3",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2992,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-delegation-4",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.99396,
+        "changed_pixel_ratio": 0.00604,
+        "ssim": 0.999616,
+        "edge_difference_ratio": 0.000826,
+        "mean_absolute_channel_difference": 0.09679,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 4,
+      "pixelmatch_ratio": 0.00011396011396011396,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-delegation-4",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3052,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-notice-running",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.999615,
+        "changed_pixel_ratio": 0.000385,
+        "ssim": 0.999679,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.00235,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-notice-running",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3162,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-notice-done",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.999872,
+        "changed_pixel_ratio": 0.000128,
+        "ssim": 0.999849,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.000983,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-notice-done",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3198,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-notice-wake",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.984808,
+        "changed_pixel_ratio": 0.015192,
+        "ssim": 0.985257,
+        "edge_difference_ratio": 0.007244,
+        "mean_absolute_channel_difference": 0.753184,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 100,
+      "pixelmatch_ratio": 0.00641025641025641,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-notice-wake",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3234,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "queue-normal",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.969538,
+        "changed_pixel_ratio": 0.030462,
+        "ssim": 0.986315,
+        "edge_difference_ratio": 0.002812,
+        "mean_absolute_channel_difference": 0.46921,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 69,
+      "pixelmatch_ratio": 0.002338031986988344,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/queue-normal",
+      "module": "25",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 256,
+        "y": 4054,
+        "width": 434,
+        "height": 68
+      }
+    },
+    {
+      "id": "queue-editing",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.955479,
+        "changed_pixel_ratio": 0.044521,
+        "ssim": 0.963119,
+        "edge_difference_ratio": 0.018689,
+        "mean_absolute_channel_difference": 0.80687,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 48,
+      "pixelmatch_ratio": 0.001228878648233487,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/queue-editing",
+      "module": "26",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 256,
+        "y": 4126,
+        "width": 434,
+        "height": 90
+      }
+    },
+    {
+      "id": "queue-wake",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.919219,
+        "changed_pixel_ratio": 0.080781,
+        "ssim": 0.93962,
+        "edge_difference_ratio": 0.020602,
+        "mean_absolute_channel_difference": 2.169084,
+        "p95_absolute_channel_difference": 6.0
+      },
+      "pixelmatch_changed": 238,
+      "pixelmatch_ratio": 0.016129032258064516,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/queue-wake",
+      "module": "26",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 256,
+        "y": 4391,
+        "width": 434,
+        "height": 34
+      }
+    },
+    {
+      "id": "interaction-approval-single",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.978252,
+        "changed_pixel_ratio": 0.021748,
+        "ssim": 0.989944,
+        "edge_difference_ratio": 0.006888,
+        "mean_absolute_channel_difference": 0.751195,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 223,
+      "pixelmatch_ratio": 0.0038986013986013987,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-approval-single",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2810,
+        "width": 650,
+        "height": 88
+      }
+    },
+    {
+      "id": "interaction-approval-multi",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.989389,
+        "changed_pixel_ratio": 0.010611,
+        "ssim": 0.994431,
+        "edge_difference_ratio": 0.004014,
+        "mean_absolute_channel_difference": 0.492272,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 229,
+      "pixelmatch_ratio": 0.0022583826429980274,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-approval-multi",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2930,
+        "width": 650,
+        "height": 156
+      }
+    },
+    {
+      "id": "interaction-approval-stack",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.940846,
+        "changed_pixel_ratio": 0.059154,
+        "ssim": 0.99533,
+        "edge_difference_ratio": 0.001731,
+        "mean_absolute_channel_difference": 0.339782,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 18,
+      "pixelmatch_ratio": 0.00034615384615384613,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-approval-stack",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3118,
+        "width": 650,
+        "height": 80
+      }
+    },
+    {
+      "id": "interaction-approval-detached",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.983191,
+        "changed_pixel_ratio": 0.016809,
+        "ssim": 0.998869,
+        "edge_difference_ratio": 0.002564,
+        "mean_absolute_channel_difference": 0.173742,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 26,
+      "pixelmatch_ratio": 0.0007407407407407407,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-approval-detached",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3208,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "interaction-approval-resolved",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 1.0,
+        "changed_pixel_ratio": 0.0,
+        "ssim": 1.0,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.0,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-approval-resolved",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3276,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "interaction-background",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.986859,
+        "changed_pixel_ratio": 0.013141,
+        "ssim": 0.986692,
+        "edge_difference_ratio": 0.003878,
+        "mean_absolute_channel_difference": 0.362756,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 75,
+      "pixelmatch_ratio": 0.002403846153846154,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-background",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 4476,
+        "width": 650,
+        "height": 48
+      }
+    },
+    {
+      "id": "interaction-question-multi",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.971429,
+        "changed_pixel_ratio": 0.028571,
+        "ssim": 0.985331,
+        "edge_difference_ratio": 0.005594,
+        "mean_absolute_channel_difference": 0.613929,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 216,
+      "pixelmatch_ratio": 0.002157842157842158,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-question-multi",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3612,
+        "width": 650,
+        "height": 154
+      }
+    },
+    {
+      "id": "interaction-question-secret",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.986064,
+        "changed_pixel_ratio": 0.013936,
+        "ssim": 0.983695,
+        "edge_difference_ratio": 0.008318,
+        "mean_absolute_channel_difference": 0.861831,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 196,
+      "pixelmatch_ratio": 0.0035062611806797855,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-question-secret",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3793,
+        "width": 650,
+        "height": 86
+      }
+    },
+    {
+      "id": "navigation-header",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.933968,
+        "changed_pixel_ratio": 0.066032,
+        "ssim": 0.985625,
+        "edge_difference_ratio": 0.002846,
+        "mean_absolute_channel_difference": 0.809753,
+        "p95_absolute_channel_difference": 6.0
+      },
+      "pixelmatch_changed": 84,
+      "pixelmatch_ratio": 0.0017199017199017199,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/navigation-header",
+      "module": "29",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 324,
+        "y": 6040,
+        "width": 1110,
+        "height": 44
+      }
+    },
+    {
+      "id": "navigation-menu",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.839043,
+        "changed_pixel_ratio": 0.160957,
+        "ssim": 0.984935,
+        "edge_difference_ratio": 0.006377,
+        "mean_absolute_channel_difference": 0.783842,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 206,
+      "pixelmatch_ratio": 0.0032760814249363866,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/navigation-menu",
+      "module": "30",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 4928,
+        "width": 240,
+        "height": 262
+      }
+    },
+    {
+      "id": "navigation-directory",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.84078,
+        "changed_pixel_ratio": 0.15922,
+        "ssim": 0.991523,
+        "edge_difference_ratio": 0.000465,
+        "mean_absolute_channel_difference": 0.25239,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 15,
+      "pixelmatch_ratio": 0.00014530941217499128,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/navigation-directory",
+      "module": "31",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 296,
+        "y": 4928,
+        "width": 394,
+        "height": 262
+      }
+    },
+    {
+      "id": "navigation-resources",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.944969,
+        "changed_pixel_ratio": 0.055031,
+        "ssim": 0.97316,
+        "edge_difference_ratio": 0.00991,
+        "mean_absolute_channel_difference": 0.992628,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 250,
+      "pixelmatch_ratio": 0.004521122685185185,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/navigation-resources",
+      "module": "33",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 1166,
+        "y": 6104,
+        "width": 256,
+        "height": 216
+      }
+    },
+    {
+      "id": "navigation-history",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.9855,
+        "changed_pixel_ratio": 0.0145,
+        "ssim": 0.999262,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.041821,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/navigation-history",
+      "module": "36",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4830,
+        "width": 650,
+        "height": 40
+      }
+    },
+    {
+      "id": "status-image-ready",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.985007,
+        "changed_pixel_ratio": 0.014993,
+        "ssim": 0.996734,
+        "edge_difference_ratio": 0.01057,
+        "mean_absolute_channel_difference": 0.17176,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 29,
+      "pixelmatch_ratio": 0.0008329503676470588,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-image-ready",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2196,
+        "width": 272,
+        "height": 128
+      }
+    },
+    {
+      "id": "status-image-loading",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.975987,
+        "changed_pixel_ratio": 0.024013,
+        "ssim": 0.935065,
+        "edge_difference_ratio": 0.015466,
+        "mean_absolute_channel_difference": 1.51204,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 137,
+      "pixelmatch_ratio": 0.00696988196988197,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-image-loading",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 1036,
+        "y": 2196,
+        "width": 364,
+        "height": 54
+      }
+    },
+    {
+      "id": "status-image-error",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.990176,
+        "changed_pixel_ratio": 0.009824,
+        "ssim": 0.993276,
+        "edge_difference_ratio": 0.002373,
+        "mean_absolute_channel_difference": 0.24513,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 19,
+      "pixelmatch_ratio": 0.0007908757908757909,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-image-error",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 1036,
+        "y": 2258,
+        "width": 364,
+        "height": 66
+      }
+    },
+    {
+      "id": "status-execution-error",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.997221,
+        "changed_pixel_ratio": 0.002779,
+        "ssim": 0.999976,
+        "edge_difference_ratio": 7.4e-5,
+        "mean_absolute_channel_difference": 0.011563,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-execution-error",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2374,
+        "width": 650,
+        "height": 62
+      }
+    },
+    {
+      "id": "status-stopped",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.994545,
+        "changed_pixel_ratio": 0.005455,
+        "ssim": 0.999645,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.011014,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-stopped",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2548,
+        "width": 650,
+        "height": 44
+      }
+    },
+    {
+      "id": "status-failed",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.995915,
+        "changed_pixel_ratio": 0.004085,
+        "ssim": 0.999779,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.011362,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-failed",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2602,
+        "width": 650,
+        "height": 58
+      }
+    },
+    {
+      "id": "status-archived",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996883,
+        "changed_pixel_ratio": 0.003117,
+        "ssim": 0.999915,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.01031,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-archived",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4055,
+        "width": 650,
+        "height": 38
+      }
+    },
+    {
+      "id": "status-syncing",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996437,
+        "changed_pixel_ratio": 0.003563,
+        "ssim": 0.999554,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.040148,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-syncing",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4103,
+        "width": 650,
+        "height": 38
+      }
+    },
+    {
+      "id": "status-sync-error",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.994587,
+        "changed_pixel_ratio": 0.005413,
+        "ssim": 0.999405,
+        "edge_difference_ratio": 0.000484,
+        "mean_absolute_channel_difference": 0.054834,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 21,
+      "pixelmatch_ratio": 0.0005982905982905983,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-sync-error",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4151,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "status-loading",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.9975,
+        "changed_pixel_ratio": 0.0025,
+        "ssim": 0.999881,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.005602,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-loading",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4256,
+        "width": 650,
+        "height": 104
+      }
+    },
+    {
+      "id": "status-empty",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996057,
+        "changed_pixel_ratio": 0.003943,
+        "ssim": 0.997917,
+        "edge_difference_ratio": 0.001523,
+        "mean_absolute_channel_difference": 0.111425,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 12,
+      "pixelmatch_ratio": 0.00032633525508539104,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-empty",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4410,
+        "width": 317,
+        "height": 116
+      }
+    },
+    {
+      "id": "status-missing",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.995214,
+        "changed_pixel_ratio": 0.004786,
+        "ssim": 0.993534,
+        "edge_difference_ratio": 0.003046,
+        "mean_absolute_channel_difference": 0.380434,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 20,
+      "pixelmatch_ratio": 0.0005438920918089851,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-missing",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 1083,
+        "y": 4410,
+        "width": 317,
+        "height": 116
+      }
+    },
+    {
+      "id": "status-subagent-done",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.966923,
+        "changed_pixel_ratio": 0.033077,
+        "ssim": 0.994302,
+        "edge_difference_ratio": 0.007762,
+        "mean_absolute_channel_difference": 0.722774,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 189,
+      "pixelmatch_ratio": 0.006608391608391609,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-subagent-done",
+      "module": "36",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4916,
+        "width": 650,
+        "height": 44
+      }
+    },
+    {
+      "id": "status-subagent-running",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.981643,
+        "changed_pixel_ratio": 0.018357,
+        "ssim": 0.998194,
+        "edge_difference_ratio": 0.002133,
+        "mean_absolute_channel_difference": 0.312436,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 74,
+      "pixelmatch_ratio": 0.0025874125874125876,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-subagent-running",
+      "module": "36",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4970,
+        "width": 650,
+        "height": 44
+      }
+    },
+    {
+      "id": "status-ruler",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.947285,
+        "changed_pixel_ratio": 0.052715,
+        "ssim": 0.998646,
+        "edge_difference_ratio": 0.000225,
+        "mean_absolute_channel_difference": 0.240921,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-ruler",
+      "module": "32",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 1016,
+        "y": 446,
+        "width": 308,
+        "height": 72
+      }
+    },
+    {
+      "id": "inspector-changes",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.927583,
+        "changed_pixel_ratio": 0.072417,
+        "ssim": 0.981268,
+        "edge_difference_ratio": 0.002098,
+        "mean_absolute_channel_difference": 0.749842,
+        "p95_absolute_channel_difference": 3.0
+      },
+      "pixelmatch_changed": 454,
+      "pixelmatch_ratio": 0.002752849866601989,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/inspector-changes",
+      "module": "34",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 1054,
+        "y": 4240,
+        "width": 380,
+        "height": 434
+      }
+    },
+    {
+      "id": "inspector-side",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.977251,
+        "changed_pixel_ratio": 0.022749,
+        "ssim": 0.996918,
+        "edge_difference_ratio": 1e-5,
+        "mean_absolute_channel_difference": 0.104085,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 42,
+      "pixelmatch_ratio": 0.0004307692307692308,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/inspector-side",
+      "module": "35",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 5060,
+        "width": 650,
+        "height": 150
+      }
+    },
+    {
+      "id": "archived-expanded",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.94749,
+        "changed_pixel_ratio": 0.05251,
+        "ssim": 0.977881,
+        "edge_difference_ratio": 0.003787,
+        "mean_absolute_channel_difference": 0.46124,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 97,
+      "pixelmatch_ratio": 0.001985751719620046,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/archived-expanded",
+      "module": "04",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 490,
+        "y": 7438,
+        "width": 284,
+        "height": 172
+      }
+    },
+    {
+      "id": "content-heading",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.957769,
+        "changed_pixel_ratio": 0.042231,
+        "ssim": 0.99999,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.042231,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-heading",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2176,
+        "width": 650,
+        "height": 20
+      }
+    },
+    {
+      "id": "content-table",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.93825,
+        "changed_pixel_ratio": 0.06175,
+        "ssim": 0.997613,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.142956,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-table",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2328,
+        "width": 650,
+        "height": 102
+      }
+    },
+    {
+      "id": "content-selection",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.726945,
+        "changed_pixel_ratio": 0.273055,
+        "ssim": 0.99478,
+        "edge_difference_ratio": 0.002295,
+        "mean_absolute_channel_difference": 0.684732,
+        "p95_absolute_channel_difference": 4.0
+      },
+      "pixelmatch_changed": 8,
+      "pixelmatch_ratio": 0.0008741258741258741,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-selection",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 123,
+        "y": 2202,
+        "width": 286,
+        "height": 32
+      }
+    },
+    {
+      "id": "queue-paused",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.994872,
+        "changed_pixel_ratio": 0.005128,
+        "ssim": 0.999853,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.013219,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/queue-paused",
+      "module": "26",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 4344,
+        "width": 650,
+        "height": 36
+      }
+    },
+    {
+      "id": "queue-edit-bar",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.983538,
+        "changed_pixel_ratio": 0.016462,
+        "ssim": 0.988137,
+        "edge_difference_ratio": 0.002,
+        "mean_absolute_channel_difference": 0.609192,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/queue-edit-bar",
+      "module": "26",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 4294,
+        "width": 650,
+        "height": 40
+      }
+    },
+    {
+      "id": "content-footer",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.953385,
+        "changed_pixel_ratio": 0.046615,
+        "ssim": 0.987015,
+        "edge_difference_ratio": 0.011077,
+        "mean_absolute_channel_difference": 0.830231,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 57,
+      "pixelmatch_ratio": 0.004384615384615384,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-footer",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2630,
+        "width": 650,
+        "height": 20
+      }
+    },
+    {
+      "id": "content-origin-fork",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.958462,
+        "changed_pixel_ratio": 0.041538,
+        "ssim": 0.974157,
+        "edge_difference_ratio": 0.000989,
+        "mean_absolute_channel_difference": 0.382216,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 9,
+      "pixelmatch_ratio": 0.0004945054945054945,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-origin-fork",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4680,
+        "width": 650,
+        "height": 28
+      }
+    },
+    {
+      "id": "content-origin-subagent",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.947582,
+        "changed_pixel_ratio": 0.052418,
+        "ssim": 0.973938,
+        "edge_difference_ratio": 0.00011,
+        "mean_absolute_channel_difference": 0.481795,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 33,
+      "pixelmatch_ratio": 0.0018131868131868133,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-origin-subagent",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4718,
+        "width": 650,
+        "height": 28
+      }
+    },
+    {
+      "id": "content-origin-side",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.953791,
+        "changed_pixel_ratio": 0.046209,
+        "ssim": 0.973026,
+        "edge_difference_ratio": 0.003791,
+        "mean_absolute_channel_difference": 0.54978,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 61,
+      "pixelmatch_ratio": 0.0033516483516483515,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-origin-side",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4756,
+        "width": 650,
+        "height": 28
+      }
+    },
+    {
+      "id": "interaction-question-single",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.991791,
+        "changed_pixel_ratio": 0.008209,
+        "ssim": 0.999055,
+        "edge_difference_ratio": 0.000969,
+        "mean_absolute_channel_difference": 0.108356,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 102,
+      "pixelmatch_ratio": 0.0010748155953635406,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-question-single",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3439,
+        "width": 650,
+        "height": 146
+      }
+    },
+    {
+      "id": "interaction-question-resolved",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.971218,
+        "changed_pixel_ratio": 0.028782,
+        "ssim": 0.992663,
+        "edge_difference_ratio": 0.007949,
+        "mean_absolute_channel_difference": 0.672115,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 101,
+      "pixelmatch_ratio": 0.006474358974358974,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/interaction-question-resolved",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3892,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "sent-media",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.96664,
+        "changed_pixel_ratio": 0.03336,
+        "ssim": 0.995306,
+        "edge_difference_ratio": 0.001225,
+        "mean_absolute_channel_difference": 0.145189,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 7,
+      "pixelmatch_ratio": 7.085020242914979e-5,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/sent-media",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3444,
+        "width": 650,
+        "height": 152
+      }
+    },
+    {
+      "id": "content-background-tools",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.957294,
+        "changed_pixel_ratio": 0.042706,
+        "ssim": 0.987869,
+        "edge_difference_ratio": 0.008249,
+        "mean_absolute_channel_difference": 0.99214,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 326,
+      "pixelmatch_ratio": 0.008647214854111405,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/content-background-tools",
+      "module": "20",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1988,
+        "width": 650,
+        "height": 58
+      }
+    },
+    {
+      "id": "status-processing",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 1.0,
+        "changed_pixel_ratio": 0.0,
+        "ssim": 1.0,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.0,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-processing",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2490,
+        "width": 72,
+        "height": 20
+      }
+    },
+    {
+      "id": "status-streaming",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.997632,
+        "changed_pixel_ratio": 0.002368,
+        "ssim": 1.0,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.000789,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/light/status-streaming",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2518,
+        "width": 190,
+        "height": 20
+      }
+    },
+    {
+      "id": "tabs",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.941168,
+        "changed_pixel_ratio": 0.058832,
+        "ssim": 0.979063,
+        "edge_difference_ratio": 0.001482,
+        "mean_absolute_channel_difference": 0.596358,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 32,
+      "pixelmatch_ratio": 0.0015807152736613318,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/tabs",
+      "module": "01",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 78,
+        "y": 0,
+        "width": 482,
+        "height": 42
+      }
+    },
+    {
+      "id": "rail",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.997917,
+        "changed_pixel_ratio": 0.002083,
+        "ssim": 0.998851,
+        "edge_difference_ratio": 0.000269,
+        "mean_absolute_channel_difference": 0.151859,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/rail",
+      "module": "02",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 0,
+        "y": 40,
+        "width": 48,
+        "height": 310
+      }
+    },
+    {
+      "id": "sidebar-header",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.985588,
+        "changed_pixel_ratio": 0.014412,
+        "ssim": 0.995328,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.202966,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/sidebar-header",
+      "module": "03",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 48,
+        "y": 40,
+        "width": 276,
+        "height": 90
+      }
+    },
+    {
+      "id": "project-card",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996406,
+        "changed_pixel_ratio": 0.003594,
+        "ssim": 0.998728,
+        "edge_difference_ratio": 0.001651,
+        "mean_absolute_channel_difference": 0.094648,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 3,
+      "pixelmatch_ratio": 0.0001456876456876457,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/project-card",
+      "module": "04",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 54,
+        "y": 130,
+        "width": 264,
+        "height": 78
+      }
+    },
+    {
+      "id": "sidebar-menu",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.799697,
+        "changed_pixel_ratio": 0.200303,
+        "ssim": 0.989418,
+        "edge_difference_ratio": 0.002276,
+        "mean_absolute_channel_difference": 0.34489,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 83,
+      "pixelmatch_ratio": 0.0010854781335007324,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/sidebar-menu",
+      "module": "03",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 20,
+        "y": 5002,
+        "width": 324,
+        "height": 236
+      }
+    },
+    {
+      "id": "welcome",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.933887,
+        "changed_pixel_ratio": 0.066113,
+        "ssim": 0.940044,
+        "edge_difference_ratio": 0.023653,
+        "mean_absolute_channel_difference": 1.974174,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 2945,
+      "pixelmatch_ratio": 0.01513671875,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/welcome",
+      "module": "05",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 499,
+        "y": 327,
+        "width": 760,
+        "height": 256
+      }
+    },
+    {
+      "id": "composer-short",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.977821,
+        "changed_pixel_ratio": 0.022179,
+        "ssim": 0.989918,
+        "edge_difference_ratio": 0.003591,
+        "mean_absolute_channel_difference": 0.394755,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 148,
+      "pixelmatch_ratio": 0.001464070908515353,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/composer-short",
+      "module": "06",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 22,
+        "y": 360,
+        "width": 648,
+        "height": 156
+      }
+    },
+    {
+      "id": "composer-medium",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.957241,
+        "changed_pixel_ratio": 0.042759,
+        "ssim": 0.992031,
+        "edge_difference_ratio": 0.003392,
+        "mean_absolute_channel_difference": 0.357671,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 152,
+      "pixelmatch_ratio": 0.0011612272338344947,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/composer-medium",
+      "module": "09",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 754,
+        "y": 314,
+        "width": 648,
+        "height": 202
+      }
+    },
+    {
+      "id": "composer-long",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.948468,
+        "changed_pixel_ratio": 0.051532,
+        "ssim": 0.99325,
+        "edge_difference_ratio": 0.002767,
+        "mean_absolute_channel_difference": 0.304088,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 169,
+      "pixelmatch_ratio": 0.0009314373897707231,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/composer-long",
+      "module": "09",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 22,
+        "y": 680,
+        "width": 648,
+        "height": 280
+      }
+    },
+    {
+      "id": "composer-overflow",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.90887,
+        "changed_pixel_ratio": 0.09113,
+        "ssim": 0.988289,
+        "edge_difference_ratio": 0.003412,
+        "mean_absolute_channel_difference": 0.387568,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 385,
+      "pixelmatch_ratio": 0.0019290123456790122,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/composer-overflow",
+      "module": "09",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 754,
+        "y": 652,
+        "width": 648,
+        "height": 308
+      }
+    },
+    {
+      "id": "composer-running",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.949475,
+        "changed_pixel_ratio": 0.050525,
+        "ssim": 0.975783,
+        "edge_difference_ratio": 0.005899,
+        "mean_absolute_channel_difference": 0.931711,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 365,
+      "pixelmatch_ratio": 0.003565010157837162,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/composer-running",
+      "module": "09",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 30,
+        "y": 1826,
+        "width": 648,
+        "height": 158
+      }
+    },
+    {
+      "id": "picker-default",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.840228,
+        "changed_pixel_ratio": 0.159772,
+        "ssim": 0.976399,
+        "edge_difference_ratio": 0.005192,
+        "mean_absolute_channel_difference": 1.045495,
+        "p95_absolute_channel_difference": 4.0
+      },
+      "pixelmatch_changed": 850,
+      "pixelmatch_ratio": 0.003405448717948718,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/picker-default",
+      "module": "07",
+      "reference": {
+        "source": "batonai-project-picker-v2-2992x1956.svg",
+        "x": 452,
+        "y": 308,
+        "width": 600,
+        "height": 416
+      }
+    },
+    {
+      "id": "picker-drill",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.821464,
+        "changed_pixel_ratio": 0.178536,
+        "ssim": 0.972914,
+        "edge_difference_ratio": 0.003928,
+        "mean_absolute_channel_difference": 1.241541,
+        "p95_absolute_channel_difference": 5.0
+      },
+      "pixelmatch_changed": 823,
+      "pixelmatch_ratio": 0.0037072072072072072,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/picker-drill",
+      "module": "07",
+      "reference": {
+        "source": "batonai-project-picker-v2-2992x1956.svg",
+        "x": 86,
+        "y": 1209,
+        "width": 600,
+        "height": 370
+      }
+    },
+    {
+      "id": "picker-search",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.782968,
+        "changed_pixel_ratio": 0.217032,
+        "ssim": 0.974813,
+        "edge_difference_ratio": 0.003741,
+        "mean_absolute_channel_difference": 1.302972,
+        "p95_absolute_channel_difference": 4.0
+      },
+      "pixelmatch_changed": 463,
+      "pixelmatch_ratio": 0.002775779376498801,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/picker-search",
+      "module": "08",
+      "reference": {
+        "source": "batonai-project-picker-v2-2992x1956.svg",
+        "x": 818,
+        "y": 1187,
+        "width": 600,
+        "height": 278
+      }
+    },
+    {
+      "id": "panel-directory",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.809499,
+        "changed_pixel_ratio": 0.190501,
+        "ssim": 0.9775,
+        "edge_difference_ratio": 0.005866,
+        "mean_absolute_channel_difference": 0.637207,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 285,
+      "pixelmatch_ratio": 0.002980174000334616,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/panel-directory",
+      "module": "15",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 29,
+        "y": 1052,
+        "width": 344,
+        "height": 278
+      }
+    },
+    {
+      "id": "panel-branch",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.827372,
+        "changed_pixel_ratio": 0.172628,
+        "ssim": 0.979159,
+        "edge_difference_ratio": 0.004576,
+        "mean_absolute_channel_difference": 0.617295,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 286,
+      "pixelmatch_ratio": 0.002994764397905759,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/panel-branch",
+      "module": "15",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 883,
+        "y": 1088,
+        "width": 382,
+        "height": 250
+      }
+    },
+    {
+      "id": "panel-model",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.814367,
+        "changed_pixel_ratio": 0.185633,
+        "ssim": 0.977887,
+        "edge_difference_ratio": 0.00258,
+        "mean_absolute_channel_difference": 0.459725,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 291,
+      "pixelmatch_ratio": 0.0017301655251141552,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/panel-model",
+      "module": "13",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 32,
+        "y": 1604,
+        "width": 576,
+        "height": 292
+      }
+    },
+    {
+      "id": "panel-permission",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.726672,
+        "changed_pixel_ratio": 0.273328,
+        "ssim": 0.984938,
+        "edge_difference_ratio": 0.004022,
+        "mean_absolute_channel_difference": 0.446934,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 107,
+      "pixelmatch_ratio": 0.0015426758938869665,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/panel-permission",
+      "module": "14",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 1000,
+        "y": 1642,
+        "width": 340,
+        "height": 204
+      }
+    },
+    {
+      "id": "panel-usage",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.874628,
+        "changed_pixel_ratio": 0.125372,
+        "ssim": 0.980531,
+        "edge_difference_ratio": 0.005029,
+        "mean_absolute_channel_difference": 0.934804,
+        "p95_absolute_channel_difference": 3.0
+      },
+      "pixelmatch_changed": 199,
+      "pixelmatch_ratio": 0.0026474031502767134,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/panel-usage",
+      "module": "12",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 364,
+        "y": 2578,
+        "width": 324,
+        "height": 232
+      }
+    },
+    {
+      "id": "composer-attachments",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.909709,
+        "changed_pixel_ratio": 0.090291,
+        "ssim": 0.974952,
+        "edge_difference_ratio": 0.003884,
+        "mean_absolute_channel_difference": 0.68086,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 251,
+      "pixelmatch_ratio": 0.001613940329218107,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/composer-attachments",
+      "module": "10",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 30,
+        "y": 1248,
+        "width": 648,
+        "height": 240
+      }
+    },
+    {
+      "id": "composer-quotes",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.800575,
+        "changed_pixel_ratio": 0.199425,
+        "ssim": 0.982573,
+        "edge_difference_ratio": 0.004209,
+        "mean_absolute_channel_difference": 0.74021,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 251,
+      "pixelmatch_ratio": 0.0025152316818983487,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/composer-quotes",
+      "module": "11",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 762,
+        "y": 1334,
+        "width": 648,
+        "height": 154
+      }
+    },
+    {
+      "id": "quote-hover",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.566416,
+        "changed_pixel_ratio": 0.433584,
+        "ssim": 0.982578,
+        "edge_difference_ratio": 0.003489,
+        "mean_absolute_channel_difference": 0.586235,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 192,
+      "pixelmatch_ratio": 0.0020484807101399795,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/quote-hover",
+      "module": "11",
+      "reference": {
+        "source": "batonai-composer-spec-v6-2944x2040.svg",
+        "x": 776,
+        "y": 1146,
+        "width": 464,
+        "height": 202
+      }
+    },
+    {
+      "id": "suggestion-slash",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.840431,
+        "changed_pixel_ratio": 0.159569,
+        "ssim": 0.973051,
+        "edge_difference_ratio": 0.00729,
+        "mean_absolute_channel_difference": 0.71948,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 625,
+      "pixelmatch_ratio": 0.004385103277952402,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/suggestion-slash",
+      "module": "16",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 32,
+        "y": 2062,
+        "width": 524,
+        "height": 272
+      }
+    },
+    {
+      "id": "suggestion-reference",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.844688,
+        "changed_pixel_ratio": 0.155312,
+        "ssim": 0.98584,
+        "edge_difference_ratio": 0.001914,
+        "mean_absolute_channel_difference": 0.343223,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 259,
+      "pixelmatch_ratio": 0.001751230594471791,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/suggestion-reference",
+      "module": "16",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 764,
+        "y": 2056,
+        "width": 532,
+        "height": 278
+      }
+    },
+    {
+      "id": "stream-steered",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.995077,
+        "changed_pixel_ratio": 0.004923,
+        "ssim": 0.999959,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.007923,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-steered",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3646,
+        "width": 650,
+        "height": 40
+      }
+    },
+    {
+      "id": "stream-delivery-sending",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.978179,
+        "changed_pixel_ratio": 0.021821,
+        "ssim": 0.993838,
+        "edge_difference_ratio": 0.002692,
+        "mean_absolute_channel_difference": 0.192034,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 38,
+      "pixelmatch_ratio": 0.0009743589743589744,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-delivery-sending",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3732,
+        "width": 650,
+        "height": 60
+      }
+    },
+    {
+      "id": "stream-delivery-uncertain",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.989872,
+        "changed_pixel_ratio": 0.010128,
+        "ssim": 0.99813,
+        "edge_difference_ratio": 0.003154,
+        "mean_absolute_channel_difference": 0.201145,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 55,
+      "pixelmatch_ratio": 0.0014102564102564104,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-delivery-uncertain",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3796,
+        "width": 650,
+        "height": 60
+      }
+    },
+    {
+      "id": "stream-delivery-failed",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.989744,
+        "changed_pixel_ratio": 0.010256,
+        "ssim": 0.997558,
+        "edge_difference_ratio": 0.002692,
+        "mean_absolute_channel_difference": 0.250179,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 43,
+      "pixelmatch_ratio": 0.0011025641025641025,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-delivery-failed",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3860,
+        "width": 650,
+        "height": 60
+      }
+    },
+    {
+      "id": "stream-thinking-collapsed",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.979038,
+        "changed_pixel_ratio": 0.020962,
+        "ssim": 0.995586,
+        "edge_difference_ratio": 0.003013,
+        "mean_absolute_channel_difference": 0.238632,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 16,
+      "pixelmatch_ratio": 0.0010256410256410256,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-thinking-collapsed",
+      "module": "18",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1078,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "stream-thinking-running",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.937089,
+        "changed_pixel_ratio": 0.062911,
+        "ssim": 0.995537,
+        "edge_difference_ratio": 0.00289,
+        "mean_absolute_channel_difference": 0.411171,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 61,
+      "pixelmatch_ratio": 0.0012681912681912681,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-thinking-running",
+      "module": "18",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 950,
+        "width": 650,
+        "height": 74
+      }
+    },
+    {
+      "id": "stream-thinking-expanded",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.978648,
+        "changed_pixel_ratio": 0.021352,
+        "ssim": 0.992857,
+        "edge_difference_ratio": 0.005681,
+        "mean_absolute_channel_difference": 0.37941,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 201,
+      "pixelmatch_ratio": 0.0022087912087912086,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-thinking-expanded",
+      "module": "18",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1152,
+        "width": 650,
+        "height": 140
+      }
+    },
+    {
+      "id": "stream-bash-completed",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.982372,
+        "changed_pixel_ratio": 0.017628,
+        "ssim": 0.996745,
+        "edge_difference_ratio": 6.4e-5,
+        "mean_absolute_channel_difference": 0.124231,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-bash-completed",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1028,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "stream-bash-running",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.941667,
+        "changed_pixel_ratio": 0.058333,
+        "ssim": 0.9936,
+        "edge_difference_ratio": 0.002778,
+        "mean_absolute_channel_difference": 0.365278,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 94,
+      "pixelmatch_ratio": 0.0020085470085470084,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-bash-running",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 948,
+        "width": 650,
+        "height": 72
+      }
+    },
+    {
+      "id": "stream-bash-expanded",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.922643,
+        "changed_pixel_ratio": 0.077357,
+        "ssim": 0.978013,
+        "edge_difference_ratio": 0.00268,
+        "mean_absolute_channel_difference": 0.522916,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 141,
+      "pixelmatch_ratio": 0.0017493796526054592,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-bash-expanded",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1057,
+        "width": 650,
+        "height": 124
+      }
+    },
+    {
+      "id": "stream-bash-failed",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.835991,
+        "changed_pixel_ratio": 0.164009,
+        "ssim": 0.94077,
+        "edge_difference_ratio": 0.01366,
+        "mean_absolute_channel_difference": 2.273652,
+        "p95_absolute_channel_difference": 9.0
+      },
+      "pixelmatch_changed": 853,
+      "pixelmatch_ratio": 0.009941724941724942,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-bash-failed",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1191,
+        "width": 650,
+        "height": 132
+      }
+    },
+    {
+      "id": "stream-bash-declined",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.964615,
+        "changed_pixel_ratio": 0.035385,
+        "ssim": 0.987886,
+        "edge_difference_ratio": 0.00609,
+        "mean_absolute_channel_difference": 0.657949,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 83,
+      "pixelmatch_ratio": 0.00532051282051282,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-bash-declined",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1335,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "stream-bash-cancelled",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.876346,
+        "changed_pixel_ratio": 0.123654,
+        "ssim": 0.967275,
+        "edge_difference_ratio": 0.009103,
+        "mean_absolute_channel_difference": 2.557735,
+        "p95_absolute_channel_difference": 19.0
+      },
+      "pixelmatch_changed": 85,
+      "pixelmatch_ratio": 0.0054487179487179484,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/stream-bash-cancelled",
+      "module": "19",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1369,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-tools",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.964993,
+        "changed_pixel_ratio": 0.035007,
+        "ssim": 0.993522,
+        "edge_difference_ratio": 0.003509,
+        "mean_absolute_channel_difference": 0.350972,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 53,
+      "pixelmatch_ratio": 0.0007152496626180837,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-tools",
+      "module": "20",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1540,
+        "width": 650,
+        "height": 114
+      }
+    },
+    {
+      "id": "content-explore",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.983526,
+        "changed_pixel_ratio": 0.016474,
+        "ssim": 0.996488,
+        "edge_difference_ratio": 0.00141,
+        "mean_absolute_channel_difference": 0.155491,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 13,
+      "pixelmatch_ratio": 0.0008333333333333334,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-explore",
+      "module": "20",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1662,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-mcp",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.947949,
+        "changed_pixel_ratio": 0.052051,
+        "ssim": 0.989001,
+        "edge_difference_ratio": 0.003627,
+        "mean_absolute_channel_difference": 0.479346,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 262,
+      "pixelmatch_ratio": 0.001975867269984917,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-mcp",
+      "module": "20",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1732,
+        "width": 650,
+        "height": 204
+      }
+    },
+    {
+      "id": "content-file",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.931309,
+        "changed_pixel_ratio": 0.068691,
+        "ssim": 0.97476,
+        "edge_difference_ratio": 0.008144,
+        "mean_absolute_channel_difference": 0.953402,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 775,
+      "pixelmatch_ratio": 0.00455079271873165,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-file",
+      "module": "21",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 1630,
+        "width": 650,
+        "height": 262
+      }
+    },
+    {
+      "id": "content-file-empty",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.851603,
+        "changed_pixel_ratio": 0.148397,
+        "ssim": 0.965496,
+        "edge_difference_ratio": 0.013269,
+        "mean_absolute_channel_difference": 1.781218,
+        "p95_absolute_channel_difference": 9.0
+      },
+      "pixelmatch_changed": 130,
+      "pixelmatch_ratio": 0.008333333333333333,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-file-empty",
+      "module": "21",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2024,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-code",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.920055,
+        "changed_pixel_ratio": 0.079945,
+        "ssim": 0.984342,
+        "edge_difference_ratio": 0.002143,
+        "mean_absolute_channel_difference": 0.472982,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 50,
+      "pixelmatch_ratio": 0.0004578754578754579,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-code",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2444,
+        "width": 650,
+        "height": 168
+      }
+    },
+    {
+      "id": "content-delegation-0",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.990028,
+        "changed_pixel_ratio": 0.009972,
+        "ssim": 0.965834,
+        "edge_difference_ratio": 0.00359,
+        "mean_absolute_channel_difference": 0.4251,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 94,
+      "pixelmatch_ratio": 0.002678062678062678,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-delegation-0",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2812,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-delegation-1",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.992934,
+        "changed_pixel_ratio": 0.007066,
+        "ssim": 0.999347,
+        "edge_difference_ratio": 0.000969,
+        "mean_absolute_channel_difference": 0.107018,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 31,
+      "pixelmatch_ratio": 0.0008831908831908832,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-delegation-1",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2872,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-delegation-2",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996838,
+        "changed_pixel_ratio": 0.003162,
+        "ssim": 0.999702,
+        "edge_difference_ratio": 0.000342,
+        "mean_absolute_channel_difference": 0.054444,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 13,
+      "pixelmatch_ratio": 0.00037037037037037035,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-delegation-2",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2932,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-delegation-3",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.997379,
+        "changed_pixel_ratio": 0.002621,
+        "ssim": 0.999542,
+        "edge_difference_ratio": 0.000741,
+        "mean_absolute_channel_difference": 0.06528,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 9,
+      "pixelmatch_ratio": 0.0002564102564102564,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-delegation-3",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2992,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-delegation-4",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.993932,
+        "changed_pixel_ratio": 0.006068,
+        "ssim": 0.999659,
+        "edge_difference_ratio": 0.000684,
+        "mean_absolute_channel_difference": 0.068879,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 4,
+      "pixelmatch_ratio": 0.00011396011396011396,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-delegation-4",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3052,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "content-notice-running",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.999615,
+        "changed_pixel_ratio": 0.000385,
+        "ssim": 0.999615,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.002564,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-notice-running",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3162,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-notice-done",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.999872,
+        "changed_pixel_ratio": 0.000128,
+        "ssim": 0.999817,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.001111,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-notice-done",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3198,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "content-notice-wake",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.984808,
+        "changed_pixel_ratio": 0.015192,
+        "ssim": 0.986139,
+        "edge_difference_ratio": 0.007308,
+        "mean_absolute_channel_difference": 0.625491,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 92,
+      "pixelmatch_ratio": 0.005897435897435898,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-notice-wake",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3234,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "queue-normal",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.980449,
+        "changed_pixel_ratio": 0.019551,
+        "ssim": 0.985151,
+        "edge_difference_ratio": 0.002677,
+        "mean_absolute_channel_difference": 0.44862,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 75,
+      "pixelmatch_ratio": 0.0025413391162916778,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/queue-normal",
+      "module": "25",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 256,
+        "y": 4054,
+        "width": 434,
+        "height": 68
+      }
+    },
+    {
+      "id": "queue-editing",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.945776,
+        "changed_pixel_ratio": 0.054224,
+        "ssim": 0.963012,
+        "edge_difference_ratio": 0.019073,
+        "mean_absolute_channel_difference": 0.799821,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 42,
+      "pixelmatch_ratio": 0.001075268817204301,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/queue-editing",
+      "module": "26",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 256,
+        "y": 4126,
+        "width": 434,
+        "height": 90
+      }
+    },
+    {
+      "id": "queue-wake",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.943684,
+        "changed_pixel_ratio": 0.056316,
+        "ssim": 0.941755,
+        "edge_difference_ratio": 0.019111,
+        "mean_absolute_channel_difference": 1.785759,
+        "p95_absolute_channel_difference": 6.0
+      },
+      "pixelmatch_changed": 225,
+      "pixelmatch_ratio": 0.015248034697750068,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/queue-wake",
+      "module": "26",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 256,
+        "y": 4391,
+        "width": 434,
+        "height": 34
+      }
+    },
+    {
+      "id": "interaction-approval-single",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.978374,
+        "changed_pixel_ratio": 0.021626,
+        "ssim": 0.985571,
+        "edge_difference_ratio": 0.006696,
+        "mean_absolute_channel_difference": 0.765052,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 228,
+      "pixelmatch_ratio": 0.003986013986013986,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-approval-single",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2810,
+        "width": 650,
+        "height": 88
+      }
+    },
+    {
+      "id": "interaction-approval-multi",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.985335,
+        "changed_pixel_ratio": 0.014665,
+        "ssim": 0.994298,
+        "edge_difference_ratio": 0.004024,
+        "mean_absolute_channel_difference": 0.510431,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 221,
+      "pixelmatch_ratio": 0.0021794871794871794,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-approval-multi",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2930,
+        "width": 650,
+        "height": 156
+      }
+    },
+    {
+      "id": "interaction-approval-stack",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.940846,
+        "changed_pixel_ratio": 0.059154,
+        "ssim": 0.994051,
+        "edge_difference_ratio": 0.001923,
+        "mean_absolute_channel_difference": 0.37825,
+        "p95_absolute_channel_difference": 3.0
+      },
+      "pixelmatch_changed": 16,
+      "pixelmatch_ratio": 0.0003076923076923077,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-approval-stack",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3118,
+        "width": 650,
+        "height": 80
+      }
+    },
+    {
+      "id": "interaction-approval-detached",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.98302,
+        "changed_pixel_ratio": 0.01698,
+        "ssim": 0.99855,
+        "edge_difference_ratio": 0.00265,
+        "mean_absolute_channel_difference": 0.167987,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 12,
+      "pixelmatch_ratio": 0.0003418803418803419,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-approval-detached",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3208,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "interaction-approval-resolved",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.987692,
+        "changed_pixel_ratio": 0.012308,
+        "ssim": 0.999797,
+        "edge_difference_ratio": 0.000321,
+        "mean_absolute_channel_difference": 0.070449,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-approval-resolved",
+      "module": "27",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3276,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "interaction-background",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.986603,
+        "changed_pixel_ratio": 0.013397,
+        "ssim": 0.98622,
+        "edge_difference_ratio": 0.003942,
+        "mean_absolute_channel_difference": 0.300908,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 46,
+      "pixelmatch_ratio": 0.0014743589743589744,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-background",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 4476,
+        "width": 650,
+        "height": 48
+      }
+    },
+    {
+      "id": "interaction-question-multi",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.967982,
+        "changed_pixel_ratio": 0.032018,
+        "ssim": 0.980177,
+        "edge_difference_ratio": 0.005644,
+        "mean_absolute_channel_difference": 0.609804,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 216,
+      "pixelmatch_ratio": 0.002157842157842158,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-question-multi",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3612,
+        "width": 650,
+        "height": 154
+      }
+    },
+    {
+      "id": "interaction-question-secret",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.978247,
+        "changed_pixel_ratio": 0.021753,
+        "ssim": 0.983939,
+        "edge_difference_ratio": 0.008336,
+        "mean_absolute_channel_difference": 0.802099,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 211,
+      "pixelmatch_ratio": 0.003774597495527728,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-question-secret",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3793,
+        "width": 650,
+        "height": 86
+      }
+    },
+    {
+      "id": "navigation-header",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.943817,
+        "changed_pixel_ratio": 0.056183,
+        "ssim": 0.983376,
+        "edge_difference_ratio": 0.002252,
+        "mean_absolute_channel_difference": 0.846219,
+        "p95_absolute_channel_difference": 7.0
+      },
+      "pixelmatch_changed": 60,
+      "pixelmatch_ratio": 0.0012285012285012285,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/navigation-header",
+      "module": "29",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 324,
+        "y": 6040,
+        "width": 1110,
+        "height": 44
+      }
+    },
+    {
+      "id": "navigation-menu",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.920404,
+        "changed_pixel_ratio": 0.079596,
+        "ssim": 0.983725,
+        "edge_difference_ratio": 0.006314,
+        "mean_absolute_channel_difference": 0.582035,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 164,
+      "pixelmatch_ratio": 0.0026081424936386767,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/navigation-menu",
+      "module": "30",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 4928,
+        "width": 240,
+        "height": 262
+      }
+    },
+    {
+      "id": "navigation-directory",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.914781,
+        "changed_pixel_ratio": 0.085219,
+        "ssim": 0.990958,
+        "edge_difference_ratio": 0.001095,
+        "mean_absolute_channel_difference": 0.33696,
+        "p95_absolute_channel_difference": 2.0
+      },
+      "pixelmatch_changed": 15,
+      "pixelmatch_ratio": 0.00014530941217499128,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/navigation-directory",
+      "module": "31",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 296,
+        "y": 4928,
+        "width": 394,
+        "height": 262
+      }
+    },
+    {
+      "id": "navigation-resources",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.95582,
+        "changed_pixel_ratio": 0.04418,
+        "ssim": 0.972433,
+        "edge_difference_ratio": 0.01029,
+        "mean_absolute_channel_difference": 0.98106,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 299,
+      "pixelmatch_ratio": 0.005407262731481482,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/navigation-resources",
+      "module": "33",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 1166,
+        "y": 6104,
+        "width": 256,
+        "height": 216
+      }
+    },
+    {
+      "id": "navigation-history",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.985462,
+        "changed_pixel_ratio": 0.014538,
+        "ssim": 0.999088,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.047628,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/navigation-history",
+      "module": "36",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4830,
+        "width": 650,
+        "height": 40
+      }
+    },
+    {
+      "id": "status-image-ready",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.971852,
+        "changed_pixel_ratio": 0.028148,
+        "ssim": 0.996378,
+        "edge_difference_ratio": 0.00764,
+        "mean_absolute_channel_difference": 0.262418,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 31,
+      "pixelmatch_ratio": 0.0008903952205882353,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-image-ready",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2196,
+        "width": 272,
+        "height": 128
+      }
+    },
+    {
+      "id": "status-image-loading",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.975987,
+        "changed_pixel_ratio": 0.024013,
+        "ssim": 0.934387,
+        "edge_difference_ratio": 0.015263,
+        "mean_absolute_channel_difference": 1.561813,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 145,
+      "pixelmatch_ratio": 0.007376882376882377,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-image-loading",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 1036,
+        "y": 2196,
+        "width": 364,
+        "height": 54
+      }
+    },
+    {
+      "id": "status-image-error",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.990343,
+        "changed_pixel_ratio": 0.009657,
+        "ssim": 0.99257,
+        "edge_difference_ratio": 0.001873,
+        "mean_absolute_channel_difference": 0.235403,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 19,
+      "pixelmatch_ratio": 0.0007908757908757909,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-image-error",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 1036,
+        "y": 2258,
+        "width": 364,
+        "height": 66
+      }
+    },
+    {
+      "id": "status-execution-error",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996998,
+        "changed_pixel_ratio": 0.003002,
+        "ssim": 0.999978,
+        "edge_difference_ratio": 2.5e-5,
+        "mean_absolute_channel_difference": 0.010405,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-execution-error",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2374,
+        "width": 650,
+        "height": 62
+      }
+    },
+    {
+      "id": "status-stopped",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.994545,
+        "changed_pixel_ratio": 0.005455,
+        "ssim": 0.999543,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.014499,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-stopped",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2548,
+        "width": 650,
+        "height": 44
+      }
+    },
+    {
+      "id": "status-failed",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.995862,
+        "changed_pixel_ratio": 0.004138,
+        "ssim": 0.999668,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.01168,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-failed",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2602,
+        "width": 650,
+        "height": 58
+      }
+    },
+    {
+      "id": "status-archived",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.957247,
+        "changed_pixel_ratio": 0.042753,
+        "ssim": 0.999293,
+        "edge_difference_ratio": 0.000283,
+        "mean_absolute_channel_difference": 0.252429,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-archived",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4055,
+        "width": 650,
+        "height": 38
+      }
+    },
+    {
+      "id": "status-syncing",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.996437,
+        "changed_pixel_ratio": 0.003563,
+        "ssim": 0.999665,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.034062,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-syncing",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4103,
+        "width": 650,
+        "height": 38
+      }
+    },
+    {
+      "id": "status-sync-error",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.994387,
+        "changed_pixel_ratio": 0.005613,
+        "ssim": 0.999357,
+        "edge_difference_ratio": 2.8e-5,
+        "mean_absolute_channel_difference": 0.048557,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 3,
+      "pixelmatch_ratio": 8.547008547008547e-5,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-sync-error",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4151,
+        "width": 650,
+        "height": 54
+      }
+    },
+    {
+      "id": "status-loading",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.997633,
+        "changed_pixel_ratio": 0.002367,
+        "ssim": 0.999873,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.00711,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-loading",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4256,
+        "width": 650,
+        "height": 104
+      }
+    },
+    {
+      "id": "status-empty",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.993473,
+        "changed_pixel_ratio": 0.006527,
+        "ssim": 0.997812,
+        "edge_difference_ratio": 0.001523,
+        "mean_absolute_channel_difference": 0.121224,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 3,
+      "pixelmatch_ratio": 8.158381377134776e-5,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-empty",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4410,
+        "width": 317,
+        "height": 116
+      }
+    },
+    {
+      "id": "status-missing",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.994996,
+        "changed_pixel_ratio": 0.005004,
+        "ssim": 0.993382,
+        "edge_difference_ratio": 0.003046,
+        "mean_absolute_channel_difference": 0.372421,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 20,
+      "pixelmatch_ratio": 0.0005438920918089851,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-missing",
+      "module": "37",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 1083,
+        "y": 4410,
+        "width": 317,
+        "height": 116
+      }
+    },
+    {
+      "id": "status-subagent-done",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.945944,
+        "changed_pixel_ratio": 0.054056,
+        "ssim": 0.994796,
+        "edge_difference_ratio": 0.007867,
+        "mean_absolute_channel_difference": 0.564289,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 119,
+      "pixelmatch_ratio": 0.004160839160839161,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-subagent-done",
+      "module": "36",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4916,
+        "width": 650,
+        "height": 44
+      }
+    },
+    {
+      "id": "status-subagent-running",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.958741,
+        "changed_pixel_ratio": 0.041259,
+        "ssim": 0.998279,
+        "edge_difference_ratio": 0.002098,
+        "mean_absolute_channel_difference": 0.277226,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 56,
+      "pixelmatch_ratio": 0.001958041958041958,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-subagent-running",
+      "module": "36",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4970,
+        "width": 650,
+        "height": 44
+      }
+    },
+    {
+      "id": "status-ruler",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.907873,
+        "changed_pixel_ratio": 0.092127,
+        "ssim": 0.997435,
+        "edge_difference_ratio": 0.000631,
+        "mean_absolute_channel_difference": 0.259049,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-ruler",
+      "module": "32",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 1016,
+        "y": 446,
+        "width": 308,
+        "height": 72
+      }
+    },
+    {
+      "id": "inspector-changes",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.943257,
+        "changed_pixel_ratio": 0.056743,
+        "ssim": 0.976762,
+        "edge_difference_ratio": 0.002074,
+        "mean_absolute_channel_difference": 0.838524,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 508,
+      "pixelmatch_ratio": 0.003080281348532622,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/inspector-changes",
+      "module": "34",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 1054,
+        "y": 4240,
+        "width": 380,
+        "height": 434
+      }
+    },
+    {
+      "id": "inspector-side",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.974585,
+        "changed_pixel_ratio": 0.025415,
+        "ssim": 0.995643,
+        "edge_difference_ratio": 8.2e-5,
+        "mean_absolute_channel_difference": 0.139662,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 42,
+      "pixelmatch_ratio": 0.0004307692307692308,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/inspector-side",
+      "module": "35",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 5060,
+        "width": 650,
+        "height": 150
+      }
+    },
+    {
+      "id": "archived-expanded",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.959814,
+        "changed_pixel_ratio": 0.040186,
+        "ssim": 0.976412,
+        "edge_difference_ratio": 0.003726,
+        "mean_absolute_channel_difference": 0.47192,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 83,
+      "pixelmatch_ratio": 0.0016991483786439568,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/archived-expanded",
+      "module": "04",
+      "reference": {
+        "source": "batonai-desktop-all-in-one-v26-2944x9704.svg",
+        "x": 490,
+        "y": 7438,
+        "width": 284,
+        "height": 172
+      }
+    },
+    {
+      "id": "content-heading",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.937385,
+        "changed_pixel_ratio": 0.062615,
+        "ssim": 0.999994,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.042128,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-heading",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2176,
+        "width": 650,
+        "height": 20
+      }
+    },
+    {
+      "id": "content-table",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.93825,
+        "changed_pixel_ratio": 0.06175,
+        "ssim": 0.99841,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.147778,
+        "p95_absolute_channel_difference": 1.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-table",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2328,
+        "width": 650,
+        "height": 102
+      }
+    },
+    {
+      "id": "content-selection",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.853147,
+        "changed_pixel_ratio": 0.146853,
+        "ssim": 0.991024,
+        "edge_difference_ratio": 0.002076,
+        "mean_absolute_channel_difference": 0.647217,
+        "p95_absolute_channel_difference": 5.0
+      },
+      "pixelmatch_changed": 11,
+      "pixelmatch_ratio": 0.001201923076923077,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-selection",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 123,
+        "y": 2202,
+        "width": 286,
+        "height": 32
+      }
+    },
+    {
+      "id": "queue-paused",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.91906,
+        "changed_pixel_ratio": 0.08094,
+        "ssim": 0.978192,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 1.000456,
+        "p95_absolute_channel_difference": 14.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/queue-paused",
+      "module": "26",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 4344,
+        "width": 650,
+        "height": 36
+      }
+    },
+    {
+      "id": "queue-edit-bar",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.937923,
+        "changed_pixel_ratio": 0.062077,
+        "ssim": 0.985797,
+        "edge_difference_ratio": 0.002885,
+        "mean_absolute_channel_difference": 0.916359,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 165,
+      "pixelmatch_ratio": 0.006346153846153846,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/queue-edit-bar",
+      "module": "26",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 4294,
+        "width": 650,
+        "height": 40
+      }
+    },
+    {
+      "id": "content-footer",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.918769,
+        "changed_pixel_ratio": 0.081231,
+        "ssim": 0.987038,
+        "edge_difference_ratio": 0.01,
+        "mean_absolute_channel_difference": 0.818718,
+        "p95_absolute_channel_difference": 4.0
+      },
+      "pixelmatch_changed": 46,
+      "pixelmatch_ratio": 0.0035384615384615385,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-footer",
+      "module": "22",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 2630,
+        "width": 650,
+        "height": 20
+      }
+    },
+    {
+      "id": "content-origin-fork",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.958187,
+        "changed_pixel_ratio": 0.041813,
+        "ssim": 0.969475,
+        "edge_difference_ratio": 0.000989,
+        "mean_absolute_channel_difference": 0.427436,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 5,
+      "pixelmatch_ratio": 0.0002747252747252747,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-origin-fork",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4680,
+        "width": 650,
+        "height": 28
+      }
+    },
+    {
+      "id": "content-origin-subagent",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.952253,
+        "changed_pixel_ratio": 0.047747,
+        "ssim": 0.968096,
+        "edge_difference_ratio": 0.000385,
+        "mean_absolute_channel_difference": 0.543956,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 32,
+      "pixelmatch_ratio": 0.0017582417582417582,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-origin-subagent",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4718,
+        "width": 650,
+        "height": 28
+      }
+    },
+    {
+      "id": "content-origin-side",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.953516,
+        "changed_pixel_ratio": 0.046484,
+        "ssim": 0.968371,
+        "edge_difference_ratio": 0.003187,
+        "mean_absolute_channel_difference": 0.590018,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 49,
+      "pixelmatch_ratio": 0.002692307692307692,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-origin-side",
+      "module": "24",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 4756,
+        "width": 650,
+        "height": 28
+      }
+    },
+    {
+      "id": "interaction-question-single",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.981401,
+        "changed_pixel_ratio": 0.018599,
+        "ssim": 0.998497,
+        "edge_difference_ratio": 0.001054,
+        "mean_absolute_channel_difference": 0.125841,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 91,
+      "pixelmatch_ratio": 0.0009589041095890411,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-question-single",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3439,
+        "width": 650,
+        "height": 146
+      }
+    },
+    {
+      "id": "interaction-question-resolved",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.957949,
+        "changed_pixel_ratio": 0.042051,
+        "ssim": 0.992227,
+        "edge_difference_ratio": 0.009487,
+        "mean_absolute_channel_difference": 0.647863,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 80,
+      "pixelmatch_ratio": 0.005128205128205128,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/interaction-question-resolved",
+      "module": "28",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 3892,
+        "width": 650,
+        "height": 24
+      }
+    },
+    {
+      "id": "sent-media",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.965425,
+        "changed_pixel_ratio": 0.034575,
+        "ssim": 0.989142,
+        "edge_difference_ratio": 0.001012,
+        "mean_absolute_channel_difference": 0.297928,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 11,
+      "pixelmatch_ratio": 0.00011133603238866397,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/sent-media",
+      "module": "17",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 3444,
+        "width": 650,
+        "height": 152
+      }
+    },
+    {
+      "id": "content-background-tools",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.957268,
+        "changed_pixel_ratio": 0.042732,
+        "ssim": 0.987265,
+        "edge_difference_ratio": 0.008011,
+        "mean_absolute_channel_difference": 1.053351,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 277,
+      "pixelmatch_ratio": 0.007347480106100796,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/content-background-tools",
+      "module": "20",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 40,
+        "y": 1988,
+        "width": 650,
+        "height": 58
+      }
+    },
+    {
+      "id": "status-processing",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 1.0,
+        "changed_pixel_ratio": 0.0,
+        "ssim": 1.0,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.0,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-processing",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2490,
+        "width": 72,
+        "height": 20
+      }
+    },
+    {
+      "id": "status-streaming",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "dpr": 1
+      },
+      "status": "captured",
+      "strict": {
+        "pixel_similarity": 0.997895,
+        "changed_pixel_ratio": 0.002105,
+        "ssim": 1.0,
+        "edge_difference_ratio": 0.0,
+        "mean_absolute_channel_difference": 0.001404,
+        "p95_absolute_channel_difference": 0.0
+      },
+      "pixelmatch_changed": 0,
+      "pixelmatch_ratio": 0.0,
+      "threshold": 0.1,
+      "includeAA": false,
+      "evidence_member": "modules/dark/status-streaming",
+      "module": "23",
+      "reference": {
+        "source": "batonai-conversation-stream-spec-v6-2944x5256.svg",
+        "x": 750,
+        "y": 2518,
+        "width": 190,
+        "height": 20
+      }
+    }
+  ]
+}
