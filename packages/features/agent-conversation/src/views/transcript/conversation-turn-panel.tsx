@@ -35,6 +35,22 @@ function isWork(row: TurnRow, finalItemId: string | undefined): boolean {
   return row.type === 'tool_group' || (row.type === 'assistant_text' && row.id !== finalItemId);
 }
 
+function visibleTurnRows(
+  rows: readonly TurnRow[],
+  messages: ReadonlyMap<string, { readonly message: { readonly kind?: string } }>,
+): readonly TurnRow[] {
+  return rows.filter(
+    (row) => row.type !== 'user_message' || messages.get(row.id)?.message.kind !== 'delegation',
+  );
+}
+
+function showTurnFallbackFork(rows: readonly TurnRow[], finalItemId: string | undefined): boolean {
+  if (finalItemId) {
+    return false;
+  }
+  return !(rows.length > 0 && rows.every((row) => row.type === 'compaction'));
+}
+
 function collectWorkKinds(
   rows: readonly TurnRow[],
   items: ReadonlyMap<string, { readonly kind: string }>,
@@ -97,11 +113,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
         onOpen={onOpenConversation}
       />
     ) : null;
-  const visibleRows = turn.rows.filter(
-    (row) =>
-      row.type !== 'user_message' ||
-      conversation.messages.get(row.id)?.message.kind !== 'delegation',
-  );
+  const visibleRows = visibleTurnRows(turn.rows, conversation.messages);
   const firstWork = visibleRows.findIndex((row) => isWork(row, finalItemId));
   const open = expanded ?? !turn.workCollapsed;
   const lastVisibleRow = visibleRows.findLast((row) => open || !isWork(row, finalItemId));
@@ -123,7 +135,7 @@ export const ConversationTurnPanel = observer(function ConversationTurnPanel({
         lastVisibleRow?.type === 'assistant_text' &&
         conversation.items.get(lastVisibleRow.id)?.status === 'in_progress'
       }
-      footer={!finalItemId ? forkAction : undefined}
+      footer={showTurnFallbackFork(visibleRows, finalItemId) ? forkAction : undefined}
       failure={
         failureStatus
           ? {

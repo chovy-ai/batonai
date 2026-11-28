@@ -1120,19 +1120,10 @@
   }
 }
 
-/* v26 turn separation belongs to the assembled stream, not individual v6 rows. */
+/* Turn spacing belongs to the assembled stream, with compaction-led turns tucked closer to the prior turn. */
 @utility conversation-turn-divider {
   &:has(> [data-slot="conversation-turn-block"]) {
     padding-top: 20px;
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      top: 0;
-      height: 0;
-      box-shadow: var(--baton-stream-shadow-rule);
-    }
   }
 
   &:has(
@@ -1143,10 +1134,6 @@
         > [data-slot="conversation-compaction-divider"]:only-child
     ) {
     padding-top: 0;
-
-    &::before {
-      content: none;
-    }
   }
 }
 
