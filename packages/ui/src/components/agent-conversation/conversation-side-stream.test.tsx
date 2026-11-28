@@ -22,6 +22,9 @@ it('keeps quoted context and transcript visible while navigating back to the sid
       </ConversationSideStream>,
     ),
   );
+  expect(container.querySelector('[data-slot="conversation-side-stream"]')?.className).toContain(
+    'bg-background',
+  );
   expect(container.querySelector('blockquote')?.textContent).toBe('Keep the code surface subtle');
   expect(container.textContent).toContain('Reply in the side conversation');
   const back = container.querySelector('button[aria-label="Back to side list"]');

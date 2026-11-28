@@ -26,7 +26,7 @@ export const ConversationSideStream = memo(function ConversationSideStream({
     <section
       data-slot="conversation-side-stream"
       aria-label={label}
-      className="baton-conversation [&_[data-slot=conversation-markdown]]:translate-y-px flex min-w-0 flex-col gap-2 rounded-(--baton-radius-panel-compact) bg-sidebar ring-shadow-divider"
+      className="baton-conversation [&_[data-slot=conversation-markdown]]:translate-y-px flex min-w-0 flex-col gap-2 rounded-(--baton-radius-panel-compact) bg-background ring-shadow-divider"
     >
       <header className="flex h-9.5 min-w-0 shrink-0 items-center gap-2 px-3.5 ring-shadow-divider [&_button]:size-3.5 [&_button_svg]:size-3.5">
         <Button aria-label={backLabel} size="icon-xs" variant="ghost" onClick={onBack}>
