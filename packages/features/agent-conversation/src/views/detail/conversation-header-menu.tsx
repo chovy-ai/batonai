@@ -71,7 +71,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
       entries.push({
         id: 'directory',
         label: t('turnDirectory'),
-        icon: <List size={12.5} aria-hidden="true" />,
+        icon: <List size={14} aria-hidden="true" />,
         onSelect: onOpenTurnDirectory,
       });
     }
@@ -134,7 +134,7 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
           disabled={busy}
           aria-busy={busy || undefined}
         >
-          {busy ? <Spinner size="sm" /> : <Ellipsis aria-hidden="true" />}
+          {busy ? <Spinner size="sm" /> : <Ellipsis className="size-4" aria-hidden="true" />}
         </Button>
       }
     />

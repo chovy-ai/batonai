@@ -1,4 +1,9 @@
-import type { ConversationReference, PathRef, Settings } from '@batonai/data-service';
+import type {
+  ComposerDraft,
+  ConversationReference,
+  PathRef,
+  Settings,
+} from '@batonai/data-service';
 import { makeAutoObservable, observable } from 'mobx';
 import type { ConversationError } from '../../agent-conversation/agent-conversation.interface';
 import type { ComposerAttachment, IComposerModel } from '../composer.interface';
@@ -13,6 +18,8 @@ export class ComposerModel implements IComposerModel {
   settingsError?: ConversationError;
   draftError?: ConversationError;
   savingPermission = false;
+  queueEdit: ComposerDraft['queueEdit'] = undefined;
+  savingQueueEdit = false;
 
   constructor(public settings: Settings) {
     makeAutoObservable(this, {
@@ -23,6 +30,7 @@ export class ComposerModel implements IComposerModel {
       dirty: observable.ref,
       settingsError: observable.ref,
       draftError: observable.ref,
+      queueEdit: observable.ref,
     });
   }
 

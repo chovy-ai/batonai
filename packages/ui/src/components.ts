@@ -12,6 +12,7 @@ export {
   ConversationLayout,
   type ConversationLayoutProps,
 } from './components/agent-conversation/conversation-layout';
+export { ConversationQuestionActions } from './components/agent-conversation/conversation-question-actions';
 export {
   type ConversationQuestionChoice,
   ConversationQuestionChoices,
@@ -23,6 +24,11 @@ export {
   type ConversationResourceCardItem,
   type ConversationResourceCardProps,
 } from './components/agent-conversation/conversation-resource-card';
+export { ConversationSceneTransition } from './components/agent-conversation/conversation-scene-transition';
+export {
+  ConversationSideStream,
+  type ConversationSideStreamProps,
+} from './components/agent-conversation/conversation-side-stream';
 export {
   ConversationSidebarHeader,
   type ConversationSidebarHeaderProps,
@@ -84,6 +90,7 @@ export {
   type ComposerDirectoryMenuProps,
   type ComposerDirectoryOption,
 } from './components/conversation-composer/composer-directory-menu';
+export type { ComposerEditorHandle } from './components/conversation-composer/composer-editor-types';
 export { ConversationComposer } from './components/conversation-composer/conversation-composer';
 export {
   conversationPermissionOptions,
@@ -144,8 +151,30 @@ export {
   type ConversationNoticeProps,
 } from './components/conversation-transcript/conversation-notice';
 export { ConversationOrigin } from './components/conversation-transcript/conversation-origin';
+export { ConversationQueueList } from './components/conversation-transcript/conversation-queue-list';
+export {
+  ConversationQueueStatus,
+  type ConversationQueueStatusProps,
+} from './components/conversation-transcript/conversation-queue-status';
+export {
+  ConversationQueuedMessage,
+  type ConversationQueuedMessageProps,
+} from './components/conversation-transcript/conversation-queued-message';
+export {
+  ConversationQueuedMessageActions,
+  type ConversationQueuedMessageActionsProps,
+} from './components/conversation-transcript/conversation-queued-message-actions';
+export { ConversationReferenceLink } from './components/conversation-transcript/conversation-reference-link';
 export { ConversationSelection } from './components/conversation-transcript/conversation-selection';
+export {
+  ConversationSentAttachment,
+  type ConversationSentAttachmentProps,
+} from './components/conversation-transcript/conversation-sent-attachment';
 export { ConversationStreamState } from './components/conversation-transcript/conversation-stream-state';
+export {
+  ConversationSubagentBar,
+  type ConversationSubagentBarProps,
+} from './components/conversation-transcript/conversation-subagent-bar';
 export {
   ConversationToolDetails,
   type ConversationToolDetailsProps,
@@ -154,6 +183,8 @@ export {
   ConversationToolGroup,
   type ConversationToolGroupProps,
 } from './components/conversation-transcript/conversation-tool-group';
+export { ConversationToolProvider } from './components/conversation-transcript/conversation-tool-provider';
+export { ConversationToolTarget } from './components/conversation-transcript/conversation-tool-target';
 export {
   ConversationTurnBlock,
   type ConversationTurnBlockProps,
@@ -175,6 +206,7 @@ export {
   type ConversationViewportHandle,
   type ConversationViewportProps,
 } from './components/conversation-transcript/conversation-viewport';
+export { ConversationWorkDisclosure } from './components/conversation-transcript/conversation-work-disclosure';
 export {
   ConversationWorkTimeline,
   type ConversationWorkTimelineProps,
@@ -379,6 +411,7 @@ export { Tooltip } from './components/tooltip/tooltip';
 export { TooltipProvider } from './components/tooltip/tooltip-provider';
 export { TruncatedText, type TruncatedTextProps } from './components/truncated-text/truncated-text';
 export { UnsavedBar, type UnsavedBarProps } from './components/unsaved-bar/unsaved-bar';
+export { VideoPreview } from './components/video/video-preview';
 export {
   VirtualList,
   type VirtualListHandle,

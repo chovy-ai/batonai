@@ -30,10 +30,10 @@ export const ConversationWorkSummary = observer(function ConversationWorkSummary
       {files.size > 0 && (
         <>
           <span>{t('workFiles', { count: files.size })}</span>
-          <span className="font-mono text-micro font-semibold text-diff-add-foreground">
+          <span className="font-mono text-micro font-normal text-diff-add-foreground">
             +{additions}
           </span>
-          <span className="font-mono text-micro font-semibold text-diff-del-foreground">
+          <span className="font-mono text-micro font-normal text-diff-del-foreground">
             -{deletions}
           </span>
         </>

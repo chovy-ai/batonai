@@ -24,7 +24,10 @@ export function toolTarget(item: IItemModel): string | undefined {
 }
 
 export function toolDuration(item: IItemModel): string | undefined {
-  const milliseconds = item.data.durationMs ?? item.data.elapsedMs;
+  return formatToolDuration(item.data.durationMs ?? item.data.elapsedMs);
+}
+
+export function formatToolDuration(milliseconds: number | undefined): string | undefined {
   if (milliseconds === undefined || !Number.isFinite(milliseconds) || milliseconds < 0) {
     return undefined;
   }

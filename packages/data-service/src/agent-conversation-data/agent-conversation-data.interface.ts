@@ -436,6 +436,7 @@ export type WorkspacePreview =
 export type QueueAction =
   | { type: 'resume' | 'pause' }
   | { type: 'remove'; submissionId: string }
+  | { type: 'replace'; submissionId: string; item: SubmitItem }
   | { type: 'send_now'; submissionId: string; expectedTurnId?: string }
   | { type: 'reorder'; submissionIds: readonly string[] };
 

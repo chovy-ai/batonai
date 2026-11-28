@@ -89,6 +89,7 @@ type Repo interface {
 	GetSubmission(ctx context.Context, conversationID, id string) (SubmissionRecord, bool, error)
 	SaveSubmission(ctx context.Context, id, status, messageID string) error
 	SetQueuedPosition(ctx context.Context, conversationID, id string, position int64) error
+	SaveQueuedItem(ctx context.Context, conversationID, id, item string) error
 }
 
 // Runtime adapts provider turn dispatch, steering, interruption, interaction answers, and recovery.
@@ -652,6 +653,8 @@ func (q *SubmissionQueue) applyQueueAction(u *conversation.ChangeUnit, action *c
 		return q.sendNext(u)
 	case contract.QueueRemove:
 		return q.RemoveQueued(u, action.SubmissionID)
+	case contract.QueueReplace:
+		return q.replaceQueued(u, action.SubmissionID, action.Item)
 	case contract.QueueReorder:
 		return q.reorderQueue(u, action.SubmissionIDs)
 	default:

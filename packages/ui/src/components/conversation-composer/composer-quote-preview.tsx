@@ -14,7 +14,7 @@ export interface ComposerQuotePreviewProps {
   readonly onJumpToQuote?: (id: string) => void;
 }
 
-/** Spec v3 quote capsule pill with a floating preview panel on hover or toggle. */
+/** Spec v6 quote capsule pill with a floating preview panel on hover or toggle. */
 export const ComposerQuotePreview = memo(function ComposerQuotePreview({
   items,
   onRemoveItem,
@@ -133,14 +133,14 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
         type="button"
         aria-expanded={open}
         aria-label={viewLabel}
-        className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-full bg-composer px-2.5 text-caption font-medium text-foreground ring-shadow-control motion-safe:transition-colors hover:bg-hover aria-expanded:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring forced-colors:border forced-colors:border-control"
+        className="inline-flex h-8 w-[calc-size(max-content,round(up,size,1px))] min-w-24.5 max-w-full items-center gap-1.5 rounded-full bg-(--baton-composer-quote-fill) pl-3 pr-2 text-label font-medium text-foreground ring-shadow-control motion-safe:transition-colors hover:bg-(--baton-composer-quote-hover-fill) aria-expanded:bg-(--baton-composer-quote-hover-fill) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring forced-colors:border forced-colors:border-control"
         onClick={handleToggle}
         onFocus={handleFocusTrigger}
         onMouseEnter={handleOpenHover}
         onMouseLeave={handleScheduleClose}
       >
         <ChatCenteredText
-          size={14}
+          size={15}
           aria-hidden="true"
           className={open ? 'shrink-0 text-foreground' : 'shrink-0 text-muted-foreground'}
         />
@@ -152,19 +152,19 @@ export const ComposerQuotePreview = memo(function ComposerQuotePreview({
           role="dialog"
           aria-label={t('composerQuotePreviewLabel')}
           data-slot="composer-quote-panel"
-          className="absolute bottom-full left-0 z-30 pb-2"
+          className="absolute bottom-full left-0 z-30 w-(--baton-width-quote-panel) max-w-[calc(100vw-2rem)] pb-5.5"
           onMouseEnter={handleOpenHover}
           onMouseLeave={handleScheduleClose}
         >
-          <div className="w-(--baton-width-quote-panel) max-w-full overflow-hidden rounded-xl bg-popover font-composer text-popover-foreground shadow-menu forced-colors:border forced-colors:border-border">
-            <div className="flex h-8 items-center justify-between gap-2 border-b border-divider px-3">
-              <span className="inline-flex items-center gap-1 text-compact-label/3.5 font-medium text-muted-foreground tabular-nums">
-                <ChatCenteredText size={13} aria-hidden="true" className="shrink-0" />
+          <div className="baton-conversation-chrome w-(--baton-width-quote-panel) max-w-full overflow-hidden rounded-xl bg-popover font-composer text-popover-foreground shadow-menu forced-colors:border forced-colors:border-border">
+            <div className="flex h-9 items-center justify-between gap-2 ring-shadow-divider px-3.5">
+              <span className="inline-flex translate-y-[0.5px] items-center gap-1.25 text-stream-action/4 font-medium text-muted-foreground tabular-nums">
+                <ChatCenteredText size={14} aria-hidden="true" className="shrink-0" />
                 <span>{snippetLabel}</span>
               </span>
               {onClearAll && (
                 <Button variant="ghost" size="inline" onClick={handleClear}>
-                  <span className="text-micro font-normal text-muted-foreground">
+                  <span className="translate-x-0.5 text-caption font-normal text-muted-foreground">
                     {t('composerClearAllQuotes')}
                   </span>
                 </Button>

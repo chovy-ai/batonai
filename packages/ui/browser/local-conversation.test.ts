@@ -10,7 +10,7 @@ test('centers the new conversation welcome and keeps it reachable in a short pan
   await expect(title).toBeVisible();
   const editor = welcome.getByRole('textbox', { name: '消息', exact: true });
   await editor.fill('保留草稿');
-  await expect(editor).toHaveValue('保留草稿');
+  await expect(editor).toHaveText('保留草稿');
   await editor.clear();
   await editor.blur();
 
@@ -139,7 +139,7 @@ test('quotes selected transcript text without replacing the current prompt', asy
     const selection = window.getSelection();
     selection?.removeAllRanges();
     selection?.addRange(range);
-    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
   });
   const toolbar = page.getByRole('toolbar', { name: '选中文字操作' });
   await expect(toolbar).toBeVisible();
@@ -147,7 +147,7 @@ test('quotes selected transcript text without replacing the current prompt', asy
   await toolbar.getByRole('button', { name: '引用' }).click();
   await expect(toolbar).toBeHidden();
   await expect(editor).toBeFocused();
-  await expect(editor).toHaveValue('解释这次修改');
+  await expect(editor).toHaveText('解释这次修改');
   const quoteToggle = page.getByRole('button', { name: '查看 1 条引用' });
   await expect(quoteToggle).toBeVisible();
   await quoteToggle.click();

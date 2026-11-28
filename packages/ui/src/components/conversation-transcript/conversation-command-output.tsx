@@ -33,8 +33,10 @@ export const ConversationCommandOutput = memo(function ConversationCommandOutput
       {!preview && (
         <header
           className={cn(
-            'flex min-h-6.5 items-center gap-2 px-2.5 [&_button]:size-3 [&_button_svg]:size-3 font-mono text-micro text-muted-foreground ring-shadow-divider',
-            failed ? 'bg-destructive-muted' : 'bg-code-header',
+            'flex min-h-6.5 items-center gap-2.5 px-3 [&_button]:size-3.5 [&_button_svg]:size-3.5 font-mono text-caption text-muted-foreground [&>span:first-child]:-translate-y-[0.4px] ring-shadow-divider',
+            failed
+              ? 'bg-(--baton-stream-command-failed-header) [&>span:nth-child(2)]:-translate-y-[0.6px]'
+              : 'bg-code-header [&>span:nth-child(2)]:translate-y-[0.6px]',
           )}
         >
           <span className="min-w-0 flex-1 truncate">$ {command}</span>
@@ -42,8 +44,8 @@ export const ConversationCommandOutput = memo(function ConversationCommandOutput
             <span
               className={
                 failed
-                  ? 'font-sans text-interaction font-medium text-destructive'
-                  : 'text-interaction font-semibold text-success-foreground'
+                  ? 'font-sans text-stream-timestamp font-normal text-destructive'
+                  : 'text-interaction font-normal text-success-foreground'
               }
             >
               {failed && (
@@ -61,13 +63,10 @@ export const ConversationCommandOutput = memo(function ConversationCommandOutput
       )}
       <pre
         className={cn(
-          'baton-scrollbar max-h-56 overflow-auto overscroll-contain px-2.5 font-mono text-micro whitespace-pre',
-          preview
-            ? `${(output?.split('\n').length ?? 0) > 2 ? 'py-0.75' : 'py-1'} leading-4`
-            : failed
-              ? 'py-2.25 leading-4.5'
-              : 'py-[4.5px] leading-4.25',
-          'text-muted-foreground',
+          'baton-scrollbar max-h-56 overflow-auto overscroll-contain px-3 font-mono text-label whitespace-pre',
+          preview ? 'py-1 leading-4.75' : failed ? 'pt-2 pb-2.25 leading-5.25' : 'py-1.5 leading-5',
+          'text-muted-foreground [&>span]:relative',
+          failed || preview ? '[&>span]:top-[0.4px]' : '[&>span]:top-[1.4px]',
         )}
       >
         {commandOutputLines(

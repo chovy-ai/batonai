@@ -46,6 +46,10 @@ export const CopyButton = memo(function CopyButton({
     onReset,
   });
   const tooltipText = announcement || label || t('copy');
+  const accessibleLabel =
+    text && !tooltipText.toLocaleLowerCase().includes(text.toLocaleLowerCase())
+      ? `${text} · ${tooltipText}`
+      : tooltipText;
 
   return (
     <span data-slot="copy-button" data-status={status} className="inline-flex shrink-0">
@@ -54,7 +58,7 @@ export const CopyButton = memo(function CopyButton({
           variant={variant}
           size={text ? 'xs' : size}
           disabled={disabled}
-          aria-label={tooltipText}
+          aria-label={accessibleLabel}
           onClick={copy}
         >
           <CopyFeedbackIcon status={status} />

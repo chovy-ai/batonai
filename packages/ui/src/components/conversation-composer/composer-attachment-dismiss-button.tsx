@@ -32,7 +32,7 @@ export const AttachmentDismissButton = memo(function AttachmentDismissButton({
           : 'bg-selection-hover text-muted-foreground hover:bg-selection-pressed hover:text-foreground',
       )}
     >
-      <X size={11} weight="bold" aria-hidden="true" />
+      <X size={12} weight="bold" aria-hidden="true" />
     </button>
   );
 });

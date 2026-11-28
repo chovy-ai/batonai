@@ -13,7 +13,7 @@ import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import type { ComposerAction } from './composer-action-button';
 import {
-  composerSurfaceClassName,
+  composerCardClassName,
   composerTrayClassName,
   getComposerShortcutAction,
   getDisabledReason,
@@ -30,6 +30,7 @@ export interface MessageComposerProps {
   editor: ReactElement;
   /** Optional context strip rendered inside the outer tray above the inner editor card in dock mode. */
   header?: ReactNode;
+  editorHeader?: ReactNode;
   attachments?: ReactNode;
   tools?: ReactNode;
   endTools?: ReactNode;
@@ -50,6 +51,7 @@ export const MessageComposer = memo(function MessageComposer({
   label,
   editor,
   header,
+  editorHeader,
   attachments,
   tools,
   endTools,
@@ -105,6 +107,7 @@ export const MessageComposer = memo(function MessageComposer({
     <MessageComposerToolbar
       dock={dock}
       inTray={false}
+      emptyTray={hasTray && !active}
       compact={compact}
       tools={compact ? undefined : tools}
       endTools={endTools}
@@ -119,7 +122,10 @@ export const MessageComposer = memo(function MessageComposer({
   return (
     <fieldset
       data-slot="message-composer"
-      className={cn('grid min-w-0 gap-1.5', insetEditor && 'font-composer')}
+      className={cn(
+        'grid min-w-0 gap-1.5',
+        insetEditor && 'baton-conversation-chrome baton-composer-surface font-composer',
+      )}
       onKeyDown={handleEditorKeyDown}
     >
       <legend className={dock ? 'sr-only' : 'mb-1.5 text-label font-medium text-foreground'}>
@@ -133,7 +139,7 @@ export const MessageComposer = memo(function MessageComposer({
           {hasHeader && (
             <div
               data-slot="message-composer-header"
-              className="flex min-h-8 min-w-0 items-center gap-1 px-1.5"
+              className="flex h-9.5 min-w-0 items-center gap-0 px-1.5 [&>button]:text-label [&>button]:gap-1.5 [&_button]:w-[calc-size(max-content,round(nearest,size,1px))] [&_button]:justify-start [&_.font-mono]:translate-y-px"
             >
               {header}
             </div>
@@ -142,30 +148,30 @@ export const MessageComposer = memo(function MessageComposer({
             ref={surfaceRef}
             data-slot="message-composer-surface"
             data-active={active ? 'true' : undefined}
-            className={
-              compact
-                ? 'baton-conversation grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-(--baton-radius-2xl) bg-composer px-3 py-2 shadow-composer-tray'
-                : cn(
-                    composerSurfaceClassName(dock, active),
-                    insetEditor && 'rounded-(--baton-radius-conversation-input)',
-                    comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-3 pt-2.5 pb-2',
-                  )
-            }
+            className={composerCardClassName({
+              compact,
+              dock,
+              active,
+              insetEditor,
+              hasTray,
+              comment,
+            })}
           >
+            {editorHeader}
             {attachments && (
-              <div className={cn('min-w-0', insetEditor && 'px-1')}>{attachments}</div>
+              <div className={cn('min-w-0', insetEditor && 'px-1.5')}>{attachments}</div>
             )}
             <div
               ref={editorRef}
               data-slot="message-composer-editor"
-              className={cn('relative min-w-0', insetEditor && 'px-1')}
+              className={cn('relative min-w-0', insetEditor && 'px-2')}
               onScrollCapture={dock ? handleEditorScroll : undefined}
             >
               {dock && editorScrolled && (
                 <div
                   aria-hidden="true"
                   data-slot="message-composer-editor-fade"
-                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-5.5 bg-gradient-to-b from-composer via-composer/65 to-transparent"
+                  className="baton-composer-scroll-fade pointer-events-none absolute -inset-x-1.5 -top-px z-10 h-4.5"
                 />
               )}
               {editor}

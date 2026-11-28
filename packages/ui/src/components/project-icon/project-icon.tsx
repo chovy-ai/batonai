@@ -1,4 +1,5 @@
 import { memo, useState } from 'react';
+import { useDashedRing } from '../../hooks/use-dashed-ring';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { cn } from '../../lib/cn';
 import { Image } from '../image/image';
@@ -42,24 +43,28 @@ export interface ProjectIconProps {
   /** Directory or canonical project path used to deterministically assign a Tier 3 hue. */
   readonly colorKey?: string;
   /** Visual size preset: 'compact' (18px, task sidebar), 'sm' (18px, sidebar), 'md' (20px, picker dialogs), or 'lg' (30px, inspector header). Default 'sm'. */
-  readonly size?: 'compact' | 'sm' | 'md' | 'lg';
+  readonly size?: 'compact' | 'sm' | 'md' | 'picker' | 'lg';
 }
 
 const SIZE_CLASSES = {
   compact: {
-    box: 'size-4.5 rounded-(--baton-radius-project-compact)',
-    text: 'font-sans text-[8.2px] font-bold',
+    box: 'size-4.5 rounded-(--baton-radius-project-compact) [--baton-radius-badge-ring:var(--baton-radius-project-compact)]',
+    text: 'font-sans text-stream-chip font-bold',
   },
   sm: {
     box: 'size-4.5 rounded-sm',
-    text: 'text-[9.5px] tracking-tight',
+    text: 'text-stream-chip tracking-tight',
   },
   md: {
-    box: 'size-5 rounded-sm',
-    text: 'text-micro tracking-tight',
+    box: 'size-5 rounded-(--baton-radius-thumbnail) [--baton-radius-badge-ring:var(--baton-radius-thumbnail)]',
+    text: 'text-stream-chip font-bold',
+  },
+  picker: {
+    box: 'size-5.5 rounded-(--baton-radius-thumbnail) [--baton-radius-badge-ring:var(--baton-radius-thumbnail)]',
+    text: 'text-stream-chip font-semibold',
   },
   lg: {
-    box: 'size-7.5 rounded-md',
+    box: 'size-7.5 rounded-md [--baton-radius-badge-ring:var(--baton-radius-md)]',
     text: 'font-sans text-micro font-bold',
   },
 } as const;
@@ -82,14 +87,20 @@ export const ProjectIcon = memo(function ProjectIcon({
     setFailedUrl(iconDataUrl);
   });
   const sizing = SIZE_CLASSES[size];
+  const empty = isDefault || (!iconDataUrl && !monogram);
+  const ringRef = useDashedRing<HTMLSpanElement>(empty ? 'badge' : undefined);
 
-  if (isDefault || (!iconDataUrl && !monogram)) {
+  if (empty) {
     return (
       <span
+        ref={ringRef}
         aria-hidden="true"
         data-slot="project-icon"
         data-tier="empty"
-        className={cn('inline-block shrink-0 border border-dashed border-control', sizing.box)}
+        className={cn(
+          'relative inline-block shrink-0 ring-shadow-dashed-badge forced-colors:border forced-colors:border-dashed forced-colors:border-control',
+          sizing.box,
+        )}
       />
     );
   }
@@ -129,7 +140,13 @@ export const ProjectIcon = memo(function ProjectIcon({
         BADGE_TONES[toneIndex],
       )}
     >
-      {monogram}
+      <span
+        className={
+          size === 'md' ? 'relative top-[0.5px]' : size === 'picker' ? 'relative top-px' : undefined
+        }
+      >
+        {monogram}
+      </span>
     </span>
   );
 });

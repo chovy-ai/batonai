@@ -43,8 +43,8 @@ const ProgressRing = memo(function ProgressRing({
 }) {
   const icon = size === 'icon';
   const compact = size !== 'full';
-  const radius = icon ? 34 : 35;
-  const strokeWidth = icon ? 10.5 : compact ? 10 : 6;
+  const radius = icon ? (7.9 * 80) / 18 : 35;
+  const strokeWidth = icon ? (2.2 * 80) / 18 : compact ? 10 : 6;
   return (
     <svg
       aria-hidden="true"
@@ -98,8 +98,11 @@ export const Progress = memo(function Progress({
   const percent = current === null ? null : (current / maximum) * 100;
   const valueLabel = percent === null ? t('inProgress') : `${Math.round(percent)}%`;
   const indicatorStyle = useMemo(
-    () => (percent === null ? undefined : { width: `${percent}%` }),
-    [percent],
+    () =>
+      percent === null
+        ? undefined
+        : { width: variant === 'bar-only' ? `round(nearest, ${percent}%, 1px)` : `${percent}%` },
+    [percent, variant],
   );
 
   if (variant === 'inline-ring' || variant === 'icon-ring') {

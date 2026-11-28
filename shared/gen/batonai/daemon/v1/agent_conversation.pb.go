@@ -5959,8 +5959,10 @@ type UpdateQueueRequest struct {
 	SubmissionIds []string `protobuf:"bytes,5,rep,name=submission_ids,json=submissionIds,proto3" json:"submission_ids,omitempty"`
 	// The running turn observed by the caller, or empty if the queue was idle.
 	ExpectedTurnId string `protobuf:"bytes,6,opt,name=expected_turn_id,json=expectedTurnId,proto3" json:"expected_turn_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Validated SubmitItem JSON for replace; preserves the queued submission and its position.
+	Item          string `protobuf:"bytes,7,opt,name=item,proto3" json:"item,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateQueueRequest) Reset() {
@@ -6031,6 +6033,13 @@ func (x *UpdateQueueRequest) GetSubmissionIds() []string {
 func (x *UpdateQueueRequest) GetExpectedTurnId() string {
 	if x != nil {
 		return x.ExpectedTurnId
+	}
+	return ""
+}
+
+func (x *UpdateQueueRequest) GetItem() string {
+	if x != nil {
+		return x.Item
 	}
 	return ""
 }
@@ -7948,14 +7957,15 @@ const file_batonai_daemon_v1_agent_conversation_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x12*\n" +
-	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\xe7\x01\n" +
+	"\x04data\x18\x04 \x01(\v2\x16.google.protobuf.EmptyR\x04data\"\xfb\x01\n" +
 	"\x12UpdateQueueRequest\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x16\n" +
 	"\x06action\x18\x02 \x01(\tR\x06action\x12#\n" +
 	"\rsubmission_id\x18\x03 \x01(\tR\fsubmissionId\x12\x1a\n" +
 	"\brevision\x18\x04 \x01(\x03R\brevision\x12%\n" +
 	"\x0esubmission_ids\x18\x05 \x03(\tR\rsubmissionIds\x12(\n" +
-	"\x10expected_turn_id\x18\x06 \x01(\tR\x0eexpectedTurnId\"\x8e\x01\n" +
+	"\x10expected_turn_id\x18\x06 \x01(\tR\x0eexpectedTurnId\x12\x12\n" +
+	"\x04item\x18\a \x01(\tR\x04item\"\x8e\x01\n" +
 	"\x13UpdateQueueResponse\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +

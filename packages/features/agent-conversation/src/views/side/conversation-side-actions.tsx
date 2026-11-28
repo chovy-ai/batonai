@@ -38,7 +38,7 @@ export const ConversationSideActions = observer(function ConversationSideActions
   );
   const expandLabel = expanded ? t('sideRestoreSplit') : t('expandSidePanel');
   return (
-    <div className="flex shrink-0 items-center gap-0.5 pr-1">
+    <div className="-me-3 flex shrink-0 items-center pe-1 text-muted-foreground [&_button]:size-7 [&_button]:text-muted-foreground [&_svg]:size-3.75">
       <DropdownMenu
         align="end"
         items={actions}

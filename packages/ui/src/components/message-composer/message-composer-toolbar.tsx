@@ -11,6 +11,7 @@ export interface MessageComposerToolbarProps {
   readonly dock: boolean;
   readonly compact?: boolean;
   readonly inTray?: boolean;
+  readonly emptyTray?: boolean;
   readonly tools?: ReactNode;
   readonly endTools?: ReactNode;
   readonly submitAction: ComposerAction;
@@ -24,6 +25,7 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
   dock,
   compact,
   inTray = false,
+  emptyTray = false,
   tools,
   endTools,
   submitAction,
@@ -32,6 +34,7 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
   submitDescriptionId,
   secondaryDescriptionId,
 }: MessageComposerToolbarProps) {
+  const editing = submitAction.intent === 'save' || secondaryAction?.intent === 'save';
   return (
     <div
       data-slot="message-composer-toolbar"
@@ -40,9 +43,10 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
         dock
           ? compact
             ? 'items-center gap-1'
-            : 'items-center gap-1 pt-1.5'
+            : 'h-11.5 items-center gap-2'
           : 'flex-wrap items-center gap-2',
         inTray && 'pl-1.25 pr-1 pt-0',
+        (emptyTray || editing) && '-translate-y-2.25',
       )}
     >
       {tools && (
@@ -56,6 +60,7 @@ export const MessageComposerToolbar = memo(function MessageComposerToolbar({
         className={cn(
           'flex min-w-0 flex-wrap items-center justify-end gap-1.5',
           dock && 'shrink-0',
+          editing && 'gap-2',
         )}
       >
         {!dock && shortcutAction && (

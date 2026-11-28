@@ -2,6 +2,8 @@ import { Collapsible as Primitive } from 'radix-ui';
 import { type ComponentProps, memo, type ReactNode } from 'react';
 import { ChevronRight } from '../../icons';
 import { cn } from '../../lib/cn';
+import { CollapsibleContent } from './collapsible-content';
+import { useCollapsibleState } from './use-collapsible-state';
 
 interface CollapsibleProps
   extends Pick<
@@ -26,19 +28,19 @@ const appearanceStyles = {
   card: {
     root: 'rounded-lg bg-card ring-shadow-control forced-colors:border forced-colors:border-border',
     trigger: 'min-h-9 w-full rounded-lg px-3 py-2 text-body font-medium hover:bg-hover',
-    content: 'border-t border-divider p-3',
+    content: 'ring-shadow-divider-top p-3',
   },
   inline: {
     root: 'min-w-0',
     trigger:
       'min-h-6 max-w-full rounded-md px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover',
-    content: 'mt-1 border-s border-rail ps-3 text-label leading-relaxed',
+    content: 'mt-1 ring-shadow-divider-start ps-3 text-label leading-relaxed',
   },
   'log-entry': {
     root: 'baton-conversation min-w-0',
     trigger:
-      'min-h-6 w-full rounded-md ps-2.75 pe-0 py-0 text-caption leading-4 text-muted-foreground hover:bg-hover',
-    content: 'ps-7.75 pb-1 text-label leading-relaxed',
+      'min-h-6 w-full rounded-md ps-3 pe-0 py-0 text-label leading-4 text-muted-foreground hover:bg-hover',
+    content: 'ps-9.25 pb-1 text-label leading-relaxed',
   },
   plain: {
     root: 'min-w-0',
@@ -84,8 +86,12 @@ export const Collapsible = memo(function Collapsible({
   children,
   appearance = 'card',
   tone = 'default',
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
   ...props
 }: CollapsibleProps) {
+  const [open, change] = useCollapsibleState(controlledOpen, defaultOpen, onOpenChange);
   const logEntry = appearance === 'log-entry';
   const inline = appearance === 'inline' || logEntry;
   const tray = appearance === 'tray' || appearance === 'conversation-tray';
@@ -109,7 +115,7 @@ export const Collapsible = memo(function Collapsible({
           className={cn(
             'shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel group-data-[state=open]:rotate-90',
             inline && 'order-last size-3',
-            logEntry && 'size-[11.5px]',
+            logEntry && 'size-3 -ml-px',
           )}
           data-slot="collapsible-chevron"
         />
@@ -120,7 +126,7 @@ export const Collapsible = memo(function Collapsible({
           data-slot="collapsible-icon"
           className={cn(
             'flex shrink-0 text-muted-foreground',
-            logEntry ? '[&_svg]:size-3.25' : '[&_svg]:size-3.5',
+            logEntry ? 'mr-1 [&_svg]:size-3.5' : '[&_svg]:size-3.5',
           )}
         >
           {icon}
@@ -131,7 +137,8 @@ export const Collapsible = memo(function Collapsible({
         data-slot="collapsible-title"
         className={cn(
           'min-w-0',
-          monospaceTitle && 'font-mono text-[11.5px]',
+          logEntry && 'translate-y-[0.4px]',
+          monospaceTitle && 'font-mono text-label',
           titleLayout(tray, logEntry, Boolean(subtitle)),
           monospaceTitle && subtitle && 'max-w-[80%] shrink',
         )}
@@ -143,7 +150,8 @@ export const Collapsible = memo(function Collapsible({
           data-slot="collapsible-subtitle"
           className={cn(
             'min-w-0 flex-1 truncate text-muted-foreground',
-            monospaceTitle && 'font-mono text-[11.5px]',
+            logEntry && 'translate-y-[0.4px] ml-px',
+            monospaceTitle && 'font-mono text-label',
           )}
         >
           {subtitle}
@@ -152,9 +160,11 @@ export const Collapsible = memo(function Collapsible({
       {logEntry && summary ? (
         <span
           data-slot="collapsible-summary"
-          className="ms-auto max-w-1/3 shrink-0 truncate font-mono text-micro"
+          className="inline-flex items-center justify-center translate-y-[0.6px] ms-auto max-w-1/3 shrink-0 truncate font-mono text-caption text-faint-foreground"
         >
-          {summary}
+          <span data-slot="collapsible-summary-text" className="-translate-y-px">
+            {summary}
+          </span>
         </span>
       ) : (
         summary
@@ -162,7 +172,13 @@ export const Collapsible = memo(function Collapsible({
     </Primitive.Trigger>
   );
   return (
-    <Primitive.Root {...props} data-slot="collapsible" className={styles.root}>
+    <Primitive.Root
+      {...props}
+      open={open}
+      onOpenChange={change}
+      data-slot="collapsible"
+      className={styles.root}
+    >
       {actions ? (
         <div className="flex min-w-0 items-center gap-1">
           {trigger}
@@ -171,15 +187,9 @@ export const Collapsible = memo(function Collapsible({
       ) : (
         trigger
       )}
-      <Primitive.Content
-        data-slot="collapsible-content"
-        className={cn(
-          'min-w-0 text-body motion-safe:animate-[baton-panel-in_var(--baton-duration-panel)_var(--baton-ease-panel)]',
-          styles.content,
-        )}
-      >
+      <CollapsibleContent open={open} className={styles.content}>
         {children}
-      </Primitive.Content>
+      </CollapsibleContent>
     </Primitive.Root>
   );
 });

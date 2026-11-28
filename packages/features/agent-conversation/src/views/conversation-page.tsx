@@ -1,5 +1,10 @@
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Button, ConversationSplitLayout, EmptyState } from '@batonai/ui/components';
+import {
+  Button,
+  ConversationSceneTransition,
+  ConversationSplitLayout,
+  EmptyState,
+} from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useMemo, useState } from 'react';
 import {
@@ -98,7 +103,13 @@ export const ConversationPage = observer(function ConversationPage({
             onNewConversation={onNewConversation}
           />
         }
-        detail={detail}
+        detail={
+          <ConversationSceneTransition
+            scene={conversationId ? 'active' : draftKey ? 'draft' : 'empty'}
+          >
+            {detail}
+          </ConversationSceneTransition>
+        }
       />
     </ConversationCapabilitiesContext.Provider>
   );

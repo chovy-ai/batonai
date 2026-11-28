@@ -1,5 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { useTranslator } from '@batonai/ui';
+import { formatQuestionChoice, useTranslator } from '@batonai/ui';
 import { Check, CircleDashed, CircleX, ShieldCheck } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
@@ -40,37 +40,51 @@ export const ConversationInteractionResult = observer(function ConversationInter
       ? `$ ${request.command}`
       : request.questions
           .filter((question) => !question.secret)
-          .flatMap((question) => answer?.answers?.[question.id] ?? [])
+          .flatMap((question) =>
+            (answer?.answers?.[question.id] ?? []).map((value) =>
+              question.options.some((option) => option.label === value)
+                ? formatQuestionChoice(value).label
+                : value,
+            ),
+          )
           .join(' · ');
   const resolved = entry.interaction.resolvedAt;
   const timestamp = resolvedTime(resolved);
   return (
     <div
       data-slot="conversation-interaction-result"
-      className="baton-conversation flex min-h-6 min-w-0 items-center gap-1.5 px-1 text-stream-detail text-muted-foreground"
+      className="baton-conversation flex min-h-6 min-w-0 items-center gap-1.75 px-1 text-stream-action [&>span]:stream-result-baseline text-muted-foreground"
     >
       {status === 'approved' ? (
-        <ShieldCheck size={13} aria-hidden="true" className="shrink-0 text-success-foreground" />
+        <ShieldCheck size={14} aria-hidden="true" className="shrink-0 text-success-foreground" />
       ) : status === 'answered' ? (
-        <Check size={12.5} aria-hidden="true" className="shrink-0 text-success-foreground" />
+        <Check size={14} aria-hidden="true" className="shrink-0 text-success-foreground" />
       ) : status === 'declined' ? (
-        <CircleX size={12.5} aria-hidden="true" className="shrink-0 text-warning-foreground" />
+        <CircleX size={14} aria-hidden="true" className="shrink-0 text-warning-foreground" />
       ) : (
-        <CircleDashed size={12.5} aria-hidden="true" className="shrink-0" />
+        <CircleDashed size={14} aria-hidden="true" className="shrink-0" />
       )}
-      <span className="shrink-0 font-medium text-subtle-foreground">{label}</span>
+      <span
+        data-status={status}
+        className="shrink-0 stream-segment-width font-medium text-subtle-foreground data-[status=answered]:stream-answer-label"
+      >
+        {label}
+      </span>
       {detail && (
         <>
-          <span>·</span>
+          <span className="stream-segment-width text-faint-foreground">·</span>
           <span
-            className={`truncate ${'command' in request ? 'font-mono text-micro' : 'text-stream-detail'}`}
+            className={`truncate ${'command' in request ? 'font-mono text-caption' : 'text-stream-action'}`}
           >
             {'command' in request ? detail : `"${detail}"`}
           </span>
         </>
       )}
       {timestamp && (
-        <time dateTime={resolved} className="ms-auto shrink-0 font-mono text-interaction">
+        <time
+          dateTime={resolved}
+          className="ms-auto shrink-0 stream-timestamp-baseline font-mono text-caption text-faint-foreground"
+        >
           {timestamp}
         </time>
       )}

@@ -69,7 +69,7 @@ const layouts: Record<NonNullable<DialogProps['width']>, typeof defaultLayout> =
     header: 'px-4 py-3',
     title: 'text-section',
     body: 'px-3.75 pt-0 pb-4',
-    footer: 'bg-muted/40 px-4 py-4',
+    footer: 'bg-muted/40 px-4 pb-4 pt-[calc(var(--spacing)*4+1px)]',
     close: 'top-2.5 right-2.5',
   },
 };

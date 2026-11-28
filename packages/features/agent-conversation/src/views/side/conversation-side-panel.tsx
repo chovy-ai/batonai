@@ -85,7 +85,7 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
       value: 'changes',
       label: t('sideTabChanges'),
       content: (
-        <div className="baton-scrollbar min-h-0 flex-1 overflow-auto p-2.5">
+        <div className="baton-scrollbar min-h-0 flex-1 overflow-auto">
           <ConversationChangesView conversationId={conversationId} path={changesTab?.path} />
         </div>
       ),
@@ -184,7 +184,7 @@ export const ConversationSidePanel = observer(function ConversationSidePanel({
       )}
       <Tabs
         label={t('sideResourceViewRegion')}
-        appearance="underline"
+        appearance="resource"
         layout="fill"
         value={activeKey}
         onValueChange={change}

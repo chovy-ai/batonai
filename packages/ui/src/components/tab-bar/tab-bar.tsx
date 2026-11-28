@@ -117,7 +117,7 @@ export const TabBar = memo(function TabBar({
         onKeyDown={handleKeyDown}
         style={fadeStyle}
         className={cn(
-          '-ms-1.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          '-ms-1.5 -mb-px flex h-[calc(100%+1px)] min-w-0 shrink items-end gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           density === 'compact' && '-translate-x-px',
         )}
       >
@@ -137,7 +137,7 @@ export const TabBar = memo(function TabBar({
         ))}
       </div>
       {onNewTab && (
-        <div className="-ms-1 flex shrink-0 items-center">
+        <div className={cn('-ms-3.5 flex shrink-0 items-center', density === 'compact' && '-ms-1')}>
           <Tooltip
             side="bottom"
             content={
@@ -154,7 +154,7 @@ export const TabBar = memo(function TabBar({
             >
               <Plus
                 aria-hidden="true"
-                className={density === 'compact' ? 'size-3.25' : undefined}
+                className={density === 'compact' ? 'size-3.25' : 'size-4'}
                 strokeWidth={density === 'compact' ? 1.85 : undefined}
               />
             </Button>

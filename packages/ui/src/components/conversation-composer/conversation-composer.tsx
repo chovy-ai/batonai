@@ -1,23 +1,18 @@
-import {
-  type ChangeEvent,
-  type CompositionEvent,
-  type KeyboardEvent,
-  memo,
-  type SyntheticEvent,
-  useRef,
-  useState,
-} from 'react';
+import { memo, useRef, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { MessageComposer } from '../message-composer/message-composer';
 import { ComposerAttachments } from './composer-attachments';
+import { ComposerEditHeader } from './composer-edit-header';
 import { ComposerEditor } from './composer-editor';
+import type { ComposerEditorHandle } from './composer-editor-types';
 import { ComposerQuotePreview } from './composer-quote-preview';
 import { ComposerToolsBar } from './composer-tools-bar';
 import type { ConversationComposerProps } from './conversation-composer-types';
 import { useComposerCommands } from './use-composer-commands';
 import { useComposerFileInput } from './use-composer-file-input';
+import { useComposerKeydown } from './use-composer-keydown';
 import { useComposerQuotes } from './use-composer-quotes';
 import { useComposerReferences } from './use-composer-references';
 
@@ -41,7 +36,7 @@ export const ConversationComposer = memo(function ConversationComposer(
   } = props;
   const [expanded, setExpanded] = useState(false);
   const expand = usePersistCallback(() => setExpanded(true));
-  const localEditorRef = useRef<HTMLTextAreaElement>(null);
+  const localEditorRef = useRef<ComposerEditorHandle>(null);
   const editorRef = externalEditorRef ?? localEditorRef;
   const surfaceRef = useRef<HTMLDivElement>(null);
   const referencePicker = useComposerReferences({
@@ -76,32 +71,23 @@ export const ConversationComposer = memo(function ConversationComposer(
     allowFileDrop,
     handlePaste,
   } = useComposerFileInput({ readOnly, onFilesAdded, onFoldPaste });
-  const handleChange = usePersistCallback((event: ChangeEvent<HTMLTextAreaElement>) => {
+  const handleChange = usePersistCallback((event: ComposerEditorHandle) => {
     referencePicker.onChange(event);
     commandPicker.onChange(event);
   });
-  const handleSelect = usePersistCallback((event: SyntheticEvent<HTMLTextAreaElement>) => {
+  const handleSelect = usePersistCallback((event: ComposerEditorHandle) => {
     referencePicker.onSelect(event);
     commandPicker.onSelect(event);
   });
-  const handleKeyDown = usePersistCallback((event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (commandPicker.open) {
-      commandPicker.onKeyDown(event);
-    }
-    if (!event.defaultPrevented) {
-      referencePicker.onKeyDown(event);
-    }
-  });
+  const handleKeyDown = useComposerKeydown(commandPicker, referencePicker, props.editing?.onCancel);
   const handleCompositionStart = usePersistCallback(() => {
     referencePicker.onCompositionStart();
     commandPicker.onCompositionStart();
   });
-  const handleCompositionEnd = usePersistCallback(
-    (event: CompositionEvent<HTMLTextAreaElement>) => {
-      referencePicker.onCompositionEnd(event);
-      commandPicker.onCompositionEnd(event);
-    },
-  );
+  const handleCompositionEnd = usePersistCallback((event: ComposerEditorHandle) => {
+    referencePicker.onCompositionEnd(event);
+    commandPicker.onCompositionEnd(event);
+  });
   const activeControls = commandPicker.open
     ? commandPicker.listId
     : referencePicker.open && referencePicker.groups.length > 0
@@ -123,11 +109,12 @@ export const ConversationComposer = memo(function ConversationComposer(
       accessory={props.accessory}
       editor={
         <ComposerEditor
-          running={props.submitAction.intent === 'stop'}
           ref={editorRef}
-          variant={compact || !props.header ? 'dock-compact' : 'dock'}
+          leadingAdornment={props.editing ? <ComposerEditHeader {...props.editing} /> : undefined}
+          variant={compact ? 'dock-compact' : 'dock'}
           onFocus={expand}
           aria-label={t('composerMessageLabel')}
+          aria-description={props.editing?.label}
           placeholder={props.placeholder}
           value={value}
           readOnly={readOnly}
@@ -139,16 +126,16 @@ export const ConversationComposer = memo(function ConversationComposer(
           onKeyDown={handleKeyDown}
           onCompositionStart={handleCompositionStart}
           onCompositionEnd={handleCompositionEnd}
-          onPaste={handlePaste}
+          onPasteCapture={handlePaste}
           onDragOver={allowFileDrop}
-          onDrop={addDroppedFiles}
+          onDropCapture={addDroppedFiles}
         />
       }
       attachments={
         (resolvedQuotes.length > 0 || Boolean(attachments?.length)) && (
           <div className="grid min-w-0">
             {resolvedQuotes.length > 0 && (
-              <div className="mb-2 min-w-0">
+              <div className="mb-2.5 min-w-0">
                 <ComposerQuotePreview
                   items={resolvedQuotes}
                   onRemoveItem={canModifyQuotes ? handleRemoveQuoteItem : undefined}

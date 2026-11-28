@@ -29,7 +29,7 @@ export const SideWebPreview = memo(function SideWebPreview({ url }: { readonly u
       <div
         ref={container}
         aria-hidden="true"
-        className="h-144 min-w-0 rounded-md border border-border bg-background"
+        className="h-144 min-w-0 rounded-md bg-background ring-shadow forced-colors:border forced-colors:border-border"
       />
     </section>
   );

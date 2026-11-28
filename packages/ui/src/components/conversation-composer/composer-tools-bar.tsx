@@ -3,6 +3,7 @@ import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
 import { Plus } from '../../icons';
 import { Button } from '../button/button';
+import type { ComposerEditorHandle } from './composer-editor-types';
 import { ComposerModelSetting } from './composer-model-setting';
 import { ComposerPermissionPicker } from './composer-permission-picker';
 import { ComposerReferenceMenu } from './composer-reference-menu';
@@ -15,7 +16,7 @@ import type { useComposerReferences } from './use-composer-references';
 
 interface ComposerToolsBarProps {
   readOnly: boolean;
-  editorRef: RefObject<HTMLTextAreaElement | null>;
+  editorRef: RefObject<ComposerEditorHandle | null>;
   surfaceRef: RefObject<HTMLDivElement | null>;
   pickerRef: RefObject<HTMLInputElement | null>;
   canAddFiles: boolean;
@@ -75,9 +76,9 @@ export const ComposerToolsBar = memo(function ComposerToolsBar({
         />
       )}
       {hasLeadingTools && (
-        <div className="flex min-h-7 min-w-0 flex-1 items-center gap-1">
+        <div className="flex min-h-7.5 min-w-0 flex-1 items-center gap-1">
           {(hasFilesAction || hasReferences) && (
-            <div className="flex shrink-0 items-center [&>button]:size-7">
+            <div className="flex shrink-0 items-center -space-x-0.5 [&>button]:size-7">
               {hasFilesAction && (
                 <>
                   <input

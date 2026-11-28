@@ -7,7 +7,7 @@ import { Button } from '../button/button';
 import { measureRowHeight, observeScrollRect } from '../virtual-list/virtual-list-helpers';
 import type { ComposerQuote } from './conversation-composer-types';
 
-const estimateQuoteHeight = () => 54;
+const estimateQuoteHeight = () => 64;
 const initialQuoteRect = { width: 320, height: 240 };
 
 export interface ComposerQuoteListProps {
@@ -62,33 +62,33 @@ export const ComposerQuoteList = memo(function ComposerQuoteList({
               data-index={row.index}
               ref={virtualizer.measureElement}
               style={{ transform: `translateY(${row.start}px)` }}
-              className="group absolute top-0 left-0 flex h-13.5 w-full min-w-0 items-start gap-2 rounded-md px-2 pt-2 pb-1 motion-safe:transition-colors hover:bg-hover"
+              className="group absolute top-0 left-0 flex h-16 w-full min-w-0 items-start gap-[8.5px] rounded-lg px-2 pt-2 pb-1 motion-safe:transition-colors hover:bg-selection-soft"
             >
               <span
                 aria-hidden="true"
-                className="mt-px h-9 w-0.5 shrink-0 rounded-full bg-muted-foreground/18 motion-safe:transition-colors group-hover:bg-foreground/32"
+                className="mt-px h-11.5 w-[2.5px] shrink-0 rounded-full bg-muted-foreground/18 motion-safe:transition-colors group-hover:bg-foreground/32"
               />
               <div className="min-w-0 flex-1">
                 {item.source && (
-                  <p className="truncate text-interaction/3 font-medium text-muted-foreground">
+                  <p className="-translate-y-[1.5px] truncate text-label/4 font-semibold text-foreground">
                     {item.source}
                   </p>
                 )}
-                <blockquote className="mt-0.5 line-clamp-2 break-words whitespace-pre-wrap text-[11.5px]/3.5 text-foreground">
+                <blockquote className="mt-0.5 -translate-y-[0.5px] line-clamp-2 break-words whitespace-pre-wrap text-caption/[16.5px] text-foreground">
                   {firstBreak < 0 ? (
                     item.text
                   ) : (
                     <>
                       {item.text.slice(0, firstBreak)}
                       {'\n'}
-                      <span className="text-micro/3.5 text-muted-foreground">
+                      <span className="relative -top-px text-caption/[16.5px] text-muted-foreground">
                         {item.text.slice(firstBreak + 1)}
                       </span>
                     </>
                   )}
                 </blockquote>
               </div>
-              <div className="-mt-0.5 flex shrink-0 items-center gap-0.5 text-muted-foreground [&_button]:size-4 [&_button_svg]:size-3">
+              <div className="-mt-0.5 flex shrink-0 items-center gap-1 text-muted-foreground [&_button]:size-4 [&_button_svg]:size-3">
                 {onJumpItem && (
                   <span className="inline-flex opacity-0 motion-safe:transition-opacity group-focus-within:opacity-80 group-hover:opacity-80">
                     <Button

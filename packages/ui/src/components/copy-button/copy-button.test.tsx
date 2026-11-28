@@ -87,3 +87,25 @@ describe('CopyButton', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('复制失败，请手动复制');
   });
 });
+
+it('keeps the visible action in its accessible name during clipboard feedback', async () => {
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: vi.fn().mockResolvedValue(undefined) },
+  });
+  act(() =>
+    root.render(
+      <TooltipProvider>
+        <CopyButton value="reply" label="复制回复" text="Copy" copiedLabel="Copied" />
+      </TooltipProvider>,
+    ),
+  );
+  const button = container.querySelector('button');
+  expect(button?.getAttribute('aria-label')).toContain('Copy');
+  await act(async () => {
+    button?.click();
+    await Promise.resolve();
+  });
+  expect(button?.getAttribute('aria-label')).toBe('Copy · Copied');
+  expect(button?.textContent).toBe('Copy');
+});

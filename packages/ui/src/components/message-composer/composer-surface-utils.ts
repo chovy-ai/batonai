@@ -28,7 +28,7 @@ export function composerSurfaceClassName(dock: boolean, active: boolean): string
     ? 'ring-shadow-composer-active'
     : 'ring-shadow-composer focus-within:ring-shadow-composer-active';
   return cn(
-    'grid min-w-0 gap-0 rounded-(--baton-radius-composer) bg-composer ps-2.5 pe-2 pt-3 pb-2 text-foreground motion-safe:transition-shadow forced-colors:border forced-colors:border-border',
+    'grid min-w-0 gap-0 rounded-(--baton-radius-composer) bg-composer px-2 pt-3.5 pb-0 text-foreground motion-safe:transition-shadow forced-colors:border forced-colors:border-border',
     shadow,
   );
 }
@@ -41,7 +41,11 @@ export function getComposerShortcutAction(
   action: ComposerAction,
   secondary?: ComposerAction,
 ): ComposerAction | undefined {
-  return action.intent === 'stop' ? (secondary?.intent === 'send' ? secondary : undefined) : action;
+  return action.intent === 'stop'
+    ? secondary?.intent === 'send' || secondary?.intent === 'save'
+      ? secondary
+      : undefined
+    : action;
 }
 
 export function composerTrayClassName(
@@ -52,6 +56,32 @@ export function composerTrayClassName(
     'min-w-0',
     appearance === 'dock' &&
       hasHeader &&
-      'grid gap-1 rounded-(--baton-radius-conversation-tray) bg-composer-tray p-1 shadow-composer-tray forced-colors:border forced-colors:border-border',
+      'grid gap-0 rounded-(--baton-radius-conversation-tray) bg-composer-tray px-1 pb-1.5 shadow-composer-tray forced-colors:border forced-colors:border-border',
+  );
+}
+
+export function composerCardClassName({
+  compact,
+  dock,
+  active,
+  insetEditor,
+  hasTray,
+  comment,
+}: {
+  compact: boolean;
+  dock: boolean;
+  active: boolean;
+  insetEditor: boolean;
+  hasTray: boolean;
+  comment: boolean;
+}): string {
+  if (compact) {
+    return 'baton-conversation grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-(--baton-radius-2xl) bg-composer px-3 py-2 shadow-composer-tray';
+  }
+  return cn(
+    composerSurfaceClassName(dock, active),
+    insetEditor && 'rounded-(--baton-radius-conversation-input)',
+    insetEditor && !hasTray && 'composer-elevated',
+    comment && 'min-h-12 rounded-(--baton-radius-task-composer) px-3 pt-2.5 pb-2',
   );
 }

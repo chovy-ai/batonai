@@ -17,7 +17,7 @@ export interface ComposerPermissionPickerProps {
 }
 
 /**
- * Two-line permission mode selector matching v18 panel 04:
+ * Two-line permission mode selector matching v26 panel 04:
  * trigger omits the chevron arrow and opens a titled popover with option descriptions.
  */
 export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
@@ -59,14 +59,17 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
       disabled={disabled}
       data-slot="composer-permission-trigger"
     >
-      <span aria-hidden="true" className="flex size-3.5 shrink-0 items-center justify-center">
+      <span
+        aria-hidden="true"
+        className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground"
+      >
         {current?.icon ?? <ShieldCheck className="size-3.5" />}
       </span>
-      <span className="truncate text-compact-label font-normal text-muted-foreground">
+      <span className="truncate text-stream-action font-normal text-muted-foreground">
         {currentLabel}
       </span>
       {side === 'top' && (
-        <ChevronUp size={11} aria-hidden="true" className="shrink-0 text-muted-foreground/70" />
+        <ChevronUp size={12} aria-hidden="true" className="shrink-0 text-muted-foreground/70" />
       )}
     </Button>
   );
@@ -88,13 +91,13 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
       >
         <div
           data-slot="composer-permission-panel"
-          className="w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
+          className="baton-conversation-chrome w-(--baton-width-permission-menu) max-w-(--radix-popover-content-available-width)"
         >
-          <header className="flex h-8.5 items-center justify-between gap-2 border-b border-divider px-3">
-            <span className="translate-y-[0.5px] text-compact-label font-normal text-muted-foreground">
+          <header className="flex h-9.5 items-center justify-between gap-2 ring-shadow-divider px-3.5">
+            <span className="translate-y-[0.5px] text-stream-action font-medium text-muted-foreground">
               {t('composerPermissionMode')}
             </span>
-            <span className="translate-y-[0.5px] truncate text-micro text-muted-foreground/80">
+            <span className="translate-y-[0.5px] truncate text-caption text-muted-foreground/80">
               {currentLabel}
             </span>
           </header>
@@ -102,7 +105,7 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
             aria-label={t('composerPermissionMode')}
             value={selection.value}
             onValueChange={pickOption}
-            className="grid gap-1 p-1.25"
+            className="grid gap-1 px-1.5 pt-1.5 pb-2"
           >
             {selection.options.map((option) => {
               const selected = option.value === selection.value;
@@ -112,14 +115,14 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                   value={option.value}
                   disabled={option.disabled}
                   className={cn(
-                    'flex min-h-10.5 w-full items-center gap-1 rounded-md px-2 py-1 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
+                    'flex h-12 w-full items-center gap-2 rounded-(--baton-radius-stream-control) px-2 py-1 text-start motion-safe:transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50',
                     selected ? 'bg-selection' : 'hover:bg-hover',
                   )}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'flex size-4 shrink-0 items-center justify-center [&>svg]:size-3.5',
+                      'flex size-4 shrink-0 items-center justify-center [&>svg]:size-4',
                       selected ? 'text-foreground' : 'text-muted-foreground',
                     )}
                   >
@@ -128,20 +131,20 @@ export const ComposerPermissionPicker = memo(function ComposerPermissionPicker({
                   <span className="grid min-w-0 flex-1 -translate-y-px gap-0.5">
                     <span
                       className={cn(
-                        'truncate text-caption leading-3.5 text-foreground',
+                        'truncate text-stream-title leading-4.5 text-foreground',
                         selected ? 'font-medium' : 'font-normal',
                       )}
                     >
                       {option.label}
                     </span>
                     {option.description && (
-                      <span className="text-[10.5px] leading-3 text-muted-foreground">
+                      <span className="text-caption leading-4 text-muted-foreground">
                         {option.description}
                       </span>
                     )}
                   </span>
                   <span className="flex size-4 shrink-0 items-center justify-center text-foreground">
-                    {selected && <Check size={12} aria-hidden="true" />}
+                    {selected && <Check size={15} aria-hidden="true" />}
                   </span>
                 </Primitive.Item>
               );

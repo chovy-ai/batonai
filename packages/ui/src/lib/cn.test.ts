@@ -31,7 +31,18 @@ describe('cn', () => {
 });
 
 it('retains conversation type sizes alongside semantic colors in either order', () => {
-  for (const size of ['stream-detail', 'stream-chip', 'stream-badge']) {
+  for (const size of [
+    'stream-detail',
+    'stream-label',
+    'stream-title',
+    'stream-action',
+    'stream-timestamp',
+    'stream-chip',
+    'stream-badge',
+    'stream-tag',
+    'queue-count',
+    'welcome',
+  ]) {
     expect(cn(`text-${size}`, 'text-muted-foreground')).toBe(`text-${size} text-muted-foreground`);
     expect(cn('text-link', `text-${size}`)).toBe(`text-link text-${size}`);
   }

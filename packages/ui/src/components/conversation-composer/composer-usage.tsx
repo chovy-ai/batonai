@@ -75,7 +75,7 @@ export const ComposerUsage = memo(function ComposerUsage(usage: ComposerUsagePro
           aria-label={label}
           data-slot="composer-usage-trigger"
         >
-          <span aria-hidden="true" className="inline-flex [&>span>svg]:size-4">
+          <span aria-hidden="true" className="inline-flex [&>span>svg]:size-4.5!">
             <Progress
               label={label}
               value={ringUsedPercent}

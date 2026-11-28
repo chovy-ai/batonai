@@ -62,6 +62,7 @@ export const ConversationRoute = observer(function ConversationRoute({
       onListWidthChange={chrome?.setSidebarWidth}
       projectFilter={chrome?.projectFilter}
       skills={skills}
+      sideConversationEntries
       onOpenConversation={open}
       onOpenConversationInTab={openInTab}
       onNewConversation={openDraft}

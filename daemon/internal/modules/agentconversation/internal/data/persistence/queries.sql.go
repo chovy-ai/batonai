@@ -808,6 +808,24 @@ func (q *Queries) SaveProviderPermission(ctx context.Context, arg SaveProviderPe
 	return err
 }
 
+const saveQueuedItem = `-- name: SaveQueuedItem :execrows
+UPDATE submission SET item = ? WHERE conversation_id = ? AND id = ? AND status = 'queued'
+`
+
+type SaveQueuedItemParams struct {
+	Item           string
+	ConversationID string
+	ID             string
+}
+
+func (q *Queries) SaveQueuedItem(ctx context.Context, arg SaveQueuedItemParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, saveQueuedItem, arg.Item, arg.ConversationID, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const saveSubmission = `-- name: SaveSubmission :exec
 UPDATE submission SET status = ?, message_id = ? WHERE id = ?
 `

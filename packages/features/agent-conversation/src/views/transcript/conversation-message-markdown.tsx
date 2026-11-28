@@ -8,11 +8,13 @@ import { conversationMessages } from '../i18n';
 interface Props {
   readonly conversationId: string;
   readonly text: string;
+  readonly streaming?: boolean;
 }
 
 export const ConversationMessageMarkdown = observer(function ConversationMessageMarkdown({
   conversationId,
   text,
+  streaming,
 }: Props) {
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
@@ -25,5 +27,5 @@ export const ConversationMessageMarkdown = observer(function ConversationMessage
       });
     }
   });
-  return <ConversationMarkdown text={text} onOpenResource={openPath} />;
+  return <ConversationMarkdown text={text} streaming={streaming} onOpenResource={openPath} />;
 });

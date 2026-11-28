@@ -42,21 +42,23 @@ export const ConversationSidebarHeader = memo(function ConversationSidebarHeader
     : undefined;
 
   return (
-    <div data-slot="conversation-sidebar-header" className="shrink-0">
-      <header className="flex h-(--baton-page-header-height) items-center justify-between gap-2 px-3">
-        <h1 className="truncate text-body font-medium text-foreground">{resolvedTitle}</h1>
+    <div data-slot="conversation-sidebar-header" className="baton-conversation-chrome shrink-0">
+      <header className="flex h-(--baton-page-header-height) items-center justify-between gap-2 pr-1.5 pl-3.5">
+        <h1 className="relative -top-px truncate text-[15px] font-semibold text-foreground">
+          {resolvedTitle}
+        </h1>
         {actions && <div className="flex shrink-0 items-center gap-0.5">{actions}</div>}
       </header>
-      <div className="px-2.5 pb-3 [&>button]:h-7 [&>button]:w-full [&>button]:justify-between [&>button]:rounded-md [&>button]:bg-selection [&>button]:px-2 [&>button]:text-label [&>button]:hover:bg-selection-hover">
-        <Button variant="ghost" size="sm" onClick={onNewConversation}>
+      <div className="px-2.5 pt-1.5 pb-2">
+        <Button variant="conversation-new" size="conversation-new" onClick={onNewConversation}>
           <span className="flex items-center gap-1.5">
-            <Plus className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            <Plus className="size-4 text-muted-foreground" aria-hidden="true" />
             <span>{resolvedActionLabel}</span>
           </span>
           {shortcutText && (
             <span
               aria-hidden="true"
-              className="font-mono text-caption font-normal text-muted-foreground opacity-80"
+              className="relative top-px font-mono text-caption font-normal text-muted-foreground opacity-80"
             >
               {shortcutText}
             </span>

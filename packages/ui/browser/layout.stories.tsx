@@ -39,7 +39,7 @@ export const OverflowingTabs: Story = {
 
     const tabStyle = getComputedStyle(lastTab);
     expect(tabStyle.fontSize).toBe(
-      getComputedStyle(document.documentElement).getPropertyValue('--baton-type-caption').trim(),
+      getComputedStyle(document.documentElement).getPropertyValue('--baton-type-label').trim(),
     );
     const tabBounds = lastTab.getBoundingClientRect();
     const panelBounds = panel.getBoundingClientRect();

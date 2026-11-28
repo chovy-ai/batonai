@@ -26,23 +26,27 @@ export function renderDiffRow(
   if (inline) {
     if (left?.kind === 'header') {
       return (
-        <div className="flex min-h-6 items-center justify-between gap-2 bg-code-header px-2.5 text-[10.5px] text-muted-foreground">
-          <code className="whitespace-pre">{left.text}</code>
-          {headerMeta && <span className="shrink-0">{headerMeta}</span>}
+        <div className="flex min-h-7 items-center justify-between gap-2 bg-code-header px-3 text-caption text-faint-foreground">
+          <code className="whitespace-pre font-mono">{left.text}</code>
+          {headerMeta && <span className="shrink-0 text-stream-timestamp">{headerMeta}</span>}
         </div>
       );
     }
     return (
       <div
-        className={`flex ${left?.kind === 'context' ? 'min-h-5.75' : 'min-h-4.75'} items-center ${compactLineColor[left?.kind ?? 'context']}`}
+        data-kind={left?.kind}
+        className={`flex ${left?.kind === 'context' ? 'min-h-6.5 [&>code]:translate-y-px [&>span:first-child]:translate-y-px' : 'min-h-5.5'} items-center ${compactLineColor[left?.kind ?? 'context']}`}
       >
-        <span aria-hidden="true" className="w-7 shrink-0 text-right text-[10.5px] opacity-75">
+        <span
+          aria-hidden="true"
+          className={`w-8.5 shrink-0 text-right text-caption ${left?.kind === 'context' ? 'text-faint-foreground' : 'opacity-85'}`}
+        >
           {left?.after ?? left?.before}
         </span>
-        <span aria-hidden="true" className="w-4.75 shrink-0 text-center">
+        <span aria-hidden="true" className="w-5.5 shrink-0 text-center">
           {left?.kind === 'added' ? '+' : left?.kind === 'removed' ? '-' : ' '}
         </span>
-        <code className="whitespace-pre">{left?.text.slice(1) || ' '}</code>
+        <code className="whitespace-pre font-mono">{left?.text.slice(1) || ' '}</code>
       </div>
     );
   }
@@ -69,10 +73,17 @@ function lineContent(
   if (compact) {
     return (
       <div
-        className={`flex min-h-5 items-center ${line?.kind === 'header' ? '-translate-y-0.5 px-2.5 text-[10px]' : 'px-2'} ${palette[line?.kind ?? 'header']}`}
+        className={`flex min-h-6 items-center ${line?.kind === 'header' ? '-translate-y-1.25 px-2.5' : 'px-2'} ${palette[line?.kind ?? 'header']}`}
       >
-        <code className={`whitespace-pre ${line?.kind === 'context' ? 'translate-y-0.5' : ''}`}>
-          {line?.kind === 'context' ? line.text.slice(1) || ' ' : line?.text || ' '}
+        {line?.kind !== 'header' && (
+          <span aria-hidden="true" className="w-3.5 shrink-0">
+            {line?.kind === 'added' ? '+' : line?.kind === 'removed' ? '-' : ' '}
+          </span>
+        )}
+        <code
+          className={`whitespace-pre font-mono ${line?.kind === 'context' ? 'translate-y-0.5' : ''}`}
+        >
+          {line?.kind === 'header' ? line.text : line?.text.slice(1) || ' '}
         </code>
       </div>
     );
@@ -89,7 +100,7 @@ function lineContent(
           {line?.after}
         </span>
       )}
-      <code className="whitespace-pre px-1">{line?.text || ' '}</code>
+      <code className="whitespace-pre px-1 font-mono">{line?.text || ' '}</code>
     </div>
   );
 }

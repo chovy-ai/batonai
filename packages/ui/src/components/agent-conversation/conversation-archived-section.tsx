@@ -1,4 +1,5 @@
 import { memo, type ReactNode } from 'react';
+import { useDisclosurePresence } from '../../hooks/use-disclosure-presence';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
@@ -38,6 +39,7 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
   const t = useTranslator(uiMessages);
   const resolvedLabel = label ?? t('conversationArchived');
   const toggle = usePersistCallback(() => onOpenChange(!open));
+  const present = useDisclosurePresence(open);
 
   if (docked) {
     return (
@@ -45,26 +47,28 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
         data-slot="conversation-archived-section"
         data-docked="true"
         data-open={open || undefined}
-        className="flex shrink-0 flex-col border-t border-divider bg-background"
+        className="flex shrink-0 flex-col bg-background ring-shadow-divider"
       >
         <div
+          inert={!open}
+          aria-hidden={!open}
           className={cn(
             'grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
             open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
           )}
         >
-          <div className="overflow-hidden">
-            {open && (
-              <div className="baton-scrollbar flex max-h-72 flex-col gap-0.5 overflow-auto px-2 pt-2 pb-1">
+          <div className="min-h-0 overflow-hidden">
+            {present && (
+              <div className="baton-scrollbar flex max-h-72 flex-col gap-0.5 overflow-auto px-2 pt-1.5">
                 {children}
                 {loadMoreLabel && onLoadMore && (
                   <button
                     type="button"
                     onClick={onLoadMore}
-                    className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-caption text-muted-foreground motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                    className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-stream-action text-muted-foreground/84 motion-safe:transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-shadow-control"
                   >
                     <ChevronDown size={14} aria-hidden="true" className="size-3.5 opacity-75" />
-                    <span>{loadMoreLabel}</span>
+                    <span className="-translate-y-[2.5px]">{loadMoreLabel}</span>
                   </button>
                 )}
               </div>
@@ -75,24 +79,29 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
           type="button"
           aria-expanded={open}
           onClick={toggle}
-          className="flex h-10 w-full items-center justify-between px-3.5 text-label font-medium text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className={cn(
+            'order-first flex h-10 w-full items-center justify-between pe-3.5 ps-4 text-stream-action font-medium text-muted-foreground motion-safe:transition-[height,color,background-color] motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel hover:bg-hover hover:text-foreground focus-visible:ring-shadow-control',
+            open && 'h-8 pe-2 ps-3.5 ring-shadow-divider [&>span]:translate-y-0.5',
+          )}
         >
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate">{resolvedLabel}</span>
+          </span>
+          <span className="flex items-center gap-2">
             {count !== undefined && (
-              <span className="font-mono text-caption text-muted-foreground/80 tabular-nums">
-                · {count}
+              <span className="font-mono text-stream-timestamp text-muted-foreground/72 tabular-nums">
+                {count}
               </span>
             )}
+            <ChevronUp
+              size={14}
+              aria-hidden="true"
+              className={cn(
+                'size-3.5 shrink-0 text-muted-foreground/72 motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
+                open && 'rotate-180',
+              )}
+            />
           </span>
-          <ChevronUp
-            size={14}
-            aria-hidden="true"
-            className={cn(
-              'size-3.5 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--baton-duration-panel) motion-safe:ease-panel',
-              open && 'rotate-180',
-            )}
-          />
         </button>
       </div>
     );
@@ -116,7 +125,7 @@ export const ConversationArchivedSection = memo(function ConversationArchivedSec
           }
         >
           <span>{resolvedLabel}</span>
-          <span className="flex items-center gap-1.5 font-mono text-caption text-muted-foreground/80 tabular-nums">
+          <span className="flex items-center gap-1.5 font-mono text-stream-timestamp text-muted-foreground/72 tabular-nums">
             {count !== undefined && <span>{count}</span>}
             <ChevronRight
               size={12}

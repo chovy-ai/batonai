@@ -2,7 +2,7 @@ import { memo, type RefObject, useMemo, useState } from 'react';
 import { usePersistCallback } from '../../hooks/use-persist-callback';
 import { uiMessages } from '../../i18n/ui-messages';
 import { useTranslator } from '../../i18n/use-i18n';
-import { ChevronRight } from '../../icons';
+import { Check } from '../../icons';
 import { ChoiceList } from '../choice-list/choice-list';
 import { Popover } from '../popover/popover';
 import type { ComposerModelOption, ComposerSelection } from './conversation-composer-types';
@@ -55,7 +55,7 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
   return (
     <div
       ref={effortRef}
-      className="relative flex min-w-0 flex-col before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider @md:before:inset-y-0 @md:before:right-auto @md:before:h-auto @md:before:w-px"
+      className="relative flex min-w-0 flex-col [&_[data-slot=choice-list]>div:first-child]:h-9.5 [&_[data-slot=choice-list]>div:first-child]:px-3.5 [&_[data-slot=choice-list]>div:first-child>span:first-child]:text-stream-action [&_[data-slot=choice-list]>div:first-child>span:first-child]:font-medium [&_[data-slot=choice-list]>div:first-child>span:last-child]:text-stream-timestamp [&_[data-slot=choice-list]>div:last-child]:px-1.5 [&_[data-slot=choice-list]>div:last-child]:py-1.5 [&_[data-slot=choice-list]>div:last-child]:gap-0.75 [&_[role=radio]]:h-6.25 [&_[role=radio]>span]:-translate-y-[0.5px] [&_[role=radio]]:text-stream-action [&_[role=radio]_svg]:size-3.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider @md:before:inset-y-0 @md:before:right-auto @md:before:h-auto @md:before:w-px"
     >
       {levels.length > 0 ? (
         <ChoiceList
@@ -73,7 +73,10 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
         </p>
       )}
       {contextWindows && contextWindowOptions.length > 0 && (
-        <div className="relative mt-auto before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider">
+        <div className="relative mt-auto h-15.5 px-1.5 pt-1.5 before:absolute before:inset-x-0 before:top-0 before:h-px before:ring-shadow-divider">
+          <p className="h-5 px-2 text-stream-timestamp leading-5 text-muted-foreground">
+            {t('composerContextWindow')}
+          </p>
           <Popover
             label={t('composerContextWindow')}
             side="right"
@@ -86,21 +89,12 @@ export const ComposerModelTuning = memo(function ComposerModelTuning({
                 type="button"
                 data-slot="composer-context-window-trigger"
                 disabled={contextWindows.disabled}
-                className="flex h-12 w-full items-center justify-between gap-2 px-3 py-1.5 text-start motion-safe:transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+                className="flex h-6.5 w-full items-center justify-between gap-2 rounded-md bg-selection-soft px-2 text-start motion-safe:transition-colors hover:bg-selection outline-none disabled:pointer-events-none disabled:opacity-50"
               >
-                <span className="grid min-w-0 gap-0.5 -translate-y-[0.5px]">
-                  <span className="truncate text-interaction leading-3 text-muted-foreground">
-                    {t('composerContextWindow')}
-                  </span>
-                  <span className="truncate text-caption font-medium text-foreground">
-                    {currentContextWindowLabel}
-                  </span>
+                <span className="min-w-0 -translate-y-[0.5px] truncate text-stream-action font-medium text-foreground">
+                  {currentContextWindowLabel}
                 </span>
-                <ChevronRight
-                  size={12}
-                  aria-hidden="true"
-                  className="shrink-0 text-muted-foreground"
-                />
+                <Check size={14} aria-hidden="true" className="shrink-0 text-foreground" />
               </button>
             }
           >

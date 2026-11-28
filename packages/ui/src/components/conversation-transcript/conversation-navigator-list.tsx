@@ -21,9 +21,9 @@ export interface ConversationLocatorItem {
   running?: boolean;
 }
 
-const markerHeight = () => 14;
+const markerHeight = () => 16;
 const previewHeight = () => 28;
-const detailedPreviewHeight = () => 46;
+const detailedPreviewHeight = () => 56;
 
 export const ConversationNavigatorList = memo(function ConversationNavigatorList({
   kind,
@@ -87,9 +87,9 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
   const rowClass = cn(
     'grid min-w-0',
     rail
-      ? 'group/marker relative h-3.5 justify-items-end [&>button]:h-3.5 [&>button]:w-7 [&>button]:justify-end [&>button]:px-1.5 [&>button]:hover:bg-transparent'
+      ? 'group/marker relative h-4 justify-items-end [&>button]:h-4 [&>button]:w-7 [&>button]:justify-end [&>button]:px-1.5 [&>button]:hover:bg-transparent'
       : hasDetail
-        ? '[&>button]:h-auto [&>button]:min-h-11.5 [&>button]:justify-start [&>button]:px-1 [&>button]:py-0 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground'
+        ? '[&>button]:h-auto [&>button]:min-h-14 [&>button]:justify-start [&>button]:px-1.5 [&>button]:py-0 [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground'
         : '[&>button]:h-7 [&>button]:justify-start [&>button]:px-2 [&>button]:text-caption [&>button]:text-muted-foreground [&>button[data-previewed]]:text-foreground',
     virtualized && 'absolute inset-x-0 top-0',
   );
@@ -102,7 +102,7 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
       className={
         rail
           ? 'pointer-events-auto max-h-full w-9 overflow-y-auto overscroll-contain [scrollbar-width:none]'
-          : 'baton-scrollbar pointer-events-auto absolute end-8 top-[calc(50%+10px)] max-h-[calc(100%-2rem)] w-62 max-w-[calc(100%-2.5rem)] @4xl:start-[808px] @4xl:end-auto -translate-y-1/2 overflow-y-auto overscroll-contain rounded-lg bg-popover p-1.5 text-popover-foreground shadow-panel-sm forced-colors:border forced-colors:border-border'
+          : 'baton-scrollbar pointer-events-auto absolute end-8 top-[calc(50%+7px)] max-h-[calc(100%-2rem)] w-77 max-w-[calc(100%-2.5rem)] -translate-y-1/2 overflow-y-auto overscroll-contain rounded-(--baton-radius-compact-message) bg-popover p-2 text-popover-foreground shadow-menu forced-colors:border forced-colors:border-border'
       }
     >
       <ol
@@ -147,19 +147,19 @@ export const ConversationNavigatorList = memo(function ConversationNavigatorList
                     aria-hidden="true"
                     data-slot="conversation-turn-dot"
                     className={cn(
-                      'h-0.5 w-2.5 shrink-0 rounded-full bg-muted-foreground/35 motion-safe:transition-all group-focus-within/marker:w-3.5 group-focus-within/marker:bg-foreground group-hover/marker:w-3.5 group-hover/marker:bg-foreground',
+                      'h-0.5 w-3 shrink-0 rounded-full bg-muted-foreground/35 motion-safe:transition-all group-focus-within/marker:w-4 group-focus-within/marker:bg-foreground group-hover/marker:w-4 group-hover/marker:bg-foreground',
                       running && 'bg-info-foreground',
-                      active && !running && 'h-[2.5px] w-3.5 bg-foreground',
+                      active && !running && 'h-[2.6px] w-4 bg-foreground',
                     )}
                   />
                 ) : detail ? (
-                  <span className="grid min-w-0 -translate-y-0.5 flex-1 text-start">
-                    <span className="truncate text-caption/3.5 font-semibold">{summary}</span>
-                    <span className="truncate text-[10px]/3 font-normal text-muted-foreground">
+                  <span className="grid min-w-0 question-heading-baseline flex-1 text-start">
+                    <span className="truncate text-label/5 font-semibold">{summary}</span>
+                    <span className="truncate question-key-baseline text-caption/5 font-normal text-muted-foreground">
                       {detail}
                     </span>
                     {timestamp && (
-                      <span className="font-mono text-interaction/3.5 font-normal text-muted-foreground">
+                      <span className="translate-y-[1.5px] font-mono text-stream-timestamp/4 font-normal text-muted-foreground">
                         {timestamp}
                       </span>
                     )}

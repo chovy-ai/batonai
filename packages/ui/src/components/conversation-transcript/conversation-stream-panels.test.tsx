@@ -48,6 +48,18 @@ it('keeps structured input and result in one labelled surface with complete payl
   expect(container.querySelector('header code')?.textContent).toBe('{ "path": "src/main.ts" }');
   expect(container.querySelector('footer')?.textContent).toBe('Completed in 100ms');
 });
+it('colors explicit result states while preserving unknown values and full text', () => {
+  const output =
+    '"state": "MERGED",\n"status": "error",\n"status": "closed",\n"checks": "all_passed"';
+  render(<ConversationToolDetails title="read" output={output} open />);
+  const result = container.querySelector('pre');
+  expect(result?.textContent).toBe(output);
+  expect(result?.querySelector('.text-success-foreground')?.textContent).toContain(
+    '"state": "MERGED"',
+  );
+  expect(result?.querySelector('.text-destructive')?.textContent).toContain('"status": "error"');
+  expect(result?.querySelectorAll('span')).toHaveLength(2);
+});
 it('renders absolute line numbers and highlights the requested line from fence metadata', () => {
   render(
     <ConversationMarkdown
@@ -78,7 +90,7 @@ it('expands a compact running composer on focus and preserves the stop action', 
     />,
   );
   expect(container.textContent).not.toContain('Model settings');
-  const editor = container.querySelector('textarea');
+  const editor = container.querySelector<HTMLElement>('[data-slot=composer-input]');
   assert(editor);
   act(() => editor.focus());
   expect(container.textContent).toContain('Model settings');

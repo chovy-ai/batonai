@@ -31,23 +31,23 @@ export const ConversationWelcome = memo(function ConversationWelcome({
   return (
     <div
       data-slot="conversation-welcome"
-      className="@container baton-scrollbar flex min-h-0 min-w-0 flex-1 flex-col overflow-auto"
+      className="@container baton-scrollbar relative flex min-h-0 min-w-0 flex-1 flex-col overflow-auto"
     >
       {headerAction && (
-        <div className="flex h-(--baton-page-header-height) shrink-0 items-center justify-end px-3">
+        <div className="absolute top-0 right-0 flex h-(--baton-page-header-height) items-center justify-end px-3">
           {headerAction}
         </div>
       )}
       <div
         data-slot="conversation-welcome-content"
-        className="my-auto flex w-full shrink-0 flex-col items-center gap-7 px-3 pt-6 pb-10 @xl:px-5"
+        className="my-auto flex w-full shrink-0 flex-col items-center gap-5 px-3 pt-4 pb-10 @xl:px-5"
       >
         <div className="flex shrink-0 flex-col items-center justify-center gap-2 px-1 @lg:px-3">
-          <BatonMark size={36} className="text-foreground opacity-85" aria-hidden="true" />
+          <BatonMark size={40} className="text-foreground opacity-88" aria-hidden="true" />
           {title && (
             <h2
               data-slot="conversation-welcome-title"
-              className="text-center text-welcome font-semibold tracking-tight text-foreground"
+              className="-translate-y-px text-center text-welcome font-semibold text-foreground"
             >
               {title}
             </h2>

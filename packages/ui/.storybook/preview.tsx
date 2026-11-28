@@ -39,7 +39,19 @@ const preview: Preview = {
   initialGlobals: { theme: 'system' },
   parameters: {
     layout: 'fullscreen',
-    a11y: { test: 'error' },
+    a11y: {
+      test: 'error',
+      config: {
+        rules: [
+          {
+            id: 'color-contrast',
+            // User-approved exception: composer-v6 requires 76% opacity (3.18:1 in light).
+            // Only the decorative placeholder is exempt; editor text and other rules still run.
+            selector: '*:not([data-slot="composer-placeholder"])',
+          },
+        ],
+      },
+    },
     backgrounds: { disable: true },
     options: {
       storySort: {

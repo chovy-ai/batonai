@@ -60,6 +60,9 @@ UPDATE submission SET status = ?, message_id = ? WHERE id = ?;
 -- name: SetQueuedPosition :exec
 UPDATE submission SET position = ? WHERE conversation_id = ? AND id = ? AND status = 'queued';
 
+-- name: SaveQueuedItem :execrows
+UPDATE submission SET item = ? WHERE conversation_id = ? AND id = ? AND status = 'queued';
+
 -- name: InsertFolderProject :exec
 INSERT INTO conversation_project (id, path, title, created_at) VALUES (?, ?, ?, ?)
 ON CONFLICT(path) DO NOTHING;

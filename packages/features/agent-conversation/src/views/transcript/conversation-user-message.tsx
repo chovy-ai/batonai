@@ -7,9 +7,13 @@ import {
   ConversationNotice,
 } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
-import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
+import {
+  IAgentConversationService,
+  sentAttachmentKind,
+} from '../../agent-conversation/agent-conversation.interface';
 import { conversationMessages } from '../i18n';
-import { ConversationAttachment } from './conversation-attachment';
+import { ConversationSentMedia } from './conversation-sent-media';
+import { ConversationSessionReference } from './conversation-session-reference';
 
 interface ConversationUserMessageProps {
   readonly conversationId: string;
@@ -73,24 +77,49 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
     );
   }
   const { quote, body } = splitLeadingQuote(message.text);
+  const media = message.files.filter((file) => sentAttachmentKind(file) !== 'file');
+  const files = message.files.filter((file) => sentAttachmentKind(file) === 'file');
+  const references = conversation?.submissions.get(message.submissionId)?.item.references ?? [];
   return (
     <ConversationMessage
       label={t('yourMessage')}
       variant="bubble"
       compact={message.steered}
       attachments={
-        message.files.length > 0 && (
+        media.length > 0 && (
           <div className="flex max-w-full flex-wrap justify-end gap-2">
-            {message.files.map(({ fileId, name, mimeType }) => (
-              <ConversationAttachment
+            {media.map(({ fileId }) => (
+              <ConversationSentMedia
                 key={fileId}
                 conversationId={conversationId}
                 fileId={fileId}
-                name={name}
-                mimeType={mimeType}
+                messageId={messageId}
               />
             ))}
           </div>
+        )
+      }
+      references={
+        (files.length > 0 || references.length > 0) && (
+          <>
+            {files.map((file) => (
+              <ConversationSentMedia
+                key={file.fileId}
+                fileId={file.fileId}
+                messageId={messageId}
+                conversationId={conversationId}
+              />
+            ))}
+            {references.map((reference, index) => (
+              <ConversationSessionReference
+                key={`${reference.id}:${reference.offset}`}
+                conversationId={conversationId}
+                messageId={messageId}
+                index={index}
+                onOpenConversation={onOpenConversation}
+              />
+            ))}
+          </>
         )
       }
       footer={
@@ -113,7 +142,7 @@ export const ConversationUserMessage = observer(function ConversationUserMessage
         onOpenPath={openPath}
         prefix={
           message.steered && (
-            <span className="me-2 rounded-sm bg-info px-1.5 py-0.5 font-mono text-stream-chip font-semibold text-info-foreground">
+            <span className="inline-flex h-5.25 shrink-0 items-center rounded-(--baton-radius-thumbnail) bg-accent-surface px-1.75 font-mono text-stream-timestamp font-semibold text-accent-subtle stream-steered-label">
               {t('steered')}
             </span>
           )

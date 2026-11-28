@@ -49,14 +49,26 @@ const creation = z.object({
   }),
   clientRequestId: z.string(),
 });
+const editor = z.object({
+  ...content,
+  quote: z.string().optional(),
+  dirty: z.object(settings),
+  pastedFileIds: z.array(z.string()).optional(),
+});
 const recordSchema = z.object({
   sideActivation: creation.optional(),
-  editor: z
-    .object({
-      ...content,
-      quote: z.string().optional(),
-      dirty: z.object(settings),
-      pastedFileIds: z.array(z.string()).optional(),
+  editor: editor
+    .extend({
+      queueEdit: z
+        .object({
+          submissionId: z.string(),
+          revision: z.number().int().nonnegative(),
+          original: editor,
+          originalSettings: creation.shape.settings,
+          saved: z.boolean().optional(),
+          permissionMode: permission.nullish(),
+        })
+        .optional(),
     })
     .optional(),
   pending: z.array(
@@ -165,6 +177,7 @@ export class ConversationDraftDataService
     const hasDraft =
       editor &&
       (editor.text ||
+        editor.queueEdit ||
         editor.quote ||
         editor.files.length ||
         editor.paths.length ||

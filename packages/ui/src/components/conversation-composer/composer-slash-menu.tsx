@@ -13,6 +13,7 @@ import { useTranslator } from '../../i18n/use-i18n';
 import { Button } from '../button/button';
 import { Popover } from '../popover/popover';
 import { Tabs } from '../tabs/tabs';
+import type { ComposerEditorHandle } from './composer-editor-types';
 import { ComposerMenuHintBar } from './composer-menu-hint-bar';
 import { ComposerSlashMenuItem } from './composer-slash-menu-item';
 import { slashCommandCategories, type useComposerCommands } from './use-composer-commands';
@@ -30,7 +31,7 @@ type SlashMenuProps = Pick<
   | 'selectCategory'
   | 'selectCommand'
 > & {
-  editorRef: RefObject<HTMLTextAreaElement | null>;
+  editorRef: RefObject<ComposerEditorHandle | null>;
   anchorRef: RefObject<HTMLDivElement | null>;
 };
 
@@ -62,7 +63,7 @@ export const ComposerSlashMenu = memo(function ComposerSlashMenu({
     editorRef.current?.focus({ preventScroll: true });
   });
   const keepOpenWhileEditing = usePersistCallback((event: InteractOutsideEvent) => {
-    if (event.target === editorRef.current) {
+    if (event.target instanceof Node && editorRef.current?.element?.contains(event.target)) {
       event.preventDefault();
     }
   });
@@ -90,9 +91,9 @@ export const ComposerSlashMenu = memo(function ComposerSlashMenu({
               ref={listRef}
               role="listbox"
               aria-label={label}
-              className="baton-scrollbar max-h-56 overflow-y-auto overscroll-contain pt-0.25 pr-2.25 pb-1 pl-1.25"
+              className="baton-scrollbar max-h-56 overflow-y-auto overscroll-contain pt-1.5 pr-2.5 pb-0 pl-1.5"
             >
-              <div className="min-w-0 space-y-0.5 [&>button]:h-[25px] [&>button]:w-full [&>button]:justify-start [&>button]:gap-[5.5px] [&>button]:pl-1.75 [&>button]:pr-2.25">
+              <div className="min-w-0 space-y-0.75 [&>button]:h-7.25 [&>button]:w-full [&>button]:justify-start [&>button]:gap-1.75 [&>button]:pl-2 [&>button]:pr-2">
                 {items.map((item, index) => {
                   const optionId = `${listId}-${index}`;
                   return (
@@ -141,12 +142,15 @@ export const ComposerSlashMenu = memo(function ComposerSlashMenu({
       onInteractOutside={keepOpenWhileEditing}
       trigger={hiddenTrigger}
     >
-      <div className="w-(--baton-width-composer-menu) max-w-(--radix-popover-trigger-width) [&_[role=tablist]]:gap-4">
+      <div
+        data-slot="composer-slash-panel"
+        className="baton-conversation-chrome [&_[data-slot=tabs-header]]:h-9.5 [&_[data-slot=tabs-header]]:px-3.5 [&_[role=tab]]:h-9.5 [&_[role=tab]]:text-label [&_[role=tabpanel]]:py-0 w-(--baton-width-slash-menu) max-w-(--radix-popover-content-available-width) [&_[role=tablist]]:gap-4 [&_[role=tablist]>div:first-child]:min-w-5.5 [&_[role=tablist]>div:nth-child(2)]:min-w-9"
+      >
         <Tabs
           label={t('composerSlashCategories')}
           appearance="underline"
           toolbarEnd={
-            <span className="translate-y-[0.5px] font-mono text-interaction text-muted-foreground/75">
+            <span className="translate-y-[0.5px] font-mono text-stream-timestamp text-muted-foreground/75">
               {t('composerSlashTag')}
             </span>
           }
@@ -156,11 +160,13 @@ export const ComposerSlashMenu = memo(function ComposerSlashMenu({
           onTabClick={restoreEditorFocus}
         />
         {hasMore && (
-          <Button size="inline" variant="ghost" onClick={showMore}>
-            <span className="flex h-5 w-full -translate-y-1.75 items-center px-2.75 text-[11.5px] font-normal text-muted-foreground">
-              {t('composerLoadMoreCommands')}
-            </span>
-          </Button>
+          <div className="[&>button]:h-8.75 [&>button]:p-0">
+            <Button size="inline" variant="ghost" onClick={showMore}>
+              <span className="flex h-8.75 w-full items-center px-3.5 text-stream-action font-normal text-muted-foreground">
+                {t('composerLoadMoreCommands')}
+              </span>
+            </Button>
+          </div>
         )}
         <ComposerMenuHintBar confirmLabel={t('composerHintRunCommand')} />
       </div>

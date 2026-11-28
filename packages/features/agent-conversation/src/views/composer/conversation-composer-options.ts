@@ -27,6 +27,13 @@ const effortLabelKeys: Record<string, (typeof conversationMessages.keys)[number]
   max: 'effortMax',
 };
 
+export function resolveComposerSubmitStatus(
+  pending: boolean,
+  canSend: boolean,
+): ConversationComposerProps['submitAction']['status'] {
+  return pending ? 'pending' : canSend ? 'ready' : 'disabled';
+}
+
 function isProvider(value: string): value is Provider {
   return value === 'claude' || value === 'codex' || value === 'antigravity';
 }
@@ -226,4 +233,17 @@ export function resolveComposerPlaceholder(
     return t('composerReadOnlyPlaceholder');
   }
   return hasDraft ? t('composerDraftPlaceholder') : t('composerContinuePlaceholder');
+}
+
+export function resolveComposerSecondaryAction(
+  running: boolean,
+  editing: boolean,
+  showSteer: boolean,
+  sendingAction: ConversationComposerProps['submitAction'],
+  queueAction: ConversationComposerProps['secondaryAction'],
+): ConversationComposerProps['secondaryAction'] {
+  if (running && editing) {
+    return sendingAction;
+  }
+  return showSteer ? queueAction : undefined;
 }

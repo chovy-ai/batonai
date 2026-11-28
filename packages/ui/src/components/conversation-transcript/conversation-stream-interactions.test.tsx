@@ -55,7 +55,9 @@ describe('Conversation stream interactions', () => {
     click('button[aria-label]');
     expect(onOpen).toHaveBeenCalledWith('renamed.ts');
     click('button[aria-expanded]');
-    expect(container.querySelector('[aria-label="Diff content"]')).toBeNull();
+    expect(
+      container.querySelector('[data-slot="conversation-file-disclosure"]')?.hasAttribute('inert'),
+    ).toBe(true);
   });
   it('auto-expands failed commands and exposes terminal output without a duplicate generic card', () => {
     render(
@@ -78,7 +80,11 @@ describe('Conversation stream interactions', () => {
     ).toContain('Exit 1');
     expect(container.querySelector('[data-slot="code-block"]')).toBeNull();
     click('button[aria-expanded]');
-    expect(container.querySelector('[data-slot="conversation-command-output"]')).toBeNull();
+    const closed = container.querySelector('[data-slot="collapsible-content"]');
+    expect(closed?.hasAttribute('inert')).toBe(true);
+    expect(closed?.getAttribute('aria-hidden')).toBe('true');
+    click('button[aria-expanded]');
+    expect(closed?.hasAttribute('inert')).toBe(false);
   });
   it('collapses a streaming thought on completion and preserves Markdown semantics', () => {
     render(
@@ -158,7 +164,7 @@ it('keeps compact approvals independently actionable and announces their queue p
     />,
   );
   expect(container.textContent).toContain('2/3 · Run checks');
-  const [allow, deny] = container.querySelectorAll('button');
+  const [deny, allow] = container.querySelectorAll('button');
   expect(allow?.textContent).toBe('Allow once');
   act(() => allow?.click());
   expect(approve).toHaveBeenCalledOnce();
