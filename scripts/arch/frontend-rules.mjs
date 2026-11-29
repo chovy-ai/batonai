@@ -208,7 +208,7 @@ function inspectReference(file, { name, line }, graph, reject) {
   } else if (/^@batonai\/feature-[^/]+\/register(?:\/|$)/.test(name) && owner !== 'app') {
     reject('TS-FEAT-01', file, line, 'Only apps can import feature registration.');
   }
-  if (name === '@batonai/session-base/register' && owner !== 'app') {
+  if (name === '@batonai/session-base/register' && owner !== 'app' && !isTest(file)) {
     reject('TS-FEAT-01', file, line, 'Only apps can import session-base registration.');
   }
   if (

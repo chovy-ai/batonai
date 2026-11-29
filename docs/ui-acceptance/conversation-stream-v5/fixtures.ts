@@ -1,6 +1,7 @@
 import { observable, runInAction } from 'mobx';
 import { InstantiationService, ServiceRegistry } from '../../../packages/bedrock/src/di';
 import { IAgentConversationService } from '../../../packages/features/agent-conversation/src/agent-conversation/agent-conversation.interface';
+import { ISessionBaseService, sessionFixture } from '../session-fixture';
 
 export const noop = () => undefined;
 const createdAt = '2026-11-27T05:29:00Z';
@@ -355,8 +356,10 @@ export const service = {
   dispose: noop,
 };
 export const container = new InstantiationService(
-  new ServiceRegistry().registerInstance(
-    IAgentConversationService,
-    service as IAgentConversationService,
-  ),
+  new ServiceRegistry()
+    .registerInstance(
+      ISessionBaseService,
+      sessionFixture(service as unknown as IAgentConversationService),
+    )
+    .registerInstance(IAgentConversationService, service as IAgentConversationService),
 );

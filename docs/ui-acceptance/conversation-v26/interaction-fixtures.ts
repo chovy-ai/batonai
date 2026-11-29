@@ -1,6 +1,7 @@
 import { observable, runInAction } from 'mobx';
 import { InstantiationService, ServiceRegistry } from '../../../packages/bedrock/src/di';
 import { IAgentConversationService } from '../../../packages/features/agent-conversation/src/agent-conversation/agent-conversation.interface';
+import { ISessionBaseService, sessionFixture } from '../session-fixture';
 
 export const approvalCommand = 'git push -u origin codex/conversation-render-design';
 export const multilineCommand =
@@ -81,9 +82,11 @@ export function interactionContainer(variant: string) {
     stopBackgroundTasks: async () => undefined,
   };
   return new InstantiationService(
-    new ServiceRegistry().registerInstance(
-      IAgentConversationService,
-      service as unknown as IAgentConversationService,
-    ),
+    new ServiceRegistry()
+      .registerInstance(
+        ISessionBaseService,
+        sessionFixture(service as unknown as IAgentConversationService),
+      )
+      .registerInstance(IAgentConversationService, service as unknown as IAgentConversationService),
   );
 }

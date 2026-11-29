@@ -9,6 +9,7 @@ import { IComposerService } from './composer/composer.interface';
 import { ComposerService } from './composer/impl/composer-service';
 
 type RequiredServices =
+  | 'sessionBaseService'
   | 'instantiation'
   | 'providerDataService'
   | 'agentConversationDataService'

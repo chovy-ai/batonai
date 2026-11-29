@@ -1,74 +1,74 @@
-import type {
-  ConversationSummary,
-  Queue,
-  Submission,
-  TurnNavigationEntry,
-} from '@batonai/data-service';
+import type { ConversationSummary } from '@batonai/data-service';
+import type { IItemModel, ISessionModel } from '@batonai/session-base';
 import { makeAutoObservable, observable } from 'mobx';
-import { queueErrorMessage } from '../../common/conversation-error';
 import { defaultSettings } from '../../common/settings';
-import type {
-  ConversationError,
-  IConversationModel,
-  SyncState,
-} from '../agent-conversation.interface';
-import type { InteractionModel } from './interaction-model';
-import type { ItemModel } from './item-model';
-import type { MessageModel } from './message-model';
-import type { PendingMessageModel } from './pending-message-model';
-import type { TurnModel } from './turn-model';
-
+import type { IConversationModel } from '../agent-conversation.interface';
 export class ConversationModel implements IConversationModel {
   summary?: ConversationSummary;
   settings = defaultSettings;
-  seq = 0;
-  turnIds: string[] = [];
-  recentTurnStart = 0;
-  navigationEntries = new Map<number, TurnNavigationEntry>();
-  turns = new Map<string, TurnModel>();
-  items = new Map<string, ItemModel>();
-  messages = new Map<string, MessageModel>();
-  interactions = new Map<string, InteractionModel>();
-  submissions = new Map<string, Submission>();
-  queue: Queue = { revision: 0, paused: false, submissionIds: [] };
-  hasOlderTurns = false;
-  sync: SyncState = { status: 'loading' };
-  pending = new Map<string, PendingMessageModel>();
-  commandError?: ConversationError;
-  olderError?: ConversationError;
-
-  constructor() {
-    makeAutoObservable(this, {
-      summary: observable.ref,
-      settings: observable.ref,
-      seq: false,
-      turnIds: observable.shallow,
-      navigationEntries: observable.shallow,
-      turns: observable.shallow,
-      items: observable.shallow,
-      messages: observable.shallow,
-      interactions: observable.shallow,
-      submissions: observable.shallow,
-      queue: observable.ref,
-      sync: observable.ref,
-      pending: observable.shallow,
-      commandError: observable.ref,
-      olderError: observable.ref,
-    });
+  constructor(readonly session: ISessionModel) {
+    makeAutoObservable(this, { session: false, summary: observable.ref, settings: observable.ref });
   }
-
-  get pendingApprovalIds(): string[] {
-    return [...this.interactions.values()]
-      .filter(
-        ({ interaction }) => interaction.kind === 'approval' && interaction.status === 'pending',
-      )
-      .map(({ interaction }) => interaction.interactionId);
+  get seq() {
+    return this.session.seq;
   }
-
-  get queueErrorMessage(): string | undefined {
-    return this.queue.reason && queueErrorMessage(this.queue.reason.code);
+  get turnIds() {
+    return this.session.turnIds;
   }
-
+  get orderedTurnIds() {
+    return this.session.orderedTurnIds;
+  }
+  get recentTurnIds() {
+    return this.session.recentTurnIds;
+  }
+  get navigationEntries() {
+    return this.session.navigationEntries;
+  }
+  get turns() {
+    return this.session.turns;
+  }
+  get items() {
+    return this.session.items;
+  }
+  get messages() {
+    return this.session.messages;
+  }
+  get interactions() {
+    return this.session.interactions;
+  }
+  get submissions() {
+    return this.session.submissions;
+  }
+  get queue() {
+    return this.session.queue;
+  }
+  get queueErrorMessage() {
+    return this.session.queueErrorMessage;
+  }
+  get hasOlderTurns() {
+    return this.session.hasOlderTurns;
+  }
+  get sync() {
+    return this.session.sync;
+  }
+  get pending() {
+    return this.session.pending;
+  }
+  get pendingApprovalIds() {
+    return this.session.pendingApprovalIds;
+  }
+  get commandError() {
+    return this.session.commandError;
+  }
+  get olderError() {
+    return this.session.olderError;
+  }
+  get capabilities() {
+    return this.session.capabilities;
+  }
+  get loadingOlder() {
+    return this.session.loadingOlder;
+  }
   get delegationSources(): ReadonlyMap<string, string> {
     const sources = new Map<string, string>();
     let titles: ReadonlyMap<string, string | undefined> | undefined;
@@ -86,20 +86,9 @@ export class ConversationModel implements IConversationModel {
     }
     return sources;
   }
-
-  get orderedTurnIds(): readonly string[] {
-    return this.turnIds.slice();
-  }
-
-  get recentTurnIds(): readonly string[] {
-    return this.turnIds.filter(
-      (id) => (this.turns.get(id)?.turn.index ?? 0) >= this.recentTurnStart,
-    );
-  }
 }
-
 /** Maps each loaded delegation title to its conversation; a title used twice maps to undefined. */
-function delegationTitles(items: Iterable<ItemModel>): Map<string, string | undefined> {
+function delegationTitles(items: Iterable<IItemModel>): Map<string, string | undefined> {
   const titles = new Map<string, string | undefined>();
   for (const { kind, text, data } of items) {
     const child = data.owner?.id;

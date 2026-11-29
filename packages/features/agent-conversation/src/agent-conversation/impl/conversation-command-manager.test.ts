@@ -1,7 +1,7 @@
 import type { ConversationDraftRecord, Message, Submission } from '@batonai/data-service';
 import { DaemonRequestError, StatusCode } from '@batonai/infra';
 import { autorun } from 'mobx';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import {
   createHarness,
   deferred,
@@ -669,6 +669,70 @@ it('retries an unconfirmed send beyond eviction with the original identity', asy
     expect(data.submit).toHaveBeenCalledTimes(2);
     expect(data.submit.mock.calls[1]).toEqual(data.submit.mock.calls[0]);
     reopened.dispose();
+  } finally {
+    hold.dispose();
+    harness.dispose();
+  }
+});
+
+it('preserves the editor and quote when the atomic move into the session outbox fails', async () => {
+  const stored = new Map<string, ConversationDraftRecord>();
+  const harness = createHarness([], stored);
+  const { service, data, topics } = harness;
+  const hold = service.open('c1');
+  try {
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    service.setText('c1', 'keep this input');
+    service.setQuote('c1', 'keep this quote');
+    const before = stored.get('c1');
+    const save = vi.spyOn(stored, 'set').mockImplementationOnce(() => {
+      throw new Error('outbox storage unavailable');
+    });
+    service.send('c1');
+    await settle();
+    expect(data.submit).not.toHaveBeenCalled();
+    expect(service.composer('c1')).toMatchObject({
+      text: 'keep this input',
+      quote: 'keep this quote',
+      draftError: { message: 'outbox storage unavailable' },
+    });
+    expect(stored.get('c1')).toBe(before);
+    expect(service.conversation('c1')?.pending.size).toBe(0);
+    save.mockRestore();
+  } finally {
+    hold.dispose();
+    harness.dispose();
+  }
+});
+
+it('does not restore an acknowledged outbox item after its submission event precedes a lost response', async () => {
+  const stored = new Map<string, ConversationDraftRecord>();
+  const harness = createHarness([], stored);
+  const { service, data, topics } = harness;
+  const hold = service.open('c1');
+  const response = deferred<typeof attached>();
+  try {
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    data.submit.mockReturnValueOnce(response.promise);
+    service.setText('c1', 'first');
+    service.send('c1');
+    const clientRequestId = data.submit.mock.calls[0]?.[2];
+    topics.get('c1')?.receive(
+      push(
+        { ...envelope(1), type: 'message.created', payload: message },
+        {
+          ...envelope(2),
+          type: 'submission.updated',
+          payload: { ...submission, clientRequestId },
+        },
+      ),
+    );
+    response.reject(new Error('response lost'));
+    await settle();
+    expect(stored.get('c1')?.pending).toEqual([]);
+    expect(service.conversation('c1')?.pending.size).toBe(0);
   } finally {
     hold.dispose();
     harness.dispose();

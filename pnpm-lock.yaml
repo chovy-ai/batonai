@@ -301,6 +301,9 @@ importers:
       '@batonai/infra':
         specifier: workspace:*
         version: link:../../infra
+      '@batonai/session-base':
+        specifier: workspace:*
+        version: link:../../session-base
       '@batonai/ui':
         specifier: workspace:*
         version: link:../../ui

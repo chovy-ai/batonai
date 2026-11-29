@@ -543,6 +543,7 @@ import Services = require('@batonai/data-service');
   },
   'TS-FEAT-01': {
     good: {
+      'packages/features/example/src/test-support/assembly.test.ts': `import { configureSessionBase } from '@batonai/session-base/register';`,
       'packages/features/probe/src/probe.ts': `import { foo } from '@batonai/feature-other';`,
     },
     bad: {

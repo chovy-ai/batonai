@@ -2,7 +2,7 @@ import { ConversationApproval } from '@batonai/ui/components';
 import { useMemo } from 'react';
 import { InstantiationContext } from '../../../packages/bedrock/src/di/context.web';
 import { ConversationDelegationStatus } from '../../../packages/features/agent-conversation/src/views/detail/conversation-delegation-status';
-import { ConversationInteraction } from '../../../packages/features/agent-conversation/src/views/interaction/conversation-interaction';
+import { ConversationInteraction } from '../../../packages/session-base/src/views/interaction/conversation-interaction';
 import { approvalCommand, interactionContainer, multilineCommand } from './interaction-fixtures';
 import { noop } from './stream-fixtures';
 
@@ -57,7 +57,7 @@ export function InteractionScene({ variant }: { variant: string }) {
         ) : variant === 'background' ? (
           <ConversationDelegationStatus conversationId="stream" />
         ) : (
-          <ConversationInteraction conversationId="stream" interactionId="interaction" />
+          <ConversationInteraction sessionKey="stream" interactionId="interaction" />
         )}
       </main>
     </InstantiationContext>

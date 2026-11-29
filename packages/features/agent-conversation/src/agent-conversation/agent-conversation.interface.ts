@@ -1,3 +1,17 @@
+import type { ISessionModel, NavigationResult } from '@batonai/session-base';
+
+export type {
+  IInteractionModel,
+  IItemModel,
+  IMessageModel,
+  IPendingMessageModel,
+  ITurnModel,
+  NavigationPage,
+  NavigationResult,
+  SyncState,
+  TurnRow,
+} from '@batonai/session-base';
+
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { IDisposable } from '@batonai/bedrock/dispose';
 import type { Event } from '@batonai/bedrock/event';
@@ -11,26 +25,16 @@ import type {
   CreateSideConversationInput,
   FileEdit,
   FolderProject,
-  Interaction,
-  Item,
-  ItemKind,
   ItemStatus,
-  Message,
   NativeImportCandidate,
   NativeImportOutcome,
   Provider,
   ProviderModel,
   ProviderRuntime,
-  Queue,
   Settings,
   SidebarSectionExpansion,
   SideLayout,
   SideTab,
-  Submission,
-  SubmitItem,
-  Turn,
-  TurnNavigationEntry,
-  TurnNavigationPage,
   TurnNavigationQuery,
   WorkspaceDirectory,
   WorkspacePreview,
@@ -42,13 +46,12 @@ import type {
 } from '@batonai/infra/host-web-preview';
 import type { IComposerModel } from '../composer/composer.interface';
 
-export { sentAttachmentKind } from '../common/pasted-attachment';
-
 export {
   type ProjectedItem,
   projectTurnRows,
   type TurnEntry,
-} from '../common/project-turn-rows';
+} from '@batonai/session-base';
+export { sentAttachmentKind } from '../common/pasted-attachment';
 export type { IComposerModel } from '../composer/composer.interface';
 export type {
   CompletionPosition,
@@ -102,20 +105,11 @@ export interface IConversationImportModel {
   readonly cancelled: boolean;
 }
 
-export type NavigationPage = Omit<TurnNavigationPage, 'turns'>;
-export type NavigationResult =
-  | { readonly page: NavigationPage }
-  | { readonly error: ConversationError };
-
 export interface ConversationError {
   readonly code?: number;
   readonly message: string;
   readonly traceId?: string;
 }
-
-export type SyncState =
-  | { readonly status: 'loading' | 'live' | 'catching_up' }
-  | { readonly status: 'error'; readonly error: ConversationError };
 
 export interface IConversationListModel {
   readonly projects: readonly FolderProject[];
@@ -144,38 +138,11 @@ export interface ConversationGroup {
   readonly conversationIds: readonly string[];
 }
 
-export interface IConversationModel {
+export interface IConversationModel extends ISessionModel {
   readonly summary?: ConversationSummary;
   readonly settings: Settings;
-  readonly seq: number;
-  readonly turnIds: readonly string[];
-  readonly orderedTurnIds: readonly string[];
-  readonly recentTurnIds: readonly string[];
-  readonly navigationEntries: ReadonlyMap<number, TurnNavigationEntry>;
-  readonly turns: ReadonlyMap<string, ITurnModel>;
-  readonly items: ReadonlyMap<string, IItemModel>;
-  readonly messages: ReadonlyMap<string, IMessageModel>;
-  readonly interactions: ReadonlyMap<string, IInteractionModel>;
-  readonly submissions: ReadonlyMap<string, Submission>;
-  readonly queue: Queue;
-  readonly queueErrorMessage?: string;
-  readonly hasOlderTurns: boolean;
-  readonly sync: SyncState;
-  readonly pending: ReadonlyMap<string, IPendingMessageModel>;
-  readonly pendingApprovalIds: readonly string[];
-  /** Wake message ID → the delegated conversation it reports, when it can be identified. */
   readonly delegationSources: ReadonlyMap<string, string>;
-  readonly commandError?: ConversationError;
-  readonly olderError?: ConversationError;
 }
-
-export type TurnRow =
-  | { type: 'user_message'; id: string }
-  | { type: 'assistant_text'; id: string; reasoningIds: string[] }
-  | { type: 'tool_group'; ids: string[] }
-  | { type: 'interaction'; id: string }
-  | { type: 'compaction'; id: string }
-  | { type: 'delegation'; id: string };
 
 /** Card state of a delegation: the item's status, or "pending" while its conversation waits for you. */
 export type DelegationStatus = 'running' | 'pending' | 'completed' | 'failed' | 'interrupted';
@@ -194,51 +161,6 @@ export function delegationStatus(
     case 'declined':
       return 'interrupted';
   }
-}
-
-export interface ITurnModel {
-  readonly turn: Turn;
-  readonly itemIds: readonly string[];
-  readonly messageIds: readonly string[];
-  readonly interactionIds: readonly string[];
-  readonly stopping: boolean;
-  readonly stopError?: ConversationError;
-  readonly errorMessage?: string;
-  readonly rows: readonly TurnRow[];
-  readonly showProcessing: boolean;
-  readonly finalItemId?: string;
-  readonly workCollapsed: boolean;
-}
-
-export interface IItemModel {
-  readonly kind: ItemKind;
-  readonly status: ItemStatus;
-  readonly parentItemId?: string;
-  readonly firstSeq: number;
-  readonly text: string;
-  readonly output: string;
-  readonly data: Omit<Item, 'itemId' | 'kind' | 'status' | 'parentItemId' | 'text' | 'output'>;
-  readonly errorMessage?: string;
-  readonly lastSeq: number;
-}
-
-export interface IMessageModel {
-  readonly message: Message;
-}
-export interface IInteractionModel {
-  readonly interaction: Interaction;
-  readonly answering: boolean;
-  readonly error?: ConversationError;
-}
-
-export interface IPendingMessageModel {
-  readonly key: string;
-  readonly content: SubmitItem;
-  readonly status: 'sending' | 'failed' | 'uncertain';
-  readonly submitOnly: boolean;
-  readonly error?: ConversationError;
-  readonly submissionId?: string;
-  readonly messageId?: string;
 }
 
 export interface INewConversationModel {
@@ -367,6 +289,7 @@ export interface IAgentConversationService extends BrandedService {
   archive(id: string, archived: boolean): Promise<ConversationError | undefined>;
   setSectionExpanded(kind: ConversationSection['kind'], open: boolean): void;
   pin(id: string, pinned: boolean): void;
+  completionShown(id: string, shown: CompletionPosition): void;
   markCompletionRead(id: string, shown: CompletionPosition): void;
   remove(id: string): void;
   loadProviders(): void;

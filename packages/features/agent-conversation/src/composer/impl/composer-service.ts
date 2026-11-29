@@ -563,11 +563,20 @@ export class ComposerService extends Disposable implements IComposerService {
     return submission;
   }
 
-  stage(id: string, requestId: string, submitOnly: boolean): SubmitItem | undefined {
+  stage(
+    id: string,
+    requestId: string,
+    submitOnly: boolean,
+    accept?: (item: SubmitItem) => void,
+  ): SubmitItem | undefined {
     const { model } = this.entry(id);
     const item = composeSubmission(this.captureSubmission(model));
     try {
-      this.drafts.stage(id, { requestId, item, submitOnly }, true);
+      if (accept) {
+        accept(item);
+      } else {
+        this.drafts.stage(id, { requestId, item, submitOnly }, true);
+      }
       this.clearEditor(model);
       return item;
     } catch (error) {

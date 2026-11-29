@@ -3,7 +3,7 @@ import { ConversationDetail } from '../../../packages/features/agent-conversatio
 import { ConversationDetailHeader } from '../../../packages/features/agent-conversation/src/views/detail/conversation-detail-header';
 import { ConversationHeaderMenu } from '../../../packages/features/agent-conversation/src/views/detail/conversation-header-menu';
 import { SideConversation } from '../../../packages/features/agent-conversation/src/views/side/side-conversation';
-import { ConversationTurnDirectory } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-turn-directory';
+import { ConversationTurnDirectory } from '../../../packages/session-base/src/views/transcript/conversation-turn-directory';
 import { prepareAssembly } from './extended-fixtures';
 import { addItem, conversation, messages, noop, summary } from './fixtures';
 
@@ -40,7 +40,7 @@ export function PanelScene({ id }: { id: string }) {
   }
   if (id === 'directory') {
     return (
-      <ConversationTurnDirectory conversationId="stream" open onOpenChange={noop} onLocate={noop} />
+      <ConversationTurnDirectory sessionKey="stream" open onOpenChange={noop} onLocate={noop} />
     );
   }
   if (id === 'header-narrow') {

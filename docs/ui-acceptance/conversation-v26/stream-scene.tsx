@@ -2,8 +2,8 @@ import { ConversationToolDetails, ConversationWorkTimeline } from '@batonai/ui/c
 import { Sparkle } from '@batonai/ui/icons';
 import { useMemo } from 'react';
 import { InstantiationContext } from '../../../packages/bedrock/src/di/context.web';
-import { ConversationPendingMessages } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-pending-messages';
-import { ConversationUserMessage } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-user-message';
+import { ConversationPendingMessages } from '../../../packages/session-base/src/views/transcript/conversation-pending-messages';
+import { ConversationUserMessage } from '../../../packages/session-base/src/views/transcript/conversation-user-message';
 import { commands, streamContainer, thought } from './stream-fixtures';
 
 export function StreamScene({ variant }: { variant: string }) {
@@ -15,9 +15,9 @@ export function StreamScene({ variant }: { variant: string }) {
         style={{ width: 650, margin: 40, background: 'var(--baton-surface-canvas)' }}
       >
         {variant === 'steered' ? (
-          <ConversationUserMessage conversationId="stream" messageId="steered" />
+          <ConversationUserMessage sessionKey="stream" messageId="steered" />
         ) : variant.startsWith('delivery-') ? (
-          <ConversationPendingMessages conversationId="stream" />
+          <ConversationPendingMessages sessionKey="stream" />
         ) : (
           <ConversationWorkTimeline>{renderTool(variant)}</ConversationWorkTimeline>
         )}

@@ -4,11 +4,11 @@ import {
   ConversationTurnBlock,
   ConversationWorkTimeline,
 } from '@batonai/ui/components';
-import { ConversationInteraction } from '../../../packages/features/agent-conversation/src/views/interaction/conversation-interaction';
-import { ConversationHistoryToolbar } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-history-toolbar';
-import { ConversationImage } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-image';
-import { ConversationPendingMessages } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-pending-messages';
-import { ConversationToolEntry } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-tool-entry';
+import { ConversationInteraction } from '../../../packages/session-base/src/views/interaction/conversation-interaction';
+import { ConversationHistoryToolbar } from '../../../packages/session-base/src/views/transcript/conversation-history-toolbar';
+import { ConversationImage } from '../../../packages/session-base/src/views/transcript/conversation-image';
+import { ConversationPendingMessages } from '../../../packages/session-base/src/views/transcript/conversation-pending-messages';
+import { ConversationToolEntry } from '../../../packages/session-base/src/views/transcript/conversation-tool-entry';
 import { patch } from './extended-fixtures';
 import { conversation, noop } from './fixtures';
 import { PanelScene } from './panel-scenes';
@@ -25,14 +25,14 @@ export function ExtraScene({ id }: { id: string }) {
   ) {
     return (
       <ConversationWorkTimeline>
-        <ConversationToolEntry conversationId="stream" itemId={id} />
+        <ConversationToolEntry sessionKey="stream" itemId={id} />
       </ConversationWorkTimeline>
     );
   }
   if (id === 'thinking-expanded') {
     return (
       <ConversationWorkTimeline>
-        <ConversationToolEntry conversationId="stream" itemId="thought" />
+        <ConversationToolEntry sessionKey="stream" itemId="thought" />
       </ConversationWorkTimeline>
     );
   }
@@ -90,19 +90,19 @@ export function ExtraScene({ id }: { id: string }) {
     );
   }
   if (['detached', 'resolved', 'question-resolved'].includes(id)) {
-    return <ConversationInteraction conversationId="stream" interactionId={id} />;
+    return <ConversationInteraction sessionKey="stream" interactionId={id} />;
   }
   if (id === 'stacked') {
     conversation.pendingApprovalIds = ['stack-1', 'stack-2'];
     return (
       <div>
-        <ConversationInteraction conversationId="stream" interactionId="stack-1" compact />
-        <ConversationInteraction conversationId="stream" interactionId="stack-2" compact />
+        <ConversationInteraction sessionKey="stream" interactionId="stack-1" compact />
+        <ConversationInteraction sessionKey="stream" interactionId="stack-2" compact />
       </div>
     );
   }
   if (['image-ready', 'image-loading', 'image-failed'].includes(id)) {
-    return <ConversationImage conversationId="stream" fileId={id} label="Generated chart" />;
+    return <ConversationImage sessionKey="stream" fileId={id} label="Generated chart" />;
   }
   if (id === 'interrupted' || id === 'failed-footer') {
     return (
@@ -121,7 +121,7 @@ export function ExtraScene({ id }: { id: string }) {
   if (id === 'history') {
     return (
       <ConversationHistoryToolbar
-        conversationId="history"
+        sessionKey="history"
         range={{ start: 12, end: 24 }}
         loading={false}
         onEarlier={noop}
@@ -152,5 +152,5 @@ function renderDelivery(id: string) {
           ? { message: 'Local service disconnected' }
           : undefined,
   });
-  return <ConversationPendingMessages conversationId="stream" />;
+  return <ConversationPendingMessages sessionKey="stream" />;
 }

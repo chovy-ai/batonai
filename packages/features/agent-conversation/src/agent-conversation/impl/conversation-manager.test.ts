@@ -1,4 +1,5 @@
 import type { ConversationSnapshot, EventPage, Interaction } from '@batonai/data-service';
+import { StatusCode } from '@batonai/infra';
 import { expect, it } from 'vitest';
 import {
   createHarness,
@@ -160,7 +161,7 @@ it('calibrates a detached interaction from older history when the durable sequen
   }
 });
 
-it('refreshes held conversations and reopens retained conversations from authoritative snapshots', async () => {
+it('refreshes held conversations and catches up retained conversations and reloads evicted conversations', async () => {
   const harness = createHarness();
   const { service, data, topics } = harness;
   const one = service.open('c1');
@@ -181,8 +182,8 @@ it('refreshes held conversations and reopens retained conversations from authori
     const reopened = service.open('c2');
     topics.get('c2')?.ready.resolve(true);
     await settle();
-    expect(data.getConversation).toHaveBeenCalledTimes(4);
-    expect(data.listEvents).not.toHaveBeenCalled();
+    expect(data.getConversation).toHaveBeenCalledTimes(3);
+    expect(data.listEvents).toHaveBeenCalledExactlyOnceWith('c2', 0, 500, expect.any(AbortSignal));
     reopened.dispose();
     for (let i = 0; i < 20; i++) {
       service.open(`inactive-${i}`).dispose();
@@ -191,10 +192,66 @@ it('refreshes held conversations and reopens retained conversations from authori
     const fresh = service.open('c2');
     topics.get('c2')?.ready.resolve(true);
     await settle();
-    expect(data.getConversation).toHaveBeenCalledTimes(5);
+    expect(data.getConversation).toHaveBeenCalledTimes(4);
     fresh.dispose();
   } finally {
     one.dispose();
     harness.dispose();
   }
 });
+
+it('applies conversation settings after common events in the same update', async () => {
+  const harness = createHarness();
+  const { service, topics } = harness;
+  const hold = service.open('c1');
+  try {
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    topics.get('c1')?.receive(
+      push({
+        ...envelope(1),
+        type: 'conversation.updated',
+        payload: { settings: { model: 'selected' } },
+      }),
+    );
+    expect(service.conversation('c1')?.settings.model).toBe('selected');
+  } finally {
+    hold.dispose();
+    harness.dispose();
+  }
+});
+
+it.each([
+  { status: 'interrupted', code: StatusCode.agentTurnInterrupted, message: undefined },
+  {
+    status: 'interrupted',
+    code: StatusCode.agentDaemonRestarted,
+    message: '本地服务已重启。请重试。',
+  },
+  {
+    status: 'failed',
+    code: StatusCode.agentAuth,
+    message: 'Provider 登录失败。请重新登录后重试。',
+  },
+  { status: 'failed', code: 999999, message: '无法完成这次运行。请重试。' },
+] as const)(
+  'displays feedback for a $status turn with code $code',
+  async ({ status, code, message }) => {
+    const harness = createHarness();
+    harness.service.open('c1');
+    harness.topics.get('c1')?.ready.resolve(true);
+    await settle();
+    harness.topics.get('c1')?.receive(
+      push(
+        { ...envelope(1), type: 'turn.started', payload: turn },
+        {
+          ...envelope(2),
+          type: 'turn.completed',
+          payload: { ...turn, status, reason: { code, msg: 'provider diagnostics' } },
+        },
+      ),
+    );
+    expect(harness.service.conversation('c1')?.turns.get('t1')?.errorMessage).toBe(message);
+    harness.dispose();
+  },
+);

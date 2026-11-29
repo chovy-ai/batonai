@@ -1,4 +1,7 @@
 {
   "extends": "@batonai/tsconfig/react.json",
-  "include": ["src"]
+  "include": ["src"],
+  "compilerOptions": {
+    "types": ["vite/client"]
+  }
 }

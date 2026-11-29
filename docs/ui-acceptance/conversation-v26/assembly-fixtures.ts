@@ -2,6 +2,7 @@ import type { SideTab } from '@batonai/data-service';
 import { observable, runInAction } from 'mobx';
 import { InstantiationService, ServiceRegistry } from '../../../packages/bedrock/src/di';
 import { IAgentConversationService } from '../../../packages/features/agent-conversation/src/agent-conversation/agent-conversation.interface';
+import { ISessionBaseService, sessionFixture } from '../session-fixture';
 import { assemblyComposer } from './assembly-composer';
 import { assemblyConversation } from './assembly-conversation';
 import { inspectorPatch } from './inspector-fixtures';
@@ -167,9 +168,11 @@ export function assemblyContainer(variant: string) {
     sendQueuedNow: noop,
   };
   return new InstantiationService(
-    new ServiceRegistry().registerInstance(
-      IAgentConversationService,
-      service as unknown as IAgentConversationService,
-    ),
+    new ServiceRegistry()
+      .registerInstance(
+        ISessionBaseService,
+        sessionFixture(service as unknown as IAgentConversationService),
+      )
+      .registerInstance(IAgentConversationService, service as unknown as IAgentConversationService),
   );
 }

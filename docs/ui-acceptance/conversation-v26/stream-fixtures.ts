@@ -1,5 +1,6 @@
 import { InstantiationService, ServiceRegistry } from '../../../packages/bedrock/src/di';
 import { IAgentConversationService } from '../../../packages/features/agent-conversation/src/agent-conversation/agent-conversation.interface';
+import { ISessionBaseService, sessionFixture } from '../session-fixture';
 
 export const noop = () => undefined;
 export const deliveryText = {
@@ -54,10 +55,12 @@ export function streamContainer(variant: string) {
   };
   const service = { conversation: () => conversation, previewWorkspaceFile: noop, resend: noop };
   return new InstantiationService(
-    new ServiceRegistry().registerInstance(
-      IAgentConversationService,
-      service as unknown as IAgentConversationService,
-    ),
+    new ServiceRegistry()
+      .registerInstance(
+        ISessionBaseService,
+        sessionFixture(service as unknown as IAgentConversationService),
+      )
+      .registerInstance(IAgentConversationService, service as unknown as IAgentConversationService),
   );
 }
 

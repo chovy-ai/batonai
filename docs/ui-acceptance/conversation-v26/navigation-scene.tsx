@@ -3,8 +3,8 @@ import { Eye, Folder, FolderOpen, GitDiff, GitPullRequest } from '@batonai/ui/ic
 import { useMemo } from 'react';
 import { InstantiationContext } from '../../../packages/bedrock/src/di/context.web';
 import { ConversationDetailHeader } from '../../../packages/features/agent-conversation/src/views/detail/conversation-detail-header';
-import { ConversationHistoryToolbar } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-history-toolbar';
-import { ConversationTurnDirectory } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-turn-directory';
+import { ConversationHistoryToolbar } from '../../../packages/session-base/src/views/transcript/conversation-history-toolbar';
+import { ConversationTurnDirectory } from '../../../packages/session-base/src/views/transcript/conversation-turn-directory';
 import { navigationContainer } from './navigation-fixtures';
 import { noop } from './stream-fixtures';
 
@@ -71,15 +71,10 @@ export function NavigationScene({ variant }: { variant: string }) {
             ]}
           />
         ) : variant === 'directory' ? (
-          <ConversationTurnDirectory
-            conversationId="stream"
-            open
-            onOpenChange={noop}
-            onLocate={noop}
-          />
+          <ConversationTurnDirectory sessionKey="stream" open onOpenChange={noop} onLocate={noop} />
         ) : variant === 'history' ? (
           <ConversationHistoryToolbar
-            conversationId="stream"
+            sessionKey="stream"
             loading={false}
             showOrigin={false}
             range={{ start: 12, end: 24 }}
