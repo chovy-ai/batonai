@@ -37,6 +37,7 @@ export const ConversationDetail = observer(function ConversationDetail({
   const service = useService(IAgentConversationService);
   const capabilities = useConversationCapabilities();
   const conversation = service.conversation(conversationId);
+  const session = service.session(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
   const sideLayout = service.sideLayout(conversationId);
   const sideOpen = sideLayout.open;
@@ -53,7 +54,7 @@ export const ConversationDetail = observer(function ConversationDetail({
     service.activateSideTab(conversationId, { key: 'changes', kind: 'changes' });
     changeSide(true);
   });
-  const sync = conversation?.sync;
+  const sync = session?.sync;
   const editorRef = useRef<ComposerEditorHandle>(null);
   const quote = usePersistCallback((text: string) => {
     service.setQuote(conversationId, text);
@@ -66,7 +67,7 @@ export const ConversationDetail = observer(function ConversationDetail({
   const canShowComposer =
     conversation &&
     sync?.status !== 'loading' &&
-    (sync?.status !== 'error' || conversation.seq > 0);
+    (sync?.status !== 'error' || (session?.seq ?? 0) > 0);
   const canUseSelection = canShowComposer && !summary?.archived;
   const showSideEntries = capabilities.sideConversationEntries === true;
   const selection = useMemo(

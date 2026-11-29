@@ -37,7 +37,7 @@ export const ConversationRunningTasks = observer(function ConversationRunningTas
 }: ConversationRunningTasksProps) {
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
-  const conversation = service.conversation(conversationId);
+  const conversation = service.session(conversationId);
   const backgroundCount = service.list.summaries.get(conversationId)?.backgroundTasks ?? 0;
   const [stoppingBackground, setStoppingBackground] = useState(false);
 

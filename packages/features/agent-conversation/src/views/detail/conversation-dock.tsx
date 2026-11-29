@@ -24,7 +24,7 @@ export const ConversationDock = observer(function ConversationDock({
   blockedReason,
 }: ConversationDockProps) {
   const t = useTranslator(conversationMessages);
-  const conversation = useService(IAgentConversationService).conversation(conversationId);
+  const conversation = useService(IAgentConversationService).session(conversationId);
   const approvals = conversation?.pendingApprovalIds.filter(
     (id) => !conversation.interactions.get(id)?.interaction.detached,
   );

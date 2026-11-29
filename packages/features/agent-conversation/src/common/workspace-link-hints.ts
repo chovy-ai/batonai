@@ -1,8 +1,5 @@
 import type { WorkspaceLookupResult } from '@batonai/data-service';
-import type {
-  IConversationModel,
-  IItemModel,
-} from '../agent-conversation/agent-conversation.interface';
+import type { IItemModel, ISessionModel } from '@batonai/session-base';
 import { conversationCoreMessages } from './i18n';
 import { workspaceLink } from './workspace-link';
 
@@ -27,11 +24,7 @@ export function workspaceLookupMessage(
   return conversationCoreMessages.t(workspaceLookupKeys[problem]);
 }
 
-export function workspaceLinkHints(
-  model: IConversationModel | undefined,
-  cwd: string,
-  path: string,
-) {
+export function workspaceLinkHints(model: ISessionModel | undefined, cwd: string, path: string) {
   if (!model) {
     return { values: [], incomplete: false };
   }

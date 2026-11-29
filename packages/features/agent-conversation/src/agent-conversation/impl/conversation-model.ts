@@ -7,78 +7,22 @@ export class ConversationModel implements IConversationModel {
   summary?: ConversationSummary;
   settings = defaultSettings;
   constructor(readonly session: ISessionModel) {
-    makeAutoObservable(this, { session: false, summary: observable.ref, settings: observable.ref });
-  }
-  get seq() {
-    return this.session.seq;
-  }
-  get turnIds() {
-    return this.session.turnIds;
-  }
-  get orderedTurnIds() {
-    return this.session.orderedTurnIds;
-  }
-  get recentTurnIds() {
-    return this.session.recentTurnIds;
-  }
-  get navigationEntries() {
-    return this.session.navigationEntries;
-  }
-  get turns() {
-    return this.session.turns;
-  }
-  get items() {
-    return this.session.items;
-  }
-  get messages() {
-    return this.session.messages;
-  }
-  get interactions() {
-    return this.session.interactions;
-  }
-  get submissions() {
-    return this.session.submissions;
-  }
-  get queue() {
-    return this.session.queue;
-  }
-  get queueErrorMessage() {
-    return this.session.queueErrorMessage;
-  }
-  get hasOlderTurns() {
-    return this.session.hasOlderTurns;
-  }
-  get sync() {
-    return this.session.sync;
-  }
-  get pending() {
-    return this.session.pending;
-  }
-  get pendingApprovalIds() {
-    return this.session.pendingApprovalIds;
-  }
-  get commandError() {
-    return this.session.commandError;
-  }
-  get olderError() {
-    return this.session.olderError;
-  }
-  get capabilities() {
-    return this.session.capabilities;
-  }
-  get loadingOlder() {
-    return this.session.loadingOlder;
+    makeAutoObservable(this, {
+      session: false,
+      summary: observable.ref,
+      settings: observable.ref,
+    });
   }
   get delegationSources(): ReadonlyMap<string, string> {
     const sources = new Map<string, string>();
     let titles: ReadonlyMap<string, string | undefined> | undefined;
-    for (const [messageId, { message }] of this.messages) {
+    for (const [messageId, { message }] of this.session.messages) {
       if (message.kind !== 'delegation') {
         continue;
       }
-      titles ??= delegationTitles(this.items.values());
+      titles ??= delegationTitles(this.session.items.values());
       const child =
-        this.submissions.get(message.submissionId)?.item.childConversationId ??
+        this.session.submissions.get(message.submissionId)?.item.childConversationId ??
         childByTitle(titles, message.text);
       if (child) {
         sources.set(messageId, child);

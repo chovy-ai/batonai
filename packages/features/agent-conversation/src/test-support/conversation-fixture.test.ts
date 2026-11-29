@@ -16,6 +16,7 @@ import {
 } from '@batonai/data-service';
 import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
+import { ISessionBaseService } from '@batonai/session-base';
 import { configureSessionBase } from '@batonai/session-base/register';
 import { vi } from 'vitest';
 import { IAgentConversationService } from '../agent-conversation/agent-conversation.interface';
@@ -305,6 +306,7 @@ export function createHarness(
   );
   const service = getService(container, IAgentConversationService);
   const composer = getService(container, IComposerService);
+  commonServices.set(service, getService(container, ISessionBaseService));
   return {
     service,
     composer,
@@ -339,4 +341,13 @@ export function deferred<T>() {
     reject = fail;
   });
   return { promise, resolve, reject };
+}
+
+const commonServices = new WeakMap<IAgentConversationService, ISessionBaseService>();
+export function sessionCommands(service: IAgentConversationService): ISessionBaseService {
+  const common = commonServices.get(service);
+  if (!common) {
+    throw new Error('Missing session service');
+  }
+  return common;
 }

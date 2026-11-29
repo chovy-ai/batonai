@@ -16,7 +16,7 @@ export const ConversationSessionReference = observer(function ConversationSessio
   readonly onOpenConversation?: (id: string) => void;
 }) {
   const conversationId = sessionKey.slice('conversation:'.length);
-  const conversation = useService(IAgentConversationService).conversation(conversationId);
+  const conversation = useService(IAgentConversationService).session(conversationId);
   const message = conversation?.messages.get(messageId)?.message;
   const reference =
     message && conversation?.submissions.get(message.submissionId)?.item.references?.[index];

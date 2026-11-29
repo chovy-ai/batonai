@@ -5,7 +5,6 @@ import {
   IAgentConversationDataService,
   IConversationDraftDataService,
   type Provider,
-  type TurnNavigationQuery,
 } from '@batonai/data-service';
 import { ISessionBaseService, type SessionHandlers } from '@batonai/session-base';
 import { defaultSettings } from '../../common/settings';
@@ -77,6 +76,9 @@ export class ConversationManager extends Disposable {
       this.model = new ConversationModel(session);
     }
   }
+  get session() {
+    return this.sessions.session(this.key);
+  }
   stop(): void {
     this.hold.clear();
   }
@@ -88,12 +90,6 @@ export class ConversationManager extends Disposable {
   }
   retry(): void {
     this.sessions.retry(this.key);
-  }
-  loadOlder(): Promise<void> {
-    return this.sessions.loadOlder(this.key);
-  }
-  readTurnNavigation(query: TurnNavigationQuery) {
-    return this.sessions.readTurnNavigation(this.key, query);
   }
   override dispose(): void {
     this.stop();

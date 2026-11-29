@@ -25,7 +25,7 @@ export const ConversationDelegationEntry = observer(function ConversationDelegat
 }: ConversationDelegationEntryProps) {
   const conversationId = sessionKey.slice('conversation:'.length);
   const service = useService(IAgentConversationService);
-  const item = service.conversation(conversationId)?.items.get(itemId);
+  const item = service.session(conversationId)?.items.get(itemId);
   const child = item?.data.owner?.id;
   const childSummary = child ? service.list.summaries.get(child) : undefined;
   const open = usePersistCallback(() => {

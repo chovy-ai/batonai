@@ -85,7 +85,7 @@ it('finds the delegated conversation of a wake message from its submission or a 
     'by-title': 'child-1',
     'by-submission': 'child-3',
   });
-  expect(model.turns.get('t1')?.rows).toEqual([
+  expect(harness.service.session('c1')?.turns.get('t1')?.rows).toEqual([
     { type: 'delegation', id: 'd1' },
     { type: 'delegation', id: 'd2' },
     { type: 'delegation', id: 'd3' },

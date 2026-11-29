@@ -93,7 +93,7 @@ export function useConversationComposerOptions(service: IAgentConversationServic
   const permissionBlocked =
     savingPermission ||
     conversation?.summary?.status === 'running' ||
-    Boolean(conversation?.queue.prioritySubmissionId);
+    Boolean(service.session(id)?.queue.prioritySubmissionId);
   const selectedModel = settings.model
     ? models?.find(({ id }) => id === settings.model)
     : models?.find(({ isDefault }) => isDefault);

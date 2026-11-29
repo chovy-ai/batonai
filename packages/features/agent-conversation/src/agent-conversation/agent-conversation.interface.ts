@@ -1,4 +1,4 @@
-import type { ISessionModel, NavigationResult } from '@batonai/session-base';
+import type { ISessionModel } from '@batonai/session-base';
 
 export type {
   IInteractionModel,
@@ -16,7 +16,6 @@ import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { IDisposable } from '@batonai/bedrock/dispose';
 import type { Event } from '@batonai/bedrock/event';
 import type {
-  Answer,
   CompletionPosition,
   ConversationReference,
   ConversationResource,
@@ -138,7 +137,7 @@ export interface ConversationGroup {
   readonly conversationIds: readonly string[];
 }
 
-export interface IConversationModel extends ISessionModel {
+export interface IConversationModel {
   readonly summary?: ConversationSummary;
   readonly settings: Settings;
   readonly delegationSources: ReadonlyMap<string, string>;
@@ -209,10 +208,9 @@ export interface IAgentConversationService extends BrandedService {
   readonly onDidCreateConversation: Event<[key: string, conversationId: string]>;
   readonly onDidDeleteConversation: Event<[conversationId: string]>;
   conversation(id: string): IConversationModel | undefined;
+  session(id: string): ISessionModel | undefined;
   isMissing(id: string): boolean;
   open(id: string): IDisposable;
-  loadOlder(id: string): Promise<void>;
-  readTurnNavigation(id: string, query: TurnNavigationQuery): Promise<NavigationResult | undefined>;
   workspace(id: string): IConversationWorkspaceModel | undefined;
   resources(id: string): IConversationResourcesModel | undefined;
   loadResources(id: string, older?: boolean): void;
@@ -272,18 +270,11 @@ export interface IAgentConversationService extends BrandedService {
   removeAttachment(idOrKey: string, key: string): void;
   setSettings(idOrKey: string, patch: Partial<Settings>): void;
   send(idOrKey: string, intent?: 'send' | 'steer'): void;
-  resend(id: string, target: { pendingKey: string } | { turnId: string }): void;
   interrupt(id: string): void;
   stopBackgroundTasks(id: string): Promise<ConversationError | undefined>;
   compact(id: string): Promise<boolean>;
-  answer(id: string, interactionId: string, answer: Answer): void;
-  resumeQueue(id: string): void;
-  pauseQueue(id: string): void;
-  sendQueuedNow(id: string, submissionId: string, revision: number): void;
-  removeQueued(id: string, submissionId: string): void;
   editQueued(id: string, submissionId: string, revision: number): Promise<boolean>;
   cancelQueuedEdit(id: string): void;
-  moveQueued(id: string, submissionId: string, targetId: string, revision: number): void;
   setDirectory(id: string, cwd: string): void;
   rename(id: string, title: string): Promise<ConversationError | undefined>;
   archive(id: string, archived: boolean): Promise<ConversationError | undefined>;

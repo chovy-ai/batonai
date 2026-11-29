@@ -10,7 +10,7 @@ export const ConversationFileChanges = observer(function ConversationFileChanges
 }: SessionItemSlotProps) {
   const id = sessionKey.slice('conversation:'.length);
   const service = useService(IAgentConversationService);
-  const item = service.conversation(id)?.items.get(itemId);
+  const item = service.session(id)?.items.get(itemId);
   const open = usePersistCallback(() => {
     service.activateSideTab(id, { key: 'changes', kind: 'changes' });
     service.setSideOpen(id, true);

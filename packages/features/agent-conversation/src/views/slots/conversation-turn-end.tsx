@@ -20,7 +20,7 @@ export const ConversationTurnEnd = observer(function ConversationTurnEnd({
   const acknowledge = usePersistCallback((shown: CompletionPosition) =>
     service.completionShown(id, shown),
   );
-  const turn = service.conversation(id)?.turns.get(turnId);
+  const turn = service.session(id)?.turns.get(turnId);
   const ref = useCompletionVisibility(
     unread && turn?.turn.status === 'completed' ? position : undefined,
     acknowledge,

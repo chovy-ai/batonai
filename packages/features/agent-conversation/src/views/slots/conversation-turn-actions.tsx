@@ -10,7 +10,7 @@ export const ConversationTurnActions = observer(function ConversationTurnActions
 }: SessionTurnSlotProps) {
   const id = sessionKey.slice('conversation:'.length);
   const service = useService(IAgentConversationService);
-  const turn = service.conversation(id)?.turns.get(turnId);
+  const turn = service.session(id)?.turns.get(turnId);
   return onOpenConversation && turn?.turn.status === 'completed' ? (
     <ConversationForkAction conversationId={id} turnId={turnId} onOpen={onOpenConversation} />
   ) : null;

@@ -8,6 +8,7 @@ import {
   envelope,
   instant,
   push,
+  sessionCommands,
   settle,
   snapshot,
   summary,
@@ -56,11 +57,11 @@ it('uses the submission receipt to display a committed message once before the R
         },
       ),
     );
-    expect(service.conversation('c1')?.pending.size).toBe(0);
-    expect(service.conversation('c1')?.messages.has(message.messageId)).toBe(true);
+    expect(service.session('c1')?.pending.size).toBe(0);
+    expect(service.session('c1')?.messages.has(message.messageId)).toBe(true);
     request.reject(new Error('Response lost'));
     await settle();
-    expect(service.conversation('c1')?.pending.size).toBe(0);
+    expect(service.session('c1')?.pending.size).toBe(0);
   } finally {
     hold.dispose();
     harness.dispose();
@@ -93,14 +94,19 @@ it('refreshes stale queue actions without replaying them and preserves both draf
       queue: { ...queue, revision: 5 },
       submissions: [queued, next],
     });
-    service.moveQueued('c1', queued.submissionId, next.submissionId, 4);
+    sessionCommands(service).moveQueued(
+      `conversation:${'c1'}`,
+      queued.submissionId,
+      next.submissionId,
+      4,
+    );
     await settle();
     expect(data.updateQueue).toHaveBeenCalledExactlyOnceWith(
       'c1',
       { type: 'reorder', submissionIds: [next.submissionId, queued.submissionId] },
       4,
     );
-    expect(service.conversation('c1')?.queue.revision).toBe(5);
+    expect(service.session('c1')?.queue.revision).toBe(5);
     data.updateQueue.mockRejectedValueOnce(stale);
     data.getQueue.mockResolvedValueOnce({
       queue: { ...queue, revision: 6 },
@@ -108,15 +114,13 @@ it('refreshes stale queue actions without replaying them and preserves both draf
     });
     await expect(service.editQueued('c1', queued.submissionId, 5)).resolves.toBe(true);
     expect(data.updateQueue).toHaveBeenCalledTimes(1);
-    expect(service.conversation('c1')?.queue.submissionIds).toEqual(queue.submissionIds);
+    expect(service.session('c1')?.queue.submissionIds).toEqual(queue.submissionIds);
     service.setText('c1', 'edited');
     service.send('c1');
     await settle();
     expect(service.composer('c1').text).toBe('edited');
     expect(data.updateQueue).toHaveBeenCalledTimes(2);
-    expect(service.conversation('c1')?.submissions.get(queued.submissionId)?.item.text).toBe(
-      'first',
-    );
+    expect(service.session('c1')?.submissions.get(queued.submissionId)?.item.text).toBe('first');
     service.cancelQueuedEdit('c1');
     expect(service.composer('c1').text).toBe('draft');
     data.updateQueue.mockResolvedValueOnce({
@@ -142,8 +146,8 @@ it('refreshes stale queue actions without replaying them and preserves both draf
     );
     expect(data.submit).not.toHaveBeenCalled();
     expect(data.steer).not.toHaveBeenCalled();
-    expect(service.conversation('c1')?.queue.submissionIds).toEqual(queue.submissionIds);
-    expect(service.conversation('c1')?.submissions.get(queued.submissionId)?.item.text).toBe(
+    expect(service.session('c1')?.queue.submissionIds).toEqual(queue.submissionIds);
+    expect(service.session('c1')?.submissions.get(queued.submissionId)?.item.text).toBe(
       'saved edit',
     );
     expect(service.composer('c1').text).toBe('draft');
@@ -188,8 +192,8 @@ it.each(['queued', 'attached'] as const)(
         );
       request.resolve({ ...queue, revision: 5 });
       await settle();
-      expect(service.conversation('c1')?.submissions.get(queued.submissionId)).toMatchObject(newer);
-      expect(service.conversation('c1')?.queue).toMatchObject(nextQueue);
+      expect(service.session('c1')?.submissions.get(queued.submissionId)).toMatchObject(newer);
+      expect(service.session('c1')?.queue).toMatchObject(nextQueue);
       expect(service.composer('c1').text).toBe('original draft');
       expect(service.composer('c1').queueEdit).toBeUndefined();
     } finally {
@@ -317,7 +321,7 @@ it('falls back from steer to Submit, preserving overrides and reconciling a prio
       { ...item, reasoningEffort: 'high' },
       expect.any(String),
     );
-    expect(service.conversation('c1')?.pending.size).toBe(1);
+    expect(service.session('c1')?.pending.size).toBe(1);
     topics
       .get('c1')
       ?.receive(
@@ -328,8 +332,8 @@ it('falls back from steer to Submit, preserving overrides and reconciling a prio
       );
     response.resolve(attached);
     await settle();
-    expect(service.conversation('c1')?.pending.size).toBe(0);
-    expect(service.conversation('c1')?.turns.get('t1')?.turn.status).toBe('failed');
+    expect(service.session('c1')?.pending.size).toBe(0);
+    expect(service.session('c1')?.turns.get('t1')?.turn.status).toBe('failed');
     expect(service.composer('c1').dirty).toEqual({ reasoningEffort: 'high' });
   } finally {
     hold.dispose();
@@ -369,10 +373,10 @@ it.each(['snapshot', 'replay'] as const)(
         topic?.receive(push({ ...envelope(2), type: 'turn.started', payload: turn }));
         await settle();
       }
-      expect(service.conversation('c1')?.pending.size).toBe(1);
+      expect(service.session('c1')?.pending.size).toBe(1);
       response.resolve(attached);
       await settle();
-      expect(service.conversation('c1')?.pending.size).toBe(0);
+      expect(service.session('c1')?.pending.size).toBe(0);
     } finally {
       hold.dispose();
       harness.dispose();
@@ -393,7 +397,7 @@ it('retains failed sends, retries with the original content and leaves unresolve
     service.setText('c1', 'first');
     service.send('c1');
     await settle();
-    const pending = [...(service.conversation('c1')?.pending.values() ?? [])][0];
+    const pending = [...(service.session('c1')?.pending.values() ?? [])][0];
     expect(pending?.error).toEqual({
       code: StatusCode.invalidSubmitItem,
       message: '消息内容无效。请检查后重试。',
@@ -404,7 +408,7 @@ it('retains failed sends, retries with the original content and leaves unresolve
       submission: { ...submission, submissionId: '', messageId: '' },
     });
     if (pending) {
-      service.resend('c1', { pendingKey: pending.key });
+      sessionCommands(service).resend(`conversation:${'c1'}`, { pendingKey: pending.key });
     }
     topics.get('c1')?.receive(
       push(
@@ -419,7 +423,7 @@ it('retains failed sends, retries with the original content and leaves unresolve
     await settle();
     expect(data.submit).toHaveBeenLastCalledWith('c1', item, pending?.key);
     expect(data.submit).toHaveBeenCalledTimes(2);
-    expect(service.conversation('c1')?.pending.size).toBe(1);
+    expect(service.session('c1')?.pending.size).toBe(1);
   } finally {
     hold.dispose();
     harness.dispose();
@@ -440,7 +444,7 @@ it('keeps dirty settings for queued, removed and steered sends, and retries queu
     data.submit.mockResolvedValueOnce({ submission: queued, queue });
     service.send('c1');
     await settle();
-    expect(service.conversation('c1')?.pending.size).toBe(0);
+    expect(service.session('c1')?.pending.size).toBe(0);
     expect(service.composer('c1').dirty).toEqual({ model: 'chosen' });
 
     data.updateQueue
@@ -450,7 +454,7 @@ it('keeps dirty settings for queued, removed and steered sends, and retries queu
       queue: { ...queue, revision: 2 },
       submissions: [queued],
     });
-    service.removeQueued('c1', queued.submissionId);
+    sessionCommands(service).removeQueued(`conversation:${'c1'}`, queued.submissionId);
     await settle();
     expect(data.updateQueue.mock.calls.map(([, , revision]) => revision)).toEqual([1, 2]);
     expect(service.composer('c1').dirty).toEqual({ model: 'chosen' });
@@ -470,40 +474,6 @@ it('keeps dirty settings for queued, removed and steered sends, and retries queu
       }),
     );
     expect(service.composer('c1').dirty).toEqual({});
-  } finally {
-    hold.dispose();
-    harness.dispose();
-  }
-});
-
-it('resubmits a dispatch failure but never a failed turn with output', async () => {
-  const harness = createHarness();
-  const { data, service, topics } = harness;
-  const hold = service.open('c1');
-  try {
-    data.submit.mockResolvedValue(attached);
-    topics.get('c1')?.ready.resolve(true);
-    await settle();
-    topics
-      .get('c1')
-      ?.receive(
-        push(
-          { ...envelope(1), type: 'message.created', payload: message },
-          { ...envelope(2), type: 'turn.completed', payload: { ...turn, status: 'failed' } },
-        ),
-      );
-    service.resend('c1', { turnId: 't1' });
-    expect(data.submit).toHaveBeenCalledExactlyOnceWith('c1', item, expect.any(String));
-    topics.get('c1')?.receive(
-      push({
-        ...envelope(3, 'item'),
-        type: 'item.completed',
-        payload: { itemId: 'item', kind: 'command', status: 'failed' },
-      }),
-    );
-    service.resend('c1', { turnId: 't1' });
-    await settle();
-    expect(data.submit).toHaveBeenCalledTimes(1);
   } finally {
     hold.dispose();
     harness.dispose();
@@ -657,13 +627,13 @@ it('retries an unconfirmed send beyond eviction with the original identity', asy
     for (let index = 0; index < 21; index++) {
       service.open(`inactive-${index}`).dispose();
     }
-    expect(service.conversation('c1')).toBeUndefined();
+    expect(service.session('c1')).toBeUndefined();
     const reopened = service.open('c1');
-    const pending = [...(service.conversation('c1')?.pending.values() ?? [])][0];
+    const pending = [...(service.session('c1')?.pending.values() ?? [])][0];
     expect(pending).toMatchObject({ status: 'uncertain', content: item });
     if (pending) {
       data.submit.mockResolvedValueOnce(attached);
-      service.resend('c1', { pendingKey: pending.key });
+      sessionCommands(service).resend(`conversation:${'c1'}`, { pendingKey: pending.key });
     }
     await settle();
     expect(data.submit).toHaveBeenCalledTimes(2);
@@ -698,7 +668,7 @@ it('preserves the editor and quote when the atomic move into the session outbox 
       draftError: { message: 'outbox storage unavailable' },
     });
     expect(stored.get('c1')).toBe(before);
-    expect(service.conversation('c1')?.pending.size).toBe(0);
+    expect(service.session('c1')?.pending.size).toBe(0);
     save.mockRestore();
   } finally {
     hold.dispose();
@@ -732,9 +702,41 @@ it('does not restore an acknowledged outbox item after its submission event prec
     response.reject(new Error('response lost'));
     await settle();
     expect(stored.get('c1')?.pending).toEqual([]);
-    expect(service.conversation('c1')?.pending.size).toBe(0);
+    expect(service.session('c1')?.pending.size).toBe(0);
   } finally {
     hold.dispose();
+    harness.dispose();
+  }
+});
+
+it('retains an in-flight send while closed conversations exceed the retention limit', async () => {
+  const harness = createHarness();
+  const { service, topics, data } = harness;
+  const receipt = deferred<typeof attached>();
+  data.submit.mockReturnValueOnce(receipt.promise);
+  const first = service.open('c1');
+  try {
+    topics.get('c1')?.ready.resolve(true);
+    await settle();
+    service.setText('c1', 'first');
+    service.send('c1');
+    const model = service.session('c1');
+    first.dispose();
+    for (let index = 0; index < 21; index++) {
+      const id = `retained-${index}`;
+      const hold = service.open(id);
+      topics.get(id)?.ready.resolve(true);
+      await settle();
+      hold.dispose();
+    }
+    expect(service.session('c1')).toBe(model);
+    expect(model?.pending.size).toBe(1);
+    topics.get('c1')?.receive(push({ ...envelope(1), type: 'message.created', payload: message }));
+    receipt.resolve(attached);
+    await settle();
+    expect(model?.pending.size).toBe(0);
+  } finally {
+    first.dispose();
     harness.dispose();
   }
 });

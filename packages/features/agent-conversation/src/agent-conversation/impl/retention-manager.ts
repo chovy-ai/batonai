@@ -2,11 +2,13 @@ import { IInstantiationService } from '@batonai/bedrock/di';
 import { Disposable, type IDisposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
 import type { Provider } from '@batonai/data-service';
 import type { SessionHandlers } from '@batonai/session-base';
+import { reaction } from 'mobx';
 import { ConversationManager } from './conversation-manager';
 
 interface Retained {
   readonly manager: ConversationManager;
   holds: number;
+  watch: IDisposable;
 }
 
 export class RetentionManager extends Disposable {
@@ -37,7 +39,22 @@ export class RetentionManager extends Disposable {
           this.handlers(id),
         ),
       );
-      entry = { manager, holds: 0 };
+      entry = {
+        manager,
+        holds: 0,
+        watch: this._register(
+          makeSafeDisposable(
+            reaction(
+              () =>
+                [...(manager.session?.pending.values() ?? [])].some(
+                  (pending) =>
+                    pending.status === 'sending' && !pending.submissionId && !pending.messageId,
+                ),
+              () => this.trim(),
+            ),
+          ),
+        ),
+      };
       this.entries.set(id, entry);
     }
     this.inactive.delete(id);
@@ -52,6 +69,7 @@ export class RetentionManager extends Disposable {
     if (entry) {
       this.entries.delete(id);
       this.inactive.delete(id);
+      this._store.delete(entry.watch);
       this._store.delete(entry.manager);
     }
   }
@@ -62,10 +80,21 @@ export class RetentionManager extends Disposable {
     }
     entry.manager.stop();
     this.inactive.add(id);
-    if (this.inactive.size > 20) {
-      const oldest = this.inactive.values().next().value;
-      if (oldest !== undefined) {
-        this.remove(oldest);
+    this.trim();
+  }
+
+  private trim(): void {
+    for (const id of this.inactive) {
+      if (this.inactive.size <= 20) {
+        break;
+      }
+      const pending = this.entries.get(id)?.manager.session?.pending;
+      if (
+        ![...(pending?.values() ?? [])].some(
+          (message) => message.status === 'sending' && !message.submissionId && !message.messageId,
+        )
+      ) {
+        this.remove(id);
       }
     }
   }

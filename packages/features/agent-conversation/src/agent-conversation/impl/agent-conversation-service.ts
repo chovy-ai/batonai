@@ -7,7 +7,6 @@ import {
 } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
 import {
-  type Answer,
   type CompletionPosition,
   type ConversationReference,
   type ConversationSummary,
@@ -16,7 +15,6 @@ import {
   type Provider,
   type Settings,
   type SideTab,
-  type TurnNavigationQuery,
 } from '@batonai/data-service';
 import { IHostFileService, StatusCode } from '@batonai/infra';
 import {
@@ -196,8 +194,12 @@ export class AgentConversationService extends Disposable implements IAgentConver
     return this.retention.get(id)?.model;
   }
 
+  session(id: string) {
+    return this.sessions.session(`conversation:${id}`);
+  }
+
   isMissing(id: string): boolean {
-    const sync = this.conversation(id)?.sync;
+    const sync = this.session(id)?.sync;
     return (
       this.list.deleted.has(id) ||
       (sync?.status === 'error' && sync.error.code === StatusCode.conversationNotFound)
@@ -215,14 +217,6 @@ export class AgentConversationService extends Disposable implements IAgentConver
       panel.dispose();
       hold.dispose();
     });
-  }
-
-  loadOlder(id: string): Promise<void> {
-    return this.retention.get(id)?.loadOlder() ?? Promise.resolve();
-  }
-
-  async readTurnNavigation(id: string, query: TurnNavigationQuery) {
-    return this.retention.get(id)?.readTurnNavigation(query);
   }
 
   workspace(id: string) {
@@ -376,7 +370,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
         kind === 'file' &&
         !target.path.startsWith('/')
       ) {
-        const hints = workspaceLinkHints(this.conversation(id), root, target.path);
+        const hints = workspaceLinkHints(this.session(id), root, target.path);
         if (hints.values.length || hints.incomplete) {
           resolved = await this.data.locateWorkspaceResource(
             owner,
@@ -772,10 +766,6 @@ export class AgentConversationService extends Disposable implements IAgentConver
     });
   }
 
-  resend(id: string, target: { pendingKey: string } | { turnId: string }): void {
-    this.sessions.resend(`conversation:${id}`, target);
-  }
-
   async stopBackgroundTasks(id: string): Promise<ConversationError | undefined> {
     try {
       await this.data.stopBackgroundTasks(id);
@@ -802,34 +792,14 @@ export class AgentConversationService extends Disposable implements IAgentConver
     }
   }
 
-  answer(id: string, interactionId: string, answer: Answer): void {
-    this.sessions.answer(`conversation:${id}`, interactionId, answer);
-  }
-
-  resumeQueue(id: string): void {
-    this.sessions.resumeQueue(`conversation:${id}`);
-  }
-
-  pauseQueue(id: string): void {
-    this.sessions.pauseQueue(`conversation:${id}`);
-  }
-
-  sendQueuedNow(id: string, submissionId: string, revision: number): void {
-    this.sessions.sendQueuedNow(`conversation:${id}`, submissionId, revision);
-  }
-
-  removeQueued(id: string, submissionId: string): void {
-    this.sessions.removeQueued(`conversation:${id}`, submissionId);
-  }
-
   async editQueued(id: string, submissionId: string, revision: number): Promise<boolean> {
     const manager = this.retention.get(id);
-    const submission = manager?.model.submissions.get(submissionId);
+    const submission = this.session(id)?.submissions.get(submissionId);
     if (
       !manager ||
       !submission ||
       submission.status !== 'queued' ||
-      manager.model.queue.revision !== revision
+      this.session(id)?.queue.revision !== revision
     ) {
       return false;
     }
@@ -838,10 +808,6 @@ export class AgentConversationService extends Disposable implements IAgentConver
 
   cancelQueuedEdit(id: string): void {
     this.input.cancelQueueEdit(id);
-  }
-
-  moveQueued(id: string, submissionId: string, targetId: string, revision: number): void {
-    this.sessions.moveQueued(`conversation:${id}`, submissionId, targetId, revision);
   }
 
   setDirectory(id: string, cwd: string): void {

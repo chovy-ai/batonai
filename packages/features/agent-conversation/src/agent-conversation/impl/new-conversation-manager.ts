@@ -405,7 +405,7 @@ export class NewConversationManager extends Disposable {
       const item = composeSubmission(first.submission);
       const requestId = first.creation.clientRequestId;
       if (!manager.commands.send(item, true, requestId)) {
-        throw new Error(manager.model.commandError?.message);
+        throw new Error(manager.session?.commandError?.message);
       }
       if (this.composer.canSend(draft.key)) {
         const { content, quote } = this.composer.take(draft.key);
