@@ -2,7 +2,11 @@ import { defineModule, type ServiceRegistry } from '@batonai/bedrock/di';
 import { SessionBaseService } from './session-base/impl/session-base-service';
 import { ISessionBaseService } from './session-base/session-base.interface';
 
-type RequiredServices = 'instantiation' | 'fileDataService' | 'daemonStreamService';
+type RequiredServices =
+  | 'instantiation'
+  | 'fileDataService'
+  | 'hostFileService'
+  | 'daemonStreamService';
 type SessionServices = (typeof sessionBaseServiceIds)[number]['name'];
 type SessionRegistration = ReturnType<
   typeof defineModule<RequiredServices, RequiredServices | SessionServices, SessionServices>

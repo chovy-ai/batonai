@@ -107,8 +107,8 @@ UPDATE agent SET updated_at = ? WHERE id = ?
 RETURNING *;
 
 -- name: CreateAgentSession :one
-INSERT INTO agent_session (id, agent_id, session_id, created_at, updated_at, list_seq)
-VALUES (?, ?, ?, ?, ?, ?) RETURNING *;
+INSERT INTO agent_session (id, agent_id, session_id, created_at, updated_at, list_seq, source)
+VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *;
 
 -- name: GetAgentSession :one
 SELECT * FROM agent_session WHERE id = ? AND agent_id = ?;
@@ -117,7 +117,7 @@ SELECT * FROM agent_session WHERE id = ? AND agent_id = ?;
 SELECT * FROM agent_session WHERE id = ?;
 
 -- name: ListAgentSessions :many
-SELECT * FROM agent_session WHERE agent_id = ? AND archived = ?
+SELECT * FROM agent_session WHERE agent_id = ? AND archived = ? AND source = 'chat'
   AND list_seq > sqlc.arg(after_seq)
 ORDER BY list_seq DESC;
 
@@ -133,3 +133,6 @@ WHERE id = ?;
 
 -- name: DeleteAgentSession :exec
 DELETE FROM agent_session WHERE id = ?;
+
+-- name: GetAgentSessionByRuntimeID :one
+SELECT * FROM agent_session WHERE session_id = ?;

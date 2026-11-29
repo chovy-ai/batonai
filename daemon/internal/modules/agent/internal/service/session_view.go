@@ -1,6 +1,7 @@
 package service
 
 import (
+	"math"
 	"time"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -34,7 +35,7 @@ func sessionSettingsPatch(in *v1.SettingsPatch) contract.SettingsPatch {
 func sessionView(in *contract.Session) *v1.AgentSession {
 	settings := &in.Settings
 	return &v1.AgentSession{
-		AgentSessionId: in.ID, AgentId: in.AgentID, Title: in.Title, Archived: in.Archived,
+		AgentSessionId: in.ID, Source: in.Source, AgentId: in.AgentID, Title: in.Title, Archived: in.Archived,
 		LastMessagePreview: in.LastMessagePreview, ListSeq: in.ListSeq,
 		CreatedAt: timestamppb.New(in.CreatedAt), UpdatedAt: timestamppb.New(in.UpdatedAt),
 		Provider: string(in.Provider), Cwd: in.Cwd, ActiveTurnId: in.ActiveTurnID, LastSeq: in.LastSeq,
@@ -81,7 +82,7 @@ func eventView(in *contract.SessionEvent) *v1.AgentSessionEvent {
 func messageView(in *contract.Message) *v1.Message {
 	return &v1.Message{
 		MessageId: in.ID, TurnId: in.TurnID, Role: in.Role, SubmissionId: in.SubmissionID, Text: in.Text,
-		Steered: in.Steered, CreatedAt: timestamppb.New(in.CreatedAt),
+		Steered: in.Steered, Kind: in.Kind, CreatedAt: timestamppb.New(in.CreatedAt),
 		Files: mapSlice(in.Files, func(ref *contract.FileRef) *v1.FileRef {
 			return &v1.FileRef{FileId: ref.ID, Name: ref.Name, MimeType: ref.MimeType, Size: ref.Size}
 		}),
@@ -112,4 +113,16 @@ func mapSlice[T, U any](values []T, convert func(*T) U) []U {
 		out = append(out, convert(&values[i]))
 	}
 	return out
+}
+
+func queueView(in contract.Queue) *v1.Queue {
+	out := &v1.Queue{Revision: in.Revision, Paused: in.Paused, SubmissionIds: in.SubmissionIDs, PrioritySubmissionId: in.PrioritySubmissionID, HiddenCount: int32(min(max(in.HiddenCount, 0), math.MaxInt32))}
+	if in.Reason != nil {
+		out.Reason = &v1.Reason{Code: in.Reason.Code, Msg: in.Reason.Msg}
+	}
+	return out
+}
+
+func submissionView(in *contract.Submission) *v1.Submission {
+	return &v1.Submission{SubmissionId: in.ID, Status: in.Status, MessageId: in.MessageID, Item: string(in.Item), CreatedAt: timestamppb.New(in.CreatedAt), ClientRequestId: in.RequestID}
 }

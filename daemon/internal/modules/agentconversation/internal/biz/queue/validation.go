@@ -13,7 +13,7 @@ import (
 // DecodeUserItem decodes input from a client, which cannot submit wake messages.
 func DecodeUserItem(text string) (contract.SubmitItem, error) {
 	item, err := decodeItem(text)
-	if err == nil && (item.Kind != "" || item.ChildConversationID != "") {
+	if err == nil && item.Kind != "" {
 		return item, contract.ErrInvalidItem // only the daemon submits wake messages
 	}
 	return item, err

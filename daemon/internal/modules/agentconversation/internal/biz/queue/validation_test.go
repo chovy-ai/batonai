@@ -35,7 +35,6 @@ func TestUserValidationPrecedesRuntimeWrites(t *testing.T) {
 		`{"text":"x","model":123}`,
 		`{"text":"x","permission_mode":"unknown"}`,
 		`{"text":"x","kind":"delegation"}`,
-		`{"text":"x","child_conversation_id":"child"}`,
 	}
 	for _, raw := range inputs {
 		q, mgr, _, rt, _ := newTestQueue()

@@ -59,7 +59,7 @@ function projectActivityMap(
   const activity = new Map<string, number>();
 
   for (const summary of summaries.values()) {
-    if (summary.side || summary.parentConversationId) {
+    if (summary.side || summary.parentSessionId) {
       continue;
     }
     const projectId =

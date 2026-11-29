@@ -258,6 +258,7 @@
       "first_seq": 0,
       "first_at": null,
       "payload": {
+        "hidden_count": 0,
         "revision": 7,
         "paused": true,
         "reason": {

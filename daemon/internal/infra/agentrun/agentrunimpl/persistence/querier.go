@@ -11,13 +11,13 @@ import (
 
 type Querier interface {
 	ActiveBackgroundTasks(ctx context.Context, sessionID string) ([]AgentBackgroundTask, error)
+	AmendQueuedSystemItem(ctx context.Context, arg AmendQueuedSystemItemParams) (int64, error)
 	BackgroundTask(ctx context.Context, arg BackgroundTaskParams) (AgentBackgroundTask, error)
 	ChildSessions(ctx context.Context, parentSessionID sql.NullString) ([]Session, error)
 	ConversationReferenceMessages(ctx context.Context, arg ConversationReferenceMessagesParams) ([]ConversationReferenceMessagesRow, error)
+	CountOtherRunningSessions(ctx context.Context, id string) (int64, error)
 	DeleteSession(ctx context.Context, id string) error
-	EntryCompleted(ctx context.Context, arg EntryCompletedParams) (bool, error)
 	FirstItemEvent(ctx context.Context, arg FirstItemEventParams) (Event, error)
-	FirstTurn(ctx context.Context, sessionID string) (Turn, error)
 	FirstUserMessage(ctx context.Context, sessionID string) (string, error)
 	ForkTurns(ctx context.Context, arg ForkTurnsParams) ([]Turn, error)
 	GetInteraction(ctx context.Context, arg GetInteractionParams) (Interaction, error)
@@ -46,6 +46,7 @@ type Querier interface {
 	PendingInteractions(ctx context.Context, sessionID string) ([]Interaction, error)
 	QueuedSubmissions(ctx context.Context, sessionID string) ([]AgentrunSubmission, error)
 	QueuesWithSubmissions(ctx context.Context) ([]string, error)
+	ReadyQueues(ctx context.Context) ([]string, error)
 	ResourceEvent(ctx context.Context, arg ResourceEventParams) (Event, error)
 	ResourceEvents(ctx context.Context, arg ResourceEventsParams) ([]Event, error)
 	SaveInteraction(ctx context.Context, arg SaveInteractionParams) error
@@ -59,7 +60,6 @@ type Querier interface {
 	TurnIndexBounds(ctx context.Context, sessionID string) (TurnIndexBoundsRow, error)
 	TurnInteractions(ctx context.Context, turnID string) ([]Interaction, error)
 	TurnMessages(ctx context.Context, turnID string) ([]Message, error)
-	UnsettledDelegations(ctx context.Context) ([]Session, error)
 	UpsertQueue(ctx context.Context, arg UpsertQueueParams) error
 	WriteBackgroundTask(ctx context.Context, arg WriteBackgroundTaskParams) error
 }

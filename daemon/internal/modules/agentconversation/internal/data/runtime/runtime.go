@@ -13,18 +13,8 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/branch"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/delegation"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/importer"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
-)
-
-const (
-	delegationServer       = "batonai_delegation"
-	delegationInstructions = `Use the batonai_delegation MCP tools for every request to start a subagent or delegate work. BatonAI creates a child conversation the user can open. Treat requests for a Codex, Claude Code, or Antigravity subagent as a request for a BatonAI child conversation with that provider. If the tools are not loaded yet, search for delegation_create by name.
-- delegation_targets lists the providers and models you can use.
-- delegation_create starts a child conversation in the same working directory and returns its conversation_id at once. Use provider "codex" for Codex, "claude" for Claude Code, and "antigravity" for Antigravity.
-- delegation_read and delegation_cancel take that conversation_id.
-After delegating, finish your turn. Do not poll or wait for the child. When it finishes, a new message arrives with its result attached; review the result then. A child cannot delegate further.`
 )
 
 // Gateway implements all runtime ports required by agentconversation biz subdomains.
@@ -33,13 +23,13 @@ type Gateway struct {
 	credentials credential.Service
 	listener    httpserver.Server
 	executable  string
+	tools       contract.ToolLaunch
 }
 
 var (
 	_ conversation.Runtime = (*Gateway)(nil)
 	_ queue.Runtime        = (*Gateway)(nil)
 	_ branch.Runtime       = (*Gateway)(nil)
-	_ delegation.Runtime   = (*Gateway)(nil)
 	_ importer.Runtime     = (*Gateway)(nil)
 )
 
@@ -238,8 +228,8 @@ func (g *Gateway) Steer(ctx context.Context, sessionID, turnID string, in *queue
 }
 
 // Interrupt records a turn interruption and returns the post-commit delivery followup.
-func (g *Gateway) Interrupt(ctx context.Context, sessionID, turnID string, stopDelegations bool) (conversation.Followup, error) {
-	followup, err := g.agents.Interrupt(ctx, sessionID, turnID, stopDelegations)
+func (g *Gateway) Interrupt(ctx context.Context, sessionID, turnID string) (conversation.Followup, error) {
+	followup, err := g.agents.Interrupt(ctx, sessionID, turnID)
 	if err != nil {
 		return nil, fmt.Errorf("interrupt runtime turn: %w", err)
 	}
@@ -291,14 +281,6 @@ func (g *Gateway) Recover(ctx context.Context, sessionID string) ([]contract.Eve
 	return events, nil
 }
 
-// SettleDelegations settles delegation entries whose children finished before a restart.
-func (g *Gateway) SettleDelegations(ctx context.Context) error {
-	if err := g.agents.SettleDelegations(ctx); err != nil {
-		return fmt.Errorf("settle runtime delegations: %w", err)
-	}
-	return nil
-}
-
 // Fork creates a native provider branch and invokes save inside agentrun's transaction.
 func (g *Gateway) Fork(ctx context.Context, conversationID, sourceSessionID, throughTurnID string, save func(context.Context, *branch.ForkResult) error) error {
 	if err := g.agents.Fork(ctx, &agentrun.ForkInput{
@@ -324,32 +306,19 @@ func (g *Gateway) Models(ctx context.Context, provider contract.Provider) ([]con
 	return models, nil
 }
 
-// CreateChild creates a delegated child runtime session linked to its parent session.
-func (g *Gateway) CreateChild(ctx context.Context, in *delegation.CreateChildInput) (delegation.CreateChildResult, error) {
-	created, err := g.agents.CreateChild(ctx, &agentrun.CreateInput{
-		Owner:    agentrun.Owner{Kind: conversation.OwnerKind, ID: in.ChildID},
-		Provider: in.Provider, Cwd: in.Cwd, Settings: in.Settings,
-		Parent: &agentrun.ParentInput{SessionID: in.ParentSessionID, Title: in.Title},
-	})
-	if errors.Is(err, agentrun.ErrNoRunningTurn) || errors.Is(err, agentrun.ErrInvalid) {
-		return delegation.CreateChildResult{}, fmt.Errorf("create delegated runtime session: %w: %w", contract.ErrDelegationNotAllowed, err)
-	}
+// CreateChild allocates a child with a runtime parent and reports parent events through its observer.
+func (g *Gateway) CreateChild(ctx context.Context, in *conversation.RuntimeCreateInput) (conversation.RuntimeSession, error) {
+	created, err := g.agents.CreateChild(ctx, &agentrun.CreateInput{Owner: agentrun.Owner{Kind: conversation.OwnerKind, ID: in.ConversationID}, Provider: in.Provider, Cwd: in.Cwd, Settings: in.Settings, Parent: &agentrun.ParentInput{SessionID: in.ParentSessionID, Title: in.Title}})
 	if err != nil {
-		return delegation.CreateChildResult{}, fmt.Errorf("create delegated runtime session: %w", err)
+		return conversation.RuntimeSession{}, fmt.Errorf("create child conversation runtime: %w", err)
 	}
-	return delegation.CreateChildResult{
-		Session:      toRuntimeSession(&created.Session),
-		ParentEvents: created.ParentEvents,
-	}, nil
+	return toRuntimeSession(&created.Session), nil
 }
 
-// CancelChild cancels a delegated child's task turn on behalf of its parent.
-func (g *Gateway) CancelChild(ctx context.Context, parentSessionID, childSessionID string) (conversation.Followup, error) {
-	followup, err := g.agents.CancelChild(ctx, parentSessionID, childSessionID)
-	if err != nil {
-		return nil, fmt.Errorf("cancel delegated runtime session: %w", err)
-	}
-	return wrapFollowup(followup), nil
+// CancelChild stops the specified task turn after its transaction commits.
+func (g *Gateway) CancelChild(ctx context.Context, parent, id, turn string) (conversation.Followup, error) {
+	follow, err := g.agents.CancelChild(ctx, parent, id, turn)
+	return wrapFollowup(follow), err
 }
 
 // ListHistory discovers provider-native history candidates.
@@ -384,32 +353,31 @@ func (g *Gateway) Import(ctx context.Context, conversationID string, provider co
 	return nil
 }
 
+// ConfigureTools installs composition-time tool configuration.
+func (g *Gateway) ConfigureTools(tools *contract.ToolLaunch) { g.tools = *tools }
+
 func (g *Gateway) buildLaunch(spec conversation.LaunchSpec) *agentrun.Launch {
 	launch := &agentrun.Launch{
 		Instructions:           spec.BaseInstructions,
 		DisableNativeSubagents: true,
 	}
-	if !spec.EnableDelegation {
+	if !spec.EnableDelegation || g.tools.Name == "" {
 		return launch
 	}
 	addr := g.listener.Addr()
 	fingerprint, _ := g.listener.Certificate()
-	tools := []string{"delegation_targets", "delegation_create", "delegation_read", "delegation_cancel"}
-	for i, tool := range tools {
-		tools[i] = "mcp__" + delegationServer + "__" + tool
-	}
 	if launch.Instructions != "" {
 		launch.Instructions += "\n\n"
 	}
-	launch.Instructions += delegationInstructions
+	launch.Instructions += g.tools.Instructions
 	launch.MCPServers = []agentrun.MCPServer{{
-		Name: delegationServer, Command: g.executable, Args: []string{"mcp", "delegation"},
+		Name: g.tools.Name, Command: g.executable, Args: g.tools.Args,
 		Env: map[string]string{
 			"BATONAI_ENDPOINT": "https://" + addr.String(), "BATONAI_CERT_SHA256": fingerprint,
-			"BATONAI_CONVERSATION": spec.ConversationID, "BATONAI_TOKEN": g.credentials.Sign(delegation.TokenPrefix + spec.ConversationID),
+			"BATONAI_SESSION": spec.SessionID, "BATONAI_TOKEN": g.credentials.Sign(g.tools.TokenPrefix + spec.SessionID),
 		},
 	}}
-	launch.AllowedTools = tools
+	launch.AllowedTools = g.tools.Tools
 	return launch
 }
 
@@ -426,7 +394,7 @@ func toRuntimeSession(s *agentrun.Session) conversation.RuntimeSession {
 		LastSeq:             s.LastSeq,
 		PendingInteractions: s.PendingInteractions,
 		BackgroundTasks:     s.BackgroundTasks,
-		RunningDelegations:  s.RunningDelegations,
+		ParentSessionID:     s.ParentSessionID,
 	}
 }
 

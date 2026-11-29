@@ -128,8 +128,8 @@ func (q *Queries) CreateAgent(ctx context.Context, arg CreateAgentParams) (Agent
 }
 
 const createAgentSession = `-- name: CreateAgentSession :one
-INSERT INTO agent_session (id, agent_id, session_id, created_at, updated_at, list_seq)
-VALUES (?, ?, ?, ?, ?, ?) RETURNING id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at
+INSERT INTO agent_session (id, agent_id, session_id, created_at, updated_at, list_seq, source)
+VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source
 `
 
 type CreateAgentSessionParams struct {
@@ -139,6 +139,7 @@ type CreateAgentSessionParams struct {
 	CreatedAt int64
 	UpdatedAt int64
 	ListSeq   int64
+	Source    string
 }
 
 func (q *Queries) CreateAgentSession(ctx context.Context, arg CreateAgentSessionParams) (AgentSession, error) {
@@ -149,6 +150,7 @@ func (q *Queries) CreateAgentSession(ctx context.Context, arg CreateAgentSession
 		arg.CreatedAt,
 		arg.UpdatedAt,
 		arg.ListSeq,
+		arg.Source,
 	)
 	var i AgentSession
 	err := row.Scan(
@@ -161,6 +163,7 @@ func (q *Queries) CreateAgentSession(ctx context.Context, arg CreateAgentSession
 		&i.CreatedAt,
 		&i.ListSeq,
 		&i.UpdatedAt,
+		&i.Source,
 	)
 	return i, err
 }
@@ -303,7 +306,7 @@ func (q *Queries) GetAgent(ctx context.Context, id string) (Agent, error) {
 }
 
 const getAgentSession = `-- name: GetAgentSession :one
-SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at FROM agent_session WHERE id = ? AND agent_id = ?
+SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source FROM agent_session WHERE id = ? AND agent_id = ?
 `
 
 type GetAgentSessionParams struct {
@@ -324,12 +327,13 @@ func (q *Queries) GetAgentSession(ctx context.Context, arg GetAgentSessionParams
 		&i.CreatedAt,
 		&i.ListSeq,
 		&i.UpdatedAt,
+		&i.Source,
 	)
 	return i, err
 }
 
 const getAgentSessionByID = `-- name: GetAgentSessionByID :one
-SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at FROM agent_session WHERE id = ?
+SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source FROM agent_session WHERE id = ?
 `
 
 func (q *Queries) GetAgentSessionByID(ctx context.Context, id string) (AgentSession, error) {
@@ -345,6 +349,29 @@ func (q *Queries) GetAgentSessionByID(ctx context.Context, id string) (AgentSess
 		&i.CreatedAt,
 		&i.ListSeq,
 		&i.UpdatedAt,
+		&i.Source,
+	)
+	return i, err
+}
+
+const getAgentSessionByRuntimeID = `-- name: GetAgentSessionByRuntimeID :one
+SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source FROM agent_session WHERE session_id = ?
+`
+
+func (q *Queries) GetAgentSessionByRuntimeID(ctx context.Context, sessionID string) (AgentSession, error) {
+	row := q.db.QueryRowContext(ctx, getAgentSessionByRuntimeID, sessionID)
+	var i AgentSession
+	err := row.Scan(
+		&i.ID,
+		&i.AgentID,
+		&i.SessionID,
+		&i.Title,
+		&i.Archived,
+		&i.LastMessagePreview,
+		&i.CreatedAt,
+		&i.ListSeq,
+		&i.UpdatedAt,
+		&i.Source,
 	)
 	return i, err
 }
@@ -369,7 +396,7 @@ func (q *Queries) GetSkill(ctx context.Context, id string) (Skill, error) {
 }
 
 const listAgentSessions = `-- name: ListAgentSessions :many
-SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at FROM agent_session WHERE agent_id = ? AND archived = ?
+SELECT id, agent_id, session_id, title, archived, last_message_preview, created_at, list_seq, updated_at, source FROM agent_session WHERE agent_id = ? AND archived = ? AND source = 'chat'
   AND list_seq > ?3
 ORDER BY list_seq DESC
 `
@@ -399,6 +426,7 @@ func (q *Queries) ListAgentSessions(ctx context.Context, arg ListAgentSessionsPa
 			&i.CreatedAt,
 			&i.ListSeq,
 			&i.UpdatedAt,
+			&i.Source,
 		); err != nil {
 			return nil, err
 		}

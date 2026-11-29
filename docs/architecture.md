@@ -194,6 +194,7 @@ message ReorderQueueResponse {
 }
 ```
 
+- 同一个 proto package 中多个 service 有同名方法时，为避免消息重名，新增方法的请求、响应和数据类型加 service 名作为前缀，例如 `AgentSessionServiceSubmitResponse` / `AgentSessionServiceSubmitData`；RPC 方法名和 JSON 字段不变。已有未加前缀的消息保持兼容。
 - `data` 的类型是每个方法自己的 `XxxData`。没有返回内容的方法把 `data` 声明成 `google.protobuf.Empty`，并且不给它赋值，这样所有响应的字段完全一致。
 - JSON 编码打开“输出零值”，成功时的 `code: 0` 和空的 `data: null` 都会出现在 JSON 里；字段名用 proto 里的写法（`trace_id`、`updated_at`），不转成驼峰。做法见 3.3。
 
@@ -1123,7 +1124,7 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 
 **状态和事件分开**：持续存在、界面要显示的状态放进 model，不再提供 `onXxxChanged` 之类的事件（`IDaemonStream` 的 `status` + `onStatus` 改为 `model.status`）；服务之间需要监听状态变化时用 `reaction`，返回值交给 `_register`。一次性的事件（主题推送、resync 请求）继续用 bedrock 的 `Emitter`。
 
-2026-11-18 修订：这条只适用于 session-base、features 和渲染进程。infra 不用 MobX，状态对外用“读值 + 事件”（7.10）；`IDaemonStreamService` 迁到 infra 后由 `model.status` 改为 `status` + `onDidChangeStatus`，feature 用事件更新自己的 model。
+2026-11-18 修订：这条只适用于 session-base、delegation-base、features 和渲染进程。infra 不用 MobX，状态对外用“读值 + 事件”（7.10）；`IDaemonStreamService` 迁到 infra 后由 `model.status` 改为 `status` + `onDidChangeStatus`，feature 用事件更新自己的 model。
 
 ### 7.7 渲染层状态管理：MobX（2026-11-18 确认）
 
@@ -1338,7 +1339,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 箭头指向使用方，只能从左往右依赖：
 
 ```
-bedrock ─→ infra ─→ data-service ─→ session-base ─→ features/* ─→ apps/*
+bedrock ─→ infra ─→ data-service ─→ session-base ─→ delegation-base ─→ features/* ─→ apps/*
                          ↑ proto          ↑ ui
 ```
 
@@ -1354,7 +1355,7 @@ bedrock ─→ infra ─→ data-service ─→ session-base ─→ features/* �
 
 #### infra
 
-- **不用 MobX**：状态对外用“读值 + 事件”，例如 `IDaemonStreamService` 的 `status` 加 `onDidChangeStatus`（bedrock 的 `Emitter`）。7.6 的“状态放 model，不提供 `onXxxChanged`”只适用于 session-base、features 和渲染进程；feature 需要时自己把 infra 的事件转成 model。
+- **不用 MobX**：状态对外用“读值 + 事件”，例如 `IDaemonStreamService` 的 `status` 加 `onDidChangeStatus`（bedrock 的 `Emitter`）。7.6 的“状态放 model，不提供 `onXxxChanged`”只适用于 session-base、delegation-base、features 和渲染进程；feature 需要时自己把 infra 的事件转成 model。
 - **平台差异 = infra 的契约 + 宿主的实现**。例如 `IDaemonEndpointService`（取 `baseUrl`、`wsUrl`、`token`）的契约在 infra，桌面端用 preload 的 bridge 实现，以后 Web 端另外实现。只属于桌面端的契约（`IDesktopBridgeService`、通知点击后的跳转）放回 `apps/desktop`。
 - Connect 通道是通用的：infra 提供“用某个 proto service 定义创建带鉴权和编码设置的客户端”的能力，不为任何业务接口写方法。
 
@@ -1386,7 +1387,13 @@ packages/data-service/src/
 
 #### session-base
 
-`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型和 `IFileDataService`；会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
+`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型和 `IFileDataService`；公共输入框拥有文字、粘贴折叠、附件上传、草稿、发送停止和排队编辑，草稿存取由调用方提供；会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
+
+#### delegation-base（2026-11-29）
+
+`packages/delegation-base`（`@batonai/delegation-base`）位于 session-base 与 features 之间。它保存委派任务与主会话汇总，处理订阅、重连重读、卡片回答和授权、目标选择，以及通过所属 feature 登记的 `ISessionSource` 打开子任务会话。它依赖 bedrock、infra、session-base、ui；对 data-service 只引用领域类型和 `IDelegationDataService`，不直接读取两类会话。会话来源、插槽、草稿存取由 feature 登记。
+
+公开入口为契约、`/register`、`/views`。`/register` 仅由 apps 组装；feature 视图只能引用 `/views`，不能直接取委派服务。delegation-base 视图可以组合 session-base 的视图，MobX 和组件规则与 session-base 相同。卡片按 `task_id` 读取委派状态；不从会话条目、标题或子会话摘要推断任务状态。
 
 #### features
 
@@ -1699,6 +1706,8 @@ startup.start();
 #### 会话视图和插槽（2026-11-29 确认）
 
 离开 `ISessionBaseService` 就无法工作的会话视图放在 `packages/session-base/src/views/`，使用 observer，不写组件单测；纯展示仍下沉 ui。feature 视图只能引用 `@batonai/session-base/views`，不能直接取其服务。页面传入稳定的插槽组件对象，最外层会话视图将它登记到实例，内层从本包服务获取。插槽只接收 sessionKey 和位置 ID，自己取所属 feature 的服务；不传业务数据，不用 React context。打开资源等无界面的操作通过 SessionHandlers 回交调用方。
+
+公共输入框 `SessionComposer` 使用所属服务管理的 composer 实例。会话特有的引用、设置和 @ 目标通过插槽与处理函数接入。委派卡片、标记和子会话视图放在 `delegation-base/views`，插槽仍只传 `sessionKey` 与位置 ID。纯展示卡片保留在 ui；委派状态文字独立于共享 `RunStatusValue`，不扩展其他组件的状态枚举。
 
 #### 状态和逻辑
 
@@ -3968,7 +3977,7 @@ chovy-multica 的代码到 BatonAI 各层的对应：
 | 发出失败                   | 消息退回队列，队列暂停                  | 这一轮标成失败，消息留在对话里；队列里还有消息时暂停               |
 | 不确定是否发出             | 提交标成 `recovery_required`            | 没有这个状态；重启时没发出去的那一轮标成 `interrupted`             |
 | 一轮失败或被中断后         | 没有核对                                | 不接着发队列里的下一条，队列暂停并带上原因                         |
-| 达到并发上限               | 消息留在队列里，不提示                  | 算发出失败，这一轮写明原因；上限默认 30                            |
+| 达到并发上限               | 消息留在队列里，不提示                  | 排队路径等待名额；直接 Send 到上限失败，默认上限 100               |
 | steer                      | 只给它自己的 side 工具用，只支持 Codex  | 第一批提供给用户，两家都支持                                       |
 | 改模型、推理强度、服务档位 | Claude 用控制请求推送，Codex 随每一轮带 | 每次 `Send` 带上，由 `platform/agent` 切换（9.3.16）               |
 
@@ -4160,7 +4169,14 @@ CREATE INDEX file_ref_owner ON file_ref (owner_kind, owner_id);
 
 #### 9.3.24 session 基础能力：`infra/agentrun`（2026-11-21 确认，2026-11-29 扩展队列）
 
-2026-11-29 的实现以[排队下沉方案](session-sink-daemon-design.md)为准：队列所有权迁至 agentrun，普通会话保留用户校验、只读准备、事件投影、委派业务和对外协议。迁移 0029 原子创建两张表、延续 queue_revision、删除旧提交和八个队列列；queue_count 留作同事务投影。
+2026-11-29 委派扩展以[daemon 子方案](delegation-daemon-design.md)为准：
+
+- `agents.max_running_turns` 默认 100。队列在写事务内按其他 session 的 `active_turn_id` 判断名额，不足时保持 queued，不失败、不暂停；结束提交后补位。直接 `Send` 保持到上限返回错误，带 `Resumes` 的续接立即发出。已经由队列预留名额的发送不重复检查内存计数。
+- `agentrun_submission.context` 仅给模型，发出时追加在 PrepareTurn 的上下文之后，不出现在消息、队列或推送中。`kind=delegation` 的系统消息不占用户队列上限；`Queue.HiddenCount` / `QueueState.HiddenCount` 给出隐藏条数。用户不能移除、替换、取出或立即发送系统消息，重排仍携带完整 ID 顺序。
+- `AmendSubmission`、`WithdrawSubmission` 只处理还在排队的系统消息。`NotifyOwner` 将提交事件在同一事务交给归属方；`HoldReason` 将受理与暂停合成一次写入。归属方收到事件后先更新业务行，提交后推送，再启动 provider。
+- `infra/sessioncontext` 通过 agentrun 契约读结论、分页步骤及限长详情，发送、替换和撤回系统输入。它没有自己的表，不判断授权、不定义验收规则；调用方不得在将覆盖归属方旧状态的修改单元里调用它。
+
+2026-11-29 的实现以[排队下沉方案](session-sink-daemon-design.md)为准：队列所有权迁至 agentrun，普通会话保留用户校验、只读准备、事件投影和对外协议；委派业务迁至独立的 `modules/delegation`。迁移 0029 原子创建两张表、延续 queue_revision、删除旧提交和八个队列列；queue_count 留作同事务投影。
 
 新增 `Prepare` / `TurnPreparer`、`Submit`、`UpdateQueue`、`TakeQueued`、`HoldQueue`、`GetQueue`、`QueueStates`、`SubmissionForRequest`。回调结果含 Hold、Settings、Events、Launch 和模型上下文。回调只读数据库，无外部 IO，不写本模块或 session；只用传入的当前 session，不能 Get 旧状态；业务行必须先入库。归属方命令 Submit 会回调此只读准备，这是已确认的第三条例外；Observer 仍只在自主事务末尾通知，不在调用方命令中嵌套通知。
 
@@ -4781,7 +4797,7 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
   - 模型、推理强度、服务档位、权限档位只在这时从智能体复制，之后以对话自己的设置为准；
   - 不发消息，第一次发送时才启动进程。
 - **发送**：
-  1. 检查智能体没有归档。是否有正在运行的轮次由 `agentrun.Send` 在同一个事务里检查（`202015`）。没有排队，运行中要先停下，或者用 steer 插话；
+  1. 检查智能体没有归档。输入经 `agentrun.Submit` 排队，正在运行时可排队或用 steer 插话；发出前 `PrepareTurn` 读取定义、权限与本地记忆，记忆快照写入登记到提交后；
   2. 准备记忆快照和变更提醒；
   3. 组装 `Launch`：
      - 指令：智能体的指令，加上记忆说明；
@@ -4868,266 +4884,57 @@ INSERT INTO agent_session_list_counter (id) VALUES (1);
 - MCP 库（`agent_mcp_server`）。
 - 技能版本、技能导入。
 - 复制智能体；对话里“已记住”的提示。
-- 对话的排队：需要时下沉到 agentrun，不在智能体模块里再写一套。
+- 智能体会话已接入 agentrun 的公共队列，不在智能体模块里再写一套。`source` 区分 `chat`、`delegation`、`im`；列表只列 `chat`。用户停止时同时暂停队列，子任务的停止、回答和连带删除在智能体归档后仍可执行。
 - `max_concurrent_tasks` 的限制，随任务再定。
 
-#### 9.3.27 子 session：subagent 和委派（2026-11-23 确认）
+#### 9.3.27 子 session：subagent 和委派（2026-11-29 修订）
 
-普通对话中的 subagent 由 BatonAI 发起。用户可以从父对话打开平台子对话，查看运行过程、授权请求和结果。Codex 和 Claude Code 使用同一套委派工具，按请求选择子智能体的 Provider。
+详细规则见[委派总览](delegation-plan.md)、[daemon 子方案](delegation-daemon-design.md)和[web 子方案](delegation-web-design.md)。本节取代 2026-11-23 的第一轮结算、父会话连带停止、卡片状态取条目、普通会话拥有委派逻辑等旧决定。
 
-| 种类         | 是什么                                                | 界面上叫 |
-| ------------ | ----------------------------------------------------- | -------- |
-| `delegation` | BatonAI 发起的子 session，可以换 Provider 和模型      | 子任务   |
-| `subagent`   | 为 Provider 原生子 session 保留的存储取值，当前不写入 | —        |
+**模块与身份**
 
-父子关系在 `platform/agentrun` 里闭环（用户决定）：子 session 的记录、父 session 里的入口条目、结束通知、连带停止和删除都由 agentrun 负责。对话、队列、唤醒这些业务仍在上层。委派的做法参考 T3 Code 的 `delegate_task`（2026-11-22 读了它 `322f6544df` 的源码）：每个会话一个令牌的 MCP 服务，子任务就是普通会话，结束后往父会话排一条消息把它叫醒。
+- `modules/delegation → modules/agent/contract`、`modules/agentconversation/contract`。两种会话模块不依赖委派模块；工具配置、固定说明和 mentions 编码在组合根注入。创建、回答、取消、删除经过所属模块，通用读写经 `infra/sessioncontext`；运行状态通过 `infra/agentrun` 读取。
+- `task_id` 就是子会话的 agentrun session ID。主会话和 owner 用 `{kind,id,agent_id}` 定位，智能体归属带 `agent_id`。关系全部按 ID，不按标题。子任务只从主会话卡片打开，不进入任何会话列表；普通会话按 `parent_session_id` 识别。
+- 普通主会话和桌面智能体聊天可以委派；子任务、旁支、任务面板及 IM 会话不能再委派。子任务使用主会话目录和分支，只接收交代的文字与文件路径，不复制主会话历史。
+- `session.kind` 保留 `main`、`delegation`、`subagent`；`subagent` 是 provider 原生子会话的保留值。普通会话的 `Launch.DisableNativeSubagents` 继续关闭 provider 原生入口，使用平台委派工具。
 
-**范围和顺序**
+**委派记录与执行**
 
-1. 阶段 20：agentrun 的父子关系和普通对话里的委派。
-2. 阶段 21：普通对话内所有 subagent 请求走 BatonAI 委派，关闭两种 Provider 的原生入口。
-3. 不做：
-   - 智能体的对话（`biz/agent`）里委派，以及派给某个智能体（9.3.25 第 3、4 层）；
-   - 阻塞等结果（T3 的 `mode: "wait"`），只有异步；
-   - 子任务再委派，只有一层；
-   - 子任务用独立的工作目录（T3 的 `isolation: "worktree"`），子任务和父对话共用目录；
-   - 几个子任务的结果合并成一次唤醒。
+委派模块拥有 `delegation_task`、`delegation_round`、`delegation_question`、`delegation_grant`、`delegation_grant_use`。每次主会话发消息新增 round，按 submission ID 关联任务内容和开出的 turn；不重复存任务文字。只有任务轮结束才唤醒，用户自己排队或在结束后继续聊天不唤醒。任务轮中用户 steer 的原文作为补充列入结果。
 
-**已定的规则**（2026-11-23 用户确认）
+`CreateChild` 在父会话正在运行且未请求停止的轮次中创建子会话，并写入完成态的不可变 delegation 条目；`AddChildEntry` 为后续消息增加指向同一子会话的条目。父会话事件通过它自己的 `OnEvents` 更新，避免跨 owner 丢失推送。agentrun 不再维护 running_delegations 或结算卡片。
 
-| 问题                 | 结论                                                                                |
-| -------------------- | ----------------------------------------------------------------------------------- |
-| 子任务什么时候算结束 | 子 session 的第一轮（带着任务的那一轮）结束。之后用户在子对话里续聊，不再唤醒父对话 |
-| 子任务的权限         | 创建时复制父 session 当时的权限档位，之后各改各的。模型和推理强度可以和父对话不同   |
-| 等结果的方式         | 只有异步：工具立即返回，父对话照常结束本轮；子任务结束后由使用方唤醒父对话          |
-| 子任务能不能续聊     | 能。委派出的子 session 有自己的对话，复用对话的队列                                 |
-| 父对话里显示什么     | 只显示子任务卡片，点开进入子对话；委派工具的调用行不显示（失败的除外）              |
-| 子对话在列表里       | 不单独列出                                                                          |
-| 卡片上显示什么       | 状态：运行中、等你确认、已完成、失败、已停止。不显示子对话最后一条消息的预览        |
-| 停止父对话           | 还在跑的子任务一起停，父对话空闲时也能停。随父对话停掉的子任务不唤醒父对话          |
-| 入口模块             | 上层业务直接调 agentrun，不另建 biz 模块                                            |
+每次主会话发送时读取其当前权限，智能体定义的权限不覆盖这次继承。发送时恢复子任务队列；之后用户又暂停则尊重用户决定。全局上限依 §9.3.24 等待，不设每主会话或每智能体委派上限。
 
-**agentrun：session 的父子关系**
+**唤醒与生命周期**
 
-```sql
-ALTER TABLE session ADD COLUMN kind TEXT NOT NULL DEFAULT 'main'
-  CHECK (kind IN ('main','subagent','delegation'));
-ALTER TABLE session ADD COLUMN parent_session_id TEXT REFERENCES session(id) ON DELETE CASCADE;
-ALTER TABLE session ADD COLUMN parent_item_id    TEXT;   -- 父 session 里的入口条目
-ALTER TABLE session ADD COLUMN running_delegations INTEGER NOT NULL DEFAULT 0;  -- 入口条目还在进行中的委派数
-CREATE INDEX session_parent ON session (parent_session_id) WHERE parent_session_id IS NOT NULL;
-ALTER TABLE turn    ADD COLUMN interrupt_code INTEGER;  -- 中断的原因，收尾时代替 202013（见“停止”）
-ALTER TABLE message ADD COLUMN kind TEXT NOT NULL DEFAULT '';  -- 见“唤醒父对话”
--- 0004 建的 source_session_id、source_turn_id 和索引 session_source 没有代码写入（fork 的来源存在
--- conversation.fork_source_id），一起删掉
-```
+- 会话模块通过提交后通知触发委派处理，经 asyncjobqueue 按主会话串行，不轮询。每个主会话最多一条未发送唤醒，后结束的结果追加进去；提交记录与 round 完成标记在同一事务维护。
+- 唤醒只带结论、ID、状态、其他子任务状态和本轮 steer 原文，过程由模型调用读取工具。唤醒与转交提问是隐藏系统消息，记录区和队列均不显示。暂停且只剩系统消息仍显示“继续”。主会话被停止或重启打断时保持暂停等待用户继续。
+- 停止主会话不停止子任务。用户需进入子任务会话停止或移除其排队消息；模型取消只作用于最近一次任务发送绑定的那一轮，不能误停用户后续轮次。
+- 删除主会话时在同一事务调用 `BeforeDelete`，委派模块经所属模块删除全部子会话，再清自己的记录。不能仅依赖 session 的外键级联，否则另一个模块会留下业务孤儿行。
+- 恢复在 httpserver 可用之后核对未结束任务与未发送唤醒；按提交记录恢复，避免重复唤醒。归档智能体不能再接收主会话的新消息，但在跑的子任务仍可停止、回答及删除。
 
-- 子任务的状态不另存：就是入口条目的状态。`running_delegations` 照 `background_tasks` 的做法由 agentrun 维护（建子 session 时加一，入口条目结束时减一），给上层的摘要用。
-- 父 session 删除时，子 session 由外键级联删除。上层的行（子对话）由上层先删，见“删除”。
-- 只有一层：父 session 的 `kind` 必须是 `main`。
-- 注意：session 的 `kind`（`main`、`subagent`、`delegation`）和对话的 `kind`（`main`、`fork`、`side`）是两套词，子对话的对话行仍是 `main`（9.8）。
-- 契约的变化：
-  - `Session` 加 `Kind`、`ParentSessionID`、`ParentItemID`、`RunningDelegations`；
-  - `CreateInput` 加 `Parent *ParentInput{SessionID, Title}`，新增 `CreateChild(ctx, *CreateInput) (CreateResult, error)` 建委派子 session（`Create` 不变）。权限档位等设置仍由调用方在 `Settings` 里显式给出（复制父 session 的权限是业务规则，在 biz，9.3.2）；
-  - `CreateResult{Session, ParentEvents}`：入口条目写在父 session 上，使用方自己调的方法不回调 `Observer`（9.3.24），所以这些事件经返回值交给使用方推送；
-  - `Session` 加不进 JSON 的 `Instructions`：`Launch.Instructions` 会替代 session 上存的指令，使用方要把两段拼起来；
-  - `SettleDelegations(ctx)`：所有 `Recover` 之后补做入口条目的收尾（见“重启”）；
-  - `SessionInput` 加 `Kind`：写进 `message.kind`，agentrun 只存不解释（见“唤醒父对话”）；
-  - `Interrupt` 加 `StopChildren bool`；`StopBackgroundTasks` 同时停委派子 session；新增 `CancelChild(ctx, parentID, childID)` 给模型取消用（见“停止”）。
+**提问和授权**
 
-**入口条目**
+授权始终交用户；范围为 once、session、parent_session。同类命令按程序名加子命令、文件修改按一类、其他按工具名。自动放行登记 grant_use，卡片显示次数，子任务交互显示“按授权放行”。
 
-父 session 里每个子 session 都有一个入口条目，`parent_item_id` 指向它：
+普通提问先给主会话；主会话忙、暂停、归档或重启后未继续时直接交用户，保密问题也直接交用户。仅因全局名额不足则在主会话队列等待。模型可以回答或 handover 原问题，用户可抢先回答，先到生效。已经解决但尚未发出的提问消息撤回；主会话没回答的提问回到用户。
 
-| 种类         | 入口条目                                                                 | 谁产生   |
-| ------------ | ------------------------------------------------------------------------ | -------- |
-| `delegation` | 新的条目类型 `delegation`，在 `Create` 时插进父 session 正在运行的那一轮 | agentrun |
+**工具与协议**
 
-- `delegation` 条目在 `Create` 的事务里写 `item.started`（`in_progress`），并标为 `final`：父对话这一轮结束后子任务往往还在跑，已结束的轮次只返回 `final` 事件（9.9），不标的话重新载入时卡片会消失。前端已经允许 `item.completed` 整条替换它。
-- 卡片在工具返回之前就出现，不依赖工具调用的结果，父对话这一轮在工具返回前被停下也不会丢。这是 T3 的做法：它在派出时往父会话插一条 `subagent` 条目，而不是去对应工具调用。它和发起它的工具调用的先后不保证（provider 的事件经异步队列写入，MCP 请求走另一条路），界面不依赖这个顺序。
-- `Create` 时父 session 这一轮必须在运行，并且没有记下中断请求（`InterruptRequestedAt`）。否则返回错误，使用方换成 `201014`：用户已经点了停止、provider 还没停下时发出的 `delegation_create` 不会漏掉。
-- 条目的字段：
+MCP 服务名为 `batonai_delegation`，工具为 `delegation_targets`、`delegation_create`、`delegation_send`、`delegation_read`、`delegation_cancel`、`delegation_answer`。create 接收 target、title、task、paths 及 provider 可选模型；send 使用 task_id；read 的 view 为 summary、steps、step。stdio 使用主会话 agentrun ID 与签名令牌连回 daemon，服务验证主会话资格和任务归属，模型不能批准授权。
 
-  | 字段         | 说明                                                       |
-  | ------------ | ---------------------------------------------------------- |
-  | `session_id` | 子 session                                                 |
-  | `owner`      | 子 session 的 owner（`{kind, id}`），界面据此打开子对话    |
-  | `provider`   | 子 session 的 provider                                     |
-  | `text`       | 卡片标题（和 `background_task` 一样用 `text`，不另加字段） |
-  | `error`      | 结束时的原因（`{code, msg}`，9.8），只有失败和停止时有     |
+界面使用 `DelegationService` 批量读取状态、列表汇总、目标、授权使用记录以及回答。主题 `delegation` 的 `delegation_task.updated` 推送完整任务状态。状态为 queued、running、waiting_approval、waiting_answer、waiting_parent、completed、failed、interrupted、cancelled。running 汇总包括 running 与 waiting_*；waiting 汇总只包括等待用户的授权和提问。
 
-- 子 session 第一轮结束时，入口条目跟着结束，状态按轮次换算：`completed` → `completed`，`failed` → `failed`，`interrupted` → `cancelled`，`error` 取轮次的原因。这条 `item.completed` 的 `turn_id` 是父 session 发起它的那一轮，和 detached 交互的 `interaction.resolved` 一样，已结束的轮次也会收到。
-- **另开事务写**：子 session 这一轮的事务提交后，agentrun 往 `platform/asyncjobqueue` 放一个任务（key `session/<父 session id>`），在新的事务里写父 session 的 `item.completed`、`running_delegations` 减一，并调父 session owner 的 `Observer.OnEvents`。不放在子 session 的事务里，是因为回调出错会回滚整个事务（9.3.24）：父对话那边出错会把一个成功的子任务记成失败，补救事务也会一直失败。
-- 这个任务可以重复执行：入口条目已经结束就什么都不做。启动时 agentrun 补跑所有“子 session 第一轮已结束、入口条目还在进行中”的任务，排在所有 session 的 `Recover` 之后（见“重启”）。
-- 父 session 已经不在（被删除）时什么都不做。
+**前端**
 
-**委派的流程**
+`@batonai/delegation-base` 拥有任务状态、卡片、列表标记和 `/delegations/:taskId` 子会话视图；features 登记所属数据来源、插槽和草稿。卡片按 task_id 取状态与最近任务轮预览，重复条目用紧凑入口。卡片可回答授权/提问，没有停止按钮。智能体聊天在 `/agents/:agentId/chats/:sessionId`，只在智能体页面列出。@ 选中的目标以 mentions 结构化 ID 随输入保存，daemon 转成只给模型的上下文。
 
-```
-父对话这一轮（Claude Code / Codex）
-  │ 调 MCP 工具 delegation_create(provider, task, …)
-  ▼
-daemon mcp delegation 子命令（stdio）──固定证书的 HTTPS──▶ DelegationToolService（app）
-                                                           │
-                                                           ▼
-                                          biz/agentconversation.CreateDelegation（一个事务）
-                                            1. 校验令牌和规则，读出父 session 的权限档位
-                                            2. agentrun.Create(Parent = 父 session，权限 = 父的)
-                                               → 子 session 行；父 session 写入口条目 item.started
-                                            3. 插入子对话行（parent_conversation_id = 父对话）
-                                            4. Submit 任务（子对话空闲且队列为空，立即开第一轮）
-                                            提交后推送子对话、父对话（入口条目）两边
-  ◀──────── 立即返回子对话 ID ───────────────────────────────┘
-父对话这一轮照常结束
-
-子 session 第一轮结束（agentrun 的回调事务）
-  │ 子 session：turn.completed → biz 照常处理子对话的队列
-  │ 提交后放任务 → 新事务：父 session 写入口条目 item.completed
-  │                       → 父对话的 OnEvents 提交唤醒消息
-  ▼
-父对话空闲就开新的一轮，正在跑就排在后面（9.3.21 的入队和出队）
-```
-
-**委派工具（MCP）**
-
-- 照 `batonai_memory`（9.3.26）：daemon 自己的 `mcp delegation` 子命令，stdio，从环境变量拿到 daemon 地址（`BATONAI_ENDPOINT`）、证书指纹（`BATONAI_CERT_SHA256`）、对话 ID（`BATONAI_CONVERSATION`，父对话）和令牌（`BATONAI_TOKEN`），用固定证书的 HTTPS 连回 daemon。连回 daemon 的客户端放在 `app/common/daemonclient`，和 `mcp memory` 共用。子命令只做 MCP 和 RPC 之间的转换。服务名 `batonai_delegation`。
-- 业务失败（比如 `201014`、provider 不可用）以 MCP 的 `isError: true` 返回，provider 才会把这次工具调用记成失败，界面才会显示它（见“对话流里的显示”）。
-- 工具（用户决定的默认值）：
-
-  | 工具                 | 参数                                                                     | 返回                                   |
-  | -------------------- | ------------------------------------------------------------------------ | -------------------------------------- |
-  | `delegation_targets` | 无                                                                       | 可用的 provider 和各自的模型、推理强度 |
-  | `delegation_create`  | `provider`（必填）、`task`（必填）、`title`、`model`、`reasoning_effort` | 子对话 ID 和状态                       |
-  | `delegation_read`    | 子对话 ID                                                                | 状态；结束后带最终回答或失败原因       |
-  | `delegation_cancel`  | 子对话 ID                                                                | 停下子对话正在跑的那一轮，返回状态     |
-
-- 子任务的 ID 就是子对话 ID，不另造一个。
-- 四个工具放进 `Launch.AllowedTools`，用户不会被问“是否允许委派”。
-- 令牌：`credential.Sign("delegation:" + 父对话 ID)`。前缀把它和记忆的令牌（签 `agent_session.id`）分开。接口里没有父对话 ID 参数，一个令牌只能以这个对话的身份派活、读和停它自己派出的子任务。对话删除后令牌自然失效。
-- 路由：照 `MemoryToolRoute`（挂在 `app/agent` 上，`app/server` 只负责挂载），在 `app/agentconversation` 上加 `DelegationToolRoute`，不经过 Bearer 中间件，只检查 Host。`server.Routes` 原来只有一个 `MemoryTool`，改成一组 `Tools`。令牌由 `biz/agentconversation` 校验，app 不直接调 platform（9.3.23）。以后 `biz/agent` 要委派时，各自挂自己的路由。
-- 规则（在 `biz/agentconversation`）：
-  - 调用方必须是普通对话，没有归档，有一轮正在运行且没有中断请求（入口条目挂在这一轮上）；否则返回 `201014`；
-  - provider 不可用、模型不存在沿用新建对话已有的状态码。
-
-**交给 provider**
-
-- 主对话每次发出都带 `Launch`，包括压缩那一轮：`MCPServers` 一项 `batonai_delegation`，`AllowedTools` 四个工具，`Instructions` 是 session 上存的指令加委派说明。子对话和 side 对话不提供这些工具，所以只有一层。`biz/agentconversation` 构造时注入 `httpserver`（地址和证书指纹）、`credential` 和可执行文件路径，和 `biz/agent` 一样。
-- 委派说明写明工具名（Claude 的 MCP 工具延迟加载，要先查找再调用，9.3.26“已知限制”）；派出后结束本轮，不要轮询 `delegation_read`；收到唤醒消息后结果已经附上，直接验收。
-- 普通对话发送及压缩时设置 `Launch.DisableNativeSubagents`，包括子对话和 side 对话。子对话和 side 对话只设置这个开关及原有指令。Codex 在启动、恢复线程时传入 `features.multi_agent = false` 和 `features.multi_agent_v2 = false`。Claude Code 传入 `--disallowedTools Agent,Task`。用户点名 Codex 或 Claude subagent 时，父对话调用 `delegation_create` 并选择对应 Provider。
-- Claude：普通对话没有 HOME，不加 `--strict-mcp-config`，用户本机的 MCP 照常可用，`--mcp-config` 只是追加一项（`claudeArgs` 现在就是这样）。
-- Codex：普通对话共用一个全局 app-server，agentrun 现在对这种对话的 `Launch` 只要带 MCP 就返回 `ErrInvalid`。改法：
-  - 共用 app-server 的 session，`Launch` 支持 `MCPServers`、`AllowedTools`、`Instructions` 和 `DisableNativeSubagents`，其余配置仍要求 HOME；
-  - `MCPServers` 不写 `config.toml`，在 `thread/start`、`thread/resume`、`thread/fork` 的 `config` 参数里按线程传 `mcp_servers.batonai_delegation`，`env` 直接写值（不用 `env_vars`：同一个进程的环境变量只能有一个值），免确认的工具设 `approval_mode = "approve"`。T3 Code 对共用的 app-server 就是按线程传 MCP 配置（它用 HTTP 加不同的 `Authorization` 头）；
-  - fork 和 side 经 `thread/fork` 时不带 `Launch`。实测 fork 出的线程不继承源线程的 MCP 配置（V20.1），没有这个服务。fork 出的线程没有指纹，第一次发出时按“指纹变了”处理，用新对话的配置 `thread/resume`；
-  - 实测还发现：线程仍加载在 app-server 上时，`thread/resume` 不采用新的 `config`。所以共用 app-server 的连接关闭时对线程调 `thread/unsubscribe`，下次 resume 才会带着新配置重新加载。还没跑过一轮的线程没有历史可以重新加载，关闭时不退订；
-  - V20.1 已实测通过（`docs/bootstrap-validation.md`“阶段 20 的实测”）。
-- `Launch` 的指纹（9.3.26）对一个对话是固定的，只有上线后第一次发出时会重启一次已有的进程，历史不丢。
-
-**对话的数据**
-
-```sql
-ALTER TABLE conversation ADD COLUMN parent_conversation_id TEXT;
-CREATE INDEX conversation_parent ON conversation (parent_conversation_id)
-  WHERE parent_conversation_id IS NOT NULL;
-```
-
-- 它有三个用处：主列表据此隐藏子对话；唤醒和校验时找父对话；删除父对话时找子对话。
-- 跨模块不建外键，和 `side_source_id` 一样。
-- `kind` 仍是 `main`：改 CHECK 要重建整张表，列表也不按 `kind` 过滤。
-- 线上的 `Conversation` 加 `parent_conversation_id`。
-
-**唤醒父对话**
-
-- `biz/agentconversation` 的 `OnEvents` 收到父对话上 `delegation` 条目的 `item.completed` 时，往父对话提交一条唤醒消息，除非原因是 `202016`（父对话这边自己停的，见“停止”）。
-- 唤醒消息是一条普通提交，`item` 只带 `kind: "delegation"`、`child_conversation_id` 和给用户看的 `text`（比如“子任务「补齐 X 的单测」已完成”）。用户的 `Submit` 不能带这两个字段（`201003`）。
-- **结果在发出时现读**：`openTurn` 发现提交是唤醒消息时，读子 session 第一轮的最终回答（9.9：最后一段非空的 `assistant_text`）或失败原因，放进 `SessionInput.Context` 交给 provider（只随本轮输入发出，不写进消息和事件，9.3.26），最多 64 KB，超出截断。不存在提交里：排队、暂停、重启后恢复、立即发送都走 `openTurn`，结果不会丢；也不会随 `queue.updated` 推给前端。和 9.3.26 发送时才组装记忆提醒是同一个做法。子对话只能随父对话删除，所以发出时一定读得到。
-- 写下的用户消息带 `kind: "delegation"`，界面显示成通知行。在队列里也显示成通知，不能编辑，可以移除。
-- `message.kind` 的取值：`''` 是用户输入，`delegation` 是唤醒消息。`SessionInput.Kind` 由使用方给，agentrun 原样存、写进 `message.created`。
-- 入队和出队完全按 9.3.21：父对话空闲、队列为空、没有暂停时立即开一轮；否则排在后面；队列暂停时等用户恢复。启动阶段产生的唤醒见“重启”。
-- 父对话已归档时不提交（和 T3 归档时丢弃待唤醒的做法一样），在日志里记下；队列已满时同样不提交。结果仍能从卡片和 `delegation_read` 读到。
-
-**停止**（照 T3 Code：`Orchestrator.dispatchThreadStop`、`ThreadManagementService.stopDelegatedTasks`）
-
-| 情况                                             | 处理                                                                                                                                                                          |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 父 session 正常结束这一轮                        | 运行中的子任务继续执行，完成后唤醒父对话                                                                                                                                      |
-| 用户在父对话上点停止，这一轮正在运行             | `InterruptTurn` → `agentrun.Interrupt(StopChildren = true)`：同时中断入口条目还在进行中的委派子 session                                                                       |
-| 用户在父对话上点停止，父对话空闲、子任务在跑     | `StopBackgroundTasks` 同时中断这些子 session。摘要的 `running_delegations` 大于 0 时停止按钮可用，和有后台任务时一样                                                          |
-| 子任务第一轮已经结束、用户在子对话里续聊         | 不算子任务，父对话停止时不受影响                                                                                                                                              |
-| 模型调 `delegation_cancel`                       | `agentrun.CancelChild`：只中断这一个子 session，不唤醒父对话（工具已经返回了状态）                                                                                            |
-| 随父对话停下、被模型取消的子任务                 | 子 session 那一轮记下 `interrupt_code = 202016`，收尾时用它代替 `202013`；入口条目 `cancelled`、`error` 是 `202016` `agent_cancelled_by_parent`；使用方看到这个码不唤醒父对话 |
-| 停止生效前子任务恰好正常结束                     | 照常唤醒；唤醒消息进入父对话的队列，队列被停止暂停时等用户恢复                                                                                                                |
-| 队列的“立即发送”中断父对话当前轮                 | `StopChildren = false`，子任务不受影响                                                                                                                                        |
-| 用户在子对话里停止第一轮，或在第一轮用“立即发送” | 子任务以 `cancelled`（`202013`）结束，唤醒父对话，带上已有的部分结果；之后子对话里的新一轮是用户自己的续聊                                                                    |
-
-**删除**
-
-- 子对话不能单独删除，`DeleteConversation` 返回 `201016`。界面上子对话不提供删除。归档同理，子对话随父对话的归档状态显示。
-- 删除父对话：在一个事务里按 9.3.24 的顺序删每个子对话（对话行，然后 `agentrun.Delete`），最后删父对话。`Delete` 的 `Followup` 会关掉进程，不用先中断。子 session 也会被外键级联删除，这里显式删是为了拿到 `Followup`。
-
-**重启**
-
-- 重启前正在跑的子 session 轮次照常标成 `interrupted`（9.3.22），原因是 `202014`；记下了 `interrupt_code` 的用它。`Recover` 只处理这个 session 自己，不碰父 session。
-- 所有 session 的 `Recover` 结束后，agentrun 补跑入口条目的收尾任务（见“入口条目”），父对话照常收到 `item.completed`。这样不受 `Starting` 恢复对话的先后影响：父对话自己的 `Recover` 不会把唤醒开的一轮当成重启前的残留。
-- 启动阶段产生的唤醒消息只入队，不发出，并用 `202014` 暂停父对话的队列，等用户恢复，和“重启后有消息的队列一律暂停”（9.3.21）一致。`biz/agentconversation` 按 `Starting` 是否结束区分（9.3.8 的启动阶段）。
-
-**对话流里的显示**
-
-```
-用户：把 X 改了，测试让 Codex 去补
-Claude：我先改 X……
-[工具组] Read · Edit · Bash ▸
-┌ 子任务 · Codex ─────────────────────────┐
-│ 补齐 X 的单测                 ● 运行中 │   ← delegation 条目；点开进入子对话
-└─────────────────────────────────────────┘
-Claude：已经交给 Codex，完成后我再验收。
-── 子任务「补齐 X 的单测」已完成 · 查看 ──      ← 唤醒消息：通知行，不是用户气泡
-Claude：Codex 加了 6 个测试，我看过了……
-```
-
-- `delegation` 条目显示成卡片，不参与工具分组，也不算“工作过程”：轮次结束后不随工作过程折叠（9.9 的 `isWork`）。状态取条目的 `status`；`in_progress` 时再看子对话摘要的 `pending_interaction_count`，有待回答的交互就显示“等你确认”。子对话摘要本来就在 `conversations` 推送里。
-- `server` 是 `batonai_delegation` 的 `tool_call` 不出行，失败的照常显示（`delegation_create` 失败时没有卡片，要让用户看到）。按服务名判断，不按工具名；服务名是 daemon 的常量，不是 provider 的东西（7.1）。
-- 唤醒消息（`kind: "delegation"`）显示成通知行，“查看”跳到子对话。
-- 子对话：顶部显示“由「父对话标题」派出”，点击回到父对话。主列表过滤掉 `parent_conversation_id` 不为空的对话。
-- 父对话摘要的 `running_delegations` 大于 0 时，列表和输入框上方提示，停止按钮可用。
-- 界面细节实现时先查 design.md 的共享组合；`packages/ui` 新增的组件带 Storybook。
-
-子任务卡、打开子对话和异步唤醒参考 [T3 Code 的平台委派](https://github.com/pingdotgg/t3code/blob/main/docs/orchestration-v2/orchestrator-mcp-server.md#delegate_task)。
-
-**接口（草案）**
-
-- proto：
-  - `Conversation` 加 `parent_conversation_id`、`running_delegations`；`Message` 加 `kind`；
-  - 条目 JSON 加类型 `delegation` 和它的字段（`agentrun.md`）；
-  - 新增 `DelegationToolService`（`ListTargets`、`CreateDelegation`、`ReadDelegation`、`CancelDelegation`），只给子命令用。
-- 界面不需要新的 RPC：打开子对话用 `GetConversation`，停止用已有的 `InterruptTurn`、`StopBackgroundTasks`。
-- 业务状态码：
-
-  | 号码     | reason                          | 意思                                                     |
-  | -------- | ------------------------------- | -------------------------------------------------------- |
-  | `201013` | `delegation_not_found`          | 子对话不存在，或不是这个对话派出的                       |
-  | `201014` | `delegation_not_allowed`        | 这个对话不能委派：它自己是子对话，或者没有正在运行的轮次 |
-  | `201015` | `invalid_delegation_token`      | 令牌和对话对不上（和 `invalid_memory_token` 同样的词序） |
-  | `201016` | `delegation_delete_not_allowed` | 子对话不能单独删除或归档                                 |
-  | `202016` | `agent_cancelled_by_parent`     | 子 session 被父 session 一方停止（父对话停止、模型取消） |
-
-  `201030`–`201032`、`201041` 已作废，不复用。
-
-**待验证**（阶段 20 第一步，Claude Code 2.1.329、Codex 0.170.0；V20.1–V20.4 已于 2026-11-23 通过，V20.3 在 20.5 的端到端验证里通过）
-
-- V20.1：Codex 共用的 app-server 上，`thread/start`、`thread/resume`、`thread/fork` 的 `config` 按线程传 `mcp_servers.<name>`（stdio，`env` 直接写值，`tools.<tool>.approval_mode`）能否生效；两个线程 `env` 不同时，各自的 MCP 子进程是否拿到自己的值；fork 出的线程用不同的 `env` 再 `thread/resume`，是否换成新的值。
-- V20.4：MCP 工具返回 `isError: true` 时，两个 CLI 的工具调用条目是否记成失败。
-- V20.2：Claude 普通对话加上 `--mcp-config` 后，用户本机配置的 MCP 是否仍然可用。
-- V20.3：两个 CLI 在派出后能否按说明结束本轮；唤醒消息开新的一轮后，模型能否直接用附上的结果验收。
-
-**以后**
-
-- 几个子任务的结果合并成一次唤醒（T3 的 cohort）。
-- 子任务用独立的工作目录（worktree）。
-- 子任务的授权和提问转给父对话处理（9.3.25 方向 2）。
-- 智能体的对话里委派、派给智能体、多层任务树（9.3.25 第 3、4 层）。
+任务交代、逐个验收、整体检查、最多三次打回和总结格式属于固定说明，代码不建立验收状态机。
 
 #### 9.3.28 IM 机器人接入（一期飞书，2026-11-26 确认）
+
+2026-11-29：本版 IM 暂不可用。13 个对外接口返回 `213011 im_unavailable`，启动不连接平台；保留代码和表，以下记录为接入设计背景。智能体不保留旧的直接 Send 接口。
 
 详细后端设计见 [im-daemon-design.md](./im-daemon-design.md)。本节记录核心边界与模块关系：
 
@@ -5393,26 +5200,30 @@ agent：
 
 轮次和条目：
 
-| 意思                           | 统一的词                                                                                               | 不再用的说法                                    |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| 一轮结束的事件                 | `turn.completed`                                                                                       | `turn.ended`                                    |
-| 轮次被中途停下                 | `interrupted`                                                                                          | `cancelled`                                     |
-| 轮次以外的对象被中途停下       | `cancelled`（条目、交互、后台任务）                                                                    | `canceled`、`stopped`                           |
-| 用户发的消息                   | `message.created` 事件                                                                                 | `user.message`、`user_input` 条目               |
-| 条目的标识                     | `item_id`                                                                                              | `key`                                           |
-| agent 输出的文字               | `assistant_text`                                                                                       | `agent_text`                                    |
-| 工具调用                       | `tool_call`                                                                                            | `mcp_call`                                      |
-| 工具的名字                     | `tool`                                                                                                 | `name`                                          |
-| 工具已运行的时间               | `elapsed_ms`                                                                                           | `elapsed_seconds`                               |
-| 文件改动的列表                 | `changes`                                                                                              | `files`                                         |
-| 文件改动的类型                 | `add`、`delete`、`update`、`move`                                                                      |                                                 |
-| Claude Code 的 `Edit`、`Write` | 记成 `file_change`，和 Codex 一致                                                                      | `tool_call` 附带文件改动                        |
-| 被用户拒绝的条目               | 状态 `declined`                                                                                        |                                                 |
-| 一个条目由另一个条目派生       | `parent_item_id`（后台任务用它）                                                                       | `parent_tool_use_id`、`tool_use_id`             |
-| 子智能体的运行记录             | 写进子 session，父 session 保存入口条目（9.3.27）                                                      | `subagent` 类型加 `item_kind`                   |
-| Provider 原生子 session        | 保留的 session `kind` 取值 `subagent`（9.3.27）                                                        |                                                 |
-| 普通对话里发起的子任务         | `delegation`（session 的 `kind`、条目类型、MCP 服务 `batonai_delegation`），界面上叫“子任务”（9.3.27） | `task`、`delegated_task`                        |
-| 父 session、父对话             | `parent_session_id`、`parent_item_id`、`parent_conversation_id`                                        | `source_session_id`（fork 用 `fork_source_id`） |
+| 意思                           | 统一的词                                                                                                                                      | 不再用的说法                                    |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 一轮结束的事件                 | `turn.completed`                                                                                                                              | `turn.ended`                                    |
+| 轮次被中途停下                 | `interrupted`                                                                                                                                 | `cancelled`                                     |
+| 轮次以外的对象被中途停下       | `cancelled`（条目、交互、后台任务）                                                                                                           | `canceled`、`stopped`                           |
+| 用户发的消息                   | `message.created` 事件                                                                                                                        | `user.message`、`user_input` 条目               |
+| 条目的标识                     | `item_id`                                                                                                                                     | `key`                                           |
+| agent 输出的文字               | `assistant_text`                                                                                                                              | `agent_text`                                    |
+| 工具调用                       | `tool_call`                                                                                                                                   | `mcp_call`                                      |
+| 工具的名字                     | `tool`                                                                                                                                        | `name`                                          |
+| 工具已运行的时间               | `elapsed_ms`                                                                                                                                  | `elapsed_seconds`                               |
+| 文件改动的列表                 | `changes`                                                                                                                                     | `files`                                         |
+| 文件改动的类型                 | `add`、`delete`、`update`、`move`                                                                                                             |                                                 |
+| Claude Code 的 `Edit`、`Write` | 记成 `file_change`，和 Codex 一致                                                                                                             | `tool_call` 附带文件改动                        |
+| 被用户拒绝的条目               | 状态 `declined`                                                                                                                               |                                                 |
+| 一个条目由另一个条目派生       | `parent_item_id`（后台任务用它）                                                                                                              | `parent_tool_use_id`、`tool_use_id`             |
+| 子智能体的运行记录             | 写进子 session，父 session 保存入口条目（9.3.27）                                                                                             | `subagent` 类型加 `item_kind`                   |
+| Provider 原生子 session        | 保留的 session `kind` 取值 `subagent`（9.3.27）                                                                                               |                                                 |
+| 会话派发的子任务               | session kind、条目、MCP 服务名用 `delegation`；业务记录用 `delegation_task`，接口 ID 用 `task_id`，事件为 `delegation_task.updated`（9.3.27） | `delegated_task`、单独作对象名的 `task`         |
+| 子任务等待状态                 | `waiting_approval`、`waiting_answer`、`waiting_parent`                                                                                        | 含糊的 `pending` 业务状态                       |
+| 提问的去向                     | `parent`、`user`                                                                                                                              | —                                               |
+| 主会话名下子任务授权范围       | `parent_session`                                                                                                                              | —                                               |
+| 按授权自动放行的记录           | `grant_use`（表 `delegation_grant_use`）                                                                                                      | —                                               |
+| 父 session、父对话             | `parent_session_id`、`parent_item_id`、`parent_conversation_id`                                                                               | `source_session_id`（fork 用 `fork_source_id`） |
 
 交互：
 
@@ -6000,7 +5811,7 @@ type TurnRow =
 | 不出行的条目 | 授权只作为交互显示，不进对话流；带 `parentItemId` 的条目并到父条目下（子 agent 第一批只显示发起它的工具调用）；`server` 是 `batonai_delegation` 的 `tool_call` 不显示，失败的除外（9.3.27）；不认识的 `kind` 不显示 |
 | 推理挂在哪里 | 紧跟着一段回答的推理挂到这段回答上；夹在两次工具调用之间的推理并进工具组；其余的推理单独一行                                                                                                                        |
 | 工具调用分组 | 相邻的工具调用合成一组，一次也算一组；交互、任务不参与分组                                                                                                                                                          |
-| 子任务       | `delegation` 条目显示成卡片，点开进入子对话；`kind` 是 `delegation` 的用户消息显示成通知行；主列表不显示 `parentConversationId` 不为空的对话（9.3.27）                                                              |
+| 子任务       | `delegation` 条目显示成卡片，点开进入子对话；`kind` 是 `delegation` 的用户消息和排队项不展示；主列表不显示 `parentSessionId` 不为空的对话（9.3.27）                                                                 |
 | 最终回答     | 轮次结束后，最后一段非空的 `assistant_text` 是最终回答，提供复制                                                                                                                                                    |
 | 折叠工作过程 | 轮次结束后，最终回答之前的工作过程折叠起来                                                                                                                                                                          |
 | 处理中       | 运行中的轮次还没有可见的输出时，显示“处理中”（`showProcessing`）                                                                                                                                                    |

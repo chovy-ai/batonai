@@ -6,6 +6,7 @@ import {
   makeSafeDisposable,
 } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
+import type { SubmitItem } from '@batonai/data-service';
 import {
   type AgentDraft,
   type AgentInspectorLayout,
@@ -30,6 +31,7 @@ import type {
   ISkillListModel,
   MemorySelection,
 } from '../agent.interface';
+import { AgentChatManager } from './agent-chat-manager';
 import { AgentDraftManager } from './agent-draft-manager';
 import { AgentEditManager } from './agent-edit-manager';
 import { AgentInputError, agentError } from './agent-error';
@@ -56,6 +58,7 @@ export class AgentService extends Disposable implements IAgentService {
   readonly onError = this.errors.event;
   private readonly autosaves = this._register(new Emitter<[agentId: string]>());
   readonly onDidAutosave = this.autosaves.event;
+  private readonly chatManager: AgentChatManager;
   private readonly catalog: CatalogManager;
   private readonly agentList: AgentListManager;
   private readonly skillList: SkillManager;
@@ -81,6 +84,7 @@ export class AgentService extends Disposable implements IAgentService {
     private readonly skillData: ISkillDataService,
   ) {
     super();
+    this.chatManager = this._register(instantiation.createInstance(AgentChatManager));
     const report = (notice: AgentNotice) => this.errors.fire(notice);
     this.catalog = this._register(instantiation.createInstance(CatalogManager, report));
     const agents = new AgentListModel(this.catalog.model);
@@ -110,6 +114,39 @@ export class AgentService extends Disposable implements IAgentService {
     this.providers = this.catalog.model;
   }
 
+  chats(id: string) {
+    return this.chatManager.list(id);
+  }
+  newChat(id: string) {
+    return this.chatManager.draft(id);
+  }
+  openChats(id: string) {
+    return this.chatManager.openList(id);
+  }
+  openChat(agentId: string, id: string) {
+    return this.chatManager.open(agentId, id);
+  }
+  openNewChat(id: string) {
+    return this.chatManager.openNew(id);
+  }
+  chooseChatDirectory(id: string) {
+    return this.chatManager.chooseDirectory(id);
+  }
+  startChat(id: string, cwd: string, item?: SubmitItem) {
+    return this.chatManager.startChat(id, cwd, item);
+  }
+  renameChat(agentId: string, id: string, title: string): void {
+    void this.chatManager.change(agentId, id, { title });
+  }
+  archiveChat(agentId: string, id: string, archived: boolean): void {
+    void this.chatManager.change(agentId, id, { archived });
+  }
+  deleteChat(agentId: string, id: string): void {
+    void this.chatManager.remove(agentId, id);
+  }
+  showArchivedChats(agentId: string, archived: boolean): void {
+    this.chatManager.setArchived(agentId, archived);
+  }
   loadProviderCatalog() {
     return this.catalog.load();
   }

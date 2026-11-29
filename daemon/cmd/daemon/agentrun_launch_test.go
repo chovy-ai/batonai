@@ -145,7 +145,7 @@ func newLaunchRecorder(t *testing.T, f *conversationFixture) (*agentrunimpl.Sess
 			t.Error(err)
 		}
 	})
-	s := agentrunimpl.NewSessions(f.storage, clk, ids, m, f.jobs, f.files, nil, logger)
+	s := agentrunimpl.NewSessions(&config.Config{Agents: config.Agents{MaxRunningTurns: 1}}, f.storage, clk, ids, m, f.jobs, f.files, nil, logger)
 	done := make(chan struct{}, 1)
 	s.Observe("test", sessionObserverFunc(func(ctx context.Context, _ *agentrun.Session, events []agentrun.SessionEvent) error {
 		for i := range events {

@@ -18,10 +18,7 @@ export const ConversationHeaderBreadcrumb = observer(function ConversationHeader
   const service = useService(IAgentConversationService);
   const summary =
     service.list.summaries.get(conversationId) ?? service.conversation(conversationId)?.summary;
-  const sourceId =
-    summary?.parentConversationId ??
-    summary?.side?.sourceConversationId ??
-    summary?.fork?.sourceConversationId;
+  const sourceId = summary?.side?.sourceConversationId ?? summary?.fork?.sourceConversationId;
   const sourceTitle = sourceId
     ? conversationTitle(service.list.summaries.get(sourceId)?.title)
     : '';

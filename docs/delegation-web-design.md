@@ -173,21 +173,21 @@ export interface DelegationOwner {
   readonly agentId?: string;
 }
 export type DelegationStatus =
-  | "queued"
-  | "running"
-  | "waiting_approval"
-  | "waiting_answer"
-  | "waiting_parent"
-  | "completed"
-  | "failed"
-  | "interrupted"
-  | "cancelled";
+  | 'queued'
+  | 'running'
+  | 'waiting_approval'
+  | 'waiting_answer'
+  | 'waiting_parent'
+  | 'completed'
+  | 'failed'
+  | 'interrupted'
+  | 'cancelled';
 export interface DelegationTask {
   readonly taskId: string;
   readonly parent: DelegationOwner;
   readonly owner: DelegationOwner;
   readonly target: {
-    readonly kind: "provider" | "agent";
+    readonly kind: 'provider' | 'agent';
     readonly id: string;
     readonly name: string;
   };
@@ -196,9 +196,9 @@ export interface DelegationTask {
   readonly rounds: number;
   readonly interaction?: Interaction;
   readonly question?: {
-    readonly route: "parent" | "user";
+    readonly route: 'parent' | 'user';
     readonly note?: string;
-    readonly answeredBy?: "parent" | "user";
+    readonly answeredBy?: 'parent' | 'user';
   };
   /** 任务这一轮里最后一条有文字的消息的开头；那一轮还没开始时为空串。 */
   readonly lastMessagePreview: string;
@@ -212,38 +212,28 @@ export interface DelegationSummary {
   readonly waiting: number;
 }
 export interface DelegationTarget {
-  readonly kind: "provider" | "agent";
+  readonly kind: 'provider' | 'agent';
   readonly id: string;
   readonly name: string;
   readonly description?: string;
 }
 export interface DelegationGrantUse {
   readonly interactionId: string;
-  readonly action: "command" | "file_change" | "tool";
+  readonly action: 'command' | 'file_change' | 'tool';
   readonly pattern: string;
   readonly createdAt: string;
 }
 export interface IDelegationDataService extends BrandedService {
-  getTasks(
-    taskIds: readonly string[],
-    signal?: AbortSignal,
-  ): Promise<DelegationTask[]>;
+  getTasks(taskIds: readonly string[], signal?: AbortSignal): Promise<DelegationTask[]>;
   listSummaries(signal?: AbortSignal): Promise<DelegationSummary[]>;
   listTargets(signal?: AbortSignal): Promise<DelegationTarget[]>;
-  listGrantUses(
-    taskId: string,
-    signal?: AbortSignal,
-  ): Promise<DelegationGrantUse[]>;
-  answerQuestion(
-    taskId: string,
-    interactionId: string,
-    answer: Answer,
-  ): Promise<void>;
+  listGrantUses(taskId: string, signal?: AbortSignal): Promise<DelegationGrantUse[]>;
+  answerQuestion(taskId: string, interactionId: string, answer: Answer): Promise<void>;
   answerApproval(
     taskId: string,
     interactionId: string,
-    status: "approved" | "declined",
-    scope: "once" | "session" | "parent_session",
+    status: 'approved' | 'declined',
+    scope: 'once' | 'session' | 'parent_session',
   ): Promise<void>;
   subscribe(receive: (task: DelegationTask) => void): IDaemonSubscription;
 }
@@ -283,16 +273,13 @@ export interface IDelegationBaseService extends BrandedService {
   answerApproval(
     taskId: string,
     interactionId: string,
-    status: "approved" | "declined",
-    scope: "once" | "session" | "parent_session",
+    status: 'approved' | 'declined',
+    scope: 'once' | 'session' | 'parent_session',
   ): void;
   /** 某个操作正在进行或失败时的状态，供卡片显示。 */
   pending(taskId: string): { readonly busy: boolean; readonly error?: string };
   /** 子任务会话里的一条授权是不是按授权自动放行的。子任务会话打开期间保持更新。 */
-  grantUse(
-    taskId: string,
-    interactionId: string,
-  ): DelegationGrantUse | undefined;
+  grantUse(taskId: string, interactionId: string): DelegationGrantUse | undefined;
 
   /** 一种会话登记自己的数据来源和插槽。启动时调用一次。 */
   registerOwner(kind: string, owner: DelegationOwnerRegistration): IDisposable;
@@ -305,7 +292,7 @@ export interface IDelegationBaseService extends BrandedService {
   mentions(composerKey: string): readonly DelegationTarget[];
   addMention(composerKey: string, target: DelegationTarget): void;
   /** 取出要随消息发出的对象：只保留文字里仍然出现的那些。 */
-  takeMentions(composerKey: string, text: string): SubmitItem["mentions"];
+  takeMentions(composerKey: string, text: string): SubmitItem['mentions'];
 }
 
 export interface DelegationOwnerRegistration {

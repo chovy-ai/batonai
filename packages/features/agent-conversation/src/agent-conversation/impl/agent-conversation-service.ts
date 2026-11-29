@@ -12,10 +12,13 @@ import {
   type ConversationSummary,
   type CreateSideConversationInput,
   IAgentConversationDataService,
+  IConversationDraftDataService,
+  ISessionDraftDataService,
   type Provider,
   type Settings,
   type SideTab,
 } from '@batonai/data-service';
+import { IDelegationBaseService } from '@batonai/delegation-base';
 import { IHostFileService, StatusCode } from '@batonai/infra';
 import {
   IHostWebPreviewService,
@@ -40,6 +43,7 @@ import type {
   IProviderCatalogModel,
 } from '../agent-conversation.interface';
 import { ConversationImportManager } from './conversation-import-manager';
+import { conversationSessionSource } from './conversation-session-source';
 import { ConversationSideLayoutManager } from './conversation-side-layout-manager';
 import { ListManager } from './list-manager';
 import { NewConversationManager } from './new-conversation-manager';
@@ -54,6 +58,9 @@ export class AgentConversationService extends Disposable implements IAgentConver
     IHostFileService,
     IHostWebPreviewService,
     ISessionBaseService,
+    IDelegationBaseService,
+    IConversationDraftDataService,
+    ISessionDraftDataService,
   ] as const;
   declare readonly _serviceBrand: undefined;
 
@@ -84,8 +91,17 @@ export class AgentConversationService extends Disposable implements IAgentConver
     private readonly host: IHostFileService,
     private readonly webPreview: IHostWebPreviewService,
     private readonly sessions: ISessionBaseService,
+    private readonly delegations: IDelegationBaseService,
+    drafts: IConversationDraftDataService,
+    sessionDrafts: ISessionDraftDataService,
   ) {
     super();
+    this._register(
+      delegations.registerOwner('agentconversation', {
+        source: (owner) => conversationSessionSource(owner.id, data, drafts),
+        drafts: sessionDrafts,
+      }),
+    );
     this.retention = this._register(
       instantiation.createInstance(
         RetentionManager,
@@ -139,6 +155,19 @@ export class AgentConversationService extends Disposable implements IAgentConver
     this.providers = this.catalog.model;
   }
 
+  delegationSummary(id: string) {
+    return this.delegations.summary({ kind: 'agentconversation', id });
+  }
+  get delegationTargets() {
+    return this.delegations.targets;
+  }
+  selectDelegationTarget(id: string, targetId: string, text: string): void {
+    const target = this.delegations.targets.find((t) => `${t.kind}:${t.id}` === targetId);
+    if (target) {
+      this.delegations.addMention(`conversation:${id}`, target);
+    }
+    this.setText(id, text);
+  }
   startListSync(): void {
     this.listing.start();
   }

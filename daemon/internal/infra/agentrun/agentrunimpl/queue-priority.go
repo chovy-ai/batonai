@@ -13,6 +13,9 @@ func (s *Sessions) reservePriority(q *queueChange, action *agentrun.QueueAction)
 	if err != nil {
 		return err
 	}
+	if err := userQueuedItem(row.Item); err != nil {
+		return err
+	}
 	if q.tx.row.ActiveTurnID.String != action.ExpectedTurnID {
 		return agentrun.ErrNoRunningTurn
 	}
@@ -21,7 +24,7 @@ func (s *Sessions) reservePriority(q *queueChange, action *agentrun.QueueAction)
 		return err
 	}
 	id, turnID, target := q.row.SessionID, action.ExpectedTurnID, action.SubmissionID
-	deliver, err := s.Interrupt(q.tx.ctx, id, turnID, false)
+	deliver, err := s.Interrupt(q.tx.ctx, id, turnID)
 	if err != nil {
 		return fmt.Errorf("reserve queue interrupt: %w", err)
 	}

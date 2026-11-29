@@ -14,6 +14,8 @@
   "211": ["daemon/internal/modules/github/contract"],
   "212": ["daemon/internal/infra/im"],
   "213": ["daemon/internal/modules/im/contract"],
+  "214": ["daemon/internal/modules/delegation/contract"],
+  "215": ["daemon/internal/infra/sessioncontext"],
   "299": ["daemon/internal/modules/example/contract"],
   "300": ["server/internal"]
 }

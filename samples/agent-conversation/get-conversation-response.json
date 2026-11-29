@@ -25,8 +25,7 @@
       "read_completion_seq": "10",
       "project_id": "",
       "background_tasks": 0,
-      "parent_conversation_id": "",
-      "running_delegations": 0
+      "parent_session_id": ""
     },
     "settings": {
       "model": "fixture",
@@ -193,7 +192,8 @@
         "msg": "Previous turn failed"
       },
       "submission_ids": ["s4"],
-      "priority_submission_id": ""
+      "priority_submission_id": "",
+      "hidden_count": 0
     },
     "submissions": [
       {

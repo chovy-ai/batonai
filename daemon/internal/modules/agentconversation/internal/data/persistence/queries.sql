@@ -94,8 +94,5 @@ SELECT * FROM workspace_preview_grant WHERE conversation_id = ?
 ORDER BY length(root_path) DESC, file_name DESC, grant_id LIMIT 129;
 
 -- name: InsertChildConversation :exec
-INSERT INTO conversation (id, session_id, kind, title, title_state, parent_conversation_id, created_at, updated_at)
-VALUES (?, ?, 'main', ?, ?, ?, ?, ?);
-
--- name: ChildConversations :many
-SELECT * FROM conversation WHERE parent_conversation_id = ? ORDER BY created_at, id;
+INSERT INTO conversation (id, session_id, kind, title, title_state, created_at, updated_at)
+VALUES (?, ?, 'main', ?, ?, ?, ?);

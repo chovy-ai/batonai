@@ -49,7 +49,7 @@ type Log struct {
 
 // Agent session limits copied from chovy-multica (§9.3.16).
 const (
-	DefaultMaxRunningTurns    = 30
+	DefaultMaxRunningTurns    = 100
 	DefaultMaxIdleProcesses   = 4
 	DefaultIdleTimeoutMinutes = 30
 )

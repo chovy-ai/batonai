@@ -119,6 +119,8 @@ export interface Queue {
   reason?: Reason;
   submissionIds: string[];
   prioritySubmissionId?: string;
+  /** System submissions included in submissionIds but hidden from the user. */
+  hiddenCount?: number;
 }
 
 export interface ConversationReference {
@@ -139,8 +141,8 @@ export interface SubmitItem {
   permissionMode?: PermissionMode | null;
   /** Set by the daemon on wake messages; never sent by the renderer. */
   kind?: MessageKind;
-  /** The finished delegation a wake message reports. */
-  childConversationId?: string;
+  /** Structured targets selected in the composer. */
+  mentions?: readonly { kind: 'provider' | 'agent'; id: string; name: string }[];
 }
 
 export type ItemKind =

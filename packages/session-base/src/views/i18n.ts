@@ -2,6 +2,17 @@ import { defineMessages } from '@batonai/ui';
 
 export const conversationMessages = defineMessages('session', {
   'zh-CN': {
+    pendingApprovalsRegion: '待确认的操作',
+    composeMessageLabel: '消息',
+    composerPlaceholder: '发送消息…',
+    composerSend: '发送',
+    composerStop: '停止',
+    composerSave: '保存',
+    composerQueue: '排队发送',
+    composerEditing: '编辑排队消息',
+    composerCancel: '取消编辑',
+    uploadingAttachment: '{name}（上传中…）',
+    waitingCapacity: '同时运行的会话已满，有空位后开始',
     // Common & presentation
     retry: '重试',
     edit: '编辑',
@@ -113,6 +124,17 @@ export const conversationMessages = defineMessages('session', {
     conversationRecordNotFound: '找不到这条对话记录',
   },
   'en-US': {
+    pendingApprovalsRegion: 'Pending approvals',
+    composeMessageLabel: 'Message',
+    composerPlaceholder: 'Send a message…',
+    composerSend: 'Send',
+    composerStop: 'Stop',
+    composerSave: 'Save',
+    composerQueue: 'Queue message',
+    composerEditing: 'Edit queued message',
+    composerCancel: 'Cancel editing',
+    uploadingAttachment: '{name} (uploading…)',
+    waitingCapacity: 'All session slots are busy. This message will start when one is available.',
     // Common & presentation
     retry: 'Retry',
     edit: 'Edit',

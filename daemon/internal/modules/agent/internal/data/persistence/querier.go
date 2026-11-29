@@ -24,6 +24,7 @@ type Querier interface {
 	GetAgent(ctx context.Context, id string) (Agent, error)
 	GetAgentSession(ctx context.Context, arg GetAgentSessionParams) (AgentSession, error)
 	GetAgentSessionByID(ctx context.Context, id string) (AgentSession, error)
+	GetAgentSessionByRuntimeID(ctx context.Context, sessionID string) (AgentSession, error)
 	GetSkill(ctx context.Context, id string) (Skill, error)
 	ListAgentSessions(ctx context.Context, arg ListAgentSessionsParams) ([]AgentSession, error)
 	ListAgentSkills(ctx context.Context, agentID string) ([]AgentSkill, error)

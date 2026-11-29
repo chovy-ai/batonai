@@ -133,6 +133,7 @@ func newAgentDefinitions(t *testing.T) (*modagent.Module, filestore.Service, *st
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
 	runtime := agentruntest.NewMockService(gomock.NewController(t))
 	runtime.EXPECT().Observe("agent", gomock.Any())
+	runtime.EXPECT().Prepare("agent", gomock.Any())
 	runtime.EXPECT().ValidateLaunch(agentrun.ProviderCodex, gomock.Any()).Return(nil).AnyTimes()
 	memory := agentmemoryimpl.New(paths, clk, logger)
 	mod := modagent.New(&modagent.Deps{

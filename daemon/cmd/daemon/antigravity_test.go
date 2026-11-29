@@ -141,7 +141,7 @@ func TestAntigravityForkFallbackPreservesHomeAndReferenceHistory(t *testing.T) {
 		}
 	})
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
-	sessions := agentrunimpl.NewSessions(storage, clk, ids, mgr, jobs, files, nil, logger)
+	sessions := agentrunimpl.NewSessions(cfg, storage, clk, ids, mgr, jobs, files, nil, logger)
 
 	cwd := t.TempDir()
 	agentHome := t.TempDir()

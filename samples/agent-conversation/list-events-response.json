@@ -127,7 +127,7 @@
         "final": true,
         "created_at": "2026-11-21T10:00:00Z",
         "first_seq": "0",
-        "payload": "{\"revision\":7,\"paused\":true,\"reason\":{\"code\":202021,\"msg\":\"Previous turn failed\"},\"submission_ids\":[\"s4\"]}"
+        "payload": "{\"hidden_count\":0,\"revision\":7,\"paused\":true,\"reason\":{\"code\":202021,\"msg\":\"Previous turn failed\"},\"submission_ids\":[\"s4\"]}"
       },
       {
         "seq": "12",

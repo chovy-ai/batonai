@@ -63,6 +63,9 @@ func ownedTables() map[string]map[string]bool {
 			"issue_label":          true,
 			"issue_to_label":       true,
 		},
+		"modules/delegation": {
+			"delegation_task": true, "delegation_round": true, "delegation_question": true, "delegation_grant": true, "delegation_grant_use": true,
+		},
 		"modules/im": {
 			"im_bot":             true,
 			"im_binding":         true,

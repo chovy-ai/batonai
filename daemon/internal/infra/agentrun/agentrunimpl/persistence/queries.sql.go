@@ -47,6 +47,30 @@ func (q *Queries) ActiveBackgroundTasks(ctx context.Context, sessionID string) (
 	return items, nil
 }
 
+const amendQueuedSystemItem = `-- name: AmendQueuedSystemItem :execrows
+UPDATE agentrun_submission SET item = ?, context = ? WHERE session_id = ? AND id = ? AND status = 'queued'
+`
+
+type AmendQueuedSystemItemParams struct {
+	Item      string
+	Context   string
+	SessionID string
+	ID        string
+}
+
+func (q *Queries) AmendQueuedSystemItem(ctx context.Context, arg AmendQueuedSystemItemParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, amendQueuedSystemItem,
+		arg.Item,
+		arg.Context,
+		arg.SessionID,
+		arg.ID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const backgroundTask = `-- name: BackgroundTask :one
 SELECT session_id, native_id, turn_id, item_id, description, summary, status FROM agent_background_task WHERE session_id = ? AND native_id = ?
 `
@@ -72,7 +96,7 @@ func (q *Queries) BackgroundTask(ctx context.Context, arg BackgroundTaskParams) 
 }
 
 const childSessions = `-- name: ChildSessions :many
-SELECT id, owner_kind, owner_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home, background_tasks, kind, parent_session_id, parent_item_id, running_delegations FROM session WHERE parent_session_id = ? ORDER BY created_at, id
+SELECT id, owner_kind, owner_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home, background_tasks, kind, parent_session_id, parent_item_id FROM session WHERE parent_session_id = ? ORDER BY created_at, id
 `
 
 func (q *Queries) ChildSessions(ctx context.Context, parentSessionID sql.NullString) ([]Session, error) {
@@ -110,7 +134,6 @@ func (q *Queries) ChildSessions(ctx context.Context, parentSessionID sql.NullStr
 			&i.Kind,
 			&i.ParentSessionID,
 			&i.ParentItemID,
-			&i.RunningDelegations,
 		); err != nil {
 			return nil, err
 		}
@@ -166,6 +189,17 @@ func (q *Queries) ConversationReferenceMessages(ctx context.Context, arg Convers
 	return items, nil
 }
 
+const countOtherRunningSessions = `-- name: CountOtherRunningSessions :one
+SELECT COUNT(*) FROM session WHERE active_turn_id IS NOT NULL AND id <> ?
+`
+
+func (q *Queries) CountOtherRunningSessions(ctx context.Context, id string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countOtherRunningSessions, id)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const deleteSession = `-- name: DeleteSession :exec
 DELETE FROM session WHERE id = ?
 `
@@ -173,24 +207,6 @@ DELETE FROM session WHERE id = ?
 func (q *Queries) DeleteSession(ctx context.Context, id string) error {
 	_, err := q.db.ExecContext(ctx, deleteSession, id)
 	return err
-}
-
-const entryCompleted = `-- name: EntryCompleted :one
-SELECT EXISTS (
-  SELECT 1 FROM event WHERE session_id = ? AND item_id = ? AND type = 'item.completed'
-)
-`
-
-type EntryCompletedParams struct {
-	SessionID string
-	ItemID    sql.NullString
-}
-
-func (q *Queries) EntryCompleted(ctx context.Context, arg EntryCompletedParams) (bool, error) {
-	row := q.db.QueryRowContext(ctx, entryCompleted, arg.SessionID, arg.ItemID)
-	var exists bool
-	err := row.Scan(&exists)
-	return exists, err
 }
 
 const firstItemEvent = `-- name: FirstItemEvent :one
@@ -215,38 +231,6 @@ func (q *Queries) FirstItemEvent(ctx context.Context, arg FirstItemEventParams) 
 		&i.Final,
 		&i.Payload,
 		&i.CreatedAt,
-	)
-	return i, err
-}
-
-const firstTurn = `-- name: FirstTurn :one
-SELECT id, session_id, seq, native_turn_ref, status, error_code, error_msg, input_tokens, cached_input_tokens, output_tokens, reasoning_tokens, cost_usd, last_turn_seq, interrupt_requested_at, started_at, ended_at, context_tokens, context_limit, context_model, interrupt_code FROM turn WHERE session_id = ? ORDER BY seq LIMIT 1
-`
-
-func (q *Queries) FirstTurn(ctx context.Context, sessionID string) (Turn, error) {
-	row := q.db.QueryRowContext(ctx, firstTurn, sessionID)
-	var i Turn
-	err := row.Scan(
-		&i.ID,
-		&i.SessionID,
-		&i.Seq,
-		&i.NativeTurnRef,
-		&i.Status,
-		&i.ErrorCode,
-		&i.ErrorMsg,
-		&i.InputTokens,
-		&i.CachedInputTokens,
-		&i.OutputTokens,
-		&i.ReasoningTokens,
-		&i.CostUsd,
-		&i.LastTurnSeq,
-		&i.InterruptRequestedAt,
-		&i.StartedAt,
-		&i.EndedAt,
-		&i.ContextTokens,
-		&i.ContextLimit,
-		&i.ContextModel,
-		&i.InterruptCode,
 	)
 	return i, err
 }
@@ -350,7 +334,7 @@ func (q *Queries) GetInteraction(ctx context.Context, arg GetInteractionParams) 
 }
 
 const getQueue = `-- name: GetQueue :one
-SELECT session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume FROM agentrun_queue WHERE session_id = ?
+SELECT session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume, hidden_count FROM agentrun_queue WHERE session_id = ?
 `
 
 func (q *Queries) GetQueue(ctx context.Context, sessionID string) (AgentrunQueue, error) {
@@ -367,12 +351,13 @@ func (q *Queries) GetQueue(ctx context.Context, sessionID string) (AgentrunQueue
 		&i.PriorityTurn,
 		&i.PriorityReady,
 		&i.PriorityResume,
+		&i.HiddenCount,
 	)
 	return i, err
 }
 
 const getQueues = `-- name: GetQueues :many
-SELECT session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume FROM agentrun_queue WHERE session_id IN (/*SLICE:session_ids*/?)
+SELECT session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume, hidden_count FROM agentrun_queue WHERE session_id IN (/*SLICE:session_ids*/?)
 `
 
 func (q *Queries) GetQueues(ctx context.Context, sessionIds []string) ([]AgentrunQueue, error) {
@@ -405,6 +390,7 @@ func (q *Queries) GetQueues(ctx context.Context, sessionIds []string) ([]Agentru
 			&i.PriorityTurn,
 			&i.PriorityReady,
 			&i.PriorityResume,
+			&i.HiddenCount,
 		); err != nil {
 			return nil, err
 		}
@@ -420,7 +406,7 @@ func (q *Queries) GetQueues(ctx context.Context, sessionIds []string) ([]Agentru
 }
 
 const getSession = `-- name: GetSession :one
-SELECT id, owner_kind, owner_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home, background_tasks, kind, parent_session_id, parent_item_id, running_delegations FROM session WHERE id = ?
+SELECT id, owner_kind, owner_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home, background_tasks, kind, parent_session_id, parent_item_id FROM session WHERE id = ?
 `
 
 func (q *Queries) GetSession(ctx context.Context, id string) (Session, error) {
@@ -452,13 +438,12 @@ func (q *Queries) GetSession(ctx context.Context, id string) (Session, error) {
 		&i.Kind,
 		&i.ParentSessionID,
 		&i.ParentItemID,
-		&i.RunningDelegations,
 	)
 	return i, err
 }
 
 const getSessions = `-- name: GetSessions :many
-SELECT id, owner_kind, owner_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home, background_tasks, kind, parent_session_id, parent_item_id, running_delegations FROM session WHERE id IN (/*SLICE:ids*/?)
+SELECT id, owner_kind, owner_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home, background_tasks, kind, parent_session_id, parent_item_id FROM session WHERE id IN (/*SLICE:ids*/?)
 `
 
 func (q *Queries) GetSessions(ctx context.Context, ids []string) ([]Session, error) {
@@ -506,7 +491,6 @@ func (q *Queries) GetSessions(ctx context.Context, ids []string) ([]Session, err
 			&i.Kind,
 			&i.ParentSessionID,
 			&i.ParentItemID,
-			&i.RunningDelegations,
 		); err != nil {
 			return nil, err
 		}
@@ -522,7 +506,7 @@ func (q *Queries) GetSessions(ctx context.Context, ids []string) ([]Session, err
 }
 
 const getSubmission = `-- name: GetSubmission :one
-SELECT id, session_id, position, item, status, message_id, client_request_id, request_fingerprint, created_at FROM agentrun_submission WHERE session_id = ? AND id = ?
+SELECT id, session_id, position, item, status, message_id, client_request_id, request_fingerprint, created_at, context FROM agentrun_submission WHERE session_id = ? AND id = ?
 `
 
 type GetSubmissionParams struct {
@@ -543,6 +527,7 @@ func (q *Queries) GetSubmission(ctx context.Context, arg GetSubmissionParams) (A
 		&i.ClientRequestID,
 		&i.RequestFingerprint,
 		&i.CreatedAt,
+		&i.Context,
 	)
 	return i, err
 }
@@ -762,8 +747,8 @@ func (q *Queries) InsertSession(ctx context.Context, arg InsertSessionParams) er
 }
 
 const insertSubmission = `-- name: InsertSubmission :exec
-INSERT INTO agentrun_submission (id, session_id, position, item, status, created_at, client_request_id, request_fingerprint)
-VALUES (?, ?, ?, ?, 'queued', ?, ?, ?)
+INSERT INTO agentrun_submission (id, session_id, position, item, status, created_at, client_request_id, request_fingerprint, context)
+VALUES (?, ?, ?, ?, 'queued', ?, ?, ?, ?)
 `
 
 type InsertSubmissionParams struct {
@@ -774,6 +759,7 @@ type InsertSubmissionParams struct {
 	CreatedAt          int64
 	ClientRequestID    sql.NullString
 	RequestFingerprint sql.NullString
+	Context            string
 }
 
 func (q *Queries) InsertSubmission(ctx context.Context, arg InsertSubmissionParams) error {
@@ -785,6 +771,7 @@ func (q *Queries) InsertSubmission(ctx context.Context, arg InsertSubmissionPara
 		arg.CreatedAt,
 		arg.ClientRequestID,
 		arg.RequestFingerprint,
+		arg.Context,
 	)
 	return err
 }
@@ -872,7 +859,7 @@ func (q *Queries) ListEvents(ctx context.Context, arg ListEventsParams) ([]Event
 }
 
 const listRecoverable = `-- name: ListRecoverable :many
-SELECT id, owner_kind, owner_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home, background_tasks, kind, parent_session_id, parent_item_id, running_delegations FROM session WHERE owner_kind = ? AND (handle IS NOT NULL OR active_turn_id IS NOT NULL OR background_tasks > 0 OR id IN (SELECT session_id FROM agentrun_queue WHERE queued_count > 0))
+SELECT id, owner_kind, owner_id, provider, native_ref, handle, cwd, model, reasoning_effort, service_tier, permission_mode, instructions, create_status, create_error_code, create_error_msg, active_turn_id, last_seq, pending_interactions, created_at, updated_at, home, background_tasks, kind, parent_session_id, parent_item_id FROM session WHERE owner_kind = ? AND (handle IS NOT NULL OR active_turn_id IS NOT NULL OR background_tasks > 0 OR id IN (SELECT session_id FROM agentrun_queue WHERE queued_count > 0))
 ORDER BY created_at, id
 `
 
@@ -911,7 +898,6 @@ func (q *Queries) ListRecoverable(ctx context.Context, ownerKind string) ([]Sess
 			&i.Kind,
 			&i.ParentSessionID,
 			&i.ParentItemID,
-			&i.RunningDelegations,
 		); err != nil {
 			return nil, err
 		}
@@ -1159,7 +1145,7 @@ func (q *Queries) PendingInteractions(ctx context.Context, sessionID string) ([]
 }
 
 const queuedSubmissions = `-- name: QueuedSubmissions :many
-SELECT id, session_id, position, item, status, message_id, client_request_id, request_fingerprint, created_at FROM agentrun_submission WHERE session_id = ? AND status = 'queued' ORDER BY position, id
+SELECT id, session_id, position, item, status, message_id, client_request_id, request_fingerprint, created_at, context FROM agentrun_submission WHERE session_id = ? AND status = 'queued' ORDER BY position, id
 `
 
 func (q *Queries) QueuedSubmissions(ctx context.Context, sessionID string) ([]AgentrunSubmission, error) {
@@ -1181,6 +1167,7 @@ func (q *Queries) QueuedSubmissions(ctx context.Context, sessionID string) ([]Ag
 			&i.ClientRequestID,
 			&i.RequestFingerprint,
 			&i.CreatedAt,
+			&i.Context,
 		); err != nil {
 			return nil, err
 		}
@@ -1201,6 +1188,34 @@ SELECT session_id FROM agentrun_queue WHERE queued_count > 0 ORDER BY session_id
 
 func (q *Queries) QueuesWithSubmissions(ctx context.Context) ([]string, error) {
 	rows, err := q.db.QueryContext(ctx, queuesWithSubmissions)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var session_id string
+		if err := rows.Scan(&session_id); err != nil {
+			return nil, err
+		}
+		items = append(items, session_id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const readyQueues = `-- name: ReadyQueues :many
+SELECT q.session_id FROM agentrun_queue q JOIN session s ON s.id = q.session_id
+WHERE q.queued_count > 0 AND q.paused = 0 AND q.priority_target IS NULL AND s.active_turn_id IS NULL
+`
+
+func (q *Queries) ReadyQueues(ctx context.Context) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, readyQueues)
 	if err != nil {
 		return nil, err
 	}
@@ -1347,7 +1362,7 @@ func (q *Queries) SaveQueuedItem(ctx context.Context, arg SaveQueuedItemParams) 
 const saveSession = `-- name: SaveSession :exec
 UPDATE session SET native_ref = ?, handle = ?, cwd = ?, model = ?, reasoning_effort = ?,
   service_tier = ?, permission_mode = ?, active_turn_id = ?, last_seq = ?, pending_interactions = ?, background_tasks = ?,
-  running_delegations = ?, updated_at = ?
+  updated_at = ?
 WHERE id = ?
 `
 
@@ -1363,7 +1378,6 @@ type SaveSessionParams struct {
 	LastSeq             int64
 	PendingInteractions int64
 	BackgroundTasks     int64
-	RunningDelegations  int64
 	UpdatedAt           int64
 	ID                  string
 }
@@ -1381,7 +1395,6 @@ func (q *Queries) SaveSession(ctx context.Context, arg SaveSessionParams) error 
 		arg.LastSeq,
 		arg.PendingInteractions,
 		arg.BackgroundTasks,
-		arg.RunningDelegations,
 		arg.UpdatedAt,
 		arg.ID,
 	)
@@ -1470,7 +1483,7 @@ func (q *Queries) SetQueuedPosition(ctx context.Context, arg SetQueuedPositionPa
 }
 
 const submissionForRequest = `-- name: SubmissionForRequest :one
-SELECT id, session_id, position, item, status, message_id, client_request_id, request_fingerprint, created_at FROM agentrun_submission WHERE session_id = ? AND client_request_id = ?
+SELECT id, session_id, position, item, status, message_id, client_request_id, request_fingerprint, created_at, context FROM agentrun_submission WHERE session_id = ? AND client_request_id = ?
 `
 
 type SubmissionForRequestParams struct {
@@ -1491,6 +1504,7 @@ func (q *Queries) SubmissionForRequest(ctx context.Context, arg SubmissionForReq
 		&i.ClientRequestID,
 		&i.RequestFingerprint,
 		&i.CreatedAt,
+		&i.Context,
 	)
 	return i, err
 }
@@ -1641,74 +1655,13 @@ func (q *Queries) TurnMessages(ctx context.Context, turnID string) ([]Message, e
 	return items, nil
 }
 
-const unsettledDelegations = `-- name: UnsettledDelegations :many
-SELECT child.id, child.owner_kind, child.owner_id, child.provider, child.native_ref, child.handle, child.cwd, child.model, child.reasoning_effort, child.service_tier, child.permission_mode, child.instructions, child.create_status, child.create_error_code, child.create_error_msg, child.active_turn_id, child.last_seq, child.pending_interactions, child.created_at, child.updated_at, child.home, child.background_tasks, child.kind, child.parent_session_id, child.parent_item_id, child.running_delegations FROM session child
-WHERE child.kind = 'delegation' AND child.parent_session_id IS NOT NULL AND child.parent_item_id IS NOT NULL
-AND EXISTS (SELECT 1 FROM turn t WHERE t.session_id = child.id AND t.status <> 'running')
-AND NOT EXISTS (
-  SELECT 1 FROM event e
-  WHERE e.session_id = child.parent_session_id AND e.item_id = child.parent_item_id AND e.type = 'item.completed'
-)
-ORDER BY child.created_at, child.id
-`
-
-func (q *Queries) UnsettledDelegations(ctx context.Context) ([]Session, error) {
-	rows, err := q.db.QueryContext(ctx, unsettledDelegations)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Session
-	for rows.Next() {
-		var i Session
-		if err := rows.Scan(
-			&i.ID,
-			&i.OwnerKind,
-			&i.OwnerID,
-			&i.Provider,
-			&i.NativeRef,
-			&i.Handle,
-			&i.Cwd,
-			&i.Model,
-			&i.ReasoningEffort,
-			&i.ServiceTier,
-			&i.PermissionMode,
-			&i.Instructions,
-			&i.CreateStatus,
-			&i.CreateErrorCode,
-			&i.CreateErrorMsg,
-			&i.ActiveTurnID,
-			&i.LastSeq,
-			&i.PendingInteractions,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.Home,
-			&i.BackgroundTasks,
-			&i.Kind,
-			&i.ParentSessionID,
-			&i.ParentItemID,
-			&i.RunningDelegations,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const upsertQueue = `-- name: UpsertQueue :exec
-INSERT INTO agentrun_queue (session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO agentrun_queue (session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume, hidden_count)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (session_id) DO UPDATE SET revision=excluded.revision, paused=excluded.paused,
  error_code=excluded.error_code, error_msg=excluded.error_msg, queued_count=excluded.queued_count,
  priority_target=excluded.priority_target, priority_turn=excluded.priority_turn,
- priority_ready=excluded.priority_ready, priority_resume=excluded.priority_resume
+ priority_ready=excluded.priority_ready, priority_resume=excluded.priority_resume, hidden_count=excluded.hidden_count
 `
 
 type UpsertQueueParams struct {
@@ -1722,6 +1675,7 @@ type UpsertQueueParams struct {
 	PriorityTurn   sql.NullString
 	PriorityReady  int64
 	PriorityResume int64
+	HiddenCount    int64
 }
 
 func (q *Queries) UpsertQueue(ctx context.Context, arg UpsertQueueParams) error {
@@ -1736,6 +1690,7 @@ func (q *Queries) UpsertQueue(ctx context.Context, arg UpsertQueueParams) error 
 		arg.PriorityTurn,
 		arg.PriorityReady,
 		arg.PriorityResume,
+		arg.HiddenCount,
 	)
 	return err
 }

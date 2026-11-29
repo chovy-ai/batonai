@@ -78,6 +78,7 @@
 | `206022` | `agent_session_invalid_interaction_answer` | `daemon/internal/modules/agent/contract`             | interaction answer is invalid                                        |
 | `206023` | `invalid_conversation_starter`             | `daemon/internal/modules/agent/contract`             | invalid conversation starter                                         |
 | `206024` | `invalid_agent_description`                | `daemon/internal/modules/agent/contract`             | invalid agent description                                            |
+| `206025` | `agent_child_session_protected`            | `daemon/internal/modules/agent/contract`             | a sub-task session follows its parent                                |
 | `207001` | `issue_not_found`                          | `daemon/internal/modules/issue/contract`             | issue not found                                                      |
 | `207002` | `issue_archived`                           | `daemon/internal/modules/issue/contract`             | issue is archived                                                    |
 | `207003` | `issue_conflict`                           | `daemon/internal/modules/issue/contract`             | issue revision conflict                                              |
@@ -157,4 +158,12 @@
 | `213008` | `im_registration_in_progress`              | `daemon/internal/modules/im/contract`                | im registration is already in progress                               |
 | `213009` | `im_queue_full`                            | `daemon/internal/modules/im/contract`                | im pending message queue is full                                     |
 | `213010` | `im_action_forbidden`                      | `daemon/internal/modules/im/contract`                | im card action does not match target chat                            |
+| `213011` | `im_unavailable`                           | `daemon/internal/modules/im/contract`                | IM is temporarily unavailable                                        |
+| `214001` | `delegation_task_not_found`                | `daemon/internal/modules/delegation/contract`        | sub-task does not exist or belongs to another main session           |
+| `214002` | `delegation_caller_invalid`                | `daemon/internal/modules/delegation/contract`        | session cannot delegate or token is invalid                          |
+| `214003` | `delegation_no_running_turn`               | `daemon/internal/modules/delegation/contract`        | main session has no running turn                                     |
+| `214004` | `delegation_target_unavailable`            | `daemon/internal/modules/delegation/contract`        | target is unavailable; choose another target                         |
+| `214005` | `delegation_interaction_closed`            | `daemon/internal/modules/delegation/contract`        | question or approval is already closed                               |
+| `215001` | `session_turn_not_found`                   | `daemon/internal/infra/sessioncontext`               | session turn was not found                                           |
+| `215002` | `session_step_not_found`                   | `daemon/internal/infra/sessioncontext`               | session step was not found                                           |
 | `299001` | `example_not_found`                        | `daemon/internal/modules/example/contract`           | example record not found                                             |

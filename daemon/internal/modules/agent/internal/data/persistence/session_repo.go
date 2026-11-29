@@ -30,7 +30,7 @@ func NewSessionRepo(storage store.Store) *SessionRepo {
 // Create inserts a new agent session row.
 func (r *SessionRepo) Create(ctx context.Context, rec *bizsession.Record) (bizsession.Record, error) {
 	row, err := r.queries(ctx).CreateAgentSession(ctx, CreateAgentSessionParams{
-		ID: rec.ID, AgentID: rec.AgentID, SessionID: rec.RuntimeSessionID,
+		ID: rec.ID, AgentID: rec.AgentID, SessionID: rec.RuntimeSessionID, Source: rec.Source,
 		CreatedAt: rec.CreatedAt.UnixMilli(), UpdatedAt: rec.UpdatedAt.UnixMilli(), ListSeq: rec.ListSeq,
 	})
 	if err != nil {
@@ -127,6 +127,18 @@ func (r *SessionRepo) Delete(ctx context.Context, id string) error {
 	return nil
 }
 
+// GetByRuntimeID resolves the owning session by its runtime identifier.
+func (r *SessionRepo) GetByRuntimeID(ctx context.Context, id string) (bizsession.Record, error) {
+	row, err := r.queries(ctx).GetAgentSessionByRuntimeID(ctx, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return bizsession.Record{}, contract.ErrSessionNotFound
+	}
+	if err != nil {
+		return bizsession.Record{}, fmt.Errorf("read agent session by runtime ID: %w", err)
+	}
+	return sessionFromRow(&row), nil
+}
+
 func (r *SessionRepo) queries(ctx context.Context) *Queries {
 	return New(r.store.DB(ctx))
 }
@@ -134,6 +146,7 @@ func (r *SessionRepo) queries(ctx context.Context) *Queries {
 func sessionFromRow(row *AgentSession) bizsession.Record {
 	return bizsession.Record{
 		ID:                 row.ID,
+		Source:             row.Source,
 		AgentID:            row.AgentID,
 		RuntimeSessionID:   row.SessionID,
 		Title:              row.Title,

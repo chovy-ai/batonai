@@ -60,9 +60,15 @@ const (
 	// AgentSessionServiceDeleteSessionProcedure is the fully-qualified name of the
 	// AgentSessionService's DeleteSession RPC.
 	AgentSessionServiceDeleteSessionProcedure = "/batonai.daemon.v1.AgentSessionService/DeleteSession"
-	// AgentSessionServiceSendProcedure is the fully-qualified name of the AgentSessionService's Send
-	// RPC.
-	AgentSessionServiceSendProcedure = "/batonai.daemon.v1.AgentSessionService/Send"
+	// AgentSessionServiceSubmitProcedure is the fully-qualified name of the AgentSessionService's
+	// Submit RPC.
+	AgentSessionServiceSubmitProcedure = "/batonai.daemon.v1.AgentSessionService/Submit"
+	// AgentSessionServiceGetQueueProcedure is the fully-qualified name of the AgentSessionService's
+	// GetQueue RPC.
+	AgentSessionServiceGetQueueProcedure = "/batonai.daemon.v1.AgentSessionService/GetQueue"
+	// AgentSessionServiceUpdateQueueProcedure is the fully-qualified name of the AgentSessionService's
+	// UpdateQueue RPC.
+	AgentSessionServiceUpdateQueueProcedure = "/batonai.daemon.v1.AgentSessionService/UpdateQueue"
 	// AgentSessionServiceSteerSessionProcedure is the fully-qualified name of the AgentSessionService's
 	// SteerSession RPC.
 	AgentSessionServiceSteerSessionProcedure = "/batonai.daemon.v1.AgentSessionService/SteerSession"
@@ -85,7 +91,9 @@ type AgentSessionServiceClient interface {
 	UpdateSessionSettings(context.Context, *connect.Request[v1.UpdateSessionSettingsRequest]) (*connect.Response[v1.UpdateSessionSettingsResponse], error)
 	SetSessionDirectory(context.Context, *connect.Request[v1.SetSessionDirectoryRequest]) (*connect.Response[v1.SetSessionDirectoryResponse], error)
 	DeleteSession(context.Context, *connect.Request[v1.DeleteSessionRequest]) (*connect.Response[v1.DeleteSessionResponse], error)
-	Send(context.Context, *connect.Request[v1.SendRequest]) (*connect.Response[v1.SendResponse], error)
+	Submit(context.Context, *connect.Request[v1.AgentSessionServiceSubmitRequest]) (*connect.Response[v1.AgentSessionServiceSubmitResponse], error)
+	GetQueue(context.Context, *connect.Request[v1.AgentSessionServiceGetQueueRequest]) (*connect.Response[v1.AgentSessionServiceGetQueueResponse], error)
+	UpdateQueue(context.Context, *connect.Request[v1.AgentSessionServiceUpdateQueueRequest]) (*connect.Response[v1.AgentSessionServiceUpdateQueueResponse], error)
 	SteerSession(context.Context, *connect.Request[v1.SteerSessionRequest]) (*connect.Response[v1.SteerSessionResponse], error)
 	Interrupt(context.Context, *connect.Request[v1.InterruptRequest]) (*connect.Response[v1.InterruptResponse], error)
 	AnswerSessionInteraction(context.Context, *connect.Request[v1.AnswerSessionInteractionRequest]) (*connect.Response[v1.AnswerSessionInteractionResponse], error)
@@ -156,10 +164,22 @@ func NewAgentSessionServiceClient(httpClient connect.HTTPClient, baseURL string,
 			connect.WithSchema(agentSessionServiceMethods.ByName("DeleteSession")),
 			connect.WithClientOptions(opts...),
 		),
-		send: connect.NewClient[v1.SendRequest, v1.SendResponse](
+		submit: connect.NewClient[v1.AgentSessionServiceSubmitRequest, v1.AgentSessionServiceSubmitResponse](
 			httpClient,
-			baseURL+AgentSessionServiceSendProcedure,
-			connect.WithSchema(agentSessionServiceMethods.ByName("Send")),
+			baseURL+AgentSessionServiceSubmitProcedure,
+			connect.WithSchema(agentSessionServiceMethods.ByName("Submit")),
+			connect.WithClientOptions(opts...),
+		),
+		getQueue: connect.NewClient[v1.AgentSessionServiceGetQueueRequest, v1.AgentSessionServiceGetQueueResponse](
+			httpClient,
+			baseURL+AgentSessionServiceGetQueueProcedure,
+			connect.WithSchema(agentSessionServiceMethods.ByName("GetQueue")),
+			connect.WithClientOptions(opts...),
+		),
+		updateQueue: connect.NewClient[v1.AgentSessionServiceUpdateQueueRequest, v1.AgentSessionServiceUpdateQueueResponse](
+			httpClient,
+			baseURL+AgentSessionServiceUpdateQueueProcedure,
+			connect.WithSchema(agentSessionServiceMethods.ByName("UpdateQueue")),
 			connect.WithClientOptions(opts...),
 		),
 		steerSession: connect.NewClient[v1.SteerSessionRequest, v1.SteerSessionResponse](
@@ -194,7 +214,9 @@ type agentSessionServiceClient struct {
 	updateSessionSettings    *connect.Client[v1.UpdateSessionSettingsRequest, v1.UpdateSessionSettingsResponse]
 	setSessionDirectory      *connect.Client[v1.SetSessionDirectoryRequest, v1.SetSessionDirectoryResponse]
 	deleteSession            *connect.Client[v1.DeleteSessionRequest, v1.DeleteSessionResponse]
-	send                     *connect.Client[v1.SendRequest, v1.SendResponse]
+	submit                   *connect.Client[v1.AgentSessionServiceSubmitRequest, v1.AgentSessionServiceSubmitResponse]
+	getQueue                 *connect.Client[v1.AgentSessionServiceGetQueueRequest, v1.AgentSessionServiceGetQueueResponse]
+	updateQueue              *connect.Client[v1.AgentSessionServiceUpdateQueueRequest, v1.AgentSessionServiceUpdateQueueResponse]
 	steerSession             *connect.Client[v1.SteerSessionRequest, v1.SteerSessionResponse]
 	interrupt                *connect.Client[v1.InterruptRequest, v1.InterruptResponse]
 	answerSessionInteraction *connect.Client[v1.AnswerSessionInteractionRequest, v1.AnswerSessionInteractionResponse]
@@ -245,9 +267,19 @@ func (c *agentSessionServiceClient) DeleteSession(ctx context.Context, req *conn
 	return c.deleteSession.CallUnary(ctx, req)
 }
 
-// Send calls batonai.daemon.v1.AgentSessionService.Send.
-func (c *agentSessionServiceClient) Send(ctx context.Context, req *connect.Request[v1.SendRequest]) (*connect.Response[v1.SendResponse], error) {
-	return c.send.CallUnary(ctx, req)
+// Submit calls batonai.daemon.v1.AgentSessionService.Submit.
+func (c *agentSessionServiceClient) Submit(ctx context.Context, req *connect.Request[v1.AgentSessionServiceSubmitRequest]) (*connect.Response[v1.AgentSessionServiceSubmitResponse], error) {
+	return c.submit.CallUnary(ctx, req)
+}
+
+// GetQueue calls batonai.daemon.v1.AgentSessionService.GetQueue.
+func (c *agentSessionServiceClient) GetQueue(ctx context.Context, req *connect.Request[v1.AgentSessionServiceGetQueueRequest]) (*connect.Response[v1.AgentSessionServiceGetQueueResponse], error) {
+	return c.getQueue.CallUnary(ctx, req)
+}
+
+// UpdateQueue calls batonai.daemon.v1.AgentSessionService.UpdateQueue.
+func (c *agentSessionServiceClient) UpdateQueue(ctx context.Context, req *connect.Request[v1.AgentSessionServiceUpdateQueueRequest]) (*connect.Response[v1.AgentSessionServiceUpdateQueueResponse], error) {
+	return c.updateQueue.CallUnary(ctx, req)
 }
 
 // SteerSession calls batonai.daemon.v1.AgentSessionService.SteerSession.
@@ -277,7 +309,9 @@ type AgentSessionServiceHandler interface {
 	UpdateSessionSettings(context.Context, *connect.Request[v1.UpdateSessionSettingsRequest]) (*connect.Response[v1.UpdateSessionSettingsResponse], error)
 	SetSessionDirectory(context.Context, *connect.Request[v1.SetSessionDirectoryRequest]) (*connect.Response[v1.SetSessionDirectoryResponse], error)
 	DeleteSession(context.Context, *connect.Request[v1.DeleteSessionRequest]) (*connect.Response[v1.DeleteSessionResponse], error)
-	Send(context.Context, *connect.Request[v1.SendRequest]) (*connect.Response[v1.SendResponse], error)
+	Submit(context.Context, *connect.Request[v1.AgentSessionServiceSubmitRequest]) (*connect.Response[v1.AgentSessionServiceSubmitResponse], error)
+	GetQueue(context.Context, *connect.Request[v1.AgentSessionServiceGetQueueRequest]) (*connect.Response[v1.AgentSessionServiceGetQueueResponse], error)
+	UpdateQueue(context.Context, *connect.Request[v1.AgentSessionServiceUpdateQueueRequest]) (*connect.Response[v1.AgentSessionServiceUpdateQueueResponse], error)
 	SteerSession(context.Context, *connect.Request[v1.SteerSessionRequest]) (*connect.Response[v1.SteerSessionResponse], error)
 	Interrupt(context.Context, *connect.Request[v1.InterruptRequest]) (*connect.Response[v1.InterruptResponse], error)
 	AnswerSessionInteraction(context.Context, *connect.Request[v1.AnswerSessionInteractionRequest]) (*connect.Response[v1.AnswerSessionInteractionResponse], error)
@@ -344,10 +378,22 @@ func NewAgentSessionServiceHandler(svc AgentSessionServiceHandler, opts ...conne
 		connect.WithSchema(agentSessionServiceMethods.ByName("DeleteSession")),
 		connect.WithHandlerOptions(opts...),
 	)
-	agentSessionServiceSendHandler := connect.NewUnaryHandler(
-		AgentSessionServiceSendProcedure,
-		svc.Send,
-		connect.WithSchema(agentSessionServiceMethods.ByName("Send")),
+	agentSessionServiceSubmitHandler := connect.NewUnaryHandler(
+		AgentSessionServiceSubmitProcedure,
+		svc.Submit,
+		connect.WithSchema(agentSessionServiceMethods.ByName("Submit")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentSessionServiceGetQueueHandler := connect.NewUnaryHandler(
+		AgentSessionServiceGetQueueProcedure,
+		svc.GetQueue,
+		connect.WithSchema(agentSessionServiceMethods.ByName("GetQueue")),
+		connect.WithHandlerOptions(opts...),
+	)
+	agentSessionServiceUpdateQueueHandler := connect.NewUnaryHandler(
+		AgentSessionServiceUpdateQueueProcedure,
+		svc.UpdateQueue,
+		connect.WithSchema(agentSessionServiceMethods.ByName("UpdateQueue")),
 		connect.WithHandlerOptions(opts...),
 	)
 	agentSessionServiceSteerSessionHandler := connect.NewUnaryHandler(
@@ -388,8 +434,12 @@ func NewAgentSessionServiceHandler(svc AgentSessionServiceHandler, opts ...conne
 			agentSessionServiceSetSessionDirectoryHandler.ServeHTTP(w, r)
 		case AgentSessionServiceDeleteSessionProcedure:
 			agentSessionServiceDeleteSessionHandler.ServeHTTP(w, r)
-		case AgentSessionServiceSendProcedure:
-			agentSessionServiceSendHandler.ServeHTTP(w, r)
+		case AgentSessionServiceSubmitProcedure:
+			agentSessionServiceSubmitHandler.ServeHTTP(w, r)
+		case AgentSessionServiceGetQueueProcedure:
+			agentSessionServiceGetQueueHandler.ServeHTTP(w, r)
+		case AgentSessionServiceUpdateQueueProcedure:
+			agentSessionServiceUpdateQueueHandler.ServeHTTP(w, r)
 		case AgentSessionServiceSteerSessionProcedure:
 			agentSessionServiceSteerSessionHandler.ServeHTTP(w, r)
 		case AgentSessionServiceInterruptProcedure:
@@ -441,8 +491,16 @@ func (UnimplementedAgentSessionServiceHandler) DeleteSession(context.Context, *c
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentSessionService.DeleteSession is not implemented"))
 }
 
-func (UnimplementedAgentSessionServiceHandler) Send(context.Context, *connect.Request[v1.SendRequest]) (*connect.Response[v1.SendResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentSessionService.Send is not implemented"))
+func (UnimplementedAgentSessionServiceHandler) Submit(context.Context, *connect.Request[v1.AgentSessionServiceSubmitRequest]) (*connect.Response[v1.AgentSessionServiceSubmitResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentSessionService.Submit is not implemented"))
+}
+
+func (UnimplementedAgentSessionServiceHandler) GetQueue(context.Context, *connect.Request[v1.AgentSessionServiceGetQueueRequest]) (*connect.Response[v1.AgentSessionServiceGetQueueResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentSessionService.GetQueue is not implemented"))
+}
+
+func (UnimplementedAgentSessionServiceHandler) UpdateQueue(context.Context, *connect.Request[v1.AgentSessionServiceUpdateQueueRequest]) (*connect.Response[v1.AgentSessionServiceUpdateQueueResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("batonai.daemon.v1.AgentSessionService.UpdateQueue is not implemented"))
 }
 
 func (UnimplementedAgentSessionServiceHandler) SteerSession(context.Context, *connect.Request[v1.SteerSessionRequest]) (*connect.Response[v1.SteerSessionResponse], error) {

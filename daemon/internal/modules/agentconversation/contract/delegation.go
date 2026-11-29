@@ -2,6 +2,7 @@ package contract
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -17,42 +18,32 @@ var (
 	ErrDelegationDeleteNotAllowed = errs.New(201016, "delegation_delete_not_allowed", "a delegated conversation follows its parent")
 )
 
-// DelegationCaller is the conversation a delegation tool call acts for and its token.
-type DelegationCaller struct {
-	ConversationID string
-	Token          string
-}
-
-// DelegationInput asks for a delegated child conversation that runs Task as its first turn.
-type DelegationInput struct {
+// ChildInput specifies a child owned by this module under any runtime parent.
+type ChildInput struct {
+	ParentSessionID string
 	Provider        Provider
-	Task            string
 	Title           string
+	Cwd             string
 	Model           string
 	ReasoningEffort string
+	PermissionMode  PermissionMode
 }
 
-// DelegationTarget is a provider a conversation can delegate to, with its models.
-type DelegationTarget struct {
-	Provider Provider
-	Models   []Model
+// Child identifies the created owner row and runtime session.
+type Child struct {
+	ConversationID string
+	SessionID      string
 }
 
-// Delegation is a child conversation as its parent's agent sees it. Status follows the parent's
-// entry item: in_progress, completed, failed or cancelled. Result is the child's final answer.
-type Delegation struct {
-	ConversationID string     `json:"conversation_id"`
-	Title          string     `json:"title"`
-	Provider       Provider   `json:"provider"`
-	Status         ItemStatus `json:"status"`
-	Result         string     `json:"result,omitempty"`
-	Error          *Reason    `json:"error,omitempty"`
-}
+// SessionEventObserver receives committed events; callbacks must return promptly.
+type SessionEventObserver func(context.Context, string, string, []Event)
 
-// DelegationService handles conversation-authenticated delegation tool calls (9.3.27).
-type DelegationService interface {
-	ListDelegationTargets(context.Context, DelegationCaller) ([]DelegationTarget, error)
-	CreateDelegation(context.Context, DelegationCaller, *DelegationInput) (Delegation, error)
-	ReadDelegation(ctx context.Context, caller DelegationCaller, childID string) (Delegation, error)
-	CancelDelegation(ctx context.Context, caller DelegationCaller, childID string) (Delegation, error)
+// ToolLaunch is composition-time configuration for tools owned by another module.
+type ToolLaunch struct {
+	Name         string
+	Args         []string
+	Tools        []string
+	TokenPrefix  string
+	Instructions string
+	Mentions     func(json.RawMessage) string
 }

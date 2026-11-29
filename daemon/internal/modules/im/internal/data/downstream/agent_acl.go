@@ -76,30 +76,11 @@ func (a *AgentACL) GetSession(ctx context.Context, agentID, sessionID string) (b
 
 // Send submits an inbound IM message to the bound agent session, reporting ErrSessionBusy via busy=true.
 func (a *AgentACL) Send(
-	ctx context.Context,
-	agentID, sessionID, text string,
-	files []bizbridge.SessionFileRef,
+	_ context.Context,
+	_, _, _ string,
+	_ []bizbridge.SessionFileRef,
 ) (string, bool, error) {
-	refs := make([]agentcontract.FileRef, 0, len(files))
-	for _, f := range files {
-		refs = append(refs, agentcontract.FileRef{
-			ID:       f.FileID,
-			Name:     f.Name,
-			MimeType: f.MimeType,
-			Size:     f.Size,
-		})
-	}
-	turn, err := a.sessions.Send(ctx, agentcontract.SessionKey{AgentID: agentID, SessionID: sessionID}, &agentcontract.SessionInput{
-		Text:  text,
-		Files: refs,
-	})
-	if err != nil {
-		if errors.Is(err, agentcontract.ErrSessionBusy) {
-			return "", true, nil
-		}
-		return "", false, fmt.Errorf("send agent session message: %w", err)
-	}
-	return turn.ID, false, nil
+	return "", false, contract.ErrUnavailable
 }
 
 // Interrupt interrupts the active turn on a managed session.
@@ -140,7 +121,7 @@ func (a *AgentACL) ListEvents(ctx context.Context, agentID, sessionID string, af
 
 // ObserveEvents adapts modules/agent post-commit session event notifications to biz/bridge.
 func (a *AgentACL) ObserveEvents(fn func(ctx context.Context, agentID, sessionID string, events []bizbridge.SessionEvent)) {
-	a.sessions.ObserveEvents(func(ctx context.Context, agentID, sessionID string, events []agentcontract.SessionEvent) {
+	a.sessions.ObserveEvents(func(ctx context.Context, agentID, sessionID, _ string, events []agentcontract.SessionEvent) {
 		out := make([]bizbridge.SessionEvent, 0, len(events))
 		for i := range events {
 			ev := &events[i]

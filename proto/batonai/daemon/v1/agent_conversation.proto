@@ -688,10 +688,10 @@ message Conversation {
   ForkLineage fork = 18;
   string project_id = 19;
   int32 background_tasks = 20;
-  // The conversation that delegated this one (9.3.27); the list hides such conversations.
-  string parent_conversation_id = 21;
-  // Delegated children whose task is still running.
-  int32 running_delegations = 22;
+  reserved 21, 22;
+  reserved "parent_conversation_id", "running_delegations";
+  // Runtime parent session, including parents owned by the agent module.
+  string parent_session_id = 23;
 }
 
 message ForkLineage {
@@ -814,4 +814,5 @@ message Queue {
   Reason reason = 3;
   repeated string submission_ids = 4;
   string priority_submission_id = 5;
+  int32 hidden_count = 6;
 }

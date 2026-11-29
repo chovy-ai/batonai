@@ -16,20 +16,6 @@ type interactionAnswerPayload struct {
 	Msg     string              `json:"msg"`
 }
 
-// Send records user input and dispatches it after committing the turn and memory context.
-func (s *AgentSession) Send(ctx context.Context, key contract.SessionKey, input *contract.SessionInput) (contract.Turn, error) {
-	if !hasInput(input) {
-		return contract.Turn{}, errs.ErrInvalidArgument
-	}
-	var turn contract.Turn
-	err := s.changeSession(ctx, key, func(ctx context.Context, rec *Record, def *contract.Agent) error {
-		var err error
-		turn, err = s.send(ctx, rec, def, &RuntimeSendInput{Text: input.Text, Files: input.Files, Paths: input.Paths})
-		return err
-	})
-	return turn, err
-}
-
 // Steer adds input to the active turn without sending launch configuration or memory context.
 func (s *AgentSession) Steer(ctx context.Context, key contract.SessionKey, turn string, input *contract.SessionInput) (contract.Message, error) {
 	if !hasInput(input) {
@@ -51,10 +37,21 @@ func (s *AgentSession) Steer(ctx context.Context, key contract.SessionKey, turn 
 
 // Interrupt records the user's intent and interrupts the provider after commit.
 func (s *AgentSession) Interrupt(ctx context.Context, key contract.SessionKey, turn string) error {
-	return s.changeSession(ctx, key, func(ctx context.Context, rec *Record, _ *contract.Agent) error {
+	return s.changeAvailableSession(ctx, key, true, func(ctx context.Context, rec *Record, _ *contract.Agent) error {
 		followup, err := s.runtime.Interrupt(ctx, rec.RuntimeSessionID, turn)
 		if err != nil {
 			return fmt.Errorf("interrupt agent session turn: %w", err)
+		}
+		held, err := s.runtime.HoldQueue(ctx, rec.RuntimeSessionID)
+		if err != nil {
+			return fmt.Errorf("pause interrupted agent queue: %w", err)
+		}
+		rt, err := s.runtime.Get(ctx, rec.RuntimeSessionID)
+		if err != nil {
+			return fmt.Errorf("read interrupted agent runtime: %w", err)
+		}
+		if err := s.recordEvents(ctx, rec, &rt, held.Events, true); err != nil {
+			return err
 		}
 		sessionID := rec.ID
 		s.tx.AfterCommit(ctx, func(postCtx context.Context) { s.runFollowup(postCtx, sessionID, followup) })
@@ -68,44 +65,9 @@ func (s *AgentSession) AnswerInteraction(ctx context.Context, key contract.Sessi
 	if err := json.Unmarshal([]byte(answer), &parsed); err != nil {
 		return fmt.Errorf("decode agent session answer: %w: %w", contract.ErrInvalidAnswer, err)
 	}
-	return s.changeSession(ctx, key, func(ctx context.Context, rec *Record, def *contract.Agent) error {
+	return s.changeAvailableSession(ctx, key, true, func(ctx context.Context, rec *Record, def *contract.Agent) error {
 		return s.answer(ctx, rec, def, id, status, answer)
 	})
-}
-
-func (s *AgentSession) send(ctx context.Context, rec *Record, def *contract.Agent, input *RuntimeSendInput) (contract.Turn, error) {
-	rt, err := s.runtime.Get(ctx, rec.RuntimeSessionID)
-	if err != nil {
-		return contract.Turn{}, fmt.Errorf("read agent runtime before send: %w", err)
-	}
-	if rt.ActiveTurnID != "" {
-		return contract.Turn{}, contract.ErrSessionBusy
-	}
-	instructions, reminder, commitMemory := s.memory.PrepareContext(ctx, rec.AgentID, rec.ID, rt.LastSeq == 0)
-	launch, err := s.buildLaunch(ctx, rec, def, rt.Provider, instructions)
-	if err != nil {
-		return contract.Turn{}, err
-	}
-	input.Launch = launch
-	input.Context = reminder
-	sent, err := s.runtime.Send(ctx, rec.RuntimeSessionID, input)
-	if err != nil {
-		return contract.Turn{}, fmt.Errorf("open agent session turn: %w", err)
-	}
-	if sent.Turn.Index == 1 && rec.Title == "" {
-		rec.Title = excerpt(input.Text, 80)
-	}
-	if err := s.recordEvents(ctx, rec, &sent.Session, sent.Events, true); err != nil {
-		return contract.Turn{}, err
-	}
-	sessionID := rec.ID
-	s.tx.AfterCommit(ctx, func(postCtx context.Context) {
-		if commitMemory != nil {
-			commitMemory(postCtx)
-		}
-		s.runFollowup(postCtx, sessionID, sent.Followup)
-	})
-	return sent.Turn, nil
 }
 
 func (s *AgentSession) buildLaunch(
@@ -125,6 +87,8 @@ func (s *AgentSession) buildLaunch(
 	}
 	launch := &RuntimeLaunch{
 		AgentSessionID:        rec.ID,
+		RuntimeSessionID:      rec.RuntimeSessionID,
+		Delegation:            rec.Source == contract.SourceChat,
 		Instructions:          instructions,
 		Env:                   def.Config.CustomEnv,
 		MCPServers:            def.Config.MCPConfig.Servers,
@@ -140,7 +104,7 @@ func (s *AgentSession) buildLaunch(
 func (s *AgentSession) answer(
 	ctx context.Context,
 	rec *Record,
-	def *contract.Agent,
+	_ *contract.Agent,
 	id, status, answer string,
 ) error {
 	result, err := s.runtime.Answer(ctx, rec.RuntimeSessionID, id, status, answer)
@@ -155,11 +119,15 @@ func (s *AgentSession) answer(
 		return err
 	}
 	if len(result.DetachedInteractions) > 0 {
-		input := &RuntimeSendInput{Text: result.ResumeText}
-		for _, interaction := range result.DetachedInteractions {
-			input.ResumesInteractions = append(input.ResumesInteractions, interaction.ID)
+		raw, err := json.Marshal(submitItem{Text: result.ResumeText})
+		if err != nil {
+			return fmt.Errorf("encode resumed input: %w", err)
 		}
-		_, err := s.send(ctx, rec, def, input)
+		input := &contract.RuntimeSubmitInput{Item: raw}
+		for _, interaction := range result.DetachedInteractions {
+			input.Resumes = append(input.Resumes, interaction.ID)
+		}
+		_, err = s.submit(ctx, rec, input)
 		return err
 	}
 	sessionID := rec.ID

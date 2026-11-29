@@ -29,6 +29,7 @@ type Gateway struct {
 	listener    httpserver.Server
 	paths       home.Paths
 	executable  string
+	tools       contract.ToolLaunch
 }
 
 var (
@@ -69,13 +70,19 @@ func (g *Gateway) ListRuntimeSkills(ctx context.Context, provider contract.Provi
 
 // Create creates a lazy runtime session owned by the agent module.
 func (g *Gateway) Create(ctx context.Context, in *bizsession.CreateRuntimeInput) (bizsession.RuntimeSession, error) {
-	rt, err := g.runtime.Create(ctx, &agentrun.CreateInput{
-		Owner:    agentrun.Owner{Kind: ownerKind, ID: in.SessionID},
-		Provider: in.Provider,
-		Cwd:      in.Cwd,
-		Home:     filepath.Join(g.paths.Data(), "agents", in.AgentID, "home", string(in.Provider)),
-		Settings: in.Settings,
-	})
+	input := &agentrun.CreateInput{
+		Owner: agentrun.Owner{Kind: ownerKind, ID: in.SessionID}, Provider: in.Provider, Cwd: in.Cwd,
+		Home: filepath.Join(g.paths.Data(), "agents", in.AgentID, "home", string(in.Provider)), Settings: in.Settings,
+	}
+	var rt agentrun.Session
+	var err error
+	if in.ParentSessionID != "" {
+		input.Parent = &agentrun.ParentInput{SessionID: in.ParentSessionID, Title: in.Title}
+		child, createErr := g.runtime.CreateChild(ctx, input)
+		rt, err = child.Session, createErr
+	} else {
+		rt, err = g.runtime.Create(ctx, input)
+	}
 	if err != nil {
 		return bizsession.RuntimeSession{}, fmt.Errorf("create runtime session: %w", err)
 	}
@@ -170,27 +177,6 @@ func (g *Gateway) Delete(ctx context.Context, runtimeSessionID string) (bizsessi
 	return toFollowup(followup), nil
 }
 
-// Send opens a new runtime turn with launch configuration and memory MCP credentials.
-func (g *Gateway) Send(ctx context.Context, runtimeSessionID string, in *bizsession.RuntimeSendInput) (bizsession.RuntimeSendResult, error) {
-	sent, err := g.runtime.Send(ctx, runtimeSessionID, &agentrun.SessionInput{
-		Text:                in.Text,
-		Context:             in.Context,
-		Files:               in.Files,
-		Paths:               in.Paths,
-		ResumesInteractions: in.ResumesInteractions,
-		Launch:              g.buildLaunch(in.Launch),
-	})
-	if err != nil {
-		return bizsession.RuntimeSendResult{}, fmt.Errorf("send runtime turn: %w", err)
-	}
-	return bizsession.RuntimeSendResult{
-		Session:  fromAgentRun(&sent.Session),
-		Turn:     sent.Turn,
-		Events:   sent.Events,
-		Followup: toFollowup(sent.Followup),
-	}, nil
-}
-
 // Steer appends user input to an active turn.
 func (g *Gateway) Steer(ctx context.Context, runtimeSessionID, turnID string, in *contract.SessionInput) (contract.Message, error) {
 	msg, err := g.runtime.Steer(ctx, runtimeSessionID, turnID, &agentrun.SessionInput{
@@ -204,7 +190,7 @@ func (g *Gateway) Steer(ctx context.Context, runtimeSessionID, turnID string, in
 
 // Interrupt interrupts an active turn and returns its post-commit delivery followup.
 func (g *Gateway) Interrupt(ctx context.Context, runtimeSessionID, turnID string) (bizsession.Followup, error) {
-	followup, err := g.runtime.Interrupt(ctx, runtimeSessionID, turnID, false)
+	followup, err := g.runtime.Interrupt(ctx, runtimeSessionID, turnID)
 	if err != nil {
 		return nil, fmt.Errorf("interrupt runtime turn: %w", err)
 	}
@@ -263,6 +249,9 @@ func (g *Gateway) Recover(ctx context.Context, runtimeSessionID string) ([]contr
 	return events, nil
 }
 
+// ConfigureTools installs composition-time tool settings before serving requests.
+func (g *Gateway) ConfigureTools(tools *contract.ToolLaunch) { g.tools = *tools }
+
 func (g *Gateway) buildLaunch(in *bizsession.RuntimeLaunch) *agentrun.Launch {
 	if in == nil {
 		return nil
@@ -298,13 +287,14 @@ func (g *Gateway) buildLaunch(in *bizsession.RuntimeLaunch) *agentrun.Launch {
 			Name: sk.Name, Description: sk.Description, Content: sk.Content, Files: files,
 		})
 	}
-	return &agentrun.Launch{
-		Instructions:          in.Instructions,
-		Env:                   in.Env,
-		Args:                  in.Args,
-		MCPServers:            servers,
-		Skills:                skills,
-		DisabledRuntimeSkills: in.DisabledRuntimeSkills,
+	launch := &agentrun.Launch{
+		DisableNativeSubagents: true,
+		Instructions:           in.Instructions,
+		Env:                    in.Env,
+		Args:                   in.Args,
+		MCPServers:             servers,
+		Skills:                 skills,
+		DisabledRuntimeSkills:  in.DisabledRuntimeSkills,
 		AllowedTools: []string{
 			"mcp__batonai_memory__memory_list",
 			"mcp__batonai_memory__memory_read",
@@ -313,11 +303,20 @@ func (g *Gateway) buildLaunch(in *bizsession.RuntimeLaunch) *agentrun.Launch {
 			"mcp__batonai_memory__memory_delete",
 		},
 	}
+	if in.Delegation && g.tools.Name != "" {
+		launch.Instructions += "\n\n" + g.tools.Instructions
+		launch.MCPServers = append(launch.MCPServers, agentrun.MCPServer{Name: g.tools.Name, Command: g.executable, Args: g.tools.Args, Env: map[string]string{
+			"BATONAI_ENDPOINT": "https://" + addr.String(), "BATONAI_CERT_SHA256": fingerprint, "BATONAI_SESSION": in.RuntimeSessionID, "BATONAI_TOKEN": g.credentials.Sign(g.tools.TokenPrefix + in.RuntimeSessionID),
+		}})
+		launch.AllowedTools = append(launch.AllowedTools, g.tools.Tools...)
+	}
+	return launch
 }
 
 func fromAgentRun(rt *agentrun.Session) bizsession.RuntimeSession {
 	return bizsession.RuntimeSession{
 		ID:                  rt.ID,
+		ParentSessionID:     rt.ParentSessionID,
 		OwnerID:             rt.Owner.ID,
 		Provider:            rt.Provider,
 		Cwd:                 rt.Cwd,

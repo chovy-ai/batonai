@@ -58,10 +58,10 @@ type conversationServiceFacade struct {
 	biz.ConversationService
 	biz.QueueService
 	biz.BranchService
-	biz.DelegationService
 	biz.WorkspaceService
 	biz.ImporterService
-	unit lifecycle.Unit
+	module *modagentconv.Module
+	unit   lifecycle.Unit
 }
 
 func newConversationServiceFacade(mod *modagentconv.Module) *conversationServiceFacade {
@@ -69,9 +69,9 @@ func newConversationServiceFacade(mod *modagentconv.Module) *conversationService
 		ConversationService: mod.Conversations,
 		QueueService:        mod.Queue,
 		BranchService:       mod.Branches,
-		DelegationService:   mod.Delegations,
 		WorkspaceService:    mod.Workspace,
 		ImporterService:     mod.Importer,
+		module:              mod,
 		unit:                mod.Unit,
 	}
 }
@@ -135,7 +135,7 @@ func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int
 	jobs := asyncjobqueueimpl.New(logger)
 	agents := agentrunimpl.NewManager(cfg, adapters, clk, ids, logger)
 	files := filestoreimpl.New(paths, storage, clk, ids, logger)
-	sessions := agentrunimpl.NewSessions(storage, clk, ids, agents, jobs, files, nil, logger)
+	sessions := agentrunimpl.NewSessions(cfg, storage, clk, ids, agents, jobs, files, nil, logger)
 	keys := credentialimpl.New(paths)
 	if err := keys.Starting(ctx); err != nil {
 		t.Fatal(err)
@@ -143,7 +143,7 @@ func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int
 	mod := modagentconv.New(&modagentconv.Deps{
 		Store: storage, Clock: clk, IDs: ids, Runtime: sessions,
 		Stream: hub, Logger: logger, Paths: paths, Credentials: keys,
-		Listener: fixtureEndpoint{}, Executable: "/test/daemon",
+		Listener: fixtureEndpoint{}, Executable: "/test/daemon", Tools: conversationDelegationTools(),
 	})
 	f := &conversationFixture{
 		service:  newConversationServiceFacade(mod),
@@ -472,26 +472,24 @@ func TestDevBuildManualStopHoldsAnEmptyQueue(t *testing.T) {
 	}
 }
 
-func TestDevBuildConversationTurnLimitDoesNotDropAcceptedInput(t *testing.T) {
+func TestDevBuildConversationTurnLimitWaitsThenDispatches(t *testing.T) {
 	t.Parallel()
 	f := newConversationFixture(t, interactionScenario)
 	cwd := t.TempDir()
 	busy := f.createIn(t, cwd)
-	client := f.subscribe(t, busy)
-	f.submit(t, busy, `{"text":"first"}`)
-	_ = f.wait(t, busy, client, func(value *biz.Snapshot) bool { return value.Conversation.PendingInteractionCount == 2 })
+	first := f.submit(t, busy, `{"text":"first"}`)
+	f.wait(t, busy, f.subscribe(t, busy), func(value *biz.Snapshot) bool { return value.Conversation.PendingInteractionCount == 2 })
 	id := f.createIn(t, cwd)
-	failed := f.subscribe(t, id)
-	summaries := f.subscribeTopics(t, []string{"conversations"})
-	f.submit(t, id, `{"text":"over the limit"}`)
-	value := f.wait(t, id, failed, func(value *biz.Snapshot) bool {
-		return len(value.Turns.Turns) == 1 && value.Turns.Turns[0].Turn.Status == agent.TurnFailed
-	})
-	turn := &value.Turns.Turns[0]
-	checkConversationBaseline(t, f, summaries, id, "turn-limit", &value)
-	if turn.Turn.Reason == nil || turn.Turn.Reason.Code != agent.ErrTurnLimit.Code() ||
-		len(turn.Messages) != 1 || turn.Messages[0].Text != "over the limit" {
-		t.Fatalf("admitted turn failure = %+v", turn)
+	waiting := f.submit(t, id, `{"text":"wait for capacity"}`)
+	if waiting.Turn != nil || waiting.Queue.Paused || waiting.Submission.Status != biz.SubmissionQueued {
+		t.Fatalf("capacity must queue accepted input: %+v", waiting)
+	}
+	if err := f.service.InterruptTurn(f.ctx, busy, first.Turn.ID); err != nil {
+		t.Fatal(err)
+	}
+	value := f.wait(t, id, f.subscribe(t, id), func(value *biz.Snapshot) bool { return value.Conversation.PendingInteractionCount == 2 })
+	if len(value.Turns.Turns) != 1 || value.Turns.Turns[0].Messages[0].Text != "wait for capacity" || value.Conversation.QueueCount != 0 {
+		t.Fatalf("capacity refill dropped input: %+v", value)
 	}
 }
 
@@ -657,12 +655,12 @@ func TestDevBuildConversationClosesSessionStartedAfterDeletion(t *testing.T) {
 func (f *conversationFixture) useAgent(runtime agentrunimpl.Runtime) {
 	logger := slog.New(slog.DiscardHandler)
 	clk, ids := clock.System{}, idgen.UUIDv7{}
-	sessions := agentrunimpl.NewSessions(f.storage, clk, ids, runtime, f.jobs, f.files, nil, logger)
+	sessions := agentrunimpl.NewSessions(&config.Config{Agents: config.Agents{MaxRunningTurns: config.DefaultMaxRunningTurns}}, f.storage, clk, ids, runtime, f.jobs, f.files, nil, logger)
 	f.sessions = sessions
 	f.service = newConversationServiceFacade(modagentconv.New(&modagentconv.Deps{
 		Store: f.storage, Clock: clk, IDs: ids, Runtime: sessions,
 		Stream: f.hub, Logger: logger, Paths: f.paths, Credentials: f.keys,
-		Listener: fixtureEndpoint{}, Executable: "/test/daemon",
+		Listener: fixtureEndpoint{}, Executable: "/test/daemon", Tools: conversationDelegationTools(),
 	}))
 }
 

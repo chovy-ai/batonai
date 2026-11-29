@@ -18,7 +18,9 @@ service AgentSessionService {
   rpc UpdateSessionSettings(UpdateSessionSettingsRequest) returns (UpdateSessionSettingsResponse);
   rpc SetSessionDirectory(SetSessionDirectoryRequest) returns (SetSessionDirectoryResponse);
   rpc DeleteSession(DeleteSessionRequest) returns (DeleteSessionResponse);
-  rpc Send(SendRequest) returns (SendResponse);
+  rpc Submit(AgentSessionServiceSubmitRequest) returns (AgentSessionServiceSubmitResponse);
+  rpc GetQueue(AgentSessionServiceGetQueueRequest) returns (AgentSessionServiceGetQueueResponse);
+  rpc UpdateQueue(AgentSessionServiceUpdateQueueRequest) returns (AgentSessionServiceUpdateQueueResponse);
   rpc SteerSession(SteerSessionRequest) returns (SteerSessionResponse);
   rpc Interrupt(InterruptRequest) returns (InterruptResponse);
   rpc AnswerSessionInteraction(AnswerSessionInteractionRequest) returns (AnswerSessionInteractionResponse);
@@ -39,6 +41,7 @@ message AgentSession {
   string active_turn_id = 12;
   int64 last_seq = 13;
   int32 pending_interactions = 14;
+  string source = 15;
 }
 
 message AgentSessionInput {
@@ -104,6 +107,7 @@ message ListSessionsData {
 message GetSessionRequest {
   string agent_id = 1;
   string agent_session_id = 2;
+  int32 turn_limit = 3;
 }
 
 message GetSessionResponse {
@@ -115,6 +119,11 @@ message GetSessionResponse {
 
 message GetSessionData {
   AgentSession session = 1;
+  repeated AgentSessionTurn turns = 2;
+  bool has_older_turns = 3;
+  int64 last_seq = 4;
+  Queue queue = 5;
+  repeated Submission submissions = 6;
 }
 
 message ListSessionTurnsRequest {
@@ -219,21 +228,43 @@ message DeleteSessionResponse {
   google.protobuf.Empty data = 4;
 }
 
-message SendRequest {
+message AgentSessionServiceSubmitRequest {
   string agent_id = 1;
   string agent_session_id = 2;
-  AgentSessionInput input = 3;
+  string item = 3;
+  string client_request_id = 4;
 }
-
-message SendResponse {
+message AgentSessionServiceSubmitResponse {
   int32 code = 1;
   string msg = 2;
   string trace_id = 3;
-  SendData data = 4;
+  AgentSessionServiceSubmitData data = 4;
 }
-
-message SendData {
-  Turn turn = 1;
+message AgentSessionServiceGetQueueRequest {
+  string agent_id = 1;
+  string agent_session_id = 2;
+}
+message AgentSessionServiceGetQueueResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  AgentSessionServiceGetQueueData data = 4;
+}
+message AgentSessionServiceUpdateQueueRequest {
+  string agent_id = 1;
+  string agent_session_id = 2;
+  string action = 3;
+  string submission_id = 4;
+  int64 revision = 5;
+  repeated string submission_ids = 6;
+  string expected_turn_id = 7;
+  string item = 8;
+}
+message AgentSessionServiceUpdateQueueResponse {
+  int32 code = 1;
+  string msg = 2;
+  string trace_id = 3;
+  AgentSessionServiceUpdateQueueData data = 4;
 }
 
 message SteerSessionRequest {
@@ -280,4 +311,19 @@ message AnswerSessionInteractionResponse {
   string msg = 2;
   string trace_id = 3;
   google.protobuf.Empty data = 4;
+}
+
+message AgentSessionServiceSubmitData {
+  Submission submission = 1;
+  Queue queue = 2;
+  Turn turn = 3;
+}
+
+message AgentSessionServiceGetQueueData {
+  Queue queue = 1;
+  repeated Submission submissions = 2;
+}
+
+message AgentSessionServiceUpdateQueueData {
+  Queue queue = 1;
 }

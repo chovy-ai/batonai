@@ -54,7 +54,8 @@ export const ConversationListRow = observer(function ConversationListRow({
   const title = conversationTitle(row?.title);
   const archived = row?.archived === true;
   const pinned = row?.pinned === true;
-  const background = (row?.backgroundTasks ?? 0) + (row?.runningDelegations ?? 0);
+  const background =
+    (row?.backgroundTasks ?? 0) + (service.delegationSummary(conversationId)?.running ?? 0);
   const unread = Boolean(row?.completion && row.completion.seq > row.readCompletionSeq);
   const [renaming, setRenaming] = useState(false);
   const [remove, setRemove] = useState(false);
@@ -124,7 +125,8 @@ export const ConversationListRow = observer(function ConversationListRow({
     return null;
   }
 
-  const hasPending = row.pendingInteractionCount > 0;
+  const hasPending =
+    row.pendingInteractionCount + (service.delegationSummary(conversationId)?.waiting ?? 0) > 0;
   const isRunning = row.status === 'running' || background > 0;
   const displayProject = projectTitle?.trim() || t('unassignedProject');
   const monogram = isDefaultProject ? '' : projectMonogram(projectTitle);

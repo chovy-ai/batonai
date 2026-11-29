@@ -1,3 +1,17 @@
+import type {
+  ISessionComposerModel,
+  SessionComposerDraft,
+  SessionComposerOptions,
+} from './session-composer.interface';
+
+export type {
+  ISessionComposerModel,
+  SessionComposerAttachment,
+  SessionComposerDraft,
+  SessionComposerOptions,
+  SessionComposerStore,
+} from './session-composer.interface';
+
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type { IDisposable } from '@batonai/bedrock/dispose';
 import type {
@@ -219,6 +233,7 @@ export interface SessionQueueItemProps {
 export interface SessionSlotProps {
   readonly sessionKey: string;
   readonly onOpenConversation?: (id: string) => void;
+  readonly onOpenDelegation?: (taskId: string) => void;
 }
 export interface SessionItemSlotProps extends SessionSlotProps {
   readonly itemId: string;
@@ -232,6 +247,9 @@ export interface SessionTurnSlotProps extends SessionSlotProps {
   readonly children?: ReactNode;
 }
 export interface SessionSlots {
+  readonly composerControls?: ComponentType<SessionSlotProps>;
+  readonly composerTray?: ComponentType<SessionSlotProps>;
+  readonly interactionNote?: ComponentType<SessionItemSlotProps>;
   readonly history?: ComponentType<SessionSlotProps>;
   readonly delegation?: ComponentType<SessionItemSlotProps>;
   readonly reference?: ComponentType<SessionReferenceSlotProps>;
@@ -242,6 +260,30 @@ export interface SessionSlots {
 }
 /** Owns independent source-backed sessions. open starts IO, holds suspend subscriptions, destroy releases retained state. Failures are described by the source and retained on the model. */
 export interface ISessionBaseService extends BrandedService {
+  initComposer(key: string, options: SessionComposerOptions): IDisposable;
+  composer(key: string): ISessionComposerModel;
+  setComposerText(key: string, text: string): void;
+  setComposerMentions(key: string, mentions: SubmitItem['mentions']): void;
+  addComposerFiles(key: string, files: readonly File[]): void;
+  removeComposerAttachment(key: string, attachmentKey: string): void;
+  foldComposerPaste(key: string, text: string): boolean;
+  restoreComposerPaste(key: string, attachmentKey: string): Promise<boolean>;
+  canSendComposer(key: string): boolean;
+  stageComposer(key: string, accept?: (item: SubmitItem) => void): SubmitItem | undefined;
+  restoreComposer(key: string, item: SubmitItem): void;
+  captureComposer(key: string): SessionComposerDraft;
+  applyComposer(key: string, draft: SessionComposerDraft): void;
+  clearComposer(key: string): void;
+  moveComposer(fromKey: string, toKey: string): void;
+  releaseComposer(key: string): void;
+  beginComposerQueueEdit(key: string, id: string, revision: number, item: SubmitItem): boolean;
+  prepareComposerQueueEdit(
+    key: string,
+  ): { submissionId: string; revision: number; item: SubmitItem } | undefined;
+  finishComposerQueueEdit(key: string, saved: boolean): void;
+  cancelComposerQueueEdit(key: string): boolean;
+  submitComposer(key: string, intent?: 'send' | 'steer'): void;
+
   open<T extends SessionSnapshot>(key: string, options: SessionOpenOptions<T>): IDisposable;
   session(key: string): ISessionModel | undefined;
   destroy(key: string): void;

@@ -27,7 +27,6 @@ function makeSummary(
     lastMessagePreview: '',
     pendingInteractionCount: 0,
     readCompletionSeq: 0,
-    runningDelegations: 0,
     backgroundTasks: 0,
     queueCount: 0,
     createdAt: '2026-11-20T00:00:00Z',
@@ -69,7 +68,7 @@ describe('buildProjectPickerItems', () => {
           projectId: 'p-gamma',
           cwd: '/Users/dev/gamma',
           lastTurnSentAt: '2026-11-26T13:00:00Z',
-          parentConversationId: 'c-alpha',
+          parentSessionId: 'c-alpha',
         }),
       ],
       [

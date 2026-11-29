@@ -128,25 +128,25 @@ it('maps delegation summaries, wake messages and delegation items', () => {
   const listed = required(
     fromJsonString(
       ListConversationsResponseSchema,
-      sample('list-conversations-response')
-        .replace('"parent_conversation_id": ""', '"parent_conversation_id": "parent"')
-        .replace('"running_delegations": 0', '"running_delegations": 2'),
+      sample('list-conversations-response').replace(
+        '"parent_session_id": ""',
+        '"parent_session_id": "parent"',
+      ),
     ).data,
   );
   const summary = mapSummary(listed.conversations[0]);
-  expect(summary).toMatchObject({ parentConversationId: 'parent', runningDelegations: 2 });
+  expect(summary).toMatchObject({ parentSessionId: 'parent' });
   const pushed = parse(
     listPush,
     decodeJson(
       sample('conversation-summaries').replace(
         '"queue_count"',
-        '"parent_conversation_id":"parent","running_delegations":2,"queue_count"',
+        '"parent_session_id":"parent","queue_count"',
       ),
     ),
   );
   expect(pushed.type === 'conversation.summaries' && pushed.conversations[0]).toMatchObject({
-    parentConversationId: 'parent',
-    runningDelegations: 2,
+    parentSessionId: 'parent',
   });
   expect(
     mapSummary(
@@ -193,7 +193,6 @@ it('maps delegation summaries, wake messages and delegation items', () => {
     files: [],
     paths: [],
     kind: 'delegation',
-    childConversationId: 'child',
   });
 });
 

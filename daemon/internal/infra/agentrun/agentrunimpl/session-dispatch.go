@@ -138,7 +138,7 @@ func (s *Sessions) afterSend(ctx context.Context, id, turnID, session string) er
 		return s.closeSession(ctx, session)
 	}
 	if ok && turn.InterruptRequestedAt.Valid {
-		return s.stopTurn(ctx, id, turnID, session)
+		return s.stopTurn(ctx, id, turnID)
 	}
 	return nil
 }
@@ -182,7 +182,7 @@ func (s *Sessions) sendInput(ctx context.Context, job *sendJob, row *db.Session)
 }
 
 func (s *Sessions) input(ctx context.Context, item *agentrun.SessionInput) (agentrun.Input, error) {
-	in := agentrun.Input{Text: item.PromptPrefix + item.Text, Compact: item.Compact, Launch: item.Launch}
+	in := agentrun.Input{Text: item.PromptPrefix + item.Text, Compact: item.Compact, Launch: item.Launch, Queued: item.Queued}
 	if item.Context != "" {
 		if in.Text != "" {
 			in.Text += "\n\n"

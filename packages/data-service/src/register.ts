@@ -9,16 +9,22 @@ import { IAgentMemoryDataService } from './agent-memory-data/agent-memory-data.i
 import { AgentMemoryDataService } from './agent-memory-data/impl/agent-memory-data-service';
 import { IAgentPresentationDataService } from './agent-presentation-data/agent-presentation-data.interface';
 import { AgentPresentationDataService } from './agent-presentation-data/impl/agent-presentation-data-service';
+import { IAgentSessionDataService } from './agent-session-data/agent-session-data.interface';
+import { AgentSessionDataService } from './agent-session-data/impl/agent-session-data-service';
 import { IConversationDraftDataService } from './conversation-draft-data/conversation-draft-data.interface';
 import { ConversationDraftDataService } from './conversation-draft-data/impl/conversation-draft-data-service';
 import { IConversationPresentationDataService } from './conversation-presentation-data/conversation-presentation-data.interface';
 import { ConversationPresentationDataService } from './conversation-presentation-data/impl/conversation-presentation-data-service';
 import { IDaemonInfoDataService } from './daemon-info-data/daemon-info-data.interface';
 import { DaemonInfoDataService } from './daemon-info-data/impl/daemon-info-data-service';
+import { IDelegationDataService } from './delegation-data/delegation-data.interface';
+import { DelegationDataService } from './delegation-data/impl/delegation-data-service';
 import { IFileDataService } from './file-data/file-data.interface';
 import { FileDataService } from './file-data/impl/file-data-service';
 import { ProviderDataService } from './provider-data/impl/provider-data-service';
 import { IProviderDataService } from './provider-data/provider-data.interface';
+import { SessionDraftDataService } from './session-draft-data/impl/session-draft-data-service';
+import { ISessionDraftDataService } from './session-draft-data/session-draft-data.interface';
 import { SkillDataService } from './skill-data/impl/skill-data-service';
 import { ISkillDataService } from './skill-data/skill-data.interface';
 import { TaskBoardDataService } from './task-board-data/impl/task-board-data-service';
@@ -40,6 +46,9 @@ export const configureDataServices: DataRegistration = defineModule(
   (registry: ServiceRegistry<RequiredServices>) =>
     registry
       // new:service:register
+      .register(ISessionDraftDataService, SessionDraftDataService)
+      .register(IAgentSessionDataService, AgentSessionDataService)
+      .register(IDelegationDataService, DelegationDataService)
       .register(IAgentDraftDataService, AgentDraftDataService)
       .register(IAgentPresentationDataService, AgentPresentationDataService)
       .register(IAgentMemoryDataService, AgentMemoryDataService)
@@ -58,6 +67,9 @@ export const configureDataServices: DataRegistration = defineModule(
 export const dataServiceIds = [
   IDaemonInfoDataService,
   // new:service:ids
+  ISessionDraftDataService,
+  IAgentSessionDataService,
+  IDelegationDataService,
   IAgentDraftDataService,
   IAgentPresentationDataService,
   IAgentMemoryDataService,

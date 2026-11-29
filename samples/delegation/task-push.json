@@ -1,0 +1,54 @@
+{
+  "type": "delegation_task.updated",
+  "task": {
+    "task_id": "runtime-child",
+    "parent": {
+      "kind": "agentconversation",
+      "id": "parent"
+    },
+    "owner": {
+      "kind": "agent",
+      "id": "child-chat",
+      "agent_id": "reviewer"
+    },
+    "target": {
+      "kind": "agent",
+      "id": "reviewer",
+      "name": "Reviewer"
+    },
+    "title": "Review changes",
+    "status": "waiting_answer",
+    "rounds": 2,
+    "interaction": {
+      "interaction_id": "question",
+      "turn_id": "turn",
+      "item_id": "",
+      "kind": "question",
+      "status": "pending",
+      "detached": false,
+      "created_at": "2026-11-29T00:00:00Z",
+      "request": {
+        "questions": [
+          {
+            "id": "choice",
+            "header": "Choose",
+            "text": "Which behavior?",
+            "options": [],
+            "multi_select": false,
+            "allow_other": true,
+            "secret": false
+          }
+        ]
+      },
+      "answer": null,
+      "resolved_at": ""
+    },
+    "question": {
+      "route": "user",
+      "note": "Choose the intended behavior"
+    },
+    "last_message_preview": "Need a decision",
+    "grant_uses": 1,
+    "updated_at": "2026-11-29T00:00:00.123456789Z"
+  }
+}

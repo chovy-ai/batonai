@@ -42,6 +42,7 @@ type Deps struct {
 	Stream      stream.Hub
 	Logger      *slog.Logger
 	Executable  string
+	Tools       contract.ToolLaunch
 }
 
 // Module exposes the agent module's narrow contracts, Connect routes, and startup recovery unit.
@@ -64,6 +65,7 @@ func New(deps *Deps) *Module {
 	memStore := datamemory.NewStore(deps.Memory)
 	avatars := storage.NewAvatarStore(deps.Files)
 	rtGateway := runtime.NewGateway(deps.Runtime, deps.Credentials, deps.Listener, deps.Paths, deps.Executable)
+	rtGateway.ConfigureTools(&deps.Tools)
 	publisher := runtime.NewPublisher(deps.Stream, deps.Logger)
 
 	definitions := definition.New(agentRepo, skillRepo, avatars, rtGateway, tx, deps.Clock, deps.IDs)
@@ -72,6 +74,7 @@ func New(deps *Deps) *Module {
 	sessions := bizsession.New(sessionRepo, agentRepo, skills, mem, rtGateway, publisher, tx, deps.Clock, deps.IDs, deps.Logger)
 
 	deps.Runtime.Observe("agent", runtime.NewObserver(sessions))
+	deps.Runtime.Prepare("agent", runtime.NewPreparer(rtGateway, sessions))
 
 	agentSvc := service.NewAgentService(definitions)
 	skillSvc := service.NewSkillService(skills, definitions)

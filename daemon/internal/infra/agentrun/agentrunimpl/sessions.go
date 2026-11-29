@@ -18,21 +18,23 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
+	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/idgen"
 )
 
 // Sessions owns the database state and dispatch for durable agent sessions.
 type Sessions struct {
-	store         store.Store
-	clock         clock.Clock
-	ids           idgen.Generator
-	runtime       Runtime
-	jobs          asyncjobqueue.Service
-	files         filestore.Service
-	logger        *slog.Logger
-	workspaceMu   sync.Mutex
-	workspaceRuns map[string]*workspaceRun
-	processes     process.Manager
+	maxRunningTurns int
+	store           store.Store
+	clock           clock.Clock
+	ids             idgen.Generator
+	runtime         Runtime
+	jobs            asyncjobqueue.Service
+	files           filestore.Service
+	logger          *slog.Logger
+	workspaceMu     sync.Mutex
+	workspaceRuns   map[string]*workspaceRun
+	processes       process.Manager
 
 	mu        sync.RWMutex
 	observers map[string]agentrun.Observer
@@ -42,9 +44,10 @@ type Sessions struct {
 var _ agentrun.Service = (*Sessions)(nil)
 
 // NewSessions assembles the durable service from its runtime and storage dependencies.
-func NewSessions(storage store.Store, clk clock.Clock, ids idgen.Generator, runtime Runtime, jobs asyncjobqueue.Service, files filestore.Service, processes process.Manager, logger *slog.Logger) *Sessions {
+func NewSessions(cfg config.Values, storage store.Store, clk clock.Clock, ids idgen.Generator, runtime Runtime, jobs asyncjobqueue.Service, files filestore.Service, processes process.Manager, logger *slog.Logger) *Sessions {
 	return &Sessions{
-		store: storage, clock: clk, ids: ids, runtime: runtime, jobs: jobs, files: files, processes: processes,
+		maxRunningTurns: cfg.AgentSettings().MaxRunningTurns,
+		store:           storage, clock: clk, ids: ids, runtime: runtime, jobs: jobs, files: files, processes: processes,
 		workspaceRuns: make(map[string]*workspaceRun),
 		preparers:     make(map[string]agentrun.TurnPreparer),
 		logger:        logger.With("module", "agentrun"), observers: make(map[string]agentrun.Observer),
@@ -165,6 +168,9 @@ func (s *Sessions) Delete(ctx context.Context, id string) (agentrun.Followup, er
 			return fmt.Errorf("delete session row: %w", err)
 		}
 		handle = row.Handle.String
+		if row.ActiveTurnID.Valid {
+			s.refillAfterCommit(&change{ctx: ctx})
+		}
 		return nil
 	})
 	if err != nil {
@@ -232,6 +238,8 @@ type change struct {
 	events   []agentrun.SessionEvent
 	capture  *agentrun.Session
 	followup agentrun.Followup
+	notify   bool
+	refill   bool
 }
 
 func (s *Sessions) change(ctx context.Context, id string, notify bool, apply func(*change) error) error {
@@ -253,13 +261,22 @@ func (s *Sessions) change(ctx context.Context, id string, notify bool, apply fun
 		if tx.capture != nil {
 			*tx.capture = sessionResource(&tx.row)
 		}
-		if !notify || len(tx.events) == 0 {
-			return nil
-		}
-		return s.notifyChange(ctx, &tx)
+		return s.finishChange(&tx, notify)
 	})
 	if err != nil {
 		return fmt.Errorf("write session transaction: %w", err)
+	}
+	return nil
+}
+
+func (s *Sessions) finishChange(tx *change, notify bool) error {
+	if (notify || tx.notify) && len(tx.events) > 0 {
+		if err := s.notifyChange(tx.ctx, tx); err != nil {
+			return err
+		}
+	}
+	if tx.refill {
+		s.refillAfterCommit(tx)
 	}
 	return nil
 }
@@ -291,7 +308,7 @@ func saveSession(tx *change) error {
 		ID: r.ID, NativeRef: r.NativeRef, Handle: r.Handle, Cwd: r.Cwd, Model: r.Model,
 		ReasoningEffort: r.ReasoningEffort, ServiceTier: r.ServiceTier, PermissionMode: r.PermissionMode,
 		ActiveTurnID: r.ActiveTurnID, LastSeq: r.LastSeq, PendingInteractions: r.PendingInteractions, BackgroundTasks: r.BackgroundTasks,
-		RunningDelegations: r.RunningDelegations, UpdatedAt: r.UpdatedAt,
+		UpdatedAt: r.UpdatedAt,
 	}); err != nil {
 		return fmt.Errorf("save session: %w", err)
 	}
@@ -301,7 +318,7 @@ func saveSession(tx *change) error {
 func sessionResource(row *db.Session) agentrun.Session {
 	return agentrun.Session{
 		ID: row.ID, Owner: agentrun.Owner{Kind: row.OwnerKind, ID: row.OwnerID}, Kind: agentrun.SessionKind(row.Kind),
-		ParentSessionID: row.ParentSessionID.String, ParentItemID: row.ParentItemID.String, RunningDelegations: count32(row.RunningDelegations),
+		ParentSessionID: row.ParentSessionID.String, ParentItemID: row.ParentItemID.String,
 		Provider: agentrun.Provider(row.Provider), Cwd: row.Cwd, Home: row.Home.String, Settings: settings(row), ActiveTurnID: row.ActiveTurnID.String,
 		LastSeq: row.LastSeq, PendingInteractions: count32(row.PendingInteractions), BackgroundTasks: count32(row.BackgroundTasks), CreatedAt: instant(row.CreatedAt), UpdatedAt: instant(row.UpdatedAt),
 		HasNativeState: row.NativeRef.Valid, Instructions: row.Instructions.String,

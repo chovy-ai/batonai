@@ -18,7 +18,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver/httpserverimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
 	modagent "github.com/chovy-ai/batonai/daemon/internal/modules/agent"
-	modagentconv "github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation"
+	moddelegation "github.com/chovy-ai/batonai/daemon/internal/modules/delegation"
 	modissue "github.com/chovy-ai/batonai/daemon/internal/modules/issue"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/config"
@@ -285,11 +285,11 @@ func runMemoryMCP() int {
 func runDelegationMCP() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	cfg := modagentconv.DelegationMCPConfig{
+	cfg := moddelegation.MCPConfig{
 		Endpoint: os.Getenv("BATONAI_ENDPOINT"), Fingerprint: os.Getenv("BATONAI_CERT_SHA256"),
-		ConversationID: os.Getenv("BATONAI_CONVERSATION"), Token: os.Getenv("BATONAI_TOKEN"),
+		SessionID: os.Getenv("BATONAI_SESSION"), Token: os.Getenv("BATONAI_TOKEN"),
 	}
-	if err := modagentconv.RunDelegationMCP(ctx, cfg); err != nil && ctx.Err() == nil {
+	if err := moddelegation.RunDelegationMCP(ctx, cfg); err != nil && ctx.Err() == nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}

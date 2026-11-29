@@ -73,7 +73,7 @@ export function mapTurn(wire: WireTurn): Turn {
   };
 }
 
-export function mapEvent(wire: WireEvent): ConversationEvent {
+export function mapEvent(wire: Omit<WireEvent, '$typeName'>): ConversationEvent {
   const { seq, turnId, turnSeq, itemId, final, createdAt, firstSeq, firstAt, type, payload } = wire;
   return {
     seq: sequence(seq),

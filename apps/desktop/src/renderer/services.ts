@@ -1,6 +1,16 @@
 import { InstantiationService, ServiceRegistry } from '@batonai/bedrock/di';
 import { configureDataServices, dataServiceIds } from '@batonai/data-service/register';
-import { IDaemonEndpointService, IHostFileService, type JobContribution } from '@batonai/infra';
+import {
+  configureDelegationBase,
+  delegationBaseJobs,
+  delegationBaseServiceIds,
+} from '@batonai/delegation-base/register';
+import {
+  IDaemonEndpointService,
+  IHostFileService,
+  type JobContribution,
+  LifecyclePhase,
+} from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { configureInfraServices, infraJobs, infraServiceIds } from '@batonai/infra/register';
 import { configureSessionBase, sessionBaseServiceIds } from '@batonai/session-base/register';
@@ -18,6 +28,8 @@ import { agentModule } from './ui-configuration/registrations/agent/register';
 import { conversationRoutes } from './ui-configuration/registrations/agent-conversation/conversation-routes';
 import { agentConversationModule } from './ui-configuration/registrations/agent-conversation/register';
 import { daemonStatusModule } from './ui-configuration/registrations/daemon-status';
+import { DelegationNavigationJob } from './ui-configuration/registrations/delegation/delegation-navigation-job';
+import { delegationPages } from './ui-configuration/registrations/delegation/register';
 import { plannedPages } from './ui-configuration/registrations/planned-pages';
 import { taskBoardModule } from './ui-configuration/registrations/task-board/register';
 import {
@@ -33,6 +45,7 @@ const uiConfiguration: UIConfiguration = {
     ...taskBoardModule.pages,
     ...agentModule.pages,
     ...plannedPages,
+    ...delegationPages,
   ],
   createTab: agentConversationModule.createTab,
 };
@@ -62,7 +75,9 @@ export function createRendererServices(
     .register(IHostFileService, HostFileService);
   const withInfra = configureInfraServices(useBinaryFormat)(registry);
   const withData = configureDataServices(withInfra);
-  const withDaemonStatus = daemonStatusModule.configureServices(configureSessionBase(withData));
+  const withDaemonStatus = daemonStatusModule.configureServices(
+    configureDelegationBase(configureSessionBase(withData)),
+  );
   const withAgentConversation = agentConversationModule.configureServices(withDaemonStatus);
   const withAgent = agentModule.configureServices(withAgentConversation);
   const withTaskBoard = taskBoardModule.configureServices(withAgent);
@@ -76,6 +91,7 @@ export const rendererServiceIds = [
   ...infraServiceIds,
   ...dataServiceIds,
   ...sessionBaseServiceIds,
+  ...delegationBaseServiceIds,
   ...daemonStatusServiceIds,
   // new:feature:ids
   ...agentServiceIds,
@@ -88,6 +104,8 @@ export const rendererServiceIds = [
 
 export const rendererJobs = [
   ...infraJobs,
+  ...delegationBaseJobs,
+  [LifecyclePhase.Ready, DelegationNavigationJob],
   ...daemonStatusJobs,
   ...appStartupJobs,
   // new:feature:jobs

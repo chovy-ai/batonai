@@ -25,6 +25,7 @@ type Tx interface {
 
 // Record is the persisted summary row owned by the agent module.
 type Record struct {
+	Source             string
 	ID                 string
 	AgentID            string
 	RuntimeSessionID   string
@@ -38,6 +39,7 @@ type Record struct {
 
 // RuntimeSession mirrors the runtime execution state owned by the runtime gateway.
 type RuntimeSession struct {
+	ParentSessionID     string
 	ID                  string
 	OwnerID             string
 	Provider            contract.Provider
@@ -50,11 +52,13 @@ type RuntimeSession struct {
 
 // CreateRuntimeInput supplies initial parameters for creating a runtime session.
 type CreateRuntimeInput struct {
-	AgentID   string
-	SessionID string
-	Provider  contract.Provider
-	Cwd       string
-	Settings  contract.Settings
+	ParentSessionID string
+	Title           string
+	AgentID         string
+	SessionID       string
+	Provider        contract.Provider
+	Cwd             string
+	Settings        contract.Settings
 }
 
 // Followup delivers side effects to the provider runtime after a transaction commits.
@@ -62,6 +66,8 @@ type Followup func(context.Context) error
 
 // RuntimeLaunch carries the agent's current launch configuration for a single Send.
 type RuntimeLaunch struct {
+	RuntimeSessionID      string
+	Delegation            bool
 	AgentSessionID        string
 	Instructions          string
 	Env                   map[string]string
@@ -69,24 +75,6 @@ type RuntimeLaunch struct {
 	MCPServers            map[string]contract.MCPServer
 	Skills                []contract.Skill
 	DisabledRuntimeSkills []string
-}
-
-// RuntimeSendInput carries user input and launch configuration for a Send call.
-type RuntimeSendInput struct {
-	Text                string
-	Context             string
-	Files               []contract.FileRef
-	Paths               []contract.PathRef
-	ResumesInteractions []string
-	Launch              *RuntimeLaunch
-}
-
-// RuntimeSendResult is returned by RuntimeGateway.Send inside the write transaction.
-type RuntimeSendResult struct {
-	Session  RuntimeSession
-	Turn     contract.Turn
-	Events   []contract.SessionEvent
-	Followup Followup
 }
 
 // DetachedInteraction holds the resolved state of a detached interaction to resume.
@@ -111,6 +99,7 @@ type Repo interface {
 	Create(ctx context.Context, rec *Record) (Record, error)
 	Get(ctx context.Context, key contract.SessionKey) (Record, error)
 	GetByID(ctx context.Context, id string) (Record, error)
+	GetByRuntimeID(context.Context, string) (Record, error)
 	List(ctx context.Context, agentID string, archived bool, afterSeq int64) ([]Record, error)
 	ListSeq(ctx context.Context) (int64, error)
 	NextListSeq(ctx context.Context) (int64, error)
@@ -145,7 +134,11 @@ type RuntimeGateway interface {
 	ApplyPermission(ctx context.Context, runtimeSessionID string, patch contract.SettingsPatch) error
 	SetCwd(ctx context.Context, runtimeSessionID, cwd string) (bool, error)
 	Delete(ctx context.Context, runtimeSessionID string) (Followup, error)
-	Send(ctx context.Context, runtimeSessionID string, in *RuntimeSendInput) (RuntimeSendResult, error)
+	Submit(context.Context, string, *contract.RuntimeSubmitInput) (contract.SubmitResult, error)
+	GetQueue(context.Context, string) (contract.QueueContent, error)
+	UpdateQueue(context.Context, string, *contract.QueueAction) (contract.QueueResult, error)
+	HoldQueue(context.Context, string) (contract.QueueResult, error)
+	CancelChild(context.Context, string, string, string) (Followup, error)
 	Steer(ctx context.Context, runtimeSessionID, turnID string, in *contract.SessionInput) (contract.Message, error)
 	Interrupt(ctx context.Context, runtimeSessionID, turnID string) (Followup, error)
 	Answer(ctx context.Context, runtimeSessionID, interactionID, status, answer string) (RuntimeAnswerResult, error)
@@ -162,18 +155,19 @@ type EventPublisher interface {
 
 // AgentSession manages lazy sessions owned by agents, turn dispatch, summaries, and recovery.
 type AgentSession struct {
-	repo       Repo
-	agents     AgentLookup
-	skills     SkillLoader
-	memory     MemoryContext
-	runtime    RuntimeGateway
-	publisher  EventPublisher
-	tx         Tx
-	clock      clock.Clock
-	ids        idgen.Generator
-	logger     *slog.Logger
-	observerMu sync.RWMutex
-	observers  []contract.SessionEventObserver
+	repo         Repo
+	agents       AgentLookup
+	skills       SkillLoader
+	memory       MemoryContext
+	runtime      RuntimeGateway
+	publisher    EventPublisher
+	tx           Tx
+	clock        clock.Clock
+	ids          idgen.Generator
+	logger       *slog.Logger
+	observerMu   sync.RWMutex
+	observers    []contract.SessionEventObserver
+	beforeDelete []func(context.Context, string) error
 }
 
 var _ contract.SessionService = (*AgentSession)(nil)
@@ -230,7 +224,7 @@ func (s *AgentSession) CreateSession(ctx context.Context, agentID, cwd string) (
 		}
 		now := s.clock.Now()
 		rec, err := s.repo.Create(ctx, &Record{
-			ID: sessionID, AgentID: agentID, RuntimeSessionID: rt.ID, CreatedAt: now, UpdatedAt: now,
+			ID: sessionID, AgentID: agentID, RuntimeSessionID: rt.ID, Source: contract.SourceChat, CreatedAt: now, UpdatedAt: now,
 		})
 		if err != nil {
 			return fmt.Errorf("insert agent session: %w", err)
@@ -335,6 +329,9 @@ func (s *AgentSession) ListEvents(ctx context.Context, key contract.SessionKey, 
 // UpdateSession changes a session's title and archive flag.
 func (s *AgentSession) UpdateSession(ctx context.Context, key contract.SessionKey, patch contract.SessionPatch) (contract.Session, error) {
 	return s.updateSession(ctx, key, func(_ context.Context, rec *Record) (bool, error) {
+		if rec.Source == contract.SourceDelegation && patch.Archived != nil {
+			return false, contract.ErrChildSessionProtected
+		}
 		title, archived := rec.Title, rec.Archived
 		if patch.Title != nil {
 			rec.Title = *patch.Title
@@ -374,37 +371,48 @@ func (s *AgentSession) SetDirectory(ctx context.Context, key contract.SessionKey
 	})
 }
 
-// DeleteSession removes both database rows together, then discards the snapshot and runtime handle.
+// DeleteSession rejects sub-task removal; its parent owns that lifetime.
 func (s *AgentSession) DeleteSession(ctx context.Context, key contract.SessionKey) error {
-	return s.changeSession(ctx, key, func(ctx context.Context, rec *Record, _ *contract.Agent) error {
+	return s.deleteSession(ctx, key, false)
+}
+
+func (s *AgentSession) deleteSession(ctx context.Context, key contract.SessionKey, child bool) error {
+	return s.changeAvailableSession(ctx, key, child, func(ctx context.Context, rec *Record, _ *contract.Agent) error {
+		if rec.Source == contract.SourceDelegation && !child {
+			return contract.ErrChildSessionProtected
+		}
+		for _, hook := range s.beforeDelete {
+			if err := hook(ctx, rec.RuntimeSessionID); err != nil {
+				return fmt.Errorf("prepare session deletion: %w", err)
+			}
+		}
 		followup, err := s.runtime.Delete(ctx, rec.RuntimeSessionID)
 		if err != nil {
-			return fmt.Errorf("delete agent runtime session: %w", err)
+			return fmt.Errorf("delete agent runtime: %w", err)
 		}
-		if err := s.repo.Delete(ctx, rec.ID); err != nil {
-			return fmt.Errorf("delete agent session row: %w", err)
+		if err = s.repo.Delete(ctx, rec.ID); err != nil {
+			return fmt.Errorf("delete agent session: %w", err)
 		}
 		seq, err := s.repo.NextListSeq(ctx)
 		if err != nil {
-			return fmt.Errorf("allocate agent session deletion sequence: %w", err)
+			return fmt.Errorf("allocate session deletion sequence: %w", err)
 		}
-		agentID, sessionID := rec.AgentID, rec.ID
-		s.tx.AfterCommit(ctx, func(postCtx context.Context) {
-			s.publisher.PublishSessionDeleted(postCtx, agentID, sessionID, seq)
-			s.memory.DeleteSnapshot(postCtx, agentID, sessionID)
-			s.runFollowup(postCtx, sessionID, followup)
+		s.tx.AfterCommit(ctx, func(post context.Context) {
+			s.publisher.PublishSessionDeleted(post, rec.AgentID, rec.ID, seq)
+			s.memory.DeleteSnapshot(post, rec.AgentID, rec.ID)
+			s.runFollowup(post, rec.ID, followup)
 		})
 		return nil
 	})
 }
 
-func (s *AgentSession) notifyObservers(ctx context.Context, agentID, sessionID string, events []contract.SessionEvent) {
+func (s *AgentSession) notifyObservers(ctx context.Context, agentID, sessionID, runtimeSessionID string, events []contract.SessionEvent) {
 	s.observerMu.RLock()
 	observers := make([]contract.SessionEventObserver, len(s.observers))
 	copy(observers, s.observers)
 	s.observerMu.RUnlock()
 	for _, fn := range observers {
-		fn(ctx, agentID, sessionID, events)
+		fn(ctx, agentID, sessionID, runtimeSessionID, events)
 	}
 }
 
@@ -425,19 +433,22 @@ func (s *AgentSession) applyPermission(ctx context.Context, key contract.Session
 	return nil
 }
 
-func (s *AgentSession) changeSession(
-	ctx context.Context,
-	key contract.SessionKey,
-	change func(context.Context, *Record, *contract.Agent) error,
-) error {
+func (s *AgentSession) changeSession(ctx context.Context, key contract.SessionKey, change func(context.Context, *Record, *contract.Agent) error) error {
+	return s.changeAvailableSession(ctx, key, false, change)
+}
+
+func (s *AgentSession) changeAvailableSession(ctx context.Context, key contract.SessionKey, allowArchived bool, change func(context.Context, *Record, *contract.Agent) error) error {
 	err := s.tx.InTx(ctx, func(ctx context.Context) error {
 		rec, err := s.repo.Get(ctx, key)
 		if err != nil {
 			return fmt.Errorf("read agent session: %w", err)
 		}
-		def, err := s.activeAgent(ctx, rec.AgentID)
+		def, err := s.agents.GetAgent(ctx, rec.AgentID)
 		if err != nil {
-			return err
+			return fmt.Errorf("read session agent: %w", err)
+		}
+		if def.ArchivedAt != nil && (!allowArchived || rec.Source != contract.SourceDelegation) {
+			return contract.ErrAgentArchived
 		}
 		return change(ctx, &rec, &def)
 	})
@@ -525,7 +536,7 @@ func (s *AgentSession) newID() (string, error) {
 
 func sessionSummary(rec *Record, rt *RuntimeSession) contract.Session {
 	return contract.Session{
-		ID: rec.ID, AgentID: rec.AgentID, Title: rec.Title, Archived: rec.Archived,
+		ID: rec.ID, RuntimeSessionID: rec.RuntimeSessionID, AgentID: rec.AgentID, Source: rec.Source, Title: rec.Title, Archived: rec.Archived,
 		LastMessagePreview: rec.LastMessagePreview, ListSeq: rec.ListSeq,
 		CreatedAt: rec.CreatedAt, UpdatedAt: rec.UpdatedAt,
 		Provider: rt.Provider, Cwd: rt.Cwd, Settings: rt.Settings, ActiveTurnID: rt.ActiveTurnID,

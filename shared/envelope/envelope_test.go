@@ -40,7 +40,11 @@ func checkMethod(t *testing.T, method protoreflect.MethodDescriptor) {
 	}
 	response := method.Output()
 	fields := response.Fields()
-	if response.Name() != method.Name()+"Response" || fields.Len() != 4 {
+	stem := method.Name()
+	if response.Name() == method.Parent().Name()+method.Name()+"Response" && hasMethodCollision(method) {
+		stem = method.Parent().Name() + method.Name()
+	}
+	if response.Name() != stem+"Response" || fields.Len() != 4 {
 		t.Errorf("%s output %s must be its own Response with exactly four fields", method.FullName(), response.FullName())
 	}
 	for i, want := range []struct {
@@ -61,11 +65,24 @@ func checkMethod(t *testing.T, method protoreflect.MethodDescriptor) {
 		if want.name == "data" {
 			data := field.Message()
 			if data.FullName() != "google.protobuf.Empty" &&
-				(data.Name() != method.Name()+"Data" || data.ParentFile() != response.ParentFile()) {
-				t.Errorf("%s data must be %sData in the same file or google.protobuf.Empty", response.FullName(), method.Name())
+				(data.Name() != stem+"Data" || data.ParentFile() != response.ParentFile()) {
+				t.Errorf("%s data must be %sData in the same file or google.protobuf.Empty", response.FullName(), stem)
 			}
 		}
 	}
+}
+
+func hasMethodCollision(method protoreflect.MethodDescriptor) bool {
+	count := 0
+	protoregistry.GlobalFiles.RangeFilesByPackage(method.ParentFile().Package(), func(file protoreflect.FileDescriptor) bool {
+		for i := range file.Services().Len() {
+			if file.Services().Get(i).Methods().ByName(method.Name()) != nil {
+				count++
+			}
+		}
+		return true
+	})
+	return count > 1
 }
 
 func TestFillClearsDataOnFailure(t *testing.T) {

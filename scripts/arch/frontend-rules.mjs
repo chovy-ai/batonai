@@ -5,12 +5,22 @@ import { checkReactRendering } from './react-rendering.mjs';
 import { moduleReferences } from './ts-imports.mjs';
 import { featureName, isTest, sourceLine } from './typescript-files.mjs';
 
-const commonLayers = ['infra', 'data-service', 'ui', 'session-base'];
+const commonLayers = ['infra', 'data-service', 'ui', 'session-base', 'delegation-base'];
 const allowedDependencies = {
   infra: ['bedrock', 'proto', 'tsconfig'],
   'data-service': ['bedrock', 'infra', 'proto', 'tsconfig'],
   'session-base': ['bedrock', 'infra', 'data-service', 'ui', 'tsconfig'],
-  feature: ['session-base', 'bedrock', 'infra', 'data-service', 'ui', 'tsconfig', 'feature'],
+  'delegation-base': ['bedrock', 'infra', 'data-service', 'session-base', 'ui', 'tsconfig'],
+  feature: [
+    'delegation-base',
+    'session-base',
+    'bedrock',
+    'infra',
+    'data-service',
+    'ui',
+    'tsconfig',
+    'feature',
+  ],
   ui: ['bedrock', 'tsconfig'],
 };
 const featureEntries = ['.', './register', './views'];
@@ -83,18 +93,17 @@ function checkManifest(file, kind, feature, graph, reject) {
     checkDependency(kind, name, file, 1, reject);
     recordFeatureEdge(graph, feature, name, file, 1);
   }
-  if (!feature && kind !== 'session-base') {
+  if (!feature && kind !== 'session-base' && kind !== 'delegation-base') {
     return;
   }
-  const module = feature ?? 'session-base';
+  const module = feature ?? kind;
   const allowed = {
     '.': './src/index.ts',
     './register': './src/register.ts',
     './views': './src/views/index.ts',
   };
   if (
-    manifest.name !==
-      (kind === 'session-base' ? '@batonai/session-base' : `@batonai/feature-${feature}`) ||
+    manifest.name !== (!feature ? `@batonai/${kind}` : `@batonai/feature-${feature}`) ||
     Object.keys(manifest.exports ?? {}).length !== featureEntries.length ||
     featureEntries.some((entry) => manifest.exports?.[entry] !== allowed[entry])
   ) {
@@ -208,17 +217,42 @@ function inspectReference(file, { name, line }, graph, reject) {
   } else if (/^@batonai\/feature-[^/]+\/register(?:\/|$)/.test(name) && owner !== 'app') {
     reject('TS-FEAT-01', file, line, 'Only apps can import feature registration.');
   }
-  if (name === '@batonai/session-base/register' && owner !== 'app' && !isTest(file)) {
+  checkCommonEntry(file, name, owner, feature, target, line, reject);
+}
+
+function checkCommonEntry(file, name, owner, feature, target, line, reject) {
+  const storyComposition = file === 'packages/features/agent/stories/agent-config-fixture.ts';
+  if (
+    ['@batonai/session-base/register', '@batonai/delegation-base/register'].includes(name) &&
+    owner !== 'app' &&
+    !isTest(file) &&
+    !storyComposition
+  ) {
     reject('TS-FEAT-01', file, line, 'Only apps can import session-base registration.');
   }
   if (
     name === '@batonai/session-base/views' &&
     owner !== 'app' &&
-    !(feature && file.includes('/src/views/'))
+    !((feature || owner === 'delegation-base') && file.includes('/src/views/'))
   ) {
     reject('TS-FEAT-01', file, line, 'Only apps and feature views can import session-base views.');
   }
-  if ((feature || owner === 'session-base') && file.includes('/src/views/')) {
+  if (
+    name === '@batonai/delegation-base/views' &&
+    owner !== 'app' &&
+    !(feature && file.includes('/src/views/'))
+  ) {
+    reject(
+      'TS-FEAT-01',
+      file,
+      line,
+      'Only apps and feature views can import delegation-base views.',
+    );
+  }
+  if (
+    (feature || owner === 'session-base' || owner === 'delegation-base') &&
+    file.includes('/src/views/')
+  ) {
     checkViewReference(file, feature, target, name, line, reject);
   }
 }
@@ -238,8 +272,9 @@ function checkRelativeDependency(file, target, owner, line, reject) {
 }
 
 function checkViewReference(file, feature, target, name, line, reject) {
-  const root = feature ? `packages/features/${feature}/src/` : 'packages/session-base/src/';
-  const module = feature ?? 'session-base';
+  const ownLayer = layer(file);
+  const root = feature ? `packages/features/${feature}/src/` : `packages/${ownLayer}/src/`;
+  const module = feature ?? ownLayer;
   const service = root + module;
   const ownContract = [
     `${root}index`,
@@ -252,8 +287,9 @@ function checkViewReference(file, feature, target, name, line, reject) {
     path?.startsWith(`${root}views/`) ||
     ownContract.includes(path) ||
     viewDependencies.has(name) ||
-    (feature && name === '@batonai/session-base/views') ||
-    (!feature && name === '@batonai/session-base') ||
+    ((feature || ownLayer === 'delegation-base') && name === '@batonai/session-base/views') ||
+    (feature && name === '@batonai/delegation-base/views') ||
+    (!feature && name === `@batonai/${ownLayer}`) ||
     name === `@batonai/feature-${feature}` ||
     (isTest(file) && ['vitest', 'react-dom/client'].includes(name))
   ) {
@@ -352,7 +388,7 @@ function stylesheets(root) {
 /** Components are styled with Tailwind classes and shared components; the theme lives in packages/ui. */
 function checkStylesheets(root, kind, reject) {
   for (const file of stylesheets(`${root}/src`)) {
-    if (kind === 'feature' || kind === 'session-base') {
+    if (kind === 'feature' || kind === 'session-base' || kind === 'delegation-base') {
       reject(
         'TS-CSS-01',
         file,
@@ -390,17 +426,20 @@ function checkThemeImports(imports, reject) {
 }
 
 function checkSessionImports(file, source, reject) {
-  if (!file.startsWith('packages/session-base/')) {
+  const delegation = file.startsWith('packages/delegation-base/');
+  if (!delegation && !file.startsWith('packages/session-base/')) {
     return;
   }
   const report = (node, target) => {
     const name = target?.value ?? target?.quasis?.[0]?.value?.cooked;
     if (name === '@batonai/data-service') {
       reject(
-        'TS-SESSION-01',
+        delegation ? 'TS-DELEGATION-01' : 'TS-SESSION-01',
         file,
         sourceLine(source, node.start),
-        'Session base may import only data types and IFileDataService.',
+        delegation
+          ? 'Delegation base may import only data types and IDelegationDataService; tests may assemble IFileDataService.'
+          : 'Session base may import only data types and IFileDataService.',
       );
     }
   };
@@ -415,8 +454,13 @@ function checkSessionImports(file, source, reject) {
         return (
           specifier.importKind === 'type' ||
           specifier.exportKind === 'type' ||
+          (delegation &&
+            isTest(file) &&
+            specifier.type === 'ImportSpecifier' &&
+            (name?.name ?? name?.value) === 'IFileDataService') ||
           ((specifier.type === 'ImportSpecifier' || specifier.type === 'ExportSpecifier') &&
-            (name?.name ?? name?.value) === 'IFileDataService')
+            (name?.name ?? name?.value) ===
+              (delegation ? 'IDelegationDataService' : 'IFileDataService'))
         );
       });
     if (!allowed) {

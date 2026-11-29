@@ -11,6 +11,7 @@ package agentruntest
 
 import (
 	context "context"
+	json "encoding/json"
 	reflect "reflect"
 
 	agentrun "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
@@ -40,6 +41,35 @@ func NewMockService(ctrl *gomock.Controller) *MockService {
 // EXPECT returns an object that allows the caller to indicate expected use.
 func (m *MockService) EXPECT() *MockServiceMockRecorder {
 	return m.recorder
+}
+
+// AddChildEntry mocks base method.
+func (m *MockService) AddChildEntry(ctx context.Context, parentID, childID string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AddChildEntry", ctx, parentID, childID)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// AddChildEntry indicates an expected call of AddChildEntry.
+func (mr *MockServiceMockRecorder) AddChildEntry(ctx, parentID, childID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddChildEntry", reflect.TypeOf((*MockService)(nil).AddChildEntry), ctx, parentID, childID)
+}
+
+// AmendSubmission mocks base method.
+func (m *MockService) AmendSubmission(arg0 context.Context, arg1, arg2 string, arg3 json.RawMessage, arg4 string) (bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AmendSubmission", arg0, arg1, arg2, arg3, arg4)
+	ret0, _ := ret[0].(bool)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AmendSubmission indicates an expected call of AmendSubmission.
+func (mr *MockServiceMockRecorder) AmendSubmission(arg0, arg1, arg2, arg3, arg4 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AmendSubmission", reflect.TypeOf((*MockService)(nil).AmendSubmission), arg0, arg1, arg2, arg3, arg4)
 }
 
 // Answer mocks base method.
@@ -87,18 +117,18 @@ func (mr *MockServiceMockRecorder) ApplyPermission(ctx, id, mode any) *gomock.Ca
 }
 
 // CancelChild mocks base method.
-func (m *MockService) CancelChild(ctx context.Context, parentID, childID string) (agentrun.Followup, error) {
+func (m *MockService) CancelChild(ctx context.Context, parentID, childID, turnID string) (agentrun.Followup, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CancelChild", ctx, parentID, childID)
+	ret := m.ctrl.Call(m, "CancelChild", ctx, parentID, childID, turnID)
 	ret0, _ := ret[0].(agentrun.Followup)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // CancelChild indicates an expected call of CancelChild.
-func (mr *MockServiceMockRecorder) CancelChild(ctx, parentID, childID any) *gomock.Call {
+func (mr *MockServiceMockRecorder) CancelChild(ctx, parentID, childID, turnID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CancelChild", reflect.TypeOf((*MockService)(nil).CancelChild), ctx, parentID, childID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CancelChild", reflect.TypeOf((*MockService)(nil).CancelChild), ctx, parentID, childID, turnID)
 }
 
 // Create mocks base method.
@@ -235,18 +265,18 @@ func (mr *MockServiceMockRecorder) Import(ctx, input, commit any) *gomock.Call {
 }
 
 // Interrupt mocks base method.
-func (m *MockService) Interrupt(ctx context.Context, id, turnID string, stopChildren bool) (agentrun.Followup, error) {
+func (m *MockService) Interrupt(ctx context.Context, id, turnID string) (agentrun.Followup, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Interrupt", ctx, id, turnID, stopChildren)
+	ret := m.ctrl.Call(m, "Interrupt", ctx, id, turnID)
 	ret0, _ := ret[0].(agentrun.Followup)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // Interrupt indicates an expected call of Interrupt.
-func (mr *MockServiceMockRecorder) Interrupt(ctx, id, turnID, stopChildren any) *gomock.Call {
+func (mr *MockServiceMockRecorder) Interrupt(ctx, id, turnID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Interrupt", reflect.TypeOf((*MockService)(nil).Interrupt), ctx, id, turnID, stopChildren)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Interrupt", reflect.TypeOf((*MockService)(nil).Interrupt), ctx, id, turnID)
 }
 
 // ListEvents mocks base method.
@@ -540,20 +570,6 @@ func (mr *MockServiceMockRecorder) SetCwd(ctx, id, cwd any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetCwd", reflect.TypeOf((*MockService)(nil).SetCwd), ctx, id, cwd)
 }
 
-// SettleDelegations mocks base method.
-func (m *MockService) SettleDelegations(ctx context.Context) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "SettleDelegations", ctx)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// SettleDelegations indicates an expected call of SettleDelegations.
-func (mr *MockServiceMockRecorder) SettleDelegations(ctx any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SettleDelegations", reflect.TypeOf((*MockService)(nil).SettleDelegations), ctx)
-}
-
 // Steer mocks base method.
 func (m *MockService) Steer(ctx context.Context, id, turnID string, input *agentrun.SessionInput) (agentrun.Message, error) {
 	m.ctrl.T.Helper()
@@ -687,6 +703,21 @@ func (m *MockService) ValidateLaunch(provider agentrun.Provider, launch *agentru
 func (mr *MockServiceMockRecorder) ValidateLaunch(provider, launch any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ValidateLaunch", reflect.TypeOf((*MockService)(nil).ValidateLaunch), provider, launch)
+}
+
+// WithdrawSubmission mocks base method.
+func (m *MockService) WithdrawSubmission(arg0 context.Context, arg1, arg2 string) (bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "WithdrawSubmission", arg0, arg1, arg2)
+	ret0, _ := ret[0].(bool)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// WithdrawSubmission indicates an expected call of WithdrawSubmission.
+func (mr *MockServiceMockRecorder) WithdrawSubmission(arg0, arg1, arg2 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WithdrawSubmission", reflect.TypeOf((*MockService)(nil).WithdrawSubmission), arg0, arg1, arg2)
 }
 
 // MockSink is a mock of Sink interface.

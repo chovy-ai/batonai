@@ -127,7 +127,7 @@ it('reports the generated agent status codes and carries diagnostic traces', asy
     const codes = Object.values(StatusCode).filter(
       (code) => Math.trunc(code / 1000) === 206 || code === StatusCode.agentSessionBusy,
     );
-    expect(codes).toHaveLength(25);
+    expect(codes).toHaveLength(26);
     for (const code of codes) {
       h.data.archiveAgent.mockRejectedValueOnce(new DaemonRequestError(code, 'transport', 'trace'));
       await expect(h.feature.archive(agent.agentId)).rejects.toHaveProperty('code', code);

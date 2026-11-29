@@ -59,6 +59,12 @@ func (m *Manager) PrepareContext(
 		return fmt.Sprintf(memoryInstructions, root, "(unavailable)"), "", nil
 	}
 	return fmt.Sprintf(memoryInstructions, root, snapshot.Index), delta, func(postCtx context.Context) {
+		if first {
+			if err := m.freezeMemory(postCtx, agentID, sessionID, snapshot.Index); err != nil {
+				m.logger.WarnContext(postCtx, "freeze agent memory snapshot", "error", err)
+				return
+			}
+		}
 		m.saveMemory(postCtx, agentID, sessionID, &snapshot)
 	}
 }
@@ -77,10 +83,6 @@ func (m *Manager) loadMemory(ctx context.Context, agentID, sessionID string, fir
 	}
 	current := newSnapshot(entries)
 	if first {
-		// Persist the frozen index before dispatch. The told state is committed separately.
-		if err := m.freezeMemory(ctx, agentID, sessionID, current.Index); err != nil {
-			return memorySnapshot{}, "", err
-		}
 		return current, "", nil
 	}
 	data, err := m.store.ReadSnapshot(ctx, agentID, sessionID)

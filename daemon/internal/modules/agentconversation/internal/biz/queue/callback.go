@@ -24,8 +24,6 @@ func (q *SubmissionQueue) OnEvents(ctx context.Context, conversationID string, e
 // RecoverAll recovers each conversation and its queue in a single transaction, then settles the
 // entries of delegations that ended before the restart (9.3.27).
 func (q *SubmissionQueue) RecoverAll(ctx context.Context) error {
-	q.starting.Store(true)
-	defer q.starting.Store(false)
 	ids, err := q.recoveryIDs(ctx)
 	if err != nil {
 		return err
@@ -34,9 +32,6 @@ func (q *SubmissionQueue) RecoverAll(ctx context.Context) error {
 		if err := q.conv.Change(ctx, id, q.recoverConversation); err != nil {
 			return fmt.Errorf("recover conversation: %w", err)
 		}
-	}
-	if err := q.runtime.SettleDelegations(ctx); err != nil {
-		return fmt.Errorf("settle delegations after restart: %w", err)
 	}
 	return nil
 }
@@ -48,7 +43,7 @@ func (q *SubmissionQueue) applySessionEvent(u *conversation.ChangeUnit, event *c
 		if err := json.Unmarshal(event.Payload, &state); err != nil {
 			return fmt.Errorf("decode queue projection: %w", err)
 		}
-		count := int64(len(state.SubmissionIDs))
+		count := int64(len(state.SubmissionIDs)) - state.HiddenCount
 		u.Summary = u.Summary || count != u.Row.QueueCount
 		u.Row.QueueCount = count
 	case string(contract.EventTurnCompleted):
@@ -59,7 +54,9 @@ func (q *SubmissionQueue) applySessionEvent(u *conversation.ChangeUnit, event *c
 		if err := json.Unmarshal(event.Payload, &message); err != nil {
 			return fmt.Errorf("decode session message: %w", err)
 		}
-		u.Row.LastMessagePreview = conversation.Preview(message.Text, 160)
+		if message.Kind != contract.KindDelegation {
+			u.Row.LastMessagePreview = conversation.Preview(message.Text, 160)
+		}
 	case string(contract.EventInteractionReq), string(contract.EventInteractionRes):
 		u.Summary = true
 	case string(contract.EventItemStarted), string(contract.EventItemCompleted):
@@ -70,11 +67,6 @@ func (q *SubmissionQueue) applySessionEvent(u *conversation.ChangeUnit, event *c
 			return fmt.Errorf("read item kind for conversation summary: %w", err)
 		}
 		u.Summary = u.Summary || item.Kind == contract.ItemBackgroundTask || item.Kind == contract.ItemDelegation
-		if event.Type == string(contract.EventItemCompleted) && item.Kind == contract.ItemDelegation && q.waker != nil {
-			if err := q.waker.WakeFromPayload(u, event.Payload); err != nil {
-				return fmt.Errorf("wake parent for delegation: %w", err)
-			}
-		}
 	}
 	return nil
 }
@@ -125,7 +117,9 @@ func (q *SubmissionQueue) recoverConversation(u *conversation.ChangeUnit) error 
 // applyOpenedTurn updates only conversation-owned presentation state. The caller
 // invokes it after submission/queue events so the initial title keeps its sequence.
 func (q *SubmissionQueue) applyOpenedTurn(u *conversation.ChangeUnit, turn *contract.Turn, message *contract.Message) error {
-	u.Row.LastMessagePreview = conversation.Preview(message.Text, 160)
+	if message.Kind != contract.KindDelegation {
+		u.Row.LastMessagePreview = conversation.Preview(message.Text, 160)
+	}
 	u.Row.LastTurnSentAt, u.Row.HasLastTurnSentAt = message.CreatedAt.UnixMilli(), true
 	u.Summary = true
 	if turn.Index != 1 || u.Row.Title != "" || u.Row.TitleState != "" {

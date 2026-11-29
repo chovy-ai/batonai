@@ -21,6 +21,7 @@ import (
 	"github.com/chovy-ai/batonai/daemon/internal/infra/im/imimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/native/nativeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/process/processimpl"
+	"github.com/chovy-ai/batonai/daemon/internal/infra/sessioncontext/sessioncontextimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store/storeimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream/streamimpl"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/ticket/ticketimpl"
@@ -50,7 +51,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	httpserverimplServer := httpserverimpl.New(cfg, logger)
 	service := asyncjobqueueimpl.New(logger)
 	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
-	sessions := agentrunimpl.NewSessions(store, clock, generator, agentrunimplManager, service, filestoreimplService, manager, logger)
+	sessions := agentrunimpl.NewSessions(cfg, store, clock, generator, agentrunimplManager, service, filestoreimplService, manager, logger)
 	credentialimplService := credentialimpl.New(paths)
 	module := provideAgentConversationModule(store, clock, generator, sessions, hub, logger, paths, credentialimplService, httpserverimplServer, executable)
 	agentmemoryimplService := agentmemoryimpl.New(paths, clock, logger)
@@ -60,7 +61,9 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	imimplAdapters := provideIMAdapters(clock, logger)
 	imimplManager := imimpl.New(imimplAdapters, clock, logger)
 	imModule := provideIMModule(store, clock, generator, credentialimplService, imimplManager, service, filestoreimplService, hub, agentModule, logger)
-	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, service, module, agentModule, issueModule, imModule, imimplManager, agentmemoryimplService, credentialimplService)
+	sessioncontextimplService := sessioncontextimpl.New(sessions, store, logger)
+	delegationModule := provideDelegationModule(store, clock, sessions, sessioncontextimplService, module, agentModule, credentialimplService, service, hub, logger)
+	v := provideUnits(store, manager, hub, agentrunimplManager, httpserverimplServer, service, module, agentModule, issueModule, imModule, imimplManager, agentmemoryimplService, credentialimplService, delegationModule)
 	bootstrapApplication := bootstrap.New(v, clock, logger)
 	ticketimplService := ticketimpl.New(clock, logger)
 	handler := system.New(ticketimplService, logger)
@@ -70,7 +73,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	githubimplService := githubimpl.New(manager, clock, generator, logger)
 	githubModule := provideGitHubModule(githubimplService, worktreeimplService, paths, hub, logger)
 	fileModule := provideFileModule(filestoreimplService, logger)
-	routes := provideRoutes(handler, wsHandler, providerModule, agentModule, issueModule, githubModule, module, fileModule, imModule)
+	routes := provideRoutes(handler, wsHandler, providerModule, agentModule, issueModule, githubModule, module, fileModule, imModule, delegationModule)
 	httpHandler := server.New(cfg, routes, clock, generator, tracer, logger)
 	mainApplication := newApplication(bootstrapApplication, httpserverimplServer, httpHandler, logger)
 	return mainApplication, func() {

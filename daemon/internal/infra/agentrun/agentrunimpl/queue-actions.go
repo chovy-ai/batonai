@@ -60,6 +60,9 @@ func (q *queueChange) remove(id string) (db.AgentrunSubmission, error) {
 	if err != nil {
 		return row, err
 	}
+	if err := userQueuedItem(row.Item); err != nil {
+		return row, err
+	}
 	row.Status = agentrun.SubmissionRemoved
 	if err := q.saveSubmission(&row); err != nil {
 		return row, err
@@ -101,6 +104,9 @@ func (s *Sessions) replaceQueued(q *queueChange, action *agentrun.QueueAction) e
 	}
 	if item.Kind != "" {
 		return agentrun.ErrInvalid
+	}
+	if err := userQueuedItem(action.Item); err != nil {
+		return err
 	}
 	row.Item, err = s.normalizeQueued(q.tx, json.RawMessage(action.Item))
 	if err != nil {

@@ -1,4 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { SessionComposer } from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import type { ComposerEditorHandle } from '@batonai/ui/components';
 import { ConversationComposer, type ConversationComposerProps } from '@batonai/ui/components';
@@ -16,8 +17,8 @@ import {
 } from './conversation-composer-options';
 import { ConversationComposerTray } from './conversation-composer-tray';
 import { useComposerAttachments } from './use-composer-attachments';
+import { useComposerReferenceMenu } from './use-composer-reference-menu';
 import { useConversationQueueEdit } from './use-conversation-queue-edit';
-import { useConversationReferenceOptions } from './use-conversation-reference-options';
 import { useConversationSlashCommands } from './use-conversation-slash-commands';
 import { useConversationUsage } from './use-conversation-usage';
 
@@ -55,20 +56,8 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
   const activeTurn = activeTurnId ? conversation?.turns.get(activeTurnId) : undefined;
   const running = activeTurn?.turn.status === 'running';
   const usage = useConversationUsage(id);
-  const referenceOptions = useConversationReferenceOptions(id, service.list, service.workspace(id));
+  const { referenceOptions, selectReference } = useComposerReferenceMenu(id);
   const { commands, onCommandSelect } = useConversationSlashCommands(service, id);
-  const selectReference = usePersistCallback(
-    ({
-      text: nextText,
-      ...selection
-    }: Parameters<NonNullable<ConversationComposerProps['onReferenceSelect']>>[0]) => {
-      if (selection.id.startsWith('file:') || selection.id.startsWith('skill:')) {
-        service.setText(id, nextText);
-        return;
-      }
-      service.insertReference(id, nextText, { kind: 'session', ...selection });
-    },
-  );
   const updateText = usePersistCallback((value: string) => service.setText(id, value));
   const addFiles = usePersistCallback((files: readonly File[]) => service.addFiles(id, files));
   const foldPaste = usePersistCallback((value: string) => service.foldPastedText(id, value));
@@ -138,7 +127,7 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
   const showSteer = running && canSend && !queueEdit;
   const hasFeedback = Boolean(error || modelError || showSteer);
   const placeholder = resolveComposerPlaceholder(readOnly, Boolean(draft), t);
-  return (
+  const presentation = (
     <ConversationComposer
       label={t('composeMessageLabel')}
       editing={editing}
@@ -183,6 +172,15 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
           />
         ) : undefined
       }
+    />
+  );
+  return draft ? (
+    presentation
+  ) : (
+    <SessionComposer
+      sessionKey={`conversation:${id}`}
+      readOnly={readOnly || Boolean(blockedReason)}
+      presentation={presentation.props}
     />
   );
 });

@@ -7,15 +7,21 @@ import {
   IAgentDraftDataService,
   IAgentMemoryDataService,
   IAgentPresentationDataService,
+  IAgentSessionDataService,
   IDaemonInfoDataService,
+  IDelegationDataService,
   IFileDataService,
   IProviderDataService,
+  ISessionDraftDataService,
   ISkillDataService,
   type ListDisplay,
   type MemoryEntry,
   type Skill,
 } from '@batonai/data-service';
+import { configureDelegationBase } from '@batonai/delegation-base/register';
+import { IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { configureLifecycle } from '@batonai/infra/register';
+import { configureSessionBase } from '@batonai/session-base/register';
 import { vi } from 'vitest';
 import { IAgentService } from '../agent/agent.interface';
 import { configureAgentFeature } from '../register';
@@ -248,7 +254,85 @@ export function createHarness(
     .registerInstance(IProviderDataService, providers)
     .registerInstance(IDaemonInfoDataService, daemon)
     .registerInstance(IFileDataService, files);
-  const container = new InstantiationService(configureAgentFeature(registry));
+  const withChat = registry
+    .registerInstance(IDelegationDataService, {
+      _serviceBrand: undefined,
+      getTasks: async () => [],
+      listSummaries: async () => [],
+      listTargets: async () => [],
+      listGrantUses: async () => [],
+      answerQuestion: async () => {},
+      answerApproval: async () => {},
+      subscribe: () => ({ ready: Promise.resolve(true), dispose() {} }),
+    })
+    .registerInstance(ISessionDraftDataService, {
+      _serviceBrand: undefined,
+      read: () => undefined,
+      save: () => {},
+      remove: () => {},
+    })
+    .registerInstance(IDaemonStreamService, {
+      _serviceBrand: undefined,
+      status: 'connected',
+      start() {},
+      onDidChangeStatus: () => ({ dispose() {} }),
+      onResync: () => ({ dispose() {} }),
+      subscribe: () => ({ ready: Promise.resolve(true), dispose() {} }),
+      dispose() {},
+    })
+    .registerInstance(IHostFileService, {
+      _serviceBrand: undefined,
+      chooseDirectory: async () => undefined,
+      chooseWorkspaceResource: async () => undefined,
+      openDirectoryInEditor: async () => undefined,
+      getPathForFile: () => undefined,
+    })
+    .registerInstance(IAgentSessionDataService, {
+      _serviceBrand: undefined,
+      createSession: async () => {
+        throw new Error('No chat fixture');
+      },
+      listSessions: async () => ({ sessions: [], listSeq: 0 }),
+      getSession: async () => {
+        throw new Error('No chat fixture');
+      },
+      getSnapshot: async () => {
+        throw new Error('No chat fixture');
+      },
+      listTurns: async () => ({ turns: [], hasOlderTurns: false }),
+      listEvents: async () => ({ events: [], lastSeq: 0 }),
+      getQueue: async () => ({
+        queue: { revision: 0, paused: false, submissionIds: [] },
+        submissions: [],
+      }),
+      submit: async () => {
+        throw new Error('No chat fixture');
+      },
+      steer: async () => {
+        throw new Error('No chat fixture');
+      },
+      steerCurrent: async () => {
+        throw new Error('No chat fixture');
+      },
+      interruptTurn: async () => {},
+      answerInteraction: async () => {},
+      updateQueue: async () => ({ revision: 0, paused: false, submissionIds: [] }),
+      updateSession: async () => {
+        throw new Error('No chat fixture');
+      },
+      updateSettings: async () => {
+        throw new Error('No chat fixture');
+      },
+      setDirectory: async () => {
+        throw new Error('No chat fixture');
+      },
+      deleteSession: async () => {},
+      subscribeSessions: () => ({ ready: Promise.resolve(true), dispose() {} }),
+      subscribeSession: () => ({ ready: Promise.resolve(true), dispose() {} }),
+    });
+  const container = new InstantiationService(
+    configureAgentFeature(configureDelegationBase(configureSessionBase(withChat))),
+  );
   const feature = getService(container, IAgentService);
   const holds = new DisposableStore();
   return {

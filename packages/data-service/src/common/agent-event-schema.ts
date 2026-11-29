@@ -215,7 +215,9 @@ export const submitItemSchema = z
     [conversationFields.serviceTier]: string.nullish(),
     [conversationFields.permissionMode]: permissionSchema.nullish(),
     kind: optionalMessageKind,
-    [conversationFields.childConversationId]: string.optional(),
+    mentions: z
+      .array(z.object({ kind: z.enum(['provider', 'agent']), id: string, name: string }))
+      .optional(),
   })
   .transform((value) => ({
     text: value.text,
@@ -227,7 +229,7 @@ export const submitItemSchema = z
     ...(value.service_tier !== undefined && { serviceTier: value.service_tier }),
     ...(value.permission_mode !== undefined && { permissionMode: value.permission_mode }),
     ...(value.kind && { kind: value.kind }),
-    ...(value.child_conversation_id && { childConversationId: value.child_conversation_id }),
+    ...(value.mentions?.length && { mentions: value.mentions }),
   }));
 
 const submission = z
@@ -255,6 +257,7 @@ const queue = z
     reason: optionalReason,
     [conversationFields.submissionIds]: z.array(string),
     [conversationFields.prioritySubmissionId]: string.optional(),
+    [conversationFields.hiddenCount]: sequence.optional(),
   })
   .transform((value) => ({
     revision: value.revision,
@@ -262,6 +265,7 @@ const queue = z
     reason: value.reason,
     submissionIds: value.submission_ids,
     prioritySubmissionId: value.priority_submission_id || undefined,
+    hiddenCount: value.hidden_count ?? 0,
   }));
 
 const item = z.object({

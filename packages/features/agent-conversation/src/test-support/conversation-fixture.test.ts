@@ -9,11 +9,15 @@ import {
   IAgentConversationDataService,
   IConversationDraftDataService,
   IConversationPresentationDataService,
+  IDelegationDataService,
   IFileDataService,
   IProviderDataService,
+  ISessionDraftDataService,
   type ListPush,
   type Turn,
 } from '@batonai/data-service';
+import { IDelegationBaseService } from '@batonai/delegation-base';
+import { configureDelegationBase } from '@batonai/delegation-base/register';
 import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { ISessionBaseService } from '@batonai/session-base';
@@ -301,14 +305,36 @@ export function createHarness(
       _serviceBrand: undefined,
       updateWebPreview: async () => undefined,
     });
+  const delegationSummaries: import('@batonai/data-service').DelegationSummary[] = [];
+  const withDelegation = registry
+    .registerInstance(IDelegationDataService, {
+      _serviceBrand: undefined,
+      getTasks: async () => [],
+      listSummaries: async () => delegationSummaries,
+      listTargets: async () => [],
+      listGrantUses: async () => [],
+      answerQuestion: async () => {},
+      answerApproval: async () => {},
+      subscribe: () => ({ ready: Promise.resolve(true), dispose() {} }),
+    })
+    .registerInstance(ISessionDraftDataService, {
+      _serviceBrand: undefined,
+      read: () => undefined,
+      save: () => {},
+      remove: () => {},
+    });
   const container = new InstantiationService(
-    configureAgentConversationFeature(configureSessionBase(registry)),
+    configureAgentConversationFeature(
+      configureDelegationBase(configureSessionBase(withDelegation)),
+    ),
   );
   const service = getService(container, IAgentConversationService);
   const composer = getService(container, IComposerService);
   commonServices.set(service, getService(container, ISessionBaseService));
   return {
     service,
+    delegationSummaries,
+    startDelegation: () => getService(container, IDelegationBaseService).start(),
     composer,
     container,
     data,

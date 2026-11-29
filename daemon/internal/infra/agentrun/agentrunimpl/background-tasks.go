@@ -34,22 +34,12 @@ func (s *session) observeBackgroundTask(task *agentrun.BackgroundTask) {
 	}
 }
 
-// StopBackgroundTasks asks the resident provider to stop the tasks currently recorded as active,
-// and stops delegated children whose task turn is still running.
+// StopBackgroundTasks stops provider-owned background tasks only.
 func (s *Sessions) StopBackgroundTasks(ctx context.Context, id string) error {
 	if store.InWriteTx(ctx) {
 		return fmt.Errorf("stop background tasks: %w", store.ErrInWriteTx)
 	}
-	var children []childStop
-	err := s.change(ctx, id, false, func(tx *change) error {
-		var err error
-		children, err = s.markChildren(tx)
-		return err
-	})
-	if err != nil {
-		return err
-	}
-	return errors.Join(s.stopChildren(ctx, children), s.stopProviderTasks(ctx, id))
+	return s.stopProviderTasks(ctx, id)
 }
 
 func (s *Sessions) stopProviderTasks(ctx context.Context, id string) error {

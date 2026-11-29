@@ -237,7 +237,7 @@ func (m *Manager) exitSession(s *session, reason agentrun.FailureReason, err err
 }
 
 // beginTurn reserves a running-turn slot for s.
-func (m *Manager) beginTurn(s *session) (uint64, error) {
+func (m *Manager) beginTurn(s *session, queued bool) (uint64, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	switch {
@@ -247,7 +247,7 @@ func (m *Manager) beginTurn(s *session) (uint64, error) {
 		return 0, fmt.Errorf("%w: daemon is stopping", agentrun.ErrUnavailable)
 	case s.busy:
 		return 0, fmt.Errorf("%w: the session is running a turn", agentrun.ErrBusy)
-	case m.running >= m.limits.MaxRunningTurns:
+	case !queued && m.running >= m.limits.MaxRunningTurns:
 		return 0, fmt.Errorf("%w: %d turns are running", agentrun.ErrTurnLimit, m.running)
 	}
 	s.busy = true

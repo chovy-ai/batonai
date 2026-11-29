@@ -30,31 +30,30 @@ type Tx interface {
 
 // Record is the persisted conversation row owned by this module.
 type Record struct {
-	ID                   string
-	SessionID            string
-	Kind                 string
-	Title                string
-	TitleState           string
-	Archived             bool
-	Pinned               bool
-	ListSeq              int64
-	LastMessagePreview   string
-	QueueCount           int64
-	CreatedAt            int64
-	UpdatedAt            int64
-	LastTurnSentAt       int64
-	HasLastTurnSentAt    bool
-	CompletedTurnID      string
-	CompletionSeq        int64
-	ReadCompletionSeq    int64
-	SideSourceID         string
-	SideSourceTurnID     string
-	SideQuote            string
-	SideContext          string
-	ForkSourceID         string
-	ForkSourceTurnID     string
-	ProjectID            string
-	ParentConversationID string
+	ID                 string
+	SessionID          string
+	Kind               string
+	Title              string
+	TitleState         string
+	Archived           bool
+	Pinned             bool
+	ListSeq            int64
+	LastMessagePreview string
+	QueueCount         int64
+	CreatedAt          int64
+	UpdatedAt          int64
+	LastTurnSentAt     int64
+	HasLastTurnSentAt  bool
+	CompletedTurnID    string
+	CompletionSeq      int64
+	ReadCompletionSeq  int64
+	SideSourceID       string
+	SideSourceTurnID   string
+	SideQuote          string
+	SideContext        string
+	ForkSourceID       string
+	ForkSourceTurnID   string
+	ProjectID          string
 }
 
 // CreationReceipt records the idempotency mapping for a client request ID.
@@ -84,15 +83,17 @@ type RuntimeSession struct {
 	LastSeq             int64
 	PendingInteractions int32
 	BackgroundTasks     int32
-	RunningDelegations  int32
+	ParentSessionID     string
 }
 
 // RuntimeCreateInput supplies initial parameters for creating a runtime session.
 type RuntimeCreateInput struct {
-	ConversationID string
-	Provider       contract.Provider
-	Cwd            string
-	Settings       contract.Settings
+	ParentSessionID string
+	Title           string
+	ConversationID  string
+	Provider        contract.Provider
+	Cwd             string
+	Settings        contract.Settings
 }
 
 // RuntimeAppendEvent appends a conversation-level event to the session event stream.
@@ -110,7 +111,7 @@ type RuntimeTitleJob struct {
 
 // LaunchSpec tells the runtime gateway whether to attach delegation tools for a turn.
 type LaunchSpec struct {
-	ConversationID   string
+	SessionID        string
 	BaseInstructions string
 	EnableDelegation bool
 }
@@ -118,9 +119,9 @@ type LaunchSpec struct {
 // LaunchFor builds the runtime launch spec for a conversation row and its session.
 func LaunchFor(row *Record, session *RuntimeSession) LaunchSpec {
 	return LaunchSpec{
-		ConversationID:   row.ID,
+		SessionID:        session.ID,
 		BaseInstructions: session.Instructions,
-		EnableDelegation: row.ParentConversationID == "" && row.Kind != "side",
+		EnableDelegation: session.ParentSessionID == "" && row.Kind != "side",
 	}
 }
 
@@ -132,20 +133,21 @@ type Repo interface {
 	InsertSideConversation(ctx context.Context, id, sessionID string, now int64, side *SideCreation) error
 	InsertForkConversation(ctx context.Context, id, sessionID, title, lastPreview string, now int64, source contract.ForkLineage) error
 	InsertImportedConversation(ctx context.Context, id, sessionID, title, lastPreview string, createdAt, updatedAt int64, projectID string) error
-	InsertChildConversation(ctx context.Context, id, sessionID, title, titleState, parentID string, now int64) error
+	InsertChildConversation(ctx context.Context, id, sessionID, title, titleState string, now int64) error
 	SaveConversation(ctx context.Context, row *Record) error
 	DeleteConversation(ctx context.Context, id string) error
 	NextListSeq(ctx context.Context) (int64, error)
 	ListSeq(ctx context.Context) (int64, error)
 	RecordConversationCreation(ctx context.Context, receipt CreationReceipt) error
 	ConversationCreation(ctx context.Context, clientRequestID string) (CreationReceipt, bool, error)
-	ChildConversations(ctx context.Context, parentID string) ([]Record, error)
 }
 
 // Runtime adapts the local agent runtime session operations used by the conversation subdomain.
 type Runtime interface {
 	QueueStates(context.Context, []string) (map[string]contract.QueueState, error)
 	Create(ctx context.Context, in *RuntimeCreateInput) (RuntimeSession, error)
+	CreateChild(context.Context, *RuntimeCreateInput) (RuntimeSession, error)
+	CancelChild(context.Context, string, string, string) (Followup, error)
 	Get(ctx context.Context, sessionID string) (RuntimeSession, error)
 	GetMany(ctx context.Context, sessionIDs []string) ([]RuntimeSession, error)
 	ListTurns(ctx context.Context, sessionID string, before int64, limit int32) (contract.TurnPage, error)
@@ -181,11 +183,6 @@ type ProjectReader interface {
 // QueueReader reads the current queue snapshot for a conversation inside a read transaction.
 type QueueReader interface {
 	ReadQueueContent(ctx context.Context, row *Record) (contract.QueueContent, error)
-}
-
-// ChildCleaner removes delegated children inside a parent's delete transaction.
-type ChildCleaner interface {
-	DeleteChildren(ctx context.Context, parentID string) ([]Followup, error)
 }
 
 // ChangeUnit collects mutations, appended events, and post-commit actions for one conversation write transaction.
@@ -249,8 +246,7 @@ func Summary(row *Record, session *RuntimeSession) contract.Conversation {
 		Cwd: session.Cwd, Status: state, Archived: row.Archived, Pinned: row.Pinned, QueueCount: Count32(row.QueueCount),
 		PendingInteractionCount: session.PendingInteractions, BackgroundTasks: session.BackgroundTasks, LastMessagePreview: row.LastMessagePreview,
 		CreatedAt: Instant(row.CreatedAt), UpdatedAt: Instant(row.UpdatedAt),
-		ProjectID: row.ProjectID, ParentConversationID: row.ParentConversationID,
-		RunningDelegations: session.RunningDelegations,
+		ProjectID: row.ProjectID, ParentSessionID: session.ParentSessionID,
 	}
 	if row.HasLastTurnSentAt {
 		sentAt := Instant(row.LastTurnSentAt)

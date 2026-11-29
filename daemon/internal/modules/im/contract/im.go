@@ -11,6 +11,8 @@ import (
 
 // Business error codes allocated under prefix 213 (daemon/internal/modules/im/contract).
 var (
+	// ErrUnavailable reports that IM is disabled while managed sessions use queued dispatch.
+	ErrUnavailable = errs.New(213011, "im_unavailable", "IM is temporarily unavailable")
 	// ErrBotNotFound reports that the requested IM bot does not exist.
 	ErrBotNotFound = errs.New(213001, "im_bot_not_found", "im bot not found")
 	// ErrBotAgentConflict reports that another enabled bot already uses the same (agent_id, platform).

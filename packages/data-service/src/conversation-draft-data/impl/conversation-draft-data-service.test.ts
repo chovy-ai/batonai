@@ -62,3 +62,26 @@ it('keeps the editor intact if staging fails and restores an admitted record ind
     container.dispose();
   }
 });
+
+it('retains mentioned target IDs in durable retry submissions', () => {
+  const records = new Map<string, string>();
+  const service = new ConversationDraftDataService({
+    _serviceBrand: undefined,
+    read: (key) => records.get(key) ?? null,
+    write: (key, value) => {
+      records.set(key, value);
+    },
+    remove: (key) => {
+      records.delete(key);
+    },
+  });
+  const item = {
+    text: '@Reviewer',
+    files: [],
+    paths: [],
+    mentions: [{ kind: 'agent' as const, id: 'reviewer-id', name: 'Reviewer' }],
+  };
+  service.stage('conversation', { requestId: 'retry', item, submitOnly: true }, false);
+  expect(service.readOutbox('conversation')[0]?.item.mentions).toEqual(item.mentions);
+  service.dispose();
+});

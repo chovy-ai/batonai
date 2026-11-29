@@ -1,48 +1,22 @@
 import { type BrandedService, createServiceId } from '@batonai/bedrock/di';
 import type {
-  ComposerDraft,
   ConversationReference,
-  FileRef,
   FirstSubmissionDraft,
-  PathRef,
   Provider,
   Settings,
   SubmitItem,
 } from '@batonai/data-service';
+import type { ISessionComposerModel, SessionComposerAttachment } from '@batonai/session-base';
 import type { ConversationError } from '../agent-conversation/agent-conversation.interface';
 
-export interface ComposerAttachment {
-  readonly key: string;
-  readonly name: string;
-  readonly mimeType: string;
-  readonly size: number;
-  readonly status: 'uploading' | 'ready' | 'error';
-  readonly progress: number;
-  readonly file?: FileRef;
-  readonly foldedPaste?: boolean;
-  readonly pastedText?: string;
-  readonly previewText?: string;
-  readonly charCount?: number;
-  readonly previewUrl?: string;
-  readonly duration?: string;
-  readonly error?: ConversationError;
-}
-
-export interface IComposerModel {
-  readonly text: string;
+export type ComposerAttachment = SessionComposerAttachment;
+export interface IComposerModel extends ISessionComposerModel {
   readonly references: readonly ConversationReference[];
   readonly quote?: string;
-  readonly attachments: ReadonlyMap<string, ComposerAttachment>;
-  readonly paths: ReadonlyMap<string, PathRef>;
-  readonly attachmentList: readonly ComposerAttachment[];
-  readonly pathEntries: readonly (readonly [string, PathRef])[];
   readonly settings: Settings;
   readonly dirty: Readonly<Partial<Settings>>;
   readonly settingsError?: ConversationError;
-  readonly draftError?: ConversationError;
   readonly savingPermission: boolean;
-  readonly queueEdit?: ComposerDraft['queueEdit'];
-  readonly savingQueueEdit: boolean;
 }
 
 export type ComposerSubmission = FirstSubmissionDraft['submission'];

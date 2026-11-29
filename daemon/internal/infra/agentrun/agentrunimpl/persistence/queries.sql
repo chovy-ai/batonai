@@ -17,7 +17,7 @@ ORDER BY created_at, id;
 -- name: SaveSession :exec
 UPDATE session SET native_ref = ?, handle = ?, cwd = ?, model = ?, reasoning_effort = ?,
   service_tier = ?, permission_mode = ?, active_turn_id = ?, last_seq = ?, pending_interactions = ?, background_tasks = ?,
-  running_delegations = ?, updated_at = ?
+  updated_at = ?
 WHERE id = ?;
 
 -- name: DeleteSession :exec
@@ -175,30 +175,12 @@ ORDER BY t.seq, m.created_at, m.id LIMIT 1;
 -- name: ChildSessions :many
 SELECT * FROM session WHERE parent_session_id = ? ORDER BY created_at, id;
 
--- name: FirstTurn :one
-SELECT * FROM turn WHERE session_id = ? ORDER BY seq LIMIT 1;
-
--- name: EntryCompleted :one
-SELECT EXISTS (
-  SELECT 1 FROM event WHERE session_id = ? AND item_id = ? AND type = 'item.completed'
-);
-
--- name: UnsettledDelegations :many
-SELECT child.* FROM session child
-WHERE child.kind = 'delegation' AND child.parent_session_id IS NOT NULL AND child.parent_item_id IS NOT NULL
-AND EXISTS (SELECT 1 FROM turn t WHERE t.session_id = child.id AND t.status <> 'running')
-AND NOT EXISTS (
-  SELECT 1 FROM event e
-  WHERE e.session_id = child.parent_session_id AND e.item_id = child.parent_item_id AND e.type = 'item.completed'
-)
-ORDER BY child.created_at, child.id;
-
 -- name: QueuedSubmissions :many
 SELECT * FROM agentrun_submission WHERE session_id = ? AND status = 'queued' ORDER BY position, id;
 
 -- name: InsertSubmission :exec
-INSERT INTO agentrun_submission (id, session_id, position, item, status, created_at, client_request_id, request_fingerprint)
-VALUES (?, ?, ?, ?, 'queued', ?, ?, ?);
+INSERT INTO agentrun_submission (id, session_id, position, item, status, created_at, client_request_id, request_fingerprint, context)
+VALUES (?, ?, ?, ?, 'queued', ?, ?, ?, ?);
 
 -- name: SubmissionForRequest :one
 SELECT * FROM agentrun_submission WHERE session_id = ? AND client_request_id = ?;
@@ -223,12 +205,22 @@ SELECT * FROM agentrun_queue WHERE session_id = ?;
 SELECT * FROM agentrun_queue WHERE session_id IN (sqlc.slice('session_ids'));
 
 -- name: UpsertQueue :exec
-INSERT INTO agentrun_queue (session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO agentrun_queue (session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume, hidden_count)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (session_id) DO UPDATE SET revision=excluded.revision, paused=excluded.paused,
  error_code=excluded.error_code, error_msg=excluded.error_msg, queued_count=excluded.queued_count,
  priority_target=excluded.priority_target, priority_turn=excluded.priority_turn,
- priority_ready=excluded.priority_ready, priority_resume=excluded.priority_resume;
+ priority_ready=excluded.priority_ready, priority_resume=excluded.priority_resume, hidden_count=excluded.hidden_count;
 
 -- name: QueuesWithSubmissions :many
 SELECT session_id FROM agentrun_queue WHERE queued_count > 0 ORDER BY session_id;
+
+-- name: AmendQueuedSystemItem :execrows
+UPDATE agentrun_submission SET item = ?, context = ? WHERE session_id = ? AND id = ? AND status = 'queued';
+
+-- name: CountOtherRunningSessions :one
+SELECT COUNT(*) FROM session WHERE active_turn_id IS NOT NULL AND id <> ?;
+
+-- name: ReadyQueues :many
+SELECT q.session_id FROM agentrun_queue q JOIN session s ON s.id = q.session_id
+WHERE q.queued_count > 0 AND q.paused = 0 AND q.priority_target IS NULL AND s.active_turn_id IS NULL;

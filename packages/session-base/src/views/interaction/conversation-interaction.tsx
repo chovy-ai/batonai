@@ -60,7 +60,13 @@ export const ConversationInteraction = observer(function ConversationInteraction
     );
   }
   if (status !== 'pending') {
-    return <ConversationInteractionResult sessionKey={sessionKey} interactionId={interactionId} />;
+    const Note = service.slots(sessionKey).interactionNote;
+    return (
+      <div>
+        <ConversationInteractionResult sessionKey={sessionKey} interactionId={interactionId} />
+        {Note && <Note sessionKey={sessionKey} itemId={interactionId} />}
+      </div>
+    );
   }
   if ('questions' in request) {
     return <ConversationQuestions sessionKey={sessionKey} interactionId={interactionId} />;

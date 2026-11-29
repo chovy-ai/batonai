@@ -6,7 +6,7 @@ import {
   ConversationQueuedMessageActions,
   type MenuEntry,
 } from '@batonai/ui/components';
-import { Bot, GripVertical } from '@batonai/ui/icons';
+import { GripVertical } from '@batonai/ui/icons';
 import { observer } from 'mobx-react-lite';
 import { useMemo } from 'react';
 import {
@@ -37,9 +37,13 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
   const session = service.session(sessionKey);
   const queue = session?.queue;
   const revision = queue?.revision ?? 0;
-  const index = queue?.submissionIds.indexOf(id) ?? -1;
-  const previousId = queue?.submissionIds[index - 1];
-  const nextId = queue?.submissionIds[index + 1];
+  const visibleIds =
+    queue?.submissionIds.filter(
+      (key) => session?.submissions.get(key)?.item.kind !== 'delegation',
+    ) ?? [];
+  const index = visibleIds.indexOf(id);
+  const previousId = visibleIds[index - 1];
+  const nextId = visibleIds[index + 1];
   const blocked = Boolean(queue?.prioritySubmissionId);
   const switching = queue?.prioritySubmissionId === id;
   const submission = service.session(sessionKey)?.submissions.get(id);
@@ -56,8 +60,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
     }),
     [switching, t],
   );
-  // A wake message from a finished task is the daemon's, not the user's input.
-  const editable = Boolean(item) && item?.kind !== 'delegation';
+  const editable = Boolean(item);
   const paused = service.session(sessionKey)?.queue.paused;
   const pause = usePersistCallback(() => service.pauseQueue(sessionKey));
   const resume = usePersistCallback(() => service.resumeQueue(sessionKey));
@@ -114,10 +117,7 @@ export const ConversationQueueItem = observer(function ConversationQueueItem({
     >
       <ConversationQueuedMessage
         text={item?.text || item?.files[0]?.name || item?.paths[0]?.path || t('queueItemFallback')}
-        readOnly={!editable}
         editing={editing}
-        prefix={!editable ? <Bot size={13} aria-hidden="true" /> : undefined}
-        badge={!editable ? t('queueDaemonLocked') : undefined}
         dragHandle={
           <span className="flex shrink-0 opacity-45 motion-safe:transition-opacity group-hover:opacity-90 group-focus-within:opacity-90">
             <Button

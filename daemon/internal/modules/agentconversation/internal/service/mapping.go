@@ -1,6 +1,7 @@
 package service
 
 import (
+	"math"
 	"time"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -22,7 +23,7 @@ func summary(in *contract.Conversation) *v1.Conversation {
 		Cwd: in.Cwd, Status: in.Status, Archived: in.Archived, Pinned: in.Pinned, QueueCount: in.QueueCount,
 		PendingInteractionCount: in.PendingInteractionCount, BackgroundTasks: in.BackgroundTasks, LastMessagePreview: in.LastMessagePreview,
 		CreatedAt: timestamppb.New(in.CreatedAt), UpdatedAt: timestamppb.New(in.UpdatedAt),
-		ProjectId: in.ProjectID, ParentConversationId: in.ParentConversationID, RunningDelegations: in.RunningDelegations,
+		ProjectId: in.ProjectID, ParentSessionId: in.ParentSessionID,
 	}
 	if in.LastTurnSentAt != nil {
 		out.LastTurnSentAt = timestamppb.New(*in.LastTurnSentAt)
@@ -162,7 +163,7 @@ func message(in *contract.Message) *v1.Message {
 
 func queueProto(in contract.Queue) *v1.Queue {
 	return &v1.Queue{
-		Revision: in.Revision, Paused: in.Paused, Reason: reason(in.Reason),
+		HiddenCount: int32(min(max(in.HiddenCount, 0), math.MaxInt32)), Revision: in.Revision, Paused: in.Paused, Reason: reason(in.Reason),
 		SubmissionIds: in.SubmissionIDs, PrioritySubmissionId: in.PrioritySubmissionID,
 	}
 }

@@ -11,6 +11,7 @@ import type {
   PageParams,
   UIPageRegistration,
 } from '../../ui-configuration.interface';
+import { AgentChatRoute } from './agent-chat-route';
 import { AgentFeedbackJob } from './agent-feedback-job';
 import { AgentRoute } from './agent-route';
 import { agentRoutes } from './agent-routes';
@@ -144,10 +145,51 @@ export const agentModule = {
         const service = getService(services, IAgentService);
         const holds = new DisposableStore();
         holds.add(service.openAgent(agentId));
+        holds.add(service.openChats(agentId));
         holds.add(service.openList('skills'));
         return holds;
       },
       confirmLeave: confirmAgentLeave,
+    },
+    {
+      id: agentRoutes.newChat,
+      path: '/agents/:agentId/chats/new',
+      title: '新对话',
+      icon: Bot,
+      ownerPageId: agentRoutes.list,
+      component: AgentChatRoute,
+      retain: ({ agentId }, services) => {
+        if (!agentId) {
+          return undefined;
+        }
+        const service = getService(services, IAgentService),
+          holds = new DisposableStore();
+        holds.add(service.openAgent(agentId));
+        holds.add(service.openNewChat(agentId));
+        return holds;
+      },
+    },
+    {
+      id: agentRoutes.chat,
+      path: '/agents/:agentId/chats/:sessionId',
+      title: '智能体对话',
+      icon: Bot,
+      ownerPageId: agentRoutes.list,
+      component: AgentChatRoute,
+      resolveTitle: ({ agentId, sessionId }, services) =>
+        agentId && sessionId
+          ? getService(services, IAgentService).chats(agentId).sessions.get(sessionId)?.title
+          : undefined,
+      retain: ({ agentId, sessionId }, services) => {
+        if (!agentId || !sessionId) {
+          return undefined;
+        }
+        const service = getService(services, IAgentService),
+          holds = new DisposableStore();
+        holds.add(service.openAgent(agentId));
+        holds.add(service.openChat(agentId, sessionId));
+        return holds;
+      },
     },
     ...skillPages,
   ] satisfies readonly UIPageRegistration[],

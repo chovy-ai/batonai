@@ -20,6 +20,7 @@ interface ConversationTurnRowProps {
   readonly workOpen: boolean;
   readonly forkAction: ReactNode;
   readonly onOpenConversation?: (id: string) => void;
+  readonly onOpenDelegation?: (taskId: string) => void;
 }
 
 export const ConversationTurnRow = observer(function ConversationTurnRow({
@@ -30,6 +31,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
   workOpen,
   forkAction,
   onOpenConversation,
+  onOpenDelegation,
 }: ConversationTurnRowProps) {
   const t = useTranslator(conversationMessages);
   const service = useService(ISessionBaseService);
@@ -53,6 +55,7 @@ export const ConversationTurnRow = observer(function ConversationTurnRow({
       <ConversationDelegationEntry
         sessionKey={sessionKey}
         itemId={row.id}
+        onOpenDelegation={onOpenDelegation}
         onOpenConversation={onOpenConversation}
       />
     );

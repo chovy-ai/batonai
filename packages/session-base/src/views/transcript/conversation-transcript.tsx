@@ -30,6 +30,7 @@ export interface SessionTranscriptProps {
   readonly onTransferQueued?: (submissionId: string, revision: number) => void;
   readonly showOrigin?: boolean;
   readonly onOpenConversation?: (id: string) => void;
+  readonly onOpenDelegation?: (taskId: string) => void;
   readonly turnDirectoryOpen?: boolean;
   readonly onTurnDirectoryOpenChange?: (open: boolean) => void;
 }
@@ -46,6 +47,7 @@ export const ConversationTranscript = observer(function ConversationTranscript({
   onTransferQueued,
   showOrigin = true,
   onOpenConversation,
+  onOpenDelegation,
   turnDirectoryOpen = false,
   onTurnDirectoryOpenChange,
 }: SessionTranscriptProps) {
@@ -98,9 +100,10 @@ export const ConversationTranscript = observer(function ConversationTranscript({
           turnId={turnId}
           preservePosition={preservePosition}
           onOpenConversation={onOpenConversation}
+          onOpenDelegation={onOpenDelegation}
         />
       ),
-    [sessionKey, onOpenConversation, queueEditorRef, onTransferQueued, readOnly],
+    [sessionKey, onOpenConversation, onOpenDelegation, queueEditorRef, onTransferQueued, readOnly],
   );
   const range = history.range;
   const { turnIds, showingHistory, hasPending, hasQueue } = conversationTranscriptWindow(
