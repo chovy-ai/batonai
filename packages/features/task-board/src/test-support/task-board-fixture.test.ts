@@ -755,11 +755,15 @@ export class FakeTaskBoardDataService extends Disposable implements ITaskBoardDa
 
   async listTaskTurns(taskId: string, beforeIndex = 0): Promise<TaskTurnPage> {
     if (beforeIndex > 0) {
-      return { turns: this.taskOlderTurns.get(taskId) ?? [], hasOlder: false };
+      return { turns: this.taskOlderTurns.get(taskId) ?? [], lastSeq: 0, hasOlderTurns: false };
     }
     const turns = this.taskTurns.get(taskId) ?? [];
     const hasOlder = (this.taskOlderTurns.get(taskId)?.length ?? 0) > 0;
-    return { turns, hasOlder };
+    return {
+      turns,
+      hasOlderTurns: hasOlder,
+      lastSeq: this.taskEvents.get(taskId)?.at(-1)?.seq ?? 0,
+    };
   }
 
   async listTaskEvents(taskId: string, afterSeq = 0): Promise<TaskEventPage> {

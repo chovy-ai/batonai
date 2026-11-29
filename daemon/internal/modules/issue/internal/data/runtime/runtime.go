@@ -208,7 +208,7 @@ func (g *Gateway) ListTurns(ctx context.Context, sessionID string, beforeIndex i
 	if err != nil {
 		return contract.TurnPage{}, fmt.Errorf("list issue task turns: %w", err)
 	}
-	return page, nil
+	return contract.TurnPage{Turns: page.Turns, HasOlderTurns: page.HasOlderTurns}, nil
 }
 
 // ListEvents returns durable events after cursor for a task's runtime session.

@@ -139,7 +139,7 @@ export class IssueTaskRunManager extends Disposable {
         for (const content of page.turns) {
           applyTaskTurnContent(entry.model, content);
         }
-        entry.model.hasOlderTurns = page.hasOlder;
+        entry.model.hasOlderTurns = page.hasOlderTurns;
       });
     } catch (error) {
       if (!entry.signal?.aborted) {
@@ -209,7 +209,7 @@ export class IssueTaskRunManager extends Disposable {
         for (const content of turnPage.turns) {
           applyTaskTurnContent(entry.model, content);
         }
-        entry.model.hasOlderTurns = turnPage.hasOlder;
+        entry.model.hasOlderTurns = turnPage.hasOlderTurns;
         entry.loaded = true;
       });
       await this.catchUpEvents(entry, signal);

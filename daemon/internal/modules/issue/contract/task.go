@@ -40,8 +40,6 @@ type (
 	TurnContent = agentrun.TurnContent
 	// TurnMessage aliases agentrun.Message.
 	TurnMessage = agentrun.Message
-	// TurnPage aliases agentrun.TurnPage.
-	TurnPage = agentrun.TurnPage
 	// EventPage aliases agentrun.EventPage.
 	EventPage = agentrun.EventPage
 	// FileEdit aliases agentrun.FileEdit.
@@ -49,6 +47,13 @@ type (
 	// TurnStatus aliases agentrun.TurnStatus.
 	TurnStatus = agentrun.TurnStatus
 )
+
+// TurnPage is one consistent runtime history snapshot with its session event cursor.
+type TurnPage struct {
+	Turns         []TurnContent
+	HasOlderTurns bool
+	LastSeq       int64
+}
 
 // Re-exported agentrun event constants.
 const (

@@ -138,9 +138,11 @@ func (p *Publisher) PublishTaskEvents(ctx context.Context, taskID string, events
 		return
 	}
 	p.publish(ctx, contract.TopicIssueTaskPrefix+taskID, taskEventsMessage{
-		Type:   contract.PushTaskEvents,
-		TaskID: taskID,
-		Events: events,
+		Type:    contract.PushTaskEvents,
+		TaskID:  taskID,
+		FromSeq: events[0].Seq,
+		ToSeq:   events[len(events)-1].Seq,
+		Events:  events,
 	})
 }
 
@@ -204,7 +206,9 @@ type taskUpdatedMessage struct {
 }
 
 type taskEventsMessage struct {
-	Type   string                  `json:"type"`
-	TaskID string                  `json:"task_id"`
-	Events []contract.SessionEvent `json:"events"`
+	FromSeq int64                   `json:"from_seq"`
+	ToSeq   int64                   `json:"to_seq"`
+	Type    string                  `json:"type"`
+	TaskID  string                  `json:"task_id"`
+	Events  []contract.SessionEvent `json:"events"`
 }

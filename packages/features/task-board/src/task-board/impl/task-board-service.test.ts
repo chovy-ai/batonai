@@ -518,6 +518,8 @@ describe('TaskBoardService', () => {
       // Live delta push
       data.emitTaskEvents('task-1', {
         type: 'issue_task.events',
+        fromSeq: 2,
+        toSeq: 2,
         taskId: 'task-1',
         events: [
           {

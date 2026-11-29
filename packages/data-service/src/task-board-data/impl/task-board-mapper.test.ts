@@ -190,7 +190,7 @@ describe('task-board-mapper and stream push schemas', () => {
     const eventsPush = parseTaskBoard(
       issueTaskEventsPushSchema,
       JSON.parse(
-        `{"type":"issue_task.events","task_id":"task-1","events":[{"seq":1,"turn_id":"turn-1","turn_seq":1,"item_id":"item-1","final":false,"created_at":"${now}","first_seq":1,"first_at":"${now}","type":"item.started","payload":{"item_id":"item-1","kind":"assistant_text","status":"in_progress","text":"Working..."}}]}`,
+        `{"type":"issue_task.events","task_id":"task-1","from_seq":1,"to_seq":1,"events":[{"seq":1,"turn_id":"turn-1","turn_seq":1,"item_id":"item-1","final":false,"created_at":"${now}","first_seq":1,"first_at":"${now}","type":"item.started","payload":{"item_id":"item-1","kind":"assistant_text","status":"in_progress","text":"Working..."}}]}`,
       ),
     );
     expect(eventsPush.type).toBe('issue_task.events');
