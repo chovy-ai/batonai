@@ -1,4 +1,5 @@
 import { useService } from '@batonai/bedrock/di/react';
+import { SessionInteraction as ConversationInteraction } from '@batonai/session-base/views';
 import { useTranslator } from '@batonai/ui';
 import type { ComposerEditorHandle } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
@@ -6,7 +7,6 @@ import type { RefObject } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { AgentMessageComposer } from '../composer/agent-message-composer';
 import { conversationMessages } from '../i18n';
-import { ConversationInteraction } from '../interaction/conversation-interaction';
 import { ConversationDelegationStatus } from './conversation-delegation-status';
 import { ConversationRunningTasks } from './conversation-running-tasks';
 
@@ -24,7 +24,7 @@ export const ConversationDock = observer(function ConversationDock({
   blockedReason,
 }: ConversationDockProps) {
   const t = useTranslator(conversationMessages);
-  const conversation = useService(IAgentConversationService).conversation(conversationId);
+  const conversation = useService(IAgentConversationService).session(conversationId);
   const approvals = conversation?.pendingApprovalIds.filter(
     (id) => !conversation.interactions.get(id)?.interaction.detached,
   );
@@ -41,7 +41,7 @@ export const ConversationDock = observer(function ConversationDock({
                 compact={approvals.length > 1}
                 key={interactionId}
                 interactionId={interactionId}
-                conversationId={conversationId}
+                sessionKey={`conversation:${conversationId}`}
               />
             ))}
           </section>

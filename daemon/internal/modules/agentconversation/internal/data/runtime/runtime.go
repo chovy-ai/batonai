@@ -213,22 +213,6 @@ func (g *Gateway) ScheduleTitle(ctx context.Context, job *conversation.RuntimeTi
 	})
 }
 
-// Send opens a new provider turn with optional delegation MCP launch wiring.
-func (g *Gateway) Send(ctx context.Context, sessionID string, in *queue.RuntimeSendInput) (queue.RuntimeSendResult, error) {
-	result, err := g.agents.Send(ctx, sessionID, &agentrun.SessionInput{
-		Text: in.Text, Files: in.Files, Paths: in.Paths, SubmissionID: in.SubmissionID, Kind: in.Kind,
-		ResumesInteractions: in.ResumesInteractions, ResetSettings: in.ResetSettings, Context: in.Context,
-		ReferencePrefix: in.ReferencePrefix, PromptPrefix: in.PromptPrefix, ObserveWorkspace: in.ObserveWorkspace,
-		Launch: g.buildLaunch(in.Launch),
-	})
-	if err != nil {
-		return queue.RuntimeSendResult{}, fmt.Errorf("send runtime turn: %w", err)
-	}
-	return queue.RuntimeSendResult{
-		Turn: result.Turn, Message: result.Message, Events: result.Events, Followup: wrapFollowup(result.Followup),
-	}, nil
-}
-
 // Compact opens a provider maintenance compaction turn with the conversation's normal launch config.
 func (g *Gateway) Compact(ctx context.Context, sessionID string, launch conversation.LaunchSpec) (queue.RuntimeSendResult, error) {
 	result, err := g.agents.Send(ctx, sessionID, &agentrun.SessionInput{
@@ -281,6 +265,7 @@ func (g *Gateway) Answer(ctx context.Context, sessionID, interactionID string, s
 		Events:               result.Events,
 		Followup:             wrapFollowup(result.Followup),
 		DetachedInteractions: result.DetachedInteractions,
+		ResumeText:           result.ResumeText,
 	}, nil
 }
 

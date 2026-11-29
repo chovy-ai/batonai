@@ -3,6 +3,7 @@ package conversation
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 )
@@ -29,7 +30,15 @@ func (m *Manager) ScheduleTitle(ctx context.Context, id, sessionID string) {
 			if errors.Is(err, contract.ErrNotFound) {
 				return false, nil
 			}
-			return err == nil && AutomaticTitlePending(&row) && (row.QueueCount == 0 || row.QueuePaused), err
+			if err != nil {
+				return false, err
+			}
+			states, err := m.runtime.QueueStates(ctx, []string{row.SessionID})
+			if err != nil {
+				return false, fmt.Errorf("read title queue state: %w", err)
+			}
+			state := states[row.SessionID]
+			return AutomaticTitlePending(&row) && (state.QueuedCount == 0 || state.Paused), nil
 		},
 		Complete: func(ctx context.Context, title string) error {
 			err := m.Change(ctx, id, func(u *ChangeUnit) error {

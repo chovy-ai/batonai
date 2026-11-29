@@ -15,10 +15,6 @@ type Conversation struct {
 	Title                string
 	Pinned               int64
 	Archived             int64
-	QueueRevision        int64
-	QueuePaused          int64
-	QueueErrorCode       sql.NullInt64
-	QueueErrorMsg        sql.NullString
 	QueueCount           int64
 	ListSeq              int64
 	LastMessagePreview   string
@@ -28,10 +24,6 @@ type Conversation struct {
 	CompletedTurnID      sql.NullString
 	CompletionSeq        int64
 	ReadCompletionSeq    int64
-	QueuePriorityTarget  sql.NullString
-	QueuePriorityTurn    sql.NullString
-	QueuePriorityReady   int64
-	QueuePriorityResume  int64
 	SideSourceID         sql.NullString
 	SideSourceTurnID     sql.NullString
 	SideQuote            sql.NullString
@@ -59,19 +51,6 @@ type ConversationProject struct {
 type ConversationProviderPermission struct {
 	Provider       string
 	PermissionMode string
-}
-
-type Submission struct {
-	ID                        string
-	ConversationID            string
-	Position                  int64
-	Item                      string
-	Status                    string
-	MessageID                 sql.NullString
-	ReservedForConversationID sql.NullString
-	CreatedAt                 int64
-	ClientRequestID           sql.NullString
-	RequestFingerprint        sql.NullString
 }
 
 type WorkspacePreviewGrant struct {

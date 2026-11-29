@@ -5,6 +5,7 @@
 @source "./components";
 @source "./icons";
 @source "../../features";
+@source "../../session-base";
 
 @media (forced-colors: none) {
   :root,

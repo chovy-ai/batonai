@@ -73,7 +73,6 @@ func ownedTables() map[string]map[string]bool {
 		},
 		"modules/agentconversation": {
 			"conversation":                     true,
-			"submission":                       true,
 			"conversation_list_counter":        true,
 			"conversation_project":             true,
 			"conversation_creation_receipt":    true,
@@ -87,6 +86,8 @@ func ownedTables() map[string]map[string]bool {
 			"file_ref": true,
 		},
 		"infra/agentrun": {
+			"agentrun_queue":        true,
+			"agentrun_submission":   true,
 			"session":               true,
 			"turn":                  true,
 			"message":               true,

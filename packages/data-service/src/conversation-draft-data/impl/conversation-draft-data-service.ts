@@ -120,6 +120,17 @@ export class ConversationDraftDataService
     return raw === null ? { pending: [] } : recordSchema.parse(JSON.parse(raw));
   }
 
+  readOutbox(key: string): readonly PendingSubmissionDraft[] {
+    return this.read(key).pending;
+  }
+  writeOutbox(
+    key: string,
+    pending: readonly PendingSubmissionDraft[],
+    consumeEditor = false,
+  ): void {
+    const record = this.read(key);
+    this.write(key, { ...record, pending, editor: consumeEditor ? undefined : record.editor });
+  }
   saveEditor(key: string, editor: ComposerDraft): void {
     const record = this.read(key);
     this.write(key, { ...record, editor });

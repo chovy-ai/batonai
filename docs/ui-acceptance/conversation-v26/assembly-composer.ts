@@ -4,14 +4,16 @@ import type {
   IConversationDraftDataService,
   IFileDataService,
   QueueAction,
+  Settings,
 } from '@batonai/data-service';
-import { ConversationCommandManager } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/conversation-command-manager';
-import type { ConversationModel } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/conversation-model';
+import { conversationSessionSource } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/conversation-session-source';
 import { ComposerService } from '../../../packages/features/agent-conversation/src/composer/impl/composer-service';
 import { DaemonRequestError, type IHostFileService, StatusCode } from '../../../packages/infra/src';
+import { SessionCommandManager } from '../../../packages/session-base/src/session-base/impl/session-command-manager';
+import type { SessionModel } from '../../../packages/session-base/src/session-base/impl/session-model';
 
 /** Production composer and command state machines; only persistence and daemon transport are fixture adapters. */
-export function assemblyComposer(conversation: ConversationModel) {
+export function assemblyComposer(conversation: SessionModel & { settings: Settings }) {
   const editors = new Map<string, ComposerDraft>();
   const drafts = {
     read: (id: string) => ({ editor: editors.get(id), pending: [] }),
@@ -44,7 +46,10 @@ export function assemblyComposer(conversation: ConversationModel) {
     drafts,
   );
   input.init('stream', conversation.settings);
-  const commands = new ConversationCommandManager('stream', conversation, data, drafts);
+  const commands = new SessionCommandManager(
+    conversation,
+    conversationSessionSource('stream', data, drafts),
+  );
   return {
     composer: (id: string) => input.composer(id),
     canSend: (id: string) => input.canSend(id),

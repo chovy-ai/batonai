@@ -6,7 +6,6 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/credential"
-	"github.com/chovy-ai/batonai/daemon/internal/infra/filestore"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/httpserver"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/store"
 	"github.com/chovy-ai/batonai/daemon/internal/infra/stream"
@@ -34,7 +33,6 @@ type Deps struct {
 	Clock       clock.Clock
 	IDs         idgen.Generator
 	Runtime     agentrun.Service
-	Files       filestore.Service
 	Stream      stream.Hub
 	Logger      *slog.Logger
 	Paths       home.Paths
@@ -60,18 +58,16 @@ type Module struct {
 func New(deps *Deps) *Module {
 	tx := persistence.NewTx(deps.Store)
 	convRepo := persistence.NewConversationRepo(deps.Store)
-	subRepo := persistence.NewSubmissionRepo(deps.Store)
 	wsRepo := persistence.NewWorkspaceRepo(deps.Store)
 	histRepo := persistence.NewHistoryRepo(deps.Store)
 
 	rtGateway := runtime.NewGateway(deps.Runtime, deps.Credentials, deps.Listener, deps.Executable)
 	publisher := runtime.NewPublisher(deps.Stream, deps.Logger)
-	files := runtime.NewFileStore(deps.Files)
 	localFS := workspacefs.New(deps.Paths)
 
-	conversations := conversation.New(convRepo, rtGateway, publisher, files, tx, deps.Clock, deps.IDs, deps.Logger)
-	submissionQueue := queue.New(conversations, convRepo, subRepo, rtGateway, files, tx)
-	delegations := delegation.New(conversations, convRepo, rtGateway, files, publisher, tx, deps.Credentials, submissionQueue, deps.Logger)
+	conversations := conversation.New(convRepo, rtGateway, publisher, tx, deps.Clock, deps.IDs, deps.Logger)
+	submissionQueue := queue.New(conversations, rtGateway, tx)
+	delegations := delegation.New(conversations, convRepo, rtGateway, publisher, tx, deps.Credentials, submissionQueue, deps.Logger)
 	branches := branch.New(conversations, convRepo, submissionQueue, histRepo, rtGateway, tx, deps.Clock)
 	explorer := workspace.NewExplorer(conversations, wsRepo, localFS, tx, deps.IDs)
 	projects := workspace.NewProjectCatalog(wsRepo, localFS, localFS, conversations, explorer, tx, deps.Clock, deps.IDs)
@@ -80,6 +76,7 @@ func New(deps *Deps) *Module {
 	conversations.SetCollaborators(projects, submissionQueue, delegations)
 	submissionQueue.SetDelegationWaker(delegations)
 	deps.Runtime.Observe(conversation.OwnerKind, runtime.NewObserver(submissionQueue))
+	deps.Runtime.Prepare(conversation.OwnerKind, runtime.NewPreparer(rtGateway, submissionQueue))
 
 	convSvc := service.NewConversationService(conversations, submissionQueue, branches, projects, historyImporter)
 	delegationToolSvc := service.NewDelegationToolService(delegations)

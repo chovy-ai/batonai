@@ -1,13 +1,18 @@
 import { runInAction } from 'mobx';
-import { ConversationModel } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/conversation-model';
-import { ItemModel } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/item-model';
-import { MessageModel } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/message-model';
-import { TurnModel } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/turn-model';
+import { ItemModel } from '../../../packages/session-base/src/session-base/impl/item-model';
+import { MessageModel } from '../../../packages/session-base/src/session-base/impl/message-model';
+import { SessionModel } from '../../../packages/session-base/src/session-base/impl/session-model';
+import { TurnModel } from '../../../packages/session-base/src/session-base/impl/turn-model';
 import { assemblyWorkSequence } from './assembly-work';
 
 /** v26 content goes through the same model projection and feature views as a live conversation. */
 export function assemblyConversation(variant: string) {
-  const model = new ConversationModel();
+  const model = Object.assign(new SessionModel(), {
+    summary: undefined as
+      | import('../../../packages/data-service/src').ConversationSummary
+      | undefined,
+    settings: {} as import('../../../packages/data-service/src').Settings,
+  });
   const threePane = variant === 'three-pane';
   const delegated = variant === 'delegated';
   runInAction(() => {

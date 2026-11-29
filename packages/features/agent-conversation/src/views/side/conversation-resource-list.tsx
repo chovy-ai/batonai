@@ -1,11 +1,13 @@
 import { useService } from '@batonai/bedrock/di/react';
+import {
+  SessionAttachment as ConversationAttachment,
+  SessionImage as ConversationImage,
+} from '@batonai/session-base/views';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { Button, Collapsible, EmptyState, Skeleton } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
 import { conversationMessages } from '../i18n';
-import { ConversationAttachment } from '../transcript/conversation-attachment';
-import { ConversationImage } from '../transcript/conversation-image';
 import { ConversationFileChanges } from './conversation-file-changes';
 
 interface ConversationResourceListProps {
@@ -57,7 +59,7 @@ export const ConversationResourceList = observer(function ConversationResourceLi
               <Collapsible key={id} title={file.name} appearance="plain">
                 <ConversationImage fileId={id} label={file.name} />
                 <ConversationAttachment
-                  conversationId={conversationId}
+                  sessionKey={`conversation:${conversationId}`}
                   fileId={id}
                   name={file.name}
                 />
@@ -65,7 +67,7 @@ export const ConversationResourceList = observer(function ConversationResourceLi
             ) : (
               <ConversationAttachment
                 key={id}
-                conversationId={conversationId}
+                sessionKey={`conversation:${conversationId}`}
                 fileId={id}
                 name={file.name}
               />

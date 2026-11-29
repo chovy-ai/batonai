@@ -535,12 +535,13 @@ export class TaskBoardDataService extends Disposable implements ITaskBoardDataSe
     signal?: AbortSignal,
   ): Promise<TaskTurnPage> {
     const client = await this.tasks();
-    const { turns, hasOlder } = requireField(
+    const { turns, hasOlderTurns, lastSeq } = requireField(
       await client.listTaskTurns({ taskId, beforeIndex: BigInt(beforeIndex), limit }, { signal }),
     );
     return {
       turns: turns.map(mapTurnContent),
-      hasOlder,
+      hasOlderTurns,
+      lastSeq: Number(lastSeq),
     };
   }
 

@@ -10,7 +10,7 @@ export function useConversationQueueEdit(id: string): ConversationComposerProps[
   const t = useTranslator(conversationMessages);
   const { queueEdit, savingQueueEdit } = service.composer(id);
   const position = queueEdit
-    ? (service.conversation(id)?.queue.submissionIds.indexOf(queueEdit.submissionId) ?? -1) + 1
+    ? (service.session(id)?.queue.submissionIds.indexOf(queueEdit.submissionId) ?? -1) + 1
     : 0;
   const cancel = usePersistCallback(() => service.cancelQueuedEdit(id));
   return useMemo(

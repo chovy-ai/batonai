@@ -9,7 +9,7 @@ import {
 import { Archive, ClaudeLogo, OpenAIBlossom } from '@batonai/ui/icons';
 import { useMemo } from 'react';
 import { InstantiationContext } from '../../../packages/bedrock/src/di/context.web';
-import { ConversationImage } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-image';
+import { ConversationImage } from '../../../packages/session-base/src/views/transcript/conversation-image';
 import { locatorItems, statusContainer } from './status-fixtures';
 import { noop } from './stream-fixtures';
 
@@ -44,7 +44,7 @@ function renderState(variant: string) {
     );
   }
   if (variant.startsWith('image-')) {
-    return <ConversationImage fileId="chart" label="Generated chart" conversationId="stream" />;
+    return <ConversationImage fileId="chart" label="Generated chart" sessionKey="stream" />;
   }
   if (variant === 'ruler') {
     return (

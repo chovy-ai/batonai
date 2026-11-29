@@ -35,14 +35,11 @@ var (
 	ErrCancelledByParent = agentrun.ErrCancelledByParent
 )
 
-// FailureCode extracts the stable business error code for a runtime delivery failure.
-func FailureCode(err error) *errs.Error { return agentrun.FailureCode(err) }
-
 // Conversation topics, events, statuses, and roles.
 const (
 	EventMessageCreated      = agentrun.EventMessageCreated
-	EventQueueUpdated        = "queue.updated"
-	EventSubmissionUpdated   = "submission.updated"
+	EventQueueUpdated        = agentrun.EventQueueUpdated
+	EventSubmissionUpdated   = agentrun.EventSubmissionUpdated
 	EventConversationUpdated = "conversation.updated"
 	TopicConversations       = "conversations"
 	PushSummaries            = "conversation.summaries"

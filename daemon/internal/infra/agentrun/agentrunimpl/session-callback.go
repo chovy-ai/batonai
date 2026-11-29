@@ -181,6 +181,7 @@ func (s *Sessions) completeTurn(tx *change, turn *db.Turn, status agentrun.TurnS
 			return err
 		}
 		s.afterTaskTurn(tx, turn)
+		return s.afterQueueTurn(tx, turn)
 	}
 	return nil
 }
@@ -191,6 +192,9 @@ func (s *Sessions) recoverCallback(ctx context.Context, id string, cause error) 
 	s.logger.ErrorContext(ctx, "record agent callback failed", "session_id", id, "error", cause)
 	err := s.change(writeCtx, id, true, func(tx *change) error {
 		tx.row.Handle = sql.NullString{}
+		if err := s.recoverQueueCallback(tx); err != nil {
+			return err
+		}
 		if !tx.row.ActiveTurnID.Valid {
 			return nil
 		}
@@ -235,6 +239,9 @@ func (s *Sessions) Recover(ctx context.Context, id string) ([]agentrun.SessionEv
 	var events []agentrun.SessionEvent
 	err := s.change(ctx, id, false, func(tx *change) error {
 		if err := s.recoverSession(tx); err != nil {
+			return err
+		}
+		if err := s.recoverQueue(tx); err != nil {
 			return err
 		}
 		events = tx.events

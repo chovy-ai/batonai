@@ -13,7 +13,6 @@ import (
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/conversation"
-	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/internal/biz/queue"
 	"github.com/chovy-ai/batonai/daemon/internal/shared/clock"
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -126,6 +125,7 @@ func (r *memConvRepo) ChildConversations(_ context.Context, parentID string) ([]
 }
 
 type memRuntime struct {
+	accepted []*contract.SubmitItem
 	sessions map[string]conversation.RuntimeSession
 	turns    map[string]contract.TurnPage
 	deleted  []string
@@ -212,26 +212,26 @@ type memTokens struct{}
 func (memTokens) Verify(subject, token string) bool { return token == "ok:"+subject }
 
 type memEnqueuer struct {
-	accepted []*contract.SubmitItem
-	enqueued []*contract.SubmitItem
 	starting bool
 }
 
-func (e *memEnqueuer) IsStarting() bool { return e.starting }
-func (e *memEnqueuer) AcceptSubmission(_ *conversation.ChangeUnit, item *contract.SubmitItem, _ conversation.Receipt) (queue.SubmissionRecord, *contract.Turn, error) {
-	e.accepted = append(e.accepted, item)
-	return queue.SubmissionRecord{ID: "sub-1"}, &contract.Turn{ID: "turn-1"}, nil
-}
-
-func (e *memEnqueuer) EnqueueSubmission(_ *conversation.ChangeUnit, item *contract.SubmitItem, _ conversation.Receipt) (queue.SubmissionRecord, error) {
-	e.enqueued = append(e.enqueued, item)
-	return queue.SubmissionRecord{ID: "sub-2"}, nil
-}
-func (e *memEnqueuer) PauseQueue(context.Context, *errs.Error) error { return nil }
+func (e *memEnqueuer) IsStarting() bool                                             { return e.starting }
+func (e *memEnqueuer) ApplyEvents(*conversation.ChangeUnit, []contract.Event) error { return nil }
 
 type memEnqueuerFixed struct{ memEnqueuer }
 
-func (e *memEnqueuerFixed) PauseQueue(*conversation.ChangeUnit, *errs.Error) error { return nil }
+func (rt *memRuntime) Submit(_ context.Context, _ string, input *contract.RuntimeSubmitInput) (contract.RuntimeSubmitResult, error) {
+	var item contract.SubmitItem
+	if err := json.Unmarshal(input.Item, &item); err != nil {
+		return contract.RuntimeSubmitResult{}, err
+	}
+	rt.accepted = append(rt.accepted, &item)
+	return contract.RuntimeSubmitResult{Submission: contract.Submission{ID: "sub-1"}}, nil
+}
+
+func (rt *memRuntime) HoldQueue(context.Context, string, *errs.Error) (contract.QueueResult, error) {
+	return contract.QueueResult{}, nil
+}
 
 type memPub struct{ deleted []string }
 
@@ -241,24 +241,16 @@ func (p *memPub) PublishDeleted(_ context.Context, _ int64, id string) {
 }
 func (p *memPub) PublishEvents(context.Context, string, []contract.Event) {}
 
-type memFiles struct{ released []string }
-
-func (f *memFiles) Release(_ context.Context, id string) error {
-	f.released = append(f.released, id)
-	return nil
-}
-
 func TestDelegationCreateReadWakeAndCascadeDelete(t *testing.T) {
 	t.Parallel()
 	tx := &memTx{}
 	convRepo := newMemConvRepo()
 	rt := &memRuntime{sessions: make(map[string]conversation.RuntimeSession), turns: make(map[string]contract.TurnPage)}
 	pub := &memPub{}
-	files := &memFiles{}
 	enq := &memEnqueuerFixed{}
 	clk := clock.NewManual(time.Date(2026, 11, 25, 12, 0, 0, 0, time.UTC))
-	mgr := conversation.New(convRepo, rt, pub, files, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
-	dm := New(mgr, convRepo, rt, files, pub, tx, memTokens{}, enq, slog.New(slog.DiscardHandler))
+	mgr := conversation.New(convRepo, rt, pub, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
+	dm := New(mgr, convRepo, rt, pub, tx, memTokens{}, enq, slog.New(slog.DiscardHandler))
 
 	parent, err := mgr.CreateConversation(t.Context(), &contract.CreateInput{Provider: contract.ProviderCodex, Cwd: "/repo"})
 	if err != nil {
@@ -317,8 +309,8 @@ func TestDelegationCreateReadWakeAndCascadeDelete(t *testing.T) {
 	if err := dm.WakeFromPayload(unit, cancelledPayload); err != nil {
 		t.Fatalf("WakeFromPayload cancelled: %v", err)
 	}
-	if len(enq.accepted) != 1 { // only the child's initial task
-		t.Fatalf("cancelled delegation should not wake parent, accepted = %d", len(enq.accepted))
+	if len(rt.accepted) != 1 { // only the child's initial task
+		t.Fatalf("cancelled delegation should not wake parent, accepted = %d", len(rt.accepted))
 	}
 
 	// DeleteChildren cleans child conversation, files, and runtime session.
@@ -329,4 +321,8 @@ func TestDelegationCreateReadWakeAndCascadeDelete(t *testing.T) {
 	if _, exists := convRepo.rows[child.ConversationID]; exists {
 		t.Fatal("child conversation was not deleted")
 	}
+}
+
+func (rt *memRuntime) QueueStates(context.Context, []string) (map[string]contract.QueueState, error) {
+	return map[string]contract.QueueState{}, nil
 }

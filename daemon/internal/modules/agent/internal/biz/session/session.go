@@ -102,6 +102,7 @@ type DetachedInteraction struct {
 type RuntimeAnswerResult struct {
 	Events               []contract.SessionEvent
 	DetachedInteractions []DetachedInteraction
+	ResumeText           string
 	Followup             Followup
 }
 

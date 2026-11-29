@@ -65,8 +65,9 @@ func (s *TaskService) ListTaskTurns(ctx context.Context, req *connect.Request[v1
 	msg := req.Msg
 	page, err := s.engine.ListTaskTurns(ctx, msg.GetTaskId(), msg.GetBeforeIndex(), msg.GetLimit())
 	return reply.Of(ctx, &v1.ListTaskTurnsResponse{Data: &v1.ListTaskTurnsData{
-		Turns:    mapSlice(page.Turns, turnContentView),
-		HasOlder: page.HasOlderTurns,
+		Turns:         mapSlice(page.Turns, turnContentView),
+		HasOlderTurns: page.HasOlderTurns,
+		LastSeq:       page.LastSeq,
 	}}, err), nil
 }
 

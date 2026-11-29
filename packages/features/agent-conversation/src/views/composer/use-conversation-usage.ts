@@ -15,7 +15,7 @@ export function useConversationUsage(id: string): ConversationComposerProps['usa
   const scope = draft ? '' : id;
   const state = provider ? service.usage(provider, scope) : undefined;
   const compactDisabled = Boolean(
-    !conversation?.turnIds.length || summary?.archived || summary?.status === 'running',
+    !service.session(id)?.turnIds.length || summary?.archived || summary?.status === 'running',
   );
   const load = usePersistCallback((force: boolean) => {
     if (provider) {

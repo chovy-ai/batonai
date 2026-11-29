@@ -53,6 +53,7 @@ import {
   type IDaemonSubscription,
   IHostFileService,
 } from '@batonai/infra';
+import { configureSessionBase } from '@batonai/session-base/register';
 import { configureTaskBoardFeature } from '../register';
 import { ITaskBoardService } from '../task-board/task-board.interface';
 
@@ -755,11 +756,23 @@ export class FakeTaskBoardDataService extends Disposable implements ITaskBoardDa
 
   async listTaskTurns(taskId: string, beforeIndex = 0): Promise<TaskTurnPage> {
     if (beforeIndex > 0) {
-      return { turns: this.taskOlderTurns.get(taskId) ?? [], hasOlder: false };
+      return { turns: this.taskOlderTurns.get(taskId) ?? [], lastSeq: 0, hasOlderTurns: false };
     }
-    const turns = this.taskTurns.get(taskId) ?? [];
+    const turns = (this.taskTurns.get(taskId) ?? []).map((content) => ({
+      ...content,
+      events: [
+        ...content.events,
+        ...(this.taskEvents.get(taskId) ?? []).filter(
+          (event) => event.turnId === content.turn.turnId,
+        ),
+      ],
+    }));
     const hasOlder = (this.taskOlderTurns.get(taskId)?.length ?? 0) > 0;
-    return { turns, hasOlder };
+    return {
+      turns,
+      hasOlderTurns: hasOlder,
+      lastSeq: this.taskEvents.get(taskId)?.at(-1)?.seq ?? 0,
+    };
   }
 
   async listTaskEvents(taskId: string, afterSeq = 0): Promise<TaskEventPage> {
@@ -901,13 +914,15 @@ export function createTestTaskBoard() {
     getPathForFile: () => undefined,
   };
   const registry = configureTaskBoardFeature(
-    new ServiceRegistry()
-      .registerInstance(ITaskBoardDataService, data)
-      .registerInstance(ITaskBoardPresentationDataService, presentation)
-      .registerInstance(IAgentDataService, agentData)
-      .registerInstance(IFileDataService, files)
-      .registerInstance(IHostFileService, hostFiles)
-      .registerInstance(IDaemonStreamService, stream),
+    configureSessionBase(
+      new ServiceRegistry()
+        .registerInstance(ITaskBoardDataService, data)
+        .registerInstance(ITaskBoardPresentationDataService, presentation)
+        .registerInstance(IAgentDataService, agentData)
+        .registerInstance(IFileDataService, files)
+        .registerInstance(IHostFileService, hostFiles)
+        .registerInstance(IDaemonStreamService, stream),
+    ),
   );
   const container = new InstantiationService(registry.makeCollection());
   const service = getService(container, ITaskBoardService);

@@ -1,0 +1,103 @@
+axe current (baseline has identical cases):
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Detail Light
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Detail Dark
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Long Text
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > General Light
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > General Dark
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Skills Light
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Skills Dark
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Mcp Light
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Mcp Dark
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Memory Light
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Memory Dark
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Empty
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Archived
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Wizard
+ FAIL  |chromium| ../features/agent/stories/agent-config.stories.tsx > Failure Recovery
+ FAIL  |chromium| stories/agent-ui/config-controls.stories.tsx > Light
+ FAIL  |chromium| stories/agent-ui/config-controls.stories.tsx > Dark
+ FAIL  |chromium| stories/agent-ui/settings.stories.tsx > Settings Dialog
+ FAIL  |chromium| stories/agent-ui/settings.stories.tsx > Settings Skills
+ FAIL  |chromium| stories/agent-ui/settings.stories.tsx > Settings Mcp
+ FAIL  |chromium| stories/agent-ui/settings.stories.tsx > Key Value Editor
+ FAIL  |chromium| stories/agent-ui/settings.stories.tsx > Environment Locked
+ FAIL  |chromium| stories/agent-ui/settings.stories.tsx > Arguments Empty
+ FAIL  |chromium| stories/agent-ui/settings.stories.tsx > Settings Memory
+ FAIL  |chromium| stories/agent-ui/settings.stories.tsx > List Editor
+ Test Files  3 failed | 42 passed | 1 skipped (46)
+      Tests  25 failed | 135 passed (160)
+
+visual current:
+  60 failed
+    [chromium] › browser/agent-config-recovery.test.ts:4:3 › recovers configuration save and catalog failures in dark 
+    [chromium] › browser/agent-ui-editors.test.ts:4:1 › loads Monaco and its worker, renders highlighting and reports YAML syntax 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › collection-list in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › guide-empty-state-story in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › carousel-story in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › skill-guide in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › flow-shell in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › flow-configuration in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › stepper-story in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › clamped-content-story in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-dialog in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › key-value-editor in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › key-value-bulk in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › environment-locked in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › arguments-empty in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-memory in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-mcp in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-skills in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › list-editor in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › markdown-editor in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › skill-file-editor in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › code-editor in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › file-tree in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › unsaved-bar in light 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › agent-detail-header in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › collection-list in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › guide-empty-state-story in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › carousel-story in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › skill-guide in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › flow-shell in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › flow-configuration in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › stepper-story in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › clamped-content-story in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-dialog in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › key-value-editor in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › key-value-bulk in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › environment-locked in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › arguments-empty in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-memory in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-mcp in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › settings-skills in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › list-editor in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › markdown-editor in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › skill-file-editor in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › code-editor in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › file-tree in dark 
+    [chromium] › browser/agent-ui-visual.test.ts:42:7 › agent controls visual baselines › unsaved-bar in dark 
+    [chromium] › browser/layout.test.ts:10:7 › list at 1440px in light mode ────────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › list at 960px in light mode ─────────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › list at 390px in light mode ─────────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › list at 1440px in dark mode ─────────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › list at 960px in dark mode ──────────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › list at 390px in dark mode ──────────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › detail at 1440px in light mode ──────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › detail at 960px in light mode ───────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › detail at 390px in light mode ───────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › detail at 1440px in dark mode ───────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › detail at 960px in dark mode ────────────────────────
+    [chromium] › browser/layout.test.ts:10:7 › detail at 390px in dark mode ────────────────────────
+    [chromium] › browser/message-composer.test.ts:179:1 › filters models and updates their supported reasoning levels in the composer 
+  130 passed (1.9m)
+
+
+targeted current recovery:
+ using 1 worker
+
+(node:97841) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › browser/agent-config-recovery.test.ts:4:3 › recovers configuration save and catalog failures in light (4.1s)
+  ✓  2 [chromium] › browser/agent-config-recovery.test.ts:4:3 › recovers configuration save and catalog failures in dark (2.0s)
+
+  2 passed (9.2s)

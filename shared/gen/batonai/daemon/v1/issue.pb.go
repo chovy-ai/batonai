@@ -6113,7 +6113,8 @@ func (x *ListTaskTurnsResponse) GetData() *ListTaskTurnsData {
 type ListTaskTurnsData struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Turns         []*TurnContent         `protobuf:"bytes,1,rep,name=turns,proto3" json:"turns,omitempty"`
-	HasOlder      bool                   `protobuf:"varint,2,opt,name=has_older,json=hasOlder,proto3" json:"has_older,omitempty"`
+	HasOlderTurns bool                   `protobuf:"varint,2,opt,name=has_older_turns,json=hasOlderTurns,proto3" json:"has_older_turns,omitempty"`
+	LastSeq       int64                  `protobuf:"varint,3,opt,name=last_seq,json=lastSeq,proto3" json:"last_seq,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -6155,11 +6156,18 @@ func (x *ListTaskTurnsData) GetTurns() []*TurnContent {
 	return nil
 }
 
-func (x *ListTaskTurnsData) GetHasOlder() bool {
+func (x *ListTaskTurnsData) GetHasOlderTurns() bool {
 	if x != nil {
-		return x.HasOlder
+		return x.HasOlderTurns
 	}
 	return false
+}
+
+func (x *ListTaskTurnsData) GetLastSeq() int64 {
+	if x != nil {
+		return x.LastSeq
+	}
+	return 0
 }
 
 type ListTaskEventsRequest struct {
@@ -8888,10 +8896,11 @@ const file_batonai_daemon_v1_issue_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\x05R\x04code\x12\x10\n" +
 	"\x03msg\x18\x02 \x01(\tR\x03msg\x12\x19\n" +
 	"\btrace_id\x18\x03 \x01(\tR\atraceId\x128\n" +
-	"\x04data\x18\x04 \x01(\v2$.batonai.daemon.v1.ListTaskTurnsDataR\x04data\"f\n" +
+	"\x04data\x18\x04 \x01(\v2$.batonai.daemon.v1.ListTaskTurnsDataR\x04data\"\x8c\x01\n" +
 	"\x11ListTaskTurnsData\x124\n" +
-	"\x05turns\x18\x01 \x03(\v2\x1e.batonai.daemon.v1.TurnContentR\x05turns\x12\x1b\n" +
-	"\thas_older\x18\x02 \x01(\bR\bhasOlder\"c\n" +
+	"\x05turns\x18\x01 \x03(\v2\x1e.batonai.daemon.v1.TurnContentR\x05turns\x12&\n" +
+	"\x0fhas_older_turns\x18\x02 \x01(\bR\rhasOlderTurns\x12\x19\n" +
+	"\blast_seq\x18\x03 \x01(\x03R\alastSeq\"c\n" +
 	"\x15ListTaskEventsRequest\x12\x17\n" +
 	"\atask_id\x18\x01 \x01(\tR\x06taskId\x12\x1b\n" +
 	"\tafter_seq\x18\x02 \x01(\x03R\bafterSeq\x12\x14\n" +

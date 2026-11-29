@@ -21,7 +21,10 @@ export function useConversationSlashCommands(
   const text = draft?.firstText ?? service.composer(id).text;
 
   const compactDisabled = Boolean(
-    draft || !conversation?.turnIds.length || summary?.archived || summary?.status === 'running',
+    draft ||
+      !service.session(id)?.turnIds.length ||
+      summary?.archived ||
+      summary?.status === 'running',
   );
   const clearDisabled = !text.trim();
   const skills = capabilities.skills;

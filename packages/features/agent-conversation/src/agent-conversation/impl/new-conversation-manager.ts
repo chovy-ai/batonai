@@ -404,7 +404,9 @@ export class NewConversationManager extends Disposable {
       }
       const item = composeSubmission(first.submission);
       const requestId = first.creation.clientRequestId;
-      this.storage.stage(conversationId, { requestId, item, submitOnly: true }, false);
+      if (!manager.commands.send(item, true, requestId)) {
+        throw new Error(manager.session?.commandError?.message);
+      }
       if (this.composer.canSend(draft.key)) {
         const { content, quote } = this.composer.take(draft.key);
         this.composer.restore(conversationId, content, quote);
@@ -415,7 +417,6 @@ export class NewConversationManager extends Disposable {
       this.awaitingProvider.delete(draft.key);
       this.remember(first.creation.provider, first.creation.settings);
       this.onCreated(draft.key, conversationId);
-      await manager.commands.send(item, true, requestId, true);
     } finally {
       hold.dispose();
     }

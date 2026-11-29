@@ -4,313 +4,139 @@ import {
   MutableDisposable,
   makeSafeDisposable,
 } from '@batonai/bedrock/dispose';
-import {
-  type FileEdit,
-  type IssueTask,
-  type IssueTaskEventsPush,
-  ITaskBoardDataService,
-} from '@batonai/data-service';
-import { IDaemonStreamService } from '@batonai/infra';
+import { type FileEdit, type IssueTask, ITaskBoardDataService } from '@batonai/data-service';
+import { ISessionBaseService } from '@batonai/session-base';
 import { observable, runInAction } from 'mobx';
 import { describeTaskBoardError } from '../../common/task-board-error';
-import { applyTaskEvent, applyTaskTurnContent } from './apply-task-event';
 import { IssueTaskRunModel } from './issue-task-run-model';
+import { taskSessionSource } from './task-session-source';
 
 const MAX_INACTIVE_RUNS = 20;
-const TURN_PAGE_SIZE = 20;
-const EVENT_PAGE_SIZE = 200;
-
 interface RetainedRun {
   readonly model: IssueTaskRunModel;
   readonly connection: MutableDisposable<IDisposable>;
   holds: number;
-  signal?: AbortSignal;
-  confirmed: boolean;
-  reading: boolean;
-  loaded: boolean;
-  buffered: IssueTaskEventsPush[];
+  controller?: AbortController;
 }
-
 export class IssueTaskRunManager extends Disposable {
-  static readonly deps = [ITaskBoardDataService, IDaemonStreamService] as const;
+  static readonly deps = [ITaskBoardDataService, ISessionBaseService] as const;
   private readonly entries = observable.map<string, RetainedRun>({}, { deep: false });
   private readonly inactive = new Set<string>();
-
   constructor(
     private readonly data: ITaskBoardDataService,
-    stream: IDaemonStreamService,
+    private readonly sessions: ISessionBaseService,
   ) {
     super();
-    this._register(
-      stream.onResync(async () => {
-        for (const entry of this.entries.values()) {
-          if (entry.holds > 0 && entry.signal && !entry.signal.aborted) {
-            void this.catchUpEvents(entry, entry.signal);
-          }
-        }
-      }),
-    );
   }
-
   get(taskId: string): IssueTaskRunModel | undefined {
     return this.entries.get(taskId)?.model;
   }
-
   syncTask(task: IssueTask): void {
     const entry = this.entries.get(task.taskId);
     if (!entry) {
       return;
     }
-    const previousStatus = entry.model.task?.status;
+    const previousSession = entry.model.task?.sessionId;
     runInAction(() => {
       entry.model.task = task;
     });
-    // When a task starts executing or finishes, catch up any final events immediately.
-    if (
-      entry.holds > 0 &&
-      entry.signal &&
-      !entry.signal.aborted &&
-      previousStatus !== task.status &&
-      (task.status === 'running' ||
-        task.status === 'completed' ||
-        task.status === 'failed' ||
-        task.status === 'cancelled')
-    ) {
-      void this.catchUpEvents(entry, entry.signal);
+    // A queued task can acquire an existing session whose cursor is already far ahead.
+    if (previousSession !== task.sessionId) {
+      if (entry.holds > 0) {
+        this.sessions.refresh(this.key(task.taskId), true);
+      } else {
+        this.sessions.destroy(this.key(task.taskId));
+      }
     }
   }
-
   open(taskId: string, task?: IssueTask): IDisposable {
     let entry = this.entries.get(taskId);
     if (!entry) {
-      const connection = this._register(new MutableDisposable<IDisposable>());
       entry = {
-        model: new IssueTaskRunModel(taskId, task),
-        connection,
+        model: new IssueTaskRunModel(taskId, () => this.sessions.session(this.key(taskId)), task),
+        connection: this._register(new MutableDisposable<IDisposable>()),
         holds: 0,
-        confirmed: false,
-        reading: false,
-        loaded: false,
-        buffered: [],
       };
       const created = entry;
       runInAction(() => {
         this.entries.set(taskId, created);
       });
     } else if (task) {
-      const current = entry;
-      runInAction(() => {
-        current.model.task = task;
-      });
+      this.syncTask(task);
     }
     this.inactive.delete(taskId);
     if (entry.holds++ === 0) {
-      this.startRun(entry);
+      this.start(entry);
     }
     const retained = entry;
     return makeSafeDisposable(() => this.release(taskId, retained));
   }
-
   retry(taskId: string): void {
     const entry = this.entries.get(taskId);
-    if (entry && entry.holds > 0 && entry.model.sync.status === 'error') {
-      this.startRun(entry);
-    }
-  }
-
-  async loadOlderTurns(taskId: string): Promise<void> {
-    const entry = this.entries.get(taskId);
-    if (!entry || entry.model.loadingOlder || !entry.model.hasOlderTurns) {
+    if (!entry?.holds) {
       return;
     }
-    const oldestTurnId = entry.model.turnIds[0];
-    const oldestTurn = oldestTurnId ? entry.model.turns.get(oldestTurnId) : undefined;
-    const beforeIndex = oldestTurn?.turn.index ?? 0;
-    runInAction(() => {
-      entry.model.loadingOlder = true;
-      entry.model.olderError = undefined;
-    });
-    try {
-      const page = await this.data.listTaskTurns(taskId, beforeIndex, TURN_PAGE_SIZE, entry.signal);
-      if (entry.signal?.aborted) {
-        return;
-      }
-      runInAction(() => {
-        for (const content of page.turns) {
-          applyTaskTurnContent(entry.model, content);
-        }
-        entry.model.hasOlderTurns = page.hasOlder;
-      });
-    } catch (error) {
-      if (!entry.signal?.aborted) {
-        runInAction(() => {
-          entry.model.olderError = describeTaskBoardError(error);
-        });
-      }
-    } finally {
-      runInAction(() => {
-        entry.model.loadingOlder = false;
-      });
+    if (entry.model.metadataError) {
+      this.start(entry);
+    } else {
+      this.sessions.retry(this.key(taskId));
     }
   }
-
-  async readChange(taskId: string, seq: number, index: number): Promise<FileEdit> {
-    const entry = this.entries.get(taskId);
-    return this.data.readTaskChange(taskId, seq, index, entry?.signal);
+  loadOlderTurns(taskId: string): Promise<void> {
+    return this.sessions.loadOlder(this.key(taskId));
   }
-
-  private startRun(entry: RetainedRun): void {
-    const controller = new AbortController();
-    entry.signal = controller.signal;
-    entry.confirmed = false;
-    runInAction(() => {
-      entry.model.sync = { status: entry.loaded ? 'catching_up' : 'loading' };
-      entry.model.error = undefined;
-    });
-    const sub = this.data.subscribeIssueTask(entry.model.taskId, (push) =>
-      this.receive(entry, push),
+  readChange(taskId: string, seq: number, index: number): Promise<FileEdit> {
+    return this.data.readTaskChange(
+      taskId,
+      seq,
+      index,
+      this.entries.get(taskId)?.controller?.signal,
     );
-    entry.connection.value = makeSafeDisposable(() => {
-      controller.abort();
-      sub.dispose();
-    });
-    void sub.ready.then((ready) => {
-      if (entry.signal !== controller.signal || controller.signal.aborted) {
-        return;
-      }
-      if (!ready) {
-        const error = { message: 'Failed to subscribe to task stream' };
-        runInAction(() => {
-          entry.model.sync = { status: 'error', error };
-          entry.model.error = error;
-        });
-        return;
-      }
-      entry.confirmed = true;
-      void this.syncInitial(entry, controller.signal);
-    });
   }
-
-  private async syncInitial(entry: RetainedRun, signal: AbortSignal): Promise<void> {
-    entry.reading = true;
-    try {
-      const taskId = entry.model.taskId;
-      const [task, turnPage] = await Promise.all([
-        entry.model.task
-          ? Promise.resolve(entry.model.task)
-          : this.data.getIssueTask(taskId, signal),
-        this.data.listTaskTurns(taskId, 0, TURN_PAGE_SIZE, signal),
-      ]);
-      if (entry.signal !== signal || signal.aborted) {
-        return;
-      }
-      runInAction(() => {
-        entry.model.task = task;
-        for (const content of turnPage.turns) {
-          applyTaskTurnContent(entry.model, content);
-        }
-        entry.model.hasOlderTurns = turnPage.hasOlder;
-        entry.loaded = true;
-      });
-      await this.catchUpEvents(entry, signal);
-      if (entry.signal !== signal || signal.aborted) {
-        return;
-      }
-      runInAction(() => {
-        this.drainBuffer(entry);
-        entry.model.sync = { status: 'live' };
-        entry.model.error = undefined;
-      });
-    } catch (error) {
-      if (entry.signal !== signal || signal.aborted) {
-        return;
-      }
-      const described = describeTaskBoardError(error);
-      runInAction(() => {
-        entry.model.error = described;
-        entry.model.sync = { status: 'error', error: described };
-      });
-    } finally {
-      if (entry.signal === signal) {
-        entry.reading = false;
-      }
-    }
-  }
-
-  private async catchUpEvents(entry: RetainedRun, signal: AbortSignal): Promise<void> {
-    let afterSeq = entry.model.seq;
-    let hasMore = true;
-    while (hasMore) {
-      const page = await this.data.listTaskEvents(
-        entry.model.taskId,
-        afterSeq,
-        EVENT_PAGE_SIZE,
-        signal,
-      );
-      if (entry.signal !== signal || signal.aborted) {
-        return;
-      }
-      runInAction(() => {
-        for (const event of page.events) {
-          if (event.seq > entry.model.seq) {
-            applyTaskEvent(entry.model, event);
-          }
-        }
-        if (page.lastSeq > entry.model.seq) {
-          entry.model.seq = page.lastSeq;
-        }
-      });
-      if (!page.hasMore || page.lastSeq <= afterSeq) {
-        hasMore = false;
-      } else {
-        afterSeq = page.lastSeq;
-      }
-    }
-  }
-
-  private receive(entry: RetainedRun, push: IssueTaskEventsPush): void {
-    if (!entry.signal || entry.signal.aborted) {
-      return;
-    }
-    if (push.type === 'invalid') {
-      void this.catchUpEvents(entry, entry.signal);
-      return;
-    }
-    if (!entry.confirmed || entry.reading) {
-      entry.buffered.push(push);
-      return;
-    }
+  private start(entry: RetainedRun): void {
+    entry.controller?.abort();
+    const controller = new AbortController();
+    entry.controller = controller;
     runInAction(() => {
-      for (const event of push.events) {
-        if (event.seq > entry.model.seq) {
-          applyTaskEvent(entry.model, event);
+      entry.model.metadataError = undefined;
+    });
+    if (entry.model.task) {
+      this.attach(entry, entry.model.task);
+      return;
+    }
+    void this.data
+      .getIssueTask(entry.model.taskId, controller.signal)
+      .then((task) => {
+        if (controller.signal.aborted) {
+          return;
         }
-      }
+        runInAction(() => {
+          entry.model.task = task;
+        });
+        this.attach(entry, task);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          runInAction(() => {
+            entry.model.metadataError = describeTaskBoardError(error);
+          });
+        }
+      });
+  }
+  private attach(entry: RetainedRun, task: IssueTask): void {
+    entry.connection.value = this.sessions.open(this.key(task.taskId), {
+      source: taskSessionSource(task.taskId, task.issueId, this.data),
     });
   }
-
-  private drainBuffer(entry: RetainedRun): void {
-    const queued = entry.buffered.splice(0);
-    for (const push of queued) {
-      if (push.type === 'issue_task.events') {
-        for (const event of push.events) {
-          if (event.seq > entry.model.seq) {
-            applyTaskEvent(entry.model, event);
-          }
-        }
-      }
-    }
+  private key(taskId: string): string {
+    return `issue-task:${taskId}`;
   }
-
   private release(taskId: string, entry: RetainedRun): void {
     if (this.entries.get(taskId) !== entry || --entry.holds > 0) {
       return;
     }
+    entry.controller?.abort();
     entry.connection.clear();
-    entry.signal = undefined;
-    entry.confirmed = false;
-    entry.reading = false;
-    entry.buffered = [];
     this.inactive.add(taskId);
     if (this.inactive.size > MAX_INACTIVE_RUNS) {
       const oldest = this.inactive.values().next().value;
@@ -320,14 +146,18 @@ export class IssueTaskRunManager extends Disposable {
           this.entries.delete(oldest);
         });
         this.inactive.delete(oldest);
+        this.sessions.destroy(this.key(oldest));
         if (evicted) {
           this._store.delete(evicted.connection);
         }
       }
     }
   }
-
   override dispose(): void {
+    for (const [id, entry] of this.entries) {
+      entry.controller?.abort();
+      this.sessions.destroy(this.key(id));
+    }
     runInAction(() => {
       this.entries.clear();
     });

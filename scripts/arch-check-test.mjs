@@ -514,8 +514,36 @@ export const IProbeDataService = createServiceId<IProbeDataService>()('probeData
 `,
     },
   },
+  'TS-SESSION-01': {
+    good: {
+      'packages/session-base/src/session-base/impl/probe.ts': `
+import { type Turn, IFileDataService as FileService } from '@batonai/data-service';
+import type * as Data from '@batonai/data-service';
+export type { Turn } from '@batonai/data-service';
+export { type Turn, IFileDataService as FileService } from '@batonai/data-service';
+export type * from '@batonai/data-service';
+type DataModule = typeof import('@batonai/data-service');
+`,
+    },
+    badCount: 10,
+    bad: {
+      'packages/session-base/src/session-base/impl/probe.ts': `
+import { IAgentConversationDataService } from '@batonai/data-service';
+export { IAgentDataService } from '@batonai/data-service';
+export * from '@batonai/data-service';
+export * as Data from '@batonai/data-service';
+import '@batonai/data-service';
+import * as Data from '@batonai/data-service';
+import Data from '@batonai/data-service';
+async function load() { return import('@batonai/data-service'); }
+const data = require('@batonai/data-service');
+import Services = require('@batonai/data-service');
+`,
+    },
+  },
   'TS-FEAT-01': {
     good: {
+      'packages/features/example/src/test-support/assembly.test.ts': `import { configureSessionBase } from '@batonai/session-base/register';`,
       'packages/features/probe/src/probe.ts': `import { foo } from '@batonai/feature-other';`,
     },
     bad: {

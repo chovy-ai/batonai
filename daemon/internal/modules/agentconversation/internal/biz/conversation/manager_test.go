@@ -10,7 +10,7 @@ import (
 
 func TestManagerLifecycleAndIdempotency(t *testing.T) {
 	t.Parallel()
-	mgr, repo, rt, pub, files, cleaner := newTestManager()
+	mgr, repo, rt, pub, _, cleaner := newTestManager()
 
 	// Create with receipt is idempotent and rejects mismatched payload.
 	in := &contract.CreateInput{Provider: contract.ProviderCodex, Cwd: "/repo", RequestID: "create-1"}
@@ -65,9 +65,6 @@ func TestManagerLifecycleAndIdempotency(t *testing.T) {
 	}
 	if len(cleaner.cleaned) != 1 || cleaner.cleaned[0] != first.ID {
 		t.Fatalf("cleaned children = %v", cleaner.cleaned)
-	}
-	if len(files.released) != 1 || files.released[0] != first.ID {
-		t.Fatalf("released files = %v", files.released)
 	}
 	if len(pub.deleted) != 1 || pub.deleted[0] != first.ID {
 		t.Fatalf("published deleted = %v", pub.deleted)

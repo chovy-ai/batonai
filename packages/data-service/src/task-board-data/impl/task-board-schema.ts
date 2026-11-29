@@ -432,6 +432,8 @@ export const issueDetailPushSchema = z
 export const issueTaskEventsPushSchema = z
   .object({
     type: z.literal('issue_task.events'),
+    [taskBoardFields.fromSeq]: z.number().int().nonnegative(),
+    [taskBoardFields.toSeq]: z.number().int().nonnegative(),
     [taskBoardFields.taskId]: string,
     events: z.array(eventSchema),
   })
@@ -439,6 +441,8 @@ export const issueTaskEventsPushSchema = z
     (value): IssueTaskEventsPush => ({
       type: value.type,
       taskId: value.task_id,
+      fromSeq: value.from_seq,
+      toSeq: value.to_seq,
       events: value.events,
     }),
   );

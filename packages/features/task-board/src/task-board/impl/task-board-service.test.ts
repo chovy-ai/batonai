@@ -518,6 +518,8 @@ describe('TaskBoardService', () => {
       // Live delta push
       data.emitTaskEvents('task-1', {
         type: 'issue_task.events',
+        fromSeq: 2,
+        toSeq: 2,
         taskId: 'task-1',
         events: [
           {
@@ -876,4 +878,96 @@ describe('TaskBoardService', () => {
       expect(service.board.viewPreset).toBe('unread');
     });
   });
+});
+
+it('refreshes a queued task when it binds a reused session, preserving the previous task range', async () => {
+  const context = createTestTaskBoard();
+  const { service, data } = context;
+  const queued = makeTask({ taskId: 'next', sessionId: '', startSeq: 0, status: 'queued' });
+  const previous = makeTask({ taskId: 'previous', status: 'completed' });
+  data.issues.set('iss-1', makeIssue());
+  data.tasks.set('iss-1', [queued, previous]);
+  const detail = service.openIssue('iss-1');
+  const first = service.openTaskRun('previous', previous);
+  const next = service.openTaskRun('next', queued);
+  const read = vi.spyOn(data, 'listTaskTurns');
+  try {
+    await flushMicrotasks();
+    expect(service.taskRun('next')?.seq).toBe(0);
+    const task = {
+      ...queued,
+      sessionId: previous.sessionId,
+      startSeq: 31,
+      status: 'running' as const,
+    };
+    const event = {
+      seq: 31,
+      turnId: 'reused-turn',
+      turnSeq: 1,
+      itemId: '',
+      final: false,
+      createdAt: '2026-11-26T10:00:00Z',
+      firstSeq: 31,
+      firstAt: '2026-11-26T10:00:00Z',
+      type: 'turn.started' as const,
+      payload: {
+        turnId: 'reused-turn',
+        index: 2,
+        status: 'running' as const,
+        startedAt: '2026-11-26T10:00:00Z',
+      },
+    };
+    const history = [
+      {
+        turn: { ...event.payload, turnId: 'old-turn', index: 1, status: 'completed' as const },
+        messages: [],
+        events: [],
+        interactions: [],
+      },
+      { turn: event.payload, messages: [], events: [], interactions: [] },
+    ];
+    data.taskTurns.set('next', history);
+    data.taskEvents.set('next', [event]);
+    // Push may arrive before task metadata. Its catch-up is already running when binding arrives.
+    data.emitTaskEvents('next', {
+      type: 'issue_task.events',
+      taskId: 'next',
+      fromSeq: 31,
+      toSeq: 31,
+      events: [event],
+    });
+    data.emitIssueDetail('iss-1', { type: 'issue_task.updated', task });
+    await flushMicrotasks();
+    expect(service.taskRun('next')?.sync.status).toBe('live');
+    expect(service.taskRun('next')?.seq).toBe(31);
+    expect(service.taskRun('next')?.turnIds).toEqual(['old-turn', 'reused-turn']);
+    expect(read).toHaveBeenCalledWith('next', 0, 10, expect.any(AbortSignal));
+    // The old task still consumes events from the same session without an artificial upper bound.
+    data.taskTurns.set('previous', history);
+    data.taskEvents.set('previous', [event]);
+    await context.stream.triggerResync();
+    await flushMicrotasks();
+    const completed = {
+      ...event,
+      seq: 32,
+      type: 'turn.completed' as const,
+      payload: { ...event.payload, status: 'completed' as const },
+    };
+    for (const taskId of ['previous', 'next']) {
+      data.emitTaskEvents(taskId, {
+        type: 'issue_task.events',
+        taskId,
+        fromSeq: 32,
+        toSeq: 32,
+        events: [completed],
+      });
+      expect(service.taskRun(taskId)?.seq).toBe(32);
+      expect(service.taskRun(taskId)?.latestTurn?.turn.status).toBe('completed');
+    }
+  } finally {
+    next.dispose();
+    first.dispose();
+    detail.dispose();
+    context.dispose();
+  }
 });

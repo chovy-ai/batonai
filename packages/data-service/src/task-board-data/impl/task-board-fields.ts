@@ -44,6 +44,8 @@ export const taskBoardFields = {
   startedAt: 'started_at',
   statusRevision: 'status_revision',
   taskId: 'task_id',
+  fromSeq: 'from_seq',
+  toSeq: 'to_seq',
   triggerCommentId: 'trigger_comment_id',
   triggerKind: 'trigger_kind',
   turnId: 'turn_id',

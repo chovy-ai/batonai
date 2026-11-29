@@ -31,6 +31,7 @@ export const SideConversation = observer(function SideConversation({
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
+  const session = service.session(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
   const editor = useRef<ComposerEditorHandle>(null);
   const retry = usePersistCallback(() => service.retry(conversationId));
@@ -48,12 +49,12 @@ export const SideConversation = observer(function SideConversation({
           <Empty title={t('sideConversationNotFound')} density="compact" />
         </div>
       )}
-      {conversation?.sync.status === 'loading' && (
+      {session?.sync.status === 'loading' && (
         <div className="p-3">
           <Spinner aria-label={t('loadingSideConversation')} />
         </div>
       )}
-      {conversation?.sync.status === 'error' && (
+      {session?.sync.status === 'error' && (
         <div className="p-3">
           <Alert
             variant="destructive"
@@ -65,31 +66,30 @@ export const SideConversation = observer(function SideConversation({
             }
             announce
           >
-            {conversation.sync.error.message}
+            {session.sync.error.message}
           </Alert>
         </div>
       )}
-      {conversation &&
-        (conversation.sync.status === 'live' || conversation.sync.status === 'catching_up') && (
-          <div className="min-h-0 min-w-0 flex-1 [&_[data-slot=conversation-turn-block]]:gap-1 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:px-3.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:py-1.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:leading-5 [&_[data-slot=conversation-message]_p]:leading-5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:text-stream-title [&_[data-slot=conversation-markdown]]:text-body [&_[data-slot=conversation-markdown]]:leading-5 [&_[data-slot=conversation-viewport-list]>li:first-child]:pt-0">
-            <ConversationLayout
-              transcript={
-                <ConversationTranscript
-                  conversationId={conversationId}
-                  tabScope={tabScope}
-                  showOrigin={false}
-                />
-              }
-              composer={
-                <ConversationDock
-                  conversationId={conversationId}
-                  editorRef={editor}
-                  readOnly={summary?.archived}
-                />
-              }
-            />
-          </div>
-        )}
+      {session && (session.sync.status === 'live' || session.sync.status === 'catching_up') && (
+        <div className="min-h-0 min-w-0 flex-1 [&_[data-slot=conversation-turn-block]]:gap-1 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:px-3.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:py-1.5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:leading-5 [&_[data-slot=conversation-message]_p]:leading-5 [&_[data-slot=conversation-message][data-variant=bubble]>div:first-child]:text-stream-title [&_[data-slot=conversation-markdown]]:text-body [&_[data-slot=conversation-markdown]]:leading-5 [&_[data-slot=conversation-viewport-list]>li:first-child]:pt-0">
+          <ConversationLayout
+            transcript={
+              <ConversationTranscript
+                conversationId={conversationId}
+                tabScope={tabScope}
+                showOrigin={false}
+              />
+            }
+            composer={
+              <ConversationDock
+                conversationId={conversationId}
+                editorRef={editor}
+                readOnly={summary?.archived}
+              />
+            }
+          />
+        </div>
+      )}
     </ConversationSideStream>
   );
 });

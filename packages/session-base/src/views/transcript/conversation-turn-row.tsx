@@ -1,0 +1,97 @@
+import { useService } from '@batonai/bedrock/di/react';
+import { useTranslator } from '@batonai/ui';
+import { ConversationMessage } from '@batonai/ui/components';
+import { observer } from 'mobx-react-lite';
+import type { ReactNode } from 'react';
+import { ISessionBaseService, type TurnRow } from '../../session-base/session-base.interface';
+import { conversationMessages } from '../i18n';
+import { ConversationInteraction } from '../interaction/conversation-interaction';
+import { ConversationMessageMarkdown } from './conversation-message-markdown';
+import { ConversationReplyFooter } from './conversation-reply-footer';
+import { ConversationToolEntry } from './conversation-tool-entry';
+import { ConversationToolRows } from './conversation-tool-rows';
+import { ConversationUserMessage } from './conversation-user-message';
+
+interface ConversationTurnRowProps {
+  readonly sessionKey: string;
+  readonly row: TurnRow;
+  readonly finalItemId?: string;
+  readonly turnId: string;
+  readonly workOpen: boolean;
+  readonly forkAction: ReactNode;
+  readonly onOpenConversation?: (id: string) => void;
+}
+
+export const ConversationTurnRow = observer(function ConversationTurnRow({
+  sessionKey,
+  row,
+  finalItemId,
+  turnId,
+  workOpen,
+  forkAction,
+  onOpenConversation,
+}: ConversationTurnRowProps) {
+  const t = useTranslator(conversationMessages);
+  const service = useService(ISessionBaseService);
+  const conversation = service.session(sessionKey);
+
+  if (row.type === 'user_message') {
+    return (
+      <ConversationUserMessage
+        sessionKey={sessionKey}
+        messageId={row.id}
+        onOpenConversation={onOpenConversation}
+      />
+    );
+  }
+  if (row.type === 'delegation') {
+    const ConversationDelegationEntry = service.slots(sessionKey).delegation;
+    if (!ConversationDelegationEntry) {
+      return null;
+    }
+    return (
+      <ConversationDelegationEntry
+        sessionKey={sessionKey}
+        itemId={row.id}
+        onOpenConversation={onOpenConversation}
+      />
+    );
+  }
+  if (row.type === 'interaction') {
+    return <ConversationInteraction sessionKey={sessionKey} interactionId={row.id} />;
+  }
+  if (row.type === 'compaction') {
+    return <ConversationToolEntry sessionKey={sessionKey} itemId={row.id} />;
+  }
+  if (row.type === 'tool_group') {
+    return <ConversationToolRows sessionKey={sessionKey} ids={row.ids} />;
+  }
+  const item = conversation?.items.get(row.id);
+  if (item?.kind === 'reasoning') {
+    return <ConversationToolEntry sessionKey={sessionKey} itemId={row.id} />;
+  }
+  return (
+    <ConversationMessage
+      label={t('agentReply')}
+      footer={
+        row.id === finalItemId && (
+          <ConversationReplyFooter sessionKey={sessionKey} turnId={turnId} itemId={row.id}>
+            {forkAction}
+          </ConversationReplyFooter>
+        )
+      }
+    >
+      {(workOpen || row.id !== finalItemId) &&
+        row.reasoningIds.map((id) => (
+          <ConversationToolEntry key={id} sessionKey={sessionKey} itemId={id} />
+        ))}
+      {item?.text && (
+        <ConversationMessageMarkdown
+          text={item.text}
+          sessionKey={sessionKey}
+          streaming={item.status === 'in_progress'}
+        />
+      )}
+    </ConversationMessage>
+  );
+});

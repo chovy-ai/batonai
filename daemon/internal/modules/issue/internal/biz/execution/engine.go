@@ -325,16 +325,28 @@ func (e *Engine) OnCommentCreatedInTx(
 
 // ListTaskTurns lists runtime turns for an issue task's session.
 func (e *Engine) ListTaskTurns(ctx context.Context, taskID string, beforeIndex int64, limit int32) (contract.TurnPage, error) {
-	task, err := e.GetIssueTask(ctx, taskID)
+	var page contract.TurnPage
+	err := e.tx.InReadTx(ctx, func(ctx context.Context) error {
+		task, err := e.GetIssueTask(ctx, taskID)
+		if err != nil {
+			return err
+		}
+		if task.SessionID == "" {
+			return nil
+		}
+		page, err = e.runtime.ListTurns(ctx, task.SessionID, beforeIndex, limit)
+		if err != nil {
+			return fmt.Errorf("list turns for task %s: %w", taskID, err)
+		}
+		session, err := e.runtime.Get(ctx, task.SessionID)
+		if err != nil {
+			return fmt.Errorf("read session cursor for task %s: %w", taskID, err)
+		}
+		page.LastSeq = session.LastSeq
+		return nil
+	})
 	if err != nil {
-		return contract.TurnPage{}, err
-	}
-	if task.SessionID == "" {
-		return contract.TurnPage{}, nil
-	}
-	page, err := e.runtime.ListTurns(ctx, task.SessionID, beforeIndex, limit)
-	if err != nil {
-		return contract.TurnPage{}, fmt.Errorf("list turns for task %s: %w", taskID, err)
+		return contract.TurnPage{}, fmt.Errorf("read task turns snapshot: %w", err)
 	}
 	return page, nil
 }

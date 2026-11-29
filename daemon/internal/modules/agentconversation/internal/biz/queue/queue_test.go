@@ -3,11 +3,8 @@ package queue
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
-	"slices"
-	"testing"
 	"time"
 
 	"github.com/google/uuid"
@@ -122,85 +119,6 @@ func (r *memConvRepo) ConversationCreation(context.Context, string) (conversatio
 
 func (r *memConvRepo) ChildConversations(context.Context, string) ([]conversation.Record, error) {
 	return nil, nil
-}
-
-type memSubRepo struct {
-	rows map[string]SubmissionRecord
-}
-
-func newMemSubRepo() *memSubRepo { return &memSubRepo{rows: make(map[string]SubmissionRecord)} }
-
-func (r *memSubRepo) QueuedSubmissions(_ context.Context, conversationID string) ([]SubmissionRecord, error) {
-	var out []SubmissionRecord
-	for id := range r.rows {
-		row := r.rows[id]
-		if row.ConversationID == conversationID && row.Status == contract.SubmissionQueued {
-			out = append(out, row)
-		}
-	}
-	slices.SortFunc(out, func(a, b SubmissionRecord) int {
-		if a.Position != b.Position {
-			if a.Position < b.Position {
-				return -1
-			}
-			return 1
-		}
-		if a.ID < b.ID {
-			return -1
-		}
-		return 1
-	})
-	return out, nil
-}
-
-func (r *memSubRepo) InsertSubmission(_ context.Context, row *SubmissionRecord) error {
-	r.rows[row.ID] = *row
-	return nil
-}
-
-func (r *memSubRepo) SubmissionForRequest(_ context.Context, conversationID, clientRequestID string) (SubmissionRecord, bool, error) {
-	for id := range r.rows {
-		row := r.rows[id]
-		if row.ConversationID == conversationID && row.ClientRequestID == clientRequestID {
-			return row, true, nil
-		}
-	}
-	return SubmissionRecord{}, false, nil
-}
-
-func (r *memSubRepo) GetSubmission(_ context.Context, conversationID, id string) (SubmissionRecord, bool, error) {
-	row, ok := r.rows[id]
-	if !ok || row.ConversationID != conversationID {
-		return SubmissionRecord{}, false, nil
-	}
-	return row, true, nil
-}
-
-func (r *memSubRepo) SaveSubmission(_ context.Context, id, status, messageID string) error {
-	row := r.rows[id]
-	row.Status = status
-	row.MessageID = messageID
-	r.rows[id] = row
-	return nil
-}
-
-func (r *memSubRepo) SetQueuedPosition(_ context.Context, conversationID, id string, position int64) error {
-	row := r.rows[id]
-	if row.ConversationID == conversationID && row.Status == contract.SubmissionQueued {
-		row.Position = position
-		r.rows[id] = row
-	}
-	return nil
-}
-
-func (r *memSubRepo) SaveQueuedItem(_ context.Context, conversationID, id, item string) error {
-	row := r.rows[id]
-	if row.ConversationID != conversationID || row.Status != contract.SubmissionQueued {
-		return contract.ErrSubmissionNotQueued
-	}
-	row.Item = item
-	r.rows[id] = row
-	return nil
 }
 
 type memRuntime struct {
@@ -327,18 +245,6 @@ func (rt *memRuntime) SettleDelegations(context.Context) error {
 	return nil
 }
 
-type memFiles struct{ retained []string }
-
-func (f *memFiles) Get(_ context.Context, id string) (StoredFile, error) {
-	return StoredFile{ID: id, Name: "a.txt", MimeType: "text/plain", Size: 10}, nil
-}
-
-func (f *memFiles) Retain(_ context.Context, id, _ string) error {
-	f.retained = append(f.retained, id)
-	return nil
-}
-func (f *memFiles) Release(context.Context, string) error { return nil }
-
 type memPublisher struct{}
 
 func (memPublisher) PublishSummaries(context.Context, int64, []contract.Conversation) {}
@@ -374,76 +280,39 @@ func (noopCleaner) DeleteChildren(context.Context, string) ([]conversation.Follo
 	return nil, nil
 }
 
-func newTestQueue() (*SubmissionQueue, *conversation.Manager, *memConvRepo, *memSubRepo, *memRuntime, *memWaker) {
-	convRepo := newMemConvRepo()
-	subRepo := newMemSubRepo()
+func newTestQueue() (*SubmissionQueue, *conversation.Manager, *memConvRepo, *memRuntime, *memWaker) {
+	repo := newMemConvRepo()
 	rt := newMemRuntime()
-	files := &memFiles{}
 	tx := &memTx{}
 	clk := clock.NewManual(time.Date(2026, 11, 25, 12, 0, 0, 0, time.UTC))
-	mgr := conversation.New(convRepo, rt, memPublisher{}, files, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
-	q := New(mgr, convRepo, subRepo, rt, files, tx)
+	mgr := conversation.New(repo, rt, memPublisher{}, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
+	q := New(mgr, rt, tx)
 	waker := &memWaker{}
 	q.SetDelegationWaker(waker)
 	mgr.SetCollaborators(noopProjects{}, q, noopCleaner{})
-	return q, mgr, convRepo, subRepo, rt, waker
+	return q, mgr, repo, rt, waker
 }
 
-func TestSubmitQueueMutationsSteerAndInterrupt(t *testing.T) {
-	t.Parallel()
-	q, mgr, _, _, rt, _ := newTestQueue()
-	conv, err := mgr.CreateConversation(t.Context(), &contract.CreateInput{Provider: contract.ProviderCodex, Cwd: "/repo"})
-	if err != nil {
-		t.Fatal(err)
-	}
+func (rt *memRuntime) QueueStates(context.Context, []string) (map[string]contract.QueueState, error) {
+	return map[string]contract.QueueState{}, nil
+}
 
-	// First submission starts immediately; second queues.
-	first, err := q.Submit(t.Context(), conv.ID, contract.SubmitInput{Item: `{"text":"hello"}`, RequestID: "r1"})
-	if err != nil || first.Turn == nil || first.Submission.Status != contract.SubmissionAttached {
-		t.Fatalf("first submit = %+v, %v", first, err)
-	}
-	// Replay of r1 is idempotent; different payload rejects.
-	replay, err := q.Submit(t.Context(), conv.ID, contract.SubmitInput{Item: `{"text":"hello"}`, RequestID: "r1"})
-	if err != nil || replay.Submission.ID != first.Submission.ID {
-		t.Fatalf("replay = %+v, %v", replay, err)
-	}
-	if _, err := q.Submit(t.Context(), conv.ID, contract.SubmitInput{Item: `{"text":"changed"}`, RequestID: "r1"}); !errors.Is(err, errs.ErrInvalidArgument) {
-		t.Fatalf("mismatched replay err = %v, want ErrInvalidArgument", err)
-	}
+func (rt *memRuntime) Submit(context.Context, string, *contract.RuntimeSubmitInput) (contract.RuntimeSubmitResult, error) {
+	return contract.RuntimeSubmitResult{}, nil
+}
 
-	second, err := q.Submit(t.Context(), conv.ID, contract.SubmitInput{Item: `{"text":"queued"}`})
-	if err != nil || second.Turn != nil || second.Submission.Status != contract.SubmissionQueued {
-		t.Fatalf("second submit = %+v, %v", second, err)
-	}
+func (rt *memRuntime) GetQueue(context.Context, string) (contract.QueueContent, error) {
+	return contract.QueueContent{}, nil
+}
 
-	// Steer sends into active turn.
-	msg, err := q.Steer(t.Context(), conv.ID, `{"text":"nudge"}`)
-	if err != nil || !msg.Steered || len(rt.steered) != 1 {
-		t.Fatalf("Steer = %+v, %v", msg, err)
-	}
+func (rt *memRuntime) UpdateQueue(context.Context, string, *contract.QueueAction) (contract.QueueResult, error) {
+	return contract.QueueResult{}, nil
+}
 
-	// User InterruptTurn stops delegations (stopDelegations == true).
-	if err := q.InterruptTurn(t.Context(), conv.ID, first.Turn.ID); err != nil {
-		t.Fatalf("InterruptTurn: %v", err)
-	}
-	if len(rt.interruptStops) != 1 || !rt.interruptStops[0] {
-		t.Fatalf("interruptStops = %v, want [true]", rt.interruptStops)
-	}
+func (rt *memRuntime) HoldQueue(context.Context, string, *errs.Error) (contract.QueueResult, error) {
+	return contract.QueueResult{}, nil
+}
 
-	// Queue revision conflict rejects stale mutation; matching revision removes queued item.
-	currentQueue, err := q.GetQueue(t.Context(), conv.ID)
-	if err != nil {
-		t.Fatalf("GetQueue: %v", err)
-	}
-	if _, err := q.UpdateQueue(t.Context(), conv.ID, &contract.QueueAction{
-		Type: contract.QueueRemove, SubmissionID: second.Submission.ID, Revision: 999,
-	}); !errors.Is(err, contract.ErrQueueRevisionMismatch) {
-		t.Fatalf("stale revision err = %v, want ErrQueueRevisionMismatch", err)
-	}
-	updated, err := q.UpdateQueue(t.Context(), conv.ID, &contract.QueueAction{
-		Type: contract.QueueRemove, SubmissionID: second.Submission.ID, Revision: currentQueue.Queue.Revision,
-	})
-	if err != nil || len(updated.SubmissionIDs) != 0 {
-		t.Fatalf("after remove = %+v, %v", updated, err)
-	}
+func (rt *memRuntime) SubmissionForRequest(context.Context, string, string) (contract.Submission, bool, error) {
+	return contract.Submission{}, false, nil
 }

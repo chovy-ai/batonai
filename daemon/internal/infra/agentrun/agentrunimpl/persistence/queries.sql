@@ -11,7 +11,7 @@ SELECT * FROM session WHERE id = ?;
 SELECT * FROM session WHERE id IN (sqlc.slice('ids'));
 
 -- name: ListRecoverable :many
-SELECT * FROM session WHERE owner_kind = ? AND (handle IS NOT NULL OR active_turn_id IS NOT NULL OR background_tasks > 0)
+SELECT * FROM session WHERE owner_kind = ? AND (handle IS NOT NULL OR active_turn_id IS NOT NULL OR background_tasks > 0 OR id IN (SELECT session_id FROM agentrun_queue WHERE queued_count > 0))
 ORDER BY created_at, id;
 
 -- name: SaveSession :exec
@@ -192,3 +192,43 @@ AND NOT EXISTS (
   WHERE e.session_id = child.parent_session_id AND e.item_id = child.parent_item_id AND e.type = 'item.completed'
 )
 ORDER BY child.created_at, child.id;
+
+-- name: QueuedSubmissions :many
+SELECT * FROM agentrun_submission WHERE session_id = ? AND status = 'queued' ORDER BY position, id;
+
+-- name: InsertSubmission :exec
+INSERT INTO agentrun_submission (id, session_id, position, item, status, created_at, client_request_id, request_fingerprint)
+VALUES (?, ?, ?, ?, 'queued', ?, ?, ?);
+
+-- name: SubmissionForRequest :one
+SELECT * FROM agentrun_submission WHERE session_id = ? AND client_request_id = ?;
+
+-- name: GetSubmission :one
+SELECT * FROM agentrun_submission WHERE session_id = ? AND id = ?;
+
+-- name: SaveSubmission :exec
+UPDATE agentrun_submission SET status = ?, message_id = ? WHERE id = ?;
+
+-- name: SetQueuedPosition :exec
+UPDATE agentrun_submission SET position = ? WHERE session_id = ? AND id = ? AND status = 'queued';
+
+-- name: SaveQueuedItem :execrows
+UPDATE agentrun_submission SET item = ? WHERE session_id = ? AND id = ? AND status = 'queued';
+
+
+-- name: GetQueue :one
+SELECT * FROM agentrun_queue WHERE session_id = ?;
+
+-- name: GetQueues :many
+SELECT * FROM agentrun_queue WHERE session_id IN (sqlc.slice('session_ids'));
+
+-- name: UpsertQueue :exec
+INSERT INTO agentrun_queue (session_id, revision, paused, error_code, error_msg, queued_count, priority_target, priority_turn, priority_ready, priority_resume)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (session_id) DO UPDATE SET revision=excluded.revision, paused=excluded.paused,
+ error_code=excluded.error_code, error_msg=excluded.error_msg, queued_count=excluded.queued_count,
+ priority_target=excluded.priority_target, priority_turn=excluded.priority_turn,
+ priority_ready=excluded.priority_ready, priority_resume=excluded.priority_resume;
+
+-- name: QueuesWithSubmissions :many
+SELECT session_id FROM agentrun_queue WHERE queued_count > 0 ORDER BY session_id;

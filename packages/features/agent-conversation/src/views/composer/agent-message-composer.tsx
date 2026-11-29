@@ -50,7 +50,7 @@ export const AgentMessageComposer = observer(function AgentMessageComposer({
     savingQueueEdit,
   } = service.composer(id);
   const draft = service.draft(id);
-  const conversation = service.conversation(id);
+  const conversation = service.session(id);
   const activeTurnId = conversation?.turnIds.at(-1);
   const activeTurn = activeTurnId ? conversation?.turns.get(activeTurnId) : undefined;
   const running = activeTurn?.turn.status === 'running';

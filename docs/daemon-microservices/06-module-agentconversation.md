@@ -6,15 +6,15 @@
 
 ## 1. 模块边界与资产盘点
 
-| 维度                   | 现状                                                                                                                                                                                                                                                                           | 目标                                                                                                                                         |
-| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
-| **对外契约**           | `internal/biz/agentconversation/{agentconversation.go,agentconversation.md}`                                                                                                                                                                                                   | `internal/modules/agentconversation/contract/{conversation.go,queue.go,delegation.go,workspace.go,import.go,agentconversation.md}`           |
-| **接入协议**           | 2 个 Connect 服务（`AgentConversationService`、`DelegationToolService`）+ stdio MCP（`app/delegationmcp`）                                                                                                                                                                     | `internal/service/` 下 `ConversationService` + `DelegationToolService` + `internal/service/delegationmcp/`；`mcp.go` 暴露 `RunDelegationMCP` |
-| **专属数据表（9 张）** | `store/agentconversation/queries.sql` 操作 `conversation`、`conversation_creation_receipt`、`conversation_list_counter`、`submission`、`conversation_project`、`conversation_provider_permission`、`conversation_compaction`、`conversation_import`、`workspace_preview_grant` | `internal/data/persistence/{queries.sql,*.go}`，`GO-SQL-OWNER` 强守卫                                                                        |
-| **底座依赖**           | `store`、`agentrun`、`filestore`、`credential`、`httpserver`、`stream` + 本地文件系统（工作区浏览/项目图标）                                                                                                                                                                   | 全部收口到 `internal/data/` 适配器，通过 `module.go` 的 `Deps` 注入                                                                          |
-| **跨模块依赖**         | 零（暂不依赖 `modules/agent`；未来如需在对话中引用 Agent 定义，仅单向依赖 `modules/agent/contract`）                                                                                                                                                                           | 零依赖（满足 DAG）                                                                                                                           |
-| **生命周期**           | `agentconversationimpl.Service` 实现 `lifecycle.Starter`（恢复会话与暂停队列、结算委派）与 `agentrun.Observer`                                                                                                                                                                 | `module.go` 返回 `Unit: &lifecycle.Unit{Name: "agentconversation", Service: lifecycle.StarterFunc(...)}`，并在装配时注册轻量 `Observer`      |
-| **状态码前缀**         | `201`（`201001` ~ `201040`）                                                                                                                                                                                                                                                   | `shared/errs/prefixes.json` 更新为 `daemon/internal/modules/agentconversation/contract`                                                      |
+| 维度                   | 现状                                                                                                                                                                                                                                                             | 目标                                                                                                                                         |
+| :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| **对外契约**           | `internal/biz/agentconversation/{agentconversation.go,agentconversation.md}`                                                                                                                                                                                     | `internal/modules/agentconversation/contract/{conversation.go,queue.go,delegation.go,workspace.go,import.go,agentconversation.md}`           |
+| **接入协议**           | 2 个 Connect 服务（`AgentConversationService`、`DelegationToolService`）+ stdio MCP（`app/delegationmcp`）                                                                                                                                                       | `internal/service/` 下 `ConversationService` + `DelegationToolService` + `internal/service/delegationmcp/`；`mcp.go` 暴露 `RunDelegationMCP` |
+| **专属数据表（8 张）** | `store/agentconversation/queries.sql` 操作 `conversation`、`conversation_creation_receipt`、`conversation_list_counter`、`conversation_project`、`conversation_provider_permission`、`conversation_compaction`、`conversation_import`、`workspace_preview_grant` | `internal/data/persistence/{queries.sql,*.go}`，`GO-SQL-OWNER` 强守卫                                                                        |
+| **底座依赖**           | `store`、`agentrun`、`credential`、`httpserver`、`stream` + 本地文件系统（工作区浏览/项目图标）                                                                                                                                                                  | 全部收口到 `internal/data/` 适配器，通过 `module.go` 的 `Deps` 注入                                                                          |
+| **跨模块依赖**         | 零（暂不依赖 `modules/agent`；未来如需在对话中引用 Agent 定义，仅单向依赖 `modules/agent/contract`）                                                                                                                                                             | 零依赖（满足 DAG）                                                                                                                           |
+| **生命周期**           | `agentconversationimpl.Service` 实现 `lifecycle.Starter`（恢复会话与暂停队列、结算委派）与 `agentrun.Observer`                                                                                                                                                   | `module.go` 返回 `Unit: &lifecycle.Unit{Name: "agentconversation", Service: lifecycle.StarterFunc(...)}`，并在装配时注册轻量 `Observer`      |
+| **状态码前缀**         | `201`（`201001` ~ `201040`）                                                                                                                                                                                                                                     | `shared/errs/prefixes.json` 更新为 `daemon/internal/modules/agentconversation/contract`                                                      |
 
 ---
 
@@ -26,7 +26,7 @@ daemon/internal/modules/agentconversation/
 ├── mcp.go                                # 暴露 RunDelegationMCP(ctx, cfg) 供 cmd/daemon/main.go 子命令调用
 ├── contract/                             # 唯一对外契约包（按主题分文件，保持同一 package contract）
 │   ├── conversation.go                   # Service 组合接口、Conversation/Snapshot/Patch/Usage、推送常量与核心错误码
-│   ├── queue.go                          # SubmitInput/SubmitResult/Submission/Queue/QueueAction 与队列错误码
+│   ├── queue.go                          # SubmitInput/SubmitResult 与 agentrun 队列值类型、错误的别名
 │   ├── delegation.go                     # DelegationCaller/Input/Target/Delegation 与委派错误码
 │   ├── workspace.go                      # WorkspaceAccess/Directory/File/Location/Grant、FolderProject、ProviderPermission
 │   ├── import.go                         # ImportPage/Candidate/Batch/Outcome 与导入错误码
@@ -46,11 +46,11 @@ daemon/internal/modules/agentconversation/
     │   │   ├── references.go             # 历史对话引用解析与指纹/幂等收据校验（原 references.go + request-receipt.go）
     │   │   ├── title.go                  # 自动标题触发条件判断与调度委托（原 titles.go）
     │   │   └── manager_test.go           # 纯内存单测（创建幂等收据、目录锁定、归档约束、子会话删除拦截、完成度推进）
-    │   ├── queue/                        # 子领域 2：提交队列、优先级插队、交互应答与运行时事件折叠/启动恢复
+    │   ├── queue/                        # 子领域 2：用户校验、只读轮次准备、交互应答、事件投影与启动恢复
     │   │   ├── queue.go                  # SubmissionQueue（Submit/Steer/Interrupt/AnswerInteraction/UpdateQueue）
-    │   │   ├── priority.go               # SendNow 优先级切换状态机（原 queue-priority.go）
-    │   │   ├── callback.go               # OnEvents 事件折叠（TurnCompleted 出队/暂停、预览更新、触发父会话唤醒）与 RecoverAll
-    │   │   └── queue_test.go             # 纯内存单测（乐观锁 Revision 冲突、队列上限、SendNow 抢占、异常暂停、重启恢复）
+    │   │   ├── prepare.go                # TurnPreparer：读取业务上下文，返回设置、展示事件与 launch 配置
+    │   │   ├── callback.go               # ApplyEvents 事件投影（完成位置、标题、预览、queue_count、父会话唤醒）与 RecoverAll
+    │   │   └── queue_test.go             # 纯内存单测（命令校验、只读准备、摘要投影；排队规则在 agentrunimpl 的真实 SQLite 测试）
     │   ├── branch/                       # 子领域 3：会话分支（Fork / Side）与上下文压缩（Compact）
     │   │   ├── branch.go                 # BranchManager（ForkConversation / CreateSideConversation / CompactConversation）
     │   │   └── branch_test.go            # 纯内存单测（并发 Fork 串行保护、Side 队列转移 Revision 校验、Compact 幂等）
@@ -66,19 +66,16 @@ daemon/internal/modules/agentconversation/
     │       └── importer_test.go          # 纯内存单测（并发导入返回 ErrImportRunning、重复源去重、单条失败隔离）
     └── data/                             # 基础设施适配层（实现 6 个 biz 子领域所需的全部端口）
         ├── persistence/                  # 本模块专属 SQLite 持久化
-        │   ├── queries.sql               # 仅操作 9 张专属表（由原 store/agentconversation/queries.sql 迁入）
+        │   ├── queries.sql               # 仅操作 8 张专属表（由原 store/agentconversation/queries.sql 迁入）
         │   ├── db.go / models.go / querier.go / queries.sql.go   # sqlc 生成代码
         │   ├── tx.go                     # 适配 infra/store.Store（AfterCommit 自动剥离 txKey）
         │   ├── conversation_repo.go      # 会话、收据、ListSeq、子会话查询
-        │   ├── submission_repo.go        # 提交队列 CRUD 与排序
         │   ├── workspace_repo.go         # workspace_preview_grant、conversation_project、provider_permission
         │   └── history_repo.go           # conversation_compaction、conversation_import
         ├── runtime/                      # 适配 infra/agentrun + credential + httpserver + stream
         │   ├── runtime.go                # 封装 agentrun.Service（含 Delegation MCP 凭据签发与 Followup 调度）
         │   ├── observer.go               # 实现 agentrun.Observer，将 OnEvents 路由到 *queue.SubmissionQueue
         │   └── publisher.go              # 封装 stream.Hub 推送（使用 store.WithoutTx 后的无事务 ctx）
-        ├── storage/                      # 适配 infra/filestore.Service（供 submission/conversation/delegation 附件引用计数与释放）
-        │   └── files.go
         └── workspace/                    # 适配本地 OS 文件系统（os.OpenRoot / syscall.Stat_t / x/sys/unix / http.DetectContentType / os.Stat）
             ├── fs.go                     # 沙箱目录枚举、安全读文件、inode identity 校验、MIME 探测、路径合法性检查
             └── icon_reader.go            # 项目图标读取与 sync.Map 内存缓存（原 project_icon.go + project_icon_test.go）
@@ -94,7 +91,7 @@ daemon/internal/modules/agentconversation/
 
 - `biz/conversation` 处于最底层，提供 `ConversationUnit`（事务内读/写会话行、分配 `ListSeq`、收集 `AfterCommit` 动作）与基础读取能力；通过极小 `ChildCleaner` 端口（由 `biz/delegation` 实现并在 `module.go` 注入）支持 `DeleteConversation` 级联清理子会话；
 - `biz/queue` 依赖 `biz/conversation`，持有共享恢复态标志（`starting *atomic.Bool` 或 `RecoveryState` 端口）与极小 `DelegationWaker` 端口（由 `biz/delegation` 实现并在 `module.go` 注入），彻底打破“队列折叠事件 ↔ 委派唤醒父会话”的潜在循环；
-- `biz/delegation` 依赖 `biz/conversation` 与 `biz/queue`（通过极小 `WakeEnqueuer` 端口向父会话入队唤醒消息并感知启动恢复态）；
+- `biz/delegation` 依赖 `biz/conversation` 与 `biz/queue`（通过 runtime 的 Submit/HoldQueue 向父会话排入唤醒消息，以极小事件投影端口复用当前 ChangeUnit 并感知恢复态）；
 - `biz/branch` 依赖 `biz/conversation` 与 `biz/queue`（Side 会话创建时同事务转移源队列项）；
 - `biz/workspace` 与 `biz/importer` 相互独立，仅依赖自身端口和 `biz/conversation` 基础类型。
 
@@ -104,7 +101,7 @@ daemon/internal/modules/agentconversation/
 
 - `data/workspace/fs.go` 封装所有 OS / syscall / MIME 探测细节；
 - `data/workspace/icon_reader.go` 负责图标文件探测与 `sync.Map` 缓存（原 `project_icon_test.go` 随其迁入）；
-- `data/storage/files.go` 独立适配 `infra/filestore.Service`（供 `conversation`/`queue`/`delegation` 附件引用计数使用）；
+- 排队附件的引用统一由 `infra/agentrun` 以 session 身份持有，业务模块不再管理文件引用；
 - `biz/workspace/` 仅通过 `WorkspaceFS` 接口操作抽象文件系统，单测零磁盘触碰、毫秒级完成。
 
 ### 3.3 彻底根除 `AfterCommit` 事务上下文泄漏与 Shared Kernel 边界
@@ -141,3 +138,9 @@ daemon/internal/modules/agentconversation/
 - [ ] `daemon/cmd/daemon/conversation_test.go`、10 个 `conversation_*_test.go`（共 11 个）与 `delegation_test.go` 全绿；
 - [ ] `daemon/internal/{app,biz,platform}` 已彻底清空移除；
 - [ ] `make check` 全绿，且 `make goarch-check` 耗时显著低于旧 Node 链路。
+
+## 2026-11-29：队列下沉后的边界
+
+以[daemon 下沉方案](../session-sink-daemon-design.md)和 [agentrun 契约](../../daemon/internal/infra/agentrun/agentrun.go)为当前实现。原 `biz/queue` 只保留用户检查、PrepareTurn 和 ApplyEvents；队列规则及原 submission 仓储移入 `infra/agentrun`，存入独立的 `agentrun_queue` / `agentrun_submission`。业务表只保留 queue_count 投影。普通会话 RPC、ID、事件载荷与顺序保持不变。
+
+委派仍是本模块业务：叫醒和子对话首轮调用 Submit，恢复叫醒 Deferred 后 HoldQueue；旁支 TakeQueued 后校验用户输入再 Submit。配置准备回调只读当前 session、已入库业务行和引用内容。文件统一由 session 持有，删除对话不另释放旧 owner。agent 只改用 ResumeText；issue 和 IM 排队不变。

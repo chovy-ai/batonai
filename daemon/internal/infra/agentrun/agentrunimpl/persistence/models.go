@@ -18,6 +18,31 @@ type AgentBackgroundTask struct {
 	Status      string
 }
 
+type AgentrunQueue struct {
+	SessionID      string
+	Revision       int64
+	Paused         int64
+	ErrorCode      sql.NullInt64
+	ErrorMsg       sql.NullString
+	QueuedCount    int64
+	PriorityTarget sql.NullString
+	PriorityTurn   sql.NullString
+	PriorityReady  int64
+	PriorityResume int64
+}
+
+type AgentrunSubmission struct {
+	ID                 string
+	SessionID          string
+	Position           int64
+	Item               string
+	Status             string
+	MessageID          sql.NullString
+	ClientRequestID    sql.NullString
+	RequestFingerprint sql.NullString
+	CreatedAt          int64
+}
+
 type Event struct {
 	SessionID string
 	Seq       int64

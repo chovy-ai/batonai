@@ -1,0 +1,18 @@
+export type {
+  SessionItemSlotProps,
+  SessionQueueItemProps,
+  SessionReferenceSlotProps,
+  SessionSlotProps,
+  SessionSlots,
+  SessionTurnSlotProps,
+} from '../session-base/session-base.interface';
+export { ConversationInteraction as SessionInteraction } from './interaction/conversation-interaction';
+export { ConversationQueue as SessionQueue } from './queue/conversation-queue';
+export { ConversationQueueItem as SessionQueueItem } from './queue/conversation-queue-item';
+export { ConversationAttachment as SessionAttachment } from './transcript/conversation-attachment';
+export { ConversationImage as SessionImage } from './transcript/conversation-image';
+export { ConversationMessageMarkdown as SessionMessageMarkdown } from './transcript/conversation-message-markdown';
+export {
+  ConversationTranscript as SessionTranscript,
+  type SessionTranscriptProps,
+} from './transcript/conversation-transcript';

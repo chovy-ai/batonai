@@ -1,14 +1,16 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, normalize } from 'node:path';
+import { parseSync, Visitor } from 'oxc-parser';
 import { checkReactRendering } from './react-rendering.mjs';
 import { moduleReferences } from './ts-imports.mjs';
-import { featureName, isTest } from './typescript-files.mjs';
+import { featureName, isTest, sourceLine } from './typescript-files.mjs';
 
-const commonLayers = ['infra', 'data-service', 'ui'];
+const commonLayers = ['infra', 'data-service', 'ui', 'session-base'];
 const allowedDependencies = {
   infra: ['bedrock', 'proto', 'tsconfig'],
   'data-service': ['bedrock', 'infra', 'proto', 'tsconfig'],
-  feature: ['bedrock', 'infra', 'data-service', 'ui', 'tsconfig', 'feature'],
+  'session-base': ['bedrock', 'infra', 'data-service', 'ui', 'tsconfig'],
+  feature: ['session-base', 'bedrock', 'infra', 'data-service', 'ui', 'tsconfig', 'feature'],
   ui: ['bedrock', 'tsconfig'],
 };
 const featureEntries = ['.', './register', './views'];
@@ -35,6 +37,7 @@ export function checkFrontendRules(files, reject) {
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     inspectComponents(file, source, reject);
+    checkSessionImports(file, source, reject);
     checkReactRendering(file, source, reject);
     for (const reference of moduleReferences(source)) {
       inspectReference(file, reference, graph, reject);
@@ -80,16 +83,18 @@ function checkManifest(file, kind, feature, graph, reject) {
     checkDependency(kind, name, file, 1, reject);
     recordFeatureEdge(graph, feature, name, file, 1);
   }
-  if (!feature) {
+  if (!feature && kind !== 'session-base') {
     return;
   }
+  const module = feature ?? 'session-base';
   const allowed = {
     '.': './src/index.ts',
     './register': './src/register.ts',
     './views': './src/views/index.ts',
   };
   if (
-    manifest.name !== `@batonai/feature-${feature}` ||
+    manifest.name !==
+      (kind === 'session-base' ? '@batonai/session-base' : `@batonai/feature-${feature}`) ||
     Object.keys(manifest.exports ?? {}).length !== featureEntries.length ||
     featureEntries.some((entry) => manifest.exports?.[entry] !== allowed[entry])
   ) {
@@ -101,8 +106,8 @@ function checkManifest(file, kind, feature, graph, reject) {
     );
   }
   const index = join(dirname(file), 'src/index.ts');
-  const contract = `./${feature}/${feature}.interface`;
-  const barrel = `./${feature}`;
+  const contract = `./${module}/${module}.interface`;
+  const barrel = `./${module}`;
   if (!existsSync(index)) {
     reject('TS-FEAT-02', file, 1, 'Expose the public service from src/index.ts.');
     return;
@@ -203,7 +208,17 @@ function inspectReference(file, { name, line }, graph, reject) {
   } else if (/^@batonai\/feature-[^/]+\/register(?:\/|$)/.test(name) && owner !== 'app') {
     reject('TS-FEAT-01', file, line, 'Only apps can import feature registration.');
   }
-  if (feature && file.includes('/src/views/')) {
+  if (name === '@batonai/session-base/register' && owner !== 'app' && !isTest(file)) {
+    reject('TS-FEAT-01', file, line, 'Only apps can import session-base registration.');
+  }
+  if (
+    name === '@batonai/session-base/views' &&
+    owner !== 'app' &&
+    !(feature && file.includes('/src/views/'))
+  ) {
+    reject('TS-FEAT-01', file, line, 'Only apps and feature views can import session-base views.');
+  }
+  if ((feature || owner === 'session-base') && file.includes('/src/views/')) {
     checkViewReference(file, feature, target, name, line, reject);
   }
 }
@@ -223,19 +238,22 @@ function checkRelativeDependency(file, target, owner, line, reject) {
 }
 
 function checkViewReference(file, feature, target, name, line, reject) {
-  const root = `packages/features/${feature}/src/`;
-  const service = root + feature;
+  const root = feature ? `packages/features/${feature}/src/` : 'packages/session-base/src/';
+  const module = feature ?? 'session-base';
+  const service = root + module;
   const ownContract = [
     `${root}index`,
     service,
     `${service}/index`,
-    `${service}/${feature}.interface`,
+    `${service}/${module}.interface`,
   ];
   const path = target?.replace(/\.ts$/, '');
   if (
     path?.startsWith(`${root}views/`) ||
     ownContract.includes(path) ||
     viewDependencies.has(name) ||
+    (feature && name === '@batonai/session-base/views') ||
+    (!feature && name === '@batonai/session-base') ||
     name === `@batonai/feature-${feature}` ||
     (isTest(file) && ['vitest', 'react-dom/client'].includes(name))
   ) {
@@ -334,7 +352,7 @@ function stylesheets(root) {
 /** Components are styled with Tailwind classes and shared components; the theme lives in packages/ui. */
 function checkStylesheets(root, kind, reject) {
   for (const file of stylesheets(`${root}/src`)) {
-    if (kind === 'feature') {
+    if (kind === 'feature' || kind === 'session-base') {
       reject(
         'TS-CSS-01',
         file,
@@ -369,4 +387,56 @@ function checkThemeImports(imports, reject) {
       reject('TS-CSS-01', file, line, `Import ${uiStylesheet} once from the app renderer entry.`);
     }
   }
+}
+
+function checkSessionImports(file, source, reject) {
+  if (!file.startsWith('packages/session-base/')) {
+    return;
+  }
+  const report = (node, target) => {
+    const name = target?.value ?? target?.quasis?.[0]?.value?.cooked;
+    if (name === '@batonai/data-service') {
+      reject(
+        'TS-SESSION-01',
+        file,
+        sourceLine(source, node.start),
+        'Session base may import only data types and IFileDataService.',
+      );
+    }
+  };
+  const declaration = (node) => {
+    if (node.importKind === 'type' || node.exportKind === 'type') {
+      return;
+    }
+    const allowed =
+      node.specifiers?.length &&
+      node.specifiers.every((specifier) => {
+        const name = specifier.imported ?? specifier.local;
+        return (
+          specifier.importKind === 'type' ||
+          specifier.exportKind === 'type' ||
+          ((specifier.type === 'ImportSpecifier' || specifier.type === 'ExportSpecifier') &&
+            (name?.name ?? name?.value) === 'IFileDataService')
+        );
+      });
+    if (!allowed) {
+      report(node, node.source);
+    }
+  };
+  new Visitor({
+    ImportDeclaration: declaration,
+    ExportNamedDeclaration: declaration,
+    ExportAllDeclaration: declaration,
+    ImportExpression: (node) => report(node, node.source),
+    CallExpression: (node) => {
+      if (node.callee.type === 'Identifier' && node.callee.name === 'require') {
+        report(node, node.arguments[0]);
+      }
+    },
+    TSImportEqualsDeclaration: (node) => {
+      if (node.importKind !== 'type' && node.moduleReference.type === 'TSExternalModuleReference') {
+        report(node, node.moduleReference.expression);
+      }
+    },
+  }).visit(parseSync(file, source).program);
 }

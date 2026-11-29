@@ -7,7 +7,6 @@ import {
 } from '@batonai/bedrock/dispose';
 import { Emitter } from '@batonai/bedrock/event';
 import {
-  type Answer,
   type CompletionPosition,
   type ConversationReference,
   type ConversationSummary,
@@ -16,7 +15,6 @@ import {
   type Provider,
   type Settings,
   type SideTab,
-  type TurnNavigationQuery,
 } from '@batonai/data-service';
 import { IHostFileService, StatusCode } from '@batonai/infra';
 import {
@@ -24,6 +22,7 @@ import {
   type WebPreviewCommand,
   webPreviewAddress,
 } from '@batonai/infra/host-web-preview';
+import { ISessionBaseService } from '@batonai/session-base';
 import { observable, runInAction } from 'mobx';
 import { describeError } from '../../common/conversation-error';
 import { conversationCoreMessages } from '../../common/i18n';
@@ -40,8 +39,6 @@ import type {
   INewConversationModel,
   IProviderCatalogModel,
 } from '../agent-conversation.interface';
-import { ConversationAttachmentManager } from './conversation-attachment-manager';
-import { ConversationImageManager } from './conversation-image-manager';
 import { ConversationImportManager } from './conversation-import-manager';
 import { ConversationSideLayoutManager } from './conversation-side-layout-manager';
 import { ListManager } from './list-manager';
@@ -56,12 +53,11 @@ export class AgentConversationService extends Disposable implements IAgentConver
     IAgentConversationDataService,
     IHostFileService,
     IHostWebPreviewService,
+    ISessionBaseService,
   ] as const;
   declare readonly _serviceBrand: undefined;
 
   private readonly catalog: ProviderCatalogManager;
-  private readonly images: ConversationImageManager;
-  private readonly attachments: ConversationAttachmentManager;
   private readonly history: ConversationImportManager;
   private readonly listing: ListManager;
   private readonly retention: RetentionManager;
@@ -87,10 +83,26 @@ export class AgentConversationService extends Disposable implements IAgentConver
     private readonly data: IAgentConversationDataService,
     private readonly host: IHostFileService,
     private readonly webPreview: IHostWebPreviewService,
+    private readonly sessions: ISessionBaseService,
   ) {
     super();
     this.retention = this._register(
-      instantiation.createInstance(RetentionManager, (provider) => this.loadModels(provider)),
+      instantiation.createInstance(
+        RetentionManager,
+        (provider) => this.loadModels(provider),
+        (id) => ({
+          openResource: (href, kind) => {
+            if (kind === 'path') {
+              this.previewWorkspaceFile(id, href);
+              return Promise.resolve(undefined);
+            }
+            return this.openTranscriptResource(id, href);
+          },
+          openAttachment: (fileId, name) => this.openAttachment(id, fileId, name),
+          completionShown: (position) => this.markCompletionRead(id, position),
+          editQueued: (submissionId, revision) => this.editQueued(id, submissionId, revision),
+        }),
+      ),
     );
     this.drafts = this._register(
       instantiation.createInstance(NewConversationManager, this.retention, (key, id) =>
@@ -98,8 +110,6 @@ export class AgentConversationService extends Disposable implements IAgentConver
       ),
     );
     this.catalog = this._register(instantiation.createInstance(ProviderCatalogManager));
-    this.images = this._register(instantiation.createInstance(ConversationImageManager));
-    this.attachments = this._register(instantiation.createInstance(ConversationAttachmentManager));
     this.side = this._register(
       instantiation.createInstance(ConversationSideLayoutManager, (id) =>
         this.list.deleted.has(id) ? EmptyDispose : this.retention.open(id),
@@ -165,15 +175,15 @@ export class AgentConversationService extends Disposable implements IAgentConver
   }
 
   image(fileId: string) {
-    return this.images.images.get(fileId);
+    return this.sessions.image(fileId);
   }
 
   holdImage(fileId: string): IDisposable {
-    return this.images.hold(fileId);
+    return this.sessions.holdImage(fileId);
   }
 
   retryImage(fileId: string): void {
-    this.images.retry(fileId);
+    this.sessions.retryImage(fileId);
   }
 
   retryList(): void {
@@ -184,8 +194,12 @@ export class AgentConversationService extends Disposable implements IAgentConver
     return this.retention.get(id)?.model;
   }
 
+  session(id: string) {
+    return this.sessions.session(`conversation:${id}`);
+  }
+
   isMissing(id: string): boolean {
-    const sync = this.conversation(id)?.sync;
+    const sync = this.session(id)?.sync;
     return (
       this.list.deleted.has(id) ||
       (sync?.status === 'error' && sync.error.code === StatusCode.conversationNotFound)
@@ -203,14 +217,6 @@ export class AgentConversationService extends Disposable implements IAgentConver
       panel.dispose();
       hold.dispose();
     });
-  }
-
-  loadOlder(id: string): Promise<void> {
-    return this.retention.get(id)?.loadOlder() ?? Promise.resolve();
-  }
-
-  async readTurnNavigation(id: string, query: TurnNavigationQuery) {
-    return this.retention.get(id)?.readTurnNavigation(query);
   }
 
   workspace(id: string) {
@@ -327,19 +333,19 @@ export class AgentConversationService extends Disposable implements IAgentConver
   }
 
   attachment(fileId: string) {
-    return this.attachments.get(fileId);
+    return this.sessions.attachment(fileId);
   }
 
   holdAttachment(fileId: string): IDisposable {
-    return this.attachments.hold(fileId);
+    return this.sessions.holdAttachment(fileId);
   }
 
   attachmentPreview(fileId: string) {
-    return this.attachments.preview(fileId);
+    return this.sessions.attachmentPreview(fileId);
   }
 
   loadAttachment(fileId: string, reload = false): void {
-    void this.attachments.load(fileId, reload);
+    this.sessions.loadAttachment(fileId, reload);
   }
 
   async openTranscriptResource(id: string, href: string): Promise<ConversationError | undefined> {
@@ -364,7 +370,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
         kind === 'file' &&
         !target.path.startsWith('/')
       ) {
-        const hints = workspaceLinkHints(this.conversation(id), root, target.path);
+        const hints = workspaceLinkHints(this.session(id), root, target.path);
         if (hints.values.length || hints.incomplete) {
           resolved = await this.data.locateWorkspaceResource(
             owner,
@@ -721,8 +727,9 @@ export class AgentConversationService extends Disposable implements IAgentConver
       const edit = this.input.prepareQueueEdit(id);
       if (edit) {
         const hold = this.retention.open(id);
-        void manager.commands
+        void this.sessions
           .updateQueue(
+            manager.key,
             { type: 'replace', submissionId: edit.submissionId, item: edit.item },
             edit.revision,
           )
@@ -752,22 +759,11 @@ export class AgentConversationService extends Disposable implements IAgentConver
     }
     const requestId = crypto.randomUUID();
     const submitOnly = intent === 'send';
-    const submission = this.input.stage(id, requestId, submitOnly);
-    if (!submission) {
-      return;
-    }
-    const hold = this.retention.open(id);
-    void manager.commands
-      .send(submission, submitOnly, requestId, true)
-      .finally(() => hold.dispose());
-  }
-
-  resend(id: string, target: { pendingKey: string } | { turnId: string }): void {
-    const manager = this.retention.get(id);
-    if (manager) {
-      const hold = this.retention.open(id);
-      void manager.commands.resend(target).finally(() => hold.dispose());
-    }
+    this.input.stage(id, requestId, submitOnly, (submission) => {
+      if (!this.sessions.send(manager.key, submission, intent, requestId, true)) {
+        throw new Error(this.sessions.session(manager.key)?.commandError?.message);
+      }
+    });
   }
 
   async stopBackgroundTasks(id: string): Promise<ConversationError | undefined> {
@@ -780,7 +776,7 @@ export class AgentConversationService extends Disposable implements IAgentConver
   }
 
   interrupt(id: string): void {
-    void this.retention.get(id)?.commands.interrupt();
+    this.sessions.interrupt(`conversation:${id}`);
   }
 
   async compact(id: string): Promise<boolean> {
@@ -796,35 +792,14 @@ export class AgentConversationService extends Disposable implements IAgentConver
     }
   }
 
-  answer(id: string, interactionId: string, answer: Answer): void {
-    void this.retention.get(id)?.commands.answer(interactionId, answer);
-  }
-
-  resumeQueue(id: string): void {
-    void this.retention.get(id)?.commands.updateQueue({ type: 'resume' });
-  }
-
-  pauseQueue(id: string): void {
-    const manager = this.retention.get(id);
-    void manager?.commands.updateQueue({ type: 'pause' }, manager.model.queue.revision);
-  }
-
-  sendQueuedNow(id: string, submissionId: string, revision: number): void {
-    this.retention.get(id)?.commands.sendQueuedNow(submissionId, revision);
-  }
-
-  removeQueued(id: string, submissionId: string): void {
-    void this.retention.get(id)?.commands.updateQueue({ type: 'remove', submissionId });
-  }
-
   async editQueued(id: string, submissionId: string, revision: number): Promise<boolean> {
     const manager = this.retention.get(id);
-    const submission = manager?.model.submissions.get(submissionId);
+    const submission = this.session(id)?.submissions.get(submissionId);
     if (
       !manager ||
       !submission ||
       submission.status !== 'queued' ||
-      manager.model.queue.revision !== revision
+      this.session(id)?.queue.revision !== revision
     ) {
       return false;
     }
@@ -833,10 +808,6 @@ export class AgentConversationService extends Disposable implements IAgentConver
 
   cancelQueuedEdit(id: string): void {
     this.input.cancelQueueEdit(id);
-  }
-
-  moveQueued(id: string, submissionId: string, targetId: string, revision: number): void {
-    this.retention.get(id)?.commands.moveQueued(submissionId, targetId, revision);
   }
 
   setDirectory(id: string, cwd: string): void {
@@ -869,6 +840,9 @@ export class AgentConversationService extends Disposable implements IAgentConver
     void this.run(id, () => this.data.updateConversation(id, { pinned }));
   }
 
+  completionShown(id: string, shown: CompletionPosition): void {
+    this.sessions.completionShown(`conversation:${id}`, shown);
+  }
   markCompletionRead(id: string, shown: CompletionPosition): void {
     void this.listing.markCompletionRead(id, shown);
   }

@@ -52,7 +52,7 @@ func initApp(cfg config.Values, paths home.Paths, logger *slog.Logger, executabl
 	filestoreimplService := filestoreimpl.New(paths, store, clock, generator, logger)
 	sessions := agentrunimpl.NewSessions(store, clock, generator, agentrunimplManager, service, filestoreimplService, manager, logger)
 	credentialimplService := credentialimpl.New(paths)
-	module := provideAgentConversationModule(store, clock, generator, sessions, filestoreimplService, hub, logger, paths, credentialimplService, httpserverimplServer, executable)
+	module := provideAgentConversationModule(store, clock, generator, sessions, hub, logger, paths, credentialimplService, httpserverimplServer, executable)
 	agentmemoryimplService := agentmemoryimpl.New(paths, clock, logger)
 	agentModule := provideAgentModule(store, clock, generator, filestoreimplService, sessions, agentmemoryimplService, credentialimplService, httpserverimplServer, paths, hub, logger, executable)
 	worktreeimplService := worktreeimpl.New(manager, paths)

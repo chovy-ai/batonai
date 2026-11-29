@@ -13,8 +13,9 @@ export const ConversationDetailStatus = observer(function ConversationDetailStat
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
+  const session = service.session(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
-  const sync = conversation?.sync;
+  const sync = session?.sync;
   const retry = usePersistCallback(() => service.retry(conversationId));
   return (
     <>

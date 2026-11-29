@@ -10,7 +10,7 @@ import (
 
 func TestOnEventsFoldsDelegationWakeAndRecoveryOrder(t *testing.T) {
 	t.Parallel()
-	q, mgr, convRepo, _, rt, waker := newTestQueue()
+	q, mgr, convRepo, rt, waker := newTestQueue()
 	conv, err := mgr.CreateConversation(t.Context(), &contract.CreateInput{Provider: contract.ProviderCodex, Cwd: "/repo"})
 	if err != nil {
 		t.Fatal(err)
@@ -45,5 +45,25 @@ func TestOnEventsFoldsDelegationWakeAndRecoveryOrder(t *testing.T) {
 	}
 	if !rt.settledCalled {
 		t.Fatal("expected SettleDelegations to run after session recovery")
+	}
+}
+
+// A held priority input opens no turn. Completion still reaches the title scheduler;
+// its latest-row eligibility check owns archived and manual-title exclusions.
+func TestCompletedTurnSchedulesTitleUnlessSameBatchOpensTurn(t *testing.T) {
+	t.Parallel()
+	for _, opened := range []bool{false, true} {
+		u := &conversation.ChangeUnit{Row: conversation.Record{Archived: true, TitleState: conversation.TitleInitial}}
+		events := []contract.Event{{Seq: 9, Type: string(contract.EventTurnCompleted), Payload: json.RawMessage(`{"turn_id":"finished","status":"completed"}`)}}
+		if opened {
+			events = append(events, contract.Event{Type: string(contract.EventTurnStarted), Payload: json.RawMessage(`{"turn_id":"next"}`)})
+		}
+		q := &SubmissionQueue{}
+		if err := q.ApplyEvents(u, events); err != nil {
+			t.Fatal(err)
+		}
+		if u.GenerateTitle == opened || u.Row.CompletedTurnID != "finished" || u.Row.CompletionSeq != 9 {
+			t.Fatalf("opened=%v generate=%v completion=%s/%d", opened, u.GenerateTitle, u.Row.CompletedTurnID, u.Row.CompletionSeq)
+		}
 	}
 }

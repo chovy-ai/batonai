@@ -217,17 +217,13 @@ func (noopPub) PublishSummaries(context.Context, int64, []contract.Conversation)
 func (noopPub) PublishDeleted(context.Context, int64, string)                    {}
 func (noopPub) PublishEvents(context.Context, string, []contract.Event)          {}
 
-type noopFiles struct{}
-
-func (noopFiles) Release(context.Context, string) error { return nil }
-
 func TestForkSideAndCompaction(t *testing.T) {
 	t.Parallel()
 	tx := &memTx{}
 	convRepo := newMemConvRepo()
 	rt := &memRuntime{sessions: make(map[string]conversation.RuntimeSession), tx: tx}
 	clk := clock.NewManual(time.Date(2026, 11, 25, 12, 0, 0, 0, time.UTC))
-	mgr := conversation.New(convRepo, rt, noopPub{}, noopFiles{}, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
+	mgr := conversation.New(convRepo, rt, noopPub{}, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
 	compactRepo := &memCompactRepo{turns: make(map[string]string)}
 	bm := New(mgr, convRepo, nil, compactRepo, rt, tx, clk)
 
@@ -274,4 +270,16 @@ func TestForkSideAndCompaction(t *testing.T) {
 	if err != nil || replayedTurn != turnID {
 		t.Fatalf("replayed CompactConversation = %q, %v", replayedTurn, err)
 	}
+}
+
+func (rt *memRuntime) QueueStates(context.Context, []string) (map[string]contract.QueueState, error) {
+	return map[string]contract.QueueState{}, nil
+}
+
+func (rt *memRuntime) Submit(context.Context, string, *contract.RuntimeSubmitInput) (contract.RuntimeSubmitResult, error) {
+	return contract.RuntimeSubmitResult{}, nil
+}
+
+func (rt *memRuntime) TakeQueued(context.Context, string, string, int64) (contract.TakeResult, error) {
+	return contract.TakeResult{}, nil
 }

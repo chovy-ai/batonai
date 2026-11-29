@@ -46,6 +46,8 @@ type CreateChildResult struct {
 
 // Runtime adapts provider model queries, child session creation, cancellation, deletion, and turn reads.
 type Runtime interface {
+	Submit(context.Context, string, *contract.RuntimeSubmitInput) (contract.RuntimeSubmitResult, error)
+	HoldQueue(context.Context, string, *errs.Error) (contract.QueueResult, error)
 	Get(ctx context.Context, sessionID string) (conversation.RuntimeSession, error)
 	Models(ctx context.Context, provider contract.Provider) ([]contract.Model, error)
 	CreateChild(ctx context.Context, in *CreateChildInput) (CreateChildResult, error)
@@ -57,9 +59,7 @@ type Runtime interface {
 // WakeEnqueuer bridges delegation wake and initial task dispatch to the submission queue.
 type WakeEnqueuer interface {
 	IsStarting() bool
-	AcceptSubmission(u *conversation.ChangeUnit, item *contract.SubmitItem, receipt conversation.Receipt) (queue.SubmissionRecord, *contract.Turn, error)
-	EnqueueSubmission(u *conversation.ChangeUnit, item *contract.SubmitItem, receipt conversation.Receipt) (queue.SubmissionRecord, error)
-	PauseQueue(u *conversation.ChangeUnit, reason *errs.Error) error
+	ApplyEvents(*conversation.ChangeUnit, []contract.Event) error
 }
 
 // Manager coordinates conversation-authenticated delegation tool calls and parent wakeups.
@@ -67,7 +67,6 @@ type Manager struct {
 	conv      *conversation.Manager
 	convRepo  conversation.Repo
 	runtime   Runtime
-	files     conversation.FileReleaser
 	publisher conversation.Publisher
 	tx        conversation.Tx
 	tokens    TokenVerifier
@@ -86,7 +85,6 @@ func New(
 	conv *conversation.Manager,
 	convRepo conversation.Repo,
 	runtime Runtime,
-	files conversation.FileReleaser,
 	publisher conversation.Publisher,
 	tx conversation.Tx,
 	tokens TokenVerifier,
@@ -94,7 +92,7 @@ func New(
 	logger *slog.Logger,
 ) *Manager {
 	return &Manager{
-		conv: conv, convRepo: convRepo, runtime: runtime, files: files,
+		conv: conv, convRepo: convRepo, runtime: runtime,
 		publisher: publisher, tx: tx, tokens: tokens, enqueuer: enqueuer,
 		logger: logger.With("module", "agentconversation"),
 	}
@@ -244,7 +242,7 @@ func (m *Manager) WakeFromPayload(u *conversation.ChangeUnit, payload json.RawMe
 		m.logger.InfoContext(u.Ctx, "skip delegation wake for archived conversation", "conversation_id", u.Row.ID, "child", entry.Owner.ID)
 		return nil
 	}
-	if u.Row.QueueCount >= queue.MaxQueued {
+	if u.Row.QueueCount >= contract.MaxQueued {
 		m.logger.WarnContext(u.Ctx, "skip delegation wake for full queue", "conversation_id", u.Row.ID, "child", entry.Owner.ID)
 		return nil
 	}
@@ -256,17 +254,27 @@ func (m *Manager) WakeFromPayload(u *conversation.ChangeUnit, payload json.RawMe
 		Text: wakeText(title, entry.Status), Files: []contract.FileRef{}, Paths: []contract.PathRef{},
 		Kind: contract.KindDelegation, ChildConversationID: entry.Owner.ID,
 	}
+	raw, err := json.Marshal(item)
+	if err != nil {
+		return fmt.Errorf("encode delegation wake: %w", err)
+	}
+	accepted, err := m.runtime.Submit(u.Ctx, u.Row.SessionID, &contract.RuntimeSubmitInput{Item: raw, Deferred: m.enqueuer.IsStarting()})
+	if err != nil {
+		return fmt.Errorf("submit delegation wake: %w", err)
+	}
+	u.Dispatch = conversation.Followup(accepted.Followup)
+	if err := m.enqueuer.ApplyEvents(u, accepted.Events); err != nil {
+		return fmt.Errorf("apply delegation wake events: %w", err)
+	}
 	if m.enqueuer.IsStarting() {
-		if _, err := m.enqueuer.EnqueueSubmission(u, &item, conversation.Receipt{}); err != nil {
-			return fmt.Errorf("enqueue recovery wake: %w", err)
+		held, err := m.runtime.HoldQueue(u.Ctx, u.Row.SessionID, contract.ErrDaemonRestarted)
+		if err != nil {
+			return fmt.Errorf("hold recovery wake: %w", err)
 		}
-		if err := m.enqueuer.PauseQueue(u, contract.ErrDaemonRestarted); err != nil {
-			return fmt.Errorf("pause queue for recovery wake: %w", err)
+		if err := m.enqueuer.ApplyEvents(u, held.Events); err != nil {
+			return fmt.Errorf("apply recovery wake events: %w", err)
 		}
 		return nil
-	}
-	if _, _, err := m.enqueuer.AcceptSubmission(u, &item, conversation.Receipt{}); err != nil {
-		return fmt.Errorf("accept delegation wake: %w", err)
 	}
 	return nil
 }
@@ -281,9 +289,6 @@ func (m *Manager) DeleteChildren(ctx context.Context, parentID string) ([]conver
 	closes := make([]conversation.Followup, 0, len(children))
 	for i := range children {
 		child := &children[i]
-		if err := m.files.Release(ctx, child.ID); err != nil {
-			return nil, fmt.Errorf("release delegated conversation files: %w", err)
-		}
 		if err := m.convRepo.DeleteConversation(ctx, child.ID); err != nil {
 			return nil, fmt.Errorf("delete delegated conversation row: %w", err)
 		}
@@ -328,11 +333,16 @@ func (m *Manager) createChildInTx(u *conversation.ChangeUnit, childID, title str
 	if err := m.conv.Change(u.Ctx, childID, func(child *conversation.ChangeUnit) error {
 		child.Summary = true
 		item := contract.SubmitItem{Text: in.Task, Files: []contract.FileRef{}, Paths: []contract.PathRef{}}
-		_, _, err := m.enqueuer.AcceptSubmission(child, &item, conversation.Receipt{})
+		raw, err := json.Marshal(item)
 		if err != nil {
-			return fmt.Errorf("enqueue delegated task: %w", err)
+			return fmt.Errorf("encode delegated task: %w", err)
 		}
-		return nil
+		accepted, err := m.runtime.Submit(child.Ctx, child.Row.SessionID, &contract.RuntimeSubmitInput{Item: raw})
+		if err != nil {
+			return fmt.Errorf("submit delegated task: %w", err)
+		}
+		child.Dispatch = conversation.Followup(accepted.Followup)
+		return m.enqueuer.ApplyEvents(child, accepted.Events)
 	}); err != nil {
 		return fmt.Errorf("start delegated child conversation: %w", err)
 	}

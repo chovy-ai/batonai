@@ -1,14 +1,14 @@
 # Agent 对话
 
-本模块管理对话元数据、标题、列表游标、提交队列、分支（Fork / Side）、上下文压缩、跨会话委派、工作区安全预览与原生历史导入。每个对话通过 `session_id` 关联 [agentrun](../../../infra/agentrun/agentrun.md) 的持久化 session。创建和删除在同一个事务内处理两边的记录。
+本模块管理对话元数据、标题、列表游标、提交入口、分支（Fork / Side）、上下文压缩、跨会话委派、工作区安全预览与原生历史导入。每个对话通过 `session_id` 关联 [agentrun](../../../infra/agentrun/agentrun.md) 的持久化 session。创建和删除在同一个事务内处理两边的记录。
 
-`Submit` 受理提交。队列可发送时，本模块调用 `agentrun.Send` 创建轮次和用户消息，再把提交关联到该消息。提交后先推送，再执行 `Followup`。本模块通过 `Observer.OnEvents` 在 session 写入的事务内更新摘要，成功结束轮次时尝试续发队列，失败或中断时暂停非空队列。
+`Submit` 在本模块完成归档、内容、附件重复、路径、引用及设置校验，再调用 `agentrun.Submit`。队列状态、调度、文件绑定和版本控制由 [agentrun](../../../infra/agentrun/agentrun.md#可选提交队列2026-11-29) 负责；本模块不保存队列状态，仅按 `queue.updated` 在同一事务投影 `queue_count` 供列表使用。
 
-`UpdateQueue` 的 `replace` 动作接收 `submission_id`、调用方观察到的 `revision` 和 `item`（与 `Submit` 相同的用户输入 JSON）。它在同一个对话写事务中校验版本、验证并保留附件、替换仍处于 `queued` 状态的内容，保留节点 ID、创建时间、原始提交回执和队列位置。成功时依次发出 `submission.updated`、`queue.updated`，队列版本加一，不启动回合。
+`data/runtime.Preparer` 转调业务的只读 `PrepareTurn`：读当前传入 session 和已落库对话，返回设置事件、旁支快照、引用和委派结果及启动配置。归档时 Hold，回答 detached 交互的 resume 保持原有行为。命令返回的事件和 `Observer.OnEvents` 统一经过 `ApplyEvents`，维护预览、最近发送时间、初始标题、完成位置和摘要，再提交推送。
 
-`replace` 拒绝过期版本、正在优先交接的队列、已归档对话、已经出队的节点及系统 `delegation` 唤醒节点；使用现有的队列版本、交接、归档、未排队和输入无效错误。存储失败回滚整次修改。编辑期间服务端仍可正常推进队列，因此调用方遇到冲突必须保留编辑内容，不能自动重新提交为新节点。
+`UpdateQueue` 保持原协议。replace/send_now 先检查归档；replace 完整校验用户输入。send_now 执行 runtime Followup 后再 GetQueue，送达失败原样返回。旁支转移先 TakeQueued、校验用户内容，再 Submit 给已创建的旁支，任一步失败整笔回滚。
 
-启动时，每个对话用一个事务完成 session 恢复和队列暂停。结束运行中的轮次或暂停非空队列时推进一次列表游标并推送一条摘要。只清除空闲对话的运行句柄时保留列表游标。
+启动时按 ListRecoverable 逐个 Recover，再 SettleDelegations；恢复期间叫醒使用 Deferred 提交并 HoldQueue(ErrDaemonRestarted)。队列词和错误的权威定义均在 agentrun，本契约仅作别名。
 
 `GetConversation`、`ListTurns`、`ListEvents` 在读事务中使用 agentrun 提供的资源。`conversations` 主题推送 `conversation.summaries` 和 `conversation.deleted`，`conversation/<id>` 推送 `conversation.events`。批次过大时，客户端用最新游标补读事件。参见 [JSON 样例](../../../../../samples/agent-conversation)。
 

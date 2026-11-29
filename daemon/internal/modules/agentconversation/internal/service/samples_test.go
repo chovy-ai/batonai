@@ -49,7 +49,7 @@ func TestProtocolSamples(t *testing.T) {
 		ID: "s4", Status: "queued", CreatedAt: at, RequestID: "fixture-submit-4",
 		Item: json.RawMessage(`{"text":"Check more tests","files":[],"paths":[],"reasoning_effort":null}`),
 	}
-	q := contract.Queue{Revision: 7, Paused: true, Reason: &contract.Reason{Code: 201040, Msg: "Previous turn failed"}, SubmissionIDs: []string{"s4"}}
+	q := contract.Queue{Revision: 7, Paused: true, Reason: &contract.Reason{Code: 202021, Msg: "Previous turn failed"}, SubmissionIDs: []string{"s4"}}
 	fixtures := protocolFixtures(t, &sampleResources{conversation, settings, started, ended, user, assistant, pending, resolved, sub, q})
 	for name, value := range fixtures {
 		checkSample(t, name, value)

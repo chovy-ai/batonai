@@ -202,6 +202,8 @@ func newExecFixture() *execFixture {
 	return &execFixture{repo: repo, agents: agents, projects: projects, runtime: rt, board: bp, comments: cp, engine: eng}
 }
 
+type readTxKey struct{}
+
 type memExecTx struct{ after []func(context.Context) }
 
 func (t *memExecTx) InTx(ctx context.Context, fn func(context.Context) error) error {
@@ -218,6 +220,9 @@ func (t *memExecTx) InTx(ctx context.Context, fn func(context.Context) error) er
 }
 
 func (t *memExecTx) InReadTx(ctx context.Context, fn func(context.Context) error) error {
+	if ctx.Value(readTxKey{}) == nil {
+		ctx = context.WithValue(ctx, readTxKey{}, &struct{}{})
+	}
 	return fn(ctx)
 }
 
@@ -290,6 +295,11 @@ func (fakeWorktrees) EnsureIssueWorkspace(issueID string) (string, error) {
 func (fakeWorktrees) CanonicalPath(path string) (string, error) { return path, nil }
 
 type fakeRuntime struct {
+	turns         contract.TurnPage
+	turnsContext  context.Context
+	cursorContext context.Context
+	afterSeq      int64
+
 	sessions map[string]execution.RuntimeSession
 	turnText map[string]string
 	seq      int64
@@ -309,7 +319,8 @@ func (r *fakeRuntime) Create(_ context.Context, issueID, _, provider, cwd string
 	return rt, nil
 }
 
-func (r *fakeRuntime) Get(_ context.Context, sessionID string) (execution.RuntimeSession, error) {
+func (r *fakeRuntime) Get(ctx context.Context, sessionID string) (execution.RuntimeSession, error) {
+	r.cursorContext = ctx
 	rt, ok := r.sessions[sessionID]
 	if !ok {
 		return execution.RuntimeSession{}, errors.New("session not found")
@@ -342,11 +353,13 @@ func (r *fakeRuntime) Answer(_ context.Context, _, _, _, _ string) (execution.Ru
 	return execution.RuntimeAnswerResult{}, nil
 }
 
-func (r *fakeRuntime) ListTurns(_ context.Context, _ string, _ int64, _ int32) (contract.TurnPage, error) {
-	return contract.TurnPage{}, nil
+func (r *fakeRuntime) ListTurns(ctx context.Context, _ string, _ int64, _ int32) (contract.TurnPage, error) {
+	r.turnsContext = ctx
+	return r.turns, nil
 }
 
-func (r *fakeRuntime) ListEvents(_ context.Context, _ string, _ int64, _ int32) (contract.EventPage, error) {
+func (r *fakeRuntime) ListEvents(_ context.Context, _ string, afterSeq int64, _ int32) (contract.EventPage, error) {
+	r.afterSeq = afterSeq
 	return contract.EventPage{}, nil
 }
 
@@ -665,4 +678,36 @@ func (r *memTaskRepo) FinishTask(_ context.Context, item *contract.IssueTask) (c
 
 func (r *memTaskRepo) CancelQueuedOrPreparingTasksByIssue(_ context.Context, _ string, _ time.Time) error {
 	return nil
+}
+
+func TestTaskHistorySnapshotAndReusedSessionRange(t *testing.T) {
+	t.Parallel()
+	f := newExecFixture()
+	f.repo.tasks["old"] = contract.IssueTask{ID: "old", SessionID: "shared", StartSeq: 4, Status: contract.TaskStatusCompleted}
+	f.repo.tasks["new"] = contract.IssueTask{ID: "new", SessionID: "shared", StartSeq: 10, Status: contract.TaskStatusRunning}
+	f.runtime.sessions["shared"] = execution.RuntimeSession{ID: "shared", LastSeq: 15}
+	f.runtime.turns = contract.TurnPage{Turns: []contract.TurnContent{{}}, HasOlderTurns: true}
+	for _, id := range []string{"old", "new"} {
+		page, err := f.engine.ListTaskTurns(t.Context(), id, 0, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(page.Turns) != 1 || !page.HasOlderTurns || page.LastSeq != 15 {
+			t.Fatalf("unexpected snapshot: %+v", page)
+		}
+		if f.runtime.turnsContext.Value(readTxKey{}) == nil || f.runtime.turnsContext != f.runtime.cursorContext {
+			t.Fatal("turns and cursor must share a read transaction")
+		}
+	}
+	for _, tc := range []struct {
+		id          string
+		after, want int64
+	}{{"old", 0, 3}, {"new", 0, 9}, {"old", 12, 12}} {
+		if _, err := f.engine.ListTaskEvents(t.Context(), tc.id, tc.after, 500); err != nil {
+			t.Fatal(err)
+		}
+		if f.runtime.afterSeq != tc.want {
+			t.Fatalf("event lower bound = %d, want %d", f.runtime.afterSeq, tc.want)
+		}
+	}
 }

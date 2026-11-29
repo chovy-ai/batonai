@@ -69,6 +69,12 @@ export interface ConversationDraftRecord {
  */
 export interface IConversationDraftDataService extends BrandedService {
   read(key: string): ConversationDraftRecord;
+  readOutbox(key: string): readonly PendingSubmissionDraft[];
+  writeOutbox(
+    key: string,
+    entries: readonly PendingSubmissionDraft[],
+    consumeEditor?: boolean,
+  ): void;
   saveEditor(key: string, editor: ComposerDraft): void;
   stage(key: string, submission: PendingSubmissionDraft, consumeEditor: boolean): void;
   acknowledge(key: string, requestId: string): void;

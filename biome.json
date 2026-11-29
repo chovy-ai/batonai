@@ -9,6 +9,7 @@
         "**/packages/data-service/**",
         "**/packages/features/**",
         "**/packages/ui/**",
+        "**/packages/session-base/**",
         "!**/*.test.ts",
         "!**/*.test.tsx"
       ]
@@ -33,6 +34,7 @@
         "**/packages/data-service/**",
         "**/packages/features/**",
         "**/packages/ui/**",
+        "**/packages/session-base/**",
         "!**/impl/**"
       ]
     },
@@ -57,12 +59,18 @@
       "includes": [
         "**/packages/features/*/src/views/**/*.tsx",
         "**/apps/*/src/renderer/**/*.tsx",
+        "**/packages/session-base/src/views/**/*.tsx",
         "!**/*.test.tsx"
       ]
     },
     {
       "path": "./biome-plugins/stable-props.grit",
-      "includes": ["**/apps/**/*.tsx", "**/packages/features/**/*.tsx", "!**/*.test.tsx"]
+      "includes": [
+        "**/apps/**/*.tsx",
+        "**/packages/features/**/*.tsx",
+        "**/packages/session-base/**/*.tsx",
+        "!**/*.test.tsx"
+      ]
     },
     {
       "path": "./biome-plugins/component-context.grit",
@@ -75,6 +83,8 @@
         "**/packages/infra/**/*.tsx",
         "**/packages/data-service/**/*.ts",
         "**/packages/data-service/**/*.tsx",
+        "**/packages/session-base/**/*.ts",
+        "**/packages/session-base/**/*.tsx",
         "!**/*.test.ts",
         "!**/*.test.tsx"
       ]
@@ -88,6 +98,8 @@
         "**/apps/web/src/**/*.jsx",
         "**/packages/features/*/src/views/**/*.tsx",
         "**/packages/features/*/src/views/**/*.jsx",
+        "**/packages/session-base/src/views/**/*.tsx",
+        "**/packages/session-base/src/views/**/*.jsx",
         "!**/*.test.tsx"
       ]
     },
@@ -209,6 +221,8 @@
         "**/packages/data-service/**/*.tsx",
         "**/packages/features/**/*.tsx",
         "**/packages/ui/**/*.tsx",
+        "**/packages/session-base/**/*.ts",
+        "**/packages/session-base/**/*.tsx",
         "!**/env.d.ts",
         "!**/*.config.ts"
       ],
@@ -236,7 +250,9 @@
         "**/packages/features/**/*.ts",
         "**/packages/features/**/*.tsx",
         "**/packages/ui/**/*.ts",
-        "**/packages/ui/**/*.tsx"
+        "**/packages/ui/**/*.tsx",
+        "**/packages/session-base/**/*.ts",
+        "**/packages/session-base/**/*.tsx"
       ],
       "linter": {
         "rules": {
@@ -286,7 +302,12 @@
       }
     },
     {
-      "includes": ["**/apps/*/src/renderer/**", "**/packages/features/**", "**/packages/ui/**"],
+      "includes": [
+        "**/apps/*/src/renderer/**",
+        "**/packages/features/**",
+        "**/packages/ui/**",
+        "**/packages/session-base/**"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -316,7 +337,11 @@
       }
     },
     {
-      "includes": ["**/packages/features/**/*.ts", "**/apps/*/src/renderer/**/*.ts"],
+      "includes": [
+        "**/packages/features/**/*.ts",
+        "**/apps/*/src/renderer/**/*.ts",
+        "**/packages/session-base/**/*.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -349,7 +374,8 @@
     {
       "includes": [
         "**/packages/features/**/*.interface.ts",
-        "**/apps/*/src/renderer/**/*.interface.ts"
+        "**/apps/*/src/renderer/**/*.interface.ts",
+        "**/packages/session-base/**/*.interface.ts"
       ],
       "linter": {
         "rules": {
@@ -387,6 +413,8 @@
         "**/packages/features/*/src/**/*.tsx",
         "**/packages/ui/src/**/*.ts",
         "**/packages/ui/src/**/*.tsx",
+        "**/packages/session-base/src/**/*.ts",
+        "**/packages/session-base/src/**/*.tsx",
         "!**/*.test.ts",
         "!**/*.test.tsx",
         "!**/test-support/**"
@@ -536,7 +564,9 @@
         "packages/bedrock/src/**/index.*.ts",
         "packages/bedrock/src/di/context.web.tsx",
         "packages/features/*/src/**/index.ts",
-        "packages/features/*/src/register.ts"
+        "packages/session-base/src/**/index.ts",
+        "packages/features/*/src/register.ts",
+        "packages/session-base/src/register.ts"
       ],
       "linter": {
         "rules": {

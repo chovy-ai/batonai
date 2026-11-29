@@ -74,7 +74,12 @@ export interface IComposerService extends BrandedService {
   finishQueueEdit(id: string, saved: boolean): void;
   cancelQueueEdit(id: string): boolean;
   take(idOrKey: string): ComposerSubmission;
-  stage(id: string, requestId: string, submitOnly: boolean): SubmitItem | undefined;
+  stage(
+    id: string,
+    requestId: string,
+    submitOnly: boolean,
+    accept?: (item: SubmitItem) => void,
+  ): SubmitItem | undefined;
   stageFirst(
     id: string,
     creation: FirstSubmissionDraft['creation'],

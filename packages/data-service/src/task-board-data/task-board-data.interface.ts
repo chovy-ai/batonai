@@ -7,7 +7,7 @@ import type {
   FileRef,
   PathRef,
   TurnContent,
-} from '../agent-conversation-data/agent-conversation-data.interface';
+} from '../common/session-types';
 
 export type ProjectStatus = 'backlog' | 'planned' | 'active' | 'paused' | 'completed' | 'cancelled';
 export type TaskPriority = 'urgent' | 'high' | 'medium' | 'low' | 'none';
@@ -333,7 +333,8 @@ export interface IssueWorktreeStatus {
 
 export interface TaskTurnPage {
   readonly turns: readonly TurnContent[];
-  readonly hasOlder: boolean;
+  readonly hasOlderTurns: boolean;
+  readonly lastSeq: number;
 }
 
 export interface TaskEventPage {
@@ -392,6 +393,8 @@ export type IssueDetailPush =
 export type IssueTaskEventsPush =
   | {
       readonly type: 'issue_task.events';
+      readonly fromSeq: number;
+      readonly toSeq: number;
       readonly taskId: string;
       readonly events: readonly ConversationEvent[];
     }

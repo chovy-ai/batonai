@@ -236,6 +236,7 @@ func (g *Gateway) Answer(ctx context.Context, runtimeSessionID, interactionID, s
 	return bizsession.RuntimeAnswerResult{
 		Events:               result.Events,
 		DetachedInteractions: detached,
+		ResumeText:           result.ResumeText,
 		Followup:             toFollowup(result.Followup),
 	}, nil
 }

@@ -14,6 +14,7 @@ import (
 	reflect "reflect"
 
 	agentrun "github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
+	errs "github.com/chovy-ai/batonai/shared/errs"
 	gomock "go.uber.org/mock/gomock"
 )
 
@@ -189,6 +190,36 @@ func (mr *MockServiceMockRecorder) GetMany(ctx, ids any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetMany", reflect.TypeOf((*MockService)(nil).GetMany), ctx, ids)
 }
 
+// GetQueue mocks base method.
+func (m *MockService) GetQueue(arg0 context.Context, arg1 string) (agentrun.QueueContent, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetQueue", arg0, arg1)
+	ret0, _ := ret[0].(agentrun.QueueContent)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetQueue indicates an expected call of GetQueue.
+func (mr *MockServiceMockRecorder) GetQueue(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetQueue", reflect.TypeOf((*MockService)(nil).GetQueue), arg0, arg1)
+}
+
+// HoldQueue mocks base method.
+func (m *MockService) HoldQueue(arg0 context.Context, arg1 string, arg2 *errs.Error) (agentrun.QueueResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "HoldQueue", arg0, arg1, arg2)
+	ret0, _ := ret[0].(agentrun.QueueResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// HoldQueue indicates an expected call of HoldQueue.
+func (mr *MockServiceMockRecorder) HoldQueue(arg0, arg1, arg2 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "HoldQueue", reflect.TypeOf((*MockService)(nil).HoldQueue), arg0, arg1, arg2)
+}
+
 // Import mocks base method.
 func (m *MockService) Import(ctx context.Context, input *agentrun.ImportInput, commit func(context.Context, *agentrun.ImportResult) error) error {
 	m.ctrl.T.Helper()
@@ -320,6 +351,18 @@ func (mr *MockServiceMockRecorder) Observe(ownerKind, observer any) *gomock.Call
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Observe", reflect.TypeOf((*MockService)(nil).Observe), ownerKind, observer)
 }
 
+// Prepare mocks base method.
+func (m *MockService) Prepare(ownerKind string, preparer agentrun.TurnPreparer) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "Prepare", ownerKind, preparer)
+}
+
+// Prepare indicates an expected call of Prepare.
+func (mr *MockServiceMockRecorder) Prepare(ownerKind, preparer any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Prepare", reflect.TypeOf((*MockService)(nil).Prepare), ownerKind, preparer)
+}
+
 // Probe mocks base method.
 func (m *MockService) Probe(ctx context.Context, provider agentrun.Provider) (agentrun.Runtime, error) {
 	m.ctrl.T.Helper()
@@ -333,6 +376,21 @@ func (m *MockService) Probe(ctx context.Context, provider agentrun.Provider) (ag
 func (mr *MockServiceMockRecorder) Probe(ctx, provider any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Probe", reflect.TypeOf((*MockService)(nil).Probe), ctx, provider)
+}
+
+// QueueStates mocks base method.
+func (m *MockService) QueueStates(arg0 context.Context, arg1 []string) (map[string]agentrun.QueueState, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "QueueStates", arg0, arg1)
+	ret0, _ := ret[0].(map[string]agentrun.QueueState)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// QueueStates indicates an expected call of QueueStates.
+func (mr *MockServiceMockRecorder) QueueStates(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "QueueStates", reflect.TypeOf((*MockService)(nil).QueueStates), arg0, arg1)
 }
 
 // ReadChange mocks base method.
@@ -525,6 +583,52 @@ func (mr *MockServiceMockRecorder) StopBackgroundTasks(ctx, id any) *gomock.Call
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StopBackgroundTasks", reflect.TypeOf((*MockService)(nil).StopBackgroundTasks), ctx, id)
 }
 
+// SubmissionForRequest mocks base method.
+func (m *MockService) SubmissionForRequest(arg0 context.Context, arg1, arg2 string) (agentrun.Submission, bool, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SubmissionForRequest", arg0, arg1, arg2)
+	ret0, _ := ret[0].(agentrun.Submission)
+	ret1, _ := ret[1].(bool)
+	ret2, _ := ret[2].(error)
+	return ret0, ret1, ret2
+}
+
+// SubmissionForRequest indicates an expected call of SubmissionForRequest.
+func (mr *MockServiceMockRecorder) SubmissionForRequest(arg0, arg1, arg2 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SubmissionForRequest", reflect.TypeOf((*MockService)(nil).SubmissionForRequest), arg0, arg1, arg2)
+}
+
+// Submit mocks base method.
+func (m *MockService) Submit(arg0 context.Context, arg1 string, arg2 *agentrun.SubmitInput) (agentrun.SubmitResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Submit", arg0, arg1, arg2)
+	ret0, _ := ret[0].(agentrun.SubmitResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Submit indicates an expected call of Submit.
+func (mr *MockServiceMockRecorder) Submit(arg0, arg1, arg2 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Submit", reflect.TypeOf((*MockService)(nil).Submit), arg0, arg1, arg2)
+}
+
+// TakeQueued mocks base method.
+func (m *MockService) TakeQueued(arg0 context.Context, arg1, arg2 string, arg3 int64) (agentrun.TakeResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "TakeQueued", arg0, arg1, arg2, arg3)
+	ret0, _ := ret[0].(agentrun.TakeResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// TakeQueued indicates an expected call of TakeQueued.
+func (mr *MockServiceMockRecorder) TakeQueued(arg0, arg1, arg2, arg3 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TakeQueued", reflect.TypeOf((*MockService)(nil).TakeQueued), arg0, arg1, arg2, arg3)
+}
+
 // TurnNavigation mocks base method.
 func (m *MockService) TurnNavigation(ctx context.Context, id string, query agentrun.TurnNavigationQuery) (agentrun.TurnNavigationPage, error) {
 	m.ctrl.T.Helper()
@@ -538,6 +642,21 @@ func (m *MockService) TurnNavigation(ctx context.Context, id string, query agent
 func (mr *MockServiceMockRecorder) TurnNavigation(ctx, id, query any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TurnNavigation", reflect.TypeOf((*MockService)(nil).TurnNavigation), ctx, id, query)
+}
+
+// UpdateQueue mocks base method.
+func (m *MockService) UpdateQueue(arg0 context.Context, arg1 string, arg2 *agentrun.QueueAction) (agentrun.QueueResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateQueue", arg0, arg1, arg2)
+	ret0, _ := ret[0].(agentrun.QueueResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateQueue indicates an expected call of UpdateQueue.
+func (mr *MockServiceMockRecorder) UpdateQueue(arg0, arg1, arg2 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateQueue", reflect.TypeOf((*MockService)(nil).UpdateQueue), arg0, arg1, arg2)
 }
 
 // UpdateSettings mocks base method.

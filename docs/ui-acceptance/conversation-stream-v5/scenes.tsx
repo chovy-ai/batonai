@@ -11,13 +11,13 @@ import {
   ConversationWorkTimeline,
 } from '@batonai/ui/components';
 import { AntigravityLogo, ClaudeLogo, Inbox, OpenAIBlossom } from '@batonai/ui/icons';
-import { ConversationQueue } from '../../../packages/features/agent-conversation/src/views/composer/conversation-queue';
 import { ConversationDelegationStatus } from '../../../packages/features/agent-conversation/src/views/detail/conversation-delegation-status';
 import { ConversationDetailHeader } from '../../../packages/features/agent-conversation/src/views/detail/conversation-detail-header';
-import { ConversationInteraction } from '../../../packages/features/agent-conversation/src/views/interaction/conversation-interaction';
-import { ConversationHistoryToolbar } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-history-toolbar';
-import { ConversationToolEntry } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-tool-entry';
-import { ConversationUserMessage } from '../../../packages/features/agent-conversation/src/views/transcript/conversation-user-message';
+import { ConversationInteraction } from '../../../packages/session-base/src/views/interaction/conversation-interaction';
+import { ConversationQueue } from '../../../packages/session-base/src/views/queue/conversation-queue';
+import { ConversationHistoryToolbar } from '../../../packages/session-base/src/views/transcript/conversation-history-toolbar';
+import { ConversationToolEntry } from '../../../packages/session-base/src/views/transcript/conversation-tool-entry';
+import { ConversationUserMessage } from '../../../packages/session-base/src/views/transcript/conversation-user-message';
 import { patch } from './extended-fixtures';
 import { ExtraScene } from './extra-scenes';
 import { conversation, noop, summary } from './fixtures';
@@ -71,14 +71,14 @@ export function Scene({ id }: { id: string }) {
   if (id === 'thinking') {
     return (
       <ConversationWorkTimeline>
-        <ConversationToolEntry conversationId="stream" itemId="thought" />
+        <ConversationToolEntry sessionKey="stream" itemId="thought" />
       </ConversationWorkTimeline>
     );
   }
   if (id === 'command') {
     return (
       <ConversationWorkTimeline>
-        <ConversationToolEntry conversationId="stream" itemId="command" />
+        <ConversationToolEntry sessionKey="stream" itemId="command" />
       </ConversationWorkTimeline>
     );
   }
@@ -86,7 +86,7 @@ export function Scene({ id }: { id: string }) {
     return (
       <ConversationWorkTimeline>
         {['read', 'search', 'glob', 'fetch'].map((itemId) => (
-          <ConversationToolEntry key={itemId} conversationId="stream" itemId={itemId} />
+          <ConversationToolEntry key={itemId} sessionKey="stream" itemId={itemId} />
         ))}
       </ConversationWorkTimeline>
     );
@@ -121,7 +121,7 @@ export function Scene({ id }: { id: string }) {
     );
   }
   if (id === 'error') {
-    return <ConversationToolEntry conversationId="stream" itemId="error" />;
+    return <ConversationToolEntry sessionKey="stream" itemId="error" />;
   }
   if (id === 'delegation') {
     return (
@@ -153,10 +153,10 @@ export function Scene({ id }: { id: string }) {
     id === 'multi-question' ||
     id === 'secret-question'
   ) {
-    return <ConversationInteraction conversationId="stream" interactionId={id} />;
+    return <ConversationInteraction sessionKey="stream" interactionId={id} />;
   }
   if (id === 'steered') {
-    return <ConversationUserMessage conversationId="stream" messageId="steered" />;
+    return <ConversationUserMessage sessionKey="stream" messageId="steered" />;
   }
   if (id === 'queue') {
     conversation.queue.submissionIds = ['s1', 's2'];
@@ -172,7 +172,7 @@ export function Scene({ id }: { id: string }) {
       });
     }
     return (
-      <ConversationQueue conversationId="stream" editorRef={{ current: null }} onTransfer={noop} />
+      <ConversationQueue sessionKey="stream" editorRef={{ current: null }} onTransfer={noop} />
     );
   }
   if (id === 'background') {
@@ -225,11 +225,7 @@ export function Scene({ id }: { id: string }) {
   }
   if (id === 'lineage') {
     return (
-      <ConversationHistoryToolbar
-        conversationId="stream"
-        loading={false}
-        onOpenConversation={noop}
-      />
+      <ConversationHistoryToolbar sessionKey="stream" loading={false} onOpenConversation={noop} />
     );
   }
   return <ExtraScene id={id} />;

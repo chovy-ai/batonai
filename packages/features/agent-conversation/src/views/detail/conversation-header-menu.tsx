@@ -24,10 +24,11 @@ export const ConversationHeaderMenu = observer(function ConversationHeaderMenu({
   const t = useTranslator(conversationMessages);
   const service = useService(IAgentConversationService);
   const conversation = service.conversation(conversationId);
+  const session = service.session(conversationId);
   const summary = service.list.summaries.get(conversationId) ?? conversation?.summary;
   const [busy, setBusy] = useState(false);
 
-  const hasTurns = Boolean(conversation?.orderedTurnIds.length);
+  const hasTurns = Boolean(session?.orderedTurnIds.length);
   const canFork = summary?.status === 'idle' && hasTurns;
   const archived = summary?.archived === true;
 

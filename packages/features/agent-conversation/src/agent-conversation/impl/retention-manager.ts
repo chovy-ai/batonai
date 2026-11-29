@@ -1,37 +1,27 @@
 import { IInstantiationService } from '@batonai/bedrock/di';
 import { Disposable, type IDisposable, makeSafeDisposable } from '@batonai/bedrock/dispose';
 import type { Provider } from '@batonai/data-service';
-import { IDaemonStreamService } from '@batonai/infra';
-import { runInAction } from 'mobx';
+import type { SessionHandlers } from '@batonai/session-base';
+import { reaction } from 'mobx';
 import { ConversationManager } from './conversation-manager';
-import type { PendingMessageModel } from './pending-message-model';
 
 interface Retained {
   readonly manager: ConversationManager;
   holds: number;
+  watch: IDisposable;
 }
 
 export class RetentionManager extends Disposable {
-  static readonly deps = [IInstantiationService, IDaemonStreamService] as const;
+  static readonly deps = [IInstantiationService] as const;
   private readonly entries = new Map<string, Retained>();
-  private readonly pending = new Map<string, ReadonlyMap<string, PendingMessageModel>>();
   private readonly inactive = new Set<string>();
 
   constructor(
     private readonly onSnapshot: (provider: Provider) => void,
+    private readonly handlers: (id: string) => SessionHandlers,
     private readonly instantiation: IInstantiationService,
-    stream: IDaemonStreamService,
   ) {
     super();
-    this._register(
-      stream.onResync(async () => {
-        for (const { holds, manager } of this.entries.values()) {
-          if (holds > 0) {
-            manager.refresh(true);
-          }
-        }
-      }),
-    );
   }
 
   get(id: string): ConversationManager | undefined {
@@ -42,18 +32,29 @@ export class RetentionManager extends Disposable {
     let entry = this.entries.get(id);
     if (!entry) {
       const manager = this._register(
-        this.instantiation.createInstance(ConversationManager, id, this.onSnapshot),
+        this.instantiation.createInstance(
+          ConversationManager,
+          id,
+          this.onSnapshot,
+          this.handlers(id),
+        ),
       );
-      const pending = this.pending.get(id);
-      if (pending) {
-        runInAction(() => {
-          for (const [key, message] of pending) {
-            manager.model.pending.set(key, message);
-          }
-        });
-        this.pending.delete(id);
-      }
-      entry = { manager, holds: 0 };
+      entry = {
+        manager,
+        holds: 0,
+        watch: this._register(
+          makeSafeDisposable(
+            reaction(
+              () =>
+                [...(manager.session?.pending.values() ?? [])].some(
+                  (pending) =>
+                    pending.status === 'sending' && !pending.submissionId && !pending.messageId,
+                ),
+              () => this.trim(),
+            ),
+          ),
+        ),
+      };
       this.entries.set(id, entry);
     }
     this.inactive.delete(id);
@@ -64,11 +65,11 @@ export class RetentionManager extends Disposable {
   }
 
   remove(id: string): void {
-    this.pending.delete(id);
     const entry = this.entries.get(id);
     if (entry) {
       this.entries.delete(id);
       this.inactive.delete(id);
+      this._store.delete(entry.watch);
       this._store.delete(entry.manager);
     }
   }
@@ -79,21 +80,27 @@ export class RetentionManager extends Disposable {
     }
     entry.manager.stop();
     this.inactive.add(id);
-    if (this.inactive.size > 20) {
-      const oldest = this.inactive.values().next().value;
-      if (oldest !== undefined) {
-        const pending = this.entries.get(oldest)?.manager.model.pending;
-        this.remove(oldest);
-        if (pending?.size) {
-          this.pending.set(oldest, new Map(pending));
-        }
+    this.trim();
+  }
+
+  private trim(): void {
+    for (const id of this.inactive) {
+      if (this.inactive.size <= 20) {
+        break;
+      }
+      const pending = this.entries.get(id)?.manager.session?.pending;
+      if (
+        ![...(pending?.values() ?? [])].some(
+          (message) => message.status === 'sending' && !message.submissionId && !message.messageId,
+        )
+      ) {
+        this.remove(id);
       }
     }
   }
 
   override dispose(): void {
     this.entries.clear();
-    this.pending.clear();
     this.inactive.clear();
     super.dispose();
   }

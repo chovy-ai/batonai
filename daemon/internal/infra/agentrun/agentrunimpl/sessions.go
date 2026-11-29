@@ -36,6 +36,7 @@ type Sessions struct {
 
 	mu        sync.RWMutex
 	observers map[string]agentrun.Observer
+	preparers map[string]agentrun.TurnPreparer
 }
 
 var _ agentrun.Service = (*Sessions)(nil)
@@ -45,6 +46,7 @@ func NewSessions(storage store.Store, clk clock.Clock, ids idgen.Generator, runt
 	return &Sessions{
 		store: storage, clock: clk, ids: ids, runtime: runtime, jobs: jobs, files: files, processes: processes,
 		workspaceRuns: make(map[string]*workspaceRun),
+		preparers:     make(map[string]agentrun.TurnPreparer),
 		logger:        logger.With("module", "agentrun"), observers: make(map[string]agentrun.Observer),
 	}
 }
@@ -223,12 +225,13 @@ func (s *Sessions) read(ctx context.Context, id string) (db.Session, error) {
 }
 
 type change struct {
-	ctx     context.Context
-	q       *db.Queries
-	row     db.Session
-	now     int64
-	events  []agentrun.SessionEvent
-	capture *agentrun.Session
+	ctx      context.Context
+	q        *db.Queries
+	row      db.Session
+	now      int64
+	events   []agentrun.SessionEvent
+	capture  *agentrun.Session
+	followup agentrun.Followup
 }
 
 func (s *Sessions) change(ctx context.Context, id string, notify bool, apply func(*change) error) error {
@@ -253,17 +256,31 @@ func (s *Sessions) change(ctx context.Context, id string, notify bool, apply fun
 		if !notify || len(tx.events) == 0 {
 			return nil
 		}
-		s.mu.RLock()
-		observer := s.observers[row.OwnerKind]
-		s.mu.RUnlock()
-		if observer == nil {
-			return nil
-		}
-		session := sessionResource(&tx.row)
-		return observer.OnEvents(ctx, &session, tx.events)
+		return s.notifyChange(ctx, &tx)
 	})
 	if err != nil {
 		return fmt.Errorf("write session transaction: %w", err)
+	}
+	return nil
+}
+
+func (s *Sessions) notifyChange(ctx context.Context, tx *change) error {
+	s.mu.RLock()
+	observer := s.observers[tx.row.OwnerKind]
+	s.mu.RUnlock()
+	if observer != nil {
+		session := sessionResource(&tx.row)
+		if err := observer.OnEvents(ctx, &session, tx.events); err != nil {
+			return fmt.Errorf("notify session owner: %w", err)
+		}
+	}
+	if tx.followup != nil {
+		s.store.AfterCommit(ctx, func() {
+			post := store.WithoutTx(ctx)
+			if err := tx.followup(post); err != nil {
+				s.logger.ErrorContext(post, "dispatch queued turn after commit", "session_id", tx.row.ID, "error", err)
+			}
+		})
 	}
 	return nil
 }

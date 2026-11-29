@@ -30,6 +30,9 @@ type CompactionRepo interface {
 
 // Runtime adapts provider fork and compaction turn dispatch.
 type Runtime interface {
+	Submit(context.Context, string, *contract.RuntimeSubmitInput) (contract.RuntimeSubmitResult, error)
+	TakeQueued(context.Context, string, string, int64) (contract.TakeResult, error)
+	QueueStates(context.Context, []string) (map[string]contract.QueueState, error)
 	Get(ctx context.Context, sessionID string) (conversation.RuntimeSession, error)
 	ReferenceMessages(ctx context.Context, sessionID, turnID string) (contract.ReferenceHistory, error)
 	Fork(ctx context.Context, conversationID, sourceSessionID, throughTurnID string, save func(context.Context, *ForkResult) error) error
@@ -191,14 +194,12 @@ func (m *Manager) moveQueuedToSide(ctx context.Context, input *contract.CreateSi
 	transfer := input.QueueTransfer
 	var result contract.Conversation
 	err := m.conv.Change(ctx, input.SourceID, func(parent *conversation.ChangeUnit) error {
-		if err := queue.CheckQueueRevision(parent, transfer.Revision); err != nil {
-			return fmt.Errorf("check source queue revision: %w", err)
-		}
-		waiting, err := m.queue.QueuedSubmission(parent, transfer.SubmissionID)
+		taken, err := m.runtime.TakeQueued(ctx, parent.Row.SessionID, transfer.SubmissionID, transfer.Revision)
 		if err != nil {
-			return fmt.Errorf("read source queued submission: %w", err)
+			return fmt.Errorf("take source queued submission: %w", err)
 		}
-		item, err := queue.DecodeUserItem(waiting.Item) // wake messages stay with their parent
+		waiting := taken.Submission
+		item, err := queue.DecodeUserItem(string(waiting.Item)) // wake messages stay with their parent
 		if err != nil {
 			return fmt.Errorf("decode transferred submission: %w", err)
 		}
@@ -207,19 +208,21 @@ func (m *Manager) moveQueuedToSide(ctx context.Context, input *contract.CreateSi
 			return err
 		}
 		err = m.conv.Change(ctx, result.ID, func(child *conversation.ChangeUnit) error {
-			_, _, err := m.queue.AcceptSubmission(child, &item, conversation.Receipt{})
+			raw, err := json.Marshal(item)
 			if err != nil {
-				return fmt.Errorf("accept transferred submission: %w", err)
+				return fmt.Errorf("encode transferred input: %w", err)
 			}
-			return nil
+			accepted, err := m.runtime.Submit(child.Ctx, child.Row.SessionID, &contract.RuntimeSubmitInput{Item: raw})
+			if err != nil {
+				return fmt.Errorf("submit transferred input: %w", err)
+			}
+			child.Dispatch = conversation.Followup(accepted.Followup)
+			return m.queue.ApplyEvents(child, accepted.Events)
 		})
 		if err != nil {
 			return fmt.Errorf("transfer queued submission to side conversation: %w", err)
 		}
-		if err := m.queue.RemoveQueued(parent, transfer.SubmissionID); err != nil {
-			return fmt.Errorf("remove transferred submission from source queue: %w", err)
-		}
-		return nil
+		return m.queue.ApplyEvents(parent, taken.Events)
 	})
 	if err != nil {
 		return contract.Conversation{}, fmt.Errorf("move queued submission to side conversation: %w", err)
@@ -293,7 +296,11 @@ func (m *Manager) startCompaction(u *conversation.ChangeUnit) (queue.RuntimeSend
 	if err != nil {
 		return queue.RuntimeSendResult{}, fmt.Errorf("read session for compaction: %w", err)
 	}
-	if !session.HasNativeState || session.ActiveTurnID != "" || u.Row.QueuePriorityTarget != "" {
+	states, err := m.runtime.QueueStates(u.Ctx, []string{u.Row.SessionID})
+	if err != nil {
+		return queue.RuntimeSendResult{}, fmt.Errorf("read compaction queue: %w", err)
+	}
+	if !session.HasNativeState || session.ActiveTurnID != "" || states[u.Row.SessionID].PrioritySubmissionID != "" {
 		return queue.RuntimeSendResult{}, contract.ErrCompactionUnavailable
 	}
 	started, err := m.runtime.Compact(u.Ctx, u.Row.SessionID, conversation.LaunchFor(&u.Row, &session))

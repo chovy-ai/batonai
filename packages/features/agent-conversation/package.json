@@ -20,7 +20,8 @@
     "mobx": "6.16.1",
     "mobx-react-lite": "4.1.1",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "@batonai/session-base": "workspace:*"
   },
   "devDependencies": {
     "@batonai/tsconfig": "workspace:*",

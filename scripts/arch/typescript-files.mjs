@@ -62,7 +62,7 @@ export const isTest = (file) => /\.test\.tsx?$/.test(file);
 export const featureName = (file) => /^packages\/features\/([^/]+)\//.exec(file)?.[1];
 
 export const isLayerRegistration = (file) =>
-  /^packages\/(?:infra|data-service|features\/[^/]+)\/src\/register\.ts$/.test(file);
+  /^packages\/(?:infra|data-service|session-base|features\/[^/]+)\/src\/register\.ts$/.test(file);
 
 export const isComposition = (file) =>
   isLayerRegistration(file) || /^apps\/[^/]+\/src\/(?:main|renderer)\/services\.ts$/.test(file);

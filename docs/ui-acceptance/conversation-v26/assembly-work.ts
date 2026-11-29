@@ -1,7 +1,7 @@
 import type { Item } from '@batonai/data-service';
-import type { ConversationModel } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/conversation-model';
-import { ItemModel } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/item-model';
-import type { TurnModel } from '../../../packages/features/agent-conversation/src/agent-conversation/impl/turn-model';
+import { ItemModel } from '../../../packages/session-base/src/session-base/impl/item-model';
+import type { SessionModel as ConversationModel } from '../../../packages/session-base/src/session-base/impl/session-model';
+import type { TurnModel } from '../../../packages/session-base/src/session-base/impl/turn-model';
 import { inspectorPatch } from './inspector-fixtures';
 
 /** Populate the v26 work and delegation rows through the live model's normal projection. */

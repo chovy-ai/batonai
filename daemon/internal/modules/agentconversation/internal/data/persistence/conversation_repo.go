@@ -44,15 +44,6 @@ func (r *ConversationRepo) ListConversations(ctx context.Context, afterListSeq i
 	return toConversationRecords(rows), nil
 }
 
-// ConversationsWithQueue returns all conversations with a non-empty submission queue.
-func (r *ConversationRepo) ConversationsWithQueue(ctx context.Context) ([]conversation.Record, error) {
-	rows, err := r.q(ctx).ConversationsWithQueue(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("list queued conversations: %w", err)
-	}
-	return toConversationRecords(rows), nil
-}
-
 // InsertConversation inserts a new main conversation row.
 func (r *ConversationRepo) InsertConversation(ctx context.Context, id, sessionID string, now int64) error {
 	if err := r.q(ctx).InsertConversation(ctx, InsertConversationParams{
@@ -114,19 +105,12 @@ func (r *ConversationRepo) SaveConversation(ctx context.Context, row *conversati
 	if err := r.q(ctx).SaveConversation(ctx, SaveConversationParams{
 		ID: row.ID, Title: row.Title, TitleState: row.TitleState,
 		Archived: flag(row.Archived), Pinned: flag(row.Pinned),
-		QueueRevision: row.QueueRevision, QueuePaused: flag(row.QueuePaused),
-		QueueErrorCode: nullInt(row.QueueErrorCode, row.HasQueueError),
-		QueueErrorMsg:  nullString(row.QueueErrorMsg),
-		ListSeq:        row.ListSeq, LastMessagePreview: row.LastMessagePreview,
+		ListSeq: row.ListSeq, LastMessagePreview: row.LastMessagePreview,
 		QueueCount: row.QueueCount, UpdatedAt: row.UpdatedAt,
-		LastTurnSentAt:      nullInt(row.LastTurnSentAt, row.HasLastTurnSentAt),
-		CompletedTurnID:     nullString(row.CompletedTurnID),
-		CompletionSeq:       row.CompletionSeq,
-		ReadCompletionSeq:   row.ReadCompletionSeq,
-		QueuePriorityTarget: nullString(row.QueuePriorityTarget),
-		QueuePriorityTurn:   nullString(row.QueuePriorityTurn),
-		QueuePriorityReady:  flag(row.QueuePriorityReady),
-		QueuePriorityResume: flag(row.QueuePriorityResume),
+		LastTurnSentAt:    nullInt(row.LastTurnSentAt, row.HasLastTurnSentAt),
+		CompletedTurnID:   nullString(row.CompletedTurnID),
+		CompletionSeq:     row.CompletionSeq,
+		ReadCompletionSeq: row.ReadCompletionSeq,
 	}); err != nil {
 		return fmt.Errorf("save conversation: %w", err)
 	}
@@ -213,11 +197,6 @@ func toConversationRecord(row *Conversation) conversation.Record {
 		TitleState:           row.TitleState,
 		Archived:             row.Archived != 0,
 		Pinned:               row.Pinned != 0,
-		QueueRevision:        row.QueueRevision,
-		QueuePaused:          row.QueuePaused != 0,
-		QueueErrorCode:       row.QueueErrorCode.Int64,
-		HasQueueError:        row.QueueErrorCode.Valid,
-		QueueErrorMsg:        row.QueueErrorMsg.String,
 		ListSeq:              row.ListSeq,
 		LastMessagePreview:   row.LastMessagePreview,
 		QueueCount:           row.QueueCount,
@@ -236,9 +215,5 @@ func toConversationRecord(row *Conversation) conversation.Record {
 		ForkSourceTurnID:     row.ForkSourceTurnID.String,
 		ProjectID:            row.ProjectID.String,
 		ParentConversationID: row.ParentConversationID.String,
-		QueuePriorityTarget:  row.QueuePriorityTarget.String,
-		QueuePriorityTurn:    row.QueuePriorityTurn.String,
-		QueuePriorityReady:   row.QueuePriorityReady != 0,
-		QueuePriorityResume:  row.QueuePriorityResume != 0,
 	}
 }

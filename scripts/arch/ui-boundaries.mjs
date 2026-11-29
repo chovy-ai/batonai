@@ -11,7 +11,7 @@ const uiLibraries =
   /^(?:lucide-react|@phosphor-icons\/react|shadcn(?:-ui)?|@shadcn\/[^/]+|radix-ui|@radix-ui\/[^/]+|@base-ui\/[^/]+)(?:\/|$)/;
 const excludedUiLibrary = /^@nextop-os\//;
 const uiApplicationSource =
-  /^(?:apps\/(?:[^/]+\/src\/renderer\/|web\/src\/)|packages\/features\/[^/]+\/src\/views\/)/;
+  /^(?:apps\/(?:[^/]+\/src\/renderer\/|web\/src\/)|packages\/(?:features\/[^/]+|session-base)\/src\/views\/)/;
 const uiPackageStyleSource = /^packages\/ui\/(?:src|stories|browser|\.storybook)\//;
 const colorProperty =
   /^(?:color|background(?:-color|Color)?|(?:border|outline|accent|caret|text-decoration)(?:-color|Color)|fill|stroke)$/i;

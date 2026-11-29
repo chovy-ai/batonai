@@ -685,7 +685,8 @@ message ListTaskTurnsResponse {
 
 message ListTaskTurnsData {
   repeated TurnContent turns = 1;
-  bool has_older = 2;
+  bool has_older_turns = 2;
+  int64 last_seq = 3;
 }
 
 message ListTaskEventsRequest {

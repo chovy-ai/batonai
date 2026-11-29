@@ -89,7 +89,7 @@ it('starts without waiting for the list, buffers pushes and retains deletion seq
     expect(service.list.ids).toEqual(['c2']);
     expect(service.list.summaries.get('c2')?.title).toBe('new');
     expect(service.list.deleted.get('c1')).toBe(4);
-    expect(service.conversation('c1')).toBeUndefined();
+    expect(service.session('c1')).toBeUndefined();
 
     data.listConversations.mockResolvedValueOnce({ listSeq: 7, conversations: [], projects: [] });
     await harness.resync();

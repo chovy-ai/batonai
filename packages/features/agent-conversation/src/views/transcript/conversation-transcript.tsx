@@ -1,173 +1,38 @@
 import { useService } from '@batonai/bedrock/di/react';
-import { usePersistCallback, useTranslator } from '@batonai/ui';
-import type { ComposerEditorHandle } from '@batonai/ui/components';
-import {
-  ConversationStreamState,
-  ConversationTurnNavigator,
-  ConversationViewport,
-  type ConversationViewportHandle,
-} from '@batonai/ui/components';
+import { SessionTranscript, type SessionTranscriptProps } from '@batonai/session-base/views';
 import { observer } from 'mobx-react-lite';
-import { type RefObject, type UIEvent, useMemo, useRef, useState } from 'react';
 import { IAgentConversationService } from '../../agent-conversation/agent-conversation.interface';
-import { ConversationQueue } from '../composer/conversation-queue';
-import { conversationDetailState } from '../conversation-view-state';
-import { conversationMessages } from '../i18n';
-import { ConversationHistoryToolbar } from './conversation-history-toolbar';
-import { ConversationPendingMessages } from './conversation-pending-messages';
-import { conversationTranscriptWindow } from './conversation-transcript-window';
-import { ConversationTurnDirectory } from './conversation-turn-directory';
-import { conversationTurnNavigation } from './conversation-turn-navigation';
-import { ConversationTurnPanel } from './conversation-turn-panel';
-import { useConversationHistory } from './use-conversation-history';
+import { ConversationDelegationEntry } from '../slots/conversation-delegation-entry';
+import { ConversationFileChanges } from '../slots/conversation-file-changes';
+import { ConversationOrigin } from '../slots/conversation-origin';
+import { ConversationQueueItem } from '../slots/conversation-queue-item';
+import { ConversationSessionReference } from '../slots/conversation-session-reference';
+import { ConversationTurnActions } from '../slots/conversation-turn-actions';
+import { ConversationTurnEnd } from '../slots/conversation-turn-end';
 
-interface ConversationTranscriptProps {
-  readonly conversationId: string;
-  readonly tabScope: object;
-  readonly editorRef?: RefObject<ComposerEditorHandle | null>;
-  readonly onTransferQueued?: (submissionId: string, revision: number) => void;
-  readonly showOrigin?: boolean;
-  readonly onOpenConversation?: (id: string) => void;
-  readonly turnDirectoryOpen?: boolean;
-  readonly onTurnDirectoryOpenChange?: (open: boolean) => void;
-}
-
-const pendingRow = 'pending-messages';
-const queueRow = 'queued-messages';
-
+const slots = {
+  history: ConversationOrigin,
+  delegation: ConversationDelegationEntry,
+  reference: ConversationSessionReference,
+  fileChanges: ConversationFileChanges,
+  turnActions: ConversationTurnActions,
+  turnEnd: ConversationTurnEnd,
+  queueItem: ConversationQueueItem,
+};
 export const ConversationTranscript = observer(function ConversationTranscript({
   conversationId,
-  tabScope,
-  editorRef,
-  onTransferQueued,
-  showOrigin = true,
-  onOpenConversation,
-  turnDirectoryOpen = false,
-  onTurnDirectoryOpenChange,
-}: ConversationTranscriptProps) {
-  const localEditorRef = useRef<ComposerEditorHandle>(null);
-  const queueEditorRef = editorRef ?? localEditorRef;
-  const t = useTranslator(conversationMessages);
+  ...props
+}: Omit<SessionTranscriptProps, 'sessionKey' | 'slots'> & { readonly conversationId: string }) {
   const service = useService(IAgentConversationService);
-  const conversation = service.conversation(conversationId);
-  const view = conversationDetailState(tabScope, conversationId);
-  const viewport = useRef<ConversationViewportHandle>(null);
-  const history = useConversationHistory(conversationId, tabScope, viewport);
-  const initialScroll = useRef(view.scrollTop);
-  const saveScroll = usePersistCallback((event: UIEvent<HTMLDivElement>) => {
-    const element = event.currentTarget;
-    view.scrollTop =
-      element.scrollHeight - element.clientHeight - element.scrollTop <= 24
-        ? undefined
-        : element.scrollTop;
-  });
-  const [loadingOlder, setLoadingOlder] = useState(false);
-  const loadOlder = usePersistCallback(async () => {
-    setLoadingOlder(true);
-    try {
-      await service.loadOlder(conversationId);
-    } finally {
-      setLoadingOlder(false);
-    }
-  });
-  const renderTurn = useMemo(
-    () => (turnId: string, preservePosition: (detachFromEnd: boolean) => void) =>
-      turnId === queueRow ? (
-        <ConversationQueue
-          conversationId={conversationId}
-          editorRef={queueEditorRef}
-          onTransfer={onTransferQueued}
-        />
-      ) : turnId === pendingRow ? (
-        <ConversationPendingMessages conversationId={conversationId} />
-      ) : (
-        <ConversationTurnPanel
-          conversationId={conversationId}
-          turnId={turnId}
-          preservePosition={preservePosition}
-          onOpenConversation={onOpenConversation}
-        />
-      ),
-    [conversationId, onOpenConversation, queueEditorRef, onTransferQueued],
-  );
-  const range = history.range;
-  const { turnIds, showingHistory, hasPending, hasQueue } = conversationTranscriptWindow(
-    conversation,
-    range,
-  );
-  const rows = useMemo(
-    () => [
-      ...(turnIds ?? []),
-      ...(hasPending ? [pendingRow] : []),
-      ...(hasQueue ? [queueRow] : []),
-    ],
-    [turnIds, hasPending, hasQueue],
-  );
-  const items = conversationTurnNavigation(conversation, turnIds ?? [], t);
-  const navigation = useMemo(
-    () => (activeId: string | undefined, locate: (id: string, focus: boolean) => void) => (
-      <ConversationTurnNavigator items={items} activeId={activeId} onLocate={locate} />
-    ),
-    [items],
-  );
-  if (!conversation) {
-    return null;
-  }
-  const error = history.error ?? conversation.olderError?.message;
-
+  const archived =
+    service.list.summaries.get(conversationId)?.archived ??
+    service.conversation(conversationId)?.summary?.archived;
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      {onTurnDirectoryOpenChange && (
-        <ConversationTurnDirectory
-          conversationId={conversationId}
-          open={turnDirectoryOpen}
-          onOpenChange={onTurnDirectoryOpenChange}
-          onLocate={history.locate}
-        />
-      )}
-      <div className="baton-conversation-column w-full max-w-(--baton-conversation-width) px-5 empty:hidden has-[>[data-slot]]:pt-2.5">
-        <ConversationHistoryToolbar
-          showOrigin={showOrigin}
-          conversationId={conversationId}
-          loading={loadingOlder || history.loading}
-          range={range}
-          error={error}
-          onOpenConversation={onOpenConversation}
-          onEarlier={
-            showingHistory
-              ? range?.hasEarlier
-                ? history.earlier
-                : undefined
-              : conversation.hasOlderTurns
-                ? loadOlder
-                : undefined
-          }
-          onLater={showingHistory && range?.hasLater ? history.later : undefined}
-          onLatest={showingHistory ? history.latest : undefined}
-        />
-      </div>
-      <div className="min-h-0 flex-1">
-        <ConversationViewport
-          ref={viewport}
-          label={t('conversationMessagesRegion')}
-          itemIds={rows}
-          bottomItemId={hasQueue ? queueRow : undefined}
-          virtualized={rows.length > 40}
-          renderItem={renderTurn}
-          initialScrollTop={initialScroll.current}
-          onScroll={saveScroll}
-          renderNavigation={items.length > 1 ? navigation : undefined}
-          empty={
-            conversation.sync.status !== 'error' && (
-              <ConversationStreamState
-                state="empty"
-                title={t('noMessagesYet')}
-                description={t('sendPromptToStart')}
-              />
-            )
-          }
-        />
-      </div>
-    </div>
+    <SessionTranscript
+      {...props}
+      sessionKey={`conversation:${conversationId}`}
+      slots={slots}
+      readOnly={archived}
+    />
   );
 });

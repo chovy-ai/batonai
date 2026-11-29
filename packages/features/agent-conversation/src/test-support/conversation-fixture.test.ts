@@ -16,6 +16,8 @@ import {
 } from '@batonai/data-service';
 import { type DaemonStreamStatus, IDaemonStreamService, IHostFileService } from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
+import { ISessionBaseService } from '@batonai/session-base';
+import { configureSessionBase } from '@batonai/session-base/register';
 import { vi } from 'vitest';
 import { IAgentConversationService } from '../agent-conversation/agent-conversation.interface';
 import { defaultSettings } from '../common/settings';
@@ -215,6 +217,15 @@ export function createHarness(
   const drafts: IConversationDraftDataService = {
     _serviceBrand: undefined,
     read: readDraft,
+    readOutbox: (key) => readDraft(key).pending,
+    writeOutbox(key, pending, consumeEditor) {
+      const record = readDraft(key);
+      storedDrafts.set(key, {
+        ...record,
+        pending,
+        editor: consumeEditor ? undefined : record.editor,
+      });
+    },
     saveEditor: (key, editor) => storedDrafts.set(key, { ...readDraft(key), editor }),
     stage(key, submission, consumeEditor) {
       const record = readDraft(key);
@@ -290,9 +301,12 @@ export function createHarness(
       _serviceBrand: undefined,
       updateWebPreview: async () => undefined,
     });
-  const container = new InstantiationService(configureAgentConversationFeature(registry));
+  const container = new InstantiationService(
+    configureAgentConversationFeature(configureSessionBase(registry)),
+  );
   const service = getService(container, IAgentConversationService);
   const composer = getService(container, IComposerService);
+  commonServices.set(service, getService(container, ISessionBaseService));
   return {
     service,
     composer,
@@ -327,4 +341,13 @@ export function deferred<T>() {
     reject = fail;
   });
   return { promise, resolve, reject };
+}
+
+const commonServices = new WeakMap<IAgentConversationService, ISessionBaseService>();
+export function sessionCommands(service: IAgentConversationService): ISessionBaseService {
+  const common = commonServices.get(service);
+  if (!common) {
+    throw new Error('Missing session service');
+  }
+  return common;
 }

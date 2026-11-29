@@ -1,0 +1,185 @@
+import { useService } from '@batonai/bedrock/di/react';
+import { usePersistCallback, useTranslator } from '@batonai/ui';
+import type { ComposerEditorHandle } from '@batonai/ui/components';
+import {
+  ConversationStreamState,
+  ConversationTurnNavigator,
+  ConversationViewport,
+  type ConversationViewportHandle,
+} from '@batonai/ui/components';
+import { observer } from 'mobx-react-lite';
+import { type RefObject, type UIEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ISessionBaseService, type SessionSlots } from '../../session-base/session-base.interface';
+import { conversationDetailState } from '../conversation-view-state';
+import { conversationMessages } from '../i18n';
+import { ConversationQueue } from '../queue/conversation-queue';
+import { ConversationHistoryToolbar } from './conversation-history-toolbar';
+import { ConversationPendingMessages } from './conversation-pending-messages';
+import { conversationTranscriptWindow } from './conversation-transcript-window';
+import { ConversationTurnDirectory } from './conversation-turn-directory';
+import { conversationTurnNavigation } from './conversation-turn-navigation';
+import { ConversationTurnPanel } from './conversation-turn-panel';
+import { useConversationHistory } from './use-conversation-history';
+
+export interface SessionTranscriptProps {
+  readonly readOnly?: boolean;
+  readonly slots?: SessionSlots;
+  readonly sessionKey: string;
+  readonly tabScope: object;
+  readonly editorRef?: RefObject<ComposerEditorHandle | null>;
+  readonly onTransferQueued?: (submissionId: string, revision: number) => void;
+  readonly showOrigin?: boolean;
+  readonly onOpenConversation?: (id: string) => void;
+  readonly turnDirectoryOpen?: boolean;
+  readonly onTurnDirectoryOpenChange?: (open: boolean) => void;
+}
+
+const pendingRow = 'pending-messages';
+const queueRow = 'queued-messages';
+
+export const ConversationTranscript = observer(function ConversationTranscript({
+  sessionKey,
+  slots,
+  readOnly,
+  tabScope,
+  editorRef,
+  onTransferQueued,
+  showOrigin = true,
+  onOpenConversation,
+  turnDirectoryOpen = false,
+  onTurnDirectoryOpenChange,
+}: SessionTranscriptProps) {
+  const localEditorRef = useRef<ComposerEditorHandle>(null);
+  const queueEditorRef = editorRef ?? localEditorRef;
+  const t = useTranslator(conversationMessages);
+  const service = useService(ISessionBaseService);
+  const conversation = service.session(sessionKey);
+  useLayoutEffect(() => {
+    if (!slots) {
+      return;
+    }
+    const hold = service.registerSlots(sessionKey, slots);
+    return () => hold.dispose();
+  }, [service, sessionKey, slots]);
+  const view = conversationDetailState(tabScope, sessionKey);
+  const viewport = useRef<ConversationViewportHandle>(null);
+  const history = useConversationHistory(sessionKey, tabScope, viewport);
+  const initialScroll = useRef(view.scrollTop);
+  const saveScroll = usePersistCallback((event: UIEvent<HTMLDivElement>) => {
+    const element = event.currentTarget;
+    view.scrollTop =
+      element.scrollHeight - element.clientHeight - element.scrollTop <= 24
+        ? undefined
+        : element.scrollTop;
+  });
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const loadOlder = usePersistCallback(async () => {
+    setLoadingOlder(true);
+    try {
+      await service.loadOlder(sessionKey);
+    } finally {
+      setLoadingOlder(false);
+    }
+  });
+  const renderTurn = useMemo(
+    () => (turnId: string, preservePosition: (detachFromEnd: boolean) => void) =>
+      turnId === queueRow ? (
+        <ConversationQueue
+          sessionKey={sessionKey}
+          editorRef={queueEditorRef}
+          onTransfer={onTransferQueued}
+        />
+      ) : turnId === pendingRow ? (
+        <ConversationPendingMessages sessionKey={sessionKey} />
+      ) : (
+        <ConversationTurnPanel
+          sessionKey={sessionKey}
+          readOnly={readOnly}
+          turnId={turnId}
+          preservePosition={preservePosition}
+          onOpenConversation={onOpenConversation}
+        />
+      ),
+    [sessionKey, onOpenConversation, queueEditorRef, onTransferQueued, readOnly],
+  );
+  const range = history.range;
+  const { turnIds, showingHistory, hasPending, hasQueue } = conversationTranscriptWindow(
+    conversation,
+    range,
+  );
+  const rows = useMemo(
+    () => [
+      ...(turnIds ?? []),
+      ...(hasPending ? [pendingRow] : []),
+      ...(hasQueue ? [queueRow] : []),
+    ],
+    [turnIds, hasPending, hasQueue],
+  );
+  const items = conversationTurnNavigation(conversation, turnIds ?? [], t);
+  const navigation = useMemo(
+    () => (activeId: string | undefined, locate: (id: string, focus: boolean) => void) => (
+      <ConversationTurnNavigator items={items} activeId={activeId} onLocate={locate} />
+    ),
+    [items],
+  );
+  if (!conversation) {
+    return null;
+  }
+  const error = history.error ?? conversation.olderError?.message;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      {conversation.capabilities.navigation && onTurnDirectoryOpenChange && (
+        <ConversationTurnDirectory
+          sessionKey={sessionKey}
+          open={turnDirectoryOpen}
+          onOpenChange={onTurnDirectoryOpenChange}
+          onLocate={history.locate}
+        />
+      )}
+      <div className="baton-conversation-column w-full max-w-(--baton-conversation-width) px-5 empty:hidden has-[>[data-slot]]:pt-2.5">
+        <ConversationHistoryToolbar
+          showOrigin={showOrigin}
+          sessionKey={sessionKey}
+          loading={loadingOlder || history.loading}
+          range={range}
+          error={error}
+          onOpenConversation={onOpenConversation}
+          onEarlier={
+            showingHistory
+              ? range?.hasEarlier
+                ? history.earlier
+                : undefined
+              : conversation.hasOlderTurns
+                ? loadOlder
+                : undefined
+          }
+          onLater={showingHistory && range?.hasLater ? history.later : undefined}
+          onLatest={showingHistory ? history.latest : undefined}
+        />
+      </div>
+      <div className="min-h-0 flex-1">
+        <ConversationViewport
+          ref={viewport}
+          label={t('conversationMessagesRegion')}
+          itemIds={rows}
+          bottomItemId={hasQueue ? queueRow : undefined}
+          virtualized={rows.length > 40}
+          renderItem={renderTurn}
+          initialScrollTop={initialScroll.current}
+          onScroll={saveScroll}
+          renderNavigation={items.length > 1 ? navigation : undefined}
+          empty={
+            conversation.sync.status !== 'error' && (
+              <ConversationStreamState
+                state="empty"
+                title={t('noMessagesYet')}
+                description={t('sendPromptToStart')}
+              />
+            )
+          }
+        />
+      </div>
+    </div>
+  );
+});

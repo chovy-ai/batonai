@@ -1,0 +1,17 @@
+import { configure } from 'mobx';
+import { afterEach, beforeEach, expect, vi } from 'vitest';
+
+configure({ enforceActions: 'always' });
+
+const mobxWarnings: string[] = [];
+beforeEach(() => {
+  vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
+    if (typeof args[0] === 'string' && args[0].startsWith('[MobX]')) {
+      mobxWarnings.push(args[0]);
+    }
+  });
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  expect(mobxWarnings.splice(0), 'MobX strict-mode warnings').toEqual([]);
+});
