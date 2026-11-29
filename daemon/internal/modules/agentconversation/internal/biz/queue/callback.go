@@ -138,3 +138,23 @@ func (q *SubmissionQueue) recoverConversation(u *conversation.ChangeUnit) error 
 	}
 	return q.PauseQueue(u, contract.ErrDaemonRestarted)
 }
+
+// applyOpenedTurn updates only conversation-owned presentation state. The caller
+// invokes it after submission/queue events so the initial title keeps its sequence.
+func (q *SubmissionQueue) applyOpenedTurn(u *conversation.ChangeUnit, turn *contract.Turn, message *contract.Message) error {
+	u.Row.LastMessagePreview = conversation.Preview(message.Text, 160)
+	u.Row.LastTurnSentAt, u.Row.HasLastTurnSentAt = message.CreatedAt.UnixMilli(), true
+	u.Summary = true
+	if turn.Index != 1 || u.Row.Title != "" || u.Row.TitleState != "" {
+		return nil
+	}
+	title := conversation.Preview(message.Text, 60)
+	if title == "" {
+		return nil
+	}
+	u.Row.Title, u.Row.TitleState = title, conversation.TitleInitial
+	if err := u.Event(contract.EventConversationUpdated, contract.ConversationPatch{Title: &title}); err != nil {
+		return fmt.Errorf("append initial title event: %w", err)
+	}
+	return nil
+}
