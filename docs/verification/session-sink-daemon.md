@@ -22,7 +22,7 @@
 | `pnpm typecheck`、`pnpm test`、`pnpm test:boundaries`                                                | 全部通过                                                                                   |
 | `make build-daemon build-devtools`                                                                   | 通过，dev scripted provider                                                                |
 
-最初默认并发的一轮 dev 测试在多个 fixture 的 8 秒初始化预算内执行迁移 0029 超时。限制本机 Go 并行为 4 后完整检查通过；没有修改 fixture 超时、断言、检查规则或 suppression。首次完整检查还发现 GetQueue 成功路径包装 nil 的错误，已修复并新增成功/失败读取回归。
+最初默认并发的一轮 dev 测试在多个 fixture 的 8 秒初始化预算内执行迁移 0029 超时。限制本机 Go 并行为 4 后完整检查通过；没有修改 fixture 超时、断言、检查规则或 suppression。首次完整检查还发现 GetQueue 成功路径包装 nil 的错误，已修复并新增成功/失败读取回归。最终代码对比补回直接 Send 的 tx.capture：手动时钟测试先复现返回 UpdatedAt 落后于已保存值，再验证修复后返回快照和持久化一致。
 
 agentrun 新增真实 SQLite 测试覆盖：迁移/历史/revision/文件引用、未注册 owner 读写/事件、受理指纹、容量、排序和替换、暂停/移除、回调正常/Hold/错误矩阵、优先级两事务确认三分支、请求取消后的确认、provider 交付失败、Observer 推送顺序、Observer 嵌套 Submit 当前状态、session 删除级联。业务测试覆盖输入拒绝先于 runtime 写入、归档入口、只读准备、完成和初始标题/摘要投影。
 
@@ -44,7 +44,7 @@ agentrun 新增真实 SQLite 测试覆盖：迁移/历史/revision/文件引用�
 | 消息修改模型                 | conversation.updated(settings) 为 seq=3，先于 message.created                                               | results.jsonl；auto-v2/run/evidence             |
 | 实际 WebSocket 推送          | conversation/<id> 收到订阅确认及多批事件                                                                    | watch-live.jsonl                                |
 
-以上相对证据路径均位于 `/tmp/baton-session-sink-validation/`。结果索引：[results.jsonl](/tmp/baton-session-sink-validation/results.jsonl)。实时推送：[watch-live.jsonl](/tmp/baton-session-sink-validation/watch-live.jsonl)。数据库索引：[auto-db.json](/tmp/baton-session-sink-validation/auto-db.json)。清理结果见 [cleanup.json](/tmp/baton-session-sink-validation/cleanup.json)。本地证据目录包含隔离实例运行资料，不将凭证或原始调用记录提交进仓库。
+以上相对证据路径均位于 `/tmp/baton-session-sink-validation/`。结果索引：[results.jsonl](/tmp/baton-session-sink-validation/results.jsonl)。实时推送：[watch-live.jsonl](/tmp/baton-session-sink-validation/watch-live.jsonl)。数据库索引：[auto-db.json](/tmp/baton-session-sink-validation/auto-db.json)。清理结果见 [cleanup.json](/tmp/baton-session-sink-validation/cleanup.json)。另已用提交 9fbd35b 的二进制做排队启动烟测；11 个隔离实例全部正常退出。新旧 batonctl/batonlab 版本不同时使用与已运行 lab 版本一致的临时 CLI 验证，没有重启共享管理进程。本地证据目录包含隔离实例运行资料，不将凭证或原始调用记录提交进仓库。
 
 ## 验证限制
 

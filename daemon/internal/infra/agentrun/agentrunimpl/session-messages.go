@@ -80,6 +80,7 @@ func (s *Sessions) Send(ctx context.Context, id string, request *agentrun.Sessio
 	err := s.change(ctx, id, false, func(tx *change) error {
 		var err error
 		out, err = s.sendInChange(tx, &input)
+		tx.capture = &out.Session
 		return err
 	})
 	if err != nil {
