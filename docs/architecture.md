@@ -22,20 +22,20 @@
 
 ## 1. 技术选型
 
-| 部分                       | 选型                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------- |
-| JS 仓库管理                | pnpm 10 workspace + Turborepo 2.11（只管 `apps/`、`packages/`）                        |
-| 桌面端                     | Electron 45 + electron-vite 6 + Vite 8（Rolldown）+ React 19                           |
-| 安装包打包                 | electron-builder 26                                                                    |
-| Web 端                     | 暂不做，预留 `apps/web`                                                                |
-| 服务端 / daemon / 共享代码 | Go 1.27.4，三个独立 module，用 `go.work` 关联                                          |
-| 接口                       | Protobuf + Connect：Go 端 connect-go 1.21，TS 端 connect-es 2.3、protobuf-es 2.17      |
-| 代码生成                   | buf 1.75（npm 开发依赖）；Go 插件用 `go tool` 锁在 `shared/go.mod`                     |
-| Go 依赖注入                | goforj/wire v1.3.1（google/wire 的维护分支，编译前生成代码，见第 7 节）                |
-| TS 依赖注入                | `@batonai/bedrock` 的 di 模块（复制自 tutti-lab/web-package，VS Code 风格，见第 7 节） |
-| 渲染层状态管理             | MobX 6 + mobx-react-lite，只用于 `packages/features/*` 和渲染进程（见 7.7、7.10）      |
-| TypeScript                 | 7.x                                                                                    |
-| 代码检查与格式化           | TS：Biome（含 GritQL 插件）；Go：golangci-lint（含 depguard）；提交前由 lefthook 执行  |
+| 部分                       | 选型                                                                                                       |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| JS 仓库管理                | pnpm 10 workspace + Turborepo 2.11（只管 `apps/`、`packages/`）                                            |
+| 桌面端                     | Electron 45 + electron-vite 6 + Vite 8（Rolldown）+ React 19                                               |
+| 安装包打包                 | electron-builder 26                                                                                        |
+| Web 端                     | 暂不做，预留 `apps/web`                                                                                    |
+| 服务端 / daemon / 共享代码 | Go 1.27.4，三个独立 module，用 `go.work` 关联                                                              |
+| 接口                       | Protobuf + Connect：Go 端 connect-go 1.21，TS 端 connect-es 2.3、protobuf-es 2.17                          |
+| 代码生成                   | buf 1.75（npm 开发依赖）；Go 插件用 `go tool` 锁在 `shared/go.mod`                                         |
+| Go 依赖注入                | goforj/wire v1.3.1（google/wire 的维护分支，编译前生成代码，见第 7 节）                                    |
+| TS 依赖注入                | `@batonai/bedrock` 的 di 模块（复制自 tutti-lab/web-package，VS Code 风格，见第 7 节）                     |
+| 渲染层状态管理             | MobX 6 + mobx-react-lite，只用于 `packages/session-base`、`packages/features/*` 和渲染进程（见 7.7、7.10） |
+| TypeScript                 | 7.x                                                                                                        |
+| 代码检查与格式化           | TS：Biome（含 GritQL 插件）；Go：golangci-lint（含 depguard）；提交前由 lefthook 执行                      |
 
 ### 1.1 版本清单（2026-11-18 时的最新稳定版）
 
@@ -1119,11 +1119,11 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 
 **状态和事件分开**：持续存在、界面要显示的状态放进 model，不再提供 `onXxxChanged` 之类的事件（`IDaemonStream` 的 `status` + `onStatus` 改为 `model.status`）；服务之间需要监听状态变化时用 `reaction`，返回值交给 `_register`。一次性的事件（主题推送、resync 请求）继续用 bedrock 的 `Emitter`。
 
-2026-11-18 修订：这条只适用于 features 和渲染进程。infra 不用 MobX，状态对外用“读值 + 事件”（7.10）；`IDaemonStreamService` 迁到 infra 后由 `model.status` 改为 `status` + `onDidChangeStatus`，feature 用事件更新自己的 model。
+2026-11-18 修订：这条只适用于 session-base、features 和渲染进程。infra 不用 MobX，状态对外用“读值 + 事件”（7.10）；`IDaemonStreamService` 迁到 infra 后由 `model.status` 改为 `status` + `onDidChangeStatus`，feature 用事件更新自己的 model。
 
 ### 7.7 渲染层状态管理：MobX（2026-11-18 确认）
 
-- 范围：**只用于 `packages/features/*` 和渲染进程**。主进程、preload、bedrock 不引入 MobX，主进程的状态通知继续用 `Emitter`。
+- 范围：**只用于 `packages/session-base`、`packages/features/*` 和渲染进程**。主进程、preload、bedrock 不引入 MobX，主进程的状态通知继续用 `Emitter`。
 - 不用装饰器：用 `makeAutoObservable`，与 7.4 去掉 `experimentalDecorators` 的决定一致；贫血 model 不会被继承，正好满足 `makeAutoObservable` 的限制。需要时传 overrides，选性能最高的写法（7.6，2026-11-21 修订）。
 - 渲染进程入口在创建服务之前调用 `configure({ enforceActions: 'always' })`：在 action 之外修改 observable 会发出警告。
 - React：组件用 `useService` 取服务，读 `service.model`；读 model 的组件用 `mobx-react-lite` 的 `observer` 包住。组件里不保存从 model 复制出来的状态。
@@ -1141,11 +1141,11 @@ export class DaemonStreamModel implements IDaemonStreamModel {
 3. **脚手架 `pnpm new:service`**：
 
    ```
-   pnpm new:service <infra|data-service|feature:包名|main|renderer> <模块名> [--model] [--manager a,b] [--dry-run]
+   pnpm new:service <infra|data-service|session-base|feature:包名|main|renderer> <模块名> [--model] [--manager a,b] [--dry-run]
    pnpm new:feature <名字> [--dry-run]
    ```
 
-   - 生成契约、实现和测试。`--model` 用于 feature 和 renderer，data-service 额外生成 mapper 和测试。
+   - 生成契约、实现和测试。`--model` 用于 session-base、feature 和 renderer，data-service 额外生成 mapper 和测试。
    - 在 `register.ts` / `services.ts` 的标记注释（`// new:service:register`、`// new:service:ids`）处插入注册语句和组装测试的服务列表，然后执行 `make gen-index` 和 Biome 格式化。
    - 契约的注释里写入占位符 `TODO(new:service)`，lint 要求必须替换成真实说明（输入输出、错误、并发、副作用）。
    - 模块名不是中划线或目录已存在时直接报错退出。
@@ -1334,7 +1334,7 @@ DaemonStreamService 没有 implements IDaemonStreamService。
 箭头指向使用方，只能从左往右依赖：
 
 ```
-bedrock ─→ infra ─→ data-service ─→ features/* ─→ apps/*
+bedrock ─→ infra ─→ data-service ─→ session-base ─→ features/* ─→ apps/*
                          ↑ proto          ↑ ui
 ```
 
@@ -1350,7 +1350,7 @@ bedrock ─→ infra ─→ data-service ─→ features/* ─→ apps/*
 
 #### infra
 
-- **不用 MobX**：状态对外用“读值 + 事件”，例如 `IDaemonStreamService` 的 `status` 加 `onDidChangeStatus`（bedrock 的 `Emitter`）。7.6 的“状态放 model，不提供 `onXxxChanged`”只适用于 features 和渲染进程；feature 需要时自己把 infra 的事件转成 model。
+- **不用 MobX**：状态对外用“读值 + 事件”，例如 `IDaemonStreamService` 的 `status` 加 `onDidChangeStatus`（bedrock 的 `Emitter`）。7.6 的“状态放 model，不提供 `onXxxChanged`”只适用于 session-base、features 和渲染进程；feature 需要时自己把 infra 的事件转成 model。
 - **平台差异 = infra 的契约 + 宿主的实现**。例如 `IDaemonEndpointService`（取 `baseUrl`、`wsUrl`、`token`）的契约在 infra，桌面端用 preload 的 bridge 实现，以后 Web 端另外实现。只属于桌面端的契约（`IDesktopBridgeService`、通知点击后的跳转）放回 `apps/desktop`。
 - Connect 通道是通用的：infra 提供“用某个 proto service 定义创建带鉴权和编码设置的客户端”的能力，不为任何业务接口写方法。
 
@@ -1379,6 +1379,10 @@ packages/data-service/src/
 | 领域类型的归属   | 领域类型定义在 data-service 的契约里，feature 直接使用，不再定义一份自己的类型再转换一次；界面需要的派生状态放在 feature 的 model 里                                                                                                                         |
 | 全部对外         | data-service 是给全局复用的，所有 DataService 都从 `index.ts` 导出                                                                                                                                                                                           |
 | 测试             | mapper 写纯函数的单元测试；DataService 的测试替换 infra 的服务                                                                                                                                                                                               |
+
+#### session-base
+
+`packages/session-base`（`@batonai/session-base`）是 features 下的一层，依赖 bedrock、infra、data-service、ui，不依赖 feature。它拥有多实例会话的模型、同步、命令和视图。数据服务只允许引用类型和 `IFileDataService`；会话读写经 `ISessionSource`，实现只带上 ID 转调数据服务，不保存状态、不转换数据。MobX 的模型和组件规则与 feature 相同。包只公开契约、`/register` 和 `/views`；注册仅由 apps 引用，视图仅由 apps 和 feature 的视图引用（TS-FEAT-01/02/03、TS-SESSION-01）。
 
 #### features
 
@@ -1687,6 +1691,10 @@ startup.start();
   1. 禁止 feature 引用其他 feature 的 `./views`（由 `TS-FEAT-01`、`TS-FEAT-03` 静态拦截）；
   2. 禁止在多个 feature 之间复制粘贴同类视图实现；
   3. 禁止借 `apps/*` 组装层把 feature B 的视图作为 prop 或插槽注入给 feature A 来规避 `TS-FEAT-01`（`apps/*` 只负责路由和顶层页面骨架组合，不充当跨 feature 纯展示组件复用的中转层）。
+
+#### 会话视图和插槽（2026-11-29 确认）
+
+离开 `ISessionBaseService` 就无法工作的会话视图放在 `packages/session-base/src/views/`，使用 observer，不写组件单测；纯展示仍下沉 ui。feature 视图只能引用 `@batonai/session-base/views`，不能直接取其服务。页面传入稳定的插槽组件对象，最外层会话视图将它登记到实例，内层从本包服务获取。插槽只接收 sessionKey 和位置 ID，自己取所属 feature 的服务；不传业务数据，不用 React context。打开资源等无界面的操作通过 SessionHandlers 回交调用方。
 
 #### 状态和逻辑
 

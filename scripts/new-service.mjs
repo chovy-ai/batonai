@@ -6,12 +6,13 @@ import { domainFiles, serviceInventory } from './arch/typescript-files.mjs';
 
 const scopes = {
   infra: ['packages/infra/src', 'packages/infra/src/register.ts'],
+  'session-base': ['packages/session-base/src', 'packages/session-base/src/register.ts'],
   'data-service': ['packages/data-service/src', 'packages/data-service/src/register.ts'],
   main: ['apps/desktop/src/main/services', 'apps/desktop/src/main/services.ts'],
   renderer: ['apps/desktop/src/renderer', 'apps/desktop/src/renderer/services.ts'],
 };
 const usage =
-  'pnpm new:service <infra|data-service|feature:<name>|main|renderer> <module-name> [--model] [--manager a,b] [--dry-run]';
+  'pnpm new:service <infra|data-service|session-base|feature:<name>|main|renderer> <module-name> [--model] [--manager a,b] [--dry-run]';
 export const kebabName = /^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$/;
 export const pascal = (name) =>
   name
@@ -40,8 +41,8 @@ function options(args) {
   for (let i = 0; i < flags.length; i++) {
     switch (flags[i]) {
       case '--model':
-        if (!feature && scope !== 'renderer') {
-          throw new Error('MobX models are available in features and renderer.');
+        if (!feature && scope !== 'renderer' && scope !== 'session-base') {
+          throw new Error('MobX models are available in session-base, features and renderer.');
         }
         model = true;
         break;
@@ -197,7 +198,7 @@ function generate(settings) {
   composition = `import { ${contract} } from '${importPath}${contractImport}';\nimport { ${service} } from '${importPath}/impl/${name}-service';\n${composition}`;
 
   const edits = new Map([[registration, composition]]);
-  if (scope === 'infra' || scope === 'data-service') {
+  if (scope === 'infra' || scope === 'data-service' || scope === 'session-base') {
     const index = `${root}/index.ts`;
     edits.set(
       index,

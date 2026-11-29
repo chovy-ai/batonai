@@ -514,6 +514,14 @@ export const IProbeDataService = createServiceId<IProbeDataService>()('probeData
 `,
     },
   },
+  'TS-SESSION-01': {
+    good: {
+      'packages/session-base/src/session-base/impl/probe.ts': `import { type Turn, IFileDataService } from '@batonai/data-service';`,
+    },
+    bad: {
+      'packages/session-base/src/session-base/impl/probe.ts': `import { IAgentConversationDataService } from '@batonai/data-service';`,
+    },
+  },
   'TS-FEAT-01': {
     good: {
       'packages/features/probe/src/probe.ts': `import { foo } from '@batonai/feature-other';`,

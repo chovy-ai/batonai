@@ -7,7 +7,7 @@ import type {
   FileRef,
   PathRef,
   TurnContent,
-} from '../agent-conversation-data/agent-conversation-data.interface';
+} from '../common/session-types';
 
 export type ProjectStatus = 'backlog' | 'planned' | 'active' | 'paused' | 'completed' | 'cancelled';
 export type TaskPriority = 'urgent' | 'high' | 'medium' | 'low' | 'none';

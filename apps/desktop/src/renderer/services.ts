@@ -3,6 +3,7 @@ import { configureDataServices, dataServiceIds } from '@batonai/data-service/reg
 import { IDaemonEndpointService, IHostFileService, type JobContribution } from '@batonai/infra';
 import { IHostWebPreviewService } from '@batonai/infra/host-web-preview';
 import { configureInfraServices, infraJobs, infraServiceIds } from '@batonai/infra/register';
+import { configureSessionBase, sessionBaseServiceIds } from '@batonai/session-base/register';
 import { DaemonEndpointService } from './daemon-endpoint/impl/daemon-endpoint-service';
 import {
   type DesktopBridgeApi,
@@ -61,7 +62,7 @@ export function createRendererServices(
     .register(IHostFileService, HostFileService);
   const withInfra = configureInfraServices(useBinaryFormat)(registry);
   const withData = configureDataServices(withInfra);
-  const withDaemonStatus = daemonStatusModule.configureServices(withData);
+  const withDaemonStatus = daemonStatusModule.configureServices(configureSessionBase(withData));
   const withAgentConversation = agentConversationModule.configureServices(withDaemonStatus);
   const withAgent = agentModule.configureServices(withAgentConversation);
   const withTaskBoard = taskBoardModule.configureServices(withAgent);
@@ -74,6 +75,7 @@ export const rendererServiceIds = [
   IHostFileService,
   ...infraServiceIds,
   ...dataServiceIds,
+  ...sessionBaseServiceIds,
   ...daemonStatusServiceIds,
   // new:feature:ids
   ...agentServiceIds,
