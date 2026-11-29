@@ -3,7 +3,7 @@ import { usePersistCallback, useTranslator } from '@batonai/ui';
 import { DetailLayout, MotionPresence } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
-import { ITaskBoardService, type Project } from '../../task-board/task-board.interface';
+import { type Issue, ITaskBoardService, type Project } from '../../task-board/task-board.interface';
 import { taskBoardMessages } from '../i18n';
 import { CreateIssueDialog } from '../shared/create-issue-dialog';
 import { ProjectDialog } from '../shared/project-dialog';
@@ -34,18 +34,15 @@ export const TaskBoardPage = observer(function TaskBoardPage({
   const [projectDialogOpen, setProjectDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | undefined>();
   const [projectInspectorOpen, setProjectInspectorOpen] = useState(true);
-
   useEffect(() => {
     void service.refreshAgents();
   }, [service]);
-
   useEffect(() => {
     const scope = projectId || 'all';
     if (board.projectId !== scope) {
       service.setBoardProjectScope(scope);
     }
   }, [board.projectId, projectId, service]);
-
   const handleOpenCreateIssue = usePersistCallback(() => {
     setCreateIssueStatus(undefined);
     setCreateIssueOpen(true);
@@ -58,15 +55,9 @@ export const TaskBoardPage = observer(function TaskBoardPage({
   const handleNavigatePeek = usePersistCallback((dir: 'previous' | 'next' | 'left' | 'right') => {
     service.navigatePeek(dir);
   });
-
-  const handlePeekIssue = usePersistCallback((issueId: string) => {
-    if (board.peekIssueId === issueId) {
-      service.closePeek();
-    } else {
-      service.openPeek(issueId);
-    }
-  });
-
+  const handlePeekIssue = usePersistCallback((issueId: string) =>
+    board.peekIssueId === issueId ? service.closePeek() : service.openPeek(issueId),
+  );
   useBoardShortcuts({
     disabled: createIssueOpen || projectDialogOpen,
     hasPeek: Boolean(board.peekIssueId),
@@ -75,11 +66,9 @@ export const TaskBoardPage = observer(function TaskBoardPage({
     onNavigatePeek: handleNavigatePeek,
     onTogglePeek: handlePeekIssue,
   });
-
   const activeProject =
     board.projectId !== 'all' ? projects.projects.get(board.projectId) : undefined;
   const pageTitle = activeProject ? activeProject.title : t(getPresetTitleKey(board.viewPreset));
-
   const handleOpenCreateProject = usePersistCallback(() => {
     setEditingProject(undefined);
     setProjectDialogOpen(true);
@@ -88,13 +77,9 @@ export const TaskBoardPage = observer(function TaskBoardPage({
     setEditingProject(project);
     setProjectDialogOpen(true);
   });
-  const handleWorkPanelOpenIssue = usePersistCallback((issueId: string) => {
-    if (board.openMode === 'peek') {
-      service.openPeek(issueId);
-    } else {
-      onOpenIssue(issueId);
-    }
-  });
+  const handleWorkPanelOpenIssue = usePersistCallback((issueId: string) =>
+    board.openMode === 'peek' ? service.openPeek(issueId) : onOpenIssue(issueId),
+  );
   const handleToggleProjectInspector = usePersistCallback(() =>
     setProjectInspectorOpen((prev) => !prev),
   );
@@ -106,6 +91,12 @@ export const TaskBoardPage = observer(function TaskBoardPage({
   const handleOpenFullFromPeek = usePersistCallback((id: string) => {
     service.closePeek();
     onOpenIssue(id);
+  });
+  const handleIssueCreated = usePersistCallback((created: Issue) => {
+    const nextScope = created.projectId || 'all';
+    if (projectId && nextScope !== projectId) {
+      onSelectProject(nextScope);
+    }
   });
 
   const headerNode = (
@@ -185,6 +176,7 @@ export const TaskBoardPage = observer(function TaskBoardPage({
         onOpenChange={setCreateIssueOpen}
         defaultProjectId={board.projectId === 'all' ? undefined : board.projectId}
         defaultStatus={createIssueStatus}
+        onCreated={handleIssueCreated}
       />
 
       <ProjectDialog

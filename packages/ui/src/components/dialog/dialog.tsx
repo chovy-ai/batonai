@@ -92,8 +92,7 @@ export const Dialog = memo(function Dialog({
           className={cn(
             modalBackdropStyle,
             backdrop === 'settings' && 'bg-(--baton-agent-scrim) backdrop-blur-none',
-            backdrop === 'task' &&
-              'top-(--baton-titlebar-height) left-(--baton-rail-width) right-(--baton-shell-gutter) bottom-(--baton-shell-gutter) rounded-(--baton-radius-sheet) bg-(--baton-task-modal-scrim) backdrop-blur-none',
+            backdrop === 'task' && 'bg-(--baton-task-modal-scrim) backdrop-blur-none',
             placement !== 'center' && backdrop !== 'blur' && 'bg-scrim backdrop-blur-none',
           )}
         />
@@ -106,9 +105,6 @@ export const Dialog = memo(function Dialog({
             backdrop === 'task' && 'task-board-surface',
             placements[placement],
             placement === 'center' && layout.surface,
-            backdrop === 'task' &&
-              placement === 'center' &&
-              'left-(--baton-task-modal-center-x) top-(--baton-task-modal-center-y)',
           )}
           onOpenAutoFocus={focus}
           onCloseAutoFocus={onCloseAutoFocus}
