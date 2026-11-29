@@ -1,6 +1,6 @@
 import { useService } from '@batonai/bedrock/di/react';
 import { usePersistCallback, useTranslator } from '@batonai/ui';
-import { Dialog } from '@batonai/ui/components';
+import { Dialog, toast } from '@batonai/ui/components';
 import { observer } from 'mobx-react-lite';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { type Issue, ITaskBoardService } from '../../task-board/task-board.interface';
@@ -86,7 +86,6 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
       writeCreateIssueDraft(draft);
     }
   }, [draft, open]);
-
   const handleCancel = usePersistCallback(() => onOpenChange(false));
   const handlePatchDraft = usePersistCallback((patch: Partial<CreateIssueDraft>) => {
     setDraft((prev) => ({ ...prev, ...patch }));
@@ -115,6 +114,7 @@ export const CreateIssueDialog = observer(function CreateIssueDialog({
       clearCreateIssueDraft();
       service.clearCreateFiles();
       setRestoredDraft(false);
+      toast.success(t('issueCreatedToast', { number: created.number, title: created.title }));
       if (createAnother) {
         setDraft((prev) => ({ ...prev, title: '', description: '' }));
         titleInputRef.current?.focus();

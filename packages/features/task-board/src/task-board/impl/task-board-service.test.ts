@@ -832,5 +832,48 @@ describe('TaskBoardService', () => {
       expect(service.issueDetail(iss3.issueId)?.subIssues).toEqual([]);
       hold.dispose();
     });
+
+    it('reveals newly created top-level issues when hidden by unread preset, project scope, or filters, without changing view for sub-issues', async () => {
+      const { service, data } = setup();
+      data.projects.set('proj-1', makeProject({ projectId: 'proj-1', title: 'Alpha', listSeq: 1 }));
+      data.projects.set('proj-2', makeProject({ projectId: 'proj-2', title: 'Beta', listSeq: 2 }));
+      data.projectSeq = 2;
+
+      service.start();
+      await flushMicrotasks();
+
+      // Creating a manual task while viewing "unread" switches to "all" so the new task is visible
+      service.setBoardViewPreset('unread');
+      const createdFromUnread = await service.createIssue({ title: 'Manual task from unread' });
+      expect(service.board.viewPreset).toBe('all');
+      expect(
+        service.board.filteredIssues.some((item) => item.issueId === createdFromUnread.issueId),
+      ).toBe(true);
+
+      // Creating a task in another project while scoped to proj-1 switches scope to match
+      service.setBoardProjectScope('proj-1');
+      const createdInProj2 = await service.createIssue({
+        title: 'Task in Beta',
+        projectId: 'proj-2',
+      });
+      expect(service.board.projectId).toBe('proj-2');
+      expect(
+        service.board.filteredIssues.some((item) => item.issueId === createdInProj2.issueId),
+      ).toBe(true);
+
+      // Creating a task while a non-matching query filter is active clears conflicting filters
+      service.setBoardProjectScope('all');
+      service.setBoardQuery('non-matching-query');
+      const createdUnderFilter = await service.createIssue({ title: 'Fresh backlog item' });
+      expect(service.board.query).toBe('');
+      expect(
+        service.board.filteredIssues.some((item) => item.issueId === createdUnderFilter.issueId),
+      ).toBe(true);
+
+      // Creating a sub-issue must NOT alter the board's view preset
+      service.setBoardViewPreset('unread');
+      await service.createSubIssue(createdUnderFilter.issueId, { title: 'Subtask' });
+      expect(service.board.viewPreset).toBe('unread');
+    });
   });
 });

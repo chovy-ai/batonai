@@ -379,9 +379,37 @@ export class BoardManager extends Disposable {
     const created = await this.data.createIssue(input);
     runInAction(() => {
       this.upsertIssue(created);
+      if (!created.parentIssueId) {
+        this.ensureIssueVisible(created);
+      }
     });
     this.onIssuesChanged();
     return created;
+  }
+
+  private ensureIssueVisible(issue: Issue): void {
+    const isVisible = () =>
+      this.model.filteredIssues.some((item) => item.issueId === issue.issueId);
+    if (isVisible()) {
+      return;
+    }
+    if (this.model.projectId !== 'all' && issue.projectId !== this.model.projectId) {
+      this.model.projectId = issue.projectId || 'all';
+      if (isVisible()) {
+        return;
+      }
+    }
+    if (this.model.viewPreset !== 'all') {
+      this.model.viewPreset = 'all';
+      if (isVisible()) {
+        return;
+      }
+    }
+    this.model.query = '';
+    this.model.onlyActiveAgents = false;
+    this.model.priorities.clear();
+    this.model.assigneeFilter = 'all';
+    this.model.labelIds.clear();
   }
 
   async updateIssue(issueId: string, patch: UpdateIssuePatch): Promise<Issue> {

@@ -39,20 +39,19 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
     providers[0];
   const providerModels = useMemo(
     () =>
-      provider?.models.map((option) => ({
+      provider?.models.map((option, index) => ({
         key: JSON.stringify([provider.id, option.id]),
         option,
+        hidden: Boolean(option.hiddenByDefault) || index >= modelQuickShortcuts.length,
       })) ?? [],
     [provider],
   );
   const searching = search.trim().length > 0;
-  const showMore = providerModels.some(
-    ({ key, option }) => option.hiddenByDefault && key !== activeKey,
-  );
+  const showMore = providerModels.some(({ key, hidden }) => hidden && key !== activeKey);
   const visibleModels = useMemo(
     () =>
       providerModels.filter(
-        ({ key, option }) => expanded || searching || !option.hiddenByDefault || key === activeKey,
+        ({ key, hidden }) => expanded || searching || !hidden || key === activeKey,
       ),
     [activeKey, expanded, providerModels, searching],
   );
@@ -157,7 +156,7 @@ export const ComposerModelPanel = memo(function ComposerModelPanel({
           locked={selection.providerLocked}
           onSelectProvider={selectProvider}
         />
-        <div className="flex min-w-0 flex-col [&_[data-slot=command-search]]:px-3.25 [&_[data-slot=command-search]]:gap-1.75 [&_[data-slot=command-search]>span:first-child]:size-3.75 [&_[data-slot=command-search]_svg]:size-3.75 [&_[data-slot=command-search]]:h-9.5 [&_[data-slot=command-search]]:pb-0 [&_[cmdk-input]]:text-label [&_[cmdk-list]]:max-h-none [&_[cmdk-list]]:overflow-visible [&_[cmdk-list]]:py-1.5 [&_[cmdk-list]]:pl-1.5 [&_[cmdk-list]]:pr-2.5 [&_[cmdk-item]]:h-7.75 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:pr-1.5 [&_[data-slot=command-item-end]]:gap-1 [&_[data-slot=command-item-end]]:ps-3 [&_[cmdk-item]>span:first-child>svg]:size-3.75! [&_[cmdk-item]>span:first-child>img]:size-3.75! [&_[data-slot=command-shortcut]]:translate-y-px [&_[cmdk-item]]:text-label [&_[cmdk-group-items]]:gap-0.75 [&_[cmdk-item]_svg]:size-3.5 [&_[data-slot=command-shortcut]]:text-caption [&_[data-slot=command-item-label]]:-translate-y-[1.5px]">
+        <div className="flex min-h-0 min-w-0 flex-col [&_[data-slot=command-search]]:px-3.25 [&_[data-slot=command-search]]:gap-1.75 [&_[data-slot=command-search]>span:first-child]:size-3.75 [&_[data-slot=command-search]_svg]:size-3.75 [&_[data-slot=command-search]]:h-9.5 [&_[data-slot=command-search]]:pb-0 [&_[cmdk-input]]:text-label [&_[cmdk-list]]:py-1.5 [&_[cmdk-list]]:pl-1.5 [&_[cmdk-list]]:pr-2.5 [&_[cmdk-item]]:h-7.75 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]]:pr-1.5 [&_[data-slot=command-item-end]]:gap-1 [&_[data-slot=command-item-end]]:ps-3 [&_[cmdk-item]>span:first-child>svg]:size-3.75! [&_[cmdk-item]>span:first-child>img]:size-3.75! [&_[data-slot=command-shortcut]]:translate-y-px [&_[cmdk-item]]:text-label [&_[cmdk-group-items]]:gap-0.75 [&_[cmdk-item]_svg]:size-3.5 [&_[data-slot=command-shortcut]]:text-caption [&_[data-slot=command-item-label]]:-translate-y-[1.5px]">
           <Command
             label={t('composerAvailableModels')}
             placeholder={t('composerSearchModelsPlaceholder')}

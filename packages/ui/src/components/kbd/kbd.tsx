@@ -28,7 +28,7 @@ const keycapBaseStyle =
 
 const keycapSizeStyle: Record<KbdSize, string> = {
   action:
-    'h-4.5 min-w-4.5 rounded-sm bg-primary-foreground/16 px-0.5 font-mono text-micro font-semibold text-primary-foreground',
+    'h-4.5 min-w-4.5 rounded-sm bg-current/16 px-0.5 font-mono text-micro font-semibold text-current',
   hint: 'h-4.25 min-w-4.5 rounded-sm bg-muted px-1.5 font-mono text-[10px] font-normal text-muted-foreground ring-shadow-divider',
   palette:
     'h-5 min-w-5.5 rounded-(--baton-radius-thumbnail) bg-command-kbd px-1.5 font-mono text-micro font-normal text-muted-foreground ring-shadow-command-kbd forced-colors:border-control',
