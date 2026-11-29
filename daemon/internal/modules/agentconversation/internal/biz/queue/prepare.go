@@ -2,6 +2,7 @@ package queue
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
@@ -31,4 +32,62 @@ func (q *SubmissionQueue) prepareTurn(ctx context.Context, row *conversation.Rec
 		}
 	}
 	return input, nil
+}
+
+// TurnPreparation describes read-only owner preparation for the runtime adapter.
+type TurnPreparation struct {
+	Hold     bool
+	Settings contract.SettingsPatch
+	Events   []conversation.RuntimeAppendEvent
+	Input    RuntimeSendInput
+}
+
+// PrepareTurn reads owner context using the current session supplied by agentrun.
+func (q *SubmissionQueue) PrepareTurn(ctx context.Context, session *conversation.RuntimeSession, request *contract.TurnRequest) (TurnPreparation, error) {
+	var out TurnPreparation
+	row, err := q.conv.ReadRecord(ctx, session.OwnerID)
+	if err != nil {
+		return out, fmt.Errorf("prepare conversation turn: %w", err)
+	}
+	if row.Archived && string(request.Trigger) != "resume" {
+		out.Hold = true
+		return out, nil
+	}
+	item, err := decodeItem(string(request.Submission.Item))
+	if err != nil {
+		return out, fmt.Errorf("prepare conversation turn: %w", err)
+	}
+	patch, err := itemPatch(&item)
+	if err != nil {
+		return out, fmt.Errorf("prepare conversation turn: %w", err)
+	}
+	next, err := conversation.MergeSettings(session.Settings, patch)
+	if err != nil {
+		return out, fmt.Errorf("prepare conversation turn: %w", err)
+	}
+	changes := map[string]string{}
+	if next.Model != session.Settings.Model {
+		changes["model"] = next.Model
+	}
+	if next.ReasoningEffort != session.Settings.ReasoningEffort {
+		changes["reasoning_effort"] = next.ReasoningEffort
+	}
+	if next.ServiceTier != session.Settings.ServiceTier {
+		changes["service_tier"] = next.ServiceTier
+	}
+	if next.PermissionMode != session.Settings.PermissionMode {
+		changes["permission_mode"] = string(next.PermissionMode)
+	}
+	if len(changes) > 0 {
+		payload, err := json.Marshal(struct {
+			Settings map[string]string `json:"settings"`
+		}{changes})
+		if err != nil {
+			return out, fmt.Errorf("encode prepared settings: %w", err)
+		}
+		out.Events = []conversation.RuntimeAppendEvent{{Type: contract.EventConversationUpdated, Payload: payload}}
+	}
+	out.Settings = patch
+	out.Input, err = q.prepareTurn(ctx, &row, session, &item)
+	return out, err
 }

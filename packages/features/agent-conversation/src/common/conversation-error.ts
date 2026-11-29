@@ -8,9 +8,9 @@ const messageKeys = new Map<number, (typeof conversationCoreMessages.keys)[numbe
   [StatusCode.conversationNotFound, 'errorConversationNotFound'],
   [StatusCode.conversationArchived, 'errorConversationArchived'],
   [StatusCode.invalidSubmitItem, 'errorInvalidSubmitItem'],
-  [StatusCode.queueFull, 'errorQueueFull'],
-  [StatusCode.queueRevisionMismatch, 'errorQueueRevisionMismatch'],
-  [StatusCode.submissionNotQueued, 'errorSubmissionNotQueued'],
+  [StatusCode.agentQueueFull, 'errorQueueFull'],
+  [StatusCode.agentQueueRevisionMismatch, 'errorQueueRevisionMismatch'],
+  [StatusCode.agentSubmissionNotQueued, 'errorSubmissionNotQueued'],
   [StatusCode.interactionNotPending, 'errorInteractionNotPending'],
   [StatusCode.agentContextExhausted, 'errorAgentContextExhausted'],
   [StatusCode.agentAuth, 'errorAgentAuth'],
@@ -54,7 +54,7 @@ export function turnErrorMessage({ status, reason }: Turn): string | undefined {
 
 export function queueErrorMessage(code: number): string {
   switch (code) {
-    case StatusCode.queuePaused:
+    case StatusCode.agentQueuePaused:
       return conversationCoreMessages.t('errorQueuePaused');
     case StatusCode.agentDaemonRestarted:
       return conversationCoreMessages.t('errorQueueDaemonRestarted');
@@ -75,7 +75,7 @@ const definitiveRejections = new Set<number>([
   StatusCode.conversationNotFound,
   StatusCode.conversationArchived,
   StatusCode.invalidSubmitItem,
-  StatusCode.queueFull,
+  StatusCode.agentQueueFull,
   StatusCode.agentInvalidPermission,
   StatusCode.unsupportedAgentProvider,
 ]);

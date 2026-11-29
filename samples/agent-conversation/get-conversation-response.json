@@ -189,7 +189,7 @@
       "revision": "7",
       "paused": true,
       "reason": {
-        "code": 201040,
+        "code": 202021,
         "msg": "Previous turn failed"
       },
       "submission_ids": ["s4"],

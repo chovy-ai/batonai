@@ -21,8 +21,11 @@ type Querier interface {
 	FirstUserMessage(ctx context.Context, sessionID string) (string, error)
 	ForkTurns(ctx context.Context, arg ForkTurnsParams) ([]Turn, error)
 	GetInteraction(ctx context.Context, arg GetInteractionParams) (Interaction, error)
+	GetQueue(ctx context.Context, sessionID string) (AgentrunQueue, error)
+	GetQueues(ctx context.Context, sessionIds []string) ([]AgentrunQueue, error)
 	GetSession(ctx context.Context, id string) (Session, error)
 	GetSessions(ctx context.Context, ids []string) ([]Session, error)
+	GetSubmission(ctx context.Context, arg GetSubmissionParams) (AgentrunSubmission, error)
 	GetTurn(ctx context.Context, id string) (Turn, error)
 	IncompleteWorkspaceChanges(ctx context.Context, sessionID string) (bool, error)
 	InsertEvent(ctx context.Context, arg InsertEventParams) error
@@ -30,6 +33,7 @@ type Querier interface {
 	InsertMessage(ctx context.Context, arg InsertMessageParams) error
 	InsertMessageFile(ctx context.Context, arg InsertMessageFileParams) error
 	InsertSession(ctx context.Context, arg InsertSessionParams) error
+	InsertSubmission(ctx context.Context, arg InsertSubmissionParams) error
 	InsertTurn(ctx context.Context, arg InsertTurnParams) error
 	LatestContextUsage(ctx context.Context, sessionID string) (LatestContextUsageRow, error)
 	ListEvents(ctx context.Context, arg ListEventsParams) ([]Event, error)
@@ -40,16 +44,23 @@ type Querier interface {
 	NavigationBefore(ctx context.Context, arg NavigationBeforeParams) ([]NavigationBeforeRow, error)
 	NextTurnIndex(ctx context.Context, sessionID string) (int64, error)
 	PendingInteractions(ctx context.Context, sessionID string) ([]Interaction, error)
+	QueuedSubmissions(ctx context.Context, sessionID string) ([]AgentrunSubmission, error)
+	QueuesWithSubmissions(ctx context.Context) ([]string, error)
 	ResourceEvent(ctx context.Context, arg ResourceEventParams) (Event, error)
 	ResourceEvents(ctx context.Context, arg ResourceEventsParams) ([]Event, error)
 	SaveInteraction(ctx context.Context, arg SaveInteractionParams) error
+	SaveQueuedItem(ctx context.Context, arg SaveQueuedItemParams) (int64, error)
 	SaveSession(ctx context.Context, arg SaveSessionParams) error
+	SaveSubmission(ctx context.Context, arg SaveSubmissionParams) error
 	SaveTurn(ctx context.Context, arg SaveTurnParams) error
+	SetQueuedPosition(ctx context.Context, arg SetQueuedPositionParams) error
+	SubmissionForRequest(ctx context.Context, arg SubmissionForRequestParams) (AgentrunSubmission, error)
 	TurnEvents(ctx context.Context, arg TurnEventsParams) ([]Event, error)
 	TurnIndexBounds(ctx context.Context, sessionID string) (TurnIndexBoundsRow, error)
 	TurnInteractions(ctx context.Context, turnID string) ([]Interaction, error)
 	TurnMessages(ctx context.Context, turnID string) ([]Message, error)
 	UnsettledDelegations(ctx context.Context) ([]Session, error)
+	UpsertQueue(ctx context.Context, arg UpsertQueueParams) error
 	WriteBackgroundTask(ctx context.Context, arg WriteBackgroundTaskParams) error
 }
 

@@ -17,7 +17,6 @@ type Manager struct {
 	repo      Repo
 	runtime   Runtime
 	publisher Publisher
-	files     FileReleaser
 	tx        Tx
 	clock     clock.Clock
 	ids       idgen.Generator
@@ -31,9 +30,9 @@ type Manager struct {
 var _ contract.ConversationService = (*Manager)(nil)
 
 // New constructs a Manager for the conversation subdomain.
-func New(repo Repo, runtime Runtime, publisher Publisher, files FileReleaser, tx Tx, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) *Manager {
+func New(repo Repo, runtime Runtime, publisher Publisher, tx Tx, clk clock.Clock, ids idgen.Generator, logger *slog.Logger) *Manager {
 	return &Manager{
-		repo: repo, runtime: runtime, publisher: publisher, files: files,
+		repo: repo, runtime: runtime, publisher: publisher,
 		tx: tx, clock: clk, ids: ids, logger: logger.With("module", "agentconversation"),
 	}
 }
@@ -374,9 +373,6 @@ func (m *Manager) DeleteConversation(ctx context.Context, id string) error {
 				return fmt.Errorf("delete delegated children: %w", err)
 			}
 		}
-		if err := m.files.Release(ctx, id); err != nil {
-			return fmt.Errorf("release conversation files: %w", err)
-		}
 		if err := m.repo.DeleteConversation(ctx, id); err != nil {
 			return fmt.Errorf("delete conversation row: %w", err)
 		}
@@ -563,7 +559,11 @@ func (m *Manager) ApplyStoredPermission(ctx context.Context, id string, provider
 		if err != nil {
 			return fmt.Errorf("read conversation permission state: %w", err)
 		}
-		if session.Provider != provider || session.ActiveTurnID != "" || u.Row.QueuePriorityTarget != "" {
+		states, err := m.runtime.QueueStates(u.Ctx, []string{u.Row.SessionID})
+		if err != nil {
+			return fmt.Errorf("read permission queue state: %w", err)
+		}
+		if session.Provider != provider || session.ActiveTurnID != "" || states[u.Row.SessionID].PrioritySubmissionID != "" {
 			return errs.ErrInvalidArgument
 		}
 		return u.UpdateSettings(patch)

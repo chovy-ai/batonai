@@ -14,13 +14,7 @@ import (
 // OnEvents folds session events into the owner transaction and schedules its committed pushes.
 func (q *SubmissionQueue) OnEvents(ctx context.Context, conversationID string, events []contract.Event) error {
 	if err := q.conv.Change(ctx, conversationID, func(u *conversation.ChangeUnit) error {
-		u.Events = append(u.Events, events...)
-		for i := range events {
-			if err := q.applySessionEvent(u, &events[i]); err != nil {
-				return err
-			}
-		}
-		return nil
+		return q.ApplyEvents(u, events)
 	}); err != nil {
 		return fmt.Errorf("apply conversation events: %w", err)
 	}
@@ -49,6 +43,14 @@ func (q *SubmissionQueue) RecoverAll(ctx context.Context) error {
 
 func (q *SubmissionQueue) applySessionEvent(u *conversation.ChangeUnit, event *contract.Event) error {
 	switch event.Type {
+	case contract.EventQueueUpdated:
+		var state contract.Queue
+		if err := json.Unmarshal(event.Payload, &state); err != nil {
+			return fmt.Errorf("decode queue projection: %w", err)
+		}
+		count := int64(len(state.SubmissionIDs))
+		u.Summary = u.Summary || count != u.Row.QueueCount
+		u.Row.QueueCount = count
 	case string(contract.EventTurnCompleted):
 		return q.finishConversationTurn(u, event)
 	case contract.EventMessageCreated:
@@ -87,20 +89,14 @@ func (q *SubmissionQueue) finishConversationTurn(u *conversation.ChangeUnit, eve
 		u.Row.CompletedTurnID = turn.ID
 		u.Row.CompletionSeq = event.Seq
 	}
-	if u.Row.QueuePriorityTarget != "" {
-		if u.Row.QueuePriorityReady && u.Row.QueuePriorityTurn == turn.ID {
-			return q.dispatchPriority(u)
-		}
-		return nil
-	}
 	if turn.Status == contract.TurnCompleted {
-		if err := q.sendNext(u); err != nil {
-			return err
+		opened := false
+		for i := range u.Events {
+			opened = opened || u.Events[i].Type == string(contract.EventTurnStarted)
 		}
-		u.GenerateTitle = u.Dispatch == nil && conversation.AutomaticTitlePending(&u.Row)
-		return nil
+		u.GenerateTitle = !opened
 	}
-	return q.PauseQueue(u, contract.ErrQueuePaused)
+	return nil
 }
 
 func (q *SubmissionQueue) recoveryIDs(ctx context.Context) ([]string, error) {
@@ -113,13 +109,6 @@ func (q *SubmissionQueue) recoveryIDs(ctx context.Context) ([]string, error) {
 		for i := range sessions {
 			ids[sessions[i].OwnerID] = struct{}{}
 		}
-		rows, err := q.convRepo.ConversationsWithQueue(ctx)
-		if err != nil {
-			return fmt.Errorf("read conversations with queued submissions: %w", err)
-		}
-		for i := range rows {
-			ids[rows[i].ID] = struct{}{}
-		}
 		return nil
 	})
 	return slices.Sorted(maps.Keys(ids)), err
@@ -130,13 +119,7 @@ func (q *SubmissionQueue) recoverConversation(u *conversation.ChangeUnit) error 
 	if err != nil {
 		return fmt.Errorf("recover session state: %w", err)
 	}
-	u.Events = append(u.Events, events...)
-	u.Summary = len(events) > 0 || u.Row.QueueCount > 0
-	if u.Row.QueuePriorityTarget != "" {
-		u.ClearPriority()
-		u.Row.QueuePaused = false
-	}
-	return q.PauseQueue(u, contract.ErrDaemonRestarted)
+	return q.ApplyEvents(u, events)
 }
 
 // applyOpenedTurn updates only conversation-owned presentation state. The caller
@@ -155,6 +138,50 @@ func (q *SubmissionQueue) applyOpenedTurn(u *conversation.ChangeUnit, turn *cont
 	u.Row.Title, u.Row.TitleState = title, conversation.TitleInitial
 	if err := u.Event(contract.EventConversationUpdated, contract.ConversationPatch{Title: &title}); err != nil {
 		return fmt.Errorf("append initial title event: %w", err)
+	}
+	return nil
+}
+
+// ApplyEvents projects returned or observed runtime events onto the current owner row.
+// It never reenters Change for this row, so delegation wake cannot overwrite outer changes.
+func (q *SubmissionQueue) ApplyEvents(u *conversation.ChangeUnit, events []contract.Event) error {
+	u.Events = append(u.Events, events...)
+	for i := range events {
+		if err := q.applySessionEvent(u, &events[i]); err != nil {
+			return err
+		}
+	}
+	return q.applyOpenedEvents(u, events)
+}
+
+func (q *SubmissionQueue) applyOpenedEvents(u *conversation.ChangeUnit, events []contract.Event) error {
+	messages := make(map[string]contract.Message)
+	for i := range events {
+		event := &events[i]
+		if event.Type == contract.EventMessageCreated {
+			var message contract.Message
+			if err := json.Unmarshal(event.Payload, &message); err != nil {
+				return fmt.Errorf("decode opened message: %w", err)
+			}
+			if message.Role == contract.RoleUser && !message.Steered {
+				messages[message.TurnID] = message
+			}
+		}
+	}
+	for i := range events {
+		event := &events[i]
+		if event.Type != string(contract.EventTurnStarted) {
+			continue
+		}
+		var turn contract.Turn
+		if err := json.Unmarshal(event.Payload, &turn); err != nil {
+			return fmt.Errorf("decode opened turn: %w", err)
+		}
+		if message, ok := messages[turn.ID]; ok {
+			if err := q.applyOpenedTurn(u, &turn, &message); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

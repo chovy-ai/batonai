@@ -208,10 +208,6 @@ func (noopPub) PublishSummaries(context.Context, int64, []contract.Conversation)
 func (noopPub) PublishDeleted(context.Context, int64, string)                    {}
 func (noopPub) PublishEvents(context.Context, string, []contract.Event)          {}
 
-type noopFiles struct{}
-
-func (noopFiles) Release(context.Context, string) error { return nil }
-
 func TestHistoryImporterListImportAndSingleFlight(t *testing.T) {
 	t.Parallel()
 	tx := &memTx{}
@@ -219,7 +215,7 @@ func TestHistoryImporterListImportAndSingleFlight(t *testing.T) {
 	impRepo := &memImportRepo{imported: make(map[string]string), projects: map[string]bool{"proj-1": true}}
 	rt := &memRuntime{sessions: make(map[string]conversation.RuntimeSession), tx: tx}
 	clk := clock.NewManual(time.Date(2026, 11, 25, 12, 0, 0, 0, time.UTC))
-	mgr := conversation.New(convRepo, rt, noopPub{}, noopFiles{}, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
+	mgr := conversation.New(convRepo, rt, noopPub{}, tx, clk, &memIDs{}, slog.New(slog.DiscardHandler))
 	imp := New(mgr, convRepo, impRepo, rt, clk, slog.New(slog.DiscardHandler))
 
 	// Invalid provider rejected.
@@ -267,4 +263,8 @@ func TestHistoryImporterListImportAndSingleFlight(t *testing.T) {
 	if !errors.Is(busyErr, contract.ErrImportRunning) {
 		t.Fatalf("concurrent import err = %v, want ErrImportRunning", busyErr)
 	}
+}
+
+func (rt *memRuntime) QueueStates(context.Context, []string) (map[string]contract.QueueState, error) {
+	return map[string]contract.QueueState{}, nil
 }

@@ -4,9 +4,6 @@ SELECT * FROM conversation WHERE id = ?;
 -- name: ListConversations :many
 SELECT * FROM conversation WHERE list_seq > ? ORDER BY list_seq;
 
--- name: ConversationsWithQueue :many
-SELECT * FROM conversation WHERE queue_count > 0 ORDER BY id;
-
 -- name: InsertConversation :exec
 INSERT INTO conversation (id, session_id, kind, created_at, updated_at)
 VALUES (?, ?, 'main', ?, ?);
@@ -26,10 +23,9 @@ SELECT * FROM conversation_creation_receipt WHERE client_request_id = ?;
 
 -- name: SaveConversation :exec
 UPDATE conversation SET title = ?, title_state = ?, archived = ?, pinned = ?,
-  queue_revision = ?, queue_paused = ?, queue_error_code = ?, queue_error_msg = ?, list_seq = ?,
+  list_seq = ?,
   last_message_preview = ?, queue_count = ?, updated_at = ?, last_turn_sent_at = ?,
-  completed_turn_id = ?, completion_seq = ?, read_completion_seq = ?,
-  queue_priority_target = ?, queue_priority_turn = ?, queue_priority_ready = ?, queue_priority_resume = ?
+  completed_turn_id = ?, completion_seq = ?, read_completion_seq = ?
 WHERE id = ?;
 
 -- name: DeleteConversation :exec
@@ -40,28 +36,6 @@ UPDATE conversation_list_counter SET last_seq = last_seq + 1 WHERE id = 1 RETURN
 
 -- name: ListSeq :one
 SELECT last_seq FROM conversation_list_counter WHERE id = 1;
-
--- name: QueuedSubmissions :many
-SELECT * FROM submission WHERE conversation_id = ? AND status = 'queued' ORDER BY position, id;
-
--- name: InsertSubmission :exec
-INSERT INTO submission (id, conversation_id, position, item, status, created_at, client_request_id, request_fingerprint)
-VALUES (?, ?, ?, ?, 'queued', ?, ?, ?);
-
--- name: SubmissionForRequest :one
-SELECT * FROM submission WHERE conversation_id = ? AND client_request_id = ?;
-
--- name: GetSubmission :one
-SELECT * FROM submission WHERE conversation_id = ? AND id = ?;
-
--- name: SaveSubmission :exec
-UPDATE submission SET status = ?, message_id = ? WHERE id = ?;
-
--- name: SetQueuedPosition :exec
-UPDATE submission SET position = ? WHERE conversation_id = ? AND id = ? AND status = 'queued';
-
--- name: SaveQueuedItem :execrows
-UPDATE submission SET item = ? WHERE conversation_id = ? AND id = ? AND status = 'queued';
 
 -- name: InsertFolderProject :exec
 INSERT INTO conversation_project (id, path, title, created_at) VALUES (?, ?, ?, ?)

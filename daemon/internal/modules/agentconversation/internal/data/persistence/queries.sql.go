@@ -11,7 +11,7 @@ import (
 )
 
 const childConversations = `-- name: ChildConversations :many
-SELECT id, session_id, kind, title, pinned, archived, queue_revision, queue_paused, queue_error_code, queue_error_msg, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, queue_priority_target, queue_priority_turn, queue_priority_ready, queue_priority_resume, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE parent_conversation_id = ? ORDER BY created_at, id
+SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE parent_conversation_id = ? ORDER BY created_at, id
 `
 
 func (q *Queries) ChildConversations(ctx context.Context, parentConversationID sql.NullString) ([]Conversation, error) {
@@ -30,10 +30,6 @@ func (q *Queries) ChildConversations(ctx context.Context, parentConversationID s
 			&i.Title,
 			&i.Pinned,
 			&i.Archived,
-			&i.QueueRevision,
-			&i.QueuePaused,
-			&i.QueueErrorCode,
-			&i.QueueErrorMsg,
 			&i.QueueCount,
 			&i.ListSeq,
 			&i.LastMessagePreview,
@@ -43,10 +39,6 @@ func (q *Queries) ChildConversations(ctx context.Context, parentConversationID s
 			&i.CompletedTurnID,
 			&i.CompletionSeq,
 			&i.ReadCompletionSeq,
-			&i.QueuePriorityTarget,
-			&i.QueuePriorityTurn,
-			&i.QueuePriorityReady,
-			&i.QueuePriorityResume,
 			&i.SideSourceID,
 			&i.SideSourceTurnID,
 			&i.SideQuote,
@@ -79,66 +71,6 @@ func (q *Queries) ConversationCreation(ctx context.Context, clientRequestID stri
 	var i ConversationCreationReceipt
 	err := row.Scan(&i.ClientRequestID, &i.ConversationID, &i.RequestFingerprint)
 	return i, err
-}
-
-const conversationsWithQueue = `-- name: ConversationsWithQueue :many
-SELECT id, session_id, kind, title, pinned, archived, queue_revision, queue_paused, queue_error_code, queue_error_msg, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, queue_priority_target, queue_priority_turn, queue_priority_ready, queue_priority_resume, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE queue_count > 0 ORDER BY id
-`
-
-func (q *Queries) ConversationsWithQueue(ctx context.Context) ([]Conversation, error) {
-	rows, err := q.db.QueryContext(ctx, conversationsWithQueue)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Conversation
-	for rows.Next() {
-		var i Conversation
-		if err := rows.Scan(
-			&i.ID,
-			&i.SessionID,
-			&i.Kind,
-			&i.Title,
-			&i.Pinned,
-			&i.Archived,
-			&i.QueueRevision,
-			&i.QueuePaused,
-			&i.QueueErrorCode,
-			&i.QueueErrorMsg,
-			&i.QueueCount,
-			&i.ListSeq,
-			&i.LastMessagePreview,
-			&i.CreatedAt,
-			&i.UpdatedAt,
-			&i.LastTurnSentAt,
-			&i.CompletedTurnID,
-			&i.CompletionSeq,
-			&i.ReadCompletionSeq,
-			&i.QueuePriorityTarget,
-			&i.QueuePriorityTurn,
-			&i.QueuePriorityReady,
-			&i.QueuePriorityResume,
-			&i.SideSourceID,
-			&i.SideSourceTurnID,
-			&i.SideQuote,
-			&i.SideContext,
-			&i.ForkSourceID,
-			&i.ForkSourceTurnID,
-			&i.ProjectID,
-			&i.TitleState,
-			&i.ParentConversationID,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
 }
 
 const deleteConversation = `-- name: DeleteConversation :exec
@@ -194,7 +126,7 @@ func (q *Queries) FolderProjectByPath(ctx context.Context, path string) (Convers
 }
 
 const getConversation = `-- name: GetConversation :one
-SELECT id, session_id, kind, title, pinned, archived, queue_revision, queue_paused, queue_error_code, queue_error_msg, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, queue_priority_target, queue_priority_turn, queue_priority_ready, queue_priority_resume, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE id = ?
+SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE id = ?
 `
 
 func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation, error) {
@@ -207,10 +139,6 @@ func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation,
 		&i.Title,
 		&i.Pinned,
 		&i.Archived,
-		&i.QueueRevision,
-		&i.QueuePaused,
-		&i.QueueErrorCode,
-		&i.QueueErrorMsg,
 		&i.QueueCount,
 		&i.ListSeq,
 		&i.LastMessagePreview,
@@ -220,10 +148,6 @@ func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation,
 		&i.CompletedTurnID,
 		&i.CompletionSeq,
 		&i.ReadCompletionSeq,
-		&i.QueuePriorityTarget,
-		&i.QueuePriorityTurn,
-		&i.QueuePriorityReady,
-		&i.QueuePriorityResume,
 		&i.SideSourceID,
 		&i.SideSourceTurnID,
 		&i.SideQuote,
@@ -233,33 +157,6 @@ func (q *Queries) GetConversation(ctx context.Context, id string) (Conversation,
 		&i.ProjectID,
 		&i.TitleState,
 		&i.ParentConversationID,
-	)
-	return i, err
-}
-
-const getSubmission = `-- name: GetSubmission :one
-SELECT id, conversation_id, position, item, status, message_id, reserved_for_conversation_id, created_at, client_request_id, request_fingerprint FROM submission WHERE conversation_id = ? AND id = ?
-`
-
-type GetSubmissionParams struct {
-	ConversationID string
-	ID             string
-}
-
-func (q *Queries) GetSubmission(ctx context.Context, arg GetSubmissionParams) (Submission, error) {
-	row := q.db.QueryRowContext(ctx, getSubmission, arg.ConversationID, arg.ID)
-	var i Submission
-	err := row.Scan(
-		&i.ID,
-		&i.ConversationID,
-		&i.Position,
-		&i.Item,
-		&i.Status,
-		&i.MessageID,
-		&i.ReservedForConversationID,
-		&i.CreatedAt,
-		&i.ClientRequestID,
-		&i.RequestFingerprint,
 	)
 	return i, err
 }
@@ -446,36 +343,8 @@ func (q *Queries) InsertSideConversation(ctx context.Context, arg InsertSideConv
 	return err
 }
 
-const insertSubmission = `-- name: InsertSubmission :exec
-INSERT INTO submission (id, conversation_id, position, item, status, created_at, client_request_id, request_fingerprint)
-VALUES (?, ?, ?, ?, 'queued', ?, ?, ?)
-`
-
-type InsertSubmissionParams struct {
-	ID                 string
-	ConversationID     string
-	Position           int64
-	Item               string
-	CreatedAt          int64
-	ClientRequestID    sql.NullString
-	RequestFingerprint sql.NullString
-}
-
-func (q *Queries) InsertSubmission(ctx context.Context, arg InsertSubmissionParams) error {
-	_, err := q.db.ExecContext(ctx, insertSubmission,
-		arg.ID,
-		arg.ConversationID,
-		arg.Position,
-		arg.Item,
-		arg.CreatedAt,
-		arg.ClientRequestID,
-		arg.RequestFingerprint,
-	)
-	return err
-}
-
 const listConversations = `-- name: ListConversations :many
-SELECT id, session_id, kind, title, pinned, archived, queue_revision, queue_paused, queue_error_code, queue_error_msg, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, queue_priority_target, queue_priority_turn, queue_priority_ready, queue_priority_resume, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE list_seq > ? ORDER BY list_seq
+SELECT id, session_id, kind, title, pinned, archived, queue_count, list_seq, last_message_preview, created_at, updated_at, last_turn_sent_at, completed_turn_id, completion_seq, read_completion_seq, side_source_id, side_source_turn_id, side_quote, side_context, fork_source_id, fork_source_turn_id, project_id, title_state, parent_conversation_id FROM conversation WHERE list_seq > ? ORDER BY list_seq
 `
 
 func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conversation, error) {
@@ -494,10 +363,6 @@ func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conve
 			&i.Title,
 			&i.Pinned,
 			&i.Archived,
-			&i.QueueRevision,
-			&i.QueuePaused,
-			&i.QueueErrorCode,
-			&i.QueueErrorMsg,
 			&i.QueueCount,
 			&i.ListSeq,
 			&i.LastMessagePreview,
@@ -507,10 +372,6 @@ func (q *Queries) ListConversations(ctx context.Context, listSeq int64) ([]Conve
 			&i.CompletedTurnID,
 			&i.CompletionSeq,
 			&i.ReadCompletionSeq,
-			&i.QueuePriorityTarget,
-			&i.QueuePriorityTurn,
-			&i.QueuePriorityReady,
-			&i.QueuePriorityResume,
 			&i.SideSourceID,
 			&i.SideSourceTurnID,
 			&i.SideQuote,
@@ -649,44 +510,6 @@ func (q *Queries) NextListSeq(ctx context.Context) (int64, error) {
 	return last_seq, err
 }
 
-const queuedSubmissions = `-- name: QueuedSubmissions :many
-SELECT id, conversation_id, position, item, status, message_id, reserved_for_conversation_id, created_at, client_request_id, request_fingerprint FROM submission WHERE conversation_id = ? AND status = 'queued' ORDER BY position, id
-`
-
-func (q *Queries) QueuedSubmissions(ctx context.Context, conversationID string) ([]Submission, error) {
-	rows, err := q.db.QueryContext(ctx, queuedSubmissions, conversationID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Submission
-	for rows.Next() {
-		var i Submission
-		if err := rows.Scan(
-			&i.ID,
-			&i.ConversationID,
-			&i.Position,
-			&i.Item,
-			&i.Status,
-			&i.MessageID,
-			&i.ReservedForConversationID,
-			&i.CreatedAt,
-			&i.ClientRequestID,
-			&i.RequestFingerprint,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const recordCompaction = `-- name: RecordCompaction :exec
 INSERT INTO conversation_compaction (conversation_id, client_request_id, turn_id) VALUES (?, ?, ?)
 `
@@ -735,35 +558,26 @@ func (q *Queries) RecordImport(ctx context.Context, arg RecordImportParams) erro
 
 const saveConversation = `-- name: SaveConversation :exec
 UPDATE conversation SET title = ?, title_state = ?, archived = ?, pinned = ?,
-  queue_revision = ?, queue_paused = ?, queue_error_code = ?, queue_error_msg = ?, list_seq = ?,
+  list_seq = ?,
   last_message_preview = ?, queue_count = ?, updated_at = ?, last_turn_sent_at = ?,
-  completed_turn_id = ?, completion_seq = ?, read_completion_seq = ?,
-  queue_priority_target = ?, queue_priority_turn = ?, queue_priority_ready = ?, queue_priority_resume = ?
+  completed_turn_id = ?, completion_seq = ?, read_completion_seq = ?
 WHERE id = ?
 `
 
 type SaveConversationParams struct {
-	Title               string
-	TitleState          string
-	Archived            int64
-	Pinned              int64
-	QueueRevision       int64
-	QueuePaused         int64
-	QueueErrorCode      sql.NullInt64
-	QueueErrorMsg       sql.NullString
-	ListSeq             int64
-	LastMessagePreview  string
-	QueueCount          int64
-	UpdatedAt           int64
-	LastTurnSentAt      sql.NullInt64
-	CompletedTurnID     sql.NullString
-	CompletionSeq       int64
-	ReadCompletionSeq   int64
-	QueuePriorityTarget sql.NullString
-	QueuePriorityTurn   sql.NullString
-	QueuePriorityReady  int64
-	QueuePriorityResume int64
-	ID                  string
+	Title              string
+	TitleState         string
+	Archived           int64
+	Pinned             int64
+	ListSeq            int64
+	LastMessagePreview string
+	QueueCount         int64
+	UpdatedAt          int64
+	LastTurnSentAt     sql.NullInt64
+	CompletedTurnID    sql.NullString
+	CompletionSeq      int64
+	ReadCompletionSeq  int64
+	ID                 string
 }
 
 func (q *Queries) SaveConversation(ctx context.Context, arg SaveConversationParams) error {
@@ -772,10 +586,6 @@ func (q *Queries) SaveConversation(ctx context.Context, arg SaveConversationPara
 		arg.TitleState,
 		arg.Archived,
 		arg.Pinned,
-		arg.QueueRevision,
-		arg.QueuePaused,
-		arg.QueueErrorCode,
-		arg.QueueErrorMsg,
 		arg.ListSeq,
 		arg.LastMessagePreview,
 		arg.QueueCount,
@@ -784,10 +594,6 @@ func (q *Queries) SaveConversation(ctx context.Context, arg SaveConversationPara
 		arg.CompletedTurnID,
 		arg.CompletionSeq,
 		arg.ReadCompletionSeq,
-		arg.QueuePriorityTarget,
-		arg.QueuePriorityTurn,
-		arg.QueuePriorityReady,
-		arg.QueuePriorityResume,
 		arg.ID,
 	)
 	return err
@@ -806,81 +612,6 @@ type SaveProviderPermissionParams struct {
 func (q *Queries) SaveProviderPermission(ctx context.Context, arg SaveProviderPermissionParams) error {
 	_, err := q.db.ExecContext(ctx, saveProviderPermission, arg.Provider, arg.PermissionMode)
 	return err
-}
-
-const saveQueuedItem = `-- name: SaveQueuedItem :execrows
-UPDATE submission SET item = ? WHERE conversation_id = ? AND id = ? AND status = 'queued'
-`
-
-type SaveQueuedItemParams struct {
-	Item           string
-	ConversationID string
-	ID             string
-}
-
-func (q *Queries) SaveQueuedItem(ctx context.Context, arg SaveQueuedItemParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, saveQueuedItem, arg.Item, arg.ConversationID, arg.ID)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected()
-}
-
-const saveSubmission = `-- name: SaveSubmission :exec
-UPDATE submission SET status = ?, message_id = ? WHERE id = ?
-`
-
-type SaveSubmissionParams struct {
-	Status    string
-	MessageID sql.NullString
-	ID        string
-}
-
-func (q *Queries) SaveSubmission(ctx context.Context, arg SaveSubmissionParams) error {
-	_, err := q.db.ExecContext(ctx, saveSubmission, arg.Status, arg.MessageID, arg.ID)
-	return err
-}
-
-const setQueuedPosition = `-- name: SetQueuedPosition :exec
-UPDATE submission SET position = ? WHERE conversation_id = ? AND id = ? AND status = 'queued'
-`
-
-type SetQueuedPositionParams struct {
-	Position       int64
-	ConversationID string
-	ID             string
-}
-
-func (q *Queries) SetQueuedPosition(ctx context.Context, arg SetQueuedPositionParams) error {
-	_, err := q.db.ExecContext(ctx, setQueuedPosition, arg.Position, arg.ConversationID, arg.ID)
-	return err
-}
-
-const submissionForRequest = `-- name: SubmissionForRequest :one
-SELECT id, conversation_id, position, item, status, message_id, reserved_for_conversation_id, created_at, client_request_id, request_fingerprint FROM submission WHERE conversation_id = ? AND client_request_id = ?
-`
-
-type SubmissionForRequestParams struct {
-	ConversationID  string
-	ClientRequestID sql.NullString
-}
-
-func (q *Queries) SubmissionForRequest(ctx context.Context, arg SubmissionForRequestParams) (Submission, error) {
-	row := q.db.QueryRowContext(ctx, submissionForRequest, arg.ConversationID, arg.ClientRequestID)
-	var i Submission
-	err := row.Scan(
-		&i.ID,
-		&i.ConversationID,
-		&i.Position,
-		&i.Item,
-		&i.Status,
-		&i.MessageID,
-		&i.ReservedForConversationID,
-		&i.CreatedAt,
-		&i.ClientRequestID,
-		&i.RequestFingerprint,
-	)
-	return i, err
 }
 
 const upsertWorkspaceGrant = `-- name: UpsertWorkspaceGrant :one

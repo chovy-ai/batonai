@@ -40,7 +40,7 @@ Codex 的恢复和 fork 会保留旧的 developer 消息。指令变更时，适
 
 调用方在事务中使用 `Send` 写入用户消息、轮次和事件，提交并发布后再执行 `Followup`，以便按 `session/<id>` 排队发出。发出失败仍会收尾已经受理的轮次。
 
-调用方主动发起的写操作返回本次事件。运行时回调、异步收尾及 steer 在写入事务末尾调用 session 所属种类的 `Observer`。观察者可以在同一事务中更新自己的资源，或通过 `Send` 开下一轮。观察者失败时回滚本批写入；本模块再尝试把当前轮次标成失败。
+调用方主动发起的写操作返回本次事件。运行时回调、异步收尾及 steer 在写入事务末尾调用 session 所属种类的 `Observer`。观察者可以在同一事务中更新自己的资源，或通过 `Submit` 提交业务叫醒输入。观察者失败时回滚本批写入；本模块再尝试把当前轮次标成失败。
 
 `Answer`、`Interrupt`、`Delete` 返回的 `Followup` 在提交后执行，送达错误交回调用方。`Recover` 加入调用方的启动恢复事务，清理旧句柄、结束正在运行的轮次并将未回答的交互标为 detached。
 
@@ -88,3 +88,27 @@ session 的 `kind` 由 `SessionKind` 定义：`main` 是普通 session，`delega
 ## Managed MCP inheritance
 
 Managed homes read the Provider's global MCP catalog before each launch fingerprint is computed. Managed definitions override inherited names without field merging; `batonai_memory`, `batonai_issue` and `batonai_delegation` remain daemon-owned. Ordinary conversations keep native discovery. Native options stay in `MCPServer.NativeConfig`; public catalog responses only contain connection summaries. Claude passes native entries in its explicit MCP configuration, Codex writes them to the managed TOML, and Antigravity writes native entries to `config/mcp_config.json` while sending managed entries over ACP. Reads happen outside write transactions. A configuration read failure fails launch rather than silently dropping inherited tools.
+
+## 可选提交队列（2026-11-29）
+
+归属方通过 `Prepare(ownerKind, TurnPreparer)` 登记只读回调后，可以使用 `Submit`、`UpdateQueue`、`TakeQueued`、`HoldQueue`。未登记的归属类型写入返回 `ErrInvalid`，读取为空；停止、失败和恢复不为它创建队列。直接 `Send` 不经过回调。
+
+队列在 `agentrun_queue`，提交在 `agentrun_submission`。首次变更才建队列行，清空后保留版本直到 session 删除。文件统一绑定 `session`；移除、编辑不释放，会话删除统一释放。`Queue`、`Submission` 和两个 updated 事件的字段保持不变。
+
+| 词                                        | 含义                                                                         |
+| ----------------------------------------- | ---------------------------------------------------------------------------- |
+| `queued` / `attached` / `removed`         | 等待、已关联用户消息、已移除的提交。                                         |
+| `revision`                                | 每次队列变更加一；确认停止送达仅写 ready 标记，不增加版本。                  |
+| `priority_submission_id`                  | 立即发送正在等待上一轮停止的目标。                                           |
+| `submit` / `next` / `priority` / `resume` | `TurnTrigger`：新提交、队列续发、立即发送、已回答交互续接。                  |
+| `Deferred`                                | 接受提交但不调度；启动恢复期间的委派叫醒使用。                               |
+| `ResumeText`                              | 已回答 detached 交互的续接文本；普通会话和智能体使用，issue 保持自己的文字。 |
+| `queue.updated` / `submission.updated`    | 本模块写入的队列和提交完整状态事件。                                         |
+
+每个队列最多 100 条。完成后自动发下一条；失败或中断后暂停非空运行队列，原因 `202021`；重启恢复清除切换并以 `202014` 暂停所有非空队列，不调度。立即发送先记录暂停及目标，提交后送达停止请求，再用不随请求取消的第二事务确认；失败清除目标并保存暂停原因，成功等待对应轮次结束后发送目标。
+
+`PrepareTurn` 在写事务内只读：使用传入的当前 session，不重新 Get，不写表、不调用该 session 的写方法、没有外部 IO。业务行必须先写入才能 Submit。返回 Settings、用户消息前的 Events、Launch 和上下文；Hold 留在队列，resume 触发不接受 Hold。错误回滚命令，自动完成时由现有失败补救暂停队列。
+
+`SubmitInput.RequestID` 是可选的按 session 去重参数，比较原始输入字节 SHA-256；不带时存 NULL。普通会话有明确的重试需求，其他调用方必须先有自己的幂等需求才能传入。替换不改原始回执或指纹。
+
+升级迁移丢弃旧排队记录及旧回执、释放旧 conversation 文件绑定，但从旧队列延续 revision。历史消息、事件、已发送文件保持。五个队列错误迁入 `202017`–`202021`，原因均以 `agent_` 开头；旧 `201004/201005/201006/201010/201040` 停用且不得复用。

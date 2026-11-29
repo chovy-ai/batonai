@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/chovy-ai/batonai/daemon/internal/modules/agentconversation/contract"
-	"github.com/chovy-ai/batonai/shared/errs"
 )
 
 // OwnerKind identifies agentconversation as the owner in agentrun and filestore.
@@ -38,11 +37,6 @@ type Record struct {
 	TitleState           string
 	Archived             bool
 	Pinned               bool
-	QueueRevision        int64
-	QueuePaused          bool
-	QueueErrorCode       int64
-	HasQueueError        bool
-	QueueErrorMsg        string
 	ListSeq              int64
 	LastMessagePreview   string
 	QueueCount           int64
@@ -61,10 +55,6 @@ type Record struct {
 	ForkSourceTurnID     string
 	ProjectID            string
 	ParentConversationID string
-	QueuePriorityTarget  string
-	QueuePriorityTurn    string
-	QueuePriorityReady   bool
-	QueuePriorityResume  bool
 }
 
 // CreationReceipt records the idempotency mapping for a client request ID.
@@ -138,7 +128,6 @@ func LaunchFor(row *Record, session *RuntimeSession) LaunchSpec {
 type Repo interface {
 	GetConversation(ctx context.Context, id string) (Record, error)
 	ListConversations(ctx context.Context, afterListSeq int64) ([]Record, error)
-	ConversationsWithQueue(ctx context.Context) ([]Record, error)
 	InsertConversation(ctx context.Context, id, sessionID string, now int64) error
 	InsertSideConversation(ctx context.Context, id, sessionID string, now int64, side *SideCreation) error
 	InsertForkConversation(ctx context.Context, id, sessionID, title, lastPreview string, now int64, source contract.ForkLineage) error
@@ -155,6 +144,7 @@ type Repo interface {
 
 // Runtime adapts the local agent runtime session operations used by the conversation subdomain.
 type Runtime interface {
+	QueueStates(context.Context, []string) (map[string]contract.QueueState, error)
 	Create(ctx context.Context, in *RuntimeCreateInput) (RuntimeSession, error)
 	Get(ctx context.Context, sessionID string) (RuntimeSession, error)
 	GetMany(ctx context.Context, sessionIDs []string) ([]RuntimeSession, error)
@@ -179,11 +169,6 @@ type Publisher interface {
 	PublishSummaries(ctx context.Context, listSeq int64, conversations []contract.Conversation)
 	PublishDeleted(ctx context.Context, listSeq int64, conversationID string)
 	PublishEvents(ctx context.Context, conversationID string, events []contract.Event)
-}
-
-// FileReleaser releases attachment ownership when conversations are deleted.
-type FileReleaser interface {
-	Release(ctx context.Context, conversationID string) error
 }
 
 // ProjectReader reads folder projects and provider permission defaults for conversation list snapshots.
@@ -253,22 +238,6 @@ func (u *ChangeUnit) UpdateSettings(patch contract.SettingsPatch) error {
 	}{changes})
 }
 
-// ClearQueuePause clears any paused state and error reason on the queue.
-func (u *ChangeUnit) ClearQueuePause() {
-	u.Row.QueuePaused = false
-	u.Row.HasQueueError = false
-	u.Row.QueueErrorCode = 0
-	u.Row.QueueErrorMsg = ""
-}
-
-// ClearPriority clears any pending queue priority handoff markers.
-func (u *ChangeUnit) ClearPriority() {
-	u.Row.QueuePriorityTarget = ""
-	u.Row.QueuePriorityTurn = ""
-	u.Row.QueuePriorityReady = false
-	u.Row.QueuePriorityResume = false
-}
-
 // Summary projects a conversation row and its runtime session into the external summary DTO.
 func Summary(row *Record, session *RuntimeSession) contract.Conversation {
 	state := contract.StatusIdle
@@ -300,14 +269,6 @@ func Summary(row *Record, session *RuntimeSession) contract.Conversation {
 		out.Fork = &contract.ForkLineage{SourceID: row.ForkSourceID, SourceTurnID: row.ForkSourceTurnID}
 	}
 	return out
-}
-
-// ReasonFromRecord constructs a queue pause reason if one is stored on the row.
-func ReasonFromRecord(row *Record) *contract.Reason {
-	if !row.HasQueueError {
-		return nil
-	}
-	return &contract.Reason{Code: Count32(row.QueueErrorCode), Msg: row.QueueErrorMsg}
 }
 
 // SideReferencePrefix formats the side conversation snapshot prefix sent on turns.
@@ -400,9 +361,4 @@ func Count32(value int64) int32 {
 		return math.MaxInt32
 	}
 	return int32(value)
-}
-
-// FormatPauseError returns the code and message stored when pausing a queue for reason.
-func FormatPauseError(reason *errs.Error) (int64, string) {
-	return int64(reason.Code()), reason.Error()
 }

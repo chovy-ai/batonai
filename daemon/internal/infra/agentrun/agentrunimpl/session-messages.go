@@ -78,37 +78,50 @@ func (s *Sessions) Send(ctx context.Context, id string, request *agentrun.Sessio
 	}
 	var out agentrun.SendResult
 	err := s.change(ctx, id, false, func(tx *change) error {
-		if tx.row.ActiveTurnID.Valid {
-			return agentrun.ErrBusy
-		}
-		if err := s.ValidateLaunch(agentrun.Provider(tx.row.Provider), input.Launch); err != nil {
-			return err
-		}
-		if err := s.retainFiles(tx, &input); err != nil {
-			return err
-		}
-		turn, message, err := s.startRequestedTurn(tx, &input)
-		if err != nil {
-			return err
-		}
-		if err := tx.cancelPending("", true); err != nil {
-			return err
-		}
-		if err := tx.linkResumedInteractions(turn.ID, input.ResumesInteractions); err != nil {
-			return err
-		}
-		out = agentrun.SendResult{Turn: turnResource(&turn), Message: message, Events: tx.events}
-		tx.capture = &out.Session
-		return nil
+		var err error
+		out, err = s.sendInChange(tx, &input)
+		return err
 	})
 	if err != nil {
 		return agentrun.SendResult{}, err
 	}
-	if input.ReferencePrefix != "" && !out.Session.HasNativeState {
-		input.Text = input.ReferencePrefix + input.Text
+	return out, nil
+}
+
+func (s *Sessions) sendInChange(tx *change, input *agentrun.SessionInput) (agentrun.SendResult, error) {
+	if tx.row.ActiveTurnID.Valid {
+		return agentrun.SendResult{}, agentrun.ErrBusy
 	}
-	input.ReferencePrefix = ""
-	job := &sendJob{turnID: out.Turn.ID, item: input, reset: input.ResetSettings}
+	if err := s.ValidateLaunch(agentrun.Provider(tx.row.Provider), input.Launch); err != nil {
+		return agentrun.SendResult{}, err
+	}
+	if err := s.retainFiles(tx, input); err != nil {
+		return agentrun.SendResult{}, err
+	}
+	turn, message, err := s.startRequestedTurn(tx, input)
+	if err != nil {
+		return agentrun.SendResult{}, err
+	}
+	if err := tx.cancelPending("", true); err != nil {
+		return agentrun.SendResult{}, err
+	}
+	if err := tx.linkResumedInteractions(turn.ID, input.ResumesInteractions); err != nil {
+		return agentrun.SendResult{}, err
+	}
+	out := agentrun.SendResult{Turn: turnResource(&turn), Message: message, Events: tx.events, Session: sessionResource(&tx.row)}
+	copied := *input
+	if copied.Launch != nil {
+		copied.Launch, err = snapshotLaunch(copied.Launch)
+		if err != nil {
+			return agentrun.SendResult{}, err
+		}
+	}
+	if copied.ReferencePrefix != "" && !out.Session.HasNativeState {
+		copied.Text = copied.ReferencePrefix + copied.Text
+	}
+	copied.ReferencePrefix = ""
+	job := &sendJob{turnID: turn.ID, item: copied, reset: copied.ResetSettings}
+	id := tx.row.ID
 	out.Followup = func(ctx context.Context) error {
 		if store.InWriteTx(ctx) {
 			return fmt.Errorf("enqueue session send: %w", store.ErrInWriteTx)

@@ -16,20 +16,15 @@
 | `201001` | `conversation_not_found`                   | `daemon/internal/modules/agentconversation/contract` | conversation not found                                               |
 | `201002` | `conversation_archived`                    | `daemon/internal/modules/agentconversation/contract` | conversation is archived                                             |
 | `201003` | `invalid_submit_item`                      | `daemon/internal/modules/agentconversation/contract` | invalid submission content                                           |
-| `201004` | `queue_full`                               | `daemon/internal/modules/agentconversation/contract` | queue is full                                                        |
-| `201005` | `queue_revision_mismatch`                  | `daemon/internal/modules/agentconversation/contract` | queue revision does not match                                        |
-| `201006` | `submission_not_queued`                    | `daemon/internal/modules/agentconversation/contract` | submission is no longer queued                                       |
 | `201007` | `conversation_directory_locked`            | `daemon/internal/modules/agentconversation/contract` | conversation has already started                                     |
 | `201008` | `interaction_not_pending`                  | `daemon/internal/modules/agentconversation/contract` | interaction is no longer pending                                     |
 | `201009` | `invalid_interaction_answer`               | `daemon/internal/modules/agentconversation/contract` | interaction answer is invalid                                        |
-| `201010` | `queue_transition`                         | `daemon/internal/modules/agentconversation/contract` | the queue is switching to a selected submission                      |
 | `201011` | `compaction_unavailable`                   | `daemon/internal/modules/agentconversation/contract` | context compaction requires a settled native conversation            |
 | `201012` | `conversation_import_running`              | `daemon/internal/modules/agentconversation/contract` | another history import is running                                    |
 | `201013` | `delegation_not_found`                     | `daemon/internal/modules/agentconversation/contract` | delegated conversation not found                                     |
 | `201014` | `delegation_not_allowed`                   | `daemon/internal/modules/agentconversation/contract` | this conversation cannot delegate now                                |
 | `201015` | `invalid_delegation_token`                 | `daemon/internal/modules/agentconversation/contract` | delegation token is invalid                                          |
 | `201016` | `delegation_delete_not_allowed`            | `daemon/internal/modules/agentconversation/contract` | a delegated conversation follows its parent                          |
-| `201040` | `queue_paused`                             | `daemon/internal/modules/agentconversation/contract` | previous turn ended without completing                               |
 | `202001` | `agent_resume_rejected`                    | `daemon/internal/infra/agentrun`                     | agent rejected session resume                                        |
 | `202002` | `agent_fork_failed`                        | `daemon/internal/infra/agentrun`                     | agent could not fork the session                                     |
 | `202003` | `agent_fork_timeout`                       | `daemon/internal/infra/agentrun`                     | agent session fork timed out                                         |
@@ -46,6 +41,11 @@
 | `202014` | `agent_daemon_restarted`                   | `daemon/internal/infra/agentrun`                     | daemon restarted                                                     |
 | `202015` | `agent_session_busy`                       | `daemon/internal/infra/agentrun`                     | agent session is running a turn                                      |
 | `202016` | `agent_cancelled_by_parent`                | `daemon/internal/infra/agentrun`                     | child session was cancelled by its parent                            |
+| `202017` | `agent_queue_full`                         | `daemon/internal/infra/agentrun`                     | queue is full                                                        |
+| `202018` | `agent_queue_revision_mismatch`            | `daemon/internal/infra/agentrun`                     | queue revision does not match                                        |
+| `202019` | `agent_submission_not_queued`              | `daemon/internal/infra/agentrun`                     | submission is no longer queued                                       |
+| `202020` | `agent_queue_transition`                   | `daemon/internal/infra/agentrun`                     | the queue is switching to a selected submission                      |
+| `202021` | `agent_queue_paused`                       | `daemon/internal/infra/agentrun`                     | previous turn ended without completing                               |
 | `203001` | `file_image_required`                      | `daemon/internal/modules/file/contract`              | only images can be imported                                          |
 | `203002` | `invalid_file_upload`                      | `daemon/internal/modules/file/contract`              | invalid file upload                                                  |
 | `203003` | `file_too_large`                           | `daemon/internal/modules/file/contract`              | file exceeds the size limit                                          |

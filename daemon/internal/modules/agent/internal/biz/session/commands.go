@@ -155,7 +155,11 @@ func (s *AgentSession) answer(
 		return err
 	}
 	if len(result.DetachedInteractions) > 0 {
-		_, err := s.send(ctx, rec, def, detachedInput(result.DetachedInteractions))
+		input := &RuntimeSendInput{Text: result.ResumeText}
+		for _, interaction := range result.DetachedInteractions {
+			input.ResumesInteractions = append(input.ResumesInteractions, interaction.ID)
+		}
+		_, err := s.send(ctx, rec, def, input)
 		return err
 	}
 	sessionID := rec.ID
@@ -173,22 +177,4 @@ func (s *AgentSession) runFollowup(ctx context.Context, id string, followup Foll
 
 func hasInput(input *contract.SessionInput) bool {
 	return input != nil && (strings.TrimSpace(input.Text) != "" || len(input.Files)+len(input.Paths) > 0)
-}
-
-func detachedInput(interactions []DetachedInteraction) *RuntimeSendInput {
-	input := &RuntimeSendInput{}
-	var text strings.Builder
-	for i := range interactions {
-		interaction := &interactions[i]
-		input.ResumesInteractions = append(input.ResumesInteractions, interaction.ID)
-		switch interaction.Kind {
-		case contract.InteractionApproval:
-			fmt.Fprintf(&text, "The interrupted action was %s. The user chose %s: %s. If approved, retry the action.\n",
-				interaction.Request, interaction.Status, interaction.Answer)
-		case contract.InteractionQuestion:
-			fmt.Fprintf(&text, "The interrupted questions were %s. The user's response was %s.\n", interaction.Request, interaction.Answer)
-		}
-	}
-	input.Text = text.String()
-	return input
 }

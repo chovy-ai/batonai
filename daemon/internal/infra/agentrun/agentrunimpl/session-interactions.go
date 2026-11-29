@@ -173,6 +173,7 @@ func (s *Sessions) Answer(ctx context.Context, id, interactionID string, respons
 		out.Events, out.Interaction = tx.events, interactionResource(&row)
 		if row.Detached != 0 {
 			out.DetachedInteractions, err = tx.answeredDetached(row.TurnID)
+			out.ResumeText = resumeText(out.DetachedInteractions)
 			return err
 		}
 		if tx.row.Handle.Valid {

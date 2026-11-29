@@ -303,7 +303,7 @@ export class ConversationCommandManager extends Disposable {
       } catch (error) {
         if (
           !(error instanceof DaemonRequestError) ||
-          error.code !== StatusCode.queueRevisionMismatch
+          error.code !== StatusCode.agentQueueRevisionMismatch
         ) {
           throw error;
         }

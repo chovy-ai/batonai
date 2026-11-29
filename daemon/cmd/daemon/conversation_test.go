@@ -141,7 +141,7 @@ func newConversationFixtureWithTurns(t *testing.T, scenario string, maxTurns int
 		t.Fatal(err)
 	}
 	mod := modagentconv.New(&modagentconv.Deps{
-		Store: storage, Clock: clk, IDs: ids, Runtime: sessions, Files: files,
+		Store: storage, Clock: clk, IDs: ids, Runtime: sessions,
 		Stream: hub, Logger: logger, Paths: paths, Credentials: keys,
 		Listener: fixtureEndpoint{}, Executable: "/test/daemon",
 	})
@@ -660,7 +660,7 @@ func (f *conversationFixture) useAgent(runtime agentrunimpl.Runtime) {
 	sessions := agentrunimpl.NewSessions(f.storage, clk, ids, runtime, f.jobs, f.files, nil, logger)
 	f.sessions = sessions
 	f.service = newConversationServiceFacade(modagentconv.New(&modagentconv.Deps{
-		Store: f.storage, Clock: clk, IDs: ids, Runtime: sessions, Files: f.files,
+		Store: f.storage, Clock: clk, IDs: ids, Runtime: sessions,
 		Stream: f.hub, Logger: logger, Paths: f.paths, Credentials: f.keys,
 		Listener: fixtureEndpoint{}, Executable: "/test/daemon",
 	}))

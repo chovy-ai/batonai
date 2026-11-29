@@ -5,6 +5,11 @@
 // delivery. Provider callbacks notify the registered Observer within the session transaction.
 // Concurrent calls are supported. An observer may join the transaction to write owner data
 // and must return before provider delivery continues. Errors wrap the cause with context.
+// Registered owner preparers enable durable submission queues. Queue commands accept opaque
+// JSON input and return revisioned resources, events and post-commit followups; unregistered
+// owners keep direct Send. SQLite transactions serialize concurrent queue mutations. Preparation
+// reads owner state without IO or writes, while completion dispatch notifies the owner before
+// scheduling provider work. Queue files belong to the session until Delete.
 package agentrun
 
 import (
@@ -796,6 +801,7 @@ type SendResult struct {
 
 // AnswerResult is the durable outcome of answering a pending interaction.
 type AnswerResult struct {
+	ResumeText           string
 	Events               []SessionEvent
 	Interaction          SessionInteraction
 	DetachedInteractions []SessionInteraction
@@ -822,6 +828,14 @@ type Observer interface {
 // transaction and return followups to run after commit. Provider callbacks invoke
 // the owner observer as the last step of the session transaction.
 type Service interface {
+	Prepare(ownerKind string, preparer TurnPreparer)
+	Submit(context.Context, string, *SubmitInput) (SubmitResult, error)
+	UpdateQueue(context.Context, string, *QueueAction) (QueueResult, error)
+	TakeQueued(context.Context, string, string, int64) (TakeResult, error)
+	HoldQueue(context.Context, string, *errs.Error) (QueueResult, error)
+	GetQueue(context.Context, string) (QueueContent, error)
+	QueueStates(context.Context, []string) (map[string]QueueState, error)
+	SubmissionForRequest(context.Context, string, string) (Submission, bool, error)
 	ScheduleTitle(context.Context, *TitleJob)
 	Create(ctx context.Context, input *CreateInput) (Session, error)
 	// CreateChild writes a delegated child of a parent with a running turn, plus the parent's entry item.
@@ -1143,3 +1157,137 @@ type ImportResult struct {
 	Source     NativeCandidate
 	LastPrompt string
 }
+
+// Submission retains the wire representation of a durable queued input.
+type Submission struct {
+	ID        string          `json:"submission_id"`
+	Status    string          `json:"status"`
+	MessageID string          `json:"message_id"`
+	Item      json.RawMessage `json:"item"`
+	CreatedAt time.Time       `json:"created_at"`
+	RequestID string          `json:"client_request_id,omitempty"`
+}
+
+// Queue is a revisioned ordering and pause snapshot.
+type Queue struct {
+	Revision             int64    `json:"revision"`
+	Paused               bool     `json:"paused"`
+	Reason               *Reason  `json:"reason,omitempty"`
+	SubmissionIDs        []string `json:"submission_ids"`
+	PrioritySubmissionID string   `json:"priority_submission_id,omitempty"`
+}
+
+// QueueContent includes all queued submission resources.
+type QueueContent struct {
+	Queue       Queue
+	Submissions []Submission
+}
+
+// QueueAction changes an existing queue revision.
+type QueueAction struct {
+	Type           string
+	SubmissionID   string
+	Revision       int64
+	SubmissionIDs  []string
+	ExpectedTurnID string
+	// Item is validated user input for replace; the submission identity and position are preserved.
+	Item string
+}
+
+// Queue actions and statuses are common to every owner that registers a preparer.
+const (
+	MaxQueued              = 100
+	SubmissionQueued       = "queued"
+	SubmissionAttached     = "attached"
+	SubmissionRemoved      = "removed"
+	QueueResume            = "resume"
+	QueueRemove            = "remove"
+	QueueReplace           = "replace"
+	QueuePause             = "pause"
+	QueueReorder           = "reorder"
+	QueueSendNow           = "send_now"
+	EventQueueUpdated      = "queue.updated"
+	EventSubmissionUpdated = "submission.updated"
+)
+
+// TurnTrigger identifies why a queued submission is being dispatched.
+type TurnTrigger string
+
+// Dispatch causes used by TurnRequest.
+const (
+	TurnTriggerSubmit   TurnTrigger = "submit"
+	TurnTriggerNext     TurnTrigger = "next"
+	TurnTriggerPriority TurnTrigger = "priority"
+	TurnTriggerResume   TurnTrigger = "resume"
+)
+
+// TurnPreparer reads owner context inside the session transaction without writing or external IO.
+// The supplied session is authoritative; implementations must not reread it.
+type TurnPreparer interface {
+	PrepareTurn(context.Context, *Session, *TurnRequest) (TurnPreparation, error)
+}
+
+// TurnRequest carries the durable input and dispatch cause.
+type (
+	TurnRequest struct {
+		Submission Submission
+		Trigger    TurnTrigger
+	}
+	// TurnPreparation describes owner settings, preceding events and transient launch context.
+	TurnPreparation struct {
+		Hold             bool
+		Settings         SettingsPatch
+		Events           []AppendEvent
+		Launch           *Launch
+		Context          string
+		ReferencePrefix  string
+		PromptPrefix     string
+		ObserveWorkspace bool
+	}
+)
+
+// SubmitInput accepts opaque owner fields alongside text, files, paths and kind.
+// RequestID is optional and requires an explicit caller idempotency requirement.
+type (
+	SubmitInput struct {
+		Item      json.RawMessage
+		RequestID string
+		Resumes   []string
+		Deferred  bool
+	}
+	// SubmitResult returns durable changes and provider work for after commit and push.
+	SubmitResult struct {
+		Submission Submission
+		Queue      Queue
+		Turn       *Turn
+		Events     []SessionEvent
+		Followup   Followup
+	}
+	// QueueResult returns durable queue changes and optional provider work.
+	QueueResult struct {
+		Queue    Queue
+		Events   []SessionEvent
+		Followup Followup
+	}
+	// TakeResult contains the removed submission for transfer in the same transaction.
+	TakeResult struct {
+		Submission Submission
+		Queue      Queue
+		Events     []SessionEvent
+	}
+	// QueueState is the batch-readable projection of queue activity.
+	QueueState struct {
+		QueuedCount          int64
+		Paused               bool
+		PrioritySubmissionID string
+	}
+)
+
+// Queue failures are owned by the agentrun status-code segment.
+var (
+	ErrQueueFull             = errs.New(202017, "agent_queue_full", "queue is full")
+	ErrQueueRevisionMismatch = errs.New(202018, "agent_queue_revision_mismatch", "queue revision does not match")
+	ErrSubmissionNotQueued   = errs.New(202019, "agent_submission_not_queued", "submission is no longer queued")
+	ErrQueueTransition       = errs.New(202020, "agent_queue_transition", "the queue is switching to a selected submission")
+	ErrQueuePaused           = errs.New(202021, "agent_queue_paused", "previous turn ended without completing")
+)

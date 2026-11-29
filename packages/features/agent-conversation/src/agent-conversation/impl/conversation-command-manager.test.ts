@@ -78,7 +78,7 @@ it('refreshes stale queue actions without replaying them and preserves both draf
     paused: true,
     submissionIds: [queued.submissionId, next.submissionId],
   };
-  const stale = new DaemonRequestError(StatusCode.queueRevisionMismatch, 'queue changed');
+  const stale = new DaemonRequestError(StatusCode.agentQueueRevisionMismatch, 'queue changed');
   try {
     data.getConversation.mockResolvedValueOnce({
       ...snapshot,
@@ -444,7 +444,7 @@ it('keeps dirty settings for queued, removed and steered sends, and retries queu
     expect(service.composer('c1').dirty).toEqual({ model: 'chosen' });
 
     data.updateQueue
-      .mockRejectedValueOnce(new DaemonRequestError(StatusCode.queueRevisionMismatch, 'stale'))
+      .mockRejectedValueOnce(new DaemonRequestError(StatusCode.agentQueueRevisionMismatch, 'stale'))
       .mockResolvedValueOnce({ revision: 3, paused: false, submissionIds: [] });
     data.getQueue.mockResolvedValueOnce({
       queue: { ...queue, revision: 2 },

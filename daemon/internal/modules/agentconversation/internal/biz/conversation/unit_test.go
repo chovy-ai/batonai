@@ -362,7 +362,7 @@ func newTestManager() (*Manager, *memRepo, *memRuntime, *memPublisher, *memFiles
 	files := &memFiles{}
 	cleaner := &memChildCleaner{}
 	clk := clock.NewManual(time.Date(2026, 11, 25, 12, 0, 0, 0, time.UTC))
-	mgr := New(repo, rt, pub, files, &memTx{}, clk, &memIDs{}, slog.New(slog.DiscardHandler))
+	mgr := New(repo, rt, pub, &memTx{}, clk, &memIDs{}, slog.New(slog.DiscardHandler))
 	mgr.SetCollaborators(memProjects{}, memQueueReader{}, cleaner)
 	return mgr, repo, rt, pub, files, cleaner
 }
@@ -413,4 +413,8 @@ func TestChangeUnitAndHelpers(t *testing.T) {
 	if _, err := EncodeJSON(json.RawMessage(`{"a":1}`)); err != nil {
 		t.Fatalf("EncodeJSON: %v", err)
 	}
+}
+
+func (rt *memRuntime) QueueStates(context.Context, []string) (map[string]contract.QueueState, error) {
+	return map[string]contract.QueueState{}, nil
 }

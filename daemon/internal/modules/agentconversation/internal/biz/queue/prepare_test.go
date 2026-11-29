@@ -9,7 +9,7 @@ import (
 
 func TestPreparationUsesSuppliedSessionWithoutWriting(t *testing.T) {
 	t.Parallel()
-	q, _, repo, submissions, runtime, _ := newTestQueue()
+	q, _, repo, runtime, _ := newTestQueue()
 	row := conversation.Record{ID: "conversation", SessionID: "session"}
 	session := conversation.RuntimeSession{Instructions: "current instructions"}
 	item := contract.SubmitItem{Text: "wake", Kind: contract.KindDelegation, ChildConversationID: "child"}
@@ -20,7 +20,7 @@ func TestPreparationUsesSuppliedSessionWithoutWriting(t *testing.T) {
 	if input.Launch.BaseInstructions != session.Instructions || !input.Launch.EnableDelegation || input.Context != "wake-ctx" || !input.ObserveWorkspace {
 		t.Fatalf("prepared input = %+v", input)
 	}
-	if len(repo.rows) != 0 || len(submissions.rows) != 0 || len(runtime.sessions) != 0 || runtime.nextSeq != 0 {
+	if len(repo.rows) != 0 || len(runtime.sessions) != 0 || runtime.nextSeq != 0 {
 		t.Fatal("preparation wrote conversation, submission, session or event state")
 	}
 	row.ParentConversationID = "parent"

@@ -3,7 +3,8 @@ package contract
 import (
 	"context"
 	"encoding/json"
-	"time"
+
+	"github.com/chovy-ai/batonai/daemon/internal/infra/agentrun"
 
 	"github.com/chovy-ai/batonai/shared/errs"
 )
@@ -12,28 +13,30 @@ var (
 	// ErrInvalidItem reports that invalid submission content.
 	ErrInvalidItem = errs.New(201003, "invalid_submit_item", "invalid submission content")
 	// ErrQueueFull reports that queue is full.
-	ErrQueueFull = errs.New(201004, "queue_full", "queue is full")
+	ErrQueueFull = agentrun.ErrQueueFull
 	// ErrQueueRevisionMismatch reports that queue revision does not match.
-	ErrQueueRevisionMismatch = errs.New(201005, "queue_revision_mismatch", "queue revision does not match")
+	ErrQueueRevisionMismatch = agentrun.ErrQueueRevisionMismatch
 	// ErrSubmissionNotQueued reports that submission is no longer queued.
-	ErrSubmissionNotQueued = errs.New(201006, "submission_not_queued", "submission is no longer queued")
+	ErrSubmissionNotQueued = agentrun.ErrSubmissionNotQueued
 	// ErrQueueTransition reports a pending handoff to a selected queued submission.
-	ErrQueueTransition = errs.New(201010, "queue_transition", "the queue is switching to a selected submission")
+	ErrQueueTransition = agentrun.ErrQueueTransition
 	// ErrQueuePaused reports that previous turn ended without completing.
-	ErrQueuePaused = errs.New(201040, "queue_paused", "previous turn ended without completing")
+	ErrQueuePaused = agentrun.ErrQueuePaused
 )
 
 // Submission statuses, queue action verbs, and wake submission kind.
 const (
-	SubmissionQueued   = "queued"
-	SubmissionAttached = "attached"
-	SubmissionRemoved  = "removed"
-	QueueResume        = "resume"
-	QueueRemove        = "remove"
-	QueueReplace       = "replace"
-	QueuePause         = "pause"
-	QueueReorder       = "reorder"
-	QueueSendNow       = "send_now"
+	// MaxQueued is the runtime submission limit shared by owner admission checks.
+	MaxQueued          = agentrun.MaxQueued
+	SubmissionQueued   = agentrun.SubmissionQueued
+	SubmissionAttached = agentrun.SubmissionAttached
+	SubmissionRemoved  = agentrun.SubmissionRemoved
+	QueueResume        = agentrun.QueueResume
+	QueueRemove        = agentrun.QueueRemove
+	QueueReplace       = agentrun.QueueReplace
+	QueuePause         = agentrun.QueuePause
+	QueueReorder       = agentrun.QueueReorder
+	QueueSendNow       = agentrun.QueueSendNow
 	// KindDelegation marks the submission and message that wake a parent after its delegation ends (9.3.27).
 	KindDelegation = "delegation"
 )
@@ -55,29 +58,13 @@ type SubmitItem struct {
 }
 
 // Submission is the server-assigned identity and outcome of one queued input.
-type Submission struct {
-	ID        string          `json:"submission_id"`
-	Status    string          `json:"status"`
-	MessageID string          `json:"message_id"`
-	Item      json.RawMessage `json:"item"`
-	CreatedAt time.Time       `json:"created_at"`
-	RequestID string          `json:"client_request_id,omitempty"`
-}
+type Submission = agentrun.Submission
 
 // Queue carries submission order and a revision for concurrent mutations.
-type Queue struct {
-	Revision             int64    `json:"revision"`
-	Paused               bool     `json:"paused"`
-	Reason               *Reason  `json:"reason,omitempty"`
-	SubmissionIDs        []string `json:"submission_ids"`
-	PrioritySubmissionID string   `json:"priority_submission_id,omitempty"`
-}
+type Queue = agentrun.Queue
 
 // QueueContent includes the resources referenced by Queue.
-type QueueContent struct {
-	Queue       Queue
-	Submissions []Submission
-}
+type QueueContent = agentrun.QueueContent
 
 // SubmitInput optionally correlates retries with the durable submission that first accepted them.
 type SubmitInput struct {
@@ -93,15 +80,7 @@ type SubmitResult struct {
 }
 
 // QueueAction changes an existing queue revision.
-type QueueAction struct {
-	Type           string
-	SubmissionID   string
-	Revision       int64
-	SubmissionIDs  []string
-	ExpectedTurnID string
-	// Item is validated user input for replace; the submission identity and position are preserved.
-	Item string
-}
+type QueueAction = agentrun.QueueAction
 
 // QueueService manages submissions, steering, turn interruption, interactions, and queue mutations.
 type QueueService interface {
@@ -112,3 +91,24 @@ type QueueService interface {
 	AnswerInteraction(context.Context, string, string, InteractionStatus, string) error
 	UpdateQueue(context.Context, string, *QueueAction) (Queue, error)
 }
+
+// TurnRequest passes queued input and its trigger through the owner boundary.
+type TurnRequest = agentrun.TurnRequest
+
+// TurnTrigger identifies why preparation runs.
+type TurnTrigger = agentrun.TurnTrigger
+
+// QueueState is the runtime queue summary.
+type QueueState = agentrun.QueueState
+
+// QueueResult carries a queue change and its events.
+type QueueResult = agentrun.QueueResult
+
+// TakeResult carries the removed queued submission.
+type TakeResult = agentrun.TakeResult
+
+// RuntimeSubmitInput is the validated input accepted by the runtime.
+type RuntimeSubmitInput = agentrun.SubmitInput
+
+// RuntimeSubmitResult is the durable runtime acceptance.
+type RuntimeSubmitResult = agentrun.SubmitResult
