@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, normalize } from 'node:path';
-import { parseSync } from 'oxc-parser';
+import { parseSync, Visitor } from 'oxc-parser';
 import { checkReactRendering } from './react-rendering.mjs';
 import { moduleReferences } from './ts-imports.mjs';
-import { featureName, isTest } from './typescript-files.mjs';
+import { featureName, isTest, sourceLine } from './typescript-files.mjs';
 
 const commonLayers = ['infra', 'data-service', 'ui', 'session-base'];
 const allowedDependencies = {
@@ -390,28 +390,53 @@ function checkThemeImports(imports, reject) {
 }
 
 function checkSessionImports(file, source, reject) {
-  if (file.startsWith('packages/session-base/')) {
-    for (const node of parseSync(file, source).program.body) {
-      if (
-        node.type !== 'ImportDeclaration' ||
-        node.source.value !== '@batonai/data-service' ||
-        node.importKind === 'type'
-      ) {
-        continue;
-      }
-      if (
-        node.specifiers.some(
-          (specifier) =>
-            specifier.importKind !== 'type' && specifier.imported?.name !== 'IFileDataService',
-        )
-      ) {
-        reject(
-          'TS-SESSION-01',
-          file,
-          1,
-          'Session base may import only data types and IFileDataService.',
-        );
-      }
-    }
+  if (!file.startsWith('packages/session-base/')) {
+    return;
   }
+  const report = (node, target) => {
+    const name = target?.value ?? target?.quasis?.[0]?.value?.cooked;
+    if (name === '@batonai/data-service') {
+      reject(
+        'TS-SESSION-01',
+        file,
+        sourceLine(source, node.start),
+        'Session base may import only data types and IFileDataService.',
+      );
+    }
+  };
+  const declaration = (node) => {
+    if (node.importKind === 'type' || node.exportKind === 'type') {
+      return;
+    }
+    const allowed =
+      node.specifiers?.length &&
+      node.specifiers.every((specifier) => {
+        const name = specifier.imported ?? specifier.local;
+        return (
+          specifier.importKind === 'type' ||
+          specifier.exportKind === 'type' ||
+          ((specifier.type === 'ImportSpecifier' || specifier.type === 'ExportSpecifier') &&
+            (name?.name ?? name?.value) === 'IFileDataService')
+        );
+      });
+    if (!allowed) {
+      report(node, node.source);
+    }
+  };
+  new Visitor({
+    ImportDeclaration: declaration,
+    ExportNamedDeclaration: declaration,
+    ExportAllDeclaration: declaration,
+    ImportExpression: (node) => report(node, node.source),
+    CallExpression: (node) => {
+      if (node.callee.type === 'Identifier' && node.callee.name === 'require') {
+        report(node, node.arguments[0]);
+      }
+    },
+    TSImportEqualsDeclaration: (node) => {
+      if (node.importKind !== 'type' && node.moduleReference.type === 'TSExternalModuleReference') {
+        report(node, node.moduleReference.expression);
+      }
+    },
+  }).visit(parseSync(file, source).program);
 }
