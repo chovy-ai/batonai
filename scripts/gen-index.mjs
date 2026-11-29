@@ -100,7 +100,7 @@ const file = 'AGENTS.md';
 const start = '<!-- module-index:start -->';
 const end = '<!-- module-index:end -->';
 const text = readFileSync(file, 'utf8');
-const block = `${start}\n| 模块 | 契约 | 实现 | 职责 |\n|---|---|---|---|\n${rows.sort().join('\n')}\n${end}`;
+const block = `${start}\n| Module | Contract | Implementation | Responsibility |\n|---|---|---|---|\n${rows.sort().join('\n')}\n${end}`;
 let updated = text.replace(new RegExp(`${start}[\\s\\S]*?${end}`), block);
 updated = execFileSync('pnpm', ['exec', 'biome', 'format', '--stdin-file-path=AGENTS.md'], {
   input: updated,
