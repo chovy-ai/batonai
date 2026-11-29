@@ -2,6 +2,8 @@
 
 2026-11-29。依据[总方案](../session-sink-plan.md)、[daemon 子方案](../session-sink-daemon-design.md)和 [web 子方案](../session-sink-web-design.md)，仅实现方案一及已确认的 D1–D7。
 
+后续按用户要求补做的真实 Codex 和桌面联调已通过，见[真实 Codex 验证](session-sink-codex.md)。下文保留最初交付时的检查范围与限制。
+
 ## 分支与提交
 
 从真正的远端引用 `refs/remotes/origin/main` 的 `cbbe8c0` 创建工作树。仓库还存在同名本地 `origin/main` 分支，不能以短引用替代远端引用。
